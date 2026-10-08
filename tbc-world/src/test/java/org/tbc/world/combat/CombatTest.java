@@ -143,6 +143,45 @@ class CombatTest {
         assertNotNull(combat.lootResponse(p, c));
     }
 
+    /** TP-COMP-009 — Unit::Kill skips PrepareBodyLootState for pets (Unit.cpp isPet early path). */
+    @Test
+    void creatureDiedWhenPetShouldNotBeLootable() {
+        c.pet = true;
+        c.setHealth(0);
+        c.respawnDelayMs = 120_000;
+        c.corpseDelayMs = 60_000;
+        combat.creatureDied(c, p, 5_000, null);
+        assertFalse(c.lootable);
+        assertEquals(0, c.respawnAtMs);
+        assertNull(combat.lootResponse(p, c));
+        assertEquals(0, Combat.dynamicFlagsFor(c, p) & Combat.UNIT_DYNFLAG_LOOTABLE);
+        assertFalse(c.inCombat);
+    }
+
+    /** TP-COMP-009 — player-controlled companion body is also a pet for loot. */
+    @Test
+    void creatureDiedWhenPlayerControlledPetShouldNotBeLootable() {
+        c.playerControlledPet = true;
+        c.setHealth(0);
+        combat.creatureDied(c, p, 1_000, null);
+        assertFalse(c.lootable);
+        assertEquals(0, c.respawnAtMs);
+        assertNull(combat.lootResponse(p, c));
+    }
+
+    /** TP-COMP-009 — pet with unset corpse delay still gets a decay timer, never respawns. */
+    @Test
+    void creatureDiedWhenPetWithZeroCorpseDelayShouldUseDefaultDecay() {
+        c.pet = true;
+        c.playerControlledPet = true;
+        c.corpseDelayMs = 0;
+        c.setHealth(0);
+        combat.creatureDied(c, p, 2_000, null);
+        assertFalse(c.lootable);
+        assertEquals(0, c.respawnAtMs);
+        assertEquals(2_000 + Combat.CORPSE_DECAY_NORMAL_MS, c.corpseExpireAtMs);
+    }
+
     /**
      * TP-SL06-026 — Creature::SetDeathState JUST_DIED schedules m_corpseExpirationTime separately from respawn.
      */

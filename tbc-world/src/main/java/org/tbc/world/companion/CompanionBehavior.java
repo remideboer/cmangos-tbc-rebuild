@@ -50,6 +50,7 @@ public final class CompanionBehavior {
             combat.mapId = owner.mapId;
             return;
         }
+        regenerateCompanion(world, owner, companion, body, diff);
         if (body.meleeCooldownMs > 0) {
             body.meleeCooldownMs -= Math.max(0, diff);
         }
@@ -569,6 +570,72 @@ public final class CompanionBehavior {
                     continue;
                 }
                 pl.session.send(Opcodes.SMSG_MONSTER_MOVE, spline);
+            }
+        }
+    }
+
+    /**
+     * Player-like OOC regen on the companion snapshot (CMaNGOS Player::RegenerateAll), mirrored to the
+     * visible pet body so the client bar and combat HP stay aligned.
+     */
+    private static void regenerateCompanion(World world, Player owner, Companion companion, Creature body,
+                                            int diff) {
+        Player snap = companion.snapshot();
+        if (snap == null || !body.alive()) {
+            return;
+        }
+        snap.inCombat = body.inCombat;
+        int[] changed = snap.regenerateAll(diff);
+        if (changed.length == 0) {
+            return;
+        }
+        boolean hp = false;
+        boolean mana = false;
+        for (int field : changed) {
+            if (field == UpdateFields.UNIT_FIELD_HEALTH) {
+                hp = true;
+            } else if (field == UpdateFields.UNIT_FIELD_POWER1) {
+                mana = true;
+            }
+        }
+        if (hp) {
+            body.setHealth(snap.health());
+        }
+        if (mana) {
+            int maxMana = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+            if (maxMana > 0) {
+                if (body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) <= 0) {
+                    body.applyMana(maxMana);
+                } else {
+                    body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, maxMana);
+                }
+                body.setInt(UpdateFields.UNIT_FIELD_POWER1, snap.getInt(UpdateFields.UNIT_FIELD_POWER1));
+            }
+        }
+        if (!hp && !mana) {
+            return;
+        }
+        int n = (hp ? 1 : 0) + (mana ? 2 : 0);
+        int[] bodyFields = new int[n];
+        int i = 0;
+        if (hp) {
+            bodyFields[i++] = UpdateFields.UNIT_FIELD_HEALTH;
+        }
+        if (mana) {
+            bodyFields[i++] = UpdateFields.UNIT_FIELD_POWER1;
+            bodyFields[i] = UpdateFields.UNIT_FIELD_MAXPOWER1;
+        }
+        var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, bodyFields));
+        LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
+        if (owner.session != null) {
+            viewers.put(owner.guid, owner);
+        }
+        for (Player pl : world.map(owner.mapId, owner.instanceId).nearbyPlayers(body, GameMap.VISIBILITY)) {
+            viewers.putIfAbsent(pl.guid, pl);
+        }
+        for (Player pl : viewers.values()) {
+            if (pl.session != null) {
+                pl.session.send(vis.opcode(), vis.payload());
             }
         }
     }

@@ -645,7 +645,7 @@ public final class World implements Runnable {
         }
         rewardKill(p, c);
         content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
-        objectMgr.fillCorpseLoot(c, tapper);
+        companions.afterCreatureKilled(this, c, tapper);
         byte[] stop = c.motion.stop(c);
         if (stop != null) {
             Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);
@@ -1126,9 +1126,9 @@ public final class World implements Runnable {
             onCreatureKilledByNpc(c, foe, hitMap);
         }
     }
-
     /** Creature::Kill without a player tapper — StopMoving + corpse VALUES, no XP. */
     private void onCreatureKilledByNpc(Creature killer, Creature victim, GameMap m) {
+        companions.onWorldBodyDied(this, victim);
         byte[] stop = victim.motion.stop(victim);
         if (stop != null) {
             Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);

@@ -452,13 +452,20 @@ public final class Combat {
             c.taggedBy = p.guid;
         }
         c.inCombat = false;
-        c.lootable = true;
+        // CMaNGOS Unit::Kill: pets skip PrepareBodyLootState and return before world respawn.
+        boolean petVictim = c.pet || c.playerControlledPet;
+        c.lootable = !petVictim;
         c.victim = 0;
         c.corpseRemoved = false;
-        int capped = Math.max(1, Math.max(1, c.respawnDelayMs) * 9 / 10);
-        int corpseMs = Math.min(Math.max(1, c.corpseDelayMs), capped);
-        c.corpseExpireAtMs = nowMs + corpseMs;
-        c.respawnAtMs = nowMs + Math.max(1, c.respawnDelayMs);
+        if (petVictim) {
+            c.respawnAtMs = 0;
+            c.corpseExpireAtMs = nowMs + Math.max(1, c.corpseDelayMs > 0 ? c.corpseDelayMs : CORPSE_DECAY_NORMAL_MS);
+        } else {
+            int capped = Math.max(1, Math.max(1, c.respawnDelayMs) * 9 / 10);
+            int corpseMs = Math.min(Math.max(1, c.corpseDelayMs), capped);
+            c.corpseExpireAtMs = nowMs + corpseMs;
+            c.respawnAtMs = nowMs + Math.max(1, c.respawnDelayMs);
+        }
         // SetDeathState JUST_DIED → StopMoving (sync spline, idle). World re-sends the
         // MonsterMoveStop bytes to the set in onCreatureKilled.
         c.motion.stop(c);

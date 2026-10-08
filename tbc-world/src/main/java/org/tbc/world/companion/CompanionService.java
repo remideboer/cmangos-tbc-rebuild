@@ -152,6 +152,40 @@ public final class CompanionService {
         saveAndClear(world, owner);
     }
 
+    /**
+     * After Unit::Kill on a creature: fill corpse loot for world NPCs; for pets skip loot and mark
+     * the owner's pet dead (CMaNGOS Unit::Kill isPet early-return).
+     */
+    public void afterCreatureKilled(World world, Creature c, Player tapper) {
+        if (c == null) {
+            return;
+        }
+        if (c.pet || c.playerControlledPet) {
+            onWorldBodyDied(world, c);
+            return;
+        }
+        world.objectMgr.fillCorpseLoot(c, tapper);
+    }
+
+    /** Companion / pet body reached 0 HP — stop pet commands; snapshot HP for logout persist. */
+    public void onWorldBodyDied(World world, Creature body) {
+        if (body == null || (!body.pet && !body.playerControlledPet)) {
+            return;
+        }
+        long ownerGuid = body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        if (ownerGuid == 0 || world == null) {
+            return;
+        }
+        Player owner = world.playerByGuid(ownerGuid);
+        if (owner == null || owner.pet == null || owner.pet.guid != body.guid) {
+            return;
+        }
+        owner.pet.alive = false;
+        if (owner.companion != null && owner.companion.snapshot() != null) {
+            owner.companion.snapshot().setHealth(0);
+        }
+    }
+
     public void onPetBarChanged(Player owner) {
         if (owner == null || owner.companion == null || owner.pet == null) {
             return;
@@ -208,6 +242,9 @@ public final class CompanionService {
         }
         snap.relocate(body.x, body.y, body.z, body.o);
         snap.setHealth(body.health());
+        if (body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) > 0) {
+            snap.setInt(UpdateFields.UNIT_FIELD_POWER1, body.getInt(UpdateFields.UNIT_FIELD_POWER1));
+        }
         if (snap.health() <= 0) {
             snap.setGhost(false);
         }
@@ -235,6 +272,12 @@ public final class CompanionService {
         int curHp = snap.health();
         if (curHp > 0 && curHp < maxHp) {
             c.setHealth(curHp);
+        }
+        int maxMana = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        if (maxMana > 0) {
+            c.applyMana(maxMana);
+            int curMana = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
+            c.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.max(0, Math.min(curMana, maxMana)));
         }
         c.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner.guid);
         c.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, owner.guid);

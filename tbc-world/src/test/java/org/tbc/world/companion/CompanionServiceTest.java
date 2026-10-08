@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * TP-COMP-001..007 — offline-character companion (gated CompanionConfig).
+ * TP-COMP-001..009 — offline-character companion (gated CompanionConfig).
  */
 class CompanionServiceTest {
     private static final World.Account ACC =
@@ -415,6 +415,86 @@ class CompanionServiceTest {
     }
 
     @Test
+    void summonWhenAltIsOnlineShouldRefuse() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        Sink altSink = new Sink();
+        WorldSession altSession = new WorldSession(altSink, ACC.id());
+        altSession.injectAccount(ACC);
+        WowBuffer loginGuid = new WowBuffer(8);
+        loginGuid.putU64(alt.guid);
+        altSession.handle(world, Opcodes.CMSG_PLAYER_LOGIN, loginGuid.array());
+        assertEquals(CompanionService.ERR_ONLINE, world.companions.summon(world, owner, "Alt"));
+        assertNull(owner.companion);
+    }
+
+    @Test
+    void dismissWhenNoCompanionShouldRefuse() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        assertEquals(CompanionService.ERR_NONE, world.companions.dismiss(world, sink.session.player()));
+    }
+
+    /** TP-COMP-007 — companion is never a Group.members loot roller. */
+    @Test
+    void killWhenCompanionActiveShouldNotAddCompanionToGroupLoot() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        assertNull(owner.group);
+        org.tbc.world.entity.Group group = new org.tbc.world.entity.Group();
+        group.members.add(owner);
+        owner.group = group;
+        Creature mob = new Creature();
+        mob.guid = 0xF130000000000077L;
+        mob.level = 1;
+        mob.entry = 6;
+        mob.setHealth(0);
+        mob.lootable = true;
+        mob.mapId = owner.mapId;
+        world.onCreatureKilled(owner, mob);
+        assertEquals(1, group.members.size());
+        assertTrue(group.members.contains(owner));
+        assertFalse(group.members.contains(owner.companion.snapshot()));
+        assertNull(owner.companion.snapshot().group);
+    }
+
+    @Test
+    void summonWhenBarWasCustomizedShouldRestoreSpellSlots() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        alt.spells.add(SpellEngine.SPELL_STEALTH);
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        int packed = SpellEngine.SPELL_STEALTH | (PetHandler.ACT_ENABLED << 24);
+        owner.pet.actionBar[PetHandlerBar.SPELL_SLOT_START] = packed;
+        world.companions.onPetBarChanged(owner);
+        assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, owner));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        assertEquals(packed, owner.pet.actionBar[PetHandlerBar.SPELL_SLOT_START]);
+    }
+
+    @Test
+    void tickWhenVictimIsCompanionBodyShouldAbortFriendlyTarget() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        Creature body = owner.companion.worldBody();
+        owner.pet.victim = body.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(0, owner.pet.victim);
+    }
+
+    @Test
     void summonWhenAltIsGhostShouldRefuse() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -534,6 +614,62 @@ class CompanionServiceTest {
         assertTrue(owner.companion.snapshot().getInt(UpdateFields.UNIT_FIELD_POWER1) < 200
                 || world.spells.info(133) == null
                 || world.spells.info(133).mana() == 0);
+    }
+
+    /** TP-COMP-009 — companion corpse is never lootable (CMaNGOS pet Kill early-return). */
+    @Test
+    void onCreatureKilledWhenCompanionDiesShouldNotOfferLoot() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        Creature body = owner.companion.worldBody();
+        body.setHealth(0);
+        world.combat.creatureDied(body, owner, world.nowMs(), null);
+        world.onCreatureKilled(owner, body);
+
+        assertFalse(body.lootable);
+        assertTrue(body.lootItems.isEmpty());
+        assertEquals(0, body.lootGold);
+        assertFalse(owner.pet.alive);
+        assertEquals(0, owner.companion.snapshot().health());
+        assertNull(world.combat.lootResponse(owner, body));
+        assertEquals(0, Combat.dynamicFlagsFor(body, owner) & Combat.UNIT_DYNFLAG_LOOTABLE);
+    }
+
+    /** TP-COMP-008 — companion OOC regen mirrors Player::RegenerateAll onto the pet body. */
+    @Test
+    void tickWhenCompanionDamagedAndManaSpentOutOfCombatShouldRegenHealthAndMana() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.setHealth(Math.max(1, alt.maxHealth() / 2));
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.max(1, alt.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) / 2));
+        world.characters.save(alt);
+
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        assertTrue(body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) > 0);
+        assertEquals(snap.getInt(UpdateFields.UNIT_FIELD_POWER1), body.getInt(UpdateFields.UNIT_FIELD_POWER1));
+
+        int hpBefore = body.health();
+        int manaBefore = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
+        assertTrue(hpBefore < body.maxHealth());
+        assertTrue(manaBefore < snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));
+        body.inCombat = false;
+        snap.inCombat = false;
+
+        CompanionBehavior.tick(world, owner, Player.REGEN_TIME_FULL);
+
+        assertTrue(body.health() > hpBefore);
+        assertTrue(snap.health() > hpBefore);
+        assertTrue(snap.getInt(UpdateFields.UNIT_FIELD_POWER1) > manaBefore);
+        assertEquals(snap.getInt(UpdateFields.UNIT_FIELD_POWER1), body.getInt(UpdateFields.UNIT_FIELD_POWER1));
+        assertEquals(snap.health(), body.health());
     }
 
     @Test
