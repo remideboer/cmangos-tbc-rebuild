@@ -15,6 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;
     public static final int SPELL_AURA_MOD_THREAT = 10;
+    public static final int SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED = 32;
     public static final int SPELL_AURA_MOD_STEALTH_DETECT = 17;
     public static final int SPELL_AURA_MOD_INVISIBILITY_DETECTION = 19;
     public static final int SPELL_AURA_FAR_SIGHT = 76;
@@ -103,8 +104,8 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
-            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_THREAT, SPELL_AURA_MOD_STEALTH_DETECT,
-            SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
+            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_THREAT, SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED,
+            SPELL_AURA_MOD_STEALTH_DETECT, SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
             SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_ARMOR,
             SPELL_AURA_MOD_RESISTANCE, SPELL_AURA_MOD_BASE_RESISTANCE, SPELL_AURA_MOD_RESISTANCE_PCT,
@@ -294,6 +295,9 @@ public final class AuraEngine {
                 || sp.aura() == SPELL_AURA_MOD_SPEED_ALWAYS
                 || sp.aura() == SPELL_AURA_MOD_SPEED_NOT_STACK) {
             modIncreaseSpeed(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED) {
+            modIncreaseMountedSpeed(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_SWIM_SPEED) {
             modIncreaseSwimSpeed(target, sp, true);
@@ -622,6 +626,9 @@ public final class AuraEngine {
                 || sp.aura() == SPELL_AURA_MOD_SPEED_ALWAYS
                 || sp.aura() == SPELL_AURA_MOD_SPEED_NOT_STACK) {
             modIncreaseSpeed(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED) {
+            modIncreaseMountedSpeed(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_SWIM_SPEED) {
             modIncreaseSwimSpeed(target, sp, false);
@@ -1389,6 +1396,18 @@ public final class AuraEngine {
             return;
         }
         target.setIncreaseSpeedPct(apply ? amount : 0);
+    }
+
+    /**
+     * Aura 32 — CMaNGOS HandleAuraModIncreaseMountedSpeed → UpdateSpeed(MOVE_RUN);
+     * when mounted, main_speed_mod = MOD_INCREASE_MOUNTED_SPEED.
+     */
+    private static void modIncreaseMountedSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.setIncreaseMountedSpeedPct(apply ? amount : 0);
     }
 
     /**

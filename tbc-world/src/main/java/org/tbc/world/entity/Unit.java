@@ -120,6 +120,8 @@ public class Unit extends Entity {
     private int decreaseSpeedPct;
     /** CMaNGOS GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_SPEED); 0 = none. */
     private int increaseSpeedPct;
+    /** CMaNGOS GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED); 0 = none. */
+    private int increaseMountedSpeedPct;
     /** CMaNGOS GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_SWIM_SPEED); 0 = none. */
     private int increaseSwimSpeedPct;
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_SAFE_FALL) — yards subtracted from fall height. */
@@ -450,6 +452,15 @@ public class Unit extends Entity {
         updateRunSpeed();
     }
 
+    public int increaseMountedSpeedPct() {
+        return increaseMountedSpeedPct;
+    }
+
+    public void setIncreaseMountedSpeedPct(int pct) {
+        increaseMountedSpeedPct = pct;
+        updateRunSpeed();
+    }
+
     public void setIncreaseSwimSpeedPct(int pct) {
         increaseSwimSpeedPct = pct;
         updateSwimSpeed();
@@ -553,8 +564,9 @@ public class Unit extends Entity {
     }
 
     private void updateRunSpeed() {
-        // Unit::UpdateSpeed MOVE_RUN: positive main_speed_mod then strongest slow.
-        float rate = increaseSpeedPct != 0 ? (100.0f + increaseSpeedPct) / 100.0f : 1.0f;
+        // Unit::UpdateSpeed MOVE_RUN: mounted uses MOUNTED_SPEED; else INCREASE_SPEED; then slow.
+        int mainPct = isMounted() ? increaseMountedSpeedPct : increaseSpeedPct;
+        float rate = mainPct != 0 ? (100.0f + mainPct) / 100.0f : 1.0f;
         if (decreaseSpeedPct != 0) {
             rate *= (100.0f + decreaseSpeedPct) / 100.0f;
         }
@@ -569,6 +581,11 @@ public class Unit extends Entity {
         }
         runSpeedRate = rate;
         sendRunSpeedChange();
+    }
+
+    /** CMaNGOS Unit::IsMounted — Player.mounted; creatures without rider later. */
+    public boolean isMounted() {
+        return this instanceof Player player && player.mounted;
     }
 
     private void updateSwimSpeed() {
