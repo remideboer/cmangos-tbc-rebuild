@@ -356,22 +356,9 @@ public final class WorldSession {
                     player.actionButtons[button] = packed;
                 }
             }
-            case Opcodes.CMSG_TUTORIAL_FLAG -> {
-                int bit = in.getU32();
-                if (bit / 32 < 8) {
-                    player.tut[bit / 32] |= 1 << (bit % 32);
-                }
-            }
-            case Opcodes.CMSG_TUTORIAL_CLEAR -> {
-                for (int i = 0; i < 8; i++) {
-                    player.tut[i] = 0xFFFFFFFF;
-                }
-            }
-            case Opcodes.CMSG_TUTORIAL_RESET -> {
-                for (int i = 0; i < 8; i++) {
-                    player.tut[i] = 0;
-                }
-            }
+            case Opcodes.CMSG_TUTORIAL_FLAG -> TutorialHandler.flag(this, world, in);
+            case Opcodes.CMSG_TUTORIAL_CLEAR -> TutorialHandler.clear(this, world);
+            case Opcodes.CMSG_TUTORIAL_RESET -> TutorialHandler.reset(this, world);
             case Opcodes.CMSG_PLAYED_TIME -> handlePlayedTime();
             case Opcodes.CMSG_UPDATE_ACCOUNT_DATA -> handleUpdateAccountData(world, in);
             case Opcodes.CMSG_REQUEST_ACCOUNT_DATA -> handleRequestAccountData(in);
@@ -595,6 +582,7 @@ public final class WorldSession {
         lastCharGuidLow = Guid.low(p.guid);
         loadGlobalAccountData(world);
         loadCharacterAccountData(world);
+        TutorialHandler.applyLoaded(this, world);
         p.applyCreateFields();
         // Re-apply after create fields so UNIT_FIELD weapon avg/speed reach LoginBurst createUnit
         // (action-bar SoR $mw); otherwise fist defaults 1–3 stay on the wire until first swing.

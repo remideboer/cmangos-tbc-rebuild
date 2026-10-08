@@ -224,6 +224,28 @@ class Slice04MiscOpcodesTest {
     }
 
     /**
+     * TP-SL04-022 — CMaNGOS character_tutorial is account-scoped: CLEAR on one character
+     * survives login on another character of the same account.
+     */
+    @Test
+    void tpSl04TutorialClearSurvivesAcrossAccountCharacters() {
+        World world = World.inMemory();
+        WowClientDouble first = enter(world, ACC, "TutorA");
+        Player alt = world.characters.create(ACC.id(), "TutorB", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        first.handle(world, Opcodes.CMSG_TUTORIAL_CLEAR, new byte[0]);
+        first.session().logout(world, true);
+
+        WowClientDouble second = new WowClientDouble();
+        second.connect(ACC);
+        second.login(world, alt.guid);
+        WowBuffer flags = new WowBuffer(second.payload(Opcodes.SMSG_TUTORIAL_FLAGS));
+        for (int i = 0; i < 8; i++) {
+            assertEquals(0xFFFFFFFF, flags.getU32());
+        }
+        assertEquals(0, flags.remaining());
+    }
+
+    /**
      * CMSG_TUTORIAL_RESET — SetTutorialInt all 0; next login SMSG_TUTORIAL_FLAGS.
      * Clear first so the default zeros cannot fake a pass.
      */
