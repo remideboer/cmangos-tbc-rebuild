@@ -14,6 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;
+    public static final int SPELL_AURA_FAR_SIGHT = 76;
     public static final int SPELL_AURA_MOD_ATTACKSPEED = 9;
     public static final int SPELL_AURA_MOD_STUN = 12;
     public static final int SPELL_AURA_MOD_DECREASE_ARMOR = 15;
@@ -99,7 +100,7 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
-            SPELL_AURA_BIND_SIGHT,
+            SPELL_AURA_BIND_SIGHT, SPELL_AURA_FAR_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
             SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_ARMOR,
             SPELL_AURA_MOD_RESISTANCE, SPELL_AURA_MOD_BASE_RESISTANCE, SPELL_AURA_MOD_RESISTANCE_PCT,
@@ -147,7 +148,7 @@ public final class AuraEngine {
         if (target == null || sp == null) {
             return;
         }
-        if (sp.aura() == SPELL_AURA_BIND_SIGHT) {
+        if (sp.aura() == SPELL_AURA_BIND_SIGHT || sp.aura() == SPELL_AURA_FAR_SIGHT) {
             bindSight(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
@@ -377,7 +378,7 @@ public final class AuraEngine {
         if (target == null || sp == null) {
             return;
         }
-        if (sp.aura() == SPELL_AURA_BIND_SIGHT) {
+        if (sp.aura() == SPELL_AURA_BIND_SIGHT || sp.aura() == SPELL_AURA_FAR_SIGHT) {
             bindSight(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
@@ -998,8 +999,8 @@ public final class AuraEngine {
      * (player or CREATURE_TYPE_BEAST; type filter deferred until CreatureTemplate).
      */
     /**
-     * Aura 1 — CMaNGOS HandleBindSight → player caster Camera::SetView(target) /
-     * ResetView (default update_far_sight_field writes PLAYER_FARSIGHT).
+     * Aura 1 / 76 — CMaNGOS HandleBindSight / HandleFarSight → player caster
+     * Camera::SetView(target) / ResetView (writes PLAYER_FARSIGHT by default).
      */
     private static void bindSight(Unit caster, Unit target, boolean apply) {
         if (!(caster instanceof Player player) || target == null) {
