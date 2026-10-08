@@ -1235,6 +1235,8 @@ public final class Player extends Unit {
         public boolean accepted;
         public int gold;
         public final Item[] slots = new Item[7];
+        /** Partner is the owner's companion snapshot (no WorldSession). */
+        public boolean companionTrade;
     }
 
     public boolean isWandUser() {

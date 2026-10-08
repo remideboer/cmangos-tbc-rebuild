@@ -76,6 +76,15 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("border:SetVertexColor(1, 0.82, 0)"));
     }
 
+    @Test
+    void companionPartyBarWhenActiveShouldExposeTradeButton() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("send(\"Trade\")") || lua.contains("sendTrade()"));
+        assertTrue(lua.contains("SetText(\"Trade\")"));
+        assertTrue(lua.contains("ADDON .. \"Trade\""));
+    }
+
     private static Path addonLua() {
         Path lua = Path.of(System.getProperty("user.dir"))
                 .resolve("../content/addons/CompanionPartyBar/CompanionPartyBar.lua")

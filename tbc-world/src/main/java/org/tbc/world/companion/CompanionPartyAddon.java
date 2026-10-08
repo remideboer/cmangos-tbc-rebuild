@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
@@ -29,12 +30,75 @@ public final class CompanionPartyAddon {
         if ("enable".equals(body)) {
             session.setCompanionPartyAddonEnabled(true);
             pushState(session);
+        } else if ("Trade".equals(body)) {
+            tradeOpen(session, world);
+        } else if (body.startsWith("TradeOffer;")) {
+            tradeOffer(session, body);
+        } else if (body.startsWith("TradeGold;")) {
+            tradeGold(session, body);
+        } else if (body.startsWith("TradeClear;")) {
+            tradeClear(session, body);
         } else if (body.startsWith("Action;")) {
             action(session, world, body);
         } else if (body.startsWith("Autocast;")) {
             autocast(session, world, body);
         }
         return true;
+    }
+
+    private static void tradeOpen(WorldSession session, World world) {
+        if (!session.companionPartyAddonEnabled()) {
+            return;
+        }
+        SocialHandler.openCompanionTrade(session, world);
+    }
+
+    private static void tradeOffer(WorldSession session, String body) {
+        if (!session.companionPartyAddonEnabled()) {
+            return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length != 4) {
+            return;
+        }
+        try {
+            int bag = Integer.parseInt(fields[1]);
+            int slot = Integer.parseInt(fields[2]);
+            int tradeSlot = Integer.parseInt(fields[3]);
+            SocialHandler.setCompanionTradeItem(session, bag, slot, tradeSlot);
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
+    }
+
+    private static void tradeGold(WorldSession session, String body) {
+        if (!session.companionPartyAddonEnabled()) {
+            return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length != 2) {
+            return;
+        }
+        try {
+            SocialHandler.setCompanionTradeGold(session, Integer.parseInt(fields[1]));
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
+    }
+
+    private static void tradeClear(WorldSession session, String body) {
+        if (!session.companionPartyAddonEnabled()) {
+            return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length != 2) {
+            return;
+        }
+        try {
+            SocialHandler.clearCompanionTradeItem(session, Integer.parseInt(fields[1]));
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
     }
 
     public static void pushState(WorldSession session) {

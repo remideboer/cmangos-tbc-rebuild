@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
@@ -24,7 +25,8 @@ import java.util.Map;
  */
 public final class CompanionService {
     public static final String ERR_DISABLED = "Companions are disabled.";
-    public static final String ERR_USAGE = "Usage: .companion summon <Name> | .companion dismiss";
+    public static final String ERR_USAGE =
+            "Usage: .companion summon <Name> | .companion dismiss | .companion trade";
     public static final String ERR_NOT_FOUND = "Character not found on this account.";
     public static final String ERR_SELF = "You cannot summon your current character.";
     public static final String ERR_ONLINE = "That character is online.";
@@ -33,6 +35,8 @@ public final class CompanionService {
     public static final String ERR_NONE = "You have no companion.";
     public static final String OK_SUMMON = "Companion summoned.";
     public static final String OK_DISMISS = "Companion dismissed.";
+    public static final String OK_TRADE = "Trading with companion.";
+    public static final String ERR_TRADE = "Cannot open companion trade.";
 
     /** Ephemeral creature_template entry base — name resolved via QueryHandler companion path. */
     public static final int COMPANION_ENTRY_BASE = 2_100_000;
@@ -73,7 +77,28 @@ public final class CompanionService {
         if ("dismiss".equals(sub)) {
             return dismiss(world, owner);
         }
+        if ("trade".equals(sub)) {
+            return openTrade(world, owner);
+        }
         return ERR_USAGE;
+    }
+
+    /** Open stock trade window with the companion snapshot (TP-COMP-010). */
+    public String openTrade(World world, Player owner) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        if (owner == null || owner.companion == null) {
+            return ERR_NONE;
+        }
+        if (owner.session == null) {
+            return ERR_TRADE;
+        }
+        String msg = SocialHandler.openCompanionTrade(owner.session, world);
+        if (msg != null && msg.startsWith("Trading")) {
+            return OK_TRADE;
+        }
+        return msg == null || msg.isEmpty() ? ERR_TRADE : msg;
     }
 
     public String summon(World world, Player owner, String name) {
@@ -205,6 +230,7 @@ public final class CompanionService {
     }
 
     private void saveAndClear(World world, Player owner) {
+        SocialHandler.cancelCompanionTrade(owner);
         Companion c = owner.companion;
         c.syncBarFromPet();
         savedBars.put(c.sourceGuid(), c.companionBar().clone());

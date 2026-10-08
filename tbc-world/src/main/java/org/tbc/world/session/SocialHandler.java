@@ -1,6 +1,9 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.Companion;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -95,7 +98,7 @@ public final class SocialHandler {
                 .register(Opcodes.CMSG_BEGIN_TRADE, (s, w, in) -> beginTrade(s))
                 .register(Opcodes.CMSG_SET_TRADE_ITEM, (s, w, in) -> setTradeItem(s, in))
                 .register(Opcodes.CMSG_SET_TRADE_GOLD, (s, w, in) -> setTradeGold(s, in))
-                .register(Opcodes.CMSG_ACCEPT_TRADE, (s, w, in) -> acceptTrade(s, in))
+                .register(Opcodes.CMSG_ACCEPT_TRADE, SocialHandler::acceptTrade)
                 .register(Opcodes.CMSG_CANCEL_TRADE, (s, w, in) -> cancelTrade(s))
                 .register(Opcodes.CMSG_WHO, SocialHandler::who)
                 .register(Opcodes.CMSG_ADD_FRIEND, SocialHandler::addFriend)
@@ -659,43 +662,87 @@ public final class SocialHandler {
             tradeStatus(s, TRADE_NO_TARGET, 0, 0);
             return;
         }
-        long guid = in.getU64();
+        startTrade(s, world, in.getU64());
+    }
+
+    /**
+     * Open trade with the owner's summoned companion snapshot (auto-BEGIN / OPEN for owner).
+     * @return null on success, else a short status for `.companion trade`
+     */
+    public static String openCompanionTrade(WorldSession s, World world) {
+        Player p = s == null ? null : s.player();
+        if (p == null || p.companion == null || p.companion.worldBody() == null) {
+            tradeStatus(s, TRADE_NO_TARGET, 0, 0);
+            return "You have no companion.";
+        }
+        if (!startTrade(s, world, p.companion.worldBody().guid)) {
+            return "Cannot open companion trade.";
+        }
+        return "Trading with companion.";
+    }
+
+    /** @return true if a trade window was opened (or BEGIN sent for live partner). */
+    public static boolean startTrade(WorldSession s, World world, long guid) {
         Player p = s.player();
+        if (p == null) {
+            tradeStatus(s, TRADE_NO_TARGET, 0, 0);
+            return false;
+        }
         if (p.trade != null) {
             tradeStatus(s, TRADE_BUSY, 0, 0);
-            return;
+            return false;
         }
         Player t = world.playerByGuid(guid);
-        if (t == null || t.session == null) {
+        Entity distanceTo = t;
+        boolean companionTrade = false;
+        if (t == null && p.companion != null) {
+            Companion c = p.companion;
+            Creature body = c.worldBody();
+            if (body != null && (guid == body.guid || guid == c.sourceGuid())) {
+                t = c.snapshot();
+                distanceTo = body;
+                companionTrade = true;
+            }
+        }
+        if (t == null || (!companionTrade && t.session == null)) {
             tradeStatus(s, TRADE_NO_TARGET, 0, 0);
-            return;
+            return false;
         }
         if (p.team != t.team) {
             tradeStatus(s, TRADE_WRONG_FACTION, 0, 0);
-            return;
+            return false;
         }
-        if (p.distance2d(t) > TRADE_DISTANCE) {
+        if (distanceTo == null || p.distance2d(distanceTo) > TRADE_DISTANCE) {
             tradeStatus(s, TRADE_TOO_FAR, 0, 0);
-            return;
+            return false;
         }
         if (t.trade != null) {
             tradeStatus(s, TRADE_BUSY, 0, 0);
-            return;
+            return false;
         }
         p.trade = new Player.TradeData();
         p.trade.partner = t;
+        p.trade.companionTrade = companionTrade;
         t.trade = new Player.TradeData();
         t.trade.partner = p;
-        tradeStatus(t.session, TRADE_BEGIN, p.guid, 0);
+        t.trade.companionTrade = companionTrade;
+        if (companionTrade) {
+            tradeStatus(s, TRADE_OPEN, 0, 0);
+        } else {
+            tradeStatus(t.session, TRADE_BEGIN, p.guid, 0);
+        }
+        return true;
     }
 
     public static void beginTrade(WorldSession s) {
         Player p = s.player();
-        if (p.trade == null || p.trade.partner == null || p.trade.partner.session == null) {
+        if (p.trade == null || p.trade.partner == null) {
             return;
         }
         tradeStatus(s, TRADE_OPEN, 0, 0);
-        tradeStatus(p.trade.partner.session, TRADE_OPEN, 0, 0);
+        if (p.trade.partner.session != null) {
+            tradeStatus(p.trade.partner.session, TRADE_OPEN, 0, 0);
+        }
     }
 
     public static void setTradeItem(WorldSession s, WowBuffer in) {
@@ -716,8 +763,11 @@ public final class SocialHandler {
         }
         p.trade.slots[tradeSlot] = it;
         p.trade.accepted = false;
-        if (p.trade.partner != null) {
+        if (p.trade.partner != null && p.trade.partner.trade != null) {
             p.trade.partner.trade.accepted = false;
+            if (p.trade.partner.session != null) {
+                sendUpdateTrade(p.trade.partner.session, p.trade, true);
+            }
         }
     }
 
@@ -744,21 +794,87 @@ public final class SocialHandler {
         }
     }
 
-    public static void acceptTrade(WorldSession s, WowBuffer in) {
+    /**
+     * Place an item from the companion snapshot bags into the companion trade side
+     * (owner still receives SMSG_TRADE_STATUS_EXTENDED).
+     */
+    public static boolean setCompanionTradeItem(WorldSession ownerSession, int bag, int slot, int tradeSlot) {
+        Player owner = ownerSession == null ? null : ownerSession.player();
+        if (owner == null || owner.companion == null || owner.trade == null || !owner.trade.companionTrade) {
+            return false;
+        }
+        Player snap = owner.companion.snapshot();
+        if (snap == null || snap.trade == null || tradeSlot < 0 || tradeSlot >= TRADE_SLOTS) {
+            return false;
+        }
+        Item it = snap.itemAt(bag, slot);
+        if (it == null) {
+            return false;
+        }
+        snap.trade.slots[tradeSlot] = it;
+        snap.trade.accepted = false;
+        owner.trade.accepted = false;
+        sendUpdateTrade(ownerSession, snap.trade, true);
+        return true;
+    }
+
+    public static boolean setCompanionTradeGold(WorldSession ownerSession, int copper) {
+        Player owner = ownerSession == null ? null : ownerSession.player();
+        if (owner == null || owner.companion == null || owner.trade == null || !owner.trade.companionTrade) {
+            return false;
+        }
+        Player snap = owner.companion.snapshot();
+        if (snap == null || snap.trade == null) {
+            return false;
+        }
+        if (snap.trade.gold == copper) {
+            return true;
+        }
+        snap.trade.gold = copper;
+        snap.trade.accepted = false;
+        owner.trade.accepted = false;
+        sendUpdateTrade(ownerSession, snap.trade, true);
+        return true;
+    }
+
+    public static boolean clearCompanionTradeItem(WorldSession ownerSession, int tradeSlot) {
+        Player owner = ownerSession == null ? null : ownerSession.player();
+        if (owner == null || owner.companion == null || owner.trade == null || !owner.trade.companionTrade) {
+            return false;
+        }
+        Player snap = owner.companion.snapshot();
+        if (snap == null || snap.trade == null || tradeSlot < 0 || tradeSlot >= TRADE_SLOTS) {
+            return false;
+        }
+        snap.trade.slots[tradeSlot] = null;
+        snap.trade.accepted = false;
+        owner.trade.accepted = false;
+        sendUpdateTrade(ownerSession, snap.trade, true);
+        return true;
+    }
+
+    public static void acceptTrade(WorldSession s, World world, WowBuffer in) {
         if (in.remaining() >= 4) {
             in.getU32();
         }
         Player p = s.player();
-        if (p.trade == null || p.trade.partner == null) {
+        if (p.trade == null || p.trade.partner == null || p.trade.partner.trade == null) {
             return;
         }
         Player o = p.trade.partner;
         p.trade.accepted = true;
+        if (p.trade.companionTrade && o.session == null) {
+            o.trade.accepted = true;
+        }
         if (!o.trade.accepted) {
             tradeStatus(o.session, TRADE_ACCEPT, 0, 0);
             return;
         }
-        if (p.distance2d(o) > TRADE_DISTANCE) {
+        Entity distanceTo = o;
+        if (p.trade.companionTrade && p.companion != null && p.companion.worldBody() != null) {
+            distanceTo = p.companion.worldBody();
+        }
+        if (p.distance2d(distanceTo) > TRADE_DISTANCE) {
             tradeStatus(s, TRADE_TOO_FAR, 0, 0);
             tradeStatus(o.session, TRADE_TOO_FAR, 0, 0);
             clearTrade(p);
@@ -768,6 +884,9 @@ public final class SocialHandler {
         if (!swapTraded(p, o)) {
             return;
         }
+        if (p.trade != null && p.trade.companionTrade && world != null && world.characters != null) {
+            world.characters.save(o);
+        }
         tradeStatus(s, TRADE_COMPLETE, 0, 0);
         tradeStatus(o.session, TRADE_COMPLETE, 0, 0);
         clearTrade(p);
@@ -775,17 +894,25 @@ public final class SocialHandler {
     }
 
     public static void cancelTrade(WorldSession s) {
-        Player p = s.player();
-        if (p.trade == null) {
+        Player p = s == null ? null : s.player();
+        if (p == null || p.trade == null) {
             return;
         }
         Player o = p.trade.partner;
         tradeStatus(s, TRADE_CANCELED, 0, 0);
-        if (o != null && o.session != null) {
+        if (o != null) {
             tradeStatus(o.session, TRADE_CANCELED, 0, 0);
             clearTrade(o);
         }
         clearTrade(p);
+    }
+
+    /** Cancel an open companion trade when the companion is dismissed. */
+    public static void cancelCompanionTrade(Player owner) {
+        if (owner == null || owner.trade == null || !owner.trade.companionTrade) {
+            return;
+        }
+        cancelTrade(owner.session);
     }
 
     public static void sendMail(WorldSession s, World world, WowBuffer in) {
@@ -1217,6 +1344,9 @@ public final class SocialHandler {
     }
 
     private static void sendUpdateTrade(WorldSession to, Player.TradeData view, boolean traderView) {
+        if (to == null || view == null) {
+            return;
+        }
         WowBuffer b = new WowBuffer(32 + TRADE_SLOTS * (1 + 18 * 4));
         b.putU8(traderView ? 1 : 0);
         b.putU32(0);
@@ -1226,11 +1356,35 @@ public final class SocialHandler {
         b.putU32(0);
         for (int i = 0; i < TRADE_SLOTS; i++) {
             b.putU8(i);
+            putTradeSlotPayload(b, view.slots[i]);
+        }
+        to.send(Opcodes.SMSG_TRADE_STATUS_EXTENDED, b.array());
+    }
+
+    /** trade.md filled slot: 18 × u32 (itemId…durability). */
+    private static void putTradeSlotPayload(WowBuffer b, Item it) {
+        if (it == null) {
             for (int j = 0; j < 18; j++) {
                 b.putU32(0);
             }
+            return;
         }
-        to.send(Opcodes.SMSG_TRADE_STATUS_EXTENDED, b.array());
+        b.putU32(it.entry);
+        b.putU32(it.displayId);
+        b.putU32(it.count);
+        b.putU32(0);
+        b.putU64(0);
+        b.putU32(0);
+        b.putU32(0);
+        b.putU32(0);
+        b.putU32(0);
+        b.putU64(0);
+        b.putU32(0);
+        b.putU32(0);
+        b.putU32(0);
+        b.putU32(0);
+        b.putU32(it.durability);
+        b.putU32(it.durability);
     }
 
     private static void sendCoinage(Player p) {
@@ -1250,6 +1404,9 @@ public final class SocialHandler {
     }
 
     private static void tradeStatus(WorldSession s, int status, long guid, int extra) {
+        if (s == null) {
+            return;
+        }
         WowBuffer b = new WowBuffer(16);
         b.putU32(status);
         if (status == TRADE_BEGIN) {

@@ -116,6 +116,10 @@ local function sendAutocast(slot)
     send("Autocast;" .. slot)
 end
 
+local function sendTrade()
+    send("Trade")
+end
+
 local function buttonTooltip(button)
     local slot = button.slot
     local data = slots[slot]
@@ -202,7 +206,7 @@ local function ensureBar()
     end
     bar = CreateFrame("Frame", ADDON .. "Frame", UIParent)
     bar:SetWidth(307)
-    bar:SetHeight(91)
+    bar:SetHeight(112)
     bar:SetFrameStrata("HIGH")
     bar:SetFrameLevel(20)
     bar:SetClampedToScreen(true)
@@ -218,6 +222,15 @@ local function ensureBar()
     nameText = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     nameText:SetPoint("TOP", bar, "TOP", 0, -7)
     nameText:SetText("Companion")
+
+    local tradeButton = CreateFrame("Button", ADDON .. "Trade", bar, "UIPanelButtonTemplate")
+    tradeButton:SetWidth(64)
+    tradeButton:SetHeight(18)
+    tradeButton:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -6, -4)
+    tradeButton:SetText("Trade")
+    tradeButton:SetScript("OnClick", function()
+        sendTrade()
+    end)
 
     bar:SetScript("OnDragStart", function()
         if not (InCombatLockdown and InCombatLockdown()) then
