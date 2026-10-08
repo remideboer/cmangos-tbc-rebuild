@@ -1683,7 +1683,7 @@ public final class SpellEngine {
             // One SpellAuraHolder per spell id (CMaNGOS). Extra APPLY_AURA effects share it —
             // a second holder would get auraDurationMs's 30s fallback and expire the whole buff.
             addOrRefreshAuraHolder(target, caster, sp, nowMs);
-            auras.apply(target, sp);
+            auras.apply(caster, target, sp);
             if (affectsVisibility(sp)) {
                 wiring.visibilityUpdater().accept(target);
             }
@@ -1695,7 +1695,7 @@ public final class SpellEngine {
             }
             // EffectApplyAreaAura → CreateAura (holder + ApplyModifier); party radius later.
             addOrRefreshAuraHolder(target, caster, sp, nowMs);
-            auras.apply(target, sp);
+            auras.apply(caster, target, sp);
             if (affectsVisibility(sp)) {
                 wiring.visibilityUpdater().accept(target);
             }

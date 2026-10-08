@@ -13,6 +13,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * spell-algorithms.md "Auras 0–261".
  */
 public final class AuraEngine {
+    public static final int SPELL_AURA_BIND_SIGHT = 1;
     public static final int SPELL_AURA_MOD_ATTACKSPEED = 9;
     public static final int SPELL_AURA_MOD_STUN = 12;
     public static final int SPELL_AURA_MOD_DECREASE_ARMOR = 15;
@@ -98,6 +99,7 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
+            SPELL_AURA_BIND_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
             SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_ARMOR,
             SPELL_AURA_MOD_RESISTANCE, SPELL_AURA_MOD_BASE_RESISTANCE, SPELL_AURA_MOD_RESISTANCE_PCT,
@@ -135,8 +137,18 @@ public final class AuraEngine {
 
     /** Apply the modifier named by {@code sp.aura} to {@code target}. Unknown auras mutate nothing. */
     public void apply(Unit target, SpellEngine.SpellInfo sp) {
+        apply(null, target, sp);
+    }
+
+    /**
+     * Apply with caster (CMaNGOS GetCaster). BIND_SIGHT mutates the player caster's camera.
+     */
+    public void apply(Unit caster, Unit target, SpellEngine.SpellInfo sp) {
         if (target == null || sp == null) {
             return;
+        }
+        if (sp.aura() == SPELL_AURA_BIND_SIGHT) {
+            bindSight(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -357,8 +369,16 @@ public final class AuraEngine {
 
     /** Reverse {@link #apply} for auras that mutate stats (CMaNGOS Aura::ApplyModifier(false)). */
     public void unapply(Unit target, SpellEngine.SpellInfo sp) {
+        unapply(null, target, sp);
+    }
+
+    /** Unapply with caster (BIND_SIGHT resets the player caster camera). */
+    public void unapply(Unit caster, Unit target, SpellEngine.SpellInfo sp) {
         if (target == null || sp == null) {
             return;
+        }
+        if (sp.aura() == SPELL_AURA_BIND_SIGHT) {
+            bindSight(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
@@ -977,6 +997,23 @@ public final class AuraEngine {
      * Aura 121 — CMaNGOS HandleAuraEmpathy → UNIT_DYNFLAG_SPECIALINFO
      * (player or CREATURE_TYPE_BEAST; type filter deferred until CreatureTemplate).
      */
+    /**
+     * Aura 1 — CMaNGOS HandleBindSight → player caster Camera::SetView(target) /
+     * ResetView (default update_far_sight_field writes PLAYER_FARSIGHT).
+     */
+    private static void bindSight(Unit caster, Unit target, boolean apply) {
+        if (!(caster instanceof Player player) || target == null) {
+            return;
+        }
+        if (apply) {
+            player.setFarSightGuid(target.guid);
+            player.setCameraViewGuid(target.guid);
+        } else {
+            player.setFarSightGuid(0);
+            player.setCameraViewGuid(0);
+        }
+    }
+
     private static void modEmpathy(Unit target, boolean apply) {
         int dyn = target.getInt(UpdateFields.UNIT_DYNAMIC_FLAGS);
         if (apply) {
