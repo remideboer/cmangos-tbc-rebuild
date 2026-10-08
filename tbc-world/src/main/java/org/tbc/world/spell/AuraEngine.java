@@ -15,6 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;
     public static final int SPELL_AURA_MOD_STEALTH_DETECT = 17;
+    public static final int SPELL_AURA_MOD_INVISIBILITY_DETECTION = 19;
     public static final int SPELL_AURA_FAR_SIGHT = 76;
     public static final int SPELL_AURA_MOD_ATTACKSPEED = 9;
     public static final int SPELL_AURA_MOD_STUN = 12;
@@ -101,7 +102,8 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
-            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_STEALTH_DETECT, SPELL_AURA_FAR_SIGHT,
+            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_STEALTH_DETECT, SPELL_AURA_MOD_INVISIBILITY_DETECTION,
+            SPELL_AURA_FAR_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
             SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_ARMOR,
             SPELL_AURA_MOD_RESISTANCE, SPELL_AURA_MOD_BASE_RESISTANCE, SPELL_AURA_MOD_RESISTANCE_PCT,
@@ -194,6 +196,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY_DETECTION) {
+            modInvisibilityDetect(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY) {
             modInvisibility(target, true);
@@ -514,6 +519,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY_DETECTION) {
+            modInvisibilityDetect(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY) {
             modInvisibility(target, false);
@@ -1405,6 +1413,19 @@ public final class AuraEngine {
             return;
         }
         target.addStealthDetectionStrength(sp.misc(), apply ? amount : -amount);
+    }
+
+    /**
+     * Aura 19 — CMaNGOS HandleInvisibilityDetect → SetInvisibilityDetectMask(misc, apply)
+     * + AddInvisibilityDetectValue(misc, ±amount).
+     */
+    private static void modInvisibilityDetect(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int index = sp.misc();
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        target.setInvisibilityDetectMask(index, apply);
+        if (amount != 0) {
+            target.addInvisibilityDetectValue(index, apply ? amount : -amount);
+        }
     }
 
     /**

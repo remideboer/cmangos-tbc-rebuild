@@ -100,8 +100,15 @@ public class Unit extends Entity {
     public static final int STEALTH_UNIT = 0;
     public static final int STEALTH_TRAP = 1;
     public static final int STEALTH_TYPE_MAX = 2;
+    /** ObjectVisibility.h InvisibilityType. */
+    public static final int INVISIBILITY_TRAP = 3;
+    public static final int INVISIBILITY_TYPE_MAX = 32;
     /** CMaNGOS VisibilityData::m_stealthDetectStrength[STEALTH_TYPE_MAX]. */
     private final int[] stealthDetectStrength = new int[STEALTH_TYPE_MAX];
+    /** CMaNGOS VisibilityData::m_detectInvisibilityMask. */
+    private int invisibilityDetectMask;
+    /** CMaNGOS VisibilityData::m_invisibilityDetectValues. */
+    private final int[] invisibilityDetectValues = new int[INVISIBILITY_TYPE_MAX];
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
      * Default VISIBILITY_ON.
@@ -272,6 +279,42 @@ public class Unit extends Entity {
         if (stealthDetectStrength[stealthType] < 0) {
             stealthDetectStrength[stealthType] = 0;
         }
+    }
+
+    /** CMaNGOS VisibilityData::GetInvisibilityDetectMask bit. */
+    public boolean hasInvisibilityDetectMask(int index) {
+        if (index < 0 || index >= INVISIBILITY_TYPE_MAX) {
+            return false;
+        }
+        return (invisibilityDetectMask & (1 << index)) != 0;
+    }
+
+    /** CMaNGOS VisibilityData::SetInvisibilityDetectMask. */
+    public void setInvisibilityDetectMask(int index, boolean apply) {
+        if (index < 0 || index >= INVISIBILITY_TYPE_MAX) {
+            return;
+        }
+        if (apply) {
+            invisibilityDetectMask |= (1 << index);
+        } else {
+            invisibilityDetectMask &= ~(1 << index);
+        }
+    }
+
+    /** CMaNGOS VisibilityData::GetInvisibilityDetectValue. */
+    public int invisibilityDetectValue(int index) {
+        if (index < 0 || index >= INVISIBILITY_TYPE_MAX) {
+            return 0;
+        }
+        return invisibilityDetectValues[index];
+    }
+
+    /** CMaNGOS VisibilityData::AddInvisibilityDetectValue. */
+    public void addInvisibilityDetectValue(int index, int delta) {
+        if (index < 0 || index >= INVISIBILITY_TYPE_MAX || delta == 0) {
+            return;
+        }
+        invisibilityDetectValues[index] += delta;
     }
 
     public boolean addStealthAura() {
