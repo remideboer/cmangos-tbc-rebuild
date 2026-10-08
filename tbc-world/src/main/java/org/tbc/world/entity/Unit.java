@@ -109,6 +109,8 @@ public class Unit extends Entity {
     private int invisibilityDetectMask;
     /** CMaNGOS VisibilityData::m_invisibilityDetectValues. */
     private final int[] invisibilityDetectValues = new int[INVISIBILITY_TYPE_MAX];
+    /** CMaNGOS Unit::m_threatModifier[MAX_SPELL_SCHOOL]; default 1.0. */
+    private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
      * Default VISIBILITY_ON.
@@ -315,6 +317,23 @@ public class Unit extends Entity {
             return;
         }
         invisibilityDetectValues[index] += delta;
+    }
+
+    /** CMaNGOS Unit::m_threatModifier[school]. */
+    public float threatModifier(int school) {
+        if (school < 0 || school >= threatModifier.length) {
+            return 1.0f;
+        }
+        return threatModifier[school];
+    }
+
+    /** CMaNGOS ApplyPercentModFloatVar on m_threatModifier[school]. */
+    public void applyThreatPercentMod(int school, float val, boolean apply) {
+        if (school < 0 || school >= threatModifier.length) {
+            return;
+        }
+        float v = val == -100.0f ? -99.99f : val;
+        threatModifier[school] *= apply ? (100.0f + v) / 100.0f : 100.0f / (100.0f + v);
     }
 
     public boolean addStealthAura() {

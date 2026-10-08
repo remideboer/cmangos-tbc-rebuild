@@ -14,6 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;
+    public static final int SPELL_AURA_MOD_THREAT = 10;
     public static final int SPELL_AURA_MOD_STEALTH_DETECT = 17;
     public static final int SPELL_AURA_MOD_INVISIBILITY_DETECTION = 19;
     public static final int SPELL_AURA_FAR_SIGHT = 76;
@@ -102,8 +103,8 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
-            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_STEALTH_DETECT, SPELL_AURA_MOD_INVISIBILITY_DETECTION,
-            SPELL_AURA_FAR_SIGHT,
+            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_THREAT, SPELL_AURA_MOD_STEALTH_DETECT,
+            SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
             SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_ARMOR,
             SPELL_AURA_MOD_RESISTANCE, SPELL_AURA_MOD_BASE_RESISTANCE, SPELL_AURA_MOD_RESISTANCE_PCT,
@@ -153,6 +154,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_BIND_SIGHT || sp.aura() == SPELL_AURA_FAR_SIGHT) {
             bindSight(caster, target, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_THREAT) {
+            modThreat(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -389,6 +393,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_BIND_SIGHT || sp.aura() == SPELL_AURA_FAR_SIGHT) {
             bindSight(caster, target, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_THREAT) {
+            modThreat(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
@@ -1013,6 +1020,26 @@ public final class AuraEngine {
      * Aura 121 — CMaNGOS HandleAuraEmpathy → UNIT_DYNFLAG_SPECIALINFO
      * (player or CREATURE_TYPE_BEAST; type filter deferred until CreatureTemplate).
      */
+    /**
+     * Aura 10 — CMaNGOS HandleModThreat → ApplyPercentModFloatVar(m_threatModifier[school])
+     * for each school bit in misc. Special-case spell amounts (Defiance / shrouds) later.
+     */
+    private static void modThreat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        for (int school = 0; school < MAX_SPELL_SCHOOL; school++) {
+            if ((mask & (1 << school)) != 0) {
+                target.applyThreatPercentMod(school, amount, apply);
+            }
+        }
+    }
+
     /**
      * Aura 1 / 76 — CMaNGOS HandleBindSight / HandleFarSight → player caster
      * Camera::SetView(target) / ResetView (writes PLAYER_FARSIGHT by default).
