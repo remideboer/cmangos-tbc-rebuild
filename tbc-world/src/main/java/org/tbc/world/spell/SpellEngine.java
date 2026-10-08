@@ -3405,9 +3405,14 @@ public final class SpellEngine {
             int before = target.health();
             target.setHealth(before - dmg);
             int dealt = before - target.health();
-            send.accept(Opcodes.SMSG_PERIODICAURALOG, encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt));
+            send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                    PeriodicAuraTicks.encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt));
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
             send.accept(hp.opcode(), hp.payload());
+            return;
+        }
+        if (sp.aura == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
+            PeriodicAuraTicks.tickPeriodicHeal(caster, target, sp, send);
             return;
         }
         if (sp.aura == AuraEngine.SPELL_AURA_MOD_REGEN) {
@@ -3437,20 +3442,6 @@ public final class SpellEngine {
             var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_POWER1));
             send.accept(pwr.opcode(), pwr.payload());
         }
-    }
-
-    byte[] encodePeriodicDamageLog(long target, long caster, SpellInfo sp, int damage) {
-        WowBuffer b = new WowBuffer(64);
-        b.putPackedGuid(target);
-        b.putPackedGuid(caster);
-        b.putU32(sp.id);
-        b.putU32(1);
-        b.putU32(SPELL_AURA_PERIODIC_DAMAGE);
-        b.putU32(damage);
-        b.putU32(sp.school);
-        b.putU32(0);
-        b.putU32(0);
-        return b.array();
     }
 
     /** Effect 45 — add honor points from damage (spell-algorithms.md). */
