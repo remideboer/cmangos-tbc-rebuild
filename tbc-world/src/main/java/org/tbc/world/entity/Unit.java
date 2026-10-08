@@ -96,6 +96,12 @@ public class Unit extends Entity {
     private int stealthAuraCount;
     /** Active SPELL_AURA_MOD_INVISIBILITY holders. */
     private int invisAuraCount;
+    /** ObjectVisibility.h StealthType — unit vs trap. */
+    public static final int STEALTH_UNIT = 0;
+    public static final int STEALTH_TRAP = 1;
+    public static final int STEALTH_TYPE_MAX = 2;
+    /** CMaNGOS VisibilityData::m_stealthDetectStrength[STEALTH_TYPE_MAX]. */
+    private final int[] stealthDetectStrength = new int[STEALTH_TYPE_MAX];
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
      * Default VISIBILITY_ON.
@@ -247,6 +253,25 @@ public class Unit extends Entity {
 
     public int stealthAuraCount() {
         return stealthAuraCount;
+    }
+
+    /** CMaNGOS VisibilityData::GetStealthDetectionStrength. */
+    public int stealthDetectionStrength(int stealthType) {
+        if (stealthType < 0 || stealthType >= STEALTH_TYPE_MAX) {
+            return 0;
+        }
+        return stealthDetectStrength[stealthType];
+    }
+
+    /** CMaNGOS VisibilityData::AddStealthDetectionStrength. */
+    public void addStealthDetectionStrength(int stealthType, int delta) {
+        if (stealthType < 0 || stealthType >= STEALTH_TYPE_MAX || delta == 0) {
+            return;
+        }
+        stealthDetectStrength[stealthType] += delta;
+        if (stealthDetectStrength[stealthType] < 0) {
+            stealthDetectStrength[stealthType] = 0;
+        }
     }
 
     public boolean addStealthAura() {
