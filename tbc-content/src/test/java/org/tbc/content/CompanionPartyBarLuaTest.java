@@ -85,6 +85,20 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("ADDON .. \"Trade\""));
     }
 
+    @Test
+    void companionPartyBarWhenIdleShouldExposeSummonMenuWithPortraitAndDismiss() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("SetText(\"Summon\")"));
+        assertTrue(lua.contains("SetText(\"Dismiss\")"));
+        assertTrue(lua.contains("send(\"Summon;\""));
+        assertTrue(lua.contains("send(\"Dismiss\")") || lua.contains("sendDismiss()"));
+        assertTrue(lua.contains("send(\"Roster\")") || lua.contains("requestRoster()"));
+        assertTrue(lua.contains("TemporaryPortrait-"));
+        assertTrue(lua.contains("handleRoster"));
+        assertTrue(lua.contains("ADDON .. \"Roster\""));
+    }
+
     private static Path addonLua() {
         Path lua = Path.of(System.getProperty("user.dir"))
                 .resolve("../content/addons/CompanionPartyBar/CompanionPartyBar.lua")

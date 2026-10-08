@@ -22,14 +22,48 @@ local COMMAND_ICONS = {
     [10] = "Interface\\Icons\\Ability_Seal",
 }
 
+-- Race ids → TemporaryPortrait file names (TBC CharacterFrame).
+local RACE_FILES = {
+    [1] = "Human",
+    [2] = "Orc",
+    [3] = "Dwarf",
+    [4] = "NightElf",
+    [5] = "Scourge",
+    [6] = "Tauren",
+    [7] = "Gnome",
+    [8] = "Troll",
+    [10] = "BloodElf",
+    [11] = "Draenei",
+}
+
+local CLASS_NAMES = {
+    [1] = "Warrior",
+    [2] = "Paladin",
+    [3] = "Hunter",
+    [4] = "Rogue",
+    [5] = "Priest",
+    [7] = "Shaman",
+    [8] = "Mage",
+    [9] = "Warlock",
+    [11] = "Druid",
+}
+
 local events = CreateFrame("Frame", ADDON .. "Events")
 local bar
 local nameText
+local summonButton
+local dismissButton
+local tradeButton
+local rosterFrame
 local buttons = {}
 local slots = {}
+local rosterRows = {}
+local rosterData = {}
 local active = false
 local stockUpdatePending = false
 local syncElapsed = 0
+-- Forward decl: toggleRoster / createButton call ensureBar before its definition.
+local ensureBar
 
 local function send(body)
     if not SendAddonMessage then
@@ -47,6 +81,27 @@ local function requestState()
     CompanionPartyBarDB.requestCount = (CompanionPartyBarDB.requestCount or 0) + 1
     CompanionPartyBarDB.lastRequest = "enable"
     send("enable")
+end
+
+local function requestRoster()
+    send("Roster")
+end
+
+local function sendTrade()
+    send("Trade")
+end
+
+local function sendDismiss()
+    send("Dismiss")
+    if rosterFrame then
+        rosterFrame:Hide()
+    end
+end
+
+local function portraitPath(race, gender)
+    local sex = (tonumber(gender) == 1) and "Female" or "Male"
+    local raceFile = RACE_FILES[tonumber(race) or 0] or "Human"
+    return "Interface\\CharacterFrame\\TemporaryPortrait-" .. sex .. "-" .. raceFile
 end
 
 local function applyStockPetBar()
@@ -114,10 +169,6 @@ end
 
 local function sendAutocast(slot)
     send("Autocast;" .. slot)
-end
-
-local function sendTrade()
-    send("Trade")
 end
 
 local function buttonTooltip(button)
@@ -200,13 +251,145 @@ local function createButton(slot)
     return button
 end
 
-local function ensureBar()
+local function hideRoster()
+    if rosterFrame then
+        rosterFrame:Hide()
+    end
+end
+
+local function refreshRosterRows()
+    if not rosterFrame then
+        return
+    end
+    local count = table.getn(rosterData)
+    for i = 1, table.getn(rosterRows) do
+        rosterRows[i]:Hide()
+    end
+    for i = 1, count do
+        local row = rosterRows[i]
+        if not row then
+            row = CreateFrame("Button", ADDON .. "RosterRow" .. i, rosterFrame)
+            row:SetWidth(168)
+            row:SetHeight(28)
+            row:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", 4, -4 - (i - 1) * 30)
+            row:SetFrameLevel(rosterFrame:GetFrameLevel() + 2)
+
+            local bg = row:CreateTexture(nil, "BACKGROUND")
+            bg:SetAllPoints(row)
+            bg:SetTexture(0.10, 0.10, 0.12)
+            bg:SetAlpha(0.95)
+            row.bg = bg
+
+            local portrait = row:CreateTexture(nil, "ARTWORK")
+            portrait:SetWidth(24)
+            portrait:SetHeight(24)
+            portrait:SetPoint("LEFT", row, "LEFT", 2, 0)
+            row.portrait = portrait
+
+            local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            label:SetPoint("LEFT", portrait, "RIGHT", 6, 0)
+            label:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+            label:SetJustifyH("LEFT")
+            label:SetTextColor(1, 1, 1)
+            row.label = label
+
+            local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+            highlight:SetAllPoints(row)
+            highlight:SetTexture(1, 1, 1)
+            highlight:SetAlpha(0.15)
+
+            row:SetScript("OnClick", function(self)
+                if self.charName then
+                    send("Summon;" .. self.charName)
+                    hideRoster()
+                end
+            end)
+            row:SetScript("OnEnter", function(self)
+                if not self.charName then
+                    return
+                end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(self.charName, 1, 1, 1)
+                local className = CLASS_NAMES[self.clazz or 0] or ("Class " .. tostring(self.clazz))
+                GameTooltip:AddLine("Level " .. tostring(self.level or "?") .. " " .. className, 0.7, 0.7, 0.7)
+                GameTooltip:Show()
+            end)
+            row:SetScript("OnLeave", function()
+                GameTooltip:Hide()
+            end)
+            rosterRows[i] = row
+        end
+        local entry = rosterData[i]
+        row.charName = entry.name
+        row.clazz = entry.clazz
+        row.level = entry.level
+        row.portrait:SetTexture(portraitPath(entry.race, entry.gender))
+        row.label:SetText(entry.name)
+        row:Show()
+    end
+    local height = math.max(36, 8 + count * 30)
+    rosterFrame:SetHeight(height)
+    if count == 0 then
+        rosterFrame:SetHeight(36)
+    end
+end
+
+local function toggleRoster()
+    ensureBar()
+    if not rosterFrame then
+        return
+    end
+    if rosterFrame:IsShown() then
+        hideRoster()
+        return
+    end
+    requestRoster()
+    refreshRosterRows()
+    rosterFrame:Show()
+end
+
+local function setChromeForState(isActive)
+    if summonButton then
+        summonButton:Show()
+    end
+    if dismissButton then
+        if isActive then
+            dismissButton:Show()
+        else
+            dismissButton:Hide()
+        end
+    end
+    if tradeButton then
+        if isActive then
+            tradeButton:Show()
+        else
+            tradeButton:Hide()
+        end
+    end
+    for slot = 1, 10 do
+        local button = buttons[slot]
+        if button then
+            if isActive then
+                button:Show()
+            else
+                button:Hide()
+            end
+        end
+    end
+    if isActive then
+        bar:SetHeight(112)
+    else
+        bar:SetHeight(28)
+    end
+end
+
+ensureBar = function()
     if bar then
         return
     end
     bar = CreateFrame("Frame", ADDON .. "Frame", UIParent)
-    bar:SetWidth(307)
-    bar:SetHeight(112)
+    bar:SetWidth(340)
+    bar:SetHeight(28)
     bar:SetFrameStrata("HIGH")
     bar:SetFrameLevel(20)
     bar:SetClampedToScreen(true)
@@ -220,17 +403,53 @@ local function ensureBar()
     background:SetAlpha(0.72)
 
     nameText = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    nameText:SetPoint("TOP", bar, "TOP", 0, -7)
+    nameText:SetPoint("TOPLEFT", bar, "TOPLEFT", 8, -7)
     nameText:SetText("Companion")
 
-    local tradeButton = CreateFrame("Button", ADDON .. "Trade", bar, "UIPanelButtonTemplate")
-    tradeButton:SetWidth(64)
+    summonButton = CreateFrame("Button", ADDON .. "Summon", bar, "UIPanelButtonTemplate")
+    summonButton:SetWidth(64)
+    summonButton:SetHeight(18)
+    summonButton:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -6, -4)
+    summonButton:SetText("Summon")
+    summonButton:SetScript("OnClick", function()
+        toggleRoster()
+    end)
+
+    dismissButton = CreateFrame("Button", ADDON .. "Dismiss", bar, "UIPanelButtonTemplate")
+    dismissButton:SetWidth(64)
+    dismissButton:SetHeight(18)
+    dismissButton:SetPoint("RIGHT", summonButton, "LEFT", -4, 0)
+    dismissButton:SetText("Dismiss")
+    dismissButton:SetScript("OnClick", function()
+        sendDismiss()
+    end)
+    dismissButton:Hide()
+
+    tradeButton = CreateFrame("Button", ADDON .. "Trade", bar, "UIPanelButtonTemplate")
+    tradeButton:SetWidth(56)
     tradeButton:SetHeight(18)
-    tradeButton:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -6, -4)
+    tradeButton:SetPoint("RIGHT", dismissButton, "LEFT", -4, 0)
     tradeButton:SetText("Trade")
     tradeButton:SetScript("OnClick", function()
         sendTrade()
     end)
+    tradeButton:Hide()
+
+    rosterFrame = CreateFrame("Frame", ADDON .. "Roster", bar)
+    rosterFrame:SetWidth(176)
+    rosterFrame:SetHeight(36)
+    rosterFrame:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -2)
+    rosterFrame:SetFrameStrata("HIGH")
+    rosterFrame:SetFrameLevel(bar:GetFrameLevel() + 5)
+    local rosterBg = rosterFrame:CreateTexture(nil, "BACKGROUND")
+    rosterBg:SetAllPoints(rosterFrame)
+    rosterBg:SetTexture(0, 0, 0)
+    rosterBg:SetAlpha(0.88)
+    local emptyLabel = rosterFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    emptyLabel:SetPoint("CENTER", rosterFrame, "CENTER", 0, 0)
+    emptyLabel:SetText("No alts available")
+    rosterFrame.emptyLabel = emptyLabel
+    rosterFrame:Hide()
 
     bar:SetScript("OnDragStart", function()
         if not (InCombatLockdown and InCombatLockdown()) then
@@ -249,6 +468,7 @@ local function ensureBar()
             local row = math.floor((slot - 1) / 5)
             button:SetPoint("TOPLEFT", bar, "TOPLEFT", 7 + column * 60, -21 - row * 34)
             buttons[slot] = button
+            button:Hide()
         end
     end)
     CompanionPartyBarDB.buttonsBuilt = table.getn(buttons)
@@ -259,6 +479,7 @@ local function ensureBar()
         DEFAULT_CHAT_FRAME:AddMessage("CompanionPartyBar button build failed: " .. tostring(err))
     end
     restorePosition()
+    setChromeForState(false)
     bar:Hide()
 end
 
@@ -304,9 +525,12 @@ end
 
 local function deactivate()
     active = false
-    if bar then
-        bar:Hide()
-    end
+    hideRoster()
+    ensureBar()
+    nameText:SetText("Companion")
+    setChromeForState(false)
+    bar:SetAlpha(1)
+    bar:Show()
     applyStockPetBar()
 end
 
@@ -322,6 +546,38 @@ local function splitState(message)
         table.insert(fields, string.sub(message, start, separator - 1))
         start = separator + 1
     end
+end
+
+local function handleRoster(message)
+    CompanionPartyBarDB.lastRoster = message
+    local fields = splitState(message)
+    if fields[1] ~= "Roster" then
+        return
+    end
+    local count = tonumber(fields[2]) or 0
+    rosterData = {}
+    for i = 1, count do
+        local row = fields[i + 2] or ""
+        local name, race, clazz, gender, level = string.match(row, "^([^,]+),(%d+),(%d+),(%d+),(%d+)$")
+        if name then
+            table.insert(rosterData, {
+                name = name,
+                race = tonumber(race),
+                clazz = tonumber(clazz),
+                gender = tonumber(gender),
+                level = tonumber(level),
+            })
+        end
+    end
+    ensureBar()
+    if rosterFrame and rosterFrame.emptyLabel then
+        if table.getn(rosterData) == 0 then
+            rosterFrame.emptyLabel:Show()
+        else
+            rosterFrame.emptyLabel:Hide()
+        end
+    end
+    refreshRosterRows()
 end
 
 local function handleState(message)
@@ -351,12 +607,23 @@ local function handleState(message)
     active = true
     syncElapsed = 0
     nameText:SetText(fields[3])
+    setChromeForState(true)
     for slot = 1, 10 do
         updateButton(slot)
     end
     bar:SetAlpha(1)
     bar:Show()
     applyStockPetBar()
+end
+
+local function handleAddonMessage(message)
+    if string.sub(message, 1, 6) == "State;" then
+        handleState(message)
+    elseif string.sub(message, 1, 7) == "Roster;" then
+        handleRoster(message)
+    else
+        handleState(message)
+    end
 end
 
 SLASH_COMPANIONPARTYBAR1 = "/cpb"
@@ -384,11 +651,12 @@ SlashCmdList.COMPANIONPARTYBAR = function(command)
             .. " buttons=" .. tostring(CompanionPartyBarDB.buttonsBuilt or 0)
             .. " buildError=" .. tostring(CompanionPartyBarDB.buildError or "none")
             .. " lastState=" .. tostring(CompanionPartyBarDB.lastState or "none")
+            .. " lastRoster=" .. tostring(CompanionPartyBarDB.lastRoster or "none")
         )
     else
         DEFAULT_CHAT_FRAME:AddMessage(
-            "CompanionPartyBar: drag to move; right-click a spell toggles autocast; "
-            .. "/cpb show forces visibility; /cpb status shows sync state."
+            "CompanionPartyBar: Summon opens the alt menu; Dismiss clears; "
+            .. "right-click a spell toggles autocast; /cpb show forces visibility."
         )
     end
 end
@@ -404,7 +672,7 @@ events:RegisterEvent("CHAT_MSG_ADDON")
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "CHAT_MSG_ADDON" then
         if arg1 == PREFIX then
-            handleState(arg2)
+            handleAddonMessage(arg2)
         end
         return
     end

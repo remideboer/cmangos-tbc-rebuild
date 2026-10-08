@@ -16,7 +16,9 @@ import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -24,6 +26,10 @@ import java.util.Map;
  * Pet packet handlers stay thin — domain lives here.
  */
 public final class CompanionService {
+    /** Compact roster row for CompanionPartyBar (name + portrait fields). */
+    public record SummonableAlt(String name, int race, int clazz, int gender, int level) {
+    }
+
     public static final String ERR_DISABLED = "Companions are disabled.";
     public static final String ERR_USAGE =
             "Usage: .companion summon <Name> | .companion dismiss | .companion trade";
@@ -101,6 +107,33 @@ public final class CompanionService {
         return msg == null || msg.isEmpty() ? ERR_TRADE : msg;
     }
 
+    /**
+     * Same-account alts the owner may summon (not self, not online, not dead/ghost).
+     * Empty when companions are disabled or owner is null.
+     */
+    public List<SummonableAlt> listSummonable(World world, Player owner) {
+        List<SummonableAlt> out = new ArrayList<>();
+        if (!CompanionConfig.get().enabled() || world == null || owner == null) {
+            return out;
+        }
+        for (Player listed : world.characters.enumAccount(owner.accountId, world.objectMgr)) {
+            if (listed == null || listed.name == null || listed.name.isBlank()) {
+                continue;
+            }
+            if (Guid.low(listed.guid) == Guid.low(owner.guid)) {
+                continue;
+            }
+            if (world.playerByName(listed.name) != null || listed.online) {
+                continue;
+            }
+            if (listed.ghost || !listed.alive()) {
+                continue;
+            }
+            out.add(new SummonableAlt(listed.name, listed.race, listed.clazz, listed.gender, listed.level));
+        }
+        return out;
+    }
+
     public String summon(World world, Player owner, String name) {
         if (!CompanionConfig.get().enabled()) {
             return ERR_DISABLED;
@@ -155,6 +188,7 @@ public final class CompanionService {
         revealBody(world, owner, body);
         sendBar(owner);
         CompanionPartyAddon.pushState(owner.session);
+        CompanionPartyAddon.pushRoster(owner.session, world);
         return OK_SUMMON;
     }
 
@@ -166,6 +200,7 @@ public final class CompanionService {
             return ERR_NONE;
         }
         saveAndClear(world, owner);
+        CompanionPartyAddon.pushRoster(owner.session, world);
         return OK_DISMISS;
     }
 

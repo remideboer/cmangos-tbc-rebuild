@@ -8,12 +8,15 @@ import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
+import java.util.List;
+
 /** LANG_ADDON bridge for the companion-only party-level control bar. */
 public final class CompanionPartyAddon {
     /** TBC SendAddonMessage limits wire prefixes to 16 characters. */
     public static final String PREFIX = "CompanionBar";
     public static final int LANG_ADDON = 0xFFFFFFFF;
     private static final int CHAT_MSG_WHISPER = 0x07;
+    private static final int CHAT_MSG_SYSTEM = 0x00;
 
     private CompanionPartyAddon() {
     }
@@ -30,6 +33,13 @@ public final class CompanionPartyAddon {
         if ("enable".equals(body)) {
             session.setCompanionPartyAddonEnabled(true);
             pushState(session);
+            pushRoster(session, world);
+        } else if ("Roster".equals(body)) {
+            pushRoster(session, world);
+        } else if (body.startsWith("Summon;")) {
+            summon(session, world, body);
+        } else if ("Dismiss".equals(body)) {
+            dismiss(session, world);
         } else if ("Trade".equals(body)) {
             tradeOpen(session, world);
         } else if (body.startsWith("TradeOffer;")) {
@@ -44,6 +54,38 @@ public final class CompanionPartyAddon {
             autocast(session, world, body);
         }
         return true;
+    }
+
+    private static void summon(WorldSession session, World world, String body) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length != 2 || fields[1].isBlank()) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        String result = world.companions.summon(world, owner, fields[1]);
+        system(session, result);
+        pushState(session);
+        pushRoster(session, world);
+    }
+
+    private static void dismiss(WorldSession session, World world) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        String result = world.companions.dismiss(world, owner);
+        system(session, result);
+        pushState(session);
+        pushRoster(session, world);
     }
 
     private static void tradeOpen(WorldSession session, World world) {
@@ -118,6 +160,27 @@ public final class CompanionPartyAddon {
         send(session, body.toString());
     }
 
+    /** Outbound roster: {@code Roster;n;name,race,class,gender,level;...}. */
+    public static void pushRoster(WorldSession session, World world) {
+        if (session == null || !session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        List<CompanionService.SummonableAlt> alts = world.companions.listSummonable(world, owner);
+        StringBuilder body = new StringBuilder("Roster;").append(alts.size());
+        for (CompanionService.SummonableAlt alt : alts) {
+            body.append(';').append(alt.name()).append(',')
+                    .append(alt.race()).append(',')
+                    .append(alt.clazz()).append(',')
+                    .append(alt.gender()).append(',')
+                    .append(alt.level());
+        }
+        send(session, body.toString());
+    }
+
     private static void action(WorldSession session, World world, String body) {
         Player owner = session.player();
         if (!session.companionPartyAddonEnabled()
@@ -187,6 +250,14 @@ public final class CompanionPartyAddon {
             return Long.parseUnsignedLong(value.substring(2), 16);
         }
         return Long.parseUnsignedLong(value);
+    }
+
+    private static void system(WorldSession session, String msg) {
+        if (session == null || msg == null || msg.isEmpty()) {
+            return;
+        }
+        session.send(Opcodes.SMSG_MESSAGECHAT,
+                WorldSession.chatPacket(CHAT_MSG_SYSTEM, 0, 0, 0, msg, 0));
     }
 
     private static void send(WorldSession session, String body) {
