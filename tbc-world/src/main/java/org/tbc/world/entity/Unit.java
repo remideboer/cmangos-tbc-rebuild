@@ -117,6 +117,8 @@ public class Unit extends Entity {
     private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
     /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
+    private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
@@ -457,6 +459,41 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN apply/unapply. */
+    public void applyDamageTakenPctMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            damageTakenPctMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < damageTakenPctMods.size(); i++) {
+            int[] m = damageTakenPctMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                damageTakenPctMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN).
+     * Product of (100+amount)/100 for matching school masks; 1.0 when none.
+     */
+    public float damageTakenPctMultiplier(int schoolMask) {
+        if (schoolMask == 0) {
+            return 1.0f;
+        }
+        float mult = 1.0f;
+        for (int[] m : damageTakenPctMods) {
+            if ((m[0] & schoolMask) != 0) {
+                mult *= (100.0f + m[1]) / 100.0f;
+            }
+        }
+        return mult;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */

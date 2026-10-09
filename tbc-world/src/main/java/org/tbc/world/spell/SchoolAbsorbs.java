@@ -41,11 +41,12 @@ public final class SchoolAbsorbs {
             return 0;
         }
         int mask = schoolMaskOrNormal(school);
-        int absorb = consume(victim, mask, damage);
+        int scaled = Math.max(0, Math.round(damage * victim.damageTakenPctMultiplier(mask)));
+        int absorb = consume(victim, mask, scaled);
         if (absorbed != null) {
             absorbed.accept(absorb);
         }
-        int afterAbsorb = Math.max(0, damage - absorb);
+        int afterAbsorb = Math.max(0, scaled - absorb);
         int dealt = victim.applySplitDamagePct(mask, afterAbsorb);
         victim.setHealth(victim.health() - dealt);
         return dealt;

@@ -117,6 +117,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_SPLIT_DAMAGE_PCT = 81;
     /** HandleChannelDeathItem — create EffectItemType for caster on death remove. */
     public static final int SPELL_AURA_CHANNEL_DEATH_ITEM = 86;
+    /** HandleNoImmediateEffect — GetTotalAuraMultiplierByMiscMask in DamageBonusTaken. */
+    public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN = 87;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -187,7 +189,8 @@ public final class AuraEngine {
             SPELL_AURA_REFLECT_SPELLS_SCHOOL, SPELL_AURA_MOD_LANGUAGE,
             SPELL_AURA_MECHANIC_IMMUNITY, SPELL_AURA_MOUNTED,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_SPLIT_DAMAGE_PCT,
-            SPELL_AURA_CHANNEL_DEATH_ITEM, SPELL_AURA_MOD_HEALING_DONE,
+            SPELL_AURA_CHANNEL_DEATH_ITEM, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
+            SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
             SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_INCREASE_SWIM_SPEED,
@@ -458,6 +461,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_CHANNEL_DEATH_ITEM) {
             modChannelDeathItem(caster, target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) {
+            modDamagePercentTaken(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -610,6 +616,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_CHANNEL_DEATH_ITEM) {
             modChannelDeathItem(caster, target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) {
+            modDamagePercentTaken(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1189,6 +1198,19 @@ public final class AuraEngine {
         } else {
             target.removeChannelDeathItem(sp.id(), itemId, count, caster);
         }
+    }
+
+    /** HandleNoImmediateEffect MOD_DAMAGE_PERCENT_TAKEN — mask+pct for DamageBonusTaken. */
+    private static void modDamagePercentTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyDamageTakenPctMod(mask, amount, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */
