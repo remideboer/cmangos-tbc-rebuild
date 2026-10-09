@@ -706,7 +706,8 @@ public final class Player extends Unit {
             if (regenerateHealth(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_HEALTH);
             }
-            if (regenerateRage(d)) {
+            // INTERRUPT_REGEN: skip OOC rage decay (Player::RegenerateAll).
+            if (!interruptRegen() && regenerateRage(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_POWER2);
             }
         }

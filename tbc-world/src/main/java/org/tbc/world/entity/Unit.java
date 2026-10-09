@@ -123,6 +123,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> healthRegenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DETECT_RANGE — GetTotalAuraModifier in GetAttackDistance. */
     private int detectRangeBonus;
+    /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
+    private int interruptRegenCount;
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
@@ -535,6 +537,22 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE). */
     public int detectRangeBonus() {
         return detectRangeBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_INTERRUPT_REGEN apply/unapply. */
+    public void applyInterruptRegen(boolean apply) {
+        if (apply) {
+            interruptRegenCount++;
+            return;
+        }
+        if (interruptRegenCount > 0) {
+            interruptRegenCount--;
+        }
+    }
+
+    /** CMaNGOS HasAuraType(SPELL_AURA_INTERRUPT_REGEN). */
+    public boolean interruptRegen() {
+        return interruptRegenCount > 0;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */
