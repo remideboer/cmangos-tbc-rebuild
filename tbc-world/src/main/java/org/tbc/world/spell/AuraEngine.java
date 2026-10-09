@@ -100,6 +100,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DAMAGE_DONE_CREATURE = 59;
     /** HandlePeriodicManaLeech — PeriodicTick drains power and gives to caster. */
     public static final int SPELL_AURA_PERIODIC_MANA_LEECH = 64;
+    /** HandlePeriodicHealthFunnel — PeriodicTick damages caster, heals aura target. */
+    public static final int SPELL_AURA_PERIODIC_HEALTH_FUNNEL = 62;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -167,6 +169,7 @@ public final class AuraEngine {
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
+            SPELL_AURA_PERIODIC_HEALTH_FUNNEL,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,

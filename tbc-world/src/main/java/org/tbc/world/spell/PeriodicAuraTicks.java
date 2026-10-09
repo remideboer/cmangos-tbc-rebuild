@@ -50,7 +50,40 @@ final class PeriodicAuraTicks {
             tickPeriodicManaLeech(caster, target, sp, send);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEALTH_FUNNEL) {
+            tickPeriodicHealthFunnel(caster, target, sp, send);
+            return true;
+        }
         return false;
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_HEALTH_FUNNEL — both alive; damage caster, heal aura target by dealt
+     * (roles reversed vs PERIODIC_LEECH).
+     */
+    static void tickPeriodicHealthFunnel(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                         BiConsumer<Integer, byte[]> send) {
+        if (!target.alive() || !caster.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        int beforeVictim = caster.health();
+        caster.setHealth(beforeVictim - amount);
+        int dealt = beforeVictim - caster.health();
+        if (dealt <= 0) {
+            return;
+        }
+        int beforeBenef = target.health();
+        target.setHealth(beforeBenef + dealt);
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicHealthFunnelLog(caster.guid, caster.guid, sp, dealt));
+        var casHp = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(casHp.opcode(), casHp.payload());
+        var tgtHp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(tgtHp.opcode(), tgtHp.payload());
     }
 
     /**
@@ -253,6 +286,21 @@ final class PeriodicAuraTicks {
         b.putU32(sp.id());
         b.putU32(1);
         b.putU32(AuraEngine.SPELL_AURA_PERIODIC_LEECH);
+        b.putU32(damage);
+        b.putU32(sp.school());
+        b.putU32(0);
+        b.putU32(0);
+        return b.array();
+    }
+
+    /** SMSG_PERIODICAURALOG for PERIODIC_HEALTH_FUNNEL — damage on caster (heal is separate). */
+    static byte[] encodePeriodicHealthFunnelLog(long victim, long caster, SpellEngine.SpellInfo sp, int damage) {
+        WowBuffer b = new WowBuffer(64);
+        b.putPackedGuid(victim);
+        b.putPackedGuid(caster);
+        b.putU32(sp.id());
+        b.putU32(1);
+        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_HEALTH_FUNNEL);
         b.putU32(damage);
         b.putU32(sp.school());
         b.putU32(0);
