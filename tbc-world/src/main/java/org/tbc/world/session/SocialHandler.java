@@ -666,7 +666,7 @@ public final class SocialHandler {
     }
 
     /**
-     * Open trade with the owner's summoned companion snapshot (auto-BEGIN / OPEN for owner).
+     * Open trade with the owner's summoned companion snapshot (BEGIN sourceGuid → OPEN).
      * @return null on success, else a short status for `.companion trade`
      */
     public static String openCompanionTrade(WorldSession s, World world) {
@@ -727,7 +727,10 @@ public final class SocialHandler {
         t.trade.partner = p;
         t.trade.companionTrade = companionTrade;
         if (companionTrade) {
+            // Invitee handshake: BEGIN with alt player GUID, then OPEN + empty partner EXTENDED.
+            tradeStatus(s, TRADE_BEGIN, p.companion.sourceGuid(), 0);
             tradeStatus(s, TRADE_OPEN, 0, 0);
+            sendUpdateTrade(s, t.trade, true);
         } else {
             tradeStatus(t.session, TRADE_BEGIN, p.guid, 0);
         }

@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * TP-COMP-010 / TP-COMP-011 — companion ↔ owner stock trade opcodes.
+ * TP-COMP-010 / TP-COMP-011 / TP-COMP-015 — companion ↔ owner stock trade opcodes.
  */
 class CompanionTradeTest {
     private static final World.Account ACC =
@@ -96,10 +96,35 @@ class CompanionTradeTest {
         WowBuffer init = new WowBuffer(8);
         init.putU64(owner.companion.worldBody().guid);
         sink.last.clear();
+        sink.tradeStatuses.clear();
         sink.session.handle(world, Opcodes.CMSG_INITIATE_TRADE, init.array());
 
-        assertEquals(SocialHandler.TRADE_OPEN, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertCompanionTradeOpened(sink, owner.companion.sourceGuid());
         assertTrue(owner.trade.companionTrade);
+    }
+
+    @Test
+    void tpComp015OpenTradeWhenCompanionShouldBeginWithSourceGuidThenOpen() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.setMoney(100);
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+
+        sink.last.clear();
+        sink.tradeStatuses.clear();
+        assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
+
+        assertCompanionTradeOpened(sink, owner.companion.sourceGuid());
+        assertTrue(owner.trade.companionTrade);
+        assertNotNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
+        assertEquals(1, sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED)[0] & 0xFF);
+
+        sink.last.clear();
+        acceptTrade(sink, world);
+        assertEquals(SocialHandler.TRADE_COMPLETE, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertNull(owner.trade);
     }
 
     @Test
@@ -120,8 +145,9 @@ class CompanionTradeTest {
 
         sendAddon(sink, world, "enable");
         sink.last.clear();
+        sink.tradeStatuses.clear();
         sendAddon(sink, world, "Trade");
-        assertEquals(SocialHandler.TRADE_OPEN, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertCompanionTradeOpened(sink, owner.companion.sourceGuid());
 
         sink.last.clear();
         sendAddon(sink, world, "TradeOffer;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
@@ -263,6 +289,17 @@ class CompanionTradeTest {
         sink.session.handle(world, Opcodes.CMSG_ACCEPT_TRADE, packet.array());
     }
 
+    /** TP-COMP-015: BEGIN(sourceGuid) then OPEN on the wire. */
+    private static void assertCompanionTradeOpened(Sink sink, long sourceGuid) {
+        assertTrue(sink.tradeStatuses.size() >= 2, "expected BEGIN then OPEN");
+        byte[] begin = sink.tradeStatuses.get(0);
+        assertEquals(SocialHandler.TRADE_BEGIN, u32le(begin, 0));
+        assertEquals(sourceGuid, u64le(begin, 4));
+        byte[] open = sink.tradeStatuses.get(1);
+        assertEquals(SocialHandler.TRADE_OPEN, u32le(open, 0));
+        assertEquals(SocialHandler.TRADE_OPEN, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+    }
+
     private static void sendAddon(Sink sink, World world, String body) {
         WowBuffer packet = new WowBuffer(96);
         packet.putU32(0x07);
@@ -290,15 +327,23 @@ class CompanionTradeTest {
         return (b[o] & 0xFF) | ((b[o + 1] & 0xFF) << 8) | ((b[o + 2] & 0xFF) << 16) | ((b[o + 3] & 0xFF) << 24);
     }
 
+    private static long u64le(byte[] b, int o) {
+        return (u32le(b, o) & 0xFFFFFFFFL) | ((long) u32le(b, o + 4) << 32);
+    }
+
     private static final class Sink implements PacketSink {
         final List<Integer> ops = new ArrayList<>();
         final Map<Integer, byte[]> last = new HashMap<>();
+        final List<byte[]> tradeStatuses = new ArrayList<>();
         WorldSession session;
 
         @Override
         public void send(int opcode, byte[] payload) {
             ops.add(opcode);
             last.put(opcode, payload);
+            if (opcode == Opcodes.SMSG_TRADE_STATUS) {
+                tradeStatuses.add(payload);
+            }
         }
 
         @Override
