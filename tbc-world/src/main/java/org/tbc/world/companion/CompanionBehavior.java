@@ -139,8 +139,9 @@ public final class CompanionBehavior {
             return;
         }
 
-        // Hunter-pet style melee: close to melee range then white swings.
-        ensureChasing(body, prey, -1f);
+        // Hunter-pet style melee: stop inside the swing envelope (not on the meleeRange boundary).
+        float meleeStop = Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f);
+        ensureChasing(body, prey, meleeStop);
         advanceChase(world, owner, body, diff);
         if (!Combat.hasMeleeFacing(body, prey) && Combat.canReachWithMeleeAttack(body, prey)) {
             float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
@@ -155,6 +156,7 @@ public final class CompanionBehavior {
         markCombatTarget(body, prey);
         if (body.motion.type() != MotionMaster.CHASE || body.motion.target() != prey
                 || Math.abs(body.motion.chaseDistance() - distance) > 0.01f) {
+            body.chaseUnreachable = false;
             body.motion.moveChase(prey, distance);
         }
     }

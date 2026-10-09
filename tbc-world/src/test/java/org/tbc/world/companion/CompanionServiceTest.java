@@ -1195,6 +1195,53 @@ class CompanionServiceTest {
     }
 
     @Test
+    void behaviorWhenCasterCompanionOutOfManaShouldCloseIntoMeleeReachAndSwing() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.FIREBALL);
+        alt.actionButtons[0] = SpellEngine.FIREBALL;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        owner.companion.snapshot().setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
+        body.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
+        Creature mob = new Creature();
+        mob.guid = 0xF1300000000000A3L;
+        mob.applyTemplate(6, "Prey", 1, 7, 500, 1);
+        mob.applyCombatStats(5f, 5f, 2000, 1.5f);
+        mob.mapId = owner.mapId;
+        mob.x = body.x + 25f;
+        mob.y = body.y;
+        mob.z = body.z;
+        world.map(owner.mapId, owner.instanceId).creatures.put(mob.guid, mob);
+        owner.victim = mob.guid;
+
+        for (int i = 0; i < 80; i++) {
+            CompanionBehavior.tick(world, owner, 200);
+            if (sink.last.containsKey(Opcodes.SMSG_ATTACKERSTATEUPDATE)) {
+                break;
+            }
+        }
+
+        float reach = Combat.meleeRange(body, mob);
+        double distance = body.distance2d(mob);
+        assertTrue(distance < reach * 0.9f,
+                "OOM caster must park inside the swing envelope, not on the melee boundary, distance="
+                        + distance + " range=" + reach);
+        assertTrue(Combat.canReachWithMeleeAttack(body, mob),
+                "OOM caster must be able to hit, distance=" + distance + " range=" + reach);
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_ATTACKERSTATEUPDATE),
+                "OOM caster must white-swing once in reach");
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_START),
+                "OOM must not start Fireball");
+    }
+
+    @Test
     void tryAutoCastWhenManaTapOnPreyShouldDrainManaNotHealth() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
