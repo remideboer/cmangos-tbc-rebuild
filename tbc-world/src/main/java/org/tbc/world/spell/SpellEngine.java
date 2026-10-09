@@ -1329,6 +1329,7 @@ public final class SpellEngine {
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 send.accept(hp.opcode(), hp.payload());
             }
+            SpellTargetTriggers.proc(this, caster, target, sp);
             if (sp.effect == EFFECT_HEAL) {
                 int healed = target.health() - hpBefore;
                 int base = (sp.minDmg + sp.maxDmg) / 2;
@@ -3645,11 +3646,9 @@ public final class SpellEngine {
     static boolean hasPower(Player caster, SpellInfo sp) {
         return SpellPowerCost.hasPower(caster, sp);
     }
-
     static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         SpellPowerCost.takePower(caster, sp, send);
     }
-
     static int currentPower(Player caster, int powerType) {
         return SpellPowerCost.currentPower(caster, powerType);
     }

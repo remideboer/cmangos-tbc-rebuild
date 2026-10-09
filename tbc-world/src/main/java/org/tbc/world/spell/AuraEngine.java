@@ -141,6 +141,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_ADD_FLAT_MODIFIER = 107;
     /** HandleAddModifier → Player::AddSpellMod (percent). */
     public static final int SPELL_AURA_ADD_PCT_MODIFIER = 108;
+    /** HandleNoImmediateEffect — Spell::ProcSpellAuraTriggers on hit. */
+    public static final int SPELL_AURA_ADD_TARGET_TRIGGER = 109;
     /** HandleModPowerRegenPCT → UpdateManaRegen / energy / rage percent. */
     public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
@@ -219,6 +221,7 @@ public final class AuraEngine {
             SPELL_AURA_SPELL_MAGNET, SPELL_AURA_MANA_SHIELD,
             SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_TOTAL_THREAT,
             SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER,
+            SPELL_AURA_ADD_TARGET_TRIGGER,
             SPELL_AURA_MOD_POWER_REGEN_PERCENT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
