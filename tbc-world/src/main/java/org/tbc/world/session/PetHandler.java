@@ -295,6 +295,10 @@ public final class PetHandler {
             return;
         }
         long victim = pet.victim;
+        if (p.companion != null && p.companion.worldBody() != null) {
+            org.tbc.world.companion.CompanionBehavior.leaveCombat(world, p, p.companion.worldBody(), victim);
+            return;
+        }
         pet.victim = 0;
         s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(pet.guid, victim, false));
     }

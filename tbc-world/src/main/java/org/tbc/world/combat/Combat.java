@@ -370,9 +370,10 @@ public final class Combat {
         }
         long petGuid = p.pet != null ? p.pet.guid : 0L;
         for (Creature c : creatures) {
-            if (!c.inCombat || !c.alive()) {
+            if (!c.alive()) {
                 continue;
             }
+            // Victim/threat links keep combat even if IN_COMBAT was cleared early on the mob.
             if (c.victim == p.guid || c.threatManager.threatOf(p) > 0f) {
                 return true;
             }

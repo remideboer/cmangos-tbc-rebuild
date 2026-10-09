@@ -1411,31 +1411,23 @@ public final class World implements Runnable {
     private void dropPlayerCombatWithoutHostiles() {
         for (GameMap m : maps.values()) {
             for (Player p : m.players()) {
-                if (p == null || !p.inCombat) {
+                if (p == null) {
                     continue;
                 }
-                if (!combat.shouldLeaveCombat(p, m.nearbyCreatures(p, GameMap.VISIBILITY))) {
+                var nearby = m.nearbyCreatures(p, GameMap.VISIBILITY);
+                // Hold while companion tanks — leaveIfStillFighting only after shouldLeaveCombat.
+                if (p.duelOpponent != null || !combat.shouldLeaveCombat(p, nearby)) {
                     continue;
                 }
+                org.tbc.world.companion.CompanionBehavior.leaveIfStillFighting(this, p);
                 long victim = p.victim;
                 combat.stopAttack(p);
                 byte[] stop = victim != 0 ? combat.encodeAttackStop(p.guid, victim, !p.alive()) : null;
                 var flags = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_FLAGS));
-                if (p.session != null) {
-                    if (stop != null) {
-                        p.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
-                    }
-                    p.session.send(flags.opcode(), flags.payload());
+                if (stop != null) {
+                    Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, stop);
                 }
-                for (Player pl : m.nearbyPlayers(p, GameMap.VISIBILITY)) {
-                    if (pl.session == null) {
-                        continue;
-                    }
-                    if (stop != null) {
-                        pl.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
-                    }
-                    pl.session.send(flags.opcode(), flags.payload());
-                }
+                Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, flags.opcode(), flags.payload());
             }
         }
     }

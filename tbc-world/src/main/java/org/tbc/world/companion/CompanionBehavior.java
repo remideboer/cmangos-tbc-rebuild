@@ -78,10 +78,10 @@ public final class CompanionBehavior {
                 : owner.pet.commandState != PetHandlerBar.COMMAND_STAY
                         && owner.pet.reactState != PetHandlerBar.REACT_PASSIVE ? owner.victim : 0;
         if (target == 0) {
-            if (body.inCombat) {
-                leaveCombat(world, owner, body, body.victim);
-            } else {
-                clearCombatMotion(body);
+            boolean flagged = body.inCombat || body.victim != 0
+                    || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+            if (flagged) {
+                leaveCombat(world, owner, body, body.victim != 0 ? body.victim : 0);
             }
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body);
@@ -268,6 +268,25 @@ public final class CompanionBehavior {
         world.map(owner.mapId, owner.instanceId).reindex(body, ox, oy);
         broadcastMove(world, owner, body, spline);
         sendLeaveCombat(world, owner, body, preyGuid);
+    }
+
+    /** No hostiles left — clear stuck companion IN_COMBAT / victim for nearby viewers. */
+    public static void leaveIfStillFighting(World world, Player owner) {
+        if (owner == null || owner.companion == null) {
+            return;
+        }
+        Creature body = owner.companion.worldBody();
+        if (body == null || !body.alive()) {
+            return;
+        }
+        boolean fighting = body.inCombat || body.victim != 0
+                || (owner.pet != null && owner.pet.victim != 0)
+                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        if (!fighting) {
+            return;
+        }
+        long prey = body.victim != 0 ? body.victim : (owner.pet != null ? owner.pet.victim : 0);
+        leaveCombat(world, owner, body, prey);
     }
 
     /** Prey died or was dropped: stop melee anim on the 8606 client. */

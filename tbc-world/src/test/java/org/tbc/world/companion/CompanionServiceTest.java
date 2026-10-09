@@ -890,6 +890,204 @@ class CompanionServiceTest {
                 "companion UNIT_FIELD_TARGET / IN_COMBAT must go to the client");
     }
 
+    /**
+     * TP-COMP-012 — companion leave combat must broadcast OOC anim (ATTACKSTOP + flags) to nearby.
+     */
+    @Test
+    void leaveCombatWhenNearbyObserverShouldReceiveAttackStopAndClearedCombatFlag() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(body.inCombat);
+        assertEquals(Unit.UNIT_FLAG_IN_COMBAT,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+
+        observer.last.clear();
+        observer.ops.clear();
+        owner.victim = 0;
+        owner.pet.victim = 0;
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertFalse(body.inCombat);
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertTrue(observer.last.containsKey(Opcodes.SMSG_ATTACKSTOP),
+                "nearby clients need SMSG_ATTACKSTOP or companion combat anim sticks");
+        WowBuffer stop = new WowBuffer(observer.last.get(Opcodes.SMSG_ATTACKSTOP));
+        assertEquals(owner.pet.guid, stop.getPackedGuid());
+        assertEquals(mob.guid, stop.getPackedGuid());
+        assertTrue(observer.last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
+                        || observer.last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT),
+                "nearby must get companion TARGET/IN_COMBAT clear");
+    }
+
+    @Test
+    void petStopAttackWhenCompanionShouldLeaveCombatAndNotifyNearby() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(body.inCombat);
+        long preyGuid = owner.pet.victim;
+        assertEquals(mob.guid, preyGuid);
+
+        observer.last.clear();
+        WowBuffer stopPkt = new WowBuffer(8);
+        stopPkt.putU64(owner.pet.guid);
+        PetHandler.stopAttack(ownerSink.session, world, stopPkt);
+
+        assertEquals(0L, owner.pet.victim);
+        assertFalse(body.inCombat);
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertTrue(observer.last.containsKey(Opcodes.SMSG_ATTACKSTOP),
+                "PetHandler.stopAttack must not be owner-only");
+        WowBuffer stop = new WowBuffer(observer.last.get(Opcodes.SMSG_ATTACKSTOP));
+        assertEquals(owner.pet.guid, stop.getPackedGuid());
+        assertEquals(mob.guid, stop.getPackedGuid());
+    }
+
+    @Test
+    void onCreatureKilledWhenCompanionFightingShouldLeaveCombatForNearbyImmediately() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(body.inCombat);
+        assertEquals(mob.guid, owner.pet.victim);
+
+        observer.last.clear();
+        mob.setHealth(0);
+        world.combat.creatureDied(mob, owner, world.nowMs(), null);
+        world.onCreatureKilled(owner, mob);
+
+        assertFalse(body.inCombat, "kill path must leave companion without waiting for next PetAI tick");
+        assertEquals(0L, owner.pet.victim);
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertTrue(observer.last.containsKey(Opcodes.SMSG_ATTACKSTOP),
+                "nearby must get companion ATTACKSTOP on kill");
+    }
+
+    @Test
+    void tickWhenCombatFlagStuckWithoutInCombatShouldBroadcastLeaveToNearby() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        long preyGuid = mob.guid;
+
+        // Desync: flag still combat on the wire, body.inCombat already false (silent clear path).
+        body.inCombat = false;
+        body.victim = preyGuid;
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
+        owner.victim = 0;
+        owner.pet.victim = 0;
+
+        observer.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertTrue(observer.last.containsKey(Opcodes.SMSG_ATTACKSTOP)
+                        || observer.last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
+                        || observer.last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT),
+                "stuck IN_COMBAT must not clear silently — nearby needs OOC update");
+    }
+
+    @Test
+    void dropPlayerCombatWhenOwnerLeavesShouldBroadcastCompanionLeaveToNearby() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.inCombat);
+        assertTrue(body.inCombat);
+
+        // Owner should leave (no hostiles in nearby cells); companion still flagged from the fight.
+        owner.victim = 0;
+        owner.pet.victim = 0;
+        body.inCombat = false;
+        body.victim = 0;
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
+        mob.victim = 0;
+        mob.threatManager.reset();
+
+        observer.last.clear();
+        world.tick(50);
+
+        assertFalse(owner.inCombat, "owner HandleExitCombat");
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertTrue(observer.last.containsKey(Opcodes.SMSG_ATTACKSTOP)
+                        || observer.last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
+                        || observer.last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT),
+                "dropCombat must leave companion OOC for nearby, not only the owner");
+    }
+
     @Test
     void behaviorWhenCompanionNearDeathShouldFleeInsteadOfMelee() {
         World world = World.inMemory();

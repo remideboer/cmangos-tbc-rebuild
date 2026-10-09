@@ -225,6 +225,25 @@ public final class CompanionService {
             return;
         }
         world.objectMgr.fillCorpseLoot(c, tapper);
+        leaveCompanionCombatIfFighting(world, tapper, c.guid);
+    }
+
+    /** Owner/tapper kill — companion OOC anim to nearby without waiting for the next PetAI tick. */
+    static void leaveCompanionCombatIfFighting(World world, Player owner, long preyGuid) {
+        if (world == null || owner == null || owner.companion == null || preyGuid == 0) {
+            return;
+        }
+        Creature body = owner.companion.worldBody();
+        if (body == null) {
+            return;
+        }
+        boolean fighting = body.inCombat || body.victim == preyGuid
+                || (owner.pet != null && owner.pet.victim == preyGuid)
+                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        if (!fighting) {
+            return;
+        }
+        CompanionBehavior.leaveCombat(world, owner, body, preyGuid);
     }
 
     /** Companion / pet body reached 0 HP — stop pet commands; snapshot HP for logout persist. */

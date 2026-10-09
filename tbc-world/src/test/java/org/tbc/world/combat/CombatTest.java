@@ -587,8 +587,12 @@ class CombatTest {
         c.threatManager.add(p, 1f);
         assertTrue(combat.hasHostiles(p, java.util.List.of(c)));
         c.inCombat = false;
+        // Threat/victim links still count — IN_COMBAT may clear a tick before threat wipe.
+        assertTrue(combat.hasHostiles(p, java.util.List.of(c)));
+        c.threatManager.reset();
         assertFalse(combat.hasHostiles(p, java.util.List.of(c)));
         c.inCombat = true;
+        c.threatManager.add(p, 1f);
         c.setHealth(0);
         assertFalse(combat.hasHostiles(p, java.util.List.of(c)));
     }
