@@ -934,6 +934,109 @@ class CompanionServiceTest {
                 "nearby must get companion TARGET/IN_COMBAT clear");
     }
 
+    /**
+     * TP-COMP-013 — mid-cast leave must SendInterrupted so casting anim clears for nearby.
+     */
+    @Test
+    void leaveCombatWhenMidCastShouldSendSpellInterruptedToNearby() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.FIREBALL);
+        alt.actionButtons[0] = SpellEngine.FIREBALL;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        mob.x = body.x + 8f;
+        mob.y = body.y;
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.companion.isCasting(), "pending Fireball cast");
+        assertTrue(ownerSink.last.containsKey(Opcodes.SMSG_SPELL_START));
+
+        observer.last.clear();
+        ownerSink.last.clear();
+        owner.victim = 0;
+        owner.pet.victim = 0;
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertFalse(owner.companion.isCasting());
+        assertSpellInterrupted(observer, owner.pet.guid, SpellEngine.FIREBALL);
+        assertSpellInterrupted(ownerSink, owner.pet.guid, SpellEngine.FIREBALL);
+    }
+
+    @Test
+    void updatePendingCastWhenPreyDiesMidCastShouldSendSpellInterruptedToNearby() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.FIREBALL);
+        alt.actionButtons[0] = SpellEngine.FIREBALL;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+
+        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+                "Observer");
+        Player obs = observer.session.player();
+        float ox = obs.x;
+        float oy = obs.y;
+        obs.relocate(body.x, body.y, body.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(obs, ox, oy);
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        mob.x = body.x + 8f;
+        mob.y = body.y;
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.companion.isCasting());
+
+        observer.last.clear();
+        mob.setHealth(0);
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertFalse(owner.companion.isCasting());
+        assertSpellInterrupted(observer, owner.pet.guid, SpellEngine.FIREBALL);
+    }
+
+    private static void assertSpellInterrupted(Sink sink, long casterGuid, int spellId) {
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_FAILURE),
+                "casting anim needs SMSG_SPELL_FAILURE (SendInterrupted)");
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_FAILED_OTHER),
+                "casting anim needs SMSG_SPELL_FAILED_OTHER (SendInterrupted)");
+        WowBuffer fail = new WowBuffer(sink.last.get(Opcodes.SMSG_SPELL_FAILURE));
+        assertEquals(casterGuid, fail.getPackedGuid());
+        assertEquals(spellId, fail.getU32());
+        assertEquals(SpellEngine.SPELL_FAILED_INTERRUPTED, fail.getU8() & 0xFF);
+        WowBuffer other = new WowBuffer(sink.last.get(Opcodes.SMSG_SPELL_FAILED_OTHER));
+        assertEquals(casterGuid, other.getPackedGuid());
+        assertEquals(spellId, other.getU32());
+    }
+
     @Test
     void petStopAttackWhenCompanionShouldLeaveCombatAndNotifyNearby() {
         World world = World.inMemory();

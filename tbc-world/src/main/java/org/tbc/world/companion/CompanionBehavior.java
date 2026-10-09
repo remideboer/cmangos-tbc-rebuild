@@ -1,5 +1,6 @@
 package org.tbc.world.companion;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
@@ -240,7 +241,7 @@ public final class CompanionBehavior {
             owner.pet.victim = 0;
         }
         owner.companion.clearRequestedSpell();
-        cancelPendingCast(owner.companion);
+        interruptPendingCast(world, owner, body, prey);
         clearCombatMotion(body);
         body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_FLEEING);
@@ -296,7 +297,9 @@ public final class CompanionBehavior {
         }
         if (owner.companion != null) {
             owner.companion.fleeing = false;
-            cancelPendingCast(owner.companion);
+            Creature prey = preyGuid != 0
+                    ? world.map(owner.mapId, owner.instanceId).creatures.get(preyGuid) : null;
+            interruptPendingCast(world, owner, body, prey);
         }
         if (body != null) {
             body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
@@ -391,7 +394,7 @@ public final class CompanionBehavior {
         Companion companion = owner.companion;
         if (prey == null || !prey.alive() || prey.guid != companion.pendingTargetGuid()
                 || isFriendlyCompanionTarget(owner, body, prey)) {
-            cancelPendingCast(companion);
+            interruptPendingCast(world, owner, body, prey);
             return;
         }
         companion.advanceCast(diff);
@@ -454,6 +457,37 @@ public final class CompanionBehavior {
             leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
         }
+    }
+
+    /**
+     * Spell::SendInterrupted for companion mid-cast cancel — clears client casting anim.
+     * CMaNGOS: SMSG_SPELL_FAILURE + SMSG_SPELL_FAILED_OTHER to the set (no SMSG_CAST_RESULT for pets).
+     */
+    private static void interruptPendingCast(World world, Player owner, Creature body, Creature prey) {
+        Companion companion = owner != null ? owner.companion : null;
+        if (companion == null) {
+            return;
+        }
+        int spellId = companion.pendingSpellId();
+        if (spellId != 0 && world != null && owner.pet != null) {
+            WowBuffer failure = new WowBuffer(16);
+            failure.putPackedGuid(owner.pet.guid);
+            failure.putU32(spellId);
+            failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
+            WowBuffer other = new WowBuffer(16);
+            other.putPackedGuid(owner.pet.guid);
+            other.putU32(spellId);
+            byte[] failBytes = failure.array();
+            byte[] otherBytes = other.array();
+            for (Player pl : combatViewers(world, owner, body, prey).values()) {
+                if (pl.session == null) {
+                    continue;
+                }
+                pl.session.send(Opcodes.SMSG_SPELL_FAILURE, failBytes);
+                pl.session.send(Opcodes.SMSG_SPELL_FAILED_OTHER, otherBytes);
+            }
+        }
+        cancelPendingCast(companion);
     }
 
     private static void cancelPendingCast(Companion companion) {
