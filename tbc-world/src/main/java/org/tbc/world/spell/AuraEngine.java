@@ -137,6 +137,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS = 102;
     /** HandleAuraModTotalThreat → HostileRefManager::threatTemporaryFade. */
     public static final int SPELL_AURA_MOD_TOTAL_THREAT = 103;
+    /** HandleModPowerRegenPCT → UpdateManaRegen / energy / rage percent. */
+    public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -212,6 +214,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_DETECT_RANGE, SPELL_AURA_INTERRUPT_REGEN,
             SPELL_AURA_SPELL_MAGNET, SPELL_AURA_MANA_SHIELD,
             SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_TOTAL_THREAT,
+            SPELL_AURA_MOD_POWER_REGEN_PERCENT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -258,6 +261,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_POWER_REGEN_PERCENT) {
+            modPowerRegenPercent(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -578,6 +584,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_POWER_REGEN_PERCENT) {
+            modPowerRegenPercent(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
@@ -1639,6 +1648,18 @@ public final class AuraEngine {
             return;
         }
         player.threatTemporaryFadeAll(amount, apply);
+    }
+
+    /** HandleModPowerRegenPCT — misc = Powers; amount is percent points. */
+    private static void modPowerRegenPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player) || !target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyPowerRegenPctMod(sp.misc(), amount, apply);
     }
 
     /**

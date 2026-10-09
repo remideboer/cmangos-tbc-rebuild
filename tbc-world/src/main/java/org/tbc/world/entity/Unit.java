@@ -131,6 +131,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
     private final java.util.ArrayList<int[]> meleeApVersusMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_POWER_REGEN_PERCENT — [powerType, amount] product (100+amount)/100. */
+    private final java.util.ArrayList<int[]> powerRegenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
     private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS). */
@@ -697,6 +699,37 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_POWER_REGEN_PERCENT apply/unapply (misc = Powers). */
+    public void applyPowerRegenPctMod(int powerType, int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            powerRegenPctMods.add(new int[]{powerType, amount});
+            return;
+        }
+        for (int i = 0; i < powerRegenPctMods.size(); i++) {
+            int[] m = powerRegenPctMods.get(i);
+            if (m[0] == powerType && m[1] == amount) {
+                powerRegenPctMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_POWER_REGEN_PERCENT, power).
+     */
+    public float powerRegenPctMultiplier(int powerType) {
+        float mult = 1.0f;
+        for (int[] m : powerRegenPctMods) {
+            if (m[0] == powerType) {
+                mult *= (100.0f + m[1]) / 100.0f;
+            }
+        }
+        return mult;
     }
 
     /** CMaNGOS SPELL_AURA_REFLECT_SPELLS apply/unapply — feed {@link #reflectChance()}. */

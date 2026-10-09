@@ -737,14 +737,18 @@ public final class Player extends Unit {
         return changed.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    /** Player::Regenerate(POWER_ENERGY): uint32(diff / 100) * Rate.Power.Energy 1.0, in and out of combat. */
+    /** Player::Regenerate(POWER_ENERGY): uint32(diff / 100) * Rate × MOD_POWER_REGEN_PERCENT. */
     private boolean regenerateEnergy(int diff) {
         int cur = getInt(UpdateFields.UNIT_FIELD_POWER4);
         int max = getInt(UpdateFields.UNIT_FIELD_MAXPOWER4);
         if (cur >= max) {
             return false;
         }
-        setInt(UpdateFields.UNIT_FIELD_POWER4, Math.min(max, cur + diff / 100));
+        int gain = (int) ((diff / 100) * powerRegenPctMultiplier(3));
+        if (gain == 0) {
+            return false;
+        }
+        setInt(UpdateFields.UNIT_FIELD_POWER4, Math.min(max, cur + gain));
         return true;
     }
 
@@ -780,6 +784,8 @@ public final class Player extends Unit {
         }
         boolean interrupted = lastManaUseTimerMs > 0 || inCombat;
         float rate = interrupted ? manaRegenInterruptPerSecond : manaRegenPerSecond;
+        // UpdateManaRegen: spirit base × MOD_POWER_REGEN_PERCENT (POWER_MANA).
+        rate *= powerRegenPctMultiplier(0);
         int gain = (int) (rate * (diff / 1000));
         if (gain == 0) {
             return false;
@@ -794,8 +800,8 @@ public final class Player extends Unit {
         if (cur == 0) {
             return false;
         }
-        int loss = (int) ((diff / 200) * 2.5f);
-        setRage(Math.max(0, cur - loss));
+        float loss = (diff / 200) * 2.5f * powerRegenPctMultiplier(1);
+        setRage(Math.max(0, cur - (int) loss));
         return true;
     }
 
