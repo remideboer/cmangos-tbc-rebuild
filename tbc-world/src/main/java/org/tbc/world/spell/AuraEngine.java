@@ -73,6 +73,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DAMAGE_DONE = 13;
     public static final int SPELL_AURA_MOD_DAMAGE_TAKEN = 14;
     public static final int SPELL_AURA_DAMAGE_SHIELD = 15;
+    /** HandleNoImmediateEffect — GetReflectChance in Unit::SpellHitResult. */
+    public static final int SPELL_AURA_REFLECT_SPELLS = 28;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -135,7 +137,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_BLOCK_PERCENT, SPELL_AURA_MOD_HIT_CHANCE, SPELL_AURA_MOD_SPELL_HIT_CHANCE,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_STALKED,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, SPELL_AURA_MOD_DAMAGE_DONE,
-            SPELL_AURA_MOD_DAMAGE_TAKEN, SPELL_AURA_DAMAGE_SHIELD,
+            SPELL_AURA_MOD_DAMAGE_TAKEN, SPELL_AURA_DAMAGE_SHIELD, SPELL_AURA_REFLECT_SPELLS,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -383,6 +385,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
+            modReflectSpells(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
@@ -487,6 +492,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
+            modReflectSpells(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
@@ -926,6 +934,18 @@ public final class AuraEngine {
         } else {
             target.removeDamageShield(sp.id(), amount, schoolMask);
         }
+    }
+
+    /** HandleNoImmediateEffect REFLECT_SPELLS — GetTotalAuraModifier for GetReflectChance. */
+    private static void modReflectSpells(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyReflectSpells(amount, apply);
     }
 
     /**

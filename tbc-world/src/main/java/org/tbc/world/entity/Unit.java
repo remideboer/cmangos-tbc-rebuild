@@ -115,6 +115,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
     private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS). */
+    private int reflectSpellsChance;
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -379,6 +381,19 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_REFLECT_SPELLS apply/unapply — feed {@link #reflectChance()}. */
+    public void applyReflectSpells(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        reflectSpellsChance += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS) portion of GetReflectChance. */
+    public int reflectChance() {
+        return reflectSpellsChance;
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
