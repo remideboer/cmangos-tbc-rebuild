@@ -115,6 +115,8 @@ public class Unit extends Entity {
     private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
     /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
+    private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
     private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS). */
@@ -395,6 +397,38 @@ public class Unit extends Entity {
         int sum = 0;
         for (int[] m : damageTakenMods) {
             if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */
+    public void applyDamageDoneCreatureMod(int creatureTypeMask, int amount, boolean apply) {
+        if (creatureTypeMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            damageDoneCreatureMods.add(new int[]{creatureTypeMask, amount});
+            return;
+        }
+        for (int i = 0; i < damageDoneCreatureMods.size(); i++) {
+            int[] m = damageDoneCreatureMods.get(i);
+            if (m[0] == creatureTypeMask && m[1] == amount) {
+                damageDoneCreatureMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, mask). */
+    public int damageDoneCreatureBonus(int creatureTypeMask) {
+        if (creatureTypeMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : damageDoneCreatureMods) {
+            if ((m[0] & creatureTypeMask) != 0) {
                 sum += m[1];
             }
         }

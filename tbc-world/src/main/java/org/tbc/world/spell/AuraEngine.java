@@ -96,6 +96,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_LEECH = 53;
     /** HandleAuraTransform — SetDisplayId(amount); unapply RestoreDisplayId. */
     public static final int SPELL_AURA_TRANSFORM = 56;
+    /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscMask in DamageBonusDone. */
+    public static final int SPELL_AURA_MOD_DAMAGE_DONE_CREATURE = 59;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -162,6 +164,7 @@ public final class AuraEngine {
             SPELL_AURA_EFFECT_IMMUNITY, SPELL_AURA_STATE_IMMUNITY, SPELL_AURA_SCHOOL_IMMUNITY,
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
+            SPELL_AURA_MOD_DAMAGE_DONE_CREATURE,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -433,6 +436,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_TRANSFORM) {
             modTransform(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_DONE_CREATURE) {
+            modDamageDoneCreature(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
@@ -561,6 +567,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_TRANSFORM) {
             modTransform(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_DONE_CREATURE) {
+            modDamageDoneCreature(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
@@ -1098,6 +1107,19 @@ public final class AuraEngine {
     private static void modTransform(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         int displayId = (sp.minDmg() + sp.maxDmg()) / 2;
         target.applyTransform(displayId, apply);
+    }
+
+    /** HandleNoImmediateEffect MOD_DAMAGE_DONE_CREATURE — mask+amount for DamageBonusDone. */
+    private static void modDamageDoneCreature(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyDamageDoneCreatureMod(mask, amount, apply);
     }
 
     /**
