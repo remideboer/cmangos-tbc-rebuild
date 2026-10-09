@@ -117,6 +117,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS). */
     private int reflectSpellsChance;
+    /** CMaNGOS m_spellImmune[IMMUNITY_EFFECT] types (SpellEffects). */
+    private final java.util.ArrayList<Integer> effectImmunities = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -394,6 +396,23 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS) portion of GetReflectChance. */
     public int reflectChance() {
         return reflectSpellsChance;
+    }
+
+    /** CMaNGOS ApplySpellImmune(IMMUNITY_EFFECT, effect). */
+    public void applyEffectImmunity(int effect, boolean apply) {
+        if (effect == 0) {
+            return;
+        }
+        if (apply) {
+            effectImmunities.add(effect);
+            return;
+        }
+        effectImmunities.remove((Integer) effect);
+    }
+
+    /** CMaNGOS IsImmuneToSpellEffect — m_spellImmune[IMMUNITY_EFFECT] contains effect. */
+    public boolean isImmuneToEffect(int effect) {
+        return effect != 0 && effectImmunities.contains(effect);
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
