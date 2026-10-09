@@ -127,6 +127,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DETECT_RANGE = 91;
     /** HandleNoImmediateEffect — Player::RegenerateAll skips OOC rage decay. */
     public static final int SPELL_AURA_INTERRUPT_REGEN = 94;
+    /** HandleNoImmediateEffect — Unit::SelectMagnetTarget redirects magic to caster. */
+    public static final int SPELL_AURA_SPELL_MAGNET = 96;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -200,6 +202,7 @@ public final class AuraEngine {
             SPELL_AURA_CHANNEL_DEATH_ITEM, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
             SPELL_AURA_MOD_HEALTH_REGEN_PERCENT, SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
             SPELL_AURA_MOD_DETECT_RANGE, SPELL_AURA_INTERRUPT_REGEN,
+            SPELL_AURA_SPELL_MAGNET,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -483,6 +486,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_INTERRUPT_REGEN) {
             modInterruptRegen(target, true);
         }
+        if (sp.aura() == SPELL_AURA_SPELL_MAGNET) {
+            modSpellMagnet(caster, target, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -647,6 +653,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_INTERRUPT_REGEN) {
             modInterruptRegen(target, false);
+        }
+        if (sp.aura() == SPELL_AURA_SPELL_MAGNET) {
+            modSpellMagnet(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1271,6 +1280,17 @@ public final class AuraEngine {
             return;
         }
         target.applyInterruptRegen(apply);
+    }
+
+    /** HandleNoImmediateEffect SPELL_MAGNET — register aura caster as redirect target. */
+    private static void modSpellMagnet(Unit caster, Unit target, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        if (apply && caster == null) {
+            return;
+        }
+        target.applySpellMagnet(caster, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */

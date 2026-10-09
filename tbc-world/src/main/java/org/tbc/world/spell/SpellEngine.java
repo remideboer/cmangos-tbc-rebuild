@@ -1660,11 +1660,13 @@ public final class SpellEngine {
         }
         if (sp.effect == EFFECT_SCHOOL_DAMAGE || sp.effect == EFFECT_WEAPON_DAMAGE
                 || sp.effect == EFFECT_WEAPON_DAMAGE_NOSCHOOL) {
+            Unit victim = sp.effect == EFFECT_SCHOOL_DAMAGE && sp.school != 0
+                    ? SpellMagnets.redirectMagic(target) : target;
             int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
             if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
                 dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
             }
-            return SchoolAbsorbs.deal(target, sp.school, dmg, a -> lastAbsorb = a);
+            return SchoolAbsorbs.deal(victim, sp.school, dmg, a -> lastAbsorb = a);
         }
         if (sp.effect == EFFECT_HEAL) {
             int heal = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
@@ -3395,27 +3397,16 @@ public final class SpellEngine {
         return true;
     }
 
+    SpellWiring wiring() {
+        return wiring;
+    }
+
     /**
-     * Amplitude tick: PERIODIC_DAMAGE (DoT), MOD_REGEN (food), MOD_POWER_REGEN (drink).
-     * combat-log.md / CMaNGOS Aura::PeriodicTick. Eat/drink on the world pulse uses
+     * Amplitude tick: PERIODIC_DAMAGE / HoTs / food-drink. Eat/drink on the world pulse uses
      * {@link #accrueEatDrink} so a full call here is one completed period.
      */
     public void tickPeriodic(Unit caster, Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (caster == null || target == null || sp == null || send == null) {
-            return;
-        }
-        if (sp.aura == SPELL_AURA_PERIODIC_DAMAGE) {
-            int dmg = (sp.minDmg + sp.maxDmg) / 2;
-            if (caster instanceof Player cp) {
-                dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
-            }
-            int before = target.health();
-            target.setHealth(before - dmg);
-            int dealt = before - target.health();
-            send.accept(Opcodes.SMSG_PERIODICAURALOG,
-                    PeriodicAuraTicks.encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt));
-            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-            send.accept(hp.opcode(), hp.payload());
             return;
         }
         if (PeriodicAuraTicks.tickKnown(this, caster, target, sp, send)) {

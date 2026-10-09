@@ -22,6 +22,10 @@ final class PeriodicAuraTicks {
      */
     static boolean tickKnown(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                              BiConsumer<Integer, byte[]> send) {
+        if (sp.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE) {
+            tickPeriodicDamage(eng, caster, target, sp, send);
+            return true;
+        }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
             tickPeriodicHeal(caster, target, sp, send);
             return true;
@@ -59,6 +63,23 @@ final class PeriodicAuraTicks {
             return true;
         }
         return false;
+    }
+
+    /** SPELL_AURA_PERIODIC_DAMAGE — DoT tick; SMSG_PERIODICAURALOG. */
+    static void tickPeriodicDamage(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                   BiConsumer<Integer, byte[]> send) {
+        int dmg = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (caster instanceof Player cp) {
+            dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
+                    cp, dmg, sp, eng.wiring().objectMgr());
+        }
+        int before = target.health();
+        target.setHealth(before - dmg);
+        int dealt = before - target.health();
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt));
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(hp.opcode(), hp.payload());
     }
 
     /**

@@ -125,6 +125,8 @@ public class Unit extends Entity {
     private int detectRangeBonus;
     /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
     private int interruptRegenCount;
+    /** SPELL_AURA_SPELL_MAGNET — SelectMagnetTarget redirects magic to aura caster. */
+    private final java.util.ArrayList<Unit> spellMagnets = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
@@ -553,6 +555,41 @@ public class Unit extends Entity {
     /** CMaNGOS HasAuraType(SPELL_AURA_INTERRUPT_REGEN). */
     public boolean interruptRegen() {
         return interruptRegenCount > 0;
+    }
+
+    /** CMaNGOS SPELL_AURA_SPELL_MAGNET apply/unapply (magnet = aura caster). */
+    public void applySpellMagnet(Unit magnetCaster, boolean apply) {
+        if (apply) {
+            if (magnetCaster != null) {
+                spellMagnets.add(magnetCaster);
+            }
+            return;
+        }
+        if (magnetCaster != null) {
+            spellMagnets.remove(magnetCaster);
+            return;
+        }
+        if (!spellMagnets.isEmpty()) {
+            spellMagnets.remove(0);
+        }
+    }
+
+    /**
+     * CMaNGOS SelectMagnetTarget + UseMagnet — first alive magnet caster, consumed.
+     */
+    public Unit takeSpellMagnet() {
+        while (!spellMagnets.isEmpty()) {
+            Unit magnet = spellMagnets.remove(0);
+            if (magnet != null && magnet.alive()) {
+                return magnet;
+            }
+        }
+        return null;
+    }
+
+    /** Peek without consume — true when any magnet is registered. */
+    public boolean hasSpellMagnet() {
+        return !spellMagnets.isEmpty();
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */
