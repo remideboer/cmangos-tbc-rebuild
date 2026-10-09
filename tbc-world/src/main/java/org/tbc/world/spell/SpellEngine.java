@@ -771,6 +771,11 @@ public final class SpellEngine {
         return spells.get(id);
     }
 
+    /** EffectTriggerSpell id for {@code spellId}, or 0 when unset (PROC / PERIODIC_TRIGGER). */
+    int triggerSpellId(int spellId) {
+        return triggerSpells.getOrDefault(spellId, 0);
+    }
+
     private final Map<Integer, List<SpellInfo>> extraEffects = new HashMap<>();
     private final Map<Integer, Integer> procFlags = new HashMap<>();
     private final Map<Integer, Integer> triggerSpells = new HashMap<>();
@@ -3411,7 +3416,7 @@ public final class SpellEngine {
             send.accept(hp.opcode(), hp.payload());
             return;
         }
-        if (PeriodicAuraTicks.tickKnown(caster, target, sp, send)) {
+        if (PeriodicAuraTicks.tickKnown(this, caster, target, sp, send)) {
             return;
         }
         if (sp.aura == AuraEngine.SPELL_AURA_MOD_REGEN) {

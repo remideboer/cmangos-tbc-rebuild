@@ -19,7 +19,7 @@ final class PeriodicAuraTicks {
     /**
      * Dispatch amplitude ticks owned by this type. Returns true when {@code sp.aura} was handled.
      */
-    static boolean tickKnown(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static boolean tickKnown(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                              BiConsumer<Integer, byte[]> send) {
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
             tickPeriodicHeal(caster, target, sp, send);
@@ -33,11 +33,31 @@ final class PeriodicAuraTicks {
             tickObsModMana(caster, target, sp, send);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL) {
+            tickPeriodicTriggerSpell(eng, caster, target, sp);
+            return true;
+        }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE) {
             tickPeriodicEnergize(caster, target, sp, send);
             return true;
         }
         return false;
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_TRIGGER_SPELL — cast EffectTriggerSpell (triggerSpells map) as nested apply.
+     */
+    static void tickPeriodicTriggerSpell(SpellEngine eng, Unit caster, Unit target,
+                                         SpellEngine.SpellInfo sp) {
+        int triggerId = eng.triggerSpellId(sp.id());
+        if (triggerId == 0) {
+            return;
+        }
+        SpellEngine.SpellInfo nested = eng.info(triggerId);
+        if (nested == null) {
+            return;
+        }
+        eng.apply(caster, target, nested);
     }
 
     /**
