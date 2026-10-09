@@ -3411,16 +3411,7 @@ public final class SpellEngine {
             send.accept(hp.opcode(), hp.payload());
             return;
         }
-        if (sp.aura == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
-            PeriodicAuraTicks.tickPeriodicHeal(caster, target, sp, send);
-            return;
-        }
-        if (sp.aura == AuraEngine.SPELL_AURA_OBS_MOD_HEALTH) {
-            PeriodicAuraTicks.tickObsModHealth(caster, target, sp, send);
-            return;
-        }
-        if (sp.aura == AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE) {
-            PeriodicAuraTicks.tickPeriodicEnergize(caster, target, sp, send);
+        if (PeriodicAuraTicks.tickKnown(caster, target, sp, send)) {
             return;
         }
         if (sp.aura == AuraEngine.SPELL_AURA_MOD_REGEN) {

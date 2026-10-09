@@ -17,6 +17,30 @@ final class PeriodicAuraTicks {
     }
 
     /**
+     * Dispatch amplitude ticks owned by this type. Returns true when {@code sp.aura} was handled.
+     */
+    static boolean tickKnown(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                             BiConsumer<Integer, byte[]> send) {
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
+            tickPeriodicHeal(caster, target, sp, send);
+            return true;
+        }
+        if (sp.aura() == AuraEngine.SPELL_AURA_OBS_MOD_HEALTH) {
+            tickObsModHealth(caster, target, sp, send);
+            return true;
+        }
+        if (sp.aura() == AuraEngine.SPELL_AURA_OBS_MOD_MANA) {
+            tickObsModMana(caster, target, sp, send);
+            return true;
+        }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE) {
+            tickPeriodicEnergize(caster, target, sp, send);
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * SPELL_AURA_PERIODIC_HEAL — skip dead/full; ModifyHealth; SMSG_PERIODICAURALOG (amount only).
      */
     static void tickPeriodicHeal(Unit caster, Unit target, SpellEngine.SpellInfo sp,
@@ -101,19 +125,49 @@ final class PeriodicAuraTicks {
         int next = Math.min(max, cur + amount);
         target.setInt(field, next);
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
-                encodePeriodicEnergizeLog(target.guid, caster.guid, sp.id(), power, amount));
+                encodePeriodicEnergizeLog(target.guid, caster.guid, sp.id(),
+                        AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE, power, amount));
+        var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, field));
+        send.accept(pwr.opcode(), pwr.payload());
+    }
+
+    /**
+     * SPELL_AURA_OBS_MOD_MANA — skip dead / zero percent / max mana 0;
+     * mana += maxMana * percent / 100; SMSG_PERIODICAURALOG auraId 21 + powerType + amount.
+     */
+    static void tickObsModMana(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                               BiConsumer<Integer, byte[]> send) {
+        if (!target.alive()) {
+            return;
+        }
+        int percent = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (percent <= 0) {
+            return;
+        }
+        int max = target.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        if (max == 0) {
+            return;
+        }
+        int amount = max * percent / 100;
+        int field = UpdateFields.UNIT_FIELD_POWER1;
+        int cur = target.getInt(field);
+        target.setInt(field, Math.min(max, cur + amount));
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicEnergizeLog(target.guid, caster.guid, sp.id(),
+                        AuraEngine.SPELL_AURA_OBS_MOD_MANA, sp.misc(), amount));
         var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, field));
         send.accept(pwr.opcode(), pwr.payload());
     }
 
     /** SMSG_PERIODICAURALOG for PERIODIC_ENERGIZE / OBS_MOD_MANA — powerType then amount. */
-    static byte[] encodePeriodicEnergizeLog(long target, long caster, int spellId, int powerType, int amount) {
+    static byte[] encodePeriodicEnergizeLog(long target, long caster, int spellId, int auraId,
+                                            int powerType, int amount) {
         WowBuffer b = new WowBuffer(48);
         b.putPackedGuid(target);
         b.putPackedGuid(caster);
         b.putU32(spellId);
         b.putU32(1);
-        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE);
+        b.putU32(auraId);
         b.putU32(powerType);
         b.putU32(amount);
         return b.array();
