@@ -129,6 +129,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Unit> spellMagnets = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
+    private final java.util.ArrayList<int[]> meleeApVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
     private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS). */
@@ -658,6 +660,38 @@ public class Unit extends Entity {
         }
         int sum = 0;
         for (int[] m : damageDoneCreatureMods) {
+            if ((m[0] & creatureTypeMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS apply/unapply. */
+    public void applyMeleeAttackPowerVersusMod(int creatureTypeMask, int amount, boolean apply) {
+        if (creatureTypeMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            meleeApVersusMods.add(new int[]{creatureTypeMask, amount});
+            return;
+        }
+        for (int i = 0; i < meleeApVersusMods.size(); i++) {
+            int[] m = meleeApVersusMods.get(i);
+            if (m[0] == creatureTypeMask && m[1] == amount) {
+                meleeApVersusMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, mask). */
+    public int meleeAttackPowerVersusBonus(int creatureTypeMask) {
+        if (creatureTypeMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : meleeApVersusMods) {
             if ((m[0] & creatureTypeMask) != 0) {
                 sum += m[1];
             }
