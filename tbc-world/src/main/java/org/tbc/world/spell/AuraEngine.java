@@ -69,6 +69,7 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_STALKED = 68;
     public static final int SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71;
     public static final int SPELL_AURA_MOD_DAMAGE_DONE = 13;
+    public static final int SPELL_AURA_MOD_DAMAGE_TAKEN = 14;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -131,6 +132,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_BLOCK_PERCENT, SPELL_AURA_MOD_HIT_CHANCE, SPELL_AURA_MOD_SPELL_HIT_CHANCE,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_STALKED,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, SPELL_AURA_MOD_DAMAGE_DONE,
+            SPELL_AURA_MOD_DAMAGE_TAKEN,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -375,6 +377,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_DONE) {
             modDamageDone(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_TAKEN) {
+            modDamageTaken(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
@@ -476,6 +481,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_DONE) {
             modDamageDone(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_TAKEN) {
+            modDamageTaken(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
@@ -902,6 +910,19 @@ public final class AuraEngine {
         int delta = apply ? amount : -amount;
         target.setInt(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS,
                 target.getInt(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS) + delta);
+    }
+
+    /** HandleNoImmediateEffect MOD_DAMAGE_TAKEN — mask+amount for MeleeDamageBonusTaken. */
+    private static void modDamageTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyDamageTakenMod(mask, amount, apply);
     }
 
     /**

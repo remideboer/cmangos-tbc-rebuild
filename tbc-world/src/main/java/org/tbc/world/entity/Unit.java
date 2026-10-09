@@ -111,6 +111,8 @@ public class Unit extends Entity {
     private final int[] invisibilityDetectValues = new int[INVISIBILITY_TYPE_MAX];
     /** CMaNGOS Unit::m_threatModifier[MAX_SPELL_SCHOOL]; default 1.0. */
     private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
+    /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
+    private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
      * Default VISIBILITY_ON.
@@ -336,6 +338,41 @@ public class Unit extends Entity {
         }
         float v = val == -100.0f ? -99.99f : val;
         threatModifier[school] *= apply ? (100.0f + v) / 100.0f : 100.0f / (100.0f + v);
+    }
+
+    /**
+     * CMaNGOS SPELL_AURA_MOD_DAMAGE_TAKEN apply/unapply — store mask+amount for
+     * {@link #damageTakenBonus(int)}.
+     */
+    public void applyDamageTakenMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            damageTakenMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < damageTakenMods.size(); i++) {
+            int[] m = damageTakenMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                damageTakenMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_TAKEN, schoolMask). */
+    public int damageTakenBonus(int schoolMask) {
+        if (schoolMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : damageTakenMods) {
+            if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     public boolean addStealthAura() {
