@@ -77,6 +77,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_REFLECT_SPELLS = 28;
     /** HandleAuraModEffectImmunity → ApplySpellImmune(IMMUNITY_EFFECT, miscvalue). */
     public static final int SPELL_AURA_EFFECT_IMMUNITY = 37;
+    /** HandleAuraModStateImmunity → ApplySpellImmune(IMMUNITY_STATE, miscvalue). */
+    public static final int SPELL_AURA_STATE_IMMUNITY = 38;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -140,7 +142,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_STALKED,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, SPELL_AURA_MOD_DAMAGE_DONE,
             SPELL_AURA_MOD_DAMAGE_TAKEN, SPELL_AURA_DAMAGE_SHIELD, SPELL_AURA_REFLECT_SPELLS,
-            SPELL_AURA_EFFECT_IMMUNITY,
+            SPELL_AURA_EFFECT_IMMUNITY, SPELL_AURA_STATE_IMMUNITY,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -394,6 +396,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_STATE_IMMUNITY) {
+            modStateImmunity(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
@@ -504,6 +509,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_STATE_IMMUNITY) {
+            modStateImmunity(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
@@ -967,6 +975,18 @@ public final class AuraEngine {
             return;
         }
         target.applyEffectImmunity(effect, apply);
+    }
+
+    /** HandleAuraModStateImmunity — ApplySpellImmune(IMMUNITY_STATE, EffectMiscValue). */
+    private static void modStateImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int auraType = sp.misc();
+        if (auraType == 0) {
+            return;
+        }
+        target.applyStateImmunity(auraType, apply);
     }
 
     /**
