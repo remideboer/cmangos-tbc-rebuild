@@ -756,6 +756,90 @@ class CompanionServiceTest {
     }
 
     @Test
+    void companionMeleeAcrossSwingCooldownShouldStayInCombatWithoutAttackStop() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        body.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2000);
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(body.inCombat);
+        assertEquals(Unit.UNIT_FLAG_IN_COMBAT,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertEquals(mob.guid, owner.pet.victim);
+        assertTrue(owner.inCombat);
+        long victimLatch = owner.pet.victim;
+        sink.ops.clear();
+        sink.last.clear();
+
+        for (int i = 0; i < 90; i++) {
+            world.tick(50);
+            assertTrue(body.inCombat, "companion must stay in combat at tick " + i);
+            assertEquals(Unit.UNIT_FLAG_IN_COMBAT,
+                    body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT,
+                    "UNIT_FLAG_IN_COMBAT must stick at tick " + i);
+            assertEquals(victimLatch, owner.pet.victim, "pet.victim must stick at tick " + i);
+            assertTrue(owner.inCombat, "owner must stay in combat at tick " + i);
+            assertFalse(sink.ops.contains(Opcodes.SMSG_ATTACKSTOP),
+                    "no companion ATTACKSTOP mid-fight at tick " + i);
+        }
+        assertTrue(mob.alive());
+        assertTrue(mob.health() < 50_000, "at least two swings should land across the window");
+    }
+
+    @Test
+    void companionBehaviorWhenPreyEvadingShouldLeaveCombat() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Creature mob = spawnPrey(world, owner, body, 500);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(body.inCombat);
+        assertEquals(mob.guid, owner.pet.victim);
+
+        mob.evading = true;
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(0L, owner.pet.victim);
+        assertFalse(body.inCombat);
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_ATTACKSTOP));
+    }
+
+    @Test
+    void companionBehaviorWhenRetreatingShouldClearVictimAndLeaveCombat() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Creature mob = spawnPrey(world, owner, body, 500);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(body.inCombat);
+
+        owner.pet.retreating = true;
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertFalse(owner.pet.retreating);
+        assertEquals(0L, owner.pet.victim);
+        assertFalse(body.inCombat);
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+    }
+
+    @Test
     void creatureMeleeHitWhenOwnerDiesWithCompanionThreatShouldKeepFightingCompanion() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");

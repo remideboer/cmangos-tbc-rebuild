@@ -392,13 +392,23 @@ public final class Combat {
                 && !companionHoldsCombat(p);
     }
 
-    /** Companion body still fighting — owner must not HandleExitCombat yet. */
+    /**
+     * Companion still fighting — owner must not HandleExitCombat yet.
+     * Hold while the body is flagged in combat, or while {@code pet.victim} is still latched
+     * (covers one-tick clearCombatMotion races between swings).
+     */
     static boolean companionHoldsCombat(Player p) {
         if (p == null || p.companion == null) {
             return false;
         }
         Creature body = p.companion.worldBody();
-        return body != null && body.alive() && body.inCombat;
+        if (body == null || !body.alive()) {
+            return false;
+        }
+        if (body.inCombat) {
+            return true;
+        }
+        return p.pet != null && p.pet.victim != 0;
     }
 
     public MeleeTable.Result swing(Player p, Creature c, long nowMs) {

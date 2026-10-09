@@ -58,7 +58,8 @@ public final class CompanionBehavior {
             companion.castCooldownMs -= Math.max(0, diff);
         }
         if (owner.pet.retreating) {
-            clearCombatMotion(body);
+            long preyGuid = owner.pet.victim != 0 ? owner.pet.victim : body.victim;
+            leaveCombat(world, owner, body, preyGuid);
             followOwner(world, owner, body);
             owner.pet.retreating = false;
             return;
@@ -77,14 +78,18 @@ public final class CompanionBehavior {
                 : owner.pet.commandState != PetHandlerBar.COMMAND_STAY
                         && owner.pet.reactState != PetHandlerBar.REACT_PASSIVE ? owner.victim : 0;
         if (target == 0) {
-            clearCombatMotion(body);
+            if (body.inCombat) {
+                leaveCombat(world, owner, body, body.victim);
+            } else {
+                clearCombatMotion(body);
+            }
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body);
             }
             return;
         }
         Creature prey = world.map(owner.mapId, owner.instanceId).creatures.get(target);
-        if (prey == null || !prey.alive()) {
+        if (prey == null || !prey.alive() || prey.evading) {
             leaveCombat(world, owner, body, target);
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body);
@@ -94,13 +99,14 @@ public final class CompanionBehavior {
         if (isFriendlyCompanionTarget(owner, body, prey)) {
             owner.pet.victim = 0;
             companion.clearRequestedSpell();
-            clearCombatMotion(body);
+            leaveCombat(world, owner, body, prey.guid);
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body);
             }
             return;
         }
         owner.pet.victim = target;
+        enterCombatIfNeeded(world, owner, body, prey);
         markCombatTarget(body, prey);
         if (companion.isCasting()) {
             updatePendingCast(world, owner, body, prey, diff);
@@ -153,10 +159,49 @@ public final class CompanionBehavior {
         }
     }
 
+    /** First acquisition / retarget: ATTACKSTART once; later ticks only refresh flags. */
+    private static void enterCombatIfNeeded(World world, Player owner, Creature body, Creature prey) {
+        boolean alreadyFighting = body.inCombat && body.victim == prey.guid
+                && (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        markCombatTarget(body, prey);
+        if (alreadyFighting) {
+            return;
+        }
+        byte[] start = world.combat.encodeAttackStart(body.guid, prey.guid);
+        var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body,
+                UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
+                UpdateFields.UNIT_FIELD_FLAGS));
+        LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
+        if (owner.session != null) {
+            viewers.put(owner.guid, owner);
+        }
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        for (Player pl : map.nearbyPlayers(body, GameMap.VISIBILITY)) {
+            viewers.putIfAbsent(pl.guid, pl);
+        }
+        for (Player pl : viewers.values()) {
+            if (pl.session == null) {
+                continue;
+            }
+            pl.session.send(Opcodes.SMSG_ATTACKSTART, start);
+            pl.session.send(vis.opcode(), vis.payload());
+        }
+    }
+
     private static void markCombatTarget(Creature body, Creature prey) {
+        holdCombatFlags(body, prey);
+    }
+
+    /** Sticky IN_COMBAT + target after a swing / chase tick (no ATTACKSTART). */
+    public static void holdCombatFlags(Creature body, Creature prey) {
+        if (body == null || prey == null) {
+            return;
+        }
         body.inCombat = true;
         body.victim = prey.guid;
         body.setGuid(UpdateFields.UNIT_FIELD_TARGET, prey.guid);
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
     }
 
     private static void advanceChase(World world, Player owner, Creature body, int diff) {

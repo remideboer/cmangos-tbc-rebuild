@@ -632,8 +632,13 @@ class CombatTest {
         assertFalse(Combat.companionHoldsCombat(p), "dead companion body");
         body.setHealth(100);
         body.inCombat = false;
-        assertFalse(Combat.companionHoldsCombat(p));
+        assertFalse(Combat.companionHoldsCombat(p), "no victim latch");
         assertTrue(combat.shouldLeaveCombat(p, java.util.List.of()));
+        pet.victim = 0xF130000000000099L;
+        assertTrue(Combat.companionHoldsCombat(p), "pet.victim latch holds owner while body.inCombat briefly false");
+        assertFalse(combat.shouldLeaveCombat(p, java.util.List.of()));
+        p.pet = null;
+        assertFalse(Combat.companionHoldsCombat(p), "no pet latch without pet");
         assertFalse(Combat.companionHoldsCombat(null));
         p.companion = null;
         assertFalse(Combat.companionHoldsCombat(p));
