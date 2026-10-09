@@ -49,6 +49,51 @@ final class PeriodicAuraTicks {
         return b.array();
     }
 
+    /**
+     * SPELL_AURA_PERIODIC_ENERGIZE — skip dead / non-positive / bad Power / max 0;
+     * ModifyPower; SMSG_PERIODICAURALOG (powerType, amount).
+     */
+    static void tickPeriodicEnergize(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                     BiConsumer<Integer, byte[]> send) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        int power = sp.misc();
+        if (power < 0 || power >= AuraEngine.MAX_POWERS) {
+            return;
+        }
+        int maxField = UpdateFields.UNIT_FIELD_MAXPOWER1 + power;
+        int max = target.getInt(maxField);
+        if (max == 0) {
+            return;
+        }
+        int field = UpdateFields.UNIT_FIELD_POWER1 + power;
+        int cur = target.getInt(field);
+        int next = Math.min(max, cur + amount);
+        target.setInt(field, next);
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicEnergizeLog(target.guid, caster.guid, sp.id(), power, amount));
+        var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, field));
+        send.accept(pwr.opcode(), pwr.payload());
+    }
+
+    /** SMSG_PERIODICAURALOG for PERIODIC_ENERGIZE / OBS_MOD_MANA — powerType then amount. */
+    static byte[] encodePeriodicEnergizeLog(long target, long caster, int spellId, int powerType, int amount) {
+        WowBuffer b = new WowBuffer(48);
+        b.putPackedGuid(target);
+        b.putPackedGuid(caster);
+        b.putU32(spellId);
+        b.putU32(1);
+        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE);
+        b.putU32(powerType);
+        b.putU32(amount);
+        return b.array();
+    }
+
     static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);
