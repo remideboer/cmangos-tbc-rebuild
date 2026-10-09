@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -23,6 +24,7 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL = 23;
     public static final int SPELL_AURA_PERIODIC_ENERGIZE = 24;
     public static final int SPELL_AURA_MOD_THREAT = 10;
+    public static final int SPELL_AURA_MOD_TAUNT = 11;
     public static final int SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED = 32;
     public static final int SPELL_AURA_MOD_STEALTH_DETECT = 17;
     public static final int SPELL_AURA_MOD_INVISIBILITY_DETECTION = 19;
@@ -114,7 +116,7 @@ public final class AuraEngine {
     private static final Set<Integer> KNOWN_AURAS = Set.of(
             SPELL_AURA_BIND_SIGHT, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
             SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_PERIODIC_TRIGGER_SPELL, SPELL_AURA_PERIODIC_ENERGIZE,
-            SPELL_AURA_MOD_THREAT,
+            SPELL_AURA_MOD_THREAT, SPELL_AURA_MOD_TAUNT,
             SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, SPELL_AURA_MOD_STEALTH_DETECT,
             SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
@@ -169,6 +171,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_THREAT) {
             modThreat(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_TAUNT) {
+            modTaunt(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -411,6 +416,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_THREAT) {
             modThreat(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_TAUNT) {
+            modTaunt(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
@@ -1055,6 +1063,18 @@ public final class AuraEngine {
             if ((mask & (1 << school)) != 0) {
                 target.applyThreatPercentMod(school, amount, apply);
             }
+        }
+    }
+
+    /** HandleModTaunt — living creature threat list TauntUpdate. */
+    private static void modTaunt(Unit caster, Unit target, boolean apply) {
+        if (caster == null || !(target instanceof Creature c) || !c.alive()) {
+            return;
+        }
+        if (apply) {
+            c.addTauntCaster(caster.guid);
+        } else {
+            c.removeTauntCaster(caster.guid);
         }
     }
 

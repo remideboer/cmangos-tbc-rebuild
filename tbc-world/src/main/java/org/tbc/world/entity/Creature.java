@@ -68,6 +68,8 @@ public final class Creature extends Unit {
     public int meleeCooldownMs;
     public final MotionMaster motion = new MotionMaster();
     public final ThreatManager threatManager = new ThreatManager();
+    /** MOD_TAUNT caster guids oldest-first (CMaNGOS GetAurasByType order). */
+    private final java.util.ArrayList<Long> tauntCasters = new java.util.ArrayList<>();
     public boolean combatMovement = true;
     public int movementType;
     public float spawnDist;
@@ -164,5 +166,17 @@ public final class Creature extends Unit {
         if (movementType == MotionMaster.RANDOM && spawnDist > 0) {
             motion.moveRandom(spawnDist);
         }
+    }
+
+    /** CMaNGOS HandleModTaunt apply — record caster and TauntUpdate. */
+    public void addTauntCaster(long casterGuid) {
+        tauntCasters.add(casterGuid);
+        threatManager.tauntUpdate(java.util.List.copyOf(tauntCasters));
+    }
+
+    /** CMaNGOS HandleModTaunt unapply — drop one matching caster and TauntUpdate. */
+    public void removeTauntCaster(long casterGuid) {
+        tauntCasters.remove(Long.valueOf(casterGuid));
+        threatManager.tauntUpdate(java.util.List.copyOf(tauntCasters));
     }
 }

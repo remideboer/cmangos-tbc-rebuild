@@ -3,11 +3,14 @@ package org.tbc.world.combat;
 import org.tbc.world.entity.Unit;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Per-creature float threat per attacker. spec/05-domain/combat-and-threat.md */
 public final class ThreatManager {
     private final Map<Long, Float> byGuid = new HashMap<>();
+    /** CMaNGOS HostileReference taunt state — higher beats lower; 0 = none. */
+    private final Map<Long, Integer> tauntPriority = new HashMap<>();
 
     public void add(Unit attacker, float threat) {
         byGuid.merge(attacker.guid, threat, Float::sum);
@@ -23,14 +26,35 @@ public final class ThreatManager {
 
     public void reset() {
         byGuid.clear();
+        tauntPriority.clear();
+    }
+
+    /**
+     * CMaNGOS ThreatManager::TauntUpdate — assign rising priority to MOD_TAUNT casters
+     * (oldest first); clear when the list is empty.
+     */
+    public void tauntUpdate(List<Long> tauntCastersOldestFirst) {
+        tauntPriority.clear();
+        if (tauntCastersOldestFirst == null) {
+            return;
+        }
+        int state = 1;
+        for (Long guid : tauntCastersOldestFirst) {
+            if (guid != null) {
+                tauntPriority.put(guid, state++);
+            }
+        }
     }
 
     public long highestGuid() {
         long guid = 0;
-        float best = Float.NEGATIVE_INFINITY;
+        float bestThreat = Float.NEGATIVE_INFINITY;
+        int bestTaunt = Integer.MIN_VALUE;
         for (Map.Entry<Long, Float> e : byGuid.entrySet()) {
-            if (e.getValue() > best) {
-                best = e.getValue();
+            int taunt = tauntPriority.getOrDefault(e.getKey(), 0);
+            if (taunt > bestTaunt || (taunt == bestTaunt && e.getValue() > bestThreat)) {
+                bestTaunt = taunt;
+                bestThreat = e.getValue();
                 guid = e.getKey();
             }
         }
