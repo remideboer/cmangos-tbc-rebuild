@@ -129,9 +129,15 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> damageImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_DISPEL] DispelType values. */
     private final java.util.ArrayList<Integer> dispelImmunities = new java.util.ArrayList<>();
+    /** SPELL_AURA_PROC_TRIGGER_DAMAGE stacks — HandleProcTriggerDamageAuraProc. */
+    private final java.util.ArrayList<ProcTriggerDamage> procTriggerDamages = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
+    }
+
+    /** One PROC_TRIGGER_DAMAGE aura entry (spellId, amount, schoolMask). */
+    public record ProcTriggerDamage(int spellId, int amount, int schoolMask) {
     }
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
@@ -521,6 +527,28 @@ public class Unit extends Entity {
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
     public java.util.List<DamageShield> damageShields() {
         return java.util.List.copyOf(damageShields);
+    }
+
+    /** CMaNGOS GetAurasByType(SPELL_AURA_PROC_TRIGGER_DAMAGE) — oldest first. */
+    public java.util.List<ProcTriggerDamage> procTriggerDamages() {
+        return java.util.List.copyOf(procTriggerDamages);
+    }
+
+    public void addProcTriggerDamage(int spellId, int amount, int schoolMask) {
+        if (amount <= 0) {
+            return;
+        }
+        procTriggerDamages.add(new ProcTriggerDamage(spellId, amount, schoolMask));
+    }
+
+    public void removeProcTriggerDamage(int spellId, int amount, int schoolMask) {
+        for (int i = 0; i < procTriggerDamages.size(); i++) {
+            ProcTriggerDamage p = procTriggerDamages.get(i);
+            if (p.spellId() == spellId && p.amount() == amount && p.schoolMask() == schoolMask) {
+                procTriggerDamages.remove(i);
+                return;
+            }
+        }
     }
 
     public void addDamageShield(int spellId, int amount, int schoolMask) {

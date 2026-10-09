@@ -3555,6 +3555,10 @@ public final class SpellEngine {
                 }
             }
         }
+        // SPELL_AURA_PROC_TRIGGER_DAMAGE — HandleProcTriggerDamageAuraProc (aura amount).
+        for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
+            landProcDamage(attacker, victim, ptd.spellId(), ptd.schoolMask(), ptd.amount(), send);
+        }
     }
 
     /** UnitAuraProcHandler.cpp Seal of Righteousness rank → triggered spell. */
