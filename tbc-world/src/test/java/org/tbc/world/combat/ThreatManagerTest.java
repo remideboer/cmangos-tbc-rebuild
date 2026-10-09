@@ -1,5 +1,6 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,32 @@ class ThreatManagerTest {
         tm.reset();
         assertEquals(0f, tm.threatOf(a));
         assertEquals(0f, tm.threatOf(b));
+    }
+
+    @Test
+    void addWhenNullOrCreatureShouldNotRequirePlayerRegister() {
+        ThreatManager tm = new ThreatManager();
+        tm.add(null, 5f);
+        assertEquals(0f, tm.threatOf(1L));
+        Creature c = new Creature();
+        c.guid = 9L;
+        tm.add(c, 4f);
+        assertEquals(4f, tm.threatOf(c));
+    }
+
+    @Test
+    void threatTemporaryFadeWhenApplyShouldClampAndRestore() {
+        ThreatManager tm = new ThreatManager();
+        Player p = new Player();
+        p.guid = 1L;
+        tm.add(p, 20f);
+        tm.threatTemporaryFade(p, -30f, true);
+        assertEquals(0f, tm.threatOf(p));
+        tm.threatTemporaryFade(p, -30f, false);
+        assertEquals(20f, tm.threatOf(p));
+        tm.threatTemporaryFade(null, -10f, true);
+        tm.threatTemporaryFade(p, -10f, true);
+        assertEquals(10f, tm.threatOf(p));
     }
 
     @Test

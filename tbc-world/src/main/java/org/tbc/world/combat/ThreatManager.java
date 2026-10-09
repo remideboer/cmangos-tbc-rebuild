@@ -1,5 +1,6 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 import java.util.HashMap;
@@ -11,9 +12,42 @@ public final class ThreatManager {
     private final Map<Long, Float> byGuid = new HashMap<>();
     /** CMaNGOS HostileReference taunt state — higher beats lower; 0 = none. */
     private final Map<Long, Integer> tauntPriority = new HashMap<>();
+    /** CMaNGOS HostileReference::iFadeoutThreadReduction per attacker guid. */
+    private final Map<Long, Float> fadeoutByGuid = new HashMap<>();
 
     public void add(Unit attacker, float threat) {
+        if (attacker == null) {
+            return;
+        }
         byGuid.merge(attacker.guid, threat, Float::sum);
+        if (attacker instanceof Player p) {
+            p.registerHostileThreatManager(this);
+        }
+    }
+
+    /**
+     * CMaNGOS HostileRefManager::threatTemporaryFade — clamp fade to −curThreat, then
+     * addThreat(fade) / undo on unapply.
+     */
+    public void threatTemporaryFade(Unit attacker, float threat, boolean apply) {
+        if (attacker == null || !byGuid.containsKey(attacker.guid)) {
+            return;
+        }
+        if (apply) {
+            Float prev = fadeoutByGuid.get(attacker.guid);
+            if (prev != null) {
+                add(attacker, -prev);
+            }
+            float cur = byGuid.get(attacker.guid);
+            float reduced = Math.max(-cur, threat);
+            fadeoutByGuid.put(attacker.guid, reduced);
+            add(attacker, reduced);
+            return;
+        }
+        Float fade = fadeoutByGuid.remove(attacker.guid);
+        if (fade != null) {
+            add(attacker, -fade);
+        }
     }
 
     public float threatOf(Unit attacker) {
@@ -27,6 +61,7 @@ public final class ThreatManager {
     public void reset() {
         byGuid.clear();
         tauntPriority.clear();
+        fadeoutByGuid.clear();
     }
 
     /**

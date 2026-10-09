@@ -3,6 +3,7 @@ package org.tbc.world.entity;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.classless.ClasslessPowerAddon;
+import org.tbc.world.combat.ThreatManager;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.LevelStats;
 import org.tbc.world.content.SkillLineAbility;
@@ -535,6 +536,8 @@ public final class Player extends Unit {
     private float manaRegenInterruptPerSecond;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
+    /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
+    private final List<ThreatManager> hostileThreatManagers = new ArrayList<>();
     private int lastManaUseTimerMs;
 
     public static final int REGEN_TIME_FULL = 2000;
@@ -683,6 +686,20 @@ public final class Player extends Unit {
     /** Spell::TakePower → SetLastManaUse: spirit-based mana regen pauses for 5 s (MOD_MANA_REGEN_INTERRUPT). */
     public void noteManaUse() {
         lastManaUseTimerMs = LAST_MANA_USE_MS;
+    }
+
+    /** CMaNGOS addHatedBy — remember creature ThreatManagers that track this player. */
+    public void registerHostileThreatManager(ThreatManager tm) {
+        if (tm != null && !hostileThreatManagers.contains(tm)) {
+            hostileThreatManagers.add(tm);
+        }
+    }
+
+    /** CMaNGOS HostileRefManager::threatTemporaryFade over all hostile links. */
+    public void threatTemporaryFadeAll(float amount, boolean apply) {
+        for (ThreatManager tm : hostileThreatManagers) {
+            tm.threatTemporaryFade(this, amount, apply);
+        }
     }
 
     /**

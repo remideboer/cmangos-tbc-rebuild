@@ -135,6 +135,8 @@ public final class AuraEngine {
     public static final float MANA_SHIELD_DEFAULT_MULTIPLIER = 2.0f;
     /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
     public static final int SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS = 102;
+    /** HandleAuraModTotalThreat → HostileRefManager::threatTemporaryFade. */
+    public static final int SPELL_AURA_MOD_TOTAL_THREAT = 103;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -209,7 +211,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_HEALTH_REGEN_PERCENT, SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
             SPELL_AURA_MOD_DETECT_RANGE, SPELL_AURA_INTERRUPT_REGEN,
             SPELL_AURA_SPELL_MAGNET, SPELL_AURA_MANA_SHIELD,
-            SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS,
+            SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_TOTAL_THREAT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -253,6 +255,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_TAUNT) {
             modTaunt(caster, target, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
+            modTotalThreat(caster, target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -570,6 +575,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_TAUNT) {
             modTaunt(caster, target, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
+            modTotalThreat(caster, target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
@@ -1613,6 +1621,24 @@ public final class AuraEngine {
         } else {
             c.removeTauntCaster(caster.guid);
         }
+    }
+
+    /**
+     * HandleAuraModTotalThreat — player target + alive caster; fade amount on all hostile
+     * ThreatManagers (CMaNGOS HostileRefManager::threatTemporaryFade).
+     */
+    private static void modTotalThreat(Unit caster, Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        if (caster == null || !caster.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        player.threatTemporaryFadeAll(amount, apply);
     }
 
     /**
