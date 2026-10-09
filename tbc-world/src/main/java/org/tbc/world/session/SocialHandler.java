@@ -727,8 +727,8 @@ public final class SocialHandler {
         t.trade.partner = p;
         t.trade.companionTrade = companionTrade;
         if (companionTrade) {
-            // Invitee handshake: BEGIN with alt player GUID, then OPEN + empty partner EXTENDED.
-            tradeStatus(s, TRADE_BEGIN, p.companion.sourceGuid(), 0);
+            // OPEN + partner EXTENDED only. BEGIN(sourceGuid) crashes 8606: alt is not in
+            // client ObjectMgr (PetFrame null +0x30). Live P2P still uses BEGIN below.
             tradeStatus(s, TRADE_OPEN, 0, 0);
             sendUpdateTrade(s, t.trade, true);
         } else {

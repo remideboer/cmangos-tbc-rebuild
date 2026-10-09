@@ -99,12 +99,12 @@ class CompanionTradeTest {
         sink.tradeStatuses.clear();
         sink.session.handle(world, Opcodes.CMSG_INITIATE_TRADE, init.array());
 
-        assertCompanionTradeOpened(sink, owner.companion.sourceGuid());
+        assertCompanionTradeOpened(sink);
         assertTrue(owner.trade.companionTrade);
     }
 
     @Test
-    void tpComp015OpenTradeWhenCompanionShouldBeginWithSourceGuidThenOpen() {
+    void tpComp015OpenTradeWhenCompanionShouldOpenWithoutBeginGhostGuid() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
@@ -116,7 +116,7 @@ class CompanionTradeTest {
         sink.tradeStatuses.clear();
         assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
 
-        assertCompanionTradeOpened(sink, owner.companion.sourceGuid());
+        assertCompanionTradeOpened(sink);
         assertTrue(owner.trade.companionTrade);
         assertNotNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
         assertEquals(1, sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED)[0] & 0xFF);
@@ -147,7 +147,7 @@ class CompanionTradeTest {
         sink.last.clear();
         sink.tradeStatuses.clear();
         sendAddon(sink, world, "Trade");
-        assertCompanionTradeOpened(sink, owner.companion.sourceGuid());
+        assertCompanionTradeOpened(sink);
 
         sink.last.clear();
         sendAddon(sink, world, "TradeOffer;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
@@ -289,15 +289,18 @@ class CompanionTradeTest {
         sink.session.handle(world, Opcodes.CMSG_ACCEPT_TRADE, packet.array());
     }
 
-    /** TP-COMP-015: BEGIN(sourceGuid) then OPEN on the wire. */
-    private static void assertCompanionTradeOpened(Sink sink, long sourceGuid) {
-        assertTrue(sink.tradeStatuses.size() >= 2, "expected BEGIN then OPEN");
-        byte[] begin = sink.tradeStatuses.get(0);
-        assertEquals(SocialHandler.TRADE_BEGIN, u32le(begin, 0));
-        assertEquals(sourceGuid, u64le(begin, 4));
-        byte[] open = sink.tradeStatuses.get(1);
+    /** TP-COMP-015: OPEN only — no BEGIN with offline sourceGuid (client PetFrame crash). */
+    private static void assertCompanionTradeOpened(Sink sink) {
+        assertTrue(sink.tradeStatuses.size() >= 1, "expected TRADE_OPEN");
+        for (byte[] status : sink.tradeStatuses) {
+            assertTrue(u32le(status, 0) != SocialHandler.TRADE_BEGIN,
+                    "companion open must not send BEGIN with ghost player GUID");
+        }
+        byte[] open = sink.tradeStatuses.get(0);
         assertEquals(SocialHandler.TRADE_OPEN, u32le(open, 0));
         assertEquals(SocialHandler.TRADE_OPEN, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertNotNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
+        assertEquals(1, sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED)[0] & 0xFF);
     }
 
     private static void sendAddon(Sink sink, World world, String body) {
@@ -325,10 +328,6 @@ class CompanionTradeTest {
 
     private static int u32le(byte[] b, int o) {
         return (b[o] & 0xFF) | ((b[o + 1] & 0xFF) << 8) | ((b[o + 2] & 0xFF) << 16) | ((b[o + 3] & 0xFF) << 24);
-    }
-
-    private static long u64le(byte[] b, int o) {
-        return (u32le(b, o) & 0xFFFFFFFFL) | ((long) u32le(b, o + 4) << 32);
     }
 
     private static final class Sink implements PacketSink {
