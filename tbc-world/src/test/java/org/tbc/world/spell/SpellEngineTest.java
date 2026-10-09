@@ -172,7 +172,7 @@ class SpellEngineTest {
         int damage = 5 + bonus;
         c.setHealth(c.health() - damage);
         p.consumeNextMeleeSwing();
-        engine.finishNextMeleeSwing(p, c, SpellEngine.HEROIC_STRIKE, 1, damage, 100, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, damage, 100, this::capture);
         assertEquals(50, p.rage());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
@@ -184,21 +184,21 @@ class SpellEngineTest {
 
     @Test
     void finishNextMeleeSwingWhenInvalidOrZeroDamageShouldIgnoreOrSkipLog() {
-        engine.finishNextMeleeSwing(null, c, SpellEngine.HEROIC_STRIKE, 1, 5, 0, this::capture);
-        engine.finishNextMeleeSwing(p, null, SpellEngine.HEROIC_STRIKE, 1, 5, 0, this::capture);
-        engine.finishNextMeleeSwing(p, c, SpellEngine.HEROIC_STRIKE, 1, 5, 0, null);
-        engine.finishNextMeleeSwing(p, c, 0, 1, 5, 0, this::capture);
-        engine.finishNextMeleeSwing(p, c, 999_999, 1, 5, 0, this::capture);
+        engine.finishNextMeleeSwing(null, map, c, SpellEngine.HEROIC_STRIKE, 1, 5, 0, this::capture);
+        engine.finishNextMeleeSwing(p, map, null, SpellEngine.HEROIC_STRIKE, 1, 5, 0, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, 5, 0, null);
+        engine.finishNextMeleeSwing(p, map, c, 0, 1, 5, 0, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, 999_999, 1, 5, 0, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELL_GO));
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.powerType = 1;
         p.setPower(200);
-        engine.finishNextMeleeSwing(p, c, SpellEngine.HEROIC_STRIKE, 1, 0, 50, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, 0, 50, this::capture);
         assertEquals(50, p.power());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         ops.clear();
-        engine.finishNextMeleeSwing(p, c, SpellEngine.LOGINEFFECT, 1, 0, 60, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.LOGINEFFECT, 1, 0, 60, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertEquals(50, p.power(), "mana 0 spell does not TakePower");
     }
@@ -906,7 +906,7 @@ class SpellEngineTest {
         engine.apply(p, p, engine.info(SpellEngine.FROST_ARMOR), 0);
         engine.cast(p, map, 0, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, c, false, this::capture);
+        engine.procMelee(p, map, c, false, this::capture);
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertEquals(c.guid, log.getPackedGuid());
         assertEquals(p.guid, log.getPackedGuid());
@@ -1063,7 +1063,7 @@ class SpellEngineTest {
         c.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1, 100);
         engine.cast(p, map, 0, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, c, false, this::capture);
+        engine.procMelee(p, map, c, false, this::capture);
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         log.getPackedGuid();
         log.getPackedGuid();
@@ -1121,7 +1121,7 @@ class SpellEngineTest {
         p.spells.add(SpellEngine.SEAL_OF_RIGHTEOUSNESS);
         engine.cast(p, map, 0, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, c, true, this::capture);
+        engine.procMelee(p, map, c, true, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }
 
@@ -1137,7 +1137,7 @@ class SpellEngineTest {
         c.setHealth(80);
         engine.cast(p, map, 0, 324, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, c, false, this::capture);
+        engine.procMelee(p, map, c, false, this::capture);
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         log.getPackedGuid();
         log.getPackedGuid();
@@ -1158,7 +1158,7 @@ class SpellEngineTest {
         engine.cast(p, map, 0, 20580, 1, empty(), this::capture);
         p.auras.add(new org.tbc.world.entity.Unit.Aura(9, 1000, 1));
         ops.clear();
-        engine.procMelee(p, c, false, this::capture);
+        engine.procMelee(p, map, c, false, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }
 

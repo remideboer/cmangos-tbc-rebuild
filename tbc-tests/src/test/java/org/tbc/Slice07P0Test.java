@@ -31,6 +31,37 @@ class Slice07P0Test {
     private static final int FIREBALL_CAST_MS = 1500;
 
     /**
+     * TP-COMP-016 — CMaNGOS SendMessageToSet: a nearby observer receives SPELL_GO + SPELLNONMELEEDAMAGELOG
+     * for the caster's Fireball (not caster-session-only).
+     */
+    @Test
+    void tpComp016NearbyObserverWhenCasterFireballShouldReceiveSpellGoAndDamageLog() {
+        World world = World.inMemory();
+        WowClientDouble caster = new WowClientDouble();
+        WowClientDouble observer = new WowClientDouble();
+        Player p = mageWithFireball(world, caster);
+        World.Account accB = new World.Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
+        observer.connect(accB);
+        Player createdB = world.characters.create(accB.id(), "Watch", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        observer.login(world, createdB.guid);
+        Player watch = observer.session().player();
+        float ox = watch.x;
+        float oy = watch.y;
+        watch.relocate(p.x + 2f, p.y, p.z, p.o);
+        world.map(p.mapId, p.instanceId).reindex(watch, ox, oy);
+        Creature c = kobold(world, p);
+        caster.clear();
+        observer.clear();
+        caster.castSpell(world, FIREBALL, 1, c.guid);
+        world.tick(FIREBALL_CAST_MS);
+        assertTrue(caster.saw(Opcodes.SMSG_SPELL_GO));
+        assertTrue(caster.saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        assertTrue(observer.saw(Opcodes.SMSG_SPELL_GO), "nearby observer must see SPELL_GO");
+        assertTrue(observer.saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG),
+                "nearby observer must see combat log damage line");
+    }
+
+    /**
      * TP-SL07-003 — Spell::prepare sends SMSG_SPELL_START with the cast timer and only Spell::update
      * (SPELL_STATE_PREPARING, m_timer reaches 0) runs cast(): TakePower, effects, SMSG_SPELL_GO, damage log.
      */

@@ -1205,7 +1205,7 @@ public final class SpellEngine {
                     onFinished, new int[]{sp.castTimeMs}, caster.x, caster.y, caster.z));
             return true;
         }
-        finishCast(caster, target, sp, castCount, targets, nowMs, send);
+        finishCast(caster, map, target, sp, castCount, targets, nowMs, send);
         onFinished.run();
         return true;
     }
@@ -1233,7 +1233,7 @@ public final class SpellEngine {
                 sendFail(pc.send, pc.sp.id, SPELL_FAILED_NO_POWER, pc.castCount);
                 continue;
             }
-            finishCast(pc.caster, pc.target, pc.sp, pc.castCount, pc.targets, nowMs, pc.send);
+            finishCast(pc.caster, pc.map, pc.target, pc.sp, pc.castCount, pc.targets, nowMs, pc.send);
             pc.onFinished.run();
         }
     }
@@ -1294,10 +1294,9 @@ public final class SpellEngine {
         autoRepeat.remove(casterGuid);
     }
 
-    /** Spell::cast: TakePower, effects, SMSG_SPELL_GO (+ miss / damage log). */
-    private void finishCast(Player caster, Unit target, SpellInfo sp, int castCount, SpellCastTargets targets,
-                            long nowMs, BiConsumer<Integer, byte[]> send) {
-        // Spell::cast → SendSpellCooldown → AddCooldown(RecoveryTime); nothing is sent (client uses Spell.dbc).
+    /** Spell::cast: TakePower, effects, SMSG_SPELL_GO (+ miss / damage log via SendMessageToSet). */
+    private void finishCast(Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
+            SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
         caster.cooldowns.addSpell(sp.id, sp.recoveryMs, nowMs);
         satFromStandingCancel = false;
         lastAbsorb = 0;
@@ -1317,26 +1316,27 @@ public final class SpellEngine {
         } finally {
             effectSend = prevSend;
         }
+        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
         boolean schoolMiss = sp.effect == EFFECT_SCHOOL_DAMAGE && dmg == 0 && lastAbsorb == 0;
         if (schoolMiss) {
-            send.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets, SPELL_MISS_MISS));
-            send.accept(Opcodes.SMSG_SPELLLOGMISS, encodeSpellLogMiss(sp.id, caster.guid, target.guid));
+            toSet.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets, SPELL_MISS_MISS));
+            toSet.accept(Opcodes.SMSG_SPELLLOGMISS, encodeSpellLogMiss(sp.id, caster.guid, target.guid));
         } else {
-            send.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
+            toSet.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
             if (dmg > 0 || lastAbsorb > 0) {
-                send.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                         encodeDamageLog(target.guid, caster.guid, sp, dmg, lastAbsorb, 0));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-                send.accept(hp.opcode(), hp.payload());
+                toSet.accept(hp.opcode(), hp.payload());
             }
             SpellTargetTriggers.proc(this, caster, target, sp);
             if (sp.effect == EFFECT_HEAL) {
                 int healed = target.health() - hpBefore;
                 int base = (sp.minDmg + sp.maxDmg) / 2;
-                send.accept(Opcodes.SMSG_SPELLHEALLOG,
+                toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
                         encodeHealLog(target.guid, caster.guid, sp.id, healed, healed > base));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-                send.accept(hp.opcode(), hp.payload());
+                toSet.accept(hp.opcode(), hp.payload());
             }
             if (sp.effect == EFFECT_APPLY_AURA || APPLY_AREA_AURA_EFFECTS.contains(sp.effect)) {
                 int dur = areaAuraPermanent(sp) ? 0 : auraDurationMs(sp);
@@ -3522,7 +3522,8 @@ public final class SpellEngine {
      * An aura 42 with {@link #PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
      * {@code missed} suppresses both.
      */
-    public void procMelee(Player attacker, Unit victim, boolean missed, BiConsumer<Integer, byte[]> send) {
+    public void procMelee(Player attacker, GameMap map, Unit victim, boolean missed,
+                          BiConsumer<Integer, byte[]> send) {
         if (missed) {
             return;
         }
@@ -3539,7 +3540,7 @@ public final class SpellEngine {
                         attacker.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE),
                         attacker.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME),
                         dmg);
-                landProcDamage(attacker, victim, sealTrigger, 2, dmg, send);
+                SpellCleu.landProc(this, attacker, map, victim, sealTrigger, 2, dmg, send);
                 continue;
             }
             SpellInfo sp = info(aura.spellId());
@@ -3550,13 +3551,12 @@ public final class SpellEngine {
                 SpellInfo hit = info(trigger);
                 if (hit != null) {
                     int dmg = (hit.minDmg + hit.maxDmg) / 2;
-                    landProcDamage(attacker, victim, trigger, hit.school, dmg, send);
+                    SpellCleu.landProc(this, attacker, map, victim, trigger, hit.school, dmg, send);
                 }
             }
         }
-        // SPELL_AURA_PROC_TRIGGER_DAMAGE — HandleProcTriggerDamageAuraProc (aura amount).
         for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
-            landProcDamage(attacker, victim, ptd.spellId(), ptd.schoolMask(), ptd.amount(), send);
+            SpellCleu.landProc(this, attacker, map, victim, ptd.spellId(), ptd.schoolMask(), ptd.amount(), send);
         }
     }
 
@@ -3619,8 +3619,8 @@ public final class SpellEngine {
      * TakePower, weapon+bonus damage (already applied by Combat.swing), SPELL_GO + damage log.
      * No white SMSG_ATTACKERSTATEUPDATE (CMaNGOS returns after the melee spell cast).
      */
-    public void finishNextMeleeSwing(Player caster, Unit target, int spellId, int castCount, int damage,
-                                     long nowMs, BiConsumer<Integer, byte[]> send) {
+    public void finishNextMeleeSwing(Player caster, GameMap map, Unit target, int spellId, int castCount,
+                                     int damage, long nowMs, BiConsumer<Integer, byte[]> send) {
         if (caster == null || target == null || send == null || spellId == 0) {
             return;
         }
@@ -3633,12 +3633,13 @@ public final class SpellEngine {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = target.guid;
-        send.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
+        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
+        toSet.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
         if (damage > 0) {
             SpellInfo log = new SpellInfo(sp.id, EFFECT_WEAPON_DAMAGE, 0, sp.school, 0, damage, damage, 0f);
-            send.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, encodeDamageLog(target.guid, caster.guid, log, damage));
+            toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, encodeDamageLog(target.guid, caster.guid, log, damage));
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-            send.accept(hp.opcode(), hp.payload());
+            toSet.accept(hp.opcode(), hp.payload());
         }
     }
 
@@ -3650,18 +3651,6 @@ public final class SpellEngine {
     }
     static int currentPower(Player caster, int powerType) {
         return SpellPowerCost.currentPower(caster, powerType);
-    }
-
-    private void landProcDamage(Player attacker, Unit victim, int spellId, int school, int dmg,
-                                BiConsumer<Integer, byte[]> send) {
-        // school is schoolMask (HOLY=2). Holy is never partial-resisted (CMaNGOS clears HOLY mask).
-        int[] absorb = {0};
-        int dealt = SchoolAbsorbs.deal(victim, school, dmg, a -> absorb[0] = a);
-        SpellInfo sp = new SpellInfo(spellId, EFFECT_SCHOOL_DAMAGE, 0, school, 0, dealt, dealt, 0f);
-        send.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], 0));
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
-        send.accept(hp.opcode(), hp.payload());
     }
 
     /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
@@ -49,9 +50,12 @@ class AuraEngineProcTriggerDamageTest {
         victim.guid = 10L;
         victim.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         victim.setHealth(100);
+        GameMap map = new GameMap(0, 0);
+        map.add(attacker);
+        map.add(victim);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.procMelee(attacker, victim, false, last::put);
+        eng.procMelee(attacker, map, victim, false, last::put);
 
         assertEquals(75, victim.health());
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
@@ -72,8 +76,11 @@ class AuraEngineProcTriggerDamageTest {
 
         Creature victim = new Creature();
         victim.setHealth(100);
+        GameMap map = new GameMap(0, 0);
+        map.add(attacker);
+        map.add(victim);
         Map<Integer, byte[]> last = new HashMap<>();
-        eng.procMelee(attacker, victim, false, last::put);
+        eng.procMelee(attacker, map, victim, false, last::put);
         assertEquals(100, victim.health());
         assertFalse(last.containsKey(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }

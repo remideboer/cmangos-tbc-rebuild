@@ -597,14 +597,15 @@ public final class World implements Runnable {
                         UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
                         UpdateFields.UNIT_FIELD_BASEATTACKTIME));
                 p.session.send(atk.opcode(), atk.payload());
-                spells.procMelee(p, c, false, p.session::send);
+                spells.procMelee(p, hitMap, c, false, p.session::send);
             }
             content.creatureHitCredit(p, hitMap, c, Broadcaster.sink(p));
         }
         if (p.session != null) {
             if (nextMeleeSpell && spellId != 0) {
                 // CURRENT_MELEE_SPELL cast() — SPELL_GO + damage log; no white ATTACKERSTATEUPDATE.
-                spells.finishNextMeleeSwing(p, c, spellId, castCount, r.damage(), nowMs(), p.session::send);
+                spells.finishNextMeleeSwing(p, hitMap, c, spellId, castCount, r.damage(), nowMs(),
+                        p.session::send);
             } else {
                 // CMaNGOS Unit::SendAttackStateUpdate → SendMessageToSet(data, true): self + nearby.
                 sendAttackerStateUpdate(p, p, c, combat.encodeAttack(p, c, r, false, offhand), hitMap);
@@ -1605,30 +1606,21 @@ public final class World implements Runnable {
             dmg = spells.apply(cr, target, info, nowMs());
         }
         byte[] go = spells.encodeGo(cr.guid, hit, spell, nowMs(), tgt);
-        LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
-        if (target instanceof Player tp && tp.session != null) {
-            viewers.put(tp.guid, tp);
+        BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
+                m, cr, target, GameMap.VISIBILITY, op, payload, this::playerByGuid);
+        toSet.accept(Opcodes.SMSG_SPELL_START, start);
+        toSet.accept(Opcodes.SMSG_SPELL_GO, go);
+        if (dmg > 0) {
+            toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                    spells.encodeDamageLog(hit, cr.guid, info, dmg));
+            var hp = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+            toSet.accept(hp.opcode(), hp.payload());
         }
-        for (Player pl : m.nearbyPlayers(cr, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                viewers.putIfAbsent(pl.guid, pl);
-            }
-        }
-        for (Player pl : viewers.values()) {
-            pl.session.send(Opcodes.SMSG_SPELL_START, start);
-            pl.session.send(Opcodes.SMSG_SPELL_GO, go);
-            if (dmg > 0) {
-                pl.session.send(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        spells.encodeDamageLog(hit, cr.guid, info, dmg));
-                var hp = UpdateBuilder.maybeCompress(
-                        UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-                pl.session.send(hp.opcode(), hp.payload());
-            }
-            if (info != null && info.effect() == SpellEngine.EFFECT_APPLY_AURA) {
-                int dur = info.durationMs() > 0 ? info.durationMs() : 30_000;
-                AuraSlots.sendApply(target, cr, spell, dur, dur, pl.session::send);
-                SpellEngine.sendAuraStatValues(target, info, pl.session::send);
-            }
+        if (info != null && info.effect() == SpellEngine.EFFECT_APPLY_AURA) {
+            int dur = info.durationMs() > 0 ? info.durationMs() : 30_000;
+            AuraSlots.sendApply(target, cr, spell, dur, dur, toSet);
+            SpellEngine.sendAuraStatValues(target, info, toSet);
         }
     }
 
