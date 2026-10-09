@@ -251,6 +251,15 @@ local function createButton(slot)
     return button
 end
 
+local ROSTER_ROW_HEIGHT = 36
+local ROSTER_WIDTH = 220
+local ROSTER_PAD = 8
+local ROSTER_HEADER = 22
+
+local function rosterIsOpen()
+    return rosterFrame and rosterFrame:IsShown()
+end
+
 local function hideRoster()
     if rosterFrame then
         rosterFrame:Hide()
@@ -269,10 +278,13 @@ local function refreshRosterRows()
         local row = rosterRows[i]
         if not row then
             row = CreateFrame("Button", ADDON .. "RosterRow" .. i, rosterFrame)
-            row:SetWidth(168)
-            row:SetHeight(28)
-            row:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", 4, -4 - (i - 1) * 30)
+            row:SetWidth(ROSTER_WIDTH - ROSTER_PAD * 2)
+            row:SetHeight(ROSTER_ROW_HEIGHT)
+            row:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", ROSTER_PAD,
+                -(ROSTER_HEADER + ROSTER_PAD + (i - 1) * (ROSTER_ROW_HEIGHT + 4)))
             row:SetFrameLevel(rosterFrame:GetFrameLevel() + 2)
+            row:EnableMouse(true)
+            row:RegisterForClicks("LeftButtonUp")
 
             local bg = row:CreateTexture(nil, "BACKGROUND")
             bg:SetAllPoints(row)
@@ -281,14 +293,14 @@ local function refreshRosterRows()
             row.bg = bg
 
             local portrait = row:CreateTexture(nil, "ARTWORK")
-            portrait:SetWidth(24)
-            portrait:SetHeight(24)
-            portrait:SetPoint("LEFT", row, "LEFT", 2, 0)
+            portrait:SetWidth(30)
+            portrait:SetHeight(30)
+            portrait:SetPoint("LEFT", row, "LEFT", 4, 0)
             row.portrait = portrait
 
-            local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-            label:SetPoint("LEFT", portrait, "RIGHT", 6, 0)
-            label:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+            local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            label:SetPoint("LEFT", portrait, "RIGHT", 8, 0)
+            label:SetPoint("RIGHT", row, "RIGHT", -6, 0)
             label:SetJustifyH("LEFT")
             label:SetTextColor(1, 1, 1)
             row.label = label
@@ -296,7 +308,7 @@ local function refreshRosterRows()
             local highlight = row:CreateTexture(nil, "HIGHLIGHT")
             highlight:SetAllPoints(row)
             highlight:SetTexture(1, 1, 1)
-            highlight:SetAlpha(0.15)
+            highlight:SetAlpha(0.18)
 
             row:SetScript("OnClick", function(self)
                 if self.charName then
@@ -318,6 +330,9 @@ local function refreshRosterRows()
                 GameTooltip:Hide()
             end)
             rosterRows[i] = row
+        else
+            row:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", ROSTER_PAD,
+                -(ROSTER_HEADER + ROSTER_PAD + (i - 1) * (ROSTER_ROW_HEIGHT + 4)))
         end
         local entry = rosterData[i]
         row.charName = entry.name
@@ -327,11 +342,12 @@ local function refreshRosterRows()
         row.label:SetText(entry.name)
         row:Show()
     end
-    local height = math.max(36, 8 + count * 30)
-    rosterFrame:SetHeight(height)
+    local body = count * (ROSTER_ROW_HEIGHT + 4)
     if count == 0 then
-        rosterFrame:SetHeight(36)
+        body = ROSTER_ROW_HEIGHT
     end
+    rosterFrame:SetHeight(ROSTER_HEADER + ROSTER_PAD * 2 + body)
+    rosterFrame:SetWidth(ROSTER_WIDTH)
 end
 
 local function toggleRoster()
@@ -435,18 +451,25 @@ ensureBar = function()
     end)
     tradeButton:Hide()
 
-    rosterFrame = CreateFrame("Frame", ADDON .. "Roster", bar)
-    rosterFrame:SetWidth(176)
-    rosterFrame:SetHeight(36)
-    rosterFrame:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -2)
-    rosterFrame:SetFrameStrata("HIGH")
-    rosterFrame:SetFrameLevel(bar:GetFrameLevel() + 5)
+    -- Parent to UIParent (not bar) so State refresh / bar height changes cannot clip or drop it.
+    -- Anchor under Summon so the mouse path from the button stays inside the menu hit area.
+    rosterFrame = CreateFrame("Frame", ADDON .. "Roster", UIParent)
+    rosterFrame:SetWidth(ROSTER_WIDTH)
+    rosterFrame:SetHeight(ROSTER_HEADER + ROSTER_PAD * 2 + ROSTER_ROW_HEIGHT)
+    rosterFrame:SetPoint("TOPRIGHT", summonButton, "BOTTOMRIGHT", 0, -2)
+    rosterFrame:SetFrameStrata("DIALOG")
+    rosterFrame:SetFrameLevel(100)
+    rosterFrame:SetClampedToScreen(true)
+    rosterFrame:EnableMouse(true)
     local rosterBg = rosterFrame:CreateTexture(nil, "BACKGROUND")
     rosterBg:SetAllPoints(rosterFrame)
     rosterBg:SetTexture(0, 0, 0)
-    rosterBg:SetAlpha(0.88)
+    rosterBg:SetAlpha(0.92)
+    local rosterTitle = rosterFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    rosterTitle:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", ROSTER_PAD, -4)
+    rosterTitle:SetText("Select companion")
     local emptyLabel = rosterFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    emptyLabel:SetPoint("CENTER", rosterFrame, "CENTER", 0, 0)
+    emptyLabel:SetPoint("TOP", rosterFrame, "TOP", 0, -(ROSTER_HEADER + 4))
     emptyLabel:SetText("No alts available")
     rosterFrame.emptyLabel = emptyLabel
     rosterFrame:Hide()
@@ -525,7 +548,7 @@ end
 
 local function deactivate()
     active = false
-    hideRoster()
+    -- Do not hideRoster here: idle State;0 sync must not close an open summon menu.
     ensureBar()
     nameText:SetText("Companion")
     setChromeForState(false)
@@ -696,9 +719,12 @@ events:SetScript("OnUpdate", function(self, elapsed)
         return
     end
     self.elapsed = 0
-    if not active and syncElapsed >= 2 then
+    -- Skip enable spam while the summon menu is open — it used to force State;0 and drop the menu.
+    if not active and syncElapsed >= 2 and not rosterIsOpen() then
         syncElapsed = 0
         requestState()
+    elseif rosterIsOpen() then
+        syncElapsed = 0
     end
     if active and PetActionBarFrame and PetActionBarFrame:IsShown()
             and not (InCombatLockdown and InCombatLockdown()) then

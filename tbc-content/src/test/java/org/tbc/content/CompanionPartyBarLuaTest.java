@@ -99,6 +99,22 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("ADDON .. \"Roster\""));
     }
 
+    @Test
+    void companionPartyBarRosterShouldStayOpenThroughIdleStateSync() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("Do not hideRoster here")
+                        || lua.contains("must not close an open summon menu"),
+                "deactivate must not close an open roster on State;0 sync");
+        assertTrue(lua.contains("not rosterIsOpen()") || lua.contains("rosterIsOpen()"),
+                "OnUpdate must skip enable spam while roster is open");
+        assertTrue(lua.contains("SetPoint(\"TOPRIGHT\", summonButton, \"BOTTOMRIGHT\"")
+                        || lua.contains("TOPRIGHT\", summonButton"),
+                "roster must hang under Summon for a continuous mouse path");
+        assertTrue(lua.contains("EnableMouse(true)"));
+        assertTrue(lua.contains("ROSTER_WIDTH") || lua.contains("SetWidth(220)"));
+    }
+
     private static Path addonLua() {
         Path lua = Path.of(System.getProperty("user.dir"))
                 .resolve("../content/addons/CompanionPartyBar/CompanionPartyBar.lua")
