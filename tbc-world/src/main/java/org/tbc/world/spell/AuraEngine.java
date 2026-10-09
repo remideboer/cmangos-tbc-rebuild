@@ -119,6 +119,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_CHANNEL_DEATH_ITEM = 86;
     /** HandleNoImmediateEffect — GetTotalAuraMultiplierByMiscMask in DamageBonusTaken. */
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN = 87;
+    /** HandleNoImmediateEffect — Player::RegenerateHealth OOC multiplier. */
+    public static final int SPELL_AURA_MOD_HEALTH_REGEN_PERCENT = 88;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -190,6 +192,7 @@ public final class AuraEngine {
             SPELL_AURA_MECHANIC_IMMUNITY, SPELL_AURA_MOUNTED,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_SPLIT_DAMAGE_PCT,
             SPELL_AURA_CHANNEL_DEATH_ITEM, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
+            SPELL_AURA_MOD_HEALTH_REGEN_PERCENT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -464,6 +467,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) {
             modDamagePercentTaken(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_HEALTH_REGEN_PERCENT) {
+            modHealthRegenPercent(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -619,6 +625,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) {
             modDamagePercentTaken(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_HEALTH_REGEN_PERCENT) {
+            modHealthRegenPercent(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1211,6 +1220,18 @@ public final class AuraEngine {
             return;
         }
         target.applyDamageTakenPctMod(mask, amount, apply);
+    }
+
+    /** HandleNoImmediateEffect MOD_HEALTH_REGEN_PERCENT — OOC RegenerateHealth multiplier. */
+    private static void modHealthRegenPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyHealthRegenPctMod(amount, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */

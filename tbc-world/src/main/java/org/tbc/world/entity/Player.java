@@ -730,13 +730,16 @@ public final class Player extends Unit {
         return true;
     }
 
-    /** Player::RegenerateHealth: OCTRegenHPPerSpirit * diff / 1000 (×1.5 while sitting). */
+    /**
+     * Player::RegenerateHealth: OCTRegenHPPerSpirit * MOD_HEALTH_REGEN_PERCENT * diff / 1000
+     * (×1.5 while sitting). Called only OOC from {@link #regenerateAll}.
+     */
     private boolean regenerateHealth(int diff) {
         int cur = health();
         if (cur >= maxHealth()) {
             return false;
         }
-        float add = hpRegenPerSecond;
+        float add = hpRegenPerSecond * healthRegenPctMultiplier();
         if (!isStanding()) {
             add *= 1.5f;
         }

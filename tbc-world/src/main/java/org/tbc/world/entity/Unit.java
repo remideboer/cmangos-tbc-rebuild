@@ -119,6 +119,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
+    private final java.util.ArrayList<Integer> healthRegenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
@@ -492,6 +494,30 @@ public class Unit extends Entity {
             if ((m[0] & schoolMask) != 0) {
                 mult *= (100.0f + m[1]) / 100.0f;
             }
+        }
+        return mult;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_HEALTH_REGEN_PERCENT apply/unapply. */
+    public void applyHealthRegenPctMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            healthRegenPctMods.add(amount);
+            return;
+        }
+        healthRegenPctMods.remove((Integer) amount);
+    }
+
+    /**
+     * CMaNGOS Player::RegenerateHealth OOC loop over SPELL_AURA_MOD_HEALTH_REGEN_PERCENT.
+     * Product of (100+amount)/100; 1.0 when none.
+     */
+    public float healthRegenPctMultiplier() {
+        float mult = 1.0f;
+        for (int amount : healthRegenPctMods) {
+            mult *= (100.0f + amount) / 100.0f;
         }
         return mult;
     }
