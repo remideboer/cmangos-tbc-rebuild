@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -43,6 +44,10 @@ final class PeriodicAuraTicks {
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_LEECH) {
             tickPeriodicLeech(caster, target, sp, send);
+            return true;
+        }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH) {
+            tickPeriodicManaLeech(caster, target, sp, send);
             return true;
         }
         return false;
@@ -252,6 +257,65 @@ final class PeriodicAuraTicks {
         b.putU32(sp.school());
         b.putU32(0);
         b.putU32(0);
+        return b.array();
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_MANA_LEECH — both alive; misc = power type; drain target, gain caster
+     * × 1.0 when caster has max power; SMSG_PERIODICAURALOG powerType + amount + float multiplier.
+     */
+    static void tickPeriodicManaLeech(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                      BiConsumer<Integer, byte[]> send) {
+        if (!target.alive() || !caster.alive()) {
+            return;
+        }
+        int power = sp.misc();
+        if (power < 0 || power >= AuraEngine.MAX_POWERS) {
+            return;
+        }
+        if (target instanceof Player tp && tp.powerType != power) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        int field = UpdateFields.UNIT_FIELD_POWER1 + power;
+        int maxField = UpdateFields.UNIT_FIELD_MAXPOWER1 + power;
+        int cur = target.getInt(field);
+        int drain = Math.min(amount, cur);
+        if (drain <= 0) {
+            return;
+        }
+        target.setInt(field, cur - drain);
+        float multiplier = caster.getInt(maxField) > 0 ? 1.0f : 0.0f;
+        int gain = (int) (drain * multiplier);
+        if (gain > 0) {
+            int casterCur = caster.getInt(field);
+            int casterMax = caster.getInt(maxField);
+            caster.setInt(field, Math.min(casterMax, casterCur + gain));
+        }
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicManaLeechLog(target.guid, caster.guid, sp.id(), power, drain, multiplier));
+        var tgtPwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, field));
+        send.accept(tgtPwr.opcode(), tgtPwr.payload());
+        if (gain > 0) {
+            var casPwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, field));
+            send.accept(casPwr.opcode(), casPwr.payload());
+        }
+    }
+
+    static byte[] encodePeriodicManaLeechLog(long target, long caster, int spellId, int powerType,
+                                             int amount, float multiplier) {
+        WowBuffer b = new WowBuffer(48);
+        b.putPackedGuid(target);
+        b.putPackedGuid(caster);
+        b.putU32(spellId);
+        b.putU32(1);
+        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH);
+        b.putU32(powerType);
+        b.putU32(amount);
+        b.putFloat(multiplier);
         return b.array();
     }
 }
