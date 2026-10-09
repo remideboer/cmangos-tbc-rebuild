@@ -127,6 +127,11 @@ public class Unit extends Entity {
     private int interruptRegenCount;
     /** SPELL_AURA_SPELL_MAGNET — SelectMagnetTarget redirects magic to aura caster. */
     private final java.util.ArrayList<Unit> spellMagnets = new java.util.ArrayList<>();
+    /** SPELL_AURA_ADD_CASTER_HIT_TRIGGER — SelectMagnetTarget melee/ranged path. */
+    private final java.util.ArrayList<CasterHitTrigger> casterHitTriggers = new java.util.ArrayList<>();
+
+    /** Chance percent to redirect physical hit to {@code caster}. */
+    public record CasterHitTrigger(Unit caster, int chance) {}
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
@@ -635,6 +640,52 @@ public class Unit extends Entity {
     /** Peek without consume — true when any magnet is registered. */
     public boolean hasSpellMagnet() {
         return !spellMagnets.isEmpty();
+    }
+
+    /** CMaNGOS SPELL_AURA_ADD_CASTER_HIT_TRIGGER apply/unapply. */
+    public void applyCasterHitTrigger(Unit magnetCaster, int chance, boolean apply) {
+        if (apply) {
+            if (magnetCaster != null) {
+                casterHitTriggers.add(new CasterHitTrigger(magnetCaster, chance));
+            }
+            return;
+        }
+        if (magnetCaster != null) {
+            casterHitTriggers.removeIf(t -> t.caster() == magnetCaster);
+            return;
+        }
+        if (!casterHitTriggers.isEmpty()) {
+            casterHitTriggers.remove(0);
+        }
+    }
+
+    /**
+     * CMaNGOS SelectMagnetTarget melee path — first alive trigger that passes chance, consumed.
+     * Failed rolls leave the trigger for a later hit.
+     */
+    public Unit takeCasterHitTrigger() {
+        var it = casterHitTriggers.iterator();
+        while (it.hasNext()) {
+            CasterHitTrigger t = it.next();
+            if (t.caster() == null || !t.caster().alive()) {
+                it.remove();
+                continue;
+            }
+            if (t.chance() <= 0) {
+                continue;
+            }
+            if (t.chance() < 100
+                    && java.util.concurrent.ThreadLocalRandom.current().nextInt(100) >= t.chance()) {
+                continue;
+            }
+            it.remove();
+            return t.caster();
+        }
+        return null;
+    }
+
+    public boolean hasCasterHitTrigger() {
+        return !casterHitTriggers.isEmpty();
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */

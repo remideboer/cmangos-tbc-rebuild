@@ -145,6 +145,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_ADD_TARGET_TRIGGER = 109;
     /** HandleModPowerRegenPCT → UpdateManaRegen / energy / rage percent. */
     public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
+    /** HandleNoImmediateEffect — SelectMagnetTarget melee/ranged path. */
+    public static final int SPELL_AURA_ADD_CASTER_HIT_TRIGGER = 111;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -222,7 +224,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_TOTAL_THREAT,
             SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER,
             SPELL_AURA_ADD_TARGET_TRIGGER,
-            SPELL_AURA_MOD_POWER_REGEN_PERCENT,
+            SPELL_AURA_MOD_POWER_REGEN_PERCENT, SPELL_AURA_ADD_CASTER_HIT_TRIGGER,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -524,6 +526,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_SPELL_MAGNET) {
             modSpellMagnet(caster, target, true);
         }
+        if (sp.aura() == SPELL_AURA_ADD_CASTER_HIT_TRIGGER) {
+            modCasterHitTrigger(caster, target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -709,6 +714,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_SPELL_MAGNET) {
             modSpellMagnet(caster, target, false);
+        }
+        if (sp.aura() == SPELL_AURA_ADD_CASTER_HIT_TRIGGER) {
+            modCasterHitTrigger(caster, target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1364,6 +1372,18 @@ public final class AuraEngine {
             return;
         }
         target.applySpellMagnet(caster, apply);
+    }
+
+    /** HandleNoImmediateEffect ADD_CASTER_HIT_TRIGGER — amount is redirect chance. */
+    private static void modCasterHitTrigger(Unit caster, Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        if (apply && caster == null) {
+            return;
+        }
+        int chance = (sp.minDmg() + sp.maxDmg()) / 2;
+        target.applyCasterHitTrigger(caster, chance, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */

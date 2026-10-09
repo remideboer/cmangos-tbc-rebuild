@@ -1661,8 +1661,7 @@ public final class SpellEngine {
         }
         if (sp.effect == EFFECT_SCHOOL_DAMAGE || sp.effect == EFFECT_WEAPON_DAMAGE
                 || sp.effect == EFFECT_WEAPON_DAMAGE_NOSCHOOL) {
-            Unit victim = sp.effect == EFFECT_SCHOOL_DAMAGE && sp.school != 0
-                    ? SpellMagnets.redirectMagic(target) : target;
+            Unit victim = SpellMagnets.selectVictim(sp, target);
             int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
             if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
                 dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
