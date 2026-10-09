@@ -125,6 +125,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> stateImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_SCHOOL] school masks. */
     private final java.util.ArrayList<Integer> schoolImmunities = new java.util.ArrayList<>();
+    /** CMaNGOS m_spellImmune[IMMUNITY_DAMAGE] school masks. */
+    private final java.util.ArrayList<Integer> damageImmunities = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -465,6 +467,31 @@ public class Unit extends Entity {
             return false;
         }
         for (int mask : schoolImmunities) {
+            if ((mask & schoolMask) != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** CMaNGOS ApplySpellImmune(IMMUNITY_DAMAGE, schoolMask). */
+    public void applyDamageImmunity(int schoolMask, boolean apply) {
+        if (schoolMask == 0) {
+            return;
+        }
+        if (apply) {
+            damageImmunities.add(schoolMask);
+            return;
+        }
+        damageImmunities.remove((Integer) schoolMask);
+    }
+
+    /** CMaNGOS IsImmuneToDamage — any stored mask overlaps schoolMask. */
+    public boolean isImmuneToDamage(int schoolMask) {
+        if (schoolMask == 0) {
+            return false;
+        }
+        for (int mask : damageImmunities) {
             if ((mask & schoolMask) != 0) {
                 return true;
             }
