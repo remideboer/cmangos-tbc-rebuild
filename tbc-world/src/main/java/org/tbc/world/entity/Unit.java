@@ -37,6 +37,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_SKINNABLE = 0x04000000;
     /** Unit.h UNIT_FLAG_PREVENT_ANIM — Feign Death. */
     public static final int UNIT_FLAG_PREVENT_ANIM = 0x20000000;
+    /** Unit.h UNIT_FLAG_IMMUNE — school immunity (e.g. Divine Shield). */
+    public static final int UNIT_FLAG_IMMUNE = 0x80000000;
     /** Unit.h UNIT_FLAG2_FEIGN_DEATH. */
     public static final int UNIT_FLAG2_FEIGN_DEATH = 0x00000001;
     /** SharedDefines.h POWER_MANA — UNIT_FIELD_BYTES_0 power byte / POWER1. */
@@ -121,6 +123,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> effectImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_STATE] types (AuraType). */
     private final java.util.ArrayList<Integer> stateImmunities = new java.util.ArrayList<>();
+    /** CMaNGOS m_spellImmune[IMMUNITY_SCHOOL] school masks. */
+    private final java.util.ArrayList<Integer> schoolImmunities = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -432,6 +436,40 @@ public class Unit extends Entity {
     /** CMaNGOS IsImmuneToSpellEffect — m_spellImmune[IMMUNITY_STATE] contains ApplyAuraName. */
     public boolean isImmuneToAura(int auraType) {
         return auraType != 0 && stateImmunities.contains(auraType);
+    }
+
+    /**
+     * CMaNGOS ApplySpellImmune(IMMUNITY_SCHOOL) + SetFlag/RemoveFlag UNIT_FLAG_IMMUNE
+     * when the last school-immunity aura drops.
+     */
+    public void applySchoolImmunity(int schoolMask, boolean apply) {
+        if (schoolMask == 0) {
+            return;
+        }
+        if (apply) {
+            schoolImmunities.add(schoolMask);
+            int flags = getInt(UpdateFields.UNIT_FIELD_FLAGS);
+            setInt(UpdateFields.UNIT_FIELD_FLAGS, flags | UNIT_FLAG_IMMUNE);
+            return;
+        }
+        schoolImmunities.remove((Integer) schoolMask);
+        if (schoolImmunities.isEmpty()) {
+            int flags = getInt(UpdateFields.UNIT_FIELD_FLAGS);
+            setInt(UpdateFields.UNIT_FIELD_FLAGS, flags & ~UNIT_FLAG_IMMUNE);
+        }
+    }
+
+    /** CMaNGOS IsImmuneToSchool — any stored mask overlaps schoolMask. */
+    public boolean isImmuneToSchool(int schoolMask) {
+        if (schoolMask == 0) {
+            return false;
+        }
+        for (int mask : schoolImmunities) {
+            if ((mask & schoolMask) != 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
