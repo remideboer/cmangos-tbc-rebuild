@@ -147,6 +147,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
     /** HandleNoImmediateEffect — SelectMagnetTarget melee/ranged path. */
     public static final int SPELL_AURA_ADD_CASTER_HIT_TRIGGER = 111;
+    /** HandleNoImmediateEffect — GetTotalAuraModifier in MeleeDamageBonusTaken (ranged). */
+    public static final int SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN = 113;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -225,6 +227,7 @@ public final class AuraEngine {
             SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER,
             SPELL_AURA_ADD_TARGET_TRIGGER,
             SPELL_AURA_MOD_POWER_REGEN_PERCENT, SPELL_AURA_ADD_CASTER_HIT_TRIGGER,
+            SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -481,6 +484,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_TAKEN) {
             modDamageTaken(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN) {
+            modRangedDamageTaken(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
         }
@@ -669,6 +675,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_TAKEN) {
             modDamageTaken(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN) {
+            modRangedDamageTaken(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);
@@ -1169,6 +1178,18 @@ public final class AuraEngine {
             return;
         }
         target.applyDamageTakenMod(mask, amount, apply);
+    }
+
+    /** HandleNoImmediateEffect MOD_RANGED_DAMAGE_TAKEN — flat for RANGED_ATTACK. */
+    private static void modRangedDamageTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyRangedDamageTakenMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect DAMAGE_SHIELD — store for DealMeleeDamage reflect. */

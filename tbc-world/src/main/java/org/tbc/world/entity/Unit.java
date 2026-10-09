@@ -117,6 +117,8 @@ public class Unit extends Entity {
     private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
     /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
+    private int rangedDamageTaken;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
@@ -517,6 +519,19 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN apply/unapply. */
+    public void applyRangedDamageTakenMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        rangedDamageTaken += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN). */
+    public int rangedDamageTakenBonus() {
+        return rangedDamageTaken;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN apply/unapply. */
