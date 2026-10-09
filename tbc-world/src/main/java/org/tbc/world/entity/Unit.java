@@ -135,6 +135,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> damageImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_DISPEL] DispelType values. */
     private final java.util.ArrayList<Integer> dispelImmunities = new java.util.ArrayList<>();
+    /** CMaNGOS m_spellImmune[IMMUNITY_MECHANIC] Mechanics. */
+    private final java.util.ArrayList<Integer> mechanicImmunities = new java.util.ArrayList<>();
     /** SPELL_AURA_PROC_TRIGGER_DAMAGE stacks — HandleProcTriggerDamageAuraProc. */
     private final java.util.ArrayList<ProcTriggerDamage> procTriggerDamages = new java.util.ArrayList<>();
     /** SPELL_AURA_SCHOOL_ABSORB stacks — Unit::CalculateAbsorbAndResist. */
@@ -649,6 +651,23 @@ public class Unit extends Entity {
     /** CMaNGOS IsImmuneToSpell — m_spellImmune[IMMUNITY_DISPEL] matches spell Dispel. */
     public boolean isImmuneToDispel(int dispelType) {
         return dispelType != 0 && dispelImmunities.contains(dispelType);
+    }
+
+    /** CMaNGOS ApplySpellImmune(IMMUNITY_MECHANIC, mechanic). */
+    public void applyMechanicImmunity(int mechanic, boolean apply) {
+        if (mechanic == 0) {
+            return;
+        }
+        if (apply) {
+            mechanicImmunities.add(mechanic);
+            return;
+        }
+        mechanicImmunities.remove((Integer) mechanic);
+    }
+
+    /** CMaNGOS IsImmuneToSpell / spell effect — m_spellImmune[IMMUNITY_MECHANIC]. */
+    public boolean isImmuneToMechanic(int mechanic) {
+        return mechanic != 0 && mechanicImmunities.contains(mechanic);
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
