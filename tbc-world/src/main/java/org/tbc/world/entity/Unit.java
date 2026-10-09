@@ -127,6 +127,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> schoolImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_DAMAGE] school masks. */
     private final java.util.ArrayList<Integer> damageImmunities = new java.util.ArrayList<>();
+    /** CMaNGOS m_spellImmune[IMMUNITY_DISPEL] DispelType values. */
+    private final java.util.ArrayList<Integer> dispelImmunities = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -497,6 +499,23 @@ public class Unit extends Entity {
             }
         }
         return false;
+    }
+
+    /** CMaNGOS ApplySpellDispelImmunity → ApplySpellImmune(IMMUNITY_DISPEL, type). */
+    public void applyDispelImmunity(int dispelType, boolean apply) {
+        if (dispelType == 0) {
+            return;
+        }
+        if (apply) {
+            dispelImmunities.add(dispelType);
+            return;
+        }
+        dispelImmunities.remove((Integer) dispelType);
+    }
+
+    /** CMaNGOS IsImmuneToSpell — m_spellImmune[IMMUNITY_DISPEL] matches spell Dispel. */
+    public boolean isImmuneToDispel(int dispelType) {
+        return dispelType != 0 && dispelImmunities.contains(dispelType);
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
