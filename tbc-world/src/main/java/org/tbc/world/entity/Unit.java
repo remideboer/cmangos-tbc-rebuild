@@ -39,6 +39,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_PREVENT_ANIM = 0x20000000;
     /** Unit.h UNIT_FLAG_IMMUNE — school immunity (e.g. Divine Shield). */
     public static final int UNIT_FLAG_IMMUNE = 0x80000000;
+    /** Unit.h UNIT_FLAG_MOUNT — set while SPELL_AURA_MOUNTED is applied. */
+    public static final int UNIT_FLAG_MOUNT = 0x08000000;
     /** Unit.h UNIT_FLAG2_FEIGN_DEATH. */
     public static final int UNIT_FLAG2_FEIGN_DEATH = 0x00000001;
     /** SharedDefines.h POWER_MANA — UNIT_FIELD_BYTES_0 power byte / POWER1. */
@@ -1030,9 +1032,39 @@ public class Unit extends Entity {
         sendRunSpeedChange();
     }
 
-    /** CMaNGOS Unit::IsMounted — Player.mounted; creatures without rider later. */
+    /** CMaNGOS Unit::IsMounted — Player.mounted / UNIT_FIELD_MOUNTDISPLAYID. */
     public boolean isMounted() {
-        return this instanceof Player player && player.mounted;
+        if (this instanceof Player player) {
+            return player.mounted;
+        }
+        return getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID) != 0;
+    }
+
+    /**
+     * CMaNGOS Unit::Mount / Unmount — MOUNTDISPLAYID + UNIT_FLAG_MOUNT; Player.mounted;
+     * UpdateSpeed(MOVE_RUN).
+     */
+    public void mount(int displayId, boolean apply) {
+        if (apply) {
+            if (displayId == 0) {
+                return;
+            }
+            setInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID, displayId);
+            setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                    getInt(UpdateFields.UNIT_FIELD_FLAGS) | UNIT_FLAG_MOUNT);
+            if (this instanceof Player player) {
+                player.mounted = true;
+            }
+            updateRunSpeed();
+            return;
+        }
+        setInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID, 0);
+        setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~UNIT_FLAG_MOUNT);
+        if (this instanceof Player player) {
+            player.mounted = false;
+        }
+        updateRunSpeed();
     }
 
     private void updateSwimSpeed() {

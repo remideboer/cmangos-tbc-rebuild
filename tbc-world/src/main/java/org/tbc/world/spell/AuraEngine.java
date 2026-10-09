@@ -110,6 +110,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_LANGUAGE = 75;
     /** HandleModMechanicImmunity → ApplySpellImmune(IMMUNITY_MECHANIC, miscvalue). */
     public static final int SPELL_AURA_MECHANIC_IMMUNITY = 77;
+    /** HandleAuraMounted — Mount(displayId) / Unmount; amount is resolved model. */
+    public static final int SPELL_AURA_MOUNTED = 78;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -179,7 +181,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
             SPELL_AURA_PERIODIC_HEALTH_FUNNEL, SPELL_AURA_SCHOOL_ABSORB,
             SPELL_AURA_REFLECT_SPELLS_SCHOOL, SPELL_AURA_MOD_LANGUAGE,
-            SPELL_AURA_MECHANIC_IMMUNITY,
+            SPELL_AURA_MECHANIC_IMMUNITY, SPELL_AURA_MOUNTED,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -442,6 +444,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MECHANIC_IMMUNITY) {
             modMechanicImmunity(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOUNTED) {
+            modMounted(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -585,6 +590,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MECHANIC_IMMUNITY) {
             modMechanicImmunity(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOUNTED) {
+            modMounted(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1110,6 +1118,21 @@ public final class AuraEngine {
             return;
         }
         target.applyMechanicImmunity(mechanic, apply);
+    }
+
+    /**
+     * HandleAuraMounted — amount is resolved mount display id (after ChooseDisplayId);
+     * misc is creature_template entry (lookup later when ObjectMgr is wired).
+     */
+    private static void modMounted(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int displayId = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (apply && displayId <= 0) {
+            return;
+        }
+        target.mount(displayId, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */
