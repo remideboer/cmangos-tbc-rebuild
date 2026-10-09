@@ -153,6 +153,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<ProcTriggerDamage> procTriggerDamages = new java.util.ArrayList<>();
     /** SPELL_AURA_SCHOOL_ABSORB stacks — Unit::CalculateAbsorbAndResist. */
     private final java.util.ArrayList<SchoolAbsorb> schoolAbsorbs = new java.util.ArrayList<>();
+    /** SPELL_AURA_MANA_SHIELD — absorb burns mana × multiplier. */
+    private final java.util.ArrayList<ManaShield> manaShields = new java.util.ArrayList<>();
     /** SPELL_AURA_SPLIT_DAMAGE_PCT stacks — CalculateAbsorbAndResist split loop. */
     private final java.util.ArrayList<SplitDamagePct> splitDamagePcts = new java.util.ArrayList<>();
     /** SPELL_AURA_CHANNEL_DEATH_ITEM — create item for caster on death remove. */
@@ -172,6 +174,45 @@ public class Unit extends Entity {
 
     /** One CHANNEL_DEATH_ITEM aura (itemId × count → caster on death). */
     public record ChannelDeathItem(int spellId, int itemId, int count, Unit caster) {
+    }
+
+    /**
+     * One MANA_SHIELD aura — amount depletes; mana cost = absorbed × manaMultiplier.
+     */
+    public static final class ManaShield {
+        private final int spellId;
+        private int amount;
+        private final int schoolMask;
+        private final float manaMultiplier;
+
+        public ManaShield(int spellId, int amount, int schoolMask, float manaMultiplier) {
+            this.spellId = spellId;
+            this.amount = amount;
+            this.schoolMask = schoolMask;
+            this.manaMultiplier = manaMultiplier;
+        }
+
+        public int spellId() {
+            return spellId;
+        }
+
+        public int amount() {
+            return amount;
+        }
+
+        public int schoolMask() {
+            return schoolMask;
+        }
+
+        public float manaMultiplier() {
+            return manaMultiplier;
+        }
+
+        public int take(int damage) {
+            int absorbed = Math.min(amount, damage);
+            amount -= absorbed;
+            return absorbed;
+        }
     }
 
     /**
@@ -847,6 +888,67 @@ public class Unit extends Entity {
                 return;
             }
         }
+    }
+
+    public java.util.List<ManaShield> manaShields() {
+        return java.util.List.copyOf(manaShields);
+    }
+
+    public void addManaShield(int spellId, int amount, int schoolMask, float manaMultiplier) {
+        if (amount <= 0 || schoolMask == 0 || manaMultiplier <= 0f) {
+            return;
+        }
+        manaShields.add(new ManaShield(spellId, amount, schoolMask, manaMultiplier));
+    }
+
+    public void removeManaShield(int spellId, int schoolMask) {
+        for (int i = 0; i < manaShields.size(); i++) {
+            ManaShield s = manaShields.get(i);
+            if (s.spellId() == spellId && s.schoolMask() == schoolMask) {
+                manaShields.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS mana-shield loop in CalculateAbsorbAndResist — burn mana × multiplier.
+     */
+    public int absorbManaShieldDamage(int schoolMask, int damage) {
+        if (damage <= 0 || schoolMask == 0) {
+            return 0;
+        }
+        int remaining = damage;
+        int absorbed = 0;
+        for (int i = 0; i < manaShields.size() && remaining > 0; ) {
+            ManaShield shield = manaShields.get(i);
+            if ((shield.schoolMask() & schoolMask) == 0) {
+                i++;
+                continue;
+            }
+            if (shield.amount() <= 0) {
+                manaShields.remove(i);
+                auras.removeIf(a -> a.spellId() == shield.spellId());
+                continue;
+            }
+            int maxByMana = (int) (power() / shield.manaMultiplier());
+            int current = Math.min(remaining, Math.min(shield.amount(), maxByMana));
+            if (current <= 0) {
+                i++;
+                continue;
+            }
+            int took = shield.take(current);
+            setPower(power() - (int) (took * shield.manaMultiplier()));
+            absorbed += took;
+            remaining -= took;
+            if (shield.amount() <= 0) {
+                manaShields.remove(i);
+                auras.removeIf(a -> a.spellId() == shield.spellId());
+            } else {
+                i++;
+            }
+        }
+        return absorbed;
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT) — oldest first. */

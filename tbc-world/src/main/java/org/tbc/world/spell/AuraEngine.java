@@ -129,6 +129,10 @@ public final class AuraEngine {
     public static final int SPELL_AURA_INTERRUPT_REGEN = 94;
     /** HandleNoImmediateEffect — Unit::SelectMagnetTarget redirects magic to caster. */
     public static final int SPELL_AURA_SPELL_MAGNET = 96;
+    /** HandleManaShield — CalculateAbsorbAndResist burns mana × EffectMultipleValue. */
+    public static final int SPELL_AURA_MANA_SHIELD = 97;
+    /** TBC Mana Shield EffectMultipleValue default. */
+    public static final float MANA_SHIELD_DEFAULT_MULTIPLIER = 2.0f;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -202,7 +206,7 @@ public final class AuraEngine {
             SPELL_AURA_CHANNEL_DEATH_ITEM, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
             SPELL_AURA_MOD_HEALTH_REGEN_PERCENT, SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
             SPELL_AURA_MOD_DETECT_RANGE, SPELL_AURA_INTERRUPT_REGEN,
-            SPELL_AURA_SPELL_MAGNET,
+            SPELL_AURA_SPELL_MAGNET, SPELL_AURA_MANA_SHIELD,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -453,6 +457,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_SCHOOL_ABSORB) {
             modSchoolAbsorb(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MANA_SHIELD) {
+            modManaShield(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
             modReflectSpells(target, sp, true);
         }
@@ -620,6 +627,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_SCHOOL_ABSORB) {
             modSchoolAbsorb(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MANA_SHIELD) {
+            modManaShield(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
             modReflectSpells(target, sp, false);
@@ -1135,6 +1145,23 @@ public final class AuraEngine {
             target.addSchoolAbsorb(sp.id(), amount, schoolMask);
         } else {
             target.removeSchoolAbsorb(sp.id(), schoolMask);
+        }
+    }
+
+    /** HandleManaShield — pool + school mask; mana cost uses {@link #MANA_SHIELD_DEFAULT_MULTIPLIER}. */
+    private static void modManaShield(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount <= 0 || schoolMask == 0) {
+            return;
+        }
+        if (apply) {
+            target.addManaShield(sp.id(), amount, schoolMask, MANA_SHIELD_DEFAULT_MULTIPLIER);
+        } else {
+            target.removeManaShield(sp.id(), schoolMask);
         }
     }
 

@@ -25,7 +25,8 @@ public final class SchoolAbsorbs {
         if (victim == null) {
             return 0;
         }
-        return victim.absorbSchoolDamage(schoolMask, damage);
+        int school = victim.absorbSchoolDamage(schoolMask, damage);
+        return school + victim.absorbManaShieldDamage(schoolMask, damage - school);
     }
 
     /**
