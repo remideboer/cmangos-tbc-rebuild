@@ -94,6 +94,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PROC_TRIGGER_DAMAGE = 43;
     /** HandlePeriodicLeech — PeriodicTick damages target and heals caster. */
     public static final int SPELL_AURA_PERIODIC_LEECH = 53;
+    /** HandleAuraTransform — SetDisplayId(amount); unapply RestoreDisplayId. */
+    public static final int SPELL_AURA_TRANSFORM = 56;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -159,7 +161,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_DAMAGE_TAKEN, SPELL_AURA_DAMAGE_SHIELD, SPELL_AURA_REFLECT_SPELLS,
             SPELL_AURA_EFFECT_IMMUNITY, SPELL_AURA_STATE_IMMUNITY, SPELL_AURA_SCHOOL_IMMUNITY,
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
-            SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH,
+            SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -428,6 +430,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_PROC_TRIGGER_DAMAGE) {
             modProcTriggerDamage(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_TRANSFORM) {
+            modTransform(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
@@ -553,6 +558,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_PROC_TRIGGER_DAMAGE) {
             modProcTriggerDamage(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_TRANSFORM) {
+            modTransform(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
@@ -1081,6 +1089,15 @@ public final class AuraEngine {
         } else {
             target.removeProcTriggerDamage(sp.id(), amount, schoolMask);
         }
+    }
+
+    /**
+     * HandleAuraTransform — amount is resolved display id (after ChooseDisplayId in CMaNGOS);
+     * apply SetDisplayId; unapply RestoreDisplayId → UNIT_FIELD_NATIVEDISPLAYID.
+     */
+    private static void modTransform(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int displayId = (sp.minDmg() + sp.maxDmg()) / 2;
+        target.applyTransform(displayId, apply);
     }
 
     /**

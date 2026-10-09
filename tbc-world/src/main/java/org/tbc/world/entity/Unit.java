@@ -551,6 +551,21 @@ public class Unit extends Entity {
         }
     }
 
+    /**
+     * CMaNGOS HandleAuraTransform / RestoreDisplayId — set DISPLAYID; on remove restore
+     * {@link UpdateFields#UNIT_FIELD_NATIVEDISPLAYID} (stacked transform reapply later).
+     */
+    public void applyTransform(int displayId, boolean apply) {
+        if (apply) {
+            if (displayId == 0) {
+                return;
+            }
+            setInt(UpdateFields.UNIT_FIELD_DISPLAYID, displayId);
+            return;
+        }
+        setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
+    }
+
     public void addDamageShield(int spellId, int amount, int schoolMask) {
         if (amount <= 0) {
             return;
