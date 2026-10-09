@@ -121,6 +121,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS). */
     private int reflectSpellsChance;
+    /** SPELL_AURA_REFLECT_SPELLS_SCHOOL — GetTotalAuraModifierByMiscMask. */
+    private final java.util.ArrayList<int[]> reflectSpellsSchoolMods = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_EFFECT] types (SpellEffects). */
     private final java.util.ArrayList<Integer> effectImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_STATE] types (AuraType). */
@@ -479,9 +481,43 @@ public class Unit extends Entity {
         reflectSpellsChance += apply ? amount : -amount;
     }
 
+    /** CMaNGOS SPELL_AURA_REFLECT_SPELLS_SCHOOL apply/unapply. */
+    public void applyReflectSpellsSchool(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            reflectSpellsSchoolMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < reflectSpellsSchoolMods.size(); i++) {
+            int[] m = reflectSpellsSchoolMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                reflectSpellsSchoolMods.remove(i);
+                return;
+            }
+        }
+    }
+
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS) portion of GetReflectChance. */
     public int reflectChance() {
         return reflectSpellsChance;
+    }
+
+    /**
+     * CMaNGOS GetReflectChance(schoolMask) — REFLECT_SPELLS + REFLECT_SPELLS_SCHOOL by mask.
+     */
+    public int reflectChance(int schoolMask) {
+        if (schoolMask == 0) {
+            return reflectSpellsChance;
+        }
+        int sum = reflectSpellsChance;
+        for (int[] m : reflectSpellsSchoolMods) {
+            if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS ApplySpellImmune(IMMUNITY_EFFECT, effect). */

@@ -104,6 +104,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_HEALTH_FUNNEL = 62;
     /** HandleSchoolAbsorb — no immediate; CalculateAbsorbAndResist depletes amount. */
     public static final int SPELL_AURA_SCHOOL_ABSORB = 69;
+    /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscMask in GetReflectChance. */
+    public static final int SPELL_AURA_REFLECT_SPELLS_SCHOOL = 74;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -172,6 +174,7 @@ public final class AuraEngine {
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
             SPELL_AURA_PERIODIC_HEALTH_FUNNEL, SPELL_AURA_SCHOOL_ABSORB,
+            SPELL_AURA_REFLECT_SPELLS_SCHOOL,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -425,6 +428,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
             modReflectSpells(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_REFLECT_SPELLS_SCHOOL) {
+            modReflectSpellsSchool(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -559,6 +565,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
             modReflectSpells(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_REFLECT_SPELLS_SCHOOL) {
+            modReflectSpellsSchool(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1051,6 +1060,19 @@ public final class AuraEngine {
             return;
         }
         target.applyReflectSpells(amount, apply);
+    }
+
+    /** HandleNoImmediateEffect REFLECT_SPELLS_SCHOOL — misc mask + amount for GetReflectChance. */
+    private static void modReflectSpellsSchool(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyReflectSpellsSchool(mask, amount, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */
