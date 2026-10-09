@@ -465,6 +465,8 @@ public final class SpellEngine {
     private static final EffectTable EFFECTS = EffectTable.standard();
     /** Wire sink while {@link #finishCast} runs effects (dispel VALUES). Null outside cast. */
     private BiConsumer<Integer, byte[]> effectSend;
+    /** Last school/weapon absorb (CalculateAbsorbAndResist); reset in finishCast. */
+    private int lastAbsorb;
     /** True when this cast's STANDING_CANCELS aura moved the target from stand to sit. */
     private boolean satFromStandingCancel;
     /** World-wired collaborators (visibility updater, skill bands, item templates, skill rolls). */
@@ -1298,6 +1300,7 @@ public final class SpellEngine {
         // Spell::cast → SendSpellCooldown → AddCooldown(RecoveryTime); nothing is sent (client uses Spell.dbc).
         caster.cooldowns.addSpell(sp.id, sp.recoveryMs, nowMs);
         satFromStandingCancel = false;
+        lastAbsorb = 0;
         takePower(caster, sp, send);
         int hpBefore = target.health();
         int dmg = 0;
@@ -1314,14 +1317,15 @@ public final class SpellEngine {
         } finally {
             effectSend = prevSend;
         }
-        boolean schoolMiss = sp.effect == EFFECT_SCHOOL_DAMAGE && dmg == 0;
+        boolean schoolMiss = sp.effect == EFFECT_SCHOOL_DAMAGE && dmg == 0 && lastAbsorb == 0;
         if (schoolMiss) {
             send.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets, SPELL_MISS_MISS));
             send.accept(Opcodes.SMSG_SPELLLOGMISS, encodeSpellLogMiss(sp.id, caster.guid, target.guid));
         } else {
             send.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
-            if (dmg > 0) {
-                send.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, encodeDamageLog(target.guid, caster.guid, sp, dmg));
+            if (dmg > 0 || lastAbsorb > 0) {
+                send.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                        encodeDamageLog(target.guid, caster.guid, sp, dmg, lastAbsorb, 0));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 send.accept(hp.opcode(), hp.payload());
             }
@@ -1660,8 +1664,7 @@ public final class SpellEngine {
             if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
                 dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
             }
-            target.setHealth(target.health() - dmg);
-            return dmg;
+            return SchoolAbsorbs.deal(target, sp.school, dmg, a -> lastAbsorb = a);
         }
         if (sp.effect == EFFECT_HEAL) {
             int heal = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
@@ -3694,13 +3697,11 @@ public final class SpellEngine {
     private void landProcDamage(Player attacker, Unit victim, int spellId, int school, int dmg,
                                 BiConsumer<Integer, byte[]> send) {
         // school is schoolMask (HOLY=2). Holy is never partial-resisted (CMaNGOS clears HOLY mask).
-        int resist = 0;
-        int absorb = 0;
-        int dealt = Math.max(0, dmg - absorb - resist);
-        victim.setHealth(victim.health() - dealt);
+        int[] absorb = {0};
+        int dealt = SchoolAbsorbs.deal(victim, school, dmg, a -> absorb[0] = a);
         SpellInfo sp = new SpellInfo(spellId, EFFECT_SCHOOL_DAMAGE, 0, school, 0, dealt, dealt, 0f);
         send.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb, resist));
+                encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], 0));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }

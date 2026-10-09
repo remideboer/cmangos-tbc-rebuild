@@ -102,6 +102,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_MANA_LEECH = 64;
     /** HandlePeriodicHealthFunnel — PeriodicTick damages caster, heals aura target. */
     public static final int SPELL_AURA_PERIODIC_HEALTH_FUNNEL = 62;
+    /** HandleSchoolAbsorb — no immediate; CalculateAbsorbAndResist depletes amount. */
+    public static final int SPELL_AURA_SCHOOL_ABSORB = 69;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -169,7 +171,7 @@ public final class AuraEngine {
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
-            SPELL_AURA_PERIODIC_HEALTH_FUNNEL,
+            SPELL_AURA_PERIODIC_HEALTH_FUNNEL, SPELL_AURA_SCHOOL_ABSORB,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -417,6 +419,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_SCHOOL_ABSORB) {
+            modSchoolAbsorb(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
             modReflectSpells(target, sp, true);
         }
@@ -548,6 +553,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_SCHOOL_ABSORB) {
+            modSchoolAbsorb(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS) {
             modReflectSpells(target, sp, false);
@@ -1013,6 +1021,23 @@ public final class AuraEngine {
             target.addDamageShield(sp.id(), amount, schoolMask);
         } else {
             target.removeDamageShield(sp.id(), amount, schoolMask);
+        }
+    }
+
+    /** HandleSchoolAbsorb — store pool; consume in CalculateAbsorbAndResist. */
+    private static void modSchoolAbsorb(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount <= 0 || schoolMask == 0) {
+            return;
+        }
+        if (apply) {
+            target.addSchoolAbsorb(sp.id(), amount, schoolMask);
+        } else {
+            target.removeSchoolAbsorb(sp.id(), schoolMask);
         }
     }
 

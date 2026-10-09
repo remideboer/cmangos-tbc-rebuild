@@ -133,6 +133,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> dispelImmunities = new java.util.ArrayList<>();
     /** SPELL_AURA_PROC_TRIGGER_DAMAGE stacks — HandleProcTriggerDamageAuraProc. */
     private final java.util.ArrayList<ProcTriggerDamage> procTriggerDamages = new java.util.ArrayList<>();
+    /** SPELL_AURA_SCHOOL_ABSORB stacks — Unit::CalculateAbsorbAndResist. */
+    private final java.util.ArrayList<SchoolAbsorb> schoolAbsorbs = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -140,6 +142,40 @@ public class Unit extends Entity {
 
     /** One PROC_TRIGGER_DAMAGE aura entry (spellId, amount, schoolMask). */
     public record ProcTriggerDamage(int spellId, int amount, int schoolMask) {
+    }
+
+    /**
+     * One SCHOOL_ABSORB aura entry — amount depletes in place (CMaNGOS mod->m_amount).
+     */
+    public static final class SchoolAbsorb {
+        private final int spellId;
+        private int amount;
+        private final int schoolMask;
+
+        public SchoolAbsorb(int spellId, int amount, int schoolMask) {
+            this.spellId = spellId;
+            this.amount = amount;
+            this.schoolMask = schoolMask;
+        }
+
+        public int spellId() {
+            return spellId;
+        }
+
+        public int amount() {
+            return amount;
+        }
+
+        public int schoolMask() {
+            return schoolMask;
+        }
+
+        /** Absorb up to {@code damage}; returns absorbed and reduces remaining pool. */
+        public int take(int damage) {
+            int absorbed = Math.min(amount, damage);
+            amount -= absorbed;
+            return absorbed;
+        }
     }
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
@@ -566,6 +602,62 @@ public class Unit extends Entity {
     /** CMaNGOS GetAurasByType(SPELL_AURA_PROC_TRIGGER_DAMAGE) — oldest first. */
     public java.util.List<ProcTriggerDamage> procTriggerDamages() {
         return java.util.List.copyOf(procTriggerDamages);
+    }
+
+    /** CMaNGOS GetAurasByType(SPELL_AURA_SCHOOL_ABSORB) — oldest first; amounts mutate. */
+    public java.util.List<SchoolAbsorb> schoolAbsorbs() {
+        return java.util.List.copyOf(schoolAbsorbs);
+    }
+
+    public void addSchoolAbsorb(int spellId, int amount, int schoolMask) {
+        if (amount <= 0 || schoolMask == 0) {
+            return;
+        }
+        schoolAbsorbs.add(new SchoolAbsorb(spellId, amount, schoolMask));
+    }
+
+    public void removeSchoolAbsorb(int spellId, int schoolMask) {
+        for (int i = 0; i < schoolAbsorbs.size(); i++) {
+            SchoolAbsorb s = schoolAbsorbs.get(i);
+            if (s.spellId() == spellId && s.schoolMask() == schoolMask) {
+                schoolAbsorbs.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS CalculateAbsorbAndResist SCHOOL_ABSORB loop — deplete matching shields;
+     * remove broken holders from {@link #auras}.
+     */
+    public int absorbSchoolDamage(int schoolMask, int damage) {
+        if (damage <= 0 || schoolMask == 0) {
+            return 0;
+        }
+        int remaining = damage;
+        int absorbed = 0;
+        for (int i = 0; i < schoolAbsorbs.size() && remaining > 0; ) {
+            SchoolAbsorb shield = schoolAbsorbs.get(i);
+            if ((shield.schoolMask() & schoolMask) == 0) {
+                i++;
+                continue;
+            }
+            if (shield.amount() <= 0) {
+                schoolAbsorbs.remove(i);
+                auras.removeIf(a -> a.spellId() == shield.spellId());
+                continue;
+            }
+            int took = shield.take(remaining);
+            absorbed += took;
+            remaining -= took;
+            if (shield.amount() <= 0) {
+                schoolAbsorbs.remove(i);
+                auras.removeIf(a -> a.spellId() == shield.spellId());
+            } else {
+                i++;
+            }
+        }
+        return absorbed;
     }
 
     public void addProcTriggerDamage(int spellId, int amount, int schoolMask) {
