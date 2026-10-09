@@ -74,6 +74,18 @@ public final class CompanionBehavior {
         }
         companion.fleeing = false;
 
+        // Positive EFFECT_HEAL autocast (PetAI self → owner → group) before hostile victim work.
+        if (companion.isCasting()) {
+            SpellEngine.SpellInfo pendingSp = world.spells.info(companion.pendingSpellId());
+            if (pendingSp != null && isHealEffect(pendingSp.effect())) {
+                Unit ally = resolveCastUnit(world, owner, body, companion.pendingTargetGuid());
+                updatePendingAllyCast(world, owner, body, ally, pendingSp, diff);
+                return;
+            }
+        } else if (tryStartAllyHeal(world, owner, body)) {
+            return;
+        }
+
         long target = owner.pet.victim != 0
                 ? owner.pet.victim
                 : owner.pet.commandState != PetHandlerBar.COMMAND_STAY
@@ -625,8 +637,221 @@ public final class CompanionBehavior {
                 || effect == SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL;
     }
 
+    private static boolean isHealEffect(int effect) {
+        return effect == SpellEngine.EFFECT_HEAL;
+    }
+
     private static boolean hasPower(Player snap, SpellEngine.SpellInfo spell) {
         return spell.mana() <= 0 || snap.getInt(UpdateFields.UNIT_FIELD_POWER1) >= spell.mana();
+    }
+
+    /**
+     * CMaNGOS PetAI positive autocast: heal injured self / owner / group when an EFFECT_HEAL
+     * spell is enabled on the bar.
+     */
+    private static boolean tryStartAllyHeal(World world, Player owner, Creature body) {
+        Companion companion = owner.companion;
+        if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()) {
+            return false;
+        }
+        AutoCastChoice heal = healAutoCastChoice(world, owner);
+        if (heal == null) {
+            return false;
+        }
+        Unit ally = selectHealAlly(world, owner, body, heal.spell());
+        if (ally == null) {
+            return false;
+        }
+        startAllyCast(world, owner, body, ally, heal);
+        return true;
+    }
+
+    private static AutoCastChoice healAutoCastChoice(World world, Player owner) {
+        Player snap = owner.companion.snapshot();
+        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
+            int packed = owner.pet.actionBar[i];
+            int act = (packed >>> 24) & 0xFF;
+            int spellId = packed & 0xFFFFFF;
+            if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
+                continue;
+            }
+            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            if (sp == null || !isHealEffect(sp.effect()) || !hasPower(snap, sp)) {
+                continue;
+            }
+            return new AutoCastChoice(spellId, sp, false);
+        }
+        return null;
+    }
+
+    private static Unit selectHealAlly(World world, Player owner, Creature body, SpellEngine.SpellInfo sp) {
+        float range = Math.max(5f, sp.maxRange());
+        Unit best = null;
+        float bestPct = 2f;
+        best = pickLowerHp(best, bestPct, body, body, range);
+        bestPct = best != null ? healthPct(best) : 2f;
+        Unit next = pickLowerHp(best, bestPct, body, owner, range);
+        if (next != best) {
+            best = next;
+            bestPct = healthPct(best);
+        }
+        if (owner.group != null) {
+            for (Player m : owner.group.members) {
+                if (m == null || m == owner) {
+                    continue;
+                }
+                next = pickLowerHp(best, bestPct, body, m, range);
+                if (next != best) {
+                    best = next;
+                    bestPct = healthPct(best);
+                }
+            }
+        }
+        return best;
+    }
+
+    private static Unit pickLowerHp(Unit current, float currentPct, Creature body, Unit candidate, float range) {
+        if (candidate == null || !candidate.alive() || candidate.mapId != body.mapId) {
+            return current;
+        }
+        int max = candidate.maxHealth();
+        if (max <= 0 || candidate.health() >= max) {
+            return current;
+        }
+        float dx = candidate.x - body.x;
+        float dy = candidate.y - body.y;
+        if (dx * dx + dy * dy > range * range) {
+            return current;
+        }
+        float pct = (float) candidate.health() / (float) max;
+        return pct < currentPct ? candidate : current;
+    }
+
+    private static float healthPct(Unit u) {
+        int max = u.maxHealth();
+        return max <= 0 ? 1f : (float) u.health() / (float) max;
+    }
+
+    private static void startAllyCast(World world, Player owner, Creature body, Unit ally,
+            AutoCastChoice choice) {
+        Companion companion = owner.companion;
+        Player snap = companion.snapshot();
+        int spellId = choice.spellId();
+        SpellEngine.SpellInfo sp = choice.spell();
+        if (sp.mana() > 0) {
+            int power = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
+            snap.setInt(UpdateFields.UNIT_FIELD_POWER1, power - sp.mana());
+        }
+        float o = Combat.angleTo(body.x, body.y, ally.x, ally.y);
+        body.relocate(body.x, body.y, body.z, o);
+        byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
+        broadcastMove(world, owner, body, face);
+
+        SpellCastTargets targets = new SpellCastTargets();
+        targets.mask = SpellCastTargets.UNIT;
+        targets.unitGuid = ally.guid;
+        int castMs = Math.max(0, sp.castTimeMs());
+        byte[] start = world.spells.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
+        sendToAllyViewers(world, owner, body, ally, Opcodes.SMSG_SPELL_START, start);
+        if (castMs <= 0) {
+            finishHealCast(world, owner, body, ally, spellId, sp);
+            companion.castCooldownMs = AUTO_CAST_GCD_MS;
+            return;
+        }
+        companion.beginCast(spellId, ally.guid, castMs, sp.mana());
+    }
+
+    private static void updatePendingAllyCast(World world, Player owner, Creature body, Unit ally,
+            SpellEngine.SpellInfo pendingSp, int diff) {
+        Companion companion = owner.companion;
+        if (ally == null || !ally.alive() || ally.guid != companion.pendingTargetGuid()) {
+            interruptPendingCast(world, owner, body, ally instanceof Creature c ? c : null);
+            return;
+        }
+        float range = Math.max(5f, pendingSp.maxRange());
+        float dx = ally.x - body.x;
+        float dy = ally.y - body.y;
+        if (dx * dx + dy * dy > range * range * 1.1f) {
+            interruptPendingCast(world, owner, body, ally instanceof Creature c ? c : null);
+            return;
+        }
+        companion.advanceCast(diff);
+        if (companion.pendingRemainMs() > 0) {
+            return;
+        }
+        int spellId = companion.pendingSpellId();
+        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        companion.clearPendingCast();
+        if (sp == null) {
+            return;
+        }
+        finishHealCast(world, owner, body, ally, spellId, sp);
+        companion.castCooldownMs = AUTO_CAST_GCD_MS;
+    }
+
+    private static void finishHealCast(World world, Player owner, Creature body, Unit ally,
+            int spellId, SpellEngine.SpellInfo sp) {
+        SpellCastTargets targets = new SpellCastTargets();
+        targets.mask = SpellCastTargets.UNIT;
+        targets.unitGuid = ally.guid;
+        byte[] go = world.spells.encodeGo(owner.pet.guid, ally.guid, spellId, world.nowMs(), targets);
+        int before = ally.health();
+        world.spells.apply(body, ally, sp, world.nowMs());
+        int healed = Math.max(0, ally.health() - before);
+        byte[] healLog = healed > 0
+                ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed, false) : null;
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(ally, UpdateFields.UNIT_FIELD_HEALTH));
+        for (Player pl : allyViewers(world, owner, body, ally).values()) {
+            if (pl.session == null) {
+                continue;
+            }
+            pl.session.send(Opcodes.SMSG_SPELL_GO, go);
+            if (healLog != null) {
+                pl.session.send(Opcodes.SMSG_SPELLHEALLOG, healLog);
+            }
+            pl.session.send(hp.opcode(), hp.payload());
+        }
+    }
+
+    private static Unit resolveCastUnit(World world, Player owner, Creature body, long guid) {
+        if (guid == 0) {
+            return null;
+        }
+        if (body != null && body.guid == guid) {
+            return body;
+        }
+        if (owner != null && owner.guid == guid) {
+            return owner;
+        }
+        Player pl = world.playerByGuid(guid);
+        if (pl != null) {
+            return pl;
+        }
+        return world.map(owner.mapId, owner.instanceId).creatures.get(guid);
+    }
+
+    private static LinkedHashMap<Long, Player> allyViewers(World world, Player owner, Creature body, Unit ally) {
+        LinkedHashMap<Long, Player> viewers = combatViewers(world, owner, body, null);
+        if (ally instanceof Player ap) {
+            viewers.putIfAbsent(ap.guid, ap);
+            GameMap map = world.map(owner.mapId, owner.instanceId);
+            for (Player pl : map.nearbyPlayers(ap, GameMap.VISIBILITY)) {
+                viewers.putIfAbsent(pl.guid, pl);
+            }
+        } else if (ally instanceof Creature c) {
+            GameMap map = world.map(owner.mapId, owner.instanceId);
+            for (Player pl : map.nearbyPlayers(c, GameMap.VISIBILITY)) {
+                viewers.putIfAbsent(pl.guid, pl);
+            }
+        }
+        return viewers;
+    }
+
+    private static void sendToAllyViewers(World world, Player owner, Creature body, Unit ally,
+            int opcode, byte[] payload) {
+        for (Player pl : allyViewers(world, owner, body, ally).values()) {
+            Broadcaster.toPlayer(pl, opcode, payload);
+        }
     }
 
     record AutoCastChoice(int spellId, SpellEngine.SpellInfo spell, boolean requested) {}

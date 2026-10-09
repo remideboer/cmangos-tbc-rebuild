@@ -1737,6 +1737,112 @@ class CompanionServiceTest {
         assertTrue(owner.companion.snapshot().xp > beforeAlt);
     }
 
+    /**
+     * TP-COMP-014 — companion with enabled EFFECT_HEAL autocasts the most injured party member.
+     */
+    @Test
+    void allyHealWhenPartyMemberMostInjuredShouldHealThemWithoutMobVictim() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Healer", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HOLY_LIGHT);
+        alt.actionButtons[0] = SpellEngine.HOLY_LIGHT;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Healer");
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+
+        Sink mateSink = login(world, new World.Account(2, "MATE", new byte[40], 0, 1, "Win", "x86"), "Mate");
+        Player mate = mateSink.session.player();
+        float ox = mate.x;
+        float oy = mate.y;
+        mate.relocate(owner.x + 2f, owner.y, owner.z, 0f);
+        world.map(owner.mapId, owner.instanceId).reindex(mate, ox, oy);
+        org.tbc.world.entity.Group group = new org.tbc.world.entity.Group();
+        group.members.add(owner);
+        group.members.add(mate);
+        owner.group = group;
+        mate.group = group;
+
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        owner.setHealth(150);
+        mate.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        mate.setHealth(40);
+        int mateBefore = mate.health();
+        int ownerBefore = owner.health();
+
+        ownerSink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.companion.isCasting() || ownerSink.last.containsKey(Opcodes.SMSG_SPELL_GO),
+                "heal cast must start or finish");
+        if (owner.companion.isCasting()) {
+            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+        }
+
+        assertTrue(mate.health() > mateBefore, "most injured party member must be healed");
+        assertEquals(ownerBefore, owner.health(), "healthier owner must not be preferred");
+        assertTrue(ownerSink.last.containsKey(Opcodes.SMSG_SPELL_GO));
+        assertTrue(ownerSink.last.containsKey(Opcodes.SMSG_SPELLHEALLOG));
+    }
+
+    @Test
+    void allyHealWhenOwnerInjuredSoloShouldHealOwner() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Healer", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HOLY_LIGHT);
+        alt.actionButtons[0] = SpellEngine.HOLY_LIGHT;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Healer");
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        owner.setHealth(50);
+        int before = owner.health();
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        if (owner.companion.isCasting()) {
+            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+        }
+        assertTrue(owner.health() > before, "solo companion must heal injured owner");
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELLHEALLOG));
+    }
+
+    @Test
+    void allyHealWhenAlliesFullHealthShouldNotCast() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Healer", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HOLY_LIGHT);
+        alt.actionButtons[0] = SpellEngine.HOLY_LIGHT;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Healer");
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        owner.setHealth(200);
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(owner.companion.isCasting());
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_START));
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_GO));
+    }
+
     @Test
     void gmCompanionSummonCommandShouldWork() {
         World world = World.inMemory();

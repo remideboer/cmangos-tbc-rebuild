@@ -3665,7 +3665,7 @@ public final class SpellEngine {
     }
 
     /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */
-    byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
+    public byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
         WowBuffer b = new WowBuffer(32);
         b.putPackedGuid(victim);
         b.putPackedGuid(caster);
