@@ -3234,6 +3234,11 @@ public final class SpellEngine {
         oldItem.entry = newItemId;
     }
 
+    /** CHANNEL_DEATH_ITEM grants after Unit::Kill (AURA_REMOVE_BY_DEATH). */
+    public int grantChannelDeathItems(Unit victim) {
+        return ChannelDeathItems.grantOnDeath(victim, this);
+    }
+
     /** Effect 24 — add item id × count from damage; SMSG_ITEM_PUSH_RESULT created=1. */
     public Item createItem(Unit target, int itemId, int count, long itemGuid) {
         return createItem(target, itemId, count, itemGuid, null);

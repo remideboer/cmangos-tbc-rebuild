@@ -639,13 +639,12 @@ public final class World implements Runnable {
     /** Unit::Kill (creature victim) after the health hit 0: rewards, corpse loot, creature_death scripts, AV. */
     public void onCreatureKilled(Player p, Creature c) {
         GameMap m = map(c.mapId, p.instanceId);
-        Player tapper = c.taggedBy != 0 ? playerByGuid(c.taggedBy) : p;
-        if (tapper == null) {
-            tapper = p;
-        }
+        Player tagged = c.taggedBy != 0 ? playerByGuid(c.taggedBy) : null;
+        Player tapper = tagged != null ? tagged : p;
         rewardKill(p, c);
         content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
         companions.afterCreatureKilled(this, c, tapper);
+        spells.grantChannelDeathItems(c);
         byte[] stop = c.motion.stop(c);
         if (stop != null) {
             Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);

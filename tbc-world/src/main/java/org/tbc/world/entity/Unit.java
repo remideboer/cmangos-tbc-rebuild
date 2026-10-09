@@ -145,6 +145,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<SchoolAbsorb> schoolAbsorbs = new java.util.ArrayList<>();
     /** SPELL_AURA_SPLIT_DAMAGE_PCT stacks — CalculateAbsorbAndResist split loop. */
     private final java.util.ArrayList<SplitDamagePct> splitDamagePcts = new java.util.ArrayList<>();
+    /** SPELL_AURA_CHANNEL_DEATH_ITEM — create item for caster on death remove. */
+    private final java.util.ArrayList<ChannelDeathItem> channelDeathItems = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -156,6 +158,10 @@ public class Unit extends Entity {
 
     /** One SPLIT_DAMAGE_PCT aura (pct of remaining → alive caster). */
     public record SplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
+    }
+
+    /** One CHANNEL_DEATH_ITEM aura (itemId × count → caster on death). */
+    public record ChannelDeathItem(int spellId, int itemId, int count, Unit caster) {
     }
 
     /**
@@ -713,6 +719,33 @@ public class Unit extends Entity {
     /** CMaNGOS GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT) — oldest first. */
     public java.util.List<SplitDamagePct> splitDamagePcts() {
         return java.util.List.copyOf(splitDamagePcts);
+    }
+
+    /** CMaNGOS GetAurasByType(SPELL_AURA_CHANNEL_DEATH_ITEM). */
+    public java.util.List<ChannelDeathItem> channelDeathItems() {
+        return java.util.List.copyOf(channelDeathItems);
+    }
+
+    public void addChannelDeathItem(int spellId, int itemId, int count, Unit caster) {
+        if (itemId <= 0 || count <= 0 || caster == null) {
+            return;
+        }
+        channelDeathItems.add(new ChannelDeathItem(spellId, itemId, count, caster));
+    }
+
+    public void removeChannelDeathItem(int spellId, int itemId, int count, Unit caster) {
+        for (int i = 0; i < channelDeathItems.size(); i++) {
+            ChannelDeathItem c = channelDeathItems.get(i);
+            if (c.spellId() == spellId && c.itemId() == itemId && c.count() == count
+                    && c.caster() == caster) {
+                channelDeathItems.remove(i);
+                return;
+            }
+        }
+    }
+
+    public void clearChannelDeathItems() {
+        channelDeathItems.clear();
     }
 
     public void addSplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
