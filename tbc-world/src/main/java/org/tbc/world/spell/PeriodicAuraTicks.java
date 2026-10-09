@@ -54,7 +54,38 @@ final class PeriodicAuraTicks {
             tickPeriodicHealthFunnel(caster, target, sp, send);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_DAMAGE_PERCENT) {
+            tickPeriodicDamagePercent(caster, target, sp, send);
+            return true;
+        }
         return false;
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_DAMAGE_PERCENT — skip dead; pdamage = maxHealth * amount / 100;
+     * SMSG_PERIODICAURALOG like PERIODIC_DAMAGE with auraId 89.
+     */
+    static void tickPeriodicDamagePercent(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                          BiConsumer<Integer, byte[]> send) {
+        if (!target.alive()) {
+            return;
+        }
+        int percent = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (percent <= 0) {
+            return;
+        }
+        int dmg = target.maxHealth() * percent / 100;
+        if (dmg <= 0) {
+            return;
+        }
+        int before = target.health();
+        target.setHealth(before - dmg);
+        int dealt = before - target.health();
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt,
+                        AuraEngine.SPELL_AURA_PERIODIC_DAMAGE_PERCENT));
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(hp.opcode(), hp.payload());
     }
 
     /**
@@ -265,12 +296,17 @@ final class PeriodicAuraTicks {
     }
 
     static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage) {
+        return encodePeriodicDamageLog(target, caster, sp, damage, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE);
+    }
+
+    static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
+                                          int auraId) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);
         b.putPackedGuid(caster);
         b.putU32(sp.id());
         b.putU32(1);
-        b.putU32(SpellEngine.SPELL_AURA_PERIODIC_DAMAGE);
+        b.putU32(auraId);
         b.putU32(damage);
         b.putU32(sp.school());
         b.putU32(0);

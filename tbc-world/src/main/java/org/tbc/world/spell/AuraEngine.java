@@ -121,6 +121,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN = 87;
     /** HandleNoImmediateEffect — Player::RegenerateHealth OOC multiplier. */
     public static final int SPELL_AURA_MOD_HEALTH_REGEN_PERCENT = 88;
+    /** HandlePeriodicDamagePCT — PeriodicTick damages maxHealth * amount / 100. */
+    public static final int SPELL_AURA_PERIODIC_DAMAGE_PERCENT = 89;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -192,7 +194,7 @@ public final class AuraEngine {
             SPELL_AURA_MECHANIC_IMMUNITY, SPELL_AURA_MOUNTED,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_SPLIT_DAMAGE_PCT,
             SPELL_AURA_CHANNEL_DEATH_ITEM, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
-            SPELL_AURA_MOD_HEALTH_REGEN_PERCENT,
+            SPELL_AURA_MOD_HEALTH_REGEN_PERCENT, SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
