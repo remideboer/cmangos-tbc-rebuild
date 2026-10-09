@@ -143,6 +143,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<ProcTriggerDamage> procTriggerDamages = new java.util.ArrayList<>();
     /** SPELL_AURA_SCHOOL_ABSORB stacks — Unit::CalculateAbsorbAndResist. */
     private final java.util.ArrayList<SchoolAbsorb> schoolAbsorbs = new java.util.ArrayList<>();
+    /** SPELL_AURA_SPLIT_DAMAGE_PCT stacks — CalculateAbsorbAndResist split loop. */
+    private final java.util.ArrayList<SplitDamagePct> splitDamagePcts = new java.util.ArrayList<>();
 
     /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
     public record DamageShield(int spellId, int amount, int schoolMask) {
@@ -150,6 +152,10 @@ public class Unit extends Entity {
 
     /** One PROC_TRIGGER_DAMAGE aura entry (spellId, amount, schoolMask). */
     public record ProcTriggerDamage(int spellId, int amount, int schoolMask) {
+    }
+
+    /** One SPLIT_DAMAGE_PCT aura (pct of remaining → alive caster). */
+    public record SplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
     }
 
     /**
@@ -702,6 +708,56 @@ public class Unit extends Entity {
                 return;
             }
         }
+    }
+
+    /** CMaNGOS GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT) — oldest first. */
+    public java.util.List<SplitDamagePct> splitDamagePcts() {
+        return java.util.List.copyOf(splitDamagePcts);
+    }
+
+    public void addSplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
+        if (pct <= 0 || schoolMask == 0 || caster == null) {
+            return;
+        }
+        splitDamagePcts.add(new SplitDamagePct(spellId, pct, schoolMask, caster));
+    }
+
+    public void removeSplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
+        for (int i = 0; i < splitDamagePcts.size(); i++) {
+            SplitDamagePct s = splitDamagePcts.get(i);
+            if (s.spellId() == spellId && s.pct() == pct && s.schoolMask() == schoolMask
+                    && s.caster() == caster) {
+                splitDamagePcts.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS CalculateAbsorbAndResist SPLIT_DAMAGE_PCT — redirect pct of remaining to
+     * each alive aura caster (not self); returns remaining on this unit.
+     */
+    public int applySplitDamagePct(int schoolMask, int damage) {
+        if (damage <= 0 || schoolMask == 0) {
+            return damage;
+        }
+        int remaining = damage;
+        for (SplitDamagePct s : splitDamagePcts) {
+            if (remaining <= 0) {
+                break;
+            }
+            if ((s.schoolMask() & schoolMask) == 0) {
+                continue;
+            }
+            Unit caster = s.caster();
+            if (caster == null || caster == this || !caster.alive()) {
+                continue;
+            }
+            int splitted = remaining * s.pct() / 100;
+            remaining -= splitted;
+            caster.setHealth(caster.health() - splitted);
+        }
+        return remaining;
     }
 
     /**
