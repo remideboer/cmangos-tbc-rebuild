@@ -139,6 +139,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_TOTAL_THREAT = 103;
     /** HandleAddModifier → Player::AddSpellMod (flat). */
     public static final int SPELL_AURA_ADD_FLAT_MODIFIER = 107;
+    /** HandleAddModifier → Player::AddSpellMod (percent). */
+    public static final int SPELL_AURA_ADD_PCT_MODIFIER = 108;
     /** HandleModPowerRegenPCT → UpdateManaRegen / energy / rage percent. */
     public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
@@ -216,7 +218,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_DETECT_RANGE, SPELL_AURA_INTERRUPT_REGEN,
             SPELL_AURA_SPELL_MAGNET, SPELL_AURA_MANA_SHIELD,
             SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_TOTAL_THREAT,
-            SPELL_AURA_ADD_FLAT_MODIFIER,
+            SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER,
             SPELL_AURA_MOD_POWER_REGEN_PERCENT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
@@ -270,6 +272,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_ADD_FLAT_MODIFIER) {
             addSpellModifier(target, sp, SpellModifiers.SPELLMOD_FLAT, true);
+        }
+        if (sp.aura() == SPELL_AURA_ADD_PCT_MODIFIER) {
+            addSpellModifier(target, sp, SpellModifiers.SPELLMOD_PCT, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -596,6 +601,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_ADD_FLAT_MODIFIER) {
             addSpellModifier(target, sp, SpellModifiers.SPELLMOD_FLAT, false);
+        }
+        if (sp.aura() == SPELL_AURA_ADD_PCT_MODIFIER) {
+            addSpellModifier(target, sp, SpellModifiers.SPELLMOD_PCT, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
