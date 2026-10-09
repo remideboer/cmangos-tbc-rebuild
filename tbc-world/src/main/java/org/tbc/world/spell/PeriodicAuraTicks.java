@@ -32,19 +32,44 @@ final class PeriodicAuraTicks {
         target.setHealth(before + amount);
         int gained = target.health() - before;
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
-                encodePeriodicHealLog(target.guid, caster.guid, sp.id(), gained));
+                encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
+                        AuraEngine.SPELL_AURA_PERIODIC_HEAL, gained));
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(hp.opcode(), hp.payload());
+    }
+
+    /**
+     * SPELL_AURA_OBS_MOD_HEALTH — skip dead/full; heal = maxHealth * amount / 100;
+     * SMSG_PERIODICAURALOG auraId 20 + amount.
+     */
+    static void tickObsModHealth(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                 BiConsumer<Integer, byte[]> send) {
+        if (!target.alive() || target.health() >= target.maxHealth()) {
+            return;
+        }
+        int percent = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (percent <= 0) {
+            return;
+        }
+        int amount = target.maxHealth() * percent / 100;
+        int before = target.health();
+        target.setHealth(before + amount);
+        int gained = target.health() - before;
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
+                        AuraEngine.SPELL_AURA_OBS_MOD_HEALTH, gained));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }
 
     /** SMSG_PERIODICAURALOG for PERIODIC_HEAL / OBS_MOD_HEALTH — amount only after auraId. */
-    static byte[] encodePeriodicHealLog(long target, long caster, int spellId, int heal) {
+    static byte[] encodePeriodicHealLog(long target, long caster, int spellId, int auraId, int heal) {
         WowBuffer b = new WowBuffer(48);
         b.putPackedGuid(target);
         b.putPackedGuid(caster);
         b.putU32(spellId);
         b.putU32(1);
-        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_HEAL);
+        b.putU32(auraId);
         b.putU32(heal);
         return b.array();
     }

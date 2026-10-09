@@ -15,6 +15,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;
     public static final int SPELL_AURA_PERIODIC_HEAL = 8;
+    /** First Aid / percent max-HP HoT — PeriodicTick: maxHealth * amount / 100. */
+    public static final int SPELL_AURA_OBS_MOD_HEALTH = 20;
     public static final int SPELL_AURA_PERIODIC_ENERGIZE = 24;
     public static final int SPELL_AURA_MOD_THREAT = 10;
     public static final int SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED = 32;
@@ -106,7 +108,8 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
-            SPELL_AURA_BIND_SIGHT, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_PERIODIC_ENERGIZE,
+            SPELL_AURA_BIND_SIGHT, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
+            SPELL_AURA_PERIODIC_ENERGIZE,
             SPELL_AURA_MOD_THREAT,
             SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, SPELL_AURA_MOD_STEALTH_DETECT,
             SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
