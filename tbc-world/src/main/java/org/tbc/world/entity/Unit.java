@@ -121,6 +121,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
     private final java.util.ArrayList<Integer> healthRegenPctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_DETECT_RANGE — GetTotalAuraModifier in GetAttackDistance. */
+    private int detectRangeBonus;
     /** SPELL_AURA_MOD_DAMAGE_DONE_CREATURE — GetTotalAuraModifierByMiscMask(creatureTypeMask). */
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
@@ -520,6 +522,19 @@ public class Unit extends Entity {
             mult *= (100.0f + amount) / 100.0f;
         }
         return mult;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DETECT_RANGE apply/unapply. */
+    public void applyDetectRangeMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        detectRangeBonus += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE). */
+    public int detectRangeBonus() {
+        return detectRangeBonus;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */

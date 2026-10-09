@@ -184,7 +184,7 @@ public final class Combat {
         return (f & moving) != 0;
     }
 
-    /** CMaNGOS Unit::GetAttackDistance (rate 1, no detect auras). */
+    /** CMaNGOS Unit::GetAttackDistance (rate 1; MOD_DETECT_RANGE on creature). */
     public static float attackDistance(Creature c, Unit target) {
         if (c == null || target == null) {
             return 0f;
@@ -198,6 +198,7 @@ public final class Combat {
             levelDif = -25;
         }
         dist -= levelDif;
+        dist += c.detectRangeBonus();
         if (dist < ATTACK_DISTANCE) {
             dist = ATTACK_DISTANCE;
         }
