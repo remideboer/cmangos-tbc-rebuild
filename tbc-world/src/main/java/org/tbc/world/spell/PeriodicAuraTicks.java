@@ -41,7 +41,40 @@ final class PeriodicAuraTicks {
             tickPeriodicEnergize(caster, target, sp, send);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_LEECH) {
+            tickPeriodicLeech(caster, target, sp, send);
+            return true;
+        }
         return false;
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_LEECH — both alive; damage target by amount; heal caster by dealt
+     * (EffectMultipleValue default 1); SMSG_PERIODICAURALOG like PERIODIC_DAMAGE.
+     */
+    static void tickPeriodicLeech(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                  BiConsumer<Integer, byte[]> send) {
+        if (!target.alive() || !caster.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        int beforeVictim = target.health();
+        target.setHealth(beforeVictim - amount);
+        int dealt = beforeVictim - target.health();
+        if (dealt <= 0) {
+            return;
+        }
+        int beforeCaster = caster.health();
+        caster.setHealth(beforeCaster + dealt);
+        send.accept(Opcodes.SMSG_PERIODICAURALOG,
+                encodePeriodicLeechLog(target.guid, caster.guid, sp, dealt));
+        var vicHp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(vicHp.opcode(), vicHp.payload());
+        var casHp = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(casHp.opcode(), casHp.payload());
     }
 
     /**
@@ -200,6 +233,21 @@ final class PeriodicAuraTicks {
         b.putU32(sp.id());
         b.putU32(1);
         b.putU32(SpellEngine.SPELL_AURA_PERIODIC_DAMAGE);
+        b.putU32(damage);
+        b.putU32(sp.school());
+        b.putU32(0);
+        b.putU32(0);
+        return b.array();
+    }
+
+    /** SMSG_PERIODICAURALOG for PERIODIC_LEECH — damage amount (heal is separate HP update). */
+    static byte[] encodePeriodicLeechLog(long target, long caster, SpellEngine.SpellInfo sp, int damage) {
+        WowBuffer b = new WowBuffer(64);
+        b.putPackedGuid(target);
+        b.putPackedGuid(caster);
+        b.putU32(sp.id());
+        b.putU32(1);
+        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_LEECH);
         b.putU32(damage);
         b.putU32(sp.school());
         b.putU32(0);
