@@ -106,6 +106,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_SCHOOL_ABSORB = 69;
     /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscMask in GetReflectChance. */
     public static final int SPELL_AURA_REFLECT_SPELLS_SCHOOL = 74;
+    /** HandleNoImmediateEffect — HandleMessagechatOpcode overwrites chat lang with misc. */
+    public static final int SPELL_AURA_MOD_LANGUAGE = 75;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -174,7 +176,7 @@ public final class AuraEngine {
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
             SPELL_AURA_PERIODIC_HEALTH_FUNNEL, SPELL_AURA_SCHOOL_ABSORB,
-            SPELL_AURA_REFLECT_SPELLS_SCHOOL,
+            SPELL_AURA_REFLECT_SPELLS_SCHOOL, SPELL_AURA_MOD_LANGUAGE,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -431,6 +433,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS_SCHOOL) {
             modReflectSpellsSchool(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_LANGUAGE) {
+            modLanguage(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -568,6 +573,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_REFLECT_SPELLS_SCHOOL) {
             modReflectSpellsSchool(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_LANGUAGE) {
+            modLanguage(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -1073,6 +1081,14 @@ public final class AuraEngine {
             return;
         }
         target.applyReflectSpellsSchool(mask, amount, apply);
+    }
+
+    /** HandleNoImmediateEffect MOD_LANGUAGE — miscvalue is language id (0 = universal). */
+    private static void modLanguage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        target.applyModLanguage(sp.misc(), apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */

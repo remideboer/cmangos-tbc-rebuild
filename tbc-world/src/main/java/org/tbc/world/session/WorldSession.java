@@ -782,6 +782,10 @@ public final class WorldSession {
         if (type == 0x07 && lang != 0xFFFFFFFF) {
             lang = 0;
         }
+        // CMaNGOS HandleMessagechatOpcode: SPELL_AURA_MOD_LANGUAGE overwrites lang.
+        if (player.hasModLanguage()) {
+            lang = player.modLanguage();
+        }
         int tag = 0;
         if (type == 0x01 || type == 0x06) {
             double range = type == 0x06 ? world.config.yellRange() : world.config.sayRange();

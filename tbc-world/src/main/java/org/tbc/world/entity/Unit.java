@@ -123,6 +123,8 @@ public class Unit extends Entity {
     private int reflectSpellsChance;
     /** SPELL_AURA_REFLECT_SPELLS_SCHOOL — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> reflectSpellsSchoolMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_LANGUAGE — HandleMessagechatOpcode overwrites lang (oldest first). */
+    private final java.util.ArrayList<Integer> modLanguages = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_EFFECT] types (SpellEffects). */
     private final java.util.ArrayList<Integer> effectImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_STATE] types (AuraType). */
@@ -518,6 +520,25 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_LANGUAGE apply/unapply (miscvalue = language id). */
+    public void applyModLanguage(int languageId, boolean apply) {
+        if (apply) {
+            modLanguages.add(languageId);
+            return;
+        }
+        modLanguages.remove((Integer) languageId);
+    }
+
+    /** True when any MOD_LANGUAGE aura is present (misc may be LANG_UNIVERSAL 0). */
+    public boolean hasModLanguage() {
+        return !modLanguages.isEmpty();
+    }
+
+    /** Oldest MOD_LANGUAGE miscvalue; 0 when none or LANG_UNIVERSAL. */
+    public int modLanguage() {
+        return modLanguages.isEmpty() ? 0 : modLanguages.get(0);
     }
 
     /** CMaNGOS ApplySpellImmune(IMMUNITY_EFFECT, effect). */
