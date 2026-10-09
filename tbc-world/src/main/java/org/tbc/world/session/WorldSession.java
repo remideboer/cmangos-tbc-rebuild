@@ -82,6 +82,8 @@ public final class WorldSession {
     private boolean heroPowerAddonEnabled;
     /** CompanionPartyBar AddOn subscribed (LANG_ADDON enable). */
     private boolean companionPartyAddonEnabled;
+    /** CMaNGOS m_Tutorials — account-scoped tut0..tut7 (char select + LoginBurst). */
+    final int[] tutorials = new int[8];
 
     public WorldSession(PacketSink sink, int serverSeed) {
         this.sink = sink;
@@ -544,6 +546,8 @@ public final class WorldSession {
         ok.putU32(0);
         ok.putU8(Math.min(1, acc.expansion()));
         send(Opcodes.SMSG_AUTH_RESPONSE, ok.array());
+        // CMaNGOS SendTutorialsData at char select (before CMSG_PLAYER_LOGIN).
+        TutorialHandler.loadAndSendAfterAuth(this, world);
         world.addSession(this);
     }
 

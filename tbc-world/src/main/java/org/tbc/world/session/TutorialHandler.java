@@ -1,23 +1,43 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
 /**
  * CMSG_TUTORIAL_FLAG / CLEAR / RESET — persist account-scoped character_tutorial (CMaNGOS).
+ * Session holds {@link WorldSession#tutorials} like CMaNGOS {@code m_Tutorials}.
  */
 final class TutorialHandler {
     private TutorialHandler() {}
+
+    /** LoadTutorialsData + SendTutorialsData after AUTH_OK (character screen). */
+    static void loadAndSendAfterAuth(WorldSession s, World world) {
+        if (s == null || s.account() == null || world == null) {
+            return;
+        }
+        int[] loaded = world.characters.loadTutorials(s.account().id());
+        System.arraycopy(loaded, 0, s.tutorials, 0, 8);
+        WowBuffer tut = new WowBuffer(32);
+        for (int t : s.tutorials) {
+            tut.putU32(t);
+        }
+        s.send(Opcodes.SMSG_TUTORIAL_FLAGS, tut.array());
+    }
 
     static void flag(WorldSession s, World world, WowBuffer in) {
         if (s.player() == null || in.remaining() < 4) {
             return;
         }
         int bit = in.getU32();
-        if (bit / 32 < 8) {
-            s.player().tut[bit / 32] |= 1 << (bit % 32);
-            persist(s, world);
+        int word = bit / 32;
+        if (word >= 8) {
+            return;
         }
+        int mask = 1 << (bit % 32);
+        s.tutorials[word] |= mask;
+        s.player().tut[word] |= mask;
+        persist(s, world);
     }
 
     static void clear(WorldSession s, World world) {
@@ -33,8 +53,10 @@ final class TutorialHandler {
         if (s.player() == null || s.account() == null) {
             return;
         }
-        int[] tut = world.characters.loadTutorials(s.account().id());
-        System.arraycopy(tut, 0, s.player().tut, 0, 8);
+        // injectAccount doubles skip AUTH load — always refresh from store into session + player.
+        int[] loaded = world.characters.loadTutorials(s.account().id());
+        System.arraycopy(loaded, 0, s.tutorials, 0, 8);
+        System.arraycopy(loaded, 0, s.player().tut, 0, 8);
     }
 
     private static void fill(WorldSession s, World world, int value) {
@@ -42,15 +64,16 @@ final class TutorialHandler {
             return;
         }
         for (int i = 0; i < 8; i++) {
+            s.tutorials[i] = value;
             s.player().tut[i] = value;
         }
         persist(s, world);
     }
 
     private static void persist(WorldSession s, World world) {
-        if (s.account() == null || s.player() == null) {
+        if (s.account() == null) {
             return;
         }
-        world.characters.saveTutorials(s.account().id(), s.player().tut);
+        world.characters.saveTutorials(s.account().id(), s.tutorials);
     }
 }

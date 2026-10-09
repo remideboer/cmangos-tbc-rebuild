@@ -3,15 +3,25 @@ package org.tbc;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import org.tbc.bdd.WowClientDouble;
+import org.tbc.common.Codes;
+import org.tbc.common.Sha1;
+import org.tbc.common.Srp6;
 import org.tbc.common.WorldHeader;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.AddonInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.net.wow8606.WorldSocket;
+import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.zip.Deflater;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -224,6 +234,38 @@ class Slice04MiscOpcodesTest {
     }
 
     /**
+     * TP-SL04-024 — CMaNGOS SendTutorialsData at char select: after CLEAR, next AUTH
+     * (before CMSG_PLAYER_LOGIN) must deliver SMSG_TUTORIAL_FLAGS so Display Tips stays off.
+     */
+    @Test
+    void tpSl04TutorialClearSurvivesAuthCharSelectBeforeLogin() {
+        World world = World.inMemory();
+        WowClientDouble client = enter(world, ACC, "TipOff");
+        client.handle(world, Opcodes.CMSG_TUTORIAL_CLEAR, new byte[0]);
+        client.session().logout(world, true);
+
+        Srp6.Verifier v = Srp6.makeVerifier("PLAYER", "PLAYER");
+        Srp6.Session sess = Srp6.serverChallenge(v.salt(), v.vLe());
+        Srp6.Client c = Srp6.clientRespond("PLAYER", "PLAYER", v.salt(), sess.bPubLe);
+        Srp6.serverSessionKey(sess, c.aPubLe);
+        world.testAccounts.put("PLAYER", new World.Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
+
+        CaptureSink sink = new CaptureSink();
+        int seed = 0x55AA55AA;
+        WorldSession authed = new WorldSession(sink, seed);
+        authed.handle(world, Opcodes.CMSG_AUTH_SESSION, authSession("PLAYER", seed, sess.k).array());
+        assertEquals(Codes.AUTH_OK, sink.payload(Opcodes.SMSG_AUTH_RESPONSE)[0] & 0xFF);
+        assertTrue(sink.saw(Opcodes.SMSG_TUTORIAL_FLAGS),
+                "char-select needs SMSG_TUTORIAL_FLAGS or Display Tips resets");
+        WowBuffer flags = new WowBuffer(sink.payload(Opcodes.SMSG_TUTORIAL_FLAGS));
+        for (int i = 0; i < 8; i++) {
+            assertEquals(0xFFFFFFFF, flags.getU32());
+        }
+        assertEquals(0, flags.remaining());
+        assertEquals(WorldSession.STATUS_AUTHED, authed.status());
+    }
+
+    /**
      * TP-SL04-022 — CMaNGOS character_tutorial is account-scoped: CLEAR on one character
      * survives login on another character of the same account.
      */
@@ -422,5 +464,65 @@ class Slice04MiscOpcodesTest {
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         return client;
+    }
+
+    private static WowBuffer authSession(String user, int serverSeed, byte[] k) {
+        int clientSeed = 7;
+        WowBuffer proof = new WowBuffer(user.length() + 4 + 4 + 4 + 40);
+        proof.putBytes(user.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        proof.putU32(0);
+        proof.putU32(clientSeed);
+        proof.putU32(serverSeed);
+        proof.putBytes(k);
+        byte[] digest = Sha1.hash(proof.array());
+        WowBuffer in = new WowBuffer(128);
+        in.putU32(8606);
+        in.putU32(0);
+        in.putCString(user);
+        in.putU32(clientSeed);
+        in.putBytes(digest);
+        WowBuffer add = new WowBuffer(16);
+        add.putCString("Blizzard");
+        add.putU32(AddonInfo.STANDARD_CRC);
+        add.putU32(0);
+        add.putU8(0);
+        byte[] uncompressed = add.array();
+        Deflater def = new Deflater();
+        def.setInput(uncompressed);
+        def.finish();
+        byte[] z = new byte[128];
+        int n = def.deflate(z);
+        def.end();
+        in.putU32(uncompressed.length);
+        in.putBytes(Arrays.copyOf(z, n));
+        return in;
+    }
+
+    private static final class CaptureSink implements PacketSink {
+        final List<Integer> opcodes = new ArrayList<>();
+        final List<byte[]> payloads = new ArrayList<>();
+
+        @Override
+        public void send(int opcode, byte[] payload) {
+            opcodes.add(opcode);
+            payloads.add(payload);
+        }
+
+        @Override
+        public void close() {
+        }
+
+        boolean saw(int opcode) {
+            return opcodes.contains(opcode);
+        }
+
+        byte[] payload(int opcode) {
+            for (int i = opcodes.size() - 1; i >= 0; i--) {
+                if (opcodes.get(i) == opcode) {
+                    return payloads.get(i);
+                }
+            }
+            return new byte[0];
+        }
     }
 }
