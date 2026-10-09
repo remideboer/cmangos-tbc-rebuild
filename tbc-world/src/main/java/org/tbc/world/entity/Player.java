@@ -538,7 +538,13 @@ public final class Player extends Unit {
     private int regenTimerMs;
     /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
     private final List<ThreatManager> hostileThreatManagers = new ArrayList<>();
+    /** CMaNGOS Player::m_spellMods — ADD_FLAT / ADD_PCT modifier lists. */
+    private final org.tbc.world.spell.SpellModifiers spellMods = new org.tbc.world.spell.SpellModifiers();
     private int lastManaUseTimerMs;
+
+    public org.tbc.world.spell.SpellModifiers spellMods() {
+        return spellMods;
+    }
 
     public static final int REGEN_TIME_FULL = 2000;
     private static final int LAST_MANA_USE_MS = 5000;

@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-243 — SPELL_AURA_MOD_POWER_REGEN_PERCENT (110).
  * CMaNGOS HandleModPowerRegenPCT → UpdateManaRegen multiplies spirit mana regen.
- * Catalog 107–109 need SpellModifier infra — deferred.
  */
+
 class AuraEngineModPowerRegenPercentTest {
     private static final int POWER_MANA = 0;
 

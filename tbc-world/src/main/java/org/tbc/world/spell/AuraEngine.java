@@ -137,6 +137,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS = 102;
     /** HandleAuraModTotalThreat → HostileRefManager::threatTemporaryFade. */
     public static final int SPELL_AURA_MOD_TOTAL_THREAT = 103;
+    /** HandleAddModifier → Player::AddSpellMod (flat). */
+    public static final int SPELL_AURA_ADD_FLAT_MODIFIER = 107;
     /** HandleModPowerRegenPCT → UpdateManaRegen / energy / rage percent. */
     public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
@@ -214,6 +216,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_DETECT_RANGE, SPELL_AURA_INTERRUPT_REGEN,
             SPELL_AURA_SPELL_MAGNET, SPELL_AURA_MANA_SHIELD,
             SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_TOTAL_THREAT,
+            SPELL_AURA_ADD_FLAT_MODIFIER,
             SPELL_AURA_MOD_POWER_REGEN_PERCENT,
             SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
@@ -264,6 +267,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_POWER_REGEN_PERCENT) {
             modPowerRegenPercent(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_ADD_FLAT_MODIFIER) {
+            addSpellModifier(target, sp, SpellModifiers.SPELLMOD_FLAT, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
@@ -587,6 +593,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_POWER_REGEN_PERCENT) {
             modPowerRegenPercent(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_ADD_FLAT_MODIFIER) {
+            addSpellModifier(target, sp, SpellModifiers.SPELLMOD_FLAT, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE) {
             modResistance(target, sp, false);
@@ -1660,6 +1669,23 @@ public final class AuraEngine {
             return;
         }
         target.applyPowerRegenPctMod(sp.misc(), amount, apply);
+    }
+
+    /**
+     * Aura 107/108 — CMaNGOS HandleAddModifier: misc = SpellModOp, amount = value.
+     * Affect mask from spell_affect is not loaded yet → {@link SpellModifiers#AFFECT_ALL}.
+     */
+    private static void addSpellModifier(Unit target, SpellEngine.SpellInfo sp, int modType, boolean apply) {
+        if (!(target instanceof Player player)) {
+            return;
+        }
+        int op = sp.misc();
+        if (op < 0 || op >= SpellModifiers.MAX_SPELLMOD) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        player.spellMods().add(new SpellModifiers.SpellModifier(
+                op, modType, amount, sp.id(), SpellModifiers.AFFECT_ALL), apply);
     }
 
     /**

@@ -3642,52 +3642,16 @@ public final class SpellEngine {
         }
     }
 
-    /** CMaNGOS Spell::CheckPower — compare cost to GetPower(spell.powerType). */
     static boolean hasPower(Player caster, SpellInfo sp) {
-        if (caster == null || sp == null || sp.mana() <= 0) {
-            return true;
-        }
-        return currentPower(caster, sp.powerType()) >= sp.mana();
+        return SpellPowerCost.hasPower(caster, sp);
     }
 
-    /** CMaNGOS Spell::TakePower — ModifyPower(spell.powerType, −cost). */
     static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        if (caster == null || sp == null || sp.mana() <= 0) {
-            return;
-        }
-        int pt = sp.powerType();
-        int field = UpdateFields.UNIT_FIELD_POWER1 + pt;
-        if (pt == Player.POWER_RAGE) {
-            caster.setRage(caster.rage() - sp.mana());
-            field = UpdateFields.UNIT_FIELD_POWER2;
-        } else if (pt == Player.POWER_ENERGY) {
-            int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER4);
-            caster.setInt(UpdateFields.UNIT_FIELD_POWER4, Math.max(0, cur - sp.mana()));
-            field = UpdateFields.UNIT_FIELD_POWER4;
-        } else {
-            // POWER_MANA (0) — debit mana pool (POWER1), not primary-power alias.
-            int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER1);
-            caster.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.max(0, cur - sp.mana()));
-            caster.noteManaUse();
-            field = UpdateFields.UNIT_FIELD_POWER1;
-        }
-        if (send != null) {
-            var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, field));
-            send.accept(pwr.opcode(), pwr.payload());
-            if (org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(caster) && caster.session != null) {
-                org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(caster.session, new int[]{field});
-            }
-        }
+        SpellPowerCost.takePower(caster, sp, send);
     }
 
     static int currentPower(Player caster, int powerType) {
-        if (powerType == Player.POWER_RAGE) {
-            return caster.rage();
-        }
-        if (powerType == Player.POWER_ENERGY) {
-            return caster.getInt(UpdateFields.UNIT_FIELD_POWER4);
-        }
-        return caster.getInt(UpdateFields.UNIT_FIELD_POWER1);
+        return SpellPowerCost.currentPower(caster, powerType);
     }
 
     private void landProcDamage(Player attacker, Unit victim, int spellId, int school, int dmg,
