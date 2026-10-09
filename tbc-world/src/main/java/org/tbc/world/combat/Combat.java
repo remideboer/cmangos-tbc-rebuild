@@ -9,6 +9,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.DamageShields;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -445,6 +446,7 @@ public final class Combat {
             if (c.taggedBy == 0) {
                 c.taggedBy = p.guid;
             }
+            DamageShields.proc(c, p);
         }
         if (!c.alive()) {
             creatureDied(c, p, nowMs, deathCast);
@@ -549,6 +551,7 @@ public final class Combat {
         if (r.damage() > 0) {
             victim.setHealth(victim.health() - r.damage());
             refreshCombatTimer(attacker, nowMs);
+            DamageShields.proc(victim, attacker);
         }
         if (!victim.alive()) {
             attacker.inCombat = false;

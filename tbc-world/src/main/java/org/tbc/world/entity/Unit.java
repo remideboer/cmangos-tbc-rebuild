@@ -113,6 +113,12 @@ public class Unit extends Entity {
     private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
     /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
+    private final java.util.ArrayList<DamageShield> damageShields = new java.util.ArrayList<>();
+
+    /** One DAMAGE_SHIELD aura entry (spellId, amount, schoolMask). */
+    public record DamageShield(int spellId, int amount, int schoolMask) {
+    }
     /**
      * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
      * Default VISIBILITY_ON.
@@ -373,6 +379,28 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */
+    public java.util.List<DamageShield> damageShields() {
+        return java.util.List.copyOf(damageShields);
+    }
+
+    public void addDamageShield(int spellId, int amount, int schoolMask) {
+        if (amount <= 0) {
+            return;
+        }
+        damageShields.add(new DamageShield(spellId, amount, schoolMask));
+    }
+
+    public void removeDamageShield(int spellId, int amount, int schoolMask) {
+        for (int i = 0; i < damageShields.size(); i++) {
+            DamageShield s = damageShields.get(i);
+            if (s.spellId() == spellId && s.amount() == amount && s.schoolMask() == schoolMask) {
+                damageShields.remove(i);
+                return;
+            }
+        }
     }
 
     public boolean addStealthAura() {

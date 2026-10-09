@@ -31,10 +31,12 @@ public final class AuraEngine {
     public static final int SPELL_AURA_FAR_SIGHT = 76;
     public static final int SPELL_AURA_MOD_ATTACKSPEED = 9;
     public static final int SPELL_AURA_MOD_STUN = 12;
-    public static final int SPELL_AURA_MOD_DECREASE_ARMOR = 15;
     public static final int SPELL_AURA_MOD_CONFUSE = 5;
     public static final int SPELL_AURA_MOD_FEAR = 7;
     public static final int SPELL_AURA_MOD_RESISTANCE = 22;
+    /** @deprecated wrong id — aura 15 is {@link #SPELL_AURA_DAMAGE_SHIELD}; armor is {@link #SPELL_AURA_MOD_RESISTANCE}. */
+    @Deprecated
+    public static final int SPELL_AURA_MOD_DECREASE_ARMOR = SPELL_AURA_MOD_RESISTANCE;
     public static final int SPELL_AURA_MOD_BASE_RESISTANCE = 83;
     public static final int SPELL_AURA_MOD_RESISTANCE_PCT = 101;
     public static final int SPELL_AURA_MOD_BASE_RESISTANCE_PCT = 142;
@@ -70,6 +72,7 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71;
     public static final int SPELL_AURA_MOD_DAMAGE_DONE = 13;
     public static final int SPELL_AURA_MOD_DAMAGE_TAKEN = 14;
+    public static final int SPELL_AURA_DAMAGE_SHIELD = 15;
     public static final int SPELL_AURA_MOD_DAMAGE_PERCENT_DONE = 79;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
@@ -121,7 +124,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, SPELL_AURA_MOD_STEALTH_DETECT,
             SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
             SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_ATTACKSPEED,
-            SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_DECREASE_ARMOR,
+            SPELL_AURA_MOD_STUN,
             SPELL_AURA_MOD_RESISTANCE, SPELL_AURA_MOD_BASE_RESISTANCE, SPELL_AURA_MOD_RESISTANCE_PCT,
             SPELL_AURA_MOD_BASE_RESISTANCE_PCT,
             SPELL_AURA_MOD_PACIFY, SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_SILENCE, SPELL_AURA_MOD_STAT,
@@ -132,7 +135,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_BLOCK_PERCENT, SPELL_AURA_MOD_HIT_CHANCE, SPELL_AURA_MOD_SPELL_HIT_CHANCE,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_STALKED,
             SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, SPELL_AURA_MOD_DAMAGE_DONE,
-            SPELL_AURA_MOD_DAMAGE_TAKEN,
+            SPELL_AURA_MOD_DAMAGE_TAKEN, SPELL_AURA_DAMAGE_SHIELD,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
@@ -179,9 +182,6 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             modStun(target);
-        }
-        if (sp.aura() == SPELL_AURA_MOD_DECREASE_ARMOR) {
-            modDecreaseArmor(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_FEAR) {
             // HandleModFear(true) → SetFleeing(true).
@@ -380,6 +380,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_TAKEN) {
             modDamageTaken(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
+            modDamageShield(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
@@ -437,9 +440,6 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_RESISTANCE_PCT) {
             modResistancePct(target, sp, false);
         }
-        if (sp.aura() == SPELL_AURA_MOD_DECREASE_ARMOR) {
-            modDecreaseArmor(target, sp, false);
-        }
         if (sp.aura() == SPELL_AURA_MOD_STAT) {
             modStat(target, sp, false);
         }
@@ -484,6 +484,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_TAKEN) {
             modDamageTaken(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
+            modDamageShield(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
@@ -683,20 +686,6 @@ public final class AuraEngine {
      * Aura 15 — CMaNGOS HandleModDecreaseArmor: TOTAL_VALUE on physical armor
      * ({@code UNIT_FIELD_RESISTANCES} school 0).
      */
-    private static void modDecreaseArmor(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
-        if (amount == 0) {
-            return;
-        }
-        int delta = apply ? amount : -amount;
-        target.setInt(UpdateFields.UNIT_FIELD_RESISTANCES,
-                target.getInt(UpdateFields.UNIT_FIELD_RESISTANCES) + delta);
-        int buffField = amount > 0
-                ? UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE
-                : UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE;
-        target.setInt(buffField, target.getInt(buffField) + delta);
-    }
-
     /**
      * Aura 22 — CMaNGOS HandleAuraModResistance: school bits in EffectMiscValue, TOTAL_VALUE amount,
      * then ApplyResistanceBuffModsMod for the character sheet bonus/malus columns.
@@ -923,6 +912,20 @@ public final class AuraEngine {
             return;
         }
         target.applyDamageTakenMod(mask, amount, apply);
+    }
+
+    /** HandleNoImmediateEffect DAMAGE_SHIELD — store for DealMeleeDamage reflect. */
+    private static void modDamageShield(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        int schoolMask = sp.school();
+        if (apply) {
+            target.addDamageShield(sp.id(), amount, schoolMask);
+        } else {
+            target.removeDamageShield(sp.id(), amount, schoolMask);
+        }
     }
 
     /**
