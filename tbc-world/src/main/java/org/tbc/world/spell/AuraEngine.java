@@ -239,6 +239,12 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT = 161;
     /** HandleAuraPowerBurn — PeriodicTick burns matching power. */
     public static final int SPELL_AURA_POWER_BURN_MANA = 162;
+    /** HandleNoImmediateEffect — crit damage bonus GetTotalAuraModifier. */
+    public static final int SPELL_AURA_MOD_CRIT_DAMAGE_BONUS = 163;
+    /** HandleNoImmediateEffect — damage done versus creature type mask. */
+    public static final int SPELL_AURA_MOD_DAMAGE_DONE_VERSUS = 168;
+    /** HandleNoImmediateEffect — crit % versus creature type mask. */
+    public static final int SPELL_AURA_MOD_CRIT_PERCENT_VERSUS = 169;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -312,6 +318,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_WATER_BREATHING, SPELL_AURA_MOD_REPUTATION_GAIN,
             SPELL_AURA_NO_PVP_CREDIT, SPELL_AURA_MOD_AOE_AVOIDANCE,
             SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT, SPELL_AURA_POWER_BURN_MANA,
+            SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
+            SPELL_AURA_MOD_CRIT_PERCENT_VERSUS,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -453,6 +461,15 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_POWER_BURN_MANA) {
             modPowerBurnMana(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_CRIT_DAMAGE_BONUS) {
+            modCritDamageBonus(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_DONE_VERSUS) {
+            modDamageDoneVersus(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_CRIT_PERCENT_VERSUS) {
+            modCritPercentVersus(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, true);
@@ -1082,6 +1099,15 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_POWER_BURN_MANA) {
             modPowerBurnMana(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_CRIT_DAMAGE_BONUS) {
+            modCritDamageBonus(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DAMAGE_DONE_VERSUS) {
+            modDamageDoneVersus(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_CRIT_PERCENT_VERSUS) {
+            modCritPercentVersus(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, false);
@@ -3083,6 +3109,44 @@ public final class AuraEngine {
             return;
         }
         target.applyPowerBurnMana(amount, sp.misc(), apply);
+    }
+
+    /** Aura 163 — crit damage bonus GetTotalAuraModifier. */
+    private static void modCritDamageBonus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyCritDamageBonusMod(amount, apply);
+    }
+
+    /** Aura 168 — damage done versus creature type mask. */
+    private static void modDamageDoneVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyDamageDoneVersusMod(mask, amount, apply);
+    }
+
+    /** Aura 169 — crit % versus creature type mask. */
+    private static void modCritPercentVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyCritPercentVersusMod(mask, amount, apply);
     }
 
     /**
