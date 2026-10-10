@@ -1644,6 +1644,8 @@ public final class Player extends Unit {
     private int reputationGainBonus;
     /** SPELL_AURA_MOD_XP_PCT — summed percent for GiveXP (single-aura product). */
     private int xpPctBonus;
+    /** SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT — GetTotalAuraModifier in RewardRage. */
+    private int rageFromDamageDealtBonus;
     /** SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT — [stat, amount, appliedBonus]. */
     private final java.util.ArrayList<int[]> rangedApOfStatPercentMods = new java.util.ArrayList<>();
 
@@ -1668,6 +1670,18 @@ public final class Player extends Unit {
 
     public int xpPctBonus() {
         return xpPctBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT apply/unapply for RewardRage. */
+    public void applyRageFromDamageDealtMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        rageFromDamageDealtBonus += apply ? amount : -amount;
+    }
+
+    public int rageFromDamageDealtBonus() {
+        return rageFromDamageDealtBonus;
     }
 
     /**

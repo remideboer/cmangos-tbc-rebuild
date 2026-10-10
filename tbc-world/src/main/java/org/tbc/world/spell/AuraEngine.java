@@ -317,6 +317,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING = 211;
     /** HandleAuraModRangedAttackPowerOfStatPercent → UpdateAttackPowerAndDamage(true). */
     public static final int SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT = 212;
+    /** HandleNoImmediateEffect — Player::RewardRage GetTotalAuraModifier when attacker. */
+    public static final int SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT = 213;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -413,6 +415,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING, SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
+            SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -550,6 +553,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT) {
             modRangedAttackPowerOfStatPercent(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT) {
+            modRageFromDamageDealt(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1080,6 +1086,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT) {
             modRangedAttackPowerOfStatPercent(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT) {
+            modRageFromDamageDealt(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2833,6 +2842,18 @@ public final class AuraEngine {
             return;
         }
         player.applyRangedAttackPowerOfStatPercentMod(stat, amount, apply);
+    }
+
+    /** Aura 213 — HandleNoImmediateEffect → RewardRage attacker percent. */
+    private static void modRageFromDamageDealt(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        player.applyRageFromDamageDealtMod(amount, apply);
     }
 
     /**
