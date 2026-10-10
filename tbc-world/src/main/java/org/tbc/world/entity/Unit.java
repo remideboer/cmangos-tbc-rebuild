@@ -378,6 +378,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> flightSpeedStackingMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING — GetTotalAuraMultiplier when mounted. */
     private final java.util.ArrayList<Integer> flightSpeedMountedStackingMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING — GetMaxPositiveAuraModifier when unmounted. */
+    private int flightSpeedNotStackingPct;
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_SAFE_FALL) — yards subtracted from fall height. */
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
@@ -2645,6 +2647,16 @@ public class Unit extends Entity {
         return mult;
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING → non_stack_bonus unmounted. */
+    public void setFlightSpeedNotStackingPct(int pct) {
+        flightSpeedNotStackingPct = pct;
+        updateFlightSpeed();
+    }
+
+    public int flightSpeedNotStackingPct() {
+        return flightSpeedNotStackingPct;
+    }
+
     public void addSafeFall(int yards) {
         safeFallBonus += yards;
     }
@@ -2856,7 +2868,8 @@ public class Unit extends Entity {
             }
         } else {
             float stackBonus = flightSpeedStackingMultiplier();
-            float bonus = stackBonus;
+            float nonStackBonus = (100.0f + flightSpeedNotStackingPct) / 100.0f;
+            float bonus = Math.max(stackBonus, nonStackBonus);
             if (flightSpeedPct != 0) {
                 rate = bonus * (100.0f + flightSpeedPct) / 100.0f;
             } else {
