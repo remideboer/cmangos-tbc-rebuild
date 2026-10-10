@@ -119,6 +119,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
     private int rangedDamageTaken;
+    /** SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
+    private int meleeDamageTaken;
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
     private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
@@ -538,6 +540,19 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN). */
     public int rangedDamageTakenBonus() {
         return rangedDamageTaken;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN apply/unapply. */
+    public void applyMeleeDamageTakenMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        meleeDamageTaken += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN). */
+    public int meleeDamageTakenBonus() {
+        return meleeDamageTaken;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT apply/unapply. */

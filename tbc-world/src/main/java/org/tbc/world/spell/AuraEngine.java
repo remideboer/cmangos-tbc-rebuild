@@ -155,6 +155,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_HEALING = 115;
     /** HandleNoImmediateEffect — Player::RegenerateAll / RegenerateHealth in combat. */
     public static final int SPELL_AURA_MOD_REGEN_DURING_COMBAT = 116;
+    /** HandleNoImmediateEffect — GetTotalAuraModifier in MeleeDamageBonusTaken (melee). */
+    public static final int SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN = 125;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -234,7 +236,8 @@ public final class AuraEngine {
             SPELL_AURA_ADD_TARGET_TRIGGER,
             SPELL_AURA_MOD_POWER_REGEN_PERCENT, SPELL_AURA_ADD_CASTER_HIT_TRIGGER,
             SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN, SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT,
-            SPELL_AURA_MOD_HEALING, SPELL_AURA_MOD_REGEN_DURING_COMBAT, SPELL_AURA_MOD_HEALING_DONE,
+            SPELL_AURA_MOD_HEALING, SPELL_AURA_MOD_REGEN_DURING_COMBAT,
+            SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
             SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_INCREASE_SWIM_SPEED,
@@ -502,6 +505,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_REGEN_DURING_COMBAT) {
             modRegenDuringCombat(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN) {
+            modMeleeDamageTaken(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
         }
@@ -702,6 +708,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_REGEN_DURING_COMBAT) {
             modRegenDuringCombat(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN) {
+            modMeleeDamageTaken(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);
@@ -1251,6 +1260,18 @@ public final class AuraEngine {
             return;
         }
         target.applyRegenDuringCombatMod(amount, apply);
+    }
+
+    /** HandleNoImmediateEffect MOD_MELEE_DAMAGE_TAKEN — flat for BASE/OFFHAND_ATTACK. */
+    private static void modMeleeDamageTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyMeleeDamageTakenMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect DAMAGE_SHIELD — store for DealMeleeDamage reflect. */
