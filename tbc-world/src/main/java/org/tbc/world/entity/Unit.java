@@ -163,6 +163,8 @@ public class Unit extends Entity {
     private int attackerSpellAndWeaponCritChanceBonus;
     /** SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT — [schoolMask, amount] on caster. */
     private final java.util.ArrayList<int[]> increasesSpellPctToHitMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_IGNORE_COMBAT_RESULT — MeleeHitOutcome misc values on attacker. */
+    private final java.util.ArrayList<Integer> ignoreCombatResults = new java.util.ArrayList<>();
     /** SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED — GetMaxPositiveAuraModifier clamp. */
     private int useNormalMovementSpeed;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
@@ -1085,6 +1087,23 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_IGNORE_COMBAT_RESULT apply/unapply (misc = MeleeHitOutcome). */
+    public void applyIgnoreCombatResultMod(int meleeHitOutcome, boolean apply) {
+        if (meleeHitOutcome == 0) {
+            return;
+        }
+        if (apply) {
+            ignoreCombatResults.add(meleeHitOutcome);
+            return;
+        }
+        ignoreCombatResults.remove((Integer) meleeHitOutcome);
+    }
+
+    /** CMaNGOS CanDodge/Parry/BlockAbility — attacker ignores this MeleeHitOutcome. */
+    public boolean ignoresCombatResult(int meleeHitOutcome) {
+        return ignoreCombatResults.contains(meleeHitOutcome);
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
