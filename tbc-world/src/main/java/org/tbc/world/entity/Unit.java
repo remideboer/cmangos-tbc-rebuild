@@ -152,6 +152,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageDoneCreatureMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
     private final java.util.ArrayList<int[]> meleeApVersusMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
+    private final java.util.ArrayList<int[]> rangedApVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_POWER_REGEN_PERCENT — [powerType, amount] product (100+amount)/100. */
     private final java.util.ArrayList<int[]> powerRegenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_DAMAGE_SHIELD stacks — DealMeleeDamage reflect. */
@@ -889,6 +891,38 @@ public class Unit extends Entity {
                 return;
             }
         }
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS apply/unapply. */
+    public void applyRangedAttackPowerVersusMod(int creatureTypeMask, int amount, boolean apply) {
+        if (creatureTypeMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            rangedApVersusMods.add(new int[]{creatureTypeMask, amount});
+            return;
+        }
+        for (int i = 0; i < rangedApVersusMods.size(); i++) {
+            int[] m = rangedApVersusMods.get(i);
+            if (m[0] == creatureTypeMask && m[1] == amount) {
+                rangedApVersusMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, mask). */
+    public int rangedAttackPowerVersusBonus(int creatureTypeMask) {
+        if (creatureTypeMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : rangedApVersusMods) {
+            if ((m[0] & creatureTypeMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, mask). */
