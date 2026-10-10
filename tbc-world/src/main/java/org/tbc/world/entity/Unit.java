@@ -135,6 +135,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> healingDonePctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MECHANIC_RESISTANCE — GetTotalAuraModifierByMiscValue. */
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
+    private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
     private int regenDuringCombat;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
@@ -714,6 +716,42 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
+    public void applyHealingTakenPctMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            healingTakenPctMods.add(amount);
+            return;
+        }
+        healingTakenPctMods.remove((Integer) amount);
+    }
+
+    /**
+     * CMaNGOS SpellHealingBonusTaken: max negative then max positive
+     * GetMax*AuraModifier(SPELL_AURA_MOD_HEALING_PCT); 1.0 when none.
+     */
+    public float healingTakenPctMultiplier() {
+        int maxNeg = 0;
+        int maxPos = 0;
+        for (int amount : healingTakenPctMods) {
+            if (amount < maxNeg) {
+                maxNeg = amount;
+            } else if (amount > maxPos) {
+                maxPos = amount;
+            }
+        }
+        float mult = 1.0f;
+        if (maxNeg != 0) {
+            mult *= (100.0f + maxNeg) / 100.0f;
+        }
+        if (maxPos != 0) {
+            mult *= (100.0f + maxPos) / 100.0f;
+        }
+        return mult;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_REGEN_DURING_COMBAT apply/unapply. */

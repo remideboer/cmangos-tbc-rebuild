@@ -157,6 +157,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_REGEN_DURING_COMBAT = 116;
     /** HandleNoImmediateEffect — MagicSpellHitResult GetTotalAuraModifierByMiscValue. */
     public static final int SPELL_AURA_MOD_MECHANIC_RESISTANCE = 117;
+    /** HandleModHealingPCT — SpellHealingBonusTaken max+/- GetMax*AuraModifier. */
+    public static final int SPELL_AURA_MOD_HEALING_PCT = 118;
     /** HandleNoImmediateEffect — GetTotalAuraModifier in MeleeDamageBonusTaken (melee). */
     public static final int SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN = 125;
     /** HandleNoImmediateEffect — GetTotalAuraMultiplier in MeleeDamageBonusTaken (melee). */
@@ -251,7 +253,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_POWER_REGEN_PERCENT, SPELL_AURA_ADD_CASTER_HIT_TRIGGER,
             SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN, SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT,
             SPELL_AURA_MOD_HEALING, SPELL_AURA_MOD_REGEN_DURING_COMBAT,
-            SPELL_AURA_MOD_MECHANIC_RESISTANCE,
+            SPELL_AURA_MOD_MECHANIC_RESISTANCE, SPELL_AURA_MOD_HEALING_PCT,
             SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
             SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
@@ -529,6 +531,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_MECHANIC_RESISTANCE) {
             modMechanicResistance(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_HEALING_PCT) {
+            modHealingPct(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN) {
             modMeleeDamageTaken(target, sp, true);
         }
@@ -750,6 +755,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_MECHANIC_RESISTANCE) {
             modMechanicResistance(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_HEALING_PCT) {
+            modHealingPct(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN) {
             modMeleeDamageTaken(target, sp, false);
@@ -1357,6 +1365,18 @@ public final class AuraEngine {
             return;
         }
         target.applyMechanicResistanceMod(mechanic, amount, apply);
+    }
+
+    /** HandleModHealingPCT — store amount for SpellHealingBonusTaken max+/-. */
+    private static void modHealingPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyHealingTakenPctMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_MELEE_DAMAGE_TAKEN — flat for BASE/OFFHAND_ATTACK. */
