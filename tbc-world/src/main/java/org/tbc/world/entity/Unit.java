@@ -159,6 +159,8 @@ public class Unit extends Entity {
     private int attackerMeleeCritChanceBonus;
     /** SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE — GetTotalAuraModifier on victim. */
     private int attackerRangedCritChanceBonus;
+    /** SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE — GetTotalAuraModifier on victim. */
+    private int attackerSpellAndWeaponCritChanceBonus;
     /** SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED — GetMaxPositiveAuraModifier clamp. */
     private int useNormalMovementSpeed;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
@@ -1040,6 +1042,18 @@ public class Unit extends Entity {
 
     public int attackerRangedCritChanceBonus() {
         return attackerRangedCritChanceBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE apply/unapply. */
+    public void applyAttackerSpellAndWeaponCritChanceMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        attackerSpellAndWeaponCritChanceBonus += apply ? amount : -amount;
+    }
+
+    public int attackerSpellAndWeaponCritChanceBonus() {
+        return attackerSpellAndWeaponCritChanceBonus;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
