@@ -34,7 +34,7 @@
     <logback.version>1.5.16</logback.version>
     <junit.version>5.11.4</junit.version>
     <cucumber.version>7.20.1</cucumber.version>
-    <jacoco.version>0.8.12</jacoco.version>
+    <jacoco.version>0.8.14</jacoco.version>
   </properties>
   <dependencyManagement>
     <dependencies>
