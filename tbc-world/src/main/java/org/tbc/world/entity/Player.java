@@ -321,9 +321,42 @@ public final class Player extends Unit {
 
     public int comboPoints;
     private long comboTargetGuid;
+    /** SPELL_AURA_MOD_RANGED_AMMO_HASTE — Player::m_highestAmmoMod. */
+    private int highestAmmoMod;
+    private final ArrayList<Integer> rangedAmmoHasteMods = new ArrayList<>();
 
     public int comboPoints() {
         return comboPoints;
+    }
+
+    /** CMaNGOS Player::GetHighestAmmoMod. */
+    public int highestAmmoMod() {
+        return highestAmmoMod;
+    }
+
+    public void setHighestAmmoMod(int amount) {
+        highestAmmoMod = Math.max(0, amount);
+    }
+
+    public void addRangedAmmoHasteMod(int amount) {
+        if (amount > 0) {
+            rangedAmmoHasteMods.add(amount);
+        }
+    }
+
+    public void removeRangedAmmoHasteMod(int amount) {
+        rangedAmmoHasteMods.remove((Integer) amount);
+    }
+
+    /** Max positive remaining ammo-haste amount (0 if none). */
+    public int maxRangedAmmoHasteMod() {
+        int max = 0;
+        for (int amount : rangedAmmoHasteMods) {
+            if (amount > max) {
+                max = amount;
+            }
+        }
+        return max;
     }
 
     /** CMaNGOS Unit::AddComboPoints — same target accumulates, else reset; clamp 0..5. */

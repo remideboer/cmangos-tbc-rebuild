@@ -208,6 +208,8 @@ public final class AuraEngine {
     public static final int SPELL_SCHOOL_MASK_SPELL = 124;
     public static final int SPELL_AURA_MOD_MELEE_HASTE = 138;
     public static final int SPELL_AURA_MOD_RANGED_HASTE = 140;
+    /** HandleRangedAmmoHaste — highest ammo mod → ApplyAttackTimePercentMod(RANGED). */
+    public static final int SPELL_AURA_MOD_RANGED_AMMO_HASTE = 141;
     public static final int SPELL_AURA_SAFE_FALL = 144;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT = 150;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
@@ -276,7 +278,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT, SPELL_AURA_MOD_TARGET_RESISTANCE,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER, SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT,
             SPELL_AURA_WATER_WALK, SPELL_AURA_FEATHER_FALL, SPELL_AURA_HOVER,
-            SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_SAFE_FALL,
+            SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_MOD_RANGED_AMMO_HASTE,
+            SPELL_AURA_SAFE_FALL,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -409,6 +412,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RANGED_HASTE) {
             modRangedHaste(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RANGED_AMMO_HASTE) {
+            modRangedAmmoHaste(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_SAFE_FALL) {
             modSafeFall(target, sp, true);
@@ -987,6 +993,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RANGED_HASTE) {
             modRangedHaste(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RANGED_AMMO_HASTE) {
+            modRangedAmmoHaste(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_SAFE_FALL) {
             modSafeFall(target, sp, false);
@@ -2735,6 +2744,43 @@ public final class AuraEngine {
             return;
         }
         applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, amount, apply);
+    }
+
+    /**
+     * Aura 141 — CMaNGOS HandleRangedAmmoHaste — only highest ammo mod affects ranged attack time.
+     */
+    private static void modRangedAmmoHaste(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        if (apply) {
+            if (player.highestAmmoMod() >= amount) {
+                player.addRangedAmmoHasteMod(amount);
+                return;
+            }
+            int oldHighest = player.highestAmmoMod();
+            player.addRangedAmmoHasteMod(amount);
+            if (oldHighest > 0) {
+                applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, oldHighest, false);
+            }
+            applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, amount, true);
+            player.setHighestAmmoMod(amount);
+            return;
+        }
+        int oldHighest = player.highestAmmoMod();
+        player.removeRangedAmmoHasteMod(amount);
+        int newHighest = player.maxRangedAmmoHasteMod();
+        if (oldHighest > 0) {
+            applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, oldHighest, false);
+        }
+        if (newHighest > 0) {
+            applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, newHighest, true);
+        }
+        player.setHighestAmmoMod(newHighest);
     }
 
     /** CMaNGOS Unit::ApplyAttackTimePercentMod without attack-timer / m_modAttackSpeedPct side effects. */
