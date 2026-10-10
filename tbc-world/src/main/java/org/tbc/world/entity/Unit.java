@@ -147,6 +147,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> flatSpellDamageVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT — [schoolMask, stat, amount] armor. */
     private final java.util.ArrayList<int[]> resistanceOfStatPercentMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_CRITICAL_THREAT — [schoolMask, amount] threat multiplier. */
+    private final java.util.ArrayList<int[]> criticalThreatMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -911,6 +913,41 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_CRITICAL_THREAT apply/unapply. */
+    public void applyCriticalThreatMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            criticalThreatMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < criticalThreatMods.size(); i++) {
+            int[] m = criticalThreatMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                criticalThreatMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CRITICAL_THREAT).
+     * Product of (100+amount)/100; 1.0 when none.
+     */
+    public float criticalThreatMultiplier(int schoolMask) {
+        if (schoolMask == 0) {
+            return 1.0f;
+        }
+        float mult = 1.0f;
+        for (int[] m : criticalThreatMods) {
+            if ((m[0] & schoolMask) != 0) {
+                mult *= (100.0f + m[1]) / 100.0f;
+            }
+        }
+        return mult;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
