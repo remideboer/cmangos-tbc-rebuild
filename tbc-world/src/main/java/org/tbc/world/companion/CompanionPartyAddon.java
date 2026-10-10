@@ -44,6 +44,8 @@ public final class CompanionPartyAddon {
             tradeOpen(session, world);
         } else if (body.startsWith("GiveItem;")) {
             giveItem(session, body);
+        } else if (body.startsWith("GiveClear;")) {
+            giveClear(session, body);
         } else if (body.startsWith("GiveGold;")) {
             giveGold(session, body);
         } else if ("TradeAccept".equals(body)) {
@@ -120,6 +122,14 @@ public final class CompanionPartyAddon {
         send(session, "TradeDone;" + (ok ? "1" : "0"));
     }
 
+    /** Outbound: {@code TradeSlot;<tradeSlot>;<entry>;<count>} — entry 0 clears the UI slot. */
+    public static void pushTradeSlot(WorldSession session, int tradeSlot, int entry, int count) {
+        if (session == null) {
+            return;
+        }
+        send(session, "TradeSlot;" + tradeSlot + ";" + entry + ";" + count);
+    }
+
     private static void giveItem(WorldSession session, String body) {
         String[] fields = body.split(";", -1);
         if (fields.length != 4) {
@@ -130,6 +140,18 @@ public final class CompanionPartyAddon {
             int slot = Integer.parseInt(fields[2]);
             int tradeSlot = Integer.parseInt(fields[3]);
             SocialHandler.setOwnerTradeItem(session, bag, slot, tradeSlot);
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
+    }
+
+    private static void giveClear(WorldSession session, String body) {
+        String[] fields = body.split(";", -1);
+        if (fields.length != 2) {
+            return;
+        }
+        try {
+            SocialHandler.clearOwnerTradeItem(session, Integer.parseInt(fields[1]));
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }

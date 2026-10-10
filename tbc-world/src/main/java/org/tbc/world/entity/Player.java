@@ -1267,7 +1267,8 @@ public final class Player extends Unit {
         public Player partner;
         public boolean accepted;
         public int gold;
-        public final Item[] slots = new Item[7];
+        /** Sized for companion deposit (10); live P2P only uses the first 7. */
+        public final Item[] slots = new Item[10];
         /** Partner is the owner's companion snapshot (no WorldSession). */
         public boolean companionTrade;
     }

@@ -100,6 +100,20 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarDepositShouldExposeTenSlotsWithDragShiftClear() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("DEPOSIT_SLOTS = 10") || lua.contains("local DEPOSIT_SLOTS = 10"));
+        assertTrue(lua.contains("TradeSlot;"));
+        assertTrue(lua.contains("GiveClear;"));
+        assertTrue(lua.contains("clearTradeSlots"));
+        assertTrue(lua.contains("OnReceiveDrag"));
+        assertTrue(lua.contains("findLockedContainerItem"));
+        assertTrue(lua.contains("IsShiftKeyDown"));
+        assertTrue(lua.contains("ADDON .. \"TradeSlot\""));
+    }
+
+    @Test
     void companionPartyBarWhenIdleShouldExposeSummonMenuWithPortraitAndDismiss() throws Exception {
         String lua = Files.readString(addonLua());
 

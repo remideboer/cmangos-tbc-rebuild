@@ -22,6 +22,8 @@ public final class SocialHandler {
     public static final float TRADE_DISTANCE = 11.11f;
     public static final int TRADE_SLOTS = 7;
     public static final int TRADE_TRADED = 6;
+    /** Addon companion deposit offer slots (not stock TradeFrame). */
+    public static final int COMPANION_DEPOSIT_SLOTS = 10;
     public static final int WHO_DISPLAY_CAP = 49;
     public static final int FRIEND_LIMIT = 50;
     public static final int IGNORE_LIMIT = 25;
@@ -740,18 +742,42 @@ public final class SocialHandler {
     public static boolean setOwnerTradeItem(WorldSession s, int bag, int slot, int tradeSlot) {
         Player p = s == null ? null : s.player();
         if (p == null || p.trade == null || !p.trade.companionTrade
-                || tradeSlot < 0 || tradeSlot >= TRADE_SLOTS) {
+                || tradeSlot < 0 || tradeSlot >= COMPANION_DEPOSIT_SLOTS) {
             return false;
         }
         Item it = p.itemAt(bag, slot);
         if (it == null) {
             return false;
         }
+        // Same bag item cannot occupy two deposit slots.
+        for (int i = 0; i < COMPANION_DEPOSIT_SLOTS; i++) {
+            if (p.trade.slots[i] != null && Guid.low(p.trade.slots[i].guid) == Guid.low(it.guid)) {
+                p.trade.slots[i] = null;
+                CompanionPartyAddon.pushTradeSlot(s, i, 0, 0);
+            }
+        }
         p.trade.slots[tradeSlot] = it;
         p.trade.accepted = false;
         if (p.trade.partner != null && p.trade.partner.trade != null) {
             p.trade.partner.trade.accepted = false;
         }
+        CompanionPartyAddon.pushTradeSlot(s, tradeSlot, it.entry, it.count);
+        return true;
+    }
+
+    /** Remove an owner offer from a companion deposit slot. */
+    public static boolean clearOwnerTradeItem(WorldSession s, int tradeSlot) {
+        Player p = s == null ? null : s.player();
+        if (p == null || p.trade == null || !p.trade.companionTrade
+                || tradeSlot < 0 || tradeSlot >= COMPANION_DEPOSIT_SLOTS) {
+            return false;
+        }
+        p.trade.slots[tradeSlot] = null;
+        p.trade.accepted = false;
+        if (p.trade.partner != null && p.trade.partner.trade != null) {
+            p.trade.partner.trade.accepted = false;
+        }
+        CompanionPartyAddon.pushTradeSlot(s, tradeSlot, 0, 0);
         return true;
     }
 
@@ -844,7 +870,7 @@ public final class SocialHandler {
             return false;
         }
         Player snap = owner.companion.snapshot();
-        if (snap == null || snap.trade == null || tradeSlot < 0 || tradeSlot >= TRADE_SLOTS) {
+        if (snap == null || snap.trade == null || tradeSlot < 0 || tradeSlot >= COMPANION_DEPOSIT_SLOTS) {
             return false;
         }
         Item it = snap.itemAt(bag, slot);
@@ -881,7 +907,7 @@ public final class SocialHandler {
             return false;
         }
         Player snap = owner.companion.snapshot();
-        if (snap == null || snap.trade == null || tradeSlot < 0 || tradeSlot >= TRADE_SLOTS) {
+        if (snap == null || snap.trade == null || tradeSlot < 0 || tradeSlot >= COMPANION_DEPOSIT_SLOTS) {
             return false;
         }
         snap.trade.slots[tradeSlot] = null;
@@ -1388,7 +1414,7 @@ public final class SocialHandler {
         owner.trade.gold = 0;
         snap.trade.gold = 0;
 
-        for (int i = 0; i < TRADE_TRADED; i++) {
+        for (int i = 0; i < COMPANION_DEPOSIT_SLOTS; i++) {
             Item it = owner.trade.slots[i];
             if (it == null) {
                 continue;
@@ -1402,7 +1428,7 @@ public final class SocialHandler {
             leftOwner.add(it);
             give(snap, it);
         }
-        for (int i = 0; i < TRADE_TRADED; i++) {
+        for (int i = 0; i < COMPANION_DEPOSIT_SLOTS; i++) {
             Item it = snap.trade.slots[i];
             if (it == null) {
                 continue;

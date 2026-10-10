@@ -67,6 +67,7 @@ class CompanionTradeTest {
         assertEquals(owner.companion.snapshot(), owner.trade.partner);
 
         sendAddon(sink, world, "GiveItem;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
+        assertEquals("TradeSlot;0;" + ITEM_ENTRY + ";1", lastAddonBody(sink, "TradeSlot;"));
         sendAddon(sink, world, "GiveGold;100");
         sendAddon(sink, world, "TradeAccept");
 
@@ -172,6 +173,27 @@ class CompanionTradeTest {
         Player stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         assertEquals(250, stored.money);
         assertNull(stored.items.get(Guid.low(loot.guid)));
+    }
+
+    @Test
+    void tpComp010GiveItemWhenDepositSlotNineShouldAckTradeSlot() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        bagItem(world, owner, Player.INVENTORY_SLOT_ITEM_START);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        world.companions.openTrade(world, owner);
+
+        sendAddon(sink, world, "GiveItem;0;" + Player.INVENTORY_SLOT_ITEM_START + ";9");
+        assertEquals("TradeSlot;9;" + ITEM_ENTRY + ";1", lastAddonBody(sink, "TradeSlot;"));
+        assertNotNull(owner.trade.slots[9]);
+        assertEquals(SocialHandler.COMPANION_DEPOSIT_SLOTS, owner.trade.slots.length);
+
+        sendAddon(sink, world, "GiveClear;9");
+        assertEquals("TradeSlot;9;0;0", lastAddonBody(sink, "TradeSlot;"));
+        assertNull(owner.trade.slots[9]);
+        assertNotNull(owner.itemAt(0, Player.INVENTORY_SLOT_ITEM_START));
     }
 
     @Test
