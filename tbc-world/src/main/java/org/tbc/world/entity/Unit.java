@@ -153,6 +153,18 @@ public class Unit extends Entity {
     private int detectedRangeBonus;
     /** SPELL_AURA_RESIST_PUSHBACK — GetTotalAuraModifier in Spell::Delayed. */
     private int resistPushbackBonus;
+    /** SPELL_AURA_MOD_AOE_AVOIDANCE — GetTotalAuraModifier in MagicSpellHitResult. */
+    private int aoeAvoidanceBonus;
+    /** SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT — flat in RegenerateHealth while in combat. */
+    private int healthRegenInCombat;
+    /** SPELL_AURA_MOD_CRIT_DAMAGE_BONUS — GetTotalAuraModifier in crit damage. */
+    private int critDamageBonus;
+    /** SPELL_AURA_MOD_DAMAGE_DONE_VERSUS — [creatureTypeMask, amount]. */
+    private final java.util.ArrayList<int[]> damageDoneVersusMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_CRIT_PERCENT_VERSUS — [creatureTypeMask, amount]. */
+    private final java.util.ArrayList<int[]> critPercentVersusMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_POWER_BURN_MANA — [amount, powerType] periodic burn. */
+    private final java.util.ArrayList<int[]> powerBurnManaMods = new java.util.ArrayList<>();
     /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
     private int interruptRegenCount;
     /** SPELL_AURA_SPELL_MAGNET — SelectMagnetTarget redirects magic to aura caster. */
@@ -958,6 +970,161 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_RESIST_PUSHBACK). */
     public int resistPushbackBonus() {
         return resistPushbackBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_AOE_AVOIDANCE apply/unapply. */
+    public void applyAoeAvoidanceMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        aoeAvoidanceBonus += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_AOE_AVOIDANCE). */
+    public int aoeAvoidanceBonus() {
+        return aoeAvoidanceBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT apply/unapply. */
+    public void applyHealthRegenInCombatMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        healthRegenInCombat += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT). */
+    public int healthRegenInCombatBonus() {
+        return healthRegenInCombat;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_CRIT_DAMAGE_BONUS apply/unapply. */
+    public void applyCritDamageBonusMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        critDamageBonus += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS). */
+    public int critDamageBonus() {
+        return critDamageBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_VERSUS apply/unapply. */
+    public void applyDamageDoneVersusMod(int creatureTypeMask, int amount, boolean apply) {
+        if (creatureTypeMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            damageDoneVersusMods.add(new int[]{creatureTypeMask, amount});
+            return;
+        }
+        for (int i = 0; i < damageDoneVersusMods.size(); i++) {
+            int[] m = damageDoneVersusMods.get(i);
+            if (m[0] == creatureTypeMask && m[1] == amount) {
+                damageDoneVersusMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, mask). */
+    public int damageDoneVersusBonus(int creatureTypeMask) {
+        if (creatureTypeMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : damageDoneVersusMods) {
+            if ((m[0] & creatureTypeMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_CRIT_PERCENT_VERSUS apply/unapply. */
+    public void applyCritPercentVersusMod(int creatureTypeMask, int amount, boolean apply) {
+        if (creatureTypeMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            critPercentVersusMods.add(new int[]{creatureTypeMask, amount});
+            return;
+        }
+        for (int i = 0; i < critPercentVersusMods.size(); i++) {
+            int[] m = critPercentVersusMods.get(i);
+            if (m[0] == creatureTypeMask && m[1] == amount) {
+                critPercentVersusMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, mask). */
+    public int critPercentVersusBonus(int creatureTypeMask) {
+        if (creatureTypeMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : critPercentVersusMods) {
+            if ((m[0] & creatureTypeMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_POWER_BURN_MANA register amount + power type. */
+    public void applyPowerBurnMana(int amount, int powerType, boolean apply) {
+        if (amount <= 0) {
+            return;
+        }
+        if (apply) {
+            powerBurnManaMods.add(new int[]{amount, powerType});
+            return;
+        }
+        for (int i = 0; i < powerBurnManaMods.size(); i++) {
+            int[] m = powerBurnManaMods.get(i);
+            if (m[0] == amount && m[1] == powerType) {
+                powerBurnManaMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    public int powerBurnManaAmount() {
+        int sum = 0;
+        for (int[] m : powerBurnManaMods) {
+            sum += m[0];
+        }
+        return sum;
+    }
+
+    /**
+     * CMaNGOS PeriodicTick POWER_BURN_MANA — burn matching power on this unit.
+     * @return total power burned
+     */
+    public int tickPowerBurnMana() {
+        if (!alive() || powerBurnManaMods.isEmpty()) {
+            return 0;
+        }
+        int burned = 0;
+        for (int[] m : powerBurnManaMods) {
+            int amount = m[0];
+            int powerType = m[1];
+            if (powerType < 0 || powerType >= 5) {
+                continue;
+            }
+            int field = UpdateFields.UNIT_FIELD_POWER1 + powerType;
+            int cur = getInt(field);
+            int take = Math.min(cur, amount);
+            if (take > 0) {
+                setInt(field, cur - take);
+                burned += take;
+            }
+        }
+        return burned;
     }
 
     /** CMaNGOS SPELL_AURA_INTERRUPT_REGEN apply/unapply. */
