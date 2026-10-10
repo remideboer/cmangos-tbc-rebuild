@@ -228,6 +228,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_STEALTH_LEVEL = 154;
     /** HandleModWaterBreathing → GetTotalAuraMultiplier → interval multiplier. */
     public static final int SPELL_AURA_MOD_WATER_BREATHING = 155;
+    /** HandleNoImmediateEffect — Player::CalculateReputationGain GetTotalAuraModifier. */
+    public static final int SPELL_AURA_MOD_REPUTATION_GAIN = 156;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
@@ -299,7 +301,7 @@ public final class AuraEngine {
             SPELL_AURA_MECHANIC_IMMUNITY_MASK, SPELL_AURA_RETAIN_COMBO_POINTS,
             SPELL_AURA_RESIST_PUSHBACK, SPELL_AURA_MOD_DETECTED_RANGE,
             SPELL_AURA_SPLIT_DAMAGE_FLAT, SPELL_AURA_MOD_STEALTH_LEVEL,
-            SPELL_AURA_MOD_WATER_BREATHING,
+            SPELL_AURA_MOD_WATER_BREATHING, SPELL_AURA_MOD_REPUTATION_GAIN,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -426,6 +428,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_WATER_BREATHING) {
             modWaterBreathingPct(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_REPUTATION_GAIN) {
+            modReputationGain(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, true);
@@ -1040,6 +1045,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_WATER_BREATHING) {
             modWaterBreathingPct(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_REPUTATION_GAIN) {
+            modReputationGain(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, false);
@@ -2985,6 +2993,18 @@ public final class AuraEngine {
             return;
         }
         player.applyModWaterBreathingPct(amount, apply);
+    }
+
+    /** Aura 156 — CalculateReputationGain GetTotalAuraModifier. */
+    private static void modReputationGain(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        player.applyReputationGainMod(amount, apply);
     }
 
     /**

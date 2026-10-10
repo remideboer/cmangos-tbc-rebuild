@@ -1618,6 +1618,21 @@ public final class Player extends Unit {
         waterBreathingIntervalMultiplier = mult;
     }
 
+    /** SPELL_AURA_MOD_REPUTATION_GAIN — GetTotalAuraModifier in CalculateReputationGain. */
+    private int reputationGainBonus;
+
+    public void applyReputationGainMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        reputationGainBonus += apply ? amount : -amount;
+    }
+
+    public int reputationGainBonus() {
+        return reputationGainBonus;
+    }
+
+
     public int createSelfFlags() {
         return PLAYER_CREATE_FLAGS;
     }
