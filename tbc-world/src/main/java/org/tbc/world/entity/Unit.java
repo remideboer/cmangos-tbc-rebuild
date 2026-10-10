@@ -374,6 +374,8 @@ public class Unit extends Entity {
     private int flightSpeedPct;
     /** SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED — GetMaxPositiveAuraModifier when mounted. */
     private int flightSpeedMountedPct;
+    /** SPELL_AURA_MOD_FLIGHT_SPEED_STACKING — GetTotalAuraMultiplier when unmounted. */
+    private final java.util.ArrayList<Integer> flightSpeedStackingMods = new java.util.ArrayList<>();
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_SAFE_FALL) — yards subtracted from fall height. */
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
@@ -2597,6 +2599,28 @@ public class Unit extends Entity {
         return flightSpeedMountedPct;
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_FLIGHT_SPEED_STACKING apply/unapply. */
+    public void applyFlightSpeedStackingMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            flightSpeedStackingMods.add(amount);
+        } else {
+            flightSpeedStackingMods.remove((Integer) amount);
+        }
+        updateFlightSpeed();
+    }
+
+    /** CMaNGOS GetTotalAuraMultiplier(SPELL_AURA_MOD_FLIGHT_SPEED_STACKING). */
+    public float flightSpeedStackingMultiplier() {
+        float mult = 1.0f;
+        for (int amount : flightSpeedStackingMods) {
+            mult *= (100.0f + amount) / 100.0f;
+        }
+        return mult;
+    }
+
     public void addSafeFall(int yards) {
         safeFallBonus += yards;
     }
@@ -2796,14 +2820,20 @@ public class Unit extends Entity {
     }
 
     private void updateFlightSpeed() {
-        // Unit::UpdateSpeed MOVE_FLIGHT: mounted MaxPositive MOUNTED; else Total MOD_FLIGHT_SPEED.
+        // Unit::UpdateSpeed MOVE_FLIGHT: mounted MaxPositive MOUNTED; else main + max(stack, non_stack).
         float rate = 1.0f;
         if (isMounted()) {
             if (flightSpeedMountedPct != 0) {
                 rate = (100.0f + flightSpeedMountedPct) / 100.0f;
             }
-        } else if (flightSpeedPct != 0) {
-            rate = (100.0f + flightSpeedPct) / 100.0f;
+        } else {
+            float stackBonus = flightSpeedStackingMultiplier();
+            float bonus = stackBonus;
+            if (flightSpeedPct != 0) {
+                rate = bonus * (100.0f + flightSpeedPct) / 100.0f;
+            } else {
+                rate = bonus;
+            }
         }
         if (rate < 0.01f) {
             rate = 0.01f;
