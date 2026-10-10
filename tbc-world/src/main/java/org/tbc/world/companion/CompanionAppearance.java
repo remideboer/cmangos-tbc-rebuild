@@ -139,12 +139,15 @@ public final class CompanionAppearance {
         if (live != null) {
             return live;
         }
-        if (viewer != null && viewer.companion != null && viewer.companion.worldBody() == clone) {
-            return viewer.companion.snapshot();
-        }
-        if (viewer != null && viewer.companion != null
-                && viewer.companion.sourceGuid() == clone.mirrorImageCasterGuid) {
-            return viewer.companion.snapshot();
+        if (viewer != null && viewer.companions != null) {
+            for (Companion c : viewer.companions) {
+                if (c == null) {
+                    continue;
+                }
+                if (c.worldBody() == clone || c.sourceGuid() == clone.mirrorImageCasterGuid) {
+                    return c.snapshot();
+                }
+            }
         }
         return null;
     }

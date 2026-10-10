@@ -715,37 +715,50 @@ public final class World implements Runnable {
             rewardGroupAtKill(tapper.group, victim, tapper);
             return;
         }
-        if (tapper.companion != null) {
+        if (org.tbc.world.companion.CompanionService.companionCount(tapper) > 0) {
             rewardCompanionPair(tapper, victim);
             return;
         }
         applyKillXp(tapper, XpFormulas.gain(tapper, victim), victim, 1.0f);
     }
 
-    /**
-     * Virtual two-member group: owner + companion snapshot share XP like RewardGroupAtKill
-     * without putting the companion on SMSG_GROUP_LIST.
-     */
+    /** Virtual group: owner + companion snapshots share XP (no SMSG_GROUP_LIST). */
     private void rewardCompanionPair(Player owner, Creature victim) {
-        Player snap = owner.companion.snapshot();
-        int sumLevel = owner.level + snap.level;
-        float groupRate = XpFormulas.xpInGroupRate(2);
-        Player notGrayMax = owner;
-        if (!XpFormulas.isTrivialLevelDifference(snap.level, victim.level)
-                && snap.level > owner.level) {
-            notGrayMax = snap;
+        var snaps = new java.util.ArrayList<Player>();
+        for (var c : owner.companions) {
+            if (c != null && c.snapshot() != null) {
+                snaps.add(c.snapshot());
+            }
         }
-        if (XpFormulas.isTrivialLevelDifference(owner.level, victim.level)
-                && XpFormulas.isTrivialLevelDifference(snap.level, victim.level)) {
+        if (snaps.isEmpty()) {
             return;
         }
+        int sumLevel = owner.level;
+        Player notGrayMax = owner;
+        boolean anyNotGray = !XpFormulas.isTrivialLevelDifference(owner.level, victim.level);
+        for (Player snap : snaps) {
+            sumLevel += snap.level;
+            if (!XpFormulas.isTrivialLevelDifference(snap.level, victim.level)) {
+                anyNotGray = true;
+                if (snap.level > notGrayMax.level) {
+                    notGrayMax = snap;
+                }
+            }
+        }
+        if (!anyNotGray) {
+            return;
+        }
+        float groupRate = XpFormulas.xpInGroupRate(1 + snaps.size());
         int xp = XpFormulas.gain(notGrayMax, victim);
-        float ownerRate = groupRate * (float) owner.level / (float) sumLevel;
-        float snapRate = groupRate * (float) snap.level / (float) sumLevel;
-        applyKillXp(owner, Math.round(xp * ownerRate), victim, groupRate);
-        int companionShare = Math.round(xp * snapRate);
-        if (companionShare > 0) {
-            companions.awardXp(this, owner, companionShare);
+        applyKillXp(owner, Math.round(xp * groupRate * owner.level / (float) sumLevel), victim, groupRate);
+        for (var c : owner.companions) {
+            if (c == null || c.snapshot() == null) {
+                continue;
+            }
+            int share = Math.round(xp * groupRate * c.snapshot().level / (float) sumLevel);
+            if (share > 0) {
+                companions.awardXp(this, owner, c, share);
+            }
         }
     }
 

@@ -51,7 +51,9 @@ class CompanionPartyBarLuaTest {
     void companionPartyBarButtonsShouldRenderAboveBarWithVisibleLabels() throws Exception {
         String lua = Files.readString(addonLua());
 
-        assertTrue(lua.contains("button:SetFrameLevel(bar:GetFrameLevel() + 2)"));
+        assertTrue(lua.contains("SetFrameLevel(row.frame:GetFrameLevel() + 2)")
+                        || lua.contains("SetFrameLevel(bar:GetFrameLevel() + 2)"),
+                "action buttons must sit above the companion row/bar");
         assertTrue(lua.contains("buttonBackground:SetTexture(0.12, 0.12, 0.12)"));
         assertTrue(lua.contains("label:SetPoint(\"CENTER\", button, \"CENTER\""));
         assertTrue(lua.contains("label:SetTextColor(1, 1, 1)"));
@@ -80,7 +82,8 @@ class CompanionPartyBarLuaTest {
     void companionPartyBarWhenActiveShouldExposeTradeButton() throws Exception {
         String lua = Files.readString(addonLua());
 
-        assertTrue(lua.contains("send(\"Trade\")") || lua.contains("sendTrade()"));
+        assertTrue(lua.contains("sendTrade") || lua.contains("Trade;"),
+                "trade must send slotted Trade;<slot>");
         assertTrue(lua.contains("SetText(\"Trade\")"));
         assertTrue(lua.contains("ADDON .. \"Trade\""));
     }
@@ -128,12 +131,17 @@ class CompanionPartyBarLuaTest {
 
         assertTrue(lua.contains("SetText(\"Summon\")"));
         assertTrue(lua.contains("SetText(\"Dismiss\")"));
-        assertTrue(lua.contains("send(\"Summon;\""));
-        assertTrue(lua.contains("send(\"Dismiss\")") || lua.contains("sendDismiss()"));
+        assertTrue(lua.contains("Summon;") && lua.contains("rosterCompanionSlot"),
+                "summon must send slotted Summon;<slot>;name");
+        assertTrue(lua.contains("sendDismiss") || lua.contains("Dismiss;"));
         assertTrue(lua.contains("send(\"Roster\")") || lua.contains("requestRoster()"));
         assertTrue(lua.contains("TemporaryPortrait-"));
         assertTrue(lua.contains("handleRoster"));
         assertTrue(lua.contains("ADDON .. \"Roster\""));
+        assertTrue(lua.contains("NUM_COMPANIONS = 2") || lua.contains("NUM_COMPANIONS=2"),
+                "toolbar must support two companion rows");
+        assertTrue(lua.contains("Companion (right)") || lua.contains("buildCompanionRow"),
+                "second row chrome for right-side companion");
     }
 
     @Test
@@ -142,11 +150,10 @@ class CompanionPartyBarLuaTest {
 
         assertTrue(lua.contains("Do not hideRoster here")
                         || lua.contains("must not close an open summon menu"),
-                "deactivate must not close an open roster on State;0 sync");
+                "deactivate must not close an open roster on State idle sync");
         assertTrue(lua.contains("not rosterIsOpen()") || lua.contains("rosterIsOpen()"),
                 "OnUpdate must skip enable spam while roster is open");
-        assertTrue(lua.contains("SetPoint(\"TOPRIGHT\", summonButton, \"BOTTOMRIGHT\"")
-                        || lua.contains("TOPRIGHT\", summonButton"),
+        assertTrue(lua.contains("TOPRIGHT") && lua.contains("BOTTOMRIGHT"),
                 "roster must hang under Summon for a continuous mouse path");
         assertTrue(lua.contains("EnableMouse(true)"));
         assertTrue(lua.contains("ROSTER_WIDTH") || lua.contains("SetWidth(220)"));

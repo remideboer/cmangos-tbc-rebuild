@@ -646,6 +646,22 @@ class CombatTest {
         assertFalse(Combat.companionHoldsCombat(null));
         p.companion = null;
         assertFalse(Combat.companionHoldsCombat(p));
+
+        // Right-slot companion (companions[1]) holds combat without slot-0 alias.
+        Creature rightBody = new Creature();
+        rightBody.guid = 0xF140000000000044L;
+        rightBody.inCombat = true;
+        rightBody.setHealth(100);
+        org.tbc.world.entity.Pet rightPet = new org.tbc.world.entity.Pet();
+        rightPet.guid = rightBody.guid;
+        org.tbc.world.companion.Companion right =
+                new org.tbc.world.companion.Companion(2L, p, rightPet);
+        right.setWorldBody(rightBody);
+        p.companions[1] = right;
+        assertTrue(Combat.companionHoldsCombat(p), "right companion body in combat");
+        rightBody.setHealth(0);
+        assertFalse(Combat.companionHoldsCombat(p), "dead right companion");
+        p.companions[1] = null;
     }
 
     @Test

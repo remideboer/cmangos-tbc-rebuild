@@ -50,22 +50,20 @@ local CLASS_NAMES = {
 
 local events = CreateFrame("Frame", ADDON .. "Events")
 local bar
-local nameText
-local summonButton
-local dismissButton
-local tradeButton
+local NUM_COMPANIONS = 2
+local ROW_IDLE_H = 28
+local ROW_ACTIVE_H = 112
+local rows = {} -- [1..2] = { frame, nameText, summon, dismiss, trade, buttons={}, slots={}, active=false }
 local rosterFrame
+local rosterCompanionSlot = 1
 local tradeFrame
 local tradeInfoText
 local tradeGoldBox
 local tradeSlotButtons = {}
 local tradeOffer = {} -- [0..9] = { entry, count } or nil
 local DEPOSIT_SLOTS = 10
-local buttons = {}
-local slots = {}
 local rosterRows = {}
 local rosterData = {}
-local active = false
 local stockUpdatePending = false
 local syncElapsed = 0
 -- Forward decl: toggleRoster / createButton call ensureBar before its definition.
@@ -76,6 +74,9 @@ local clearTradeSlots
 local updateTradeSlotButton
 local firstEmptyTradeSlot
 local placeBagItemInTrade
+local layoutBar
+local setRowChrome
+local anyCompanionActive
 
 local function send(body)
     if not SendAddonMessage then
@@ -99,22 +100,31 @@ local function requestRoster()
     send("Roster")
 end
 
-local function sendTrade()
+local function sendTrade(companionSlot)
     clearTradeSlots()
     if tradeGoldBox then
         tradeGoldBox:SetText("0")
     end
-    send("Trade")
+    send("Trade;" .. tostring(companionSlot or 1))
 end
 
-local function sendDismiss()
-    send("Dismiss")
+local function sendDismiss(companionSlot)
+    send("Dismiss;" .. tostring(companionSlot or 1))
     if rosterFrame then
         rosterFrame:Hide()
     end
     if hideTradeFrame then
         hideTradeFrame()
     end
+end
+
+anyCompanionActive = function()
+    for i = 1, NUM_COMPANIONS do
+        if rows[i] and rows[i].active then
+            return true
+        end
+    end
+    return false
 end
 
 clearTradeSlots = function()
@@ -237,7 +247,7 @@ local function applyStockPetBar()
         return
     end
     stockUpdatePending = false
-    if active then
+    if anyCompanionActive() then
         PetActionBarFrame:Hide()
     elseif UnitExists("pet") then
         PetActionBarFrame:Show()
@@ -280,24 +290,25 @@ end
 local ACT_ENABLED = 193
 local ACT_DISABLED = 129
 
-local function isSpellSlot(slot)
-    local data = slots[slot]
+local function isSpellSlot(row, slot)
+    local data = row and row.slots[slot]
     return data ~= nil and data.action ~= 0
         and (data.actionType == ACT_ENABLED or data.actionType == ACT_DISABLED)
 end
 
-local function sendAction(slot)
+local function sendAction(companionSlot, barSlot)
     local target = UnitGUID("target") or "0"
-    send("Action;" .. slot .. ";" .. target)
+    send("Action;" .. companionSlot .. ";" .. barSlot .. ";" .. target)
 end
 
-local function sendAutocast(slot)
-    send("Autocast;" .. slot)
+local function sendAutocast(companionSlot, barSlot)
+    send("Autocast;" .. companionSlot .. ";" .. barSlot)
 end
 
 local function buttonTooltip(button)
     local slot = button.slot
-    local data = slots[slot]
+    local row = button.row
+    local data = row and row.slots[slot]
     if not data or data.action == 0 then
         return
     end
@@ -312,7 +323,7 @@ local function buttonTooltip(button)
         if spellRank and spellRank ~= "" then
             GameTooltip:AddLine(spellRank, 0.7, 0.7, 0.7)
         end
-        if isSpellSlot(slot) then
+        if isSpellSlot(row, slot) then
             local state = data.actionType == ACT_ENABLED and "on" or "off"
             GameTooltip:AddLine("Autocast: " .. state .. " (right-click to toggle)", 0.7, 0.7, 0.7)
         end
@@ -320,12 +331,14 @@ local function buttonTooltip(button)
     GameTooltip:Show()
 end
 
-local function createButton(slot)
-    local button = CreateFrame("Button", ADDON .. "Button" .. slot, bar)
+local function createButton(row, slot)
+    local button = CreateFrame("Button", ADDON .. "R" .. row.index .. "B" .. slot, row.frame)
     button:SetWidth(56)
     button:SetHeight(32)
-    button:SetFrameLevel(bar:GetFrameLevel() + 2)
+    button:SetFrameLevel(row.frame:GetFrameLevel() + 2)
     button.slot = slot
+    button.row = row
+    button.companionSlot = row.index
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     local buttonBackground = button:CreateTexture(nil, "BACKGROUND")
@@ -360,11 +373,11 @@ local function createButton(slot)
     label:SetShadowOffset(1, -1)
     button.label = label
 
-    button:SetScript("OnClick", function(_, mouseButton)
-        if mouseButton == "RightButton" and isSpellSlot(slot) then
-            sendAutocast(slot)
+    button:SetScript("OnClick", function(self, mouseButton)
+        if mouseButton == "RightButton" and isSpellSlot(self.row, self.slot) then
+            sendAutocast(self.companionSlot, self.slot)
         else
-            sendAction(slot)
+            sendAction(self.companionSlot, self.slot)
         end
     end)
     button:SetScript("OnEnter", buttonTooltip)
@@ -436,7 +449,7 @@ local function refreshRosterRows()
 
             row:SetScript("OnClick", function(self)
                 if self.charName then
-                    send("Summon;" .. self.charName)
+                    send("Summon;" .. tostring(rosterCompanionSlot) .. ";" .. self.charName)
                     hideRoster()
                 end
             end)
@@ -474,40 +487,50 @@ local function refreshRosterRows()
     rosterFrame:SetWidth(ROSTER_WIDTH)
 end
 
-local function toggleRoster()
+local function toggleRoster(companionSlot)
     ensureBar()
     if not rosterFrame then
         return
     end
-    if rosterFrame:IsShown() then
+    if rosterFrame:IsShown() and rosterCompanionSlot == companionSlot then
         hideRoster()
         return
     end
+    rosterCompanionSlot = companionSlot or 1
     requestRoster()
     refreshRosterRows()
+    local row = rows[rosterCompanionSlot]
+    if row and row.summon then
+        rosterFrame:ClearAllPoints()
+        rosterFrame:SetPoint("TOPRIGHT", row.summon, "BOTTOMRIGHT", 0, -2)
+    end
     rosterFrame:Show()
 end
 
-local function setChromeForState(isActive)
-    if summonButton then
-        summonButton:Show()
+setRowChrome = function(row, isActive)
+    if not row then
+        return
     end
-    if dismissButton then
+    row.active = isActive and true or false
+    if row.summon then
+        row.summon:Show()
+    end
+    if row.dismiss then
         if isActive then
-            dismissButton:Show()
+            row.dismiss:Show()
         else
-            dismissButton:Hide()
+            row.dismiss:Hide()
         end
     end
-    if tradeButton then
+    if row.trade then
         if isActive then
-            tradeButton:Show()
+            row.trade:Show()
         else
-            tradeButton:Hide()
+            row.trade:Hide()
         end
     end
     for slot = 1, 10 do
-        local button = buttons[slot]
+        local button = row.buttons[slot]
         if button then
             if isActive then
                 button:Show()
@@ -517,10 +540,98 @@ local function setChromeForState(isActive)
         end
     end
     if isActive then
-        bar:SetHeight(112)
+        row.frame:SetHeight(ROW_ACTIVE_H)
     else
-        bar:SetHeight(28)
+        row.frame:SetHeight(ROW_IDLE_H)
     end
+end
+
+layoutBar = function()
+    if not bar then
+        return
+    end
+    local y = 0
+    for i = 1, NUM_COMPANIONS do
+        local row = rows[i]
+        if row then
+            local h = row.active and ROW_ACTIVE_H or ROW_IDLE_H
+            row.frame:ClearAllPoints()
+            row.frame:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, -y)
+            row.frame:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, -y)
+            row.frame:SetHeight(h)
+            y = y + h
+        end
+    end
+    bar:SetHeight(math.max(ROW_IDLE_H, y))
+end
+
+local function buildCompanionRow(index)
+    local row = {
+        index = index,
+        buttons = {},
+        slots = {},
+        active = false,
+    }
+    local frame = CreateFrame("Frame", ADDON .. "Row" .. index, bar)
+    frame:SetWidth(340)
+    frame:SetHeight(ROW_IDLE_H)
+    row.frame = frame
+
+    local background = frame:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints(frame)
+    background:SetTexture(0, 0, 0)
+    background:SetAlpha(0.72)
+
+    local label = (index == 1) and "Companion (left)" or "Companion (right)"
+    row.nameText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -7)
+    row.nameText:SetText(label)
+
+    row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
+    row.summon:SetWidth(64)
+    row.summon:SetHeight(18)
+    row.summon:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -4)
+    row.summon:SetText("Summon")
+    row.summon:SetScript("OnClick", function()
+        toggleRoster(index)
+    end)
+
+    row.dismiss = CreateFrame("Button", ADDON .. "Dismiss" .. index, frame, "UIPanelButtonTemplate")
+    row.dismiss:SetWidth(64)
+    row.dismiss:SetHeight(18)
+    row.dismiss:SetPoint("RIGHT", row.summon, "LEFT", -4, 0)
+    row.dismiss:SetText("Dismiss")
+    row.dismiss:SetScript("OnClick", function()
+        sendDismiss(index)
+    end)
+    row.dismiss:Hide()
+
+    row.trade = CreateFrame("Button", ADDON .. "Trade" .. index, frame, "UIPanelButtonTemplate")
+    row.trade:SetWidth(56)
+    row.trade:SetHeight(18)
+    row.trade:SetPoint("RIGHT", row.dismiss, "LEFT", -4, 0)
+    row.trade:SetText("Trade")
+    row.trade:SetScript("OnClick", function()
+        sendTrade(index)
+    end)
+    row.trade:Hide()
+
+    local ok, err = pcall(function()
+        for slot = 1, 10 do
+            local button = createButton(row, slot)
+            local column = (slot - 1) % 5
+            local brow = math.floor((slot - 1) / 5)
+            button:SetPoint("TOPLEFT", frame, "TOPLEFT", 7 + column * 60, -21 - brow * 34)
+            row.buttons[slot] = button
+            button:Hide()
+        end
+    end)
+    if not ok then
+        CompanionPartyBarDB.buildError = tostring(err)
+        DEFAULT_CHAT_FRAME:AddMessage("CompanionPartyBar button build failed: " .. tostring(err))
+    end
+    rows[index] = row
+    return row
 end
 
 ensureBar = function()
@@ -529,7 +640,7 @@ ensureBar = function()
     end
     bar = CreateFrame("Frame", ADDON .. "Frame", UIParent)
     bar:SetWidth(340)
-    bar:SetHeight(28)
+    bar:SetHeight(ROW_IDLE_H * NUM_COMPANIONS)
     bar:SetFrameStrata("HIGH")
     bar:SetFrameLevel(20)
     bar:SetClampedToScreen(true)
@@ -537,43 +648,14 @@ ensureBar = function()
     bar:EnableMouse(true)
     bar:RegisterForDrag("LeftButton")
 
-    local background = bar:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints(bar)
-    background:SetTexture(0, 0, 0)
-    background:SetAlpha(0.72)
-
-    nameText = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    nameText:SetPoint("TOPLEFT", bar, "TOPLEFT", 8, -7)
-    nameText:SetText("Companion")
-
-    summonButton = CreateFrame("Button", ADDON .. "Summon", bar, "UIPanelButtonTemplate")
-    summonButton:SetWidth(64)
-    summonButton:SetHeight(18)
-    summonButton:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -6, -4)
-    summonButton:SetText("Summon")
-    summonButton:SetScript("OnClick", function()
-        toggleRoster()
-    end)
-
-    dismissButton = CreateFrame("Button", ADDON .. "Dismiss", bar, "UIPanelButtonTemplate")
-    dismissButton:SetWidth(64)
-    dismissButton:SetHeight(18)
-    dismissButton:SetPoint("RIGHT", summonButton, "LEFT", -4, 0)
-    dismissButton:SetText("Dismiss")
-    dismissButton:SetScript("OnClick", function()
-        sendDismiss()
-    end)
-    dismissButton:Hide()
-
-    tradeButton = CreateFrame("Button", ADDON .. "Trade", bar, "UIPanelButtonTemplate")
-    tradeButton:SetWidth(56)
-    tradeButton:SetHeight(18)
-    tradeButton:SetPoint("RIGHT", dismissButton, "LEFT", -4, 0)
-    tradeButton:SetText("Trade")
-    tradeButton:SetScript("OnClick", function()
-        sendTrade()
-    end)
-    tradeButton:Hide()
+    for i = 1, NUM_COMPANIONS do
+        buildCompanionRow(i)
+    end
+    CompanionPartyBarDB.buttonsBuilt = 0
+    for i = 1, NUM_COMPANIONS do
+        CompanionPartyBarDB.buttonsBuilt = CompanionPartyBarDB.buttonsBuilt + table.getn(rows[i].buttons)
+    end
+    layoutBar()
 
     -- Addon deposit UI — never open the stock trade panel; companion is not a live player.
     tradeFrame = CreateFrame("Frame", ADDON .. "TradeFrame", UIParent)
@@ -694,7 +776,8 @@ ensureBar = function()
     rosterFrame = CreateFrame("Frame", ADDON .. "Roster", UIParent)
     rosterFrame:SetWidth(ROSTER_WIDTH)
     rosterFrame:SetHeight(ROSTER_HEADER + ROSTER_PAD * 2 + ROSTER_ROW_HEIGHT)
-    rosterFrame:SetPoint("TOPRIGHT", summonButton, "BOTTOMRIGHT", 0, -2)
+    local anchorSummon = rows[1] and rows[1].summon or bar
+    rosterFrame:SetPoint("TOPRIGHT", anchorSummon, "BOTTOMRIGHT", 0, -2)
     rosterFrame:SetFrameStrata("DIALOG")
     rosterFrame:SetFrameLevel(100)
     rosterFrame:SetClampedToScreen(true)
@@ -722,31 +805,17 @@ ensureBar = function()
         savePosition()
     end)
 
-    local ok, err = pcall(function()
-        for slot = 1, 10 do
-            local button = createButton(slot)
-            local column = (slot - 1) % 5
-            local row = math.floor((slot - 1) / 5)
-            button:SetPoint("TOPLEFT", bar, "TOPLEFT", 7 + column * 60, -21 - row * 34)
-            buttons[slot] = button
-            button:Hide()
-        end
-    end)
-    CompanionPartyBarDB.buttonsBuilt = table.getn(buttons)
-    if ok then
-        CompanionPartyBarDB.buildError = nil
-    else
-        CompanionPartyBarDB.buildError = tostring(err)
-        DEFAULT_CHAT_FRAME:AddMessage("CompanionPartyBar button build failed: " .. tostring(err))
-    end
     restorePosition()
-    setChromeForState(false)
+    for i = 1, NUM_COMPANIONS do
+        setRowChrome(rows[i], false)
+    end
+    layoutBar()
     bar:Hide()
 end
 
-local function updateButton(slot)
-    local button = buttons[slot]
-    local data = slots[slot]
+local function updateButton(row, slot)
+    local button = row and row.buttons[slot]
+    local data = row and row.slots[slot]
     local command = COMMAND_NAMES[slot]
     if not button or not data then
         return
@@ -784,12 +853,18 @@ local function updateButton(slot)
     button:Show()
 end
 
-local function deactivate()
-    active = false
-    -- Do not hideRoster here: idle State;0 sync must not close an open summon menu.
+local function deactivateRow(companionSlot)
+    -- Do not hideRoster here: idle State sync must not close an open summon menu.
     ensureBar()
-    nameText:SetText("Companion")
-    setChromeForState(false)
+    local row = rows[companionSlot]
+    if not row then
+        return
+    end
+    local label = (companionSlot == 1) and "Companion (left)" or "Companion (right)"
+    row.nameText:SetText(label)
+    row.slots = {}
+    setRowChrome(row, false)
+    layoutBar()
     bar:SetAlpha(1)
     bar:Show()
     applyStockPetBar()
@@ -848,30 +923,38 @@ local function handleState(message)
         return
     end
     ensureBar()
-    if fields[2] ~= "1" then
-        deactivate()
+    local companionSlot = tonumber(fields[2])
+    if companionSlot == nil or companionSlot < 1 or companionSlot > NUM_COMPANIONS then
         return
     end
-    if table.getn(fields) ~= 13 then
+    local row = rows[companionSlot]
+    if not row then
+        return
+    end
+    if fields[3] ~= "1" then
+        deactivateRow(companionSlot)
+        return
+    end
+    if table.getn(fields) ~= 14 then
         return
     end
     for slot = 1, 10 do
-        local action, actionType = string.match(fields[slot + 3], "^(%d+),(%d+)$")
+        local action, actionType = string.match(fields[slot + 4], "^(%d+),(%d+)$")
         if not action then
             return
         end
-        slots[slot] = {
+        row.slots[slot] = {
             action = tonumber(action),
             actionType = tonumber(actionType),
         }
     end
-    active = true
     syncElapsed = 0
-    nameText:SetText(fields[3])
-    setChromeForState(true)
+    row.nameText:SetText(fields[4] or ("Companion " .. companionSlot))
+    setRowChrome(row, true)
     for slot = 1, 10 do
-        updateButton(slot)
+        updateButton(row, slot)
     end
+    layoutBar()
     bar:SetAlpha(1)
     bar:Show()
     applyStockPetBar()
@@ -977,7 +1060,7 @@ SlashCmdList.COMPANIONPARTYBAR = function(command)
         DEFAULT_CHAT_FRAME:AddMessage("CompanionPartyBar forced on screen.")
     elseif command == "status" then
         DEFAULT_CHAT_FRAME:AddMessage(
-            "CompanionPartyBar loaded=yes active=" .. tostring(active)
+            "CompanionPartyBar loaded=yes active=" .. tostring(anyCompanionActive())
             .. " shown=" .. tostring(bar:IsShown())
             .. " left=" .. tostring(bar:GetLeft())
             .. " top=" .. tostring(bar:GetTop())
@@ -1031,14 +1114,14 @@ events:SetScript("OnUpdate", function(self, elapsed)
         return
     end
     self.elapsed = 0
-    -- Skip enable spam while the summon menu is open — it used to force State;0 and drop the menu.
-    if not active and syncElapsed >= 2 and not rosterIsOpen() then
+    -- Skip enable spam while the summon menu is open — it used to force State idle and drop the menu.
+    if not anyCompanionActive() and syncElapsed >= 2 and not rosterIsOpen() then
         syncElapsed = 0
         requestState()
     elseif rosterIsOpen() then
         syncElapsed = 0
     end
-    if active and PetActionBarFrame and PetActionBarFrame:IsShown()
+    if anyCompanionActive() and PetActionBarFrame and PetActionBarFrame:IsShown()
             and not (InCombatLockdown and InCombatLockdown()) then
         PetActionBarFrame:Hide()
     end

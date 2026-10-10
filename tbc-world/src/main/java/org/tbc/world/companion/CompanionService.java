@@ -36,9 +36,11 @@ public final class CompanionService {
     public static final String ERR_NOT_FOUND = "Character not found on this account.";
     public static final String ERR_SELF = "You cannot summon your current character.";
     public static final String ERR_ONLINE = "That character is online.";
-    public static final String ERR_ALREADY = "You already have a companion.";
+    public static final String ERR_ALREADY = "You already have the maximum number of companions.";
+    public static final String ERR_DUPLICATE = "That companion is already summoned.";
     public static final String ERR_DEAD = "That character is dead.";
     public static final String ERR_NONE = "You have no companion.";
+    public static final String ERR_BAD_SLOT = "Invalid companion slot.";
     public static final String OK_SUMMON = "Companion summoned.";
     public static final String OK_DISMISS = "Companion dismissed.";
     public static final String OK_TRADE = "Trading with companion.";
@@ -46,10 +48,14 @@ public final class CompanionService {
 
     /** Ephemeral creature_template entry base — name resolved via QueryHandler companion path. */
     public static final int COMPANION_ENTRY_BASE = 2_100_000;
-    /** Yards left of owner facing (CMaNGOS PetAI m_followDist). */
+    /** Yards left/right of owner facing (CMaNGOS PetAI m_followDist). */
     public static final float FOLLOW_DIST = 1.5f;
-    /** Radians left of owner facing (CMaNGOS PET_FOLLOW_ANGLE = π/2). */
+    /** Radians left of owner facing (CMaNGOS PET_FOLLOW_ANGLE = π/2). Slot 0. */
     public static final float FOLLOW_ANGLE = (float) (Math.PI / 2.0);
+    /** Radians right of owner facing (−π/2). Slot 1. */
+    public static final float FOLLOW_ANGLE_RIGHT = (float) (-Math.PI / 2.0);
+    /** Max companion slots (left + right). */
+    public static final int MAX_SLOTS = 2;
 
     /** ActionButtonType ACTION_BUTTON_SPELL = 0. */
     private static final int ACTION_SPELL = 0;
@@ -89,18 +95,23 @@ public final class CompanionService {
         return ERR_USAGE;
     }
 
-    /** Open addon deposit session with the companion snapshot (TP-COMP-010). */
+    /** Open addon deposit session with the companion snapshot (TP-COMP-010). Slot 0 default. */
     public String openTrade(World world, Player owner) {
+        return openTrade(world, owner, 0);
+    }
+
+    /** Open deposit with the companion in {@code slot} (0-based). */
+    public String openTrade(World world, Player owner, int slot) {
         if (!CompanionConfig.get().enabled()) {
             return ERR_DISABLED;
         }
-        if (owner == null || owner.companion == null) {
+        if (owner == null || companionAt(owner, slot) == null) {
             return ERR_NONE;
         }
         if (owner.session == null) {
             return ERR_TRADE;
         }
-        String msg = SocialHandler.openCompanionTrade(owner.session, world);
+        String msg = SocialHandler.openCompanionTrade(owner.session, world, slot);
         if (msg != null && msg.startsWith("Trading")) {
             return OK_TRADE;
         }
@@ -108,7 +119,7 @@ public final class CompanionService {
     }
 
     /**
-     * Same-account alts the owner may summon (not self, not online, not dead/ghost).
+     * Same-account alts the owner may summon (not self, not online, not dead/ghost, not already out).
      * Empty when companions are disabled or owner is null.
      */
     public List<SummonableAlt> listSummonable(World world, Player owner) {
@@ -129,19 +140,40 @@ public final class CompanionService {
             if (listed.ghost || !listed.alive()) {
                 continue;
             }
+            if (slotOfSource(owner, listed.guid) >= 0) {
+                continue;
+            }
             out.add(new SummonableAlt(listed.name, listed.race, listed.clazz, listed.gender, listed.level));
         }
         return out;
     }
 
+    /** Summon into the first free slot (0 then 1). */
     public String summon(World world, Player owner, String name) {
+        int slot = nextFreeSlot(owner);
+        if (slot < 0) {
+            return CompanionConfig.get().enabled() ? ERR_ALREADY : ERR_DISABLED;
+        }
+        return summon(world, owner, name, slot);
+    }
+
+    /**
+     * Summon into a specific 0-based slot. Slot must be empty.
+     */
+    public String summon(World world, Player owner, String name, int slot) {
         if (!CompanionConfig.get().enabled()) {
             return ERR_DISABLED;
         }
         if (owner == null || name == null || name.isBlank()) {
             return ERR_USAGE;
         }
-        if (owner.companion != null) {
+        if (slot < 0 || slot >= maxSlots()) {
+            return ERR_BAD_SLOT;
+        }
+        if (companionAt(owner, slot) != null) {
+            return ERR_ALREADY;
+        }
+        if (companionCount(owner) >= maxSlots()) {
             return ERR_ALREADY;
         }
         Player listed = findAccountCharacter(world, owner.accountId, name);
@@ -153,6 +185,9 @@ public final class CompanionService {
         }
         if (world.playerByName(listed.name) != null || listed.online) {
             return ERR_ONLINE;
+        }
+        if (slotOfSource(owner, listed.guid) >= 0) {
+            return ERR_DUPLICATE;
         }
         Player snap = world.characters.load(owner.accountId, listed.guid, world.objectMgr);
         if (snap == null) {
@@ -177,39 +212,204 @@ public final class CompanionService {
             }
         }
         Companion companion = new Companion(snap.guid, snap, pet);
-        Creature body = spawnWorldBody(world, owner, snap, pet);
+        Creature body = spawnWorldBody(world, owner, snap, pet, slot);
         companion.setWorldBody(body);
         pet.bindBody(body);
-        owner.companion = companion;
-        owner.pet = pet;
-        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, pet.guid);
-        owner.setControllingPet(true);
-        sendSummonLink(owner);
+        setCompanionAt(owner, slot, companion);
+        relinkStockPet(owner);
         revealBody(world, owner, body);
-        sendBar(owner);
+        if (owner.pet != null && owner.pet.guid == pet.guid) {
+            sendBar(owner);
+        }
         CompanionPartyAddon.pushState(owner.session);
         CompanionPartyAddon.pushRoster(owner.session, world);
         return OK_SUMMON;
     }
 
+    /** Dismiss every active companion (GM / stock dismiss-all). */
     public String dismiss(World world, Player owner) {
         if (!CompanionConfig.get().enabled()) {
             return ERR_DISABLED;
         }
-        if (owner == null || owner.companion == null) {
+        if (owner == null || companionCount(owner) == 0) {
             return ERR_NONE;
         }
-        saveAndClear(world, owner);
+        for (int slot = maxSlots() - 1; slot >= 0; slot--) {
+            if (companionAt(owner, slot) != null) {
+                saveAndClearSlot(world, owner, slot);
+            }
+        }
+        CompanionPartyAddon.pushRoster(owner.session, world);
+        return OK_DISMISS;
+    }
+
+    /** Dismiss one 0-based slot. */
+    public String dismiss(World world, Player owner, int slot) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        if (owner == null || slot < 0 || slot >= maxSlots()) {
+            return ERR_BAD_SLOT;
+        }
+        if (companionAt(owner, slot) == null) {
+            return ERR_NONE;
+        }
+        saveAndClearSlot(world, owner, slot);
         CompanionPartyAddon.pushRoster(owner.session, world);
         return OK_DISMISS;
     }
 
     /** Logout / map transfer / death — always clear if present. */
     public void desummonQuiet(World world, Player owner) {
-        if (owner == null || owner.companion == null) {
+        if (owner == null || companionCount(owner) == 0) {
             return;
         }
-        saveAndClear(world, owner);
+        for (int slot = maxSlots() - 1; slot >= 0; slot--) {
+            if (companionAt(owner, slot) != null) {
+                saveAndClearSlot(world, owner, slot);
+            }
+        }
+    }
+
+    public static int maxSlots() {
+        return Math.min(MAX_SLOTS, Math.max(1, CompanionConfig.get().maxCompanions()));
+    }
+
+    public static Companion companionAt(Player owner, int slot) {
+        if (owner == null || owner.companions == null || slot < 0 || slot >= owner.companions.length) {
+            return null;
+        }
+        return owner.companions[slot];
+    }
+
+    public static int companionCount(Player owner) {
+        if (owner == null || owner.companions == null) {
+            return 0;
+        }
+        int n = 0;
+        for (Companion c : owner.companions) {
+            if (c != null) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    public static int nextFreeSlot(Player owner) {
+        if (owner == null) {
+            return -1;
+        }
+        int max = maxSlots();
+        for (int i = 0; i < max && i < owner.companions.length; i++) {
+            if (owner.companions[i] == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static int slotOf(Player owner, Companion c) {
+        if (owner == null || c == null || owner.companions == null) {
+            return -1;
+        }
+        for (int i = 0; i < owner.companions.length; i++) {
+            if (owner.companions[i] == c) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static int slotOfSource(Player owner, long sourceGuid) {
+        if (owner == null || owner.companions == null) {
+            return -1;
+        }
+        for (int i = 0; i < owner.companions.length; i++) {
+            Companion c = owner.companions[i];
+            if (c != null && c.sourceGuid() == sourceGuid) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static int slotOfPetGuid(Player owner, long petGuid) {
+        if (owner == null || petGuid == 0 || owner.companions == null) {
+            return -1;
+        }
+        for (int i = 0; i < owner.companions.length; i++) {
+            Companion c = owner.companions[i];
+            if (c != null && c.pet() != null && c.pet().guid == petGuid) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static int slotOfBody(Player owner, Creature body) {
+        if (owner == null || body == null || owner.companions == null) {
+            return -1;
+        }
+        for (int i = 0; i < owner.companions.length; i++) {
+            Companion c = owner.companions[i];
+            if (c != null && c.worldBody() == body) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Companion whose pet GUID matches, or null. */
+    public static Companion companionByPetGuid(Player owner, long petGuid) {
+        int slot = slotOfPetGuid(owner, petGuid);
+        return slot < 0 ? null : companionAt(owner, slot);
+    }
+
+    static void setCompanionAt(Player owner, int slot, Companion c) {
+        if (owner == null || slot < 0 || slot >= owner.companions.length) {
+            return;
+        }
+        owner.companions[slot] = c;
+        owner.companion = owner.companions[0];
+    }
+
+    /**
+     * Bind {@code owner.pet} / UNIT_FIELD_SUMMON to slot 0 if filled, else the first occupied slot.
+     */
+    public static void relinkStockPet(Player owner) {
+        if (owner == null) {
+            return;
+        }
+        Companion link = companionAt(owner, 0);
+        if (link == null) {
+            for (int i = 1; i < owner.companions.length; i++) {
+                if (owner.companions[i] != null) {
+                    link = owner.companions[i];
+                    break;
+                }
+            }
+        }
+        owner.companion = owner.companions[0];
+        if (link == null || link.pet() == null) {
+            owner.pet = null;
+            owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
+            owner.setControllingPet(false);
+            sendSummonLink(owner);
+            WorldSession s = owner.session;
+            if (s != null) {
+                WowBuffer hide = new WowBuffer(8);
+                hide.putU64(0);
+                s.send(Opcodes.SMSG_PET_SPELLS, hide.array());
+            }
+            CompanionPartyAddon.pushState(s);
+            return;
+        }
+        owner.pet = link.pet();
+        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, link.pet().guid);
+        owner.setControllingPet(true);
+        sendSummonLink(owner);
+        sendBar(owner);
+        CompanionPartyAddon.pushState(owner.session);
     }
 
     /**
@@ -230,20 +430,26 @@ public final class CompanionService {
 
     /** Owner/tapper kill — companion OOC anim to nearby without waiting for the next PetAI tick. */
     static void leaveCompanionCombatIfFighting(World world, Player owner, long preyGuid) {
-        if (world == null || owner == null || owner.companion == null || preyGuid == 0) {
+        if (world == null || owner == null || preyGuid == 0 || owner.companions == null) {
             return;
         }
-        Creature body = owner.companion.worldBody();
-        if (body == null) {
-            return;
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            Creature body = c.worldBody();
+            if (body == null) {
+                continue;
+            }
+            Pet pet = c.pet();
+            boolean fighting = body.inCombat || body.victim == preyGuid
+                    || (pet != null && pet.victim == preyGuid)
+                    || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+            if (!fighting) {
+                continue;
+            }
+            CompanionBehavior.leaveCombat(world, owner, body, preyGuid);
         }
-        boolean fighting = body.inCombat || body.victim == preyGuid
-                || (owner.pet != null && owner.pet.victim == preyGuid)
-                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
-        if (!fighting) {
-            return;
-        }
-        CompanionBehavior.leaveCombat(world, owner, body, preyGuid);
     }
 
     /** Companion / pet body reached 0 HP — stop pet commands; snapshot HP for logout persist. */
@@ -256,53 +462,71 @@ public final class CompanionService {
             return;
         }
         Player owner = world.playerByGuid(ownerGuid);
-        if (owner == null || owner.pet == null || owner.pet.guid != body.guid) {
+        if (owner == null) {
             return;
         }
-        owner.pet.alive = false;
-        if (owner.companion != null && owner.companion.snapshot() != null) {
-            owner.companion.snapshot().setHealth(0);
+        Companion c = companionByPetGuid(owner, body.guid);
+        if (c == null || c.pet() == null) {
+            return;
+        }
+        c.pet().alive = false;
+        if (c.snapshot() != null) {
+            c.snapshot().setHealth(0);
         }
     }
 
     public void onPetBarChanged(Player owner) {
-        if (owner == null || owner.companion == null || owner.pet == null) {
+        if (owner == null || owner.companions == null) {
             return;
         }
-        owner.companion.syncBarFromPet();
-        savedBars.put(owner.companion.sourceGuid(), owner.companion.companionBar().clone());
+        for (Companion c : owner.companions) {
+            if (c == null || c.pet() == null) {
+                continue;
+            }
+            c.syncBarFromPet();
+            savedBars.put(c.sourceGuid(), c.companionBar().clone());
+        }
         CompanionPartyAddon.pushState(owner.session);
     }
 
     public void awardXp(World world, Player owner, int xp) {
-        if (owner == null || owner.companion == null || xp <= 0) {
+        if (owner == null || xp <= 0 || companionCount(owner) == 0) {
             return;
         }
-        Player snap = owner.companion.snapshot();
-        snap.giveXp(xp, null, 1f);
-        world.characters.save(snap);
+        for (Companion c : owner.companions) {
+            if (c == null || c.snapshot() == null) {
+                continue;
+            }
+            c.snapshot().giveXp(xp, null, 1f);
+            world.characters.save(c.snapshot());
+        }
     }
 
-    private void saveAndClear(World world, Player owner) {
-        SocialHandler.cancelCompanionTrade(owner);
-        Companion c = owner.companion;
+    /** Award XP to one companion snapshot (group share split). */
+    public void awardXp(World world, Player owner, Companion c, int xp) {
+        if (owner == null || c == null || c.snapshot() == null || xp <= 0) {
+            return;
+        }
+        c.snapshot().giveXp(xp, null, 1f);
+        world.characters.save(c.snapshot());
+    }
+
+    private void saveAndClearSlot(World world, Player owner, int slot) {
+        Companion c = companionAt(owner, slot);
+        if (c == null) {
+            return;
+        }
+        if (owner.trade != null && owner.trade.companionTrade
+                && owner.trade.partner == c.snapshot()) {
+            SocialHandler.cancelCompanionTrade(owner);
+        }
         c.syncBarFromPet();
         savedBars.put(c.sourceGuid(), c.companionBar().clone());
         writeWorldStateToSnapshot(c, owner);
         world.characters.save(c.snapshot());
         despawnWorldBody(world, owner, c.worldBody());
-        owner.companion = null;
-        owner.pet = null;
-        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
-        owner.setControllingPet(false);
-        sendSummonLink(owner);
-        WorldSession s = owner.session;
-        if (s != null) {
-            WowBuffer hide = new WowBuffer(8);
-            hide.putU64(0);
-            s.send(Opcodes.SMSG_PET_SPELLS, hide.array());
-        }
-        CompanionPartyAddon.pushState(s);
+        setCompanionAt(owner, slot, null);
+        relinkStockPet(owner);
     }
 
     /** Write companion map position and combat state onto the character snapshot before save. */
@@ -331,7 +555,11 @@ public final class CompanionService {
     }
 
     static Creature spawnWorldBody(World world, Player owner, Player snap, Pet pet) {
-        float[] pos = followPosition(owner);
+        return spawnWorldBody(world, owner, snap, pet, 0);
+    }
+
+    static Creature spawnWorldBody(World world, Player owner, Player snap, Pet pet, int slot) {
+        float[] pos = followPosition(owner, slot);
         Creature c = new Creature();
         c.guid = pet.guid;
         c.entry = COMPANION_ENTRY_BASE + (Guid.low(snap.guid) & 0xFFFF);
@@ -375,9 +603,14 @@ public final class CompanionService {
     }
 
     static float[] followPosition(Player owner) {
-        float left = owner.o + FOLLOW_ANGLE;
-        float x = owner.x + FOLLOW_DIST * (float) Math.cos(left);
-        float y = owner.y + FOLLOW_DIST * (float) Math.sin(left);
+        return followPosition(owner, 0);
+    }
+
+    /** Follow offset: slot 0 left (+π/2), slot 1 right (−π/2). */
+    static float[] followPosition(Player owner, int slot) {
+        float angle = owner.o + (slot == 1 ? FOLLOW_ANGLE_RIGHT : FOLLOW_ANGLE);
+        float x = owner.x + FOLLOW_DIST * (float) Math.cos(angle);
+        float y = owner.y + FOLLOW_DIST * (float) Math.sin(angle);
         return new float[]{x, y, owner.z};
     }
 

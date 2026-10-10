@@ -30,25 +30,27 @@ class CompanionPartyBarP0Test {
                 "TBC SendAddonMessage prefixes are limited to 16 characters");
         Fixture f = fixture();
         sendAddon(f.client, f.world, "enable");
-        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;0"));
+        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;1;0"));
+        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;2;0"));
 
         f.client.clear();
         assertEquals(CompanionService.OK_SUMMON,
                 f.world.companions.summon(f.world, f.owner, "Acantha"));
 
-        String state = lastCompanionState(f.client);
+        String state = lastCompanionState(f.client, 1);
         String[] fields = state.split(";");
         assertEquals(WIRE_PREFIX + "\tState", fields[0]);
         assertEquals("1", fields[1]);
-        assertEquals("Acantha", fields[2]);
-        assertEquals(13, fields.length);
-        assertEquals("2,7", fields[3]);
-        assertEquals(SpellEngine.FIREBALL + "," + PetHandler.ACT_ENABLED, fields[6]);
-        assertEquals("0,6", fields[12]);
+        assertEquals("1", fields[2]);
+        assertEquals("Acantha", fields[3]);
+        assertEquals(14, fields.length);
+        assertEquals("2,7", fields[4]);
+        assertEquals(SpellEngine.FIREBALL + "," + PetHandler.ACT_ENABLED, fields[7]);
+        assertEquals("0,6", fields[13]);
 
         f.client.clear();
         f.world.companions.dismiss(f.world, f.owner);
-        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;0"));
+        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;1;0"));
     }
 
     @Test
@@ -60,7 +62,7 @@ class CompanionPartyBarP0Test {
 
         sendAddon(f.client, f.world, "enable");
 
-        assertTrue(lastCompanionState(f.client).startsWith(WIRE_PREFIX + "\tState;1;Acantha;"));
+        assertTrue(lastCompanionState(f.client, 1).startsWith(WIRE_PREFIX + "\tState;1;1;Acantha;"));
     }
 
     @Test
@@ -77,7 +79,7 @@ class CompanionPartyBarP0Test {
         sendAddon(f.client, f.world, "Action;1;0xF1300000000000AA");
 
         assertEquals(target.guid, f.owner.pet.victim);
-        assertTrue(lastCompanionState(f.client).startsWith(WIRE_PREFIX + "\tState;1;Acantha;"));
+        assertTrue(lastCompanionState(f.client, 1).startsWith(WIRE_PREFIX + "\tState;1;1;Acantha;"));
     }
 
     @Test
@@ -102,14 +104,14 @@ class CompanionPartyBarP0Test {
         sendAddon(f.client, f.world, "Autocast;4");
 
         assertEquals(SpellEngine.FIREBALL + "," + PetHandler.ACT_DISABLED,
-                lastCompanionState(f.client).split(";")[6]);
+                lastCompanionState(f.client, 1).split(";")[7]);
         assertEquals(PetHandler.ACT_DISABLED, (f.owner.pet.actionBar[3] >>> 24) & 0xFF);
 
         f.client.clear();
         sendAddon(f.client, f.world, "Autocast;4");
 
         assertEquals(SpellEngine.FIREBALL + "," + PetHandler.ACT_ENABLED,
-                lastCompanionState(f.client).split(";")[6]);
+                lastCompanionState(f.client, 1).split(";")[7]);
         assertEquals(PetHandler.ACT_ENABLED, (f.owner.pet.actionBar[3] >>> 24) & 0xFF);
     }
 
@@ -143,9 +145,33 @@ class CompanionPartyBarP0Test {
         sendAddon(f.client, f.world, "enable");
         sendAddon(f.client, f.world, "Action;1;1");
 
-        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;0"));
+        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;1;0"));
         assertEquals(petGuid, f.owner.pet.guid);
         assertEquals(0L, f.owner.pet.victim);
+    }
+
+    @Test
+    void tpCompUi007SecondCompanionShouldPushStateSlot2AndAcceptAction() {
+        Fixture f = fixture();
+        Player right = f.world.characters.create(ACCOUNT.id(), "RightAlt", 1, Player.CLASS_MAGE, 0,
+                1, 1, 1, 1, 0, f.world.objectMgr);
+        right.spells.add(SpellEngine.FIREBALL);
+        right.actionButtons[0] = SpellEngine.FIREBALL;
+        f.world.characters.save(right);
+        sendAddon(f.client, f.world, "enable");
+        f.world.companions.summon(f.world, f.owner, "Acantha", 0);
+        f.client.clear();
+        f.world.companions.summon(f.world, f.owner, "RightAlt", 1);
+
+        assertTrue(lastCompanionState(f.client, 2).startsWith(WIRE_PREFIX + "\tState;2;1;RightAlt;"));
+        Creature target = new Creature();
+        target.guid = 0xF1300000000000BBL;
+        target.mapId = f.owner.mapId;
+        target.setHealth(100);
+        f.world.map(f.owner.mapId, f.owner.instanceId).add(target);
+        sendAddon(f.client, f.world, "Action;2;1;0xF1300000000000BB");
+        assertEquals(target.guid, f.owner.companions[1].pet().victim);
+        assertEquals(f.owner.companions[0].pet().guid, f.owner.pet.guid);
     }
 
     private static Fixture fixture() {
@@ -173,10 +199,11 @@ class CompanionPartyBarP0Test {
         client.handle(world, Opcodes.CMSG_MESSAGECHAT, packet.array());
     }
 
-    private static String lastCompanionState(WowClientDouble client) {
+    private static String lastCompanionState(WowClientDouble client, int slot) {
+        String prefix = WIRE_PREFIX + "\tState;" + slot + ";";
         List<String> messages = chatBodies(client);
         for (int i = messages.size() - 1; i >= 0; i--) {
-            if (messages.get(i).startsWith(WIRE_PREFIX + "\tState;")) {
+            if (messages.get(i).startsWith(prefix)) {
                 return messages.get(i);
             }
         }

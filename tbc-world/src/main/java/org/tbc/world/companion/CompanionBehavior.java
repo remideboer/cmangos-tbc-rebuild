@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -38,10 +39,31 @@ public final class CompanionBehavior {
     }
 
     public static void tick(World world, Player owner, int diff) {
-        if (owner == null || owner.companion == null || owner.pet == null || !owner.pet.alive) {
+        if (owner == null || owner.companions == null) {
             return;
         }
-        Companion companion = owner.companion;
+        Pet stockPet = owner.pet;
+        Companion stockAlias = owner.companion;
+        try {
+            for (int slot = 0; slot < owner.companions.length; slot++) {
+                Companion companion = owner.companions[slot];
+                if (companion == null || companion.pet() == null || !companion.pet().alive) {
+                    continue;
+                }
+                owner.companion = companion;
+                owner.pet = companion.pet();
+                tickOne(world, owner, companion, diff);
+            }
+        } finally {
+            owner.pet = stockPet;
+            owner.companion = stockAlias;
+            if (owner.companions[0] != null) {
+                owner.companion = owner.companions[0];
+            }
+        }
+    }
+
+    private static void tickOne(World world, Player owner, Companion companion, int diff) {
         Creature body = companion.worldBody();
         if (body == null) {
             Unit combat = owner.pet.asUnit();
@@ -285,33 +307,49 @@ public final class CompanionBehavior {
 
     /** No hostiles left — clear stuck companion IN_COMBAT / victim for nearby viewers. */
     public static void leaveIfStillFighting(World world, Player owner) {
-        if (owner == null || owner.companion == null) {
+        if (owner == null || owner.companions == null) {
             return;
         }
-        Creature body = owner.companion.worldBody();
-        if (body == null || !body.alive()) {
-            return;
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            Creature body = c.worldBody();
+            if (body == null || !body.alive()) {
+                continue;
+            }
+            Pet pet = c.pet();
+            boolean fighting = body.inCombat || body.victim != 0
+                    || (pet != null && pet.victim != 0)
+                    || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+            if (!fighting) {
+                continue;
+            }
+            long prey = body.victim != 0 ? body.victim : (pet != null ? pet.victim : 0);
+            leaveCombat(world, owner, body, prey);
         }
-        boolean fighting = body.inCombat || body.victim != 0
-                || (owner.pet != null && owner.pet.victim != 0)
-                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
-        if (!fighting) {
-            return;
-        }
-        long prey = body.victim != 0 ? body.victim : (owner.pet != null ? owner.pet.victim : 0);
-        leaveCombat(world, owner, body, prey);
     }
 
     /** Prey died or was dropped: stop melee anim on the 8606 client. */
     public static void leaveCombat(World world, Player owner, Creature body, long preyGuid) {
-        if (owner.pet != null && (preyGuid == 0 || owner.pet.victim == preyGuid || !alivePrey(world, owner, owner.pet.victim))) {
-            owner.pet.victim = 0;
+        Companion c = CompanionService.slotOfBody(owner, body) >= 0
+                ? CompanionService.companionAt(owner, CompanionService.slotOfBody(owner, body))
+                : owner.companion;
+        Pet pet = c != null ? c.pet() : owner.pet;
+        if (pet != null && (preyGuid == 0 || pet.victim == preyGuid || !alivePrey(world, owner, pet.victim))) {
+            pet.victim = 0;
         }
-        if (owner.companion != null) {
-            owner.companion.fleeing = false;
+        if (c != null) {
+            c.fleeing = false;
             Creature prey = preyGuid != 0
                     ? world.map(owner.mapId, owner.instanceId).creatures.get(preyGuid) : null;
-            interruptPendingCast(world, owner, body, prey);
+            Companion prev = owner.companion;
+            owner.companion = c;
+            try {
+                interruptPendingCast(world, owner, body, prey);
+            } finally {
+                owner.companion = prev;
+            }
         }
         if (body != null) {
             body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
@@ -858,10 +896,21 @@ public final class CompanionBehavior {
 
     static void followOwner(World world, Player owner, Creature body) {
         Companion c = owner.companion;
+        if (c == null) {
+            int bodySlot = CompanionService.slotOfBody(owner, body);
+            c = bodySlot >= 0 ? CompanionService.companionAt(owner, bodySlot) : null;
+        }
+        if (c == null) {
+            return;
+        }
+        int slot = CompanionService.slotOf(owner, c);
+        if (slot < 0) {
+            slot = 0;
+        }
         float oldX = body.x;
         float oldY = body.y;
         float oldZ = body.z;
-        float[] pos = CompanionService.followPosition(owner);
+        float[] pos = CompanionService.followPosition(owner, slot);
         float dx = pos[0] - (c.hasBroadcastPos ? c.lastBroadcastX : oldX);
         float dy = pos[1] - (c.hasBroadcastPos ? c.lastBroadcastY : oldY);
         float dz = pos[2] - (c.hasBroadcastPos ? c.lastBroadcastZ : oldZ);

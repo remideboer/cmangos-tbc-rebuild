@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionPartyAddon;
+import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Group;
@@ -674,11 +675,24 @@ public final class SocialHandler {
      * @return null on success, else a short status for {@code .companion trade}
      */
     public static String openCompanionTrade(WorldSession s, World world) {
+        return openCompanionTrade(s, world, 0);
+    }
+
+    public static String openCompanionTrade(WorldSession s, World world, int slot) {
         Player p = s == null ? null : s.player();
-        if (p == null || p.companion == null || p.companion.worldBody() == null) {
+        Companion c = CompanionService.companionAt(p, slot);
+        if (c == null && p != null) {
+            for (int i = 0; i < p.companions.length; i++) {
+                if (p.companions[i] != null) {
+                    c = p.companions[i];
+                    break;
+                }
+            }
+        }
+        if (c == null || c.worldBody() == null) {
             return "You have no companion.";
         }
-        if (!startTrade(s, world, p.companion.worldBody().guid)) {
+        if (!startTrade(s, world, c.worldBody().guid)) {
             return "Cannot open companion trade.";
         }
         return "Trading with companion.";
@@ -698,13 +712,18 @@ public final class SocialHandler {
         Player t = world.playerByGuid(guid);
         Entity distanceTo = t;
         boolean companionTrade = false;
-        if (t == null && p.companion != null) {
-            Companion c = p.companion;
-            Creature body = c.worldBody();
-            if (body != null && (guid == body.guid || guid == c.sourceGuid())) {
-                t = c.snapshot();
-                distanceTo = body;
-                companionTrade = true;
+        if (t == null && p.companions != null) {
+            for (Companion c : p.companions) {
+                if (c == null) {
+                    continue;
+                }
+                Creature body = c.worldBody();
+                if (body != null && (guid == body.guid || guid == c.sourceGuid())) {
+                    t = c.snapshot();
+                    distanceTo = body;
+                    companionTrade = true;
+                    break;
+                }
             }
         }
         if (t == null || (!companionTrade && t.session == null)) {
@@ -934,8 +953,13 @@ public final class SocialHandler {
             return;
         }
         Entity distanceTo = o;
-        if (p.trade.companionTrade && p.companion != null && p.companion.worldBody() != null) {
-            distanceTo = p.companion.worldBody();
+        if (p.trade.companionTrade && p.trade.partner != null && p.companions != null) {
+            for (Companion c : p.companions) {
+                if (c != null && c.snapshot() == p.trade.partner && c.worldBody() != null) {
+                    distanceTo = c.worldBody();
+                    break;
+                }
+            }
         }
         if (p.distance2d(distanceTo) > TRADE_DISTANCE) {
             if (p.trade.companionTrade) {

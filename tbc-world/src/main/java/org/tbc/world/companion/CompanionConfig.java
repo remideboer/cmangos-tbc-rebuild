@@ -27,7 +27,7 @@ public final class CompanionConfig {
     }
 
     public static CompanionConfig defaults() {
-        return new CompanionConfig(true, 1);
+        return new CompanionConfig(true, 2);
     }
 
     public CompanionConfig withEnabled(boolean on) {

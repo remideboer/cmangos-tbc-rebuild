@@ -402,17 +402,31 @@ public final class Combat {
      * (covers one-tick clearCombatMotion races between swings).
      */
     static boolean companionHoldsCombat(Player p) {
-        if (p == null || p.companion == null) {
+        if (p == null) {
             return false;
         }
-        Creature body = p.companion.worldBody();
-        if (body == null || !body.alive()) {
-            return false;
+        boolean livingBody = false;
+        for (org.tbc.world.companion.Companion c : p.companions) {
+            Creature body = c == null ? null : c.worldBody();
+            if (body == null || !body.alive()) {
+                continue;
+            }
+            livingBody = true;
+            if (body.inCombat) {
+                return true;
+            }
         }
-        if (body.inCombat) {
-            return true;
+        if (!livingBody && p.companion != null) {
+            Creature body = p.companion.worldBody();
+            if (body != null && body.alive()) {
+                livingBody = true;
+                if (body.inCombat) {
+                    return true;
+                }
+            }
         }
-        return p.pet != null && p.pet.victim != 0;
+        // Victim latch uses stock owner.pet (same object as the linked companion pet).
+        return livingBody && p.pet != null && p.pet.victim != 0;
     }
 
     public MeleeTable.Result swing(Player p, Creature c, long nowMs) {

@@ -107,9 +107,9 @@ class CompanionRosterTest {
 
         assertNotNull(owner.companion);
         assertEquals("Acantha", owner.pet.name);
-        String state = lastAddonBody(sink, "State;");
+        String state = lastAddonBody(sink, "State;1;");
         assertNotNull(state);
-        assertTrue(state.startsWith("State;1;Acantha;"), state);
+        assertTrue(state.startsWith("State;1;1;Acantha;"), state);
         String roster = lastAddonBody(sink, "Roster;");
         assertNotNull(roster);
         assertTrue(roster.startsWith("Roster;"), roster);
@@ -128,7 +128,7 @@ class CompanionRosterTest {
         sendAddon(sink, world, "Dismiss");
 
         assertNull(owner.companion);
-        assertEquals("State;0", lastAddonBody(sink, "State;"));
+        assertEquals("State;1;0", lastAddonBody(sink, "State;1;"));
     }
 
     private static void sendAddon(Sink sink, World world, String body) {

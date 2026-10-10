@@ -252,7 +252,12 @@ public final class Player extends Unit {
     private int moveOrderCounter;
     public int zoneClient;
     public Pet pet;
-    /** Offline-character companion (optional; gated by CompanionConfig). */
+    /**
+     * Offline-character companions (gated by CompanionConfig). Index 0 = left follow,
+     * 1 = right follow. {@link #companion} always mirrors {@code companions[0]}.
+     */
+    public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[2];
+    /** Slot-0 (left) companion; always equals {@code companions[0]}. */
     public org.tbc.world.companion.Companion companion;
     private Item spellItemTarget;
     private GameObject spellGameObjectTarget;

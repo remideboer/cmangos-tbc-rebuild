@@ -38,10 +38,10 @@ public final class CompanionPartyAddon {
             pushRoster(session, world);
         } else if (body.startsWith("Summon;")) {
             summon(session, world, body);
-        } else if ("Dismiss".equals(body)) {
-            dismiss(session, world);
-        } else if ("Trade".equals(body)) {
-            tradeOpen(session, world);
+        } else if ("Dismiss".equals(body) || body.startsWith("Dismiss;")) {
+            dismiss(session, world, body);
+        } else if ("Trade".equals(body) || body.startsWith("Trade;")) {
+            tradeOpen(session, world, body);
         } else if (body.startsWith("GiveItem;")) {
             giveItem(session, body);
         } else if (body.startsWith("GiveClear;")) {
@@ -72,20 +72,31 @@ public final class CompanionPartyAddon {
             return;
         }
         String[] fields = body.split(";", -1);
-        if (fields.length != 2 || fields[1].isBlank()) {
-            return;
-        }
         Player owner = session.player();
         if (owner == null) {
             return;
         }
-        String result = world.companions.summon(world, owner, fields[1]);
+        String result;
+        // Summon;<slot>;<Name> (1-based slot) or legacy Summon;<Name>
+        if (fields.length == 3 && !fields[2].isBlank()) {
+            int slot;
+            try {
+                slot = Integer.parseInt(fields[1]) - 1;
+            } catch (NumberFormatException e) {
+                return;
+            }
+            result = world.companions.summon(world, owner, fields[2], slot);
+        } else if (fields.length == 2 && !fields[1].isBlank()) {
+            result = world.companions.summon(world, owner, fields[1]);
+        } else {
+            return;
+        }
         system(session, result);
         pushState(session);
         pushRoster(session, world);
     }
 
-    private static void dismiss(WorldSession session, World world) {
+    private static void dismiss(WorldSession session, World world, String body) {
         if (!session.companionPartyAddonEnabled() || world == null) {
             return;
         }
@@ -93,15 +104,36 @@ public final class CompanionPartyAddon {
         if (owner == null) {
             return;
         }
-        String result = world.companions.dismiss(world, owner);
+        String[] fields = body.split(";", -1);
+        String result;
+        if (fields.length >= 2 && !fields[1].isBlank()) {
+            try {
+                int slot = Integer.parseInt(fields[1]) - 1;
+                result = world.companions.dismiss(world, owner, slot);
+            } catch (NumberFormatException e) {
+                return;
+            }
+        } else {
+            result = world.companions.dismiss(world, owner);
+        }
         system(session, result);
         pushState(session);
         pushRoster(session, world);
     }
 
-    private static void tradeOpen(WorldSession session, World world) {
+    private static void tradeOpen(WorldSession session, World world, String body) {
         if (!session.companionPartyAddonEnabled()) {
             return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length >= 2 && !fields[1].isBlank()) {
+            try {
+                int slot = Integer.parseInt(fields[1]) - 1;
+                SocialHandler.openCompanionTrade(session, world, slot);
+                return;
+            } catch (NumberFormatException ignored) {
+                return;
+            }
         }
         SocialHandler.openCompanionTrade(session, world);
     }
@@ -221,21 +253,34 @@ public final class CompanionPartyAddon {
         }
     }
 
+    /**
+     * Outbound per slot (1-based): {@code State;<slot>;0} or
+     * {@code State;<slot>;1;<name>;10× action,type}.
+     */
     public static void pushState(WorldSession session) {
         if (session == null || !session.companionPartyAddonEnabled()) {
             return;
         }
         Player owner = session.player();
-        if (owner == null || owner.companion == null || owner.pet == null) {
-            send(session, "State;0");
+        if (owner == null) {
             return;
         }
-        StringBuilder body = new StringBuilder("State;1;").append(owner.pet.name);
-        for (int packed : owner.pet.actionBar) {
-            body.append(';').append(packed & 0xFFFFFF)
-                    .append(',').append((packed >>> 24) & 0xFF);
+        int max = CompanionService.maxSlots();
+        for (int i = 0; i < max; i++) {
+            Companion c = CompanionService.companionAt(owner, i);
+            int wireSlot = i + 1;
+            if (c == null || c.pet() == null) {
+                send(session, "State;" + wireSlot + ";0");
+                continue;
+            }
+            StringBuilder body = new StringBuilder("State;").append(wireSlot).append(";1;")
+                    .append(c.pet().name);
+            for (int packed : c.pet().actionBar) {
+                body.append(';').append(packed & 0xFFFFFF)
+                        .append(',').append((packed >>> 24) & 0xFF);
+            }
+            send(session, body.toString());
         }
-        send(session, body.toString());
     }
 
     /** Outbound roster: {@code Roster;n;name,race,class,gender,level;...}. */
@@ -259,68 +304,94 @@ public final class CompanionPartyAddon {
         send(session, body.toString());
     }
 
+    /**
+     * {@code Action;<companionSlot>;<barSlot>;<targetGuid>} (1-based companion + bar)
+     * or legacy {@code Action;<barSlot>;<targetGuid>} (companion slot 1).
+     */
     private static void action(WorldSession session, World world, String body) {
         Player owner = session.player();
-        if (!session.companionPartyAddonEnabled()
-                || owner == null || owner.companion == null || owner.pet == null) {
+        if (!session.companionPartyAddonEnabled() || owner == null) {
             return;
         }
         String[] fields = body.split(";", -1);
-        if (fields.length != 3) {
-            return;
-        }
-        int slot;
+        int companionSlot;
+        int barSlot;
         long target;
         try {
-            slot = Integer.parseInt(fields[1]);
-            target = parseGuid(fields[2]);
+            if (fields.length == 4) {
+                companionSlot = Integer.parseInt(fields[1]) - 1;
+                barSlot = Integer.parseInt(fields[2]);
+                target = parseGuid(fields[3]);
+            } else if (fields.length == 3) {
+                companionSlot = 0;
+                barSlot = Integer.parseInt(fields[1]);
+                target = parseGuid(fields[2]);
+            } else {
+                return;
+            }
         } catch (NumberFormatException e) {
             return;
         }
-        if (slot < 1 || slot > owner.pet.actionBar.length) {
+        Companion c = CompanionService.companionAt(owner, companionSlot);
+        if (c == null || c.pet() == null) {
             return;
         }
-        int packed = owner.pet.actionBar[slot - 1];
+        if (barSlot < 1 || barSlot > c.pet().actionBar.length) {
+            return;
+        }
+        int packed = c.pet().actionBar[barSlot - 1];
         WowBuffer packet = new WowBuffer(20);
-        packet.putU64(owner.pet.guid);
+        packet.putU64(c.pet().guid);
         packet.putU32(packed);
         packet.putU64(target);
         PetHandler.action(session, world, packet);
         pushState(session);
     }
 
-    /** Right-click on a spell slot: same path as CMSG_PET_SPELL_AUTOCAST (pet.md, u64 pet, u32 spell, u8 state). */
+    /**
+     * {@code Autocast;<companionSlot>;<barSlot>} or legacy {@code Autocast;<barSlot>}.
+     */
     private static void autocast(WorldSession session, World world, String body) {
         Player owner = session.player();
-        if (!session.companionPartyAddonEnabled()
-                || owner == null || owner.companion == null || owner.pet == null) {
+        if (!session.companionPartyAddonEnabled() || owner == null) {
             return;
         }
         String[] fields = body.split(";", -1);
-        if (fields.length != 2) {
-            return;
-        }
-        int slot;
+        int companionSlot;
+        int barSlot;
         try {
-            slot = Integer.parseInt(fields[1]);
+            if (fields.length == 3) {
+                companionSlot = Integer.parseInt(fields[1]) - 1;
+                barSlot = Integer.parseInt(fields[2]);
+            } else if (fields.length == 2) {
+                companionSlot = 0;
+                barSlot = Integer.parseInt(fields[1]);
+            } else {
+                return;
+            }
         } catch (NumberFormatException e) {
             return;
         }
-        if (slot < 1 || slot > owner.pet.actionBar.length) {
+        Companion c = CompanionService.companionAt(owner, companionSlot);
+        if (c == null || c.pet() == null) {
             return;
         }
-        int packed = owner.pet.actionBar[slot - 1];
+        if (barSlot < 1 || barSlot > c.pet().actionBar.length) {
+            return;
+        }
+        int packed = c.pet().actionBar[barSlot - 1];
         int act = (packed >>> 24) & 0xFF;
         int spellId = packed & 0xFFFFFF;
         if (spellId == 0 || (act != PetHandler.ACT_ENABLED && act != PetHandler.ACT_DISABLED)) {
             return;
         }
         WowBuffer packet = new WowBuffer(13);
-        packet.putU64(owner.pet.guid);
+        packet.putU64(c.pet().guid);
         packet.putU32(spellId);
         packet.putU8(act == PetHandler.ACT_DISABLED ? 1 : 0);
         PetHandler.spellAutocast(session, packet);
         world.companions.onPetBarChanged(owner);
+        pushState(session);
     }
 
     private static long parseGuid(String value) {

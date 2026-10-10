@@ -411,7 +411,74 @@ class CompanionServiceTest {
         assertEquals(CompanionService.ERR_NOT_FOUND, world.companions.summon(world, owner, "Nobody"));
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
-        assertEquals(CompanionService.ERR_ALREADY, world.companions.summon(world, owner, "Alt"));
+        assertEquals(CompanionService.ERR_DUPLICATE, world.companions.summon(world, owner, "Alt"));
+    }
+
+    @Test
+    void followPositionWhenSlot1ShouldOffsetRightOfFacing() {
+        Player owner = new Player();
+        owner.x = 100f;
+        owner.y = 200f;
+        owner.z = 50f;
+        owner.o = 0f;
+        float[] left = CompanionService.followPosition(owner, 0);
+        float[] right = CompanionService.followPosition(owner, 1);
+        assertEquals(0f, left[0] - owner.x, 0.05f);
+        assertEquals(CompanionService.FOLLOW_DIST, left[1] - owner.y, 0.05f);
+        assertEquals(0f, right[0] - owner.x, 0.05f);
+        assertEquals(-CompanionService.FOLLOW_DIST, right[1] - owner.y, 0.05f);
+    }
+
+    @Test
+    void summonWhenOneActiveShouldFillRightSlot() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 10f;
+        owner.y = 20f;
+        owner.z = 5f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "LeftAlt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "RightAlt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "LeftAlt"));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "RightAlt"));
+        assertNotNull(owner.companions[0]);
+        assertNotNull(owner.companions[1]);
+        assertEquals("LeftAlt", owner.companions[0].pet().name);
+        assertEquals("RightAlt", owner.companions[1].pet().name);
+        assertEquals(owner.companions[0].pet().guid, owner.pet.guid);
+        Creature rightBody = owner.companions[1].worldBody();
+        assertEquals(-CompanionService.FOLLOW_DIST, rightBody.y - owner.y, 0.05f);
+        assertEquals(0f, rightBody.x - owner.x, 0.05f);
+    }
+
+    @Test
+    void summonWhenTwoActiveShouldReject() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "A", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "B", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "C", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "A"));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "B"));
+        assertEquals(CompanionService.ERR_ALREADY, world.companions.summon(world, owner, "C"));
+    }
+
+    @Test
+    void dismissWhenSlot1ShouldLeaveLeftCompanion() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "A", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "B", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "A");
+        world.companions.summon(world, owner, "B");
+        assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, owner, 1));
+        assertNotNull(owner.companions[0]);
+        assertNull(owner.companions[1]);
+        assertEquals("A", owner.pet.name);
     }
 
     @Test
