@@ -165,6 +165,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS = 130;
     /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone (RANGED). */
     public static final int SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS = 131;
+    /** HandleAuraModRegenInterrupt → Player::UpdateManaRegen interrupt field. */
+    public static final int SPELL_AURA_MOD_MANA_REGEN_INTERRUPT = 134;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -247,7 +249,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_HEALING, SPELL_AURA_MOD_REGEN_DURING_COMBAT,
             SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
             SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
-            SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_HEALING_DONE,
+            SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
+            SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
             SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_INCREASE_SWIM_SPEED,
@@ -608,6 +611,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_MANA_REGEN_INTERRUPT) {
+            modManaRegenInterrupt(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_HEALING_DONE) {
             modHealingDone(target, sp, true);
         }
@@ -820,6 +826,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) {
             modDamagePercentDone(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_MANA_REGEN_INTERRUPT) {
+            modManaRegenInterrupt(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALING_DONE) {
             modHealingDone(target, sp, false);
@@ -1215,6 +1224,18 @@ public final class AuraEngine {
             int field = UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + i;
             target.setFloat(field, target.getFloat(field) + delta);
         }
+    }
+
+    /** Aura 134 — HandleAuraModRegenInterrupt → UpdateManaRegen interrupt %. */
+    private static void modManaRegenInterrupt(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        player.applyManaRegenInterruptMod(amount, apply);
     }
 
     /**

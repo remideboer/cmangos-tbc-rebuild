@@ -534,6 +534,8 @@ public final class Player extends Unit {
      * Used under the five-second rule and while in combat (same shared class pattern).
      */
     private float manaRegenInterruptPerSecond;
+    /** SPELL_AURA_MOD_MANA_REGEN_INTERRUPT — GetTotalAuraModifier (capped at 100 in UpdateManaRegen). */
+    private int manaRegenInterruptPct;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
     /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
@@ -896,13 +898,37 @@ public final class Player extends Unit {
         setInt(UpdateFields.PLAYER_NEXT_LEVEL_XP, nextLevelXp);
         setInt(UpdateFields.PLAYER_XP, xp);
         setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, manaRegenPerSecond);
-        setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT, manaRegenInterruptPerSecond);
+        updateManaRegenInterruptField();
         // InitStatsForLevel: zero POS/NEG, PCT=1.00 for MAX_SPELL_SCHOOL (client $SPH / PaperDoll).
         for (int i = 0; i < 7; i++) {
             setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + i, 0);
             setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + i, 0);
             setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT + i, 1.0f);
         }
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_MANA_REGEN_INTERRUPT apply/unapply → UpdateManaRegen. */
+    public void applyManaRegenInterruptMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        manaRegenInterruptPct += apply ? amount : -amount;
+        updateManaRegenInterruptField();
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT). */
+    public int manaRegenInterruptBonus() {
+        return manaRegenInterruptPct;
+    }
+
+    /**
+     * CMaNGOS UpdateManaRegen interrupt line: spiritRegen * min(100, auraSum) / 100
+     * (mp5 omitted until MOD_POWER_REGEN wiring).
+     */
+    private void updateManaRegenInterruptField() {
+        int pct = Math.min(100, manaRegenInterruptPct);
+        manaRegenInterruptPerSecond = manaRegenPerSecond * pct / 100.0f;
+        setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT, manaRegenInterruptPerSecond);
     }
 
     /**
