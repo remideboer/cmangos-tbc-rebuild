@@ -297,6 +297,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_FLY = 201;
     /** HandleNoImmediateEffect — CanDodge/Parry/BlockAbility misc = MeleeHitOutcome. */
     public static final int SPELL_AURA_IGNORE_COMBAT_RESULT = 202;
+    /** HandleNoImmediateEffect — GetCritTakenMultiplier melee GetTotalAuraModifier. */
+    public static final int SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE = 203;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -387,6 +389,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE,
             SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT, SPELL_AURA_MOD_XP_PCT,
             SPELL_AURA_FLY, SPELL_AURA_IGNORE_COMBAT_RESULT,
+            SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -494,6 +497,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_IGNORE_COMBAT_RESULT) {
             modIgnoreCombatResult(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE) {
+            modAttackerMeleeCritDamage(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -994,6 +1000,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_IGNORE_COMBAT_RESULT) {
             modIgnoreCombatResult(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE) {
+            modAttackerMeleeCritDamage(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2642,6 +2651,18 @@ public final class AuraEngine {
             return;
         }
         target.applyIgnoreCombatResultMod(outcome, apply);
+    }
+
+    /** Aura 203 — HandleNoImmediateEffect → GetCritTakenMultiplier melee. */
+    private static void modAttackerMeleeCritDamage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyAttackerMeleeCritDamageMod(amount, apply);
     }
 
     /**

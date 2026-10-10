@@ -165,6 +165,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> increasesSpellPctToHitMods = new java.util.ArrayList<>();
     /** SPELL_AURA_IGNORE_COMBAT_RESULT — MeleeHitOutcome misc values on attacker. */
     private final java.util.ArrayList<Integer> ignoreCombatResults = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE — GetTotalAuraModifier on victim. */
+    private int attackerMeleeCritDamageBonus;
     /** SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED — GetMaxPositiveAuraModifier clamp. */
     private int useNormalMovementSpeed;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
@@ -1104,6 +1106,18 @@ public class Unit extends Entity {
     /** CMaNGOS CanDodge/Parry/BlockAbility — attacker ignores this MeleeHitOutcome. */
     public boolean ignoresCombatResult(int meleeHitOutcome) {
         return ignoreCombatResults.contains(meleeHitOutcome);
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE apply/unapply. */
+    public void applyAttackerMeleeCritDamageMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        attackerMeleeCritDamageBonus += apply ? amount : -amount;
+    }
+
+    public int attackerMeleeCritDamageBonus() {
+        return attackerMeleeCritDamageBonus;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
