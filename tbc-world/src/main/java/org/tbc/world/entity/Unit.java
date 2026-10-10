@@ -171,6 +171,10 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> spellHealingOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_SPIRIT_OF_REDEMPTION active. */
     private boolean spiritOfRedemption;
+    /** SPELL_AURA_AOE_CHARM — caster guid + spell id + misc radius. */
+    private long aoeCharmCasterGuid;
+    private int aoeCharmSpellId;
+    private int aoeCharmRadius;
     /** SPELL_AURA_POWER_BURN_MANA — [amount, powerType] periodic burn. */
     private final java.util.ArrayList<int[]> powerBurnManaMods = new java.util.ArrayList<>();
     /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
@@ -1168,6 +1172,35 @@ public class Unit extends Entity {
 
     public boolean hasSpiritOfRedemption() {
         return spiritOfRedemption;
+    }
+
+    /** CMaNGOS TakeCharmOf (AoE charm, non-advertised). */
+    public void applyAoeCharm(long casterGuid, int spellId, int radius) {
+        aoeCharmCasterGuid = casterGuid;
+        aoeCharmSpellId = spellId;
+        aoeCharmRadius = radius;
+    }
+
+    /** CMaNGOS Uncharm for AoE charm spell id. */
+    public void clearAoeCharm(int spellId) {
+        if (aoeCharmSpellId != spellId) {
+            return;
+        }
+        aoeCharmCasterGuid = 0;
+        aoeCharmSpellId = 0;
+        aoeCharmRadius = 0;
+    }
+
+    public boolean hasAoeCharm() {
+        return aoeCharmSpellId != 0;
+    }
+
+    public long aoeCharmCasterGuid() {
+        return aoeCharmCasterGuid;
+    }
+
+    public int aoeCharmRadius() {
+        return aoeCharmRadius;
     }
 
     /** CMaNGOS SPELL_AURA_POWER_BURN_MANA register amount + power type. */

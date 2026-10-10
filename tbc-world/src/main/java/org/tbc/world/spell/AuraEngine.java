@@ -255,6 +255,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT = 175;
     /** HandleSpiritOfRedemption — damage immune; die at aura end. */
     public static final int SPELL_AURA_SPIRIT_OF_REDEMPTION = 176;
+    /** HandleAoECharm — TakeCharmOf / Uncharm; not self. */
+    public static final int SPELL_AURA_AOE_CHARM = 177;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -332,7 +334,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
             SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, SPELL_AURA_DETECT_AMORE,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT,
-            SPELL_AURA_SPIRIT_OF_REDEMPTION,
+            SPELL_AURA_SPIRIT_OF_REDEMPTION, SPELL_AURA_AOE_CHARM,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -377,6 +379,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_TAUNT) {
             modTaunt(caster, target, true);
+        }
+        if (sp.aura() == SPELL_AURA_AOE_CHARM) {
+            modAoeCharm(caster, target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -814,6 +819,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_TAUNT) {
             modTaunt(caster, target, false);
+        }
+        if (sp.aura() == SPELL_AURA_AOE_CHARM) {
+            modAoeCharm(caster, target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2203,6 +2211,21 @@ public final class AuraEngine {
         } else {
             c.removeTauntCaster(caster.guid);
         }
+    }
+
+    /** Aura 177 — HandleAoECharm → TakeCharmOf / Uncharm; skip self. */
+    private static void modAoeCharm(Unit caster, Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (target == null || !target.alive()) {
+            return;
+        }
+        if (!apply) {
+            target.clearAoeCharm(sp.id());
+            return;
+        }
+        if (caster == null || caster.guid == target.guid) {
+            return;
+        }
+        target.applyAoeCharm(caster.guid, sp.id(), sp.misc());
     }
 
     /**
