@@ -123,6 +123,8 @@ public class Unit extends Entity {
     private int meleeDamageTaken;
     /** SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS — GetTotalAuraModifier on victim. */
     private int rangedAttackPowerAttackerBonus;
+    /** SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS — GetTotalAuraMultiplier when mounted. */
+    private final java.util.ArrayList<Integer> mountedSpeedAlwaysMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
     private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
@@ -1503,6 +1505,31 @@ public class Unit extends Entity {
         updateRunSpeed();
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS apply/unapply. */
+    public void applyMountedSpeedAlwaysMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            mountedSpeedAlwaysMods.add(amount);
+        } else {
+            mountedSpeedAlwaysMods.remove((Integer) amount);
+        }
+        updateRunSpeed();
+    }
+
+    /**
+     * CMaNGOS GetTotalAuraMultiplier(SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS).
+     * Product of (100+amount)/100; 1.0 when none.
+     */
+    public float mountedSpeedAlwaysMultiplier() {
+        float mult = 1.0f;
+        for (int amount : mountedSpeedAlwaysMods) {
+            mult *= (100.0f + amount) / 100.0f;
+        }
+        return mult;
+    }
+
     public void setIncreaseSwimSpeedPct(int pct) {
         increaseSwimSpeedPct = pct;
         updateSwimSpeed();
@@ -1606,9 +1633,13 @@ public class Unit extends Entity {
     }
 
     private void updateRunSpeed() {
-        // Unit::UpdateSpeed MOVE_RUN: mounted uses MOUNTED_SPEED; else INCREASE_SPEED; then slow.
+        // Unit::UpdateSpeed MOVE_RUN: mounted uses MOUNTED_SPEED + MOUNTED_SPEED_ALWAYS;
+        // else INCREASE_SPEED; then slow.
         int mainPct = isMounted() ? increaseMountedSpeedPct : increaseSpeedPct;
         float rate = mainPct != 0 ? (100.0f + mainPct) / 100.0f : 1.0f;
+        if (isMounted()) {
+            rate *= mountedSpeedAlwaysMultiplier();
+        }
         if (decreaseSpeedPct != 0) {
             rate *= (100.0f + decreaseSpeedPct) / 100.0f;
         }
