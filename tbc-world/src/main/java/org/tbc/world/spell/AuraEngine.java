@@ -305,6 +305,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE = 205;
     /** HandleAuraModIncreaseFlightSpeed → UpdateSpeed(MOVE_FLIGHT) unmounted. */
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED = 206;
+    /** HandleAuraModIncreaseFlightSpeed → SetCanFly + UpdateSpeed when mounted. */
+    public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED = 207;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -397,6 +399,7 @@ public final class AuraEngine {
             SPELL_AURA_FLY, SPELL_AURA_IGNORE_COMBAT_RESULT,
             SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE, SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE,
             SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE, SPELL_AURA_MOD_FLIGHT_SPEED,
+            SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -516,6 +519,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED) {
             modFlightSpeed(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED) {
+            modFlightSpeedMounted(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1028,6 +1034,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED) {
             modFlightSpeed(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED) {
+            modFlightSpeedMounted(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2722,6 +2731,16 @@ public final class AuraEngine {
             return;
         }
         target.applyFlightSpeedMod(amount, apply);
+    }
+
+    /** Aura 207 — HandleAuraModIncreaseFlightSpeed → SetCanFly + mounted UpdateSpeed. */
+    private static void modFlightSpeedMounted(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.sendCanFly(apply);
+        target.setFlightSpeedMountedPct(apply ? amount : 0);
     }
 
     /**

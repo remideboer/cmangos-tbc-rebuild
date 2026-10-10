@@ -372,6 +372,8 @@ public class Unit extends Entity {
     private int increaseSwimSpeedPct;
     /** SPELL_AURA_MOD_FLIGHT_SPEED — GetTotalAuraModifier when unmounted. */
     private int flightSpeedPct;
+    /** SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED — GetMaxPositiveAuraModifier when mounted. */
+    private int flightSpeedMountedPct;
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_SAFE_FALL) — yards subtracted from fall height. */
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
@@ -2585,6 +2587,16 @@ public class Unit extends Entity {
         return flightSpeedPct;
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED → UpdateSpeed(MOVE_FLIGHT) when mounted. */
+    public void setFlightSpeedMountedPct(int pct) {
+        flightSpeedMountedPct = pct;
+        updateFlightSpeed();
+    }
+
+    public int flightSpeedMountedPct() {
+        return flightSpeedMountedPct;
+    }
+
     public void addSafeFall(int yards) {
         safeFallBonus += yards;
     }
@@ -2757,6 +2769,7 @@ public class Unit extends Entity {
                 player.mounted = true;
             }
             updateRunSpeed();
+            updateFlightSpeed();
             return;
         }
         setInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID, 0);
@@ -2766,6 +2779,7 @@ public class Unit extends Entity {
             player.mounted = false;
         }
         updateRunSpeed();
+        updateFlightSpeed();
     }
 
     private void updateSwimSpeed() {
@@ -2782,9 +2796,15 @@ public class Unit extends Entity {
     }
 
     private void updateFlightSpeed() {
-        // Unit::UpdateSpeed MOVE_FLIGHT: unmounted GetTotalAuraModifier(MOD_FLIGHT_SPEED).
-        float rate = (!isMounted() && flightSpeedPct != 0)
-                ? (100.0f + flightSpeedPct) / 100.0f : 1.0f;
+        // Unit::UpdateSpeed MOVE_FLIGHT: mounted MaxPositive MOUNTED; else Total MOD_FLIGHT_SPEED.
+        float rate = 1.0f;
+        if (isMounted()) {
+            if (flightSpeedMountedPct != 0) {
+                rate = (100.0f + flightSpeedMountedPct) / 100.0f;
+            }
+        } else if (flightSpeedPct != 0) {
+            rate = (100.0f + flightSpeedPct) / 100.0f;
+        }
         if (rate < 0.01f) {
             rate = 0.01f;
         }
