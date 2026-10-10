@@ -198,6 +198,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<ManaShield> manaShields = new java.util.ArrayList<>();
     /** SPELL_AURA_SPLIT_DAMAGE_PCT stacks — CalculateAbsorbAndResist split loop. */
     private final java.util.ArrayList<SplitDamagePct> splitDamagePcts = new java.util.ArrayList<>();
+    /** SPELL_AURA_SPLIT_DAMAGE_FLAT stacks — CalculateAbsorbAndResist flat split loop. */
+    private final java.util.ArrayList<SplitDamageFlat> splitDamageFlats = new java.util.ArrayList<>();
     /** SPELL_AURA_CHANNEL_DEATH_ITEM — create item for caster on death remove. */
     private final java.util.ArrayList<ChannelDeathItem> channelDeathItems = new java.util.ArrayList<>();
 
@@ -211,6 +213,10 @@ public class Unit extends Entity {
 
     /** One SPLIT_DAMAGE_PCT aura (pct of remaining → alive caster). */
     public record SplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
+    }
+
+    /** One SPLIT_DAMAGE_FLAT aura (flat of remaining → alive caster). */
+    public record SplitDamageFlat(int spellId, int amount, int schoolMask, Unit caster) {
     }
 
     /** One CHANNEL_DEATH_ITEM aura (itemId × count → caster on death). */
@@ -1518,6 +1524,56 @@ public class Unit extends Entity {
                 return;
             }
         }
+    }
+
+    /** CMaNGOS GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_FLAT) — oldest first. */
+    public java.util.List<SplitDamageFlat> splitDamageFlats() {
+        return java.util.List.copyOf(splitDamageFlats);
+    }
+
+    public void addSplitDamageFlat(int spellId, int amount, int schoolMask, Unit caster) {
+        if (amount <= 0 || schoolMask == 0 || caster == null) {
+            return;
+        }
+        splitDamageFlats.add(new SplitDamageFlat(spellId, amount, schoolMask, caster));
+    }
+
+    public void removeSplitDamageFlat(int spellId, int amount, int schoolMask, Unit caster) {
+        for (int i = 0; i < splitDamageFlats.size(); i++) {
+            SplitDamageFlat s = splitDamageFlats.get(i);
+            if (s.spellId() == spellId && s.amount() == amount && s.schoolMask() == schoolMask
+                    && s.caster() == caster) {
+                splitDamageFlats.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS CalculateAbsorbAndResist SPLIT_DAMAGE_FLAT — redirect flat of remaining to
+     * each alive aura caster (not self); returns remaining on this unit.
+     */
+    public int applySplitDamageFlat(int schoolMask, int damage) {
+        if (damage <= 0 || schoolMask == 0) {
+            return damage;
+        }
+        int remaining = damage;
+        for (SplitDamageFlat s : splitDamageFlats) {
+            if (remaining <= 0) {
+                break;
+            }
+            if ((s.schoolMask() & schoolMask) == 0) {
+                continue;
+            }
+            Unit caster = s.caster();
+            if (caster == null || caster == this || !caster.alive()) {
+                continue;
+            }
+            int splitted = Math.min(remaining, s.amount());
+            remaining -= splitted;
+            caster.setHealth(caster.health() - splitted);
+        }
+        return remaining;
     }
 
     /**

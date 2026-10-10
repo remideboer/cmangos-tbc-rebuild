@@ -222,6 +222,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT = 150;
     /** HandleNoImmediateEffect — target GetTotalAuraModifier in GetAttackDistance. */
     public static final int SPELL_AURA_MOD_DETECTED_RANGE = 152;
+    /** HandleNoImmediateEffect — CalculateAbsorbAndResist flat split to aura caster. */
+    public static final int SPELL_AURA_SPLIT_DAMAGE_FLAT = 153;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
@@ -292,6 +294,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, SPELL_AURA_SAFE_FALL,
             SPELL_AURA_MECHANIC_IMMUNITY_MASK, SPELL_AURA_RETAIN_COMBO_POINTS,
             SPELL_AURA_RESIST_PUSHBACK, SPELL_AURA_MOD_DETECTED_RANGE,
+            SPELL_AURA_SPLIT_DAMAGE_FLAT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -621,6 +624,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_SPLIT_DAMAGE_PCT) {
             modSplitDamagePct(caster, target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_SPLIT_DAMAGE_FLAT) {
+            modSplitDamageFlat(caster, target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_CHANNEL_DEATH_ITEM) {
             modChannelDeathItem(caster, target, sp, true);
         }
@@ -857,6 +863,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_SPLIT_DAMAGE_PCT) {
             modSplitDamagePct(caster, target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_SPLIT_DAMAGE_FLAT) {
+            modSplitDamageFlat(caster, target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_CHANNEL_DEATH_ITEM) {
             modChannelDeathItem(caster, target, sp, false);
@@ -1647,6 +1656,24 @@ public final class AuraEngine {
             target.addSplitDamagePct(sp.id(), pct, mask, caster);
         } else {
             target.removeSplitDamagePct(sp.id(), pct, mask, caster);
+        }
+    }
+
+    /** HandleNoImmediateEffect SPLIT_DAMAGE_FLAT — store flat + school mask + caster. */
+    private static void modSplitDamageFlat(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+                                           boolean apply) {
+        if (!target.alive() || caster == null) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount <= 0 || mask == 0) {
+            return;
+        }
+        if (apply) {
+            target.addSplitDamageFlat(sp.id(), amount, mask, caster);
+        } else {
+            target.removeSplitDamageFlat(sp.id(), amount, mask, caster);
         }
     }
 

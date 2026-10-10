@@ -48,7 +48,8 @@ public final class SchoolAbsorbs {
             absorbed.accept(absorb);
         }
         int afterAbsorb = Math.max(0, scaled - absorb);
-        int dealt = victim.applySplitDamagePct(mask, afterAbsorb);
+        int afterFlat = victim.applySplitDamageFlat(mask, afterAbsorb);
+        int dealt = victim.applySplitDamagePct(mask, afterFlat);
         victim.setHealth(victim.health() - dealt);
         return dealt;
     }
