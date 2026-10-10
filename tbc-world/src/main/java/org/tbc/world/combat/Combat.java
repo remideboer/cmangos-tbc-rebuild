@@ -199,6 +199,7 @@ public final class Combat {
         }
         dist -= levelDif;
         dist += c.detectRangeBonus();
+        dist += target.detectedRangeBonus();
         if (dist < ATTACK_DISTANCE) {
             dist = ATTACK_DISTANCE;
         }

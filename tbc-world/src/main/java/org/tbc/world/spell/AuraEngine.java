@@ -220,6 +220,8 @@ public final class AuraEngine {
     /** HandleNoImmediateEffect — Spell::Delayed GetTotalAuraModifier. */
     public static final int SPELL_AURA_RESIST_PUSHBACK = 149;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT = 150;
+    /** HandleNoImmediateEffect — target GetTotalAuraModifier in GetAttackDistance. */
+    public static final int SPELL_AURA_MOD_DETECTED_RANGE = 152;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
@@ -289,7 +291,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_MOD_RANGED_AMMO_HASTE,
             SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, SPELL_AURA_SAFE_FALL,
             SPELL_AURA_MECHANIC_IMMUNITY_MASK, SPELL_AURA_RETAIN_COMBO_POINTS,
-            SPELL_AURA_RESIST_PUSHBACK,
+            SPELL_AURA_RESIST_PUSHBACK, SPELL_AURA_MOD_DETECTED_RANGE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -631,6 +633,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_DETECT_RANGE) {
             modDetectRange(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_DETECTED_RANGE) {
+            modDetectedRange(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_INTERRUPT_REGEN) {
             modInterruptRegen(target, true);
         }
@@ -864,6 +869,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_DETECT_RANGE) {
             modDetectRange(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DETECTED_RANGE) {
+            modDetectedRange(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_INTERRUPT_REGEN) {
             modInterruptRegen(target, false);
@@ -1698,6 +1706,18 @@ public final class AuraEngine {
             return;
         }
         target.applyDetectRangeMod(amount, apply);
+    }
+
+    /** HandleNoImmediateEffect MOD_DETECTED_RANGE — yards on the detected target. */
+    private static void modDetectedRange(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyDetectedRangeMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect INTERRUPT_REGEN — skip OOC rage decay while present. */
