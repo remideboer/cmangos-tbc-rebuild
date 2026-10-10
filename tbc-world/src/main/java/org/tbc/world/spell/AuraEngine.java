@@ -224,6 +224,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DETECTED_RANGE = 152;
     /** HandleNoImmediateEffect — CalculateAbsorbAndResist flat split to aura caster. */
     public static final int SPELL_AURA_SPLIT_DAMAGE_FLAT = 153;
+    /** HandleModStealthLevel → VisibilityData::AddStealthStrength(misc, ±amount). */
+    public static final int SPELL_AURA_MOD_STEALTH_LEVEL = 154;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
@@ -294,7 +296,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, SPELL_AURA_SAFE_FALL,
             SPELL_AURA_MECHANIC_IMMUNITY_MASK, SPELL_AURA_RETAIN_COMBO_POINTS,
             SPELL_AURA_RESIST_PUSHBACK, SPELL_AURA_MOD_DETECTED_RANGE,
-            SPELL_AURA_SPLIT_DAMAGE_FLAT,
+            SPELL_AURA_SPLIT_DAMAGE_FLAT, SPELL_AURA_MOD_STEALTH_LEVEL,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -391,6 +393,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_STEALTH_LEVEL) {
+            modStealthLevel(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY_DETECTION) {
             modInvisibilityDetect(target, sp, true);
@@ -999,6 +1004,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_STEALTH_LEVEL) {
+            modStealthLevel(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY_DETECTION) {
             modInvisibilityDetect(target, sp, false);
@@ -2548,6 +2556,18 @@ public final class AuraEngine {
             return;
         }
         target.addStealthDetectionStrength(sp.misc(), apply ? amount : -amount);
+    }
+
+    /** Aura 154 — CMaNGOS HandleModStealthLevel → AddStealthStrength(misc, ±amount). */
+    private static void modStealthLevel(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.addStealthStrength(sp.misc(), apply ? amount : -amount);
     }
 
     /**

@@ -109,6 +109,8 @@ public class Unit extends Entity {
     public static final int INVISIBILITY_TYPE_MAX = 32;
     /** CMaNGOS VisibilityData::m_stealthDetectStrength[STEALTH_TYPE_MAX]. */
     private final int[] stealthDetectStrength = new int[STEALTH_TYPE_MAX];
+    /** CMaNGOS VisibilityData::m_stealthStrength[STEALTH_TYPE_MAX]. */
+    private final int[] stealthStrength = new int[STEALTH_TYPE_MAX];
     /** CMaNGOS VisibilityData::m_detectInvisibilityMask. */
     private int invisibilityDetectMask;
     /** CMaNGOS VisibilityData::m_invisibilityDetectValues. */
@@ -466,6 +468,25 @@ public class Unit extends Entity {
         stealthDetectStrength[stealthType] += delta;
         if (stealthDetectStrength[stealthType] < 0) {
             stealthDetectStrength[stealthType] = 0;
+        }
+    }
+
+    /** CMaNGOS VisibilityData::GetStealthStrength. */
+    public int stealthStrength(int stealthType) {
+        if (stealthType < 0 || stealthType >= STEALTH_TYPE_MAX) {
+            return 0;
+        }
+        return stealthStrength[stealthType];
+    }
+
+    /** CMaNGOS VisibilityData::AddStealthStrength. */
+    public void addStealthStrength(int stealthType, int delta) {
+        if (stealthType < 0 || stealthType >= STEALTH_TYPE_MAX || delta == 0) {
+            return;
+        }
+        stealthStrength[stealthType] += delta;
+        if (stealthStrength[stealthType] < 0) {
+            stealthStrength[stealthType] = 0;
         }
     }
 
