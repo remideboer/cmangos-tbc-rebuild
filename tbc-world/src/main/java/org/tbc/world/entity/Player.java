@@ -1818,6 +1818,21 @@ public final class Player extends Unit {
     }
 
     /**
+     * CMaNGOS Unit::SetCanFly for client-controlled: SMSG_MOVE_SET_CAN_FLY / UNSET_CAN_FLY
+     * = packed guid + uint32 order counter (Unit.cpp).
+     */
+    @Override
+    public void sendCanFly(boolean enable) {
+        if (session == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(12);
+        b.putPackedGuid(guid);
+        b.putU32(moveOrderCounter++);
+        session.send(enable ? Opcodes.SMSG_MOVE_SET_CAN_FLY : Opcodes.SMSG_MOVE_UNSET_CAN_FLY, b.array());
+    }
+
+    /**
      * CMaNGOS SetSpeedRate MOVE_RUN for client-controlled: SMSG_FORCE_RUN_SPEED_CHANGE
      * = packed guid + order counter + u8(0) + float GetSpeed (Unit.cpp).
      */

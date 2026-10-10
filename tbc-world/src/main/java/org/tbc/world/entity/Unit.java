@@ -2413,6 +2413,20 @@ public class Unit extends Entity {
     }
 
     /**
+     * CMaNGOS Unit::SetCanFly when not client-controlled: SMSG_SPLINE_MOVE_SET_FLYING / UNSET_FLYING
+     * packed guid via {@link #messageToSet}. Players override with SMSG_MOVE_SET_CAN_FLY / UNSET_CAN_FLY.
+     */
+    public void sendCanFly(boolean enable) {
+        if (messageToSet == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(9);
+        b.putPackedGuid(guid);
+        messageToSet.accept(enable ? Opcodes.SMSG_SPLINE_MOVE_SET_FLYING : Opcodes.SMSG_SPLINE_MOVE_UNSET_FLYING,
+                b.array());
+    }
+
+    /**
      * CMaNGOS UpdateSpeed(MOVE_RUN) after MOD_DECREASE_SPEED — rate *= (100+slow)/100,
      * then SetSpeedRate → SMSG_SPLINE_SET_RUN_SPEED (non-player) / FORCE (Player override).
      */
