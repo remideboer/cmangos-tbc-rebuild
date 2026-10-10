@@ -161,6 +161,8 @@ public class Unit extends Entity {
     private int attackerRangedCritChanceBonus;
     /** SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE — GetTotalAuraModifier on victim. */
     private int attackerSpellAndWeaponCritChanceBonus;
+    /** SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT — [schoolMask, amount] on caster. */
+    private final java.util.ArrayList<int[]> increasesSpellPctToHitMods = new java.util.ArrayList<>();
     /** SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED — GetMaxPositiveAuraModifier clamp. */
     private int useNormalMovementSpeed;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
@@ -1054,6 +1056,35 @@ public class Unit extends Entity {
 
     public int attackerSpellAndWeaponCritChanceBonus() {
         return attackerSpellAndWeaponCritChanceBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT apply/unapply. */
+    public void applyIncreasesSpellPctToHitMod(int schoolMask, int amount, boolean apply) {
+        if (amount == 0 || schoolMask == 0) {
+            return;
+        }
+        if (apply) {
+            increasesSpellPctToHitMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < increasesSpellPctToHitMods.size(); i++) {
+            int[] m = increasesSpellPctToHitMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                increasesSpellPctToHitMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT, mask). */
+    public int increasesSpellPctToHitBonus(int schoolMask) {
+        int sum = 0;
+        for (int[] m : increasesSpellPctToHitMods) {
+            if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */

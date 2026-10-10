@@ -289,6 +289,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_HASTE_ALL = 193;
     /** HandleNoImmediateEffect — CalculateEffectiveCritChance GetTotalAuraModifier (spell+weapon). */
     public static final int SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE = 197;
+    /** HandleNoImmediateEffect — GetHitChance GetTotalAuraModifierByMiscMask. */
+    public static final int SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT = 199;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -377,6 +379,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_FACTION_REPUTATION_GAIN, SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED,
             SPELL_AURA_MOD_MELEE_RANGED_HASTE, SPELL_AURA_HASTE_ALL,
             SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE,
+            SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -472,6 +475,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE) {
             modAttackerSpellAndWeaponCritChance(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT) {
+            modIncreasesSpellPctToHit(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -960,6 +966,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE) {
             modAttackerSpellAndWeaponCritChance(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT) {
+            modIncreasesSpellPctToHit(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2571,6 +2580,19 @@ public final class AuraEngine {
             return;
         }
         target.applyAttackerSpellAndWeaponCritChanceMod(amount, apply);
+    }
+
+    /** Aura 199 — HandleNoImmediateEffect → GetHitChance by school mask. */
+    private static void modIncreasesSpellPctToHit(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount == 0 || schoolMask == 0) {
+            return;
+        }
+        target.applyIncreasesSpellPctToHitMod(schoolMask, amount, apply);
     }
 
     /**
