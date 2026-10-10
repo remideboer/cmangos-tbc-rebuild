@@ -137,6 +137,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
+    private final java.util.ArrayList<int[]> resistanceExclusiveMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
     private int regenDuringCombat;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
@@ -752,6 +754,61 @@ public class Unit extends Entity {
             mult *= (100.0f + maxPos) / 100.0f;
         }
         return mult;
+    }
+
+    /**
+     * CMaNGOS HandleAuraModResistanceExclusive — max positive and max negative amount
+     * per school bit; mutates UNIT_FIELD_RESISTANCES by the exclusive delta.
+     */
+    public void applyResistanceExclusiveMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        int[] oldEff = new int[7];
+        for (int i = 0; i < 7; i++) {
+            oldEff[i] = resistanceExclusiveEffective(i);
+        }
+        if (apply) {
+            resistanceExclusiveMods.add(new int[]{schoolMask, amount});
+        } else {
+            for (int i = 0; i < resistanceExclusiveMods.size(); i++) {
+                int[] m = resistanceExclusiveMods.get(i);
+                if (m[0] == schoolMask && m[1] == amount) {
+                    resistanceExclusiveMods.remove(i);
+                    break;
+                }
+            }
+        }
+        for (int i = 0; i < 7; i++) {
+            int delta = resistanceExclusiveEffective(i) - oldEff[i];
+            if (delta == 0) {
+                continue;
+            }
+            int resistField = UpdateFields.UNIT_FIELD_RESISTANCES + i;
+            setInt(resistField, getInt(resistField) + delta);
+            int buffBase = amount > 0
+                    ? UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE
+                    : UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE;
+            int buffField = buffBase + i;
+            setInt(buffField, getInt(buffField) + delta);
+        }
+    }
+
+    private int resistanceExclusiveEffective(int school) {
+        int maxPos = 0;
+        int maxNeg = 0;
+        int bit = 1 << school;
+        for (int[] m : resistanceExclusiveMods) {
+            if ((m[0] & bit) == 0) {
+                continue;
+            }
+            if (m[1] > maxPos) {
+                maxPos = m[1];
+            } else if (m[1] < maxNeg) {
+                maxNeg = m[1];
+            }
+        }
+        return maxPos + maxNeg;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_REGEN_DURING_COMBAT apply/unapply. */

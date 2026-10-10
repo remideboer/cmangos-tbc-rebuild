@@ -210,6 +210,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_RANGED_HASTE = 140;
     /** HandleRangedAmmoHaste — highest ammo mod → ApplyAttackTimePercentMod(RANGED). */
     public static final int SPELL_AURA_MOD_RANGED_AMMO_HASTE = 141;
+    /** HandleAuraModResistanceExclusive — max+/- per school bit. */
+    public static final int SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE = 143;
     public static final int SPELL_AURA_SAFE_FALL = 144;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT = 150;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
@@ -279,7 +281,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RANGED_ATTACK_POWER, SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT,
             SPELL_AURA_WATER_WALK, SPELL_AURA_FEATHER_FALL, SPELL_AURA_HOVER,
             SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_MOD_RANGED_AMMO_HASTE,
-            SPELL_AURA_SAFE_FALL,
+            SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, SPELL_AURA_SAFE_FALL,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -415,6 +417,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RANGED_AMMO_HASTE) {
             modRangedAmmoHaste(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE) {
+            modResistanceExclusive(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_SAFE_FALL) {
             modSafeFall(target, sp, true);
@@ -996,6 +1001,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RANGED_AMMO_HASTE) {
             modRangedAmmoHaste(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE) {
+            modResistanceExclusive(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_SAFE_FALL) {
             modSafeFall(target, sp, false);
@@ -2744,6 +2752,21 @@ public final class AuraEngine {
             return;
         }
         applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, amount, apply);
+    }
+
+    /**
+     * Aura 143 — CMaNGOS HandleAuraModResistanceExclusive — max+/- per school bit.
+     */
+    private static void modResistanceExclusive(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyResistanceExclusiveMod(mask, amount, apply);
     }
 
     /**
