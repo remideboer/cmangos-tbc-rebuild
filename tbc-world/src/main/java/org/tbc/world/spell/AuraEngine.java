@@ -301,6 +301,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE = 203;
     /** HandleNoImmediateEffect — GetCritTakenMultiplier ranged GetTotalAuraModifier. */
     public static final int SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE = 204;
+    /** HandleNoImmediateEffect — GetCritTakenMultiplier spell GetTotalAuraModifierByMiscMask. */
+    public static final int SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE = 205;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -392,6 +394,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT, SPELL_AURA_MOD_XP_PCT,
             SPELL_AURA_FLY, SPELL_AURA_IGNORE_COMBAT_RESULT,
             SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE, SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE,
+            SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -505,6 +508,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE) {
             modAttackerRangedCritDamage(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE) {
+            modAttackerSpellCritDamage(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1011,6 +1017,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE) {
             modAttackerRangedCritDamage(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE) {
+            modAttackerSpellCritDamage(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2683,6 +2692,19 @@ public final class AuraEngine {
             return;
         }
         target.applyAttackerRangedCritDamageMod(amount, apply);
+    }
+
+    /** Aura 205 — HandleNoImmediateEffect → GetCritTakenMultiplier spell by school mask. */
+    private static void modAttackerSpellCritDamage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount == 0 || schoolMask == 0) {
+            return;
+        }
+        target.applyAttackerSpellCritDamageMod(schoolMask, amount, apply);
     }
 
     /**
