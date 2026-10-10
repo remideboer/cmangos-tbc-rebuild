@@ -1588,6 +1588,8 @@ public final class Player extends Unit {
      * 1 = normal; MOD_WATER_BREATHING scales later.
      */
     private float waterBreathingIntervalMultiplier = 1.0f;
+    /** SPELL_AURA_MOD_WATER_BREATHING amounts — product (100+amount)/100. */
+    private final ArrayList<Integer> modWaterBreathingPctMods = new ArrayList<>();
 
     public void setWaterBreathingIntervalMultiplier(float multiplier) {
         this.waterBreathingIntervalMultiplier = multiplier;
@@ -1595,6 +1597,25 @@ public final class Player extends Unit {
 
     public float waterBreathingIntervalMultiplier() {
         return waterBreathingIntervalMultiplier;
+    }
+
+    /**
+     * CMaNGOS HandleModWaterBreathing — GetTotalAuraMultiplier(SPELL_AURA_MOD_WATER_BREATHING).
+     */
+    public void applyModWaterBreathingPct(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            modWaterBreathingPctMods.add(amount);
+        } else {
+            modWaterBreathingPctMods.remove((Integer) amount);
+        }
+        float mult = 1.0f;
+        for (int pct : modWaterBreathingPctMods) {
+            mult *= (100.0f + pct) / 100.0f;
+        }
+        waterBreathingIntervalMultiplier = mult;
     }
 
     public int createSelfFlags() {
