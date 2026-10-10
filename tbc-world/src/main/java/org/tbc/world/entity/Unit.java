@@ -184,6 +184,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> dispelImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_MECHANIC] Mechanics. */
     private final java.util.ArrayList<Integer> mechanicImmunities = new java.util.ArrayList<>();
+    /** SPELL_AURA_MECHANIC_IMMUNITY_MASK — misc bitmask of convertEnumToFlag(mechanic). */
+    private final java.util.ArrayList<Integer> mechanicImmunityMasks = new java.util.ArrayList<>();
     /** SPELL_AURA_PROC_TRIGGER_DAMAGE stacks — HandleProcTriggerDamageAuraProc. */
     private final java.util.ArrayList<ProcTriggerDamage> procTriggerDamages = new java.util.ArrayList<>();
     /** SPELL_AURA_SCHOOL_ABSORB stacks — Unit::CalculateAbsorbAndResist. */
@@ -1313,9 +1315,36 @@ public class Unit extends Entity {
         mechanicImmunities.remove((Integer) mechanic);
     }
 
-    /** CMaNGOS IsImmuneToSpell / spell effect — m_spellImmune[IMMUNITY_MECHANIC]. */
+    /** CMaNGOS SPELL_AURA_MECHANIC_IMMUNITY_MASK apply/unapply. */
+    public void applyMechanicImmunityMask(int mask, boolean apply) {
+        if (mask == 0) {
+            return;
+        }
+        if (apply) {
+            mechanicImmunityMasks.add(mask);
+            return;
+        }
+        mechanicImmunityMasks.remove((Integer) mask);
+    }
+
+    /**
+     * CMaNGOS IsImmuneToSpell / spell effect — m_spellImmune[IMMUNITY_MECHANIC]
+     * or MECHANIC_IMMUNITY_MASK & convertEnumToFlag(mechanic).
+     */
     public boolean isImmuneToMechanic(int mechanic) {
-        return mechanic != 0 && mechanicImmunities.contains(mechanic);
+        if (mechanic == 0) {
+            return false;
+        }
+        if (mechanicImmunities.contains(mechanic)) {
+            return true;
+        }
+        int flag = 1 << (mechanic - 1);
+        for (int mask : mechanicImmunityMasks) {
+            if ((mask & flag) != 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_DAMAGE_SHIELD) — oldest first. */

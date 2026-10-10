@@ -213,6 +213,8 @@ public final class AuraEngine {
     /** HandleAuraModResistanceExclusive — max+/- per school bit. */
     public static final int SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE = 143;
     public static final int SPELL_AURA_SAFE_FALL = 144;
+    /** HandleModMechanicImmunityMask — IsImmuneToSpell misc bitmask. */
+    public static final int SPELL_AURA_MECHANIC_IMMUNITY_MASK = 147;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT = 150;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -282,6 +284,7 @@ public final class AuraEngine {
             SPELL_AURA_WATER_WALK, SPELL_AURA_FEATHER_FALL, SPELL_AURA_HOVER,
             SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_MOD_RANGED_AMMO_HASTE,
             SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, SPELL_AURA_SAFE_FALL,
+            SPELL_AURA_MECHANIC_IMMUNITY_MASK,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -581,6 +584,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MECHANIC_IMMUNITY) {
             modMechanicImmunity(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MECHANIC_IMMUNITY_MASK) {
+            modMechanicImmunityMask(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOUNTED) {
             modMounted(target, sp, true);
         }
@@ -808,6 +814,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MECHANIC_IMMUNITY) {
             modMechanicImmunity(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MECHANIC_IMMUNITY_MASK) {
+            modMechanicImmunityMask(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOUNTED) {
             modMounted(target, sp, false);
@@ -1545,6 +1554,18 @@ public final class AuraEngine {
             return;
         }
         target.applyMechanicImmunity(mechanic, apply);
+    }
+
+    /** HandleModMechanicImmunityMask — misc is mechanic flag bitmask. */
+    private static void modMechanicImmunityMask(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int mask = sp.misc();
+        if (mask == 0) {
+            return;
+        }
+        target.applyMechanicImmunityMask(mask, apply);
     }
 
     /**
