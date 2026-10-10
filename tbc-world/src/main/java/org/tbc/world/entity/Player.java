@@ -1632,6 +1632,23 @@ public final class Player extends Unit {
         return reputationGainBonus;
     }
 
+    /** SPELL_AURA_NO_PVP_CREDIT holders — HasAuraType in RewardHonor. */
+    private int noPvpCreditCount;
+
+    public void applyNoPvpCredit(boolean apply) {
+        if (apply) {
+            noPvpCreditCount++;
+            return;
+        }
+        if (noPvpCreditCount > 0) {
+            noPvpCreditCount--;
+        }
+    }
+
+    public boolean hasNoPvpCredit() {
+        return noPvpCreditCount > 0;
+    }
+
 
     public int createSelfFlags() {
         return PLAYER_CREATE_FLAGS;
