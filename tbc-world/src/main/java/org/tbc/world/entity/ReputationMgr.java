@@ -2,6 +2,9 @@ package org.tbc.world.entity;
 
 import org.tbc.common.WowBuffer;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * CMaNGOS ReputationMgr — 128 ReputationListID slots for {@code SMSG_INITIALIZE_FACTIONS}.
  * Seeds Alliance Stormwind (Faction.dbc 72) and Booty Bay (21).
@@ -41,6 +44,8 @@ public final class ReputationMgr {
     private final boolean[] occupied = new boolean[SLOTS];
     private final int[] flags = new int[SLOTS];
     private final int[] standing = new int[SLOTS];
+    /** CMaNGOS ForcedReactions — Faction.dbc id → ReputationRank. */
+    private final Map<Integer, Integer> forcedReactions = new HashMap<>();
 
     /**
      * Player::Create / ReputationMgr::Initialize subset.
@@ -128,6 +133,24 @@ public final class ReputationMgr {
         return -1;
     }
 
+    /** ReputationMgr::ApplyForceReaction — faction.dbc id → ReputationRank. */
+    public void applyForceReaction(int factionId, int rank, boolean apply) {
+        if (factionId == 0) {
+            return;
+        }
+        if (apply) {
+            forcedReactions.put(factionId, rank);
+        } else {
+            forcedReactions.remove(factionId);
+        }
+    }
+
+    /** Forced rank for faction id, or −1 when none. */
+    public int forcedReactionRank(int factionId) {
+        Integer rank = forcedReactions.get(factionId);
+        return rank == null ? -1 : rank;
+    }
+
     /**
      * ReputationMgr::SendState — SMSG_SET_FACTION_STANDING (0x124):
      * raf float, count u32, (listId u32, standing u32)*count.
@@ -166,6 +189,8 @@ public final class ReputationMgr {
         System.arraycopy(src.occupied, 0, occupied, 0, SLOTS);
         System.arraycopy(src.flags, 0, flags, 0, SLOTS);
         System.arraycopy(src.standing, 0, standing, 0, SLOTS);
+        forcedReactions.clear();
+        forcedReactions.putAll(src.forcedReactions);
     }
 
     /** ReputationMgr::SendInitialReputations — count 0x80 then 128 × (flags u8, standing u32). */
