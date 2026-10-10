@@ -86,6 +86,20 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarTradeShouldUseAddonDepositUiNotStockTradeFrame() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertFalse(lua.contains("ShowUIPanel(TradeFrame)"),
+                "companion deposit must not open stock TradeFrame (offline alt crash/cancel)");
+        assertTrue(lua.contains("TradeUI;"));
+        assertTrue(lua.contains("send(\"TradeAccept\")"));
+        assertTrue(lua.contains("GiveItem;"));
+        assertTrue(lua.contains("GiveGold;"));
+        assertTrue(lua.contains("ADDON .. \"TradeFrame\""));
+        assertTrue(lua.contains("Companion deposit"));
+    }
+
+    @Test
     void companionPartyBarWhenIdleShouldExposeSummonMenuWithPortraitAndDismiss() throws Exception {
         String lua = Files.readString(addonLua());
 

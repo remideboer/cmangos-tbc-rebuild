@@ -55,6 +55,10 @@ local summonButton
 local dismissButton
 local tradeButton
 local rosterFrame
+local tradeFrame
+local tradeInfoText
+local tradeGoldBox
+local tradeNextSlot = 0
 local buttons = {}
 local slots = {}
 local rosterRows = {}
@@ -64,6 +68,8 @@ local stockUpdatePending = false
 local syncElapsed = 0
 -- Forward decl: toggleRoster / createButton call ensureBar before its definition.
 local ensureBar
+local hideTradeFrame
+local showTradeFrame
 
 local function send(body)
     if not SendAddonMessage then
@@ -88,6 +94,7 @@ local function requestRoster()
 end
 
 local function sendTrade()
+    tradeNextSlot = 0
     send("Trade")
 end
 
@@ -96,6 +103,33 @@ local function sendDismiss()
     if rosterFrame then
         rosterFrame:Hide()
     end
+    if hideTradeFrame then
+        hideTradeFrame()
+    end
+end
+
+hideTradeFrame = function()
+    if tradeFrame then
+        tradeFrame:Hide()
+    end
+end
+
+showTradeFrame = function(money, freeSlots)
+    ensureBar()
+    if not tradeFrame then
+        return
+    end
+    CompanionPartyBarDB.lastTradeUi = "TradeUI;" .. tostring(money) .. ";" .. tostring(freeSlots)
+    if tradeInfoText then
+        tradeInfoText:SetText("Companion money: " .. tostring(money)
+            .. "  Free slots: " .. tostring(freeSlots)
+            .. "\nShift-click a bag item to give. Enter copper, then Accept.")
+    end
+    if tradeGoldBox then
+        tradeGoldBox:SetText("0")
+    end
+    tradeNextSlot = 0
+    tradeFrame:Show()
 end
 
 local function portraitPath(race, gender)
@@ -451,6 +485,64 @@ ensureBar = function()
     end)
     tradeButton:Hide()
 
+    -- Addon deposit UI — never open the stock trade panel; companion is not a live player.
+    tradeFrame = CreateFrame("Frame", ADDON .. "TradeFrame", UIParent)
+    tradeFrame:SetWidth(320)
+    tradeFrame:SetHeight(120)
+    tradeFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
+    tradeFrame:SetFrameStrata("DIALOG")
+    tradeFrame:SetClampedToScreen(true)
+    tradeFrame:EnableMouse(true)
+    tradeFrame:SetMovable(true)
+    tradeFrame:RegisterForDrag("LeftButton")
+    tradeFrame:SetScript("OnDragStart", function(self)
+        self:StartMoving()
+    end)
+    tradeFrame:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+    end)
+    local tradeBg = tradeFrame:CreateTexture(nil, "BACKGROUND")
+    tradeBg:SetAllPoints(tradeFrame)
+    tradeBg:SetTexture(0, 0, 0)
+    tradeBg:SetAlpha(0.88)
+    local tradeTitle = tradeFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    tradeTitle:SetPoint("TOPLEFT", tradeFrame, "TOPLEFT", 10, -8)
+    tradeTitle:SetText("Companion deposit")
+    tradeInfoText = tradeFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tradeInfoText:SetPoint("TOPLEFT", tradeFrame, "TOPLEFT", 10, -28)
+    tradeInfoText:SetWidth(300)
+    tradeInfoText:SetJustifyH("LEFT")
+    tradeGoldBox = CreateFrame("EditBox", ADDON .. "TradeGold", tradeFrame, "InputBoxTemplate")
+    tradeGoldBox:SetWidth(80)
+    tradeGoldBox:SetHeight(20)
+    tradeGoldBox:SetPoint("BOTTOMLEFT", tradeFrame, "BOTTOMLEFT", 16, 36)
+    tradeGoldBox:SetAutoFocus(false)
+    tradeGoldBox:SetNumeric(true)
+    tradeGoldBox:SetMaxLetters(9)
+    local goldLabel = tradeFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    goldLabel:SetPoint("LEFT", tradeGoldBox, "RIGHT", 6, 0)
+    goldLabel:SetText("copper")
+    local acceptBtn = CreateFrame("Button", ADDON .. "TradeAccept", tradeFrame, "UIPanelButtonTemplate")
+    acceptBtn:SetWidth(72)
+    acceptBtn:SetHeight(20)
+    acceptBtn:SetPoint("BOTTOMRIGHT", tradeFrame, "BOTTOMRIGHT", -10, 10)
+    acceptBtn:SetText("Accept")
+    acceptBtn:SetScript("OnClick", function()
+        local copper = tonumber(tradeGoldBox:GetText()) or 0
+        send("GiveGold;" .. tostring(copper))
+        send("TradeAccept")
+    end)
+    local cancelBtn = CreateFrame("Button", ADDON .. "TradeCancel", tradeFrame, "UIPanelButtonTemplate")
+    cancelBtn:SetWidth(72)
+    cancelBtn:SetHeight(20)
+    cancelBtn:SetPoint("RIGHT", acceptBtn, "LEFT", -6, 0)
+    cancelBtn:SetText("Cancel")
+    cancelBtn:SetScript("OnClick", function()
+        send("TradeCancel")
+        hideTradeFrame()
+    end)
+    tradeFrame:Hide()
+
     -- Parent to UIParent (not bar) so State refresh / bar height changes cannot clip or drop it.
     -- Anchor under Summon so the mouse path from the button stays inside the menu hit area.
     rosterFrame = CreateFrame("Frame", ADDON .. "Roster", UIParent)
@@ -639,13 +731,76 @@ local function handleState(message)
     applyStockPetBar()
 end
 
+local function handleTradeUi(message)
+    local fields = splitState(message)
+    if fields[1] ~= "TradeUI" then
+        return
+    end
+    showTradeFrame(tonumber(fields[2]) or 0, tonumber(fields[3]) or 0)
+end
+
+local function handleTradeDone(message)
+    CompanionPartyBarDB.lastTradeDone = message
+    hideTradeFrame()
+end
+
 local function handleAddonMessage(message)
     if string.sub(message, 1, 6) == "State;" then
         handleState(message)
     elseif string.sub(message, 1, 7) == "Roster;" then
         handleRoster(message)
+    elseif string.sub(message, 1, 8) == "TradeUI;" then
+        handleTradeUi(message)
+    elseif string.sub(message, 1, 9) == "TradeDone;" then
+        handleTradeDone(message)
     else
         handleState(message)
+    end
+end
+
+-- Shift-click bag item → GiveItem (server bag 0 + inventory slot). Never opens TradeFrame.
+local function tryGiveFromContainer(bag, slot)
+    if not tradeFrame or not tradeFrame:IsShown() then
+        return false
+    end
+    if not IsShiftKeyDown or not IsShiftKeyDown() then
+        return false
+    end
+    if tradeNextSlot >= 6 then
+        return true
+    end
+    local invSlot
+    if ContainerIDToInventoryID and bag ~= 0 then
+        invSlot = ContainerIDToInventoryID(bag, slot)
+    elseif bag == 0 then
+        -- Backpack: client slot 1..n → server INVENTORY_SLOT_ITEM_START + (slot-1)
+        invSlot = (23 + slot - 1)
+    end
+    if not invSlot then
+        return false
+    end
+    send("GiveItem;0;" .. tostring(invSlot) .. ";" .. tostring(tradeNextSlot))
+    tradeNextSlot = tradeNextSlot + 1
+    return true
+end
+
+local hookedContainers = false
+local function hookContainerClicks()
+    if hookedContainers then
+        return
+    end
+    hookedContainers = true
+    if not ContainerFrameItemButton_OnModifiedClick then
+        return
+    end
+    local previous = ContainerFrameItemButton_OnModifiedClick
+    ContainerFrameItemButton_OnModifiedClick = function(button, ...)
+        local bag = button:GetParent():GetID()
+        local slot = button:GetID()
+        if tryGiveFromContainer(bag, slot) then
+            return
+        end
+        return previous(button, ...)
     end
 end
 
@@ -709,6 +864,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         return
     end
     ensureBar()
+    hookContainerClicks()
     requestState()
 end)
 

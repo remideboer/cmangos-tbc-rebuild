@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Group;
@@ -666,13 +667,13 @@ public final class SocialHandler {
     }
 
     /**
-     * Open trade with the owner's summoned companion snapshot (BEGIN sourceGuid → OPEN).
-     * @return null on success, else a short status for `.companion trade`
+     * Open an addon deposit session with the companion CharacterStore snapshot.
+     * No stock TradeFrame opcodes — offline alt GUID is not in the client ObjectMgr.
+     * @return null on success, else a short status for {@code .companion trade}
      */
     public static String openCompanionTrade(WorldSession s, World world) {
         Player p = s == null ? null : s.player();
         if (p == null || p.companion == null || p.companion.worldBody() == null) {
-            tradeStatus(s, TRADE_NO_TARGET, 0, 0);
             return "You have no companion.";
         }
         if (!startTrade(s, world, p.companion.worldBody().guid)) {
@@ -727,12 +728,48 @@ public final class SocialHandler {
         t.trade.partner = p;
         t.trade.companionTrade = companionTrade;
         if (companionTrade) {
-            // OPEN + partner EXTENDED only. BEGIN(sourceGuid) crashes 8606: alt is not in
-            // client ObjectMgr (PetFrame null +0x30). Live P2P still uses BEGIN below.
-            tradeStatus(s, TRADE_OPEN, 0, 0);
-            sendUpdateTrade(s, t.trade, true);
+            // TradeData only — stock BEGIN/OPEN crash or cancel TradeFrame (no live player).
+            CompanionPartyAddon.pushTradeUi(s, t);
         } else {
             tradeStatus(t.session, TRADE_BEGIN, p.guid, 0);
+        }
+        return true;
+    }
+
+    /** Owner → companion give slot (addon deposit; no stock EXTENDED). */
+    public static boolean setOwnerTradeItem(WorldSession s, int bag, int slot, int tradeSlot) {
+        Player p = s == null ? null : s.player();
+        if (p == null || p.trade == null || !p.trade.companionTrade
+                || tradeSlot < 0 || tradeSlot >= TRADE_SLOTS) {
+            return false;
+        }
+        Item it = p.itemAt(bag, slot);
+        if (it == null) {
+            return false;
+        }
+        p.trade.slots[tradeSlot] = it;
+        p.trade.accepted = false;
+        if (p.trade.partner != null && p.trade.partner.trade != null) {
+            p.trade.partner.trade.accepted = false;
+        }
+        return true;
+    }
+
+    public static boolean setOwnerTradeGold(WorldSession s, int copper) {
+        Player p = s == null ? null : s.player();
+        if (p == null || p.trade == null || !p.trade.companionTrade) {
+            return false;
+        }
+        if (copper < 0) {
+            copper = 0;
+        }
+        if (copper > p.money) {
+            copper = p.money;
+        }
+        p.trade.gold = copper;
+        p.trade.accepted = false;
+        if (p.trade.partner != null && p.trade.partner.trade != null) {
+            p.trade.partner.trade.accepted = false;
         }
         return true;
     }
@@ -799,7 +836,7 @@ public final class SocialHandler {
 
     /**
      * Place an item from the companion snapshot bags into the companion trade side
-     * (owner still receives SMSG_TRADE_STATUS_EXTENDED).
+     * (addon deposit — no stock TradeFrame EXTENDED).
      */
     public static boolean setCompanionTradeItem(WorldSession ownerSession, int bag, int slot, int tradeSlot) {
         Player owner = ownerSession == null ? null : ownerSession.player();
@@ -817,7 +854,6 @@ public final class SocialHandler {
         snap.trade.slots[tradeSlot] = it;
         snap.trade.accepted = false;
         owner.trade.accepted = false;
-        sendUpdateTrade(ownerSession, snap.trade, true);
         return true;
     }
 
@@ -836,7 +872,6 @@ public final class SocialHandler {
         snap.trade.gold = copper;
         snap.trade.accepted = false;
         owner.trade.accepted = false;
-        sendUpdateTrade(ownerSession, snap.trade, true);
         return true;
     }
 
@@ -852,7 +887,6 @@ public final class SocialHandler {
         snap.trade.slots[tradeSlot] = null;
         snap.trade.accepted = false;
         owner.trade.accepted = false;
-        sendUpdateTrade(ownerSession, snap.trade, true);
         return true;
     }
 
@@ -878,17 +912,32 @@ public final class SocialHandler {
             distanceTo = p.companion.worldBody();
         }
         if (p.distance2d(distanceTo) > TRADE_DISTANCE) {
-            tradeStatus(s, TRADE_TOO_FAR, 0, 0);
-            tradeStatus(o.session, TRADE_TOO_FAR, 0, 0);
+            if (p.trade.companionTrade) {
+                CompanionPartyAddon.pushTradeDone(s, false);
+            } else {
+                tradeStatus(s, TRADE_TOO_FAR, 0, 0);
+                tradeStatus(o.session, TRADE_TOO_FAR, 0, 0);
+            }
+            clearTrade(p);
+            clearTrade(o);
+            return;
+        }
+        if (p.trade.companionTrade) {
+            java.util.ArrayList<Item> leftOwner = new java.util.ArrayList<>();
+            java.util.ArrayList<Integer> leftSlots = new java.util.ArrayList<>();
+            java.util.ArrayList<Item> gainedOwner = new java.util.ArrayList<>();
+            swapTradedCompanion(p, o, leftOwner, leftSlots, gainedOwner);
+            if (world != null && world.characters != null) {
+                world.characters.save(o);
+            }
+            syncOwnerAfterCompanionTrade(s, p, leftOwner, leftSlots, gainedOwner);
+            CompanionPartyAddon.pushTradeDone(s, true);
             clearTrade(p);
             clearTrade(o);
             return;
         }
         if (!swapTraded(p, o)) {
             return;
-        }
-        if (p.trade != null && p.trade.companionTrade && world != null && world.characters != null) {
-            world.characters.save(o);
         }
         tradeStatus(s, TRADE_COMPLETE, 0, 0);
         tradeStatus(o.session, TRADE_COMPLETE, 0, 0);
@@ -902,9 +951,16 @@ public final class SocialHandler {
             return;
         }
         Player o = p.trade.partner;
-        tradeStatus(s, TRADE_CANCELED, 0, 0);
+        boolean companion = p.trade.companionTrade;
+        if (companion) {
+            CompanionPartyAddon.pushTradeDone(s, false);
+        } else {
+            tradeStatus(s, TRADE_CANCELED, 0, 0);
+        }
         if (o != null) {
-            tradeStatus(o.session, TRADE_CANCELED, 0, 0);
+            if (!companion) {
+                tradeStatus(o.session, TRADE_CANCELED, 0, 0);
+            }
             clearTrade(o);
         }
         clearTrade(p);
@@ -1315,6 +1371,84 @@ public final class SocialHandler {
             sendCoinage(b);
         }
         return true;
+    }
+
+    /**
+     * Companion deposit: gold always moves (clamped); items in slot order until the
+     * recipient's backpack is full — leftovers stay on the giver (TP-COMP-017).
+     */
+    private static void swapTradedCompanion(Player owner, Player snap,
+                                            java.util.List<Item> leftOwner,
+                                            java.util.List<Integer> leftSlots,
+                                            java.util.List<Item> gainedOwner) {
+        int goldOwner = Math.min(Math.max(0, owner.trade.gold), owner.money);
+        int goldSnap = Math.min(Math.max(0, snap.trade.gold), snap.money);
+        owner.setMoney(owner.money - goldOwner + goldSnap);
+        snap.setMoney(snap.money - goldSnap + goldOwner);
+        owner.trade.gold = 0;
+        snap.trade.gold = 0;
+
+        for (int i = 0; i < TRADE_TRADED; i++) {
+            Item it = owner.trade.slots[i];
+            if (it == null) {
+                continue;
+            }
+            if (countFree(snap) <= 0) {
+                break;
+            }
+            leftSlots.add(it.slot);
+            owner.items.remove(Guid.low(it.guid));
+            owner.trade.slots[i] = null;
+            leftOwner.add(it);
+            give(snap, it);
+        }
+        for (int i = 0; i < TRADE_TRADED; i++) {
+            Item it = snap.trade.slots[i];
+            if (it == null) {
+                continue;
+            }
+            if (countFree(owner) <= 0) {
+                break;
+            }
+            snap.items.remove(Guid.low(it.guid));
+            snap.trade.slots[i] = null;
+            give(owner, it);
+            gainedOwner.add(it);
+        }
+    }
+
+    private static void syncOwnerAfterCompanionTrade(WorldSession s, Player p,
+                                                     java.util.List<Item> removed,
+                                                     java.util.List<Integer> removedSlots,
+                                                     java.util.List<Item> added) {
+        if (s == null || p == null) {
+            return;
+        }
+        for (int i = 0; i < removed.size(); i++) {
+            Item it = removed.get(i);
+            int invSlot = removedSlots.get(i);
+            int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + invSlot * 2;
+            p.setGuid(field, 0);
+            WowBuffer destroy = new WowBuffer(8);
+            destroy.putU64(it.guid);
+            s.send(Opcodes.SMSG_DESTROY_OBJECT, destroy.array());
+            var clear = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
+            s.send(clear.opcode(), clear.payload());
+        }
+        for (Item it : added) {
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid));
+            s.send(pkt.opcode(), pkt.payload());
+            int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
+            p.setGuid(field, it.guid);
+            var slot = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
+            s.send(slot.opcode(), slot.payload());
+        }
+        sendCoinage(p);
+    }
+
+    /** Backpack free slots for companion TradeUI. */
+    public static int freeBagSlots(Player p) {
+        return countFree(p);
     }
 
     private static int countFree(Player p) {

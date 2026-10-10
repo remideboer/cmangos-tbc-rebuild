@@ -42,6 +42,15 @@ public final class CompanionPartyAddon {
             dismiss(session, world);
         } else if ("Trade".equals(body)) {
             tradeOpen(session, world);
+        } else if (body.startsWith("GiveItem;")) {
+            giveItem(session, body);
+        } else if (body.startsWith("GiveGold;")) {
+            giveGold(session, body);
+        } else if ("TradeAccept".equals(body)) {
+            tradeAccept(session, world);
+        } else if ("TradeCancel".equals(body)) {
+            // Allowed without enable so .companion trade sessions can cancel from the UI.
+            SocialHandler.cancelTrade(session);
         } else if (body.startsWith("TradeOffer;")) {
             tradeOffer(session, body);
         } else if (body.startsWith("TradeGold;")) {
@@ -93,6 +102,53 @@ public final class CompanionPartyAddon {
             return;
         }
         SocialHandler.openCompanionTrade(session, world);
+    }
+
+    /** Outbound: {@code TradeUI;<companionMoney>;<freeBagSlots>}. */
+    public static void pushTradeUi(WorldSession session, Player snap) {
+        if (session == null || snap == null) {
+            return;
+        }
+        send(session, "TradeUI;" + snap.money + ";" + SocialHandler.freeBagSlots(snap));
+    }
+
+    /** Outbound: {@code TradeDone;1} success or {@code TradeDone;0} cancel/fail. */
+    public static void pushTradeDone(WorldSession session, boolean ok) {
+        if (session == null) {
+            return;
+        }
+        send(session, "TradeDone;" + (ok ? "1" : "0"));
+    }
+
+    private static void giveItem(WorldSession session, String body) {
+        String[] fields = body.split(";", -1);
+        if (fields.length != 4) {
+            return;
+        }
+        try {
+            int bag = Integer.parseInt(fields[1]);
+            int slot = Integer.parseInt(fields[2]);
+            int tradeSlot = Integer.parseInt(fields[3]);
+            SocialHandler.setOwnerTradeItem(session, bag, slot, tradeSlot);
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
+    }
+
+    private static void giveGold(WorldSession session, String body) {
+        String[] fields = body.split(";", -1);
+        if (fields.length != 2) {
+            return;
+        }
+        try {
+            SocialHandler.setOwnerTradeGold(session, Integer.parseInt(fields[1]));
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
+    }
+
+    private static void tradeAccept(WorldSession session, World world) {
+        SocialHandler.acceptTrade(session, world, new WowBuffer(0));
     }
 
     private static void tradeOffer(WorldSession session, String body) {

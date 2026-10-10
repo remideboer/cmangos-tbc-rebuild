@@ -19,12 +19,13 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * TP-COMP-010 / TP-COMP-011 / TP-COMP-015 — companion ↔ owner stock trade opcodes.
+ * TP-COMP-010 / TP-COMP-011 / TP-COMP-015 / TP-COMP-017 — companion deposit via addon + CharacterStore.
  */
 class CompanionTradeTest {
     private static final World.Account ACC =
@@ -43,7 +44,7 @@ class CompanionTradeTest {
     }
 
     @Test
-    void tpComp010CompanionTradeWhenOwnerOffersItemAndGoldShouldCompleteAndPersist() {
+    void tpComp010CompanionTradeWhenOwnerGivesItemAndGoldShouldCompleteAndPersist() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
@@ -55,23 +56,25 @@ class CompanionTradeTest {
 
         Item gift = bagItem(world, owner, Player.INVENTORY_SLOT_ITEM_START);
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        sendAddon(sink, world, "enable");
+        sink.last.clear();
+        sink.ops.clear();
+        sink.payloads.clear();
+        sink.tradeStatuses.clear();
         assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
 
-        byte[] open = sink.last.get(Opcodes.SMSG_TRADE_STATUS);
-        assertNotNull(open);
-        assertEquals(SocialHandler.TRADE_OPEN, u32le(open, 0));
-        assertTrue(owner.trade.companionTrade);
+        assertCompanionDepositOpened(sink, owner);
         assertEquals(owner.companion.snapshot(), owner.trade.partner);
 
-        sink.last.clear();
-        setTradeItem(sink, world, 0, 0, Player.INVENTORY_SLOT_ITEM_START);
-        setTradeGold(sink, world, 100);
-        acceptTrade(sink, world);
+        sendAddon(sink, world, "GiveItem;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
+        sendAddon(sink, world, "GiveGold;100");
+        sendAddon(sink, world, "TradeAccept");
 
-        assertEquals(SocialHandler.TRADE_COMPLETE, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertEquals("TradeDone;1", lastAddonBody(sink, "TradeDone;"));
         assertNull(owner.trade);
         assertNull(owner.itemAt(0, Player.INVENTORY_SLOT_ITEM_START));
         assertEquals(900, owner.money);
+        assertTrue(sink.ops.contains(Opcodes.SMSG_DESTROY_OBJECT));
 
         Player snap = owner.companion.snapshot();
         assertNull(snap.trade);
@@ -86,7 +89,7 @@ class CompanionTradeTest {
     }
 
     @Test
-    void tpComp010InitiateTradeWhenBodyGuidShouldOpenWindow() {
+    void tpComp010InitiateTradeWhenBodyGuidShouldOpenDepositSession() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
@@ -96,15 +99,16 @@ class CompanionTradeTest {
         WowBuffer init = new WowBuffer(8);
         init.putU64(owner.companion.worldBody().guid);
         sink.last.clear();
+        sink.ops.clear();
+        sink.payloads.clear();
         sink.tradeStatuses.clear();
         sink.session.handle(world, Opcodes.CMSG_INITIATE_TRADE, init.array());
 
-        assertCompanionTradeOpened(sink);
-        assertTrue(owner.trade.companionTrade);
+        assertCompanionDepositOpened(sink, owner);
     }
 
     @Test
-    void tpComp015OpenTradeWhenCompanionShouldOpenWithoutBeginGhostGuid() {
+    void tpComp015OpenTradeWhenCompanionShouldUseAddonTradeUiWithoutStockOpcodes() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
@@ -113,18 +117,18 @@ class CompanionTradeTest {
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
 
         sink.last.clear();
+        sink.ops.clear();
+        sink.payloads.clear();
         sink.tradeStatuses.clear();
         assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
 
-        assertCompanionTradeOpened(sink);
-        assertTrue(owner.trade.companionTrade);
-        assertNotNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
-        assertEquals(1, sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED)[0] & 0xFF);
+        assertCompanionDepositOpened(sink, owner);
+        assertNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
 
-        sink.last.clear();
-        acceptTrade(sink, world);
-        assertEquals(SocialHandler.TRADE_COMPLETE, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        sendAddon(sink, world, "TradeAccept");
+        assertEquals("TradeDone;1", lastAddonBody(sink, "TradeDone;"));
         assertNull(owner.trade);
+        assertFalse(sink.tradeStatuses.stream().anyMatch(b -> u32le(b, 0) == SocialHandler.TRADE_COMPLETE));
     }
 
     @Test
@@ -145,24 +149,19 @@ class CompanionTradeTest {
 
         sendAddon(sink, world, "enable");
         sink.last.clear();
+        sink.ops.clear();
+        sink.payloads.clear();
         sink.tradeStatuses.clear();
         sendAddon(sink, world, "Trade");
-        assertCompanionTradeOpened(sink);
+        assertCompanionDepositOpened(sink, owner);
 
-        sink.last.clear();
         sendAddon(sink, world, "TradeOffer;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
         sendAddon(sink, world, "TradeGold;250");
+        assertNotNull(snap.trade.slots[0]);
+        assertEquals(250, snap.trade.gold);
+        assertNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
 
-        byte[] ext = sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED);
-        assertNotNull(ext);
-        assertEquals(1, ext[0] & 0xFF);
-        assertEquals(250, u32le(ext, 13));
-        assertEquals(0, ext[21] & 0xFF);
-        assertEquals(ITEM_ENTRY, u32le(ext, 22));
-        assertEquals(ITEM_DISPLAY, u32le(ext, 26));
-        assertEquals(1, u32le(ext, 30));
-
-        acceptTrade(sink, world);
+        sendAddon(sink, world, "TradeAccept");
 
         assertNull(owner.trade);
         assertNull(snap.itemAt(0, Player.INVENTORY_SLOT_ITEM_START));
@@ -173,6 +172,49 @@ class CompanionTradeTest {
         Player stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         assertEquals(250, stored.money);
         assertNull(stored.items.get(Guid.low(loot.guid)));
+    }
+
+    @Test
+    void tpComp017GiveWhenCompanionBagsFullShouldTransferUntilFullAndKeepRest() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.setMoney(500);
+
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        alt.setMoney(0);
+        // Leave exactly one free backpack slot on the companion.
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END - 1; slot++) {
+            bagItem(world, alt, slot);
+        }
+        world.characters.save(alt);
+
+        Item first = bagItem(world, owner, Player.INVENTORY_SLOT_ITEM_START);
+        Item second = bagItem(world, owner, Player.INVENTORY_SLOT_ITEM_START + 1);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        assertEquals(1, SocialHandler.freeBagSlots(owner.companion.snapshot()));
+
+        sendAddon(sink, world, "enable");
+        sendAddon(sink, world, "Trade");
+        sendAddon(sink, world, "GiveItem;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
+        sendAddon(sink, world, "GiveItem;0;" + (Player.INVENTORY_SLOT_ITEM_START + 1) + ";1");
+        sendAddon(sink, world, "GiveGold;200");
+        sendAddon(sink, world, "TradeAccept");
+
+        assertEquals("TradeDone;1", lastAddonBody(sink, "TradeDone;"));
+        Player snap = owner.companion.snapshot();
+        assertNotNull(snap.items.get(Guid.low(first.guid)));
+        assertNull(snap.items.get(Guid.low(second.guid)));
+        assertNotNull(owner.itemAt(0, Player.INVENTORY_SLOT_ITEM_START + 1));
+        assertEquals(Guid.low(second.guid), Guid.low(owner.itemAt(0, Player.INVENTORY_SLOT_ITEM_START + 1).guid));
+        assertEquals(300, owner.money);
+        assertEquals(200, snap.money);
+        assertEquals(0, SocialHandler.freeBagSlots(snap));
+
+        Player stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
+        assertNotNull(stored.items.get(Guid.low(first.guid)));
+        assertNull(stored.items.get(Guid.low(second.guid)));
+        assertEquals(200, stored.money);
     }
 
     @Test
@@ -210,12 +252,15 @@ class CompanionTradeTest {
         world.companions.openTrade(world, owner);
         Player snap = owner.companion.snapshot();
 
-        sink.last.clear();
-        sink.session.handle(world, Opcodes.CMSG_CANCEL_TRADE, new byte[0]);
+        sink.ops.clear();
+        sink.payloads.clear();
+        sendAddon(sink, world, "enable");
+        sendAddon(sink, world, "TradeCancel");
 
-        assertEquals(SocialHandler.TRADE_CANCELED, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertEquals("TradeDone;0", lastAddonBody(sink, "TradeDone;"));
         assertNull(owner.trade);
         assertNull(snap.trade);
+        assertTrue(sink.tradeStatuses.isEmpty());
     }
 
     @Test
@@ -228,10 +273,11 @@ class CompanionTradeTest {
         world.companions.openTrade(world, owner);
         assertNotNull(owner.trade);
 
-        sink.last.clear();
+        sink.ops.clear();
+        sink.payloads.clear();
         assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, owner));
 
-        assertEquals(SocialHandler.TRADE_CANCELED, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertEquals("TradeDone;0", lastAddonBody(sink, "TradeDone;"));
         assertNull(owner.trade);
         assertNull(owner.companion);
     }
@@ -250,12 +296,24 @@ class CompanionTradeTest {
         sendAddon(sink, world, "TradeOffer;0;" + Player.INVENTORY_SLOT_ITEM_START + ";0");
         assertNotNull(owner.companion.snapshot().trade.slots[0]);
 
-        sink.last.clear();
         sendAddon(sink, world, "TradeClear;0");
         assertNull(owner.companion.snapshot().trade.slots[0]);
-        byte[] ext = sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED);
-        assertNotNull(ext);
-        assertEquals(0, u32le(ext, 22));
+        assertNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
+    }
+
+    /** TP-COMP-015: deposit session — TradeData + TradeUI, no stock TRADE_STATUS. */
+    private static void assertCompanionDepositOpened(Sink sink, Player owner) {
+        assertNotNull(owner.trade);
+        assertTrue(owner.trade.companionTrade);
+        assertTrue(sink.tradeStatuses.isEmpty(), "companion deposit must not drive stock TradeFrame");
+        assertNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS));
+        String ui = lastAddonBody(sink, "TradeUI;");
+        assertNotNull(ui, "expected TradeUI addon whisper");
+        assertTrue(ui.startsWith("TradeUI;"));
+        String[] parts = ui.split(";", -1);
+        assertEquals(3, parts.length);
+        assertEquals(String.valueOf(owner.companion.snapshot().money), parts[1]);
+        assertEquals(String.valueOf(SocialHandler.freeBagSlots(owner.companion.snapshot())), parts[2]);
     }
 
     private static Item bagItem(World world, Player p, int slot) {
@@ -269,40 +327,6 @@ class CompanionTradeTest {
         return it;
     }
 
-    private static void setTradeItem(Sink sink, World world, int tradeSlot, int bag, int slot) {
-        WowBuffer packet = new WowBuffer(3);
-        packet.putU8(tradeSlot);
-        packet.putU8(bag);
-        packet.putU8(slot);
-        sink.session.handle(world, Opcodes.CMSG_SET_TRADE_ITEM, packet.array());
-    }
-
-    private static void setTradeGold(Sink sink, World world, int copper) {
-        WowBuffer packet = new WowBuffer(4);
-        packet.putU32(copper);
-        sink.session.handle(world, Opcodes.CMSG_SET_TRADE_GOLD, packet.array());
-    }
-
-    private static void acceptTrade(Sink sink, World world) {
-        WowBuffer packet = new WowBuffer(4);
-        packet.putU32(1);
-        sink.session.handle(world, Opcodes.CMSG_ACCEPT_TRADE, packet.array());
-    }
-
-    /** TP-COMP-015: OPEN only — no BEGIN with offline sourceGuid (client PetFrame crash). */
-    private static void assertCompanionTradeOpened(Sink sink) {
-        assertTrue(sink.tradeStatuses.size() >= 1, "expected TRADE_OPEN");
-        for (byte[] status : sink.tradeStatuses) {
-            assertTrue(u32le(status, 0) != SocialHandler.TRADE_BEGIN,
-                    "companion open must not send BEGIN with ghost player GUID");
-        }
-        byte[] open = sink.tradeStatuses.get(0);
-        assertEquals(SocialHandler.TRADE_OPEN, u32le(open, 0));
-        assertEquals(SocialHandler.TRADE_OPEN, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
-        assertNotNull(sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED));
-        assertEquals(1, sink.last.get(Opcodes.SMSG_TRADE_STATUS_EXTENDED)[0] & 0xFF);
-    }
-
     private static void sendAddon(Sink sink, World world, String body) {
         WowBuffer packet = new WowBuffer(96);
         packet.putU32(0x07);
@@ -310,6 +334,27 @@ class CompanionTradeTest {
         packet.putCString(sink.session.player().name);
         packet.putCString(CompanionPartyAddon.PREFIX + "\t" + body);
         sink.session.handle(world, Opcodes.CMSG_MESSAGECHAT, packet.array());
+    }
+
+    private static String lastAddonBody(Sink sink, String bodyPrefix) {
+        String needle = CompanionPartyAddon.PREFIX + "\t" + bodyPrefix;
+        for (int i = sink.ops.size() - 1; i >= 0; i--) {
+            if (sink.ops.get(i) != Opcodes.SMSG_MESSAGECHAT) {
+                continue;
+            }
+            WowBuffer packet = new WowBuffer(sink.payloads.get(i));
+            packet.getU8();
+            packet.getU32();
+            packet.getU64();
+            packet.getU32();
+            packet.getU64();
+            packet.getU32();
+            String msg = packet.getCString();
+            if (msg.startsWith(needle)) {
+                return msg.substring(CompanionPartyAddon.PREFIX.length() + 1);
+            }
+        }
+        return null;
     }
 
     private static Sink login(World world, String name) {
@@ -322,6 +367,8 @@ class CompanionTradeTest {
         s.handle(world, Opcodes.CMSG_PLAYER_LOGIN, g.array());
         sink.ops.clear();
         sink.last.clear();
+        sink.payloads.clear();
+        sink.tradeStatuses.clear();
         sink.session = s;
         return sink;
     }
@@ -332,6 +379,7 @@ class CompanionTradeTest {
 
     private static final class Sink implements PacketSink {
         final List<Integer> ops = new ArrayList<>();
+        final List<byte[]> payloads = new ArrayList<>();
         final Map<Integer, byte[]> last = new HashMap<>();
         final List<byte[]> tradeStatuses = new ArrayList<>();
         WorldSession session;
@@ -339,6 +387,7 @@ class CompanionTradeTest {
         @Override
         public void send(int opcode, byte[] payload) {
             ops.add(opcode);
+            payloads.add(payload);
             last.put(opcode, payload);
             if (opcode == Opcodes.SMSG_TRADE_STATUS) {
                 tradeStatuses.add(payload);

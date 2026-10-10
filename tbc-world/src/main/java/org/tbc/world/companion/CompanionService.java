@@ -89,7 +89,7 @@ public final class CompanionService {
         return ERR_USAGE;
     }
 
-    /** Open stock trade window with the companion snapshot (TP-COMP-010). */
+    /** Open addon deposit session with the companion snapshot (TP-COMP-010). */
     public String openTrade(World world, Player owner) {
         if (!CompanionConfig.get().enabled()) {
             return ERR_DISABLED;
