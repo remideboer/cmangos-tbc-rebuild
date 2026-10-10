@@ -127,6 +127,8 @@ public class Unit extends Entity {
     private int rangedAttackPowerAttackerBonus;
     /** SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS — GetTotalAuraMultiplier when mounted. */
     private final java.util.ArrayList<Integer> mountedSpeedAlwaysMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK — GetMaxPositiveAuraModifier non_stack when mounted. */
+    private int mountedSpeedNotStackPct;
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
     private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
@@ -2022,6 +2024,16 @@ public class Unit extends Entity {
         return mult;
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK apply/unapply. */
+    public void setMountedSpeedNotStackPct(int pct) {
+        mountedSpeedNotStackPct = pct;
+        updateRunSpeed();
+    }
+
+    public int mountedSpeedNotStackPct() {
+        return mountedSpeedNotStackPct;
+    }
+
     public void setIncreaseSwimSpeedPct(int pct) {
         increaseSwimSpeedPct = pct;
         updateSwimSpeed();
@@ -2125,12 +2137,19 @@ public class Unit extends Entity {
     }
 
     private void updateRunSpeed() {
-        // Unit::UpdateSpeed MOVE_RUN: mounted uses MOUNTED_SPEED + MOUNTED_SPEED_ALWAYS;
+        // Unit::UpdateSpeed MOVE_RUN: mounted uses main MOUNTED_SPEED + max(ALWAYS, NOT_STACK);
         // else INCREASE_SPEED; then slow.
-        int mainPct = isMounted() ? increaseMountedSpeedPct : increaseSpeedPct;
-        float rate = mainPct != 0 ? (100.0f + mainPct) / 100.0f : 1.0f;
+        float rate;
         if (isMounted()) {
-            rate *= mountedSpeedAlwaysMultiplier();
+            float stackBonus = mountedSpeedAlwaysMultiplier();
+            float nonStackBonus = mountedSpeedNotStackPct != 0
+                    ? (100.0f + mountedSpeedNotStackPct) / 100.0f : 1.0f;
+            float bonus = nonStackBonus > stackBonus ? nonStackBonus : stackBonus;
+            rate = increaseMountedSpeedPct != 0
+                    ? bonus * (100.0f + increaseMountedSpeedPct) / 100.0f : bonus;
+        } else {
+            int mainPct = increaseSpeedPct;
+            rate = mainPct != 0 ? (100.0f + mainPct) / 100.0f : 1.0f;
         }
         if (decreaseSpeedPct != 0) {
             rate *= (100.0f + decreaseSpeedPct) / 100.0f;

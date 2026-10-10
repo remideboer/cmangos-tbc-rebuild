@@ -169,6 +169,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS = 127;
     /** HandleAuraModIncreaseMountedSpeed — GetTotalAuraMultiplier stack_bonus when mounted. */
     public static final int SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS = 130;
+    /** HandleAuraModIncreaseMountedSpeed — UpdateSpeed non_stack_bonus when mounted. */
+    public static final int SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK = 172;
     /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone (RANGED). */
     public static final int SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS = 131;
     /** HandleAuraModRegenInterrupt → Player::UpdateManaRegen interrupt field. */
@@ -295,6 +297,7 @@ public final class AuraEngine {
             SPELL_AURA_FORCE_REACTION,
             SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
             SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
+            SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
             SPELL_AURA_MOD_HEALING_DONE, SPELL_AURA_MOD_HEALING_DONE_PERCENT,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
@@ -557,6 +560,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS) {
             modMountedSpeedAlways(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK) {
+            modMountedSpeedNotStack(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_SWIM_SPEED) {
             modIncreaseSwimSpeed(target, sp, true);
@@ -1200,6 +1206,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS) {
             modMountedSpeedAlways(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK) {
+            modMountedSpeedNotStack(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_SWIM_SPEED) {
             modIncreaseSwimSpeed(target, sp, false);
@@ -2590,6 +2599,18 @@ public final class AuraEngine {
             return;
         }
         target.applyMountedSpeedAlwaysMod(amount, apply);
+    }
+
+    /** Aura 172 — non_stack_bonus GetMaxPositiveAuraModifier when mounted (UpdateSpeed MOVE_RUN). */
+    private static void modMountedSpeedNotStack(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.setMountedSpeedNotStackPct(apply ? amount : 0);
     }
 
     /**
