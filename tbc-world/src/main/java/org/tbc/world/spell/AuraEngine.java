@@ -271,6 +271,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE = 184;
     /** HandleNoImmediateEffect — CalculateEffectiveMissChance ranged GetTotalAuraModifier. */
     public static final int SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE = 185;
+    /** HandleNoImmediateEffect — MagicSpellHitResult GetTotalAuraModifierByMiscMask. */
+    public static final int SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE = 186;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -352,6 +354,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS,
             SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT, SPELL_AURA_MOD_CRITICAL_THREAT,
             SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE, SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE,
+            SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -420,6 +423,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE) {
             modAttackerRangedHitChance(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE) {
+            modAttackerSpellHitChance(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -881,6 +887,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE) {
             modAttackerRangedHitChance(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE) {
+            modAttackerSpellHitChance(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2376,6 +2385,19 @@ public final class AuraEngine {
             return;
         }
         target.applyAttackerRangedHitChanceMod(amount, apply);
+    }
+
+    /** Aura 186 — HandleNoImmediateEffect → MagicSpellHitResult by school mask. */
+    private static void modAttackerSpellHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount == 0 || schoolMask == 0) {
+            return;
+        }
+        target.applyAttackerSpellHitChanceMod(schoolMask, amount, apply);
     }
 
     /**

@@ -153,6 +153,8 @@ public class Unit extends Entity {
     private int attackerMeleeHitChanceBonus;
     /** SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE — GetTotalAuraModifier on victim. */
     private int attackerRangedHitChanceBonus;
+    /** SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE — [schoolMask, amount] on victim. */
+    private final java.util.ArrayList<int[]> attackerSpellHitChanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -976,6 +978,38 @@ public class Unit extends Entity {
 
     public int attackerRangedHitChanceBonus() {
         return attackerRangedHitChanceBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE apply/unapply. */
+    public void applyAttackerSpellHitChanceMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            attackerSpellHitChanceMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < attackerSpellHitChanceMods.size(); i++) {
+            int[] m = attackerSpellHitChanceMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                attackerSpellHitChanceMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, mask). */
+    public int attackerSpellHitChanceBonus(int schoolMask) {
+        if (schoolMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : attackerSpellHitChanceMods) {
+            if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
