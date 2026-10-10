@@ -267,6 +267,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT = 182;
     /** HandleNoImmediateEffect — ThreatCalcHelper GetTotalAuraMultiplierByMiscMask. */
     public static final int SPELL_AURA_MOD_CRITICAL_THREAT = 183;
+    /** HandleNoImmediateEffect — CalculateEffectiveMissChance GetTotalAuraModifier. */
+    public static final int SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE = 184;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -347,6 +349,7 @@ public final class AuraEngine {
             SPELL_AURA_SPIRIT_OF_REDEMPTION, SPELL_AURA_AOE_CHARM, SPELL_AURA_MOD_DEBUFF_RESISTANCE,
             SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS,
             SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT, SPELL_AURA_MOD_CRITICAL_THREAT,
+            SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -409,6 +412,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CRITICAL_THREAT) {
             modCriticalThreat(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE) {
+            modAttackerMeleeHitChance(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -864,6 +870,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CRITICAL_THREAT) {
             modCriticalThreat(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE) {
+            modAttackerMeleeHitChance(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2335,6 +2344,18 @@ public final class AuraEngine {
             return;
         }
         target.applyCriticalThreatMod(schoolMask, amount, apply);
+    }
+
+    /** Aura 184 — HandleNoImmediateEffect → CalculateEffectiveMissChance melee. */
+    private static void modAttackerMeleeHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyAttackerMeleeHitChanceMod(amount, apply);
     }
 
     /**
