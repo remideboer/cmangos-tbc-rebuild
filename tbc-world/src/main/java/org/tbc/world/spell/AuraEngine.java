@@ -237,6 +237,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_AOE_AVOIDANCE = 160;
     /** HandleNoImmediateEffect — RegenerateHealth flat while in combat. */
     public static final int SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT = 161;
+    /** HandleAuraPowerBurn — PeriodicTick burns matching power. */
+    public static final int SPELL_AURA_POWER_BURN_MANA = 162;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -309,7 +311,7 @@ public final class AuraEngine {
             SPELL_AURA_SPLIT_DAMAGE_FLAT, SPELL_AURA_MOD_STEALTH_LEVEL,
             SPELL_AURA_MOD_WATER_BREATHING, SPELL_AURA_MOD_REPUTATION_GAIN,
             SPELL_AURA_NO_PVP_CREDIT, SPELL_AURA_MOD_AOE_AVOIDANCE,
-            SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT,
+            SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT, SPELL_AURA_POWER_BURN_MANA,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -448,6 +450,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) {
             modHealthRegenInCombat(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_POWER_BURN_MANA) {
+            modPowerBurnMana(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, true);
@@ -1074,6 +1079,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) {
             modHealthRegenInCombat(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_POWER_BURN_MANA) {
+            modPowerBurnMana(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, false);
@@ -3063,6 +3071,18 @@ public final class AuraEngine {
             return;
         }
         target.applyHealthRegenInCombatMod(amount, apply);
+    }
+
+    /** Aura 162 — HandleAuraPowerBurn register for PeriodicTick. */
+    private static void modPowerBurnMana(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        target.applyPowerBurnMana(amount, sp.misc(), apply);
     }
 
     /**
