@@ -1584,6 +1584,28 @@ public final class Player extends Unit {
     public static final int PLAYER_FIELD_BYTE2_INVISIBILITY_GLOW = 0x40;
 
     /**
+     * CMaNGOS HandleDetectAmore → ApplyModByteFlag(PLAYER_FIELD_BYTES2, 1,
+     * convertEnumToFlag(misc)) where convertEnumToFlag = 1 << (misc - 1).
+     */
+    public void applyDetectAmoreByte(int misc, boolean apply) {
+        if (misc <= 0) {
+            return;
+        }
+        int flag = 1 << (misc - 1);
+        int mask = flag << 8;
+        int bytes = getInt(UpdateFields.PLAYER_FIELD_BYTES2);
+        setInt(UpdateFields.PLAYER_FIELD_BYTES2, apply ? bytes | mask : bytes & ~mask);
+    }
+
+    public boolean hasDetectAmoreByte(int misc) {
+        if (misc <= 0) {
+            return false;
+        }
+        int flag = 1 << (misc - 1);
+        return (getInt(UpdateFields.PLAYER_FIELD_BYTES2) & (flag << 8)) != 0;
+    }
+
+    /**
      * CMaNGOS Player::m_environmentBreathingMultiplier — 0 = infinite breath (WATER_BREATHING),
      * 1 = normal; MOD_WATER_BREATHING scales later.
      */

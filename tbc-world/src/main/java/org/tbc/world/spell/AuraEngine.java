@@ -245,6 +245,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DAMAGE_DONE_VERSUS = 168;
     /** HandleNoImmediateEffect — crit % versus creature type mask. */
     public static final int SPELL_AURA_MOD_CRIT_PERCENT_VERSUS = 169;
+    /** HandleDetectAmore → PLAYER_FIELD_BYTES2 byte 1 flag from misc. */
+    public static final int SPELL_AURA_DETECT_AMORE = 170;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -319,7 +321,7 @@ public final class AuraEngine {
             SPELL_AURA_NO_PVP_CREDIT, SPELL_AURA_MOD_AOE_AVOIDANCE,
             SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT, SPELL_AURA_POWER_BURN_MANA,
             SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
-            SPELL_AURA_MOD_CRIT_PERCENT_VERSUS,
+            SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, SPELL_AURA_DETECT_AMORE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -470,6 +472,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CRIT_PERCENT_VERSUS) {
             modCritPercentVersus(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_DETECT_AMORE) {
+            modDetectAmore(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, true);
@@ -1108,6 +1113,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CRIT_PERCENT_VERSUS) {
             modCritPercentVersus(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_DETECT_AMORE) {
+            modDetectAmore(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, false);
@@ -3147,6 +3155,18 @@ public final class AuraEngine {
             return;
         }
         target.applyCritPercentVersusMod(mask, amount, apply);
+    }
+
+    /** Aura 170 — HandleDetectAmore → PLAYER_FIELD_BYTES2 byte 1 flag. */
+    private static void modDetectAmore(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int misc = sp.misc();
+        if (misc <= 0) {
+            return;
+        }
+        player.applyDetectAmoreByte(misc, apply);
     }
 
     /**
