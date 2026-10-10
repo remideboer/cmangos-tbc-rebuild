@@ -1671,6 +1671,41 @@ public final class Player extends Unit {
         }
     }
 
+    /** SPELL_AURA_MOD_FACTION_REPUTATION_GAIN — [factionId, amount]. */
+    private final java.util.ArrayList<int[]> factionReputationGainMods = new java.util.ArrayList<>();
+
+    /** CMaNGOS SPELL_AURA_MOD_FACTION_REPUTATION_GAIN apply/unapply. */
+    public void applyFactionReputationGainMod(int factionId, int amount, boolean apply) {
+        if (factionId == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            factionReputationGainMods.add(new int[]{factionId, amount});
+            return;
+        }
+        for (int i = 0; i < factionReputationGainMods.size(); i++) {
+            int[] m = factionReputationGainMods.get(i);
+            if (m[0] == factionId && m[1] == amount) {
+                factionReputationGainMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_FACTION_REPUTATION_GAIN, faction). */
+    public int factionReputationGainBonus(int factionId) {
+        if (factionId == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : factionReputationGainMods) {
+            if (m[0] == factionId) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
     /** SPELL_AURA_NO_PVP_CREDIT holders — HasAuraType in RewardHonor. */
     private int noPvpCreditCount;
 
