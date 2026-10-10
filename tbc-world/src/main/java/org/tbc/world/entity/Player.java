@@ -1642,6 +1642,8 @@ public final class Player extends Unit {
 
     /** SPELL_AURA_MOD_REPUTATION_GAIN — GetTotalAuraModifier in CalculateReputationGain. */
     private int reputationGainBonus;
+    /** SPELL_AURA_MOD_XP_PCT — summed percent for GiveXP (single-aura product). */
+    private int xpPctBonus;
 
     public void applyReputationGainMod(int amount, boolean apply) {
         if (amount == 0) {
@@ -1652,6 +1654,18 @@ public final class Player extends Unit {
 
     public int reputationGainBonus() {
         return reputationGainBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_XP_PCT apply/unapply for GiveXP. */
+    public void applyXpPctMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        xpPctBonus += apply ? amount : -amount;
+    }
+
+    public int xpPctBonus() {
+        return xpPctBonus;
     }
 
     /**
