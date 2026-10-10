@@ -169,6 +169,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> spellDamageOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT — [stat, amount]. */
     private final java.util.ArrayList<int[]> spellHealingOfStatPercentMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_SPIRIT_OF_REDEMPTION active. */
+    private boolean spiritOfRedemption;
     /** SPELL_AURA_POWER_BURN_MANA — [amount, powerType] periodic burn. */
     private final java.util.ArrayList<int[]> powerBurnManaMods = new java.util.ArrayList<>();
     /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
@@ -1144,6 +1146,28 @@ public class Unit extends Entity {
             sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 100.0f);
         }
         return sum;
+    }
+
+    /**
+     * CMaNGOS HandleSpiritOfRedemption — IMMUNITY_DAMAGE 255 + full mana on apply;
+     * suicide (health 0) at aura end.
+     */
+    public void applySpiritOfRedemption(boolean apply) {
+        if (apply) {
+            spiritOfRedemption = true;
+            applyDamageImmunity(255, true);
+            if (maxPower() > 0) {
+                setPower(maxPower());
+            }
+            return;
+        }
+        spiritOfRedemption = false;
+        applyDamageImmunity(255, false);
+        setHealth(0);
+    }
+
+    public boolean hasSpiritOfRedemption() {
+        return spiritOfRedemption;
     }
 
     /** CMaNGOS SPELL_AURA_POWER_BURN_MANA register amount + power type. */

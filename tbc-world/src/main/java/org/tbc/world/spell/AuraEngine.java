@@ -253,6 +253,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT = 174;
     /** HandleModSpellHealingPercentFromStat → SpellBaseHealingBonusDone. */
     public static final int SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT = 175;
+    /** HandleSpiritOfRedemption — damage immune; die at aura end. */
+    public static final int SPELL_AURA_SPIRIT_OF_REDEMPTION = 176;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -330,6 +332,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
             SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, SPELL_AURA_DETECT_AMORE,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT,
+            SPELL_AURA_SPIRIT_OF_REDEMPTION,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -489,6 +492,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT) {
             modSpellHealingOfStatPercent(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_SPIRIT_OF_REDEMPTION) {
+            modSpiritOfRedemption(target, true);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, true);
@@ -1139,6 +1145,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT) {
             modSpellHealingOfStatPercent(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_SPIRIT_OF_REDEMPTION) {
+            modSpiritOfRedemption(target, false);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, false);
@@ -3232,6 +3241,17 @@ public final class AuraEngine {
             return;
         }
         target.applySpellHealingOfStatPercentMod(stat, amount, apply);
+    }
+
+    /** Aura 176 — HandleSpiritOfRedemption — IMMUNITY_DAMAGE 255; die at end. */
+    private static void modSpiritOfRedemption(Unit target, boolean apply) {
+        if (!(target instanceof Player player)) {
+            return;
+        }
+        if (apply && !player.alive()) {
+            return;
+        }
+        player.applySpiritOfRedemption(apply);
     }
 
     /**
