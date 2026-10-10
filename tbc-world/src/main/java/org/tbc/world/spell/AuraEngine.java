@@ -168,6 +168,8 @@ public final class AuraEngine {
     /** HandleAuraModRegenInterrupt → Player::UpdateManaRegen interrupt field. */
     public static final int SPELL_AURA_MOD_MANA_REGEN_INTERRUPT = 134;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
+    /** HandleNoImmediateEffect — product (100+amount)/100 in SpellHealingBonusDone. */
+    public static final int SPELL_AURA_MOD_HEALING_DONE_PERCENT = 136;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
     public static final int SPELL_AURA_MOD_SCALE = 61;
@@ -250,7 +252,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
             SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
-            SPELL_AURA_MOD_HEALING_DONE,
+            SPELL_AURA_MOD_HEALING_DONE, SPELL_AURA_MOD_HEALING_DONE_PERCENT,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
             SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_INCREASE_SWIM_SPEED,
@@ -617,6 +619,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_HEALING_DONE) {
             modHealingDone(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_HEALING_DONE_PERCENT) {
+            modHealingDonePercent(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_POWER_COST_SCHOOL) {
             modPowerCostSchool(target, sp, true);
         }
@@ -832,6 +837,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALING_DONE) {
             modHealingDone(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_HEALING_DONE_PERCENT) {
+            modHealingDonePercent(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_POWER_COST_SCHOOL) {
             modPowerCostSchool(target, sp, false);
@@ -1253,6 +1261,18 @@ public final class AuraEngine {
         int delta = apply ? amount : -amount;
         target.setInt(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS,
                 target.getInt(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS) + delta);
+    }
+
+    /** HandleNoImmediateEffect MOD_HEALING_DONE_PERCENT — SpellHealingBonusDone product. */
+    private static void modHealingDonePercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyHealingDonePctMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_DAMAGE_TAKEN — mask+amount for MeleeDamageBonusTaken. */

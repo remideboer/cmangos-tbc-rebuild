@@ -131,6 +131,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> meleeDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_HEALING_DONE_PERCENT — product in SpellHealingBonusDone. */
+    private final java.util.ArrayList<Integer> healingDonePctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
     private int regenDuringCombat;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
@@ -654,6 +656,30 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_HEALING_DONE_PERCENT apply/unapply. */
+    public void applyHealingDonePctMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            healingDonePctMods.add(amount);
+            return;
+        }
+        healingDonePctMods.remove((Integer) amount);
+    }
+
+    /**
+     * CMaNGOS SpellHealingBonusDone loop over SPELL_AURA_MOD_HEALING_DONE_PERCENT.
+     * Product of (100+amount)/100; 1.0 when none.
+     */
+    public float healingDonePctMultiplier() {
+        float mult = 1.0f;
+        for (int amount : healingDonePctMods) {
+            mult *= (100.0f + amount) / 100.0f;
+        }
+        return mult;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_REGEN_DURING_COMBAT apply/unapply. */
