@@ -725,10 +725,13 @@ public final class Player extends Unit {
         int d = regenTimerMs / 100 * 100;
         regenTimerMs -= d;
         List<Integer> changed = new ArrayList<>();
-        if (!inCombat) {
+        // CMaNGOS: !combat || MOD_REGEN_DURING_COMBAT → RegenerateHealth; rage decay OOC only.
+        if (!inCombat || hasRegenDuringCombat()) {
             if (regenerateHealth(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_HEALTH);
             }
+        }
+        if (!inCombat) {
             // INTERRUPT_REGEN: skip OOC rage decay (Player::RegenerateAll).
             if (!interruptRegen() && regenerateRage(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_POWER2);
@@ -759,15 +762,22 @@ public final class Player extends Unit {
     }
 
     /**
-     * Player::RegenerateHealth: OCTRegenHPPerSpirit * MOD_HEALTH_REGEN_PERCENT * diff / 1000
-     * (×1.5 while sitting). Called only OOC from {@link #regenerateAll}.
+     * Player::RegenerateHealth: OCTRegenHPPerSpirit * (OOC MOD_HEALTH_REGEN_PERCENT or in-combat
+     * MOD_REGEN_DURING_COMBAT / 100) * diff / 1000 (×1.5 while sitting).
      */
     private boolean regenerateHealth(int diff) {
         int cur = health();
         if (cur >= maxHealth()) {
             return false;
         }
-        float add = hpRegenPerSecond * healthRegenPctMultiplier();
+        float add = hpRegenPerSecond;
+        if (!inCombat) {
+            add *= healthRegenPctMultiplier();
+        } else if (hasRegenDuringCombat()) {
+            add *= regenDuringCombatBonus() / 100.0f;
+        } else {
+            return false;
+        }
         if (!isStanding()) {
             add *= 1.5f;
         }

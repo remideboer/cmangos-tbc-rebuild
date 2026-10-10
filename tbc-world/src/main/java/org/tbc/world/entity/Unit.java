@@ -123,6 +123,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
+    private int regenDuringCombat;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
@@ -592,6 +594,24 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_REGEN_DURING_COMBAT apply/unapply. */
+    public void applyRegenDuringCombatMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        regenDuringCombat += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_REGEN_DURING_COMBAT). */
+    public int regenDuringCombatBonus() {
+        return regenDuringCombat;
+    }
+
+    /** CMaNGOS HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT). */
+    public boolean hasRegenDuringCombat() {
+        return regenDuringCombat != 0;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN apply/unapply. */
