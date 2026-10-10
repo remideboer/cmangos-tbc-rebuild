@@ -147,6 +147,10 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> healthRegenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DETECT_RANGE — GetTotalAuraModifier in GetAttackDistance. */
     private int detectRangeBonus;
+    /** SPELL_AURA_MOD_DETECTED_RANGE — target GetTotalAuraModifier in GetAttackDistance. */
+    private int detectedRangeBonus;
+    /** SPELL_AURA_RESIST_PUSHBACK — GetTotalAuraModifier in Spell::Delayed. */
+    private int resistPushbackBonus;
     /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
     private int interruptRegenCount;
     /** SPELL_AURA_SPELL_MAGNET — SelectMagnetTarget redirects magic to aura caster. */
@@ -901,6 +905,32 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE). */
     public int detectRangeBonus() {
         return detectRangeBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DETECTED_RANGE apply/unapply. */
+    public void applyDetectedRangeMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        detectedRangeBonus += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_DETECTED_RANGE) on the detected unit. */
+    public int detectedRangeBonus() {
+        return detectedRangeBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_RESIST_PUSHBACK apply/unapply. */
+    public void applyResistPushbackMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        resistPushbackBonus += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_RESIST_PUSHBACK). */
+    public int resistPushbackBonus() {
+        return resistPushbackBonus;
     }
 
     /** CMaNGOS SPELL_AURA_INTERRUPT_REGEN apply/unapply. */
