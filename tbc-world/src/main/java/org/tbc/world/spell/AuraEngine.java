@@ -261,6 +261,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_DEBUFF_RESISTANCE = 178;
     /** HandleNoImmediateEffect — SpellCriticalBonus GetTotalAuraModifierByMiscMask. */
     public static final int SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE = 179;
+    /** HandleNoImmediateEffect — SpellDamageBonusDone GetTotalAuraModifierByMiscMask. */
+    public static final int SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS = 180;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -339,7 +341,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, SPELL_AURA_DETECT_AMORE,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT,
             SPELL_AURA_SPIRIT_OF_REDEMPTION, SPELL_AURA_AOE_CHARM, SPELL_AURA_MOD_DEBUFF_RESISTANCE,
-            SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE,
+            SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -393,6 +395,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE) {
             modAttackerSpellCritChance(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS) {
+            modFlatSpellDamageVersus(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -839,6 +844,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE) {
             modAttackerSpellCritChance(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS) {
+            modFlatSpellDamageVersus(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2269,6 +2277,19 @@ public final class AuraEngine {
             return;
         }
         target.applyAttackerSpellCritChanceMod(schoolMask, amount, apply);
+    }
+
+    /** Aura 180 — HandleNoImmediateEffect → SpellDamageBonusDone flat versus creature. */
+    private static void modFlatSpellDamageVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        target.applyFlatSpellDamageVersusMod(mask, amount, apply);
     }
 
     /**

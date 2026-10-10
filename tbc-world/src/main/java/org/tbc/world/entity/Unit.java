@@ -143,6 +143,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE — [schoolMask, amount] on victim. */
     private final java.util.ArrayList<int[]> attackerSpellCritChanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS — [creatureTypeMask, amount]. */
+    private final java.util.ArrayList<int[]> flatSpellDamageVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -839,6 +841,38 @@ public class Unit extends Entity {
         int sum = 0;
         for (int[] m : attackerSpellCritChanceMods) {
             if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS apply/unapply. */
+    public void applyFlatSpellDamageVersusMod(int creatureTypeMask, int amount, boolean apply) {
+        if (creatureTypeMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            flatSpellDamageVersusMods.add(new int[]{creatureTypeMask, amount});
+            return;
+        }
+        for (int i = 0; i < flatSpellDamageVersusMods.size(); i++) {
+            int[] m = flatSpellDamageVersusMods.get(i);
+            if (m[0] == creatureTypeMask && m[1] == amount) {
+                flatSpellDamageVersusMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS, mask). */
+    public int flatSpellDamageVersusBonus(int creatureTypeMask) {
+        if (creatureTypeMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : flatSpellDamageVersusMods) {
+            if ((m[0] & creatureTypeMask) != 0) {
                 sum += m[1];
             }
         }
