@@ -167,6 +167,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> ignoreCombatResults = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE — GetTotalAuraModifier on victim. */
     private int attackerMeleeCritDamageBonus;
+    /** SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE — GetTotalAuraModifier on victim. */
+    private int attackerRangedCritDamageBonus;
     /** SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED — GetMaxPositiveAuraModifier clamp. */
     private int useNormalMovementSpeed;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
@@ -1118,6 +1120,18 @@ public class Unit extends Entity {
 
     public int attackerMeleeCritDamageBonus() {
         return attackerMeleeCritDamageBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE apply/unapply. */
+    public void applyAttackerRangedCritDamageMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        attackerRangedCritDamageBonus += apply ? amount : -amount;
+    }
+
+    public int attackerRangedCritDamageBonus() {
+        return attackerRangedCritDamageBonus;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
