@@ -1644,6 +1644,8 @@ public final class Player extends Unit {
     private int reputationGainBonus;
     /** SPELL_AURA_MOD_XP_PCT — summed percent for GiveXP (single-aura product). */
     private int xpPctBonus;
+    /** SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT — [stat, amount, appliedBonus]. */
+    private final java.util.ArrayList<int[]> rangedApOfStatPercentMods = new java.util.ArrayList<>();
 
     public void applyReputationGainMod(int amount, boolean apply) {
         if (amount == 0) {
@@ -1666,6 +1668,32 @@ public final class Player extends Unit {
 
     public int xpPctBonus() {
         return xpPctBonus;
+    }
+
+    /**
+     * CMaNGOS UpdateAttackPowerAndDamage(true) RAP-of-stat portion:
+     * GetStat(misc) * amount / 100 into UNIT_FIELD_RANGED_ATTACK_POWER_MODS.
+     */
+    public void applyRangedAttackPowerOfStatPercentMod(int stat, int amount, boolean apply) {
+        if (amount == 0 || stat < 0 || stat > 4 || isWandUser()) {
+            return;
+        }
+        if (apply) {
+            int bonus = (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + stat) * amount / 100.0f);
+            rangedApOfStatPercentMods.add(new int[]{stat, amount, bonus});
+            setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
+                    getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS) + bonus);
+            return;
+        }
+        for (int i = 0; i < rangedApOfStatPercentMods.size(); i++) {
+            int[] m = rangedApOfStatPercentMods.get(i);
+            if (m[0] == stat && m[1] == amount) {
+                setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
+                        getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS) - m[2]);
+                rangedApOfStatPercentMods.remove(i);
+                return;
+            }
+        }
     }
 
     /**

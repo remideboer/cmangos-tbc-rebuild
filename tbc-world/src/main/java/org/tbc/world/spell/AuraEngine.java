@@ -315,6 +315,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING = 210;
     /** HandleAuraModIncreaseFlightSpeed → UpdateSpeed non_stack_bonus when mounted. */
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING = 211;
+    /** HandleAuraModRangedAttackPowerOfStatPercent → UpdateAttackPowerAndDamage(true). */
+    public static final int SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT = 212;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -410,6 +412,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED, SPELL_AURA_MOD_FLIGHT_SPEED_STACKING,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING, SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING,
+            SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -544,6 +547,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING) {
             modFlightSpeedMountedNotStacking(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT) {
+            modRangedAttackPowerOfStatPercent(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1071,6 +1077,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING) {
             modFlightSpeedMountedNotStacking(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT) {
+            modRangedAttackPowerOfStatPercent(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2811,6 +2820,19 @@ public final class AuraEngine {
             return;
         }
         target.setFlightSpeedMountedNotStackingPct(apply ? amount : 0);
+    }
+
+    /** Aura 212 — HandleAuraModRangedAttackPowerOfStatPercent → RAP mods from stat %. */
+    private static void modRangedAttackPowerOfStatPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive() || player.isWandUser()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int stat = sp.misc();
+        if (amount == 0 || stat < 0 || stat > 4) {
+            return;
+        }
+        player.applyRangedAttackPowerOfStatPercentMod(stat, amount, apply);
     }
 
     /**
