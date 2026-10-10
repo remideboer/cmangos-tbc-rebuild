@@ -167,6 +167,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> critPercentVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT — [schoolMask, stat, amount]. */
     private final java.util.ArrayList<int[]> spellDamageOfStatPercentMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT — [stat, amount]. */
+    private final java.util.ArrayList<int[]> spellHealingOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_POWER_BURN_MANA — [amount, powerType] periodic burn. */
     private final java.util.ArrayList<int[]> powerBurnManaMods = new java.util.ArrayList<>();
     /** SPELL_AURA_INTERRUPT_REGEN holders — HasAuraType in Player::RegenerateAll. */
@@ -1110,6 +1112,36 @@ public class Unit extends Entity {
             if ((m[0] & schoolMask) != 0) {
                 sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[1]) * m[2] / 100.0f);
             }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT apply/unapply. */
+    public void applySpellHealingOfStatPercentMod(int stat, int amount, boolean apply) {
+        if (amount == 0 || stat < 0 || stat > 4) {
+            return;
+        }
+        if (apply) {
+            spellHealingOfStatPercentMods.add(new int[]{stat, amount});
+            return;
+        }
+        for (int i = 0; i < spellHealingOfStatPercentMods.size(); i++) {
+            int[] m = spellHealingOfStatPercentMods.get(i);
+            if (m[0] == stat && m[1] == amount) {
+                spellHealingOfStatPercentMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS Unit::SpellBaseHealingBonusDone — aura 175 portion:
+     * GetStat(EffectMiscValue) * amount / 100.
+     */
+    public int spellBaseHealingBonusDone() {
+        int sum = 0;
+        for (int[] m : spellHealingOfStatPercentMods) {
+            sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 100.0f);
         }
         return sum;
     }
