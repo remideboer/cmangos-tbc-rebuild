@@ -114,6 +114,15 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarWhenTradeDoneShouldMatchFullPrefixSoSlotsClear() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("string.sub(message, 1, 10) == \"TradeDone;\""),
+                "TradeDone; is 10 chars; shorter prefix never clears deposit slots after Accept");
+        assertTrue(lua.contains("handleTradeDone") && lua.contains("clearTradeSlots()"));
+    }
+
+    @Test
     void companionPartyBarWhenIdleShouldExposeSummonMenuWithPortraitAndDismiss() throws Exception {
         String lua = Files.readString(addonLua());
 

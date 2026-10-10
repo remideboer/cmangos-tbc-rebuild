@@ -922,7 +922,8 @@ local function handleAddonMessage(message)
         handleTradeUi(message)
     elseif string.sub(message, 1, 10) == "TradeSlot;" then
         handleTradeSlot(message)
-    elseif string.sub(message, 1, 9) == "TradeDone;" then
+    elseif string.sub(message, 1, 10) == "TradeDone;" then
+        -- "TradeDone;" is 10 chars — sub(1,9) never matched, so slots stayed filled after Accept.
         handleTradeDone(message)
     else
         handleState(message)
