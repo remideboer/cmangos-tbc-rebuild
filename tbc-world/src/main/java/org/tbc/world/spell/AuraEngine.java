@@ -159,6 +159,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN = 125;
     /** HandleNoImmediateEffect — GetTotalAuraMultiplier in MeleeDamageBonusTaken (melee). */
     public static final int SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT = 126;
+    /** HandleNoImmediateEffect — victim GetTotalAuraModifier in MeleeDamageBonusDone (RANGED). */
+    public static final int SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS = 127;
     public static final int SPELL_AURA_MOD_HEALING_DONE = 135;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL = 73;
     public static final int SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT = 72;
@@ -240,7 +242,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN, SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT,
             SPELL_AURA_MOD_HEALING, SPELL_AURA_MOD_REGEN_DURING_COMBAT,
             SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
-            SPELL_AURA_MOD_HEALING_DONE,
+            SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_HEALING_DONE,
             SPELL_AURA_MOD_POWER_COST_SCHOOL, SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
             SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK,
             SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_INCREASE_SWIM_SPEED,
@@ -514,6 +516,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT) {
             modMeleeDamageTakenPct(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS) {
+            modRangedAttackPowerAttackerBonus(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
         }
@@ -720,6 +725,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT) {
             modMeleeDamageTakenPct(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS) {
+            modRangedAttackPowerAttackerBonus(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);
@@ -1293,6 +1301,18 @@ public final class AuraEngine {
             return;
         }
         target.applyMeleeDamageTakenPctMod(amount, apply);
+    }
+
+    /** HandleNoImmediateEffect RANGED_ATTACK_POWER_ATTACKER_BONUS — AP for ranged hitters. */
+    private static void modRangedAttackPowerAttackerBonus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyRangedAttackPowerAttackerBonus(amount, apply);
     }
 
     /** HandleNoImmediateEffect DAMAGE_SHIELD — store for DealMeleeDamage reflect. */
