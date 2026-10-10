@@ -145,6 +145,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> attackerSpellCritChanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS — [creatureTypeMask, amount]. */
     private final java.util.ArrayList<int[]> flatSpellDamageVersusMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT — [schoolMask, stat, amount] armor. */
+    private final java.util.ArrayList<int[]> resistanceOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -874,6 +876,38 @@ public class Unit extends Entity {
         for (int[] m : flatSpellDamageVersusMods) {
             if ((m[0] & creatureTypeMask) != 0) {
                 sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT apply/unapply. */
+    public void applyResistanceOfStatPercentMod(int schoolMask, int stat, int amount, boolean apply) {
+        if ((schoolMask & 1) == 0 || amount == 0 || stat < 0 || stat > 4) {
+            return;
+        }
+        if (apply) {
+            resistanceOfStatPercentMods.add(new int[]{schoolMask, stat, amount});
+            return;
+        }
+        for (int i = 0; i < resistanceOfStatPercentMods.size(); i++) {
+            int[] m = resistanceOfStatPercentMods.get(i);
+            if (m[0] == schoolMask && m[1] == stat && m[2] == amount) {
+                resistanceOfStatPercentMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS Player::UpdateArmor — aura 182 portion for SCHOOL_MASK_NORMAL:
+     * GetStat(miscB) * amount * 0.01.
+     */
+    public int resistanceOfStatPercentArmorBonus() {
+        int sum = 0;
+        for (int[] m : resistanceOfStatPercentMods) {
+            if ((m[0] & 1) != 0) {
+                sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[1]) * (m[2] * 0.01f));
             }
         }
         return sum;
