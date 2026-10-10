@@ -133,6 +133,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_DONE_PERCENT — product in SpellHealingBonusDone. */
     private final java.util.ArrayList<Integer> healingDonePctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_MECHANIC_RESISTANCE — GetTotalAuraModifierByMiscValue. */
+    private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
     private int regenDuringCombat;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
@@ -680,6 +682,38 @@ public class Unit extends Entity {
             mult *= (100.0f + amount) / 100.0f;
         }
         return mult;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_MECHANIC_RESISTANCE apply/unapply. */
+    public void applyMechanicResistanceMod(int mechanic, int amount, boolean apply) {
+        if (mechanic == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            mechanicResistanceMods.add(new int[]{mechanic, amount});
+            return;
+        }
+        for (int i = 0; i < mechanicResistanceMods.size(); i++) {
+            int[] m = mechanicResistanceMods.get(i);
+            if (m[0] == mechanic && m[1] == amount) {
+                mechanicResistanceMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, mechanic). */
+    public int mechanicResistanceBonus(int mechanic) {
+        if (mechanic == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : mechanicResistanceMods) {
+            if (m[0] == mechanic) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_REGEN_DURING_COMBAT apply/unapply. */
