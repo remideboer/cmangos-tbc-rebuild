@@ -157,6 +157,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> attackerSpellHitChanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE — GetTotalAuraModifier on victim. */
     private int attackerMeleeCritChanceBonus;
+    /** SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE — GetTotalAuraModifier on victim. */
+    private int attackerRangedCritChanceBonus;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -1024,6 +1026,18 @@ public class Unit extends Entity {
 
     public int attackerMeleeCritChanceBonus() {
         return attackerMeleeCritChanceBonus;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE apply/unapply. */
+    public void applyAttackerRangedCritChanceMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        attackerRangedCritChanceBonus += apply ? amount : -amount;
+    }
+
+    public int attackerRangedCritChanceBonus() {
+        return attackerRangedCritChanceBonus;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING_PCT apply/unapply. */
