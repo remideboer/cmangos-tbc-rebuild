@@ -119,6 +119,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
     private int rangedDamageTaken;
+    /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
+    private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
@@ -532,6 +534,30 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN). */
     public int rangedDamageTakenBonus() {
         return rangedDamageTaken;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT apply/unapply. */
+    public void applyRangedDamageTakenPctMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            rangedDamageTakenPctMods.add(amount);
+            return;
+        }
+        rangedDamageTakenPctMods.remove((Integer) amount);
+    }
+
+    /**
+     * CMaNGOS GetTotalAuraMultiplier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT).
+     * Product of (100+amount)/100; 1.0 when none.
+     */
+    public float rangedDamageTakenPctMultiplier() {
+        float mult = 1.0f;
+        for (int amount : rangedDamageTakenPctMods) {
+            mult *= (100.0f + amount) / 100.0f;
+        }
+        return mult;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN apply/unapply. */
