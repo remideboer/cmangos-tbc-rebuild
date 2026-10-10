@@ -73,6 +73,8 @@ public class Unit extends Entity {
     public static final float BASE_RUN_SPEED = 7.0f;
     /** Unit.cpp baseMoveSpeed[MOVE_SWIM]. */
     public static final float BASE_SWIM_SPEED = 4.722222f;
+    /** Unit.cpp baseMoveSpeed[MOVE_FLIGHT]. */
+    public static final float BASE_FLIGHT_SPEED = 7.0f;
     /** SharedDefines.h WeaponAttackType. */
     public static final int BASE_ATTACK = 0;
     public static final int OFF_ATTACK = 1;
@@ -368,12 +370,15 @@ public class Unit extends Entity {
     private int increaseMountedSpeedPct;
     /** CMaNGOS GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_SWIM_SPEED); 0 = none. */
     private int increaseSwimSpeedPct;
+    /** SPELL_AURA_MOD_FLIGHT_SPEED — GetTotalAuraModifier when unmounted. */
+    private int flightSpeedPct;
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_SAFE_FALL) — yards subtracted from fall height. */
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
     private float runSpeedRate = 1.0f;
     /** CMaNGOS m_speed_rate[MOVE_SWIM]; default 1.0. */
     private float swimSpeedRate = 1.0f;
+    private float flightSpeedRate = 1.0f;
     /** Classless unproficient-armor move-speed penalty (negative percent points, e.g. -15). */
     private float equipmentSpeedPenaltyPct;
     private boolean knockBackPending;
@@ -2567,6 +2572,19 @@ public class Unit extends Entity {
         updateSwimSpeed();
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_FLIGHT_SPEED apply/unapply → UpdateSpeed(MOVE_FLIGHT). */
+    public void applyFlightSpeedMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        flightSpeedPct += apply ? amount : -amount;
+        updateFlightSpeed();
+    }
+
+    public int flightSpeedPct() {
+        return flightSpeedPct;
+    }
+
     public void addSafeFall(int yards) {
         safeFallBonus += yards;
     }
@@ -2643,6 +2661,10 @@ public class Unit extends Entity {
 
     public float swimSpeed() {
         return swimSpeedRate * BASE_SWIM_SPEED;
+    }
+
+    public float flightSpeed() {
+        return flightSpeedRate * BASE_FLIGHT_SPEED;
     }
 
     /** Classless armor penalty: negative percent points summed from unproficient pieces. */
@@ -2759,6 +2781,20 @@ public class Unit extends Entity {
         sendSwimSpeedChange();
     }
 
+    private void updateFlightSpeed() {
+        // Unit::UpdateSpeed MOVE_FLIGHT: unmounted GetTotalAuraModifier(MOD_FLIGHT_SPEED).
+        float rate = (!isMounted() && flightSpeedPct != 0)
+                ? (100.0f + flightSpeedPct) / 100.0f : 1.0f;
+        if (rate < 0.01f) {
+            rate = 0.01f;
+        }
+        if (rate == flightSpeedRate) {
+            return;
+        }
+        flightSpeedRate = rate;
+        sendFlightSpeedChange();
+    }
+
     /** Non-player: SMSG_SPLINE_SET_RUN_SPEED packed guid + float speed. */
     protected void sendRunSpeedChange() {
         if (messageToSet == null) {
@@ -2779,6 +2815,17 @@ public class Unit extends Entity {
         b.putPackedGuid(guid);
         b.putFloat(swimSpeed());
         messageToSet.accept(Opcodes.SMSG_SPLINE_SET_SWIM_SPEED, b.array());
+    }
+
+    /** Non-player: SMSG_SPLINE_SET_FLIGHT_SPEED packed guid + float speed. */
+    protected void sendFlightSpeedChange() {
+        if (messageToSet == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(13);
+        b.putPackedGuid(guid);
+        b.putFloat(flightSpeed());
+        messageToSet.accept(Opcodes.SMSG_SPLINE_SET_FLIGHT_SPEED, b.array());
     }
 
     /**
