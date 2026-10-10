@@ -313,6 +313,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING = 209;
     /** HandleAuraModIncreaseFlightSpeed → UpdateSpeed non_stack_bonus unmounted. */
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING = 210;
+    /** HandleAuraModIncreaseFlightSpeed → UpdateSpeed non_stack_bonus when mounted. */
+    public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING = 211;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -407,6 +409,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE, SPELL_AURA_MOD_FLIGHT_SPEED,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED, SPELL_AURA_MOD_FLIGHT_SPEED_STACKING,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING, SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING,
+            SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -538,6 +541,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING) {
             modFlightSpeedNotStacking(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING) {
+            modFlightSpeedMountedNotStacking(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1062,6 +1068,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING) {
             modFlightSpeedNotStacking(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING) {
+            modFlightSpeedMountedNotStacking(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2793,6 +2802,15 @@ public final class AuraEngine {
             return;
         }
         target.setFlightSpeedNotStackingPct(apply ? amount : 0);
+    }
+
+    /** Aura 211 — HandleAuraModIncreaseFlightSpeed → non_stack_bonus when mounted. */
+    private static void modFlightSpeedMountedNotStacking(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.setFlightSpeedMountedNotStackingPct(apply ? amount : 0);
     }
 
     /**
