@@ -1654,6 +1654,23 @@ public final class Player extends Unit {
         return reputationGainBonus;
     }
 
+    /**
+     * CMaNGOS Player::ApplyRatingMod — for each rating bit in mask, add/sub amount
+     * on PLAYER_FIELD_COMBAT_RATING_1 + rating.
+     */
+    public void applyRatingMod(int ratingMask, int amount, boolean apply) {
+        if (ratingMask == 0 || amount == 0) {
+            return;
+        }
+        int delta = apply ? amount : -amount;
+        for (int rating = 0; rating < org.tbc.world.spell.AuraEngine.MAX_COMBAT_RATING; rating++) {
+            if ((ratingMask & (1 << rating)) != 0) {
+                int field = UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + rating;
+                setInt(field, getInt(field) + delta);
+            }
+        }
+    }
+
     /** SPELL_AURA_NO_PVP_CREDIT holders — HasAuraType in RewardHonor. */
     private int noPvpCreditCount;
 

@@ -277,6 +277,10 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE = 187;
     /** HandleNoImmediateEffect — CalculateEffectiveCritChance ranged GetTotalAuraModifier. */
     public static final int SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE = 188;
+    /** HandleModRating → ApplyRatingMod for each bit in misc mask. */
+    public static final int SPELL_AURA_MOD_RATING = 189;
+    /** Unit.h MAX_COMBAT_RATING. */
+    public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -359,7 +363,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT, SPELL_AURA_MOD_CRITICAL_THREAT,
             SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE, SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE,
             SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE,
-            SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE,
+            SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE, SPELL_AURA_MOD_RATING,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -437,6 +441,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE) {
             modAttackerRangedCritChance(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RATING) {
+            modRating(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -907,6 +914,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE) {
             modAttackerRangedCritChance(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_RATING) {
+            modRating(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2439,6 +2449,19 @@ public final class AuraEngine {
             return;
         }
         target.applyAttackerRangedCritChanceMod(amount, apply);
+    }
+
+    /** Aura 189 — HandleModRating → ApplyRatingMod for each rating bit in misc. */
+    private static void modRating(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mask = sp.misc();
+        if (amount == 0 || mask == 0) {
+            return;
+        }
+        player.applyRatingMod(mask, amount, apply);
     }
 
     /**
