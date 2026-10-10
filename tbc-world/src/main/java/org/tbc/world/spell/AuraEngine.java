@@ -257,6 +257,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_SPIRIT_OF_REDEMPTION = 176;
     /** HandleAoECharm — TakeCharmOf / Uncharm; not self. */
     public static final int SPELL_AURA_AOE_CHARM = 177;
+    /** HandleNoImmediateEffect — GetTotalAuraModifierByMiscValue in MagicSpellHitResult. */
+    public static final int SPELL_AURA_MOD_DEBUFF_RESISTANCE = 178;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -334,7 +336,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
             SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, SPELL_AURA_DETECT_AMORE,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT,
-            SPELL_AURA_SPIRIT_OF_REDEMPTION, SPELL_AURA_AOE_CHARM,
+            SPELL_AURA_SPIRIT_OF_REDEMPTION, SPELL_AURA_AOE_CHARM, SPELL_AURA_MOD_DEBUFF_RESISTANCE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -382,6 +384,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_AOE_CHARM) {
             modAoeCharm(caster, target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DEBUFF_RESISTANCE) {
+            modDebuffResistance(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -822,6 +827,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_AOE_CHARM) {
             modAoeCharm(caster, target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_DEBUFF_RESISTANCE) {
+            modDebuffResistance(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2226,6 +2234,19 @@ public final class AuraEngine {
             return;
         }
         target.applyAoeCharm(caster.guid, sp.id(), sp.misc());
+    }
+
+    /** Aura 178 — HandleNoImmediateEffect → MagicSpellHitResult debuff resist by dispel. */
+    private static void modDebuffResistance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int dispelType = sp.misc();
+        if (amount == 0 || dispelType == 0) {
+            return;
+        }
+        target.applyDebuffResistanceMod(dispelType, amount, apply);
     }
 
     /**

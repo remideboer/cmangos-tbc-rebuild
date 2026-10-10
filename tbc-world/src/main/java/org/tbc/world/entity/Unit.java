@@ -139,6 +139,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> healingDonePctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MECHANIC_RESISTANCE — GetTotalAuraModifierByMiscValue. */
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_DEBUFF_RESISTANCE — GetTotalAuraModifierByMiscValue(dispel). */
+    private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -771,6 +773,38 @@ public class Unit extends Entity {
         int sum = 0;
         for (int[] m : mechanicResistanceMods) {
             if (m[0] == mechanic) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DEBUFF_RESISTANCE apply/unapply. */
+    public void applyDebuffResistanceMod(int dispelType, int amount, boolean apply) {
+        if (dispelType == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            debuffResistanceMods.add(new int[]{dispelType, amount});
+            return;
+        }
+        for (int i = 0; i < debuffResistanceMods.size(); i++) {
+            int[] m = debuffResistanceMods.get(i);
+            if (m[0] == dispelType && m[1] == amount) {
+                debuffResistanceMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_DEBUFF_RESISTANCE, type). */
+    public int debuffResistanceBonus(int dispelType) {
+        if (dispelType == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : debuffResistanceMods) {
+            if (m[0] == dispelType) {
                 sum += m[1];
             }
         }
