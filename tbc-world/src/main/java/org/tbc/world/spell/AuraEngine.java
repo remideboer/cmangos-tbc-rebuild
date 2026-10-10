@@ -309,6 +309,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED = 207;
     /** HandleAuraModIncreaseFlightSpeed → UpdateSpeed stack_bonus unmounted. */
     public static final int SPELL_AURA_MOD_FLIGHT_SPEED_STACKING = 208;
+    /** HandleAuraModIncreaseFlightSpeed → UpdateSpeed stack_bonus when mounted. */
+    public static final int SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING = 209;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -402,6 +404,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE, SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE,
             SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE, SPELL_AURA_MOD_FLIGHT_SPEED,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED, SPELL_AURA_MOD_FLIGHT_SPEED_STACKING,
+            SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -527,6 +530,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_STACKING) {
             modFlightSpeedStacking(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING) {
+            modFlightSpeedMountedStacking(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1045,6 +1051,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_STACKING) {
             modFlightSpeedStacking(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING) {
+            modFlightSpeedMountedStacking(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2758,6 +2767,15 @@ public final class AuraEngine {
             return;
         }
         target.applyFlightSpeedStackingMod(amount, apply);
+    }
+
+    /** Aura 209 — HandleAuraModIncreaseFlightSpeed → stack_bonus when mounted. */
+    private static void modFlightSpeedMountedStacking(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyFlightSpeedMountedStackingMod(amount, apply);
     }
 
     /**
