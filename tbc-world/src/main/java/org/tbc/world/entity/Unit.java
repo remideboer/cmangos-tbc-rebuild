@@ -141,6 +141,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DEBUFF_RESISTANCE — GetTotalAuraModifierByMiscValue(dispel). */
     private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE — [schoolMask, amount] on victim. */
+    private final java.util.ArrayList<int[]> attackerSpellCritChanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -805,6 +807,38 @@ public class Unit extends Entity {
         int sum = 0;
         for (int[] m : debuffResistanceMods) {
             if (m[0] == dispelType) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE apply/unapply. */
+    public void applyAttackerSpellCritChanceMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            attackerSpellCritChanceMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < attackerSpellCritChanceMods.size(); i++) {
+            int[] m = attackerSpellCritChanceMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                attackerSpellCritChanceMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, mask). */
+    public int attackerSpellCritChanceBonus(int schoolMask) {
+        if (schoolMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : attackerSpellCritChanceMods) {
+            if ((m[0] & schoolMask) != 0) {
                 sum += m[1];
             }
         }
