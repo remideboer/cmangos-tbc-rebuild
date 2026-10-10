@@ -359,6 +359,20 @@ public final class Player extends Unit {
         return max;
     }
 
+    /**
+     * CMaNGOS HandleAuraRetainComboPoints on AURA_REMOVE_BY_EXPIRE —
+     * AddComboPoints(comboTarget, -amount) when a combo target is set.
+     */
+    public void expireRetainComboPoints(int amount) {
+        if (amount == 0 || comboTargetGuid == 0) {
+            return;
+        }
+        comboPoints -= amount;
+        if (comboPoints < 0) {
+            comboPoints = 0;
+        }
+    }
+
     /** CMaNGOS Unit::AddComboPoints — same target accumulates, else reset; clamp 0..5. */
     public void addComboPoints(Unit target, int count) {
         if (target == null || count == 0) {

@@ -215,6 +215,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_SAFE_FALL = 144;
     /** HandleModMechanicImmunityMask — IsImmuneToSpell misc bitmask. */
     public static final int SPELL_AURA_MECHANIC_IMMUNITY_MASK = 147;
+    /** HandleAuraRetainComboPoints — subtract amount only on AURA_REMOVE_BY_EXPIRE. */
+    public static final int SPELL_AURA_RETAIN_COMBO_POINTS = 148;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT = 150;
     public static final int SPELL_AURA_MOD_SHIELD_BLOCKVALUE = 158;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -284,11 +286,29 @@ public final class AuraEngine {
             SPELL_AURA_WATER_WALK, SPELL_AURA_FEATHER_FALL, SPELL_AURA_HOVER,
             SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_MOD_RANGED_AMMO_HASTE,
             SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, SPELL_AURA_SAFE_FALL,
-            SPELL_AURA_MECHANIC_IMMUNITY_MASK,
+            SPELL_AURA_MECHANIC_IMMUNITY_MASK, SPELL_AURA_RETAIN_COMBO_POINTS,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
         return KNOWN_AURAS.contains(aura);
+    }
+
+    /**
+     * CMaNGOS HandleAuraRetainComboPoints on AURA_REMOVE_BY_EXPIRE —
+     * subtract amount from combo points when a combo target is set.
+     */
+    public void expireRetainComboPoints(Unit target, SpellEngine.SpellInfo sp) {
+        if (!(target instanceof Player player) || !player.alive() || sp == null) {
+            return;
+        }
+        if (sp.aura() != SPELL_AURA_RETAIN_COMBO_POINTS) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        player.expireRetainComboPoints(amount);
     }
 
     /** Apply the modifier named by {@code sp.aura} to {@code target}. Unknown auras mutate nothing. */
