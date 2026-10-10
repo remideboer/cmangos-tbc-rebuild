@@ -121,6 +121,8 @@ public class Unit extends Entity {
     private int rangedDamageTaken;
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
     private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
+    private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
@@ -558,6 +560,38 @@ public class Unit extends Entity {
             mult *= (100.0f + amount) / 100.0f;
         }
         return mult;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_HEALING apply/unapply. */
+    public void applyHealingTakenMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            healingTakenMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < healingTakenMods.size(); i++) {
+            int[] m = healingTakenMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                healingTakenMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS SpellBaseHealingBonusTaken — sum by school mask. */
+    public int healingTakenBonus(int schoolMask) {
+        if (schoolMask == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : healingTakenMods) {
+            if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN apply/unapply. */
