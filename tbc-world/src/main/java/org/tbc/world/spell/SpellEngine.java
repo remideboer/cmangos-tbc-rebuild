@@ -387,10 +387,10 @@ public final class SpellEngine {
 
     public record SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
                             int misc, int equippedItemClass, int castTimeMs, int gcdMs, int recoveryMs, int durationMs,
-                            int amplitudeMs, int powerType) {
+                            int amplitudeMs, int powerType, int miscB) {
         public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
                          int misc, int equippedItemClass) {
-            this(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass, 0, 0, 0, 0, 0, 0);
+            this(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass, 0, 0, 0, 0, 0, 0, 0);
         }
 
         public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange, int misc) {
@@ -404,37 +404,43 @@ public final class SpellEngine {
         /** Spell.dbc CastingTimeIndex → SpellCastTimes.dbc base (ms). */
         public SpellInfo withCastTime(int ms) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass, ms,
-                    gcdMs, recoveryMs, durationMs, amplitudeMs, powerType);
+                    gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB);
         }
 
         /** Spell.dbc StartRecoveryTime (StartRecoveryCategory 133). */
         public SpellInfo withGcd(int ms) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, ms, recoveryMs, durationMs, amplitudeMs, powerType);
+                    castTimeMs, ms, recoveryMs, durationMs, amplitudeMs, powerType, miscB);
         }
 
         /** Spell.dbc RecoveryTime (ms). Applied at Spell::cast, not at prepare. */
         public SpellInfo withRecovery(int ms) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, ms, durationMs, amplitudeMs, powerType);
+                    castTimeMs, gcdMs, ms, durationMs, amplitudeMs, powerType, miscB);
         }
 
         /** Spell.dbc DurationIndex → SpellDuration.dbc (ms). */
         public SpellInfo withDuration(int ms) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, recoveryMs, ms, amplitudeMs, powerType);
+                    castTimeMs, gcdMs, recoveryMs, ms, amplitudeMs, powerType, miscB);
         }
 
         /** Spell.dbc EffectAmplitude (ms) for periodic auras. */
         public SpellInfo withAmplitude(int ms) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, recoveryMs, durationMs, ms, powerType);
+                    castTimeMs, gcdMs, recoveryMs, durationMs, ms, powerType, miscB);
         }
 
         /** Spell.dbc powerType (0 mana, 1 rage, 3 energy). */
         public SpellInfo withPowerType(int pt) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, pt);
+                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, pt, miscB);
+        }
+
+        /** Spell.dbc EffectMiscValueB (e.g. stat index for aura 174/182). */
+        public SpellInfo withMiscB(int b) {
+            return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
+                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, b);
         }
     }
 

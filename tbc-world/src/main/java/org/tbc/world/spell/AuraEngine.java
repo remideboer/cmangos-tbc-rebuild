@@ -249,6 +249,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_CRIT_PERCENT_VERSUS = 169;
     /** HandleDetectAmore → PLAYER_FIELD_BYTES2 byte 1 flag from misc. */
     public static final int SPELL_AURA_DETECT_AMORE = 170;
+    /** HandleModSpellDamagePercentFromStat → SpellBaseDamageBonusDone. */
+    public static final int SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT = 174;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
     public static final int MAX_SPELL_SCHOOL = 7;
     /** SharedDefines.h MAX_STATS — strength through spirit. */
@@ -325,6 +327,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT, SPELL_AURA_POWER_BURN_MANA,
             SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
             SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, SPELL_AURA_DETECT_AMORE,
+            SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -478,6 +481,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_DETECT_AMORE) {
             modDetectAmore(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT) {
+            modSpellDamageOfStatPercent(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, true);
@@ -1122,6 +1128,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_DETECT_AMORE) {
             modDetectAmore(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT) {
+            modSpellDamageOfStatPercent(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_GHOST) {
             modGhost(target, false);
@@ -3188,6 +3197,20 @@ public final class AuraEngine {
             return;
         }
         player.applyDetectAmoreByte(misc, apply);
+    }
+
+    /** Aura 174 — HandleModSpellDamagePercentFromStat → SpellBaseDamageBonusDone. */
+    private static void modSpellDamageOfStatPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player) || !target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        int stat = sp.miscB();
+        if (amount == 0 || schoolMask == 0 || stat < 0 || stat > 4) {
+            return;
+        }
+        target.applySpellDamageOfStatPercentMod(schoolMask, stat, amount, apply);
     }
 
     /**
