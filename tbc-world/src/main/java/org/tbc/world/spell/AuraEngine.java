@@ -319,6 +319,12 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT = 212;
     /** HandleNoImmediateEffect — Player::RewardRage GetTotalAuraModifier when attacker. */
     public static final int SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT = 213;
+    /** HandleArenaPreparation → UNIT_FLAG_PREPARATION + max HP/mana/energy. */
+    public static final int SPELL_AURA_ARENA_PREPARATION = 215;
+    /** HandleModCastingSpeed → ApplyCastTimePercentMod (same as 65). */
+    public static final int SPELL_AURA_HASTE_SPELLS = 216;
+    /** HandleAuraModRangedHaste → ApplyAttackTimePercentMod(RANGED). */
+    public static final int SPELL_AURA_HASTE_RANGED = 218;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -415,7 +421,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING, SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING,
             SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
-            SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT,
+            SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, SPELL_AURA_ARENA_PREPARATION,
+            SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -556,6 +563,15 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT) {
             modRageFromDamageDealt(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_ARENA_PREPARATION) {
+            modArenaPreparation(target, true);
+        }
+        if (sp.aura() == SPELL_AURA_HASTE_SPELLS) {
+            modCastingSpeed(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_HASTE_RANGED) {
+            modRangedHaste(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1089,6 +1105,15 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT) {
             modRageFromDamageDealt(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_ARENA_PREPARATION) {
+            modArenaPreparation(target, false);
+        }
+        if (sp.aura() == SPELL_AURA_HASTE_SPELLS) {
+            modCastingSpeed(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_HASTE_RANGED) {
+            modRangedHaste(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2854,6 +2879,22 @@ public final class AuraEngine {
             return;
         }
         player.applyRageFromDamageDealtMod(amount, apply);
+    }
+
+    /** Aura 215 — HandleArenaPreparation → UNIT_FLAG_PREPARATION + power snapshot. */
+    private static void modArenaPreparation(Unit target, boolean apply) {
+        int flags = target.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        if (apply) {
+            target.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags | Unit.UNIT_FLAG_PREPARATION);
+            target.setHealth(target.maxHealth());
+            target.setInt(UpdateFields.UNIT_FIELD_POWER1,
+                    target.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));
+            target.setInt(UpdateFields.UNIT_FIELD_POWER4,
+                    target.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4));
+            return;
+        }
+        target.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags & ~Unit.UNIT_FLAG_PREPARATION);
+        target.setInt(UpdateFields.UNIT_FIELD_POWER2, 0);
     }
 
     /**

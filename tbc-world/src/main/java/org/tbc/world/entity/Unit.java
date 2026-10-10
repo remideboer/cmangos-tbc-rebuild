@@ -15,6 +15,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_SPAWNING = 0x00000002;
     public static final int UNIT_FLAG_PLAYER_CONTROLLED = 0x8;
     public static final int UNIT_FLAG_EVADING_HOME = 0x00000010;
+    /** Unit.h UNIT_FLAG_PREPARATION — arena prep; no reagent for ATTR_EX5_NO_REAGENT_WHILE_PREP. */
+    public static final int UNIT_FLAG_PREPARATION = 0x00000020;
     public static final int UNIT_FLAG_NOT_ATTACKABLE_1 = 0x00000080;
     public static final int UNIT_FLAG_IMMUNE_TO_PLAYER = 0x00000100;
     public static final int UNIT_FLAG_IMMUNE_TO_NPC = 0x00000200;
