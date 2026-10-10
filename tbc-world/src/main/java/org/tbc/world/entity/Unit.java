@@ -159,6 +159,8 @@ public class Unit extends Entity {
     private int attackerMeleeCritChanceBonus;
     /** SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE — GetTotalAuraModifier on victim. */
     private int attackerRangedCritChanceBonus;
+    /** SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED — GetMaxPositiveAuraModifier clamp. */
+    private int useNormalMovementSpeed;
     /** SPELL_AURA_MOD_HEALING_PCT — max positive and max negative in SpellHealingBonusTaken. */
     private final java.util.ArrayList<Integer> healingTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE — [schoolMask, amount] max+/- per school. */
@@ -2527,7 +2529,7 @@ public class Unit extends Entity {
 
     private void updateRunSpeed() {
         // Unit::UpdateSpeed MOVE_RUN: mounted uses main MOUNTED_SPEED + max(ALWAYS, NOT_STACK);
-        // else INCREASE_SPEED; then slow.
+        // else INCREASE_SPEED; then slow; USE_NORMAL_MOVEMENT_SPEED clamps rate.
         float rate;
         if (isMounted()) {
             float stackBonus = mountedSpeedAlwaysMultiplier();
@@ -2546,6 +2548,12 @@ public class Unit extends Entity {
         if (equipmentSpeedPenaltyPct != 0f) {
             rate *= (100.0f + equipmentSpeedPenaltyPct) / 100.0f;
         }
+        if (useNormalMovementSpeed > 0) {
+            float maxRate = useNormalMovementSpeed / BASE_RUN_SPEED;
+            if (rate > maxRate) {
+                rate = maxRate;
+            }
+        }
         if (rate < 0.01f) {
             rate = 0.01f;
         }
@@ -2554,6 +2562,16 @@ public class Unit extends Entity {
         }
         runSpeedRate = rate;
         sendRunSpeedChange();
+    }
+
+    /** CMaNGOS SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED apply/unapply (max positive). */
+    public void setUseNormalMovementSpeed(int amount) {
+        useNormalMovementSpeed = Math.max(0, amount);
+        updateRunSpeed();
+    }
+
+    public int useNormalMovementSpeed() {
+        return useNormalMovementSpeed;
     }
 
     /** CMaNGOS Unit::IsMounted — Player.mounted / UNIT_FIELD_MOUNTDISPLAYID. */

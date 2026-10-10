@@ -281,6 +281,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_RATING = 189;
     /** HandleNoImmediateEffect — CalculateReputationGain GetTotalAuraModifierByMiscValue. */
     public static final int SPELL_AURA_MOD_FACTION_REPUTATION_GAIN = 190;
+    /** HandleAuraModUseNormalSpeed → UpdateSpeed clamp by max positive amount. */
+    public static final int SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED = 191;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -366,7 +368,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE, SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE,
             SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE,
             SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE, SPELL_AURA_MOD_RATING,
-            SPELL_AURA_MOD_FACTION_REPUTATION_GAIN,
+            SPELL_AURA_MOD_FACTION_REPUTATION_GAIN, SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -450,6 +452,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FACTION_REPUTATION_GAIN) {
             modFactionReputationGain(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED) {
+            modUseNormalMovementSpeed(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -926,6 +931,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FACTION_REPUTATION_GAIN) {
             modFactionReputationGain(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED) {
+            modUseNormalMovementSpeed(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2484,6 +2492,18 @@ public final class AuraEngine {
             return;
         }
         player.applyFactionReputationGainMod(faction, amount, apply);
+    }
+
+    /** Aura 191 — HandleAuraModUseNormalSpeed → UpdateSpeed clamp (players). */
+    private static void modUseNormalMovementSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player) || !target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        target.setUseNormalMovementSpeed(apply ? amount : 0);
     }
 
     /**
