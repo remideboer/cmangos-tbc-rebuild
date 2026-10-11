@@ -333,6 +333,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE = 229;
     /** HandleAuraModIncreaseMaxHealth → TOTAL_VALUE + preserve health %. */
     public static final int SPELL_AURA_MOD_INCREASE_MAX_HEALTH = 230;
+    /** HandleModSpellDamagePercentFromAttackPower → SpellBaseDamageBonusDone. */
+    public static final int SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER = 237;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -433,6 +435,7 @@ public final class AuraEngine {
             SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
             SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT,
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
+            SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -703,6 +706,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT) {
             modSpellDamageOfStatPercent(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER) {
+            modSpellDamageOfAttackPower(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT) {
             modSpellHealingOfStatPercent(target, sp, true);
@@ -1476,6 +1482,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT) {
             modSpellDamageOfStatPercent(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER) {
+            modSpellDamageOfAttackPower(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT) {
             modSpellHealingOfStatPercent(target, sp, false);
@@ -4015,6 +4024,19 @@ public final class AuraEngine {
             return;
         }
         target.applySpellDamageOfStatPercentMod(schoolMask, stat, amount, apply);
+    }
+
+    /** Aura 237 — HandleModSpellDamagePercentFromAttackPower → SpellBaseDamageBonusDone. */
+    private static void modSpellDamageOfAttackPower(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player) || !target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount == 0 || schoolMask == 0) {
+            return;
+        }
+        target.applySpellDamageOfAttackPowerMod(schoolMask, amount, apply);
     }
 
     /** Aura 175 — HandleModSpellHealingPercentFromStat → SpellBaseHealingBonusDone. */

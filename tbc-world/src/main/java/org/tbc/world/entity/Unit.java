@@ -207,6 +207,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> critPercentVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT — [schoolMask, stat, amount]. */
     private final java.util.ArrayList<int[]> spellDamageOfStatPercentMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER — [schoolMask, amount]. */
+    private final java.util.ArrayList<int[]> spellDamageOfAttackPowerMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT — [stat, amount]. */
     private final java.util.ArrayList<int[]> spellHealingOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_SPIRIT_OF_REDEMPTION active. */
@@ -1537,8 +1539,8 @@ public class Unit extends Entity {
     }
 
     /**
-     * CMaNGOS Unit::SpellBaseDamageBonusDone — aura 174 portion:
-     * GetStat(miscB) * amount / 100 when school mask matches.
+     * CMaNGOS Unit::SpellBaseDamageBonusDone — aura 174 + 237 portions:
+     * GetStat(miscB) * amount / 100 and GetTotalAttackPowerValue(BASE) * amount / 100.
      */
     public int spellBaseDamageBonusDone(int schoolMask) {
         if (schoolMask == 0) {
@@ -1550,7 +1552,43 @@ public class Unit extends Entity {
                 sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[1]) * m[2] / 100.0f);
             }
         }
+        float ap = totalAttackPowerValue();
+        for (int[] m : spellDamageOfAttackPowerMods) {
+            if ((m[0] & schoolMask) != 0) {
+                sum += (int) (ap * m[1] / 100.0f);
+            }
+        }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER apply/unapply. */
+    public void applySpellDamageOfAttackPowerMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            spellDamageOfAttackPowerMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < spellDamageOfAttackPowerMods.size(); i++) {
+            int[] m = spellDamageOfAttackPowerMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                spellDamageOfAttackPowerMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS GetTotalAttackPowerValue(BASE_ATTACK) — sheet AP + mods, * (1+multiplier).
+     */
+    public float totalAttackPowerValue() {
+        int ap = getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER)
+                + getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
+        if (ap < 0) {
+            return 0.0f;
+        }
+        return ap * (1.0f + getFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER));
     }
 
     /** CMaNGOS SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT apply/unapply. */
