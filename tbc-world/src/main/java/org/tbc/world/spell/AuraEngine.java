@@ -329,6 +329,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MANA_REGEN_FROM_STAT = 219;
     /** HandleAuraDetaunt → caster TauntUpdate STATE_DETAUNTED. */
     public static final int SPELL_AURA_DETAUNT = 221;
+    /** HandleAuraModIncreaseMaxHealth → TOTAL_VALUE + preserve health %. */
+    public static final int SPELL_AURA_MOD_INCREASE_MAX_HEALTH = 230;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -428,6 +430,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, SPELL_AURA_ARENA_PREPARATION,
             SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
             SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT,
+            SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -994,6 +997,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT) {
             modIncreaseHealthPercent(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MOD_INCREASE_MAX_HEALTH) {
+            modIncreaseMaxHealth(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_ENERGY) {
             modIncreaseEnergy(target, sp, true);
         }
@@ -1344,6 +1350,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT) {
             modIncreaseHealthPercent(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_INCREASE_MAX_HEALTH) {
+            modIncreaseMaxHealth(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_ENERGY) {
             modIncreaseEnergy(target, sp, false);
@@ -3255,6 +3264,30 @@ public final class AuraEngine {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
         if (target.health() > max) {
             target.setHealth(max);
+        }
+    }
+
+    /**
+     * Aura 230 — CMaNGOS HandleAuraModIncreaseMaxHealth (Commanding Shout).
+     * TOTAL_VALUE on max health, then refresh current to the same percent of max.
+     */
+    private static void modIncreaseMaxHealth(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        int oldHealth = target.health();
+        int oldMax = target.maxHealth();
+        double pct = oldMax > 0 ? (double) oldHealth / (double) oldMax : 0.0;
+        int delta = apply ? amount : -amount;
+        int max = oldMax + delta;
+        if (max < 1) {
+            max = 1;
+        }
+        target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
+        if (oldHealth > 0) {
+            int newHealth = Math.max(1, (int) Math.ceil(max * pct));
+            target.setHealth(newHealth);
         }
     }
 
