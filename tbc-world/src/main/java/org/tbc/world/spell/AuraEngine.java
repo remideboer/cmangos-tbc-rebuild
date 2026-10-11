@@ -341,6 +341,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_SCALE_2 = 239;
     /** HandleAuraModExpertise → Player::UpdateExpertise BASE + OFF. */
     public static final int SPELL_AURA_MOD_EXPERTISE = 240;
+    /** HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */
+    public static final int SPELL_AURA_FORCE_MOVE_FORWARD = 241;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -443,7 +445,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
-            SPELL_AURA_MOD_EXPERTISE,
+            SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -675,6 +677,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_EXPERTISE) {
             modExpertise(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_FORCE_MOVE_FORWARD) {
+            forceMoveForward(target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, true);
@@ -1460,6 +1465,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_EXPERTISE) {
             modExpertise(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_FORCE_MOVE_FORWARD) {
+            forceMoveForward(target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, false);
@@ -4156,6 +4164,11 @@ public final class AuraEngine {
             return;
         }
         player.applyExpertiseMod(amount, apply);
+    }
+
+    /** Aura 241 — CMaNGOS HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */
+    private static void forceMoveForward(Unit target, boolean apply) {
+        target.setForceMoveForward(apply);
     }
 
     /**

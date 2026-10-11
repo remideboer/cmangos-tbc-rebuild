@@ -45,6 +45,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_MOUNT = 0x08000000;
     /** Unit.h UNIT_FLAG2_FEIGN_DEATH. */
     public static final int UNIT_FLAG2_FEIGN_DEATH = 0x00000001;
+    /** Unit.h UNIT_FLAG2_FORCE_MOVE — SPELL_AURA_FORCE_MOVE_FORWARD. */
+    public static final int UNIT_FLAG2_FORCE_MOVE = 0x00000040;
     /** SharedDefines.h POWER_MANA — UNIT_FIELD_BYTES_0 power byte / POWER1. */
     public static final int POWER_MANA = 0;
     /** ChrClasses.dbc CLASS_MAGE — creature UnitClass that uses mana. */
@@ -2869,6 +2871,16 @@ public class Unit extends Entity {
 
     public boolean isFeigningDeath() {
         return (getInt(UpdateFields.UNIT_FIELD_FLAGS_2) & UNIT_FLAG2_FEIGN_DEATH) != 0;
+    }
+
+    /** CMaNGOS HandleForceMoveForward → SetFlag/RemoveFlag UNIT_FLAG2_FORCE_MOVE. */
+    public void setForceMoveForward(boolean apply) {
+        int f2 = getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
+        if (apply) {
+            setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 | UNIT_FLAG2_FORCE_MOVE);
+        } else {
+            setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 & ~UNIT_FLAG2_FORCE_MOVE);
+        }
     }
 
     public float runSpeed() {
