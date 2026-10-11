@@ -31,6 +31,20 @@ public final class Item {
         this.entry = entry;
     }
 
+    /**
+     * CMaNGOS Item::IsFitToSpellRequirements (class + subclass mask; inv-type omitted).
+     * {@code equippedItemClass == -1} → any class; {@code subClassMask == 0} → any subclass.
+     */
+    public boolean isFitToSpellRequirements(int equippedItemClass, int subClassMask) {
+        if (equippedItemClass != -1 && itemClass != equippedItemClass) {
+            return false;
+        }
+        if (subClassMask != 0 && ((subClassMask & (1 << subClass)) == 0)) {
+            return false;
+        }
+        return true;
+    }
+
     /** Copy weapon line used by the 8606 client for SoR buff/action-bar tooltips. */
     public void applyWeaponLine(int inventoryType, int delayMs, float minDmg, float maxDmg) {
         applyWeaponLine(inventoryType, 0, delayMs, minDmg, maxDmg);

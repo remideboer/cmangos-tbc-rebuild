@@ -592,6 +592,8 @@ public final class Player extends Unit {
     private final java.util.ArrayList<int[]> manaRegenFromStatMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_EXPERTISE (240) item-neutral total for UpdateExpertise. */
     private int expertiseAuraMod;
+    /** Weapon-gated MOD_EXPERTISE — [amount, equippedItemClass, subClassMask]. */
+    private final java.util.ArrayList<int[]> weaponExpertiseAuras = new java.util.ArrayList<>();
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
     /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
@@ -1037,7 +1039,7 @@ public final class Player extends Unit {
 
     /**
      * CMaNGOS HandleAuraModExpertise → UpdateExpertise(BASE_ATTACK) + UpdateExpertise(OFF_ATTACK).
-     * Item-neutral aura amounts; weapon-gated auras are TP-SL26-339.
+     * Item-neutral ({@code EquippedItemClass == -1}) amounts.
      */
     public void applyExpertiseMod(int amount, boolean apply) {
         expertiseAuraMod += apply ? amount : -amount;
@@ -1045,15 +1047,50 @@ public final class Player extends Unit {
     }
 
     /**
-     * CMaNGOS Player::UpdateExpertise — GetRatingBonusValue(CR_EXPERTISE) + item-neutral aura;
-     * clamp ≥ 0; same total on mainhand and offhand until weapon-gated auras (TP-SL26-339).
+     * CMaNGOS UpdateExpertise weapon-dependent auras — tracked until equip changes;
+     * {@link #updateExpertise()} applies only when the hand weapon fits.
+     */
+    public void applyWeaponExpertiseMod(int amount, int equippedItemClass, int subClassMask, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            weaponExpertiseAuras.add(new int[]{amount, equippedItemClass, subClassMask});
+        } else {
+            for (int i = 0; i < weaponExpertiseAuras.size(); i++) {
+                int[] row = weaponExpertiseAuras.get(i);
+                if (row[0] == amount && row[1] == equippedItemClass && row[2] == subClassMask) {
+                    weaponExpertiseAuras.remove(i);
+                    break;
+                }
+            }
+        }
+        updateExpertise();
+    }
+
+    /**
+     * CMaNGOS Player::UpdateExpertise — rating + item-neutral + per-hand weapon-fit auras; clamp ≥ 0.
      */
     public void updateExpertise() {
         int rating = getInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + org.tbc.world.content.CombatRatings.CR_EXPERTISE);
         int fromRating = (int) org.tbc.world.content.CombatRatings.seeded().bonusValue(rating, org.tbc.world.content.CombatRatings.CR_EXPERTISE, level);
-        int expertise = Math.max(0, fromRating + expertiseAuraMod);
-        setInt(UpdateFields.PLAYER_EXPERTISE, expertise);
-        setInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE, expertise);
+        int base = fromRating + expertiseAuraMod;
+        setInt(UpdateFields.PLAYER_EXPERTISE, Math.max(0, base + weaponExpertiseForHand(false)));
+        setInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE, Math.max(0, base + weaponExpertiseForHand(true)));
+    }
+
+    private int weaponExpertiseForHand(boolean offhand) {
+        Item weapon = itemAt(0, offhand ? EQUIPMENT_SLOT_OFFHAND : EQUIPMENT_SLOT_MAINHAND);
+        if (weapon == null || (offhand && weapon.itemClass != ITEM_CLASS_WEAPON)) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] row : weaponExpertiseAuras) {
+            if (weapon.isFitToSpellRequirements(row[1], row[2])) {
+                sum += row[0];
+            }
+        }
+        return sum;
     }
 
     /** CMaNGOS RestoreOriginalFaction → setFactionForRace(getRace()). */

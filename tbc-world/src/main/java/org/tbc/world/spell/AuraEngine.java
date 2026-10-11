@@ -4213,20 +4213,21 @@ public final class AuraEngine {
 
     /**
      * Aura 240 — CMaNGOS HandleAuraModExpertise → Player::UpdateExpertise BASE + OFF.
-     * Item-neutral only (EquippedItemClass −1); weapon-gated path deferred.
+     * Item-neutral ({@code EquippedItemClass == -1}) or weapon-gated (miscB = subclass mask).
      */
     private static void modExpertise(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player)) {
-            return;
-        }
-        if (sp.equippedItemClass() != -1) {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
-        player.applyExpertiseMod(amount, apply);
+        if (sp.equippedItemClass() == -1) {
+            player.applyExpertiseMod(amount, apply);
+            return;
+        }
+        player.applyWeaponExpertiseMod(amount, sp.equippedItemClass(), sp.miscB(), apply);
     }
 
     /** Aura 241 — CMaNGOS HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */
