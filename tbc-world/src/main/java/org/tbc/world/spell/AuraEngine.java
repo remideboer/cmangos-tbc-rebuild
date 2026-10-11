@@ -337,6 +337,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER = 237;
     /** HandleModSpellHealingPercentFromAttackPower → SpellBaseHealingBonusDone. */
     public static final int SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER = 238;
+    /** HandleAuraModScale — stacks with MOD_SCALE (61) as second factor. */
+    public static final int SPELL_AURA_MOD_SCALE_2 = 239;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -438,7 +440,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT,
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
-            SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER,
+            SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -664,6 +666,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SCALE) {
             modScale(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SCALE_2) {
+            modScale2(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, true);
@@ -1443,6 +1448,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SCALE) {
             modScale(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SCALE_2) {
+            modScale2(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, false);
@@ -4105,19 +4113,22 @@ public final class AuraEngine {
 
     /**
      * Aura 61 — CMaNGOS HandleAuraModScale: scale = max(0.1, (100+MOD_SCALE)/100 * (100+MOD_SCALE_2)/100).
-     * MOD_SCALE_2 stacking later; unapply restores 1.0 when no other scale auras.
      */
     private static void modScale(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
-        if (!apply) {
-            target.setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, 1.0f);
-            return;
-        }
         if (amount == 0) {
             return;
         }
-        float scale = Math.max(0.1f, (100f + amount) / 100f);
-        target.setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, scale);
+        target.applyScaleMod(amount, apply);
+    }
+
+    /** Aura 239 — same handler as MOD_SCALE; second product factor. */
+    private static void modScale2(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyScale2Mod(amount, apply);
     }
 
     /**

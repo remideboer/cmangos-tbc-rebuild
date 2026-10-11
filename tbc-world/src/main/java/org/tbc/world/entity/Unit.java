@@ -139,6 +139,10 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> meleeDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE — GetTotalAuraMultiplier for AoE taken. */
     private final java.util.ArrayList<Integer> aoeDamageAvoidanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_SCALE (61) total amount for HandleAuraModScale. */
+    private int scaleMod;
+    /** SPELL_AURA_MOD_SCALE_2 (239) total amount for HandleAuraModScale. */
+    private int scale2Mod;
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_DONE_PERCENT — product in SpellHealingBonusDone. */
@@ -768,6 +772,33 @@ public class Unit extends Entity {
             mult *= (100.0f + amount) / 100.0f;
         }
         return mult;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_SCALE apply/unapply → refresh OBJECT_FIELD_SCALE_X. */
+    public void applyScaleMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        scaleMod += apply ? amount : -amount;
+        refreshObjectScale();
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_SCALE_2 apply/unapply → refresh OBJECT_FIELD_SCALE_X. */
+    public void applyScale2Mod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        scale2Mod += apply ? amount : -amount;
+        refreshObjectScale();
+    }
+
+    /**
+     * CMaNGOS HandleAuraModScale:
+     * max(0.1, (100+MOD_SCALE)/100 * (100+MOD_SCALE_2)/100).
+     */
+    private void refreshObjectScale() {
+        float scale = Math.max(0.1f, (100f + scaleMod) / 100f * (100f + scale2Mod) / 100f);
+        setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, scale);
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING apply/unapply. */
