@@ -509,6 +509,9 @@ public final class CompanionService {
         }
         c.snapshot().giveXp(xp, null, 1f);
         world.characters.save(c.snapshot());
+        if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
+            CompanionPartyAddon.pushVitals(owner.session);
+        }
     }
 
     private void saveAndClearSlot(World world, Player owner, int slot) {

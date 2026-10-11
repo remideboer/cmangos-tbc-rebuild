@@ -3,11 +3,13 @@ package org.tbc;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
@@ -67,7 +69,7 @@ class CompanionPartyBarP0Test {
 
     /**
      * CompanionPartyBar vitals — after summon, push Vitals for slot 1 with
-     * health/mana/rage/focus cur+max pairs for the addon StatusBars.
+     * health/mana/rage/focus plus level/xp/nextXp for the addon StatusBars.
      */
     @Test
     void tpCompUiVitalsWhenSummonedShouldPushHealthManaRageFocus() {
@@ -80,8 +82,8 @@ class CompanionPartyBarP0Test {
         String vitals = lastCompanionVitals(f.client, 1);
         assertTrue(vitals.startsWith(WIRE_PREFIX + "\tVitals;1;"), vitals);
         String[] fields = vitals.split(";");
-        // CompanionBar\tVitals ; slot ; hp ; maxHp ; mana ; maxMana ; rage ; maxRage ; focus ; maxFocus
-        assertEquals(10, fields.length, vitals);
+        // CompanionBar\tVitals ; slot ; hp ; maxHp ; mana ; maxMana ; rage ; maxRage ; focus ; maxFocus ; level ; xp ; nextXp
+        assertEquals(13, fields.length, vitals);
         assertEquals("1", fields[1]);
         int hp = Integer.parseInt(fields[2]);
         int maxHp = Integer.parseInt(fields[3]);
@@ -93,6 +95,35 @@ class CompanionPartyBarP0Test {
         assertTrue(Integer.parseInt(fields[7]) >= 0, vitals);
         assertTrue(Integer.parseInt(fields[8]) >= 0, vitals);
         assertTrue(Integer.parseInt(fields[9]) >= 0, vitals);
+        Companion c = CompanionService.companionAt(f.owner, 0);
+        Player snap = c.snapshot();
+        assertEquals(snap.level, Integer.parseInt(fields[10]), vitals);
+        assertEquals(snap.xp, Integer.parseInt(fields[11]), vitals);
+        assertEquals(snap.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
+        assertTrue(Integer.parseInt(fields[12]) > 0, vitals);
+    }
+
+    @Test
+    void tpCompUiVitalsWhenAwardedXpShouldPushUpdatedVitals() {
+        Fixture f = fixture();
+        sendAddon(f.client, f.world, "enable");
+        assertEquals(CompanionService.OK_SUMMON,
+                f.world.companions.summon(f.world, f.owner, "Acantha"));
+        Companion c = CompanionService.companionAt(f.owner, 0);
+        int xpBefore = c.snapshot().xp;
+        f.client.clear();
+
+        f.world.companions.awardXp(f.world, f.owner, c, 50);
+
+        String vitals = lastCompanionVitals(f.client, 1);
+        assertTrue(vitals.startsWith(WIRE_PREFIX + "\tVitals;1;"), vitals);
+        String[] fields = vitals.split(";");
+        assertEquals(13, fields.length, vitals);
+        int xpAfter = Integer.parseInt(fields[11]);
+        assertTrue(xpAfter > xpBefore, "expected xp push after award: before=" + xpBefore + " wire=" + vitals);
+        assertEquals(c.snapshot().xp, xpAfter, vitals);
+        assertEquals(c.snapshot().level, Integer.parseInt(fields[10]), vitals);
+        assertEquals(c.snapshot().getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
     }
 
     @Test

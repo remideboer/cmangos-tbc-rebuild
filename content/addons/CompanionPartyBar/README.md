@@ -5,8 +5,9 @@ Companion-only controls for the offline-character companion. The movable frame a
 - Attack, Follow, and Stay
 - the four spell slots supplied by the server
 - Aggressive, Defensive, and Passive
+- health / mana / rage / focus bars, plus level and an XP bar for the summoned alt
 
-The title is the summoned character's name. Buttons send their slot and the current target GUID through `LANG_ADDON`; the server validates the slot and executes it through the normal pet-action handler.
+The title is the summoned character's name and level. Buttons send their slot and the current target GUID through `LANG_ADDON`; the server validates the slot and executes it through the normal pet-action handler.
 
 Right-click a spell button to toggle its autocast, like the stock pet bar. A gold edge means the companion will use that spell on its own in combat; a plain edge means it only casts it when you left-click. The melee Attack ability never appears as a spell: the Attack command already covers it.
 

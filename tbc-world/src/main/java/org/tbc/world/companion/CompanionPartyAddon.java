@@ -288,7 +288,7 @@ public final class CompanionPartyAddon {
     }
 
     /**
-     * Outbound: {@code Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus}.
+     * Outbound: {@code Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus;level;xp;nextXp}.
      * Called from {@link #pushState} for each active companion.
      */
     public static void pushVitals(WorldSession session) {
@@ -328,11 +328,17 @@ public final class CompanionPartyAddon {
         int maxRage = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
         int focus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER3));
         int maxFocus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER3));
+        // Level/XP live on the offline alt snapshot (creature body has no PLAYER_XP).
+        Player snap = c.snapshot();
+        int level = snap != null ? snap.level : 0;
+        int xp = snap != null ? Math.max(0, snap.xp) : 0;
+        int nextXp = snap != null ? Math.max(0, snap.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP)) : 0;
         send(session, "Vitals;" + wireSlot + ';'
                 + hp + ';' + maxHp + ';'
                 + mana + ';' + maxMana + ';'
                 + rage + ';' + maxRage + ';'
-                + focus + ';' + maxFocus);
+                + focus + ';' + maxFocus + ';'
+                + level + ';' + xp + ';' + nextXp);
     }
 
     /** Outbound roster: {@code Roster;n;name,race,class,gender,level;...}. */

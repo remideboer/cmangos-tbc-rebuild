@@ -87,10 +87,17 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("VITAL_ORDER")
                         && lua.indexOf("\"health\"") < lua.indexOf("\"mana\"")
                         && lua.indexOf("\"mana\"") < lua.indexOf("\"rage\"")
-                        && lua.indexOf("\"rage\"") < lua.indexOf("\"focus\""),
-                "bars must be ordered health, mana, rage, focus");
+                        && lua.indexOf("\"rage\"") < lua.indexOf("\"focus\"")
+                        && lua.indexOf("\"focus\"") < lua.indexOf("\"xp\""),
+                "bars must be ordered health, mana, rage, focus, xp");
         assertTrue(lua.contains("CreateFrame(\"StatusBar\""));
         assertTrue(lua.contains("Vital_health") || lua.contains("vitals[kind]"));
+        assertTrue(lua.contains("fields[11]") && lua.contains("fields[12]") && lua.contains("fields[13]"),
+                "handleVitals must parse level/xp/nextXp after power pairs");
+        assertTrue(lua.contains(" Lv ") || lua.contains("\" Lv \""),
+                "active row name must show companion level");
+        assertTrue(lua.contains("0.58") || lua.contains("kind == \"xp\""),
+                "xp bar needs purple tint");
     }
 
     @Test

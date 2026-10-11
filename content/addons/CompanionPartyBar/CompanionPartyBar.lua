@@ -54,12 +54,12 @@ local NUM_COMPANIONS = 2
 local ROW_IDLE_H = 28
 local VITAL_BAR_H = 10
 local VITAL_BAR_GAP = 1
-local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 4 + 4
+local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + 4
 local ACTION_TOP = 21 + VITAL_STACK_H
 local ROW_ACTIVE_H = ACTION_TOP + 72
--- Bar order: health, mana, rage, focus (always shown when row active).
-local VITAL_ORDER = { "health", "mana", "rage", "focus" }
-local rows = {} -- [1..2] = { frame, nameText, summon, dismiss, trade, buttons={}, slots={}, vitals={}, active=false }
+-- Bar order: health, mana, rage, focus, xp (always shown when row active).
+local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
+local rows = {} -- [1..2] = { frame, nameText, baseName, summon, dismiss, trade, buttons={}, slots={}, vitals={}, active=false }
 local rosterFrame
 local rosterCompanionSlot = 1
 local tradeFrame
@@ -517,6 +517,9 @@ local function vitalColor(kind)
     if kind == "health" then
         return 0.0, 0.8, 0.0
     end
+    if kind == "xp" then
+        return 0.58, 0.0, 0.83
+    end
     if ManaBarColor then
         local idx = (kind == "mana" and 0) or (kind == "rage" and 1) or (kind == "focus" and 2) or 0
         local c = ManaBarColor[idx]
@@ -645,7 +648,7 @@ local function buildCompanionRow(index)
     row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -7)
     row.nameText:SetText(label)
 
-    -- StatusBars in order: health, mana, rage, focus (under name, above action buttons).
+    -- StatusBars in order: health, mana, rage, focus, xp (under name, above action buttons).
     for i = 1, table.getn(VITAL_ORDER) do
         local kind = VITAL_ORDER[i]
         local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Vital_" .. kind, frame)
@@ -944,6 +947,8 @@ local function deactivateRow(companionSlot)
         return
     end
     local label = (companionSlot == 1) and "Companion (left)" or "Companion (right)"
+    row.baseName = nil
+    row.level = nil
     row.nameText:SetText(label)
     row.slots = {}
     setRowChrome(row, false)
@@ -1032,7 +1037,12 @@ local function handleState(message)
         }
     end
     syncElapsed = 0
-    row.nameText:SetText(fields[4] or ("Companion " .. companionSlot))
+    row.baseName = fields[4] or ("Companion " .. companionSlot)
+    if row.level then
+        row.nameText:SetText(row.baseName .. "  Lv " .. row.level)
+    else
+        row.nameText:SetText(row.baseName)
+    end
     setRowChrome(row, true)
     for slot = 1, 10 do
         updateButton(row, slot)
@@ -1051,7 +1061,7 @@ local function handleTradeUi(message)
     showTradeFrame(tonumber(fields[2]) or 0, tonumber(fields[3]) or 0)
 end
 
--- Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus
+-- Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus;level;xp;nextXp
 local function handleVitals(message)
     CompanionPartyBarDB.lastVitals = message
     local fields = splitState(message)
@@ -1067,11 +1077,19 @@ local function handleVitals(message)
     if not row or not row.vitals then
         return
     end
+    local level = tonumber(fields[11]) or 0
+    local xp = tonumber(fields[12]) or 0
+    local nextXp = tonumber(fields[13]) or 0
+    row.level = level
+    if row.baseName and level > 0 then
+        row.nameText:SetText(row.baseName .. "  Lv " .. level)
+    end
     local values = {
         health = { tonumber(fields[3]) or 0, tonumber(fields[4]) or 1 },
         mana = { tonumber(fields[5]) or 0, tonumber(fields[6]) or 0 },
         rage = { tonumber(fields[7]) or 0, tonumber(fields[8]) or 0 },
         focus = { tonumber(fields[9]) or 0, tonumber(fields[10]) or 0 },
+        xp = { xp, nextXp },
     }
     for i = 1, table.getn(VITAL_ORDER) do
         local kind = VITAL_ORDER[i]
