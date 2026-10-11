@@ -329,6 +329,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MANA_REGEN_FROM_STAT = 219;
     /** HandleAuraDetaunt → caster TauntUpdate STATE_DETAUNTED. */
     public static final int SPELL_AURA_DETAUNT = 221;
+    /** HandleNoImmediateEffect — SpellDamageBonusTaken GetTotalAuraMultiplier for AoE. */
+    public static final int SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE = 229;
     /** HandleAuraModIncreaseMaxHealth → TOTAL_VALUE + preserve health %. */
     public static final int SPELL_AURA_MOD_INCREASE_MAX_HEALTH = 230;
     /** Unit.h MAX_COMBAT_RATING. */
@@ -430,7 +432,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, SPELL_AURA_ARENA_PREPARATION,
             SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
             SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT,
-            SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
+            SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -677,6 +679,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_AOE_AVOIDANCE) {
             modAoeAvoidance(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE) {
+            modAoeDamageAvoidance(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) {
             modHealthRegenInCombat(target, sp, true);
@@ -1447,6 +1452,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_AOE_AVOIDANCE) {
             modAoeAvoidance(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE) {
+            modAoeDamageAvoidance(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) {
             modHealthRegenInCombat(target, sp, false);
@@ -3907,6 +3915,18 @@ public final class AuraEngine {
             return;
         }
         target.applyAoeAvoidanceMod(amount, apply);
+    }
+
+    /** Aura 229 — SpellDamageBonusTaken GetTotalAuraMultiplier for AoE spells. */
+    private static void modAoeDamageAvoidance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0) {
+            return;
+        }
+        target.applyAoeDamageAvoidanceMod(amount, apply);
     }
 
     /** Aura 161 — RegenerateHealth flat GetTotalAuraModifier while in combat. */

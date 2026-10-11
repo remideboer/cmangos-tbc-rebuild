@@ -137,6 +137,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> rangedDamageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT — GetTotalAuraMultiplier (no mask). */
     private final java.util.ArrayList<Integer> meleeDamageTakenPctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE — GetTotalAuraMultiplier for AoE taken. */
+    private final java.util.ArrayList<Integer> aoeDamageAvoidanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_DONE_PERCENT — product in SpellHealingBonusDone. */
@@ -735,6 +737,30 @@ public class Unit extends Entity {
     public float meleeDamageTakenPctMultiplier() {
         float mult = 1.0f;
         for (int amount : meleeDamageTakenPctMods) {
+            mult *= (100.0f + amount) / 100.0f;
+        }
+        return mult;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE apply/unapply. */
+    public void applyAoeDamageAvoidanceMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            aoeDamageAvoidanceMods.add(amount);
+            return;
+        }
+        aoeDamageAvoidanceMods.remove((Integer) amount);
+    }
+
+    /**
+     * CMaNGOS GetTotalAuraMultiplier(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE).
+     * Product of (100+amount)/100; 1.0 when none.
+     */
+    public float aoeDamageAvoidanceMultiplier() {
+        float mult = 1.0f;
+        for (int amount : aoeDamageAvoidanceMods) {
             mult *= (100.0f + amount) / 100.0f;
         }
         return mult;
