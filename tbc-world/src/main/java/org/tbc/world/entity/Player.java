@@ -590,6 +590,8 @@ public final class Player extends Unit {
     private int manaRegenInterruptPct;
     /** SPELL_AURA_MOD_MANA_REGEN_FROM_STAT — [stat, amount] for UpdateManaRegen mp5. */
     private final java.util.ArrayList<int[]> manaRegenFromStatMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_EXPERTISE (240) item-neutral total for UpdateExpertise. */
+    private int expertiseAuraMod;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
     /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
@@ -1031,6 +1033,22 @@ public final class Player extends Unit {
         setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 4, frost);
         setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 5, shadow);
         setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 6, arcane);
+    }
+
+    /**
+     * CMaNGOS HandleAuraModExpertise → UpdateExpertise(BASE_ATTACK) + UpdateExpertise(OFF_ATTACK).
+     * Item-neutral aura amounts only; rating conversion deferred.
+     */
+    public void applyExpertiseMod(int amount, boolean apply) {
+        expertiseAuraMod += apply ? amount : -amount;
+        updateExpertise();
+    }
+
+    /** CMaNGOS Player::UpdateExpertise — clamp ≥ 0; same total on mainhand and offhand for item-neutral. */
+    public void updateExpertise() {
+        int expertise = Math.max(0, expertiseAuraMod);
+        setInt(UpdateFields.PLAYER_EXPERTISE, expertise);
+        setInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE, expertise);
     }
 
     /** Holy school advertised bonus ({@code $SPH} / SoR coeff). */
