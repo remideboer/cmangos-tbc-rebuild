@@ -25,6 +25,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -1167,6 +1168,117 @@ class CompanionServiceTest {
         assertFalse(owner.companion.isCasting());
         assertSpellInterrupted(observer, owner.pet.guid, SpellEngine.FIREBALL);
         assertSpellInterrupted(ownerSink, owner.pet.guid, SpellEngine.FIREBALL);
+    }
+
+    /**
+     * Mid-cast Follow must SendInterrupted immediately (same action), not wait for next tick —
+     * otherwise the 8606 client keeps the casting pose while already OOC.
+     */
+    @Test
+    void followWhenMidCastShouldSendSpellInterruptedImmediately() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.FIREBALL);
+        alt.actionButtons[0] = SpellEngine.FIREBALL;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        mob.x = body.x + 8f;
+        mob.y = body.y;
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.companion.isCasting(), "pending Fireball cast");
+
+        ownerSink.last.clear();
+        petAction(ownerSink, world, owner.pet.guid, PetHandlerBar.COMMAND_FOLLOW, PetHandler.ACT_COMMAND, 0);
+
+        assertFalse(owner.companion.isCasting(), "Follow must clear pending cast immediately");
+        assertSpellInterrupted(ownerSink, body.guid, SpellEngine.FIREBALL);
+        assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
+    }
+
+    /**
+     * leaveCombat interrupt packets must use the casting body GUID even when owner.pet
+     * still points at another companion (kill / leaveIfStillFighting outside tickOne).
+     */
+    @Test
+    void leaveCombatWhenMidCastAndOwnerPetMismatchShouldInterruptBodyGuid() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        world.characters.create(ACC.id(), "LeftAlt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        Player mage = world.characters.create(ACC.id(), "MageAlt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        mage.spells.add(SpellEngine.FIREBALL);
+        world.characters.save(mage);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "LeftAlt"));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "MageAlt"));
+        Companion mageComp = owner.companions[1];
+        Creature mageBody = mageComp.worldBody();
+        Creature mob = spawnPrey(world, owner, mageBody, 50_000);
+        mageComp.beginCast(SpellEngine.FIREBALL, mob.guid, 1500, 30);
+        mageBody.inCombat = true;
+        mageBody.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                mageBody.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
+        // owner.pet stays on left companion (slot 0) — same as leaveCompanionCombatIfFighting.
+        assertNotEquals(mageBody.guid, owner.pet.guid, "owner.pet is left companion");
+
+        ownerSink.last.clear();
+        CompanionBehavior.leaveCombat(world, owner, mageBody, mob.guid);
+
+        assertFalse(mageComp.isCasting());
+        assertSpellInterrupted(ownerSink, mageBody.guid, SpellEngine.FIREBALL);
+    }
+
+    @Test
+    void tickWhenCastingButCombatFlagsClearedShouldStillInterrupt() {
+        World world = World.inMemory();
+        Sink ownerSink = login(world, "Owner");
+        Player owner = ownerSink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.FIREBALL);
+        alt.actionButtons[0] = SpellEngine.FIREBALL;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        mob.x = body.x + 8f;
+        mob.y = body.y;
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.companion.isCasting());
+
+        // Simulate stopCompanionAttack clearing flags without interrupt.
+        owner.pet.victim = 0;
+        owner.victim = 0;
+        body.victim = 0;
+        body.inCombat = false;
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_IN_COMBAT);
+        body.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0);
+
+        ownerSink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertFalse(owner.companion.isCasting());
+        assertSpellInterrupted(ownerSink, body.guid, SpellEngine.FIREBALL);
     }
 
     @Test

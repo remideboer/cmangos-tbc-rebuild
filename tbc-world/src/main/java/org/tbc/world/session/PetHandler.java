@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -119,7 +120,7 @@ public final class PetHandler {
         if (type == ACT_COMMAND && (cmd == COMMAND_STAY || cmd == COMMAND_FOLLOW)) {
             p.pet.commandState = cmd;
             p.pet.retreating = cmd == COMMAND_FOLLOW;
-            stopCompanionAttack(p);
+            stopCompanionAttack(world, p);
         } else if (type == ACT_COMMAND && cmd == COMMAND_ATTACK) {
             p.pet.retreating = false;
             WowBuffer atk = new WowBuffer(16);
@@ -144,7 +145,7 @@ public final class PetHandler {
         } else if (type == ACT_REACTION && cmd >= REACT_PASSIVE && cmd <= REACT_AGGRESSIVE) {
             p.pet.reactState = cmd;
             if (cmd == REACT_PASSIVE) {
-                stopCompanionAttack(p);
+                stopCompanionAttack(world, p);
             }
         } else if ((type == ACT_ENABLED || type == ACT_DISABLED || type == ACT_PASSIVE)
                 && cmd != 0 && p.pet.spells.contains(cmd)) {
@@ -189,8 +190,14 @@ public final class PetHandler {
         p.pet = link != null ? link.pet() : stockPet;
     }
 
-    private static void stopCompanionAttack(Player p) {
-        p.pet.victim = 0;
+    /**
+     * Drop victim and clear combat / mid-cast via {@link CompanionBehavior#leaveCombat}
+     * so Follow/Stay/Passive immediately SendInterrupted (8606 casting pose).
+     */
+    private static void stopCompanionAttack(World world, Player p) {
+        if (p.pet != null) {
+            p.pet.victim = 0;
+        }
         if (p.companion != null) {
             p.companion.clearRequestedSpell();
         }
@@ -198,6 +205,14 @@ public final class PetHandler {
             return;
         }
         Creature body = p.companion.worldBody();
+        long preyGuid = body.victim != 0 ? body.victim : p.companion.pendingTargetGuid();
+        boolean casting = p.companion.isCasting();
+        boolean fighting = body.inCombat || body.victim != 0 || casting
+                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        if (fighting && world != null) {
+            CompanionBehavior.leaveCombat(world, p, body, preyGuid);
+            return;
+        }
         body.victim = 0;
         body.inCombat = false;
         body.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0);

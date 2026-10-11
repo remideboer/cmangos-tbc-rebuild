@@ -128,8 +128,9 @@ public final class CompanionBehavior {
         if (target == 0) {
             boolean flagged = body.inCombat || body.victim != 0
                     || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
-            if (flagged) {
-                leaveCombat(world, owner, body, body.victim != 0 ? body.victim : 0);
+            if (flagged || companion.isCasting()) {
+                // Always clear mid-cast when OOC — flags may already be gone (stopCompanionAttack).
+                leaveCombat(world, owner, body, body.victim != 0 ? body.victim : companion.pendingTargetGuid());
             }
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body, diff);
@@ -528,6 +529,8 @@ public final class CompanionBehavior {
     /**
      * Spell::SendInterrupted for companion mid-cast cancel — clears client casting anim.
      * CMaNGOS: SMSG_SPELL_FAILURE + SMSG_SPELL_FAILED_OTHER to the set (no SMSG_CAST_RESULT for pets).
+     * Caster GUID is the world body (or companion pet), not {@code owner.pet}, so kill /
+     * leaveIfStillFighting outside tickOne still clears the correct unit’s cast pose.
      */
     private static void interruptPendingCast(World world, Player owner, Creature body, Creature prey) {
         Companion companion = owner != null ? owner.companion : null;
@@ -535,13 +538,15 @@ public final class CompanionBehavior {
             return;
         }
         int spellId = companion.pendingSpellId();
-        if (spellId != 0 && world != null && owner.pet != null) {
+        long casterGuid = body != null ? body.guid
+                : (companion.pet() != null ? companion.pet().guid : 0L);
+        if (spellId != 0 && world != null && casterGuid != 0) {
             WowBuffer failure = new WowBuffer(16);
-            failure.putPackedGuid(owner.pet.guid);
+            failure.putPackedGuid(casterGuid);
             failure.putU32(spellId);
             failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
             WowBuffer other = new WowBuffer(16);
-            other.putPackedGuid(owner.pet.guid);
+            other.putPackedGuid(casterGuid);
             other.putU32(spellId);
             byte[] failBytes = failure.array();
             byte[] otherBytes = other.array();
