@@ -112,6 +112,8 @@ public class Unit extends Entity {
     private int fearAuraCount;
     /** Active SPELL_AURA_MOD_STEALTH holders — HasAuraType before clearing visibility. */
     private int stealthAuraCount;
+    /** Active SPELL_AURA_DETECT_STEALTH holders — Shadow Sight / isVisibleForOrDetect. */
+    private int detectStealthAuraCount;
     /** Active SPELL_AURA_MOD_INVISIBILITY holders. */
     private int invisAuraCount;
     /** ObjectVisibility.h StealthType — unit vs trap. */
@@ -549,6 +551,20 @@ public class Unit extends Entity {
 
     public int stealthAuraCount() {
         return stealthAuraCount;
+    }
+
+    /** CMaNGOS HasAuraType(SPELL_AURA_DETECT_STEALTH). */
+    public boolean hasDetectStealth() {
+        return detectStealthAuraCount > 0;
+    }
+
+    /** Stacking SPELL_AURA_DETECT_STEALTH apply/unapply. */
+    public void applyDetectStealth(boolean apply) {
+        if (apply) {
+            detectStealthAuraCount++;
+        } else if (detectStealthAuraCount > 0) {
+            detectStealthAuraCount--;
+        }
     }
 
     /** CMaNGOS VisibilityData::GetStealthDetectionStrength. */
@@ -2637,15 +2653,16 @@ public class Unit extends Entity {
     }
 
     /**
-     * CMaNGOS isVisibleForOrDetect (simplified): self always; stealth/invis/no-detect hidden
-     * from others until detect/group (later).
+     * CMaNGOS isVisibleForOrDetect (simplified): self always; stealth hidden unless observer
+     * has SPELL_AURA_DETECT_STEALTH (Shadow Sight); invis/no-detect still hidden.
      */
     public boolean isVisibleTo(Unit observer) {
         if (observer == null || observer.guid == guid) {
             return true;
         }
         return switch (visibility) {
-            case GROUP_STEALTH, GROUP_NO_DETECT, GROUP_INVISIBILITY, OFF -> false;
+            case GROUP_STEALTH -> observer.hasDetectStealth();
+            case GROUP_NO_DETECT, GROUP_INVISIBILITY, OFF -> false;
             case ON -> true;
         };
     }

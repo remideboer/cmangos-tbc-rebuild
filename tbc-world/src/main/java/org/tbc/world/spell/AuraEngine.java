@@ -25,6 +25,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL = 23;
     /** HandlePeriodicTriggerSpellWithValue — tick casts trigger with aura amount as bp. */
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE = 227;
+    /** HandleNoImmediateEffect — Shadow Sight; isVisibleForOrDetect skips stealth distance. */
+    public static final int SPELL_AURA_DETECT_STEALTH = 228;
     public static final int SPELL_AURA_PERIODIC_ENERGIZE = 24;
     public static final int SPELL_AURA_MOD_THREAT = 10;
     public static final int SPELL_AURA_MOD_TAUNT = 11;
@@ -372,7 +374,8 @@ public final class AuraEngine {
     private static final Set<Integer> KNOWN_AURAS = Set.of(
             SPELL_AURA_BIND_SIGHT, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
             SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
-            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_PERIODIC_ENERGIZE,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DETECT_STEALTH,
+            SPELL_AURA_PERIODIC_ENERGIZE,
             SPELL_AURA_MOD_THREAT, SPELL_AURA_MOD_TAUNT,
             SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, SPELL_AURA_MOD_STEALTH_DETECT,
             SPELL_AURA_MOD_INVISIBILITY_DETECTION, SPELL_AURA_FAR_SIGHT,
@@ -681,6 +684,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_DETECT_STEALTH) {
+            detectStealth(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_LEVEL) {
             modStealthLevel(target, sp, true);
@@ -1489,6 +1495,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_DETECT_STEALTH) {
+            detectStealth(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_LEVEL) {
             modStealthLevel(target, sp, false);
@@ -3572,6 +3581,18 @@ public final class AuraEngine {
             return;
         }
         target.addStealthDetectionStrength(sp.misc(), apply ? amount : -amount);
+    }
+
+    /** Aura 228 — CMaNGOS HandleNoImmediateEffect holder; isVisibleForOrDetect Shadow Sight. */
+    private static void detectStealth(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (target == null) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount == 0 && apply) {
+            return;
+        }
+        target.applyDetectStealth(apply);
     }
 
     /** Aura 154 — CMaNGOS HandleModStealthLevel → AddStealthStrength(misc, ±amount). */
