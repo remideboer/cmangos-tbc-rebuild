@@ -719,6 +719,16 @@ public class Unit extends Entity {
         return enemyDodgeMod;
     }
 
+    /** CMaNGOS WorldObject::SetPhaseMask. */
+    public void setPhaseMask(int mask) {
+        this.phaseMask = mask;
+    }
+
+    /** CMaNGOS WorldObject::GetPhaseMask. */
+    public int phaseMask() {
+        return phaseMask;
+    }
+
     /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN apply/unapply. */
     public void applyRangedDamageTakenMod(int amount, boolean apply) {
         if (amount == 0) {
@@ -3396,6 +3406,8 @@ public class Unit extends Entity {
     public String name = "";
     public int faction;
     public int entry;
+    /** Object.h m_phaseMask — default 1; SPELL_AURA_PHASE. */
+    private int phaseMask = 1;
     public String scriptName = "";
     public final List<Aura> auras = new ArrayList<>();
     private final List<Unit> attackers = new ArrayList<>();

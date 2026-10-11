@@ -356,6 +356,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_INCREASE_HEALTH_2 = 250;
     /** HandleNULL — GetTotalAuraModifier in CalculateEffectiveDodgeChance. */
     public static final int SPELL_AURA_MOD_ENEMY_DODGE = 251;
+    /** HandleAuraPhase → SetPhaseMask(misc) / restore 1. */
+    public static final int SPELL_AURA_PHASE = 261;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -461,7 +463,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_FACTION_OVERRIDE,
             SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_MIRROR_IMAGE,
             SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_MOD_INCREASE_HEALTH_2,
-            SPELL_AURA_MOD_ENEMY_DODGE,
+            SPELL_AURA_MOD_ENEMY_DODGE, SPELL_AURA_PHASE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     /** FactionTemplate store for FACTION_OVERRIDE LookupEntry; World wires DataDir instance. */
@@ -718,6 +720,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ENEMY_DODGE) {
             modEnemyDodge(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_PHASE) {
+            auraPhase(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, true);
@@ -1523,6 +1528,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_ENEMY_DODGE) {
             modEnemyDodge(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_PHASE) {
+            auraPhase(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, false);
@@ -4277,6 +4285,11 @@ public final class AuraEngine {
             return;
         }
         target.applyEnemyDodgeMod(amount, apply);
+    }
+
+    /** Aura 261 — CMaNGOS HandleAuraPhase → SetPhaseMask(misc) / 1. Pet sync deferred. */
+    private static void auraPhase(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        target.setPhaseMask(apply ? sp.misc() : 1);
     }
 
     /**
