@@ -14,6 +14,14 @@ public final class CreateSecondaries {
     public static final int SPELL_APPRENTICE_RIDING = 33388;
     /** Basic Campfire — granted with Cooking (Spell.dbc 818). */
     public static final int SPELL_BASIC_CAMPFIRE = 818;
+    /** Starter cooking recipes (historic spell_learn_spell for 2550). */
+    public static final int SPELL_CHARRED_WOLF_MEAT = 2538;
+    public static final int SPELL_ROASTED_BOAR_MEAT = 2540;
+    public static final int SPELL_HERB_BAKED_EGG = 8604;
+    /** Starter first-aid recipe (historic spell_learn_spell for 3273). */
+    public static final int SPELL_LINEN_BANDAGE = 3275;
+    /** Apprentice skill step from Spell.dbc SPELL_EFFECT_SKILL base points. */
+    public static final int APPRENTICE_STEP = 1;
 
     private CreateSecondaries() {}
 
@@ -30,11 +38,17 @@ public final class CreateSecondaries {
         spell(p, SPELL_BASIC_CAMPFIRE);
         spell(p, SPELL_APPRENTICE_FISHING);
         spell(p, SPELL_APPRENTICE_RIDING);
+        spell(p, SPELL_CHARRED_WOLF_MEAT);
+        spell(p, SPELL_ROASTED_BOAR_MEAT);
+        spell(p, SPELL_HERB_BAKED_EGG);
+        spell(p, SPELL_LINEN_BANDAGE);
     }
 
     private static void skill(Player p, int id, int value, int max) {
         if (p.skillValue(id) < 1) {
-            p.learnSkill(id, value, max, 0);
+            p.learnSkill(id, value, max, APPRENTICE_STEP);
+        } else if (p.skillStep(id) < APPRENTICE_STEP) {
+            p.learnSkill(id, p.skillValue(id), Math.max(p.skillMax(id), max), APPRENTICE_STEP);
         }
     }
 
@@ -44,12 +58,16 @@ public final class CreateSecondaries {
         }
     }
 
-    /** True for create-granted profession/riding apprentices (not class trainer purchases). */
+    /** True for create-granted profession/riding apprentices and starter recipes. */
     public static boolean isCreateSecondarySpell(int spellId) {
         return spellId == SPELL_APPRENTICE_COOKING
                 || spellId == SPELL_APPRENTICE_FIRST_AID
                 || spellId == SPELL_BASIC_CAMPFIRE
                 || spellId == SPELL_APPRENTICE_FISHING
-                || spellId == SPELL_APPRENTICE_RIDING;
+                || spellId == SPELL_APPRENTICE_RIDING
+                || spellId == SPELL_CHARRED_WOLF_MEAT
+                || spellId == SPELL_ROASTED_BOAR_MEAT
+                || spellId == SPELL_HERB_BAKED_EGG
+                || spellId == SPELL_LINEN_BANDAGE;
     }
 }

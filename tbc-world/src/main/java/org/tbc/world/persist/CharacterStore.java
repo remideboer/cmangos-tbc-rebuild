@@ -560,6 +560,9 @@ public final class CharacterStore {
                 return null;
             }
             Player copy = PlayerPersist.copy(snap);
+            if (mgr != null) {
+                mgr.grantCreateSecondaries(copy);
+            }
             relocateIfInvalidPosition(copy);
             attachSocial(copy);
             attachDeclined(copy);
@@ -640,6 +643,9 @@ public final class CharacterStore {
                 loadHeroStats(c, p, mgr);
             } catch (Exception e) {
                 log.warn("load hero stats {}", e.getMessage());
+            }
+            if (mgr != null) {
+                mgr.grantCreateSecondaries(p);
             }
             relocateIfInvalidPosition(p);
             memory.put(g, PlayerPersist.copy(p));

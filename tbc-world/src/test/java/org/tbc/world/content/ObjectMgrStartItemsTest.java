@@ -132,20 +132,40 @@ class ObjectMgrStartItemsTest {
             assertEquals(1, p.skillValue(Content.SKILL_FIRST_AID), "class " + clazz);
             assertEquals(1, p.skillValue(Content.SKILL_COOKING), "class " + clazz);
             assertEquals(1, p.skillValue(Content.SKILL_FISHING), "class " + clazz);
+            assertEquals(1, p.skillStep(Content.SKILL_FIRST_AID), "class " + clazz);
+            assertEquals(1, p.skillStep(Content.SKILL_COOKING), "class " + clazz);
+            assertEquals(1, p.skillStep(Content.SKILL_FISHING), "class " + clazz);
             assertEquals(75, p.skillMax(Content.SKILL_FIRST_AID));
             assertEquals(75, p.skillMax(Content.SKILL_COOKING));
             assertEquals(75, p.skillMax(Content.SKILL_FISHING));
             assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING), "class " + clazz);
             assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING));
+            assertEquals(1, p.skillStep(CreateSecondaries.SKILL_RIDING), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_HERB_BAKED_EGG), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_LINEN_BANDAGE), "class " + clazz);
             int spellCount = p.spells.size();
             mgr.grantCreateSecondaries(p);
             assertEquals(spellCount, p.spells.size(), "idempotent spell grant");
         }
+    }
+
+    @Test
+    void grantCreateSecondariesWhenStepZeroShouldBumpApprenticeStep() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        Player p = player(1, 1, 0);
+        p.level = 1;
+        p.learnSkill(Content.SKILL_COOKING, 1, 75, 0);
+        mgr.grantCreateSecondaries(p);
+        assertEquals(1, p.skillStep(Content.SKILL_COOKING));
+        assertEquals(1, p.skillValue(Content.SKILL_COOKING));
     }
 
     @Test

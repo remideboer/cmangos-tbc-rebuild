@@ -4809,7 +4809,7 @@ class Slice14P0Test {
 
     /**
      * TP-SL14-022 — every class including Hero starts with First Aid, Cooking, Fishing, Riding
-     * skills and apprentice spells in the spellbook (Basic Campfire with Cooking).
+     * skills (apprentice step 1), opener spells, and starter recipes in the spellbook.
      */
     @Test
     void tpSl14CreateShouldLearnSecondaryProfessions() {
@@ -4822,19 +4822,27 @@ class Slice14P0Test {
             assertEquals(1, p.skillValue(Content.SKILL_FIRST_AID), p.name);
             assertEquals(1, p.skillValue(Content.SKILL_COOKING), p.name);
             assertEquals(1, p.skillValue(Content.SKILL_FISHING), p.name);
+            assertEquals(1, p.skillStep(Content.SKILL_FIRST_AID), p.name);
+            assertEquals(1, p.skillStep(Content.SKILL_COOKING), p.name);
+            assertEquals(1, p.skillStep(Content.SKILL_FISHING), p.name);
             assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING), p.name);
             assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING), p.name);
+            assertEquals(1, p.skillStep(CreateSecondaries.SKILL_RIDING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_HERB_BAKED_EGG), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_LINEN_BANDAGE), p.name);
         }
     }
 
     /**
-     * Cooking 2550 / First Aid 3273 TRADE_SKILL casts emit SPELL_GO so the 8606 client opens the craft UI.
-     * Basic Campfire 818 TRANS_DOOR completes after its cast timer.
+     * TP-SL14-023 — Cooking/First Aid TRADE_SKILL SPELL_GO (craft UI); Fishing/Riding cast without ERROR;
+     * load backfills secondaries stripped from an old character snapshot.
      */
     @Test
     void tpSl14CastCookingAndFirstAidShouldSpellGoOpenProfessionMenu() {
@@ -4858,6 +4866,16 @@ class Slice14P0Test {
         assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "First Aid must not fail cast");
 
         client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_APPRENTICE_FISHING, 1, 0);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "Fishing must SPELL_GO");
+        assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "Fishing must not fail cast");
+
+        client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_APPRENTICE_RIDING, 1, 0);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "Riding must SPELL_GO");
+        assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "Riding must not fail cast");
+
+        client.clear();
         client.castSpell(world, CreateSecondaries.SPELL_BASIC_CAMPFIRE, 1, 0);
         assertFalse(client.saw(Opcodes.SMSG_SPELL_GO), "campfire bar still running");
         world.tick(10_000);
@@ -4865,6 +4883,34 @@ class Slice14P0Test {
         assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "campfire must not fail cast");
         assertNotNull(client.session().player().lastTransmittedObject());
         assertEquals(29784, client.session().player().lastTransmittedObject().entry);
+    }
+
+    @Test
+    void tpSl14LoadShouldBackfillSecondaryProfessions() {
+        World world = World.inMemory();
+        Player created = world.characters.create(1, "Oldsec", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        created.spells.removeIf(CreateSecondaries::isCreateSecondarySpell);
+        for (int skill : new int[]{
+                Content.SKILL_FIRST_AID, Content.SKILL_COOKING, Content.SKILL_FISHING,
+                CreateSecondaries.SKILL_RIDING}) {
+            for (int slot = 0; slot < 127; slot++) {
+                int base = org.tbc.world.net.wow8606.UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
+                if ((created.getInt(base) & 0xFFFF) == (skill & 0xFFFF)) {
+                    created.setSkill(slot, 0, 0, 0, 0);
+                    break;
+                }
+            }
+        }
+        world.characters.save(created);
+        Player loaded = world.characters.load(1, created.guid, world.objectMgr);
+        assertNotNull(loaded);
+        assertEquals(1, loaded.skillValue(Content.SKILL_COOKING));
+        assertEquals(1, loaded.skillStep(Content.SKILL_COOKING));
+        assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING));
+        assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID));
+        assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING));
+        assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING));
+        assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_LINEN_BANDAGE));
     }
 
     @Test

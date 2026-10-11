@@ -5,12 +5,18 @@ import org.tbc.world.content.CreateSecondaries;
 import java.util.Map;
 
 /**
- * Cooking / First Aid craft-menu casts (TRADE_SKILL) and Basic Campfire (TRANS_DOOR GO 29784).
+ * Cooking / First Aid craft-menu casts (TRADE_SKILL), starter CREATE_ITEM recipes,
+ * Fishing / Riding openers (DUMMY no-op), and Basic Campfire (TRANS_DOOR GO 29784).
  */
 final class SpellProfessionSeed {
     static final int GO_BASIC_CAMPFIRE = 29784;
     static final int CAMPFIRE_CAST_MS = 10_000;
     static final int CAMPFIRE_RECOVERY_MS = 300_000;
+    /** Spell.dbc EffectItemType for starter recipes. */
+    static final int ITEM_CHARRED_WOLF_MEAT = 2679;
+    static final int ITEM_ROASTED_BOAR_MEAT = 2681;
+    static final int ITEM_HERB_BAKED_EGG = 6888;
+    static final int ITEM_LINEN_BANDAGE = 1251;
 
     private SpellProfessionSeed() {}
 
@@ -21,9 +27,24 @@ final class SpellProfessionSeed {
         spells.put(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID, new SpellEngine.SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_FIRST_AID, SpellEngine.EFFECT_TRADE_SKILL,
                 0, 0, 0, 0, 0, 0f));
+        spells.put(CreateSecondaries.SPELL_APPRENTICE_FISHING, new SpellEngine.SpellInfo(
+                CreateSecondaries.SPELL_APPRENTICE_FISHING, SpellEngine.EFFECT_DUMMY,
+                0, 0, 0, 0, 0, 0f));
+        spells.put(CreateSecondaries.SPELL_APPRENTICE_RIDING, new SpellEngine.SpellInfo(
+                CreateSecondaries.SPELL_APPRENTICE_RIDING, SpellEngine.EFFECT_DUMMY,
+                0, 0, 0, 0, 0, 0f));
         spells.put(CreateSecondaries.SPELL_BASIC_CAMPFIRE, new SpellEngine.SpellInfo(
                 CreateSecondaries.SPELL_BASIC_CAMPFIRE, SpellEngine.EFFECT_TRANS_DOOR,
                 0, 0, 0, 0, 0, 0f, GO_BASIC_CAMPFIRE)
                 .withCastTime(CAMPFIRE_CAST_MS).withRecovery(CAMPFIRE_RECOVERY_MS));
+        createItem(spells, CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, ITEM_CHARRED_WOLF_MEAT);
+        createItem(spells, CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, ITEM_ROASTED_BOAR_MEAT);
+        createItem(spells, CreateSecondaries.SPELL_HERB_BAKED_EGG, ITEM_HERB_BAKED_EGG);
+        createItem(spells, CreateSecondaries.SPELL_LINEN_BANDAGE, ITEM_LINEN_BANDAGE);
+    }
+
+    private static void createItem(Map<Integer, SpellEngine.SpellInfo> spells, int spellId, int itemId) {
+        spells.put(spellId, new SpellEngine.SpellInfo(
+                spellId, SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, itemId));
     }
 }
