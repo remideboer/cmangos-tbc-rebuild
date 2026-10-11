@@ -1,6 +1,9 @@
 package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
+import org.tbc.bdd.clientpath.ClientPath;
+import org.tbc.bdd.clientpath.ClientPathLoader;
+import org.tbc.bdd.clientpath.ClientPathRunner;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
@@ -197,6 +200,7 @@ class Slice17P0Test {
      * TP-SL17-026 — HandleMoveTeleportAckOpcode: the client answers the repop MSG_MOVE_TELEPORT_ACK
      * with raw guid + counter + time only. The ghost stays at the spirit healer (teleport dest),
      * not relocated to (0,0,0) from a MovementInfo the packet does not carry.
+     * Client choreography: {@code client-paths/teleport-ack-same-map.path} via {@link ClientPathRunner}.
      */
     @Test
     void tpSl17TeleportAckAfterRepopShouldKeepGhostAtSpiritHealer() {
@@ -206,14 +210,12 @@ class Slice17P0Test {
         Player p = client.session().player();
         p.relocate(10381.6f, -6399.23f, 38.5306f, 3.74096f);
         p.setHealth(0);
+        client.clear();
         WowBuffer repop = new WowBuffer(1);
         repop.putU8(0);
         client.handle(world, Opcodes.CMSG_REPOP_REQUEST, repop.array());
-        WowBuffer ack = new WowBuffer(16);
-        ack.putU64(p.guid);
-        ack.putU32(0);
-        ack.putU32(1000);
-        client.handle(world, Opcodes.MSG_MOVE_TELEPORT_ACK, ack.array());
+        ClientPath path = ClientPathLoader.load("client-paths/teleport-ack-same-map.path");
+        assertTrue(ClientPathRunner.react(client, world, path) >= 1);
         assertEquals(10458.5f, p.x, 0.5f);
         assertEquals(-6364.61f, p.y, 0.5f);
         assertEquals(39.7907f, p.z, 0.5f);

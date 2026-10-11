@@ -13,7 +13,7 @@ JaCoCo branch gate in `tbc-world/pom.xml`. Refactoring history: `maintainability
 | `tbc-world` | worldd (8085): everything below | `tbc-common` |
 | `tbc-content` | YAML quest/spell deltas → SQL / DBC patches | `tbc-common` |
 | `tbc-admin`, `tbc-editor`, `tbc-launcher` | operator tools over the same catalogs and stores | `tbc-world`, `tbc-common` |
-| `tbc-tests` | `WowClientDouble`, Gherkin glue, `Slice*P0Test` | all of the above (test scope) |
+| `tbc-tests` | `WowClientDouble`, `clientpath/` (`ClientPathRunner`), Gherkin glue, `Slice*P0Test` | all of the above (test scope) |
 
 Auth and world are two processes; the only handoff is `account.sessionkey` in MySQL.
 
@@ -57,6 +57,7 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | You are adding… | Put it in | Register / gate |
 |---|---|---|
 | a C2S opcode | the matching `session/<Family>Handler` | `OpcodeTable.loggedIn()`; Gherkin + `WowClientDouble` |
+| a known 8606 client S2C→C2S handshake | `tbc-tests` `client-paths/*.path` + `ClientPathRunner` | see `docs/client-path-tests.md` (Ghidra exports; not `p0_client`) |
 | a spell effect | `spell/effects/<Family>Effects` | `EffectTable.standard()`; JaCoCo gated |
 | NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver`, `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
 | a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterStore.save`/`load`; H2 round-trip test |

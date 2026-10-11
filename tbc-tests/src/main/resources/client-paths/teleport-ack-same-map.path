@@ -1,0 +1,11 @@
+# Exported client-path choreography (Ghidra RE → CI).
+# Format: docs/client-path-tests.md
+id: teleport-ack-same-map
+tp: TP-SL17-026
+ui_visible: false
+source: spec/03-protocol/packets/movement.md
+ghidra: Same-map teleport — client HandleMoveTeleportAck answers MSG_MOVE_TELEPORT_ACK with raw u64 guid + counter + time (no MovementInfo). Far map change uses SMSG_NEW_WORLD then MSG_MOVE_WORLDPORT_ACK.
+reaction: MSG_MOVE_TELEPORT_ACK -> teleport_ack
+reaction: SMSG_NEW_WORLD -> worldport_ack
+reaction: SMSG_FORCE_MOVE_ROOT -> force_root_ack
+reaction: SMSG_FORCE_MOVE_UNROOT -> force_unroot_ack
