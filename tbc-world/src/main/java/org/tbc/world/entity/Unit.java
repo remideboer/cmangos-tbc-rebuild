@@ -45,6 +45,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_MOUNT = 0x08000000;
     /** Unit.h UNIT_FLAG2_FEIGN_DEATH. */
     public static final int UNIT_FLAG2_FEIGN_DEATH = 0x00000001;
+    /** Unit.h UNIT_FLAG2_COMPREHEND_LANG — SPELL_AURA_COMPREHEND_LANGUAGE. */
+    public static final int UNIT_FLAG2_COMPREHEND_LANG = 0x00000008;
     /** Unit.h UNIT_FLAG2_FORCE_MOVE — SPELL_AURA_FORCE_MOVE_FORWARD. */
     public static final int UNIT_FLAG2_FORCE_MOVE = 0x00000040;
     /** SharedDefines.h POWER_MANA — UNIT_FIELD_BYTES_0 power byte / POWER1. */
@@ -2880,6 +2882,16 @@ public class Unit extends Entity {
             setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 | UNIT_FLAG2_FORCE_MOVE);
         } else {
             setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 & ~UNIT_FLAG2_FORCE_MOVE);
+        }
+    }
+
+    /** CMaNGOS HandleComprehendLanguage → SetFlag/RemoveFlag UNIT_FLAG2_COMPREHEND_LANG. */
+    public void setComprehendLanguage(boolean apply) {
+        int f2 = getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
+        if (apply) {
+            setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 | UNIT_FLAG2_COMPREHEND_LANG);
+        } else {
+            setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 & ~UNIT_FLAG2_COMPREHEND_LANG);
         }
     }
 
