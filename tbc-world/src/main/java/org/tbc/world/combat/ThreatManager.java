@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Per-creature float threat per attacker. spec/05-domain/combat-and-threat.md */
 public final class ThreatManager {
@@ -69,7 +70,22 @@ public final class ThreatManager {
      * (oldest first); clear when the list is empty.
      */
     public void tauntUpdate(List<Long> tauntCastersOldestFirst) {
+        tauntUpdate(tauntCastersOldestFirst, null);
+    }
+
+    /**
+     * CMaNGOS ThreatManager::TauntUpdate with DETAUNT:
+     * {@code STATE_DETAUNTED} (−1) &lt; {@code STATE_NONE} (0) &lt; {@code STATE_TAUNTED} (1+).
+     */
+    public void tauntUpdate(List<Long> tauntCastersOldestFirst, Set<Long> detauntedTargetGuids) {
         tauntPriority.clear();
+        if (detauntedTargetGuids != null) {
+            for (Long guid : detauntedTargetGuids) {
+                if (guid != null && byGuid.containsKey(guid)) {
+                    tauntPriority.put(guid, -1);
+                }
+            }
+        }
         if (tauntCastersOldestFirst == null) {
             return;
         }

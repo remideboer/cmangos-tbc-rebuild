@@ -327,6 +327,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_HASTE_RANGED = 218;
     /** HandleModManaRegen → UpdateManaRegen: GetStat(misc) * amount / 500. */
     public static final int SPELL_AURA_MOD_MANA_REGEN_FROM_STAT = 219;
+    /** HandleAuraDetaunt → caster TauntUpdate STATE_DETAUNTED. */
+    public static final int SPELL_AURA_DETAUNT = 221;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -425,7 +427,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
             SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, SPELL_AURA_ARENA_PREPARATION,
             SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
-            SPELL_AURA_MOD_MANA_REGEN_FROM_STAT,
+            SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -578,6 +580,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_MANA_REGEN_FROM_STAT) {
             modManaRegenFromStat(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_DETAUNT) {
+            modDetaunt(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1123,6 +1128,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_MANA_REGEN_FROM_STAT) {
             modManaRegenFromStat(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_DETAUNT) {
+            modDetaunt(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -2524,6 +2532,18 @@ public final class AuraEngine {
             c.addTauntCaster(caster.guid);
         } else {
             c.removeTauntCaster(caster.guid);
+        }
+    }
+
+    /** Aura 221 — HandleAuraDetaunt → caster Creature TauntUpdate STATE_DETAUNTED. */
+    private static void modDetaunt(Unit caster, Unit target, boolean apply) {
+        if (!(caster instanceof Creature c) || target == null || !target.alive()) {
+            return;
+        }
+        if (apply) {
+            c.addDetauntTarget(target.guid);
+        } else {
+            c.removeDetauntTarget(target.guid);
         }
     }
 

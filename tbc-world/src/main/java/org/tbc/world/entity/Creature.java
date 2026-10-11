@@ -68,6 +68,8 @@ public final class Creature extends Unit {
     public int meleeCooldownMs;
     public final MotionMaster motion = new MotionMaster();
     public final ThreatManager threatManager = new ThreatManager();
+    /** DETAUNT target guids that this creature has detaunted (HasAuraTypeWithCaster). */
+    private final java.util.LinkedHashSet<Long> detauntTargets = new java.util.LinkedHashSet<>();
     /** MOD_TAUNT caster guids oldest-first (CMaNGOS GetAurasByType order). */
     private final java.util.ArrayList<Long> tauntCasters = new java.util.ArrayList<>();
     public boolean combatMovement = true;
@@ -171,12 +173,29 @@ public final class Creature extends Unit {
     /** CMaNGOS HandleModTaunt apply — record caster and TauntUpdate. */
     public void addTauntCaster(long casterGuid) {
         tauntCasters.add(casterGuid);
-        threatManager.tauntUpdate(java.util.List.copyOf(tauntCasters));
+        refreshTauntUpdate();
     }
 
     /** CMaNGOS HandleModTaunt unapply — drop one matching caster and TauntUpdate. */
     public void removeTauntCaster(long casterGuid) {
         tauntCasters.remove(Long.valueOf(casterGuid));
-        threatManager.tauntUpdate(java.util.List.copyOf(tauntCasters));
+        refreshTauntUpdate();
+    }
+
+    /** CMaNGOS HandleAuraDetaunt apply — target STATE_DETAUNTED for this caster. */
+    public void addDetauntTarget(long targetGuid) {
+        detauntTargets.add(targetGuid);
+        refreshTauntUpdate();
+    }
+
+    /** CMaNGOS HandleAuraDetaunt unapply. */
+    public void removeDetauntTarget(long targetGuid) {
+        detauntTargets.remove(targetGuid);
+        refreshTauntUpdate();
+    }
+
+    /** CMaNGOS ThreatManager::TauntUpdate with MOD_TAUNT + DETAUNT. */
+    public void refreshTauntUpdate() {
+        threatManager.tauntUpdate(java.util.List.copyOf(tauntCasters), java.util.Set.copyOf(detauntTargets));
     }
 }
