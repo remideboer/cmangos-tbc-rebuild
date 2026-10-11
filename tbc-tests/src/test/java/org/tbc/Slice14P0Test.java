@@ -4809,7 +4809,7 @@ class Slice14P0Test {
 
     /**
      * TP-SL14-022 — every class including Hero starts with First Aid, Cooking, Fishing, Riding
-     * skills and apprentice spells in the spellbook.
+     * skills and apprentice spells in the spellbook (Basic Campfire with Cooking).
      */
     @Test
     void tpSl14CreateShouldLearnSecondaryProfessions() {
@@ -4826,9 +4826,45 @@ class Slice14P0Test {
             assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING), p.name);
         }
+    }
+
+    /**
+     * Cooking 2550 / First Aid 3273 TRADE_SKILL casts emit SPELL_GO so the 8606 client opens the craft UI.
+     * Basic Campfire 818 TRANS_DOOR completes after its cast timer.
+     */
+    @Test
+    void tpSl14CastCookingAndFirstAidShouldSpellGoOpenProfessionMenu() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "Cookmenu", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        assertTrue(created.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING));
+        assertTrue(created.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID));
+        assertTrue(created.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE));
+
+        client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_APPRENTICE_COOKING, 1, 0);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "Cooking TRADE_SKILL must SPELL_GO");
+        assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "Cooking must not fail cast");
+
+        client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_APPRENTICE_FIRST_AID, 1, 0);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "First Aid TRADE_SKILL must SPELL_GO");
+        assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "First Aid must not fail cast");
+
+        client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_BASIC_CAMPFIRE, 1, 0);
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_GO), "campfire bar still running");
+        world.tick(10_000);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "Basic Campfire must SPELL_GO");
+        assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "campfire must not fail cast");
+        assertNotNull(client.session().player().lastTransmittedObject());
+        assertEquals(29784, client.session().player().lastTransmittedObject().entry);
     }
 
     @Test

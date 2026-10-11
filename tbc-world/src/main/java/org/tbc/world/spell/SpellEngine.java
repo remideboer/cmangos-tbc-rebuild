@@ -763,6 +763,7 @@ public final class SpellEngine {
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(120_000));
         spells.put(28880, new SpellInfo(28880, EFFECT_HEAL, 0, 2, 0, 50, 50, 40f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(180_000));
+        SpellProfessionSeed.catalog(spells);
     }
 
     public static SpellEngine alwaysHit() {

@@ -139,6 +139,7 @@ class ObjectMgrStartItemsTest {
             assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING));
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING), "class " + clazz);
             int spellCount = p.spells.size();

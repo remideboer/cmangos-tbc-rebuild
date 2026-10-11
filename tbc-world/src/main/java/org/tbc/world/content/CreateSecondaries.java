@@ -12,6 +12,8 @@ public final class CreateSecondaries {
     public static final int SPELL_APPRENTICE_FIRST_AID = 3273;
     public static final int SPELL_APPRENTICE_FISHING = 7620;
     public static final int SPELL_APPRENTICE_RIDING = 33388;
+    /** Basic Campfire — granted with Cooking (Spell.dbc 818). */
+    public static final int SPELL_BASIC_CAMPFIRE = 818;
 
     private CreateSecondaries() {}
 
@@ -25,6 +27,7 @@ public final class CreateSecondaries {
         skill(p, SKILL_RIDING, 75, 75);
         spell(p, SPELL_APPRENTICE_FIRST_AID);
         spell(p, SPELL_APPRENTICE_COOKING);
+        spell(p, SPELL_BASIC_CAMPFIRE);
         spell(p, SPELL_APPRENTICE_FISHING);
         spell(p, SPELL_APPRENTICE_RIDING);
     }
@@ -45,6 +48,7 @@ public final class CreateSecondaries {
     public static boolean isCreateSecondarySpell(int spellId) {
         return spellId == SPELL_APPRENTICE_COOKING
                 || spellId == SPELL_APPRENTICE_FIRST_AID
+                || spellId == SPELL_BASIC_CAMPFIRE
                 || spellId == SPELL_APPRENTICE_FISHING
                 || spellId == SPELL_APPRENTICE_RIDING;
     }
