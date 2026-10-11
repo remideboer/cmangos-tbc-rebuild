@@ -588,6 +588,8 @@ public final class Player extends Unit {
     private float manaRegenInterruptPerSecond;
     /** SPELL_AURA_MOD_MANA_REGEN_INTERRUPT — GetTotalAuraModifier (capped at 100 in UpdateManaRegen). */
     private int manaRegenInterruptPct;
+    /** SPELL_AURA_MOD_MANA_REGEN_FROM_STAT — [stat, amount] for UpdateManaRegen mp5. */
+    private final java.util.ArrayList<int[]> manaRegenFromStatMods = new java.util.ArrayList<>();
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
     /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
@@ -853,9 +855,11 @@ public final class Player extends Unit {
             return false;
         }
         boolean interrupted = lastManaUseTimerMs > 0 || inCombat;
-        float rate = interrupted ? manaRegenInterruptPerSecond : manaRegenPerSecond;
-        // UpdateManaRegen: spirit base × MOD_POWER_REGEN_PERCENT (POWER_MANA).
-        rate *= powerRegenPctMultiplier(0);
+        float fromStat = manaRegenFromStatPerSecond();
+        // Spirit × MOD_POWER_REGEN_PERCENT; from-stat mp5 is additive (CMaNGOS UpdateManaRegen).
+        float rate = interrupted
+                ? fromStat + (manaRegenInterruptPerSecond - fromStat) * powerRegenPctMultiplier(0)
+                : manaRegenPerSecond * powerRegenPctMultiplier(0) + fromStat;
         int gain = (int) (rate * (diff / 1000));
         if (gain == 0) {
             return false;
@@ -949,8 +953,7 @@ public final class Player extends Unit {
         }
         setInt(UpdateFields.PLAYER_NEXT_LEVEL_XP, nextLevelXp);
         setInt(UpdateFields.PLAYER_XP, xp);
-        setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, manaRegenPerSecond);
-        updateManaRegenInterruptField();
+        updateManaRegen();
         // InitStatsForLevel: zero POS/NEG, PCT=1.00 for MAX_SPELL_SCHOOL (client $SPH / PaperDoll).
         for (int i = 0; i < 7; i++) {
             setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + i, 0);
@@ -965,7 +968,7 @@ public final class Player extends Unit {
             return;
         }
         manaRegenInterruptPct += apply ? amount : -amount;
-        updateManaRegenInterruptField();
+        updateManaRegen();
     }
 
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT). */
@@ -974,12 +977,46 @@ public final class Player extends Unit {
     }
 
     /**
-     * CMaNGOS UpdateManaRegen interrupt line: spiritRegen * min(100, auraSum) / 100
-     * (mp5 omitted until MOD_POWER_REGEN wiring).
+     * CMaNGOS SPELL_AURA_MOD_MANA_REGEN_FROM_STAT apply/unapply → UpdateManaRegen
+     * ({@code GetStat(stat) * amount / 500} into mp5).
      */
-    private void updateManaRegenInterruptField() {
+    public void applyManaRegenFromStatMod(int stat, int amount, boolean apply) {
+        if (amount == 0 || stat < 0 || stat > 4) {
+            return;
+        }
+        if (apply) {
+            manaRegenFromStatMods.add(new int[]{stat, amount});
+        } else {
+            for (int i = 0; i < manaRegenFromStatMods.size(); i++) {
+                int[] m = manaRegenFromStatMods.get(i);
+                if (m[0] == stat && m[1] == amount) {
+                    manaRegenFromStatMods.remove(i);
+                    break;
+                }
+            }
+        }
+        updateManaRegen();
+    }
+
+    /** Sum of {@code GetStat * amount / 500} from MOD_MANA_REGEN_FROM_STAT auras. */
+    public float manaRegenFromStatPerSecond() {
+        float sum = 0f;
+        for (int[] m : manaRegenFromStatMods) {
+            sum += getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 500.0f;
+        }
+        return sum;
+    }
+
+    /**
+     * CMaNGOS Player::UpdateManaRegen — spirit base + from-stat mp5 into
+     * {@code PLAYER_FIELD_MOD_MANA_REGEN}; interrupt = mp5 + spirit×Meditation%.
+     */
+    private void updateManaRegen() {
+        float fromStat = manaRegenFromStatPerSecond();
+        float spirit = manaRegenPerSecond;
+        setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, spirit + fromStat);
         int pct = Math.min(100, manaRegenInterruptPct);
-        manaRegenInterruptPerSecond = manaRegenPerSecond * pct / 100.0f;
+        manaRegenInterruptPerSecond = fromStat + spirit * pct / 100.0f;
         setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT, manaRegenInterruptPerSecond);
     }
 

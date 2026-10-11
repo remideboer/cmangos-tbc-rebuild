@@ -325,6 +325,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_HASTE_SPELLS = 216;
     /** HandleAuraModRangedHaste → ApplyAttackTimePercentMod(RANGED). */
     public static final int SPELL_AURA_HASTE_RANGED = 218;
+    /** HandleModManaRegen → UpdateManaRegen: GetStat(misc) * amount / 500. */
+    public static final int SPELL_AURA_MOD_MANA_REGEN_FROM_STAT = 219;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -423,6 +425,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
             SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, SPELL_AURA_ARENA_PREPARATION,
             SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
+            SPELL_AURA_MOD_MANA_REGEN_FROM_STAT,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -572,6 +575,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_HASTE_RANGED) {
             modRangedHaste(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_MANA_REGEN_FROM_STAT) {
+            modManaRegenFromStat(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, true);
@@ -1114,6 +1120,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_HASTE_RANGED) {
             modRangedHaste(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_MANA_REGEN_FROM_STAT) {
+            modManaRegenFromStat(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_TOTAL_THREAT) {
             modTotalThreat(caster, target, sp, false);
@@ -1770,6 +1779,19 @@ public final class AuraEngine {
             return;
         }
         player.applyManaRegenInterruptMod(amount, apply);
+    }
+
+    /** Aura 219 — HandleModManaRegen → UpdateManaRegen GetStat(misc)*amount/500. */
+    private static void modManaRegenFromStat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player player) || !player.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int stat = sp.misc();
+        if (amount == 0 || stat < 0 || stat > 4) {
+            return;
+        }
+        player.applyManaRegenFromStatMod(stat, amount, apply);
     }
 
     /**
