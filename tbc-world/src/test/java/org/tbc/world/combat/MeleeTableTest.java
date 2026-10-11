@@ -513,6 +513,18 @@ class MeleeTableTest {
         org.tbc.world.classless.ClasslessConfig.reset();
     }
 
+    /** TP-SL26-333 — attacker SPELL_AURA_MOD_ENEMY_DODGE adjusts dodge chance. */
+    @Test
+    void dodgeWhenEnemyDodgeAuraShouldShiftChance() {
+        Player a = new Player();
+        a.level = 1;
+        Creature v = new Creature();
+        v.level = 1;
+        double base = MeleeTable.dodgeChance(a, v, false);
+        a.applyEnemyDodgeMod(-2, true);
+        assertEquals(base - 0.02, MeleeTable.dodgeChance(a, v, false), 0.0001);
+    }
+
     /** TP-SL26-331 — attacker SPELL_AURA_MOD_COMBAT_RESULT_CHANCE adjusts avoid chances. */
     @Test
     void dodgeParryBlockWhenCombatResultAuraShouldShiftChance() {

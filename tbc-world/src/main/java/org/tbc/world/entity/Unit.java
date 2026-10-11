@@ -135,6 +135,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_COMBAT_RESULT_CHANCE — [victimState, amount] for CalculateEffective*Chance. */
     private final java.util.ArrayList<int[]> combatResultChanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_ENEMY_DODGE — GetTotalAuraModifier in CalculateEffectiveDodgeChance. */
+    private int enemyDodgeMod;
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
     private int rangedDamageTaken;
     /** SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
@@ -702,6 +704,19 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_ENEMY_DODGE apply/unapply. */
+    public void applyEnemyDodgeMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        enemyDodgeMod += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_ENEMY_DODGE). */
+    public int enemyDodgeBonus() {
+        return enemyDodgeMod;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN apply/unapply. */

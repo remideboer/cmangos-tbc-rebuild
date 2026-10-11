@@ -155,6 +155,7 @@ public final class MeleeTable {
     static double dodgeChance(Unit attacker, Unit victim, boolean offhand) {
         double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_DODGE_PERCENTAGE, 0.1, 0.1, offhand);
         chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE) / 100.0;
+        chance += attacker.enemyDodgeBonus() / 100.0;
         return minusExpertise(chance, attacker, offhand);
     }
 
