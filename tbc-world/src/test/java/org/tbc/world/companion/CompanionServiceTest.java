@@ -106,9 +106,9 @@ class CompanionServiceTest {
         float dy = body.y - owner.y;
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
         assertEquals(CompanionService.FOLLOW_DIST, dist, 0.05f);
-        // o=0 → left is +Y (sin(π/2)=1, cos=0)
-        assertEquals(0f, dx, 0.05f);
-        assertEquals(CompanionService.FOLLOW_DIST, dy, 0.05f);
+        // o=0 → slot 0 left-behind (+Y, −X)
+        assertTrue(dy > 0f, "left companion on +Y");
+        assertTrue(dx < 0f, "left companion slightly behind facing");
         assertEquals(body, world.map(owner.mapId, owner.instanceId).creatures.get(body.guid));
         assertTrue(sink.last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
                 || sink.last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
@@ -264,12 +264,52 @@ class CompanionServiceTest {
         owner.o = 0f;
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
         sink.last.clear();
         owner.x = 20f;
         owner.y = 0f;
         CompanionBehavior.tick(world, owner, 50);
         assertTrue(sink.last.containsKey(Opcodes.SMSG_MONSTER_MOVE),
                 "follow must broadcast SMSG_MONSTER_MOVE");
+    }
+
+    @Test
+    void followWhenOwnerMovesSlightlyShouldNotRepath() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 0f;
+        owner.y = 0f;
+        owner.z = 0f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
+        sink.last.clear();
+        owner.x = 0.4f;
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_MONSTER_MOVE),
+                "sub-repath owner move must not reissue MONSTER_MOVE");
+    }
+
+    @Test
+    void followWhenAdvancingShouldNotSnapToSlotInOneTick() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 0f;
+        owner.y = 0f;
+        owner.z = 0f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        CompanionBehavior.tick(world, owner, 50);
+        owner.x = 30f;
+        CompanionBehavior.tick(world, owner, 50);
+        float[] slot = CompanionService.followPosition(owner, 0);
+        float toSlot = (float) Math.hypot(body.x - slot[0], body.y - slot[1]);
+        assertTrue(toSlot > 1f, "one 50 ms step must leave companion short of the new slot, dist=" + toSlot);
     }
 
     @Test
@@ -423,10 +463,16 @@ class CompanionServiceTest {
         owner.o = 0f;
         float[] left = CompanionService.followPosition(owner, 0);
         float[] right = CompanionService.followPosition(owner, 1);
-        assertEquals(0f, left[0] - owner.x, 0.05f);
-        assertEquals(CompanionService.FOLLOW_DIST, left[1] - owner.y, 0.05f);
-        assertEquals(0f, right[0] - owner.x, 0.05f);
-        assertEquals(-CompanionService.FOLLOW_DIST, right[1] - owner.y, 0.05f);
+        assertEquals(CompanionService.FOLLOW_DIST,
+                (float) Math.hypot(left[0] - owner.x, left[1] - owner.y), 0.05f);
+        assertEquals(CompanionService.FOLLOW_DIST,
+                (float) Math.hypot(right[0] - owner.x, right[1] - owner.y), 0.05f);
+        assertTrue(left[1] > owner.y, "slot 0 stays on left when facing +X");
+        assertTrue(right[1] < owner.y, "slot 1 stays on right when facing +X");
+        assertTrue(left[0] < owner.x && right[0] < owner.x, "both slots sit slightly behind facing");
+        float sep = (float) Math.hypot(left[0] - right[0], left[1] - right[1]);
+        assertTrue(sep >= CompanionService.FOLLOW_MIN_SEPARATION,
+                "slot centers must keep natural spacing, sep=" + sep);
     }
 
     @Test
@@ -448,9 +494,12 @@ class CompanionServiceTest {
         assertEquals("LeftAlt", owner.companions[0].pet().name);
         assertEquals("RightAlt", owner.companions[1].pet().name);
         assertEquals(owner.companions[0].pet().guid, owner.pet.guid);
+        Creature leftBody = owner.companions[0].worldBody();
         Creature rightBody = owner.companions[1].worldBody();
-        assertEquals(-CompanionService.FOLLOW_DIST, rightBody.y - owner.y, 0.05f);
-        assertEquals(0f, rightBody.x - owner.x, 0.05f);
+        float sep = (float) Math.hypot(leftBody.x - rightBody.x, leftBody.y - rightBody.y);
+        assertTrue(sep >= CompanionService.FOLLOW_MIN_SEPARATION,
+                "summoned pair must not share space, sep=" + sep);
+        assertTrue(rightBody.y < owner.y, "right slot stays on right when facing +X");
     }
 
     @Test

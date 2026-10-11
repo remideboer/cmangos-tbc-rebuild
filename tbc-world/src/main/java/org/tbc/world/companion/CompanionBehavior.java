@@ -9,6 +9,7 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -26,7 +27,16 @@ import java.util.List;
  * PetAI-shaped companion tick: follow left OOC; chase + auto-cast + melee in combat.
  */
 public final class CompanionBehavior {
-    private static final float FOLLOW_BROADCAST_DIST_SQ = 0.25f;
+    /**
+     * CMaNGOS FollowMovementGenerator FOLLOW_RECALCULATE_RANGE — do not repath until the
+     * follow slot moves this far from the last commanded destination.
+     */
+    private static final float FOLLOW_REPATH_RANGE = 2.5f;
+    private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
+    /** Stop stepping when this close to the commanded follow dest. */
+    private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;
+    /** Snap when left far behind (leash-style catch-up). */
+    private static final float FOLLOW_TELEPORT_RANGE = 40f;
     private static final int AUTO_CAST_GCD_MS = 1500;
     private static final int FACING_SPLINE_ID = 1;
     /** Spells with maxRange above this act like Imp/warlock minions (hold range, no white melee). */
@@ -86,7 +96,7 @@ public final class CompanionBehavior {
         if (owner.pet.retreating) {
             long preyGuid = owner.pet.victim != 0 ? owner.pet.victim : body.victim;
             leaveCombat(world, owner, body, preyGuid);
-            followOwner(world, owner, body);
+            followOwner(world, owner, body, diff);
             owner.pet.retreating = false;
             return;
         }
@@ -122,7 +132,7 @@ public final class CompanionBehavior {
                 leaveCombat(world, owner, body, body.victim != 0 ? body.victim : 0);
             }
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
-                followOwner(world, owner, body);
+                followOwner(world, owner, body, diff);
             }
             return;
         }
@@ -130,7 +140,7 @@ public final class CompanionBehavior {
         if (prey == null || !prey.alive() || prey.evading) {
             leaveCombat(world, owner, body, target);
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
-                followOwner(world, owner, body);
+                followOwner(world, owner, body, diff);
             }
             return;
         }
@@ -139,7 +149,7 @@ public final class CompanionBehavior {
             companion.clearRequestedSpell();
             leaveCombat(world, owner, body, prey.guid);
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
-                followOwner(world, owner, body);
+                followOwner(world, owner, body, diff);
             }
             return;
         }
@@ -887,6 +897,15 @@ public final class CompanionBehavior {
     record AutoCastChoice(int spellId, SpellEngine.SpellInfo spell, boolean requested) {}
 
     static void followOwner(World world, Player owner, Creature body) {
+        followOwner(world, owner, body, 50);
+    }
+
+    /**
+     * CMaNGOS FollowMovementGenerator–shaped catch-up: repath only when the slot moves
+     * beyond {@link #FOLLOW_REPATH_RANGE}, advance the body over time (no per-tick snap),
+     * walk when the owner walks / near the slot, run when catching up.
+     */
+    static void followOwner(World world, Player owner, Creature body, int diff) {
         Companion c = owner.companion;
         if (c == null) {
             int bodySlot = CompanionService.slotOfBody(owner, body);
@@ -901,26 +920,103 @@ public final class CompanionBehavior {
         }
         float oldX = body.x;
         float oldY = body.y;
-        float oldZ = body.z;
-        float[] pos = CompanionService.followPosition(owner, slot);
-        float dx = pos[0] - (c.hasBroadcastPos ? c.lastBroadcastX : oldX);
-        float dy = pos[1] - (c.hasBroadcastPos ? c.lastBroadcastY : oldY);
-        float dz = pos[2] - (c.hasBroadcastPos ? c.lastBroadcastZ : oldZ);
-        boolean moved = !c.hasBroadcastPos || dx * dx + dy * dy + dz * dz > FOLLOW_BROADCAST_DIST_SQ;
-        byte[] spline = null;
-        if (moved) {
-            spline = MotionMaster.monsterMove(body, pos[0], pos[1], pos[2], UpdateBuilder.RUN);
-        }
-        body.relocate(pos[0], pos[1], pos[2], owner.o);
-        body.mapId = owner.mapId;
-        world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
-        if (spline != null) {
+        float[] slotPos = CompanionService.separateFollowSlot(
+                owner, slot, CompanionService.followPosition(owner, slot));
+        float toSlotX = slotPos[0] - body.x;
+        float toSlotY = slotPos[1] - body.y;
+        float toSlotZ = slotPos[2] - body.z;
+        float toSlot = (float) Math.sqrt(toSlotX * toSlotX + toSlotY * toSlotY + toSlotZ * toSlotZ);
+
+        if (toSlot > FOLLOW_TELEPORT_RANGE) {
+            byte[] spline = MotionMaster.monsterMove(
+                    body, slotPos[0], slotPos[1], slotPos[2], UpdateBuilder.RUN);
+            body.relocate(slotPos[0], slotPos[1], slotPos[2], owner.o);
+            body.mapId = owner.mapId;
+            world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
             broadcastMove(world, owner, body, spline);
-            c.lastBroadcastX = pos[0];
-            c.lastBroadcastY = pos[1];
-            c.lastBroadcastZ = pos[2];
+            c.lastBroadcastX = slotPos[0];
+            c.lastBroadcastY = slotPos[1];
+            c.lastBroadcastZ = slotPos[2];
+            c.hasBroadcastPos = true;
+            return;
+        }
+
+        if (!c.hasBroadcastPos) {
+            c.lastBroadcastX = slotPos[0];
+            c.lastBroadcastY = slotPos[1];
+            c.lastBroadcastZ = slotPos[2];
             c.hasBroadcastPos = true;
         }
+        float destX = c.lastBroadcastX;
+        float destY = c.lastBroadcastY;
+        float destZ = c.lastBroadcastZ;
+        float slotFromDestX = slotPos[0] - destX;
+        float slotFromDestY = slotPos[1] - destY;
+        float slotFromDestZ = slotPos[2] - destZ;
+        float slotFromDestSq = slotFromDestX * slotFromDestX
+                + slotFromDestY * slotFromDestY
+                + slotFromDestZ * slotFromDestZ;
+        boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ;
+        if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
+            float speed = followSpeed(owner, toSlot);
+            byte[] spline = MotionMaster.monsterMove(
+                    body, slotPos[0], slotPos[1], slotPos[2], speed);
+            broadcastMove(world, owner, body, spline);
+            c.lastBroadcastX = slotPos[0];
+            c.lastBroadcastY = slotPos[1];
+            c.lastBroadcastZ = slotPos[2];
+            destX = slotPos[0];
+            destY = slotPos[1];
+            destZ = slotPos[2];
+        } else if (needRepath) {
+            // Owner slot drifted but companion is already close — adopt quietly.
+            c.lastBroadcastX = slotPos[0];
+            c.lastBroadcastY = slotPos[1];
+            c.lastBroadcastZ = slotPos[2];
+            destX = slotPos[0];
+            destY = slotPos[1];
+            destZ = slotPos[2];
+        }
+
+        float dx = destX - body.x;
+        float dy = destY - body.y;
+        float dz = destZ - body.z;
+        float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist <= FOLLOW_ARRIVAL_RANGE) {
+            body.relocate(body.x, body.y, body.z, owner.o);
+            body.mapId = owner.mapId;
+            return;
+        }
+        float speed = followSpeed(owner, dist);
+        float step = speed * (Math.max(0, diff) / 1000f);
+        if (step > dist) {
+            step = dist;
+        }
+        float nx = body.x + dx / dist * step;
+        float ny = body.y + dy / dist * step;
+        float nz = body.z + dz / dist * step;
+        float o = (float) Math.atan2(dy, dx);
+        if (o < 0) {
+            o += (float) (Math.PI * 2);
+        }
+        body.relocate(nx, ny, nz, o);
+        body.mapId = owner.mapId;
+        world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
+    }
+
+    /** Walk with walking owner / near slot; run when catching up or owner runs. */
+    static float followSpeed(Player owner, float distanceToGoal) {
+        int flags = owner.movement != null ? owner.movement.moveFlags : 0;
+        boolean walkMode = (flags & MovementInfo.MOVEFLAG_WALK_MODE) != 0;
+        if (walkMode) {
+            return UpdateBuilder.WALK;
+        }
+        if (distanceToGoal > FOLLOW_REPATH_RANGE) {
+            return UpdateBuilder.RUN;
+        }
+        boolean moving = (flags & (MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_BACKWARD
+                | MovementInfo.MOVEFLAG_STRAFE_LEFT | MovementInfo.MOVEFLAG_STRAFE_RIGHT)) != 0;
+        return moving ? UpdateBuilder.RUN : UpdateBuilder.WALK;
     }
 
     static void broadcastMove(World world, Player owner, Creature body, byte[] spline) {

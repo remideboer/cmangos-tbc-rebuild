@@ -48,12 +48,20 @@ public final class CompanionService {
 
     /** Ephemeral creature_template entry base — name resolved via QueryHandler companion path. */
     public static final int COMPANION_ENTRY_BASE = 2_100_000;
-    /** Yards left/right of owner facing (CMaNGOS PetAI m_followDist). */
-    public static final float FOLLOW_DIST = 1.5f;
-    /** Radians left of owner facing (CMaNGOS PET_FOLLOW_ANGLE = π/2). Slot 0. */
-    public static final float FOLLOW_ANGLE = (float) (Math.PI / 2.0);
-    /** Radians right of owner facing (−π/2). Slot 1. */
-    public static final float FOLLOW_ANGLE_RIGHT = (float) (-Math.PI / 2.0);
+    /**
+     * Yards from owner to follow slot. Wider than CMaNGOS pet 1.5 so two companions
+     * keep natural personal space on a left/right pair.
+     */
+    public static final float FOLLOW_DIST = 2.5f;
+    /**
+     * Radians left of owner facing, biased slightly behind (π/2 + 0.35).
+     * Slot 0. Pure ±π/2 put both on a tight diameter that overlaps when turning.
+     */
+    public static final float FOLLOW_ANGLE = (float) (Math.PI / 2.0 + 0.35);
+    /** Radians right of owner facing (mirror of {@link #FOLLOW_ANGLE}). Slot 1. */
+    public static final float FOLLOW_ANGLE_RIGHT = -FOLLOW_ANGLE;
+    /** Minimum center distance between two companion follow slots. */
+    public static final float FOLLOW_MIN_SEPARATION = 3.0f;
     /** Max companion slots (left + right). */
     public static final int MAX_SLOTS = 2;
 
@@ -629,12 +637,37 @@ public final class CompanionService {
         return followPosition(owner, 0);
     }
 
-    /** Follow offset: slot 0 left (+π/2), slot 1 right (−π/2). */
+    /** Follow offset: slot 0 left-behind, slot 1 right-behind. */
     static float[] followPosition(Player owner, int slot) {
         float angle = owner.o + (slot == 1 ? FOLLOW_ANGLE_RIGHT : FOLLOW_ANGLE);
         float x = owner.x + FOLLOW_DIST * (float) Math.cos(angle);
         float y = owner.y + FOLLOW_DIST * (float) Math.sin(angle);
         return new float[]{x, y, owner.z};
+    }
+
+    /**
+     * Push {@code pos} away from the other companion's follow slot when closer than
+     * {@link #FOLLOW_MIN_SEPARATION}.
+     */
+    static float[] separateFollowSlot(Player owner, int slot, float[] pos) {
+        if (owner == null || owner.companions == null || pos == null || pos.length < 3) {
+            return pos;
+        }
+        int other = slot == 0 ? 1 : 0;
+        if (other < 0 || other >= owner.companions.length || owner.companions[other] == null) {
+            return pos;
+        }
+        float[] otherPos = followPosition(owner, other);
+        float dx = pos[0] - otherPos[0];
+        float dy = pos[1] - otherPos[1];
+        float dist = (float) Math.hypot(dx, dy);
+        if (dist >= FOLLOW_MIN_SEPARATION || dist < 1e-3f) {
+            return pos;
+        }
+        float push = (FOLLOW_MIN_SEPARATION - dist) * 0.5f;
+        float nx = dx / dist;
+        float ny = dy / dist;
+        return new float[]{pos[0] + nx * push, pos[1] + ny * push, pos[2]};
     }
 
     private static void despawnWorldBody(World world, Player owner, Creature body) {
