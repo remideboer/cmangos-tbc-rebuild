@@ -1,6 +1,8 @@
 package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.ThreatManager;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -8,6 +10,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -283,15 +286,20 @@ public final class CompanionPartyAddon {
                         .append(',').append((packed >>> 24) & 0xFF);
             }
             send(session, body.toString());
-            pushVitalsFor(session, c, wireSlot);
+            pushVitalsFor(session, c, wireSlot, null);
         }
     }
 
     /**
      * Outbound: {@code Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus;level;xp;nextXp}.
-     * Called from {@link #pushState} for each active companion.
+     * Called from {@link #pushState} for each active companion. Threat requires {@link #pushVitals(WorldSession, World)}.
      */
     public static void pushVitals(WorldSession session) {
+        pushVitals(session, null);
+    }
+
+    /** Vitals plus {@code Threat;<slot>;<pct>;<status>} when {@code world} is non-null. */
+    public static void pushVitals(WorldSession session, World world) {
         if (session == null || !session.companionPartyAddonEnabled()) {
             return;
         }
@@ -305,11 +313,11 @@ public final class CompanionPartyAddon {
             if (c == null || c.pet() == null) {
                 continue;
             }
-            pushVitalsFor(session, c, i + 1);
+            pushVitalsFor(session, c, i + 1, world);
         }
     }
 
-    private static void pushVitalsFor(WorldSession session, Companion c, int wireSlot) {
+    private static void pushVitalsFor(WorldSession session, Companion c, int wireSlot, World world) {
         Unit src = c.worldBody();
         if (src == null) {
             src = c.snapshot();
@@ -359,6 +367,50 @@ public final class CompanionPartyAddon {
                 + rage + ';' + maxRage + ';'
                 + focus + ';' + maxFocus + ';'
                 + level + ';' + xp + ';' + nextXp);
+        pushThreatFor(session, c, wireSlot, world);
+    }
+
+    /**
+     * Outbound: {@code Threat;<slot>;<pct>;<status>}.
+     * pct = floor(100 * bodyThreat / highestThreat); status 3 tanking / 2 ≥90 / 1 ≥50 / 0 else.
+     */
+    static void pushThreatFor(WorldSession session, Companion c, int wireSlot, World world) {
+        if (session == null || c == null) {
+            return;
+        }
+        int pct = 0;
+        int status = 0;
+        Creature body = c.worldBody();
+        if (world != null && body != null) {
+            long preyGuid = body.victim != 0 ? body.victim : body.getGuid(UpdateFields.UNIT_FIELD_TARGET);
+            if (preyGuid == 0 && c.pet() != null) {
+                preyGuid = c.pet().victim;
+            }
+            if (preyGuid != 0) {
+                Player owner = session.player();
+                int instanceId = owner != null ? owner.instanceId : 0;
+                GameMap map = world.map(body.mapId, instanceId);
+                Creature prey = map != null ? map.creatures.get(preyGuid) : null;
+                if (prey != null && prey.alive()) {
+                    ThreatManager tm = prey.threatManager;
+                    float mine = tm.threatOf(body);
+                    float top = tm.highestThreat();
+                    if (top > 0f && mine > 0f) {
+                        pct = Math.min(100, (int) Math.floor(100.0 * mine / top));
+                    }
+                    long highest = tm.highestGuid();
+                    if (highest == body.guid) {
+                        status = 3;
+                        pct = Math.max(pct, 100);
+                    } else if (pct >= 90) {
+                        status = 2;
+                    } else if (pct >= 50) {
+                        status = 1;
+                    }
+                }
+            }
+        }
+        send(session, "Threat;" + wireSlot + ';' + pct + ';' + status);
     }
 
     /** Outbound roster: {@code Roster;n;name,race,class,gender,level;...}. */

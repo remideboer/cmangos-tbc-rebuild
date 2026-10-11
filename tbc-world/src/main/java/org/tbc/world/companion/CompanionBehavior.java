@@ -499,7 +499,7 @@ public final class CompanionBehavior {
         if (isCombatDamageEffect(sp.effect())) {
             dmg = world.spells.apply(body, prey, sp, now);
             if (dmg > 0) {
-                prey.threatManager.add(body, dmg);
+                prey.threatManager.add(body, dmg, owner);
                 prey.threat += dmg;
                 world.pullOrRetarget(body, prey, owner);
                 damageLog = world.spells.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg);
@@ -1126,7 +1126,7 @@ public final class CompanionBehavior {
             }
         }
         if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
-            CompanionPartyAddon.pushVitals(owner.session);
+            CompanionPartyAddon.pushVitals(owner.session, world);
         }
     }
 
@@ -1183,7 +1183,7 @@ public final class CompanionBehavior {
             }
         }
         if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
-            CompanionPartyAddon.pushVitals(owner.session);
+            CompanionPartyAddon.pushVitals(owner.session, world);
         }
     }
 
@@ -1232,7 +1232,7 @@ public final class CompanionBehavior {
             }
         }
         if (owner != null && owner.session != null && owner.session.companionPartyAddonEnabled()) {
-            CompanionPartyAddon.pushVitals(owner.session);
+            CompanionPartyAddon.pushVitals(owner.session, world);
         }
     }
 

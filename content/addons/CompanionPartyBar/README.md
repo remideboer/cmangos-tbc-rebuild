@@ -5,7 +5,7 @@ Companion-only controls for the offline-character companion. The movable frame a
 - Attack, Follow, and Stay
 - the four spell slots supplied by the server
 - Aggressive, Defensive, and Passive
-- health / mana / rage / focus bars, plus level and an XP bar for the summoned alt
+- health / mana / rage / focus bars, plus level, XP, and a threat % strip (green = has aggro) for the summoned alt
 
 The title is the summoned character's name and level. Buttons send their slot and the current target GUID through `LANG_ADDON`; the server validates the slot and executes it through the normal pet-action handler.
 

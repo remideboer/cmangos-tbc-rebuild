@@ -27,6 +27,37 @@ public final class ThreatManager {
     }
 
     /**
+     * CMaNGOS {@code ThreatManager::addThreatDirectly}: when a pet first joins the list,
+     * also create a 0-threat entry for its living owner.
+     */
+    public void add(Unit attacker, float threat, Player petOwner) {
+        boolean wasNew = attacker != null && !byGuid.containsKey(attacker.guid);
+        add(attacker, threat);
+        if (wasNew && petOwner != null && petOwner.alive() && !byGuid.containsKey(petOwner.guid)) {
+            add(petOwner, 0f);
+        }
+    }
+
+    /** True when {@code guid} has a threat-list entry (including 0-threat owner refs). */
+    public boolean contains(long guid) {
+        return byGuid.containsKey(guid);
+    }
+
+    /**
+     * After companion damage already added the body: ensure owner is on the list at 0
+     * (CMaNGOS pet→owner propagation when the body's ref was created without the overload).
+     */
+    public void ensurePetOwner(Player petOwner, Unit pet) {
+        if (petOwner == null || pet == null || !petOwner.alive()) {
+            return;
+        }
+        if (!byGuid.containsKey(pet.guid) || byGuid.containsKey(petOwner.guid)) {
+            return;
+        }
+        add(petOwner, 0f);
+    }
+
+    /**
      * CMaNGOS HostileRefManager::threatTemporaryFade — clamp fade to −curThreat, then
      * addThreat(fade) / undo on unapply.
      */

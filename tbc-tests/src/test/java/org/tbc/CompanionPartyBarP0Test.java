@@ -126,6 +126,58 @@ class CompanionPartyBarP0Test {
         assertEquals(c.snapshot().getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
     }
 
+    /**
+     * TP-COMP-UI-008 — after companion tanks a mob, push Threat;slot;pct;status (3 = has aggro).
+     * When owner overtakes threat, status drops and pct reflects body/highest ratio.
+     */
+    @Test
+    void tpCompUi008ThreatWhenCompanionTanksShouldPushPctAndStatusTanking() {
+        Fixture f = fixture();
+        Player warrior = f.world.characters.create(ACCOUNT.id(), "TankAlt", 1, Player.CLASS_WARRIOR, 0,
+                1, 1, 1, 1, 0, f.world.objectMgr);
+        f.world.characters.save(warrior);
+        sendAddon(f.client, f.world, "enable");
+        assertEquals(CompanionService.OK_SUMMON,
+                f.world.companions.summon(f.world, f.owner, "TankAlt"));
+        Creature body = CompanionService.companionAt(f.owner, 0).worldBody();
+        body.x = f.owner.x;
+        body.y = f.owner.y;
+        body.z = f.owner.z;
+        Creature mob = new Creature();
+        mob.guid = 0xF1300000000000DDL;
+        mob.setHealth(50_000);
+        mob.mapId = f.owner.mapId;
+        mob.x = f.owner.x;
+        mob.y = f.owner.y;
+        mob.z = f.owner.z;
+        f.world.map(f.owner.mapId, f.owner.instanceId).add(mob);
+        f.owner.victim = mob.guid;
+        f.client.clear();
+
+        org.tbc.world.companion.CompanionBehavior.tick(f.world, f.owner, 50);
+        org.tbc.world.companion.CompanionPartyAddon.pushVitals(f.client.session(), f.world);
+
+        String threat = lastCompanionThreat(f.client, 1);
+        assertTrue(threat.startsWith(WIRE_PREFIX + "\tThreat;1;"), threat);
+        String[] fields = threat.split(";");
+        assertEquals(4, fields.length, threat);
+        int pct = Integer.parseInt(fields[2]);
+        int status = Integer.parseInt(fields[3]);
+        assertEquals(100, pct, threat);
+        assertEquals(3, status, "companion has aggro: " + threat);
+
+        f.client.clear();
+        float bodyThreat = mob.threatManager.threatOf(body);
+        mob.threatManager.add(f.owner, bodyThreat + 100f);
+        org.tbc.world.companion.CompanionPartyAddon.pushVitals(f.client.session(), f.world);
+        threat = lastCompanionThreat(f.client, 1);
+        fields = threat.split(";");
+        pct = Integer.parseInt(fields[2]);
+        status = Integer.parseInt(fields[3]);
+        assertTrue(pct < 100, "owner overtook: " + threat);
+        assertTrue(status < 3, "not tanking: " + threat);
+    }
+
     @Test
     void tpCompUiVitalsWhenWarriorAssistHitShouldPushIncreasedRage() {
         Fixture f = fixture();
@@ -309,6 +361,17 @@ class CompanionPartyBarP0Test {
 
     private static String lastCompanionVitals(WowClientDouble client, int slot) {
         String prefix = WIRE_PREFIX + "\tVitals;" + slot + ";";
+        List<String> messages = chatBodies(client);
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            if (messages.get(i).startsWith(prefix)) {
+                return messages.get(i);
+            }
+        }
+        return "";
+    }
+
+    private static String lastCompanionThreat(WowClientDouble client, int slot) {
+        String prefix = WIRE_PREFIX + "\tThreat;" + slot + ";";
         List<String> messages = chatBodies(client);
         for (int i = messages.size() - 1; i >= 0; i--) {
             if (messages.get(i).startsWith(prefix)) {

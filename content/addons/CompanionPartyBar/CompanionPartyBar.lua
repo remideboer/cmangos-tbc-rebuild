@@ -54,11 +54,12 @@ local NUM_COMPANIONS = 2
 local ROW_IDLE_H = 28
 local VITAL_BAR_H = 10
 local VITAL_BAR_GAP = 1
-local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + 4
+local THREAT_BAR_H = 8
+-- Bar order: health, mana, rage, focus, xp, then threat strip.
+local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
+local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + THREAT_BAR_H + VITAL_BAR_GAP + 4
 local ACTION_TOP = 21 + VITAL_STACK_H
 local ROW_ACTIVE_H = ACTION_TOP + 72
--- Bar order: health, mana, rage, focus, xp (always shown when row active).
-local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
 local rows = {} -- [1..2] = { frame, nameText, baseName, summon, dismiss, trade, buttons={}, slots={}, vitals={}, active=false }
 local rosterFrame
 local rosterCompanionSlot = 1
@@ -536,6 +537,19 @@ local function vitalColor(kind)
     return 0.0, 0.0, 1.0
 end
 
+local function threatColor(status)
+    if status == 3 then
+        return 0.0, 0.8, 0.0
+    end
+    if status == 2 then
+        return 1.0, 1.0, 0.0
+    end
+    if status == 1 then
+        return 1.0, 0.5, 0.0
+    end
+    return 0.9, 0.1, 0.1
+end
+
 local function clearVitals(row)
     if not row or not row.vitals then
         return
@@ -551,6 +565,14 @@ local function clearVitals(row)
             barFrame:Hide()
         end
     end
+    if row.threatBar then
+        row.threatBar:SetMinMaxValues(0, 100)
+        row.threatBar:SetValue(0)
+        if row.threatBar.text then
+            row.threatBar.text:SetText("")
+        end
+        row.threatBar:Hide()
+    end
 end
 
 local function showVitals(row)
@@ -562,6 +584,9 @@ local function showVitals(row)
         if barFrame then
             barFrame:Show()
         end
+    end
+    if row.threatBar then
+        row.threatBar:Show()
     end
 end
 
@@ -648,7 +673,7 @@ local function buildCompanionRow(index)
     row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -7)
     row.nameText:SetText(label)
 
-    -- StatusBars in order: health, mana, rage, focus, xp (under name, above action buttons).
+    -- StatusBars in order: health, mana, rage, focus, xp, then threat (under name, above action buttons).
     for i = 1, table.getn(VITAL_ORDER) do
         local kind = VITAL_ORDER[i]
         local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Vital_" .. kind, frame)
@@ -671,6 +696,27 @@ local function buildCompanionRow(index)
         sb:SetValue(0)
         sb:Hide()
         row.vitals[kind] = sb
+    end
+    do
+        local threatY = -20 - table.getn(VITAL_ORDER) * (VITAL_BAR_H + VITAL_BAR_GAP)
+        local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Threat", frame)
+        sb:SetWidth(200)
+        sb:SetHeight(THREAT_BAR_H)
+        sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, threatY)
+        sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+        sb:SetStatusBarColor(0.9, 0.1, 0.1)
+        local bg = sb:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(sb)
+        bg:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+        bg:SetVertexColor(0, 0, 0)
+        bg:SetAlpha(0.55)
+        local text = sb:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
+        text:SetPoint("CENTER", sb, "CENTER", 0, 0)
+        sb.text = text
+        sb:SetMinMaxValues(0, 100)
+        sb:SetValue(0)
+        sb:Hide()
+        row.threatBar = sb
     end
 
     row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
@@ -1061,6 +1107,46 @@ local function handleTradeUi(message)
     showTradeFrame(tonumber(fields[2]) or 0, tonumber(fields[3]) or 0)
 end
 
+-- Threat;<slot>;pct;status (3 tanking / 2 high / 1 mid / 0 low)
+local function handleThreat(message)
+    CompanionPartyBarDB.lastThreat = message
+    local fields = splitState(message)
+    if fields[1] ~= "Threat" then
+        return
+    end
+    ensureBar()
+    local companionSlot = tonumber(fields[2])
+    if companionSlot == nil or companionSlot < 1 or companionSlot > NUM_COMPANIONS then
+        return
+    end
+    local row = rows[companionSlot]
+    if not row or not row.threatBar then
+        return
+    end
+    local pct = tonumber(fields[3]) or 0
+    local status = tonumber(fields[4]) or 0
+    if pct < 0 then
+        pct = 0
+    end
+    if pct > 100 then
+        pct = 100
+    end
+    row.threatBar:SetMinMaxValues(0, 100)
+    row.threatBar:SetValue(pct)
+    local r, g, b = threatColor(status)
+    row.threatBar:SetStatusBarColor(r, g, b)
+    if row.threatBar.text then
+        if pct > 0 or status > 0 then
+            row.threatBar.text:SetText(math.floor(pct + 0.5) .. "%")
+        else
+            row.threatBar.text:SetText("")
+        end
+    end
+    if row.active then
+        row.threatBar:Show()
+    end
+end
+
 -- Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus;level;xp;nextXp
 local function handleVitals(message)
     CompanionPartyBarDB.lastVitals = message
@@ -1152,6 +1238,8 @@ local function handleAddonMessage(message)
         handleState(message)
     elseif string.sub(message, 1, 7) == "Vitals;" then
         handleVitals(message)
+    elseif string.sub(message, 1, 7) == "Threat;" then
+        handleThreat(message)
     elseif string.sub(message, 1, 7) == "Roster;" then
         handleRoster(message)
     elseif string.sub(message, 1, 8) == "TradeUI;" then

@@ -836,6 +836,9 @@ public final class World implements Runnable {
         boolean wasAlive = prey.alive();
         MeleeTable.Result r = combat.swing(body, prey, nowMs(),
                 (cr, t, spell) -> sendEventAiCast(hitMap, cr, t, spell));
+        if (r.damage() > 0) {
+            prey.threatManager.ensurePetOwner(owner, body);
+        }
         if (r.damage() > 0 || (prey.alive() && !prey.evading && r.outcome() != MeleeTable.Outcome.EVADE)) {
             pullOrRetarget(body, prey, owner);
         }

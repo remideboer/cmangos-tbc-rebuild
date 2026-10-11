@@ -887,6 +887,8 @@ class CompanionServiceTest {
         assertTrue(afterFirst < hpBefore, "one swing should land");
         assertTrue(mob.inCombat, "mob must enter combat");
         assertTrue(mob.threatManager.threatOf(body) > 0f, "companion swing threat is on the pet body");
+        assertTrue(mob.threatManager.contains(owner.guid),
+                "CMaNGOS pet pull creates 0-threat owner entry");
         assertEquals(0f, mob.threatManager.threatOf(owner), "owner did not swing — no owner threat");
         assertEquals(body.guid, mob.victim);
         CompanionBehavior.tick(world, owner, 50);
@@ -912,11 +914,34 @@ class CompanionServiceTest {
         owner.victim = mob.guid;
         CompanionBehavior.tick(world, owner, 50);
         assertEquals(body.guid, mob.victim);
+        assertTrue(mob.threatManager.contains(owner.guid));
         assertTrue(mob.threatManager.threatOf(body) > mob.threatManager.threatOf(owner));
         int hp = body.health();
         world.creatureMeleeHit(mob, body);
         assertTrue(body.health() < hp, "mob must fight the companion, not ignore it");
         assertTrue(owner.alive());
+    }
+
+    @Test
+    void companionAssistWhenOwnerAlsoHitsShouldRaiseOwnerThreatAboveZero() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(mob.threatManager.contains(owner.guid));
+        assertEquals(0f, mob.threatManager.threatOf(owner));
+        float bodyThreat = mob.threatManager.threatOf(body);
+        mob.threatManager.add(owner, Math.max(0.5f, bodyThreat * 0.25f));
+        assertTrue(mob.threatManager.threatOf(owner) > 0f, "owner damage raises owner threat");
+        assertEquals(bodyThreat, mob.threatManager.threatOf(body));
+        assertTrue(mob.threatManager.threatOf(body) > mob.threatManager.threatOf(owner),
+                "companion still tops threat while owner threat is lower");
+        assertEquals(body.guid, mob.threatManager.highestGuid());
     }
 
     /**
@@ -936,6 +961,7 @@ class CompanionServiceTest {
         CompanionBehavior.tick(world, owner, 50);
         assertTrue(owner.inCombat, "assist pulls owner into combat");
         assertEquals(body.guid, mob.victim);
+        assertTrue(mob.threatManager.contains(owner.guid), "owner on threat list at 0");
         assertEquals(0f, mob.threatManager.threatOf(owner), "owner never swung");
         world.tick(50);
         assertTrue(owner.inCombat, "owner must stay in combat while companion tanks");
