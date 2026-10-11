@@ -118,7 +118,7 @@ public final class GameMap {
                     continue;
                 }
                 for (Player p : cell.values()) {
-                    if (p.guid != u.guid && p.distance2d(u) <= range) {
+                    if (p.guid != u.guid && u.inSamePhase(p) && p.distance2d(u) <= range) {
                         out.add(p);
                     }
                 }
@@ -165,7 +165,7 @@ public final class GameMap {
                     continue;
                 }
                 for (Creature c : cell.values()) {
-                    if (c.alive() && c.distance2d(u) <= range) {
+                    if (c.alive() && u.inSamePhase(c) && c.distance2d(u) <= range) {
                         out.add(c);
                     }
                 }

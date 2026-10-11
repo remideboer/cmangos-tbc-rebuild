@@ -729,6 +729,11 @@ public class Unit extends Entity {
         return phaseMask;
     }
 
+    /** CMaNGOS Object.h InSamePhase — (GetPhaseMask() & other) != 0. */
+    public boolean inSamePhase(Unit other) {
+        return other != null && (phaseMask & other.phaseMask) != 0;
+    }
+
     /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN apply/unapply. */
     public void applyRangedDamageTakenMod(int amount, boolean apply) {
         if (amount == 0) {
