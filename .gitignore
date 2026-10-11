@@ -14,3 +14,8 @@ conf/local-*.conf
 content/out/
 docs/features/
 
+# Headless Ghidra export drafts (promote to client-paths/*.path manually)
+tbc-tests/src/main/resources/client-paths/drafts/*
+!tbc-tests/src/main/resources/client-paths/drafts/.gitkeep
+
+

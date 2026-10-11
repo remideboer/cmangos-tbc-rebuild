@@ -64,9 +64,27 @@ int sent = ClientPathRunner.react(client, world, path);
 - TP: `TP-SL17-026`
 - Tests: `ClientPathRunnerTest`, `Slice17P0Test.tpSl17TeleportAckAfterRepopShouldKeepGhostAtSpiritHealer`
 
-## Export checklist (from Ghidra)
+## Export session (scripted Ghidra)
 
-1. Open 8606 client (or relevant module) in Code Browser with OGhidraMCP up.
+Maven never starts Ghidra. To **produce drafts** automatically:
+
+1. Copy `OGhidra/export-session.env.example` → `OGhidra/export-session.env` and set `WOW_CLIENT_BIN` to local 8606 `Wow.exe`.
+2. Run:
+
+```bat
+cd OGhidra
+export_client_path_session.bat -Tp TP-SL17-026
+```
+
+That runs `analyzeHeadless` (import/analyze once into `OGhidra/projects/wow8606`) then `ExportClientPathHints.java`, writing `client-paths/drafts/<id>.path.draft` (gitignored).
+
+Options: `-SkipAnalyze` (re-export only), `-OpenGui` (launch Ghidra for Cursor MCP).
+
+Promote a draft: uncomment `reaction:` lines, save as `client-paths/<id>.path`, add/adjust a `ClientPathRunner` test. Do not treat drafts as `p0_client`.
+
+## Export checklist (interactive MCP)
+
+1. Open 8606 client in Code Browser with OGhidraMCP up (or use `-OpenGui` after the script).
 2. Find the S2C handler (string / opcode xref).
 3. Note the C2S reply layout (packed vs raw GUID, counters).
 4. Add a `reaction:` line; cite packet file in `source:`.
