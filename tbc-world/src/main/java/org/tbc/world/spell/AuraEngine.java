@@ -352,6 +352,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MIRROR_IMAGE = 247;
     /** HandleNoImmediateEffect — CalculateEffectiveDodge/Parry/BlockChance. */
     public static final int SPELL_AURA_MOD_COMBAT_RESULT_CHANCE = 248;
+    /** HandleAuraModIncreaseHealth — same TOTAL_VALUE path as aura 34. */
+    public static final int SPELL_AURA_MOD_INCREASE_HEALTH_2 = 250;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -456,7 +458,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
             SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_FACTION_OVERRIDE,
             SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_MIRROR_IMAGE,
-            SPELL_AURA_MOD_COMBAT_RESULT_CHANCE,
+            SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_MOD_INCREASE_HEALTH_2,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     /** FactionTemplate store for FACTION_OVERRIDE LookupEntry; World wires DataDir instance. */
@@ -1054,7 +1056,8 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT) {
             modPowerCostSchoolPct(target, sp, true);
         }
-        if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH) {
+        if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH
+                || sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH_2) {
             modIncreaseHealth(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT) {
@@ -1408,7 +1411,8 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT) {
             modPowerCostSchoolPct(target, sp, false);
         }
-        if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH) {
+        if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH
+                || sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH_2) {
             modIncreaseHealth(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT) {
@@ -3318,7 +3322,7 @@ public final class AuraEngine {
     }
 
     /**
-     * Aura 34 — CMaNGOS HandleAuraModIncreaseHealth default → HandleStatModifier(UNIT_MOD_HEALTH).
+     * Aura 34 / 250 — CMaNGOS HandleAuraModIncreaseHealth default → HandleStatModifier(UNIT_MOD_HEALTH).
      * Clamp current health when max drops below it on unapply.
      */
     private static void modIncreaseHealth(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
