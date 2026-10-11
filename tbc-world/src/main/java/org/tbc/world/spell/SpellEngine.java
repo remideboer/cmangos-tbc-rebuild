@@ -304,11 +304,10 @@ public final class SpellEngine {
     public static final int HEROIC_STRIKE = 78;
     /** ItemPrototype.h INVTYPE_2HWEAPON — Seal of Righteousness 2H formula branch. */
     public static final int INVTYPE_2HWEAPON = 17;
-    /**
-     * Spell.dbc Attributes SPELL_ATTR_ON_NEXT_SWING / ON_NEXT_SWING_NO_DAMAGE — CURRENT_MELEE_SPELL.
-     * Seeded starter ranks: Heroic Strike, Cleave, Raptor Strike, Maul.
-     */
+    /** ON_NEXT_SWING starter ranks: HS / Cleave / Raptor Strike / Maul. */
     private static final Set<Integer> NEXT_SWING_SPELLS = Set.of(78, 845, 2973, 6807);
+
+    public static boolean isNextSwingSpell(int spellId) { return NEXT_SWING_SPELLS.contains(spellId); }
     public static final int CLASS_WARRIOR = 1;
     /** Spell.dbc EffectAmplitude1 for Unstable Affliction rank 1. */
     public static final int UA_AMPLITUDE_MS = 3000;

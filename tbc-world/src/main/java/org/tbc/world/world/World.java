@@ -843,12 +843,7 @@ public final class World implements Runnable {
             org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(this, owner, body, r.damage(),
                     r.outcome() == MeleeTable.Outcome.CRIT);
         }
-        byte[] log = combat.encodeAttack(body, prey, r);
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
-        sendAttackerStateUpdate(owner, body, prey, log, hitMap);
-        if (prey.alive()) {
-            sendCombatHpUpdate(owner, body, prey, hp.opcode(), hp.payload(), hitMap);
-        }
+        org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(this, owner, body, prey, r, hitMap);
         if (wasAlive && !prey.alive()) {
             org.tbc.world.companion.CompanionBehavior.leaveCombat(this, owner, body, prey.guid);
             onCreatureKilled(owner, prey);
@@ -893,61 +888,16 @@ public final class World implements Runnable {
         prey.lastRefreshY = prey.y;
     }
 
-    /**
-     * CMaNGOS {@code Unit::SendAttackStateUpdate} → {@code SendMessageToSet(data, true)}:
-     * always include {@code self}, nearby of attacker/victim, and any companion owner.
-     */
+    /** CMaNGOS SendAttackStateUpdate → SendMessageToSet (+ pet owner via Broadcaster). */
     private void sendAttackerStateUpdate(Player self, Unit attacker, Unit victim, byte[] log, GameMap hitMap) {
-        for (Player pl : combatLogViewers(self, attacker, victim, hitMap)) {
-            pl.session.send(Opcodes.SMSG_ATTACKERSTATEUPDATE, log);
-        }
+        Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
+                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, this::playerByGuid);
     }
 
     private void sendCombatHpUpdate(Player self, Unit attacker, Unit victim, int opcode, byte[] payload,
             GameMap hitMap) {
-        for (Player pl : combatLogViewers(self, attacker, victim, hitMap)) {
-            pl.session.send(opcode, payload);
-        }
-    }
-
-    private List<Player> combatLogViewers(Player self, Unit attacker, Unit victim, GameMap hitMap) {
-        LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
-        addCombatLogViewer(viewers, self);
-        if (hitMap != null) {
-            addNearbyCombatLogViewers(viewers, hitMap, self);
-            addNearbyCombatLogViewers(viewers, hitMap, attacker);
-            addNearbyCombatLogViewers(viewers, hitMap, victim);
-        }
-        addPetOwnerViewer(viewers, attacker);
-        addPetOwnerViewer(viewers, victim);
-        return List.copyOf(viewers.values());
-    }
-
-    private static void addCombatLogViewer(LinkedHashMap<Long, Player> viewers, Player pl) {
-        if (pl != null && pl.session != null) {
-            viewers.put(pl.guid, pl);
-        }
-    }
-
-    private static void addNearbyCombatLogViewers(LinkedHashMap<Long, Player> viewers, GameMap hitMap, Unit u) {
-        if (u == null) {
-            return;
-        }
-        for (Player pl : hitMap.nearbyPlayers(u, GameMap.VISIBILITY)) {
-            addCombatLogViewer(viewers, pl);
-        }
-    }
-
-    /** Companion / player-controlled pet owners always see their pet's combat log lines. */
-    private void addPetOwnerViewer(LinkedHashMap<Long, Player> viewers, Unit u) {
-        if (!(u instanceof Creature c) || !c.playerControlledPet) {
-            return;
-        }
-        long ownerGuid = c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
-        if (ownerGuid == 0) {
-            return;
-        }
-        addCombatLogViewer(viewers, playerByGuid(ownerGuid));
+        Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
+                opcode, payload, this::playerByGuid);
     }
 
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */
@@ -1019,12 +969,14 @@ public final class World implements Runnable {
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
         var visVic = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
-        for (Player pl : combatLogViewers(null, attacker, victim, m)) {
-            pl.session.send(Opcodes.SMSG_ATTACKSTART, atk);
-            pl.session.send(Opcodes.SMSG_ATTACKSTART, def);
-            pl.session.send(visAtk.opcode(), visAtk.payload());
-            pl.session.send(visVic.opcode(), visVic.payload());
-        }
+        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
+                Opcodes.SMSG_ATTACKSTART, atk, this::playerByGuid);
+        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
+                Opcodes.SMSG_ATTACKSTART, def, this::playerByGuid);
+        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
+                visAtk.opcode(), visAtk.payload(), this::playerByGuid);
+        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
+                visVic.opcode(), visVic.payload(), this::playerByGuid);
     }
 
     private GameMap mapContaining(Creature c) {
@@ -1456,6 +1408,10 @@ public final class World implements Runnable {
         for (GameMap m : maps.values()) {
             for (Player p : m.players()) {
                 pulseUnitPeriodic(m, p, now);
+                // Companion bodies/prey may sit outside visibility of a far owner.
+                if (p.companions != null) {
+                    pulseCompanionCombatAuras(p);
+                }
             }
             for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
                 pulseUnitPeriodic(m, c, now);
@@ -1464,11 +1420,10 @@ public final class World implements Runnable {
     }
 
     private void pulseUnitPeriodic(GameMap m, Unit u, long now) {
-        BiConsumer<Integer, byte[]> send = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
         AuraSlots.pulsePeriodic(u, now, a -> {
             SpellEngine.SpellInfo sp = spells.info(a.spellId());
             if (spells.eatDrinkRegen(sp)) {
-                spells.accrueEatDrink(u, a, sp, now, send);
+                spells.accrueEatDrink(u, a, sp, now, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
                 return true;
             }
             Unit caster = m.players.get(a.casterGuid());
@@ -1478,9 +1433,33 @@ public final class World implements Runnable {
             if (caster == null) {
                 return false;
             }
-            spells.tickPeriodic(caster, u, sp, send);
+            // CLEU to nearby + pet owner (companion DoTs when owner is far).
+            spells.tickPeriodic(caster, u, sp,
+                    Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY));
             return false;
         });
+    }
+
+    /** Pulse auras on companion bodies and their victims so far-owner combat still ticks DoTs. */
+    public void pulseCompanionCombatAuras(Player owner) {
+        if (owner == null || owner.companions == null) {
+            return;
+        }
+        long now = nowMs();
+        GameMap m = map(owner.mapId, owner.instanceId);
+        for (org.tbc.world.companion.Companion c : owner.companions) {
+            if (c == null || c.worldBody() == null) {
+                continue;
+            }
+            Creature body = c.worldBody();
+            pulseUnitPeriodic(m, body, now);
+            if (body.victim != 0) {
+                Creature prey = m.creatures.get(body.victim);
+                if (prey != null) {
+                    pulseUnitPeriodic(m, prey, now);
+                }
+            }
+        }
     }
 
     /** Unit::_UpdateSpells — expire timed holders on in-map units (AURA_REMOVE_BY_EXPIRE). */

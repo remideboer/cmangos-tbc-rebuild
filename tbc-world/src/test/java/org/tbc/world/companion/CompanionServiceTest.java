@@ -1573,6 +1573,33 @@ class CompanionServiceTest {
     }
 
     @Test
+    void companionWhiteSwingWhenWarriorHasNoNextSwingShouldSendAttackerStateUpdate() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "WarWhite", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "WarWhite"));
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        sink.last.clear();
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_ATTACKERSTATEUPDATE),
+                "owner combat log must get white companion melee");
+        WowBuffer swingLog = new WowBuffer(sink.last.get(Opcodes.SMSG_ATTACKERSTATEUPDATE));
+        swingLog.getU32();
+        assertEquals(body.guid, swingLog.getPackedGuid(), "attacker is companion body");
+        swingLog.getPackedGuid();
+        assertTrue(swingLog.getU32() > 0, "totalDamage > 0");
+    }
+
+    @Test
     void tryAutoCastWhenWarriorHasRageShouldCastHeroicStrikeAndSpendPower2() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -1598,12 +1625,48 @@ class CompanionServiceTest {
 
         CompanionBehavior.tick(world, owner, 50);
 
-        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START)
-                        || sink.last.containsKey(Opcodes.SMSG_SPELL_GO),
-                "rage-cost Heroic Strike must autocast when POWER2 is sufficient");
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG),
+                "next-swing Heroic Strike must emit yellow CLEU on the assist swing");
+        WowBuffer dmgLog = new WowBuffer(sink.last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        assertEquals(mob.guid, dmgLog.getPackedGuid());
+        assertEquals(body.guid, dmgLog.getPackedGuid(), "CLEU attacker is companion pet GUID");
+        assertEquals(SpellEngine.HEROIC_STRIKE, dmgLog.getU32());
+        assertTrue(dmgLog.getU32() > 0, "yellow damage > 0");
         int rageAfter = snap.getInt(UpdateFields.UNIT_FIELD_POWER2);
-        assertEquals(rageBefore - 150, rageAfter, "Heroic Strike costs 150 tenths of rage");
+        assertTrue(rageAfter <= rageBefore - 150 + 200,
+                "Heroic Strike costs 150 tenths of rage (swing may also award rage)");
+        assertTrue(rageAfter < rageBefore, "rage must decrease after next-swing HS");
         assertEquals(rageAfter, body.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_ATTACKERSTATEUPDATE),
+                "next-swing yellow path must not also send white ATTACKERSTATEUPDATE");
+    }
+
+    @Test
+    void pulsePeriodicWhenCompanionDotAndOwnerFarShouldSendPeriodicAuraLog() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "DotAlt", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "DotAlt"));
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        mob.x = body.x + 5f;
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        SpellEngine.SpellInfo ua = world.spells.info(30108).withDuration(SpellEngine.UA_AMPLITUDE_MS * 4);
+        world.spells.apply(body, mob, ua, world.nowMs());
+        assertFalse(mob.auras.isEmpty(), "UA must be on prey");
+        owner.relocate(owner.x + 500f, owner.y + 500f, owner.z, owner.o);
+        sink.last.clear();
+        world.advanceMs(SpellEngine.UA_AMPLITUDE_MS);
+        world.tick(50);
+
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_PERIODICAURALOG),
+                "far owner must receive companion DoT CLEU");
     }
 
     @Test

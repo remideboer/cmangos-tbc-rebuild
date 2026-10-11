@@ -3,6 +3,7 @@ package org.tbc.world.companion;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -160,8 +161,10 @@ public final class CompanionBehavior {
             if (body.motion.type() == MotionMaster.CHASE) {
                 body.motion.moveIdle();
             }
-            tryAutoCast(world, owner, body, prey, autoCast);
-            return;
+            if (tryAutoCast(world, owner, body, prey, autoCast)) {
+                return;
+            }
+            // Next-swing queued on snapshot — fall through to assist melee for yellow CLEU.
         }
 
         // Imp-style: while a ranged damage spell is known/ready, do not close to melee.
@@ -187,6 +190,7 @@ public final class CompanionBehavior {
             broadcastMove(world, owner, body, face);
         }
         world.companionAssistMelee(owner, body, prey);
+        world.pulseCompanionCombatAuras(owner);
     }
 
     static void ensureChasing(Creature body, Creature prey, float distance) {
@@ -414,6 +418,14 @@ public final class CompanionBehavior {
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
         SpellEngine.SpellInfo sp = choice.spell();
+        if (SpellEngine.isNextSwingSpell(spellId)) {
+            // Queue CURRENT_MELEE_SPELL on the offline snap; power spent on the assist swing.
+            snap.queueNextMeleeSpell(spellId, 0, 0);
+            if (choice.requested()) {
+                companion.clearRequestedSpell();
+            }
+            return false;
+        }
         SpellEngine.takePower(snap, sp, null);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
         float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
@@ -490,17 +502,11 @@ public final class CompanionBehavior {
         } else {
             world.spells.apply(body, prey, sp, now);
         }
-        LinkedHashMap<Long, Player> viewers = combatViewers(world, owner, body, prey);
-        for (Player pl : viewers.values()) {
-            if (pl.session == null) {
-                continue;
-            }
-            pl.session.send(Opcodes.SMSG_SPELL_GO, go);
-            if (damageLog != null) {
-                pl.session.send(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, damageLog);
-                if (prey.alive()) {
-                    pl.session.send(hpOpcode, hpPayload);
-                }
+        sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_GO, go);
+        if (damageLog != null) {
+            sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, damageLog);
+            if (prey.alive() && hpPayload != null) {
+                sendToCombatViewers(world, owner, body, prey, hpOpcode, hpPayload);
             }
         }
         if (dmg > 0 && !prey.alive()) {
@@ -610,6 +616,9 @@ public final class CompanionBehavior {
         if (owner != null) {
             viewers.put(owner.guid, owner);
         }
+        if (world == null || owner == null) {
+            return viewers;
+        }
         GameMap map = world.map(owner.mapId, owner.instanceId);
         if (body != null) {
             for (Player pl : map.nearbyPlayers(body, GameMap.VISIBILITY)) {
@@ -624,11 +633,15 @@ public final class CompanionBehavior {
         return viewers;
     }
 
+    /** CLEU / spell fan-out: nearby + companion owner (CMaNGOS SendMessageToSet). */
     private static void sendToCombatViewers(World world, Player owner, Creature body, Creature prey,
             int opcode, byte[] payload) {
-        for (Player pl : combatViewers(world, owner, body, prey).values()) {
-            Broadcaster.toPlayer(pl, opcode, payload);
+        if (world == null || owner == null || payload == null) {
+            return;
         }
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        Unit source = body != null ? body : owner;
+        Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, opcode, payload, world::playerByGuid);
     }
 
     private static AutoCastChoice autoCastChoice(World world, Player owner, Creature prey) {
@@ -952,6 +965,56 @@ public final class CompanionBehavior {
                 }
                 pl.session.send(Opcodes.SMSG_MONSTER_MOVE, spline);
             }
+        }
+    }
+
+    /**
+     * White ATTACKERSTATEUPDATE or next-swing yellow SPELLNONMELEEDAMAGELOG to CLEU viewers.
+     */
+    public static void emitAssistSwingCleU(World world, Player owner, Creature body, Creature prey,
+                                           MeleeTable.Result r, GameMap hitMap) {
+        if (world == null || owner == null || body == null || prey == null || r == null) {
+            return;
+        }
+        Player snap = owner.companion != null ? owner.companion.snapshot() : null;
+        if (snap == null) {
+            Companion c = CompanionService.companionAt(owner, CompanionService.slotOfBody(owner, body));
+            snap = c != null ? c.snapshot() : null;
+        }
+        if (snap != null && snap.hasNextMeleeSpellQueued()) {
+            int spellId = snap.peekNextMeleeSpellId();
+            snap.consumeNextMeleeSwing();
+            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            if (sp != null) {
+                SpellEngine.takePower(snap, sp, null);
+                mirrorSpentPowerToBody(world, owner, body, snap, sp);
+                SpellCastTargets targets = new SpellCastTargets();
+                targets.mask = SpellCastTargets.UNIT;
+                targets.unitGuid = prey.guid;
+                byte[] go = world.spells.encodeGo(body.guid, prey.guid, spellId, world.nowMs(), targets);
+                Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
+                        Opcodes.SMSG_SPELL_GO, go, world::playerByGuid);
+                if (r.damage() > 0) {
+                    byte[] dmgLog = world.spells.encodeDamageLog(prey.guid, body.guid, sp, r.damage());
+                    Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
+                            Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, dmgLog, world::playerByGuid);
+                    if (prey.alive()) {
+                        var hp = UpdateBuilder.maybeCompress(
+                                UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
+                        Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
+                                hp.opcode(), hp.payload(), world::playerByGuid);
+                    }
+                }
+                return;
+            }
+        }
+        byte[] log = world.combat.encodeAttack(body, prey, r);
+        Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
+                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world::playerByGuid);
+        if (prey.alive()) {
+            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
+            Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
+                    hp.opcode(), hp.payload(), world::playerByGuid);
         }
     }
 
