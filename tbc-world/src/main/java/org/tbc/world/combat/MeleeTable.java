@@ -153,15 +153,27 @@ public final class MeleeTable {
     }
 
     static double dodgeChance(Unit attacker, Unit victim, boolean offhand) {
-        return minusExpertise(skillAvoid(attacker, victim, UpdateFields.PLAYER_DODGE_PERCENTAGE, 0.1, 0.1, offhand), attacker, offhand);
+        double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_DODGE_PERCENTAGE, 0.1, 0.1, offhand);
+        chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE) / 100.0;
+        return minusExpertise(chance, attacker, offhand);
     }
 
     static double parryChance(Unit attacker, Unit victim, boolean offhand) {
-        return minusExpertise(skillAvoid(attacker, victim, UpdateFields.PLAYER_PARRY_PERCENTAGE, 0.1, 0.6, offhand), attacker, offhand);
+        double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_PARRY_PERCENTAGE, 0.1, 0.6, offhand);
+        chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY) / 100.0;
+        return minusExpertise(chance, attacker, offhand);
     }
 
     static double blockChance(Unit attacker, Unit victim) {
-        return skillAvoid(attacker, victim, UpdateFields.PLAYER_BLOCK_PERCENTAGE, 0.0, 0.0, false);
+        double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_BLOCK_PERCENTAGE, 0.0, 0.0, false);
+        chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_BLOCKS) / 100.0;
+        if (chance < 0) {
+            return 0;
+        }
+        if (chance > 1) {
+            return 1;
+        }
+        return chance;
     }
 
     /** PLAYER_EXPERTISE / 4 percent; offhand uses PLAYER_OFFHAND_EXPERTISE. spec/03-protocol/update-fields.yaml */

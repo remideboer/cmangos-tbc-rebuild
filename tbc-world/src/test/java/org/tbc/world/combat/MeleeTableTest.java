@@ -513,6 +513,30 @@ class MeleeTableTest {
         org.tbc.world.classless.ClasslessConfig.reset();
     }
 
+    /** TP-SL26-331 — attacker SPELL_AURA_MOD_COMBAT_RESULT_CHANCE adjusts avoid chances. */
+    @Test
+    void dodgeParryBlockWhenCombatResultAuraShouldShiftChance() {
+        Player a = new Player();
+        a.level = 1;
+        Creature v = new Creature();
+        v.level = 1;
+        double dodgeBase = MeleeTable.dodgeChance(a, v, false);
+        double parryBase = MeleeTable.parryChance(a, v, false);
+        double blockBase = MeleeTable.blockChance(a, v);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, -2, true);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_PARRY, -2, true);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 3, true);
+        assertEquals(dodgeBase - 0.02, MeleeTable.dodgeChance(a, v, false), 0.0001);
+        assertEquals(parryBase - 0.02, MeleeTable.parryChance(a, v, false), 0.0001);
+        assertEquals(blockBase + 0.03, MeleeTable.blockChance(a, v), 0.0001);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 3, false);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, -100, true);
+        assertEquals(0, MeleeTable.blockChance(a, v), 0.0001);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, -100, false);
+        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 200, true);
+        assertEquals(1, MeleeTable.blockChance(a, v), 0.0001);
+    }
+
     private static MeleeTable table(double r) {
         return new MeleeTable(() -> r, (min, max) -> min >= max ? min : min);
     }

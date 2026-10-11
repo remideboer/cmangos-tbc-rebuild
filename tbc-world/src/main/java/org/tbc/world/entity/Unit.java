@@ -45,6 +45,10 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_MOUNT = 0x08000000;
     /** Unit.h UNIT_FLAG2_FEIGN_DEATH. */
     public static final int UNIT_FLAG2_FEIGN_DEATH = 0x00000001;
+    /** Unit.h VICTIMSTATE_* — SPELL_AURA_MOD_COMBAT_RESULT_CHANCE miscvalue. */
+    public static final int VICTIMSTATE_DODGE = 2;
+    public static final int VICTIMSTATE_PARRY = 3;
+    public static final int VICTIMSTATE_BLOCKS = 5;
     /** Unit.h UNIT_FLAG2_COMPREHEND_LANG — SPELL_AURA_COMPREHEND_LANGUAGE. */
     public static final int UNIT_FLAG2_COMPREHEND_LANG = 0x00000008;
     /** Unit.h UNIT_FLAG2_CLONED — SPELL_AURA_MIRROR_IMAGE. */
@@ -129,6 +133,8 @@ public class Unit extends Entity {
     private final float[] threatModifier = new float[]{1f, 1f, 1f, 1f, 1f, 1f, 1f};
     /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_COMBAT_RESULT_CHANCE — [victimState, amount] for CalculateEffective*Chance. */
+    private final java.util.ArrayList<int[]> combatResultChanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
     private int rangedDamageTaken;
     /** SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
@@ -663,6 +669,35 @@ public class Unit extends Entity {
         int sum = 0;
         for (int[] m : damageTakenMods) {
             if ((m[0] & schoolMask) != 0) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_COMBAT_RESULT_CHANCE apply/unapply by VICTIMSTATE misc. */
+    public void applyCombatResultChanceMod(int victimState, int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        if (apply) {
+            combatResultChanceMods.add(new int[]{victimState, amount});
+            return;
+        }
+        for (int i = 0; i < combatResultChanceMods.size(); i++) {
+            int[] m = combatResultChanceMods.get(i);
+            if (m[0] == victimState && m[1] == amount) {
+                combatResultChanceMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, victimState). */
+    public int combatResultChanceBonus(int victimState) {
+        int sum = 0;
+        for (int[] m : combatResultChanceMods) {
+            if (m[0] == victimState) {
                 sum += m[1];
             }
         }
