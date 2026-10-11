@@ -1,0 +1,51 @@
+package org.tbc.world.content;
+
+import org.tbc.world.entity.Player;
+
+/**
+ * Create-time Cooking / First Aid / Fishing / Riding skills and apprentice spellbook entries.
+ * Every class including Hero ({@link ObjectMgr#grantCreateSecondaries}).
+ */
+public final class CreateSecondaries {
+    public static final int SKILL_RIDING = 762;
+    public static final int SPELL_APPRENTICE_COOKING = 2550;
+    public static final int SPELL_APPRENTICE_FIRST_AID = 3273;
+    public static final int SPELL_APPRENTICE_FISHING = 7620;
+    public static final int SPELL_APPRENTICE_RIDING = 33388;
+
+    private CreateSecondaries() {}
+
+    public static void grant(Player p) {
+        if (p == null) {
+            return;
+        }
+        skill(p, Content.SKILL_FIRST_AID, 1, 75);
+        skill(p, Content.SKILL_COOKING, 1, 75);
+        skill(p, Content.SKILL_FISHING, 1, 75);
+        skill(p, SKILL_RIDING, 75, 75);
+        spell(p, SPELL_APPRENTICE_FIRST_AID);
+        spell(p, SPELL_APPRENTICE_COOKING);
+        spell(p, SPELL_APPRENTICE_FISHING);
+        spell(p, SPELL_APPRENTICE_RIDING);
+    }
+
+    private static void skill(Player p, int id, int value, int max) {
+        if (p.skillValue(id) < 1) {
+            p.learnSkill(id, value, max, 0);
+        }
+    }
+
+    private static void spell(Player p, int spellId) {
+        if (!p.spells.contains(spellId)) {
+            p.spells.add(spellId);
+        }
+    }
+
+    /** True for create-granted profession/riding apprentices (not class trainer purchases). */
+    public static boolean isCreateSecondarySpell(int spellId) {
+        return spellId == SPELL_APPRENTICE_COOKING
+                || spellId == SPELL_APPRENTICE_FIRST_AID
+                || spellId == SPELL_APPRENTICE_FISHING
+                || spellId == SPELL_APPRENTICE_RIDING;
+    }
+}

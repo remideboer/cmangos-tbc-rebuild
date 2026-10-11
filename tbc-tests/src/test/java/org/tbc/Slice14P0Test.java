@@ -3,6 +3,7 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -4806,7 +4807,10 @@ class Slice14P0Test {
         assertTrue(created.items.values().stream().anyMatch(i -> i.entry == Content.ITEM_SKINNING_KNIFE));
     }
 
-    /** TP-SL14-022 — every class including Hero starts with First Aid, Cooking, and Fishing. */
+    /**
+     * TP-SL14-022 — every class including Hero starts with First Aid, Cooking, Fishing, Riding
+     * skills and apprentice spells in the spellbook.
+     */
     @Test
     void tpSl14CreateShouldLearnSecondaryProfessions() {
         World world = World.inMemory();
@@ -4818,6 +4822,12 @@ class Slice14P0Test {
             assertEquals(1, p.skillValue(Content.SKILL_FIRST_AID), p.name);
             assertEquals(1, p.skillValue(Content.SKILL_COOKING), p.name);
             assertEquals(1, p.skillValue(Content.SKILL_FISHING), p.name);
+            assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING), p.name);
+            assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING), p.name);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING), p.name);
         }
     }
 

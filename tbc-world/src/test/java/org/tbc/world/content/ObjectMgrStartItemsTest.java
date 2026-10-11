@@ -135,6 +135,15 @@ class ObjectMgrStartItemsTest {
             assertEquals(75, p.skillMax(Content.SKILL_FIRST_AID));
             assertEquals(75, p.skillMax(Content.SKILL_COOKING));
             assertEquals(75, p.skillMax(Content.SKILL_FISHING));
+            assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING), "class " + clazz);
+            assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING));
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING), "class " + clazz);
+            assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_RIDING), "class " + clazz);
+            int spellCount = p.spells.size();
+            mgr.grantCreateSecondaries(p);
+            assertEquals(spellCount, p.spells.size(), "idempotent spell grant");
         }
     }
 

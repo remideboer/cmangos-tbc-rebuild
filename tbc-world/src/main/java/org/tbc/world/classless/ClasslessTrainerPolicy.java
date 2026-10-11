@@ -55,8 +55,8 @@ public final class ClasslessTrainerPolicy {
     }
 
     /**
-     * Trainer-bought class abilities on the player: spells excluding Auto Attack 6603 and
-     * racial language spells (create always grants Common/Orcish etc.).
+     * Trainer-bought class abilities on the player: spells excluding Auto Attack 6603,
+     * racial language spells, and create-granted cooking/first-aid/fishing/riding apprentices.
      */
     public static int classSpellsLearned(Player p) {
         if (p == null || p.spells == null) {
@@ -68,6 +68,9 @@ public final class ClasslessTrainerPolicy {
                 continue;
             }
             if (org.tbc.world.content.ChrStatic.isLanguageSpell(spell)) {
+                continue;
+            }
+            if (org.tbc.world.content.CreateSecondaries.isCreateSecondarySpell(spell)) {
                 continue;
             }
             n++;

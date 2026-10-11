@@ -1167,20 +1167,9 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         }
     }
 
-    /** Cooking / First Aid / Fishing at 1/75 so the professions tab can level. After language slots. */
+    /** Cooking / First Aid / Fishing / Riding skills + apprentice spells (every class / Hero). */
     public void grantCreateSecondaries(Player p) {
-        if (p == null) {
-            return;
-        }
-        grantCreateSecondary(p, Content.SKILL_FIRST_AID);
-        grantCreateSecondary(p, Content.SKILL_COOKING);
-        grantCreateSecondary(p, Content.SKILL_FISHING);
-    }
-
-    private static void grantCreateSecondary(Player p, int skill) {
-        if (p.skillValue(skill) < 1) {
-            p.learnSkill(skill, 1, 75, 0);
-        }
+        CreateSecondaries.grant(p);
     }
 
     public void giveStartItems(Player p, LongSupplier nextGuid) {
