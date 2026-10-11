@@ -726,6 +726,16 @@ public final class CompanionBehavior {
         return true;
     }
 
+    /** Nearby hostiles pressuring companion/owner (for heal triage). */
+    static int countHealHostiles(World world, Player owner, Creature body) {
+        if (world == null || body == null) {
+            return 0;
+        }
+        GameMap map = world.map(body.mapId, owner != null ? owner.instanceId : 0);
+        return CompanionHealPolicy.countNearbyHostiles(body, owner,
+                map.nearbyCreatures(body, CompanionHealPolicy.HOSTILE_SCAN_YARDS));
+    }
+
     private static AutoCastChoice healAutoCastChoice(World world, Player owner) {
         Player snap = owner.companion.snapshot();
         for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
@@ -745,51 +755,13 @@ public final class CompanionBehavior {
     }
 
     private static Unit selectHealAlly(World world, Player owner, Creature body, SpellEngine.SpellInfo sp) {
-        float range = Math.max(5f, sp.maxRange());
-        Unit best = null;
-        float bestPct = 2f;
-        best = pickLowerHp(best, bestPct, body, body, range);
-        bestPct = best != null ? healthPct(best) : 2f;
-        Unit next = pickLowerHp(best, bestPct, body, owner, range);
-        if (next != best) {
-            best = next;
-            bestPct = healthPct(best);
-        }
-        if (owner.group != null) {
-            for (Player m : owner.group.members) {
-                if (m == null || m == owner) {
-                    continue;
-                }
-                next = pickLowerHp(best, bestPct, body, m, range);
-                if (next != best) {
-                    best = next;
-                    bestPct = healthPct(best);
-                }
-            }
-        }
-        return best;
-    }
-
-    private static Unit pickLowerHp(Unit current, float currentPct, Creature body, Unit candidate, float range) {
-        if (candidate == null || !candidate.alive() || candidate.mapId != body.mapId) {
-            return current;
-        }
-        int max = candidate.maxHealth();
-        if (max <= 0 || candidate.health() >= max) {
-            return current;
-        }
-        float dx = candidate.x - body.x;
-        float dy = candidate.y - body.y;
-        if (dx * dx + dy * dy > range * range) {
-            return current;
-        }
-        float pct = (float) candidate.health() / (float) max;
-        return pct < currentPct ? candidate : current;
-    }
-
-    private static float healthPct(Unit u) {
-        int max = u.maxHealth();
-        return max <= 0 ? 1f : (float) u.health() / (float) max;
+        Player snap = owner.companion.snapshot();
+        int mana = snap != null ? snap.getInt(UpdateFields.UNIT_FIELD_POWER1) : 0;
+        boolean inCombat = body.inCombat || owner.inCombat
+                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        int hostiles = countHealHostiles(world, owner, body);
+        List<Player> mates = owner.group != null ? owner.group.members : List.of();
+        return CompanionHealPolicy.decide(sp, body, owner, mana, inCombat, hostiles, mates);
     }
 
     private static void startAllyCast(World world, Player owner, Creature body, Unit ally,
