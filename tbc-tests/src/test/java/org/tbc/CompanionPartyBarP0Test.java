@@ -65,6 +65,36 @@ class CompanionPartyBarP0Test {
         assertTrue(lastCompanionState(f.client, 1).startsWith(WIRE_PREFIX + "\tState;1;1;Acantha;"));
     }
 
+    /**
+     * CompanionPartyBar vitals — after summon, push Vitals for slot 1 with
+     * health/mana/rage/focus cur+max pairs for the addon StatusBars.
+     */
+    @Test
+    void tpCompUiVitalsWhenSummonedShouldPushHealthManaRageFocus() {
+        Fixture f = fixture();
+        sendAddon(f.client, f.world, "enable");
+        f.client.clear();
+        assertEquals(CompanionService.OK_SUMMON,
+                f.world.companions.summon(f.world, f.owner, "Acantha"));
+
+        String vitals = lastCompanionVitals(f.client, 1);
+        assertTrue(vitals.startsWith(WIRE_PREFIX + "\tVitals;1;"), vitals);
+        String[] fields = vitals.split(";");
+        // CompanionBar\tVitals ; slot ; hp ; maxHp ; mana ; maxMana ; rage ; maxRage ; focus ; maxFocus
+        assertEquals(10, fields.length, vitals);
+        assertEquals("1", fields[1]);
+        int hp = Integer.parseInt(fields[2]);
+        int maxHp = Integer.parseInt(fields[3]);
+        assertTrue(maxHp > 0 && hp > 0 && hp <= maxHp, vitals);
+        int maxMana = Integer.parseInt(fields[5]);
+        assertTrue(maxMana > 0, "mage companion should have mana: " + vitals);
+        assertTrue(Integer.parseInt(fields[4]) <= maxMana, vitals);
+        assertTrue(Integer.parseInt(fields[6]) >= 0, vitals);
+        assertTrue(Integer.parseInt(fields[7]) >= 0, vitals);
+        assertTrue(Integer.parseInt(fields[8]) >= 0, vitals);
+        assertTrue(Integer.parseInt(fields[9]) >= 0, vitals);
+    }
+
     @Test
     void tpCompUi002ActionShouldUseValidatedPetHandlerSlot() {
         Fixture f = fixture();
@@ -201,6 +231,17 @@ class CompanionPartyBarP0Test {
 
     private static String lastCompanionState(WowClientDouble client, int slot) {
         String prefix = WIRE_PREFIX + "\tState;" + slot + ";";
+        List<String> messages = chatBodies(client);
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            if (messages.get(i).startsWith(prefix)) {
+                return messages.get(i);
+            }
+        }
+        return "";
+    }
+
+    private static String lastCompanionVitals(WowClientDouble client, int slot) {
+        String prefix = WIRE_PREFIX + "\tVitals;" + slot + ";";
         List<String> messages = chatBodies(client);
         for (int i = messages.size() - 1; i >= 0; i--) {
             if (messages.get(i).startsWith(prefix)) {

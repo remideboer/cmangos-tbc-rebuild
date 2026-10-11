@@ -79,6 +79,21 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarWhenActiveShouldShowHealthManaRageFocusStatusBars() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("Vitals;"), "must handle CompanionBar Vitals addon messages");
+        assertTrue(lua.contains("handleVitals"));
+        assertTrue(lua.contains("VITAL_ORDER")
+                        && lua.indexOf("\"health\"") < lua.indexOf("\"mana\"")
+                        && lua.indexOf("\"mana\"") < lua.indexOf("\"rage\"")
+                        && lua.indexOf("\"rage\"") < lua.indexOf("\"focus\""),
+                "bars must be ordered health, mana, rage, focus");
+        assertTrue(lua.contains("CreateFrame(\"StatusBar\""));
+        assertTrue(lua.contains("Vital_health") || lua.contains("vitals[kind]"));
+    }
+
+    @Test
     void companionPartyBarWhenActiveShouldExposeTradeButton() throws Exception {
         String lua = Files.readString(addonLua());
 

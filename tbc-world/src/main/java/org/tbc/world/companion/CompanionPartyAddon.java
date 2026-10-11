@@ -2,7 +2,9 @@ package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
@@ -256,6 +258,7 @@ public final class CompanionPartyAddon {
     /**
      * Outbound per slot (1-based): {@code State;<slot>;0} or
      * {@code State;<slot>;1;<name>;10× action,type}.
+     * Active slots also get {@link #pushVitals}.
      */
     public static void pushState(WorldSession session) {
         if (session == null || !session.companionPartyAddonEnabled()) {
@@ -280,7 +283,56 @@ public final class CompanionPartyAddon {
                         .append(',').append((packed >>> 24) & 0xFF);
             }
             send(session, body.toString());
+            pushVitalsFor(session, c, wireSlot);
         }
+    }
+
+    /**
+     * Outbound: {@code Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus}.
+     * Called from {@link #pushState} for each active companion.
+     */
+    public static void pushVitals(WorldSession session) {
+        if (session == null || !session.companionPartyAddonEnabled()) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        int max = CompanionService.maxSlots();
+        for (int i = 0; i < max; i++) {
+            Companion c = CompanionService.companionAt(owner, i);
+            if (c == null || c.pet() == null) {
+                continue;
+            }
+            pushVitalsFor(session, c, i + 1);
+        }
+    }
+
+    private static void pushVitalsFor(WorldSession session, Companion c, int wireSlot) {
+        Unit src = c.worldBody();
+        if (src == null) {
+            src = c.snapshot();
+        }
+        if (src == null) {
+            return;
+        }
+        int hp = Math.max(0, src.health());
+        int maxHp = src.getInt(UpdateFields.UNIT_FIELD_MAXHEALTH);
+        if (maxHp <= 0) {
+            maxHp = Math.max(hp, 1);
+        }
+        int mana = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER1));
+        int maxMana = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));
+        int rage = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        int maxRage = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
+        int focus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER3));
+        int maxFocus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER3));
+        send(session, "Vitals;" + wireSlot + ';'
+                + hp + ';' + maxHp + ';'
+                + mana + ';' + maxMana + ';'
+                + rage + ';' + maxRage + ';'
+                + focus + ';' + maxFocus);
     }
 
     /** Outbound roster: {@code Roster;n;name,race,class,gender,level;...}. */

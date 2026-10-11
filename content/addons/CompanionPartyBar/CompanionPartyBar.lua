@@ -52,8 +52,14 @@ local events = CreateFrame("Frame", ADDON .. "Events")
 local bar
 local NUM_COMPANIONS = 2
 local ROW_IDLE_H = 28
-local ROW_ACTIVE_H = 112
-local rows = {} -- [1..2] = { frame, nameText, summon, dismiss, trade, buttons={}, slots={}, active=false }
+local VITAL_BAR_H = 10
+local VITAL_BAR_GAP = 1
+local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 4 + 4
+local ACTION_TOP = 21 + VITAL_STACK_H
+local ROW_ACTIVE_H = ACTION_TOP + 72
+-- Bar order: health, mana, rage, focus (always shown when row active).
+local VITAL_ORDER = { "health", "mana", "rage", "focus" }
+local rows = {} -- [1..2] = { frame, nameText, summon, dismiss, trade, buttons={}, slots={}, vitals={}, active=false }
 local rosterFrame
 local rosterCompanionSlot = 1
 local tradeFrame
@@ -507,6 +513,55 @@ local function toggleRoster(companionSlot)
     rosterFrame:Show()
 end
 
+local function vitalColor(kind)
+    if kind == "health" then
+        return 0.0, 0.8, 0.0
+    end
+    if ManaBarColor then
+        local idx = (kind == "mana" and 0) or (kind == "rage" and 1) or (kind == "focus" and 2) or 0
+        local c = ManaBarColor[idx]
+        if c then
+            return c.r, c.g, c.b
+        end
+    end
+    if kind == "rage" then
+        return 1.0, 0.0, 0.0
+    end
+    if kind == "focus" then
+        return 1.0, 0.5, 0.25
+    end
+    return 0.0, 0.0, 1.0
+end
+
+local function clearVitals(row)
+    if not row or not row.vitals then
+        return
+    end
+    for i = 1, table.getn(VITAL_ORDER) do
+        local barFrame = row.vitals[VITAL_ORDER[i]]
+        if barFrame then
+            barFrame:SetMinMaxValues(0, 1)
+            barFrame:SetValue(0)
+            if barFrame.text then
+                barFrame.text:SetText("")
+            end
+            barFrame:Hide()
+        end
+    end
+end
+
+local function showVitals(row)
+    if not row or not row.vitals then
+        return
+    end
+    for i = 1, table.getn(VITAL_ORDER) do
+        local barFrame = row.vitals[VITAL_ORDER[i]]
+        if barFrame then
+            barFrame:Show()
+        end
+    end
+end
+
 setRowChrome = function(row, isActive)
     if not row then
         return
@@ -540,8 +595,10 @@ setRowChrome = function(row, isActive)
         end
     end
     if isActive then
+        showVitals(row)
         row.frame:SetHeight(ROW_ACTIVE_H)
     else
+        clearVitals(row)
         row.frame:SetHeight(ROW_IDLE_H)
     end
 end
@@ -570,6 +627,7 @@ local function buildCompanionRow(index)
         index = index,
         buttons = {},
         slots = {},
+        vitals = {},
         active = false,
     }
     local frame = CreateFrame("Frame", ADDON .. "Row" .. index, bar)
@@ -586,6 +644,31 @@ local function buildCompanionRow(index)
     row.nameText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -7)
     row.nameText:SetText(label)
+
+    -- StatusBars in order: health, mana, rage, focus (under name, above action buttons).
+    for i = 1, table.getn(VITAL_ORDER) do
+        local kind = VITAL_ORDER[i]
+        local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Vital_" .. kind, frame)
+        sb:SetWidth(200)
+        sb:SetHeight(VITAL_BAR_H)
+        sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -20 - (i - 1) * (VITAL_BAR_H + VITAL_BAR_GAP))
+        sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+        local r, g, b = vitalColor(kind)
+        sb:SetStatusBarColor(r, g, b)
+        local bg = sb:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(sb)
+        bg:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+        bg:SetVertexColor(0, 0, 0)
+        bg:SetAlpha(0.55)
+        local text = sb:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
+        text:SetPoint("CENTER", sb, "CENTER", 0, 0)
+        sb.text = text
+        sb.kind = kind
+        sb:SetMinMaxValues(0, 1)
+        sb:SetValue(0)
+        sb:Hide()
+        row.vitals[kind] = sb
+    end
 
     row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
     row.summon:SetWidth(64)
@@ -621,7 +704,7 @@ local function buildCompanionRow(index)
             local button = createButton(row, slot)
             local column = (slot - 1) % 5
             local brow = math.floor((slot - 1) / 5)
-            button:SetPoint("TOPLEFT", frame, "TOPLEFT", 7 + column * 60, -21 - brow * 34)
+            button:SetPoint("TOPLEFT", frame, "TOPLEFT", 7 + column * 60, -ACTION_TOP - brow * 34)
             row.buttons[slot] = button
             button:Hide()
         end
@@ -968,6 +1051,56 @@ local function handleTradeUi(message)
     showTradeFrame(tonumber(fields[2]) or 0, tonumber(fields[3]) or 0)
 end
 
+-- Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus
+local function handleVitals(message)
+    CompanionPartyBarDB.lastVitals = message
+    local fields = splitState(message)
+    if fields[1] ~= "Vitals" then
+        return
+    end
+    ensureBar()
+    local companionSlot = tonumber(fields[2])
+    if companionSlot == nil or companionSlot < 1 or companionSlot > NUM_COMPANIONS then
+        return
+    end
+    local row = rows[companionSlot]
+    if not row or not row.vitals then
+        return
+    end
+    local values = {
+        health = { tonumber(fields[3]) or 0, tonumber(fields[4]) or 1 },
+        mana = { tonumber(fields[5]) or 0, tonumber(fields[6]) or 0 },
+        rage = { tonumber(fields[7]) or 0, tonumber(fields[8]) or 0 },
+        focus = { tonumber(fields[9]) or 0, tonumber(fields[10]) or 0 },
+    }
+    for i = 1, table.getn(VITAL_ORDER) do
+        local kind = VITAL_ORDER[i]
+        local sb = row.vitals[kind]
+        local pair = values[kind]
+        if sb and pair then
+            local cur = pair[1]
+            local maxv = pair[2]
+            if maxv < 1 then
+                maxv = 1
+            end
+            if cur < 0 then
+                cur = 0
+            end
+            if cur > maxv then
+                cur = maxv
+            end
+            sb:SetMinMaxValues(0, maxv)
+            sb:SetValue(cur)
+            if sb.text then
+                sb.text:SetText(math.floor(cur + 0.5) .. "/" .. math.floor(maxv + 0.5))
+            end
+            if row.active then
+                sb:Show()
+            end
+        end
+    end
+end
+
 local function handleTradeSlot(message)
     local fields = splitState(message)
     if fields[1] ~= "TradeSlot" then
@@ -999,6 +1132,8 @@ end
 local function handleAddonMessage(message)
     if string.sub(message, 1, 6) == "State;" then
         handleState(message)
+    elseif string.sub(message, 1, 7) == "Vitals;" then
+        handleVitals(message)
     elseif string.sub(message, 1, 7) == "Roster;" then
         handleRoster(message)
     elseif string.sub(message, 1, 8) == "TradeUI;" then
