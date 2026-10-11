@@ -4287,9 +4287,13 @@ public final class AuraEngine {
         target.applyEnemyDodgeMod(amount, apply);
     }
 
-    /** Aura 261 — CMaNGOS HandleAuraPhase → SetPhaseMask(misc) / 1. Pet sync deferred. */
+    /** Aura 261 — CMaNGOS HandleAuraPhase → SetPhaseMask(misc) / 1; pet same mask. */
     private static void auraPhase(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        target.setPhaseMask(apply ? sp.misc() : 1);
+        int mask = apply ? sp.misc() : 1;
+        target.setPhaseMask(mask);
+        if (target instanceof Player player && player.pet != null) {
+            player.pet.asUnit().setPhaseMask(mask);
+        }
     }
 
     /**

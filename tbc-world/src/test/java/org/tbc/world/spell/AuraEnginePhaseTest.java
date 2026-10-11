@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,5 +50,30 @@ class AuraEnginePhaseTest {
     void applyWhenNullShouldNoOp() {
         new AuraEngine().apply(null, PHASE_18);
         new AuraEngine().unapply(null, PHASE_18);
+    }
+
+    /** TP-SL26-337 — CMaNGOS HandleAuraPhase also SetPhaseMask on GetPet(). */
+    @Test
+    void applyAuraWhenPhaseShouldSyncPetPhaseMask() {
+        SpellEngine eng = new SpellEngine();
+        Player owner = new Player();
+        owner.pet = new org.tbc.world.entity.Pet();
+        owner.pet.guid = 0xF130000000000001L;
+        Unit petBody = owner.pet.asUnit();
+        assertEquals(1, petBody.phaseMask());
+        eng.apply(owner, owner, PHASE_18);
+        assertEquals(18, owner.phaseMask());
+        assertEquals(18, petBody.phaseMask());
+        eng.auras().unapply(owner, PHASE_18);
+        assertEquals(1, owner.phaseMask());
+        assertEquals(1, petBody.phaseMask());
+    }
+
+    @Test
+    void applyWhenPhaseWithoutPetShouldOnlySetOwner() {
+        SpellEngine eng = new SpellEngine();
+        Player owner = new Player();
+        eng.apply(owner, owner, PHASE_18);
+        assertEquals(18, owner.phaseMask());
     }
 }
