@@ -1900,6 +1900,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS, onEquipAttackPower(p));
         applyEquippedItemSpells(p);
         applySpellDamageDoneFields(p);
+        p.updateExpertise();
     }
 
     /**

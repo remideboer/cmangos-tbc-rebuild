@@ -1037,16 +1037,21 @@ public final class Player extends Unit {
 
     /**
      * CMaNGOS HandleAuraModExpertise → UpdateExpertise(BASE_ATTACK) + UpdateExpertise(OFF_ATTACK).
-     * Item-neutral aura amounts only; rating conversion deferred.
+     * Item-neutral aura amounts; weapon-gated auras are TP-SL26-339.
      */
     public void applyExpertiseMod(int amount, boolean apply) {
         expertiseAuraMod += apply ? amount : -amount;
         updateExpertise();
     }
 
-    /** CMaNGOS Player::UpdateExpertise — clamp ≥ 0; same total on mainhand and offhand for item-neutral. */
+    /**
+     * CMaNGOS Player::UpdateExpertise — GetRatingBonusValue(CR_EXPERTISE) + item-neutral aura;
+     * clamp ≥ 0; same total on mainhand and offhand until weapon-gated auras (TP-SL26-339).
+     */
     public void updateExpertise() {
-        int expertise = Math.max(0, expertiseAuraMod);
+        int rating = getInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + org.tbc.world.content.CombatRatings.CR_EXPERTISE);
+        int fromRating = (int) org.tbc.world.content.CombatRatings.seeded().bonusValue(rating, org.tbc.world.content.CombatRatings.CR_EXPERTISE, level);
+        int expertise = Math.max(0, fromRating + expertiseAuraMod);
         setInt(UpdateFields.PLAYER_EXPERTISE, expertise);
         setInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE, expertise);
     }
