@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -82,5 +83,42 @@ class AuraEngineFactionOverrideTest {
         AuraEngine bare = new AuraEngine();
         bare.setFactions(null);
         bare.setFactions(Factions.seeded());
+    }
+
+    /**
+     * TP-SL26-338 — CMaNGOS RemoveUnattackableTargets after faction flip.
+     * Seeded template 25 is friendly to itself; override clears the former hostile creature.
+     */
+    @Test
+    void applyWhenFactionOverrideShouldClearUnattackableCreatureAttacker() {
+        SpellEngine eng = new SpellEngine();
+        Factions fac = Factions.seeded();
+        eng.auras().setFactions(fac);
+        Player player = new Player();
+        player.guid = 1;
+        player.faction = ChrStatic.race(1).faction();
+        player.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, player.faction);
+        player.setInt(UpdateFields.UNIT_FIELD_BYTES_0, 1);
+        player.setInt(UpdateFields.UNIT_FIELD_FLAGS, org.tbc.world.entity.Unit.UNIT_FLAG_PLAYER_CONTROLLED);
+        Creature mob = new Creature();
+        mob.guid = 10;
+        mob.applyTemplate(6, "Hostile", 169, 25, 40, 1);
+        player.addAttacker(mob);
+        mob.victim = player.guid;
+        mob.inCombat = true;
+        mob.threatManager.add(player, 100f);
+        assertTrue(player.attackers().contains(mob));
+        assertTrue(mob.threatManager.contains(player.guid));
+
+        SpellEngine.SpellInfo override25 = new SpellEngine.SpellInfo(
+                999246, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FACTION_OVERRIDE,
+                0, 0, 0, 0, 0f, 25);
+        eng.apply(player, player, override25);
+
+        assertEquals(25, player.faction);
+        assertTrue(player.attackers().isEmpty());
+        assertEquals(0, mob.victim);
+        assertFalse(mob.inCombat);
+        assertFalse(mob.threatManager.contains(player.guid));
     }
 }

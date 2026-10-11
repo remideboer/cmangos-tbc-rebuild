@@ -4235,8 +4235,8 @@ public final class AuraEngine {
     }
 
     /**
-     * Aura 243 — CMaNGOS HandleFactionOverride: LookupEntry(misc) then setFaction / RestoreOriginalFaction.
-     * RemoveUnattackableTargets deferred.
+     * Aura 243 — CMaNGOS HandleFactionOverride: LookupEntry(misc) then setFaction / RestoreOriginalFaction;
+     * then RemoveUnattackableTargets.
      */
     private void factionOverride(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         int misc = sp.misc();
@@ -4248,6 +4248,7 @@ public final class AuraEngine {
         } else {
             target.restoreOriginalFaction();
         }
+        target.removeUnattackableTargets(factions);
     }
 
     /** Aura 244 — CMaNGOS HandleComprehendLanguage → UNIT_FLAG2_COMPREHEND_LANG. */

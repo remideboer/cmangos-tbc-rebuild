@@ -3392,6 +3392,43 @@ public class Unit extends Entity {
         victim = 0;
     }
 
+    /**
+     * CMaNGOS Unit::RemoveUnattackableTargets — after faction flip, drop creature
+     * attackers (and their threat toward this) that {@link org.tbc.world.combat.Relations#canAttack}
+     * no longer allows.
+     */
+    public void removeUnattackableTargets(org.tbc.world.combat.Factions factions) {
+        if (factions == null) {
+            return;
+        }
+        List<Unit> drop = new ArrayList<>();
+        for (Unit attacker : List.copyOf(attackers)) {
+            if (!(attacker instanceof Creature)) {
+                continue;
+            }
+            if (!org.tbc.world.combat.Relations.canAttack(this, attacker, factions)) {
+                drop.add(attacker);
+            }
+        }
+        for (Unit other : drop) {
+            attackers.remove(other);
+            other.combatStop();
+            if (other.victim == guid) {
+                other.victim = 0;
+            }
+            if (victim == other.guid) {
+                victim = 0;
+                inCombat = false;
+            }
+            if (other instanceof Creature oc) {
+                oc.threatManager.modifyThreatPercent(this, -101);
+            }
+            if (this instanceof Creature self) {
+                self.threatManager.modifyThreatPercent(other, -101);
+            }
+        }
+    }
+
     public int extraAttacks() {
         return extraAttacks;
     }
