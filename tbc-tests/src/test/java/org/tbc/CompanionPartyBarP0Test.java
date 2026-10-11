@@ -158,8 +158,8 @@ class CompanionPartyBarP0Test {
         assertEquals(13, fields.length, vitals);
         int rage = Integer.parseInt(fields[6]);
         int maxRage = Integer.parseInt(fields[7]);
-        assertTrue(maxRage > 0, "warrior vitals must expose rage pool: " + vitals);
-        assertTrue(rage > 0, "assist hit must push increased rage: " + vitals);
+        assertEquals(100, maxRage, "rage bar must use display units (tenths/10), not 1000: " + vitals);
+        assertTrue(rage > 0 && rage <= 100, "assist hit rage must be in 0..100 display units: " + vitals);
     }
 
     @Test

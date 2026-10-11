@@ -3651,13 +3651,14 @@ public final class SpellEngine {
         }
     }
 
-    static boolean hasPower(Player caster, SpellInfo sp) {
+    /** CMaNGOS Spell::CheckPower / TakePower — mana/rage/energy by powerType. */
+    public static boolean hasPower(Player caster, SpellInfo sp) {
         return SpellPowerCost.hasPower(caster, sp);
     }
-    static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    public static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         SpellPowerCost.takePower(caster, sp, send);
     }
-    static int currentPower(Player caster, int powerType) {
+    public static int currentPower(Player caster, int powerType) {
         return SpellPowerCost.currentPower(caster, powerType);
     }
 

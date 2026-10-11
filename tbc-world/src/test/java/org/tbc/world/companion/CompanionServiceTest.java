@@ -1573,6 +1573,70 @@ class CompanionServiceTest {
     }
 
     @Test
+    void tryAutoCastWhenWarriorHasRageShouldCastHeroicStrikeAndSpendPower2() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "WarAlt", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HEROIC_STRIKE);
+        alt.actionButtons[0] = SpellEngine.HEROIC_STRIKE;
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "WarAlt"));
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        Player snap = owner.companion.snapshot();
+        snap.setRage(500);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
+        body.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        sink.last.clear();
+        int rageBefore = snap.getInt(UpdateFields.UNIT_FIELD_POWER2);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START)
+                        || sink.last.containsKey(Opcodes.SMSG_SPELL_GO),
+                "rage-cost Heroic Strike must autocast when POWER2 is sufficient");
+        int rageAfter = snap.getInt(UpdateFields.UNIT_FIELD_POWER2);
+        assertEquals(rageBefore - 150, rageAfter, "Heroic Strike costs 150 tenths of rage");
+        assertEquals(rageAfter, body.getInt(UpdateFields.UNIT_FIELD_POWER2));
+    }
+
+    @Test
+    void tryAutoCastWhenWarriorHasNoRageShouldNotCastHeroicStrike() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "WarAlt2", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HEROIC_STRIKE);
+        alt.actionButtons[0] = SpellEngine.HEROIC_STRIKE;
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "WarAlt2"));
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        Player snap = owner.companion.snapshot();
+        snap.setRage(0);
+        body.setInt(UpdateFields.UNIT_FIELD_POWER2, 0);
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        sink.last.clear();
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_START),
+                "Heroic Strike must not cast with 0 rage");
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_GO),
+                "Heroic Strike must not finish with 0 rage");
+    }
+
+    @Test
     void behaviorWhenCasterCompanionInRangeShouldNotMelee() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");

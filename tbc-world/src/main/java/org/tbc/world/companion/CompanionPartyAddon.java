@@ -332,6 +332,9 @@ public final class CompanionPartyAddon {
             maxRage = Math.max(0, snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
             rage = Math.max(0, snap.getInt(UpdateFields.UNIT_FIELD_POWER2));
         }
+        // Match HeroPowerBars / client display: stored rage is tenths (max 1000 → 100).
+        rage = rage / 10;
+        maxRage = maxRage / 10;
         int focus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER3));
         int maxFocus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER3));
         // Player alts use energy (POWER4), not hunter-pet focus — map into the focus vitals slot.

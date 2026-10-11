@@ -414,10 +414,8 @@ public final class CompanionBehavior {
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
         SpellEngine.SpellInfo sp = choice.spell();
-        if (sp.mana() > 0) {
-            int power = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
-            snap.setInt(UpdateFields.UNIT_FIELD_POWER1, power - sp.mana());
-        }
+        SpellEngine.takePower(snap, sp, null);
+        mirrorSpentPowerToBody(world, owner, body, snap, sp);
         float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
         body.relocate(body.x, body.y, body.z, o);
         byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
@@ -539,10 +537,10 @@ public final class CompanionBehavior {
                 pl.session.send(Opcodes.SMSG_SPELL_FAILED_OTHER, otherBytes);
             }
         }
-        cancelPendingCast(companion);
+        cancelPendingCast(world, companion);
     }
 
-    private static void cancelPendingCast(Companion companion) {
+    private static void cancelPendingCast(World world, Companion companion) {
         if (companion == null) {
             return;
         }
@@ -552,10 +550,23 @@ public final class CompanionBehavior {
         }
         Player snap = companion.snapshot();
         int refund = companion.pendingManaCost();
+        int spellId = companion.pendingSpellId();
         if (refund > 0 && snap != null) {
-            int cur = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
-            int max = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
-            snap.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.min(max > 0 ? max : cur + refund, cur + refund));
+            SpellEngine.SpellInfo sp = world != null ? world.spells.info(spellId) : null;
+            int pt = sp != null ? sp.powerType() : 0;
+            if (pt == Player.POWER_RAGE) {
+                snap.setRage(snap.rage() + refund);
+            } else if (pt == Player.POWER_ENERGY) {
+                int cur = snap.getInt(UpdateFields.UNIT_FIELD_POWER4);
+                int max = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4);
+                snap.setInt(UpdateFields.UNIT_FIELD_POWER4,
+                        Math.min(max > 0 ? max : cur + refund, cur + refund));
+            } else {
+                int cur = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
+                int max = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+                snap.setInt(UpdateFields.UNIT_FIELD_POWER1,
+                        Math.min(max > 0 ? max : cur + refund, cur + refund));
+            }
         }
         companion.clearPendingCast();
     }
@@ -586,7 +597,7 @@ public final class CompanionBehavior {
             if (sp == null || !isCombatDamageEffect(sp.effect()) || sp.maxRange() < RANGED_SPELL_RANGE) {
                 continue;
             }
-            if (snap != null && !hasPower(snap, sp)) {
+            if (snap != null && !SpellEngine.hasPower(snap, sp)) {
                 continue;
             }
             return sp;
@@ -630,7 +641,7 @@ public final class CompanionBehavior {
         int requested = owner.companion.requestedSpellId();
         if (requested != 0 && owner.companion.requestedSpellTarget() == prey.guid) {
             SpellEngine.SpellInfo sp = world.spells.info(requested);
-            if (owner.pet.spells.contains(requested) && sp != null && hasPower(snap, sp)) {
+            if (owner.pet.spells.contains(requested) && sp != null && SpellEngine.hasPower(snap, sp)) {
                 return new AutoCastChoice(requested, sp, true);
             }
             owner.companion.clearRequestedSpell();
@@ -649,7 +660,7 @@ public final class CompanionBehavior {
             if (sp == null || !isCombatDamageEffect(sp.effect())) {
                 continue;
             }
-            if (!hasPower(snap, sp)) {
+            if (!SpellEngine.hasPower(snap, sp)) {
                 continue;
             }
             return new AutoCastChoice(spellId, sp, false);
@@ -679,10 +690,6 @@ public final class CompanionBehavior {
 
     private static boolean isHealEffect(int effect) {
         return effect == SpellEngine.EFFECT_HEAL;
-    }
-
-    private static boolean hasPower(Player snap, SpellEngine.SpellInfo spell) {
-        return spell.mana() <= 0 || snap.getInt(UpdateFields.UNIT_FIELD_POWER1) >= spell.mana();
     }
 
     /**
@@ -716,7 +723,7 @@ public final class CompanionBehavior {
                 continue;
             }
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
-            if (sp == null || !isHealEffect(sp.effect()) || !hasPower(snap, sp)) {
+            if (sp == null || !isHealEffect(sp.effect()) || !SpellEngine.hasPower(snap, sp)) {
                 continue;
             }
             return new AutoCastChoice(spellId, sp, false);
@@ -778,10 +785,8 @@ public final class CompanionBehavior {
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
         SpellEngine.SpellInfo sp = choice.spell();
-        if (sp.mana() > 0) {
-            int power = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
-            snap.setInt(UpdateFields.UNIT_FIELD_POWER1, power - sp.mana());
-        }
+        SpellEngine.takePower(snap, sp, null);
+        mirrorSpentPowerToBody(world, owner, body, snap, sp);
         float o = Combat.angleTo(body.x, body.y, ally.x, ally.y);
         body.relocate(body.x, body.y, body.z, o);
         byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
@@ -1042,6 +1047,55 @@ public final class CompanionBehavior {
             }
         }
         if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
+            CompanionPartyAddon.pushVitals(owner.session);
+        }
+    }
+
+    /** After SpellPowerCost.TakePower on the snap, mirror the spent pool onto the pet body + addon. */
+    private static void mirrorSpentPowerToBody(World world, Player owner, Creature body, Player snap,
+                                               SpellEngine.SpellInfo sp) {
+        if (body == null || snap == null || sp == null || sp.mana() <= 0) {
+            return;
+        }
+        int pt = sp.powerType();
+        int powerField;
+        int maxField;
+        if (pt == Player.POWER_RAGE) {
+            powerField = UpdateFields.UNIT_FIELD_POWER2;
+            maxField = UpdateFields.UNIT_FIELD_MAXPOWER2;
+        } else if (pt == Player.POWER_ENERGY) {
+            powerField = UpdateFields.UNIT_FIELD_POWER4;
+            maxField = UpdateFields.UNIT_FIELD_MAXPOWER4;
+        } else {
+            powerField = UpdateFields.UNIT_FIELD_POWER1;
+            maxField = UpdateFields.UNIT_FIELD_MAXPOWER1;
+        }
+        int max = snap.getInt(maxField);
+        if (max > 0) {
+            if (pt == 0 && body.getInt(maxField) <= 0) {
+                body.applyMana(max);
+            } else {
+                body.setInt(maxField, max);
+            }
+            body.setInt(powerField, snap.getInt(powerField));
+            var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, powerField, maxField));
+            LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
+            if (owner != null && owner.session != null) {
+                viewers.put(owner.guid, owner);
+            }
+            if (world != null && owner != null) {
+                for (Player pl : world.map(owner.mapId, owner.instanceId)
+                        .nearbyPlayers(body, GameMap.VISIBILITY)) {
+                    viewers.putIfAbsent(pl.guid, pl);
+                }
+            }
+            for (Player pl : viewers.values()) {
+                if (pl.session != null) {
+                    pl.session.send(vis.opcode(), vis.payload());
+                }
+            }
+        }
+        if (owner != null && owner.session != null && owner.session.companionPartyAddonEnabled()) {
             CompanionPartyAddon.pushVitals(owner.session);
         }
     }
