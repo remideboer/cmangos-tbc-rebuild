@@ -335,6 +335,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_INCREASE_MAX_HEALTH = 230;
     /** HandleModSpellDamagePercentFromAttackPower → SpellBaseDamageBonusDone. */
     public static final int SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER = 237;
+    /** HandleModSpellHealingPercentFromAttackPower → SpellBaseHealingBonusDone. */
+    public static final int SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER = 238;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -436,6 +438,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT,
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
+            SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     public boolean knownAura(int aura) {
@@ -712,6 +715,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT) {
             modSpellHealingOfStatPercent(target, sp, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER) {
+            modSpellHealingOfAttackPower(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_SPIRIT_OF_REDEMPTION) {
             modSpiritOfRedemption(target, true);
@@ -1488,6 +1494,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT) {
             modSpellHealingOfStatPercent(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER) {
+            modSpellHealingOfAttackPower(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_SPIRIT_OF_REDEMPTION) {
             modSpiritOfRedemption(target, false);
@@ -4050,6 +4059,19 @@ public final class AuraEngine {
             return;
         }
         target.applySpellHealingOfStatPercentMod(stat, amount, apply);
+    }
+
+    /** Aura 238 — HandleModSpellHealingPercentFromAttackPower → SpellBaseHealingBonusDone. */
+    private static void modSpellHealingOfAttackPower(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (!(target instanceof Player) || !target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int schoolMask = sp.misc();
+        if (amount == 0 || schoolMask == 0) {
+            return;
+        }
+        target.applySpellHealingOfAttackPowerMod(schoolMask, amount, apply);
     }
 
     /** Aura 176 — HandleSpiritOfRedemption — IMMUNITY_DAMAGE 255; die at end. */

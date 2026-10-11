@@ -211,6 +211,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> spellDamageOfAttackPowerMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT — [stat, amount]. */
     private final java.util.ArrayList<int[]> spellHealingOfStatPercentMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER — [schoolMask, amount]. */
+    private final java.util.ArrayList<int[]> spellHealingOfAttackPowerMods = new java.util.ArrayList<>();
     /** SPELL_AURA_SPIRIT_OF_REDEMPTION active. */
     private boolean spiritOfRedemption;
     /** SPELL_AURA_AOE_CHARM — caster guid + spell id + misc radius. */
@@ -1610,15 +1612,48 @@ public class Unit extends Entity {
     }
 
     /**
-     * CMaNGOS Unit::SpellBaseHealingBonusDone — aura 175 portion:
-     * GetStat(EffectMiscValue) * amount / 100.
+     * CMaNGOS Unit::SpellBaseHealingBonusDone — aura 175 portion (all schools).
      */
     public int spellBaseHealingBonusDone() {
+        return spellBaseHealingBonusDone(~0);
+    }
+
+    /**
+     * CMaNGOS Unit::SpellBaseHealingBonusDone — aura 175 + 238:
+     * GetStat * amount / 100 and GetTotalAttackPowerValue(BASE) * amount / 100 by school.
+     */
+    public int spellBaseHealingBonusDone(int schoolMask) {
         int sum = 0;
         for (int[] m : spellHealingOfStatPercentMods) {
             sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 100.0f);
         }
+        if (schoolMask != 0) {
+            float ap = totalAttackPowerValue();
+            for (int[] m : spellHealingOfAttackPowerMods) {
+                if ((m[0] & schoolMask) != 0) {
+                    sum += (int) (ap * m[1] / 100.0f);
+                }
+            }
+        }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER apply/unapply. */
+    public void applySpellHealingOfAttackPowerMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            spellHealingOfAttackPowerMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < spellHealingOfAttackPowerMods.size(); i++) {
+            int[] m = spellHealingOfAttackPowerMods.get(i);
+            if (m[0] == schoolMask && m[1] == amount) {
+                spellHealingOfAttackPowerMods.remove(i);
+                return;
+            }
+        }
     }
 
     /**
