@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.Factions;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -343,6 +344,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_EXPERTISE = 240;
     /** HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */
     public static final int SPELL_AURA_FORCE_MOVE_FORWARD = 241;
+    /** HandleFactionOverride → setFaction(misc) / RestoreOriginalFaction. */
+    public static final int SPELL_AURA_FACTION_OVERRIDE = 243;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -445,8 +448,15 @@ public final class AuraEngine {
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
-            SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD,
+            SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_FACTION_OVERRIDE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
+
+    /** FactionTemplate store for FACTION_OVERRIDE LookupEntry; World wires DataDir instance. */
+    private Factions factions = Factions.seeded();
+
+    public void setFactions(Factions factions) {
+        this.factions = factions != null ? factions : Factions.seeded();
+    }
 
     public boolean knownAura(int aura) {
         return KNOWN_AURAS.contains(aura);
@@ -680,6 +690,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_FORCE_MOVE_FORWARD) {
             forceMoveForward(target, true);
+        }
+        if (sp.aura() == SPELL_AURA_FACTION_OVERRIDE) {
+            factionOverride(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, true);
@@ -1468,6 +1481,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_FORCE_MOVE_FORWARD) {
             forceMoveForward(target, false);
+        }
+        if (sp.aura() == SPELL_AURA_FACTION_OVERRIDE) {
+            factionOverride(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, false);
@@ -4169,6 +4185,22 @@ public final class AuraEngine {
     /** Aura 241 — CMaNGOS HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */
     private static void forceMoveForward(Unit target, boolean apply) {
         target.setForceMoveForward(apply);
+    }
+
+    /**
+     * Aura 243 — CMaNGOS HandleFactionOverride: LookupEntry(misc) then setFaction / RestoreOriginalFaction.
+     * RemoveUnattackableTargets deferred.
+     */
+    private void factionOverride(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int misc = sp.misc();
+        if (misc == 0 || factions.get(misc) == null) {
+            return;
+        }
+        if (apply) {
+            target.setFaction(misc);
+        } else {
+            target.restoreOriginalFaction();
+        }
     }
 
     /**

@@ -2883,6 +2883,16 @@ public class Unit extends Entity {
         }
     }
 
+    /** CMaNGOS Unit::setFaction → UNIT_FIELD_FACTIONTEMPLATE. */
+    public void setFaction(int factionId) {
+        this.faction = factionId;
+        setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, factionId);
+    }
+
+    /** CMaNGOS Unit::RestoreOriginalFaction — overridden on Player / Creature. */
+    public void restoreOriginalFaction() {
+    }
+
     public float runSpeed() {
         return runSpeedRate * BASE_RUN_SPEED;
     }

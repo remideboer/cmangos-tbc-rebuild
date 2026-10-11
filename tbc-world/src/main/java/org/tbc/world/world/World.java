@@ -152,6 +152,7 @@ public final class World implements Runnable {
         this.factions = Factions.seeded();
         this.factions.loadFromDataDir(dataDir);
         this.objectMgr.factions = this.factions;
+        this.spells.auras().setFactions(this.factions);
         this.graveyards.load(worldDb);
         this.gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
         this.config = conf == null ? WorldConfig.inMemory() : WorldConfig.fromConf(conf);

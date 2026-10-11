@@ -1051,6 +1051,13 @@ public final class Player extends Unit {
         setInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE, expertise);
     }
 
+    /** CMaNGOS RestoreOriginalFaction → setFactionForRace(getRace()). */
+    @Override
+    public void restoreOriginalFaction() {
+        int race = getInt(UpdateFields.UNIT_FIELD_BYTES_0) & 0xFF;
+        setFaction(org.tbc.world.content.ChrStatic.race(race).faction());
+    }
+
     /** Holy school advertised bonus ({@code $SPH} / SoR coeff). */
     public int holySpellPower() {
         return getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1)

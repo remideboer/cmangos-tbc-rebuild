@@ -81,6 +81,8 @@ public final class Creature extends Unit {
     public int nextUpdateMs;
     /** Caster guid when SPELL_AURA_MIRROR_IMAGE is active (spell.md CMSG_GET_MIRRORIMAGE_DATA). */
     public long mirrorImageCasterGuid;
+    /** creature_template.Faction — RestoreOriginalFaction after FACTION_OVERRIDE. */
+    public int templateFaction;
 
     public Creature() {
         super(UpdateFields.UNIT_END, TYPEID_UNIT);
@@ -92,16 +94,22 @@ public final class Creature extends Unit {
         this.entry = entry;
         this.name = name;
         this.level = level;
-        this.faction = faction;
+        this.templateFaction = faction;
+        setFaction(faction);
         setGuid(UpdateFields.OBJECT_FIELD_GUID, guid);
         setInt(UpdateFields.OBJECT_FIELD_ENTRY, entry);
         setInt(UpdateFields.UNIT_FIELD_DISPLAYID, display);
         setInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID, display);
-        setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, faction);
         setInt(UpdateFields.UNIT_FIELD_LEVEL, level);
         setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, hp);
         setInt(UpdateFields.UNIT_FIELD_HEALTH, hp);
         applyCombatStats(1f, 3f, 2000, 1.5f);
+    }
+
+    /** CMaNGOS RestoreOriginalFaction for non-pet creature → creature_template.Faction. */
+    @Override
+    public void restoreOriginalFaction() {
+        setFaction(templateFaction);
     }
 
     /** CMaNGOS Creature::SetVirtualItem — display id plus class/subclass/material and inventory/sheath bytes. */
