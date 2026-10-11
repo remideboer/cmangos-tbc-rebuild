@@ -8,6 +8,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.AreaTable;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -34,11 +35,11 @@ public final class BinderHandler {
         if (p == null) {
             return;
         }
-        activate(p, world.map(p.mapId, p.instanceId), world.terrain, in, s::send,
+        activate(p, world.map(p.mapId, p.instanceId), world.terrain, world.areas, in, s::send,
                 world::nextItemGuid, world.objectMgr);
     }
 
-    public static void activate(Player p, GameMap map, Terrain terrain, WowBuffer in,
+    public static void activate(Player p, GameMap map, Terrain terrain, AreaTable areas, WowBuffer in,
                                 BiConsumer<Integer, byte[]> send, LongSupplier nextItemGuid,
                                 ItemCatalog mgr) {
         if (!p.alive()) {
@@ -53,13 +54,59 @@ public final class BinderHandler {
                 || (npc.npcFlags & Content.UNIT_NPC_FLAG_INNKEEPER) == 0) {
             return;
         }
-        sendBindPoint(p, npc, terrain, send, nextItemGuid, mgr);
+        sendBindPoint(p, npc, terrain, areas, send, nextItemGuid, mgr);
+    }
+
+    /**
+     * CMaNGOS EffectBind uses {@code player->GetAreaId()} (AreaTable id). Map tiles store
+     * exploreFlag — convert via {@link AreaTable#areaId(int)} before homebind / PLAYERBOUND.
+     */
+    static int resolveBindAreaId(int terrainFlag, AreaTable areas, Player p) {
+        if (areas != null && terrainFlag != 0) {
+            int fromFlag = areas.areaId(terrainFlag);
+            if (fromFlag != 0) {
+                return fromFlag;
+            }
+        }
+        if (p == null) {
+            return 0;
+        }
+        if (p.areaId != 0) {
+            if (areas != null) {
+                int id = areas.areaId(p.areaId);
+                if (id != 0) {
+                    return id;
+                }
+            }
+            return p.areaId;
+        }
+        if (p.zoneClient != 0) {
+            if (areas != null) {
+                int id = areas.areaId(p.zoneClient);
+                if (id != 0) {
+                    return id;
+                }
+            }
+            return p.zoneClient;
+        }
+        if (p.zoneId != 0) {
+            if (areas != null) {
+                int id = areas.areaId(p.zoneId);
+                if (id != 0) {
+                    return id;
+                }
+            }
+            return p.zoneId;
+        }
+        return 0;
     }
 
     /** NPCHandler.cpp SendBindPoint → CastSpell 3286 (EffectBind + EffectCreateItem). */
-    static void sendBindPoint(Player p, Creature npc, Terrain terrain, BiConsumer<Integer, byte[]> send,
-                              LongSupplier nextItemGuid, ItemCatalog mgr) {
-        int areaId = terrain == null ? 0 : terrain.area(p.mapId, p.x, p.y);
+    static void sendBindPoint(Player p, Creature npc, Terrain terrain, AreaTable areas,
+                              BiConsumer<Integer, byte[]> send, LongSupplier nextItemGuid, ItemCatalog mgr) {
+        int flag = terrain == null ? 0 : terrain.area(p.mapId, p.x, p.y);
+        int areaId = resolveBindAreaId(flag, areas, p);
+        p.areaId = areaId;
         p.setHomebindToLocation(p.mapId, areaId, p.x, p.y, p.z);
         WowBuffer bind = new WowBuffer(20);
         bind.putFloat(p.bindX);

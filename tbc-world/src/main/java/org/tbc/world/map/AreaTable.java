@@ -36,6 +36,8 @@ public final class AreaTable {
     public static final int AMMEN_VALE = 3526;
     /** AreaTable.dbc / playercreateinfo Durotar. */
     public static final int DUROTAR = 14;
+    /** AreaTable.dbc Razor Hill (inn) — parent Durotar. */
+    public static final int RAZOR_HILL = 362;
     /** AreaTable.dbc / playercreateinfo Tirisfal Glades. */
     public static final int TIRISFAL = 85;
     /** AreaTable.dbc / playercreateinfo Mulgore. */
@@ -64,6 +66,8 @@ public final class AreaTable {
         t.add(AZUREMYST, 0, 0);
         t.add(AMMEN_VALE, AZUREMYST, 0);
         t.add(DUROTAR, 0, 0);
+        // AreaBit placeholder for Razor Hill inn bind tests without DataDir.
+        t.add(RAZOR_HILL, DUROTAR, 3620);
         t.add(TIRISFAL, 0, 0);
         t.add(MULGORE, 0, 0);
         return t;

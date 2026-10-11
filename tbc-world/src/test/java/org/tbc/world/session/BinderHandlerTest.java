@@ -6,6 +6,7 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.AreaTable;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -48,7 +49,10 @@ class BinderHandlerTest {
     @Test
     void activateWhenInnkeeperShouldBindAtPlayerLocation() {
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), guid(inn.guid), this::capture, nextItem::getAndIncrement, mgr);
+        p.areaId = AreaTable.GOLDSHIRE;
+        AreaTable areas = AreaTable.seeded();
+        BinderHandler.activate(p, map, new Terrain(null), areas, guid(inn.guid), this::capture,
+                nextItem::getAndIncrement, mgr);
         assertTrue(ops.contains(Opcodes.SMSG_BINDPOINTUPDATE));
         assertTrue(ops.contains(Opcodes.SMSG_PLAYERBOUND));
         assertTrue(ops.contains(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
@@ -59,6 +63,7 @@ class BinderHandlerTest {
         assertEquals(p.z, bind.getFloat());
         assertEquals(0, bind.getU32());
         int area = bind.getU32();
+        assertEquals(AreaTable.GOLDSHIRE, area);
         WowBuffer bought = new WowBuffer(last.get(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
         assertEquals(inn.guid, bought.getU64());
         assertEquals(BinderHandler.SPELL_BIND, bought.getU32());
@@ -67,15 +72,34 @@ class BinderHandlerTest {
         assertEquals(area, bound.getU32());
         assertEquals(p.x, p.bindX);
         assertEquals(0, p.bindMap);
-        assertEquals(area, p.bindZone);
+        assertEquals(AreaTable.GOLDSHIRE, p.bindZone);
         assertTrue(p.dirty);
+    }
+
+    /**
+     * Terrain.map stores exploreFlag (m_AreaBit), not AreaTable id. Binding must convert
+     * flag→id so SMSG_PLAYERBOUND names the current inn (e.g. Razor Hill), not a wrong zone.
+     */
+    @Test
+    void activateWhenTerrainReturnsExploreFlagShouldBindAreaTableIdNotFlag() {
+        Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
+        AreaTable areas = AreaTable.seeded();
+        int goldshireFlag = areas.exploreFlag(AreaTable.GOLDSHIRE);
+        assertTrue(goldshireFlag != 0 && goldshireFlag != AreaTable.GOLDSHIRE);
+        int areaId = BinderHandler.resolveBindAreaId(goldshireFlag, areas, p);
+        assertEquals(AreaTable.GOLDSHIRE, areaId);
+        assertTrue(areaId != goldshireFlag);
+
+        p.areaId = AreaTable.RAZOR_HILL;
+        assertEquals(AreaTable.RAZOR_HILL, BinderHandler.resolveBindAreaId(0, areas, p));
     }
 
     /** TP-SL08-029 — spell 3286 EffectCreateItem 6948 when the player has no hearthstone. */
     @Test
     void activateWhenMissingHearthstoneShouldCreateItem6948() {
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), guid(inn.guid), this::capture, nextItem::getAndIncrement, mgr);
+        BinderHandler.activate(p, map, new Terrain(null), AreaTable.seeded(), guid(inn.guid), this::capture,
+                nextItem::getAndIncrement, mgr);
         assertEquals(1, countEntry(Content.ITEM_HEARTHSTONE));
         assertTrue(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
         assertTrue(ops.contains(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE));
@@ -101,7 +125,8 @@ class BinderHandlerTest {
         hs.count = 1;
         p.items.put(42, hs);
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), guid(inn.guid), this::capture, nextItem::getAndIncrement, mgr);
+        BinderHandler.activate(p, map, new Terrain(null), AreaTable.seeded(), guid(inn.guid), this::capture,
+                nextItem::getAndIncrement, mgr);
         assertTrue(ops.contains(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
         assertEquals(1, countEntry(Content.ITEM_HEARTHSTONE));
         assertFalse(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
@@ -111,14 +136,20 @@ class BinderHandlerTest {
     void activateWhenBadInputShouldIgnore() {
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
         Creature kobold = spawn(6, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), new WowBuffer(3), this::capture, nextItem::getAndIncrement, mgr);
-        BinderHandler.activate(p, map, new Terrain(null), guid(0), this::capture, nextItem::getAndIncrement, mgr);
-        BinderHandler.activate(p, map, new Terrain(null), guid(kobold.guid), this::capture, nextItem::getAndIncrement, mgr);
+        AreaTable areas = AreaTable.seeded();
+        BinderHandler.activate(p, map, new Terrain(null), areas, new WowBuffer(3), this::capture,
+                nextItem::getAndIncrement, mgr);
+        BinderHandler.activate(p, map, new Terrain(null), areas, guid(0), this::capture,
+                nextItem::getAndIncrement, mgr);
+        BinderHandler.activate(p, map, new Terrain(null), areas, guid(kobold.guid), this::capture,
+                nextItem::getAndIncrement, mgr);
         p.relocate(40, 0, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), guid(inn.guid), this::capture, nextItem::getAndIncrement, mgr);
+        BinderHandler.activate(p, map, new Terrain(null), areas, guid(inn.guid), this::capture,
+                nextItem::getAndIncrement, mgr);
         p.relocate(0, 0, 0, 0);
         p.setHealth(0);
-        BinderHandler.activate(p, map, new Terrain(null), guid(inn.guid), this::capture, nextItem::getAndIncrement, mgr);
+        BinderHandler.activate(p, map, new Terrain(null), areas, guid(inn.guid), this::capture,
+                nextItem::getAndIncrement, mgr);
         assertFalse(ops.contains(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
         assertFalse(ops.contains(Opcodes.SMSG_BINDPOINTUPDATE));
         assertFalse(ops.contains(Opcodes.SMSG_PLAYERBOUND));

@@ -27,6 +27,20 @@ class SpellEngineBindTest {
     }
 
     @Test
+    void applyBindWhenAreaIdSetShouldPreferInnAreaOverParentZone() {
+        SpellEngine eng = new SpellEngine();
+        Player p = new Player();
+        p.mapId = 1;
+        p.zoneId = 14;
+        p.areaId = 362;
+        p.relocate(315.0f, -4743.0f, 10.0f, 0f);
+        SpellEngine.SpellInfo bind = new SpellEngine.SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
+        eng.apply(p, p, bind);
+        assertEquals(362, p.bindZone);
+        assertEquals(1, p.bindMap);
+    }
+
+    @Test
     void applyBindWhenNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature c = new Creature();

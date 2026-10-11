@@ -1869,12 +1869,14 @@ public final class SpellEngine {
         target.addExtraAttacks(count);
     }
 
-    /** Effect 11 — SPELL_EFFECT_BIND. CMaNGOS EffectBind: player target only, hearth at current loc. */
+    /** Effect 11 — SPELL_EFFECT_BIND. CMaNGOS EffectBind: player target only, hearth at GetAreaId. */
     public void bindHearth(Unit target) {
         if (!(target instanceof Player p)) {
             return;
         }
-        p.setHomebindToLocation(p.mapId, p.zoneId, p.x, p.y, p.z);
+        // Prefer area (inn/subzone) when known; zone is the parent fallback (create / ZONEUPDATE).
+        int areaId = p.areaId != 0 ? p.areaId : p.zoneId;
+        p.setHomebindToLocation(p.mapId, areaId, p.x, p.y, p.z);
     }
 
     /**
