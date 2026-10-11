@@ -348,6 +348,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_FACTION_OVERRIDE = 243;
     /** HandleComprehendLanguage → UNIT_FLAG2_COMPREHEND_LANG. */
     public static final int SPELL_AURA_COMPREHEND_LANGUAGE = 244;
+    /** HandleAuraMirrorImage → clone caster appearance onto creature. */
+    public static final int SPELL_AURA_MIRROR_IMAGE = 247;
     /** Unit.h MAX_COMBAT_RATING. */
     public static final int MAX_COMBAT_RATING = 24;
     /** SpellSchools.h MAX_SPELL_SCHOOL — normal through arcane. */
@@ -451,7 +453,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
             SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_FACTION_OVERRIDE,
-            SPELL_AURA_COMPREHEND_LANGUAGE,
+            SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_MIRROR_IMAGE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     /** FactionTemplate store for FACTION_OVERRIDE LookupEntry; World wires DataDir instance. */
@@ -699,6 +701,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_COMPREHEND_LANGUAGE) {
             comprehendLanguage(target, true);
+        }
+        if (sp.aura() == SPELL_AURA_MIRROR_IMAGE) {
+            mirrorImage(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, true);
@@ -1493,6 +1498,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_COMPREHEND_LANGUAGE) {
             comprehendLanguage(target, false);
+        }
+        if (sp.aura() == SPELL_AURA_MIRROR_IMAGE) {
+            mirrorImage(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK) {
             modCastingSpeed(target, sp, false);
@@ -4215,6 +4223,18 @@ public final class AuraEngine {
     /** Aura 244 — CMaNGOS HandleComprehendLanguage → UNIT_FLAG2_COMPREHEND_LANG. */
     private static void comprehendLanguage(Unit target, boolean apply) {
         target.setComprehendLanguage(apply);
+    }
+
+    /** Aura 247 — CMaNGOS HandleAuraMirrorImage (creature target only). */
+    private static void mirrorImage(Unit caster, Unit target, boolean apply) {
+        if (!(target instanceof Creature creature)) {
+            return;
+        }
+        if (apply) {
+            creature.applyMirrorImage(caster);
+        } else {
+            creature.clearMirrorImage();
+        }
     }
 
     /**

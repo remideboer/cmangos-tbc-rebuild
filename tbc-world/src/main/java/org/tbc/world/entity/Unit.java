@@ -47,6 +47,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG2_FEIGN_DEATH = 0x00000001;
     /** Unit.h UNIT_FLAG2_COMPREHEND_LANG — SPELL_AURA_COMPREHEND_LANGUAGE. */
     public static final int UNIT_FLAG2_COMPREHEND_LANG = 0x00000008;
+    /** Unit.h UNIT_FLAG2_CLONED — SPELL_AURA_MIRROR_IMAGE. */
+    public static final int UNIT_FLAG2_CLONED = 0x00000010;
     /** Unit.h UNIT_FLAG2_FORCE_MOVE — SPELL_AURA_FORCE_MOVE_FORWARD. */
     public static final int UNIT_FLAG2_FORCE_MOVE = 0x00000040;
     /** SharedDefines.h POWER_MANA — UNIT_FIELD_BYTES_0 power byte / POWER1. */

@@ -83,6 +83,8 @@ public final class Creature extends Unit {
     public long mirrorImageCasterGuid;
     /** creature_template.Faction — RestoreOriginalFaction after FACTION_OVERRIDE. */
     public int templateFaction;
+    /** creature_template.UnitClass — RestoreOriginalFaction / MIRROR_IMAGE unapply BYTES_0. */
+    public int unitClass;
 
     public Creature() {
         super(UpdateFields.UNIT_END, TYPEID_UNIT);
@@ -110,6 +112,33 @@ public final class Creature extends Unit {
     @Override
     public void restoreOriginalFaction() {
         setFaction(templateFaction);
+    }
+
+    /**
+     * CMaNGOS HandleAuraMirrorImage — creature becomes a clone of caster (BYTES_0, CLONED, display).
+     */
+    public void applyMirrorImage(Unit caster) {
+        if (caster == null) {
+            return;
+        }
+        setInt(UpdateFields.UNIT_FIELD_BYTES_0, caster.getInt(UpdateFields.UNIT_FIELD_BYTES_0));
+        int f2 = getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
+        setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 | Unit.UNIT_FLAG2_CLONED);
+        int nativeDisplay = caster.getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID);
+        if (nativeDisplay == 0) {
+            nativeDisplay = caster.getInt(UpdateFields.UNIT_FIELD_DISPLAYID);
+        }
+        setInt(UpdateFields.UNIT_FIELD_DISPLAYID, nativeDisplay);
+        mirrorImageCasterGuid = caster.guid;
+    }
+
+    /** CMaNGOS HandleAuraMirrorImage(false) — restore template class bytes and native display. */
+    public void clearMirrorImage() {
+        setInt(UpdateFields.UNIT_FIELD_BYTES_0, (unitClass & 0xFF) << 8);
+        int f2 = getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
+        setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 & ~Unit.UNIT_FLAG2_CLONED);
+        setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
+        mirrorImageCasterGuid = 0;
     }
 
     /** CMaNGOS Creature::SetVirtualItem — display id plus class/subclass/material and inventory/sheath bytes. */
