@@ -127,6 +127,42 @@ class CompanionPartyBarP0Test {
     }
 
     @Test
+    void tpCompUiVitalsWhenWarriorAssistHitShouldPushIncreasedRage() {
+        Fixture f = fixture();
+        Player warrior = f.world.characters.create(ACCOUNT.id(), "WarAlt", 1, Player.CLASS_WARRIOR, 0,
+                1, 1, 1, 1, 0, f.world.objectMgr);
+        f.world.characters.save(warrior);
+        sendAddon(f.client, f.world, "enable");
+        assertEquals(CompanionService.OK_SUMMON,
+                f.world.companions.summon(f.world, f.owner, "WarAlt"));
+        Creature body = CompanionService.companionAt(f.owner, 0).worldBody();
+        body.x = f.owner.x;
+        body.y = f.owner.y;
+        body.z = f.owner.z;
+        Creature mob = new Creature();
+        mob.guid = 0xF1300000000000CCL;
+        mob.setHealth(50_000);
+        mob.mapId = f.owner.mapId;
+        mob.x = f.owner.x;
+        mob.y = f.owner.y;
+        mob.z = f.owner.z;
+        f.world.map(f.owner.mapId, f.owner.instanceId).add(mob);
+        f.owner.victim = mob.guid;
+        f.client.clear();
+
+        org.tbc.world.companion.CompanionBehavior.tick(f.world, f.owner, 50);
+
+        String vitals = lastCompanionVitals(f.client, 1);
+        assertTrue(vitals.startsWith(WIRE_PREFIX + "\tVitals;1;"), vitals);
+        String[] fields = vitals.split(";");
+        assertEquals(13, fields.length, vitals);
+        int rage = Integer.parseInt(fields[6]);
+        int maxRage = Integer.parseInt(fields[7]);
+        assertTrue(maxRage > 0, "warrior vitals must expose rage pool: " + vitals);
+        assertTrue(rage > 0, "assist hit must push increased rage: " + vitals);
+    }
+
+    @Test
     void tpCompUi002ActionShouldUseValidatedPetHandlerSlot() {
         Fixture f = fixture();
         sendAddon(f.client, f.world, "enable");

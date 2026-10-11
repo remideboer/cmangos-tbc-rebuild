@@ -552,6 +552,14 @@ public final class CompanionService {
         if (body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) > 0) {
             snap.setInt(UpdateFields.UNIT_FIELD_POWER1, body.getInt(UpdateFields.UNIT_FIELD_POWER1));
         }
+        if (body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2) > 0) {
+            snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
+            snap.setInt(UpdateFields.UNIT_FIELD_POWER2, body.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        }
+        if (body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4) > 0) {
+            snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4));
+            snap.setInt(UpdateFields.UNIT_FIELD_POWER4, body.getInt(UpdateFields.UNIT_FIELD_POWER4));
+        }
         if (snap.health() <= 0) {
             snap.setGhost(false);
         }
@@ -589,6 +597,18 @@ public final class CompanionService {
             c.applyMana(maxMana);
             int curMana = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
             c.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.max(0, Math.min(curMana, maxMana)));
+        }
+        int maxRage = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2);
+        if (maxRage > 0) {
+            c.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, maxRage);
+            c.setInt(UpdateFields.UNIT_FIELD_POWER2,
+                    Math.max(0, Math.min(snap.getInt(UpdateFields.UNIT_FIELD_POWER2), maxRage)));
+        }
+        int maxEnergy = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4);
+        if (maxEnergy > 0) {
+            c.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, maxEnergy);
+            c.setInt(UpdateFields.UNIT_FIELD_POWER4,
+                    Math.max(0, Math.min(snap.getInt(UpdateFields.UNIT_FIELD_POWER4), maxEnergy)));
         }
         c.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner.guid);
         c.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, owner.guid);

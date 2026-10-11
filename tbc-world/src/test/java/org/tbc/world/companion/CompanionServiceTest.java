@@ -739,6 +739,77 @@ class CompanionServiceTest {
         assertEquals(snap.health(), body.health());
     }
 
+    /** TP-COMP-008 — body damage must sync into snapshot before OOC regen, or HP never rises. */
+    @Test
+    void tickWhenCompanionBodyDamagedAfterSummonShouldRegenFromBodyHp() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        int full = body.maxHealth();
+        assertTrue(full > 2);
+        body.setHealth(full / 2);
+        assertEquals(full, snap.health(), "snapshot still full until regen syncs body→snap");
+        body.inCombat = false;
+        snap.inCombat = false;
+        int hpBefore = body.health();
+
+        CompanionBehavior.tick(world, owner, Player.REGEN_TIME_FULL);
+
+        assertTrue(body.health() > hpBefore, "OOC regen must heal body after combat damage");
+        assertEquals(body.health(), snap.health());
+    }
+
+    /** TP-COMP-008 — OOC rage decay on snapshot must mirror to the pet body POWER2. */
+    @Test
+    void tickWhenWarriorCompanionHasRageOutOfCombatShouldDecayBodyRage() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "WarAlt", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "WarAlt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        assertTrue(body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2) > 0, "spawn must init rage pool on body");
+        snap.setRage(500);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
+        body.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
+        body.inCombat = false;
+        snap.inCombat = false;
+
+        CompanionBehavior.tick(world, owner, Player.REGEN_TIME_FULL);
+
+        assertTrue(snap.getInt(UpdateFields.UNIT_FIELD_POWER2) < 500, "OOC rage must decay on snap");
+        assertEquals(snap.getInt(UpdateFields.UNIT_FIELD_POWER2), body.getInt(UpdateFields.UNIT_FIELD_POWER2));
+    }
+
+    /** Warrior companion assist melee must award RewardRage onto snap + body like a player swing. */
+    @Test
+    void companionAssistMeleeWhenWarriorHitsShouldRaiseRageOnSnapAndBody() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "WarAlt", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "WarAlt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        assertEquals(Player.POWER_RAGE, snap.powerType);
+        assertEquals(0, snap.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(mob.health() < 50_000, "assist swing must land");
+        assertTrue(snap.getInt(UpdateFields.UNIT_FIELD_POWER2) > 0, "snap rage must rise from hit");
+        assertEquals(snap.getInt(UpdateFields.UNIT_FIELD_POWER2), body.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        assertTrue(body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2) > 0);
+    }
+
     @Test
     void behaviorWhenOwnerHasVictimShouldAssistWithSwingNotTickDamage() {
         World world = World.inMemory();

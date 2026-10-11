@@ -317,6 +317,7 @@ public final class CompanionPartyAddon {
         if (src == null) {
             return;
         }
+        Player snap = c.snapshot();
         int hp = Math.max(0, src.health());
         int maxHp = src.getInt(UpdateFields.UNIT_FIELD_MAXHEALTH);
         if (maxHp <= 0) {
@@ -326,10 +327,26 @@ public final class CompanionPartyAddon {
         int maxMana = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));
         int rage = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER2));
         int maxRage = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
+        // Prefer snapshot rage/energy when the Creature body has not been seeded yet.
+        if (maxRage <= 0 && snap != null) {
+            maxRage = Math.max(0, snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
+            rage = Math.max(0, snap.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        }
         int focus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_POWER3));
         int maxFocus = Math.max(0, src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER3));
-        // Level/XP live on the offline alt snapshot (creature body has no PLAYER_XP).
-        Player snap = c.snapshot();
+        // Player alts use energy (POWER4), not hunter-pet focus — map into the focus vitals slot.
+        if (maxFocus <= 0) {
+            int maxEnergy = src.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4);
+            int energy = src.getInt(UpdateFields.UNIT_FIELD_POWER4);
+            if (maxEnergy <= 0 && snap != null) {
+                maxEnergy = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4);
+                energy = snap.getInt(UpdateFields.UNIT_FIELD_POWER4);
+            }
+            if (maxEnergy > 0) {
+                maxFocus = maxEnergy;
+                focus = Math.max(0, energy);
+            }
+        }
         int level = snap != null ? snap.level : 0;
         int xp = snap != null ? Math.max(0, snap.xp) : 0;
         int nextXp = snap != null ? Math.max(0, snap.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP)) : 0;

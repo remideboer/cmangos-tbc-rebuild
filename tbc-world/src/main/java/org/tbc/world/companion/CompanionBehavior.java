@@ -17,7 +17,9 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 /**
  * PetAI-shaped companion tick: follow left OOC; chase + auto-cast + melee in combat.
@@ -949,8 +951,47 @@ public final class CompanionBehavior {
     }
 
     /**
-     * Player-like OOC regen on the companion snapshot (CMaNGOS Player::RegenerateAll), mirrored to the
-     * visible pet body so the client bar and combat HP stay aligned.
+     * Player::RewardRage for companion assist white swings — rage on the offline snap, mirrored to body.
+     */
+    public static void awardAssistMeleeRage(World world, Player owner, Creature body, int damage, boolean crit) {
+        if (world == null || owner == null || body == null || damage <= 0) {
+            return;
+        }
+        int slot = CompanionService.slotOfBody(owner, body);
+        Companion companion = slot >= 0 ? CompanionService.companionAt(owner, slot) : null;
+        Player snap = companion != null ? companion.snapshot() : null;
+        if (snap == null) {
+            return;
+        }
+        snap.rewardRageFromHit(damage, crit);
+        int maxRage = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2);
+        if (maxRage <= 0) {
+            return;
+        }
+        body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, maxRage);
+        body.setInt(UpdateFields.UNIT_FIELD_POWER2, snap.getInt(UpdateFields.UNIT_FIELD_POWER2));
+        var rage = UpdateBuilder.maybeCompress(UpdateBuilder.values(body,
+                UpdateFields.UNIT_FIELD_POWER2, UpdateFields.UNIT_FIELD_MAXPOWER2));
+        LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
+        if (owner.session != null) {
+            viewers.put(owner.guid, owner);
+        }
+        for (Player pl : world.map(owner.mapId, owner.instanceId).nearbyPlayers(body, GameMap.VISIBILITY)) {
+            viewers.putIfAbsent(pl.guid, pl);
+        }
+        for (Player pl : viewers.values()) {
+            if (pl.session != null) {
+                pl.session.send(rage.opcode(), rage.payload());
+            }
+        }
+        if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
+            CompanionPartyAddon.pushVitals(owner.session);
+        }
+    }
+
+    /**
+     * Player-like regen on the companion snapshot (CMaNGOS Player::RegenerateAll), mirrored to the
+     * visible pet body so HP/mana/rage/energy stay aligned with a live player.
      */
     private static void regenerateCompanion(World world, Player owner, Companion companion, Creature body,
                                             int diff) {
@@ -958,48 +999,36 @@ public final class CompanionBehavior {
         if (snap == null || !body.alive()) {
             return;
         }
+        syncBodyPowersToSnapshot(body, snap);
         snap.inCombat = body.inCombat;
         int[] changed = snap.regenerateAll(diff);
         if (changed.length == 0) {
             return;
         }
-        boolean hp = false;
-        boolean mana = false;
+        List<Integer> bodyFields = new ArrayList<>();
         for (int field : changed) {
             if (field == UpdateFields.UNIT_FIELD_HEALTH) {
-                hp = true;
+                body.setHealth(snap.health());
+                bodyFields.add(UpdateFields.UNIT_FIELD_HEALTH);
             } else if (field == UpdateFields.UNIT_FIELD_POWER1) {
-                mana = true;
+                mirrorPower(body, snap, UpdateFields.UNIT_FIELD_POWER1, UpdateFields.UNIT_FIELD_MAXPOWER1,
+                        bodyFields, true);
+            } else if (field == UpdateFields.UNIT_FIELD_POWER2) {
+                mirrorPower(body, snap, UpdateFields.UNIT_FIELD_POWER2, UpdateFields.UNIT_FIELD_MAXPOWER2,
+                        bodyFields, false);
+            } else if (field == UpdateFields.UNIT_FIELD_POWER3) {
+                mirrorPower(body, snap, UpdateFields.UNIT_FIELD_POWER3, UpdateFields.UNIT_FIELD_MAXPOWER3,
+                        bodyFields, false);
+            } else if (field == UpdateFields.UNIT_FIELD_POWER4) {
+                mirrorPower(body, snap, UpdateFields.UNIT_FIELD_POWER4, UpdateFields.UNIT_FIELD_MAXPOWER4,
+                        bodyFields, false);
             }
         }
-        if (hp) {
-            body.setHealth(snap.health());
-        }
-        if (mana) {
-            int maxMana = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
-            if (maxMana > 0) {
-                if (body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) <= 0) {
-                    body.applyMana(maxMana);
-                } else {
-                    body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, maxMana);
-                }
-                body.setInt(UpdateFields.UNIT_FIELD_POWER1, snap.getInt(UpdateFields.UNIT_FIELD_POWER1));
-            }
-        }
-        if (!hp && !mana) {
+        if (bodyFields.isEmpty()) {
             return;
         }
-        int n = (hp ? 1 : 0) + (mana ? 2 : 0);
-        int[] bodyFields = new int[n];
-        int i = 0;
-        if (hp) {
-            bodyFields[i++] = UpdateFields.UNIT_FIELD_HEALTH;
-        }
-        if (mana) {
-            bodyFields[i++] = UpdateFields.UNIT_FIELD_POWER1;
-            bodyFields[i] = UpdateFields.UNIT_FIELD_MAXPOWER1;
-        }
-        var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, bodyFields));
+        int[] fields = bodyFields.stream().mapToInt(Integer::intValue).toArray();
+        var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, fields));
         LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
         if (owner.session != null) {
             viewers.put(owner.guid, owner);
@@ -1012,6 +1041,48 @@ public final class CompanionBehavior {
                 pl.session.send(vis.opcode(), vis.payload());
             }
         }
+        if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
+            CompanionPartyAddon.pushVitals(owner.session);
+        }
+    }
+
+    /** Combat/damage hits the Creature body — pull HP and powers into the offline snap before regen. */
+    static void syncBodyPowersToSnapshot(Creature body, Player snap) {
+        if (body == null || snap == null) {
+            return;
+        }
+        snap.setHealth(body.health());
+        copyPowerIfPresent(body, snap, UpdateFields.UNIT_FIELD_POWER1, UpdateFields.UNIT_FIELD_MAXPOWER1);
+        copyPowerIfPresent(body, snap, UpdateFields.UNIT_FIELD_POWER2, UpdateFields.UNIT_FIELD_MAXPOWER2);
+        copyPowerIfPresent(body, snap, UpdateFields.UNIT_FIELD_POWER3, UpdateFields.UNIT_FIELD_MAXPOWER3);
+        copyPowerIfPresent(body, snap, UpdateFields.UNIT_FIELD_POWER4, UpdateFields.UNIT_FIELD_MAXPOWER4);
+    }
+
+    private static void copyPowerIfPresent(Creature body, Player snap, int powerField, int maxField) {
+        int max = body.getInt(maxField);
+        if (max <= 0) {
+            return;
+        }
+        if (snap.getInt(maxField) <= 0) {
+            snap.setInt(maxField, max);
+        }
+        snap.setInt(powerField, body.getInt(powerField));
+    }
+
+    private static void mirrorPower(Creature body, Player snap, int powerField, int maxField,
+                                    List<Integer> bodyFields, boolean manaApply) {
+        int max = snap.getInt(maxField);
+        if (max <= 0) {
+            return;
+        }
+        if (manaApply && body.getInt(maxField) <= 0) {
+            body.applyMana(max);
+        } else {
+            body.setInt(maxField, max);
+        }
+        body.setInt(powerField, snap.getInt(powerField));
+        bodyFields.add(powerField);
+        bodyFields.add(maxField);
     }
 
     /** First enabled spell on the companion pet bar (slots 3–6). */

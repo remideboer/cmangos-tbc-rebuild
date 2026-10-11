@@ -839,6 +839,10 @@ public final class World implements Runnable {
         if (r.damage() > 0 || (prey.alive() && !prey.evading && r.outcome() != MeleeTable.Outcome.EVADE)) {
             pullOrRetarget(body, prey, owner);
         }
+        if (r.damage() > 0) {
+            org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(this, owner, body, r.damage(),
+                    r.outcome() == MeleeTable.Outcome.CRIT);
+        }
         byte[] log = combat.encodeAttack(body, prey, r);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
         sendAttackerStateUpdate(owner, body, prey, log, hitMap);
