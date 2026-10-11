@@ -42,6 +42,10 @@ final class PeriodicAuraTicks {
             tickPeriodicTriggerSpell(eng, caster, target, sp);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE) {
+            tickPeriodicTriggerSpellWithValue(eng, caster, target, sp);
+            return true;
+        }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE) {
             tickPeriodicEnergize(caster, target, sp, send);
             return true;
@@ -181,6 +185,20 @@ final class PeriodicAuraTicks {
             return;
         }
         eng.apply(caster, target, nested);
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE — CMaNGOS TriggerSpellWithValue:
+     * nested CastCustomSpell basePoints = aura amount.
+     */
+    static void tickPeriodicTriggerSpellWithValue(SpellEngine eng, Unit caster, Unit target,
+                                                  SpellEngine.SpellInfo sp) {
+        int triggerId = eng.triggerSpellId(sp.id());
+        if (triggerId == 0) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        eng.triggerSpellWithValue(caster, target, triggerId, amount);
     }
 
     /**
