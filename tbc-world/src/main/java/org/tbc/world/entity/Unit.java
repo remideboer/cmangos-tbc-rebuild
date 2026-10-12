@@ -165,6 +165,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<Integer> healingDonePctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MECHANIC_RESISTANCE — GetTotalAuraModifierByMiscValue. */
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MECHANIC_DURATION_MOD — stacking % by mechanic (CalculateAuraDuration). */
+    private final java.util.ArrayList<int[]> mechanicDurationMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DEBUFF_RESISTANCE — GetTotalAuraModifierByMiscValue(dispel). */
     private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE — [schoolMask, amount] on victim. */
@@ -974,6 +976,54 @@ public class Unit extends Entity {
             }
         }
         return sum;
+    }
+
+    /** CMaNGOS SPELL_AURA_MECHANIC_DURATION_MOD apply/unapply. */
+    public void applyMechanicDurationMod(int mechanic, int amount, boolean apply) {
+        if (mechanic == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            mechanicDurationMods.add(new int[]{mechanic, amount});
+            return;
+        }
+        for (int i = 0; i < mechanicDurationMods.size(); i++) {
+            int[] m = mechanicDurationMods.get(i);
+            if (m[0] == mechanic && m[1] == amount) {
+                mechanicDurationMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MECHANIC_DURATION_MOD, mechanic). */
+    public int mechanicDurationMod(int mechanic) {
+        if (mechanic == 0) {
+            return 0;
+        }
+        int sum = 0;
+        for (int[] m : mechanicDurationMods) {
+            if (m[0] == mechanic) {
+                sum += m[1];
+            }
+        }
+        return sum;
+    }
+
+    /**
+     * CMaNGOS Unit::CalculateAuraDuration (stacking MECHANIC_DURATION_MOD only;
+     * NOT_STACK is TP-SL26-344).
+     */
+    public int calculateAuraDuration(int durationMs, int mechanic) {
+        if (durationMs <= 0) {
+            return durationMs;
+        }
+        int mod = mechanicDurationMod(mechanic);
+        if (mod == 0) {
+            return durationMs;
+        }
+        long scaled = (long) durationMs * (100 + mod) / 100;
+        return scaled < 0 ? 0 : (int) scaled;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DEBUFF_RESISTANCE apply/unapply. */
