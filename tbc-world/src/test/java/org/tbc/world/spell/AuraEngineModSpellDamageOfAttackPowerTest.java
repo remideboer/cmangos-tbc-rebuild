@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-323 — SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER (237).
  * CMaNGOS SpellBaseDamageBonusDone: GetTotalAttackPowerValue(BASE) * amount / 100.
- * Catalog 231–236 proc/mechanic/NULL/unused deferred.
+ * Catalog 233/236: TP-SL26-356/357; 231–235 filled earlier.
  */
 class AuraEngineModSpellDamageOfAttackPowerTest {
     private static final int SCHOOL_MASK_FIRE = 4;
