@@ -384,6 +384,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_EXPERTISE = 240;
     /** HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */
     public static final int SPELL_AURA_FORCE_MOVE_FORWARD = 241;
+    /** HandleUnused — no modifiers. */
+    public static final int SPELL_AURA_UNUSED_242 = 242;
     /** HandleFactionOverride → setFaction(misc) / RestoreOriginalFaction. */
     public static final int SPELL_AURA_FACTION_OVERRIDE = 243;
     /** HandleComprehendLanguage → UNIT_FLAG2_COMPREHEND_LANG. */
@@ -513,7 +515,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
-            SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_FACTION_OVERRIDE,
+            SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_UNUSED_242,
+            SPELL_AURA_FACTION_OVERRIDE,
             SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_MIRROR_IMAGE,
             SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_MOD_INCREASE_HEALTH_2,
             SPELL_AURA_MOD_ENEMY_DODGE, SPELL_AURA_PHASE,
