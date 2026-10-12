@@ -35,6 +35,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG_CONFUSED = 0x00400000;
     /** Unit.h UNIT_FLAG_FLEEING — subject to fleeing movement. */
     public static final int UNIT_FLAG_FLEEING = 0x00800000;
+    /** Unit.h UNIT_FLAG_POSSESSED — remote control; paired with SMSG_CLIENT_CONTROL_UPDATE. */
+    public static final int UNIT_FLAG_POSSESSED = 0x01000000;
     public static final int UNIT_FLAG_UNINTERACTIBLE = 0x02000000;
     public static final int UNIT_FLAG_SKINNABLE = 0x04000000;
     /** Unit.h UNIT_FLAG_PREVENT_ANIM — Feign Death. */

@@ -505,6 +505,8 @@ public final class Player extends Unit {
     private int nextMeleeCastCount;
     /** Camera viewpoint guid; 0 = self (CMSG_FAR_SIGHT / Camera::SetView). */
     private long cameraViewGuid;
+    /** Advertised charm (possess / Mind Control) — Unit::GetCharmGuid. */
+    private long charmGuid;
     /** Pending ritual/GM summon (Player::m_summon_*). */
     public long summonerGuid;
     public long summonExpireMs;
@@ -1767,6 +1769,91 @@ public final class Player extends Unit {
     /** Camera::SetView / ResetView with update_far_sight_field=false (CMSG_FAR_SIGHT). */
     public void setCameraViewGuid(long guid) {
         cameraViewGuid = guid;
+    }
+
+    /** CMaNGOS GetCharmGuid — possessed / charmed unit under client control. */
+    public long charmGuid() {
+        return charmGuid;
+    }
+
+    /**
+     * CMaNGOS Unit::TakePossessOf — FLAG_POSSESSED + PLAYER_CONTROLLED, camera,
+     * {@code SMSG_CLIENT_CONTROL_UPDATE} enable, empty possess {@code SMSG_PET_SPELLS}.
+     */
+    public boolean takePossessOf(Unit possessed) {
+        if (possessed == null || !possessed.alive() || possessed.guid == guid) {
+            return false;
+        }
+        if (charmGuid != 0) {
+            return false;
+        }
+        int flags = possessed.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        flags |= UNIT_FLAG_POSSESSED;
+        if ((getInt(UpdateFields.UNIT_FIELD_FLAGS) & UNIT_FLAG_PLAYER_CONTROLLED) != 0) {
+            flags |= UNIT_FLAG_PLAYER_CONTROLLED;
+        }
+        possessed.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags);
+        charmGuid = possessed.guid;
+        setCameraViewGuid(possessed.guid);
+        updateClientControl(possessed, true);
+        possessSpellInitialize(possessed);
+        return true;
+    }
+
+    /** CMaNGOS Unit::Uncharm for possess — clear flags, revoke control, hide pet bar. */
+    public void uncharm(Unit target) {
+        if (target == null || charmGuid == 0 || charmGuid != target.guid) {
+            return;
+        }
+        int flags = target.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        flags &= ~UNIT_FLAG_POSSESSED;
+        flags &= ~UNIT_FLAG_PLAYER_CONTROLLED;
+        target.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags);
+        charmGuid = 0;
+        setCameraViewGuid(0);
+        updateClientControl(target, false);
+        hidePetActionBar();
+    }
+
+    /** CMaNGOS Player::UpdateClientControl → SMSG_CLIENT_CONTROL_UPDATE. */
+    public void updateClientControl(Unit target, boolean enabled) {
+        if (session == null || target == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(16);
+        b.putPackedGuid(target.guid);
+        b.putU8(enabled ? 1 : 0);
+        session.send(Opcodes.SMSG_CLIENT_CONTROL_UPDATE, b.array());
+    }
+
+    /**
+     * CMaNGOS Player::PossessSpellInitialize — pet bar for possessed unit
+     * (react/command packed 0, empty action bar, spellCount 0).
+     */
+    public void possessSpellInitialize(Unit charm) {
+        if (session == null || charm == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(8 + 4 + 4 + 40 + 2);
+        b.putU64(charm.guid);
+        b.putU32(0);
+        b.putU32(0);
+        for (int i = 0; i < 10; i++) {
+            b.putU32(0);
+        }
+        b.putU8(0);
+        b.putU8(0);
+        session.send(Opcodes.SMSG_PET_SPELLS, b.array());
+    }
+
+    /** CMaNGOS RemovePetActionBar — SMSG_PET_SPELLS guid 0. */
+    public void hidePetActionBar() {
+        if (session == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(8);
+        b.putU64(0);
+        session.send(Opcodes.SMSG_PET_SPELLS, b.array());
     }
 
     /** Offer a summon destination (SMSG_SUMMON_REQUEST path). */
