@@ -167,6 +167,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MECHANIC_DURATION_MOD — stacking % by mechanic (CalculateAuraDuration). */
     private final java.util.ArrayList<int[]> mechanicDurationMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK — max-negative only. */
+    private final java.util.ArrayList<int[]> mechanicDurationModsNotStack = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DEBUFF_RESISTANCE — GetTotalAuraModifierByMiscValue(dispel). */
     private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE — [schoolMask, amount] on victim. */
@@ -1010,15 +1012,48 @@ public class Unit extends Entity {
         return sum;
     }
 
+    /** CMaNGOS SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK apply/unapply. */
+    public void applyMechanicDurationModNotStack(int mechanic, int amount, boolean apply) {
+        if (mechanic == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            mechanicDurationModsNotStack.add(new int[]{mechanic, amount});
+            return;
+        }
+        for (int i = 0; i < mechanicDurationModsNotStack.size(); i++) {
+            int[] m = mechanicDurationModsNotStack.get(i);
+            if (m[0] == mechanic && m[1] == amount) {
+                mechanicDurationModsNotStack.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** CMaNGOS GetMaxNegativeAuraModifierByMiscValue(MECHANIC_DURATION_MOD_NOT_STACK). */
+    public int mechanicDurationModNotStack(int mechanic) {
+        if (mechanic == 0) {
+            return 0;
+        }
+        int mostNeg = 0;
+        for (int[] m : mechanicDurationModsNotStack) {
+            if (m[0] == mechanic && m[1] < mostNeg) {
+                mostNeg = m[1];
+            }
+        }
+        return mostNeg;
+    }
+
     /**
-     * CMaNGOS Unit::CalculateAuraDuration (stacking MECHANIC_DURATION_MOD only;
-     * NOT_STACK is TP-SL26-344).
+     * CMaNGOS Unit::CalculateAuraDuration — min(0, stacking, not-stack max-negative).
      */
     public int calculateAuraDuration(int durationMs, int mechanic) {
         if (durationMs <= 0) {
             return durationMs;
         }
-        int mod = mechanicDurationMod(mechanic);
+        int stacking = mechanicDurationMod(mechanic);
+        int notStack = mechanicDurationModNotStack(mechanic);
+        int mod = Math.min(0, Math.min(stacking, notStack));
         if (mod == 0) {
             return durationMs;
         }

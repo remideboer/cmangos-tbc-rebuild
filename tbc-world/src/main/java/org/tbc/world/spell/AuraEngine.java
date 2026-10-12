@@ -31,6 +31,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE = 231;
     /** HandleNoImmediateEffect — CalculateAuraDuration stacking % by mechanic. */
     public static final int SPELL_AURA_MECHANIC_DURATION_MOD = 232;
+    /** HandleNoImmediateEffect — CalculateAuraDuration max-negative not-stack. */
+    public static final int SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK = 234;
     public static final int SPELL_AURA_PERIODIC_ENERGIZE = 24;
     public static final int SPELL_AURA_MOD_THREAT = 10;
     public static final int SPELL_AURA_MOD_TAUNT = 11;
@@ -399,6 +401,7 @@ public final class AuraEngine {
             SPELL_AURA_EFFECT_IMMUNITY, SPELL_AURA_STATE_IMMUNITY, SPELL_AURA_SCHOOL_IMMUNITY,
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
             SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_MECHANIC_DURATION_MOD,
+            SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK,
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
             SPELL_AURA_PERIODIC_HEALTH_FUNNEL, SPELL_AURA_SCHOOL_ABSORB,
@@ -961,6 +964,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_MECHANIC_DURATION_MOD) {
             mechanicDurationMod(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK) {
+            mechanicDurationModNotStack(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_MOD_HEALING_PCT) {
             modHealingPct(target, sp, true);
         }
@@ -1318,6 +1324,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MECHANIC_DURATION_MOD) {
             mechanicDurationMod(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK) {
+            mechanicDurationModNotStack(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_HEALING_PCT) {
             modHealingPct(target, sp, false);
@@ -2063,6 +2072,19 @@ public final class AuraEngine {
             return;
         }
         target.applyMechanicDurationMod(mechanic, amount, apply);
+    }
+
+    /** Aura 234 — CMaNGOS HandleNoImmediateEffect; max-negative not-stack. */
+    private static void mechanicDurationModNotStack(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (target == null) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int mechanic = sp.misc();
+        if (amount == 0 || mechanic == 0) {
+            return;
+        }
+        target.applyMechanicDurationModNotStack(mechanic, amount, apply);
     }
 
     /** HandleModHealingPCT — store amount for SpellHealingBonusTaken max+/-. */
