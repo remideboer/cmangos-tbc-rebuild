@@ -21,9 +21,11 @@ final class WorldTableLoader {
         this.m = m;
     }
 
-    /** areatrigger_teleport; a missing table is ignored. */
+    /** areatrigger_teleport + areatrigger_tavern; a missing table is ignored. */
     static void areaTriggers(ObjectMgr m, Connection c) {
-        new WorldTableLoader(m).loadAreaTriggers(c);
+        WorldTableLoader l = new WorldTableLoader(m);
+        l.loadAreaTriggers(c);
+        l.loadTavernAreaTriggers(c);
     }
 
     /** game_weather then battlemaster_entry, same failure handling as ObjectMgr.load. */
@@ -48,6 +50,18 @@ final class WorldTableLoader {
             while (rs.next()) {
                 m.areaTriggers.put(rs.getInt(1), new AreaTrigger(rs.getInt(1), rs.getInt(2),
                         rs.getFloat(3), rs.getFloat(4), rs.getFloat(5), rs.getFloat(6)));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** areatrigger_tavern — inn rest triggers (CMaNGOS ObjectMgr::LoadTavernAreaTriggers). */
+    private void loadTavernAreaTriggers(Connection c) {
+        try {
+            PreparedStatement ps = c.prepareStatement("SELECT id FROM areatrigger_tavern");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                m.tavernAreaTriggers.add(rs.getInt(1));
             }
         } catch (Exception ignored) {
         }

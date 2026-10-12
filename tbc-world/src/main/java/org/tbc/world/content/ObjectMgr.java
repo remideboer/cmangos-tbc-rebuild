@@ -461,6 +461,8 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, List<Spawn>> eventGameObjects = new HashMap<>();
     public record AreaTrigger(int id, int map, float x, float y, float z, float o) {}
     public final Map<Integer, AreaTrigger> areaTriggers = new HashMap<>();
+    /** areatrigger_tavern ids — CMSG_AREATRIGGER enter sets REST_TYPE_IN_TAVERN. */
+    public final Set<Integer> tavernAreaTriggers = new HashSet<>();
     public final Map<Integer, List<Integer>> vendorItems = new HashMap<>();
     /** npc_vendor_template keyed by template id (CMaNGOS m_mCacheVendorTemplateItemMap). */
     public final Map<Integer, List<Integer>> vendorTemplateItems = new HashMap<>();
@@ -1355,6 +1357,11 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
 
     public AreaTrigger areaTrigger(int id) {
         return areaTriggers.get(id);
+    }
+
+    /** ObjectMgr::IsTavernAreaTrigger — inn rest place. */
+    public boolean isTavernAreaTrigger(int id) {
+        return tavernAreaTriggers.contains(id);
     }
 
     public CreateInfo create(int race, int clazz) {

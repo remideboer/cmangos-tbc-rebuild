@@ -78,6 +78,8 @@ final class WorldDefaultsSeed {
         m.creatures.put(6, koboldVermin());
         m.creatures.put(103, new CreatureTemplate(103, "Garrick Padfoot", 3734, 21, 80, 5, 0, "", "", 0));
         m.areaTriggers.put(2230, new AreaTrigger(2230, 389, 0.797643f, -8.23429f, -15.5288f, 0f));
+        // Lion's Pride Inn (Goldshire) — areatrigger_tavern id 562.
+        m.tavernAreaTriggers.add(562);
         m.creatures.put(Content.NPC_CORINA_STEELE, new CreatureTemplate(Content.NPC_CORINA_STEELE, "Corina Steele", 0, 12, 100, 5,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_VENDOR, "", "", 0));
         m.creatures.put(Content.NPC_MARSHAL_DUGHAN, new CreatureTemplate(Content.NPC_MARSHAL_DUGHAN, "Marshal Dughan", 0, 12, 100, 10,
@@ -203,6 +205,7 @@ final class WorldDefaultsSeed {
     }
 
     private void queryDefaults() {
+        m.tavernAreaTriggers.add(562);
         m.creatures.putIfAbsent(6, koboldVermin());
         // Mana Wyrm — Eversong; MinLevelMana for Mana Tap 28734 / client mana bar.
         m.creatures.putIfAbsent(15274, new CreatureTemplate(15274, "Mana Wyrm", 15404, 7, 55, 1, 0, "", "", 0));

@@ -243,6 +243,7 @@ public final class CharacterStore {
         p.xp = col(rs, "xp", 0);
         p.resting = col(rs, "is_logout_resting", 0) != 0;
         p.restBonus = col(rs, "rest_bonus", 0f);
+        p.logoutTimeSec = col(rs, "logout_time", 0L);
         fillRace(p);
         if (mgr != null) {
             var ci = mgr.create(p.race, p.clazz);
@@ -268,6 +269,7 @@ public final class CharacterStore {
             initStatsForLevel(p, mgr);
         }
         p.applyCreateFields();
+        applyOfflineRest(p);
         if (org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
             org.tbc.world.classless.ClasslessCharacterPolicy.applyPowers(p);
         }
@@ -318,6 +320,30 @@ public final class CharacterStore {
         } catch (Exception e) {
             return def;
         }
+    }
+
+    private static long col(ResultSet rs, String n, long def) {
+        try {
+            return rs.getLong(n);
+        } catch (Exception e) {
+            return def;
+        }
+    }
+
+    /**
+     * CMaNGOS LoadFromDB: after InitStatsForLevel, add ComputeRest(now − logout_time, offline,
+     * inRestPlace = is_logout_resting).
+     */
+    static void applyOfflineRest(Player p) {
+        if (p == null || p.logoutTimeSec <= 0) {
+            return;
+        }
+        long now = System.currentTimeMillis() / 1000;
+        long timeDiff = now - p.logoutTimeSec;
+        if (timeDiff <= 0) {
+            return;
+        }
+        p.setRestBonus(p.restBonus + p.computeRest(timeDiff, true, p.resting));
     }
 
     public Player create(int accountId, String name, int race, int clazz, int gender,
@@ -560,6 +586,7 @@ public final class CharacterStore {
                 return null;
             }
             Player copy = PlayerPersist.copy(snap);
+            applyOfflineRest(copy);
             if (mgr != null) {
                 mgr.grantCreateSecondaries(copy);
             }
@@ -698,7 +725,7 @@ public final class CharacterStore {
 
     private Player loadRow(Connection c, int accountId, int g, ObjectMgr mgr, boolean withRest) throws Exception {
         String sql = withRest
-                ? "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,is_logout_resting,rest_bonus,actionBars FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL"
+                ? "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,is_logout_resting,rest_bonus,logout_time,actionBars FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL"
                 : "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,actionBars FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL";
         PreparedStatement ps = c.prepareStatement(sql);
         ps.setInt(1, g);
@@ -748,6 +775,10 @@ public final class CharacterStore {
     public void save(Player p) {
         p.dirty = false;
         int g = Guid.low(p.guid);
+        boolean logoutResting = p.resting
+                || (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING) != 0;
+        p.resting = logoutResting;
+        p.logoutTimeSec = System.currentTimeMillis() / 1000;
         memory.put(g, PlayerPersist.copy(p));
         if (chars == null) {
             return;
@@ -849,8 +880,14 @@ public final class CharacterStore {
         ins.setInt(i++, p.cinematic);
         ins.setInt(i++, 0);
         ins.setInt(i++, 0);
-        ins.setLong(i++, System.currentTimeMillis() / 1000);
-        ins.setInt(i++, p.resting ? 1 : 0);
+        long logoutSec = System.currentTimeMillis() / 1000;
+        p.logoutTimeSec = logoutSec;
+        ins.setLong(i++, logoutSec);
+        // Persist inn rest from live RESTING flag (SetRestType) or the logout resting bit.
+        boolean logoutResting = p.resting
+                || (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING) != 0;
+        p.resting = logoutResting;
+        ins.setInt(i++, logoutResting ? 1 : 0);
         ins.setFloat(i++, p.restBonus);
         ins.setInt(i++, p.zoneId);
         ins.setInt(i++, p.atLogin);

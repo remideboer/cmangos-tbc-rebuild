@@ -248,6 +248,8 @@ public final class MovementHandler {
         player.relocate(m.x, m.y, m.z, m.o);
         world.map(player.mapId, player.instanceId).reindex(player, ox, oy);
         player.movement = m;
+        // CheckAreaExploreAndOutdoor leave-inn (outdoor + outside leave radius).
+        player.leaveTavernIfOutside(true);
     }
 
     private static void broadcastToOthers(World world, Player player, int opcode, byte[] pkt) {

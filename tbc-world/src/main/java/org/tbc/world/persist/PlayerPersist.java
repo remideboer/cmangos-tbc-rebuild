@@ -45,6 +45,9 @@ public final class PlayerPersist {
         d.online = src.online;
         d.resting = src.resting;
         d.restBonus = src.restBonus;
+        d.logoutTimeSec = src.logoutTimeSec;
+        d.restType = src.restType;
+        d.innTriggerId = src.innTriggerId;
         d.deleteDateMs = src.deleteDateMs;
         d.watchedFaction = src.watchedFaction;
         d.reputations.copyFrom(src.reputations);

@@ -201,6 +201,11 @@ public final class WorldSession {
                 send(v.opcode(), v.payload());
                 org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(this, regen);
             }
+            int[] restChanged = player.updateRestBonus(world.nowMs() / 1000);
+            if (restChanged.length > 0) {
+                var v = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, restChanged));
+                send(v.opcode(), v.payload());
+            }
         }
         if (player.duelCountdownStartMs != 0 && world.nowMs() >= player.duelCountdownStartMs + 3000) {
             player.promoteDuel(world.nowMs());
@@ -438,64 +443,8 @@ public final class WorldSession {
             return;
         }
         if (opcode == Opcodes.CMSG_AREATRIGGER) {
-            int trigger = in.getU32();
-            world.content.exploreAreaTrigger(player, world.map(player.mapId, player.instanceId), trigger, this::send);
-            if (tryWsgFlagCapture(world, trigger)) {
-                return;
-            }
-            var at = world.objectMgr.areaTrigger(trigger);
-            if (at != null) {
-                int inst = 0;
-                if (at.map() != 0 && at.map() != 1 && at.map() != 530) {
-                    boolean reuse = player.group != null && player.group.bindMap == at.map()
-                            && player.group.instanceId != 0;
-                    inst = reuse ? player.group.instanceId : world.allocInstance();
-                    if (!player.canEnterNewInstance(inst)) {
-                        WowBuffer abort = new WowBuffer(5);
-                        abort.putU32(at.map());
-                        abort.putU8(0x03);
-                        send(Opcodes.SMSG_TRANSFER_ABORTED, abort.array());
-                        return;
-                    }
-                    if (player.group != null) {
-                        player.group.bindMap = at.map();
-                        player.group.instanceId = inst;
-                    }
-                    player.instanceId = inst;
-                    player.addNewInstanceId(inst);
-                    world.ensureMapSpawns(at.map(), inst);
-                } else {
-                    player.instanceId = 0;
-                }
-                world.teleport(player, at.map(), at.x(), at.y(), at.z(), at.o());
-            }
+            AreaTriggerHandler.handle(this, world, in);
         }
-    }
-
-    /**
-     * BattleGroundWS::HandleAreaTrigger → ProcessPlayerFlagScoreEvent.
-     * Carrier of enemy flag in own room scores; flag returns to base; capture count +1.
-     */
-    private boolean tryWsgFlagCapture(World world, int trigger) {
-        if (player.mapId != 489) {
-            return false;
-        }
-        boolean allianceRoom = trigger == PvpObjectives.AT_WSG_SILVERWING;
-        boolean hordeRoom = trigger == PvpObjectives.AT_WSG_WARSONG;
-        if (!allianceRoom && !hordeRoom) {
-            return false;
-        }
-        // Stub pickup pairs aura 23333 with WS 1545; Alliance room scores that carrier.
-        int flagSpell = allianceRoom ? PvpObjectives.WSG_FLAG_A : PvpObjectives.WSG_FLAG_H;
-        int flagField = allianceRoom ? PvpObjectives.WS_WSG_A : PvpObjectives.WS_WSG_H;
-        int capturesField = allianceRoom ? PvpObjectives.WS_WSG_CAPTURES_A : PvpObjectives.WS_WSG_CAPTURES_H;
-        if (player.auras.stream().noneMatch(a -> a.spellId() == flagSpell)) {
-            return false;
-        }
-        world.spells.cancelAura(player, flagSpell);
-        sendWs(flagField, 0);
-        sendWs(capturesField, 1);
-        return true;
     }
 
     void handleAuthSession(World world, WowBuffer in) {
@@ -1594,7 +1543,7 @@ public final class WorldSession {
         send(Opcodes.SMSG_LOOT_RESPONSE, world.combat.encodeLoot(guid, 0, 0));
     }
 
-    private void sendWs(int field, int value) {
+    void sendWs(int field, int value) {
         WowBuffer ws = new WowBuffer(8);
         ws.putU32(field);
         ws.putU32(value);

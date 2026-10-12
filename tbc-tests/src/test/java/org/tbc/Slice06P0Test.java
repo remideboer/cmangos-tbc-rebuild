@@ -912,6 +912,59 @@ class Slice06P0Test {
         assertEquals(corpseY, c.y, 0.001f, "corpse must not slide after death");
     }
 
+    /**
+     * TP-SL06-031 — CMSG_AREATRIGGER 562 (Lion's Pride) sets PLAYER_FLAGS_RESTING;
+     * leave outdoor beyond inn radius clears it.
+     */
+    @Test
+    void tpSl06TavernAreatriggerSetsAndClearsRestingFlag() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "InnGuest", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        p.relocate(Content.GOLDSHIRE_X, Content.GOLDSHIRE_Y, Content.GOLDSHIRE_Z, 0);
+        WowBuffer at = new WowBuffer(4);
+        at.putU32(562);
+        client.handle(world, Opcodes.CMSG_AREATRIGGER, at.array());
+        assertEquals(Player.REST_TYPE_IN_TAVERN, p.restType);
+        assertTrue((p.getInt(UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING) != 0);
+        client.heartbeat(world,
+                Content.GOLDSHIRE_X + Player.INN_LEAVE_RADIUS + 5f,
+                Content.GOLDSHIRE_Y,
+                Content.GOLDSHIRE_Z,
+                0);
+        assertEquals(Player.REST_TYPE_NO, p.restType);
+        assertEquals(0, p.getInt(UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING);
+    }
+
+    /**
+     * TP-SL06-032 — kill with rest pool: SMSG_LOG_XPGAIN total = base+rest, second u32 = base;
+     * PLAYER_REST_STATE_EXPERIENCE shrinks.
+     */
+    @Test
+    void tpSl06KillWithRestPoolDoublesXpAndShrinksRestStateExperience() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "Rested", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        p.setRestBonus(100f);
+        client.clear();
+        Creature c = killKobold(world, client, p);
+        byte[] log = client.payload(Opcodes.SMSG_LOG_XPGAIN);
+        assertEquals(c.guid, WowClientDouble.u64le(log, 0));
+        assertEquals(100, WowClientDouble.u32le(log, 8));
+        assertEquals(0, log[12]);
+        assertEquals(50, WowClientDouble.u32le(log, 13));
+        assertEquals(50f, p.restBonus, 0.01f);
+        assertEquals(50, client.valuesField(p.guid, UpdateFields.PLAYER_REST_STATE_EXPERIENCE));
+        assertEquals(Player.REST_STATE_RESTED,
+                (client.valuesField(p.guid, UpdateFields.PLAYER_BYTES_2) >>> 24) & 0xFF);
+    }
+
     private static final int UNIT_DYNFLAG_LOOTABLE = 0x0001;
 
     private static Creature killKobold(World world, WowClientDouble client, Player p) {
