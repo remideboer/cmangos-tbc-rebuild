@@ -1428,9 +1428,9 @@ public final class SpellEngine {
             maybeSitForStandingCancel(target, sp.id);
             return;
         }
-        target.auras.add(new Unit.Aura(sp.id, duration, 1, 0, expireAt, amp, nextTick, casterGuid));
+        target.auras.add(new Unit.Aura(sp.id, duration, AuraEngine.initialStacks(sp.aura()), 0, expireAt, amp, nextTick, casterGuid));
         int level = caster == null ? target.level : caster.level;
-        AuraSlots.applyVisible(target, sp.id, level, 1);
+        AuraSlots.applyVisible(target, sp.id, level, AuraEngine.initialStacks(sp.aura()));
         maybeSitForStandingCancel(target, sp.id);
     }
 

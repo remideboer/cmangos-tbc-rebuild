@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-347 — SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE (225).
  * CMaNGOS HandleRaidProcFromChargeWithValueAuraProc: damage (!heal) → CastCustomSpell heal amount;
- * charge expires. Jump to next raid member deferred.
+ * charge expires. Raid jump: TP-SL26-351 / AuraEngineRaidProcJumpTest.
  */
 class AuraEngineRaidProcFromChargeWithValueTest {
     private static final int POM_AURA = 41635;

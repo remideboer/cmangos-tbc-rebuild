@@ -31,6 +31,11 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL = 23;
     /** HandlePrayerOfMending — proc HandleRaidProcFromChargeWithValueAuraProc. */
     public static final int SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE = 225;
+
+    /** DBC procCharges for RAID_PROC_FROM_CHARGE_WITH_VALUE (PoM ≈ 5); else 1. */
+    public static int initialStacks(int auraType) {
+        return auraType == SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE ? 5 : 1;
+    }
     /** HandlePeriodicTriggerSpellWithValue — tick casts trigger with aura amount as bp. */
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE = 227;
     /** HandleNoImmediateEffect — Shadow Sight; isVisibleForOrDetect skips stealth distance. */
