@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-321 — SPELL_AURA_MOD_INCREASE_MAX_HEALTH (230). Commanding Shout family.
  * CMaNGOS HandleAuraModIncreaseMaxHealth: TOTAL_VALUE on health, then refresh current
- * to the same percent of max. Catalog 222–229 unused/NULL/empty/deferred.
+ * to the same percent of max. Catalog 222: TP-SL26-354; 224 unused deferred.
  */
 class AuraEngineModIncreaseMaxHealthTest {
     /** +100 max health (Commanding Shout–shaped). */
