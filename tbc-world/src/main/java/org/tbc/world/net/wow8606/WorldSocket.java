@@ -14,6 +14,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class WorldSocket extends ChannelInboundHandlerAdapter implements PacketSink {
     private final World world;
     private final AuthCrypt crypt = new AuthCrypt();
+    /** CMaNGOS WorldSocket.cpp SendPacket: encrypt is thread-unsafe under map/Netty races. */
+    private final Object sendLock = new Object();
     private WorldSession session;
     private ChannelHandlerContext ctx;
     private ByteBuf acc;
@@ -82,15 +84,19 @@ public final class WorldSocket extends ChannelInboundHandlerAdapter implements P
             return;
         }
         byte[] pkt = org.tbc.common.WorldHeader.serverPacket(opcode, payload);
-        if (crypt.isInitialized()) {
-            crypt.encryptSend(pkt);
+        synchronized (sendLock) {
+            if (crypt.isInitialized()) {
+                crypt.encryptSend(pkt);
+            }
+            ctx.writeAndFlush(ctx.alloc().buffer(pkt.length).writeBytes(pkt));
         }
-        ctx.writeAndFlush(ctx.alloc().buffer(pkt.length).writeBytes(pkt));
     }
 
     @Override
     public void initCrypt(byte[] sessionKey) {
-        crypt.init(sessionKey);
+        synchronized (sendLock) {
+            crypt.init(sessionKey);
+        }
     }
 
     @Override

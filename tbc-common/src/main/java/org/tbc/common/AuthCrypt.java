@@ -31,6 +31,14 @@ public final class AuthCrypt {
         decrypt(data, CRYPTED_RECV_LEN);
     }
 
+    /**
+     * 8606 client decrypts the 4-byte S2C header (inverse of server {@link #encryptSend}).
+     * Uses the recv mixer — same key, independent counters; both sides start at 0 after {@link #init}.
+     */
+    public void decryptServerHeader(byte[] data) {
+        decrypt(data, CRYPTED_SEND_LEN);
+    }
+
     /** Client encrypts the 6-byte C2S header with the send mixer. */
     public void encrypt(byte[] data, int n) {
         if (!initialized || data.length < n) {
