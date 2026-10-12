@@ -404,6 +404,16 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_INCREASE_HEALTH_2 = 250;
     /** HandleNULL — GetTotalAuraModifier in CalculateEffectiveDodgeChance. */
     public static final int SPELL_AURA_MOD_ENEMY_DODGE = 251;
+    /** HandleUnused — no modifiers (252–260). */
+    public static final int SPELL_AURA_UNUSED_252 = 252;
+    public static final int SPELL_AURA_UNUSED_253 = 253;
+    public static final int SPELL_AURA_UNUSED_254 = 254;
+    public static final int SPELL_AURA_UNUSED_255 = 255;
+    public static final int SPELL_AURA_UNUSED_256 = 256;
+    public static final int SPELL_AURA_UNUSED_257 = 257;
+    public static final int SPELL_AURA_UNUSED_258 = 258;
+    public static final int SPELL_AURA_UNUSED_259 = 259;
+    public static final int SPELL_AURA_UNUSED_260 = 260;
     /** HandleAuraPhase → SetPhaseMask(misc) / restore 1. */
     public static final int SPELL_AURA_PHASE = 261;
     /** Unit.h MAX_COMBAT_RATING. */
@@ -527,7 +537,11 @@ public final class AuraEngine {
             SPELL_AURA_MIRROR_IMAGE,
             SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_NULL_249,
             SPELL_AURA_MOD_INCREASE_HEALTH_2,
-            SPELL_AURA_MOD_ENEMY_DODGE, SPELL_AURA_PHASE,
+            SPELL_AURA_MOD_ENEMY_DODGE,
+            SPELL_AURA_UNUSED_252, SPELL_AURA_UNUSED_253, SPELL_AURA_UNUSED_254,
+            SPELL_AURA_UNUSED_255, SPELL_AURA_UNUSED_256, SPELL_AURA_UNUSED_257,
+            SPELL_AURA_UNUSED_258, SPELL_AURA_UNUSED_259, SPELL_AURA_UNUSED_260,
+            SPELL_AURA_PHASE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
     /** FactionTemplate store for FACTION_OVERRIDE LookupEntry; World wires DataDir instance. */
