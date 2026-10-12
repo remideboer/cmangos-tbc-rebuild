@@ -3552,15 +3552,9 @@ public final class SpellEngine {
                 continue;
             }
             SpellInfo sp = info(aura.spellId());
-            int flags = procFlags.getOrDefault(aura.spellId(), 0);
-            int trigger = triggerSpells.getOrDefault(aura.spellId(), 0);
-            if (sp != null && sp.aura == SPELL_AURA_PROC_TRIGGER_SPELL
-                    && (flags & PROC_FLAG_DEAL_MELEE_SWING) != 0) {
-                SpellInfo hit = info(trigger);
-                if (hit != null) {
-                    int dmg = (hit.minDmg + hit.maxDmg) / 2;
-                    SpellCleu.landProc(this, attacker, map, victim, trigger, hit.school, dmg, send);
-                }
+            if ((procFlags.getOrDefault(aura.spellId(), 0) & PROC_FLAG_DEAL_MELEE_SWING) != 0) {
+                SpellCleu.landMeleeProcTrigger(this, attacker, map, victim, sp,
+                        triggerSpells.getOrDefault(aura.spellId(), 0), send);
             }
         }
         for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {

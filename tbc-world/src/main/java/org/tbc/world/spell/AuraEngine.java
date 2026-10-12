@@ -27,6 +27,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE = 227;
     /** HandleNoImmediateEffect — Shadow Sight; isVisibleForOrDetect skips stealth distance. */
     public static final int SPELL_AURA_DETECT_STEALTH = 228;
+    /** HandleNoImmediateEffect; proc uses aura amount as CastCustomSpell bp. */
+    public static final int SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE = 231;
     public static final int SPELL_AURA_PERIODIC_ENERGIZE = 24;
     public static final int SPELL_AURA_MOD_THREAT = 10;
     public static final int SPELL_AURA_MOD_TAUNT = 11;
@@ -394,6 +396,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_DAMAGE_TAKEN, SPELL_AURA_DAMAGE_SHIELD, SPELL_AURA_REFLECT_SPELLS,
             SPELL_AURA_EFFECT_IMMUNITY, SPELL_AURA_STATE_IMMUNITY, SPELL_AURA_SCHOOL_IMMUNITY,
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
+            SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE,
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
             SPELL_AURA_PERIODIC_HEALTH_FUNNEL, SPELL_AURA_SCHOOL_ABSORB,

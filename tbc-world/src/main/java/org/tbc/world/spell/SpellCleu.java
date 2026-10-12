@@ -32,4 +32,25 @@ final class SpellCleu {
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
         toSet.accept(hp.opcode(), hp.payload());
     }
+
+    /**
+     * Aura 42 / 231 melee swing proc — nested trigger; 231 uses parent amount as bp
+     * (CMaNGOS HandleProcTriggerSpellAuraProc).
+     */
+    static void landMeleeProcTrigger(SpellEngine eng, Player attacker, GameMap map, Unit victim,
+                                     SpellEngine.SpellInfo parent, int triggerId,
+                                     BiConsumer<Integer, byte[]> send) {
+        if (parent == null || (parent.aura() != SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL
+                && parent.aura() != AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE)) {
+            return;
+        }
+        SpellEngine.SpellInfo hit = eng.info(triggerId);
+        if (hit == null) {
+            return;
+        }
+        int dmg = parent.aura() == AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE
+                ? (parent.minDmg() + parent.maxDmg()) / 2
+                : (hit.minDmg() + hit.maxDmg()) / 2;
+        landProc(eng, attacker, map, victim, triggerId, hit.school(), dmg, send);
+    }
 }
