@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-248 — SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN (113).
  * CMaNGOS HandleNoImmediateEffect; GetTotalAuraModifier in MeleeDamageBonusTaken (RANGED_ATTACK).
- * Catalog 112 OVERRIDE_CLASS_SCRIPTS deferred (RegisterOverrideScriptAura plugin).
+ * Catalog 112: TP-SL26-352 / AuraEngineOverrideClassScriptsTest.
  */
 class AuraEngineModRangedDamageTakenTest {
     private static final SpellEngine.SpellInfo RANGED_FLAT = new SpellEngine.SpellInfo(

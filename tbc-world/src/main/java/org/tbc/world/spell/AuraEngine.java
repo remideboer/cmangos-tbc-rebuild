@@ -173,6 +173,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_POWER_REGEN_PERCENT = 110;
     /** HandleNoImmediateEffect — SelectMagnetTarget melee/ranged path. */
     public static final int SPELL_AURA_ADD_CASTER_HIT_TRIGGER = 111;
+    /** HandleOverrideClassScript → RegisterOverrideScriptAura(misc). */
+    public static final int SPELL_AURA_OVERRIDE_CLASS_SCRIPTS = 112;
     /** HandleNoImmediateEffect — GetTotalAuraModifier in MeleeDamageBonusTaken (ranged). */
     public static final int SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN = 113;
     /** HandleNoImmediateEffect — GetTotalAuraMultiplier in MeleeDamageBonusTaken (ranged). */
@@ -434,6 +436,7 @@ public final class AuraEngine {
             SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER,
             SPELL_AURA_ADD_TARGET_TRIGGER,
             SPELL_AURA_MOD_POWER_REGEN_PERCENT, SPELL_AURA_ADD_CASTER_HIT_TRIGGER,
+            SPELL_AURA_OVERRIDE_CLASS_SCRIPTS,
             SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN, SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT,
             SPELL_AURA_MOD_HEALING, SPELL_AURA_MOD_REGEN_DURING_COMBAT,
             SPELL_AURA_MOD_MECHANIC_RESISTANCE, SPELL_AURA_MOD_HEALING_PCT,
@@ -1072,6 +1075,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_ADD_CASTER_HIT_TRIGGER) {
             modCasterHitTrigger(caster, target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_OVERRIDE_CLASS_SCRIPTS) {
+            overrideClassScripts(target, sp, true);
+        }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, true);
         }
@@ -1444,6 +1450,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_ADD_CASTER_HIT_TRIGGER) {
             modCasterHitTrigger(caster, target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_OVERRIDE_CLASS_SCRIPTS) {
+            overrideClassScripts(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_EFFECT_IMMUNITY) {
             modEffectImmunity(target, sp, false);
@@ -4482,6 +4491,14 @@ public final class AuraEngine {
         if (target instanceof Player player && player.pet != null) {
             player.pet.asUnit().setPhaseMask(mask);
         }
+    }
+
+    /** Aura 112 — CMaNGOS RegisterOverrideScriptAura(misc). */
+    private static void overrideClassScripts(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        if (target == null || sp.misc() == 0) {
+            return;
+        }
+        target.registerOverrideScriptAura(sp.misc(), sp.id(), apply);
     }
 
     /**

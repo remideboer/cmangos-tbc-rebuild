@@ -199,6 +199,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> increasesSpellPctToHitMods = new java.util.ArrayList<>();
     /** SPELL_AURA_IGNORE_COMBAT_RESULT — MeleeHitOutcome misc values on attacker. */
     private final java.util.ArrayList<Integer> ignoreCombatResults = new java.util.ArrayList<>();
+    /** SPELL_AURA_OVERRIDE_CLASS_SCRIPTS — misc script id → applying spell id. */
+    private final java.util.HashMap<Integer, Integer> classScripts = new java.util.HashMap<>();
     /** SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE — GetTotalAuraModifier on victim. */
     private int attackerMeleeCritDamageBonus;
     /** SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE — GetTotalAuraModifier on victim. */
@@ -2074,6 +2076,26 @@ public class Unit extends Entity {
 
     public boolean hasCasterHitTrigger() {
         return !casterHitTriggers.isEmpty();
+    }
+
+    /** CMaNGOS Unit::RegisterOverrideScriptAura / HasOverrideScript / GetOverrideScript. */
+    public void registerOverrideScriptAura(int scriptId, int spellId, boolean apply) {
+        if (scriptId == 0) {
+            return;
+        }
+        if (apply) {
+            classScripts.put(scriptId, spellId);
+        } else {
+            classScripts.remove(scriptId);
+        }
+    }
+
+    public boolean hasOverrideScript(int scriptId) {
+        return classScripts.containsKey(scriptId);
+    }
+
+    public int overrideScriptSpellId(int scriptId) {
+        return classScripts.getOrDefault(scriptId, 0);
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_CREATURE apply/unapply. */
