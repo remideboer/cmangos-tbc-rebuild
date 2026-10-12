@@ -398,6 +398,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MIRROR_IMAGE = 247;
     /** HandleNoImmediateEffect — CalculateEffectiveDodge/Parry/BlockChance. */
     public static final int SPELL_AURA_MOD_COMBAT_RESULT_CHANCE = 248;
+    /** HandleNULL — apply body empty. */
+    public static final int SPELL_AURA_NULL_249 = 249;
     /** HandleAuraModIncreaseHealth — same TOTAL_VALUE path as aura 34. */
     public static final int SPELL_AURA_MOD_INCREASE_HEALTH_2 = 250;
     /** HandleNULL — GetTotalAuraModifier in CalculateEffectiveDodgeChance. */
@@ -523,7 +525,8 @@ public final class AuraEngine {
             SPELL_AURA_FACTION_OVERRIDE,
             SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_UNUSED_245, SPELL_AURA_UNUSED_246,
             SPELL_AURA_MIRROR_IMAGE,
-            SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_MOD_INCREASE_HEALTH_2,
+            SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_NULL_249,
+            SPELL_AURA_MOD_INCREASE_HEALTH_2,
             SPELL_AURA_MOD_ENEMY_DODGE, SPELL_AURA_PHASE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
 
