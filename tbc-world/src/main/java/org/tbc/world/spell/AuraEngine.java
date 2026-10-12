@@ -23,6 +23,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_OBS_MOD_MANA = 21;
     /** Periodic cast of EffectTriggerSpell — PeriodicTick → TriggerSpell. */
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL = 23;
+    /** HandlePrayerOfMending — proc HandleRaidProcFromChargeWithValueAuraProc. */
+    public static final int SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE = 225;
     /** HandlePeriodicTriggerSpellWithValue — tick casts trigger with aura amount as bp. */
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE = 227;
     /** HandleNoImmediateEffect — Shadow Sight; isVisibleForOrDetect skips stealth distance. */
@@ -382,7 +384,7 @@ public final class AuraEngine {
     private static final Set<Integer> KNOWN_AURAS = Set.of(
             SPELL_AURA_BIND_SIGHT, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
             SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
-            SPELL_AURA_PERIODIC_DUMMY,
+            SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE, SPELL_AURA_PERIODIC_DUMMY,
             SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DETECT_STEALTH,
             SPELL_AURA_PERIODIC_ENERGIZE,
             SPELL_AURA_MOD_THREAT, SPELL_AURA_MOD_TAUNT,
