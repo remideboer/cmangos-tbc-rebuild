@@ -392,6 +392,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_COMPREHEND_LANGUAGE = 244;
     /** HandleUnused — no modifiers. */
     public static final int SPELL_AURA_UNUSED_245 = 245;
+    /** HandleUnused — no modifiers. */
+    public static final int SPELL_AURA_UNUSED_246 = 246;
     /** HandleAuraMirrorImage → clone caster appearance onto creature. */
     public static final int SPELL_AURA_MIRROR_IMAGE = 247;
     /** HandleNoImmediateEffect — CalculateEffectiveDodge/Parry/BlockChance. */
@@ -519,7 +521,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,
             SPELL_AURA_MOD_EXPERTISE, SPELL_AURA_FORCE_MOVE_FORWARD, SPELL_AURA_UNUSED_242,
             SPELL_AURA_FACTION_OVERRIDE,
-            SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_UNUSED_245, SPELL_AURA_MIRROR_IMAGE,
+            SPELL_AURA_COMPREHEND_LANGUAGE, SPELL_AURA_UNUSED_245, SPELL_AURA_UNUSED_246,
+            SPELL_AURA_MIRROR_IMAGE,
             SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, SPELL_AURA_MOD_INCREASE_HEALTH_2,
             SPELL_AURA_MOD_ENEMY_DODGE, SPELL_AURA_PHASE,
             SPELL_AURA_MOD_SHIELD_BLOCKVALUE, SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT);
