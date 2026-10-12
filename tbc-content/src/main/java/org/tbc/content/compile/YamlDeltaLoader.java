@@ -30,6 +30,7 @@ public final class YamlDeltaLoader {
                     .filter(p -> !p.toString().replace('\\', '/').contains("/out/"))
                     .filter(p -> !p.toString().replace('\\', '/').contains("/bindings/"))
                     .filter(p -> !underQuests(contentRoot, p))
+                    .filter(p -> !underCompanions(contentRoot, p))
                     .sorted()
                     .toList();
             for (Path file : files) {
@@ -102,13 +103,22 @@ public final class YamlDeltaLoader {
 
     /** Quest drafts/published are not spell-shaped ContentDelta documents. */
     static boolean underQuests(Path contentRoot, Path file) {
-        if (contentRoot == null || file == null) {
+        return underTopLevel(contentRoot, file, "quests");
+    }
+
+    /** Companion role profiles (Tank/Healer/DPS) are runtime YAML, not ContentDelta. */
+    static boolean underCompanions(Path contentRoot, Path file) {
+        return underTopLevel(contentRoot, file, "companions");
+    }
+
+    private static boolean underTopLevel(Path contentRoot, Path file, String top) {
+        if (contentRoot == null || file == null || top == null) {
             return false;
         }
         Path rel = contentRoot.toAbsolutePath().normalize().relativize(file.toAbsolutePath().normalize());
         if (rel.getNameCount() == 0) {
             return false;
         }
-        return "quests".equalsIgnoreCase(rel.getName(0).toString());
+        return top.equalsIgnoreCase(rel.getName(0).toString());
     }
 }
