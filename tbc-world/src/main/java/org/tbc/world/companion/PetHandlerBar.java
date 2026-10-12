@@ -27,7 +27,7 @@ public final class PetHandlerBar {
      * CMaNGOS Unit.cpp InitPetActionBar: Attack/Follow/Stay; slots 3–6 ACT_DISABLED;
      * Aggressive/Defensive/Passive. No Dismiss on the default bar.
      */
-    static void seedDefaults(int[] bar) {
+    public static void seedDefaults(int[] bar) {
         for (int i = 0; i < 3; i++) {
             bar[i] = (COMMAND_ATTACK - i) | (ACT_COMMAND << 24);
         }

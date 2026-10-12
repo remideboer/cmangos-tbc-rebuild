@@ -10,6 +10,7 @@ import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.AuraSlots;
 
@@ -1800,7 +1801,30 @@ public final class Player extends Unit {
         return true;
     }
 
-    /** CMaNGOS Unit::Uncharm for possess — clear flags, revoke control, hide pet bar. */
+    /**
+     * CMaNGOS Unit::TakeCharmOf (advertised) — charmGuid + CharmSpellInitialize pet bar;
+     * no UNIT_FLAG_POSSESSED / no client-control handoff.
+     */
+    public boolean takeCharmOf(Unit charmed) {
+        if (charmed == null || !charmed.alive() || charmed.guid == guid) {
+            return false;
+        }
+        if (charmGuid != 0) {
+            return false;
+        }
+        int flags = charmed.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        if ((getInt(UpdateFields.UNIT_FIELD_FLAGS) & UNIT_FLAG_PLAYER_CONTROLLED) != 0) {
+            flags |= UNIT_FLAG_PLAYER_CONTROLLED;
+        } else {
+            flags &= ~UNIT_FLAG_PLAYER_CONTROLLED;
+        }
+        charmed.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags);
+        charmGuid = charmed.guid;
+        charmSpellInitialize(charmed);
+        return true;
+    }
+
+    /** CMaNGOS Unit::Uncharm for possess/charm — clear flags, revoke control, hide pet bar. */
     public void uncharm(Unit target) {
         if (target == null || charmGuid == 0 || charmGuid != target.guid) {
             return;
@@ -1840,6 +1864,30 @@ public final class Player extends Unit {
         b.putU32(0);
         for (int i = 0; i < 10; i++) {
             b.putU32(0);
+        }
+        b.putU8(0);
+        b.putU8(0);
+        session.send(Opcodes.SMSG_PET_SPELLS, b.array());
+    }
+
+    /**
+     * CMaNGOS Player::CharmSpellInitialize — pet bar with DEFENSIVE/FOLLOW + InitPetActionBar.
+     */
+    public void charmSpellInitialize(Unit charm) {
+        if (session == null || charm == null) {
+            return;
+        }
+        int[] bar = new int[PetHandlerBar.MAX];
+        PetHandlerBar.seedDefaults(bar);
+        WowBuffer b = new WowBuffer(8 + 4 + 4 + 40 + 2);
+        b.putU64(charm.guid);
+        b.putU32(0);
+        // Unit.h ReactStates DEFENSIVE / CommandStates FOLLOW (PetHandler constants).
+        b.putU8(1);
+        b.putU8(1);
+        b.putU16(0);
+        for (int i = 0; i < 10; i++) {
+            b.putU32(bar[i]);
         }
         b.putU8(0);
         b.putU8(0);

@@ -18,6 +18,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;
     /** HandleModPossess — TakePossessOf / Uncharm (Mind Control). */
     public static final int SPELL_AURA_MOD_POSSESS = 2;
+    /** HandleModCharm — TakeCharmOf / Uncharm (Enslave Demon). */
+    public static final int SPELL_AURA_MOD_CHARM = 6;
     public static final int SPELL_AURA_PERIODIC_HEAL = 8;
     /** First Aid / percent max-HP HoT — PeriodicTick: maxHealth * amount / 100. */
     public static final int SPELL_AURA_OBS_MOD_HEALTH = 20;
@@ -384,7 +386,8 @@ public final class AuraEngine {
     public static final int MAX_POWERS = 5;
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
-            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_POSSESS, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
+            SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_POSSESS, SPELL_AURA_MOD_CHARM,
+            SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
             SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
             SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE, SPELL_AURA_PERIODIC_DUMMY,
             SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DETECT_STEALTH,
@@ -533,6 +536,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_POSSESS) {
             modPossess(caster, target, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_CHARM) {
+            modCharm(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_THREAT) {
             modThreat(target, sp, true);
@@ -1136,6 +1142,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_POSSESS) {
             modPossess(caster, target, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_CHARM) {
+            modCharm(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_THREAT) {
             modThreat(target, sp, false);
@@ -3231,6 +3240,27 @@ public final class AuraEngine {
                 return;
             }
             player.takePossessOf(target);
+            return;
+        }
+        player.uncharm(target);
+    }
+
+    /**
+     * Aura 6 — CMaNGOS HandleModCharm → TakeCharmOf / Uncharm.
+     * Not self; player caster only (NPC charmers later).
+     */
+    private static void modCharm(Unit caster, Unit target, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        if (!(caster instanceof Player player)) {
+            return;
+        }
+        if (apply) {
+            if (caster.guid == target.guid) {
+                return;
+            }
+            player.takeCharmOf(target);
             return;
         }
         player.uncharm(target);
