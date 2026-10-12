@@ -2,6 +2,7 @@ package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.ThreatManager;
+import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -68,8 +69,43 @@ public final class CompanionPartyAddon {
             action(session, world, body);
         } else if (body.startsWith("Autocast;")) {
             autocast(session, world, body);
+        } else if (body.startsWith("Role;")) {
+            setRole(session, world, body);
         }
         return true;
+    }
+
+    /** Inbound: {@code Role;<wireSlot>;TANK|HEALER|DPS} (wireSlot 1-based). */
+    private static void setRole(WorldSession session, World world, String body) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length < 3) {
+            return;
+        }
+        int wireSlot;
+        try {
+            wireSlot = Integer.parseInt(fields[1]);
+        } catch (NumberFormatException e) {
+            return;
+        }
+        int slot = wireSlot - 1;
+        CompanionRole role = CompanionRole.parse(fields[2]);
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        if (CompanionService.OK_ROLE.equals(world.companions.setRole(owner, slot, role))) {
+            pushRole(session, wireSlot, role);
+        }
+    }
+
+    static void pushRole(WorldSession session, int wireSlot, CompanionRole role) {
+        if (session == null || role == null) {
+            return;
+        }
+        send(session, "Role;" + wireSlot + ';' + role.name());
     }
 
     private static void summon(WorldSession session, World world, String body) {
@@ -367,6 +403,7 @@ public final class CompanionPartyAddon {
                 + rage + ';' + maxRage + ';'
                 + focus + ';' + maxFocus + ';'
                 + level + ';' + xp + ';' + nextXp);
+        pushRole(session, wireSlot, c.role());
         pushThreatFor(session, c, wireSlot, world);
     }
 

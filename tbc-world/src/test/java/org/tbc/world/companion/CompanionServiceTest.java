@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -2205,6 +2206,7 @@ class CompanionServiceTest {
         alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
         world.characters.save(alt);
         world.companions.summon(world, owner, "Healer");
+        world.companions.setRole(owner, 0, CompanionRole.HEALER);
         Creature body = owner.companion.worldBody();
         body.x = owner.x;
         body.y = owner.y;
@@ -2258,6 +2260,7 @@ class CompanionServiceTest {
         alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
         world.characters.save(alt);
         world.companions.summon(world, owner, "Healer");
+        world.companions.setRole(owner, 0, CompanionRole.HEALER);
         Creature body = owner.companion.worldBody();
         body.x = owner.x;
         body.y = owner.y;
@@ -2286,6 +2289,7 @@ class CompanionServiceTest {
         alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
         world.characters.save(alt);
         world.companions.summon(world, owner, "Healer");
+        world.companions.setRole(owner, 0, CompanionRole.HEALER);
         Creature body = owner.companion.worldBody();
         body.x = owner.x;
         body.y = owner.y;
@@ -2321,6 +2325,7 @@ class CompanionServiceTest {
         alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
         world.characters.save(alt);
         world.companions.summon(world, owner, "Healer");
+        world.companions.setRole(owner, 0, CompanionRole.HEALER);
         Creature body = owner.companion.worldBody();
         body.x = owner.x;
         body.y = owner.y;
@@ -2351,6 +2356,7 @@ class CompanionServiceTest {
         alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
         world.characters.save(alt);
         world.companions.summon(world, owner, "Healer");
+        world.companions.setRole(owner, 0, CompanionRole.HEALER);
         owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         owner.setHealth(200);
         sink.last.clear();
@@ -2358,6 +2364,110 @@ class CompanionServiceTest {
         assertFalse(owner.companion.isCasting());
         assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_START));
         assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_GO));
+    }
+
+    @Test
+    void setRoleViaCommandWhenHealerAndCombatChipDamageShouldNotHealSpam() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Healer", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HOLY_LIGHT);
+        alt.actionButtons[0] = SpellEngine.HOLY_LIGHT;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Healer");
+        assertEquals(CompanionService.OK_ROLE,
+                world.companions.handleCommand(world, owner,
+                        new String[]{"companion", "role", "0", "healer"}));
+        assertEquals(CompanionRole.HEALER, owner.companion.role());
+
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
+        body.setHealth(1000);
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
+        owner.setHealth(940); // 6% chip
+        owner.inCombat = true;
+        body.inCombat = true;
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(owner.companion.isCasting(), "healer must not spam heal on 6% combat chip");
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_START));
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELL_GO));
+    }
+
+    @Test
+    void setRoleViaCommandWhenHealerAndOwnerHalfMissingShouldHeal() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Healer", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HOLY_LIGHT);
+        alt.actionButtons[0] = SpellEngine.HOLY_LIGHT;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Healer");
+        assertEquals(CompanionService.OK_ROLE,
+                world.companions.handleCommand(world, owner,
+                        new String[]{"companion", "role", "0", "healer"}));
+
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
+        body.setHealth(1000);
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
+        owner.setHealth(500);
+        owner.inCombat = true;
+        body.inCombat = true;
+        int before = owner.health();
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        if (owner.companion.isCasting()) {
+            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+        }
+        assertTrue(owner.health() > before, "healer role must heal ~50% missing owner");
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELLHEALLOG));
+    }
+
+    @Test
+    void setRoleViaCommandWhenDpsShouldNotHealInjuredOwner() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Healer", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.add(SpellEngine.HOLY_LIGHT);
+        alt.actionButtons[0] = SpellEngine.HOLY_LIGHT;
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Healer");
+        assertEquals(CompanionService.OK_ROLE,
+                world.companions.handleCommand(world, owner,
+                        new String[]{"companion", "role", "0", "dps"}));
+        assertEquals(CompanionRole.DPS, owner.companion.role());
+
+        Creature body = owner.companion.worldBody();
+        body.x = owner.x;
+        body.y = owner.y;
+        body.z = owner.z;
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
+        body.setHealth(1000);
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
+        owner.setHealth(500);
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(owner.companion.isCasting(), "DPS role must not top off owner");
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_SPELLHEALLOG));
     }
 
     @Test

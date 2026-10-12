@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Pet;
@@ -32,7 +33,9 @@ public final class CompanionService {
 
     public static final String ERR_DISABLED = "Companions are disabled.";
     public static final String ERR_USAGE =
-            "Usage: .companion summon <Name> | .companion dismiss | .companion trade";
+            "Usage: .companion summon <Name> | .companion dismiss | .companion trade | .companion role <slot> <tank|healer|dps>";
+    public static final String ERR_ROLE = "Usage: .companion role <slot> <tank|healer|dps>";
+    public static final String OK_ROLE = "Companion role set.";
     public static final String ERR_NOT_FOUND = "Character not found on this account.";
     public static final String ERR_SELF = "You cannot summon your current character.";
     public static final String ERR_ONLINE = "That character is online.";
@@ -79,6 +82,8 @@ public final class CompanionService {
     public static final int COMPANION_TITLE_SPELL = 10679;
 
     private final Map<Long, int[]> savedBars = new HashMap<>();
+    /** Per-alt companion role (source guid-low → role). */
+    private final Map<Long, CompanionRole> savedRoles = new HashMap<>();
 
     public String handleCommand(World world, Player owner, String[] parts) {
         if (!CompanionConfig.get().enabled()) {
@@ -100,7 +105,44 @@ public final class CompanionService {
         if ("trade".equals(sub)) {
             return openTrade(world, owner);
         }
+        if ("role".equals(sub)) {
+            if (parts.length < 4) {
+                return ERR_ROLE;
+            }
+            int slot;
+            try {
+                slot = Integer.parseInt(parts[2]);
+            } catch (NumberFormatException e) {
+                return ERR_ROLE;
+            }
+            return setRole(owner, slot, CompanionRole.parse(parts[3]));
+        }
         return ERR_USAGE;
+    }
+
+    /**
+     * Set party role for the companion in {@code slot} (0-based) and persist for that alt.
+     */
+    public String setRole(Player owner, int slot, CompanionRole role) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        Companion c = companionAt(owner, slot);
+        if (c == null) {
+            return ERR_NONE;
+        }
+        CompanionRole r = role == null ? CompanionRole.DPS : role;
+        c.setRole(r);
+        savedRoles.put(c.sourceGuid(), r);
+        if (owner != null && owner.session != null) {
+            CompanionPartyAddon.pushVitals(owner.session);
+            CompanionPartyAddon.pushState(owner.session);
+        }
+        return OK_ROLE;
+    }
+
+    public CompanionRole savedRole(long sourceGuid) {
+        return savedRoles.getOrDefault(sourceGuid, CompanionRole.DPS);
     }
 
     /** Open addon deposit session with the companion snapshot (TP-COMP-010). Slot 0 default. */
@@ -220,6 +262,7 @@ public final class CompanionService {
             }
         }
         Companion companion = new Companion(snap.guid, snap, pet);
+        companion.setRole(savedRoles.getOrDefault(snap.guid, CompanionRole.DPS));
         Creature body = spawnWorldBody(world, owner, snap, pet, slot);
         companion.setWorldBody(body);
         pet.bindBody(body);

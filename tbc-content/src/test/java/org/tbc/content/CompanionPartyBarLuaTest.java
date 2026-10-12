@@ -48,15 +48,19 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
-    void companionPartyBarButtonsShouldRenderAboveBarWithVisibleLabels() throws Exception {
+    void companionPartyBarButtonsShouldMatchPetBarSquareSizeBesideVitals() throws Exception {
         String lua = Files.readString(addonLua());
 
         assertTrue(lua.contains("SetFrameLevel(row.frame:GetFrameLevel() + 2)")
                         || lua.contains("SetFrameLevel(bar:GetFrameLevel() + 2)"),
                 "action buttons must sit above the companion row/bar");
         assertTrue(lua.contains("buttonBackground:SetTexture(0.12, 0.12, 0.12)"));
-        assertTrue(lua.contains("label:SetPoint(\"CENTER\", button, \"CENTER\""));
-        assertTrue(lua.contains("label:SetTextColor(1, 1, 1)"));
+        assertTrue(lua.contains("BUTTON_SIZE = 30") || lua.contains("local BUTTON_SIZE = 30"),
+                "buttons must match PetActionButton 30×30 square");
+        assertTrue(lua.contains("ACTION_LEFT") || lua.contains("VITAL_WIDTH"),
+                "vitals left + action grid right to reduce row height");
+        assertTrue(lua.contains("label:Hide()") || lua.contains("button.label:Hide()"),
+                "icon-only squares like the stock pet bar");
         assertTrue(lua.contains("button:Show()"));
     }
 
@@ -108,6 +112,18 @@ class CompanionPartyBarLuaTest {
                 "trade must send slotted Trade;<slot>");
         assertTrue(lua.contains("SetText(\"Trade\")"));
         assertTrue(lua.contains("ADDON .. \"Trade\""));
+    }
+
+    @Test
+    void companionPartyBarWhenActiveShouldExposeRoleCycleButton() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("sendRole") || lua.contains("Role;"),
+                "role must send Role;<slot>;TANK|HEALER|DPS");
+        assertTrue(lua.contains("ROLE_CYCLE") && lua.contains("TANK")
+                && lua.contains("HEALER") && lua.contains("DPS"));
+        assertTrue(lua.contains("handleRole"));
+        assertTrue(lua.contains("ADDON .. \"Role\""));
     }
 
     @Test

@@ -78,6 +78,29 @@ class CompanionHealPolicyTest {
         assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, false, 0, List.of()));
     }
 
+    /** Combat chip damage (6%) with a large heal must not top off — efficiency gate. */
+    @Test
+    void decideWhenCombatSixPercentMissingLargeHealShouldSkip() {
+        Creature body = unit(1L, 1000, 1000);
+        Player owner = player(2L, 1000, 940); // 6% missing, expected heal 46 → wasteful
+        assertNull(CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+    }
+
+    @Test
+    void decideWhenCombatFifteenPercentMissingShouldHealOwner() {
+        Creature body = unit(1L, 1000, 1000);
+        Player owner = player(2L, 1000, 850); // 15% missing ≥ floor; missing 150 ≥ 50% of 46
+        assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+    }
+
+    @Test
+    void decideWhenCombatMissingMeetsMaxOfPctAndEfficiencyFloorShouldAllow() {
+        // Max 200 → floor = max(30, 23) = 30; missing 30 exactly.
+        Creature body = unit(1L, 200, 200);
+        Player owner = player(2L, 200, 170);
+        assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+    }
+
     private static Creature unit(long guid, int maxHp, int hp) {
         Creature c = new Creature();
         c.guid = guid;

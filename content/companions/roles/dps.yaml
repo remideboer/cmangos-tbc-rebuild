@@ -1,0 +1,11 @@
+role: DPS
+combatMinMissingPct: 0.15
+healEfficiencyMin: 0.50
+selfCriticalPct: 0.40
+dpsWhenIdle: true
+healPriority:
+  - HEAL
+damagePriority:
+  - PERIODIC_DAMAGE
+  - SCHOOL_DAMAGE
+  - WEAPON_DAMAGE

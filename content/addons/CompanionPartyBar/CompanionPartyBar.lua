@@ -51,15 +51,23 @@ local CLASS_NAMES = {
 local events = CreateFrame("Frame", ADDON .. "Events")
 local bar
 local NUM_COMPANIONS = 2
-local ROW_IDLE_H = 28
-local VITAL_BAR_H = 10
+local ROW_IDLE_H = 24
+local HEADER_H = 20
+-- Match stock PetActionButton square size (PetActionBarFrame).
+local BUTTON_SIZE = 30
+local BUTTON_GAP = 2
+local VITAL_BAR_H = 8
 local VITAL_BAR_GAP = 1
-local THREAT_BAR_H = 8
+local VITAL_WIDTH = 118
+local THREAT_BAR_H = 6
 -- Bar order: health, mana, rage, focus, xp, then threat strip.
 local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
-local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + THREAT_BAR_H + VITAL_BAR_GAP + 4
-local ACTION_TOP = 21 + VITAL_STACK_H
-local ROW_ACTIVE_H = ACTION_TOP + 72
+local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + THREAT_BAR_H
+-- Vitals left, 2×5 pet-sized buttons right — height is header + max(vitals, button grid).
+local ACTION_GRID_H = BUTTON_SIZE * 2 + BUTTON_GAP
+local BODY_H = math.max(VITAL_STACK_H, ACTION_GRID_H)
+local ROW_ACTIVE_H = HEADER_H + BODY_H + 4
+local ACTION_LEFT = 8 + VITAL_WIDTH + 6
 local rows = {} -- [1..2] = { frame, nameText, baseName, summon, dismiss, trade, buttons={}, slots={}, vitals={}, active=false }
 local rosterFrame
 local rosterCompanionSlot = 1
@@ -115,6 +123,9 @@ local function sendTrade(companionSlot)
     send("Trade;" .. tostring(companionSlot or 1))
 end
 
+local ROLE_CYCLE = { "TANK", "HEALER", "DPS" }
+local ROLE_LABEL = { TANK = "Tank", HEALER = "Heal", DPS = "DPS" }
+
 local function sendDismiss(companionSlot)
     send("Dismiss;" .. tostring(companionSlot or 1))
     if rosterFrame then
@@ -123,6 +134,24 @@ local function sendDismiss(companionSlot)
     if hideTradeFrame then
         hideTradeFrame()
     end
+end
+
+local function sendRole(companionSlot, role)
+    send("Role;" .. tostring(companionSlot or 1) .. ";" .. tostring(role or "DPS"))
+end
+
+local function nextRole(current)
+    local cur = string.upper(tostring(current or "DPS"))
+    for i = 1, table.getn(ROLE_CYCLE) do
+        if ROLE_CYCLE[i] == cur then
+            local n = i + 1
+            if n > table.getn(ROLE_CYCLE) then
+                n = 1
+            end
+            return ROLE_CYCLE[n]
+        end
+    end
+    return "DPS"
 end
 
 anyCompanionActive = function()
@@ -340,8 +369,8 @@ end
 
 local function createButton(row, slot)
     local button = CreateFrame("Button", ADDON .. "R" .. row.index .. "B" .. slot, row.frame)
-    button:SetWidth(56)
-    button:SetHeight(32)
+    button:SetWidth(BUTTON_SIZE)
+    button:SetHeight(BUTTON_SIZE)
     button:SetFrameLevel(row.frame:GetFrameLevel() + 2)
     button.slot = slot
     button.row = row
@@ -367,17 +396,19 @@ local function createButton(row, slot)
     button.border = border
 
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetPoint("TOPLEFT", button, "TOPLEFT", 3, -3)
-    highlight:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
+    highlight:SetPoint("TOPLEFT", button, "TOPLEFT", 2, -2)
+    highlight:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
     highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
     highlight:SetBlendMode("ADD")
 
+    -- Icon-only like PetActionButton; names stay on the tooltip.
     local label = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("CENTER", button, "CENTER", 0, 0)
-    label:SetWidth(52)
+    label:SetWidth(BUTTON_SIZE - 4)
     label:SetTextColor(1, 1, 1)
     label:SetShadowColor(0, 0, 0)
     label:SetShadowOffset(1, -1)
+    label:Hide()
     button.label = label
 
     button:SetScript("OnClick", function(self, mouseButton)
@@ -612,6 +643,14 @@ setRowChrome = function(row, isActive)
             row.trade:Hide()
         end
     end
+    if row.roleBtn then
+        if isActive then
+            row.roleBtn:Show()
+            row.roleBtn:SetText(ROLE_LABEL[row.role or "DPS"] or "DPS")
+        else
+            row.roleBtn:Hide()
+        end
+    end
     for slot = 1, 10 do
         local button = row.buttons[slot]
         if button then
@@ -669,17 +708,62 @@ local function buildCompanionRow(index)
     background:SetAlpha(0.72)
 
     local label = (index == 1) and "Companion (left)" or "Companion (right)"
-    row.nameText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -7)
+    row.nameText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -4)
     row.nameText:SetText(label)
 
-    -- StatusBars in order: health, mana, rage, focus, xp, then threat (under name, above action buttons).
+    -- Header: name | Trade Dismiss Summon (one row). Body: vitals left, pet-sized buttons right.
+    row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
+    row.summon:SetWidth(56)
+    row.summon:SetHeight(16)
+    row.summon:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -4, -2)
+    row.summon:SetText("Summon")
+    row.summon:SetScript("OnClick", function()
+        toggleRoster(index)
+    end)
+
+    row.dismiss = CreateFrame("Button", ADDON .. "Dismiss" .. index, frame, "UIPanelButtonTemplate")
+    row.dismiss:SetWidth(56)
+    row.dismiss:SetHeight(16)
+    row.dismiss:SetPoint("RIGHT", row.summon, "LEFT", -2, 0)
+    row.dismiss:SetText("Dismiss")
+    row.dismiss:SetScript("OnClick", function()
+        sendDismiss(index)
+    end)
+    row.dismiss:Hide()
+
+    row.trade = CreateFrame("Button", ADDON .. "Trade" .. index, frame, "UIPanelButtonTemplate")
+    row.trade:SetWidth(48)
+    row.trade:SetHeight(16)
+    row.trade:SetPoint("RIGHT", row.dismiss, "LEFT", -2, 0)
+    row.trade:SetText("Trade")
+    row.trade:SetScript("OnClick", function()
+        sendTrade(index)
+    end)
+    row.trade:Hide()
+
+    -- Party role: Tank / Healer / DPS (cycles on click).
+    row.role = "DPS"
+    row.roleBtn = CreateFrame("Button", ADDON .. "Role" .. index, frame, "UIPanelButtonTemplate")
+    row.roleBtn:SetWidth(48)
+    row.roleBtn:SetHeight(16)
+    row.roleBtn:SetPoint("RIGHT", row.trade, "LEFT", -2, 0)
+    row.roleBtn:SetText(ROLE_LABEL.DPS)
+    row.roleBtn:SetScript("OnClick", function()
+        local next = nextRole(row.role)
+        row.role = next
+        row.roleBtn:SetText(ROLE_LABEL[next] or next)
+        sendRole(index, next)
+    end)
+    row.roleBtn:Hide()
+
+    -- StatusBars: health…xp + threat, left column beside the action grid.
     for i = 1, table.getn(VITAL_ORDER) do
         local kind = VITAL_ORDER[i]
         local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Vital_" .. kind, frame)
-        sb:SetWidth(200)
+        sb:SetWidth(VITAL_WIDTH)
         sb:SetHeight(VITAL_BAR_H)
-        sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -20 - (i - 1) * (VITAL_BAR_H + VITAL_BAR_GAP))
+        sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -(HEADER_H + (i - 1) * (VITAL_BAR_H + VITAL_BAR_GAP)))
         sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
         local r, g, b = vitalColor(kind)
         sb:SetStatusBarColor(r, g, b)
@@ -698,9 +782,9 @@ local function buildCompanionRow(index)
         row.vitals[kind] = sb
     end
     do
-        local threatY = -20 - table.getn(VITAL_ORDER) * (VITAL_BAR_H + VITAL_BAR_GAP)
+        local threatY = -(HEADER_H + table.getn(VITAL_ORDER) * (VITAL_BAR_H + VITAL_BAR_GAP))
         local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Threat", frame)
-        sb:SetWidth(200)
+        sb:SetWidth(VITAL_WIDTH)
         sb:SetHeight(THREAT_BAR_H)
         sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, threatY)
         sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
@@ -719,41 +803,13 @@ local function buildCompanionRow(index)
         row.threatBar = sb
     end
 
-    row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
-    row.summon:SetWidth(64)
-    row.summon:SetHeight(18)
-    row.summon:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -4)
-    row.summon:SetText("Summon")
-    row.summon:SetScript("OnClick", function()
-        toggleRoster(index)
-    end)
-
-    row.dismiss = CreateFrame("Button", ADDON .. "Dismiss" .. index, frame, "UIPanelButtonTemplate")
-    row.dismiss:SetWidth(64)
-    row.dismiss:SetHeight(18)
-    row.dismiss:SetPoint("RIGHT", row.summon, "LEFT", -4, 0)
-    row.dismiss:SetText("Dismiss")
-    row.dismiss:SetScript("OnClick", function()
-        sendDismiss(index)
-    end)
-    row.dismiss:Hide()
-
-    row.trade = CreateFrame("Button", ADDON .. "Trade" .. index, frame, "UIPanelButtonTemplate")
-    row.trade:SetWidth(56)
-    row.trade:SetHeight(18)
-    row.trade:SetPoint("RIGHT", row.dismiss, "LEFT", -4, 0)
-    row.trade:SetText("Trade")
-    row.trade:SetScript("OnClick", function()
-        sendTrade(index)
-    end)
-    row.trade:Hide()
-
     local ok, err = pcall(function()
+        local step = BUTTON_SIZE + BUTTON_GAP
         for slot = 1, 10 do
             local button = createButton(row, slot)
             local column = (slot - 1) % 5
             local brow = math.floor((slot - 1) / 5)
-            button:SetPoint("TOPLEFT", frame, "TOPLEFT", 7 + column * 60, -ACTION_TOP - brow * 34)
+            button:SetPoint("TOPLEFT", frame, "TOPLEFT", ACTION_LEFT + column * step, -(HEADER_H + brow * step))
             row.buttons[slot] = button
             button:Hide()
         end
@@ -953,17 +1009,16 @@ local function updateButton(row, slot)
         return
     end
     button.border:SetVertexColor(1, 1, 1)
+    button.label:Hide()
     if command then
         button.icon:SetTexture(COMMAND_ICONS[slot])
-        button.label:SetText(command)
         button:Enable()
         button.background:SetVertexColor(0.12, 0.20, 0.32)
         button.icon:SetVertexColor(1, 1, 1)
-        button.icon:SetAlpha(0.35)
+        button.icon:SetAlpha(0.85)
     elseif data.action ~= 0 then
         local spellName, _, spellIcon = GetSpellInfo(data.action)
         button.icon:SetTexture(spellIcon or "Interface\\Icons\\INV_Misc_QuestionMark")
-        button.label:SetText(tostring(data.action))
         button:Enable()
         button.background:SetVertexColor(0.12, 0.12, 0.12)
         button.icon:SetVertexColor(1, 1, 1)
@@ -972,11 +1027,10 @@ local function updateButton(row, slot)
             button.border:SetVertexColor(1, 0.82, 0)
             button.icon:SetAlpha(spellName and 1 or 0.35)
         else
-            button.icon:SetAlpha(spellName and 0.60 or 0.35)
+            button.icon:SetAlpha(spellName and 0.85 or 0.35)
         end
     else
         button.icon:SetTexture("Interface\\Buttons\\UI-Quickslot")
-        button.label:SetText("-")
         button:Disable()
         button.background:SetVertexColor(0.08, 0.08, 0.08)
         button.icon:SetVertexColor(0.35, 0.35, 0.35)
@@ -1233,6 +1287,30 @@ local function handleTradeDone(message)
     hideTradeFrame()
 end
 
+-- Role;<slot>;TANK|HEALER|DPS
+local function handleRole(message)
+    CompanionPartyBarDB.lastRole = message
+    local fields = splitState(message)
+    if fields[1] ~= "Role" then
+        return
+    end
+    ensureBar()
+    local companionSlot = tonumber(fields[2])
+    if companionSlot == nil or companionSlot < 1 or companionSlot > NUM_COMPANIONS then
+        return
+    end
+    local row = rows[companionSlot]
+    if not row or not row.roleBtn then
+        return
+    end
+    local role = string.upper(tostring(fields[3] or "DPS"))
+    if ROLE_LABEL[role] == nil then
+        role = "DPS"
+    end
+    row.role = role
+    row.roleBtn:SetText(ROLE_LABEL[role])
+end
+
 local function handleAddonMessage(message)
     if string.sub(message, 1, 6) == "State;" then
         handleState(message)
@@ -1240,6 +1318,8 @@ local function handleAddonMessage(message)
         handleVitals(message)
     elseif string.sub(message, 1, 7) == "Threat;" then
         handleThreat(message)
+    elseif string.sub(message, 1, 5) == "Role;" then
+        handleRole(message)
     elseif string.sub(message, 1, 7) == "Roster;" then
         handleRoster(message)
     elseif string.sub(message, 1, 8) == "TradeUI;" then

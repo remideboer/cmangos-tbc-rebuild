@@ -1,5 +1,6 @@
 package org.tbc.world.companion;
 
+import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -30,11 +31,21 @@ public final class Companion {
     private int pendingManaCost;
     private int requestedSpellId;
     private long requestedSpellTarget;
+    /** Party role — Tank / Healer / DPS ability selection. Default DPS. */
+    private CompanionRole role = CompanionRole.DPS;
 
     public Companion(long sourceGuid, Player snapshot, Pet pet) {
         this.sourceGuid = sourceGuid;
         this.snapshot = snapshot;
         this.pet = pet;
+    }
+
+    public CompanionRole role() {
+        return role == null ? CompanionRole.DPS : role;
+    }
+
+    public void setRole(CompanionRole role) {
+        this.role = role == null ? CompanionRole.DPS : role;
     }
 
     public long sourceGuid() {

@@ -665,35 +665,18 @@ public final class CompanionBehavior {
             owner.companion.clearRequestedSpell();
             return null;
         }
-        Player snap = owner.companion.snapshot();
-        int requested = owner.companion.requestedSpellId();
-        if (requested != 0 && owner.companion.requestedSpellTarget() == prey.guid) {
-            SpellEngine.SpellInfo sp = world.spells.info(requested);
-            if (owner.pet.spells.contains(requested) && sp != null && SpellEngine.hasPower(snap, sp)) {
-                return new AutoCastChoice(requested, sp, true);
-            }
+        var action = org.tbc.world.companion.role.CompanionActionSelector.decideDamage(
+                world, owner, owner.companion.worldBody(), prey);
+        if (action.isEmpty()) {
+            return null;
+        }
+        var a = action.get();
+        boolean requested = owner.companion.requestedSpellId() == a.spellId()
+                && owner.companion.requestedSpellTarget() == prey.guid;
+        if (requested) {
             owner.companion.clearRequestedSpell();
         }
-        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
-            int packed = owner.pet.actionBar[i];
-            int act = (packed >>> 24) & 0xFF;
-            int spellId = packed & 0xFFFFFF;
-            if (spellId == 0 || act != PetHandler.ACT_ENABLED) {
-                continue;
-            }
-            if (!owner.pet.spells.contains(spellId)) {
-                continue;
-            }
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
-            if (sp == null || !isCombatDamageEffect(sp.effect())) {
-                continue;
-            }
-            if (!SpellEngine.hasPower(snap, sp)) {
-                continue;
-            }
-            return new AutoCastChoice(spellId, sp, false);
-        }
-        return null;
+        return new AutoCastChoice(a.spellId(), a.spell(), requested);
     }
 
     /** Companion must never cast harmful effects at herself or the owner. */
@@ -729,15 +712,16 @@ public final class CompanionBehavior {
         if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()) {
             return false;
         }
-        AutoCastChoice heal = healAutoCastChoice(world, owner);
-        if (heal == null) {
+        var action = org.tbc.world.companion.role.CompanionActionSelector.decideHeal(world, owner, body);
+        if (action.isEmpty()) {
             return false;
         }
-        Unit ally = selectHealAlly(world, owner, body, heal.spell());
-        if (ally == null) {
+        var a = action.get();
+        Unit ally = resolveCastUnit(world, owner, body, a.targetGuid());
+        if (ally == null || !ally.alive()) {
             return false;
         }
-        startAllyCast(world, owner, body, ally, heal);
+        startAllyCast(world, owner, body, ally, new AutoCastChoice(a.spellId(), a.spell(), false));
         return true;
     }
 
@@ -749,34 +733,6 @@ public final class CompanionBehavior {
         GameMap map = world.map(body.mapId, owner != null ? owner.instanceId : 0);
         return CompanionHealPolicy.countNearbyHostiles(body, owner,
                 map.nearbyCreatures(body, CompanionHealPolicy.HOSTILE_SCAN_YARDS));
-    }
-
-    private static AutoCastChoice healAutoCastChoice(World world, Player owner) {
-        Player snap = owner.companion.snapshot();
-        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
-            int packed = owner.pet.actionBar[i];
-            int act = (packed >>> 24) & 0xFF;
-            int spellId = packed & 0xFFFFFF;
-            if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
-                continue;
-            }
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
-            if (sp == null || !isHealEffect(sp.effect()) || !SpellEngine.hasPower(snap, sp)) {
-                continue;
-            }
-            return new AutoCastChoice(spellId, sp, false);
-        }
-        return null;
-    }
-
-    private static Unit selectHealAlly(World world, Player owner, Creature body, SpellEngine.SpellInfo sp) {
-        Player snap = owner.companion.snapshot();
-        int mana = snap != null ? snap.getInt(UpdateFields.UNIT_FIELD_POWER1) : 0;
-        boolean inCombat = body.inCombat || owner.inCombat
-                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
-        int hostiles = countHealHostiles(world, owner, body);
-        List<Player> mates = owner.group != null ? owner.group.members : List.of();
-        return CompanionHealPolicy.decide(sp, body, owner, mana, inCombat, hostiles, mates);
     }
 
     private static void startAllyCast(World world, Player owner, Creature body, Unit ally,

@@ -1,0 +1,80 @@
+package org.tbc.world.companion.role;
+
+import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionHealPolicy;
+import org.tbc.world.companion.PetHandlerBar;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Builds a {@link CompanionCombatContext} and delegates to the companion's role strategy.
+ */
+public final class CompanionActionSelector {
+    private CompanionActionSelector() {}
+
+    public static Optional<CompanionAction> decideHeal(World world, Player owner, Creature body) {
+        CompanionCombatContext ctx = context(world, owner, body, null);
+        if (ctx == null) {
+            return Optional.empty();
+        }
+        return RoleStrategies.forRole(ctx.role()).decideHeal(ctx);
+    }
+
+    public static Optional<CompanionAction> decideDamage(World world, Player owner, Creature body,
+                                                          Creature prey) {
+        CompanionCombatContext ctx = context(world, owner, body, prey);
+        if (ctx == null) {
+            return Optional.empty();
+        }
+        return RoleStrategies.forRole(ctx.role()).decideDamage(ctx);
+    }
+
+    static CompanionCombatContext context(World world, Player owner, Creature body, Creature prey) {
+        if (world == null || owner == null || owner.companion == null || owner.pet == null || body == null) {
+            return null;
+        }
+        Companion companion = owner.companion;
+        CompanionRole role = companion.role();
+        RoleProfile profile = RoleProfileLoader.profile(role);
+        Player snap = companion.snapshot();
+        int mana = snap != null ? snap.getInt(UpdateFields.UNIT_FIELD_POWER1) : 0;
+        boolean inCombat = body.inCombat || owner.inCombat
+                || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        GameMap map = world.map(body.mapId, owner.instanceId);
+        int hostiles = CompanionHealPolicy.countNearbyHostiles(body, owner,
+                map.nearbyCreatures(body, CompanionHealPolicy.HOSTILE_SCAN_YARDS));
+        List<Player> mates = owner.group != null ? owner.group.members : List.of();
+        List<CompanionCombatContext.BarSpell> enabled = enabledSpells(world, owner);
+        return new CompanionCombatContext(world, owner, body, prey, role, profile, mana, inCombat,
+                hostiles, mates, enabled, companion.requestedSpellId(), companion.requestedSpellTarget());
+    }
+
+    private static List<CompanionCombatContext.BarSpell> enabledSpells(World world, Player owner) {
+        List<CompanionCombatContext.BarSpell> out = new ArrayList<>();
+        Player snap = owner.companion.snapshot();
+        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
+            int packed = owner.pet.actionBar[i];
+            int act = (packed >>> 24) & 0xFF;
+            int spellId = packed & 0xFFFFFF;
+            if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
+                continue;
+            }
+            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            if (sp == null || !SpellEngine.hasPower(snap, sp)) {
+                continue;
+            }
+            out.add(new CompanionCombatContext.BarSpell(spellId, sp));
+        }
+        return out;
+    }
+}

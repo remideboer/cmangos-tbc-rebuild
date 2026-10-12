@@ -1,0 +1,13 @@
+role: TANK
+combatMinMissingPct: 0.15
+healEfficiencyMin: 0.50
+selfCriticalPct: 0.40
+dpsWhenIdle: false
+healPriority:
+  - HEAL
+damagePriority:
+  - TAUNT
+  - THREAT
+  - WEAPON_DAMAGE
+  - SCHOOL_DAMAGE
+  - PERIODIC_DAMAGE

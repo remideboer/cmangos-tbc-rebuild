@@ -3,11 +3,11 @@ package org.tbc.world.companion;
 import org.tbc.world.session.PetHandler;
 
 /** Pet action-bar layout helpers for companions (CMaNGOS CharmInfo::InitPetActionBar). */
-final class PetHandlerBar {
-    static final int MAX = PetHandler.MAX_ACTION_BAR;
+public final class PetHandlerBar {
+    public static final int MAX = PetHandler.MAX_ACTION_BAR;
     /** Pet spell slots 3..6 (CMaNGOS CharmInfo). */
-    static final int SPELL_SLOT_START = 3;
-    static final int SPELL_SLOT_END = 7;
+    public static final int SPELL_SLOT_START = 3;
+    public static final int SPELL_SLOT_END = 7;
     static final int ACT_COMMAND = PetHandler.ACT_COMMAND;
     static final int ACT_REACTION = PetHandler.ACT_REACTION;
     static final int ACT_ENABLED = PetHandler.ACT_ENABLED;

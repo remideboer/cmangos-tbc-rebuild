@@ -45,6 +45,7 @@ public final class GmCommands {
         add("companion summon", SEC_PLAYER, false);
         add("companion dismiss", SEC_PLAYER, false);
         add("companion trade", SEC_PLAYER, false);
+        add("companion role", SEC_PLAYER, false);
     }
 
     private void add(String name, int sec, boolean console) {
@@ -91,7 +92,7 @@ public final class GmCommands {
             cmd = cmd + " " + parts[1].toLowerCase(Locale.ROOT);
         } else if ("companion".equals(cmd) && parts.length > 1
                 && !"summon".equalsIgnoreCase(parts[1]) && !"dismiss".equalsIgnoreCase(parts[1])
-                && !"trade".equalsIgnoreCase(parts[1])) {
+                && !"trade".equalsIgnoreCase(parts[1]) && !"role".equalsIgnoreCase(parts[1])) {
             // .companion Name → summon shorthand
             cmd = "companion summon";
             String[] expanded = new String[parts.length + 1];
@@ -106,7 +107,8 @@ public final class GmCommands {
         return switch (cmd) {
             case "help", "commands" ->
                     "Available: .help .dismount .die .revive .appear .additem .tele .companion";
-            case "companion", "companion summon", "companion dismiss", "companion trade" ->
+            case "companion", "companion summon", "companion dismiss", "companion trade",
+                 "companion role" ->
                     world.companions.handleCommand(world, p, parts);
             case "dismount" -> {
                 p.mounted = false;

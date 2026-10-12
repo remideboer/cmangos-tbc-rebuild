@@ -13,8 +13,16 @@ import java.util.List;
 public final class CompanionHealPolicy {
     /** OOC with no hostiles nearby: need at least this missing fraction (else spirit regen). */
     public static final float OOC_NO_HOSTILE_MIN_MISSING_PCT = 0.20f;
-    /** In combat or hostiles nearby: heal smaller deficits. */
-    public static final float COMBAT_MIN_MISSING_PCT = 0.05f;
+    /**
+     * In combat or hostiles nearby: need at least this missing fraction before casting
+     * (chip damage / insignificant tops are skipped).
+     */
+    public static final float COMBAT_MIN_MISSING_PCT = 0.15f;
+    /**
+     * Never cast if missing HP is below this fraction of expected heal (combat + OOC) —
+     * avoids big heals on tiny deficits.
+     */
+    public static final float HEAL_EFFICIENCY_MIN = 0.50f;
     /** At or below this, never heal owner/group — self only. */
     public static final float SELF_CRITICAL_PCT = 0.40f;
     /** Nearby hostiles at or above this count as high threat (mana reserve). */
@@ -76,11 +84,11 @@ public final class CompanionHealPolicy {
         return best;
     }
 
-    static int expectedHeal(SpellEngine.SpellInfo sp) {
+    public static int expectedHeal(SpellEngine.SpellInfo sp) {
         return Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
     }
 
-    static int countNearbyHostiles(Creature body, Player owner, List<Creature> nearby) {
+    public static int countNearbyHostiles(Creature body, Player owner, List<Creature> nearby) {
         if (body == null || nearby == null || nearby.isEmpty()) {
             return 0;
         }
@@ -122,7 +130,11 @@ public final class CompanionHealPolicy {
         }
         float missingPct = (float) missing / (float) max;
         if (reactive) {
-            if (missingPct < COMBAT_MIN_MISSING_PCT) {
+            // Combat: missing ≥ max(15% HP, 50% of expected heal) — chip tops fail.
+            int combatFloor = Math.max(
+                    Math.round(max * COMBAT_MIN_MISSING_PCT),
+                    Math.round(expected * HEAL_EFFICIENCY_MIN));
+            if (missing < combatFloor) {
                 return false;
             }
         } else {
@@ -131,7 +143,7 @@ public final class CompanionHealPolicy {
                 return false;
             }
             // Wasteful: overheal more than half the spell on a quiet OOC cast.
-            if (cost > 0 && missing < expected * 0.5f) {
+            if (cost > 0 && missing < expected * HEAL_EFFICIENCY_MIN) {
                 return false;
             }
         }
