@@ -1981,31 +1981,7 @@ public final class SpellEngine {
      * (same path as CMSG_CANCEL_AURA). {@code send} may be null (domain apply without wire).
      */
     public int dispel(Unit target, int max, BiConsumer<Integer, byte[]> send) {
-        if (target == null) {
-            return 0;
-        }
-        int n = Math.max(1, max);
-        int removed = 0;
-        while (removed < n && !target.auras.isEmpty()) {
-            Unit.Aura a = target.auras.remove(target.auras.size() - 1);
-            int spellId = a.spellId();
-            unapplyAura(target, spellId);
-            sendUnapplyAuraValues(target, spellId, send);
-            int slot = AuraSlots.slotOf(target, spellId);
-            if (slot >= 0) {
-                AuraSlots.clearVisible(target, slot);
-                if (send != null) {
-                    var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(target,
-                            UpdateFields.UNIT_FIELD_AURA + slot,
-                            UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
-                            UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
-                            UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
-                    send.accept(upd.opcode(), upd.payload());
-                }
-            }
-            removed++;
-        }
-        return removed;
+        return SpellDispel.process(this, target, max, missRoll, send);
     }
 
     /**

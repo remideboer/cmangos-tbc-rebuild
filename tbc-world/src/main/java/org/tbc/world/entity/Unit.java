@@ -169,6 +169,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> mechanicDurationMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK — max-negative only. */
     private final java.util.ArrayList<int[]> mechanicDurationModsNotStack = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_DISPEL_RESIST — GetTotalAuraModifier for ProcessDispelList. */
+    private int dispelResistBonus;
     /** SPELL_AURA_MOD_DEBUFF_RESISTANCE — GetTotalAuraModifierByMiscValue(dispel). */
     private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE — [schoolMask, amount] on victim. */
@@ -1028,6 +1030,19 @@ public class Unit extends Entity {
                 return;
             }
         }
+    }
+
+    /** CMaNGOS SPELL_AURA_MOD_DISPEL_RESIST apply/unapply. */
+    public void applyDispelResistMod(int amount, boolean apply) {
+        if (amount == 0) {
+            return;
+        }
+        dispelResistBonus += apply ? amount : -amount;
+    }
+
+    /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_DISPEL_RESIST). */
+    public int dispelResistBonus() {
+        return dispelResistBonus;
     }
 
     /** CMaNGOS GetMaxNegativeAuraModifierByMiscValue(MECHANIC_DURATION_MOD_NOT_STACK). */
