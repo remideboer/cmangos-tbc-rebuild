@@ -464,7 +464,7 @@ public final class SpellEngine {
     private final Map<Integer, SpellInfo> spells = new HashMap<>();
     /** Spell.dbc AuraInterruptFlags by spell id (CMaNGOS RemoveAurasWithInterruptFlags). */
     private final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
-    private final DoubleSupplier missRoll;
+    final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
     private final AuraEngine auras = new AuraEngine();
     /** Effect families moved out of {@link #apply}; effects it does not list stay inline below. */
     private static final EffectTable EFFECTS = EffectTable.standard();

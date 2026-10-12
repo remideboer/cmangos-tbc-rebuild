@@ -46,6 +46,10 @@ final class PeriodicAuraTicks {
             tickPeriodicTriggerSpellWithValue(eng, caster, target, sp);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_DUMMY) {
+            tickPeriodicDummy(eng, caster, target, sp);
+            return true;
+        }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE) {
             tickPeriodicEnergize(caster, target, sp, send);
             return true;
@@ -199,6 +203,28 @@ final class PeriodicAuraTicks {
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         eng.triggerSpellWithValue(caster, target, triggerId, amount);
+    }
+
+    /**
+     * SPELL_AURA_PERIODIC_DUMMY — CMaNGOS Aura::PeriodicDummyTick.
+     * Haunting Spirits 7057: roll_chance_i(33) CastSpell(target, amount).
+     */
+    static void tickPeriodicDummy(SpellEngine eng, Unit caster, Unit target,
+                                  SpellEngine.SpellInfo sp) {
+        if (sp.id() == 7057) {
+            if (eng.missRoll.getAsDouble() * 100 >= 33) {
+                return;
+            }
+            int triggerId = (sp.minDmg() + sp.maxDmg()) / 2;
+            if (triggerId <= 0) {
+                return;
+            }
+            SpellEngine.SpellInfo nested = eng.info(triggerId);
+            if (nested == null) {
+                return;
+            }
+            eng.apply(caster != null ? caster : target, target, nested);
+        }
     }
 
     /**
