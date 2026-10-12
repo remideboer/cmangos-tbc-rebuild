@@ -365,6 +365,8 @@ public final class AuraEngine {
     /** HandleModManaRegen → UpdateManaRegen: GetStat(misc) * amount / 500. */
     public static final int SPELL_AURA_MOD_MANA_REGEN_FROM_STAT = 219;
     /** HandleAuraDetaunt → caster TauntUpdate STATE_DETAUNTED. */
+    /** HandleUnused — MOD_RATING_FROM_STAT unused in TBC. */
+    public static final int SPELL_AURA_UNUSED_220 = 220;
     public static final int SPELL_AURA_DETAUNT = 221;
     /** HandleUnused — no modifiers. */
     public static final int SPELL_AURA_UNUSED_222 = 222;
@@ -506,7 +508,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
             SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, SPELL_AURA_ARENA_PREPARATION,
             SPELL_AURA_HASTE_SPELLS, SPELL_AURA_HASTE_RANGED,
-            SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_DETAUNT, SPELL_AURA_UNUSED_222,
+            SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, SPELL_AURA_UNUSED_220, SPELL_AURA_DETAUNT,
+            SPELL_AURA_UNUSED_222,
             SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, SPELL_AURA_MOD_SCALE_2,

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-320 — SPELL_AURA_DETAUNT (221).
  * CMaNGOS HandleAuraDetaunt → caster TauntUpdate: HasAuraTypeWithCaster → STATE_DETAUNTED
- * (below STATE_NONE). Catalog 220 MOD_RATING_FROM_STAT unused (HandleUnused).
+ * (below STATE_NONE). Catalog 220: TP-SL26-358 / AuraEngineUnused220Test.
  */
 class AuraEngineDetauntTest {
     private static final SpellEngine.SpellInfo DETAUNT = new SpellEngine.SpellInfo(
