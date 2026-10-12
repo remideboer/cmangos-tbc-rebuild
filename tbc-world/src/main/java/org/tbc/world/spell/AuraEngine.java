@@ -20,6 +20,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_POSSESS = 2;
     /** HandleModCharm — TakeCharmOf / Uncharm (Enslave Demon). */
     public static final int SPELL_AURA_MOD_CHARM = 6;
+    /** HandleModPossessPet — TakePossessOf when target IsPet (Eyes of the Beast). */
+    public static final int SPELL_AURA_MOD_POSSESS_PET = 128;
     public static final int SPELL_AURA_PERIODIC_HEAL = 8;
     /** First Aid / percent max-HP HoT — PeriodicTick: maxHealth * amount / 100. */
     public static final int SPELL_AURA_OBS_MOD_HEALTH = 20;
@@ -387,6 +389,7 @@ public final class AuraEngine {
 
     private static final Set<Integer> KNOWN_AURAS = Set.of(
             SPELL_AURA_BIND_SIGHT, SPELL_AURA_MOD_POSSESS, SPELL_AURA_MOD_CHARM,
+            SPELL_AURA_MOD_POSSESS_PET,
             SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
             SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
             SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE, SPELL_AURA_PERIODIC_DUMMY,
@@ -539,6 +542,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CHARM) {
             modCharm(caster, target, true);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_POSSESS_PET) {
+            modPossessPet(caster, target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_THREAT) {
             modThreat(target, sp, true);
@@ -1145,6 +1151,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CHARM) {
             modCharm(caster, target, false);
+        }
+        if (sp.aura() == SPELL_AURA_MOD_POSSESS_PET) {
+            modPossessPet(caster, target, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_THREAT) {
             modThreat(target, sp, false);
@@ -3261,6 +3270,26 @@ public final class AuraEngine {
                 return;
             }
             player.takeCharmOf(target);
+            return;
+        }
+        player.uncharm(target);
+    }
+
+    /**
+     * Aura 128 — CMaNGOS HandleModPossessPet → TakePossessOf only when target IsPet.
+     */
+    private static void modPossessPet(Unit caster, Unit target, boolean apply) {
+        if (!target.alive()) {
+            return;
+        }
+        if (!(caster instanceof Player player)) {
+            return;
+        }
+        if (!(target instanceof Creature creature) || !creature.pet) {
+            return;
+        }
+        if (apply) {
+            player.takePossessOf(target);
             return;
         }
         player.uncharm(target);

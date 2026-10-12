@@ -1797,7 +1797,12 @@ public final class Player extends Unit {
         charmGuid = possessed.guid;
         setCameraViewGuid(possessed.guid);
         updateClientControl(possessed, true);
-        possessSpellInitialize(possessed);
+        // CMaNGOS: PossessSpellInitialize only when not possessing own pet.
+        boolean ownPet = possessed instanceof Creature c && c.pet
+                && pet != null && pet.guid == possessed.guid;
+        if (!ownPet) {
+            possessSpellInitialize(possessed);
+        }
         return true;
     }
 
