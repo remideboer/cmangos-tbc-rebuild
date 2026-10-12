@@ -49,6 +49,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE = 231;
     /** HandleNoImmediateEffect — CalculateAuraDuration stacking % by mechanic. */
     public static final int SPELL_AURA_MECHANIC_DURATION_MOD = 232;
+    /** HandleNULL — creature-model misc comment; apply body empty. */
+    public static final int SPELL_AURA_NULL_233 = 233;
     /** HandleNoImmediateEffect — CalculateAuraDuration max-negative not-stack. */
     public static final int SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK = 234;
     /** HandleAuraModDispelResist — ProcessDispelList miss_chance on buff caster. */
@@ -430,6 +432,7 @@ public final class AuraEngine {
             SPELL_AURA_EFFECT_IMMUNITY, SPELL_AURA_STATE_IMMUNITY, SPELL_AURA_SCHOOL_IMMUNITY,
             SPELL_AURA_DAMAGE_IMMUNITY, SPELL_AURA_DISPEL_IMMUNITY, SPELL_AURA_PROC_TRIGGER_SPELL,
             SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_MECHANIC_DURATION_MOD,
+            SPELL_AURA_NULL_233,
             SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK, SPELL_AURA_MOD_DISPEL_RESIST,
             SPELL_AURA_PROC_TRIGGER_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_TRANSFORM,
             SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, SPELL_AURA_PERIODIC_MANA_LEECH,
