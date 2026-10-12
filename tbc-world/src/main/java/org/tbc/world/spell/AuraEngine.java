@@ -29,6 +29,8 @@ public final class AuraEngine {
     public static final int SPELL_AURA_OBS_MOD_MANA = 21;
     /** Periodic cast of EffectTriggerSpell — PeriodicTick → TriggerSpell. */
     public static final int SPELL_AURA_PERIODIC_TRIGGER_SPELL = 23;
+    /** HandleUnused — no modifiers. */
+    public static final int SPELL_AURA_UNUSED_224 = 224;
     /** Cold Stare — apply HandleNULL; proc HandleRaidProcFromChargeAuraProc. */
     public static final int SPELL_AURA_RAID_PROC_FROM_CHARGE = 223;
     /** HandlePrayerOfMending — proc HandleRaidProcFromChargeWithValueAuraProc. */
@@ -404,7 +406,8 @@ public final class AuraEngine {
             SPELL_AURA_MOD_POSSESS_PET,
             SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
             SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_PERIODIC_TRIGGER_SPELL,
-            SPELL_AURA_RAID_PROC_FROM_CHARGE, SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE,
+            SPELL_AURA_RAID_PROC_FROM_CHARGE, SPELL_AURA_UNUSED_224,
+            SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE,
             SPELL_AURA_PERIODIC_DUMMY,
             SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE, SPELL_AURA_DETECT_STEALTH,
             SPELL_AURA_PERIODIC_ENERGIZE,
