@@ -1,0 +1,140 @@
+package org.tbc.world.world;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.common.Conf;
+import org.tbc.common.DbPool;
+import org.tbc.world.ai.FactorySelector;
+import org.tbc.world.ai.PathFinder;
+import org.tbc.world.combat.Factions;
+import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.gm.GmCommands;
+import org.tbc.world.map.AreaTable;
+import org.tbc.world.map.GraveyardManager;
+import org.tbc.world.map.SurfaceQuery;
+import org.tbc.world.map.Terrain;
+import org.tbc.world.mmap.MMapManager;
+import org.tbc.world.script.ScriptRegistry;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellTemplateLoader;
+import org.tbc.world.vmap.VMapManager;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/**
+ * Catalog load and starter spawn placement for {@link World} construction.
+ * Keeps {@link World} as the composition root while isolating boot-time policy.
+ */
+public final class WorldBootstrap {
+    private static final Logger log = LoggerFactory.getLogger(WorldBootstrap.class);
+
+    private WorldBootstrap() {}
+
+    /** Immutable boot outputs assigned onto {@link World} finals. */
+    public record Assets(
+            Terrain terrain,
+            SurfaceQuery surfaces,
+            PathFinder pathFinder,
+            AreaTable areas,
+            GraveyardManager graveyards,
+            Factions factions,
+            GmCommands gm,
+            WorldConfig config) {}
+
+    /**
+     * Load DataDir terrain/vmaps, ObjectMgr catalogs, spell templates, factions, graveyards, GM overlay config.
+     * Ordering matches the former {@link World} constructor body.
+     */
+    public static Assets loadCatalogs(Conf conf, DbPool worldDb, ObjectMgr objectMgr, ScriptRegistry scripts,
+                                      SpellEngine spells) {
+        Path dataDir = conf == null ? null : Path.of(conf.get("DataDir", "."));
+        Terrain terrain = Terrain.fromDataDir(dataDir);
+        SurfaceQuery surfaces = SurfaceQuery.combine(terrain.asHeight(), VMapManager.fromDataDir(dataDir));
+        PathFinder pathFinder = buildPathFinder(conf, dataDir);
+        AreaTable areas = AreaTable.seeded();
+        areas.loadFromDataDir(dataDir);
+        GraveyardManager graveyards = GraveyardManager.seeded();
+        objectMgr.load(worldDb, scripts, dataDir);
+        SpellTemplateLoader.load(worldDb, dataDir, spells);
+        Factions factions = Factions.seeded();
+        factions.loadFromDataDir(dataDir);
+        objectMgr.factions = factions;
+        spells.auras().setFactions(factions);
+        graveyards.load(worldDb);
+        GmCommands gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
+        WorldConfig config = conf == null ? WorldConfig.inMemory() : WorldConfig.fromConf(conf);
+        return new Assets(terrain, surfaces, pathFinder, areas, graveyards, factions, gm, config);
+    }
+
+    public static void loadCommandOverlay(DbPool worldDb, GmCommands gm) {
+        if (worldDb == null) {
+            return;
+        }
+        try (Connection c = worldDb.get()) {
+            PreparedStatement ps = c.prepareStatement("SELECT name, security FROM command");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                gm.overlay(rs.getString(1), rs.getInt(2));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Places every loaded creature and gameobject row for this map onto instance 0 (+ Gruul fallback). */
+    public static void seedStarterMobs(World world) {
+        if (world.objectMgr.creatureSpawns().isEmpty()) {
+            world.map(0, 0).add(world.objectMgr.spawnCreature(6, 0, -8900f, -120f, 80f, 0f, world.scripts));
+        }
+        Set<Integer> mapIds = new LinkedHashSet<>();
+        for (ObjectMgr.Spawn s : world.objectMgr.creatureSpawns()) {
+            if (World.placesSpawnOnBoot(world.worldDb != null, s.map())) {
+                mapIds.add(s.map());
+            }
+        }
+        for (ObjectMgr.Spawn s : world.objectMgr.gameObjectSpawns()) {
+            if (World.placesSpawnOnBoot(world.worldDb != null, s.map())) {
+                mapIds.add(s.map());
+            }
+        }
+        for (int mapId : mapIds) {
+            world.ensureMapSpawns(mapId, 0);
+        }
+        if (!world.objectMgr.creatureSpawns().isEmpty()) {
+            log.info("instantiated {} creature spawns", world.objectMgr.creatureSpawns().size());
+        }
+        if (!world.objectMgr.gameObjectSpawns().isEmpty()) {
+            log.info("instantiated {} gameobject spawns", world.objectMgr.gameObjectSpawns().size());
+        }
+        boolean haveGruul = false;
+        for (ObjectMgr.Spawn s : world.objectMgr.creatureSpawns()) {
+            if (s.entry() == 19044) {
+                haveGruul = true;
+                break;
+            }
+        }
+        if (!haveGruul) {
+            Creature gruul = world.objectMgr.spawnCreature(19044, 565, 0, 0, 0, 0, world.scripts);
+            gruul.scriptName = "boss_gruul";
+            FactorySelector.selectAI(gruul, world.scripts);
+            world.map(565, 0).add(gruul);
+        }
+    }
+
+    private static PathFinder buildPathFinder(Conf conf, Path dataDir) {
+        if (conf == null) {
+            return PathFinder.straightLine();
+        }
+        boolean mmapsPresent = dataDir != null && Files.isDirectory(dataDir.resolve("mmaps"));
+        boolean enabled = conf.getBool("mmap.enabled", mmapsPresent);
+        MMapManager mmap = MMapManager.fromDataDir(dataDir, enabled);
+        boolean require = enabled && mmap.nativeReady();
+        return new PathFinder(mmap, require);
+    }
+}

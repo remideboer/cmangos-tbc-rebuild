@@ -10,10 +10,6 @@ import org.tbc.common.Srp6;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
-import org.tbc.world.ai.FactorySelector;
-import org.tbc.world.ai.MotionMaster;
-import org.tbc.world.ai.PathFinder;
-import org.tbc.world.ai.ScriptedCreatureAI;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Factions;
 import org.tbc.world.combat.MeleeTable;
@@ -33,8 +29,6 @@ import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.Terrain;
-import org.tbc.world.mmap.MMapManager;
-import org.tbc.world.vmap.VMapManager;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -53,12 +47,9 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellWiring;
-import org.tbc.world.spell.SpellTemplateLoader;
 import org.tbc.world.events.GameEventMgr;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -140,24 +131,17 @@ public final class World implements Runnable {
         this.characters = new CharacterStore(charsDb);
         this.characters.clearOnline();
         this.ticker = buildTicker();
-        Path dataDir = conf == null ? null : Path.of(conf.get("DataDir", "."));
-        this.terrain = Terrain.fromDataDir(dataDir);
-        this.surfaces = SurfaceQuery.combine(terrain.asHeight(), VMapManager.fromDataDir(dataDir));
-        this.pathFinder = buildPathFinder(conf, dataDir);
-        this.areas = AreaTable.seeded();
-        this.areas.loadFromDataDir(dataDir);
-        this.graveyards = GraveyardManager.seeded();
-        this.objectMgr.load(worldDb, scripts, dataDir);
-        SpellTemplateLoader.load(worldDb, dataDir, spells);
-        this.factions = Factions.seeded();
-        this.factions.loadFromDataDir(dataDir);
-        this.objectMgr.factions = this.factions;
-        this.spells.auras().setFactions(this.factions);
-        this.graveyards.load(worldDb);
-        this.gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
-        this.config = conf == null ? WorldConfig.inMemory() : WorldConfig.fromConf(conf);
-        loadCommandOverlay();
-        seedStarterMobs();
+        WorldBootstrap.Assets boot = WorldBootstrap.loadCatalogs(conf, worldDb, objectMgr, scripts, spells);
+        this.terrain = boot.terrain();
+        this.surfaces = boot.surfaces();
+        this.pathFinder = boot.pathFinder();
+        this.areas = boot.areas();
+        this.graveyards = boot.graveyards();
+        this.factions = boot.factions();
+        this.gm = boot.gm();
+        this.config = boot.config();
+        WorldBootstrap.loadCommandOverlay(worldDb, gm);
+        WorldBootstrap.seedStarterMobs(this);
         setRealmOffline(false);
     }
 
@@ -165,74 +149,9 @@ public final class World implements Runnable {
         return new World(null, null, null, null);
     }
 
-    private static PathFinder buildPathFinder(Conf conf, Path dataDir) {
-        if (conf == null) {
-            return PathFinder.straightLine();
-        }
-        boolean mmapsPresent = dataDir != null && Files.isDirectory(dataDir.resolve("mmaps"));
-        boolean enabled = conf.getBool("mmap.enabled", mmapsPresent);
-        MMapManager mmap = MMapManager.fromDataDir(dataDir, enabled);
-        boolean require = enabled && mmap.nativeReady();
-        return new PathFinder(mmap, require);
-    }
-
-    private void loadCommandOverlay() {
-        if (worldDb == null) {
-            return;
-        }
-        try (Connection c = worldDb.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT name, security FROM command");
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                gm.overlay(rs.getString(1), rs.getInt(2));
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
     /** Every loaded map is placed. Grid unload stays later. */
     public static boolean placesSpawnOnBoot(boolean databaseConnected, int mapId) {
         return mapId >= 0 || databaseConnected;
-    }
-
-    /** Places every loaded creature and gameobject row for this map onto instance 0. */
-    private void seedStarterMobs() {
-        if (objectMgr.creatureSpawns().isEmpty()) {
-            map(0, 0).add(objectMgr.spawnCreature(6, 0, -8900f, -120f, 80f, 0f, scripts));
-        }
-        java.util.Set<Integer> mapIds = new java.util.LinkedHashSet<>();
-        for (ObjectMgr.Spawn s : objectMgr.creatureSpawns()) {
-            if (placesSpawnOnBoot(worldDb != null, s.map())) {
-                mapIds.add(s.map());
-            }
-        }
-        for (ObjectMgr.Spawn s : objectMgr.gameObjectSpawns()) {
-            if (placesSpawnOnBoot(worldDb != null, s.map())) {
-                mapIds.add(s.map());
-            }
-        }
-        for (int mapId : mapIds) {
-            ensureMapSpawns(mapId, 0);
-        }
-        if (!objectMgr.creatureSpawns().isEmpty()) {
-            log.info("instantiated {} creature spawns", objectMgr.creatureSpawns().size());
-        }
-        if (!objectMgr.gameObjectSpawns().isEmpty()) {
-            log.info("instantiated {} gameobject spawns", objectMgr.gameObjectSpawns().size());
-        }
-        boolean haveGruul = false;
-        for (ObjectMgr.Spawn s : objectMgr.creatureSpawns()) {
-            if (s.entry() == 19044) {
-                haveGruul = true;
-                break;
-            }
-        }
-        if (!haveGruul) {
-            Creature gruul = objectMgr.spawnCreature(19044, 565, 0, 0, 0, 0, scripts);
-            gruul.scriptName = "boss_gruul";
-            FactorySelector.selectAI(gruul, scripts);
-            map(565, 0).add(gruul);
-        }
     }
 
     public long nowMs() {
