@@ -36,6 +36,22 @@ class PlayerEquippedVisualsTest {
     }
 
     @Test
+    void setVisibleItemSlotWhenEquipShouldClearStaleEnchantColumns() {
+        Player p = new Player();
+        p.guid = 1;
+        int base = UpdateFields.PLAYER_VISIBLE_ITEM_1_0
+                + Player.EQUIPMENT_SLOT_OFFHAND * Player.MAX_VISIBLE_ITEM_OFFSET;
+        p.setInt(base + 1, 999);
+        p.setInt(base + 11, 888);
+        Item shield = new Item(8, 2362);
+        shield.slot = Player.EQUIPMENT_SLOT_OFFHAND;
+        p.setVisibleItemSlot(Player.EQUIPMENT_SLOT_OFFHAND, shield);
+        assertEquals(2362, p.getInt(base));
+        assertEquals(0, p.getInt(base + 1));
+        assertEquals(0, p.getInt(base + 11));
+    }
+
+    @Test
     void refreshSheathWhenNoMainhandShouldClearSheathByte() {
         Player p = new Player();
         p.guid = 1;

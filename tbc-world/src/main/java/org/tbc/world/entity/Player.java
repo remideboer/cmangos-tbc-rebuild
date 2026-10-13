@@ -1675,6 +1675,9 @@ public final class Player extends Unit {
     }
 
     public void applyEquippedVisuals() {
+        for (int slot = 0; slot < EQUIPMENT_SLOT_END; slot++) {
+            setVisibleItemSlot(slot, null);
+        }
         for (Item it : items.values()) {
             if (it.bag != 0 || it.slot < 0) {
                 continue;
@@ -1690,14 +1693,29 @@ public final class Player extends Unit {
 
     /**
      * CMaNGOS Player::SetVisibleItemSlot — paper-doll / 3D model entry for an equipment slot.
+     * Clears creator, enchantment columns, and properties (stale values corrupt client gear draw).
      * Pass {@code null} to clear (unequip).
      */
     public void setVisibleItemSlot(int slot, Item item) {
         if (slot < 0 || slot >= EQUIPMENT_SLOT_END) {
             return;
         }
+        int creator = UpdateFields.PLAYER_VISIBLE_ITEM_1_CREATOR + slot * MAX_VISIBLE_ITEM_OFFSET;
+        setGuid(creator, 0);
         int base = UpdateFields.PLAYER_VISIBLE_ITEM_1_0 + slot * MAX_VISIBLE_ITEM_OFFSET;
-        setInt(base, item != null ? item.entry : 0);
+        // VisibleBase+0 = entry; +1..+11 = inspected enchantments (CMaNGOS zeros all).
+        for (int i = 0; i < 12; i++) {
+            setInt(base + i, 0);
+        }
+        if (item != null) {
+            setInt(base, item.entry);
+            if (item.enchant != 0) {
+                setInt(base + 1, item.enchant);
+            }
+        }
+        int props = UpdateFields.PLAYER_VISIBLE_ITEM_1_PROPERTIES + slot * MAX_VISIBLE_ITEM_OFFSET;
+        setInt(props, 0);
+        setInt(props + 1, 0);
     }
 
     /**

@@ -125,6 +125,8 @@ public final class PlayerPersist {
         d.ownerGuid = src.ownerGuid;
         d.displayId = src.displayId;
         d.inventoryType = src.inventoryType;
+        d.itemClass = src.itemClass;
+        d.subClass = src.subClass;
         d.enchant = src.enchant;
         d.quality = src.quality;
         d.soulbound = src.soulbound;

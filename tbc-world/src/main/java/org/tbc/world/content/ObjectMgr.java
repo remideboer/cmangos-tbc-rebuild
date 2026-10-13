@@ -1130,7 +1130,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
             if (t == null) {
                 continue;
             }
-            it.displayId = t.displayId;
+            it.displayId = t.displayId > 0 && t.displayId != it.entry ? t.displayId : 0;
             it.quality = t.quality;
             applyWeaponProto(it, t);
             if (it.durability <= 0) {
@@ -1505,7 +1505,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
                 continue;
             }
             ItemTemplate item = items.get(itemId);
-            if (item == null) {
+            if (item == null || item.displayId <= 0 || item.displayId == itemId) {
                 continue;
             }
             c.setVirtualItem(i, item.displayId, item.itemClass, item.subClass, item.unk, item.material,

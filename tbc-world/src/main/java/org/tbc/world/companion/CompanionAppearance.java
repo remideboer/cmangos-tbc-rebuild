@@ -63,20 +63,23 @@ public final class CompanionAppearance {
         applyVirtualSlot(body, 2, snap.itemAt(0, Player.EQUIPMENT_SLOT_RANGED), mgr);
     }
 
+    /**
+     * CMaNGOS {@code Creature::SetVirtualItem(slot, item_id)} — always resolve from
+     * {@code item_template}. Preferring {@link Item#displayId} breaks when that field holds the
+     * item entry (ItemDisplayInfo 2362 has empty .mdx → untextured cube on 8606).
+     */
     private static void applyVirtualSlot(Creature body, int virtSlot, Item it, ItemCatalog mgr) {
-        if (it == null) {
+        if (it == null || it.entry <= 0) {
             body.clearVirtualItem(virtSlot);
             return;
         }
         ObjectMgr.ItemTemplate t = mgr != null ? mgr.item(it.entry) : null;
-        int display = it.displayId > 0 ? it.displayId : (t != null ? t.displayId : 0);
-        int itemClass = it.itemClass != 0 ? it.itemClass : (t != null ? t.itemClass : 0);
-        int subClass = it.subClass != 0 ? it.subClass : (t != null ? t.subClass : 0);
-        int material = t != null ? t.material : 0;
-        int invType = it.inventoryType != 0 ? it.inventoryType : (t != null ? t.inventoryType : 0);
-        int sheath = t != null ? t.sheath : 0;
-        int unk = t != null ? t.unk : 0;
-        body.setVirtualItem(virtSlot, display, itemClass, subClass, unk, material, invType, sheath);
+        if (t == null || t.displayId <= 0 || t.displayId == it.entry) {
+            body.clearVirtualItem(virtSlot);
+            return;
+        }
+        body.setVirtualItem(virtSlot, t.displayId, t.itemClass, t.subClass, t.unk, t.material,
+                t.inventoryType, t.sheath);
     }
 
     static void copyMeleeStats(Creature body, Player snap) {
@@ -115,17 +118,18 @@ public final class CompanionAppearance {
 
     public static int displayInSlot(Player snap, int slot, ItemCatalog mgr) {
         Item it = snap.itemAt(0, slot);
-        if (it == null) {
+        if (it == null || it.entry <= 0) {
             return 0;
-        }
-        if (it.displayId > 0) {
-            return it.displayId;
         }
         if (mgr != null) {
             ObjectMgr.ItemTemplate t = mgr.item(it.entry);
-            if (t != null) {
+            if (t != null && t.displayId > 0 && t.displayId != it.entry) {
                 return t.displayId;
             }
+        }
+        // Fallback only when template missing; never send entry-as-display (empty ItemDisplayInfo).
+        if (it.displayId > 0 && it.displayId != it.entry) {
+            return it.displayId;
         }
         return 0;
     }
