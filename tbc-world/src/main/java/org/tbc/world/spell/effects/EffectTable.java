@@ -19,6 +19,7 @@ public final class EffectTable {
         PlayerEffects.register(t);
         UnitEffects.register(t);
         TriggerEffects.register(t);
+        CombatEffects.register(t);
         return t;
     }
 

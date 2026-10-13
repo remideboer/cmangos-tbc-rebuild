@@ -1662,30 +1662,6 @@ public final class SpellEngine {
             dispel(target, Math.max(0, (sp.minDmg + sp.maxDmg) / 2), effectSend);
             return 0;
         }
-        if (sp.effect == EFFECT_SCHOOL_DAMAGE && missRoll.getAsDouble() < magicMissChance(caster)) {
-            return 0;
-        }
-        if (sp.effect == EFFECT_SCHOOL_DAMAGE || sp.effect == EFFECT_WEAPON_DAMAGE
-                || sp.effect == EFFECT_WEAPON_DAMAGE_NOSCHOOL) {
-            Unit victim = SpellMagnets.selectVictim(sp, target);
-            int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
-            if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
-                dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
-            }
-            return SchoolAbsorbs.deal(victim, sp.school, dmg, a -> lastAbsorb = a);
-        }
-        if (sp.effect == EFFECT_HEAL) {
-            int heal = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
-            if (caster instanceof Player player
-                    && missRoll.getAsDouble() < player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1) / 100.0) {
-                heal += heal / 2;
-            }
-            if (caster instanceof Player cp) {
-                heal = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, heal, sp, wiring.objectMgr());
-            }
-            target.setHealth(target.health() + heal);
-            return 0;
-        }
         if (sp.effect == EFFECT_APPLY_AURA) {
             if (sp.id == SEAL_OF_RIGHTEOUSNESS) {
                 dropSeal(target);
@@ -1729,6 +1705,30 @@ public final class SpellEngine {
         return 0;
     }
 
+    /** Effects 2/17/58 school/weapon damage; Effect 10 heal — CombatEffects. */
+    public int applySchoolOrWeaponDamage(Unit caster, Unit target, SpellInfo sp) {
+        if (sp.effect == EFFECT_SCHOOL_DAMAGE && missRoll.getAsDouble() < magicMissChance(caster)) {
+            return 0;
+        }
+        Unit victim = SpellMagnets.selectVictim(sp, target);
+        int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
+        if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
+            dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
+        }
+        return SchoolAbsorbs.deal(victim, sp.school, dmg, a -> lastAbsorb = a);
+    }
+    public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
+        int heal = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
+        if (caster instanceof Player player
+                && missRoll.getAsDouble() < player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1) / 100.0) {
+            heal += heal / 2;
+        }
+        if (caster instanceof Player cp) {
+            heal = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, heal, sp, wiring.objectMgr());
+        }
+        target.setHealth(target.health() + heal);
+        return 0;
+    }
     /** Effect 1 — SPELL_EFFECT_INSTAKILL. CMaNGOS EffectInstaKill: skip if dead, DealDamage INSTAKILL. */
     public void instakill(Unit target) {
         if (target == null || !target.alive()) {

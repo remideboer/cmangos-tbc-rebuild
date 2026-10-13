@@ -116,10 +116,16 @@ class EffectTableTest {
     }
 
     @Test
-    void standardWhenBuiltShouldLeaveDamageAndAuraInSpellEngine() {
-        Set<Integer> effects = EffectTable.standard().effects();
+    void standardWhenBuiltShouldRegisterCombatDamageAndHeal() {
+        Set<Integer> combat = Set.of(
+                SpellEngine.EFFECT_SCHOOL_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE,
+                SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, SpellEngine.EFFECT_HEAL);
+        assertTrue(EffectTable.standard().effects().containsAll(combat));
+    }
 
-        assertTrue(!effects.contains(SpellEngine.EFFECT_SCHOOL_DAMAGE));
+    @Test
+    void standardWhenBuiltShouldLeaveAuraInSpellEngine() {
+        Set<Integer> effects = EffectTable.standard().effects();
         assertTrue(!effects.contains(SpellEngine.EFFECT_APPLY_AURA));
         assertEquals(effects, EffectTable.standard().effects(), "deterministic registration");
     }
