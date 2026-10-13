@@ -3,6 +3,7 @@
 Package boundaries and dependency direction for the Java 8606 rebuild. Enforced by
 `tbc-world/src/test/java/org/tbc/world/ArchitectureRulesTest.java` (hard rules + ratchets) and the
 JaCoCo branch gate in `tbc-world/pom.xml`. Refactoring history: `maintainability-refactoring-plan.md`.
+Active remaining cycles: `docs/features/refactor/refactoring-plan.md`.
 
 ## Modules (Maven reactor)
 

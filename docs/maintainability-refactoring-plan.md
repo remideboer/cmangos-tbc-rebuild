@@ -1,7 +1,11 @@
 # Maintainability refactoring plan (tbc-world)
 
-Agent-executable plan to turn `tbc-world` into a modular codebase without changing a single wire
-byte. Spec stays the gate, CMaNGOS the control flow, the existing Slice/Gherkin suites the oracle.
+**Status:** Historical. Phases 0–4 and 5.1–5.3 are **done**. Remaining work lives in
+[docs/features/refactor/refactoring-plan.md](features/refactor/refactoring-plan.md). Phase 5.4
+(Player split) stays deferred.
+
+Agent-executable plan that turned `tbc-world` into a modular codebase without changing a single
+wire byte. Spec stays the gate, CMaNGOS the control flow, the existing Slice/Gherkin suites the oracle.
 
 ## 1. Analysis
 
@@ -85,13 +89,15 @@ Hard rules at baseline: no `org.tbc.bdd` import in main (0); `io.netty` only in 
 
 ## 5. Phases and cycles
 
-### Phase 0 — Baseline gate (1 cycle, `refac/arch-baseline`)
+Status legend: **done** | deferred.
+
+### Phase 0 — Baseline gate (1 cycle, `refac/arch-baseline`) — **done**
 
 - `ArchitectureRulesTest` with the hard rules and ratchets above.
 - This document.
 - Exit: full reactor green; squash to `main`.
 
-### Phase 1 — One dispatcher: `OpcodeTable` (4 cycles)
+### Phase 1 — One dispatcher: `OpcodeTable` (4 cycles) — **done**
 
 | Cycle | Branch | Files | Oracle | Exit |
 |---|---|---|---|---|
@@ -100,7 +106,7 @@ Hard rules at baseline: no `org.tbc.bdd` import in main (0); `io.netty` only in 
 | 1.3 | `refac/opcode-table-<family>` (one branch per family) | Social 30, Guild 35, Channel 17, Pet 13, Death 11, Petition 11, Group 9, Lfg 9, ArenaTeam 9, Auction 8 | the family's Slice/Gherkin tests | only session-owned opcodes remain in `WorldSession` (auth, char, login, logout, move, ping) |
 | 1.4 | `refac/session-gate` | `session/SessionGate.java`: ordered pre-switch routing with status semantics (`STATUS_NEVER` → AUTH_SESSION/PING only; `STATUS_AUTHED` → char opcodes; recently-logged-out → `CMSG_UPDATE_ACCOUNT_DATA` only) | `SessionGateTest` per status; `Slice04LogoutTest`, `TP-INV-*` | `WorldSession.handle` ≤ 40 lines |
 
-### Phase 2 — Session state and large session methods (4 cycles)
+### Phase 2 — Session state and large session methods (4 cycles) — **done**
 
 | Cycle | Branch | Move | Oracle |
 |---|---|---|---|
@@ -109,7 +115,7 @@ Hard rules at baseline: no `org.tbc.bdd` import in main (0); `io.netty` only in 
 | 2.3 | `refac/character-handler` | char enum/create/delete/rename/declined-names/login → `session/CharacterHandler` (`LoginBurst` stays) | `Slice03RenameTest`, `EarlySliceP0Test` |
 | 2.4 | `refac/session-feature-state` | `bgQueue`, `worldStates2476/2478` → `pvp/BgQueueState`; `pendingInviteFrom`, `lastTicket` → `session/SocialState`; one accessor each | `Slice16P0Test`, `Slice09GroupTest` |
 
-### Phase 3 — Unload the `World` composition root (4 cycles)
+### Phase 3 — Unload the `World` composition root (4 cycles) — **done**
 
 | Cycle | Branch | Move | Oracle / gate |
 |---|---|---|---|
@@ -118,7 +124,7 @@ Hard rules at baseline: no `org.tbc.bdd` import in main (0); `io.netty` only in 
 | 3.3 | `refac/spellengine-injection` | `objectMgr`, `skillLineAbilities`, `visibilityUpdater`, `craftSkillRoll`, `gatherSkillRoll` private, via constructor / `alwaysHit(...)` | gated: every new branch covered by `tbc-world` JUnit |
 | 3.4 | `refac/world-config` | `world/WorldConfig` record (`motd`, `realmId`, `instantLogout`, `maxOverspeedPings`, `saveIntervalMs`, `inboundOpcodeTrace`, say/yell range) with `fromConf(Conf)` and `inMemory()` | `World.inMemory()` unchanged for tests |
 
-### Phase 4 — Split `ObjectMgr` (3 cycles)
+### Phase 4 — Split `ObjectMgr` (3 cycles) — **done**
 
 | Cycle | Branch | Move |
 |---|---|---|
@@ -128,18 +134,17 @@ Hard rules at baseline: no `org.tbc.bdd` import in main (0); `io.netty` only in 
 
 ### Phase 5 — Domain engines (4 cycles, JaCoCo-aware)
 
-| Cycle | Branch | Move | JaCoCo |
-|---|---|---|---|
-| 5.1 | `refac/spell-effects` | effect dispatch → `spell/effects/<Family>Effects.java` via `Map<Integer, EffectHandler>` | add new classes to includes; do not name them `SpellEngine*` unless gating is intended |
-| 5.2 | `refac/content-split` | `content/QuestGiver`, `Gossip`, `Vendor`, `Banker`; `Content` becomes a facade | `Content*` prefix already gates; add others explicitly |
-| 5.3 | `refac/characterstore-split` | `persist/InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` beside `PlayerPersist`; `CharacterStore.save/load` stays the only public surface | `PlayerPersist*` gated |
-| 5.4 | `refac/player-split` (optional, last) | `PlayerQuestLog`, `PlayerStats` only if tests and ratchets allow | — |
+| Cycle | Status | Branch | Move | JaCoCo |
+|---|---|---|---|---|
+| 5.1 | **done** | `refac/spell-effects` | effect dispatch → `spell/effects/<Family>Effects.java` via `Map<Integer, EffectHandler>` | effects included |
+| 5.2 | **done** | `refac/content-split` | `content/QuestGiver`, `Gossip`, `Vendor`, `Banker`; `Content` facade | Content* + others |
+| 5.3 | **done** | `refac/characterstore-split` | `persist/InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` | `PlayerPersist*` gated |
+| 5.4 | **deferred** | `refac/player-split` | `PlayerQuestLog`, `PlayerStats` — see architecture.md | — |
 
-### Phase 6 — Cleanup and documentation (1–2 cycles)
+Remaining spell/World/session/ObjectMgr/CharacterStore work:
+[docs/features/refactor/refactoring-plan.md](features/refactor/refactoring-plan.md).
 
-- Remove `World` compatibility delegations once callers are gone.
-- `tbc-server/docs/architecture.md`: package boundaries and dependency direction.
-- Freeze `ArchitectureRulesTest` ratchets at final values; one line in `AGENTS.md`.
+### Phase 6 — Cleanup and documentation (1–2 cycles) — **done** (architecture.md + frozen ratchets; further ratchet lowers continue with active backlog)
 
 ## 6. Decision rules
 
