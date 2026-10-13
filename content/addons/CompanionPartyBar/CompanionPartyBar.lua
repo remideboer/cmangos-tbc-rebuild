@@ -125,6 +125,7 @@ end
 
 local ROLE_CYCLE = { "TANK", "HEALER", "DPS" }
 local ROLE_LABEL = { TANK = "Tank", HEALER = "Heal", DPS = "DPS" }
+local ROLE_BTN_W = 40
 
 local function sendDismiss(companionSlot)
     send("Dismiss;" .. tostring(companionSlot or 1))
@@ -140,18 +141,24 @@ local function sendRole(companionSlot, role)
     send("Role;" .. tostring(companionSlot or 1) .. ";" .. tostring(role or "DPS"))
 end
 
-local function nextRole(current)
-    local cur = string.upper(tostring(current or "DPS"))
+local function refreshRoleButtons(row)
+    if not row or not row.roleBtns then
+        return
+    end
+    local cur = string.upper(tostring(row.role or "DPS"))
     for i = 1, table.getn(ROLE_CYCLE) do
-        if ROLE_CYCLE[i] == cur then
-            local n = i + 1
-            if n > table.getn(ROLE_CYCLE) then
-                n = 1
+        local role = ROLE_CYCLE[i]
+        local btn = row.roleBtns[role]
+        if btn then
+            if role == cur then
+                btn:Disable()
+                btn:SetText("|cffffd100" .. (ROLE_LABEL[role] or role) .. "|r")
+            else
+                btn:Enable()
+                btn:SetText(ROLE_LABEL[role] or role)
             end
-            return ROLE_CYCLE[n]
         end
     end
-    return "DPS"
 end
 
 anyCompanionActive = function()
@@ -643,12 +650,19 @@ setRowChrome = function(row, isActive)
             row.trade:Hide()
         end
     end
-    if row.roleBtn then
+    if row.roleBtns then
+        for i = 1, table.getn(ROLE_CYCLE) do
+            local btn = row.roleBtns[ROLE_CYCLE[i]]
+            if btn then
+                if isActive then
+                    btn:Show()
+                else
+                    btn:Hide()
+                end
+            end
+        end
         if isActive then
-            row.roleBtn:Show()
-            row.roleBtn:SetText(ROLE_LABEL[row.role or "DPS"] or "DPS")
-        else
-            row.roleBtn:Hide()
+            refreshRoleButtons(row)
         end
     end
     for slot = 1, 10 do
@@ -698,7 +712,8 @@ local function buildCompanionRow(index)
         active = false,
     }
     local frame = CreateFrame("Frame", ADDON .. "Row" .. index, bar)
-    frame:SetWidth(340)
+    -- Wider header: Tank+Heal+DPS beside Trade/Dismiss/Summon.
+    frame:SetWidth(400)
     frame:SetHeight(ROW_IDLE_H)
     row.frame = frame
 
@@ -742,20 +757,29 @@ local function buildCompanionRow(index)
     end)
     row.trade:Hide()
 
-    -- Party role: Tank / Healer / DPS (cycles on click).
+    -- Party role: three always-visible Tank / Heal / DPS buttons (active role disabled).
     row.role = "DPS"
-    row.roleBtn = CreateFrame("Button", ADDON .. "Role" .. index, frame, "UIPanelButtonTemplate")
-    row.roleBtn:SetWidth(48)
-    row.roleBtn:SetHeight(16)
-    row.roleBtn:SetPoint("RIGHT", row.trade, "LEFT", -2, 0)
-    row.roleBtn:SetText(ROLE_LABEL.DPS)
-    row.roleBtn:SetScript("OnClick", function()
-        local next = nextRole(row.role)
-        row.role = next
-        row.roleBtn:SetText(ROLE_LABEL[next] or next)
-        sendRole(index, next)
-    end)
-    row.roleBtn:Hide()
+    row.roleBtns = {}
+    local roleAnchor = row.trade
+    for i = table.getn(ROLE_CYCLE), 1, -1 do
+        local role = ROLE_CYCLE[i]
+        local btn = CreateFrame("Button", ADDON .. "Role" .. index .. role, frame, "UIPanelButtonTemplate")
+        btn:SetWidth(ROLE_BTN_W)
+        btn:SetHeight(16)
+        btn:SetPoint("RIGHT", roleAnchor, "LEFT", -2, 0)
+        btn:SetText(ROLE_LABEL[role] or role)
+        btn.role = role
+        btn:SetScript("OnClick", function(self)
+            row.role = self.role
+            refreshRoleButtons(row)
+            sendRole(index, self.role)
+        end)
+        btn:Hide()
+        row.roleBtns[role] = btn
+        roleAnchor = btn
+    end
+    -- Back-compat alias used by older SavedVariables / notes.
+    row.roleBtn = row.roleBtns.DPS
 
     -- StatusBars: health…xp + threat, left column beside the action grid.
     for i = 1, table.getn(VITAL_ORDER) do
@@ -827,7 +851,7 @@ ensureBar = function()
         return
     end
     bar = CreateFrame("Frame", ADDON .. "Frame", UIParent)
-    bar:SetWidth(340)
+    bar:SetWidth(400)
     bar:SetHeight(ROW_IDLE_H * NUM_COMPANIONS)
     bar:SetFrameStrata("HIGH")
     bar:SetFrameLevel(20)
@@ -1300,7 +1324,7 @@ local function handleRole(message)
         return
     end
     local row = rows[companionSlot]
-    if not row or not row.roleBtn then
+    if not row or not row.roleBtns then
         return
     end
     local role = string.upper(tostring(fields[3] or "DPS"))
@@ -1308,7 +1332,7 @@ local function handleRole(message)
         role = "DPS"
     end
     row.role = role
-    row.roleBtn:SetText(ROLE_LABEL[role])
+    refreshRoleButtons(row)
 end
 
 local function handleAddonMessage(message)

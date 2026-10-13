@@ -115,15 +115,18 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
-    void companionPartyBarWhenActiveShouldExposeRoleCycleButton() throws Exception {
+    void companionPartyBarWhenActiveShouldExposeTankHealerDpsRoleButtons() throws Exception {
         String lua = Files.readString(addonLua());
 
         assertTrue(lua.contains("sendRole") || lua.contains("Role;"),
                 "role must send Role;<slot>;TANK|HEALER|DPS");
         assertTrue(lua.contains("ROLE_CYCLE") && lua.contains("TANK")
                 && lua.contains("HEALER") && lua.contains("DPS"));
+        assertTrue(lua.contains("roleBtns"), "Tank/Heal/DPS must be three visible buttons, not one cycle");
+        assertTrue(lua.contains("refreshRoleButtons"));
         assertTrue(lua.contains("handleRole"));
         assertTrue(lua.contains("ADDON .. \"Role\""));
+        assertFalse(lua.contains("nextRole("), "role cycle helper must not remain — options are always visible");
     }
 
     @Test
