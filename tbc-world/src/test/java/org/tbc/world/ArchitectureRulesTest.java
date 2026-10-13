@@ -29,7 +29,7 @@ class ArchitectureRulesTest {
     static final int LATER_OPCODES_MAX_LINES = 0;
     static final int WORLD_MAX_LINES = 1579;
     static final int WORLD_MAX_SESSION_REFS = 99;
-    static final int OBJECT_MGR_MAX_LINES = 2067;
+    static final int OBJECT_MGR_MAX_LINES = 2063;
     static final int SPELL_ENGINE_MAX_LINES = 3414;
     /** Content is a facade over QuestGiver/Gossip/Vendor/Banker; new NPC behavior goes into those, not here. */
     static final int CONTENT_MAX_LINES = 511;

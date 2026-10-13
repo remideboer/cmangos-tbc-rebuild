@@ -565,7 +565,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, TaxiNode> taxiNodes = new HashMap<>();
     public final Map<Long, TaxiHop> taxiPaths = new HashMap<>();
     public final Map<Integer, ZoneWeather> weather = new HashMap<>();
-    public final List<Auction> auctions = new ArrayList<>();
+    public final AuctionRegistry auctions = new AuctionRegistry();
     public final Map<Integer, Guild> guilds = new HashMap<>();
     public final Map<Integer, ArenaTeam> arenaTeams = new HashMap<>();
     /** Talent.dbc / TalentTab.dbc. Player.cpp LearnTalent. */
@@ -586,7 +586,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, Talent> talents = new HashMap<>();
     public final Map<Integer, TalentTab> talentTabs = new HashMap<>();
     public final AtomicInteger nextGuildId = new AtomicInteger(1);
-    public final AtomicInteger nextAuctionId = new AtomicInteger(2);
     public final AtomicInteger nextCreatureLow = new AtomicInteger(1_000_000);
 
     /** petition / petition_sign. PetitionsHandler.cpp. */

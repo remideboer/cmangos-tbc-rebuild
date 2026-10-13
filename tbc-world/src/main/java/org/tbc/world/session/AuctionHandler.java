@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.AuctionRegistry;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -110,7 +111,7 @@ public final class AuctionHandler {
         }
         p.setMoney(p.money - deposit);
         p.items.remove(Guid.low(it.guid));
-        int id = world.objectMgr.nextAuctionId.getAndIncrement();
+        int id = world.objectMgr.auctions.allocateId();
         String name = t != null && t.name != null ? t.name : "";
         world.objectMgr.auctions.add(new ObjectMgr.Auction(
                 id, it.entry, p.guid, bid, buyout, etimeSec * 1000, name,
@@ -132,7 +133,7 @@ public final class AuctionHandler {
         if (auctioneerOf(world, p, auctioneer) == null) {
             return;
         }
-        List<ObjectMgr.Auction> list = world.objectMgr.auctions;
+        AuctionRegistry list = world.objectMgr.auctions;
         int idx = -1;
         ObjectMgr.Auction auction = null;
         for (int i = 0; i < list.size(); i++) {
@@ -271,7 +272,7 @@ public final class AuctionHandler {
         if (auctioneerOf(world, p, guid) == null) {
             return;
         }
-        List<ObjectMgr.Auction> list = world.objectMgr.auctions;
+        AuctionRegistry list = world.objectMgr.auctions;
         int idx = -1;
         ObjectMgr.Auction auction = null;
         for (int i = 0; i < list.size(); i++) {
