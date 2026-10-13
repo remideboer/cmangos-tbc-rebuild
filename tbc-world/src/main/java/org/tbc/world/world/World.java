@@ -1020,7 +1020,7 @@ public final class World implements Runnable {
     }
 
     /** CMaNGOS UnitAI::EnterEvadeMode → CombatStop / SendMeleeAttackStop + full health VALUES. */
-    private void enterEvadeMode(GameMap m, Creature c, EventAi.SpellCast sink) {
+    void enterEvadeMode(GameMap m, Creature c, EventAi.SpellCast sink) {
         long victimGuid = c.victim;
         combat.evade(c, sink);
         byte[] stop = victimGuid != 0 ? combat.encodeAttackStop(c.guid, victimGuid, false) : null;
@@ -1123,7 +1123,7 @@ public final class World implements Runnable {
         }
     }
 
-    private void creatureMeleeIfReady(Creature c, Unit victim, int diff) {
+    void creatureMeleeIfReady(Creature c, Unit victim, int diff) {
         if (c.ai == null || !c.ai.meleeEnabled() || victim == null || !victim.alive() || !c.alive() || c.evading) {
             return;
         }
@@ -1176,7 +1176,7 @@ public final class World implements Runnable {
         enterEvadeMode(m, c, sink);
     }
 
-    private Unit unitByGuid(GameMap m, long guid) {
+    Unit unitByGuid(GameMap m, long guid) {
         if (guid == 0 || m == null) {
             return null;
         }
@@ -1251,91 +1251,18 @@ public final class World implements Runnable {
                         this::destroyCreatureObject, this::createCreatureObject, this::broadcastCreatureHealth)) {
                     continue;
                 }
-                // CompanionBehavior already advances the visible PetAI body through mmap/vmap.
-                if (c.playerControlledPet) {
-                    continue;
-                }
-                boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME
-                        || c.motion.type() == MotionMaster.RANDOM;
-                if (!combatPulse) {
-                    if (c.nextUpdateMs > 0) {
-                        c.nextUpdateMs -= diff;
-                    }
-                    if (c.nextUpdateMs > 0) {
-                        continue;
-                    }
-                }
-                if (!c.inCombat && !c.evading && c.script == null && c.eventAi == null
-                        && c.motion.type() != MotionMaster.RANDOM && c.motion.type() != MotionMaster.HOME
-                        && (c.ai == null || !c.ai.aggroOnSight())) {
-                    continue;
-                }
-                EventAi.SpellCast sink = (cr, t, spell) -> sendEventAiCast(m, cr, t, spell);
-                if (!c.inCombat && !c.evading && c.ai != null) {
-                    c.ai.updateOoc(c, m.nearbyPlayers(c, GameMap.VISIBILITY),
-                            m.nearbyCreatures(c, GameMap.VISIBILITY), factions, LineOfSight::clear, target -> {
-                                if (target instanceof Player pl) {
-                                    engage(c, pl);
-                                } else if (target instanceof Creature foe) {
-                                    engage(c, foe);
-                                }
-                            });
-                }
-                if (c.inCombat) {
-                    Unit leashVictim = unitByGuid(m, c.victim);
-                    if (combat.shouldEvade(c, leashVictim, nowMs())) {
-                        enterEvadeMode(m, c, sink);
-                    } else if (combat.tickUnreachableEvade(c, leashVictim, diff)) {
-                        enterEvadeMode(m, c, sink);
-                    }
-                }
-                Unit victimUnit = unitByGuid(m, c.victim);
-                Player victim = victimUnit instanceof Player pl ? pl : null;
-                if (c.ai != null) {
-                    c.ai.update(c, victim, diff, sink, () -> enterEvadeMode(m, c, sink));
-                } else if (c.eventAi != null) {
-                    c.eventAi.update(c, victim, diff, sink, () -> enterEvadeMode(m, c, sink));
-                }
-                if (c.script != null && c.inCombat && !(c.ai instanceof ScriptedCreatureAI)) {
-                    Unit scriptVictim = m.players.values().stream().findFirst().orElse(null);
-                    c.script.update(c, scriptVictim, diff, (cr, t, spell) -> {
-                        if (t != null && spell == 36300) {
-                            t.auras.add(new Unit.Aura(36300, 30_000, t.auras.size() + 1));
-                        }
-                    });
-                }
-                if (c.inCombat || c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.HOME) {
-                    float ox = c.x;
-                    float oy = c.y;
-                    c.motion.pathFinder(pathFinder);
-                    byte[] spline = c.motion.update(c, diff, surfaces);
-                    m.reindex(c, ox, oy);
-                    if (spline != null) {
-                        Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, spline);
-                    }
-                    if (c.motion.homeArrived(c)) {
-                        combat.finishEvade(c, sink);
-                        c.startOocMotion();
-                    }
-                }
-                if (c.inCombat) {
-                    creatureMeleeIfReady(c, victimUnit, diff);
-                }
-                if (!c.inCombat && c.eventAi != null && c.eventAi.hasOocLos()) {
-                    for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-                        if (LineOfSight.clear(c, pl)) {
-                            c.eventAi.onOocLos(c, pl, sink);
-                        }
-                    }
-                }
-                if (!c.inCombat && !c.evading && c.motion.type() != MotionMaster.HOME) {
-                    c.nextUpdateMs = c.motion.type() == MotionMaster.RANDOM
-                            ? Creature.RANDOM_UPDATE_MS
-                            : Creature.IDLE_UPDATE_MS;
-                }
+                CreatureTickService.tickAlive(this, m, c, diff);
             }
-            m.dbScripts.process(diff, (src, tgt, spell) -> sendDbScriptCast(m, src, tgt, spell));
+            CreatureTickService.processMapScripts(this, m, diff);
         }
+    }
+
+    org.tbc.world.ai.PathFinder pathFinder() {
+        return pathFinder;
+    }
+
+    org.tbc.world.map.SurfaceQuery surfaces() {
+        return surfaces;
     }
 
     private long nextDailyResetMs;
@@ -1544,7 +1471,7 @@ public final class World implements Runnable {
         }
     }
 
-    private void sendDbScriptCast(GameMap m, Unit src, Unit t, int spell) {
+    void sendDbScriptCast(GameMap m, Unit src, Unit t, int spell) {
         if (src instanceof Creature cr) {
             sendEventAiCast(m, cr, t, spell);
         }
@@ -1586,7 +1513,7 @@ public final class World implements Runnable {
         sendEventAiCast(map(caster.mapId, target instanceof Player p ? p.instanceId : 0), caster, target, spellId);
     }
 
-    private void sendEventAiCast(GameMap m, Creature cr, Unit t, int spell) {
+    void sendEventAiCast(GameMap m, Creature cr, Unit t, int spell) {
         SpellCastTargets tgt = new SpellCastTargets();
         Unit target = t == null ? cr : t;
         long hit = target.guid;

@@ -1,0 +1,108 @@
+package org.tbc.world.world;
+
+import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.ai.ScriptedCreatureAI;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.map.LineOfSight;
+import org.tbc.world.net.wow8606.Opcodes;
+
+/**
+ * Alive-creature branch of CMaNGOS {@code Map::Update}: idle throttle, AI, evade, motion, melee, OOC LoS.
+ * Dead lifecycle is {@link CreatureLifecycle}; map traversal stays in {@link World}.
+ */
+public final class CreatureTickService {
+    private CreatureTickService() {}
+
+    public static void tickAlive(World world, GameMap m, Creature c, int diff) {
+        // CompanionBehavior already advances the visible PetAI body through mmap/vmap.
+        if (c.playerControlledPet) {
+            return;
+        }
+        boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME
+                || c.motion.type() == MotionMaster.RANDOM;
+        if (!combatPulse) {
+            if (c.nextUpdateMs > 0) {
+                c.nextUpdateMs -= diff;
+            }
+            if (c.nextUpdateMs > 0) {
+                return;
+            }
+        }
+        if (!c.inCombat && !c.evading && c.script == null && c.eventAi == null
+                && c.motion.type() != MotionMaster.RANDOM && c.motion.type() != MotionMaster.HOME
+                && (c.ai == null || !c.ai.aggroOnSight())) {
+            return;
+        }
+        EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
+        if (!c.inCombat && !c.evading && c.ai != null) {
+            c.ai.updateOoc(c, m.nearbyPlayers(c, GameMap.VISIBILITY),
+                    m.nearbyCreatures(c, GameMap.VISIBILITY), world.factions, LineOfSight::clear, target -> {
+                        if (target instanceof Player pl) {
+                            world.engage(c, pl);
+                        } else if (target instanceof Creature foe) {
+                            world.engage(c, foe);
+                        }
+                    });
+        }
+        if (c.inCombat) {
+            Unit leashVictim = world.unitByGuid(m, c.victim);
+            if (world.combat.shouldEvade(c, leashVictim, world.nowMs())) {
+                world.enterEvadeMode(m, c, sink);
+            } else if (world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
+                world.enterEvadeMode(m, c, sink);
+            }
+        }
+        Unit victimUnit = world.unitByGuid(m, c.victim);
+        Player victim = victimUnit instanceof Player pl ? pl : null;
+        if (c.ai != null) {
+            c.ai.update(c, victim, diff, sink, () -> world.enterEvadeMode(m, c, sink));
+        } else if (c.eventAi != null) {
+            c.eventAi.update(c, victim, diff, sink, () -> world.enterEvadeMode(m, c, sink));
+        }
+        if (c.script != null && c.inCombat && !(c.ai instanceof ScriptedCreatureAI)) {
+            Unit scriptVictim = m.players.values().stream().findFirst().orElse(null);
+            c.script.update(c, scriptVictim, diff, (cr, t, spell) -> {
+                if (t != null && spell == 36300) {
+                    t.auras.add(new Unit.Aura(36300, 30_000, t.auras.size() + 1));
+                }
+            });
+        }
+        if (c.inCombat || c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.HOME) {
+            float ox = c.x;
+            float oy = c.y;
+            c.motion.pathFinder(world.pathFinder());
+            byte[] spline = c.motion.update(c, diff, world.surfaces());
+            m.reindex(c, ox, oy);
+            if (spline != null) {
+                Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, spline);
+            }
+            if (c.motion.homeArrived(c)) {
+                world.combat.finishEvade(c, sink);
+                c.startOocMotion();
+            }
+        }
+        if (c.inCombat) {
+            world.creatureMeleeIfReady(c, victimUnit, diff);
+        }
+        if (!c.inCombat && c.eventAi != null && c.eventAi.hasOocLos()) {
+            for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
+                if (LineOfSight.clear(c, pl)) {
+                    c.eventAi.onOocLos(c, pl, sink);
+                }
+            }
+        }
+        if (!c.inCombat && !c.evading && c.motion.type() != MotionMaster.HOME) {
+            c.nextUpdateMs = c.motion.type() == MotionMaster.RANDOM
+                    ? Creature.RANDOM_UPDATE_MS
+                    : Creature.IDLE_UPDATE_MS;
+        }
+    }
+
+    public static void processMapScripts(World world, GameMap m, int diff) {
+        m.dbScripts.process(diff, (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+    }
+}
