@@ -52,19 +52,19 @@ public final class CompanionService {
     /** Ephemeral creature_template entry base — name resolved via QueryHandler companion path. */
     public static final int COMPANION_ENTRY_BASE = 2_100_000;
     /**
-     * Yards from owner to follow slot. Wider than CMaNGOS pet 1.5 so two companions
-     * keep natural personal space on a left/right pair.
+     * Yards from owner to follow slot — CMaNGOS {@code PET_FOLLOW_DIST} (MotionMaster.h).
+     * Trailing bias + 2.5 yd put companions off-screen when the player ran.
      */
-    public static final float FOLLOW_DIST = 2.5f;
+    public static final float FOLLOW_DIST = 1.0f;
     /**
-     * Radians left of owner facing, biased slightly behind (π/2 + 0.35).
-     * Slot 0. Pure ±π/2 put both on a tight diameter that overlaps when turning.
+     * Radians left of owner facing — CMaNGOS {@code PET_FOLLOW_ANGLE} (π/2 flank).
+     * Slot 0.
      */
-    public static final float FOLLOW_ANGLE = (float) (Math.PI / 2.0 + 0.35);
+    public static final float FOLLOW_ANGLE = (float) (Math.PI / 2.0);
     /** Radians right of owner facing (mirror of {@link #FOLLOW_ANGLE}). Slot 1. */
     public static final float FOLLOW_ANGLE_RIGHT = -FOLLOW_ANGLE;
-    /** Minimum center distance between two companion follow slots. */
-    public static final float FOLLOW_MIN_SEPARATION = 3.0f;
+    /** Minimum center distance between two companion follow slots (diameter at FOLLOW_DIST). */
+    public static final float FOLLOW_MIN_SEPARATION = 2.0f;
     /** Max companion slots (left + right). */
     public static final int MAX_SLOTS = 2;
 
@@ -680,7 +680,7 @@ public final class CompanionService {
         return followPosition(owner, 0);
     }
 
-    /** Follow offset: slot 0 left-behind, slot 1 right-behind. */
+    /** Follow offset: slot 0 left flank, slot 1 right flank (pet-like). */
     static float[] followPosition(Player owner, int slot) {
         float angle = owner.o + (slot == 1 ? FOLLOW_ANGLE_RIGHT : FOLLOW_ANGLE);
         float x = owner.x + FOLLOW_DIST * (float) Math.cos(angle);

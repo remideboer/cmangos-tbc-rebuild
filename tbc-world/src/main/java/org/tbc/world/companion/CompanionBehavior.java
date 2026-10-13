@@ -28,10 +28,10 @@ import java.util.List;
  */
 public final class CompanionBehavior {
     /**
-     * CMaNGOS FollowMovementGenerator FOLLOW_RECALCULATE_RANGE — do not repath until the
-     * follow slot moves this far from the last commanded destination.
+     * CMaNGOS FollowMovementGenerator–style recalculate gate. Keep tight so companions
+     * do not trail a full FOV behind a running player (was 2.5 yd).
      */
-    private static final float FOLLOW_REPATH_RANGE = 2.5f;
+    private static final float FOLLOW_REPATH_RANGE = 1.0f;
     private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
     /** Stop stepping when this close to the commanded follow dest. */
     private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;

@@ -108,9 +108,10 @@ class CompanionServiceTest {
         float dy = body.y - owner.y;
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
         assertEquals(CompanionService.FOLLOW_DIST, dist, 0.05f);
-        // o=0 → slot 0 left-behind (+Y, −X)
+        assertEquals(1.0f, CompanionService.FOLLOW_DIST, 0.001f);
+        // o=0 → slot 0 left flank (+Y), pet-like PET_FOLLOW_ANGLE π/2
         assertTrue(dy > 0f, "left companion on +Y");
-        assertTrue(dx < 0f, "left companion slightly behind facing");
+        assertEquals(0f, dx, 0.05f, "left companion abreast, not trailing off-screen");
         assertEquals(body, world.map(owner.mapId, owner.instanceId).creatures.get(body.guid));
         assertTrue(sink.last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
                 || sink.last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
@@ -471,10 +472,12 @@ class CompanionServiceTest {
                 (float) Math.hypot(right[0] - owner.x, right[1] - owner.y), 0.05f);
         assertTrue(left[1] > owner.y, "slot 0 stays on left when facing +X");
         assertTrue(right[1] < owner.y, "slot 1 stays on right when facing +X");
-        assertTrue(left[0] < owner.x && right[0] < owner.x, "both slots sit slightly behind facing");
+        assertEquals(owner.x, left[0], 0.05f, "slot 0 abreast of owner (pet follow)");
+        assertEquals(owner.x, right[0], 0.05f, "slot 1 abreast of owner (pet follow)");
         float sep = (float) Math.hypot(left[0] - right[0], left[1] - right[1]);
-        assertTrue(sep >= CompanionService.FOLLOW_MIN_SEPARATION,
+        assertTrue(sep >= CompanionService.FOLLOW_MIN_SEPARATION - 0.05f,
                 "slot centers must keep natural spacing, sep=" + sep);
+        assertEquals(2.0f, sep, 0.05f, "π/2 flanks at FOLLOW_DIST yield 2 yard separation");
     }
 
     @Test
