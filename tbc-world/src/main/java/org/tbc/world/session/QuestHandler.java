@@ -1,0 +1,74 @@
+package org.tbc.world.session;
+
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.World;
+
+/**
+ * Gossip hello/select and questgiver / questlog opcodes (CMaNGOS QuestHandler.cpp family).
+ * Push-to-party stays in {@link QuestShareHandler}.
+ */
+public final class QuestHandler {
+    private QuestHandler() {}
+
+    public static void register(OpcodeTable t) {
+        t.register(Opcodes.CMSG_GOSSIP_HELLO, QuestHandler::gossipHello)
+                .register(Opcodes.CMSG_QUESTGIVER_HELLO, QuestHandler::gossipHello)
+                .register(Opcodes.CMSG_GOSSIP_SELECT_OPTION, QuestHandler::gossipSelect)
+                .register(Opcodes.CMSG_QUESTGIVER_QUERY_QUEST, QuestHandler::questQuery)
+                .register(Opcodes.CMSG_QUESTGIVER_STATUS_QUERY, QuestHandler::questGiverStatusQuery)
+                .register(Opcodes.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, QuestHandler::questGiverStatusMultiple)
+                .register(Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, QuestHandler::questAccept)
+                .register(Opcodes.CMSG_QUESTGIVER_REQUEST_REWARD, QuestHandler::questRequestReward)
+                .register(Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST, QuestHandler::questRequestReward)
+                .register(Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, QuestHandler::questComplete)
+                .register(Opcodes.CMSG_QUESTLOG_REMOVE_QUEST, QuestHandler::questLogRemove);
+    }
+
+    public static void gossipHello(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.gossipHello(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void gossipSelect(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.gossipSelect(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void questQuery(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.queryQuest(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void questGiverStatusQuery(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.questGiverStatusQuery(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void questGiverStatusMultiple(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.questGiverStatusMultiple(p, world.map(p.mapId, p.instanceId), s::send);
+    }
+
+    public static void questAccept(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void questRequestReward(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.requestReward(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void questLogRemove(WorldSession s, World world, WowBuffer in) {
+        world.content.removeQuest(s.player(), in, s::send);
+    }
+
+    public static void questComplete(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.completeQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send);
+        // Hero 90001 teaches Battle Stance into the spellbook; apply the form same-session.
+        world.spells.applyDefaultWarriorStance(p);
+    }
+}

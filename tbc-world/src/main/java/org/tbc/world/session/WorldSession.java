@@ -390,17 +390,7 @@ public final class WorldSession {
             case Opcodes.CMSG_LOOT -> handleLoot(world, in);
             case Opcodes.CMSG_LOOT_RELEASE -> handleLootRelease(world, in);
             case Opcodes.CMSG_CAST_SPELL -> handleCast(world, in);
-            case Opcodes.CMSG_GOSSIP_HELLO, Opcodes.CMSG_QUESTGIVER_HELLO -> handleGossip(world, in);
-            case Opcodes.CMSG_GOSSIP_SELECT_OPTION -> handleGossipSelect(world, in);
             case Opcodes.CMSG_LIST_INVENTORY -> handleListInventory(world, in);
-            case Opcodes.CMSG_QUESTGIVER_QUERY_QUEST -> handleQuestQuery(world, in);
-            case Opcodes.CMSG_QUESTGIVER_STATUS_QUERY -> handleQuestgiverStatusQuery(world, in);
-            case Opcodes.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY -> handleQuestgiverStatusMultiple(world);
-            case Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST -> handleQuestAccept(world, in);
-            case Opcodes.CMSG_QUESTGIVER_REQUEST_REWARD -> handleQuestRequestReward(world, in);
-            case Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST -> handleQuestRequestReward(world, in);
-            case Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD -> handleQuestComplete(world, in);
-            case Opcodes.CMSG_QUESTLOG_REMOVE_QUEST -> handleQuestLogRemove(world, in);
             case Opcodes.MSG_AUCTION_HELLO -> handleAuctionHello(world, in);
             case Opcodes.CMSG_BUY_ITEM -> handleBuy(world, in);
             case Opcodes.CMSG_BUY_ITEM_IN_SLOT -> handleBuyInSlot(world, in);
@@ -1346,46 +1336,8 @@ public final class WorldSession {
         });
     }
 
-    private void handleGossip(World world, WowBuffer in) {
-        world.content.gossipHello(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleGossipSelect(World world, WowBuffer in) {
-        world.content.gossipSelect(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
     private void handleListInventory(World world, WowBuffer in) {
         world.content.listInventory(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleQuestQuery(World world, WowBuffer in) {
-        world.content.queryQuest(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleQuestgiverStatusQuery(World world, WowBuffer in) {
-        world.content.questGiverStatusQuery(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleQuestgiverStatusMultiple(World world) {
-        world.content.questGiverStatusMultiple(player, world.map(player.mapId, player.instanceId), this::send);
-    }
-
-    private void handleQuestAccept(World world, WowBuffer in) {
-        world.content.acceptQuest(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleQuestRequestReward(World world, WowBuffer in) {
-        world.content.requestReward(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleQuestLogRemove(World world, WowBuffer in) {
-        world.content.removeQuest(player, in, this::send);
-    }
-
-    private void handleQuestComplete(World world, WowBuffer in) {
-        world.content.completeQuest(player, world.map(player.mapId, player.instanceId), in, world::nextItemGuid, this::send);
-        // Hero 90001 teaches Battle Stance into the spellbook; apply the form same-session.
-        world.spells.applyDefaultWarriorStance(player);
     }
 
     private void handleAuctionHello(World world, WowBuffer in) {

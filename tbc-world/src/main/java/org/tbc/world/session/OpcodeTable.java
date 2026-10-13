@@ -63,6 +63,7 @@ public final class OpcodeTable {
         SpellCancelHandler.register(t);
         MountHandler.register(t);
         QuestShareHandler.register(t);
+        QuestHandler.register(t);
         return t;
     }
 }

@@ -125,8 +125,13 @@ class OpcodeTableTest {
             // SpellCancelHandler
             Opcodes.CMSG_CANCEL_CAST, Opcodes.CMSG_CANCEL_AUTO_REPEAT_SPELL, Opcodes.CMSG_CANCEL_CHANNELLING,
             Opcodes.CMSG_CANCEL_AURA,
-            // MountHandler / QuestShareHandler
-            Opcodes.CMSG_MOUNTSPECIAL_ANIM, Opcodes.CMSG_CANCEL_MOUNT_AURA, Opcodes.CMSG_PUSHQUESTTOPARTY);
+            // MountHandler / QuestShareHandler / QuestHandler
+            Opcodes.CMSG_MOUNTSPECIAL_ANIM, Opcodes.CMSG_CANCEL_MOUNT_AURA, Opcodes.CMSG_PUSHQUESTTOPARTY,
+            Opcodes.CMSG_GOSSIP_HELLO, Opcodes.CMSG_QUESTGIVER_HELLO, Opcodes.CMSG_GOSSIP_SELECT_OPTION,
+            Opcodes.CMSG_QUESTGIVER_QUERY_QUEST, Opcodes.CMSG_QUESTGIVER_STATUS_QUERY,
+            Opcodes.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST,
+            Opcodes.CMSG_QUESTGIVER_REQUEST_REWARD, Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST,
+            Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, Opcodes.CMSG_QUESTLOG_REMOVE_QUEST);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {
