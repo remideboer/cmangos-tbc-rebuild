@@ -1247,23 +1247,8 @@ public final class World implements Runnable {
         for (GameMap m : maps.values()) {
             // CMaNGOS Map::Update → VisitNearbyCellsOf(player), not every continent spawn.
             for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
-                if (!c.alive()) {
-                    if (!c.corpseRemoved && c.corpseExpireAtMs > 0 && nowMs() >= c.corpseExpireAtMs) {
-                        combat.removeCorpse(c);
-                        destroyCreatureObject(m, c);
-                    }
-                    if (c.respawnAtMs > 0 && nowMs() >= c.respawnAtMs) {
-                        boolean wasRemoved = c.corpseRemoved;
-                        combat.respawn(c);
-                        objectMgr.fireEventAiSpawned(c);
-                        if (wasRemoved) {
-                            createCreatureObject(m, c);
-                        } else {
-                            var hp = UpdateBuilder.maybeCompress(
-                                    UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
-                            Broadcaster.nearby(m, c, GameMap.VISIBILITY, hp.opcode(), hp.payload());
-                        }
-                    }
+                if (CreatureLifecycle.tickDead(m, c, nowMs(), combat, objectMgr,
+                        this::destroyCreatureObject, this::createCreatureObject, this::broadcastCreatureHealth)) {
                     continue;
                 }
                 // CompanionBehavior already advances the visible PetAI body through mmap/vmap.
@@ -1563,6 +1548,12 @@ public final class World implements Runnable {
         if (src instanceof Creature cr) {
             sendEventAiCast(m, cr, t, spell);
         }
+    }
+
+    private void broadcastCreatureHealth(GameMap m, Creature c) {
+        var hp = UpdateBuilder.maybeCompress(
+                UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
+        Broadcaster.nearby(m, c, GameMap.VISIBILITY, hp.opcode(), hp.payload());
     }
 
     /** Creature::RemoveCorpse client path — SMSG_DESTROY_OBJECT and drop from seen. */
