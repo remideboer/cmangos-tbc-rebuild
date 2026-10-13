@@ -182,9 +182,25 @@ public final class CharacterStore {
             return new ArrayList<>(byAccount.getOrDefault(accountId, List.of()));
         }
         List<Player> out = new ArrayList<>();
+        try {
+            fillEnumAccount(out, accountId, mgr);
+        } catch (Exception e) {
+            try {
+                fillEnumAccount(out, accountId, mgr);
+            } catch (Exception e2) {
+                log.warn("enum {}", e2.getMessage());
+            }
+        }
+        return out;
+    }
+
+    private static final String ENUM_ACCOUNT_SQL =
+            "SELECT guid,name,race,class,gender,level,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,at_login,cinematic,orientation,money,health,power1,power4,playerFlags FROM characters WHERE account = ? AND deleteDate IS NULL";
+
+    /** One enum pass (shared by the first attempt and the catch retry). */
+    private void fillEnumAccount(List<Player> out, int accountId, ObjectMgr mgr) throws Exception {
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "SELECT guid,name,race,class,gender,level,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,at_login,cinematic,orientation,money,health,power1,power4,playerFlags FROM characters WHERE account = ? AND deleteDate IS NULL");
+            PreparedStatement ps = c.prepareStatement(ENUM_ACCOUNT_SQL);
             ps.setInt(1, accountId);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -196,26 +212,7 @@ public final class CharacterStore {
                 attachStartItems(p, mgr);
                 out.add(p);
             }
-        } catch (Exception e) {
-            try (Connection c = chars.get()) {
-                PreparedStatement ps = c.prepareStatement(
-                        "SELECT guid,name,race,class,gender,level,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,at_login,cinematic,orientation,money,health,power1,power4,playerFlags FROM characters WHERE account = ? AND deleteDate IS NULL");
-                ps.setInt(1, accountId);
-                ResultSet rs = ps.executeQuery();
-                while (rs.next()) {
-                    Player p = fromRow(rs, accountId, mgr);
-                    try {
-                        InventoryPersist.load(c, p);
-                    } catch (Exception ignored) {
-                    }
-                    attachStartItems(p, mgr);
-                    out.add(p);
-                }
-            } catch (Exception e2) {
-                log.warn("enum {}", e2.getMessage());
-            }
         }
-        return out;
     }
 
     private Player fromRow(ResultSet rs, int accountId, ObjectMgr mgr) throws Exception {
