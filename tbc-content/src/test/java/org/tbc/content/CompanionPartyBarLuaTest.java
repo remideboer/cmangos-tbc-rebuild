@@ -124,6 +124,10 @@ class CompanionPartyBarLuaTest {
                 && lua.contains("HEALER") && lua.contains("DPS"));
         assertTrue(lua.contains("roleBtns"), "Tank/Heal/DPS must be three visible buttons, not one cycle");
         assertTrue(lua.contains("refreshRoleButtons"));
+        assertTrue(lua.contains("ROLE_LEFT") && lua.contains("NAME_MAX_W"),
+                "roles must sit left of Trade chrome with a capped name width");
+        assertTrue(lua.contains("TOPLEFT\", frame, \"TOPLEFT\", ROLE_LEFT"),
+                "first role button anchors TOPLEFT so Tank/Heal are not clipped under Trade");
         assertTrue(lua.contains("handleRole"));
         assertTrue(lua.contains("ADDON .. \"Role\""));
         assertFalse(lua.contains("nextRole("), "role cycle helper must not remain — options are always visible");

@@ -126,6 +126,9 @@ end
 local ROLE_CYCLE = { "TANK", "HEALER", "DPS" }
 local ROLE_LABEL = { TANK = "Tank", HEALER = "Heal", DPS = "DPS" }
 local ROLE_BTN_W = 40
+-- Cap the name so Tank/Heal/DPS stay readable left of Trade/Dismiss/Summon.
+local NAME_MAX_W = 90
+local ROLE_LEFT = 8 + NAME_MAX_W + 4
 
 local function sendDismiss(companionSlot)
     send("Dismiss;" .. tostring(companionSlot or 1))
@@ -725,9 +728,11 @@ local function buildCompanionRow(index)
     local label = (index == 1) and "Companion (left)" or "Companion (right)"
     row.nameText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -4)
+    row.nameText:SetWidth(NAME_MAX_W)
+    row.nameText:SetJustifyH("LEFT")
     row.nameText:SetText(label)
 
-    -- Header: name | Trade Dismiss Summon (one row). Body: vitals left, pet-sized buttons right.
+    -- Header: name | Tank Heal DPS | Trade Dismiss Summon. Body: vitals left, pet buttons right.
     row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
     row.summon:SetWidth(56)
     row.summon:SetHeight(16)
@@ -757,18 +762,23 @@ local function buildCompanionRow(index)
     end)
     row.trade:Hide()
 
-    -- Party role: three always-visible Tank / Heal / DPS buttons (active role disabled).
+    -- Party role: Tank / Heal / DPS left of the action chrome (not stacked under Trade).
     row.role = "DPS"
     row.roleBtns = {}
-    local roleAnchor = row.trade
-    for i = table.getn(ROLE_CYCLE), 1, -1 do
+    local prevRole
+    for i = 1, table.getn(ROLE_CYCLE) do
         local role = ROLE_CYCLE[i]
         local btn = CreateFrame("Button", ADDON .. "Role" .. index .. role, frame, "UIPanelButtonTemplate")
         btn:SetWidth(ROLE_BTN_W)
         btn:SetHeight(16)
-        btn:SetPoint("RIGHT", roleAnchor, "LEFT", -2, 0)
+        if prevRole then
+            btn:SetPoint("LEFT", prevRole, "RIGHT", 2, 0)
+        else
+            btn:SetPoint("TOPLEFT", frame, "TOPLEFT", ROLE_LEFT, -2)
+        end
         btn:SetText(ROLE_LABEL[role] or role)
         btn.role = role
+        btn:SetFrameLevel(frame:GetFrameLevel() + 3)
         btn:SetScript("OnClick", function(self)
             row.role = self.role
             refreshRoleButtons(row)
@@ -776,7 +786,7 @@ local function buildCompanionRow(index)
         end)
         btn:Hide()
         row.roleBtns[role] = btn
-        roleAnchor = btn
+        prevRole = btn
     end
     -- Back-compat alias used by older SavedVariables / notes.
     row.roleBtn = row.roleBtns.DPS
