@@ -366,16 +366,8 @@ public final class WorldSession {
             case Opcodes.CMSG_TUTORIAL_FLAG -> TutorialHandler.flag(this, world, in);
             case Opcodes.CMSG_TUTORIAL_CLEAR -> TutorialHandler.clear(this, world);
             case Opcodes.CMSG_TUTORIAL_RESET -> TutorialHandler.reset(this, world);
-            case Opcodes.CMSG_PLAYED_TIME -> handlePlayedTime();
             case Opcodes.CMSG_UPDATE_ACCOUNT_DATA -> handleUpdateAccountData(world, in);
             case Opcodes.CMSG_REQUEST_ACCOUNT_DATA -> handleRequestAccountData(in);
-            case Opcodes.CMSG_SET_ACTIONBAR_TOGGLES -> handleSetActionBarToggles(in);
-            case Opcodes.CMSG_SET_TAXI_BENCHMARK_MODE -> handleSetTaxiBenchmarkMode(in);
-            case Opcodes.CMSG_SHOWING_HELM -> handleShowingHelm();
-            case Opcodes.CMSG_SHOWING_CLOAK -> handleShowingCloak();
-            case Opcodes.CMSG_SET_WATCHED_FACTION -> handleSetWatchedFaction(in);
-            case Opcodes.CMSG_SET_FACTION_INACTIVE -> handleSetFactionInactive(in);
-            case Opcodes.CMSG_SET_FACTION_ATWAR -> handleSetFactionAtWar(in);
             case Opcodes.CMSG_NEXT_CINEMATIC_CAMERA, Opcodes.CMSG_COMPLETE_CINEMATIC -> {
             }
             case Opcodes.CMSG_SET_SELECTION -> player.selection = in.remaining() >= 8 ? in.getU64() : 0;
@@ -973,7 +965,7 @@ public final class WorldSession {
 
     /** movement.md CMSG_MOVE_SPLINE_DONE — MovementInfo + uint32 counter (CMaNGOS TaxiHandler). */
     /** MiscHandler::HandlePlayedTime — SMSG_PLAYED_TIME total then level, seconds. */
-    private void handlePlayedTime() {
+    void handlePlayedTime() {
         WowBuffer out = new WowBuffer(8);
         out.putU32(player.totalPlayedTime);
         out.putU32(player.levelPlayedTime);
@@ -1025,85 +1017,6 @@ public final class WorldSession {
     /** LoginBurst SMSG_ACCOUNT_DATA_TIMES payload. */
     byte[] accountDataTimes() {
         return accountData.timesDigest();
-    }
-
-    /** MiscHandler::HandleSetActionBarTogglesOpcode — PLAYER_FIELD_BYTES byte 2. */
-    private void handleSetActionBarToggles(WowBuffer in) {
-        if (in.remaining() < 1) {
-            return;
-        }
-        int bar = in.getU8();
-        int shift = Player.PLAYER_FIELD_BYTES_OFFSET_ACTION_BAR_TOGGLES * 8;
-        int bytes = player.getInt(UpdateFields.PLAYER_FIELD_BYTES);
-        bytes = (bytes & ~(0xFF << shift)) | ((bar & 0xFF) << shift);
-        player.setInt(UpdateFields.PLAYER_FIELD_BYTES, bytes);
-        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, UpdateFields.PLAYER_FIELD_BYTES));
-        send(upd.opcode(), upd.payload());
-    }
-
-    /** CharacterHandler::HandleShowingHelmOpcode — ToggleFlag PLAYER_FLAGS_HIDE_HELM. */
-    private void handleShowingHelm() {
-        togglePlayerFlag(Player.PLAYER_FLAGS_HIDE_HELM);
-    }
-
-    /** CharacterHandler::HandleShowingCloakOpcode — ToggleFlag PLAYER_FLAGS_HIDE_CLOAK. */
-    private void handleShowingCloak() {
-        togglePlayerFlag(Player.PLAYER_FLAGS_HIDE_CLOAK);
-    }
-
-    /** MiscHandler::HandleSetTaxiBenchmarkOpcode — SetFlag/RemoveFlag PLAYER_FLAGS_TAXI_BENCHMARK. */
-    private void handleSetTaxiBenchmarkMode(WowBuffer in) {
-        if (in.remaining() < 1) {
-            return;
-        }
-        int flags = player.getInt(UpdateFields.PLAYER_FLAGS);
-        if (in.getU8() != 0) {
-            flags |= Player.PLAYER_FLAGS_TAXI_BENCHMARK;
-        } else {
-            flags &= ~Player.PLAYER_FLAGS_TAXI_BENCHMARK;
-        }
-        player.setInt(UpdateFields.PLAYER_FLAGS, flags);
-        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, UpdateFields.PLAYER_FLAGS));
-        send(upd.opcode(), upd.payload());
-    }
-
-    /** CharacterHandler::HandleSetFactionAtWarOpcode — ReputationMgr::SetAtWar, no SMSG. */
-    private void handleSetFactionAtWar(WowBuffer in) {
-        if (in.remaining() < 5) {
-            return;
-        }
-        int listId = in.getU32();
-        int flag = in.getU8();
-        player.reputations.setAtWar(listId, flag != 0);
-    }
-
-    /** CharacterHandler::HandleSetFactionInactiveOpcode — ReputationMgr::SetInactive, no SMSG. */
-    private void handleSetFactionInactive(WowBuffer in) {
-        if (in.remaining() < 5) {
-            return;
-        }
-        int listId = in.getU32();
-        int inactive = in.getU8();
-        player.reputations.setInactive(listId, inactive != 0);
-    }
-
-    /** CharacterHandler::HandleSetWatchedFactionOpcode — PLAYER_FIELD_WATCHED_FACTION_INDEX. */
-    private void handleSetWatchedFaction(WowBuffer in) {
-        if (in.remaining() < 4) {
-            return;
-        }
-        int repId = in.getU32();
-        player.watchedFaction = repId;
-        player.setInt(UpdateFields.PLAYER_FIELD_WATCHED_FACTION_INDEX, repId);
-        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, UpdateFields.PLAYER_FIELD_WATCHED_FACTION_INDEX));
-        send(upd.opcode(), upd.payload());
-    }
-
-    private void togglePlayerFlag(int mask) {
-        int flags = player.getInt(UpdateFields.PLAYER_FLAGS) ^ mask;
-        player.setInt(UpdateFields.PLAYER_FLAGS, flags);
-        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, UpdateFields.PLAYER_FLAGS));
-        send(upd.opcode(), upd.payload());
     }
 
     /** MiscHandler::HandleRealmSplitOpcode — echo unk, state 0 (normal), date 01/01/01. */

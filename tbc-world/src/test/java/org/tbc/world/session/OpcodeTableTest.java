@@ -135,7 +135,12 @@ class OpcodeTableTest {
             Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, Opcodes.CMSG_QUESTLOG_REMOVE_QUEST,
             // CombatHandler — attack / sheath / stand / cast
             Opcodes.CMSG_ATTACKSWING, Opcodes.CMSG_ATTACKSTOP, Opcodes.CMSG_SETSHEATHED,
-            Opcodes.CMSG_STANDSTATECHANGE, Opcodes.CMSG_CAST_SPELL);
+            Opcodes.CMSG_STANDSTATECHANGE, Opcodes.CMSG_CAST_SPELL,
+            // PlayerPrefsHandler
+            Opcodes.CMSG_PLAYED_TIME, Opcodes.CMSG_SET_ACTIONBAR_TOGGLES, Opcodes.CMSG_SHOWING_HELM,
+            Opcodes.CMSG_SHOWING_CLOAK, Opcodes.CMSG_SET_TAXI_BENCHMARK_MODE,
+            Opcodes.CMSG_SET_WATCHED_FACTION, Opcodes.CMSG_SET_FACTION_INACTIVE,
+            Opcodes.CMSG_SET_FACTION_ATWAR);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -54,7 +55,17 @@ class AuthCryptConcurrentSendTest {
                 }
                 start.countDown();
                 for (Future<?> f : futures) {
-                    f.get(5, TimeUnit.SECONDS);
+                    try {
+                        f.get(5, TimeUnit.SECONDS);
+                    } catch (ExecutionException e) {
+                        // Concurrent sendI/sendJ can also throw mid-encrypt; that is also desync.
+                        if (e.getCause() instanceof ArrayIndexOutOfBoundsException
+                                || e.getCause() instanceof IndexOutOfBoundsException) {
+                            sawInvalid = true;
+                        } else {
+                            throw e;
+                        }
+                    }
                 }
             } finally {
                 pool.shutdownNow();
