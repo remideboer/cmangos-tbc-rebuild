@@ -77,6 +77,7 @@ class OpcodeTableTest {
             // LootHandler
             Opcodes.CMSG_LOOT_METHOD, Opcodes.CMSG_LOOT_ROLL, Opcodes.CMSG_LOOT_MASTER_GIVE,
             Opcodes.CMSG_AUTOSTORE_LOOT_ITEM, Opcodes.CMSG_LOOT_MONEY,
+            Opcodes.CMSG_LOOT, Opcodes.CMSG_LOOT_RELEASE,
             // GroupHandler
             Opcodes.CMSG_GROUP_RAID_CONVERT, Opcodes.CMSG_GROUP_ASSISTANT_LEADER,
             Opcodes.CMSG_GROUP_CHANGE_SUB_GROUP, Opcodes.CMSG_GROUP_SWAP_SUB_GROUP,

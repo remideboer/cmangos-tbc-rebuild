@@ -19,11 +19,29 @@ public final class LootHandler {
     private LootHandler() {}
 
     public static void register(OpcodeTable t) {
-        t.register(Opcodes.CMSG_LOOT_METHOD, (s, w, in) -> lootMethod(s, in))
+        t.register(Opcodes.CMSG_LOOT, LootHandler::loot)
+                .register(Opcodes.CMSG_LOOT_RELEASE, LootHandler::lootRelease)
+                .register(Opcodes.CMSG_LOOT_METHOD, (s, w, in) -> lootMethod(s, in))
                 .register(Opcodes.CMSG_LOOT_ROLL, (s, w, in) -> lootRoll(s, in))
                 .register(Opcodes.CMSG_LOOT_MASTER_GIVE, LootHandler::masterGive)
                 .register(Opcodes.CMSG_AUTOSTORE_LOOT_ITEM, LootHandler::autostoreLootItem)
                 .register(Opcodes.CMSG_LOOT_MONEY, (s, w, in) -> lootMoney(s, w));
+    }
+
+    /** CMSG_LOOT — open corpse loot window (SMSG_LOOT_RESPONSE) and maybe start group roll. */
+    public static void loot(WorldSession s, World world, WowBuffer in) {
+        if (in.remaining() < 8) {
+            return;
+        }
+        Player player = s.player();
+        long guid = in.getU64();
+        Creature c = world.map(player.mapId, player.instanceId).creatures.get(guid);
+        byte[] pkt = world.combat.lootResponse(player, c);
+        if (pkt != null) {
+            player.lootGuid = guid;
+            s.send(Opcodes.SMSG_LOOT_RESPONSE, pkt);
+        }
+        maybeStartRoll(player, c, guid);
     }
 
     /** Master-loot give stub: item 25 pushed to the target's first free slot (SMSG_ITEM_PUSH_RESULT). */

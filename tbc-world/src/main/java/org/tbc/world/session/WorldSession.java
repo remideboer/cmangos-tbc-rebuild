@@ -383,8 +383,6 @@ public final class WorldSession {
             case Opcodes.CMSG_GET_MIRRORIMAGE_DATA -> handleGetMirrorImageData(world, in);
             case Opcodes.CMSG_FAR_SIGHT -> handleFarSight(world, in);
             case Opcodes.CMSG_SUMMON_RESPONSE -> handleSummonResponse(world, in);
-            case Opcodes.CMSG_LOOT -> handleLoot(world, in);
-            case Opcodes.CMSG_LOOT_RELEASE -> handleLootRelease(world, in);
             case Opcodes.CMSG_LIST_INVENTORY -> handleListInventory(world, in);
             case Opcodes.MSG_AUCTION_HELLO -> handleAuctionHello(world, in);
             case Opcodes.CMSG_BUY_ITEM -> handleBuy(world, in);
@@ -1228,24 +1226,6 @@ public final class WorldSession {
         boolean dead = !player.alive();
         world.combat.attackStop(player);
         send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, victim, dead));
-    }
-
-    private void handleLoot(World world, WowBuffer in) {
-        if (in.remaining() < 8) {
-            return;
-        }
-        long guid = in.getU64();
-        Creature c = world.map(player.mapId, player.instanceId).creatures.get(guid);
-        byte[] pkt = world.combat.lootResponse(player, c);
-        if (pkt != null) {
-            player.lootGuid = guid;
-            send(Opcodes.SMSG_LOOT_RESPONSE, pkt);
-        }
-        LootHandler.maybeStartRoll(player, c, guid);
-    }
-
-    private void handleLootRelease(World world, WowBuffer in) {
-        LootHandler.lootRelease(this, world, in);
     }
 
     void handleCast(World world, WowBuffer in) {
