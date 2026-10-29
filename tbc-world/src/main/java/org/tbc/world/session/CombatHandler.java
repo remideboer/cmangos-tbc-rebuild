@@ -1,12 +1,15 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
 /**
@@ -76,6 +79,55 @@ public final class CombatHandler {
     }
 
     public static void castSpell(WorldSession s, World world, WowBuffer in) {
-        s.handleCast(world, in);
+        Player player = s.player();
+        if (player == null || in.remaining() < 4) {
+            return;
+        }
+        int spellId = in.getU32();
+        int castCount = in.remaining() > 0 ? in.getU8() : 0;
+        // SoR buff tooltip reads $MW/$mw/$MWS from item proto at cast — refresh before aura applies.
+        if (SpellEngine.isSealOfRighteousness(spellId)) {
+            LoginBurst.pushWeaponClientStats(s, player, world);
+        }
+        GameMap map = world.map(player.mapId, player.instanceId);
+        byte[] rest = in.remainingBytes();
+        SpellCastTargets targets = SpellCastTargets.read(new WowBuffer(rest));
+        Unit unit = SpellEngine.resolve(player, map, targets.unitGuid);
+        int hpBefore = unit == null ? 0 : unit.health();
+        boolean wasAlive = unit != null && unit.alive();
+        world.spells.cast(player, map, world.nowMs(), spellId, castCount, new WowBuffer(rest), s::send,
+                () -> afterSpellLanded(s, world, spellId, unit, hpBefore, wasAlive));
+    }
+
+    /** Runs when the effects land (instant now, timed casts from Spell::update): kill path, EventAI spell hit. */
+    private static void afterSpellLanded(WorldSession s, World world, int spellId, Unit unit, int hpBefore,
+                                         boolean wasAlive) {
+        Player player = s.player();
+        if (player == null) {
+            return;
+        }
+        world.content.spellCastCredit(player, world.map(player.mapId, player.instanceId), spellId, s::send);
+        if (unit instanceof Creature dead && wasAlive && !dead.alive()) {
+            world.onCreatureKilledBySpell(player, dead);
+        }
+        if (unit instanceof Creature hit && wasAlive) {
+            int dealt = Math.max(0, hpBefore - hit.health());
+            world.onCreatureAttackedBySpell(player, hit, dealt);
+        }
+        if (!(unit instanceof Creature cr) || cr.eventAi == null) {
+            return;
+        }
+        var sp = world.spells.info(spellId);
+        if (sp != null && sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE
+                && unit.health() == hpBefore) {
+            return;
+        }
+        int school = sp == null ? 0 : sp.school();
+        cr.eventAi.onSpellHit(cr, player, spellId, school, (caster, t, id) -> {
+            SpellCastTargets tgt = new SpellCastTargets();
+            s.send(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(caster.guid, id, 1, tgt));
+            s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+                    caster.guid, t == null ? caster.guid : t.guid, id, world.nowMs(), tgt));
+        });
     }
 }

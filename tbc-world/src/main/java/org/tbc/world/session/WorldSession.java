@@ -831,54 +831,6 @@ public final class WorldSession {
 
     /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
 
-    void handleCast(World world, WowBuffer in) {
-        if (in.remaining() < 4) {
-            return;
-        }
-        int spellId = in.getU32();
-        int castCount = in.remaining() > 0 ? in.getU8() : 0;
-        // SoR buff tooltip reads $MW/$mw/$MWS from item proto at cast — refresh before aura applies.
-        if (org.tbc.world.spell.SpellEngine.isSealOfRighteousness(spellId)) {
-            LoginBurst.pushWeaponClientStats(this, player, world);
-        }
-        GameMap map = world.map(player.mapId, player.instanceId);
-        byte[] rest = in.remainingBytes();
-        org.tbc.world.spell.SpellCastTargets targets = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(rest));
-        org.tbc.world.entity.Unit unit = org.tbc.world.spell.SpellEngine.resolve(player, map, targets.unitGuid);
-        int hpBefore = unit == null ? 0 : unit.health();
-        boolean wasAlive = unit != null && unit.alive();
-        world.spells.cast(player, map, world.nowMs(), spellId, castCount, new WowBuffer(rest), this::send,
-                () -> afterSpellLanded(world, spellId, unit, hpBefore, wasAlive));
-    }
-
-    /** Runs when the effects land (instant now, timed casts from Spell::update): kill path, EventAI spell hit. */
-    private void afterSpellLanded(World world, int spellId, org.tbc.world.entity.Unit unit, int hpBefore,
-                                  boolean wasAlive) {
-        world.content.spellCastCredit(player, world.map(player.mapId, player.instanceId), spellId, this::send);
-        if (unit instanceof Creature dead && wasAlive && !dead.alive()) {
-            world.onCreatureKilledBySpell(player, dead);
-        }
-        if (unit instanceof Creature hit && wasAlive) {
-            int dealt = Math.max(0, hpBefore - hit.health());
-            world.onCreatureAttackedBySpell(player, hit, dealt);
-        }
-        if (!(unit instanceof Creature cr) || cr.eventAi == null) {
-            return;
-        }
-        var sp = world.spells.info(spellId);
-        if (sp != null && sp.effect() == org.tbc.world.spell.SpellEngine.EFFECT_SCHOOL_DAMAGE
-                && unit.health() == hpBefore) {
-            return;
-        }
-        int school = sp == null ? 0 : sp.school();
-        cr.eventAi.onSpellHit(cr, player, spellId, school, (caster, t, id) -> {
-            org.tbc.world.spell.SpellCastTargets tgt = new org.tbc.world.spell.SpellCastTargets();
-            send(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(caster.guid, id, 1, tgt));
-            send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
-                    caster.guid, t == null ? caster.guid : t.guid, id, world.nowMs(), tgt));
-        });
-    }
-
     void handleGoUse(World world, WowBuffer in) {
         if (in.remaining() < 8) {
             return;
