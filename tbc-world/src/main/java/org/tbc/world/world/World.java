@@ -418,41 +418,7 @@ public final class World implements Runnable {
      * (CMaNGOS pet threat), not credited to the owner unless the owner also hit.
      */
     public void companionAssistMelee(Player owner, Creature body, Creature prey) {
-        if (owner == null || body == null || prey == null || !prey.alive() || !body.alive()) {
-            return;
-        }
-        if (body.meleeCooldownMs > 0) {
-            return;
-        }
-        if (!Combat.canReachWithMeleeAttack(body, prey)) {
-            body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
-            return;
-        }
-        if (!Combat.hasMeleeFacing(body, prey)) {
-            body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
-            return;
-        }
-        int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        body.meleeCooldownMs = swing > 0 ? swing : 2000;
-        GameMap hitMap = map(owner.mapId, owner.instanceId);
-        boolean wasAlive = prey.alive();
-        MeleeTable.Result r = combat.swing(body, prey, nowMs(),
-                (cr, t, spell) -> sendEventAiCast(hitMap, cr, t, spell));
-        if (r.damage() > 0) {
-            prey.threatManager.ensurePetOwner(owner, body);
-        }
-        if (r.damage() > 0 || (prey.alive() && !prey.evading && r.outcome() != MeleeTable.Outcome.EVADE)) {
-            pullOrRetarget(body, prey, owner);
-        }
-        if (r.damage() > 0) {
-            org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(this, owner, body, r.damage(),
-                    r.outcome() == MeleeTable.Outcome.CRIT);
-        }
-        org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(this, owner, body, prey, r, hitMap);
-        if (wasAlive && !prey.alive()) {
-            org.tbc.world.companion.CompanionBehavior.leaveCombat(this, owner, body, prey.guid);
-            onCreatureKilled(owner, prey);
-        }
+        ThreatPullService.companionAssistMelee(this, owner, body, prey);
     }
 
     /**
@@ -460,37 +426,7 @@ public final class World implements Runnable {
      * and AttackStart the current highest-threat living unit.
      */
     public void pullOrRetarget(Unit attacker, Creature prey, Player tapper) {
-        if (attacker == null || prey == null || !prey.alive() || prey.evading) {
-            return;
-        }
-        if (prey.taggedBy == 0 && tapper != null) {
-            prey.taggedBy = tapper.guid;
-        }
-        if (!prey.inCombat) {
-            if (attacker instanceof Player p) {
-                engage(prey, p);
-            } else if (attacker instanceof Creature body) {
-                engage(prey, body);
-            }
-            if (tapper != null && tapper.alive() && tapper != attacker) {
-                combat.setInCombatWith(tapper, prey);
-            }
-            prey.lastHitMs = nowMs();
-            prey.lastRefreshX = prey.x;
-            prey.lastRefreshY = prey.y;
-            return;
-        }
-        long top = prey.threatManager.highestGuid();
-        if (top != 0) {
-            prey.victim = top;
-            prey.setGuid(UpdateFields.UNIT_FIELD_TARGET, top);
-        }
-        if (tapper != null && tapper.alive()) {
-            combat.setInCombatWith(tapper, prey);
-        }
-        prey.lastHitMs = nowMs();
-        prey.lastRefreshX = prey.x;
-        prey.lastRefreshY = prey.y;
+        ThreatPullService.pullOrRetarget(this, attacker, prey, tapper);
     }
 
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */

@@ -1,0 +1,97 @@
+package org.tbc.world.world;
+
+import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateFields;
+
+/**
+ * Companion assist swing and loot-tag / AttackStart retarget after hostile damage
+ * (CMaNGOS pet threat + Unit::AttackedBy path).
+ */
+public final class ThreatPullService {
+    private ThreatPullService() {}
+
+    /**
+     * Companion pet assist swing — gated by range/facing/timer; threat on the companion body
+     * (CMaNGOS pet threat), not credited to the owner unless the owner also hit.
+     */
+    public static void companionAssistMelee(World world, Player owner, Creature body, Creature prey) {
+        if (owner == null || body == null || prey == null || !prey.alive() || !body.alive()) {
+            return;
+        }
+        if (body.meleeCooldownMs > 0) {
+            return;
+        }
+        if (!Combat.canReachWithMeleeAttack(body, prey)) {
+            body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
+            return;
+        }
+        if (!Combat.hasMeleeFacing(body, prey)) {
+            body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
+            return;
+        }
+        int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+        body.meleeCooldownMs = swing > 0 ? swing : 2000;
+        GameMap hitMap = world.map(owner.mapId, owner.instanceId);
+        boolean wasAlive = prey.alive();
+        MeleeTable.Result r = world.combat.swing(body, prey, world.nowMs(),
+                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell));
+        if (r.damage() > 0) {
+            prey.threatManager.ensurePetOwner(owner, body);
+        }
+        if (r.damage() > 0 || (prey.alive() && !prey.evading && r.outcome() != MeleeTable.Outcome.EVADE)) {
+            pullOrRetarget(world, body, prey, owner);
+        }
+        if (r.damage() > 0) {
+            org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(world, owner, body, r.damage(),
+                    r.outcome() == MeleeTable.Outcome.CRIT);
+        }
+        org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(world, owner, body, prey, r, hitMap);
+        if (wasAlive && !prey.alive()) {
+            org.tbc.world.companion.CompanionBehavior.leaveCombat(world, owner, body, prey.guid);
+            world.onCreatureKilled(owner, prey);
+        }
+    }
+
+    /**
+     * Hostile damage from a companion body or player: tag loot to the owner, threat to the dealer,
+     * and AttackStart the current highest-threat living unit.
+     */
+    public static void pullOrRetarget(World world, Unit attacker, Creature prey, Player tapper) {
+        if (attacker == null || prey == null || !prey.alive() || prey.evading) {
+            return;
+        }
+        if (prey.taggedBy == 0 && tapper != null) {
+            prey.taggedBy = tapper.guid;
+        }
+        if (!prey.inCombat) {
+            if (attacker instanceof Player p) {
+                world.engage(prey, p);
+            } else if (attacker instanceof Creature body) {
+                world.engage(prey, body);
+            }
+            if (tapper != null && tapper.alive() && tapper != attacker) {
+                world.combat.setInCombatWith(tapper, prey);
+            }
+            prey.lastHitMs = world.nowMs();
+            prey.lastRefreshX = prey.x;
+            prey.lastRefreshY = prey.y;
+            return;
+        }
+        long top = prey.threatManager.highestGuid();
+        if (top != 0) {
+            prey.victim = top;
+            prey.setGuid(UpdateFields.UNIT_FIELD_TARGET, top);
+        }
+        if (tapper != null && tapper.alive()) {
+            world.combat.setInCombatWith(tapper, prey);
+        }
+        prey.lastHitMs = world.nowMs();
+        prey.lastRefreshX = prey.x;
+        prey.lastRefreshY = prey.y;
+    }
+}
