@@ -58,4 +58,37 @@ final class SpellMiscPackets {
         b.putU32(soundId);
         return b.array();
     }
+
+    /**
+     * SMSG_SPELLSTEALLOG: packed victim, packed caster, steal spellId, unused 0, stolen
+     * count, then each stolen spellId + uint8 0 (steal not transfer).
+     */
+    static byte[] encodeSpellStealLog(Unit victim, Unit caster, int stealSpellId, int stolenSpellId) {
+        WowBuffer b = new WowBuffer(32);
+        b.putPackedGuid(victim.guid);
+        b.putPackedGuid(caster.guid);
+        b.putU32(stealSpellId);
+        b.putU8(0);
+        b.putU32(1);
+        b.putU32(stolenSpellId);
+        b.putU8(0);
+        return b.array();
+    }
+
+    /**
+     * movement.md SMSG_MOVE_KNOCK_BACK (0x0EF): packed GUID, counter, vcos, vsin, horiz, -vert.
+     */
+    static byte[] encodeMoveKnockBack(Unit who, int counter) {
+        if (who == null || !who.hasKnockBack()) {
+            return new byte[0];
+        }
+        WowBuffer b = new WowBuffer(32);
+        b.putPackedGuid(who.guid);
+        b.putU32(counter);
+        b.putFloat(who.knockBackVcos());
+        b.putFloat(who.knockBackVsin());
+        b.putFloat(who.knockBackHoriz());
+        b.putFloat(-who.knockBackVert());
+        return b.array();
+    }
 }
