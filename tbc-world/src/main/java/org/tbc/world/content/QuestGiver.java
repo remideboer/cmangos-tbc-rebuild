@@ -221,7 +221,7 @@ final class QuestGiver {
     }
 
     private boolean repAndDailyAllow(Player p, ObjectMgr.QuestTemplate q) {
-        ObjectMgr.QuestExtras extra = mgr.questExtras.get(q.id());
+        QuestExtras extra = mgr.questExtras.get(q.id());
         if (extra != null && extra.isDaily() && p.dailyQuestDone.contains(q.id())) {
             return false;
         }
@@ -285,15 +285,15 @@ final class QuestGiver {
                 }
             }
         }
-        ObjectMgr.CreatureHitObjective hits = mgr.questCreatureHits.get(q.id());
+        CreatureHitObjective hits = mgr.questCreatureHits.get(q.id());
         if (hits != null && p.questLogCounts[slot][1] < hits.count()) {
             return false;
         }
-        ObjectMgr.EmoteNearNpcObjective emote = mgr.questEmoteNearNpc.get(q.id());
+        EmoteNearNpcObjective emote = mgr.questEmoteNearNpc.get(q.id());
         if (emote != null && p.questLogCounts[slot][org.tbc.world.classless.HeroClassUnlock.RALLY_ROAR_COUNT_SLOT] < 1) {
             return false;
         }
-        ObjectMgr.QuestExtras extra = mgr.questExtras.get(q.id());
+        QuestExtras extra = mgr.questExtras.get(q.id());
         if (extra == null) {
             return true;
         }
@@ -346,7 +346,7 @@ final class QuestGiver {
         }
         clearQuestSlot(p, slot);
         p.questLogId[slot] = questId;
-        ObjectMgr.QuestExtras extra = mgr.questExtras.get(questId);
+        QuestExtras extra = mgr.questExtras.get(questId);
         if (extra != null && extra.limitSeconds() > 0) {
             p.questExpiry[slot] = System.currentTimeMillis() + extra.limitSeconds() * 1000L;
         }
@@ -441,7 +441,7 @@ final class QuestGiver {
         if (questId == org.tbc.world.classless.HeroClassUnlock.QUEST_HEROS_FIRST_LESSON) {
             learnQuestRewardSpell(p, org.tbc.world.spell.SpellEngine.SPELL_BATTLE_STANCE, send);
         }
-        ObjectMgr.QuestExtras extra = mgr.questExtras.get(questId);
+        QuestExtras extra = mgr.questExtras.get(questId);
         if (extra != null && extra.rewRepFaction() > 0) {
             p.modifyReputation(extra.rewRepFaction(), extra.rewRepValue());
             byte[] standingPkt = p.reputations.encodeStandingUpdate(
@@ -619,7 +619,7 @@ final class QuestGiver {
         if (q == null) {
             return;
         }
-        ObjectMgr.QuestExtras extra = mgr.questExtras.get(questId);
+        QuestExtras extra = mgr.questExtras.get(questId);
         if (extra == null || !extra.exploreOrEvent()) {
             return;
         }
@@ -636,7 +636,7 @@ final class QuestGiver {
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.QuestExtras extra = mgr.questExtras.get(questId);
+            QuestExtras extra = mgr.questExtras.get(questId);
             if (extra == null || extra.reqSpell1() != spellId || p.questLogCounts[slot][0] > 0) {
                 continue;
             }
@@ -656,7 +656,7 @@ final class QuestGiver {
                 continue;
             }
             ObjectMgr.QuestTemplate q = mgr.quest(questId);
-            ObjectMgr.QuestExtras extra = mgr.questExtras.get(questId);
+            QuestExtras extra = mgr.questExtras.get(questId);
             if (q == null || q.type() != QUEST_TYPE_ESCORT || extra == null || p.questLogCounts[slot][0] > 0) {
                 continue;
             }
@@ -812,7 +812,7 @@ final class QuestGiver {
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.CreatureHitObjective hits = mgr.questCreatureHits.get(questId);
+            CreatureHitObjective hits = mgr.questCreatureHits.get(questId);
             if (hits == null || hits.creatureEntry() != victim.entry) {
                 continue;
             }
@@ -848,14 +848,14 @@ final class QuestGiver {
      * CMaNGOS {@code CreatureAI::ReceiveEmote}: Hero /roar near the named trainer.
      * Returns the NPC and spell to cast, or null.
      */
-    public ObjectMgr.EmoteNearNpcObjective creditTextEmoteNearNpc(Player p, GameMap map, int textEmote,
+    public EmoteNearNpcObjective creditTextEmoteNearNpc(Player p, GameMap map, int textEmote,
                                            BiConsumer<Integer, byte[]> send) {
         for (int slot = 0; slot < p.questLogId.length; slot++) {
             int questId = p.questLogId[slot];
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.EmoteNearNpcObjective obj = mgr.questEmoteNearNpc.get(questId);
+            EmoteNearNpcObjective obj = mgr.questEmoteNearNpc.get(questId);
             if (obj == null || obj.textEmote() != textEmote) {
                 continue;
             }

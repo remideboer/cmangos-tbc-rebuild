@@ -4,6 +4,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestExtras;
 import org.tbc.world.content.LootRow;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
@@ -457,7 +458,7 @@ class Slice08P0Test {
     void tpSl08QuestRewardReputationStanding() {
         World world = World.inMemory();
         world.objectMgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION,
-                ObjectMgr.QuestExtras.reputation(72, 75, 0, 0));
+                QuestExtras.reputation(72, 75, 0, 0));
         world.objectMgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY,
                 new java.util.ArrayList<>(java.util.List.of(Content.QUEST_REST_AND_RELAXATION)));
         world.objectMgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY,

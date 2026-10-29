@@ -630,7 +630,7 @@ class ContentQuestLoopTest {
     void exploreWhenAreaTriggerMatchesShouldCompleteEventObjective() {
         mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, questTemplate(
                 Content.QUEST_A_THREAT_WITHIN, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, ObjectMgr.QuestExtras.explore());
+        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.explore());
         mgr.areaTriggerQuests.put(45, Content.QUEST_A_THREAT_WITHIN);
         p.questLogId[0] = Content.QUEST_A_THREAT_WITHIN;
         content.exploreAreaTrigger(p, map, 45, this::capture);
@@ -641,7 +641,7 @@ class ContentQuestLoopTest {
     void spellCastWhenRequiredShouldCreditObjective() {
         mgr.quests.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, questTemplate(
                 Content.QUEST_BROTHERHOOD_OF_THIEVES, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, ObjectMgr.QuestExtras.spell(635));
+        mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, QuestExtras.spell(635));
         p.questLogId[0] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
         content.spellCastCredit(p, map, 635, this::capture);
         assertEquals(1, p.questLogCounts[0][0]);
@@ -655,7 +655,7 @@ class ContentQuestLoopTest {
         mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, ObjectMgr.QuestExtras.reputation(72, 100, 72, 50));
+        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.reputation(72, 100, 72, 50));
         content.questGiverStatusQuery(p, map, u64(farley.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_NONE, statusByte());
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
@@ -681,7 +681,7 @@ class ContentQuestLoopTest {
         mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, ObjectMgr.QuestExtras.reputation(9999, 50, 0, 0));
+        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.reputation(9999, 50, 0, 0));
         p.questLogId[0] = Content.QUEST_REST_AND_RELAXATION;
         p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 1L, this::capture);
@@ -695,7 +695,7 @@ class ContentQuestLoopTest {
         mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
         mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new ObjectMgr.QuestTemplate(
                 Content.QUEST_A_THREAT_WITHIN, "Escort", 1, Content.QUEST_TYPE_ESCORT));
-        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, ObjectMgr.QuestExtras.point(0, 10f, 0f));
+        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.point(0, 10f, 0f));
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
         assertEquals(p.guid, willem.followTarget);
         p.relocate(10, 0, 0, 0);
@@ -707,7 +707,7 @@ class ContentQuestLoopTest {
     void timerWhenExpiredShouldFailAndCompletedQuestShouldStay() {
         mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, questTemplate(
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, Content.NPC_KOBOLD_VERMIN, 10, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, ObjectMgr.QuestExtras.limit(60));
+        mgr.questExtras.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, QuestExtras.limit(60));
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
         mgr.questGivers.put(Content.NPC_MARSHAL_MCBRIDE, new ArrayList<>(List.of(Content.QUEST_KOBOLD_CAMP_CLEANUP)));
         content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
@@ -729,7 +729,7 @@ class ContentQuestLoopTest {
         mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, ObjectMgr.QuestExtras.daily());
+        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.daily());
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
         p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 1L, this::capture);
@@ -764,9 +764,9 @@ class ContentQuestLoopTest {
         content.exploreAreaTrigger(p, map, 45, this::capture);
         p.questLogId[0] = Content.QUEST_A_THREAT_WITHIN;
         content.exploreAreaTrigger(p, map, 45, this::capture);
-        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, ObjectMgr.QuestExtras.spell(1));
+        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.spell(1));
         content.exploreAreaTrigger(p, map, 45, this::capture);
-        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, ObjectMgr.QuestExtras.explore());
+        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.explore());
         p.questLogCounts[0][0] = 1;
         content.exploreAreaTrigger(p, map, 45, this::capture);
         p.questLogCounts[0][0] = 0;
@@ -777,7 +777,7 @@ class ContentQuestLoopTest {
                 Content.QUEST_BROTHERHOOD_OF_THIEVES, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
         p.questLogId[1] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
         content.spellCastCredit(p, map, 635, this::capture);
-        mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, ObjectMgr.QuestExtras.spell(635));
+        mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, QuestExtras.spell(635));
         p.questLogState[1] = Content.QUEST_STATE_COMPLETE;
         content.spellCastCredit(p, map, 635, this::capture);
         p.questLogState[1] = 0;
@@ -792,7 +792,7 @@ class ContentQuestLoopTest {
         content.tickEscort(p, map, this::capture);
         mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, new ObjectMgr.QuestTemplate(
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, "Escort", 1, Content.QUEST_TYPE_ESCORT));
-        mgr.questExtras.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, ObjectMgr.QuestExtras.point(0, 10f, 0f));
+        mgr.questExtras.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, QuestExtras.point(0, 10f, 0f));
         content.tickEscort(p, map, this::capture);
         p.relocate(10, 0, 0, 0);
         p.questLogCounts[2][0] = 1;
@@ -801,7 +801,7 @@ class ContentQuestLoopTest {
         p.questLogId[3] = Content.QUEST_REST_AND_RELAXATION;
         content.failExpired(p, 1L, this::capture);
         mgr.quests.put(99, null);
-        mgr.questExtras.put(99, ObjectMgr.QuestExtras.spell(635));
+        mgr.questExtras.put(99, QuestExtras.spell(635));
         p.questLogId[4] = 99;
         content.spellCastCredit(p, map, 635, this::capture);
         content.tickEscort(p, map, this::capture);
@@ -823,13 +823,13 @@ class ContentQuestLoopTest {
     void objectiveBranchesWhenExtrasAndCreditsVaryShouldCoverPaths() {
         mgr.quests.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, questTemplate(
                 Content.QUEST_BROTHERHOOD_OF_THIEVES, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, ObjectMgr.QuestExtras.spell(635));
+        mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, QuestExtras.spell(635));
         p.questLogId[0] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
         assertFalse(content.objectivesMet(p, 0, mgr.quests.get(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
 
         mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new ObjectMgr.QuestTemplate(
                 Content.QUEST_A_THREAT_WITHIN, "Escort", 1, Content.QUEST_TYPE_ESCORT));
-        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, ObjectMgr.QuestExtras.point(0, 50f, 50f));
+        mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.point(0, 50f, 50f));
         p.questLogId[1] = Content.QUEST_A_THREAT_WITHIN;
         assertFalse(content.objectivesMet(p, 1, mgr.quests.get(Content.QUEST_A_THREAT_WITHIN)));
 
@@ -840,7 +840,7 @@ class ContentQuestLoopTest {
         p.questLogState[2] = Content.QUEST_STATE_COMPLETE;
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, new ObjectMgr.QuestTemplate(
                 Content.QUEST_REST_AND_RELAXATION, "Escort", 1, Content.QUEST_TYPE_ESCORT));
-        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, ObjectMgr.QuestExtras.point(0, 0f, 0f));
+        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.point(0, 0f, 0f));
         content.tickEscort(p, map, this::capture);
         p.questLogState[2] = 0;
         mgr.questExtras.remove(Content.QUEST_REST_AND_RELAXATION);
@@ -902,7 +902,7 @@ class ContentQuestLoopTest {
         assertFalse(content.goGives(Content.GO_ICE_STONE, Content.QUEST_KOBOLD_CAMP_CLEANUP));
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
-        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, ObjectMgr.QuestExtras.limit(0));
+        mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.limit(0));
         assertTrue(content.objectivesMet(p, 0, mgr.quests.get(Content.QUEST_REST_AND_RELAXATION)));
         assertFalse(content.goGives(404, 1));
         assertTrue(content.objectivesMet(p, 0, questTemplate(

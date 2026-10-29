@@ -445,7 +445,7 @@ public final class Content {
         quests.creatureHitCredit(p, map, victim, send);
     }
 
-    public ObjectMgr.EmoteNearNpcObjective creditTextEmoteNearNpc(Player p, GameMap map, int textEmote,
+    public EmoteNearNpcObjective creditTextEmoteNearNpc(Player p, GameMap map, int textEmote,
                                            BiConsumer<Integer, byte[]> send) {
         return quests.creditTextEmoteNearNpc(p, map, textEmote, send);
     }
