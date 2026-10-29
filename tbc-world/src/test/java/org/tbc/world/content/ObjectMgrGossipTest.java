@@ -108,7 +108,7 @@ class ObjectMgrGossipTest {
     void loadWhenPointsOfInterestAndActionPoiShouldIndexBoth() throws Exception {
         String url = "jdbc:h2:mem:gossip_poi_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        ObjectMgr.PointOfInterest inn = ObjectMgr.lionsPrideInnPoi();
+        PointOfInterest inn = PointOfInterest.lionsPrideInn();
         try (DbPool worldDb = new DbPool(url, "sa", "", "gossip-poi-test")) {
             try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
                 st.execute("""
@@ -232,7 +232,7 @@ class ObjectMgrGossipTest {
             mgr.load(worldDb, null);
             assertTrue(mgr.npcTexts.containsKey(42));
             assertFalse(mgr.npcTexts.containsKey(0));
-            ObjectMgr.NpcTextSlot slot = mgr.npcTexts.get(42).slots()[0];
+            NpcTextSlot slot = mgr.npcTexts.get(42).slots()[0];
             assertEquals("Hello there", slot.text0());
             assertEquals(1, slot.language());
             assertEquals(1f, slot.probability());

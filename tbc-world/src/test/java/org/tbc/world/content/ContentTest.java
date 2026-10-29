@@ -893,7 +893,7 @@ class ContentTest {
 
     @Test
     void gossipSelectWhenActionPoiShouldSendGossipPoi() {
-        ObjectMgr.PointOfInterest poi = ObjectMgr.lionsPrideInnPoi();
+        PointOfInterest poi = PointOfInterest.lionsPrideInn();
         mgr.pointsOfInterest.put(poi.entry(), poi);
         List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
                 mgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));

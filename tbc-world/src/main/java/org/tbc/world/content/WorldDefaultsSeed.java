@@ -375,7 +375,7 @@ final class WorldDefaultsSeed {
                 -8835.76f, 490.084f, 109.699f, true, false));
         m.weather.putIfAbsent(Content.ZONE_ELWYNN, new ZoneWeather(Content.ZONE_ELWYNN, Content.WEATHER_STATE_FINE, 0f));
         talents();
-        m.pointsOfInterest.putIfAbsent(ObjectMgr.lionsPrideInnPoi().entry(), ObjectMgr.lionsPrideInnPoi());
+        m.pointsOfInterest.putIfAbsent(PointOfInterest.lionsPrideInn().entry(), PointOfInterest.lionsPrideInn());
         m.eventCreatures.putIfAbsent(Content.GAME_EVENT_MIDSUMMER, new ArrayList<>(List.of(
                 new Spawn(11, Content.NPC_LUMA_SKYMOTHER, 547, -92.45719f, -110.6642f, -2.866759f, 2.408554f))));
         m.eventGameObjects.putIfAbsent(Content.GAME_EVENT_MIDSUMMER, new ArrayList<>(List.of(

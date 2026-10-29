@@ -252,34 +252,11 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
             this(menuId, id, icon, text, optionId, npcFlag, coded, boxMoney, boxText, actionMenu, actionPoi, 0);
         }
     }
-    /** points_of_interest; ObjectMgr.cpp LoadPointsOfInterest. */
-    public record PointOfInterest(int entry, float x, float y, int icon, int flags, int data, String iconName) {
-        public PointOfInterest {
-            iconName = iconName == null ? "" : iconName;
-        }
-    }
-    /** locales_points_of_interest entry 1; classic/TBC dump row (Lion's Pride Inn). */
+    /** Prefer {@link PointOfInterest#lionsPrideInn()}. */
     public static PointOfInterest lionsPrideInnPoi() {
-        return new PointOfInterest(1, -9459f, 42.0805f, 7, 99, 0, "Lion's Pride Inn");
+        return PointOfInterest.lionsPrideInn();
     }
-    public record PageText(int id, String text, int nextPage) {}
-    public record NpcTextSlot(float probability, String text0, String text1, int language, int[] emotes) {
-        public NpcTextSlot {
-            text0 = text0 == null ? "" : text0;
-            text1 = text1 == null ? "" : text1;
-            emotes = emotes == null || emotes.length != 6 ? new int[6] : emotes;
-        }
-    }
-    public record NpcText(int id, NpcTextSlot[] slots) {
-        public NpcText {
-            NpcTextSlot[] eight = new NpcTextSlot[Content.MAX_GOSSIP_TEXT_OPTIONS];
-            for (int i = 0; i < eight.length; i++) {
-                eight[i] = slots != null && i < slots.length && slots[i] != null
-                        ? slots[i] : new NpcTextSlot(0f, "", "", 0, new int[6]);
-            }
-            slots = eight;
-        }
-    }
+
     public record LootRow(int item, float chance, int minCount, int maxCount, boolean needsQuest) {
         /** Non-quest loot row. */
         public LootRow(int item, float chance, int minCount, int maxCount) {

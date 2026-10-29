@@ -91,7 +91,7 @@ final class Gossip {
         } else if (option == GOSSIP_OPTION_GOSSIP) {
             int poiId = p.gossipActionPoi(gossipListId);
             if (poiId != 0) {
-                ObjectMgr.PointOfInterest poi = mgr.pointsOfInterest.get(poiId);
+                PointOfInterest poi = mgr.pointsOfInterest.get(poiId);
                 if (poi != null) {
                     send.accept(Opcodes.SMSG_GOSSIP_POI, encodeGossipPoi(poi));
                 }
@@ -174,7 +174,7 @@ final class Gossip {
         return b.array();
     }
 
-    static byte[] encodeGossipPoi(ObjectMgr.PointOfInterest poi) {
+    static byte[] encodeGossipPoi(PointOfInterest poi) {
         WowBuffer b = new WowBuffer(24 + poi.iconName().length());
         b.putU32(poi.flags());
         b.putFloat(poi.x());

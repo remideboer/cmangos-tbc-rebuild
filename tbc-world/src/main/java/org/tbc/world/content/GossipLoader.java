@@ -3,9 +3,6 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.content.ObjectMgr.GossipMenuItem;
-import org.tbc.world.content.ObjectMgr.NpcText;
-import org.tbc.world.content.ObjectMgr.NpcTextSlot;
-import org.tbc.world.content.ObjectMgr.PointOfInterest;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

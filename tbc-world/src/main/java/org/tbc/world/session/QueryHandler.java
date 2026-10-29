@@ -3,6 +3,9 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.NpcText;
+import org.tbc.world.content.NpcTextSlot;
+import org.tbc.world.content.PageText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guild;
 import org.tbc.world.entity.Pet;
@@ -207,7 +210,7 @@ public final class QueryHandler {
 
     public static void pageText(WorldSession session, World world, WowBuffer in) {
         int pageId = readU32(in);
-        ObjectMgr.PageText page = world.objectMgr.pageTexts.get(pageId);
+        PageText page = world.objectMgr.pageTexts.get(pageId);
         WowBuffer out = new WowBuffer(64);
         out.putU32(pageId);
         if (page == null) {
@@ -234,7 +237,7 @@ public final class QueryHandler {
     public static void npcText(WorldSession session, World world, WowBuffer in) {
         int textId = readU32(in);
         readU64(in);
-        ObjectMgr.NpcText gossip = world.objectMgr.npcTexts.get(textId);
+        NpcText gossip = world.objectMgr.npcTexts.get(textId);
         WowBuffer out = new WowBuffer(256);
         out.putU32(textId);
         for (int i = 0; i < Content.MAX_GOSSIP_TEXT_OPTIONS; i++) {
@@ -247,7 +250,7 @@ public final class QueryHandler {
                     out.putU32(0);
                 }
             } else {
-                ObjectMgr.NpcTextSlot slot = gossip.slots()[i];
+                NpcTextSlot slot = gossip.slots()[i];
                 String text0 = nz(slot.text0());
                 String text1 = nz(slot.text1());
                 out.putFloat(slot.probability());

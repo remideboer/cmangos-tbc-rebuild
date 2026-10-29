@@ -3,6 +3,8 @@ package org.tbc.matrix;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.NpcText;
+import org.tbc.world.content.NpcTextSlot;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -178,11 +180,11 @@ class QueryHandlerTest {
         World w = World.inMemory();
         Capture sink = new Capture();
         WorldSession s = loggedIn(w, sink, "NpcTxt", 3);
-        ObjectMgr.NpcTextSlot[] slots = new ObjectMgr.NpcTextSlot[8];
-        slots[0] = new ObjectMgr.NpcTextSlot(1f, "Hello", "", 7, new int[]{1, 2, 3, 4, 5, 6});
-        slots[1] = new ObjectMgr.NpcTextSlot(0f, "", "Female", 0, new int[6]);
-        slots[2] = new ObjectMgr.NpcTextSlot(0.5f, "Male", "Lady", 0, new int[6]);
-        w.objectMgr.npcTexts.put(42, new ObjectMgr.NpcText(42, slots));
+        NpcTextSlot[] slots = new NpcTextSlot[8];
+        slots[0] = new NpcTextSlot(1f, "Hello", "", 7, new int[]{1, 2, 3, 4, 5, 6});
+        slots[1] = new NpcTextSlot(0f, "", "Female", 0, new int[6]);
+        slots[2] = new NpcTextSlot(0.5f, "Male", "Lady", 0, new int[6]);
+        w.objectMgr.npcTexts.put(42, new NpcText(42, slots));
 
         sink.opcodes.clear();
         WowBuffer in = new WowBuffer(12);

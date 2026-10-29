@@ -24,7 +24,7 @@ class GossipTest {
 
     @Test
     void encodeGossipPoiShouldWriteFlagsPosIconDataName() {
-        ObjectMgr.PointOfInterest poi = new ObjectMgr.PointOfInterest(1, 1.5f, -2.5f, 6, 7, 3, "Bank");
+        PointOfInterest poi = new PointOfInterest(1, 1.5f, -2.5f, 6, 7, 3, "Bank");
 
         WowBuffer b = new WowBuffer(Gossip.encodeGossipPoi(poi));
 

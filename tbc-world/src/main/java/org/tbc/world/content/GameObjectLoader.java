@@ -3,7 +3,6 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.content.ObjectMgr.GameObjectTemplate;
-import org.tbc.world.content.ObjectMgr.PageText;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

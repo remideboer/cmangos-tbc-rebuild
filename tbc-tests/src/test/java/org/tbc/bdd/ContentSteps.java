@@ -5,6 +5,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.PointOfInterest;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -449,7 +450,7 @@ public class ContentSteps {
 
     @Given("Innkeeper Farley has a gossip option that sends the Lion's Pride Inn POI")
     public void farleyLionsPridePoiOption() {
-        ObjectMgr.PointOfInterest poi = ObjectMgr.lionsPrideInnPoi();
+        PointOfInterest poi = PointOfInterest.lionsPrideInn();
         world.objectMgr.pointsOfInterest.put(poi.entry(), poi);
         List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
                 world.objectMgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
@@ -460,7 +461,7 @@ public class ContentSteps {
 
     @Then("SMSG_GOSSIP_POI is Lion's Pride Inn")
     public void sawLionsPrideGossipPoi() {
-        ObjectMgr.PointOfInterest poi = ObjectMgr.lionsPrideInnPoi();
+        PointOfInterest poi = PointOfInterest.lionsPrideInn();
         assertTrue(client.saw(Opcodes.SMSG_GOSSIP_POI));
         assertEquals(Opcodes.SMSG_GOSSIP_POI, client.opcodes.get(0));
         WowBuffer b = new WowBuffer(client.payload(Opcodes.SMSG_GOSSIP_POI));
