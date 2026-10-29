@@ -12,9 +12,9 @@ import org.tbc.world.content.ObjectMgr.SpellChainNode;
 import org.tbc.world.content.ObjectMgr.Talent;
 import org.tbc.world.content.ObjectMgr.TalentTab;
 import org.tbc.world.content.ObjectMgr.TaxiHop;
-import org.tbc.world.content.ObjectMgr.TaxiNode;
+import org.tbc.world.content.TaxiNode;
 import org.tbc.world.content.ObjectMgr.TrainerSpell;
-import org.tbc.world.content.ObjectMgr.ZoneWeather;
+import org.tbc.world.content.ZoneWeather;
 import org.tbc.world.entity.Player;
 
 import java.util.ArrayList;

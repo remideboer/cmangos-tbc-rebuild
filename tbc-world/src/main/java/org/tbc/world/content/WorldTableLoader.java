@@ -3,7 +3,7 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.content.ObjectMgr.AreaTrigger;
-import org.tbc.world.content.ObjectMgr.ZoneWeather;
+import org.tbc.world.content.ZoneWeather;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

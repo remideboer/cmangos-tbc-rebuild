@@ -538,8 +538,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
     public record TaxiHop(int from, int to, int cost, float x, float y, float z) {}
     /** TaxiNodes.dbc row used by GetNearestTaxiNode. Mount flags = MountCreatureID != 0. */
-    public record TaxiNode(int id, int mapId, float x, float y, float z, boolean alliance, boolean horde) {}
-    public record ZoneWeather(int zone, int state, float grade) {}
     public final Map<Integer, Integer> battleMasterBg = new HashMap<>();
     /** npc_trainer keyed by creature entry (CMaNGOS m_mCacheTrainerSpellMap). */
     public final Map<Integer, List<TrainerSpell>> trainerSpells = new HashMap<>();

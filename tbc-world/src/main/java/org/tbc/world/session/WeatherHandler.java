@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ZoneWeather;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -15,7 +16,7 @@ public final class WeatherHandler {
     private WeatherHandler() {}
 
     public static void sendSnapshot(WorldSession s, World world, int zoneId) {
-        ObjectMgr.ZoneWeather row = world.objectMgr.weather.get(zoneId);
+        ZoneWeather row = world.objectMgr.weather.get(zoneId);
         if (row == null) {
             return;
         }
@@ -32,11 +33,11 @@ public final class WeatherHandler {
             return;
         }
         for (int zone : new ArrayList<>(world.objectMgr.weather.keySet())) {
-            ObjectMgr.ZoneWeather row = world.objectMgr.weather.get(zone);
+            ZoneWeather row = world.objectMgr.weather.get(zone);
             if (row == null || (row.state() == Content.WEATHER_STATE_FINE && row.grade() == 0f)) {
                 continue;
             }
-            world.objectMgr.weather.put(zone, new ObjectMgr.ZoneWeather(zone, Content.WEATHER_STATE_FINE, 0f));
+            world.objectMgr.weather.put(zone, new ZoneWeather(zone, Content.WEATHER_STATE_FINE, 0f));
             for (GameMap m : world.maps()) {
                 for (Player p : m.players.values()) {
                     if (p.zoneId == zone && p.session != null) {

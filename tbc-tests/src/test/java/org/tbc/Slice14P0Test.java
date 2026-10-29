@@ -6,6 +6,7 @@ import org.tbc.world.content.Auction;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ZoneWeather;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -4591,7 +4592,7 @@ class Slice14P0Test {
         Player created = world.characters.create(ACC.id(), "Rain", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        ObjectMgr.ZoneWeather row = world.objectMgr.weather.get(p.zoneId);
+        ZoneWeather row = world.objectMgr.weather.get(p.zoneId);
         assertNotNull(row);
         byte[] payload = lastPayload(client, Opcodes.SMSG_WEATHER);
         assertEquals(row.state(), WowClientDouble.u32le(payload, 0));
@@ -4607,7 +4608,7 @@ class Slice14P0Test {
         Player created = world.characters.create(ACC.id(), "Storm", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        world.objectMgr.weather.put(p.zoneId, new ObjectMgr.ZoneWeather(p.zoneId, Content.WEATHER_STATE_LIGHT_RAIN, 0.5f));
+        world.objectMgr.weather.put(p.zoneId, new ZoneWeather(p.zoneId, Content.WEATHER_STATE_LIGHT_RAIN, 0.5f));
         client.clear();
         world.tick(10 * 60_000);
 
