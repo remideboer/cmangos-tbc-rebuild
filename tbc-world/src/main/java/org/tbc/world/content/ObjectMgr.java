@@ -566,7 +566,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Long, TaxiHop> taxiPaths = new HashMap<>();
     public final Map<Integer, ZoneWeather> weather = new HashMap<>();
     public final AuctionRegistry auctions = new AuctionRegistry();
-    public final Map<Integer, Guild> guilds = new HashMap<>();
+    public final GuildRegistry guilds = new GuildRegistry();
     public final Map<Integer, ArenaTeam> arenaTeams = new HashMap<>();
     /** Talent.dbc / TalentTab.dbc. Player.cpp LearnTalent. */
     public record Talent(int id, int tab, int row, int col, int rank0, int rank1, int rank2, int rank3, int rank4,
