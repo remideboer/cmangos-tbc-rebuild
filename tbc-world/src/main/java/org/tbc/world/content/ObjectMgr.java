@@ -61,11 +61,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     private static final int CLASS_HUNTER = 3;
 
 
-    /** Prefer {@link PointOfInterest#lionsPrideInn()}. */
-    public static PointOfInterest lionsPrideInnPoi() {
-        return PointOfInterest.lionsPrideInn();
-    }
-
     public final Map<Long, CreateInfo> createInfo = new HashMap<>();
     public final EventAiStore eventAiStore = new EventAiStore();
     public final DbScriptStore dbScriptStore = new DbScriptStore();
