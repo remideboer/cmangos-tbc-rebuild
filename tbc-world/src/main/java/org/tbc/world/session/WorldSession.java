@@ -338,28 +338,9 @@ public final class WorldSession {
         handleLoggedIn(world, opcode, in);
     }
 
-    /** STATUS_LOGGEDIN opcodes still implemented on the session itself (see refactoring plan Phase 2). */
+    /** STATUS_LOGGEDIN — all player opcodes go through {@link OpcodeTable}; unknown opcodes are ignored. */
     private void handleLoggedIn(World world, int opcode, WowBuffer in) {
-        switch (opcode) {
-            case Opcodes.CMSG_LOGOUT_REQUEST -> handleLogoutRequest(world);
-            case Opcodes.CMSG_LOGOUT_CANCEL -> handleLogoutCancel();
-            // logout.md: CMaNGOS HandlePlayerLogoutOpcode is empty — not a LOGOUT_REQUEST substitute
-            case Opcodes.CMSG_PLAYER_LOGOUT -> { }
-            default -> {
-                if (!TABLE.dispatch(this, world, opcode, in)) {
-                    handleRest(world, opcode, in);
-                }
-            }
-        }
-    }
-
-    private void handleRest(World world, int opcode, WowBuffer in) {
-        if (opcode == Opcodes.CMSG_VOICE_SESSION_ENABLE) {
-            return;
-        }
-        if (opcode == Opcodes.CMSG_AREATRIGGER) {
-            AreaTriggerHandler.handle(this, world, in);
-        }
+        TABLE.dispatch(this, world, opcode, in);
     }
 
     void handleAuthSession(World world, WowBuffer in) {
@@ -626,7 +607,7 @@ public final class WorldSession {
         }
     }
 
-    private void handleLogoutRequest(World world) {
+    void handleLogoutRequest(World world) {
         int fallMask = MovementInfo.MOVEFLAG_FALLING | MovementInfo.MOVEFLAG_FALLINGFAR;
         boolean cant = player.inCombat
                 || player.duelOpponent != null
@@ -649,7 +630,7 @@ public final class WorldSession {
         }
     }
 
-    private void handleLogoutCancel() {
+    void handleLogoutCancel() {
         logoutAt = 0;
         send(Opcodes.SMSG_LOGOUT_CANCEL_ACK, new byte[0]);
     }

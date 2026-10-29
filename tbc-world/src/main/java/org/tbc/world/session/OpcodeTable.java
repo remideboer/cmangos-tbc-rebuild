@@ -71,6 +71,8 @@ public final class OpcodeTable {
         AccountDataHandler.register(t);
         TutorialHandler.register(t);
         InteractionHandler.register(t);
+        LogoutHandler.register(t);
+        AreaTriggerHandler.register(t);
         return t;
     }
 }

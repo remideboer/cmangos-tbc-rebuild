@@ -13,6 +13,11 @@ import org.tbc.world.world.World;
 final class AreaTriggerHandler {
     private AreaTriggerHandler() {}
 
+    static void register(OpcodeTable t) {
+        t.register(Opcodes.CMSG_AREATRIGGER, AreaTriggerHandler::handle)
+                .register(Opcodes.CMSG_VOICE_SESSION_ENABLE, (s, w, in) -> { });
+    }
+
     static void handle(WorldSession s, World world, WowBuffer in) {
         Player player = s.player();
         int trigger = in.getU32();

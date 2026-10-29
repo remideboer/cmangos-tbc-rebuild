@@ -24,8 +24,8 @@ class ArchitectureRulesTest {
      * Ratchets — lower only. Baseline measured 2026-10-07; frozen at the measured values after
      * plan phase 6 (see {@code tbc-server/docs/architecture.md}).
      */
-    static final int WORLD_SESSION_MAX_LINES = 1264;
-    static final int WORLD_SESSION_MAX_CASE_LABELS = 3;
+    static final int WORLD_SESSION_MAX_LINES = 1245;
+    static final int WORLD_SESSION_MAX_CASE_LABELS = 0;
     static final int LATER_OPCODES_MAX_LINES = 0;
     static final int WORLD_MAX_LINES = 1348;
     static final int WORLD_MAX_SESSION_REFS = 99;
