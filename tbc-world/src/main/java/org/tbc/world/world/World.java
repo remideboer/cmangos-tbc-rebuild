@@ -1077,23 +1077,7 @@ public final class World implements Runnable {
             return;
         }
         GameMap m = map(u.mapId, u instanceof Player p ? p.instanceId : 0);
-        if (m == null) {
-            return;
-        }
-        int t = (int) nowMs();
-        for (Player pl : m.nearbyPlayers(u, GameMap.VISIBILITY)) {
-            if (pl.session == null) {
-                continue;
-            }
-            boolean visible = org.tbc.world.classless.CasterArmorPolicy.visibleTo(u, pl, objectMgr);
-            if (!visible && pl.session.hasSeen(u.guid)) {
-                WowBuffer d = new WowBuffer(8);
-                d.putU64(u.guid);
-                pl.session.destroyObject(u.guid, d.array());
-            } else if (visible && !pl.session.hasSeen(u.guid)) {
-                pl.session.revealUnit(u, t);
-            }
-        }
+        VisibilityService.updateObject(u, m, (int) nowMs(), objectMgr);
     }
 
     @Override
