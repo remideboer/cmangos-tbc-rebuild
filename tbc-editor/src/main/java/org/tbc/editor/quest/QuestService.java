@@ -2,6 +2,7 @@ package org.tbc.editor.quest;
 
 import org.tbc.common.DbPool;
 import org.tbc.editor.EditorException;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.MapSurfaceService;
@@ -193,7 +194,7 @@ public final class QuestService {
             }
             float sx = 0;
             float sy = 0;
-            for (ObjectMgr.Spawn s : mgr.creatureSpawns()) {
+            for (Spawn s : mgr.creatureSpawns()) {
                 if (s.entry() == t.entry()) {
                     sx = s.x();
                     sy = s.y();
@@ -230,7 +231,7 @@ public final class QuestService {
             return List.of();
         }
         Map<Integer, ZoneNpc> byEntry = new LinkedHashMap<>();
-        for (ObjectMgr.Spawn s : mgr.creatureSpawns()) {
+        for (Spawn s : mgr.creatureSpawns()) {
             if (!spawnInArea(s, area)) {
                 continue;
             }
@@ -279,7 +280,7 @@ public final class QuestService {
             float sx = 0;
             float sy = 0;
             boolean inZone = query.zone() == null;
-            for (ObjectMgr.Spawn s : mgr.creatureSpawns()) {
+            for (Spawn s : mgr.creatureSpawns()) {
                 if (s.entry() != t.entry()) {
                     continue;
                 }
@@ -384,7 +385,7 @@ public final class QuestService {
         return 0;
     }
 
-    private static boolean spawnInArea(ObjectMgr.Spawn spawn, WorldMapArea area) {
+    private static boolean spawnInArea(Spawn spawn, WorldMapArea area) {
         if (spawn.map() != area.mapId()) {
             return false;
         }

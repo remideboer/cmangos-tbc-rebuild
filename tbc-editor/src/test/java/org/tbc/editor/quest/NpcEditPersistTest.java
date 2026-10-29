@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.DbPool;
 import org.tbc.editor.EditorException;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.MapSurfaceService;
 
@@ -174,7 +175,7 @@ class NpcEditPersistTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
-        mgr.spawns.add(new ObjectMgr.Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 0f));
+        mgr.spawns.add(new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 0f));
         return mgr;
     }
 

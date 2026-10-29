@@ -1,6 +1,7 @@
 package org.tbc.editor.quest;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.WorldMapAreas;
@@ -24,9 +25,9 @@ class MapSpawnLayerTest {
                 "", "", 0, 0, 0, 0, 1, 0, 0, 0, 1f, 1f, 0));
         mgr.gameObjects.put(1, new ObjectMgr.GameObjectTemplate(
                 1, 3, 1, "Sunstrider Crate", "", "", "", new int[24], 1f));
-        mgr.spawns.add(new ObjectMgr.Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 1.5f));
-        mgr.spawns.add(new ObjectMgr.Spawn(2, 15271, 530, 9000f, -8000f, 20f, 0f));
-        mgr.goSpawns.add(new ObjectMgr.Spawn(3, 1, 530, 10360f, -6360f, 33f, 0f));
+        mgr.spawns.add(new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 1.5f));
+        mgr.spawns.add(new Spawn(2, 15271, 530, 9000f, -8000f, 20f, 0f));
+        mgr.goSpawns.add(new Spawn(3, 1, 530, 10360f, -6360f, 33f, 0f));
         List<MapSpawnLayer.Pin> pins = MapSpawnLayer.inArea(mgr, WorldMapAreas.SUNSTRIDER);
         assertTrue(pins.stream().anyMatch(p -> p.kind() == MapSpawnLayer.Kind.CREATURE && p.guid() == 1
                 && p.entry() == 15271 && p.z() == 33f && p.o() == 1.5f

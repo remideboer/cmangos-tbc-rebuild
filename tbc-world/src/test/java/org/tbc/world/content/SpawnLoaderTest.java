@@ -46,7 +46,7 @@ class SpawnLoaderTest {
             }
             assertEquals(1, m.spawns.size(), "event-bound creature row is excluded from the base spawn list");
             assertEquals(6, m.spawns.get(0).entry());
-            assertEquals(ObjectMgr.Spawn.DEFAULT_RESPAWN_SECS, m.spawns.get(0).respawnMinSecs());
+            assertEquals(Spawn.DEFAULT_RESPAWN_SECS, m.spawns.get(0).respawnMinSecs());
             assertTrue(m.dbCreature(11));
             assertFalse(m.dbCreature(12));
             assertEquals(1, m.goSpawns.size());

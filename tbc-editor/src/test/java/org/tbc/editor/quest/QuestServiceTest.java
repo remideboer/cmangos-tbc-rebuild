@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.tbc.editor.EditorException;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.WorldMapAreas;
 
@@ -99,7 +100,7 @@ class QuestServiceTest {
 
     @Test
     void publishWhenNearDuplicateSpawnUnackedShouldRefuseAndAckShouldAllow() {
-        mgr.spawns.add(new ObjectMgr.Spawn(1, Content.NPC_MARSHAL_DUGHAN, 0, -9465f, 62f, 56f, 0f));
+        mgr.spawns.add(new Spawn(1, Content.NPC_MARSHAL_DUGHAN, 0, -9465f, 62f, 56f, 0f));
         QuestDocument doc = validGiver(svc.create(95014));
         svc.placeGiver(doc, 0, -9465, 62);
         doc.setGiverNpc(Content.NPC_MARSHAL_DUGHAN);
@@ -137,8 +138,8 @@ class QuestServiceTest {
     void npcsInAreaWhenSpawnInsideElwynnShouldIncludeItAndSkipOutside() {
         mgr.creatures.put(70001, creature(70001, "Ridge Wolf", 14, 5, 1));
         mgr.creatures.put(70002, creature(70002, "Far Imp", 90, 20, 3));
-        mgr.spawns.add(new ObjectMgr.Spawn(900001, 70001, 0, -9465f, 62f, 50f, 0f));
-        mgr.spawns.add(new ObjectMgr.Spawn(900002, 70002, 0, 0f, 0f, 0f, 0f));
+        mgr.spawns.add(new Spawn(900001, 70001, 0, -9465f, 62f, 50f, 0f));
+        mgr.spawns.add(new Spawn(900002, 70002, 0, 0f, 0f, 0f, 0f));
         List<QuestService.ZoneNpc> rows = svc.npcsInArea(WorldMapAreas.ELWYNN);
         assertTrue(rows.stream().anyMatch(n -> n.entry() == 70001));
         assertTrue(rows.stream().noneMatch(n -> n.entry() == 70002));
@@ -149,9 +150,9 @@ class QuestServiceTest {
         mgr.creatures.put(70001, creature(70001, "Ridge Wolf", 14, 5, 1));
         mgr.creatures.put(70002, creature(70002, "Far Imp", 90, 20, 3));
         mgr.creatures.put(70003, creature(70003, "Elder Wolf", 14, 40, 1));
-        mgr.spawns.add(new ObjectMgr.Spawn(900001, 70001, 0, -9465f, 62f, 50f, 0f));
-        mgr.spawns.add(new ObjectMgr.Spawn(900002, 70002, 0, 0f, 0f, 0f, 0f));
-        mgr.spawns.add(new ObjectMgr.Spawn(900003, 70003, 0, -9460f, 60f, 50f, 0f));
+        mgr.spawns.add(new Spawn(900001, 70001, 0, -9465f, 62f, 50f, 0f));
+        mgr.spawns.add(new Spawn(900002, 70002, 0, 0f, 0f, 0f, 0f));
+        mgr.spawns.add(new Spawn(900003, 70003, 0, -9460f, 60f, 50f, 0f));
         List<QuestService.CreatureHit> hits = svc.searchCreatures(
                 new QuestService.CreatureQuery("", 1, 1, 10, 14, WorldMapAreas.ELWYNN));
         assertEquals(1, hits.size());

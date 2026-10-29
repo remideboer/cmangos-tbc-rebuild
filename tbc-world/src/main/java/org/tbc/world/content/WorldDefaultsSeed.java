@@ -7,7 +7,7 @@ import org.tbc.world.content.ObjectMgr.CreatureTemplate;
 import org.tbc.world.content.ObjectMgr.GossipMenuItem;
 import org.tbc.world.content.ObjectMgr.LootRow;
 import org.tbc.world.content.ObjectMgr.QuestTemplate;
-import org.tbc.world.content.ObjectMgr.Spawn;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr.SpellChainNode;
 import org.tbc.world.content.ObjectMgr.Talent;
 import org.tbc.world.content.ObjectMgr.TalentTab;

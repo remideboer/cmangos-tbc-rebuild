@@ -8,14 +8,13 @@ import org.tbc.common.DbPool;
 import org.tbc.common.Sha1;
 import org.tbc.common.Srp6;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Factions;
 import org.tbc.world.combat.MeleeTable;
-import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
@@ -53,7 +52,6 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -197,12 +195,12 @@ public final class World implements Runnable {
             return;
         }
         dest.spawnsPlaced = true;
-        for (ObjectMgr.Spawn s : objectMgr.creatureSpawns()) {
+        for (Spawn s : objectMgr.creatureSpawns()) {
             if (s.map() == mapId) {
                 dest.add(objectMgr.spawnCreature(s, scripts));
             }
         }
-        for (ObjectMgr.Spawn s : objectMgr.gameObjectSpawns()) {
+        for (Spawn s : objectMgr.gameObjectSpawns()) {
             if (s.map() == mapId) {
                 dest.add(objectMgr.spawnGameObject(s));
             }

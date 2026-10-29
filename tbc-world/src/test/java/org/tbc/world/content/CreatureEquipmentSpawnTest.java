@@ -25,7 +25,7 @@ class CreatureEquipmentSpawnTest {
         mgr.items.put(25, sword);
         mgr.equipmentByEntry.put(15271, 9);
         mgr.equipmentItems.put(9, new int[] {25, 0, 0});
-        Creature creature = mgr.spawnCreature(new ObjectMgr.Spawn(1, 15271, 530, 1f, 2f, 3f, 0f), new ScriptRegistry());
+        Creature creature = mgr.spawnCreature(new Spawn(1, 15271, 530, 1f, 2f, 3f, 0f), new ScriptRegistry());
         assertEquals(1542, creature.getInt(UpdateFields.UNIT_VIRTUAL_ITEM_SLOT_DISPLAY));
         assertEquals(2, creature.getInt(UpdateFields.UNIT_VIRTUAL_ITEM_INFO) & 0xFF);
         assertEquals(7, (creature.getInt(UpdateFields.UNIT_VIRTUAL_ITEM_INFO) >> 8) & 0xFF);

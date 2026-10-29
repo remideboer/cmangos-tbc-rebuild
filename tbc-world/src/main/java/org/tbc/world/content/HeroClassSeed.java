@@ -4,7 +4,7 @@ import org.tbc.world.content.ObjectMgr.CreatureHitObjective;
 import org.tbc.world.content.ObjectMgr.CreatureTemplate;
 import org.tbc.world.content.ObjectMgr.EmoteNearNpcObjective;
 import org.tbc.world.content.ObjectMgr.QuestTemplate;
-import org.tbc.world.content.ObjectMgr.Spawn;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr.TrainerSpell;
 import org.tbc.world.entity.Player;
 

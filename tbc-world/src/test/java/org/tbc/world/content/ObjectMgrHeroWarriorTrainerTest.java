@@ -47,8 +47,8 @@ class ObjectMgrHeroWarriorTrainerTest {
     void seedWhenSunstriderSpawnShouldUseSarrandorEditorCoords() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.Spawn sun = null;
-        for (ObjectMgr.Spawn s : mgr.spawns) {
+        Spawn sun = null;
+        for (Spawn s : mgr.spawns) {
             if (s.entry() == HeroClassUnlock.NPC_HERO_WARRIOR_TRAINER && s.map() == 530) {
                 sun = s;
                 break;
@@ -94,8 +94,8 @@ class ObjectMgrHeroWarriorTrainerTest {
             ObjectMgr.CreatureTemplate t = mgr.creatures.get(entry);
             assertNotNull(t, "missing template " + entry);
             assertTrue((t.npcFlags() & Content.UNIT_NPC_FLAG_QUESTGIVER) != 0, "questgiver " + entry);
-            ObjectMgr.Spawn sun = null;
-            for (ObjectMgr.Spawn s : mgr.spawns) {
+            Spawn sun = null;
+            for (Spawn s : mgr.spawns) {
                 if (s.entry() == entry && s.map() == 530) {
                     sun = s;
                     break;
@@ -107,7 +107,7 @@ class ObjectMgrHeroWarriorTrainerTest {
             assertTrue(offered.contains(unlocks[i]), "unlock quest on " + entry);
         }
         assertEquals("Jesthenis Sunstriker", mgr.creatures.get(HeroClassUnlock.NPC_HERO_PALADIN_TRAINER).name());
-        for (ObjectMgr.Spawn s : mgr.spawns) {
+        for (Spawn s : mgr.spawns) {
             assertTrue(s.entry() != 91002 && s.entry() != 91003 && s.entry() != 91004
                     && s.entry() != 91005 && s.entry() != 91006 && s.entry() != 91007,
                     "duplicate custom trainer " + s.entry());

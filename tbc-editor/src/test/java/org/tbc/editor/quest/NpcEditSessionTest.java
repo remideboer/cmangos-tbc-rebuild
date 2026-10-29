@@ -2,6 +2,7 @@ package org.tbc.editor.quest;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.content.dbc.WdbcFile;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.WorldMapAreas;
 
@@ -79,7 +80,7 @@ class NpcEditSessionTest {
         NpcEditSession session = movedAndRenamed();
         Capture sql = new Capture();
         sql.entries.add(15271);
-        ObjectMgr.Spawn spawn = new ObjectMgr.Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 1.5f, 2f, 1);
+        Spawn spawn = new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 1.5f, 2f, 1);
         NpcEditStore.Result written = NpcEditStore.save(sql, session, guid -> spawn, g -> {});
         assertEquals(0, written.updated());
         assertEquals(1, written.inserted());
@@ -164,7 +165,7 @@ class NpcEditSessionTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
-        mgr.spawns.add(new ObjectMgr.Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 0f));
+        mgr.spawns.add(new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 0f));
         NpcEditSession session = new NpcEditSession();
         session.remember(wyrm(), 49, 0, 0, 14);
         session.move(1, 10380f, -6340f, 12.5f);
@@ -176,7 +177,7 @@ class NpcEditSessionTest {
         session.setFaction(15271, 72);
         QuestService service = new QuestService(mgr, Path.of("target", "npc-edit-test"));
         service.applyNpcEdits(session);
-        ObjectMgr.Spawn spawn = mgr.spawns.get(0);
+        Spawn spawn = mgr.spawns.get(0);
         assertEquals(10380f, spawn.x(), 0.01f);
         assertEquals(-6340f, spawn.y(), 0.01f);
         assertEquals(12.5f, spawn.z(), 0.01f);

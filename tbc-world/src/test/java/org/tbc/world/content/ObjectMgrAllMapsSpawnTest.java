@@ -31,8 +31,8 @@ class ObjectMgrAllMapsSpawnTest {
     @Test
     void ensureMapSpawnsWhenNewInstanceShouldCopyCreaturesAndObjects() {
         World world = World.inMemory();
-        world.objectMgr.spawns.add(new ObjectMgr.Spawn(9001, 15271, 530, 10349.6f, -6357.29f, 33.4f, 0f));
-        world.objectMgr.goSpawns.add(new ObjectMgr.Spawn(9002, 181582, 530, 10350f, -6358f, 33.4f, 0f));
+        world.objectMgr.spawns.add(new Spawn(9001, 15271, 530, 10349.6f, -6357.29f, 33.4f, 0f));
+        world.objectMgr.goSpawns.add(new Spawn(9002, 181582, 530, 10350f, -6358f, 33.4f, 0f));
         world.ensureMapSpawns(530, 3);
         GameMap map = world.map(530, 3);
         boolean creature = false;

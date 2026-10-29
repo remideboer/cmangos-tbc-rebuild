@@ -1,5 +1,6 @@
 package org.tbc.editor.quest;
 
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.WorldMapArea;
 import org.tbc.world.map.WorldMapAreaMapper;
@@ -60,9 +61,9 @@ public final class MapSpawnLayer {
         return best;
     }
 
-    private static void add(List<Pin> pins, Kind kind, List<ObjectMgr.Spawn> spawns, ObjectMgr mgr,
+    private static void add(List<Pin> pins, Kind kind, List<Spawn> spawns, ObjectMgr mgr,
                             WorldMapAreaMapper mapper, WorldMapArea area) {
-        for (ObjectMgr.Spawn s : spawns) {
+        for (Spawn s : spawns) {
             if (pins.size() >= MAX_PINS) {
                 return;
             }

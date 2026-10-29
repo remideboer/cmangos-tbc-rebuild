@@ -7,6 +7,7 @@ import org.tbc.common.DbPool;
 import org.tbc.world.ai.FactorySelector;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.combat.Factions;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.gm.GmCommands;
@@ -93,12 +94,12 @@ public final class WorldBootstrap {
             world.map(0, 0).add(world.objectMgr.spawnCreature(6, 0, -8900f, -120f, 80f, 0f, world.scripts));
         }
         Set<Integer> mapIds = new LinkedHashSet<>();
-        for (ObjectMgr.Spawn s : world.objectMgr.creatureSpawns()) {
+        for (Spawn s : world.objectMgr.creatureSpawns()) {
             if (World.placesSpawnOnBoot(world.worldDb != null, s.map())) {
                 mapIds.add(s.map());
             }
         }
-        for (ObjectMgr.Spawn s : world.objectMgr.gameObjectSpawns()) {
+        for (Spawn s : world.objectMgr.gameObjectSpawns()) {
             if (World.placesSpawnOnBoot(world.worldDb != null, s.map())) {
                 mapIds.add(s.map());
             }
@@ -113,7 +114,7 @@ public final class WorldBootstrap {
             log.info("instantiated {} gameobject spawns", world.objectMgr.gameObjectSpawns().size());
         }
         boolean haveGruul = false;
-        for (ObjectMgr.Spawn s : world.objectMgr.creatureSpawns()) {
+        for (Spawn s : world.objectMgr.creatureSpawns()) {
             if (s.entry() == 19044) {
                 haveGruul = true;
                 break;

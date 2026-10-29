@@ -1,6 +1,7 @@
 package org.tbc.editor.quest;
 
 import org.tbc.world.combat.Factions;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.MapSurfaceService;
@@ -185,7 +186,7 @@ public final class QuestValidator {
             return;
         }
         for (QuestDocument.SpawnDraft s : doc.spawns()) {
-            for (ObjectMgr.Spawn existing : mgr.creatureSpawns()) {
+            for (Spawn existing : mgr.creatureSpawns()) {
                 if (existing.map() != s.map()) {
                     continue;
                 }

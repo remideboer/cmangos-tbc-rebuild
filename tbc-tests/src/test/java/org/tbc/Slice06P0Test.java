@@ -3,6 +3,7 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -726,7 +727,7 @@ class Slice06P0Test {
         Player created = world.characters.create(ACC.id(), "Camper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        ObjectMgr.Spawn row = new ObjectMgr.Spawn(9001, 6, 0, p.x, p.y, p.z, p.o, 0f, 0, 120, 120);
+        Spawn row = new Spawn(9001, 6, 0, p.x, p.y, p.z, p.o, 0f, 0, 120, 120);
         Creature c = world.objectMgr.spawnCreature(row, world.scripts);
         world.map(p.mapId, p.instanceId).add(c);
         client.attackSwing(world, c.guid);

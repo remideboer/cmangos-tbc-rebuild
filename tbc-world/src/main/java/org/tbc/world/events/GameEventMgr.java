@@ -1,5 +1,6 @@
 package org.tbc.world.events;
 
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
@@ -23,15 +24,15 @@ public final class GameEventMgr {
         if (world == null || eventId <= 0 || active.contains(eventId)) {
             return;
         }
-        List<ObjectMgr.Spawn> rows = world.objectMgr.eventCreatures.get(eventId);
-        List<ObjectMgr.Spawn> goRows = world.objectMgr.eventGameObjects.get(eventId);
+        List<Spawn> rows = world.objectMgr.eventCreatures.get(eventId);
+        List<Spawn> goRows = world.objectMgr.eventGameObjects.get(eventId);
         if (rows == null && goRows == null) {
             return;
         }
         active.add(eventId);
         List<Creature> live = new ArrayList<>();
         if (rows != null) {
-            for (ObjectMgr.Spawn s : rows) {
+            for (Spawn s : rows) {
                 Creature c = world.objectMgr.spawnCreature(s, world.scripts);
                 world.map(s.map(), 0).add(c);
                 live.add(c);
@@ -40,7 +41,7 @@ public final class GameEventMgr {
         spawned.put(eventId, live);
         if (goRows != null) {
             List<GameObject> gos = new ArrayList<>();
-            for (ObjectMgr.Spawn s : goRows) {
+            for (Spawn s : goRows) {
                 GameObject go = world.objectMgr.spawnGameObject(s);
                 world.map(s.map(), 0).add(go);
                 gos.add(go);

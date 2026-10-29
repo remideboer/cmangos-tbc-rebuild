@@ -1,5 +1,6 @@
 package org.tbc.editor.quest;
 
+import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 
 import java.sql.Connection;
@@ -31,19 +32,19 @@ public final class NpcEditStore {
     private NpcEditStore() {}
 
     public static Result save(Connection connection, NpcEditSession session,
-                              IntFunction<ObjectMgr.Spawn> spawnOf, IntConsumer markDb) throws SQLException {
+                              IntFunction<Spawn> spawnOf, IntConsumer markDb) throws SQLException {
         if (connection == null) {
             throw new SQLException("No world database.");
         }
         return save(new JdbcSql(connection), session, spawnOf, markDb);
     }
 
-    public static Result save(Sql sql, NpcEditSession session, IntFunction<ObjectMgr.Spawn> spawnOf,
+    public static Result save(Sql sql, NpcEditSession session, IntFunction<Spawn> spawnOf,
                               IntConsumer markDb) throws SQLException {
         if (sql == null || session == null) {
             return new Result(0, 0, 0);
         }
-        IntFunction<ObjectMgr.Spawn> spawns = spawnOf == null ? guid -> null : spawnOf;
+        IntFunction<Spawn> spawns = spawnOf == null ? guid -> null : spawnOf;
         IntConsumer marked = markDb == null ? guid -> {} : markDb;
         int updated = 0;
         int inserted = 0;
@@ -57,7 +58,7 @@ public final class NpcEditStore {
                 updated++;
                 continue;
             }
-            ObjectMgr.Spawn spawn = spawns.apply(pose.guid());
+            Spawn spawn = spawns.apply(pose.guid());
             if (spawn == null) {
                 throw new SQLException("creature guid " + pose.guid()
                         + " is not in the world database and has no in-memory spawn to insert");
