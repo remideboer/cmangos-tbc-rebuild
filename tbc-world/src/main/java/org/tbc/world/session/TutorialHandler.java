@@ -11,6 +11,12 @@ import org.tbc.world.world.World;
 final class TutorialHandler {
     private TutorialHandler() {}
 
+    static void register(OpcodeTable t) {
+        t.register(Opcodes.CMSG_TUTORIAL_FLAG, TutorialHandler::flag)
+                .register(Opcodes.CMSG_TUTORIAL_CLEAR, (s, w, in) -> clear(s, w))
+                .register(Opcodes.CMSG_TUTORIAL_RESET, (s, w, in) -> reset(s, w));
+    }
+
     /** LoadTutorialsData + SendTutorialsData after AUTH_OK (character screen). */
     static void loadAndSendAfterAuth(WorldSession s, World world) {
         if (s == null || s.account() == null || world == null) {

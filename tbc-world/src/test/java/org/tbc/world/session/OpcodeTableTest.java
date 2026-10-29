@@ -147,7 +147,10 @@ class OpcodeTableTest {
             Opcodes.CMSG_QUERY_TIME, Opcodes.CMSG_TIME_SYNC_RESP, Opcodes.CMSG_SET_ACTIVE_MOVER,
             Opcodes.CMSG_ZONEUPDATE, Opcodes.CMSG_SET_ACTION_BUTTON,
             Opcodes.CMSG_NEXT_CINEMATIC_CAMERA, Opcodes.CMSG_COMPLETE_CINEMATIC,
-            Opcodes.CMSG_SET_SELECTION, Opcodes.CMSG_SET_TITLE);
+            Opcodes.CMSG_SET_SELECTION, Opcodes.CMSG_SET_TITLE,
+            // AccountDataHandler / TutorialHandler
+            Opcodes.CMSG_UPDATE_ACCOUNT_DATA, Opcodes.CMSG_REQUEST_ACCOUNT_DATA,
+            Opcodes.CMSG_TUTORIAL_FLAG, Opcodes.CMSG_TUTORIAL_CLEAR, Opcodes.CMSG_TUTORIAL_RESET);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {

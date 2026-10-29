@@ -68,6 +68,8 @@ public final class OpcodeTable {
         PlayerPrefsHandler.register(t);
         ChatHandler.register(t);
         MiscHandler.register(t);
+        AccountDataHandler.register(t);
+        TutorialHandler.register(t);
         return t;
     }
 }

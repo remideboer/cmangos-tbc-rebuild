@@ -345,11 +345,6 @@ public final class WorldSession {
             case Opcodes.CMSG_LOGOUT_CANCEL -> handleLogoutCancel();
             // logout.md: CMaNGOS HandlePlayerLogoutOpcode is empty — not a LOGOUT_REQUEST substitute
             case Opcodes.CMSG_PLAYER_LOGOUT -> { }
-            case Opcodes.CMSG_TUTORIAL_FLAG -> TutorialHandler.flag(this, world, in);
-            case Opcodes.CMSG_TUTORIAL_CLEAR -> TutorialHandler.clear(this, world);
-            case Opcodes.CMSG_TUTORIAL_RESET -> TutorialHandler.reset(this, world);
-            case Opcodes.CMSG_UPDATE_ACCOUNT_DATA -> handleUpdateAccountData(world, in);
-            case Opcodes.CMSG_REQUEST_ACCOUNT_DATA -> handleRequestAccountData(in);
             case Opcodes.CMSG_UNLEARN_SKILL -> handleUnlearnSkill(in);
             case Opcodes.CMSG_GET_MIRRORIMAGE_DATA -> handleGetMirrorImageData(world, in);
             case Opcodes.CMSG_FAR_SIGHT -> handleFarSight(world, in);
@@ -837,7 +832,7 @@ public final class WorldSession {
         world.characters.saveAccountData(global, owner, type, 0L, accountData.slot(type));
     }
 
-    private void handleRequestAccountData(WowBuffer in) {
+    void handleRequestAccountData(WowBuffer in) {
         byte[] payload = accountData.request(in);
         if (payload != null) {
             send(Opcodes.SMSG_UPDATE_ACCOUNT_DATA, payload);
