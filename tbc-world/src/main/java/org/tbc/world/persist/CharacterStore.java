@@ -195,7 +195,7 @@ public final class CharacterStore {
         return CharacterRowMapper.from(rs, accountId, mgr);
     }
 
-    private static void applyCreateActions(Player p, ObjectMgr mgr) {
+    static void applyCreateActions(Player p, ObjectMgr mgr) {
         if (mgr == null) {
             return;
         }
@@ -223,66 +223,16 @@ public final class CharacterStore {
 
     public Player create(int accountId, String name, int race, int clazz, int gender,
                          int skin, int face, int hair, int hairColor, int facial, ObjectMgr mgr) {
-        if (!ChrStatic.playable(race, clazz)) {
-            return null;
-        }
-        if (nameInUse(name)) {
-            return null;
-        }
-        boolean classless = org.tbc.world.classless.ClasslessCharacterPolicy.isClasslessClass(clazz);
-        Player p = new Player();
-        p.guid = Guid.player(nextGuid.getAndIncrement());
-        p.accountId = accountId;
-        p.name = name;
-        p.race = race;
-        p.clazz = clazz;
-        p.gender = gender;
-        p.skin = skin;
-        p.face = face;
-        p.hairStyle = hair;
-        p.hairColor = hairColor;
-        p.facialHair = facial;
-        p.level = 1;
-        p.atLogin = Player.AT_LOGIN_FIRST;
-        p.cinematic = 0;
-        fillRace(p);
-        p.reputations.seedCreateDefaults(p.team);
-        if (classless) {
-            org.tbc.world.classless.ClasslessCharacterPolicy.applyCreate(p, mgr, this::nextItemGuid);
-            if (mgr != null) {
-                mgr.applyCreateSkills(p);
-            }
-        } else {
-            var ci = mgr.create(race, clazz);
-            p.mapId = ci.map();
-            p.zoneId = ci.zone();
-            p.relocate(ci.x(), ci.y(), ci.z(), ci.o());
-            p.bindMap = ci.map();
-            p.bindZone = ci.zone();
-            p.bindX = ci.x();
-            p.bindY = ci.y();
-            p.bindZ = ci.z();
-            List<Integer> sp = mgr.createSpells.get((int) ObjectMgr.key(race, clazz));
-            if (sp != null) {
-                p.spells.addAll(sp);
-            }
-            applyCreateActions(p, mgr);
-            if (mgr != null) {
-                mgr.giveStartItems(p, this::nextItemGuid);
-                mgr.applyCreateSkills(p);
-            }
-            initStatsForLevel(p, mgr);
-        }
-        p.applyCreateFields();
-        if (mgr != null) {
-            mgr.grantCreateSecondaries(p);
-        }
-        if (classless) {
-            org.tbc.world.classless.ClasslessCharacterPolicy.applyPowers(p);
-        }
-        persistNew(p);
+        return CharacterCreate.create(this, accountId, name, race, clazz, gender,
+                skin, face, hair, hairColor, facial, mgr);
+    }
+
+    int allocateGuid() {
+        return nextGuid.getAndIncrement();
+    }
+
+    void addToAccount(int accountId, Player p) {
         byAccount.computeIfAbsent(accountId, a -> new ArrayList<>()).add(p);
-        return p;
     }
 
     /** CMaNGOS Player::Create / LoadFromDB → InitStatsForLevel; a null ObjectMgr uses the level-1 seed rows. */
@@ -648,7 +598,7 @@ public final class CharacterStore {
         }
     }
 
-    private void persistNew(Player p) {
+    void persistNew(Player p) {
         save(p);
     }
 
