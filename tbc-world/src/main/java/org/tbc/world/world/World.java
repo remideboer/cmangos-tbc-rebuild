@@ -1034,29 +1034,10 @@ public final class World implements Runnable {
         return surfaces;
     }
 
-    private long nextDailyResetMs;
+    private final QuestTickService questTicks = new QuestTickService();
 
     private void tickQuests() {
-        long now = nowMs();
-        if (nextDailyResetMs == 0) {
-            nextDailyResetMs = now + 86_400_000L;
-        } else if (now >= nextDailyResetMs) {
-            nextDailyResetMs = now + 86_400_000L;
-            for (GameMap m : maps.values()) {
-                for (Player p : m.players()) {
-                    content.resetDailies(p);
-                }
-            }
-        }
-        for (GameMap m : maps.values()) {
-            for (Player p : m.players()) {
-                if (p.session == null) {
-                    continue;
-                }
-                content.failExpired(p, now, p.session::send);
-                content.tickEscort(p, m, p.session::send);
-            }
-        }
+        questTicks.tick(nowMs(), maps.values(), content);
     }
 
     /**
