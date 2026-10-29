@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.tbc.common.Codes;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.combat.MainhandWeaponStats;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.DynamicObject;
@@ -511,6 +510,11 @@ public final class SpellEngine {
     /** EffectTriggerSpell id for {@code spellId}, or 0 when unset (PROC / PERIODIC_TRIGGER). */
     int triggerSpellId(int spellId) {
         return triggerSpells.getOrDefault(spellId, 0);
+    }
+
+    /** SpellMgr procFlags bitmask for {@code spellId}, or 0 when unset. */
+    int procFlags(int spellId) {
+        return procFlags.getOrDefault(spellId, 0);
     }
 
     private final Map<Integer, List<SpellInfo>> extraEffects = new HashMap<>();
@@ -1352,7 +1356,7 @@ public final class SpellEngine {
             return 0;
         }
         if (sp.effect == EFFECT_APPLY_AURA && sp.id == SEAL_OF_RIGHTEOUSNESS) {
-            dropSeal(target);
+            SpellMeleeProcs.dropSeal(target);
         }
         addOrRefreshAuraHolder(target, caster, sp, nowMs);
         auras.apply(caster, target, sp);
@@ -3081,56 +3085,16 @@ public final class SpellEngine {
      */
     public void procMelee(Player attacker, GameMap map, Unit victim, boolean missed,
                           BiConsumer<Integer, byte[]> send) {
-        if (missed) {
-            return;
-        }
-        List<Unit.Aura> held = new ArrayList<>(attacker.auras);
-        for (Unit.Aura aura : held) {
-            int sealTrigger = sealOfRighteousnessTrigger(aura.spellId());
-            if (sealTrigger != 0) {
-                SpellInfo seal = info(aura.spellId());
-                int dmg = sealOfRighteousnessDamage(attacker, seal);
-                MainhandWeaponStats w = MainhandWeaponStats.from(attacker);
-                log.info("SoR proc spell={} amount={} speed={} avg={} unitMin={} unitMax={} unitDelay={} holy={}",
-                        aura.spellId(), (seal.minDmg + seal.maxDmg) / 2, w.speedSec(), w.avgDamage(),
-                        attacker.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE),
-                        attacker.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE),
-                        attacker.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME),
-                        dmg);
-                SpellCleu.landProc(this, attacker, map, victim, sealTrigger, 2, dmg, send);
-                continue;
-            }
-            SpellInfo sp = info(aura.spellId());
-            if ((procFlags.getOrDefault(aura.spellId(), 0) & PROC_FLAG_DEAL_MELEE_SWING) != 0) {
-                SpellCleu.landMeleeProcTrigger(this, attacker, map, victim, sp,
-                        triggerSpells.getOrDefault(aura.spellId(), 0), send);
-            }
-        }
-        for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
-            SpellCleu.landProc(this, attacker, map, victim, ptd.spellId(), ptd.schoolMask(), ptd.amount(), send);
-        }
+        SpellMeleeProcs.procMelee(this, attacker, map, victim, missed, send);
     }
 
-    /** UnitAuraProcHandler.cpp Seal of Righteousness rank → triggered spell. */
-    private static final Map<Integer, Integer> SEAL_OF_RIGHTEOUSNESS_TRIGGERS = Map.of(
-            20154, 25742,
-            21084, 25741,
-            20287, 25740,
-            20288, 25739,
-            20289, 25738,
-            20290, 25737,
-            20291, 25736,
-            20292, 25735,
-            20293, 25713,
-            27155, 27156);
-
     static int sealOfRighteousnessTrigger(int auraId) {
-        return SEAL_OF_RIGHTEOUSNESS_TRIGGERS.getOrDefault(auraId, 0);
+        return SpellMeleeProcs.sealOfRighteousnessTrigger(auraId);
     }
 
     /** True for Seal of Righteousness aura ranks (client tip uses $m1/$MW/$mw/$MWS one-formula). */
     public static boolean isSealOfRighteousness(int spellId) {
-        return sealOfRighteousnessTrigger(spellId) != 0;
+        return SpellMeleeProcs.isSealOfRighteousness(spellId);
     }
 
     /**
@@ -3138,31 +3102,18 @@ public final class SpellEngine {
      * {@code 1.2*($m1*1.2*1.03*$MWS/100)+0.03*($MW+$mw)/2+1} — trunc toward zero.
      */
     static int sealOfRighteousnessTipBase(int m1, float mwsSec, float mwbMax, float mwbMin) {
-        float damage = 1.2f * (m1 * 1.2f * 1.03f * mwsSec / 100.0f)
-                + 0.03f * (mwbMax + mwbMin) / 2f
-                + 1f;
-        return Math.max(0, (int) damage);
+        return SpellMeleeProcs.sealOfRighteousnessTipBase(m1, mwsSec, mwbMax, mwbMin);
     }
 
     /**
      * Seal of Righteousness holy damage — single formula for every mainhand (no 1H/2H / $HND
      * branch; user-requested divergence from CMaNGOS HandleDummyAuraProc 1H path). Tip base from
-     * {@link #sealOfRighteousnessTipBase} using {@link MainhandWeaponStats} (synced UNIT fields for
+     * {@link #sealOfRighteousnessTipBase} using MainhandWeaponStats (synced UNIT fields for
      * stock tip tokens {@code $MW}/{@code $mw}/{@code $MWS}) plus holy SP from
      * {@link Player#holySpellPower()} when non-zero (tip omits {@code $SPH} until gear SP is on the wire).
      */
     static int sealOfRighteousnessDamage(Player attacker, SpellInfo seal) {
-        int m1 = (seal.minDmg + seal.maxDmg) / 2;
-        MainhandWeaponStats w = MainhandWeaponStats.from(attacker);
-        float speed = w.speedSec();
-        float damage = 1.2f * (m1 * 1.2f * 1.03f * speed / 100.0f)
-                + 0.03f * (w.damageMax() + w.damageMin()) / 2f
-                + 1f;
-        int holySp = attacker.holySpellPower();
-        if (holySp != 0) {
-            damage += holySp * (0.108f * speed);
-        }
-        return Math.max(0, (int) damage);
+        return SpellMeleeProcs.sealOfRighteousnessDamage(attacker, seal);
     }
 
     /**
@@ -3172,26 +3123,7 @@ public final class SpellEngine {
      */
     public void finishNextMeleeSwing(Player caster, GameMap map, Unit target, int spellId, int castCount,
                                      int damage, long nowMs, BiConsumer<Integer, byte[]> send) {
-        if (caster == null || target == null || send == null || spellId == 0) {
-            return;
-        }
-        SpellInfo sp = info(spellId);
-        if (sp == null) {
-            return;
-        }
-        caster.cooldowns.addSpell(sp.id, sp.recoveryMs, nowMs);
-        takePower(caster, sp, send);
-        SpellCastTargets targets = new SpellCastTargets();
-        targets.mask = SpellCastTargets.UNIT;
-        targets.unitGuid = target.guid;
-        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
-        toSet.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
-        if (damage > 0) {
-            SpellInfo log = new SpellInfo(sp.id, EFFECT_WEAPON_DAMAGE, 0, sp.school, 0, damage, damage, 0f);
-            toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, encodeDamageLog(target.guid, caster.guid, log, damage));
-            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-            toSet.accept(hp.opcode(), hp.payload());
-        }
+        SpellMeleeProcs.finishNextMeleeSwing(this, caster, map, target, spellId, castCount, damage, nowMs, send);
     }
 
     /** CMaNGOS Spell::CheckPower / TakePower — mana/rage/energy by powerType. */
@@ -3208,19 +3140,6 @@ public final class SpellEngine {
     /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */
     public byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
         return SpellCastPackets.encodeHealLog(victim, caster, spellId, amount, critical);
-    }
-
-    /** One seal at a time: drop the previous Seal of Righteousness icon and holder. */
-    private static void dropSeal(Unit target) {
-        int slot = AuraSlots.slotOf(target, SEAL_OF_RIGHTEOUSNESS);
-        if (slot >= 0) {
-            AuraSlots.clearVisible(target, slot);
-        }
-        for (int i = target.auras.size() - 1; i >= 0; i--) {
-            if (target.auras.get(i).spellId() == SEAL_OF_RIGHTEOUSNESS) {
-                target.auras.remove(i);
-            }
-        }
     }
 
     public byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage) {

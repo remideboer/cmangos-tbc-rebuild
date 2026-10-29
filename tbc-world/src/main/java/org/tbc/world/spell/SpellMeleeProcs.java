@@ -1,0 +1,157 @@
+package org.tbc.world.spell;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.world.combat.MainhandWeaponStats;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
+/**
+ * Melee-landing procs: Seal of Righteousness holy damage, aura 42 swing triggers, and
+ * CURRENT_MELEE_SPELL finish (Heroic Strike path).
+ */
+final class SpellMeleeProcs {
+    private static final Logger log = LoggerFactory.getLogger(SpellMeleeProcs.class);
+
+    /** UnitAuraProcHandler.cpp Seal of Righteousness rank → triggered spell. */
+    private static final Map<Integer, Integer> SEAL_OF_RIGHTEOUSNESS_TRIGGERS = Map.of(
+            20154, 25742,
+            21084, 25741,
+            20287, 25740,
+            20288, 25739,
+            20289, 25738,
+            20290, 25737,
+            20291, 25736,
+            20292, 25735,
+            20293, 25713,
+            27155, 27156);
+
+    private SpellMeleeProcs() {}
+
+    static int sealOfRighteousnessTrigger(int auraId) {
+        return SEAL_OF_RIGHTEOUSNESS_TRIGGERS.getOrDefault(auraId, 0);
+    }
+
+    static boolean isSealOfRighteousness(int spellId) {
+        return sealOfRighteousnessTrigger(spellId) != 0;
+    }
+
+    /**
+     * Client one-formula tip base (no holy SP):
+     * {@code 1.2*($m1*1.2*1.03*$MWS/100)+0.03*($MW+$mw)/2+1} — trunc toward zero.
+     */
+    static int sealOfRighteousnessTipBase(int m1, float mwsSec, float mwbMax, float mwbMin) {
+        float damage = 1.2f * (m1 * 1.2f * 1.03f * mwsSec / 100.0f)
+                + 0.03f * (mwbMax + mwbMin) / 2f
+                + 1f;
+        return Math.max(0, (int) damage);
+    }
+
+    /**
+     * Seal of Righteousness holy damage — single formula for every mainhand (no 1H/2H / $HND
+     * branch). Tip base from {@link #sealOfRighteousnessTipBase} plus holy SP from
+     * {@link Player#holySpellPower()} when non-zero.
+     */
+    static int sealOfRighteousnessDamage(Player attacker, SpellEngine.SpellInfo seal) {
+        int m1 = (seal.minDmg() + seal.maxDmg()) / 2;
+        MainhandWeaponStats w = MainhandWeaponStats.from(attacker);
+        float speed = w.speedSec();
+        float damage = 1.2f * (m1 * 1.2f * 1.03f * speed / 100.0f)
+                + 0.03f * (w.damageMax() + w.damageMin()) / 2f
+                + 1f;
+        int holySp = attacker.holySpellPower();
+        if (holySp != 0) {
+            damage += holySp * (0.108f * speed);
+        }
+        return Math.max(0, (int) damage);
+    }
+
+    /**
+     * Landing melee swing. Seal of Righteousness casts its rank trigger as holy damage.
+     * An aura 42 with {@link SpellEngine#PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
+     * {@code missed} suppresses both.
+     */
+    static void procMelee(SpellEngine eng, Player attacker, GameMap map, Unit victim, boolean missed,
+                          BiConsumer<Integer, byte[]> send) {
+        if (missed) {
+            return;
+        }
+        List<Unit.Aura> held = new ArrayList<>(attacker.auras);
+        for (Unit.Aura aura : held) {
+            int sealTrigger = sealOfRighteousnessTrigger(aura.spellId());
+            if (sealTrigger != 0) {
+                SpellEngine.SpellInfo seal = eng.info(aura.spellId());
+                int dmg = sealOfRighteousnessDamage(attacker, seal);
+                MainhandWeaponStats w = MainhandWeaponStats.from(attacker);
+                log.info("SoR proc spell={} amount={} speed={} avg={} unitMin={} unitMax={} unitDelay={} holy={}",
+                        aura.spellId(), (seal.minDmg() + seal.maxDmg()) / 2, w.speedSec(), w.avgDamage(),
+                        attacker.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE),
+                        attacker.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE),
+                        attacker.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME),
+                        dmg);
+                SpellCleu.landProc(eng, attacker, map, victim, sealTrigger, 2, dmg, send);
+                continue;
+            }
+            SpellEngine.SpellInfo sp = eng.info(aura.spellId());
+            if ((eng.procFlags(aura.spellId()) & SpellEngine.PROC_FLAG_DEAL_MELEE_SWING) != 0) {
+                SpellCleu.landMeleeProcTrigger(eng, attacker, map, victim, sp,
+                        eng.triggerSpellId(aura.spellId()), send);
+            }
+        }
+        for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
+            SpellCleu.landProc(eng, attacker, map, victim, ptd.spellId(), ptd.schoolMask(), ptd.amount(), send);
+        }
+    }
+
+    /**
+     * Unit::AttackerStateUpdate CURRENT_MELEE_SPELL path: cast() on the next mainhand swing —
+     * TakePower, weapon+bonus damage (already applied by Combat.swing), SPELL_GO + damage log.
+     */
+    static void finishNextMeleeSwing(SpellEngine eng, Player caster, GameMap map, Unit target, int spellId,
+                                     int castCount, int damage, long nowMs, BiConsumer<Integer, byte[]> send) {
+        if (caster == null || target == null || send == null || spellId == 0) {
+            return;
+        }
+        SpellEngine.SpellInfo sp = eng.info(spellId);
+        if (sp == null) {
+            return;
+        }
+        caster.cooldowns.addSpell(sp.id(), sp.recoveryMs(), nowMs);
+        SpellEngine.takePower(caster, sp, send);
+        SpellCastTargets targets = new SpellCastTargets();
+        targets.mask = SpellCastTargets.UNIT;
+        targets.unitGuid = target.guid;
+        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
+        toSet.accept(Opcodes.SMSG_SPELL_GO, eng.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets));
+        if (damage > 0) {
+            SpellEngine.SpellInfo logInfo = new SpellEngine.SpellInfo(
+                    sp.id(), SpellEngine.EFFECT_WEAPON_DAMAGE, 0, sp.school(), 0, damage, damage, 0f);
+            toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                    eng.encodeDamageLog(target.guid, caster.guid, logInfo, damage));
+            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+            toSet.accept(hp.opcode(), hp.payload());
+        }
+    }
+
+    /** One seal at a time: drop the previous Seal of Righteousness icon and holder. */
+    static void dropSeal(Unit target) {
+        int slot = AuraSlots.slotOf(target, SpellEngine.SEAL_OF_RIGHTEOUSNESS);
+        if (slot >= 0) {
+            AuraSlots.clearVisible(target, slot);
+        }
+        for (int i = target.auras.size() - 1; i >= 0; i--) {
+            if (target.auras.get(i).spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS) {
+                target.auras.remove(i);
+            }
+        }
+    }
+}
