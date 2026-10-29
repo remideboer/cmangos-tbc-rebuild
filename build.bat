@@ -53,43 +53,13 @@ echo.
 echo Jars ready. Run TbcLauncher.exe or start.bat from this directory ^(cwd must be tbc-server^).
 echo Note: mvn test alone does NOT refresh these jars - always use build.bat / package.
 
-rem --- lab client AddOns (HeroPowerBars, …); soft-skip without client Data ---
-rem Runs before content/MPQ so a locked patch file does not block AddOn updates.
-call :install_addons
-if errorlevel 1 exit /b 1
 rem --- optional content compile (YAML → DBC + patch MPQ); skipped without base DBC ---
 call :content_compile
-if errorlevel 1 exit /b 1
 exit /b 0
 
 :missing
 echo Package succeeded but a shaded jar is missing under target\.
 exit /b 1
-
-:install_addons
-rem Copy content\addons into the lab client's Interface\AddOns.
-rem Opt out: CONTENT_INSTALL_ADDONS=0. Soft-skip when no client Data / no addons folder.
-if /i "%CONTENT_INSTALL_ADDONS%"=="0" (
-  echo content: skip AddOn install ^(CONTENT_INSTALL_ADDONS=0^)
-  goto :eof
-)
-if not exist "%~dp0content\addons\" (
-  echo content: no content\addons - skip AddOn install
-  goto :eof
-)
-set "LAB_DATA=%CONTENT_CLIENT_DATA%"
-if not defined LAB_DATA if exist "%~dp0..\WoW-2.4.3-client\Data\" set "LAB_DATA=%~dp0..\WoW-2.4.3-client\Data"
-if not defined LAB_DATA (
-  echo content: no lab client Data - skip AddOn install
-  echo content: set CONTENT_CLIENT_DATA or use in-repo WoW-2.4.3-client
-  goto :eof
-)
-call "%~dp0content\install-addons.bat"
-if errorlevel 1 (
-  echo content: AddOn install failed.
-  exit /b 1
-)
-goto :eof
 
 :content_compile
 setlocal EnableDelayedExpansion

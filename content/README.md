@@ -12,7 +12,6 @@ YAML under `content/spells/` is **not** live until you compile and install. A gr
 | 2 | Assert the delta | `tbc-content` JUnit (e.g. `PaladinBlessingsDurationYamlTest`) |
 | 3 | Compile | `build.bat` **or** `java -jar tbc-content\…jar compile --content content --base-dbc <DataDir>\dbc --out content\out --mpq-name patch-tbc-custom.MPQ` |
 | 4 | Install overlay | `build.bat` does this when lab `Data` exists; else `content\install-client-patch.bat` → `WoW-2.4.3-client\Data\enUS\patch-enUS-3.MPQ` |
-| 4b | Install AddOns | `build.bat` runs [`install-addons.bat`](install-addons.bat) before content/MPQ when lab `Data` exists (`CONTENT_INSTALL_ADDONS=0` to skip) |
 | 5 | Apply SQL (if `server:`) | `content\out\spell_template_patch.sql` → world DB from `conf\local-mangosd.conf` `WorldDatabaseInfo` (e.g. `mysql … tbcmangos < content\out\spell_template_patch.sql`). **Required for buff timers / aura length** — client tip alone is not enough. Restart world after apply. |
 | 6 | Restart client | Fully quit **wowme.exe**, clear done by install (`Cache`/`WDB`), relaunch unsigned client |
 
@@ -68,7 +67,6 @@ If `CONTENT_BASE_DBC` is set, or `conf\local-mangosd.conf` `DataDir` points at a
 
 1. Compiles YAML → `content\out\` (DBC + `patch-tbc-custom.MPQ` + SQL).
 2. Installs that overlay via [`install-client-patch.bat`](install-client-patch.bat) whenever lab client `Data` is present (`CONTENT_CLIENT_DATA` or `../../WoW-2.4.3-client/Data` from this folder). Opt out with `CONTENT_INSTALL_PATCH=0`.
-3. Installs `content\addons\*` via [`install-addons.bat`](install-addons.bat) before content/MPQ whenever lab client `Data` is present (so a locked patch file does not block AddOns). Opt out with `CONTENT_INSTALL_ADDONS=0`.
 
 Client Data resolution order:
 
@@ -141,7 +139,7 @@ Internal id remains class 6 / `CLASS_CLASSLESS`.
 3. Install backs up any prior `Data\enUS\patch-enUS-3.MPQ` as `patch-enUS-3.MPQ.bak.<timestamp>` and clears Cache/WDB.
 4. Fully quit the client, start **wowme.exe**, open character create — Hero with warrior icon; create submits class byte **6**. Class trainers should list spells (server already sends full lists).
 5. Server: `ClasslessConfig.enabled` (default true).
-6. Multi-power bar / Hero stat points: `build.bat` (or [`install-addons.bat`](install-addons.bat)) copies [`addons/HeroPowerBars`](addons/HeroPowerBars/); enable **HeroPowerBars** on the character AddOns list, `/reload`. PlayerFrame mana bar splits into mana / rage / energy; character pane shows unspent points. Server pushes values via LANG_ADDON (`TP-SL35-013` / `026`–`029`). Stock FrameXML is untouched — disable or delete the AddOn to restore the single bar.
+6. Multi-power bar: run [`install-addons.bat`](install-addons.bat) (copies [`addons/HeroPowerBars`](addons/HeroPowerBars/)), enable **HeroPowerBars** on the character AddOns list, `/reload`. PlayerFrame mana bar splits into mana / rage / energy. Server pushes values via LANG_ADDON (`TP-SL35-013`). Stock FrameXML is untouched — disable or delete the AddOn to restore the single bar.
 
 ### Rollback
 
