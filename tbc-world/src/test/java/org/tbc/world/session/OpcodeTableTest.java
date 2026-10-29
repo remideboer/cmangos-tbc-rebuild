@@ -142,7 +142,12 @@ class OpcodeTableTest {
             Opcodes.CMSG_SET_WATCHED_FACTION, Opcodes.CMSG_SET_FACTION_INACTIVE,
             Opcodes.CMSG_SET_FACTION_ATWAR,
             // ChatHandler — messagechat / emote / name query
-            Opcodes.CMSG_MESSAGECHAT, Opcodes.CMSG_EMOTE, Opcodes.CMSG_NAME_QUERY);
+            Opcodes.CMSG_MESSAGECHAT, Opcodes.CMSG_EMOTE, Opcodes.CMSG_NAME_QUERY,
+            // MiscHandler — clock / zone / selection / action button / cinematic / title
+            Opcodes.CMSG_QUERY_TIME, Opcodes.CMSG_TIME_SYNC_RESP, Opcodes.CMSG_SET_ACTIVE_MOVER,
+            Opcodes.CMSG_ZONEUPDATE, Opcodes.CMSG_SET_ACTION_BUTTON,
+            Opcodes.CMSG_NEXT_CINEMATIC_CAMERA, Opcodes.CMSG_COMPLETE_CINEMATIC,
+            Opcodes.CMSG_SET_SELECTION, Opcodes.CMSG_SET_TITLE);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {

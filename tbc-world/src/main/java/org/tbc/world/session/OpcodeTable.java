@@ -67,6 +67,7 @@ public final class OpcodeTable {
         CombatHandler.register(t);
         PlayerPrefsHandler.register(t);
         ChatHandler.register(t);
+        MiscHandler.register(t);
         return t;
     }
 }

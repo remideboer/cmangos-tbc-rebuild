@@ -345,28 +345,11 @@ public final class WorldSession {
             case Opcodes.CMSG_LOGOUT_CANCEL -> handleLogoutCancel();
             // logout.md: CMaNGOS HandlePlayerLogoutOpcode is empty — not a LOGOUT_REQUEST substitute
             case Opcodes.CMSG_PLAYER_LOGOUT -> { }
-            case Opcodes.CMSG_QUERY_TIME -> handleQueryTime(world);
-            case Opcodes.CMSG_TIME_SYNC_RESP -> in.skip(Math.min(8, in.remaining()));
-            case Opcodes.CMSG_SET_ACTIVE_MOVER -> in.getU64();
-            case Opcodes.CMSG_ZONEUPDATE -> {
-                player.zoneClient = in.getU32();
-                maybeExplore(world);
-            }
-            case Opcodes.CMSG_SET_ACTION_BUTTON -> {
-                int button = in.getU8();
-                int packed = in.getU32();
-                if (button < 132) {
-                    player.actionButtons[button] = packed;
-                }
-            }
             case Opcodes.CMSG_TUTORIAL_FLAG -> TutorialHandler.flag(this, world, in);
             case Opcodes.CMSG_TUTORIAL_CLEAR -> TutorialHandler.clear(this, world);
             case Opcodes.CMSG_TUTORIAL_RESET -> TutorialHandler.reset(this, world);
             case Opcodes.CMSG_UPDATE_ACCOUNT_DATA -> handleUpdateAccountData(world, in);
             case Opcodes.CMSG_REQUEST_ACCOUNT_DATA -> handleRequestAccountData(in);
-            case Opcodes.CMSG_NEXT_CINEMATIC_CAMERA, Opcodes.CMSG_COMPLETE_CINEMATIC -> {
-            }
-            case Opcodes.CMSG_SET_SELECTION -> player.selection = in.remaining() >= 8 ? in.getU64() : 0;
             case Opcodes.CMSG_UNLEARN_SKILL -> handleUnlearnSkill(in);
             case Opcodes.CMSG_GET_MIRRORIMAGE_DATA -> handleGetMirrorImageData(world, in);
             case Opcodes.CMSG_FAR_SIGHT -> handleFarSight(world, in);
@@ -376,22 +359,6 @@ public final class WorldSession {
             case Opcodes.CMSG_DUEL_ACCEPTED -> handleDuel(world);
             case Opcodes.CMSG_DUEL_CANCELLED -> cancelDuel(world, in);
             case Opcodes.CMSG_TOGGLE_PVP -> togglePvp(in);
-            case Opcodes.CMSG_SET_TITLE -> {
-                int title = in.remaining() >= 4 ? in.getU32() : 0;
-                // HandleSetTitleOpcode — title>0 && <64 require known; else clear to 0.
-                if (title > 0 && title < 64) {
-                    if (!player.knownTitles.contains(title)) {
-                        return;
-                    }
-                } else {
-                    title = 0;
-                }
-                player.setInt(UpdateFields.PLAYER_CHOSEN_TITLE, title);
-                player.selectedTitle = title;
-                var upd = UpdateBuilder.maybeCompress(
-                        UpdateBuilder.values(player, UpdateFields.PLAYER_CHOSEN_TITLE));
-                send(upd.opcode(), upd.payload());
-            }
             case Opcodes.MSG_PVP_LOG_DATA -> sendPvpLog();
             case Opcodes.MSG_BATTLEGROUND_PLAYER_POSITIONS -> sendBgPlayerPositions();
             case Opcodes.CMSG_BATTLEFIELD_LIST -> sendBattlefieldList(in);
@@ -675,13 +642,6 @@ public final class WorldSession {
             var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(o, false, t));
             send(pkt.opcode(), pkt.payload());
         }
-    }
-
-    private void handleQueryTime(World world) {
-        WowBuffer b = new WowBuffer(8);
-        b.putU32((int) (System.currentTimeMillis() / 1000));
-        b.putU32(0);
-        send(Opcodes.SMSG_QUERY_TIME_RESPONSE, b.array());
     }
 
     private void handleLogoutRequest(World world) {
