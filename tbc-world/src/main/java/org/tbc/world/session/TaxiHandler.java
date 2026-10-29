@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.TaxiHop;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -134,7 +135,7 @@ public final class TaxiHandler {
             s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, reply.array());
             return;
         }
-        ObjectMgr.TaxiHop hop = world.objectMgr.taxiPaths.get(ObjectMgr.taxiKey(from, to));
+        TaxiHop hop = world.objectMgr.taxiPaths.get(ObjectMgr.taxiKey(from, to));
         if (hop == null) {
             return;
         }
@@ -144,7 +145,7 @@ public final class TaxiHandler {
         s.send(Opcodes.SMSG_MONSTER_MOVE, monsterMove(p, hop));
     }
 
-    static byte[] monsterMove(Player p, ObjectMgr.TaxiHop hop) {
+    static byte[] monsterMove(Player p, TaxiHop hop) {
         float dx = hop.x() - p.x;
         float dy = hop.y() - p.y;
         float dz = hop.z() - p.z;

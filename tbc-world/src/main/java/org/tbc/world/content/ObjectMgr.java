@@ -535,7 +535,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
             this(spell, cost, reqLevel, reqSkill, reqSkillValue, 0, 0, 0, false);
         }
     }
-    public record TaxiHop(int from, int to, int cost, float x, float y, float z) {}
     /** TaxiNodes.dbc row used by GetNearestTaxiNode. Mount flags = MountCreatureID != 0. */
     public final Map<Integer, Integer> battleMasterBg = new HashMap<>();
     /** npc_trainer keyed by creature entry (CMaNGOS m_mCacheTrainerSpellMap). */
