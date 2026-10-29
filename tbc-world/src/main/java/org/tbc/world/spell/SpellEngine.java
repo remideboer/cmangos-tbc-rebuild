@@ -1391,31 +1391,6 @@ public final class SpellEngine {
             dispel(target, Math.max(0, (sp.minDmg + sp.maxDmg) / 2), effectSend);
             return 0;
         }
-        if (sp.effect == EFFECT_APPLY_AURA) {
-            if (sp.id == SEAL_OF_RIGHTEOUSNESS) {
-                dropSeal(target);
-            }
-            // One SpellAuraHolder per spell id (CMaNGOS). Extra APPLY_AURA effects share it —
-            // a second holder would get auraDurationMs's 30s fallback and expire the whole buff.
-            addOrRefreshAuraHolder(target, caster, sp, nowMs);
-            auras.apply(caster, target, sp);
-            if (affectsVisibility(sp)) {
-                wiring.visibilityUpdater().accept(target);
-            }
-            return 0;
-        }
-        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect)) {
-            if (!target.alive()) {
-                return 0;
-            }
-            // EffectApplyAreaAura → CreateAura (holder + ApplyModifier); party radius later.
-            addOrRefreshAuraHolder(target, caster, sp, nowMs);
-            auras.apply(caster, target, sp);
-            if (affectsVisibility(sp)) {
-                wiring.visibilityUpdater().accept(target);
-            }
-            return 0;
-        }
         if (sp.effect == EFFECT_CREATE_ITEM) {
             int count = Math.max(0, (sp.minDmg + sp.maxDmg) / 2);
             long guid = target instanceof Player p ? p.items.size() + 1L : 0;
@@ -1430,6 +1405,25 @@ public final class SpellEngine {
             if (sp.id == ClassScripts.SPELL_EXECUTE) {
                 ClassScripts.warriorExecute(100);
             }
+        }
+        return 0;
+    }
+
+    /**
+     * EFFECT_APPLY_AURA and APPLY_AREA_AURA_* — AuraEffects. One SpellAuraHolder per spell id
+     * (CMaNGOS); area auras skip dead targets.
+     */
+    public int applyAuraEffect(Unit caster, Unit target, SpellInfo sp, long nowMs) {
+        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect) && !target.alive()) {
+            return 0;
+        }
+        if (sp.effect == EFFECT_APPLY_AURA && sp.id == SEAL_OF_RIGHTEOUSNESS) {
+            dropSeal(target);
+        }
+        addOrRefreshAuraHolder(target, caster, sp, nowMs);
+        auras.apply(caster, target, sp);
+        if (affectsVisibility(sp)) {
+            wiring.visibilityUpdater().accept(target);
         }
         return 0;
     }

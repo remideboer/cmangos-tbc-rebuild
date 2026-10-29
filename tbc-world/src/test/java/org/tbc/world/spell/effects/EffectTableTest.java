@@ -124,9 +124,16 @@ class EffectTableTest {
     }
 
     @Test
-    void standardWhenBuiltShouldLeaveAuraInSpellEngine() {
-        Set<Integer> effects = EffectTable.standard().effects();
-        assertTrue(!effects.contains(SpellEngine.EFFECT_APPLY_AURA));
-        assertEquals(effects, EffectTable.standard().effects(), "deterministic registration");
+    void standardWhenBuiltShouldRegisterAuraFamily() {
+        Set<Integer> aura = Set.of(
+                SpellEngine.EFFECT_APPLY_AURA,
+                SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY,
+                SpellEngine.EFFECT_APPLY_AREA_AURA_FRIEND,
+                SpellEngine.EFFECT_APPLY_AREA_AURA_ENEMY,
+                SpellEngine.EFFECT_APPLY_AREA_AURA_PET,
+                SpellEngine.EFFECT_APPLY_AREA_AURA_OWNER);
+        assertTrue(EffectTable.standard().effects().containsAll(aura));
+        assertEquals(EffectTable.standard().effects(), EffectTable.standard().effects(),
+                "deterministic registration");
     }
 }
