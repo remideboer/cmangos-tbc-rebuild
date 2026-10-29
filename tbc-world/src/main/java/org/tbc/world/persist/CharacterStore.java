@@ -485,7 +485,7 @@ public final class CharacterStore {
                 return null;
             }
             try {
-                if (loadActions(c, p) == 0) {
+                if (CharacterWritePersist.loadActions(c, p) == 0) {
                     applyCreateActions(p, mgr);
                 }
             } catch (Exception e) {
@@ -579,7 +579,7 @@ public final class CharacterStore {
         loaded.guid = player.guid;
         try (Connection c = chars.get()) {
             SpellPersist.loadSpells(c, loaded);
-            loadActions(c, loaded);
+            CharacterWritePersist.loadActions(c, loaded);
             player.spells.clear();
             player.spells.addAll(loaded.spells);
             java.util.Arrays.fill(player.actionButtons, 0);
@@ -630,24 +630,6 @@ public final class CharacterStore {
         // Create/level fields first, then weapon UNIT_FIELD so action-bar SoR sees real avg/speed.
         p.applyCreateFields();
         mgr.applyEquippedMelee(p);
-    }
-
-    private static int loadActions(Connection c, Player p) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT button, action, type FROM character_action WHERE guid = ? ORDER BY button");
-        ps.setInt(1, Guid.low(p.guid));
-        ResultSet rs = ps.executeQuery();
-        int n = 0;
-        while (rs.next()) {
-            int button = rs.getInt("button") & 0xFF;
-            if (button < 132) {
-                int action = rs.getInt("action");
-                int type = rs.getInt("type") & 0xFF;
-                p.actionButtons[button] = (action & 0xFFFFFF) | (type << 24);
-                n++;
-            }
-        }
-        return n;
     }
 
     public void save(Player p) {

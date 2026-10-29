@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 /** SQL writes for the characters row, action bars, and classless hero stats. */
 final class CharacterWritePersist {
@@ -81,5 +82,23 @@ final class CharacterWritePersist {
             ins.addBatch();
         }
         ins.executeBatch();
+    }
+
+    static int loadActions(Connection c, Player p) throws Exception {
+        PreparedStatement ps = c.prepareStatement(
+                "SELECT button, action, type FROM character_action WHERE guid = ? ORDER BY button");
+        ps.setInt(1, Guid.low(p.guid));
+        ResultSet rs = ps.executeQuery();
+        int n = 0;
+        while (rs.next()) {
+            int button = rs.getInt("button") & 0xFF;
+            if (button < 132) {
+                int action = rs.getInt("action");
+                int type = rs.getInt("type") & 0xFF;
+                p.actionButtons[button] = (action & 0xFFFFFF) | (type << 24);
+                n++;
+            }
+        }
+        return n;
     }
 }
