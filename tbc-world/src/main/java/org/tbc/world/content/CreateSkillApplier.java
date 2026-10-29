@@ -1,0 +1,39 @@
+package org.tbc.world.content;
+
+import org.tbc.world.entity.Player;
+
+import java.util.List;
+
+/** CMaNGOS LearnDefaultSkills from playercreateinfo_skills. */
+final class CreateSkillApplier {
+    private CreateSkillApplier() {}
+
+    static void apply(Player p, List<CreateSkill> createSkills) {
+        if (p == null) {
+            return;
+        }
+        if (!createSkills.isEmpty()) {
+            int raceBit = p.race <= 0 ? 0 : 1 << (p.race - 1);
+            int classBit = p.clazz <= 0 ? 0 : 1 << (p.clazz - 1);
+            for (CreateSkill cs : createSkills) {
+                if (cs.skill() == 0) {
+                    continue;
+                }
+                if (cs.raceMask() != 0 && (cs.raceMask() & raceBit) == 0) {
+                    continue;
+                }
+                if (cs.classMask() != 0 && (cs.classMask() & classBit) == 0) {
+                    continue;
+                }
+                if (ChrStatic.isLanguageSkill(cs.skill())) {
+                    p.learnSkill(cs.skill(), 300, 300, cs.step());
+                } else {
+                    p.learnSkill(cs.skill(), 1, Math.max(1, p.level * 5), cs.step());
+                }
+            }
+        }
+        if (p.clazz == 3 && p.skillValue(Content.SKILL_SKINNING) < 1) {
+            p.learnSkill(Content.SKILL_SKINNING, 1, Math.max(1, p.level * 5), 0);
+        }
+    }
+}
