@@ -1,0 +1,103 @@
+package org.tbc.world.spell;
+
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/** Sheet UNIT_FIELD updates after an aura modifier lands or drops. */
+final class AuraStatPackets {
+    private AuraStatPackets() {}
+
+    /**
+     * After EFFECT_APPLY_AURA / unapply — push sheet UNIT_FIELD_* the aura mutator touched
+     * (CMaNGOS ApplyModifier → HandleStatModifier; Frost Armor resist, Battle Shout AP, …).
+     */
+    static void send(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        if (target == null || sp == null || send == null) {
+            return;
+        }
+        int aura = sp.aura();
+        if (aura == SpellEngine.SPELL_AURA_MOD_RESISTANCE) {
+            sendResistance(target, sp, send);
+            return;
+        }
+        if (aura == AuraEngine.SPELL_AURA_MOD_ATTACK_POWER) {
+            var upd = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
+            send.accept(upd.opcode(), upd.payload());
+            return;
+        }
+        if (aura == AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER) {
+            var upd = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));
+            send.accept(upd.opcode(), upd.payload());
+            return;
+        }
+        if (aura == AuraEngine.SPELL_AURA_MOD_STAT) {
+            sendModStat(target, sp, send);
+        }
+    }
+
+    /** MOD_STAT — STAT/POSSTAT sheet + max health/mana when stamina/intellect change. */
+    private static void sendModStat(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        int misc = sp.misc();
+        List<Integer> fields = new ArrayList<>();
+        for (int i = 0; i < AuraEngine.MAX_STATS; i++) {
+            if (misc >= 0 && misc != i) {
+                continue;
+            }
+            fields.add(UpdateFields.UNIT_FIELD_STAT0 + i);
+            int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+            int buffBase = amount >= 0
+                    ? UpdateFields.UNIT_FIELD_POSSTAT0
+                    : UpdateFields.UNIT_FIELD_NEGSTAT0;
+            fields.add(buffBase + i);
+            if (i == 2) {
+                fields.add(UpdateFields.UNIT_FIELD_MAXHEALTH);
+                fields.add(UpdateFields.UNIT_FIELD_HEALTH);
+            }
+            if (i == 3) {
+                fields.add(UpdateFields.UNIT_FIELD_MAXPOWER1);
+                fields.add(UpdateFields.UNIT_FIELD_POWER1);
+            }
+        }
+        if (fields.isEmpty()) {
+            return;
+        }
+        var upd = UpdateBuilder.maybeCompress(
+                UpdateBuilder.values(target, fields.stream().mapToInt(Integer::intValue).toArray()));
+        send.accept(upd.opcode(), upd.payload());
+    }
+
+    /** MOD_RESISTANCE — UNIT_FIELD_RESISTANCES (+ buff-mod columns). */
+    private static void sendResistance(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        int mask = sp.misc();
+        if (mask == 0) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        ArrayList<Integer> fields = new ArrayList<>();
+        for (int i = 0; i < AuraEngine.MAX_SPELL_SCHOOL; i++) {
+            if ((mask & (1 << i)) == 0) {
+                continue;
+            }
+            fields.add(UpdateFields.UNIT_FIELD_RESISTANCES + i);
+            fields.add(amount >= 0
+                    ? UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE + i
+                    : UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE + i);
+        }
+        if (fields.isEmpty()) {
+            return;
+        }
+        int[] arr = new int[fields.size()];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = fields.get(i);
+        }
+        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, arr));
+        send.accept(upd.opcode(), upd.payload());
+    }
+}
