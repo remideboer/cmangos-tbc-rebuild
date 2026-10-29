@@ -831,13 +831,6 @@ public final class WorldSession {
 
     /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
 
-    void handleAttackStop(World world) {
-        long victim = player.victim;
-        boolean dead = !player.alive();
-        world.combat.attackStop(player);
-        send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, victim, dead));
-    }
-
     void handleCast(World world, WowBuffer in) {
         if (in.remaining() < 4) {
             return;
