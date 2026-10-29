@@ -477,9 +477,9 @@ public final class CharacterStore {
             return null;
         }
         try (Connection c = chars.get()) {
-            Player p = loadRow(c, accountId, g, mgr, true);
+            Player p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
             if (p == null) {
-                p = loadRow(c, accountId, g, mgr, false);
+                p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, false);
             }
             if (p == null) {
                 return null;
@@ -599,20 +599,6 @@ public final class CharacterStore {
             log.warn("{} has invalid coordinates ({}, {}, {}); relocating to homebind", p.name, p.x, p.y, p.z);
             p.relocateToHomebind();
         }
-    }
-
-    private Player loadRow(Connection c, int accountId, int g, ObjectMgr mgr, boolean withRest) throws Exception {
-        String sql = withRest
-                ? "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,is_logout_resting,rest_bonus,logout_time,actionBars FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL"
-                : "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,actionBars FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL";
-        PreparedStatement ps = c.prepareStatement(sql);
-        ps.setInt(1, g);
-        ps.setInt(2, accountId);
-        ResultSet rs = ps.executeQuery();
-        if (!rs.next()) {
-            return null;
-        }
-        return fromRow(rs, accountId, mgr);
     }
 
     void attachStartItems(Player p, ObjectMgr mgr) {
