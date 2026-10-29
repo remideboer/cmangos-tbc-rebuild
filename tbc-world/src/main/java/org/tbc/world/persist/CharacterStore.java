@@ -633,52 +633,7 @@ public final class CharacterStore {
             boolean auto = c.getAutoCommit();
             c.setAutoCommit(false);
             try {
-                CharacterWritePersist.writeCharactersRow(c, p);
-                try {
-                    CharacterWritePersist.writeActions(c, p);
-                } catch (Exception e) {
-                    log.warn("save actions {}", e.getMessage());
-                }
-                try {
-                    SpellPersist.writeSpellCooldowns(c, p);
-                } catch (Exception e) {
-                    log.warn("save spell cooldowns {}", e.getMessage());
-                }
-                try {
-                    AuraPersist.write(c, p);
-                } catch (Exception e) {
-                    log.warn("save auras {}", e.getMessage());
-                }
-                try {
-                    SpellPersist.writeSpells(c, p);
-                } catch (Exception e) {
-                    log.warn("save spells {}", e.getMessage());
-                }
-                try {
-                    SpellPersist.writeSkills(c, p);
-                } catch (Exception e) {
-                    log.warn("save skills {}", e.getMessage());
-                }
-                Savepoint inv = c.setSavepoint();
-                try {
-                    InventoryPersist.write(c, p);
-                } catch (Exception e) {
-                    c.rollback(inv);
-                    log.warn("save inventory {}", e.getMessage());
-                }
-                Savepoint quests = c.setSavepoint();
-                try {
-                    QuestStatusPersist.write(c, p);
-                } catch (Exception e) {
-                    c.rollback(quests);
-                    log.warn("save quest status {}", e.getMessage());
-                }
-                try {
-                    HeroStatsPersist.write(c, p);
-                } catch (Exception e) {
-                    log.warn("save hero stats {}", e.getMessage());
-                }
-                c.commit();
+                CharacterSavePersist.writeAll(c, p);
             } catch (Exception e) {
                 try {
                     c.rollback();
