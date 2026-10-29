@@ -94,4 +94,28 @@ public final class ThreatPullService {
         prey.lastRefreshX = prey.x;
         prey.lastRefreshY = prey.y;
     }
+
+    /**
+     * Unit::AttackedBy + HandleDamageDealt threat after a hostile spell lands.
+     * Misses (no HP lost while still alive) do not pull; a killing blow still tags via spell kill path.
+     */
+    public static void onCreatureAttackedBySpell(World world, Player p, Creature c, int damage) {
+        if (p == null || c == null || !c.alive() || damage <= 0) {
+            return;
+        }
+        c.threatManager.add(p, damage);
+        c.threat += damage;
+        if (c.taggedBy == 0) {
+            c.taggedBy = p.guid;
+        }
+        if (!c.inCombat && !c.evading) {
+            world.engage(c, p);
+            return;
+        }
+        world.combat.setInCombatWith(p, c);
+        c.victim = c.threatManager.highestGuid();
+        c.lastHitMs = world.nowMs();
+        c.lastRefreshX = c.x;
+        c.lastRefreshY = c.y;
+    }
 }

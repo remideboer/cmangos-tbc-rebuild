@@ -54,6 +54,30 @@ public final class KillRewardService {
         onCreatureKilled(world, p, c);
     }
 
+    /** Creature::Kill without a player tapper — StopMoving + corpse VALUES, no XP. */
+    public static void onCreatureKilledByNpc(World world, Creature killer, Creature victim, GameMap m) {
+        world.companions.onWorldBodyDied(world, victim);
+        byte[] stop = victim.motion.stop(victim);
+        if (stop != null) {
+            Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
+        }
+        byte[] atkStop = world.combat.encodeAttackStop(killer.guid, victim.guid, false);
+        Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, atkStop);
+        sendCorpseValues(m, victim);
+        m.dbScripts.start(world.objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null,
+                (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+        org.tbc.world.ai.EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
+        EvadeService.enterEvadeMode(world, m, killer, sink);
+        for (Creature other : m.creatures.values()) {
+            if (other == killer || !other.alive()) {
+                continue;
+            }
+            if (other.victim == victim.guid || other.threatManager.threatOf(victim) > 0f) {
+                EvadeService.enterEvadeMode(world, m, other, sink);
+            }
+        }
+    }
+
     static void sendCorpseValues(GameMap m, Creature c) {
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session == null) {

@@ -456,23 +456,7 @@ public final class World implements Runnable {
      * Misses (no HP lost while still alive) do not pull; a killing blow still tags via onCreatureKilledBySpell.
      */
     public void onCreatureAttackedBySpell(Player p, Creature c, int damage) {
-        if (p == null || c == null || !c.alive() || damage <= 0) {
-            return;
-        }
-        c.threatManager.add(p, damage);
-        c.threat += damage;
-        if (c.taggedBy == 0) {
-            c.taggedBy = p.guid;
-        }
-        if (!c.inCombat && !c.evading) {
-            engage(c, p);
-            return;
-        }
-        combat.setInCombatWith(p, c);
-        c.victim = c.threatManager.highestGuid();
-        c.lastHitMs = nowMs();
-        c.lastRefreshX = c.x;
-        c.lastRefreshY = c.y;
+        ThreatPullService.onCreatureAttackedBySpell(this, p, c, damage);
     }
 
     /** CMaNGOS UnitAI::EnterEvadeMode → CombatStop / SendMeleeAttackStop + full health VALUES. */
@@ -491,26 +475,7 @@ public final class World implements Runnable {
 
     /** Creature::Kill without a player tapper — StopMoving + corpse VALUES, no XP. */
     void onCreatureKilledByNpc(Creature killer, Creature victim, GameMap m) {
-        companions.onWorldBodyDied(this, victim);
-        byte[] stop = victim.motion.stop(victim);
-        if (stop != null) {
-            Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
-        }
-        byte[] atkStop = combat.encodeAttackStop(killer.guid, victim.guid, false);
-        Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, atkStop);
-        KillRewardService.sendCorpseValues(m, victim);
-        m.dbScripts.start(objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null,
-                (src, tgt, spell) -> sendDbScriptCast(m, src, tgt, spell));
-        EventAi.SpellCast sink = (cr, t, spell) -> sendEventAiCast(m, cr, t, spell);
-        EvadeService.enterEvadeMode(this, m, killer, sink);
-        for (Creature other : m.creatures.values()) {
-            if (other == killer || !other.alive()) {
-                continue;
-            }
-            if (other.victim == victim.guid || other.threatManager.threatOf(victim) > 0f) {
-                EvadeService.enterEvadeMode(this, m, other, sink);
-            }
-        }
+        KillRewardService.onCreatureKilledByNpc(this, killer, victim, m);
     }
 
     void creatureMeleeIfReady(Creature c, Unit victim, int diff) {

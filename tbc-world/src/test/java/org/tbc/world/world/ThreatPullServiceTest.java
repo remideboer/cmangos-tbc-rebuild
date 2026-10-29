@@ -35,4 +35,14 @@ class ThreatPullServiceTest {
         World world = World.inMemory();
         assertDoesNotThrow(() -> ThreatPullService.companionAssistMelee(world, null, null, null));
     }
+
+    @Test
+    void onCreatureAttackedBySpellWhenDamageZeroShouldNoOp() {
+        World world = World.inMemory();
+        Player p = new Player();
+        Creature c = new Creature();
+        c.setHealth(10);
+        ThreatPullService.onCreatureAttackedBySpell(world, p, c, 0);
+        assertEquals(0, c.taggedBy);
+    }
 }
