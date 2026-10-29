@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.world.classless.ClasslessCharacterPolicy;
+import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 
@@ -45,7 +46,7 @@ public final class TrainerService {
             }
         }
         if (mgr != null) {
-            ObjectMgr.SpellChainNode chain = mgr.spellChain.get(t.spell());
+            SpellChainNode chain = mgr.spellChain.get(t.spell());
             if (chain != null) {
                 if (chain.prev() != 0 && !p.spells.contains(chain.prev())) {
                     return TrainerHandler.TRAINER_SPELL_RED;

@@ -7,6 +7,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -817,7 +818,7 @@ public final class CompanionService {
         int current = spellId;
         int remaining = objectMgr.spellChain.size() + 1;
         while (remaining-- > 0) {
-            ObjectMgr.SpellChainNode node = objectMgr.spellChain.get(current);
+            SpellChainNode node = objectMgr.spellChain.get(current);
             if (node == null || node.prev() == 0) {
                 return true;
             }

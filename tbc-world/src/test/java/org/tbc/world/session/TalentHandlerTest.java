@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Talent;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -82,28 +83,28 @@ class TalentHandlerTest {
         Sink s = login(world, 1, 1, "Prereq");
         Player p = s.session.player();
         p.setInt(UpdateFields.PLAYER_CHARACTER_POINTS1, 5);
-        world.objectMgr.talents.put(124, new ObjectMgr.Talent(
+        world.objectMgr.talents.put(124, new Talent(
                 124, 161, 0, 0, 12282, 12663, 12664, 0, 0, 124, 0, 0));
         TalentHandler.learn(s.session, world, talent(124, 0));
         assertFalse(s.ops.contains(Opcodes.SMSG_LEARNED_SPELL));
 
-        world.objectMgr.talents.put(124, new ObjectMgr.Talent(
+        world.objectMgr.talents.put(124, new Talent(
                 124, 161, 1, 0, 12282, 12663, 12664, 0, 0, 0, 0, 0));
         TalentHandler.learn(s.session, world, talent(124, 0));
         assertFalse(s.ops.contains(Opcodes.SMSG_LEARNED_SPELL));
 
-        world.objectMgr.talents.put(124, new ObjectMgr.Talent(
+        world.objectMgr.talents.put(124, new Talent(
                 124, 161, 0, 0, 12282, 12663, 12664, 0, 0, 0, 0, 78));
         p.spells.remove(Integer.valueOf(78));
         TalentHandler.learn(s.session, world, talent(124, 0));
         assertFalse(s.ops.contains(Opcodes.SMSG_LEARNED_SPELL));
 
-        world.objectMgr.talents.put(124, new ObjectMgr.Talent(
+        world.objectMgr.talents.put(124, new Talent(
                 124, 161, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
         TalentHandler.learn(s.session, world, talent(124, 0));
         assertFalse(s.ops.contains(Opcodes.SMSG_LEARNED_SPELL));
 
-        world.objectMgr.talents.put(124, new ObjectMgr.Talent(
+        world.objectMgr.talents.put(124, new Talent(
                 124, 161, 0, 0, 12282, 12663, 12664, 0, 0, 1, 0, 0));
         s.ops.clear();
         s.last.clear();
@@ -133,7 +134,7 @@ class TalentHandlerTest {
         Player p = s.session.player();
         p.setInt(UpdateFields.PLAYER_CHARACTER_POINTS1, 1);
         p.spells.add(12282);
-        world.objectMgr.talents.put(124, new ObjectMgr.Talent(
+        world.objectMgr.talents.put(124, new Talent(
                 124, 161, 0, 0, 12282, 12663, 12664, 0, 0, 124, 0, 0));
         s.ops.clear();
         s.last.clear();

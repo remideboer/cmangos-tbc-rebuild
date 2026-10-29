@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 
@@ -56,7 +57,7 @@ class TrainerServiceTest {
     @Test
     void stateWhenClasslessMissingSpellChainPrevShouldBeRed() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.spellChain.put(639, new ObjectMgr.SpellChainNode(639, 635, 635, 2, 0));
+        mgr.spellChain.put(639, new SpellChainNode(639, 635, 635, 2, 0));
         Player p = new Player();
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         p.level = 6;
@@ -69,7 +70,7 @@ class TrainerServiceTest {
     @Test
     void stateWhenClasslessMissingSpellChainReqShouldBeGreen() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.spellChain.put(1000, new ObjectMgr.SpellChainNode(1000, 0, 1000, 1, 5000));
+        mgr.spellChain.put(1000, new SpellChainNode(1000, 0, 1000, 1, 5000));
         Player p = new Player();
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         p.level = 1;
@@ -88,7 +89,7 @@ class TrainerServiceTest {
     @Test
     void stateWhenMissingSpellChainPrevShouldBeRed() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.spellChain.put(639, new ObjectMgr.SpellChainNode(639, 635, 635, 2, 0));
+        mgr.spellChain.put(639, new SpellChainNode(639, 635, 635, 2, 0));
         Player p = new Player();
         p.level = 6;
         ObjectMgr.TrainerSpell t = new ObjectMgr.TrainerSpell(639, 2000, 6);

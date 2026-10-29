@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -97,7 +98,7 @@ public final class TrainerHandler {
             int reqAb1 = s.reqAbility1();
             int reqAb2 = s.reqAbility2();
             if (reqAb0 == 0 && reqAb1 == 0) {
-                ObjectMgr.SpellChainNode chain = mgr.spellChain.get(s.spell());
+                SpellChainNode chain = mgr.spellChain.get(s.spell());
                 if (chain != null) {
                     // NPCHandler SendTrainerSpellHelper — fill prev/req from spell_chain when SQL null.
                     if (chain.prev() != 0) {

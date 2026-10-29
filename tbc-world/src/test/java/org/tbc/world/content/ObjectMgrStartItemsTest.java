@@ -176,7 +176,7 @@ class ObjectMgrStartItemsTest {
         writeTalentTab(dbcDir.resolve("TalentTab.dbc"), 161, 1);
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null, tmp);
-        ObjectMgr.Talent t = mgr.talents.get(124);
+        Talent t = mgr.talents.get(124);
         assertNotNull(t);
         assertEquals(12282, t.rank0());
         assertEquals(1, mgr.talentTabs.get(161).classMask());

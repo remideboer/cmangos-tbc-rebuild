@@ -549,7 +549,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     /** creature_template.TrainerTemplateId → npc_trainer_template.entry. */
     public final Map<Integer, Integer> trainerTemplateId = new HashMap<>();
     /** spell_chain keyed by spell_id (CMaNGOS SpellMgr). */
-    public record SpellChainNode(int spellId, int prev, int first, int rank, int req) {}
     public final Map<Integer, SpellChainNode> spellChain = new HashMap<>();
     /** spell_template.BaseLevel — fallback when trainer row reqlevel is 0. */
     public final Map<Integer, Integer> spellBaseLevel = new HashMap<>();
@@ -560,20 +559,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final GuildRegistry guilds = new GuildRegistry();
     public final ArenaTeamRegistry arenaTeams = new ArenaTeamRegistry();
     /** Talent.dbc / TalentTab.dbc. Player.cpp LearnTalent. */
-    public record Talent(int id, int tab, int row, int col, int rank0, int rank1, int rank2, int rank3, int rank4,
-                         int dependsOn, int dependsOnRank, int dependsOnSpell) {
-        public int rank(int i) {
-            return switch (i) {
-                case 0 -> rank0;
-                case 1 -> rank1;
-                case 2 -> rank2;
-                case 3 -> rank3;
-                case 4 -> rank4;
-                default -> 0;
-            };
-        }
-    }
-    public record TalentTab(int id, int classMask) {}
     public final Map<Integer, Talent> talents = new HashMap<>();
     public final Map<Integer, TalentTab> talentTabs = new HashMap<>();
     public final AtomicInteger nextGuildId = new AtomicInteger(1);

@@ -1,6 +1,8 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Talent;
+import org.tbc.world.content.TalentTab;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -56,11 +58,11 @@ public final class TalentHandler {
         if (talentRank >= MAX_TALENT_RANK) {
             return;
         }
-        ObjectMgr.Talent talent = world.objectMgr.talents.get(talentId);
+        Talent talent = world.objectMgr.talents.get(talentId);
         if (talent == null) {
             return;
         }
-        ObjectMgr.TalentTab tab = world.objectMgr.talentTabs.get(talent.tab());
+        TalentTab tab = world.objectMgr.talentTabs.get(talent.tab());
         if (tab == null) {
             return;
         }
@@ -84,7 +86,7 @@ public final class TalentHandler {
             return;
         }
         if (talent.dependsOn() > 0) {
-            ObjectMgr.Talent dep = world.objectMgr.talents.get(talent.dependsOn());
+            Talent dep = world.objectMgr.talents.get(talent.dependsOn());
             if (dep != null) {
                 boolean enough = false;
                 for (int i = talent.dependsOnRank(); i < MAX_TALENT_RANK; i++) {
@@ -103,7 +105,7 @@ public final class TalentHandler {
         }
         int spent = 0;
         if (talent.row() > 0) {
-            for (ObjectMgr.Talent tmp : world.objectMgr.talents.values()) {
+            for (Talent tmp : world.objectMgr.talents.values()) {
                 if (tmp.tab() != talent.tab()) {
                     continue;
                 }

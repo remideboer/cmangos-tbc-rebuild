@@ -424,7 +424,7 @@ class CompanionServiceTest {
         world.objectMgr.spellBaseLevel.put(knownRank, 1);
         world.objectMgr.spellBaseLevel.put(orphanRank, 6);
         world.objectMgr.spellChain.put(orphanRank,
-                new org.tbc.world.content.ObjectMgr.SpellChainNode(orphanRank, missingPreviousRank,
+                new org.tbc.world.content.SpellChainNode(orphanRank, missingPreviousRank,
                         missingPreviousRank, 2, 0));
         world.characters.save(alt);
 
