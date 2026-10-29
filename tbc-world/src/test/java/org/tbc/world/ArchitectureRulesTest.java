@@ -30,7 +30,7 @@ class ArchitectureRulesTest {
     static final int WORLD_MAX_LINES = 755;
     static final int WORLD_MAX_SESSION_REFS = 99;
     static final int OBJECT_MGR_MAX_LINES = 1067;
-    static final int SPELL_ENGINE_MAX_LINES = 3266;
+    static final int SPELL_ENGINE_MAX_LINES = 3256;
     /** Content is a facade over QuestGiver/Gossip/Vendor/Banker; new NPC behavior goes into those, not here. */
     static final int CONTENT_MAX_LINES = 511;
     /** Table SQL lives in persist/{Inventory,QuestStatus,Aura,Spell}Persist; CharacterStore orchestrates save/load. */

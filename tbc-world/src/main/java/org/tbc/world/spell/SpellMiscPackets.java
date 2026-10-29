@@ -1,10 +1,31 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Unit;
 
-/** Small S2C codecs for totem, duel, and play-sound spell effects. */
+/** Small S2C codecs for totem, duel, play-sound, summon, and proficiency spell effects. */
 final class SpellMiscPackets {
     private SpellMiscPackets() {}
+
+    /** SMSG_SUMMON_REQUEST 0x2AB: summoner guid, area, auto-decline ms. */
+    static byte[] encodeSummonRequest(Unit caster, int delayMs) {
+        if (caster == null) {
+            return new byte[0];
+        }
+        WowBuffer b = new WowBuffer(16);
+        b.putU64(caster.guid);
+        b.putU32(caster.areaId);
+        b.putU32(delayMs);
+        return b.array();
+    }
+
+    /** SMSG_SET_PROFICIENCY 0x127: uint8 itemClass, uint32 subclassMask. */
+    static byte[] encodeSetProficiency(int itemClass, int itemSubclassMask) {
+        WowBuffer b = new WowBuffer(5);
+        b.putU8(itemClass);
+        b.putU32(itemSubclassMask);
+        return b.array();
+    }
 
     /** SMSG_TOTEM_CREATED 0x412: slot, GO guid, extra 0, duration 0. */
     static byte[] encodeTotemCreated(int slot, long guid) {

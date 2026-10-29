@@ -1508,14 +1508,7 @@ public final class SpellEngine {
 
     /** SMSG_SUMMON_REQUEST 0x2AB: summoner guid, area, auto-decline ms. */
     public static byte[] encodeSummonRequest(Unit caster, int delayMs) {
-        if (caster == null) {
-            return new byte[0];
-        }
-        WowBuffer b = new WowBuffer(16);
-        b.putU64(caster.guid);
-        b.putU32(caster.areaId);
-        b.putU32(delayMs);
-        return b.array();
+        return SpellMiscPackets.encodeSummonRequest(caster, delayMs);
     }
 
     /** Effect 19 — SPELL_EFFECT_ADD_EXTRA_ATTACKS. CMaNGOS m_extraAttacks += damage, cap 5. */
@@ -1821,10 +1814,7 @@ public final class SpellEngine {
 
     /** SMSG_SET_PROFICIENCY 0x127: uint8 itemClass, uint32 subclassMask. */
     public static byte[] encodeSetProficiency(int itemClass, int itemSubclassMask) {
-        WowBuffer b = new WowBuffer(5);
-        b.putU8(itemClass);
-        b.putU32(itemSubclassMask);
-        return b.array();
+        return SpellMiscPackets.encodeSetProficiency(itemClass, itemSubclassMask);
     }
 
     /**
