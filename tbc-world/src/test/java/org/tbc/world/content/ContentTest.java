@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -150,6 +151,133 @@ class ContentTest {
         assertEquals(giver.guid, guid);
         assertTrue(guid != kobold.guid);
         assertEquals(Content.DIALOG_STATUS_AVAILABLE, st.getU8());
+    }
+
+    /**
+     * TP-SL08-039 — Player::SendQuestGiverStatusMultiple includes GAMEOBJECT_TYPE_QUESTGIVER
+     * in visibility (and seen), not only UNIT_NPC_FLAG_QUESTGIVER creatures.
+     */
+    @Test
+    void questGiverStatusMultipleWhenGoQuestgiverVisibleShouldListGoGuid() {
+        GameObject poster = goQuestgiver(100L, 0, 0);
+        mgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
+
+        content.questGiverStatusMultiple(p, map, this::capture);
+        WowBuffer st = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        int count = st.getU32();
+        boolean sawGo = false;
+        for (int i = 0; i < count; i++) {
+            long guid = st.getU64();
+            int status = st.getU8() & 0xFF;
+            if (guid == poster.guid) {
+                sawGo = true;
+                assertEquals(Content.DIALOG_STATUS_AVAILABLE, status);
+            }
+        }
+        assertTrue(sawGo);
+    }
+
+    @Test
+    void questGiverStatusMultipleWhenGoFarUnseenShouldOmit() {
+        goQuestgiver(105L, (float) GameMap.VISIBILITY + 20f, 0);
+        mgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
+        content.questGiverStatusMultiple(p, map, this::capture);
+        WowBuffer st = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        assertEquals(0, st.getU32());
+    }
+
+    @Test
+    void questGiverStatusMultipleWhenGoNotQuestgiverTypeShouldOmit() {
+        GameObject chest = new GameObject();
+        chest.guid = 101L;
+        chest.entry = Content.GO_ICE_STONE;
+        chest.type = 0;
+        chest.relocate(0, 0, 0, 0);
+        map.add(chest);
+        mgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
+        content.questGiverStatusMultiple(p, map, this::capture);
+        WowBuffer st = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        assertEquals(0, st.getU32());
+    }
+
+    @Test
+    void questGiverStatusMultipleWhenGoFarButSeenShouldListGoGuid() {
+        GameObject poster = goQuestgiver(102L, (float) GameMap.VISIBILITY + 20f, 0);
+        mgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
+        rememberSeen(poster.guid);
+
+        content.questGiverStatusMultiple(p, map, this::capture);
+        WowBuffer st = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        int count = st.getU32();
+        boolean sawGo = false;
+        for (int i = 0; i < count; i++) {
+            if (st.getU64() == poster.guid) {
+                sawGo = true;
+                assertEquals(Content.DIALOG_STATUS_AVAILABLE, st.getU8() & 0xFF);
+            } else {
+                st.getU8();
+            }
+        }
+        assertTrue(sawGo);
+    }
+
+    @Test
+    void questGiverStatusMultipleWhenGoAlreadyListedShouldSkipSeenDupe() {
+        GameObject poster = goQuestgiver(103L, 0, 0);
+        mgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
+        rememberSeen(poster.guid);
+        content.questGiverStatusMultiple(p, map, this::capture);
+        WowBuffer st = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        assertEquals(1, st.getU32());
+        assertEquals(poster.guid, st.getU64());
+    }
+
+    @Test
+    void questGiverStatusMultipleWhenSeenGoWrongTypeShouldOmit() {
+        GameObject chest = new GameObject();
+        chest.guid = 104L;
+        chest.entry = Content.GO_ICE_STONE;
+        chest.type = 0;
+        chest.relocate((float) GameMap.VISIBILITY + 20f, 0, 0, 0);
+        map.add(chest);
+        mgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
+        rememberSeen(chest.guid, 999_999L);
+        content.questGiverStatusMultiple(p, map, this::capture);
+        WowBuffer st = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        assertEquals(0, st.getU32());
+    }
+
+    private void rememberSeen(long... guids) {
+        org.tbc.world.session.WorldSession session = new org.tbc.world.session.WorldSession(
+                new org.tbc.world.session.PacketSink() {
+                    @Override
+                    public void send(int opcode, byte[] payload) {
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                }, 1);
+        for (long guid : guids) {
+            session.markSeen(guid);
+        }
+        p.session = session;
+    }
+
+    private GameObject goQuestgiver(long guid, float x, float y) {
+        GameObject poster = new GameObject();
+        poster.guid = guid;
+        poster.entry = Content.GO_ICE_STONE;
+        poster.type = GameObject.TYPE_QUESTGIVER;
+        poster.relocate(x, y, 0, 0);
+        map.add(poster);
+        return poster;
     }
 
     @Test

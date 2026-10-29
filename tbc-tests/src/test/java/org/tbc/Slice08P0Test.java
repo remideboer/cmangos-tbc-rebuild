@@ -5,6 +5,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -150,6 +151,45 @@ class Slice08P0Test {
             }
         }
         assertTrue(sawWillem);
+    }
+
+    /**
+     * TP-SL08-039 — Player::SendQuestGiverStatusMultiple includes GAMEOBJECT_TYPE_QUESTGIVER
+     * (Ice Stone) with raw guid + dialog status alongside creature questgivers.
+     */
+    @Test
+    void tpSl08GoQuestgiverStatusMultiple() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "GoIcons", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        GameObject poster = new GameObject();
+        poster.guid = Guid.HIGH_GAMEOBJECT | 9001L;
+        poster.entry = Content.GO_ICE_STONE;
+        poster.type = GameObject.TYPE_QUESTGIVER;
+        poster.relocate(p.x, p.y, p.z, p.o);
+        world.map(p.mapId, p.instanceId).add(poster);
+        world.objectMgr.goQuestGivers.put(Content.GO_ICE_STONE,
+                new java.util.ArrayList<>(java.util.List.of(Content.QUEST_A_THREAT_WITHIN)));
+
+        client.clear();
+        client.handle(world, Opcodes.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, new byte[0]);
+
+        assertTrue(client.saw(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        WowBuffer st = new WowBuffer(client.payload(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
+        int count = st.getU32();
+        boolean sawGo = false;
+        for (int i = 0; i < count; i++) {
+            long guid = st.getU64();
+            int status = st.getU8() & 0xFF;
+            if (guid == poster.guid) {
+                sawGo = true;
+                assertEquals(DIALOG_STATUS_AVAILABLE, status);
+            }
+        }
+        assertTrue(sawGo);
     }
 
     /**

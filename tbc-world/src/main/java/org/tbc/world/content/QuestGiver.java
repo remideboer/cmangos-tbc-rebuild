@@ -109,29 +109,43 @@ final class QuestGiver {
     /**
      * CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY. Player.cpp SendQuestGiverStatusMultiple:
      * questgivers inside visibility, plus any questgiver the client already has
-     * ({@code m_clientGUIDs} / session seen). Raw guid + uint8 status; count prefix.
-     * Recv ignored. A game-object questgiver answers CMSG_QUESTGIVER_STATUS_QUERY.
+     * ({@code m_clientGUIDs} / session seen). Creatures with {@code UNIT_NPC_FLAG_QUESTGIVER}
+     * and gameobjects with {@code GAMEOBJECT_TYPE_QUESTGIVER}. Raw guid + uint8 status;
+     * count prefix. Recv ignored.
      */
     public void questGiverStatusMultiple(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
-        Map<Long, Creature> found = new LinkedHashMap<>();
+        Map<Long, Integer> found = new LinkedHashMap<>();
         for (Creature c : map.nearbyCreatures(p, GameMap.VISIBILITY)) {
             if ((c.npcFlags & UNIT_NPC_FLAG_QUESTGIVER) != 0) {
-                found.put(c.guid, c);
+                found.put(c.guid, dialogStatus(p, c));
+            }
+        }
+        for (GameObject go : map.gameObjects.values()) {
+            if (go.type == GameObject.TYPE_QUESTGIVER && p.distance2d(go) <= GameMap.VISIBILITY) {
+                found.putIfAbsent(go.guid, goDialogStatus(p, go.entry));
             }
         }
         if (p.session != null) {
             for (long guid : p.session.seenGuids()) {
+                if (found.containsKey(guid)) {
+                    continue;
+                }
                 Creature c = creature(map, guid);
                 if (c != null && (c.npcFlags & UNIT_NPC_FLAG_QUESTGIVER) != 0) {
-                    found.putIfAbsent(c.guid, c);
+                    found.put(c.guid, dialogStatus(p, c));
+                    continue;
+                }
+                GameObject go = map.gameObjects.get(guid);
+                if (go != null && go.type == GameObject.TYPE_QUESTGIVER) {
+                    found.put(go.guid, goDialogStatus(p, go.entry));
                 }
             }
         }
         WowBuffer out = new WowBuffer(4 + found.size() * 9);
         out.putU32(found.size());
-        for (Creature c : found.values()) {
-            out.putU64(c.guid);
-            out.putU8(dialogStatus(p, c));
+        for (Map.Entry<Long, Integer> e : found.entrySet()) {
+            out.putU64(e.getKey());
+            out.putU8(e.getValue());
         }
         send.accept(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE, out.array());
     }

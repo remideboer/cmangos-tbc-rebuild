@@ -4,6 +4,8 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 public final class GameObject extends Entity {
     public static final int TYPEID_GAMEOBJECT = 5;
+    /** SharedDefines.h GAMEOBJECT_TYPE_QUESTGIVER. */
+    public static final int TYPE_QUESTGIVER = 2;
     public int entry;
     public int type;
     public int displayId;
