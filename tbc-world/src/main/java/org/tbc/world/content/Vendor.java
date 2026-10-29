@@ -88,7 +88,7 @@ final class Vendor {
             return;
         }
         // Prefer merge into existing stacks (CMaNGOS CanStore); requestedSlot only when empty non-stack.
-        List<ObjectMgr.StoredItem> stored;
+        List<StoredItem> stored;
         if (inSlot && requestedSlot >= BACKPACK_START && requestedSlot < BACKPACK_END
                 && !slotOccupied(p, requestedSlot) && t.stackable <= 1) {
             Item it = new Item(guids.getAsLong(), itemId);
@@ -102,7 +102,7 @@ final class Vendor {
             p.items.put(Guid.low(it.guid), it);
             p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + requestedSlot * 2,
                     Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
-            stored = List.of(new ObjectMgr.StoredItem(it, count, true));
+            stored = List.of(new StoredItem(it, count, true));
         } else {
             stored = mgr.storeNewItem(p, itemId, count, guids);
         }
@@ -118,7 +118,7 @@ final class Vendor {
             }
         }
         boolean anyCreated = false;
-        for (ObjectMgr.StoredItem s : stored) {
+        for (StoredItem s : stored) {
             if (s.created()) {
                 anyCreated = true;
                 var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(s.item(), p.guid));

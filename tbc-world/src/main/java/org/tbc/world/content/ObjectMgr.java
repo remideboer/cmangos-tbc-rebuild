@@ -346,8 +346,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
      * One placement from {@link #storeNewItem}: either a new bag object ({@code created}) or an
      * existing stack that absorbed {@code added} units.
      */
-    public record StoredItem(Item item, int added, boolean created) {}
-
     public final Map<Long, CreateInfo> createInfo = new HashMap<>();
     public final EventAiStore eventAiStore = new EventAiStore();
     public final DbScriptStore dbScriptStore = new DbScriptStore();

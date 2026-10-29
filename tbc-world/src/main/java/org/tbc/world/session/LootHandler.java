@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -110,7 +111,7 @@ public final class LootHandler {
         int slot = in.getU8();
         Player p = s.player();
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(p.lootGuid);
-        List<ObjectMgr.StoredItem> stored =
+        List<StoredItem> stored =
                 world.combat.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr);
         if (stored.isEmpty()) {
             return;
@@ -118,7 +119,7 @@ public final class LootHandler {
         Item it = stored.get(0).item();
         int added = 0;
         int total = 0;
-        for (ObjectMgr.StoredItem st : stored) {
+        for (StoredItem st : stored) {
             added += st.added();
         }
         for (Item x : p.items.values()) {
@@ -127,7 +128,7 @@ public final class LootHandler {
             }
         }
         boolean anyCreated = false;
-        for (ObjectMgr.StoredItem st : stored) {
+        for (StoredItem st : stored) {
             if (st.created()) {
                 anyCreated = true;
                 var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(st.item(), p.guid));

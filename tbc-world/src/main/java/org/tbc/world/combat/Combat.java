@@ -3,6 +3,7 @@ package org.tbc.world.combat;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -799,7 +800,7 @@ public final class Combat {
         if (itemGuid == 0) {
             return null;
         }
-        List<ObjectMgr.StoredItem> stored = takeItem(p, c, lootSlot, () -> itemGuid, null);
+        List<StoredItem> stored = takeItem(p, c, lootSlot, () -> itemGuid, null);
         return stored.isEmpty() ? null : stored.get(0).item();
     }
 
@@ -807,7 +808,7 @@ public final class Combat {
      * Loot::SendItem → CanStore/StoreNewItem. When {@code mgr} is set, merges into existing stacks
      * up to ItemTemplate.stackable before opening a new bag slot.
      */
-    public List<ObjectMgr.StoredItem> takeItem(Player p, Creature c, int lootSlot, LongSupplier nextGuid,
+    public List<StoredItem> takeItem(Player p, Creature c, int lootSlot, LongSupplier nextGuid,
                                                ObjectMgr mgr) {
         if (!canLoot(p, c) || nextGuid == null) {
             return List.of();
@@ -824,7 +825,7 @@ public final class Combat {
         if (found == null) {
             return List.of();
         }
-        List<ObjectMgr.StoredItem> stored;
+        List<StoredItem> stored;
         if (mgr != null) {
             stored = mgr.storeNewItem(p, found.itemId(), found.count(), nextGuid);
             if (stored.isEmpty()) {
@@ -845,7 +846,7 @@ public final class Combat {
             p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2,
                     Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
             p.dirty = true;
-            stored = List.of(new ObjectMgr.StoredItem(it, it.count, true));
+            stored = List.of(new StoredItem(it, it.count, true));
         }
         c.lootItems.remove(idx);
         finishLootIfEmpty(c);

@@ -39,13 +39,13 @@ class ObjectMgrItemStackTest {
         Player p = new Player();
         p.guid = 1;
         AtomicLong next = new AtomicLong(100);
-        List<ObjectMgr.StoredItem> first = mgr.storeNewItem(p, BREAD, 5, next::getAndIncrement);
+        List<StoredItem> first = mgr.storeNewItem(p, BREAD, 5, next::getAndIncrement);
         assertEquals(1, first.size());
         assertTrue(first.get(0).created());
         assertEquals(5, first.get(0).item().count);
         assertEquals(1, p.items.size());
 
-        List<ObjectMgr.StoredItem> second = mgr.storeNewItem(p, BREAD, 3, next::getAndIncrement);
+        List<StoredItem> second = mgr.storeNewItem(p, BREAD, 3, next::getAndIncrement);
         assertEquals(1, second.size());
         assertFalse(second.get(0).created(), "must merge onto existing stack");
         assertEquals(8, second.get(0).item().count);
@@ -61,7 +61,7 @@ class ObjectMgrItemStackTest {
         p.guid = 1;
         AtomicLong next = new AtomicLong(200);
         mgr.storeNewItem(p, BREAD, 20, next::getAndIncrement);
-        List<ObjectMgr.StoredItem> overflow = mgr.storeNewItem(p, BREAD, 2, next::getAndIncrement);
+        List<StoredItem> overflow = mgr.storeNewItem(p, BREAD, 2, next::getAndIncrement);
         assertEquals(1, overflow.size());
         assertTrue(overflow.get(0).created());
         assertEquals(2, overflow.get(0).item().count);
@@ -76,7 +76,7 @@ class ObjectMgrItemStackTest {
         p.guid = 1;
         AtomicLong next = new AtomicLong(400);
         int unknown = 9_990_001;
-        List<ObjectMgr.StoredItem> stored = mgr.storeNewItem(p, unknown, 1, next::getAndIncrement);
+        List<StoredItem> stored = mgr.storeNewItem(p, unknown, 1, next::getAndIncrement);
         assertEquals(1, stored.size());
         assertTrue(stored.get(0).created());
         assertEquals(1, stored.get(0).item().count);

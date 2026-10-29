@@ -2,6 +2,7 @@ package org.tbc.world.combat;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -778,14 +779,14 @@ class CombatTest {
         c.taggedBy = p.guid;
         c.lootItems.add(new LootSlot(0, org.tbc.world.content.Content.ITEM_TOUGH_HUNK_OF_BREAD, 3, 1));
         long[] guids = {50};
-        List<org.tbc.world.content.ObjectMgr.StoredItem> first =
+        List<org.tbc.world.content.StoredItem> first =
                 combat.takeItem(p, c, 0, () -> guids[0]++, mgr);
         assertEquals(1, first.size());
         assertTrue(first.get(0).created());
         assertEquals(3, first.get(0).item().count);
         c.lootable = true;
         c.lootItems.add(new LootSlot(0, org.tbc.world.content.Content.ITEM_TOUGH_HUNK_OF_BREAD, 2, 1));
-        List<org.tbc.world.content.ObjectMgr.StoredItem> second =
+        List<org.tbc.world.content.StoredItem> second =
                 combat.takeItem(p, c, 0, () -> guids[0]++, mgr);
         assertEquals(1, second.size());
         assertFalse(second.get(0).created());
