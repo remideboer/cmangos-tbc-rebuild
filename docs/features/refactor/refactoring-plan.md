@@ -12,15 +12,15 @@ Phases 0–4 and 5.1–5.3 of [maintainability-refactoring-plan.md](../../mainta
 
 ## Current State
 
-Measured line counts 2026-10-13 (`Files.readAllLines` / ratchet measure):
+Measured line counts 2026-10-29 (`ArchitectureRulesTest` / `Files.readAllLines`):
 
 | Class | Lines | Ratchet | Remaining concern |
 |---|---:|---:|---|
-| `WorldSession` | 1,742 | 1,742 | Logged-in opcode families still in switch (quest/gossip, combat, prefs, leftovers). |
-| `World` | 1,661 | 1,678 | `tickCreatures` mixes corpse lifecycle with AI/motion/melee. |
-| `ObjectMgr` | 2,064 | 2,067 | Public mutable collections; static catalogs and runtime registries share one owner. |
-| `SpellEngine` | 3,685 | 3,685 | Damage/heal/aura/create/dummy still inline in `apply`; constructor hand-seeds spells. |
-| `CharacterStore` | 1,301 | 1,320 | Duplicated character-enumeration SQL; mail/social still co-located. |
+| `WorldSession` | 747 | 747 | Opcode families largely extracted; keep session thin. |
+| `World` | 755 | 755 | CreatureLifecycle/KillReward extracted; ticker still owns map step. |
+| `ObjectMgr` | 739 | 739 | Catalog maps still public; spawn/create/DBC/quest-overlay extracted. |
+| `SpellEngine` | 3,121 | 3,121 | Cast lifecycle + apply still fat; codecs/melee/aura-restore extracted. |
+| `CharacterStore` | 716 | 716 | Load path still long; social/mail/create extracted. |
 
 Observations only — lower ratchets after a verified extraction, never raise them.
 
