@@ -1,6 +1,8 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
@@ -18,10 +20,31 @@ public final class LogoutHandler {
     }
 
     public static void request(WorldSession s, World world, WowBuffer in) {
-        s.handleLogoutRequest(world);
+        Player player = s.player();
+        int fallMask = MovementInfo.MOVEFLAG_FALLING | MovementInfo.MOVEFLAG_FALLINGFAR;
+        boolean cant = player.inCombat
+                || player.duelOpponent != null
+                || (player.movement.moveFlags & fallMask) != 0;
+        boolean inst = player.resting
+                || player.taxiPath != 0
+                || s.account().gmlevel() >= world.config.instantLogout();
+        WowBuffer b = new WowBuffer(5);
+        b.putU32(cant ? 1 : 0);
+        b.putU8(!cant && inst ? 1 : 0);
+        s.send(Opcodes.SMSG_LOGOUT_RESPONSE, b.array());
+        if (cant) {
+            s.clearLogoutAt();
+            return;
+        }
+        if (inst) {
+            s.logout(world, true);
+        } else {
+            s.scheduleLogout(world.nowMs() + WorldSession.LOGOUT_DELAY_MS);
+        }
     }
 
     public static void cancel(WorldSession s) {
-        s.handleLogoutCancel();
+        s.clearLogoutAt();
+        s.send(Opcodes.SMSG_LOGOUT_CANCEL_ACK, new byte[0]);
     }
 }

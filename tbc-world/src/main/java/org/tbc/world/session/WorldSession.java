@@ -607,32 +607,12 @@ public final class WorldSession {
         }
     }
 
-    void handleLogoutRequest(World world) {
-        int fallMask = MovementInfo.MOVEFLAG_FALLING | MovementInfo.MOVEFLAG_FALLINGFAR;
-        boolean cant = player.inCombat
-                || player.duelOpponent != null
-                || (player.movement.moveFlags & fallMask) != 0;
-        boolean inst = player.resting
-                || player.taxiPath != 0
-                || account.gmlevel() >= world.config.instantLogout();
-        WowBuffer b = new WowBuffer(5);
-        b.putU32(cant ? 1 : 0);
-        b.putU8(!cant && inst ? 1 : 0);
-        send(Opcodes.SMSG_LOGOUT_RESPONSE, b.array());
-        if (cant) {
-            logoutAt = 0;
-            return;
-        }
-        if (inst) {
-            logout(world, true);
-        } else {
-            logoutAt = world.nowMs() + LOGOUT_DELAY_MS;
-        }
+    void clearLogoutAt() {
+        logoutAt = 0;
     }
 
-    void handleLogoutCancel() {
-        logoutAt = 0;
-        send(Opcodes.SMSG_LOGOUT_CANCEL_ACK, new byte[0]);
+    void scheduleLogout(long atMs) {
+        logoutAt = atMs;
     }
 
     public void logout(World world, boolean save) {
