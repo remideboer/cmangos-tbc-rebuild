@@ -3172,56 +3172,24 @@ public final class SpellEngine {
     }
 
     public byte[] encodeStart(long caster, int spellId, int castCount, SpellCastTargets targets) {
-        return encodeStart(caster, spellId, castCount, 0, targets);
+        return SpellCastPackets.encodeStart(caster, spellId, castCount, targets);
     }
 
     /** spell.md SMSG_SPELL_START: caster ×2 packed, spellId, castCount, castFlags, timer (ms), targets. */
     public byte[] encodeStart(long caster, int spellId, int castCount, int timerMs, SpellCastTargets targets) {
-        WowBuffer b = new WowBuffer(64);
-        b.putPackedGuid(caster);
-        b.putPackedGuid(caster);
-        b.putU32(spellId);
-        b.putU8(castCount);
-        b.putU16(CAST_FLAG_UNKNOWN2);
-        b.putU32(timerMs);
-        targets.write(b);
-        return b.array();
+        return SpellCastPackets.encodeStart(caster, spellId, castCount, timerMs, targets);
     }
 
     public byte[] encodeGo(long caster, long hit, int spellId, long nowMs, SpellCastTargets targets) {
-        return encodeGo(caster, hit, spellId, nowMs, targets, 0);
+        return SpellCastPackets.encodeGo(caster, hit, spellId, nowMs, targets);
     }
 
     public byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
-        WowBuffer b = new WowBuffer(80);
-        b.putPackedGuid(caster);
-        b.putPackedGuid(caster);
-        b.putU32(spellId);
-        b.putU16(CAST_FLAG_UNKNOWN9);
-        b.putU32((int) nowMs);
-        if (missInfo == 0) {
-            b.putU8(1);
-            b.putU64(target);
-            b.putU8(0);
-        } else {
-            b.putU8(0);
-            b.putU8(1);
-            b.putU64(target);
-            b.putU8(missInfo);
-        }
-        targets.write(b);
-        return b.array();
+        return SpellCastPackets.encodeGo(caster, target, spellId, nowMs, targets, missInfo);
     }
 
     byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
-        WowBuffer b = new WowBuffer(32);
-        b.putU32(spellId);
-        b.putU64(caster);
-        b.putU8(0);
-        b.putU32(1);
-        b.putU64(target);
-        b.putU8(SPELL_MISS_MISS);
-        return b.array();
+        return SpellCastPackets.encodeSpellLogMiss(spellId, caster, target);
     }
 
     /**
@@ -3357,14 +3325,7 @@ public final class SpellEngine {
 
     /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */
     public byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
-        WowBuffer b = new WowBuffer(32);
-        b.putPackedGuid(victim);
-        b.putPackedGuid(caster);
-        b.putU32(spellId);
-        b.putU32(amount);
-        b.putU8(critical ? 1 : 0);
-        b.putU8(0);
-        return b.array();
+        return SpellCastPackets.encodeHealLog(victim, caster, spellId, amount, critical);
     }
 
     /** One seal at a time: drop the previous Seal of Righteousness icon and holder. */
@@ -3381,7 +3342,7 @@ public final class SpellEngine {
     }
 
     public byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage) {
-        return encodeDamageLog(target, attacker, sp, damage, 0, 0);
+        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage);
     }
 
     /**
@@ -3390,19 +3351,6 @@ public final class SpellEngine {
      */
     public byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage,
                                   int absorb, int resist) {
-        WowBuffer b = new WowBuffer(64);
-        b.putPackedGuid(target);
-        b.putPackedGuid(attacker);
-        b.putU32(sp.id);
-        b.putU32(damage);
-        b.putU8(sp.school);
-        b.putU32(absorb);
-        b.putU32(resist);
-        b.putU8(0);
-        b.putU8(0);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU8(0);
-        return b.array();
+        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, absorb, resist);
     }
 }
