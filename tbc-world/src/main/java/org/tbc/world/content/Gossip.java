@@ -121,7 +121,7 @@ final class Gossip {
     }
 
     private boolean includeGossipQuest(Player p, int entry, int questId, boolean fromGiver) {
-        ObjectMgr.QuestTemplate q = mgr.quest(questId);
+        QuestTemplate q = mgr.quest(questId);
         if (q == null) {
             return true;
         }
@@ -165,7 +165,7 @@ final class Gossip {
         }
         b.putU32(quests.size());
         for (int id : quests) {
-            ObjectMgr.QuestTemplate q = mgr.quest(id);
+            QuestTemplate q = mgr.quest(id);
             b.putU32(id);
             b.putU32(questMenuIcon(p, id, q));
             b.putU32(q == null ? 1 : QuestGiver.shownQuestLevel(q));
@@ -191,7 +191,7 @@ final class Gossip {
         return b.array();
     }
 
-    private int questMenuIcon(Player p, int questId, ObjectMgr.QuestTemplate q) {
+    private int questMenuIcon(Player p, int questId, QuestTemplate q) {
         if (q == null) {
             return DIALOG_STATUS_NONE;
         }

@@ -74,14 +74,14 @@ class ContentHeroUnlockTest {
     @Test
     void canTakeWhenOrdinaryClassShouldRefuseHeroUnlockQuest() {
         p.clazz = Player.CLASS_WARRIOR;
-        ObjectMgr.QuestTemplate q = mgr.quests.get(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
+        QuestTemplate q = mgr.quests.get(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
         assertFalse(content.canTake(p, q));
     }
 
     @Test
     void canTakeWhenHeroShouldAllowHeroUnlockQuest() {
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
-        ObjectMgr.QuestTemplate q = mgr.quests.get(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
+        QuestTemplate q = mgr.quests.get(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
         assertTrue(content.canTake(p, q));
         assertTrue(content.canTake(p, mgr.quests.get(Content.QUEST_A_THREAT_WITHIN)));
     }
@@ -339,7 +339,7 @@ class ContentHeroUnlockTest {
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         takeQuest();
         p.questLogCounts[0][0] = 1;
-        ObjectMgr.QuestTemplate q = mgr.quests.get(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
+        QuestTemplate q = mgr.quests.get(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
         assertFalse(content.objectivesMet(p, 0, q));
         p.questLogCounts[0][1] = HeroClassUnlock.REQUIRED_HITS;
         assertTrue(content.objectivesMet(p, 0, q));

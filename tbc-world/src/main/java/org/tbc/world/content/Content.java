@@ -315,11 +315,11 @@ public final class Content {
         quests.questGiverStatusMultiple(p, map, send);
     }
 
-    boolean canTake(Player p, ObjectMgr.QuestTemplate q) {
+    boolean canTake(Player p, QuestTemplate q) {
         return quests.canTake(p, q);
     }
 
-    boolean objectivesMet(Player p, int slot, ObjectMgr.QuestTemplate q) {
+    boolean objectivesMet(Player p, int slot, QuestTemplate q) {
         return quests.objectivesMet(p, slot, q);
     }
 

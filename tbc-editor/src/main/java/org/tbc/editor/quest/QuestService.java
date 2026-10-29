@@ -4,6 +4,7 @@ import org.tbc.common.DbPool;
 import org.tbc.editor.EditorException;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.MapSurfaceService;
@@ -212,7 +213,7 @@ public final class QuestService {
             return List.of();
         }
         Map<Integer, ZoneQuest> byId = new LinkedHashMap<>();
-        for (ObjectMgr.QuestTemplate t : mgr.quests.values()) {
+        for (QuestTemplate t : mgr.quests.values()) {
             if (t.zoneOrSort() == area.areaId()) {
                 byId.put(t.id(), new ZoneQuest(t.id(), t.title(), false));
             }
@@ -334,7 +335,7 @@ public final class QuestService {
         if (!QuestDocument.ownedRange(id)) {
             throw new EditorException("Quest id must be in the server-owned range 95000–99999.");
         }
-        ObjectMgr.QuestTemplate t = mgr.quests.get(questId);
+        QuestTemplate t = mgr.quests.get(questId);
         QuestDocument doc = create(id);
         doc.setTitle(t.title());
         doc.setDetails(t.details());

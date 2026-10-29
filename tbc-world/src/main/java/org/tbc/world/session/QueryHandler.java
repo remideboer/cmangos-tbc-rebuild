@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.GameObjectTemplate;
@@ -148,7 +149,7 @@ public final class QueryHandler {
 
     public static void quest(WorldSession session, World world, WowBuffer in) {
         int id = readU32(in);
-        ObjectMgr.QuestTemplate t = world.objectMgr.quest(id);
+        QuestTemplate t = world.objectMgr.quest(id);
         if (t == null) {
             session.send(Opcodes.SMSG_QUEST_QUERY_RESPONSE, fail(id));
             return;

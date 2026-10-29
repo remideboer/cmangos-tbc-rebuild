@@ -41,7 +41,7 @@ final class QuestGiver {
         if (giverGuid == 0) {
             return;
         }
-        ObjectMgr.QuestTemplate q = mgr.quest(questId);
+        QuestTemplate q = mgr.quest(questId);
         if (q == null) {
             return;
         }
@@ -63,7 +63,7 @@ final class QuestGiver {
         if (slot < 0) {
             return;
         }
-        ObjectMgr.QuestTemplate q = mgr.quest(questId);
+        QuestTemplate q = mgr.quest(questId);
         if (q == null || !readyToTurnIn(p, slot, q)) {
             return;
         }
@@ -182,7 +182,7 @@ final class QuestGiver {
     }
 
     private int relationStatus(Player p, int entry, int questId, boolean involved) {
-        ObjectMgr.QuestTemplate q = mgr.quest(questId);
+        QuestTemplate q = mgr.quest(questId);
         if (q == null) {
             return DIALOG_STATUS_NONE;
         }
@@ -200,7 +200,7 @@ final class QuestGiver {
     }
 
     /** Player::CanTakeQuest for level, race, previous quest, and already rewarded. */
-    boolean canTake(Player p, ObjectMgr.QuestTemplate q) {
+    boolean canTake(Player p, QuestTemplate q) {
         if (p.rewardedQuests.contains(q.id())) {
             return false;
         }
@@ -220,7 +220,7 @@ final class QuestGiver {
         return prevSatisfied(p, q.prevQuestId());
     }
 
-    private boolean repAndDailyAllow(Player p, ObjectMgr.QuestTemplate q) {
+    private boolean repAndDailyAllow(Player p, QuestTemplate q) {
         QuestExtras extra = mgr.questExtras.get(q.id());
         if (extra != null && extra.isDaily() && p.dailyQuestDone.contains(q.id())) {
             return false;
@@ -253,7 +253,7 @@ final class QuestGiver {
      * CMaNGOS getDialogStatus uses QUEST_STATUS_COMPLETE, not a live objective recount.
      * Spell/event complete can set the log bit before counters catch up.
      */
-    boolean readyToTurnIn(Player p, int slot, ObjectMgr.QuestTemplate q) {
+    boolean readyToTurnIn(Player p, int slot, QuestTemplate q) {
         return p.questLogState[slot] == QUEST_STATE_COMPLETE || objectivesMet(p, slot, q);
     }
 
@@ -268,7 +268,7 @@ final class QuestGiver {
     }
 
     /** Creature, item, game-object, spell, and explore objectives. */
-    boolean objectivesMet(Player p, int slot, ObjectMgr.QuestTemplate q) {
+    boolean objectivesMet(Player p, int slot, QuestTemplate q) {
         for (int i = 0; i < 4; i++) {
             if (q.reqCreatureOrGOCount(i) > 0) {
                 if (q.reqCreatureOrGOId(i) != 0) {
@@ -325,7 +325,7 @@ final class QuestGiver {
             }
             giverEntry = go.entry;
         }
-        ObjectMgr.QuestTemplate taken = mgr.quest(questId);
+        QuestTemplate taken = mgr.quest(questId);
         if (taken == null || !repAndDailyAllow(p, taken)) {
             return;
         }
@@ -402,7 +402,7 @@ final class QuestGiver {
         if (slot < 0) {
             return;
         }
-        ObjectMgr.QuestTemplate q = mgr.quest(questId);
+        QuestTemplate q = mgr.quest(questId);
         if (q == null || !readyToTurnIn(p, slot, q)) {
             return;
         }
@@ -597,7 +597,7 @@ final class QuestGiver {
             return credited;
         }
         for (int questId : offered) {
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             if (q != null && canTake(p, q)) {
                 send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS, encodeDetails(go.guid, q));
                 return true;
@@ -615,7 +615,7 @@ final class QuestGiver {
         if (slot < 0) {
             return;
         }
-        ObjectMgr.QuestTemplate q = mgr.quest(questId);
+        QuestTemplate q = mgr.quest(questId);
         if (q == null) {
             return;
         }
@@ -640,7 +640,7 @@ final class QuestGiver {
             if (extra == null || extra.reqSpell1() != spellId || p.questLogCounts[slot][0] > 0) {
                 continue;
             }
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             if (q == null) {
                 continue;
             }
@@ -655,7 +655,7 @@ final class QuestGiver {
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             QuestExtras extra = mgr.questExtras.get(questId);
             if (q == null || q.type() != QUEST_TYPE_ESCORT || extra == null || p.questLogCounts[slot][0] > 0) {
                 continue;
@@ -700,7 +700,7 @@ final class QuestGiver {
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             if (q == null) {
                 continue;
             }
@@ -722,7 +722,7 @@ final class QuestGiver {
         return credited;
     }
 
-    private void finishObjective(Player p, GameMap map, int slot, ObjectMgr.QuestTemplate q, int objectiveId,
+    private void finishObjective(Player p, GameMap map, int slot, QuestTemplate q, int objectiveId,
                                  BiConsumer<Integer, byte[]> send) {
         WowBuffer add = new WowBuffer(24);
         add.putU32(q.id());
@@ -769,7 +769,7 @@ final class QuestGiver {
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             if (q == null) {
                 continue;
             }
@@ -830,7 +830,7 @@ final class QuestGiver {
             add.putU64(victim.guid);
             send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_KILL, add.array());
             writeLogField(p, slot);
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             boolean done = q != null && objectivesMet(p, slot, q);
             if (done) {
                 p.questLogState[slot] = QUEST_STATE_COMPLETE;
@@ -876,7 +876,7 @@ final class QuestGiver {
             add.putU64(npc.guid);
             send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_KILL, add.array());
             writeLogField(p, slot);
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             boolean done = objectivesMet(p, slot, q);
             if (done) {
                 p.questLogState[slot] = QUEST_STATE_COMPLETE;
@@ -907,7 +907,7 @@ final class QuestGiver {
     }
 
     /** First matching creature slot that still needs a kill, or -1. */
-    private static int creditCreature(Player p, int slot, ObjectMgr.QuestTemplate q, int entry) {
+    private static int creditCreature(Player p, int slot, QuestTemplate q, int entry) {
         for (int i = 0; i < 4; i++) {
             int reqId = q.reqCreatureOrGOId(i);
             int reqCount = q.reqCreatureOrGOCount(i);
@@ -934,7 +934,7 @@ final class QuestGiver {
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
-            ObjectMgr.QuestTemplate q = mgr.quest(questId);
+            QuestTemplate q = mgr.quest(questId);
             if (q == null) {
                 continue;
             }
@@ -958,7 +958,7 @@ final class QuestGiver {
     }
 
     /** First matching item slot still short of its count, or -1. added[0] is the clamped amount. */
-    private static int creditItem(Player p, int slot, ObjectMgr.QuestTemplate q, int entry, int count, int[] added) {
+    private static int creditItem(Player p, int slot, QuestTemplate q, int entry, int count, int[] added) {
         for (int i = 0; i < 4; i++) {
             int reqId = q.reqItemId(i);
             int reqCount = q.reqItemCount(i);
@@ -1016,7 +1016,7 @@ final class QuestGiver {
         p.setInt(base + 3, 0);
     }
 
-    byte[] encodeOfferReward(long guid, ObjectMgr.QuestTemplate q) {
+    byte[] encodeOfferReward(long guid, QuestTemplate q) {
         int choices = q.rewChoiceItemsCount();
         int items = q.rewItemsCount();
         WowBuffer b = new WowBuffer(64 + q.title().length() + choices * 12 + items * 12);
@@ -1055,11 +1055,11 @@ final class QuestGiver {
     }
 
     /** GossipDef.cpp writes GetQuestLevel. A stored 0 falls back to MinLevel. */
-    static int shownQuestLevel(ObjectMgr.QuestTemplate q) {
+    static int shownQuestLevel(QuestTemplate q) {
         return q.questLevel() != 0 ? q.questLevel() : q.minLevel();
     }
 
-    byte[] encodeDetails(long guid, ObjectMgr.QuestTemplate q) {
+    byte[] encodeDetails(long guid, QuestTemplate q) {
         int choices = q.rewChoiceItemsCount();
         int items = q.rewItemsCount();
         WowBuffer b = new WowBuffer(96 + choices * 12 + items * 12
@@ -1093,7 +1093,7 @@ final class QuestGiver {
         return b.array();
     }
 
-    static byte[] encodeQuestComplete(ObjectMgr.QuestTemplate q, int xp, int money, int honor) {
+    static byte[] encodeQuestComplete(QuestTemplate q, int xp, int money, int honor) {
         int items = q.rewItemId1() > 0 ? 1 : 0;
         WowBuffer b = new WowBuffer(24 + items * 8);
         b.putU32(q.id());

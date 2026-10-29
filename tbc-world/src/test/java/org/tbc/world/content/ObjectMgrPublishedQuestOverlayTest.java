@@ -41,7 +41,7 @@ class ObjectMgrPublishedQuestOverlayTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
         mgr.loadPublishedQuestOverlays(published);
-        ObjectMgr.QuestTemplate q = mgr.quests.get(95020);
+        QuestTemplate q = mgr.quests.get(95020);
         assertNotNull(q);
         assertEquals("Overlay Quest", q.title());
         assertEquals(6, q.reqCreatureOrGOId1());

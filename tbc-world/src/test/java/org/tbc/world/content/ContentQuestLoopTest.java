@@ -326,10 +326,10 @@ class ContentQuestLoopTest {
 
     @Test
     void objectivesMetWhenCountIsZeroOrAlreadyFilledShouldPassThatSlot() {
-        ObjectMgr.QuestTemplate zeroNeed = questTemplate(Content.QUEST_KOBOLD_CAMP_CLEANUP,
+        QuestTemplate zeroNeed = questTemplate(Content.QUEST_KOBOLD_CAMP_CLEANUP,
                 Content.NPC_KOBOLD_VERMIN, 0, 0, 0, Content.ITEM_RED_BURLAP_BANDANA, 0, 0, 0, 1, 0, 0);
         assertTrue(content.objectivesMet(p, 0, zeroNeed));
-        ObjectMgr.QuestTemplate filled = questTemplate(Content.QUEST_KOBOLD_CAMP_CLEANUP,
+        QuestTemplate filled = questTemplate(Content.QUEST_KOBOLD_CAMP_CLEANUP,
                 Content.NPC_KOBOLD_VERMIN, 1, 0, 0, Content.ITEM_RED_BURLAP_BANDANA, 1, 0, 0, 1, 0, 0);
         p.questLogCounts[0][0] = 1;
         p.questLogItemCount[0][0] = 1;
@@ -504,10 +504,10 @@ class ContentQuestLoopTest {
         return b;
     }
 
-    private static ObjectMgr.QuestTemplate questTemplate(int id, int creature1, int creatureCount1, int creature2,
+    private static QuestTemplate questTemplate(int id, int creature1, int creatureCount1, int creature2,
                                                          int creatureCount2, int item1, int itemCount1, int item2,
                                                          int itemCount2, int minLevel, int races, int prevQuestId) {
-        return new ObjectMgr.QuestTemplate(id, "Quest", minLevel, 0, 0, "details", "objectives",
+        return new QuestTemplate(id, "Quest", minLevel, 0, 0, "details", "objectives",
                 creature1, creatureCount1, item1, itemCount1, 1, 0, 0, 0, 0, 0, 0, 0,
                 creature2, creatureCount2, 0, 0, 0, 0,
                 item2, itemCount2, 0, 0, 0, 0, prevQuestId, races);
@@ -693,7 +693,7 @@ class ContentQuestLoopTest {
     void escortWhenPlayerReachesPointShouldComplete() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
         mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN)));
-        mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new ObjectMgr.QuestTemplate(
+        mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new QuestTemplate(
                 Content.QUEST_A_THREAT_WITHIN, "Escort", 1, Content.QUEST_TYPE_ESCORT));
         mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.point(0, 10f, 0f));
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
@@ -786,11 +786,11 @@ class ContentQuestLoopTest {
         assertTrue(content.objectivesMet(p, 1, mgr.quests.get(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
 
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, new ObjectMgr.QuestTemplate(
+        mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, new QuestTemplate(
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, "Escort", 1, 0));
         p.questLogId[2] = Content.QUEST_KOBOLD_CAMP_CLEANUP;
         content.tickEscort(p, map, this::capture);
-        mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, new ObjectMgr.QuestTemplate(
+        mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, new QuestTemplate(
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, "Escort", 1, Content.QUEST_TYPE_ESCORT));
         mgr.questExtras.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, QuestExtras.point(0, 10f, 0f));
         content.tickEscort(p, map, this::capture);
@@ -827,7 +827,7 @@ class ContentQuestLoopTest {
         p.questLogId[0] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
         assertFalse(content.objectivesMet(p, 0, mgr.quests.get(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
 
-        mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new ObjectMgr.QuestTemplate(
+        mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new QuestTemplate(
                 Content.QUEST_A_THREAT_WITHIN, "Escort", 1, Content.QUEST_TYPE_ESCORT));
         mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.point(0, 50f, 50f));
         p.questLogId[1] = Content.QUEST_A_THREAT_WITHIN;
@@ -838,7 +838,7 @@ class ContentQuestLoopTest {
 
         p.questLogId[2] = Content.QUEST_REST_AND_RELAXATION;
         p.questLogState[2] = Content.QUEST_STATE_COMPLETE;
-        mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, new ObjectMgr.QuestTemplate(
+        mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, new QuestTemplate(
                 Content.QUEST_REST_AND_RELAXATION, "Escort", 1, Content.QUEST_TYPE_ESCORT));
         mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.point(0, 0f, 0f));
         content.tickEscort(p, map, this::capture);

@@ -7,6 +7,7 @@ import org.tbc.editor.EditorException;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.map.WorldMapAreas;
 
@@ -82,7 +83,7 @@ class QuestServiceTest {
         ObjectMgr fresh = new ObjectMgr();
         fresh.load(null, null);
         fresh.loadPublishedQuestOverlays(svc.store().publishedDir());
-        ObjectMgr.QuestTemplate q = fresh.quests.get(95012);
+        QuestTemplate q = fresh.quests.get(95012);
         assertEquals("Errand", q.title());
         assertTrue(fresh.questGivers.get(95012).contains(95012));
         assertTrue(fresh.questInvolved.get(95012).contains(95012));

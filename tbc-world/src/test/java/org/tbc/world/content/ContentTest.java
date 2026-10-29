@@ -324,7 +324,7 @@ class ContentTest {
         content.killedMonsterCredit(p, map, spawn(6, 0, 0), this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_KILL));
         p.questLogId[1] = 8;
-        mgr.quests.put(8, new ObjectMgr.QuestTemplate(8, "Zero", 1, 0, 0, "", "", 6, 0));
+        mgr.quests.put(8, new QuestTemplate(8, "Zero", 1, 0, 0, "", "", 6, 0));
         ops.clear();
         content.killedMonsterCredit(p, map, spawn(6, 0, 0), this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_KILL));
@@ -367,7 +367,7 @@ class ContentTest {
         content.itemAddedQuestCheck(p, map, Content.ITEM_RED_BURLAP_BANDANA, 1, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM));
         p.questLogId[1] = 9;
-        mgr.quests.put(9, new ObjectMgr.QuestTemplate(9, "NoItems", 1, 0, 0, "", "", 0, 0, Content.ITEM_RED_BURLAP_BANDANA, 0));
+        mgr.quests.put(9, new QuestTemplate(9, "NoItems", 1, 0, 0, "", "", 0, 0, Content.ITEM_RED_BURLAP_BANDANA, 0));
         ops.clear();
         content.itemAddedQuestCheck(p, map, Content.ITEM_RED_BURLAP_BANDANA, 1, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM));
@@ -408,7 +408,7 @@ class ContentTest {
         p.level = 1;
         mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION, 99)));
         mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION, 99)));
-        mgr.quests.put(99, new ObjectMgr.QuestTemplate(99, "ZeroRewCount", 1, 0, 0, "", "", 0, 0, 0, 0, 1, 0,
+        mgr.quests.put(99, new QuestTemplate(99, "ZeroRewCount", 1, 0, 0, "", "", 0, 0, 0, 0, 1, 0,
                 Content.ITEM_WORN_SHORTSWORD, 0));
         Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
         content.acceptQuest(p, map, quest(farley.guid, 99), this::capture);
@@ -621,7 +621,7 @@ class ContentTest {
         ops.clear();
         content.requestReward(p, map, quest(mcbride.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTGIVER_OFFER_REWARD));
-        mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new ObjectMgr.QuestTemplate(
+        mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new QuestTemplate(
                 Content.QUEST_A_THREAT_WITHIN, "A Threat Within", 1, 0, 0, "Speak with Marshal McBride.",
                 "Speak with Marshal McBride.", 0, 0, 0, 0, 1, 24, 0, 0));
 
@@ -647,7 +647,7 @@ class ContentTest {
         assertEquals(0, offer.getU32());
         assertEquals(0, offer.getU32());
 
-        mgr.quests.put(98, new ObjectMgr.QuestTemplate(98, "OneChoice", 1, 0, 0, "", "", 0, 0, 0, 0, 1, 0, 0, 0,
+        mgr.quests.put(98, new QuestTemplate(98, "OneChoice", 1, 0, 0, "", "", 0, 0, 0, 0, 1, 0, 0, 0,
                 Content.ITEM_MILITIA_DAGGER, 1, 0, 0));
         mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(
                 Content.QUEST_A_THREAT_WITHIN, Content.QUEST_BROTHERHOOD_OF_THIEVES, 98)));

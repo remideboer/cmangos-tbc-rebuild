@@ -1,6 +1,5 @@
 package org.tbc.world.content;
 
-import org.tbc.world.content.ObjectMgr.QuestTemplate;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
