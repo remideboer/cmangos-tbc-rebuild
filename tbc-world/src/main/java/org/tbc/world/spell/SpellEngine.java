@@ -2189,7 +2189,7 @@ public final class SpellEngine {
 
     /** SMSG_LOOT_RESPONSE 0x160: item guid + clientLootType 2. */
     public static byte[] encodeOpenLockLoot(long guid) {
-        return encodeSkinningLoot(guid);
+        return SpellLootPackets.encodeOpenLockLoot(guid);
     }
 
     /**
@@ -2205,7 +2205,7 @@ public final class SpellEngine {
 
     /** SMSG_LOOT_RESPONSE 0x160: item guid + clientLootType 2. */
     public static byte[] encodeProspectingLoot(long guid) {
-        return encodeSkinningLoot(guid);
+        return SpellLootPackets.encodeProspectingLoot(guid);
     }
 
     /**
@@ -2221,7 +2221,7 @@ public final class SpellEngine {
 
     /** SMSG_LOOT_RESPONSE 0x160: item guid + clientLootType 2. */
     public static byte[] encodeDisenchantLoot(long guid) {
-        return encodeSkinningLoot(guid);
+        return SpellLootPackets.encodeDisenchantLoot(guid);
     }
 
     /**
@@ -2254,7 +2254,7 @@ public final class SpellEngine {
 
     /** SMSG_LOOT_RESPONSE 0x160: guid + clientLootType 2 + gold 0 + itemCount 0. */
     public static byte[] encodePickpocketLoot(long guid) {
-        return encodeSkinningLoot(guid);
+        return SpellLootPackets.encodePickpocketLoot(guid);
     }
 
     /**
@@ -2279,12 +2279,7 @@ public final class SpellEngine {
 
     /** SMSG_LOOT_RESPONSE 0x160: guid + clientLootType 2 + gold 0 + itemCount 0. */
     public static byte[] encodeSkinningLoot(long guid) {
-        WowBuffer b = new WowBuffer(16);
-        b.putU64(guid);
-        b.putU8(2);
-        b.putU32(0);
-        b.putU8(0);
-        return b.array();
+        return SpellLootPackets.encodeSkinningLoot(guid);
     }
 
     /**
@@ -2315,19 +2310,12 @@ public final class SpellEngine {
 
     /** SMSG_PLAYER_SKINNED 0x2BC: uint8 repop (Released spirit this skin). */
     public static byte[] encodePlayerSkinned(int repop) {
-        WowBuffer b = new WowBuffer(1);
-        b.putU8(repop);
-        return b.array();
+        return SpellLootPackets.encodePlayerSkinned(repop);
     }
 
     /** SMSG_LOOT_RESPONSE 0x160: corpse guid + CLIENT_LOOT_CORPSE (1). */
     public static byte[] encodeInsigniaLoot(long guid) {
-        WowBuffer b = new WowBuffer(16);
-        b.putU64(guid);
-        b.putU8(1);
-        b.putU32(0);
-        b.putU8(0);
-        return b.array();
+        return SpellLootPackets.encodeInsigniaLoot(guid);
     }
 
     /** CMaNGOS Player::GetBattleGroundId — AV/WSG/AB/EY plus arenas. */
