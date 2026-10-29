@@ -370,11 +370,11 @@ public final class World implements Runnable {
     }
 
     public void meleeHit(Player p, Creature c) {
-        applyMeleeHit(p, c, false);
+        MeleeHitService.applyPlayerVsCreature(this, p, c, false);
     }
 
     public void meleeHitOffhand(Player p, Creature c) {
-        applyMeleeHit(p, c, true);
+        MeleeHitService.applyPlayerVsCreature(this, p, c, true);
     }
 
     /**
@@ -429,87 +429,6 @@ public final class World implements Runnable {
     /** HandleDuelCancelledOpcode after startTime: Beg 7267 then the canceller forfeits. */
     public void forfeitDuel(Player forfeiter) {
         DuelService.forfeit(this, forfeiter);
-    }
-
-    private void sendDirtySkillValues(Player p) {
-        if (p.session == null) {
-            return;
-        }
-        List<Integer> fields = p.takeDirtySkillFields();
-        if (fields.isEmpty()) {
-            return;
-        }
-        int[] arr = new int[fields.size()];
-        for (int i = 0; i < fields.size(); i++) {
-            arr[i] = fields.get(i);
-        }
-        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, arr));
-        p.session.send(pkt.opcode(), pkt.payload());
-    }
-
-    private void applyMeleeHit(Player p, Creature c, boolean offhand) {
-        GameMap hitMap = map(p.mapId, p.instanceId);
-        // CMaNGOS AttackerStateUpdate → RemoveAurasWithInterruptFlags(ATTACKING) (Stealth 1784).
-        BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
-        spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, send);
-        boolean nextMeleeSpell = !offhand && p.hasNextMeleeSpellQueued();
-        int spellId = nextMeleeSpell ? p.peekNextMeleeSpellId() : 0;
-        int castCount = nextMeleeSpell ? p.peekNextMeleeCastCount() : 0;
-        MeleeTable.Result r = combat.swing(p, c, nowMs(),
-                (cr, t, spell) -> sendEventAiCast(hitMap, cr, t, spell), offhand);
-        if (c.alive() && !c.evading && r.outcome() != MeleeTable.Outcome.EVADE) {
-            if (!c.inCombat) {
-                engage(c, p);
-            } else {
-                combat.setInCombatWith(p, c);
-            }
-        }
-        if (r.damage() > 0) {
-            p.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT);
-            if (p.session != null) {
-                objectMgr.syncEquippedWeaponAttack(p);
-                var atk = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME));
-                p.session.send(atk.opcode(), atk.payload());
-                spells.procMelee(p, hitMap, c, false, p.session::send);
-            }
-            content.creatureHitCredit(p, hitMap, c, Broadcaster.sink(p));
-        }
-        if (p.session != null) {
-            if (nextMeleeSpell && spellId != 0) {
-                // CURRENT_MELEE_SPELL cast() — SPELL_GO + damage log; no white ATTACKERSTATEUPDATE.
-                spells.finishNextMeleeSwing(p, hitMap, c, spellId, castCount, r.damage(), nowMs(),
-                        p.session::send);
-            } else {
-                // CMaNGOS Unit::SendAttackStateUpdate → SendMessageToSet(data, true): self + nearby.
-                sendAttackerStateUpdate(p, p, c, combat.encodeAttack(p, c, r, false, offhand), hitMap);
-            }
-            sendDirtySkillValues(p);
-            if (c.alive()) {
-                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
-                sendCombatHpUpdate(p, p, c, hp.opcode(), hp.payload(), hitMap);
-            }
-            if (r.damage() > 0 || (nextMeleeSpell && spellId != 0)) {
-                if (org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
-                    var pwr = UpdateBuilder.maybeCompress(
-                            UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_POWER2));
-                    p.session.send(pwr.opcode(), pwr.payload());
-                    org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(
-                            p.session, new int[]{UpdateFields.UNIT_FIELD_POWER2});
-                } else {
-                    var pwr = UpdateBuilder.maybeCompress(
-                            UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_POWER1 + p.powerType));
-                    p.session.send(pwr.opcode(), pwr.payload());
-                }
-            }
-            if (!c.alive()) {
-                p.session.send(Opcodes.SMSG_ATTACKSTOP, combat.encodeAttackStop(p.guid, c.guid, false));
-            }
-        }
-        if (!c.alive()) {
-            onCreatureKilled(p, c);
-        }
     }
 
     /** Unit::Kill (creature victim) after the health hit 0: rewards, corpse loot, creature_death scripts, AV. */
@@ -614,18 +533,6 @@ public final class World implements Runnable {
         prey.lastHitMs = nowMs();
         prey.lastRefreshX = prey.x;
         prey.lastRefreshY = prey.y;
-    }
-
-    /** CMaNGOS SendAttackStateUpdate → SendMessageToSet (+ pet owner via Broadcaster). */
-    private void sendAttackerStateUpdate(Player self, Unit attacker, Unit victim, byte[] log, GameMap hitMap) {
-        Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, this::playerByGuid);
-    }
-
-    private void sendCombatHpUpdate(Player self, Unit attacker, Unit victim, int opcode, byte[] payload,
-            GameMap hitMap) {
-        Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
-                opcode, payload, this::playerByGuid);
     }
 
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */
@@ -788,7 +695,7 @@ public final class World implements Runnable {
                 pl.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
             }
         }
-        sendDirtySkillValues(p);
+        MeleeHitService.sendDirtySkillValues(p);
         // Unit::Kill → SetDeathState(JUST_DIED) → Player::Update KillPlayer.
         // Creatures that hated the victim EnterEvadeMode / MoveTargetedHome (not idle on the corpse).
         if (wasAlive && !p.alive() && p.session != null) {
@@ -815,9 +722,9 @@ public final class World implements Runnable {
         byte[] log = combat.encodeAttack(c, foe, r);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(foe, UpdateFields.UNIT_FIELD_HEALTH));
         // Include companion owners so the player sees pet combat log even out of nearby range.
-        sendAttackerStateUpdate(null, c, foe, log, hitMap);
+        MeleeHitService.sendAttackerStateUpdate(this, null, c, foe, log, hitMap);
         if (foe.alive()) {
-            sendCombatHpUpdate(null, c, foe, hp.opcode(), hp.payload(), hitMap);
+            MeleeHitService.sendCombatHpUpdate(this, null, c, foe, hp.opcode(), hp.payload(), hitMap);
         }
         if (wasAlive && !foe.alive()) {
             onCreatureKilledByNpc(c, foe, hitMap);

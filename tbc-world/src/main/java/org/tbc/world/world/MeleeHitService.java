@@ -1,0 +1,116 @@
+package org.tbc.world.world;
+
+import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellEngine;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/**
+ * Player→creature white/next-melee swing apply + combat broadcast helpers
+ * (CMaNGOS AttackerStateUpdate / SendMessageToSet).
+ */
+public final class MeleeHitService {
+    private MeleeHitService() {}
+
+    public static void applyPlayerVsCreature(World world, Player p, Creature c, boolean offhand) {
+        GameMap hitMap = world.map(p.mapId, p.instanceId);
+        // CMaNGOS AttackerStateUpdate → RemoveAurasWithInterruptFlags(ATTACKING) (Stealth 1784).
+        BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
+        world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, send);
+        boolean nextMeleeSpell = !offhand && p.hasNextMeleeSpellQueued();
+        int spellId = nextMeleeSpell ? p.peekNextMeleeSpellId() : 0;
+        int castCount = nextMeleeSpell ? p.peekNextMeleeCastCount() : 0;
+        MeleeTable.Result r = world.combat.swing(p, c, world.nowMs(),
+                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell), offhand);
+        if (c.alive() && !c.evading && r.outcome() != MeleeTable.Outcome.EVADE) {
+            if (!c.inCombat) {
+                world.engage(c, p);
+            } else {
+                world.combat.setInCombatWith(p, c);
+            }
+        }
+        if (r.damage() > 0) {
+            p.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT);
+            if (p.session != null) {
+                world.objectMgr.syncEquippedWeaponAttack(p);
+                var atk = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,
+                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
+                        UpdateFields.UNIT_FIELD_BASEATTACKTIME));
+                p.session.send(atk.opcode(), atk.payload());
+                world.spells.procMelee(p, hitMap, c, false, p.session::send);
+            }
+            world.content.creatureHitCredit(p, hitMap, c, Broadcaster.sink(p));
+        }
+        if (p.session != null) {
+            if (nextMeleeSpell && spellId != 0) {
+                // CURRENT_MELEE_SPELL cast() — SPELL_GO + damage log; no white ATTACKERSTATEUPDATE.
+                world.spells.finishNextMeleeSwing(p, hitMap, c, spellId, castCount, r.damage(), world.nowMs(),
+                        p.session::send);
+            } else {
+                // CMaNGOS Unit::SendAttackStateUpdate → SendMessageToSet(data, true): self + nearby.
+                sendAttackerStateUpdate(world, p, p, c, world.combat.encodeAttack(p, c, r, false, offhand), hitMap);
+            }
+            sendDirtySkillValues(p);
+            if (c.alive()) {
+                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
+                sendCombatHpUpdate(world, p, p, c, hp.opcode(), hp.payload(), hitMap);
+            }
+            if (r.damage() > 0 || (nextMeleeSpell && spellId != 0)) {
+                if (org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
+                    var pwr = UpdateBuilder.maybeCompress(
+                            UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_POWER2));
+                    p.session.send(pwr.opcode(), pwr.payload());
+                    org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(
+                            p.session, new int[]{UpdateFields.UNIT_FIELD_POWER2});
+                } else {
+                    var pwr = UpdateBuilder.maybeCompress(
+                            UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_POWER1 + p.powerType));
+                    p.session.send(pwr.opcode(), pwr.payload());
+                }
+            }
+            if (!c.alive()) {
+                p.session.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(p.guid, c.guid, false));
+            }
+        }
+        if (!c.alive()) {
+            world.onCreatureKilled(p, c);
+        }
+    }
+
+    static void sendDirtySkillValues(Player p) {
+        if (p.session == null) {
+            return;
+        }
+        List<Integer> fields = p.takeDirtySkillFields();
+        if (fields.isEmpty()) {
+            return;
+        }
+        int[] arr = new int[fields.size()];
+        for (int i = 0; i < fields.size(); i++) {
+            arr[i] = fields.get(i);
+        }
+        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, arr));
+        p.session.send(pkt.opcode(), pkt.payload());
+    }
+
+    /** CMaNGOS SendAttackStateUpdate → SendMessageToSet (+ pet owner via Broadcaster). */
+    static void sendAttackerStateUpdate(World world, Player self, Unit attacker, Unit victim, byte[] log,
+                                        GameMap hitMap) {
+        Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
+                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world::playerByGuid);
+    }
+
+    static void sendCombatHpUpdate(World world, Player self, Unit attacker, Unit victim, int opcode, byte[] payload,
+                                   GameMap hitMap) {
+        Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
+                opcode, payload, world::playerByGuid);
+    }
+}
