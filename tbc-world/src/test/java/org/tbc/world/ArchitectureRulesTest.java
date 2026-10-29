@@ -27,7 +27,7 @@ class ArchitectureRulesTest {
     static final int WORLD_SESSION_MAX_LINES = 748;
     static final int WORLD_SESSION_MAX_CASE_LABELS = 0;
     static final int LATER_OPCODES_MAX_LINES = 0;
-    static final int WORLD_MAX_LINES = 912;
+    static final int WORLD_MAX_LINES = 877;
     static final int WORLD_MAX_SESSION_REFS = 99;
     static final int OBJECT_MGR_MAX_LINES = 2062;
     static final int SPELL_ENGINE_MAX_LINES = 3408;

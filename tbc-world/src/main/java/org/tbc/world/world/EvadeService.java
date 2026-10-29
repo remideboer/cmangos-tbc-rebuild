@@ -1,0 +1,64 @@
+package org.tbc.world.world;
+
+import org.tbc.world.ai.EventAi;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+
+/** CMaNGOS UnitAI::EnterEvadeMode and retarget-after-lost-unit. */
+public final class EvadeService {
+    private EvadeService() {}
+
+    /** CombatStop / SendMeleeAttackStop + full health VALUES. */
+    public static void enterEvadeMode(World world, GameMap m, Creature c, EventAi.SpellCast sink) {
+        long victimGuid = c.victim;
+        world.combat.evade(c, sink);
+        byte[] stop = victimGuid != 0 ? world.combat.encodeAttackStop(c.guid, victimGuid, false) : null;
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
+        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
+            if (pl.session == null) {
+                continue;
+            }
+            if (stop != null) {
+                pl.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
+            }
+            pl.session.send(hp.opcode(), hp.payload());
+        }
+        if (!c.evading) {
+            c.startOocMotion();
+        }
+    }
+
+    /**
+     * Drop a dead player's threat and keep fighting a living companion (or other unit) still on
+     * the list. Evade only when nothing living remains to hate.
+     */
+    public static void retargetOrEvadeAfterLostUnit(World world, GameMap m, Creature c, Unit lost,
+                                                    EventAi.SpellCast sink) {
+        if (c == null || !c.alive()) {
+            return;
+        }
+        if (lost != null) {
+            c.threatManager.modifyThreatPercent(lost, -101);
+        }
+        long next = c.threatManager.highestGuid();
+        Unit living = world.unitByGuid(m, next);
+        if (living != null && living.alive() && living != c) {
+            c.inCombat = true;
+            c.evading = false;
+            c.victim = living.guid;
+            c.setGuid(UpdateFields.UNIT_FIELD_TARGET, living.guid);
+            c.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                    c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
+            if (c.combatMovement) {
+                c.motion.moveChase(living);
+            }
+            return;
+        }
+        enterEvadeMode(world, m, c, sink);
+    }
+}

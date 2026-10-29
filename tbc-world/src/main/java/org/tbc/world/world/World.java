@@ -541,22 +541,7 @@ public final class World implements Runnable {
 
     /** CMaNGOS UnitAI::EnterEvadeMode → CombatStop / SendMeleeAttackStop + full health VALUES. */
     void enterEvadeMode(GameMap m, Creature c, EventAi.SpellCast sink) {
-        long victimGuid = c.victim;
-        combat.evade(c, sink);
-        byte[] stop = victimGuid != 0 ? combat.encodeAttackStop(c.guid, victimGuid, false) : null;
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
-        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-            if (pl.session == null) {
-                continue;
-            }
-            if (stop != null) {
-                pl.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
-            }
-            pl.session.send(hp.opcode(), hp.payload());
-        }
-        if (!c.evading) {
-            c.startOocMotion();
-        }
+        EvadeService.enterEvadeMode(this, m, c, sink);
     }
 
     public void creatureMeleeHit(Creature c, Player p) {
@@ -581,13 +566,13 @@ public final class World implements Runnable {
         m.dbScripts.start(objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null,
                 (src, tgt, spell) -> sendDbScriptCast(m, src, tgt, spell));
         EventAi.SpellCast sink = (cr, t, spell) -> sendEventAiCast(m, cr, t, spell);
-        enterEvadeMode(m, killer, sink);
+        EvadeService.enterEvadeMode(this, m, killer, sink);
         for (Creature other : m.creatures.values()) {
             if (other == killer || !other.alive()) {
                 continue;
             }
             if (other.victim == victim.guid || other.threatManager.threatOf(victim) > 0f) {
-                enterEvadeMode(m, other, sink);
+                EvadeService.enterEvadeMode(this, m, other, sink);
             }
         }
     }
@@ -622,27 +607,7 @@ public final class World implements Runnable {
      * the list. Evade only when nothing living remains to hate.
      */
     void retargetOrEvadeAfterLostUnit(GameMap m, Creature c, Unit lost, EventAi.SpellCast sink) {
-        if (c == null || !c.alive()) {
-            return;
-        }
-        if (lost != null) {
-            c.threatManager.modifyThreatPercent(lost, -101);
-        }
-        long next = c.threatManager.highestGuid();
-        Unit living = unitByGuid(m, next);
-        if (living != null && living.alive() && living != c) {
-            c.inCombat = true;
-            c.evading = false;
-            c.victim = living.guid;
-            c.setGuid(UpdateFields.UNIT_FIELD_TARGET, living.guid);
-            c.setInt(UpdateFields.UNIT_FIELD_FLAGS,
-                    c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
-            if (c.combatMovement) {
-                c.motion.moveChase(living);
-            }
-            return;
-        }
-        enterEvadeMode(m, c, sink);
+        EvadeService.retargetOrEvadeAfterLostUnit(this, m, c, lost, sink);
     }
 
     Unit unitByGuid(GameMap m, long guid) {
