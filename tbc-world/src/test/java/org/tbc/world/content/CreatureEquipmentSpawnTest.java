@@ -13,7 +13,7 @@ class CreatureEquipmentSpawnTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
                 15271, "Mana Wyrm", 1, 14, 40, 1, 0, "", "", 0));
-        ObjectMgr.ItemTemplate sword = new ObjectMgr.ItemTemplate();
+        ItemTemplate sword = new ItemTemplate();
         sword.entry = 25;
         sword.displayId = 1542;
         sword.itemClass = 2;

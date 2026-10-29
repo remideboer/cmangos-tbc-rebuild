@@ -74,11 +74,11 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate sword = mgr.items.get(Content.ITEM_WORN_SHORTSWORD);
+            ItemTemplate sword = mgr.items.get(Content.ITEM_WORN_SHORTSWORD);
             assertNotNull(sword);
             assertEquals(1f, sword.dmgMin[0]);
             assertEquals(3f, sword.dmgMax[0]);
-            ObjectMgr.ItemTemplate vest = mgr.items.get(Content.ITEM_RIVERPAW_LEATHER_VEST);
+            ItemTemplate vest = mgr.items.get(Content.ITEM_RIVERPAW_LEATHER_VEST);
             assertNotNull(vest);
             assertEquals(7, vest.statType[0]);
             assertEquals(2, vest.statValue[0]);
@@ -143,7 +143,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate tunic = mgr.items.get(Content.ITEM_TUNIC_OF_WESTFALL);
+            ItemTemplate tunic = mgr.items.get(Content.ITEM_TUNIC_OF_WESTFALL);
             assertNotNull(tunic);
             assertEquals(3, tunic.statType[0]);
             assertEquals(11, tunic.statValue[0]);
@@ -212,7 +212,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(Content.ITEM_BLACKENED_DEFIAS_ARMOR);
+            ItemTemplate chest = mgr.items.get(Content.ITEM_BLACKENED_DEFIAS_ARMOR);
             assertNotNull(chest);
             assertEquals(4, chest.statType[0]);
             assertEquals(4, chest.statValue[0]);
@@ -285,7 +285,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(Content.ITEM_LIGHTFORGE_BREASTPLATE);
+            ItemTemplate chest = mgr.items.get(Content.ITEM_LIGHTFORGE_BREASTPLATE);
             assertNotNull(chest);
             assertEquals(4, chest.statType[0]);
             assertEquals(13, chest.statValue[0]);
@@ -363,7 +363,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate sword = mgr.items.get(Content.ITEM_BLADE_OF_HANNA);
+            ItemTemplate sword = mgr.items.get(Content.ITEM_BLADE_OF_HANNA);
             assertNotNull(sword);
             assertEquals(6, sword.statType[4]);
             assertEquals(11, sword.statValue[4]);
@@ -435,7 +435,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(Content.ITEM_LAWBRINGER_CHESTGUARD);
+            ItemTemplate chest = mgr.items.get(Content.ITEM_LAWBRINGER_CHESTGUARD);
             assertNotNull(chest);
             assertEquals(10, chest.fireRes);
         }
@@ -507,7 +507,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(Content.ITEM_LIVING_BREASTPLATE);
+            ItemTemplate chest = mgr.items.get(Content.ITEM_LIVING_BREASTPLATE);
             assertNotNull(chest);
             assertEquals(5, chest.natureRes);
         }
@@ -580,7 +580,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(Content.ITEM_ICEBANE_BREASTPLATE);
+            ItemTemplate chest = mgr.items.get(Content.ITEM_ICEBANE_BREASTPLATE);
             assertNotNull(chest);
             assertEquals(42, chest.frostRes);
         }
@@ -654,7 +654,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate legs = mgr.items.get(Content.ITEM_SHADESTEEL_GREAVES);
+            ItemTemplate legs = mgr.items.get(Content.ITEM_SHADESTEEL_GREAVES);
             assertNotNull(legs);
             assertEquals(72, legs.shadowRes);
         }
@@ -729,7 +729,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(Content.ITEM_SOULCLOTH_VEST);
+            ItemTemplate chest = mgr.items.get(Content.ITEM_SOULCLOTH_VEST);
             assertNotNull(chest);
             assertEquals(45, chest.arcaneRes);
         }
@@ -810,7 +810,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate sword = mgr.items.get(19019);
+            ItemTemplate sword = mgr.items.get(19019);
             assertNotNull(sword);
             assertEquals(16f, sword.dmgMin[1]);
             assertEquals(30f, sword.dmgMax[1]);
@@ -895,7 +895,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(30113);
+            ItemTemplate chest = mgr.items.get(30113);
             assertNotNull(chest);
             assertEquals(31, chest.statType[5]);
             assertEquals(24, chest.statValue[5]);
@@ -981,7 +981,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate chest = mgr.items.get(33675);
+            ItemTemplate chest = mgr.items.get(33675);
             assertNotNull(chest);
             assertEquals(32, chest.statType[6]);
             assertEquals(19, chest.statValue[6]);
@@ -1068,7 +1068,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate shield = mgr.items.get(2362);
+            ItemTemplate shield = mgr.items.get(2362);
             assertNotNull(shield);
             assertEquals(1, shield.block);
         }
@@ -1157,7 +1157,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate glaive = mgr.items.get(18582);
+            ItemTemplate glaive = mgr.items.get(18582);
             assertNotNull(glaive);
             assertEquals(40f, glaive.dmgMin[2]);
             assertEquals(60f, glaive.dmgMax[2]);
@@ -1257,7 +1257,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate item = mgr.items.get(1259);
+            ItemTemplate item = mgr.items.get(1259);
             assertNotNull(item);
             assertEquals(1000f, item.dmgMin[3]);
             assertEquals(1000f, item.dmgMax[3]);
@@ -1367,7 +1367,7 @@ class ObjectMgrItemTemplateTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate item = mgr.items.get(90001);
+            ItemTemplate item = mgr.items.get(90001);
             assertNotNull(item);
             assertEquals(7, item.statType[7]);
             assertEquals(5, item.statValue[7]);

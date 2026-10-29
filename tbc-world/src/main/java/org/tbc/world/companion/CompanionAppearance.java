@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -73,7 +74,7 @@ public final class CompanionAppearance {
             body.clearVirtualItem(virtSlot);
             return;
         }
-        ObjectMgr.ItemTemplate t = mgr != null ? mgr.item(it.entry) : null;
+        ItemTemplate t = mgr != null ? mgr.item(it.entry) : null;
         if (t == null || t.displayId <= 0 || t.displayId == it.entry) {
             body.clearVirtualItem(virtSlot);
             return;
@@ -122,7 +123,7 @@ public final class CompanionAppearance {
             return 0;
         }
         if (mgr != null) {
-            ObjectMgr.ItemTemplate t = mgr.item(it.entry);
+            ItemTemplate t = mgr.item(it.entry);
             if (t != null && t.displayId > 0 && t.displayId != it.entry) {
                 return t.displayId;
             }

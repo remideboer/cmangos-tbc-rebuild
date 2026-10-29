@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -153,7 +154,7 @@ public final class BinderHandler {
         it.slot = slot;
         it.count = 1;
         if (mgr != null) {
-            ObjectMgr.ItemTemplate t = mgr.item(Content.ITEM_HEARTHSTONE);
+            ItemTemplate t = mgr.item(Content.ITEM_HEARTHSTONE);
             if (t != null) {
                 it.displayId = t.displayId;
                 it.quality = t.quality;
@@ -169,7 +170,7 @@ public final class BinderHandler {
         send.accept(inv.opcode(), inv.payload());
         // Push proto with ON_USE 8690 — same as LoginBurst.sendInventory item-query sync.
         if (mgr != null) {
-            ObjectMgr.ItemTemplate proto = mgr.item(Content.ITEM_HEARTHSTONE);
+            ItemTemplate proto = mgr.item(Content.ITEM_HEARTHSTONE);
             if (proto != null) {
                 send.accept(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, QueryHandler.encodeItemQuery(proto));
             }

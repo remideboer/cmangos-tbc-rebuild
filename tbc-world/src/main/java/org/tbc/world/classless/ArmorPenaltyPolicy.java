@@ -1,6 +1,6 @@
 package org.tbc.world.classless;
 
-import org.tbc.world.content.ObjectMgr.ItemTemplate;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Player;
 
 /**

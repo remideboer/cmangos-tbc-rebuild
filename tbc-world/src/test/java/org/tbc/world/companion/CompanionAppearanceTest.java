@@ -3,6 +3,7 @@ package org.tbc.world.companion;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -21,7 +22,7 @@ class CompanionAppearanceTest {
     void applyVirtualWeaponsWhenOffhandShieldShouldUseTemplateDisplayNotEntry() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.ItemTemplate proto = mgr.item(Content.ITEM_WORN_WOODEN_SHIELD);
+        ItemTemplate proto = mgr.item(Content.ITEM_WORN_WOODEN_SHIELD);
         assertTrue(proto != null && proto.displayId > 0);
         assertTrue(proto.displayId != Content.ITEM_WORN_WOODEN_SHIELD,
                 "Worn Wooden Shield display must not equal entry (ItemDisplayInfo 2362 is empty)");

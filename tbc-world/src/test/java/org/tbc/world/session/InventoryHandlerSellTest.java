@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -36,7 +37,7 @@ class InventoryHandlerSellTest {
         Creature vendor = spawnVendor(world, p);
         Item it = give(world, p, Content.ITEM_WORN_SHORTSWORD);
         int slot = it.slot;
-        ObjectMgr.ItemTemplate t = world.objectMgr.items.get(Content.ITEM_WORN_SHORTSWORD);
+        ItemTemplate t = world.objectMgr.items.get(Content.ITEM_WORN_SHORTSWORD);
         assertNotNull(t);
         assertTrue(t.sellPrice > 0);
         p.setMoney(0);

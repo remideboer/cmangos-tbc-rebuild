@@ -1,6 +1,7 @@
 package org.tbc.editor.quest;
 
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,7 +44,7 @@ public final class NpcGear {
                 if (named++ > 0) {
                     sb.append(", ");
                 }
-                ObjectMgr.ItemTemplate item = mgr.items.get(itemId);
+                ItemTemplate item = mgr.items.get(itemId);
                 if (item != null && item.name != null && !item.name.isBlank()) {
                     sb.append(item.name);
                 } else {

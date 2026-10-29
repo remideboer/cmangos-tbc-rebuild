@@ -3,6 +3,7 @@ package org.tbc.world.classless;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.spell.SpellEngine;
@@ -126,7 +127,7 @@ class CasterArmorPolicyTest {
     }
 
     private static void putArmor(ObjectMgr mgr, int entry, int sub) {
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = entry;
         t.itemClass = Player.ITEM_CLASS_ARMOR;
         t.subClass = sub;
@@ -135,19 +136,19 @@ class CasterArmorPolicyTest {
         mgr.items.put(entry, t);
     }
 
-    private static ObjectMgr.ItemTemplate clothChest(ObjectMgr mgr) {
+    private static ItemTemplate clothChest(ObjectMgr mgr) {
         return mgr.items.get(900_001);
     }
 
-    private static ObjectMgr.ItemTemplate leatherChest(ObjectMgr mgr) {
+    private static ItemTemplate leatherChest(ObjectMgr mgr) {
         return mgr.items.get(900_002);
     }
 
-    private static ObjectMgr.ItemTemplate mailChest(ObjectMgr mgr) {
+    private static ItemTemplate mailChest(ObjectMgr mgr) {
         return mgr.items.get(900_003);
     }
 
-    private static ObjectMgr.ItemTemplate plateChest(ObjectMgr mgr) {
+    private static ItemTemplate plateChest(ObjectMgr mgr) {
         return mgr.items.get(900_004);
     }
 
@@ -160,7 +161,7 @@ class CasterArmorPolicyTest {
         return p;
     }
 
-    private static void equip(Player p, ObjectMgr mgr, int slot, ObjectMgr.ItemTemplate t) {
+    private static void equip(Player p, ObjectMgr mgr, int slot, ItemTemplate t) {
         Item it = new Item(10L + slot, t.entry);
         it.bag = 0;
         it.slot = slot;

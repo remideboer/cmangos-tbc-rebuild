@@ -1,0 +1,75 @@
+package org.tbc.world.content;
+
+/** Subset of item_template used by SMSG_ITEM_QUERY_SINGLE_RESPONSE. */
+public final class ItemTemplate {
+    public int entry;
+    public int itemClass;
+    public int subClass;
+    public int unk = -1;
+    public String name = "";
+    public int displayId;
+    public int quality;
+    public int flags;
+    public int buyPrice;
+    public int sellPrice;
+    public int inventoryType;
+    public int allowableClass = -1;
+    public int allowableRace = -1;
+    public int itemLevel;
+    public int requiredLevel;
+    public int requiredSkill;
+    public int requiredSkillRank;
+    public int requiredSpell;
+    public int requiredHonorRank;
+    public int requiredCityRank;
+    public int requiredReputationFaction;
+    public int requiredReputationRank;
+    public int maxCount;
+    public int stackable = 1;
+    public int containerSlots;
+    public final int[] statType = new int[10];
+    public final int[] statValue = new int[10];
+    public final float[] dmgMin = new float[5];
+    public final float[] dmgMax = new float[5];
+    public final int[] dmgType = new int[5];
+    public int armor;
+    public int holyRes;
+    public int fireRes;
+    public int natureRes;
+    public int frostRes;
+    public int shadowRes;
+    public int arcaneRes;
+    public int delay = 1000;
+    public int ammoType;
+    public float rangedModRange;
+    public int bonding;
+    public String description = "";
+    public int pageText;
+    public int languageId;
+    public int pageMaterial;
+    public int startQuest;
+    public int lockId;
+    public int material;
+    public int sheath;
+    public int randomProperty;
+    public int randomSuffix;
+    public int block;
+    public int itemSet;
+    public int maxDurability;
+    public int area;
+    public int map;
+    public int bagFamily;
+    public int totemCategory;
+    public final int[] socketColor = new int[3];
+    public final int[] socketContent = new int[3];
+    public int socketBonus;
+    public int gemProperties;
+    public int requiredDisenchantSkill = -1;
+    public float armorDamageModifier;
+    public int duration;
+    /** item_template spellid_1..5 / spelltrigger_1..5 / spellcharges_1..5. */
+    public final int[] spellId = new int[5];
+    public final int[] spellTrigger = new int[5];
+    public final int[] spellCharges = new int[5];
+}
+

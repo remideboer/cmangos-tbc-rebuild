@@ -5,6 +5,7 @@ import org.tbc.world.content.Auction;
 import org.tbc.world.content.AuctionRegistry;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -108,7 +109,7 @@ public final class AuctionHandler {
             commandResult(s, 0, AUCTION_STARTED, AUCTION_ERR_INVENTORY, EQUIP_ERR_ITEM_NOT_FOUND);
             return;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(it.entry);
+        ItemTemplate t = world.objectMgr.item(it.entry);
         if (it.soulbound || (it.flags & ITEM_FLAG_CONJURED) != 0
                 || (t != null && ((t.flags & ITEM_FLAG_CONJURED) != 0 || t.duration != 0))) {
             commandResult(s, 0, AUCTION_STARTED, AUCTION_ERR_INVENTORY, EQUIP_ERR_CANNOT_TRADE_THAT);
@@ -387,7 +388,7 @@ public final class AuctionHandler {
         return npc;
     }
 
-    static int depositCopper(ObjectMgr.ItemTemplate t, int count, int etimeSec) {
+    static int depositCopper(ItemTemplate t, int count, int etimeSec) {
         int sell = t == null ? 0 : t.sellPrice;
         float deposit = (float) sell * count * (etimeSec / (float) MIN_AUCTION_TIME_SEC);
         deposit = deposit * DEPOSIT_PERCENT * 3.0f / 100.0f;

@@ -74,7 +74,7 @@ final class Vendor {
         if (stock.isEmpty() || !stock.contains(itemId)) {
             return;
         }
-        ObjectMgr.ItemTemplate t = mgr.item(itemId);
+        ItemTemplate t = mgr.item(itemId);
         if (t == null) {
             return;
         }
@@ -160,7 +160,7 @@ final class Vendor {
         b.putU8(stock.size());
         int slot = 1;
         for (int itemId : stock) {
-            ObjectMgr.ItemTemplate t = mgr.item(itemId);
+            ItemTemplate t = mgr.item(itemId);
             b.putU32(slot++);
             b.putU32(itemId);
             b.putU32(t == null ? 0 : t.displayId);

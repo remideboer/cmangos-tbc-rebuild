@@ -3,7 +3,6 @@ package org.tbc.world.content;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
-import org.tbc.world.content.ObjectMgr.ItemTemplate;
 
 /** Characterization for the hard-coded item_template seeds moved out of ObjectMgr. */
 class ItemSeedTest {

@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.NpcText;
 import org.tbc.world.content.NpcTextSlot;
@@ -123,7 +124,7 @@ public final class QueryHandler {
 
     public static void item(WorldSession session, World world, WowBuffer in) {
         int itemId = readU32(in);
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(itemId);
+        ItemTemplate t = world.objectMgr.item(itemId);
         if (t == null) {
             session.send(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, fail(itemId));
             return;
@@ -132,7 +133,7 @@ public final class QueryHandler {
     }
 
     /** Login/inventory refresh — push proto so client SoR $MW/$mw match item_template. */
-    public static void sendItemQuery(WorldSession session, ObjectMgr.ItemTemplate t) {
+    public static void sendItemQuery(WorldSession session, ItemTemplate t) {
         if (session == null || t == null) {
             return;
         }
@@ -140,7 +141,7 @@ public final class QueryHandler {
     }
 
     /** Wire bytes for {@link Opcodes#SMSG_ITEM_QUERY_SINGLE_RESPONSE} (queries.md). */
-    public static byte[] encodeItemQuery(ObjectMgr.ItemTemplate t) {
+    public static byte[] encodeItemQuery(ItemTemplate t) {
         return writeItem(t);
     }
 
@@ -398,7 +399,7 @@ public final class QueryHandler {
         return new String[]{username, email, ip};
     }
 
-    private static byte[] writeItem(ObjectMgr.ItemTemplate t) {
+    private static byte[] writeItem(ItemTemplate t) {
         WowBuffer out = new WowBuffer(700);
         out.putU32(t.entry);
         out.putU32(t.itemClass);

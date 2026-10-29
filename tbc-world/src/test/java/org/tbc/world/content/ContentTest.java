@@ -429,7 +429,7 @@ class ContentTest {
         ops.clear();
         last.clear();
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
-        ObjectMgr.ItemTemplate water = new ObjectMgr.ItemTemplate();
+        ItemTemplate water = new ItemTemplate();
         water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
         water.displayId = 180;
         mgr.items.put(Content.ITEM_REFRESHING_SPRING_WATER, water);
@@ -669,7 +669,7 @@ class ContentTest {
 
         mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
         mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
-        ObjectMgr.ItemTemplate water = new ObjectMgr.ItemTemplate();
+        ItemTemplate water = new ItemTemplate();
         water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
         water.displayId = 180;
         mgr.items.put(Content.ITEM_REFRESHING_SPRING_WATER, water);

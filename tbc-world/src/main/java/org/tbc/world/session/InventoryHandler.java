@@ -5,6 +5,7 @@ import org.tbc.world.content.Banker;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.DurabilityCosts;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -187,7 +188,7 @@ public final class InventoryHandler {
         if (src == null || dst == null || src.entry != dst.entry || world == null) {
             return false;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(src.entry);
+        ItemTemplate t = world.objectMgr.item(src.entry);
         if (t == null || t.stackable <= 1) {
             return false;
         }
@@ -501,7 +502,7 @@ public final class InventoryHandler {
         if (it == null) {
             return;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(it.entry);
+        ItemTemplate t = world.objectMgr.item(it.entry);
         int invType = t != null ? t.inventoryType : it.inventoryType;
         int dest = world.objectMgr.destEquipSlot(p, invType);
         if (dest < 0 || dest == srcSlot) {
@@ -643,7 +644,7 @@ public final class InventoryHandler {
         if (it == null) {
             return;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(it.entry);
+        ItemTemplate t = world.objectMgr.item(it.entry);
         if (t == null || t.pageText == 0) {
             return;
         }
@@ -688,11 +689,11 @@ public final class InventoryHandler {
         if (gift.soulbound) {
             return;
         }
-        ObjectMgr.ItemTemplate giftTpl = world.objectMgr.item(gift.entry);
+        ItemTemplate giftTpl = world.objectMgr.item(gift.entry);
         if (giftTpl != null && giftTpl.maxCount > 0) {
             return;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(paper.entry);
+        ItemTemplate t = world.objectMgr.item(paper.entry);
         if (t == null || (t.flags & Content.ITEM_FLAG_IS_WRAPPER) == 0 || t.stackable <= 1) {
             return;
         }
@@ -787,7 +788,7 @@ public final class InventoryHandler {
         if (it == null || UpdateBuilder.itemGuid(it) != itemGuid) {
             return;
         }
-        ObjectMgr.ItemTemplate proto = world.objectMgr.item(it.entry);
+        ItemTemplate proto = world.objectMgr.item(it.entry);
         if (proto == null) {
             return;
         }
@@ -820,7 +821,7 @@ public final class InventoryHandler {
      * Spell::TakeCastItem — negative SpellCharges means expendable; after use, DestroyItemCount 1.
      * Hearthstone charges 0 → no destroy. Food/drink charges −1 → consume one from the stack.
      */
-    static void takeCastItem(WorldSession s, World world, Item it, ObjectMgr.ItemTemplate proto, int spellIndex) {
+    static void takeCastItem(WorldSession s, World world, Item it, ItemTemplate proto, int spellIndex) {
         if (it == null || proto == null || spellIndex < 0 || spellIndex >= proto.spellCharges.length) {
             return;
         }
@@ -867,7 +868,7 @@ public final class InventoryHandler {
         if (it == null) {
             return;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(it.entry);
+        ItemTemplate t = world.objectMgr.item(it.entry);
         if (t == null) {
             sendSellError(s, vendor.guid, itemGuid, SELL_ERR_CANT_FIND_ITEM);
             return;
@@ -995,7 +996,7 @@ public final class InventoryHandler {
         if (it == null) {
             return false;
         }
-        ObjectMgr.ItemTemplate t = world.objectMgr.item(it.entry);
+        ItemTemplate t = world.objectMgr.item(it.entry);
         int max = it.maxDurability;
         if (max <= 0 && t != null) {
             max = t.maxDurability;

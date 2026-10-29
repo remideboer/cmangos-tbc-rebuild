@@ -1,6 +1,5 @@
 package org.tbc.world.content;
 
-import org.tbc.world.content.ObjectMgr.ItemTemplate;
 import org.tbc.world.spell.SpellEngine;
 
 /**

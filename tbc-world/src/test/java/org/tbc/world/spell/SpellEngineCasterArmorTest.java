@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -123,7 +124,7 @@ class SpellEngineCasterArmorTest {
     }
 
     private static void putArmor(ObjectMgr mgr, int entry, int sub) {
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = entry;
         t.itemClass = Player.ITEM_CLASS_ARMOR;
         t.subClass = sub;

@@ -488,7 +488,7 @@ final class QuestGiver {
         it.bag = 0;
         it.slot = bagSlot;
         it.count = count;
-        ObjectMgr.ItemTemplate t = mgr.item(itemId);
+        ItemTemplate t = mgr.item(itemId);
         if (t != null) {
             it.displayId = t.displayId;
             it.quality = t.quality;
@@ -1050,7 +1050,7 @@ final class QuestGiver {
     }
 
     private int displayId(int itemId) {
-        ObjectMgr.ItemTemplate t = mgr.item(itemId);
+        ItemTemplate t = mgr.item(itemId);
         return t == null ? 0 : t.displayId;
     }
 

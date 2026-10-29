@@ -20,7 +20,7 @@ class ObjectMgrEquippedMeleeTest {
     void applyEquippedMeleeWhenMainhandDelayZeroShouldHealItemAndUnitFields() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = ENTRY_2H;
         t.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
         t.delay = 3500;
@@ -58,7 +58,7 @@ class ObjectMgrEquippedMeleeTest {
         // Login order: applyCreateFields then applyEquippedMelee — weapon avg must win for action bar.
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = ENTRY_2H;
         t.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
         t.delay = 3500;
@@ -89,7 +89,7 @@ class ObjectMgrEquippedMeleeTest {
     void applyEquippedMeleeWhenInventoryTypeWrongButDelaySetShouldHealHandedness() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = ENTRY_2H;
         t.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
         t.delay = 3500;
@@ -117,7 +117,7 @@ class ObjectMgrEquippedMeleeTest {
 
     @Test
     void applyWeaponProtoWhenTwoHandSubclassShouldNormalizeInventoryType() {
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.subClass = org.tbc.world.combat.MainhandWeaponStats.SUBCLASS_MACE2;
         t.inventoryType = 21;
         t.delay = 3500;
@@ -144,7 +144,7 @@ class ObjectMgrEquippedMeleeTest {
         mgr.load(null, null);
         int entry = 900_360;
         int spellId = 900_361;
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = entry;
         t.inventoryType = 11; // finger
         t.spellId[0] = spellId;
@@ -212,7 +212,7 @@ class ObjectMgrEquippedMeleeTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
         int entry = 900_370;
-        ObjectMgr.ItemTemplate t = new ObjectMgr.ItemTemplate();
+        ItemTemplate t = new ItemTemplate();
         t.entry = entry;
         t.itemClass = Player.ITEM_CLASS_WEAPON;
         t.inventoryType = 13;

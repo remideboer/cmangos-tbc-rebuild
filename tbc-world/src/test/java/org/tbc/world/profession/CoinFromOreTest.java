@@ -2,6 +2,7 @@ package org.tbc.world.profession;
 
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -295,7 +296,7 @@ class CoinFromOreTest {
         vendor.npcFlags |= Content.UNIT_NPC_FLAG_VENDOR;
         world.map(p.mapId, p.instanceId).add(vendor);
         Item it = give(world, p, CoinFromOre.ITEM_COPPER_ORE, 1);
-        ObjectMgr.ItemTemplate t = world.objectMgr.items.get(CoinFromOre.ITEM_COPPER_ORE);
+        ItemTemplate t = world.objectMgr.items.get(CoinFromOre.ITEM_COPPER_ORE);
         assertNotNull(t);
         assertTrue(t.sellPrice > 0);
         p.setMoney(0);

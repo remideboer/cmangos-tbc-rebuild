@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.content.dbc.WdbcFile;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.map.WorldMapAreas;
 
 import java.nio.charset.StandardCharsets;
@@ -207,7 +208,7 @@ class NpcEditSessionTest {
     @Test
     void gearLabelWhenItemsKnownShouldUseTheirNames() {
         ObjectMgr mgr = new ObjectMgr();
-        ObjectMgr.ItemTemplate sword = new ObjectMgr.ItemTemplate();
+        ItemTemplate sword = new ItemTemplate();
         sword.name = "Gladius";
         mgr.items.put(25, sword);
         mgr.equipmentItems.put(9, new int[] {25, 0, 0});

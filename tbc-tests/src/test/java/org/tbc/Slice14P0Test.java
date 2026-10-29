@@ -6,6 +6,7 @@ import org.tbc.world.content.Auction;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.ZoneWeather;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -41,7 +42,7 @@ class Slice14P0Test {
     @Test
     void loginWhenClaymoreEquippedShouldPushItemQueryAndWeaponUnitFields() throws Exception {
         World world = World.inMemory();
-        ObjectMgr.ItemTemplate clay = new ObjectMgr.ItemTemplate();
+        ItemTemplate clay = new ItemTemplate();
         clay.entry = 23346;
         clay.name = "Battleworn Claymore";
         clay.itemClass = 2;
@@ -109,7 +110,7 @@ class Slice14P0Test {
     @Test
     void castSoRWhenClaymoreEquippedShouldRepushItemQueryWithClaymoreDamage() throws Exception {
         World world = World.inMemory();
-        ObjectMgr.ItemTemplate clay = new ObjectMgr.ItemTemplate();
+        ItemTemplate clay = new ItemTemplate();
         clay.entry = 23346;
         clay.name = "Battleworn Claymore";
         clay.itemClass = 2;
@@ -3710,7 +3711,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate letterTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate letterTpl = new ItemTemplate();
         letterTpl.entry = Content.ITEM_DUSTY_UNSENT_LETTER;
         letterTpl.pageText = Content.PAGE_TEXT_STALVAN_CRILLIAN;
         world.objectMgr.items.put(letterTpl.entry, letterTpl);
@@ -3771,7 +3772,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -3813,7 +3814,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -3856,7 +3857,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -3896,7 +3897,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -3938,7 +3939,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -3980,7 +3981,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -4022,7 +4023,7 @@ class Slice14P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -4067,7 +4068,7 @@ class Slice14P0Test {
 
         world.objectMgr.items.get(Content.ITEM_WORN_SHORTSWORD).maxCount = 1;
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;
@@ -4109,7 +4110,7 @@ class Slice14P0Test {
         Player p = client.session().player();
         p.channeling = true;
 
-        ObjectMgr.ItemTemplate paperTpl = new ObjectMgr.ItemTemplate();
+        ItemTemplate paperTpl = new ItemTemplate();
         paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
         paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
         paperTpl.stackable = 20;

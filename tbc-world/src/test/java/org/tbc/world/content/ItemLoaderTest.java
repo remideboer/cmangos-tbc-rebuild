@@ -38,7 +38,7 @@ class ItemLoaderTest {
             try (Connection c = worldDb.get()) {
                 ItemLoader.load(m, c);
             }
-            ObjectMgr.ItemTemplate sword = m.items.get(25);
+            ItemTemplate sword = m.items.get(25);
             assertEquals("Worn Shortsword", sword.name);
             assertEquals(1, sword.stackable, "stackable 0 clamps to 1");
             assertEquals(-1, sword.unk);

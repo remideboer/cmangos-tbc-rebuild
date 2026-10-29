@@ -21,8 +21,8 @@ class ObjectMgrItemSheathTest {
     void seedTemplatesWhenQueriedShouldCarrySheathTypesForSwordAndShield() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.ItemTemplate sword = mgr.items.get(Content.ITEM_WORN_SHORTSWORD);
-        ObjectMgr.ItemTemplate shield = mgr.items.get(Content.ITEM_WORN_WOODEN_SHIELD);
+        ItemTemplate sword = mgr.items.get(Content.ITEM_WORN_SHORTSWORD);
+        ItemTemplate shield = mgr.items.get(Content.ITEM_WORN_WOODEN_SHIELD);
         assertNotNull(sword);
         assertNotNull(shield);
         assertEquals(3, sword.sheath, "Worn Shortsword sheath");
@@ -87,8 +87,8 @@ class ObjectMgrItemSheathTest {
             }
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(worldDb, null);
-            ObjectMgr.ItemTemplate sword = mgr.items.get(Content.ITEM_WORN_SHORTSWORD);
-            ObjectMgr.ItemTemplate shield = mgr.items.get(Content.ITEM_WORN_WOODEN_SHIELD);
+            ItemTemplate sword = mgr.items.get(Content.ITEM_WORN_SHORTSWORD);
+            ItemTemplate shield = mgr.items.get(Content.ITEM_WORN_WOODEN_SHIELD);
             assertNotNull(sword);
             assertNotNull(shield);
             assertEquals(3, sword.sheath);
@@ -99,7 +99,7 @@ class ObjectMgrItemSheathTest {
     }
 
     /** bonding + description C-string + pageText..material (5×u32) → sheath u32. */
-    private static int sheathFromQuery(ObjectMgr.ItemTemplate t) {
+    private static int sheathFromQuery(ItemTemplate t) {
         byte[] wire = QueryHandler.encodeItemQuery(t);
         int off = findBondingOffset(wire, t);
         off += 4; // bonding
@@ -112,7 +112,7 @@ class ObjectMgrItemSheathTest {
         return u32le(wire, off);
     }
 
-    private static int findBondingOffset(byte[] wire, ObjectMgr.ItemTemplate t) {
+    private static int findBondingOffset(byte[] wire, ItemTemplate t) {
         int off = 4 + 12; // entry + class/subclass/unk
         while (off < wire.length && wire[off] != 0) {
             off++;

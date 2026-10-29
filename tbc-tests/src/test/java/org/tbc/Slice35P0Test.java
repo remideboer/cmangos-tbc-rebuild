@@ -10,6 +10,7 @@ import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -1078,7 +1079,7 @@ class Slice35P0Test {
         unequipChest(world, p, client);
         int src = p.firstFreeBagSlot();
         Item it = new Item(world.nextItemGuid(), itemId);
-        ObjectMgr.ItemTemplate t = world.objectMgr.items.get(itemId);
+        ItemTemplate t = world.objectMgr.items.get(itemId);
         assertNotNull(t);
         it.itemClass = t.itemClass;
         it.subClass = t.subClass;

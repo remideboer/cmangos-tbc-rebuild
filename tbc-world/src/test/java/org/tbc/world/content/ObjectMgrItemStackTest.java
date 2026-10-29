@@ -24,7 +24,7 @@ class ObjectMgrItemStackTest {
     void toughHunkOfBreadWhenQueriedShouldReportStackable20() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.ItemTemplate t = mgr.items.get(BREAD);
+        ItemTemplate t = mgr.items.get(BREAD);
         assertNotNull(t);
         assertEquals(20, t.stackable);
         byte[] wire = QueryHandler.encodeItemQuery(t);
@@ -103,7 +103,7 @@ class ObjectMgrItemStackTest {
     }
 
     /** Locate stackable uint32 after the name cstrings in encodeItemQuery. */
-    private static int findStackableOffset(byte[] wire, ObjectMgr.ItemTemplate t) {
+    private static int findStackableOffset(byte[] wire, ItemTemplate t) {
         // entry..requiredReputationRank: 19×u32 before name, then name+3 empty cstrings, then
         // displayId..requiredReputationRank already counted differently — use QueryHandler layout:
         // 4 (entry) + 3×4 (class/subclass/unk) + name + 3 zero bytes + then fields until stackable.

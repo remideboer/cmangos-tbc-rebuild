@@ -1,6 +1,7 @@
 package org.tbc.world.classless;
 
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -58,7 +59,7 @@ public final class CasterArmorPolicy {
             if (it == null) {
                 continue;
             }
-            ObjectMgr.ItemTemplate t = mgr.item(it.entry);
+            ItemTemplate t = mgr.item(it.entry);
             if (t == null || t.itemClass != Player.ITEM_CLASS_ARMOR) {
                 continue;
             }

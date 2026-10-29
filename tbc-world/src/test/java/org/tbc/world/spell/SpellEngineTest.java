@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -1019,7 +1020,7 @@ class SpellEngineTest {
         org.tbc.world.content.ObjectMgr mgr = new org.tbc.world.content.ObjectMgr();
         mgr.load(null, null);
         int entry = 900_352;
-        org.tbc.world.content.ObjectMgr.ItemTemplate t = new org.tbc.world.content.ObjectMgr.ItemTemplate();
+        org.tbc.world.content.ItemTemplate t = new org.tbc.world.content.ItemTemplate();
         t.entry = entry;
         t.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
         t.delay = 3500;
