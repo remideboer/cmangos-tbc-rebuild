@@ -312,7 +312,7 @@ public final class WorldSession {
         return null;
     }
 
-    private void flushWorldStates(java.util.List<int[]> updates) {
+    void flushWorldStates(java.util.List<int[]> updates) {
         for (int[] u : updates) {
             sendWs(u[0], u[1]);
         }
@@ -830,133 +830,6 @@ public final class WorldSession {
     }
 
     /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
-
-    void handleGoUse(World world, WowBuffer in) {
-        if (in.remaining() < 8) {
-            return;
-        }
-        long guid = in.getU64();
-        if (player.ghost) {
-            return;
-        }
-        if (player.selection != 0 && player.selection != player.guid) {
-            WowBuffer d = new WowBuffer(16);
-            d.putU64(guid);
-            d.putU64(player.guid);
-            Player other = world.playerByGuid(player.selection);
-            if (other != null && other.session != null) {
-                other.session.send(Opcodes.SMSG_DUEL_REQUESTED, d.array());
-                player.duelOpponent = other;
-                other.duelOpponent = player;
-                player.duelArbiterGuid = guid;
-                other.duelArbiterGuid = guid;
-            }
-        }
-        if (player.mapId == 489) {
-            sendWs(1545, 1);
-            player.auras.add(new org.tbc.world.entity.Unit.Aura(23333, 0, 1));
-        }
-        if (player.mapId == 530) {
-            bgQueue.markEotsWorldStatesSent();
-            sendWs(2480, 1);
-            sendWs(2476, 1);
-            sendWs(2478, 1);
-        }
-        if (player.mapId == 529) {
-            if (guid == PvpObjectives.AB_BLACKSMITH) {
-                world.ab.assaultBlacksmith(AbBattlefield.TEAM_ALLIANCE, world.nowMs());
-            } else if (guid == PvpObjectives.AB_FARM) {
-                world.ab.assaultNode(AbBattlefield.NODE_FARM, AbBattlefield.TEAM_ALLIANCE, world.nowMs());
-            } else if (guid == PvpObjectives.AB_LUMBER_MILL) {
-                world.ab.assaultNode(AbBattlefield.NODE_LUMBER, AbBattlefield.TEAM_ALLIANCE, world.nowMs());
-            } else if (guid == PvpObjectives.AB_GOLD_MINE) {
-                world.ab.assaultNode(AbBattlefield.NODE_GOLD, AbBattlefield.TEAM_ALLIANCE, world.nowMs());
-            } else {
-                world.ab.assaultStables(AbBattlefield.TEAM_ALLIANCE, world.nowMs());
-            }
-            flushWorldStates(world.ab.drainWorldStates());
-        }
-        if (player.mapId == 30) {
-            if (guid == PvpObjectives.GO_AV_IRONDEEP || guid == PvpObjectives.GO_AV_COLDTOOTH) {
-                world.av.claimMine(AvBattlefield.TEAM_ALLIANCE, world.nowMs());
-            } else {
-                world.av.assaultGraveyard(AvBattlefield.NODE_SNOWFALL, AvBattlefield.TEAM_ALLIANCE, true, world.nowMs());
-            }
-        }
-        if (player.mapId == 566) {
-            boolean carrying = player.auras.stream().anyMatch(a -> a.spellId() == PvpObjectives.EY_FLAG_AURA);
-            if (!carrying) {
-                world.ey.pickupFlag(player);
-                if (world.ey.towersAlliance() <= 0) {
-                    world.ey.setTowersOwned(1);
-                }
-                flushWorldStates(world.ey.drainWorldStates());
-            } else {
-                world.ey.scoreFlagAtOwnedTower(player);
-                flushWorldStates(world.ey.drainWorldStates());
-            }
-        }
-        if (player.zoneId == 1377) {
-            world.outdoorPvp.deliverSilithyst(player, 200, true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_EP_NORTHPASS) {
-            world.outdoorPvp.captureNorthpass(true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_EP_CROWNGUARD) {
-            world.outdoorPvp.captureCrownguard(true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_EP_EASTWALL) {
-            world.outdoorPvp.captureEastwall(true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_EP_PLAGUEWOOD) {
-            world.outdoorPvp.capturePlaguewood(true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_ZM_EAST) {
-            world.outdoorPvp.captureZmEast(true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_ZM_WEST) {
-            world.outdoorPvp.captureZmWest(true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (guid == PvpObjectives.GO_ZM_CENTER_N) {
-            if (world.outdoorPvp.claimZmGraveyard(player, true)) {
-                flushWorldStates(world.outdoorPvp.drainWorldStates());
-            }
-        }
-        if (guid == PvpObjectives.GO_HALAA_BANNER) {
-            world.outdoorPvp.captureHalaa(player, true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        if (PvpObjectives.isTfTower(guid)) {
-            world.outdoorPvp.captureTfTower(player, guid, true);
-            flushWorldStates(world.outdoorPvp.drainWorldStates());
-        }
-        GameMap map = world.map(player.mapId, player.instanceId);
-        org.tbc.world.entity.GameObject go = map.gameObjects.get(guid);
-        if (go != null && GameObjectUse.isMoTransport(go)) {
-            player.boardMoTransport(go);
-            return;
-        }
-        if (go != null && GameObjectUse.openDoor(go)) {
-            GameObjectUse.sendCustomAnim(this::send, guid, 0);
-            return;
-        }
-        if (go != null && GameObjectUse.isChest(go)) {
-            GameObjectUse.openLock(go);
-            send(Opcodes.SMSG_LOOT_RESPONSE, world.combat.encodeLoot(guid, 0, 0));
-            return;
-        }
-        if (go != null && world.content.useGameObject(player, map, go, this::send)) {
-            return;
-        }
-        send(Opcodes.SMSG_LOOT_RESPONSE, world.combat.encodeLoot(guid, 0, 0));
-    }
 
     void sendWs(int field, int value) {
         WowBuffer ws = new WowBuffer(8);
