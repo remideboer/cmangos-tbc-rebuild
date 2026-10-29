@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.content.dbc.WdbcFile;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.map.WorldMapAreas;
 
@@ -164,7 +165,7 @@ class NpcEditSessionTest {
     @Test
     void applyWhenSavedShouldReplaceSpawnAndTemplateInMemory() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
         mgr.spawns.add(new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 0f));
         NpcEditSession session = new NpcEditSession();
@@ -198,7 +199,7 @@ class NpcEditSessionTest {
     void noteSpawnMoveWhenFloorMissingShouldKeepTheStatusLine() {
         List<String> lines = new ArrayList<>();
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
         QuestDomain domain = new QuestDomain(new QuestService(mgr, Path.of("target", "npc-edit-test")), lines::add);
         domain.noteSpawnMove(new QuestMapCanvas.SpawnMove(wyrm().moved(1f, 2f, 33f), false));

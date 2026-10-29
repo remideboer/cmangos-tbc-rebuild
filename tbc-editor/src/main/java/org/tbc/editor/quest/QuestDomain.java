@@ -1,5 +1,6 @@
 package org.tbc.editor.quest;
 
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.editor.EditorDomain;
 import org.tbc.editor.EditorException;
 import org.tbc.world.map.RegionMinimap;
@@ -959,7 +960,7 @@ public final class QuestDomain implements EditorDomain {
             return;
         }
         org.tbc.world.content.ObjectMgr mgr = service.creatures();
-        org.tbc.world.content.ObjectMgr.CreatureTemplate template = mgr.creatures.get(pin.entry());
+        org.tbc.world.content.CreatureTemplate template = mgr.creatures.get(pin.entry());
         int display = template == null ? 0 : template.display();
         int equipment = mgr.equipmentByEntry.getOrDefault(pin.entry(), 0);
         int type = template == null ? 0 : template.type();
@@ -997,7 +998,7 @@ public final class QuestDomain implements EditorDomain {
             }
         }
         org.tbc.world.content.ObjectMgr mgr = service.creatures();
-        org.tbc.world.content.ObjectMgr.CreatureTemplate template = mgr.creatures.get(pin.entry());
+        org.tbc.world.content.CreatureTemplate template = mgr.creatures.get(pin.entry());
         npcEdits.remember(baseline, template == null ? 0 : template.display(),
                 mgr.equipmentByEntry.getOrDefault(pin.entry(), 0),
                 template == null ? 0 : template.type(),

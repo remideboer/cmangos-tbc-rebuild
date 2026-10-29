@@ -1,5 +1,6 @@
 package org.tbc;
 
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.bdd.clientpath.ClientPath;
 import org.tbc.bdd.clientpath.ClientPathLoader;
@@ -903,7 +904,7 @@ class Slice17P0Test {
 
     private static Creature spawnSpiritHealer(World world, Player p) {
         int entry = 6491;
-        world.objectMgr.creatures.put(entry, new org.tbc.world.content.ObjectMgr.CreatureTemplate(
+        world.objectMgr.creatures.put(entry, new org.tbc.world.content.CreatureTemplate(
                 entry, "Spirit Healer", 0, 35, 100, 60,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_SPIRITHEALER, "", "", 0,
                 "", "", 0, 0, 0, SPIRIT_HEALER_TYPEFLAGS_GHOST_VISIBLE, SPIRIT_HEALER_CREATURE_TYPE_HUMANOID,

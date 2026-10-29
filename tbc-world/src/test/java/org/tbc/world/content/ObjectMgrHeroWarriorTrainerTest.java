@@ -20,7 +20,7 @@ class ObjectMgrHeroWarriorTrainerTest {
     void seedWhenHeroWarriorTrainerShouldUseJesthenisModelAndSilvermoonFaction() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        ObjectMgr.CreatureTemplate t = mgr.creatures.get(HeroClassUnlock.NPC_HERO_WARRIOR_TRAINER);
+        CreatureTemplate t = mgr.creatures.get(HeroClassUnlock.NPC_HERO_WARRIOR_TRAINER);
         assertNotNull(t);
         assertEquals(HeroClassUnlock.NAME_LORVAEN_BLOODFEATHER, t.name());
         assertEquals(HeroClassUnlock.DISPLAY_JESTHENIS, t.display());
@@ -91,7 +91,7 @@ class ObjectMgrHeroWarriorTrainerTest {
         };
         for (int i = 0; i < trainers.length; i++) {
             int entry = trainers[i];
-            ObjectMgr.CreatureTemplate t = mgr.creatures.get(entry);
+            CreatureTemplate t = mgr.creatures.get(entry);
             assertNotNull(t, "missing template " + entry);
             assertTrue((t.npcFlags() & Content.UNIT_NPC_FLAG_QUESTGIVER) != 0, "questgiver " + entry);
             Spawn sun = null;

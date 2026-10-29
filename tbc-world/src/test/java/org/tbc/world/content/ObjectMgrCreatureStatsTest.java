@@ -27,7 +27,7 @@ class ObjectMgrCreatureStatsTest {
     void spawnCreatureWhenTemplateMeleeStatsShouldWriteDamageReachAiNameAndExtraFlags() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        mgr.creatures.put(9000, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(9000, new CreatureTemplate(
                 9000, "Wolf", 1, 38, 50, 1, 0, "", "", 0,
                 "", "", 0, 0, 0, 0, 0, 0, 0, 0, 1f, 1f, 0,
                 "EventAI", Creature.CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT, 5f, 8f, 1600, 2.25f, 0, 0, 0,
@@ -62,7 +62,7 @@ class ObjectMgrCreatureStatsTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
         mgr.factions = org.tbc.world.combat.Factions.seeded();
-        mgr.creatures.put(9001, new ObjectMgr.CreatureTemplate(9001, "Kobold", 1, 25, 42, 1, 0, "", "", 0));
+        mgr.creatures.put(9001, new CreatureTemplate(9001, "Kobold", 1, 25, 42, 1, 0, "", "", 0));
         Creature c = mgr.spawnCreature(9001, 0, 0, 0, 0, 0, null);
         assertTrue(c.neutralToAll);
     }

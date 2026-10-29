@@ -7,6 +7,7 @@ import org.tbc.editor.EditorException;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.map.WorldMapAreas;
 
 import java.nio.file.Files;
@@ -171,8 +172,8 @@ class QuestServiceTest {
         assertFalse(Files.exists(svc.store().draftFile(copy.id())));
     }
 
-    private static ObjectMgr.CreatureTemplate creature(int entry, String name, int faction, int level, int type) {
-        return new ObjectMgr.CreatureTemplate(entry, name, 1, faction, 40, level, 0, "", "", 0,
+    private static CreatureTemplate creature(int entry, String name, int faction, int level, int type) {
+        return new CreatureTemplate(entry, name, 1, faction, 40, level, 0, "", "", 0,
                 "", "", 0, 0, 0, 0, type, 0, 0, 0, 1f, 1f, 0);
     }
 

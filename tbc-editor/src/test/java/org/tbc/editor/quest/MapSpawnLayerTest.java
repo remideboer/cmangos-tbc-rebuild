@@ -3,6 +3,7 @@ package org.tbc.editor.quest;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.WorldMapAreas;
@@ -21,7 +22,7 @@ class MapSpawnLayerTest {
     @Test
     void inAreaWhenSpawnInsideSunstriderShouldIncludeItAndSkipOutside() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 1, 14, 40, 1, 0, "", "", 0,
                 "", "", 0, 0, 0, 0, 1, 0, 0, 0, 1f, 1f, 0));
         mgr.gameObjects.put(1, new GameObjectTemplate(

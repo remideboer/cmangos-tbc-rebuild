@@ -10,6 +10,7 @@ import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -755,7 +756,7 @@ class Slice35P0Test {
         p.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
         p.setInt(UpdateFields.UNIT_FIELD_POWER4, 0);
         int entry = 6491;
-        world.objectMgr.creatures.put(entry, new ObjectMgr.CreatureTemplate(
+        world.objectMgr.creatures.put(entry, new CreatureTemplate(
                 entry, "Spirit Healer", 0, 35, 100, 60,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_SPIRITHEALER, "", "", 0));
         Creature healer = world.objectMgr.spawnCreature(entry, 0, p.x, p.y, p.z, p.o, world.scripts);

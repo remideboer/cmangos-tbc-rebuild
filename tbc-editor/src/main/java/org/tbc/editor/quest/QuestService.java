@@ -4,6 +4,7 @@ import org.tbc.common.DbPool;
 import org.tbc.editor.EditorException;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.MapSurfaceService;
 import org.tbc.world.map.WorldMapArea;
@@ -186,7 +187,7 @@ public final class QuestService {
             return List.of();
         }
         List<CreatureHit> out = new ArrayList<>();
-        for (ObjectMgr.CreatureTemplate t : mgr.creatures.values()) {
+        for (CreatureTemplate t : mgr.creatures.values()) {
             boolean match = String.valueOf(t.entry()).equals(q)
                     || (t.name() != null && t.name().toLowerCase(Locale.ROOT).contains(q));
             if (!match) {
@@ -235,7 +236,7 @@ public final class QuestService {
             if (!spawnInArea(s, area)) {
                 continue;
             }
-            ObjectMgr.CreatureTemplate t = mgr.creatures.get(s.entry());
+            CreatureTemplate t = mgr.creatures.get(s.entry());
             String name = t == null || t.name() == null || t.name().isBlank() ? "NPC " + s.entry() : t.name();
             int level = t == null ? 0 : t.level();
             int faction = t == null ? 0 : t.faction();
@@ -257,7 +258,7 @@ public final class QuestService {
             return List.of();
         }
         List<CreatureHit> out = new ArrayList<>();
-        for (ObjectMgr.CreatureTemplate t : mgr.creatures.values()) {
+        for (CreatureTemplate t : mgr.creatures.values()) {
             if (!text.isEmpty()) {
                 boolean match = String.valueOf(t.entry()).equals(text)
                         || (t.name() != null && t.name().toLowerCase(Locale.ROOT).contains(text));
@@ -305,7 +306,7 @@ public final class QuestService {
         if (mgr == null) {
             return null;
         }
-        ObjectMgr.CreatureTemplate t = mgr.creatures.get(entry);
+        CreatureTemplate t = mgr.creatures.get(entry);
         if (t == null || t.name() == null || t.name().isBlank()) {
             return null;
         }
@@ -428,7 +429,7 @@ public final class QuestService {
             mgr.moveSpawn(pose.guid(), pose.x(), pose.y(), pose.z(), pose.o());
         }
         for (NpcEditSession.Look look : session.changedLooks()) {
-            ObjectMgr.CreatureTemplate template = mgr.creatures.get(look.entry());
+            CreatureTemplate template = mgr.creatures.get(look.entry());
             if (template != null) {
                 mgr.creatures.put(look.entry(), template.withEdited(
                         look.name(), look.displayId(), look.creatureType(), look.faction()));
@@ -441,7 +442,7 @@ public final class QuestService {
         }
     }
 
-    private CreatureHit hit(ObjectMgr.CreatureTemplate t, float x, float y) {
+    private CreatureHit hit(CreatureTemplate t, float x, float y) {
         return new CreatureHit(t.entry(), t.name(), t.faction(), t.npcFlags(), x, y, t.level(), t.type(),
                 factionNames.name(t.faction()));
     }

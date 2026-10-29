@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.NpcText;
@@ -41,7 +42,7 @@ public final class QueryHandler {
     public static void creature(WorldSession session, World world, WowBuffer in) {
         int entry = readU32(in);
         long guid = readU64(in);
-        ObjectMgr.CreatureTemplate t = world.objectMgr.creature(entry);
+        CreatureTemplate t = world.objectMgr.creature(entry);
         // HandleCreatureQueryOpcode answers from creature_template. Only player-controlled
         // companion bodies (synthetic entry, no template) use the Companion SubName reply —
         // never a normal map NPC that happens to share a missing-template guid.

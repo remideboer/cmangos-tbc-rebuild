@@ -3,6 +3,7 @@ package org.tbc.editor.quest;
 import org.junit.jupiter.api.Test;
 import org.tbc.content.dbc.WdbcFile;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -69,7 +70,7 @@ class QuestFocusTest {
     @Test
     void mapWhenNpcMovedShouldListTheChangeAndKeepSaveAfterDeselect() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
         QuestDomain domain = new QuestDomain(new QuestService(mgr, Path.of("target", "npc-edit-test")), s -> {});
         MapSpawnLayer.Pin pin = new MapSpawnLayer.Pin(MapSpawnLayer.Kind.CREATURE, 1, 15271, "Mana Wyrm", "Beast",

@@ -2,6 +2,7 @@ package org.tbc.editor.quest;
 
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.map.WorldMapArea;
 import org.tbc.world.map.WorldMapAreaMapper;
@@ -78,7 +79,7 @@ public final class MapSpawnLayer {
 
     private static String name(Kind kind, ObjectMgr mgr, int entry) {
         if (kind == Kind.CREATURE) {
-            ObjectMgr.CreatureTemplate t = mgr.creatures.get(entry);
+            CreatureTemplate t = mgr.creatures.get(entry);
             if (t != null && t.name() != null && !t.name().isBlank()) {
                 return t.name();
             }
@@ -93,7 +94,7 @@ public final class MapSpawnLayer {
 
     private static String typeName(Kind kind, ObjectMgr mgr, int entry) {
         if (kind == Kind.CREATURE) {
-            ObjectMgr.CreatureTemplate t = mgr.creatures.get(entry);
+            CreatureTemplate t = mgr.creatures.get(entry);
             return QuestService.creatureTypeName(t == null ? -1 : t.type());
         }
         GameObjectTemplate t = mgr.gameObjects.get(entry);

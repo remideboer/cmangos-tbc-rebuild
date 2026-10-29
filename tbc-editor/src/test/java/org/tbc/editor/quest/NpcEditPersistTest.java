@@ -6,6 +6,7 @@ import org.tbc.common.DbPool;
 import org.tbc.editor.EditorException;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.map.MapSurfaceService;
 
 import java.nio.file.Path;
@@ -173,7 +174,7 @@ class NpcEditPersistTest {
 
     private static ObjectMgr mgrWithWyrm() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
         mgr.spawns.add(new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 0f));
         return mgr;

@@ -11,7 +11,7 @@ class CreatureEquipmentSpawnTest {
     @Test
     void spawnWhenEquipmentTemplatePointsAtItemShouldSetVirtualDisplay() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 1, 14, 40, 1, 0, "", "", 0));
         ItemTemplate sword = new ItemTemplate();
         sword.entry = 25;

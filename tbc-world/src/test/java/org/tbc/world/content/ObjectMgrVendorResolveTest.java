@@ -18,7 +18,7 @@ class ObjectMgrVendorResolveTest {
     @Test
     void itemsForVendorWhenWeaponVendorUsesTemplateShouldListCommonWeapons() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(18926, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(18926, new CreatureTemplate(
                 18926, "Sleyin", 0, 1604, 100, 30,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_VENDOR | Content.UNIT_NPC_FLAG_REPAIR,
                 "", "", 0));

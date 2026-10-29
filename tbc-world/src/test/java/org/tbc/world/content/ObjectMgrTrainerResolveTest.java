@@ -55,7 +55,7 @@ class ObjectMgrTrainerResolveTest {
     @Test
     void isTrainerOfWhenClasslessAndPaladinShapedTrainerShouldOfferTrain() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(16275, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(16275, new CreatureTemplate(
                 16275, "Noellene", 0, 1604, 100, 60,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_TRAINER, "", "", 0));
         mgr.trainerTypeByEntry.put(16275, TrainerHandler.TRAINER_TYPE_CLASS);
@@ -77,7 +77,7 @@ class ObjectMgrTrainerResolveTest {
 
     private static ObjectMgr mageTrainerWithClassmaskGossip() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(15297, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(15297, new CreatureTemplate(
                 15297, "Julia Sunstrider", 0, 1604, 100, 60,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_TRAINER, "", "", 0));
         mgr.trainerTypeByEntry.put(15297, TrainerHandler.TRAINER_TYPE_CLASS);
@@ -102,7 +102,7 @@ class ObjectMgrTrainerResolveTest {
     @Test
     void isTrainerOfWhenClassTrainerUsesTemplateSpellsShouldOfferTrainToMatchingClass() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(16275, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(16275, new CreatureTemplate(
                 16275, "Noellene", 0, 1604, 100, 60,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_TRAINER, "", "", 0));
         mgr.trainerTypeByEntry.put(16275, TrainerHandler.TRAINER_TYPE_CLASS);
@@ -128,7 +128,7 @@ class ObjectMgrTrainerResolveTest {
     @Test
     void isTrainerOfWhenEntryHasNoSpellsAndNoTemplateShouldRefuse() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.creatures.put(99999, new ObjectMgr.CreatureTemplate(
+        mgr.creatures.put(99999, new CreatureTemplate(
                 99999, "Empty", 0, 12, 100, 5,
                 Content.UNIT_NPC_FLAG_TRAINER, "", "", 0));
         mgr.trainerClass.put(99999, 1);

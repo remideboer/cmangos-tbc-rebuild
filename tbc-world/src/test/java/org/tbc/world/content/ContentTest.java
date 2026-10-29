@@ -1090,7 +1090,7 @@ class ContentTest {
         ops.clear();
         content.gossipSelect(p, map, select(kobold.guid, 0, 0), this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_TRAINER_LIST));
-        mgr.creatures.put(9002, new ObjectMgr.CreatureTemplate(9002, "Petitioner", 0, 12, 100, 1,
+        mgr.creatures.put(9002, new CreatureTemplate(9002, "Petitioner", 0, 12, 100, 1,
                 262144, "", "", 0));
         Creature petitioner = spawn(9002, 0, 0);
         content.gossipHello(p, map, u64(petitioner.guid), this::capture);
@@ -1420,13 +1420,13 @@ class ContentTest {
     }
 
     private Creature spiritHealer() {
-        mgr.creatures.put(6491, new ObjectMgr.CreatureTemplate(6491, "Spirit Healer", 0, 35, 100, 60,
+        mgr.creatures.put(6491, new CreatureTemplate(6491, "Spirit Healer", 0, 35, 100, 60,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_SPIRITHEALER, "", "", 0));
         return spawn(6491, 0, 0);
     }
 
     private Creature vendor(int entry) {
-        mgr.creatures.put(entry, new ObjectMgr.CreatureTemplate(entry, "Vendor", 0, 12, 100, 1,
+        mgr.creatures.put(entry, new CreatureTemplate(entry, "Vendor", 0, 12, 100, 1,
                 Content.UNIT_NPC_FLAG_VENDOR, "", "", 0));
         return spawn(entry, 0, 0);
     }
