@@ -36,8 +36,54 @@ public final class InteractionHandler {
         player.unlearnSkill(in.getU32());
     }
 
+    /** spell.md CMSG_GET_MIRRORIMAGE_DATA — SMSG_MIRRORIMAGE_DATA (CMaNGOS HandleGetMirrorimageData). */
     public static void mirrorImage(WorldSession s, World world, WowBuffer in) {
-        s.handleGetMirrorImageData(world, in);
+        Player player = s.player();
+        if (player == null || in.remaining() < 8) {
+            return;
+        }
+        long guid = in.getU64();
+        Creature clone = world.map(player.mapId, player.instanceId).creatures.get(guid);
+        if (clone == null) {
+            return;
+        }
+        if (clone.auras.stream().noneMatch(a -> a.spellId() == WorldSession.SPELL_MIRROR_IMAGE)) {
+            return;
+        }
+        Player caster = org.tbc.world.companion.CompanionAppearance.resolveAppearanceSource(player, clone, world);
+        if (caster == null) {
+            caster = world.playerByGuid(clone.mirrorImageCasterGuid);
+        }
+        WowBuffer out = new WowBuffer(68);
+        out.putU64(guid);
+        out.putU32(clone.getInt(UpdateFields.UNIT_FIELD_DISPLAYID));
+        int bytes0 = clone.getInt(UpdateFields.UNIT_FIELD_BYTES_0);
+        out.putU8(bytes0 & 0xFF);
+        out.putU8((bytes0 >> 16) & 0xFF);
+        if (caster != null) {
+            out.putU8(caster.skin & 0xFF);
+            out.putU8(caster.face & 0xFF);
+            out.putU8(caster.hairStyle & 0xFF);
+            out.putU8(caster.hairColor & 0xFF);
+            out.putU8(caster.facialHair & 0xFF);
+            out.putU32(caster.guildId);
+            int[] displays = org.tbc.world.companion.CompanionAppearance.mirrorEquipmentDisplays(
+                    caster, world.objectMgr);
+            for (int display : displays) {
+                out.putU32(display);
+            }
+        } else {
+            out.putU8(0);
+            out.putU8(0);
+            out.putU8(0);
+            out.putU8(0);
+            out.putU8(0);
+            out.putU32(0);
+            for (int i = 0; i < 11; i++) {
+                out.putU32(0);
+            }
+        }
+        s.send(Opcodes.SMSG_MIRRORIMAGE_DATA, out.array());
     }
 
     /** spell.md CMSG_FAR_SIGHT — Camera SetView/ResetView, do not rewrite PLAYER_FARSIGHT. */
