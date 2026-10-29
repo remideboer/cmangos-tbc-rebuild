@@ -1065,11 +1065,7 @@ public final class World implements Runnable {
 
     /** AreaAura::Update — party copies of Devotion Aura 465 (CMaNGOS AREA_AURA_PARTY). */
     private void updatePartyAreaAuras() {
-        for (GameMap m : maps.values()) {
-            for (Player p : m.players()) {
-                spells.updatePartyAreaAuras(p, m);
-            }
-        }
+        PartyAreaAuraService.update(maps.values(), spells);
     }
 
     /**
