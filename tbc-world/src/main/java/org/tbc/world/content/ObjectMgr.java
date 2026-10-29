@@ -18,7 +18,6 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Guild;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
 
@@ -601,74 +600,12 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     void loadStartOutfit(Path dataDir) {
-        if (dataDir == null) {
-            return;
-        }
-        Path file = dataDir.resolve("dbc").resolve("CharStartOutfit.dbc");
-        if (!Files.isRegularFile(file)) {
-            log.debug("CharStartOutfit.dbc not at {}", file);
-            return;
-        }
-        try {
-            DbcFile dbc = DbcFile.load(file);
-            int n = 0;
-            for (int[] row : dbc.records) {
-                if (row.length < 14) {
-                    continue;
-                }
-                int rcg = row[1] & 0x00FFFFFF;
-                List<Integer> ids = new ArrayList<>();
-                for (int i = 2; i <= 13; i++) {
-                    if (row[i] > 0) {
-                        ids.add(row[i]);
-                    }
-                }
-                if (!ids.isEmpty()) {
-                    startOutfit.put(rcg, ids);
-                    n++;
-                }
-            }
-            log.info("CharStartOutfit {} race-class-gender rows from {}", n, file);
-        } catch (Exception e) {
-            log.warn("CharStartOutfit load failed: {}", e.getMessage());
-        }
+        PlayerCreateDbcLoader.loadStartOutfit(dataDir, startOutfit);
     }
 
     /** Talent.dbc / TalentTab.dbc. In-memory seed is Improved Heroic Strike 124 when DataDir is absent. */
     void loadTalents(Path dataDir) {
-        if (dataDir == null) {
-            return;
-        }
-        Path talentFile = dataDir.resolve("dbc").resolve("Talent.dbc");
-        if (Files.isRegularFile(talentFile)) {
-            try {
-                DbcFile dbc = DbcFile.load(talentFile);
-                for (int[] row : dbc.records) {
-                    if (row.length < 21 || row[0] == 0) {
-                        continue;
-                    }
-                    talents.put(row[0], new Talent(row[0], row[1], row[2], row[3],
-                            row[4], row[5], row[6], row[7], row[8],
-                            row[13], row[16], row[20]));
-                }
-            } catch (Exception e) {
-                log.warn("Talent.dbc load failed: {}", e.getMessage());
-            }
-        }
-        Path tabFile = dataDir.resolve("dbc").resolve("TalentTab.dbc");
-        if (Files.isRegularFile(tabFile)) {
-            try {
-                DbcFile dbc = DbcFile.load(tabFile);
-                for (int[] row : dbc.records) {
-                    if (row.length < 21 || row[0] == 0) {
-                        continue;
-                    }
-                    talentTabs.put(row[0], new TalentTab(row[0], row[20]));
-                }
-            } catch (Exception e) {
-                log.warn("TalentTab.dbc load failed: {}", e.getMessage());
-            }
-        }
+        PlayerCreateDbcLoader.loadTalents(dataDir, talents, talentTabs);
     }
 
     public void fillItemVisuals(Player p) {
