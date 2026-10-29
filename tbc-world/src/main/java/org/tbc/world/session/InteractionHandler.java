@@ -63,11 +63,50 @@ public final class InteractionHandler {
     }
 
     public static void duelAccepted(WorldSession s, World world, WowBuffer in) {
-        s.handleDuel(world);
+        Player player = s.player();
+        if (player == null) {
+            return;
+        }
+        WowBuffer cd = new WowBuffer(8);
+        cd.putU32(3000);
+        s.send(Opcodes.SMSG_DUEL_COUNTDOWN, cd.array());
+        long started = world.nowMs();
+        player.duelCountdownStartMs = started;
+        if (player.duelOpponent != null) {
+            player.duelOpponent.duelCountdownStartMs = started;
+            if (player.duelOpponent.session != null) {
+                player.duelOpponent.session.send(Opcodes.SMSG_DUEL_COUNTDOWN, cd.array());
+            }
+        }
     }
 
+    /**
+     * HandleDuelCancelledOpcode when startTime is 0: DuelComplete(DUEL_INTERRUPTED).
+     * SMSG_DUEL_COMPLETE uint8 0 to both; no SMSG_DUEL_WINNER. Guid is read and unused.
+     */
     public static void duelCancelled(WorldSession s, World world, WowBuffer in) {
-        s.cancelDuel(world, in);
+        Player player = s.player();
+        if (player == null) {
+            return;
+        }
+        if (in.remaining() >= 8) {
+            in.getU64();
+        }
+        Player opponent = player.duelOpponent;
+        if (opponent == null) {
+            return;
+        }
+        player.promoteDuel(world.nowMs());
+        if (player.duelStartedAtMs != 0) {
+            world.forfeitDuel(player);
+            return;
+        }
+        byte[] complete = new byte[] {0};
+        s.send(Opcodes.SMSG_DUEL_COMPLETE, complete);
+        if (opponent.session != null) {
+            opponent.session.send(Opcodes.SMSG_DUEL_COMPLETE, complete);
+        }
+        player.completeDuel();
     }
 
     /** MiscHandler HandleTogglePvP — PLAYER_FLAGS_PVP_DESIRED + UpdatePvP(true). */
