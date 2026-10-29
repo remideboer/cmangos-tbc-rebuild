@@ -581,17 +581,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final AtomicInteger nextGuildId = new AtomicInteger(1);
     public final AtomicInteger nextCreatureLow = new AtomicInteger(1_000_000);
 
-    /** petition / petition_sign. PetitionsHandler.cpp. */
-    public static final class Petition {
-        public int guidLow;
-        public long ownerGuid;
-        public int ownerAccount;
-        public String name = "";
-        public int type;
-        public final List<Long> signers = new ArrayList<>();
-        public final List<Integer> signerAccounts = new ArrayList<>();
-    }
-
     public final PetitionRegistry petitions = new PetitionRegistry();
 
     /** creature / gameobject row; respawn min/max = spawntimesecsmin/max (seeded rows keep the 300 s default). */

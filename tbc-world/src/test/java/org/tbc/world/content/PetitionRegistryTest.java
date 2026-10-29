@@ -11,7 +11,7 @@ class PetitionRegistryTest {
     @Test
     void putGetRemoveWhenPetitionShouldRoundTripAndValuesRemoveIf() {
         PetitionRegistry r = new PetitionRegistry();
-        ObjectMgr.Petition pet = new ObjectMgr.Petition();
+        Petition pet = new Petition();
         pet.guidLow = 3;
         pet.ownerGuid = 99L;
         r.put(3, pet);

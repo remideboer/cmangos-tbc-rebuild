@@ -8,21 +8,21 @@ import java.util.Map;
  * Runtime charter/petition registry (AuctionRegistry / GuildRegistry pattern).
  */
 public final class PetitionRegistry {
-    private final Map<Integer, ObjectMgr.Petition> byLow = new HashMap<>();
+    private final Map<Integer, Petition> byLow = new HashMap<>();
 
-    public ObjectMgr.Petition get(int guidLow) {
+    public Petition get(int guidLow) {
         return byLow.get(guidLow);
     }
 
-    public void put(int guidLow, ObjectMgr.Petition petition) {
+    public void put(int guidLow, Petition petition) {
         byLow.put(guidLow, petition);
     }
 
-    public ObjectMgr.Petition remove(int guidLow) {
+    public Petition remove(int guidLow) {
         return byLow.remove(guidLow);
     }
 
-    public Collection<ObjectMgr.Petition> values() {
+    public Collection<Petition> values() {
         return byLow.values();
     }
 

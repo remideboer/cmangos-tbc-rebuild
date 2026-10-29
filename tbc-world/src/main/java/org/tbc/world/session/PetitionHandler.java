@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Petition;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -110,7 +111,7 @@ public final class PetitionHandler {
         p.dirty = true;
         int low = Guid.low(charter.guid);
         world.objectMgr.petitions.values().removeIf(pet -> pet.ownerGuid == p.guid && pet.type == TYPE_GUILD);
-        ObjectMgr.Petition pet = new ObjectMgr.Petition();
+        Petition pet = new Petition();
         pet.guidLow = low;
         pet.ownerGuid = p.guid;
         pet.ownerAccount = p.accountId;
@@ -129,7 +130,7 @@ public final class PetitionHandler {
             in.getU8();
         }
         Player p = s.player();
-        ObjectMgr.Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
+        Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
         if (pet == null) {
             return;
         }
@@ -170,7 +171,7 @@ public final class PetitionHandler {
             return false;
         }
         long petitionGuid = in.getU64();
-        ObjectMgr.Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
+        Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
         if (pet == null) {
             return false;
         }
@@ -285,7 +286,7 @@ public final class PetitionHandler {
             return;
         }
         long petitionGuid = in.getU64();
-        ObjectMgr.Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
+        Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
         if (pet == null) {
             return;
         }
@@ -309,7 +310,7 @@ public final class PetitionHandler {
             return;
         }
         long petitionGuid = in.getU64();
-        ObjectMgr.Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
+        Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
         if (pet == null) {
             return;
         }
@@ -338,7 +339,7 @@ public final class PetitionHandler {
         if (item == null) {
             return;
         }
-        ObjectMgr.Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
+        Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
         if (pet == null) {
             return;
         }
@@ -359,7 +360,7 @@ public final class PetitionHandler {
         }
         in.getU32();
         long petitionGuid = in.getU64();
-        ObjectMgr.Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
+        Petition pet = world.objectMgr.petitions.get(Guid.low(petitionGuid));
         if (pet == null) {
             return;
         }
@@ -390,7 +391,7 @@ public final class PetitionHandler {
         s.send(Opcodes.SMSG_PETITION_QUERY_RESPONSE, data.array());
     }
 
-    static void sendSignResults(WorldSession s, World world, ObjectMgr.Petition pet, Player signer, int result) {
+    static void sendSignResults(WorldSession s, World world, Petition pet, Player signer, int result) {
         WowBuffer data = new WowBuffer(24);
         data.putU64(Guid.player(pet.guidLow));
         data.putU64(signer.guid);
