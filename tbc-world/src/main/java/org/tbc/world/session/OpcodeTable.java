@@ -64,6 +64,7 @@ public final class OpcodeTable {
         MountHandler.register(t);
         QuestShareHandler.register(t);
         QuestHandler.register(t);
+        CombatHandler.register(t);
         return t;
     }
 }

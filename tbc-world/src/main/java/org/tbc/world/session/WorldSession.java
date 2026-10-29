@@ -379,17 +379,12 @@ public final class WorldSession {
             case Opcodes.CMSG_NEXT_CINEMATIC_CAMERA, Opcodes.CMSG_COMPLETE_CINEMATIC -> {
             }
             case Opcodes.CMSG_SET_SELECTION -> player.selection = in.remaining() >= 8 ? in.getU64() : 0;
-            case Opcodes.CMSG_ATTACKSWING -> handleAttack(world, in);
-            case Opcodes.CMSG_ATTACKSTOP -> handleAttackStop(world);
-            case Opcodes.CMSG_SETSHEATHED -> handleSheath(world, in);
-            case Opcodes.CMSG_STANDSTATECHANGE -> handleStandStateChange(in);
             case Opcodes.CMSG_UNLEARN_SKILL -> handleUnlearnSkill(in);
             case Opcodes.CMSG_GET_MIRRORIMAGE_DATA -> handleGetMirrorImageData(world, in);
             case Opcodes.CMSG_FAR_SIGHT -> handleFarSight(world, in);
             case Opcodes.CMSG_SUMMON_RESPONSE -> handleSummonResponse(world, in);
             case Opcodes.CMSG_LOOT -> handleLoot(world, in);
             case Opcodes.CMSG_LOOT_RELEASE -> handleLootRelease(world, in);
-            case Opcodes.CMSG_CAST_SPELL -> handleCast(world, in);
             case Opcodes.CMSG_LIST_INVENTORY -> handleListInventory(world, in);
             case Opcodes.MSG_AUCTION_HELLO -> handleAuctionHello(world, in);
             case Opcodes.CMSG_BUY_ITEM -> handleBuy(world, in);
@@ -875,7 +870,7 @@ public final class WorldSession {
         logoutAt = world.nowMs() + DISCONNECT_DELAY_MS;
     }
 
-    private void handleAttack(World world, WowBuffer in) {
+    void handleAttack(World world, WowBuffer in) {
         if (in.remaining() < 8) {
             return;
         }
@@ -1131,42 +1126,7 @@ public final class WorldSession {
         send(Opcodes.SMSG_REALM_SPLIT, out.array());
     }
 
-    private void handleSheath(World world, WowBuffer in) {
-        if (in.remaining() < 4) {
-            return;
-        }
-        int sheath = in.getU32();
-        if (sheath >= MAX_SHEATH_STATE) {
-            return;
-        }
-        int bytes2 = player.getInt(UpdateFields.UNIT_FIELD_BYTES_2);
-        player.setInt(UpdateFields.UNIT_FIELD_BYTES_2, (bytes2 & ~0xFF) | (sheath & 0xFF));
-        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, UpdateFields.UNIT_FIELD_BYTES_2));
-        send(upd.opcode(), upd.payload());
-        // Unit::SetSheath — visualize sheath change for other players.
-        for (Player o : world.map(player.mapId, player.instanceId).nearbyPlayers(player, GameMap.VISIBILITY)) {
-            if (o != player && o.session != null) {
-                o.session.send(upd.opcode(), upd.payload());
-            }
-        }
-    }
-
     /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
-    /** spell.md CMSG_STANDSTATECHANGE — stand/sit/sleep/kneel only (CMaNGOS HandleStandStateChangeOpcode). */
-    private void handleStandStateChange(WowBuffer in) {
-        if (in.remaining() < 4) {
-            return;
-        }
-        int anim = in.getU32();
-        switch (anim) {
-            case org.tbc.world.entity.Unit.UNIT_STAND_STATE_STAND,
-                    org.tbc.world.entity.Unit.UNIT_STAND_STATE_SIT,
-                    org.tbc.world.entity.Unit.UNIT_STAND_STATE_SLEEP,
-                    org.tbc.world.entity.Unit.UNIT_STAND_STATE_KNEEL -> player.applyStandState(anim);
-            default -> {
-            }
-        }
-    }
 
     /** spell.md CMSG_UNLEARN_SKILL — SetSkillStep(id, 0) when SKILL_FLAG_CAN_UNLEARN. */
     private void handleUnlearnSkill(WowBuffer in) {
@@ -1263,7 +1223,7 @@ public final class WorldSession {
         world.teleport(player, player.summonMapId, player.summonX, player.summonY, player.summonZ, player.o);
     }
 
-    private void handleAttackStop(World world) {
+    void handleAttackStop(World world) {
         long victim = player.victim;
         boolean dead = !player.alive();
         world.combat.attackStop(player);
@@ -1288,7 +1248,7 @@ public final class WorldSession {
         LootHandler.lootRelease(this, world, in);
     }
 
-    private void handleCast(World world, WowBuffer in) {
+    void handleCast(World world, WowBuffer in) {
         if (in.remaining() < 4) {
             return;
         }

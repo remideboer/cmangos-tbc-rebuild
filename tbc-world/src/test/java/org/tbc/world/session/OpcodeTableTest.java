@@ -131,7 +131,10 @@ class OpcodeTableTest {
             Opcodes.CMSG_QUESTGIVER_QUERY_QUEST, Opcodes.CMSG_QUESTGIVER_STATUS_QUERY,
             Opcodes.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST,
             Opcodes.CMSG_QUESTGIVER_REQUEST_REWARD, Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST,
-            Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, Opcodes.CMSG_QUESTLOG_REMOVE_QUEST);
+            Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, Opcodes.CMSG_QUESTLOG_REMOVE_QUEST,
+            // CombatHandler — attack / sheath / stand / cast
+            Opcodes.CMSG_ATTACKSWING, Opcodes.CMSG_ATTACKSTOP, Opcodes.CMSG_SETSHEATHED,
+            Opcodes.CMSG_STANDSTATECHANGE, Opcodes.CMSG_CAST_SPELL);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {
