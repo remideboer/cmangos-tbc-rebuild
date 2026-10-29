@@ -4,6 +4,7 @@ Package boundaries and dependency direction for the Java 8606 rebuild. Enforced 
 `tbc-world/src/test/java/org/tbc/world/ArchitectureRulesTest.java` (hard rules + ratchets) and the
 JaCoCo branch gate in `tbc-world/pom.xml`. Refactoring history: `maintainability-refactoring-plan.md`.
 Active remaining cycles: `docs/features/refactor/refactoring-plan.md`.
+Architecture decisions: [`docs/adr/`](adr/). Engineering (process/test) decisions: [`docs/edr/`](edr/).
 
 ## Modules (Maven reactor)
 
