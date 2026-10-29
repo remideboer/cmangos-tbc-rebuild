@@ -458,7 +458,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final List<Spawn> goSpawns = new ArrayList<>();
     public final Map<Integer, List<Spawn>> eventCreatures = new HashMap<>();
     public final Map<Integer, List<Spawn>> eventGameObjects = new HashMap<>();
-    public record AreaTrigger(int id, int map, float x, float y, float z, float o) {}
     public final Map<Integer, AreaTrigger> areaTriggers = new HashMap<>();
     /** areatrigger_tavern ids — CMSG_AREATRIGGER enter sets REST_TYPE_IN_TAVERN. */
     public final Set<Integer> tavernAreaTriggers = new HashSet<>();
