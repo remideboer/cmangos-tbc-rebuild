@@ -36,7 +36,7 @@ class ObjectMgrTrainerResolveTest {
         classless.rewardedQuests.add(org.tbc.world.classless.HeroClassUnlock.QUEST_A_CONTROLLED_SPARK);
         Creature npc = mageNpc();
 
-        List<ObjectMgr.GossipMenuItem> opts = mgr.gossipOptionsFor(classless, npc, MENU_JULIA_MAGE);
+        List<GossipMenuItem> opts = mgr.gossipOptionsFor(classless, npc, MENU_JULIA_MAGE);
         assertTrue(opts.stream().anyMatch(o -> o.optionId() == GOSSIP_OPTION_TRAINER),
                 "TP-SL35-009: classless must see Train despite classmask gossip condition");
     }
@@ -48,7 +48,7 @@ class ObjectMgrTrainerResolveTest {
         warrior.clazz = 1;
         Creature npc = mageNpc();
 
-        List<ObjectMgr.GossipMenuItem> opts = mgr.gossipOptionsFor(warrior, npc, MENU_JULIA_MAGE);
+        List<GossipMenuItem> opts = mgr.gossipOptionsFor(warrior, npc, MENU_JULIA_MAGE);
         assertFalse(opts.stream().anyMatch(o -> o.optionId() == GOSSIP_OPTION_TRAINER));
     }
 
@@ -85,7 +85,7 @@ class ObjectMgrTrainerResolveTest {
         mgr.trainerSpells.put(15297, new ArrayList<>(List.of(
                 new TrainerSpell(133, 10, 1))));
         mgr.gossipOptions.put(MENU_JULIA_MAGE, new ArrayList<>(List.of(
-                new ObjectMgr.GossipMenuItem(
+                new GossipMenuItem(
                         MENU_JULIA_MAGE, 0, Content.GOSSIP_ICON_TRAINER, "Train",
                         GOSSIP_OPTION_TRAINER, Content.UNIT_NPC_FLAG_TRAINER,
                         0, 0, "", 0, 0, CONDITION_PLAYER_CLASSMASK_MAGE))));

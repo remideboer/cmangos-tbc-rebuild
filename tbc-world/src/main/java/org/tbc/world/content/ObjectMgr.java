@@ -239,19 +239,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
             };
         }
     }
-    public record GossipMenuItem(int menuId, int id, int icon, String text, int optionId, int npcFlag,
-                                 int coded, int boxMoney, String boxText, int actionMenu, int actionPoi,
-                                 int conditionId) {
-        public GossipMenuItem(int menuId, int id, int icon, String text, int optionId, int npcFlag,
-                              int coded, int boxMoney, String boxText, int actionMenu) {
-            this(menuId, id, icon, text, optionId, npcFlag, coded, boxMoney, boxText, actionMenu, 0, 0);
-        }
-
-        public GossipMenuItem(int menuId, int id, int icon, String text, int optionId, int npcFlag,
-                              int coded, int boxMoney, String boxText, int actionMenu, int actionPoi) {
-            this(menuId, id, icon, text, optionId, npcFlag, coded, boxMoney, boxText, actionMenu, actionPoi, 0);
-        }
-    }
     /** Prefer {@link PointOfInterest#lionsPrideInn()}. */
     public static PointOfInterest lionsPrideInnPoi() {
         return PointOfInterest.lionsPrideInn();

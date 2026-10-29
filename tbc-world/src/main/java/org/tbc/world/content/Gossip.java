@@ -138,7 +138,7 @@ final class Gossip {
     }
 
     byte[] encodeGossip(Player p, Creature c, int menuId) {
-        List<ObjectMgr.GossipMenuItem> items = mgr.gossipOptionsFor(p, c, menuId);
+        List<GossipMenuItem> items = mgr.gossipOptionsFor(p, c, menuId);
         int[] optionIds = new int[items.size()];
         int[] actionMenus = new int[items.size()];
         int[] actionPois = new int[items.size()];
@@ -155,7 +155,7 @@ final class Gossip {
         b.putU32(mgr.gossipTextId(menuId));
         b.putU32(items.size());
         int index = 0;
-        for (ObjectMgr.GossipMenuItem it : items) {
+        for (GossipMenuItem it : items) {
             b.putU32(index++);
             b.putU8(it.icon());
             b.putU8(it.coded());

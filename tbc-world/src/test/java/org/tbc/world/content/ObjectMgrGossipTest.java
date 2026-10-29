@@ -23,7 +23,7 @@ class ObjectMgrGossipTest {
         Creature c = mgr.spawnCreature(Content.NPC_CORINA_STEELE, 0, 0, 0, 0, 0, null);
         Player p = new Player();
         p.clazz = 1;
-        List<ObjectMgr.GossipMenuItem> items = mgr.gossipOptionsFor(p, c);
+        List<GossipMenuItem> items = mgr.gossipOptionsFor(p, c);
         assertTrue(items.stream().anyMatch(it -> it.icon() == Content.GOSSIP_ICON_VENDOR && it.optionId() == 3));
         assertEquals(0, mgr.gossipMenuId(Content.NPC_CORINA_STEELE));
         assertEquals(Content.DEFAULT_GOSSIP_MESSAGE, mgr.gossipTextId(0));
@@ -42,9 +42,9 @@ class ObjectMgrGossipTest {
     void gossipOptionsForWhenConditionIdShouldOmitOption() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 mgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 95, 0, "Locked",
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 95, 0, "Locked",
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0, 0, 1));
         mgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
         Creature inn = mgr.spawnCreature(Content.NPC_INNKEEPER_FARLEY, 0, 0, 0, 0, 0, null);

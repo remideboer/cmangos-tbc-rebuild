@@ -826,9 +826,9 @@ class ContentTest {
 
     @Test
     void gossipSelectGossipStayLeavesMenu() {
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 mgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 99, 0, "Stay",
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 99, 0, "Stay",
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0));
         mgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
@@ -859,9 +859,9 @@ class ContentTest {
 
     @Test
     void gossipSelectWhenActionMenuNegativeShouldCloseGossip() {
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 mgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 98, 0, "Goodbye",
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 98, 0, "Goodbye",
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", -1));
         mgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
@@ -895,9 +895,9 @@ class ContentTest {
     void gossipSelectWhenActionPoiShouldSendGossipPoi() {
         PointOfInterest poi = PointOfInterest.lionsPrideInn();
         mgr.pointsOfInterest.put(poi.entry(), poi);
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 mgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 97, 0, poi.iconName(),
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 97, 0, poi.iconName(),
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0, poi.entry()));
         mgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
@@ -938,9 +938,9 @@ class ContentTest {
 
     @Test
     void gossipSelectWhenActionPoiMissingShouldSkipPacket() {
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 mgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 96, 0, "Missing POI",
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 96, 0, "Missing POI",
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0, 99));
         mgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);

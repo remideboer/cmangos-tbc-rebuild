@@ -3,7 +3,6 @@ package org.tbc.world.content;
 import org.tbc.world.content.AreaTrigger;
 import org.tbc.world.content.Auction;
 import org.tbc.world.content.ObjectMgr.CreatureTemplate;
-import org.tbc.world.content.ObjectMgr.GossipMenuItem;
 import org.tbc.world.content.ObjectMgr.QuestTemplate;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.SpellChainNode;

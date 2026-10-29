@@ -5,6 +5,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.GossipMenuItem;
 import org.tbc.world.content.PointOfInterest;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -441,9 +442,9 @@ public class ContentSteps {
 
     @Given("Innkeeper Farley has a gossip option that closes the menu")
     public void farleyCloseGossipOption() {
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 world.objectMgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 98, 0, "Goodbye",
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 98, 0, "Goodbye",
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", -1));
         world.objectMgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
     }
@@ -452,9 +453,9 @@ public class ContentSteps {
     public void farleyLionsPridePoiOption() {
         PointOfInterest poi = PointOfInterest.lionsPrideInn();
         world.objectMgr.pointsOfInterest.put(poi.entry(), poi);
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 world.objectMgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 97, 0, poi.iconName(),
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 97, 0, poi.iconName(),
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0, poi.entry()));
         world.objectMgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
     }
@@ -476,9 +477,9 @@ public class ContentSteps {
 
     @Given("Innkeeper Farley has a gossip option gated by a SQL condition")
     public void farleyConditionedGossipOption() {
-        List<ObjectMgr.GossipMenuItem> rows = new ArrayList<>(
+        List<GossipMenuItem> rows = new ArrayList<>(
                 world.objectMgr.gossipOptions.get(Content.GOSSIP_MENU_FARLEY));
-        rows.add(new ObjectMgr.GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 95, 0, "Locked",
+        rows.add(new GossipMenuItem(Content.GOSSIP_MENU_FARLEY, 95, 0, "Locked",
                 Content.GOSSIP_OPTION_GOSSIP, Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0, 0, 1));
         world.objectMgr.gossipOptions.put(Content.GOSSIP_MENU_FARLEY, rows);
     }
