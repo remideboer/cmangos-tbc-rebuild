@@ -763,66 +763,20 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         applyEquippedMelee(p);
     }
 
+
+    private final ItemStore itemStore = new ItemStore(items);
+
     /**
      * CMaNGOS CanStoreNewItem / StoreNewItem: fill existing stacks up to {@code stackable}, then
      * new backpack slots. Returns each touched stack (merged or created). Missing templates are
      * treated as non-stackable (loot rows may reference entries before a seed exists).
      */
     public List<StoredItem> storeNewItem(Player p, int itemId, int count, LongSupplier nextGuid) {
-        List<StoredItem> out = new ArrayList<>();
-        if (p == null || nextGuid == null || count <= 0) {
-            return out;
-        }
-        ItemTemplate t = items.get(itemId);
-        int left = count;
-        int maxStack = t == null ? 1 : Math.max(1, t.stackable);
-        if (maxStack > 1) {
-            for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END && left > 0; slot++) {
-                Item existing = p.itemAt(0, slot);
-                if (existing == null || existing.entry != itemId || existing.count >= maxStack) {
-                    continue;
-                }
-                int room = maxStack - existing.count;
-                int add = Math.min(room, left);
-                existing.count += add;
-                left -= add;
-                out.add(new StoredItem(existing, add, false));
-            }
-        }
-        while (left > 0) {
-            int bagSlot = firstFreeBackpack(p);
-            if (bagSlot < 0) {
-                break;
-            }
-            int stack = Math.min(left, maxStack);
-            Item it = new Item(nextGuid.getAsLong(), itemId);
-            it.ownerGuid = Guid.low(p.guid);
-            it.bag = 0;
-            it.slot = bagSlot;
-            it.count = stack;
-            if (t != null) {
-                it.displayId = t.displayId;
-                it.quality = t.quality;
-                applyWeaponProto(it, t);
-                it.durability = t.maxDurability;
-            }
-            p.items.put(Guid.low(it.guid), it);
-            p.setGuid(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2,
-                    Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
-            out.add(new StoredItem(it, stack, true));
-            left -= stack;
-        }
-        if (!out.isEmpty()) {
-            p.dirty = true;
-        }
-        return out;
+        return itemStore.storeNewItem(p, itemId, count, nextGuid);
     }
 
     void ensureStackable(int entry, int minStack) {
-        ItemTemplate t = items.get(entry);
-        if (t != null && t.stackable < minStack) {
-            t.stackable = minStack;
-        }
+        itemStore.ensureStackable(entry, minStack);
     }
 
     private void storeCreateItem(Player p, int itemId, int amount, LongSupplier nextGuid) {
@@ -876,14 +830,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return -1;
     }
 
-    private static int firstFreeBackpack(Player p) {
-        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
-            if (p.itemAt(0, slot) == null) {
-                return slot;
-            }
-        }
-        return -1;
-    }
 
     /** InventoryType → equipment/bag slots. Player.cpp ViableEquipSlots; no dual-wield at create. */
     private static int[] equipSlots(int inventoryType) {
