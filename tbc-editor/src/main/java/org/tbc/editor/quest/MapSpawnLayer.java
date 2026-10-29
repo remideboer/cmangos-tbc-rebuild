@@ -2,6 +2,7 @@ package org.tbc.editor.quest;
 
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.map.WorldMapArea;
 import org.tbc.world.map.WorldMapAreaMapper;
 
@@ -82,7 +83,7 @@ public final class MapSpawnLayer {
                 return t.name();
             }
         } else {
-            ObjectMgr.GameObjectTemplate t = mgr.gameObjects.get(entry);
+            GameObjectTemplate t = mgr.gameObjects.get(entry);
             if (t != null && t.name != null && !t.name.isBlank()) {
                 return t.name;
             }
@@ -95,7 +96,7 @@ public final class MapSpawnLayer {
             ObjectMgr.CreatureTemplate t = mgr.creatures.get(entry);
             return QuestService.creatureTypeName(t == null ? -1 : t.type());
         }
-        ObjectMgr.GameObjectTemplate t = mgr.gameObjects.get(entry);
+        GameObjectTemplate t = mgr.gameObjects.get(entry);
         return gameObjectTypeName(t == null ? -1 : t.type);
     }
 

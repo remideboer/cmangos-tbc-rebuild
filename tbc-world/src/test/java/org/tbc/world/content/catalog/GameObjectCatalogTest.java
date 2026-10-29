@@ -2,6 +2,7 @@ package org.tbc.world.content.catalog;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.GameObjectTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -11,7 +12,7 @@ class GameObjectCatalogTest {
     @Test
     void gameObjectWhenLoadedEntryShouldReturnTemplate() {
         ObjectMgr m = new ObjectMgr();
-        m.gameObjects.put(181582, new ObjectMgr.GameObjectTemplate(181582, 9, 7510, "Mailbox", "", "", "",
+        m.gameObjects.put(181582, new GameObjectTemplate(181582, 9, 7510, "Mailbox", "", "", "",
                 null, 1.5f));
         GameObjectCatalog gameObjects = m;
         assertEquals("Mailbox", gameObjects.gameObject(181582).name);

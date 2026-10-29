@@ -3,6 +3,7 @@ package org.tbc.editor.quest;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.map.FloorCandidates;
 import org.tbc.world.map.WorldMapAreas;
 
@@ -23,7 +24,7 @@ class MapSpawnLayerTest {
         mgr.creatures.put(15271, new ObjectMgr.CreatureTemplate(
                 15271, "Mana Wyrm", 1, 14, 40, 1, 0, "", "", 0,
                 "", "", 0, 0, 0, 0, 1, 0, 0, 0, 1f, 1f, 0));
-        mgr.gameObjects.put(1, new ObjectMgr.GameObjectTemplate(
+        mgr.gameObjects.put(1, new GameObjectTemplate(
                 1, 3, 1, "Sunstrider Crate", "", "", "", new int[24], 1f));
         mgr.spawns.add(new Spawn(1, 15271, 530, 10349.6f, -6357.29f, 33f, 1.5f));
         mgr.spawns.add(new Spawn(2, 15271, 530, 9000f, -8000f, 20f, 0f));

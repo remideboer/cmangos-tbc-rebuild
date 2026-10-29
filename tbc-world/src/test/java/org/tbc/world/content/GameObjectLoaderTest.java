@@ -37,7 +37,7 @@ class GameObjectLoaderTest {
             try (Connection c = worldDb.get()) {
                 GameObjectLoader.load(m, c);
             }
-            ObjectMgr.GameObjectTemplate mailbox = m.gameObjects.get(181582);
+            GameObjectTemplate mailbox = m.gameObjects.get(181582);
             assertEquals("Mailbox", mailbox.name);
             assertEquals(1.5f, mailbox.size);
             assertEquals(42, mailbox.data[3]);

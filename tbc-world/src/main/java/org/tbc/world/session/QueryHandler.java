@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.NpcText;
 import org.tbc.world.content.NpcTextSlot;
 import org.tbc.world.content.PageText;
@@ -97,7 +98,7 @@ public final class QueryHandler {
     public static void gameObject(WorldSession session, World world, WowBuffer in) {
         int entry = readU32(in);
         readU64(in);
-        ObjectMgr.GameObjectTemplate t = world.objectMgr.gameObject(entry);
+        GameObjectTemplate t = world.objectMgr.gameObject(entry);
         if (t == null) {
             session.send(Opcodes.SMSG_GAMEOBJECT_QUERY_RESPONSE, fail(entry));
             return;
