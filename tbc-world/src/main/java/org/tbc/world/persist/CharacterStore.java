@@ -1109,13 +1109,7 @@ public final class CharacterStore {
             return;
         }
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "INSERT INTO character_social (guid, friend, flags, note) VALUES (?,?,?,?)");
-            ps.setInt(1, guid);
-            ps.setInt(2, Guid.low(row.guid));
-            ps.setInt(3, row.flags);
-            ps.setString(4, row.note == null ? "" : row.note);
-            ps.executeUpdate();
+            SocialPersist.insert(c, guid, row);
         } catch (Exception e) {
             log.warn("addFriend {}", e.getMessage());
         }
@@ -1141,12 +1135,7 @@ public final class CharacterStore {
             return;
         }
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "UPDATE character_social SET note = ? WHERE guid = ? AND friend = ?");
-            ps.setString(1, found.note);
-            ps.setInt(2, guid);
-            ps.setInt(3, Guid.low(friendGuid));
-            ps.executeUpdate();
+            SocialPersist.updateNote(c, guid, friendGuid, found.note);
         } catch (Exception e) {
             log.warn("setFriendNote {}", e.getMessage());
         }
@@ -1161,11 +1150,7 @@ public final class CharacterStore {
             return;
         }
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "DELETE FROM character_social WHERE guid = ? AND friend = ?");
-            ps.setInt(1, guid);
-            ps.setInt(2, Guid.low(friendGuid));
-            ps.executeUpdate();
+            SocialPersist.delete(c, guid, friendGuid);
         } catch (Exception e) {
             log.warn("removeFriend {}", e.getMessage());
         }
@@ -1208,19 +1193,7 @@ public final class CharacterStore {
     }
 
     private void loadSocialSql(Connection c, Player p) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT friend, flags, note FROM character_social WHERE guid = ?");
-        ps.setInt(1, Guid.low(p.guid));
-        ResultSet rs = ps.executeQuery();
-        List<Player.Friend> rows = new ArrayList<>();
-        while (rs.next()) {
-            Player.Friend f = new Player.Friend();
-            f.guid = Guid.player(rs.getInt("friend"));
-            f.flags = rs.getInt("flags");
-            f.note = rs.getString("note");
-            rows.add(f);
-        }
-        social.put(Guid.low(p.guid), rows);
+        social.put(Guid.low(p.guid), SocialPersist.load(c, Guid.low(p.guid)));
     }
 
     private void loadDeclinedSql(Connection c, Player p) throws Exception {
