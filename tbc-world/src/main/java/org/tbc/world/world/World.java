@@ -495,81 +495,12 @@ public final class World implements Runnable {
 
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */
     public void engage(Creature c, Player p) {
-        if (c == null || p == null || !c.alive() || !p.alive()) {
-            return;
-        }
-        boolean fresh = !c.inCombat;
-        GameMap m = map(p.mapId, p.instanceId);
-        float ox = c.x;
-        float oy = c.y;
-        byte[] stopMove = combat.startAttack(p, c, nowMs());
-        if (c.x != ox || c.y != oy) {
-            m.reindex(c, ox, oy);
-        }
-        if (stopMove != null) {
-            Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stopMove);
-        }
-        if (!fresh) {
-            return;
-        }
-        if (c.eventAi != null) {
-            c.eventAi.onAggro(c, p, (cr, t, spell) -> sendEventAiCast(m, cr, t, spell));
-        }
-        if (c.script != null) {
-            c.script.aggro();
-        }
-        byte[] you = combat.encodeAttackStart(p.guid, c.guid);
-        byte[] them = combat.encodeAttackStart(c.guid, p.guid);
-        var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
-                UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
-        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
-                pl.session.send(Opcodes.SMSG_ATTACKSTART, them);
-                pl.session.send(vis.opcode(), vis.payload());
-            }
-        }
+        EngageService.creatureVsPlayer(this, c, p);
     }
 
     /** Guard / faction NPC DetectOrAttack a hostile creature (CMaNGOS AttackStart). */
     public void engage(Creature attacker, Creature victim) {
-        if (attacker == null || victim == null || attacker == victim || !attacker.alive() || !victim.alive()) {
-            return;
-        }
-        if (attacker.inCombat && attacker.victim == victim.guid) {
-            return;
-        }
-        boolean fresh = !attacker.inCombat;
-        GameMap m = mapContaining(attacker);
-        float ox = attacker.x;
-        float oy = attacker.y;
-        byte[] stopMove = combat.startAttack(attacker, victim, nowMs());
-        if (attacker.x != ox || attacker.y != oy) {
-            m.reindex(attacker, ox, oy);
-        }
-        if (stopMove != null) {
-            Broadcaster.nearby(m, attacker, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stopMove);
-        }
-        if (!fresh) {
-            return;
-        }
-        if (attacker.eventAi != null) {
-            attacker.eventAi.onAggro(attacker, victim, (cr, t, spell) -> sendEventAiCast(m, cr, t, spell));
-        }
-        byte[] atk = combat.encodeAttackStart(attacker.guid, victim.guid);
-        byte[] def = combat.encodeAttackStart(victim.guid, attacker.guid);
-        var visAtk = UpdateBuilder.maybeCompress(UpdateBuilder.values(attacker,
-                UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
-        var visVic = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim,
-                UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
-        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKSTART, atk, this::playerByGuid);
-        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKSTART, def, this::playerByGuid);
-        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                visAtk.opcode(), visAtk.payload(), this::playerByGuid);
-        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                visVic.opcode(), visVic.payload(), this::playerByGuid);
+        EngageService.creatureVsCreature(this, attacker, victim);
     }
 
     GameMap mapContaining(Creature c) {
