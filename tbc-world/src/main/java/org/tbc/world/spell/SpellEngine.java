@@ -561,77 +561,11 @@ public final class SpellEngine {
                             int effect3, int aura3, int min3, int max3,
                             int procFlag, int triggerSpell, int misc1, int misc2, int misc3,
                             int amp1, int amp2, int amp3, int powerType) {
-        int dur = durationMs;
-        if (dur <= 0) {
-            SpellInfo prev = spells.get(id);
-            if (prev != null && prev.durationMs() > 0) {
-                dur = prev.durationMs();
-            }
-        }
-        int misc = misc1;
-        if (misc == 0) {
-            SpellInfo prev = spells.get(id);
-            if (prev != null && prev.misc() != 0) {
-                misc = prev.misc();
-            }
-        }
-        int amountMin = minDmg;
-        int amountMax = maxDmg;
-        int amp = amp1;
-        // Drink script OnApply: copy PERIODIC_DUMMY amount onto MOD_POWER_REGEN when base is 0.
-        if (aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN && amountMin <= 0
-                && aura2 == AuraEngine.SPELL_AURA_PERIODIC_DUMMY && min2 > 0) {
-            amountMin = min2;
-            amountMax = max2;
-            if (amountMax <= 0) {
-                amountMax = min2;
-            }
-            if (amp <= 0) {
-                amp = amp2;
-            }
-            if (amp <= 0) {
-                amp = DRINK_AMPLITUDE_MS;
-            }
-        }
-        if (amp <= 0 && aura == AuraEngine.SPELL_AURA_MOD_REGEN) {
-            amp = FOOD_AMPLITUDE_MS;
-        }
-        if (amp <= 0 && aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN) {
-            amp = DRINK_AMPLITUDE_MS;
-        }
-        if (amp <= 0) {
-            SpellInfo prev = spells.get(id);
-            if (prev != null && prev.amplitudeMs() > 0) {
-                amp = prev.amplitudeMs();
-            }
-        }
-        spells.put(id, new SpellInfo(id, effect, aura, school, mana, amountMin, amountMax, range, misc)
-                .withCastTime(castMs).withGcd(gcdMs).withRecovery(recoveryMs).withDuration(dur)
-                .withAmplitude(amp).withPowerType(powerTypeForTemplate(id, powerType)));
-        List<SpellInfo> extra = new ArrayList<>();
-        if (effect2 != 0) {
-            extra.add(new SpellInfo(id, effect2, aura2, school, 0, min2, max2, range, misc2)
-                    .withAmplitude(amp2));
-        }
-        if (effect3 != 0) {
-            extra.add(new SpellInfo(id, effect3, aura3, school, 0, min3, max3, range, misc3)
-                    .withAmplitude(amp3));
-        }
-        if (extra.isEmpty()) {
-            extraEffects.remove(id);
-        } else {
-            extraEffects.put(id, extra);
-        }
-        if (procFlag != 0) {
-            procFlags.put(id, procFlag);
-        } else {
-            procFlags.remove(id);
-        }
-        if (triggerSpell != 0) {
-            triggerSpells.put(id, triggerSpell);
-        } else {
-            triggerSpells.remove(id);
-        }
+        SpellTemplatePut.apply(spells, extraEffects, procFlags, triggerSpells, this,
+                id, effect, aura, school, mana, minDmg, maxDmg, range,
+                castMs, gcdMs, recoveryMs, durationMs,
+                effect2, aura2, min2, max2, effect3, aura3, min3, max3,
+                procFlag, triggerSpell, misc1, misc2, misc3, amp1, amp2, amp3, powerType);
     }
 
     /** Prefer SQL powerType when provided (≥0); else keep a prior seed's powerType. */
