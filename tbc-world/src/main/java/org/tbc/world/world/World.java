@@ -422,58 +422,13 @@ public final class World implements Runnable {
             pl.session.send(hp.opcode(), hp.payload());
         }
         if (duelEnded) {
-            completeDuelWon(victim);
+            DuelService.completeWon(this, combat, victim);
         }
     }
 
     /** HandleDuelCancelledOpcode after startTime: Beg 7267 then the canceller forfeits. */
     public void forfeitDuel(Player forfeiter) {
-        if (forfeiter != null && forfeiter.session != null) {
-            GameMap m = map(forfeiter.mapId, forfeiter.instanceId);
-            spells.cast(forfeiter, m, nowMs(), SpellEngine.SPELL_BEG, 0, new WowBuffer(0),
-                    forfeiter.session::send);
-        }
-        completeDuelWon(forfeiter);
-    }
-
-    /** Player::DuelComplete(DUEL_WON) — inspect-duel.md COMPLETE 1, WINNER 0 + names. */
-    private void completeDuelWon(Player loser) {
-        Player winner = loser.duelOpponent;
-        if (winner == null) {
-            return;
-        }
-        byte[] complete = new byte[]{1};
-        Broadcaster.toPlayer(loser, Opcodes.SMSG_DUEL_COMPLETE, complete);
-        Broadcaster.toPlayer(winner, Opcodes.SMSG_DUEL_COMPLETE, complete);
-        WowBuffer names = new WowBuffer(64);
-        names.putU8(0);
-        names.putCString(winner.name);
-        names.putCString(loser.name);
-        byte[] winPkt = names.array();
-        java.util.LinkedHashSet<WorldSession> sinks = new java.util.LinkedHashSet<>();
-        if (loser.session != null) {
-            sinks.add(loser.session);
-        }
-        if (winner.session != null) {
-            sinks.add(winner.session);
-        }
-        GameMap m = map(loser.mapId, loser.instanceId);
-        for (Player pl : m.nearbyPlayers(loser, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                sinks.add(pl.session);
-            }
-        }
-        for (Player pl : m.nearbyPlayers(winner, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                sinks.add(pl.session);
-            }
-        }
-        for (WorldSession s : sinks) {
-            s.send(Opcodes.SMSG_DUEL_WINNER, winPkt);
-        }
-        combat.stopAttack(loser);
-        combat.stopAttack(winner);
-        loser.completeDuel();
+        DuelService.forfeit(this, forfeiter);
     }
 
     private void sendDirtySkillValues(Player p) {
