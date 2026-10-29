@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.ai.EventAi;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -8,8 +9,10 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.DeathHandler;
 import org.tbc.world.spell.SpellEngine;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -131,6 +134,68 @@ public final class MeleeHitService {
         }
         if (!c.alive()) {
             world.onCreatureKilled(p, c);
+        }
+    }
+
+    public static void applyCreatureVsPlayer(World world, Creature c, Player p) {
+        GameMap hitMap = world.map(p.mapId, p.instanceId);
+        boolean wasAlive = p.alive();
+        MeleeTable.Result r = world.combat.swing(c, p, world.nowMs(),
+                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell));
+        // CMaNGOS DealDamage → RemoveAurasWithInterruptFlags(DAMAGE) on the victim.
+        if (r.damage() > 0) {
+            BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
+            world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, send);
+        }
+        // SendAttackStateUpdate + the victim's public UNIT_FIELD_HEALTH go SendMessageToSet (victim included).
+        byte[] log = world.combat.encodeAttack(c, p, r);
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
+        byte[] stop = p.alive() ? null : world.combat.encodeAttackStop(c.guid, p.guid, false);
+        List<Player> set = new ArrayList<>(hitMap.nearbyPlayers(p, GameMap.VISIBILITY));
+        set.add(p);
+        for (Player pl : set) {
+            if (pl.session == null) {
+                continue;
+            }
+            pl.session.send(Opcodes.SMSG_ATTACKERSTATEUPDATE, log);
+            pl.session.send(hp.opcode(), hp.payload());
+            if (stop != null) {
+                pl.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
+            }
+        }
+        sendDirtySkillValues(p);
+        // Unit::Kill → SetDeathState(JUST_DIED) → Player::Update KillPlayer.
+        // Creatures that hated the victim EnterEvadeMode / MoveTargetedHome (not idle on the corpse).
+        if (wasAlive && !p.alive() && p.session != null) {
+            DeathHandler.killPlayer(p.session, world);
+            EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell);
+            world.retargetOrEvadeAfterLostUnit(hitMap, c, p, sink);
+            for (Creature other : hitMap.creatures.values()) {
+                if (other == c || !other.alive()) {
+                    continue;
+                }
+                if (other.victim == p.guid || other.threatManager.threatOf(p) > 0f) {
+                    world.retargetOrEvadeAfterLostUnit(hitMap, other, p, sink);
+                }
+            }
+        }
+    }
+
+    /** Guard / faction NPC melee vs another creature. */
+    public static void applyCreatureVsCreature(World world, Creature c, Creature foe) {
+        GameMap hitMap = world.mapContaining(c);
+        boolean wasAlive = foe.alive();
+        MeleeTable.Result r = world.combat.swing(c, foe, world.nowMs(),
+                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell));
+        byte[] log = world.combat.encodeAttack(c, foe, r);
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(foe, UpdateFields.UNIT_FIELD_HEALTH));
+        // Include companion owners so the player sees pet combat log even out of nearby range.
+        sendAttackerStateUpdate(world, null, c, foe, log, hitMap);
+        if (foe.alive()) {
+            sendCombatHpUpdate(world, null, c, foe, hp.opcode(), hp.payload(), hitMap);
+        }
+        if (wasAlive && !foe.alive()) {
+            world.onCreatureKilledByNpc(c, foe, hitMap);
         }
     }
 

@@ -22,6 +22,18 @@ class MeleeHitServiceTest {
     }
 
     @Test
+    void applyCreatureVsCreatureWhenAliveFoeShouldBroadcastLog() {
+        World world = World.inMemory();
+        org.tbc.world.entity.Creature a = world.objectMgr.spawnCreature(6, 0, 0, 0, 0, 0, null);
+        org.tbc.world.entity.Creature b = world.objectMgr.spawnCreature(6, 0, 1, 0, 0, 0, null);
+        a.setHealth(100);
+        b.setHealth(100);
+        world.map(0, 0).add(a);
+        world.map(0, 0).add(b);
+        assertDoesNotThrow(() -> MeleeHitService.applyCreatureVsCreature(world, a, b));
+    }
+
+    @Test
     void applyPlayerVsCreatureWhenNullMapCreatureStillRunsSwingPath() {
         World world = World.inMemory();
         Player p = new Player();

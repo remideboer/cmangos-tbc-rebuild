@@ -572,7 +572,7 @@ public final class World implements Runnable {
                 visVic.opcode(), visVic.payload(), this::playerByGuid);
     }
 
-    private GameMap mapContaining(Creature c) {
+    GameMap mapContaining(Creature c) {
         if (c == null) {
             return map(0, 0);
         }
@@ -629,67 +629,16 @@ public final class World implements Runnable {
     }
 
     public void creatureMeleeHit(Creature c, Player p) {
-        GameMap hitMap = map(p.mapId, p.instanceId);
-        boolean wasAlive = p.alive();
-        MeleeTable.Result r = combat.swing(c, p, nowMs(), (cr, t, spell) -> sendEventAiCast(hitMap, cr, t, spell));
-        // CMaNGOS DealDamage → RemoveAurasWithInterruptFlags(DAMAGE) on the victim.
-        if (r.damage() > 0) {
-            BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
-            spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, send);
-        }
-        // SendAttackStateUpdate + the victim's public UNIT_FIELD_HEALTH go SendMessageToSet (victim included).
-        byte[] log = combat.encodeAttack(c, p, r);
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
-        byte[] stop = p.alive() ? null : combat.encodeAttackStop(c.guid, p.guid, false);
-        List<Player> set = new ArrayList<>(hitMap.nearbyPlayers(p, GameMap.VISIBILITY));
-        set.add(p);
-        for (Player pl : set) {
-            if (pl.session == null) {
-                continue;
-            }
-            pl.session.send(Opcodes.SMSG_ATTACKERSTATEUPDATE, log);
-            pl.session.send(hp.opcode(), hp.payload());
-            if (stop != null) {
-                pl.session.send(Opcodes.SMSG_ATTACKSTOP, stop);
-            }
-        }
-        MeleeHitService.sendDirtySkillValues(p);
-        // Unit::Kill → SetDeathState(JUST_DIED) → Player::Update KillPlayer.
-        // Creatures that hated the victim EnterEvadeMode / MoveTargetedHome (not idle on the corpse).
-        if (wasAlive && !p.alive() && p.session != null) {
-            DeathHandler.killPlayer(p.session, this);
-            EventAi.SpellCast sink = (cr, t, spell) -> sendEventAiCast(hitMap, cr, t, spell);
-            retargetOrEvadeAfterLostUnit(hitMap, c, p, sink);
-            for (Creature other : hitMap.creatures.values()) {
-                if (other == c || !other.alive()) {
-                    continue;
-                }
-                if (other.victim == p.guid || other.threatManager.threatOf(p) > 0f) {
-                    retargetOrEvadeAfterLostUnit(hitMap, other, p, sink);
-                }
-            }
-        }
+        MeleeHitService.applyCreatureVsPlayer(this, c, p);
     }
 
     /** Guard / faction NPC melee vs another creature. */
     public void creatureMeleeHit(Creature c, Creature foe) {
-        GameMap hitMap = mapContaining(c);
-        boolean wasAlive = foe.alive();
-        MeleeTable.Result r = combat.swing(c, foe, nowMs(),
-                (cr, t, spell) -> sendEventAiCast(hitMap, cr, t, spell));
-        byte[] log = combat.encodeAttack(c, foe, r);
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(foe, UpdateFields.UNIT_FIELD_HEALTH));
-        // Include companion owners so the player sees pet combat log even out of nearby range.
-        MeleeHitService.sendAttackerStateUpdate(this, null, c, foe, log, hitMap);
-        if (foe.alive()) {
-            MeleeHitService.sendCombatHpUpdate(this, null, c, foe, hp.opcode(), hp.payload(), hitMap);
-        }
-        if (wasAlive && !foe.alive()) {
-            onCreatureKilledByNpc(c, foe, hitMap);
-        }
+        MeleeHitService.applyCreatureVsCreature(this, c, foe);
     }
+
     /** Creature::Kill without a player tapper — StopMoving + corpse VALUES, no XP. */
-    private void onCreatureKilledByNpc(Creature killer, Creature victim, GameMap m) {
+    void onCreatureKilledByNpc(Creature killer, Creature victim, GameMap m) {
         companions.onWorldBodyDied(this, victim);
         byte[] stop = victim.motion.stop(victim);
         if (stop != null) {
@@ -741,7 +690,7 @@ public final class World implements Runnable {
      * Drop a dead player's threat and keep fighting a living companion (or other unit) still on
      * the list. Evade only when nothing living remains to hate.
      */
-    private void retargetOrEvadeAfterLostUnit(GameMap m, Creature c, Unit lost, EventAi.SpellCast sink) {
+    void retargetOrEvadeAfterLostUnit(GameMap m, Creature c, Unit lost, EventAi.SpellCast sink) {
         if (c == null || !c.alive()) {
             return;
         }
