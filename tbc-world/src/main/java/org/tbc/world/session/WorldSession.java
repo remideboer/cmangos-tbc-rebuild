@@ -345,15 +345,6 @@ public final class WorldSession {
             case Opcodes.CMSG_LOGOUT_CANCEL -> handleLogoutCancel();
             // logout.md: CMaNGOS HandlePlayerLogoutOpcode is empty — not a LOGOUT_REQUEST substitute
             case Opcodes.CMSG_PLAYER_LOGOUT -> { }
-            case Opcodes.CMSG_UNLEARN_SKILL -> handleUnlearnSkill(in);
-            case Opcodes.CMSG_GET_MIRRORIMAGE_DATA -> handleGetMirrorImageData(world, in);
-            case Opcodes.CMSG_FAR_SIGHT -> handleFarSight(world, in);
-            case Opcodes.CMSG_SUMMON_RESPONSE -> handleSummonResponse(world, in);
-            case Opcodes.CMSG_GAMEOBJ_USE -> handleGoUse(world, in);
-            case Opcodes.CMSG_INSPECT -> handleInspect(in);
-            case Opcodes.CMSG_DUEL_ACCEPTED -> handleDuel(world);
-            case Opcodes.CMSG_DUEL_CANCELLED -> cancelDuel(world, in);
-            case Opcodes.CMSG_TOGGLE_PVP -> togglePvp(in);
             case Opcodes.MSG_PVP_LOG_DATA -> sendPvpLog();
             case Opcodes.MSG_BATTLEGROUND_PLAYER_POSITIONS -> sendBgPlayerPositions();
             case Opcodes.CMSG_BATTLEFIELD_LIST -> sendBattlefieldList(in);
@@ -884,7 +875,7 @@ public final class WorldSession {
     /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
 
     /** spell.md CMSG_UNLEARN_SKILL — SetSkillStep(id, 0) when SKILL_FLAG_CAN_UNLEARN. */
-    private void handleUnlearnSkill(WowBuffer in) {
+    void handleUnlearnSkill(WowBuffer in) {
         if (in.remaining() < 4) {
             return;
         }
@@ -892,7 +883,7 @@ public final class WorldSession {
     }
 
     /** spell.md CMSG_GET_MIRRORIMAGE_DATA — SMSG_MIRRORIMAGE_DATA (CMaNGOS HandleGetMirrorimageData). */
-    private void handleGetMirrorImageData(World world, WowBuffer in) {
+    void handleGetMirrorImageData(World world, WowBuffer in) {
         if (in.remaining() < 8) {
             return;
         }
@@ -941,7 +932,7 @@ public final class WorldSession {
     }
 
     /** spell.md CMSG_FAR_SIGHT — Camera SetView/ResetView, do not rewrite PLAYER_FARSIGHT. */
-    private void handleFarSight(World world, WowBuffer in) {
+    void handleFarSight(World world, WowBuffer in) {
         if (in.remaining() < 1) {
             return;
         }
@@ -963,7 +954,7 @@ public final class WorldSession {
     }
 
     /** movement.md CMSG_SUMMON_RESPONSE — SummonIfPossible then TeleportTo. */
-    private void handleSummonResponse(World world, WowBuffer in) {
+    void handleSummonResponse(World world, WowBuffer in) {
         if (!player.alive() || player.inCombat) {
             return;
         }
@@ -1033,7 +1024,7 @@ public final class WorldSession {
         });
     }
 
-    private void handleGoUse(World world, WowBuffer in) {
+    void handleGoUse(World world, WowBuffer in) {
         if (in.remaining() < 8) {
             return;
         }
@@ -1167,7 +1158,7 @@ public final class WorldSession {
         send(Opcodes.SMSG_UPDATE_WORLD_STATE, ws.array());
     }
 
-    private void handleInspect(WowBuffer in) {
+    void handleInspect(WowBuffer in) {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         WowBuffer out = new WowBuffer(80);
         out.putPackedGuid(guid);
@@ -1179,7 +1170,7 @@ public final class WorldSession {
     }
 
     /** MiscHandler HandleTogglePvP — PLAYER_FLAGS_PVP_DESIRED + UpdatePvP(true). */
-    private void togglePvp(WowBuffer in) {
+    void togglePvp(WowBuffer in) {
         // Sanctuary: AreaTable AREA_FLAG_SANCTUARY — no AreaTable yet; skip when zone marks sanctuary.
         if (player.pvpSanctuary) {
             return;
@@ -1206,7 +1197,7 @@ public final class WorldSession {
         send(upd.opcode(), upd.payload());
     }
 
-    private void handleDuel(World world) {
+    void handleDuel(World world) {
         WowBuffer cd = new WowBuffer(8);
         cd.putU32(3000);
         send(Opcodes.SMSG_DUEL_COUNTDOWN, cd.array());
@@ -1224,7 +1215,7 @@ public final class WorldSession {
      * HandleDuelCancelledOpcode when startTime is 0: DuelComplete(DUEL_INTERRUPTED).
      * SMSG_DUEL_COMPLETE uint8 0 to both; no SMSG_DUEL_WINNER. Guid is read and unused.
      */
-    private void cancelDuel(World world, WowBuffer in) {
+    void cancelDuel(World world, WowBuffer in) {
         if (in.remaining() >= 8) {
             in.getU64();
         }

@@ -150,7 +150,11 @@ class OpcodeTableTest {
             Opcodes.CMSG_SET_SELECTION, Opcodes.CMSG_SET_TITLE,
             // AccountDataHandler / TutorialHandler
             Opcodes.CMSG_UPDATE_ACCOUNT_DATA, Opcodes.CMSG_REQUEST_ACCOUNT_DATA,
-            Opcodes.CMSG_TUTORIAL_FLAG, Opcodes.CMSG_TUTORIAL_CLEAR, Opcodes.CMSG_TUTORIAL_RESET);
+            Opcodes.CMSG_TUTORIAL_FLAG, Opcodes.CMSG_TUTORIAL_CLEAR, Opcodes.CMSG_TUTORIAL_RESET,
+            // InteractionHandler — go use / duel / pvp / summon / far sight / mirror / unlearn
+            Opcodes.CMSG_UNLEARN_SKILL, Opcodes.CMSG_GET_MIRRORIMAGE_DATA, Opcodes.CMSG_FAR_SIGHT,
+            Opcodes.CMSG_SUMMON_RESPONSE, Opcodes.CMSG_GAMEOBJ_USE, Opcodes.CMSG_INSPECT,
+            Opcodes.CMSG_DUEL_ACCEPTED, Opcodes.CMSG_DUEL_CANCELLED, Opcodes.CMSG_TOGGLE_PVP);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {

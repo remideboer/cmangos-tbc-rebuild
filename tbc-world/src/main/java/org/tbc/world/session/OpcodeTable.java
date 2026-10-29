@@ -70,6 +70,7 @@ public final class OpcodeTable {
         MiscHandler.register(t);
         AccountDataHandler.register(t);
         TutorialHandler.register(t);
+        InteractionHandler.register(t);
         return t;
     }
 }
