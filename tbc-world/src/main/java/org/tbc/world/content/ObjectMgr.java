@@ -599,7 +599,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         public final List<Integer> signerAccounts = new ArrayList<>();
     }
 
-    public final Map<Integer, Petition> petitions = new HashMap<>();
+    public final PetitionRegistry petitions = new PetitionRegistry();
 
     /** creature / gameobject row; respawn min/max = spawntimesecsmin/max (seeded rows keep the 300 s default). */
     public record Spawn(int guid, int entry, int map, float x, float y, float z, float o,
