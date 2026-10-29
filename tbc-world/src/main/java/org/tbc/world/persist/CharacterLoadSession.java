@@ -1,0 +1,99 @@
+package org.tbc.world.persist;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.entity.Player;
+
+import java.sql.Connection;
+import java.util.List;
+
+/** SQL character load after the in-memory live/snapshot short-circuit in {@link CharacterStore}. */
+final class CharacterLoadSession {
+    private static final Logger log = LoggerFactory.getLogger(CharacterLoadSession.class);
+
+    private CharacterLoadSession() {}
+
+    static Player fill(CharacterStore store, Connection c, int accountId, int g, ObjectMgr mgr) throws Exception {
+        Player p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
+        if (p == null) {
+            p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, false);
+        }
+        if (p == null) {
+            return null;
+        }
+        try {
+            if (CharacterWritePersist.loadActions(c, p) == 0) {
+                CharacterStore.applyCreateActions(p, mgr);
+            }
+        } catch (Exception e) {
+            CharacterStore.applyCreateActions(p, mgr);
+            log.warn("load actions {}", e.getMessage());
+        }
+        try {
+            InventoryPersist.load(c, p);
+            store.noteItemGuids(p);
+        } catch (Exception e) {
+            log.warn("load inventory {}", e.getMessage());
+        }
+        store.attachStartItems(p, mgr);
+        try {
+            store.socialMail().loadSocialSql(c, p);
+        } catch (Exception e) {
+            log.warn("load social {}", e.getMessage());
+        }
+        try {
+            store.socialMail().loadDeclinedSql(c, p);
+        } catch (Exception e) {
+            log.warn("load declined {}", e.getMessage());
+        }
+        try {
+            SpellPersist.loadSpellCooldowns(c, p);
+        } catch (Exception e) {
+            log.warn("load spell cooldowns {}", e.getMessage());
+        }
+        try {
+            AuraPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load auras {}", e.getMessage());
+        }
+        try {
+            if (!SpellPersist.loadSpells(c, p) && mgr != null && p.spells.isEmpty()) {
+                List<Integer> sp = mgr.createSpells.get((int) ObjectMgr.key(p.race, p.clazz));
+                if (sp != null) {
+                    p.spells.addAll(sp);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("load spells {}", e.getMessage());
+        }
+        try {
+            if (!SpellPersist.loadSkills(c, p) && mgr != null) {
+                mgr.applyCreateSkills(p);
+            }
+        } catch (Exception e) {
+            if (mgr != null) {
+                mgr.applyCreateSkills(p);
+            }
+            log.warn("load skills {}", e.getMessage());
+        }
+        try {
+            QuestStatusPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load quest status {}", e.getMessage());
+        }
+        try {
+            HeroStatsPersist.load(c, p, mgr);
+        } catch (Exception e) {
+            log.warn("load hero stats {}", e.getMessage());
+        }
+        if (mgr != null) {
+            mgr.grantCreateSecondaries(p);
+        }
+        CharacterStore.relocateIfInvalidPosition(p);
+        store.remember(g, p);
+        store.attachSocial(p);
+        store.attachDeclined(p);
+        return p;
+    }
+}

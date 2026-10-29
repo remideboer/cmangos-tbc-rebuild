@@ -424,86 +424,7 @@ public final class CharacterStore {
             return null;
         }
         try (Connection c = chars.get()) {
-            Player p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
-            if (p == null) {
-                p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, false);
-            }
-            if (p == null) {
-                return null;
-            }
-            try {
-                if (CharacterWritePersist.loadActions(c, p) == 0) {
-                    applyCreateActions(p, mgr);
-                }
-            } catch (Exception e) {
-                applyCreateActions(p, mgr);
-                log.warn("load actions {}", e.getMessage());
-            }
-            try {
-                InventoryPersist.load(c, p);
-                noteItemGuids(p);
-            } catch (Exception e) {
-                log.warn("load inventory {}", e.getMessage());
-            }
-            attachStartItems(p, mgr);
-            try {
-                socialMail.loadSocialSql(c, p);
-            } catch (Exception e) {
-                log.warn("load social {}", e.getMessage());
-            }
-            try {
-                socialMail.loadDeclinedSql(c, p);
-            } catch (Exception e) {
-                log.warn("load declined {}", e.getMessage());
-            }
-            try {
-                SpellPersist.loadSpellCooldowns(c, p);
-            } catch (Exception e) {
-                log.warn("load spell cooldowns {}", e.getMessage());
-            }
-            try {
-                AuraPersist.load(c, p);
-            } catch (Exception e) {
-                log.warn("load auras {}", e.getMessage());
-            }
-            try {
-                if (!SpellPersist.loadSpells(c, p) && mgr != null && p.spells.isEmpty()) {
-                    List<Integer> sp = mgr.createSpells.get((int) ObjectMgr.key(p.race, p.clazz));
-                    if (sp != null) {
-                        p.spells.addAll(sp);
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("load spells {}", e.getMessage());
-            }
-            try {
-                if (!SpellPersist.loadSkills(c, p) && mgr != null) {
-                    mgr.applyCreateSkills(p);
-                }
-            } catch (Exception e) {
-                if (mgr != null) {
-                    mgr.applyCreateSkills(p);
-                }
-                log.warn("load skills {}", e.getMessage());
-            }
-            try {
-                QuestStatusPersist.load(c, p);
-            } catch (Exception e) {
-                log.warn("load quest status {}", e.getMessage());
-            }
-            try {
-                HeroStatsPersist.load(c, p, mgr);
-            } catch (Exception e) {
-                log.warn("load hero stats {}", e.getMessage());
-            }
-            if (mgr != null) {
-                mgr.grantCreateSecondaries(p);
-            }
-            relocateIfInvalidPosition(p);
-            memory.put(g, PlayerPersist.copy(p));
-            attachSocial(p);
-            attachDeclined(p);
-            return p;
+            return CharacterLoadSession.fill(this, c, accountId, g, mgr);
         } catch (Exception e) {
             log.warn("load {}", e.getMessage());
             return null;
@@ -541,7 +462,7 @@ public final class CharacterStore {
     }
 
     /** Player::LoadFromDB: !IsValidMapCoord → RelocateToHomebind (character saved in the void). */
-    private static void relocateIfInvalidPosition(Player p) {
+    static void relocateIfInvalidPosition(Player p) {
         if (!org.tbc.world.map.MapCoords.valid(p.x, p.y, p.z, p.o)) {
             log.warn("{} has invalid coordinates ({}, {}, {}); relocating to homebind", p.name, p.x, p.y, p.z);
             p.relocateToHomebind();
@@ -631,7 +552,7 @@ public final class CharacterStore {
         return nextItem.getAndIncrement();
     }
 
-    private void noteItemGuids(Player p) {
+    void noteItemGuids(Player p) {
         for (Item it : p.items.values()) {
             nextItem.updateAndGet(v -> Math.max(v, it.guid + 1));
         }
@@ -657,7 +578,15 @@ public final class CharacterStore {
         socialMail.setDeclinedNames(guid, cases);
     }
 
-    private void attachDeclined(Player p) {
+    void remember(int guidLow, Player p) {
+        memory.put(guidLow, PlayerPersist.copy(p));
+    }
+
+    CharacterSocialMail socialMail() {
+        return socialMail;
+    }
+
+    void attachDeclined(Player p) {
         socialMail.attachDeclined(p);
     }
 
