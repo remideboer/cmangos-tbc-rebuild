@@ -257,13 +257,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return PointOfInterest.lionsPrideInn();
     }
 
-    public record LootRow(int item, float chance, int minCount, int maxCount, boolean needsQuest) {
-        /** Non-quest loot row. */
-        public LootRow(int item, float chance, int minCount, int maxCount) {
-            this(item, chance, minCount, maxCount, false);
-        }
-    }
-
     public static final class GameObjectTemplate {
         public final int entry;
         public final int type;

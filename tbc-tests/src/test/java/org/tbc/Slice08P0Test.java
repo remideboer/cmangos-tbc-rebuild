@@ -4,6 +4,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.LootRow;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
@@ -359,7 +360,7 @@ class Slice08P0Test {
         client.handle(world, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, accept.array());
 
         world.objectMgr.creatureLoot.put(6, java.util.List.of(
-                new org.tbc.world.content.ObjectMgr.LootRow(Content.ITEM_RED_BURLAP_BANDANA, 100f, 12, 12)));
+                new org.tbc.world.content.LootRow(Content.ITEM_RED_BURLAP_BANDANA, 100f, 12, 12)));
         Creature corpse = world.objectMgr.spawnCreature(6, 0, p.x, p.y, p.z, p.o, world.scripts);
         world.map(p.mapId, p.instanceId).add(corpse);
         corpse.setHealth(0);

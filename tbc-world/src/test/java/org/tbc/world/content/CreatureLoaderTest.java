@@ -46,7 +46,7 @@ class CreatureLoaderTest {
             assertEquals(3, m.equipmentByEntry.get(15274));
             assertFalse(m.equipmentByEntry.containsKey(6));
             assertEquals(2362, m.equipmentItems.get(3)[2]);
-            List<ObjectMgr.LootRow> loot = m.creatureLoot.get(6);
+            List<LootRow> loot = m.creatureLoot.get(6);
             assertEquals(2, loot.size(), "reference row (mincountOrRef < 0) is skipped");
             assertTrue(loot.get(0).needsQuest());
             assertEquals(100f, loot.get(0).chance());
