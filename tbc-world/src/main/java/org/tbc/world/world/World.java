@@ -1060,15 +1060,7 @@ public final class World implements Runnable {
 
     /** Unit::_UpdateSpells — expire timed holders on in-map units (AURA_REMOVE_BY_EXPIRE). */
     private void expirePlayerAuras() {
-        long now = nowMs();
-        for (GameMap m : maps.values()) {
-            for (Player p : m.players()) {
-                expireUnitAuras(m, p, now);
-            }
-            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
-                expireUnitAuras(m, c, now);
-            }
-        }
+        AuraExpireService.expireMaps(maps.values(), spells, this::nowMs);
     }
 
     /** AreaAura::Update — party copies of Devotion Aura 465 (CMaNGOS AREA_AURA_PARTY). */
@@ -1106,25 +1098,6 @@ public final class World implements Runnable {
                 pl.session.revealUnit(u, t);
             }
         }
-    }
-
-    /**
-     * Broadcast VALUES clears to the unit and nearby players (same visibility as periodic ticks).
-     * Caster gets SMSG_CLEAR_EXTRA_AURA_INFO (SpellAuraHolder::ClearExtraAuraInfo).
-     */
-    private void expireUnitAuras(GameMap m, Unit u, long now) {
-        BiConsumer<Integer, byte[]> broadcast = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
-        AuraSlots.expireTimed(u, now, broadcast, spellId -> {
-            spells.unapplyAura(u, spellId);
-            if (u instanceof Player p && p.session != null) {
-                spells.sendUnapplyAuraValues(p, spellId, p.session::send);
-            }
-        }, (casterGuid, spellId) -> {
-            Player caster = m.players.get(casterGuid);
-            if (caster != null && caster.session != null) {
-                AuraSlots.sendClearExtraAuraInfo(u, spellId, caster.session::send);
-            }
-        });
     }
 
     @Override

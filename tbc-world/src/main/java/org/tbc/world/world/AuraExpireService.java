@@ -1,0 +1,43 @@
+package org.tbc.world.world;
+
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.SpellEngine;
+
+import java.util.Collection;
+import java.util.function.LongSupplier;
+
+/** Unit::_UpdateSpells expire timed holders (AURA_REMOVE_BY_EXPIRE). */
+public final class AuraExpireService {
+    private AuraExpireService() {}
+
+    public static void expireMaps(Collection<GameMap> maps, SpellEngine spells, LongSupplier nowMs) {
+        long now = nowMs.getAsLong();
+        for (GameMap m : maps) {
+            for (Player p : m.players()) {
+                expireUnit(m, p, now, spells);
+            }
+            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
+                expireUnit(m, c, now, spells);
+            }
+        }
+    }
+
+    static void expireUnit(GameMap m, Unit u, long now, SpellEngine spells) {
+        var broadcast = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
+        AuraSlots.expireTimed(u, now, broadcast, spellId -> {
+            spells.unapplyAura(u, spellId);
+            if (u instanceof Player p && p.session != null) {
+                spells.sendUnapplyAuraValues(p, spellId, p.session::send);
+            }
+        }, (casterGuid, spellId) -> {
+            Player caster = m.players.get(casterGuid);
+            if (caster != null && caster.session != null) {
+                AuraSlots.sendClearExtraAuraInfo(u, spellId, caster.session::send);
+            }
+        });
+    }
+}
