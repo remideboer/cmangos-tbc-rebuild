@@ -1066,95 +1066,27 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return 1.5f;
     }
 
+
+    private final CorpseLootFiller corpseLoot = new CorpseLootFiller(creatures, creatureLoot, items, quests);
+
     /**
      * CMaNGOS Loot::FillLoot for a corpse. Negative ChanceOrQuestChance rows are quest-only
      * (LootStoreItem::needs_quest) and require {@link #hasQuestForItem}.
      */
     public void fillCorpseLoot(Creature c) {
-        fillCorpseLoot(c, null);
+        corpseLoot.fillCorpseLoot(c);
     }
 
     public void fillCorpseLoot(Creature c, Player lootOwner) {
-        if (c == null) {
-            return;
-        }
-        c.lootGold = 0;
-        c.lootItems.clear();
-        CreatureTemplate t = creatures.get(c.entry);
-        int lootId = c.entry;
-        int minG = 0;
-        int maxG = 0;
-        if (t != null) {
-            if (t.lootId() != 0) {
-                lootId = t.lootId();
-            }
-            minG = t.minLootGold();
-            maxG = t.maxLootGold();
-        }
-        if (maxG < minG) {
-            maxG = minG;
-        }
-        if (maxG > 0) {
-            c.lootGold = minG + java.util.concurrent.ThreadLocalRandom.current().nextInt(maxG - minG + 1);
-        }
-        fillLootSlots(creatureLoot.get(lootId), lootOwner, c.lootItems);
-    }
-
-    private void fillLootSlots(List<LootRow> rows, Player lootOwner,
-                               List<org.tbc.world.loot.LootSlot> into) {
-        if (rows == null) {
-            return;
-        }
-        int slot = 0;
-        for (LootRow row : rows) {
-            if (row.minCount() < 0) {
-                continue;
-            }
-            if (row.needsQuest()) {
-                if (lootOwner == null || !hasQuestForItem(lootOwner, row.item())) {
-                    continue;
-                }
-            }
-            if (row.chance() < 100f
-                    && java.util.concurrent.ThreadLocalRandom.current().nextFloat() * 100f >= row.chance()) {
-                continue;
-            }
-            int count = row.minCount();
-            if (row.maxCount() > row.minCount()) {
-                count += java.util.concurrent.ThreadLocalRandom.current().nextInt(row.maxCount() - row.minCount() + 1);
-            }
-            ItemTemplate it = items.get(row.item());
-            int display = it != null ? it.displayId : 0;
-            into.add(new org.tbc.world.loot.LootSlot(slot, row.item(), Math.max(1, count), display));
-            slot++;
-        }
+        corpseLoot.fillCorpseLoot(c, lootOwner);
     }
 
     /**
      * CMaNGOS Player::HasQuestForItem — incomplete quest still needs this ReqItemId.
      */
     public boolean hasQuestForItem(Player p, int itemId) {
-        if (p == null || itemId <= 0) {
-            return false;
-        }
-        for (int slot = 0; slot < p.questLogId.length; slot++) {
-            int questId = p.questLogId[slot];
-            if (questId == 0 || p.questLogState[slot] == Content.QUEST_STATE_COMPLETE) {
-                continue;
-            }
-            QuestTemplate q = quests.get(questId);
-            if (q == null) {
-                continue;
-            }
-            for (int i = 0; i < 4; i++) {
-                if (q.reqItemId(i) == itemId && p.questLogItemCount[slot][i] < q.reqItemCount(i)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return corpseLoot.hasQuestForItem(p, itemId);
     }
-
 
     private final EquippedItemBonuses equippedBonuses = new EquippedItemBonuses(items);
 
