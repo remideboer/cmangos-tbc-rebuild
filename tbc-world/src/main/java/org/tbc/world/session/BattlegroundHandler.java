@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -18,7 +19,11 @@ public final class BattlegroundHandler {
                 .register(Opcodes.CMSG_LEAVE_BATTLEFIELD, BattlegroundHandler::leaveBattlefield)
                 .register(Opcodes.CMSG_BATTLEFIELD_PORT, BattlegroundHandler::battlefieldPort)
                 .register(Opcodes.CMSG_REPORT_PVP_AFK, BattlegroundHandler::reportPvpAfk)
-                .register(Opcodes.MSG_INSPECT_HONOR_STATS, (s, w, in) -> inspectHonorStats(s, in));
+                .register(Opcodes.MSG_INSPECT_HONOR_STATS, (s, w, in) -> inspectHonorStats(s, in))
+                .register(Opcodes.MSG_PVP_LOG_DATA, (s, w, in) -> pvpLog(s))
+                .register(Opcodes.MSG_BATTLEGROUND_PLAYER_POSITIONS, (s, w, in) -> playerPositions(s))
+                .register(Opcodes.CMSG_BATTLEFIELD_LIST, BattlegroundHandler::battlefieldList)
+                .register(Opcodes.CMSG_BATTLEMASTER_HELLO, BattlegroundHandler::battlemasterHello);
     }
 
     /** HandleBattlemasterJoinOpcode (Java join path): one queue slot, WAIT_JOIN status straight away. */
@@ -145,5 +150,82 @@ public final class BattlegroundHandler {
         h.putU32(p.yesterdayContrib);
         h.putU32(p.honorPoints);
         s.send(Opcodes.MSG_INSPECT_HONOR_STATS, h.array());
+    }
+
+    /** battleground.md: not in BG → ignore; arena client request ignored. */
+    public static void pvpLog(WorldSession s) {
+        Player player = s.player();
+        int map = player.mapId;
+        boolean bg = map == 489 || map == 529 || map == 30 || map == 566;
+        if (!bg) {
+            return;
+        }
+        WowBuffer log = new WowBuffer(8);
+        log.putU8(0);
+        log.putU8(0);
+        log.putU32(0);
+        s.send(Opcodes.MSG_PVP_LOG_DATA, log.array());
+    }
+
+    /** BattleGroundHandler HandleBattleGroundPlayerPositionsOpcode. */
+    public static void playerPositions(WorldSession s) {
+        Player player = s.player();
+        int map = player.mapId;
+        if (map == 559 || map == 562 || map == 572) {
+            return;
+        }
+        boolean wsgEy = map == 489 || map == 566;
+        boolean abAv = map == 529 || map == 30;
+        if (!wsgEy && !abAv) {
+            return;
+        }
+        WowBuffer data = new WowBuffer(8);
+        data.putU32(0);
+        data.putU32(0);
+        s.send(Opcodes.MSG_BATTLEGROUND_PLAYER_POSITIONS, data.array());
+    }
+
+    /** BattleGroundHandler HandleBattlefieldListOpcode — player guid as battlemaster. */
+    public static void battlefieldList(WorldSession s, World world, WowBuffer in) {
+        int bgTypeId = in.remaining() >= 4 ? in.getU32() : 0;
+        if (bgTypeId == 0) {
+            return;
+        }
+        sendBattlefieldListPacket(s, s.player().guid, bgTypeId);
+    }
+
+    /**
+     * HandleBattlemasterHelloOpcode — raw creature guid → SMSG_BATTLEFIELD_LIST for that BM's
+     * bgTypeId (battleground.md).
+     */
+    public static void battlemasterHello(WorldSession s, World world, WowBuffer in) {
+        Player player = s.player();
+        if (in.remaining() < 8) {
+            return;
+        }
+        long guid = in.getU64();
+        Creature c = world.map(player.mapId, player.instanceId).creatures.get(guid);
+        if (c == null) {
+            return;
+        }
+        int bgTypeId = world.objectMgr.battleMasterBgType(c.entry);
+        if (bgTypeId == 0) {
+            return;
+        }
+        sendBattlefieldListPacket(s, guid, bgTypeId);
+    }
+
+    private static void sendBattlefieldListPacket(WorldSession s, long masterGuid, int bgTypeId) {
+        WowBuffer data = new WowBuffer(24);
+        data.putU64(masterGuid);
+        data.putU32(bgTypeId);
+        if (bgTypeId == 6) {
+            data.putU8(5);
+            data.putU32(0);
+        } else {
+            data.putU8(0);
+            data.putU32(0);
+        }
+        s.send(Opcodes.SMSG_BATTLEFIELD_LIST, data.array());
     }
 }
