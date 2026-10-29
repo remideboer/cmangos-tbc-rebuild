@@ -13,7 +13,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.PlayerNames;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.MapCoords;
@@ -346,9 +345,6 @@ public final class WorldSession {
             case Opcodes.CMSG_LOGOUT_CANCEL -> handleLogoutCancel();
             // logout.md: CMaNGOS HandlePlayerLogoutOpcode is empty — not a LOGOUT_REQUEST substitute
             case Opcodes.CMSG_PLAYER_LOGOUT -> { }
-            case Opcodes.CMSG_MESSAGECHAT -> handleChat(world, in);
-            case Opcodes.CMSG_EMOTE -> handleEmote(world, in);
-            case Opcodes.CMSG_NAME_QUERY -> handleNameQuery(world, in);
             case Opcodes.CMSG_QUERY_TIME -> handleQueryTime(world);
             case Opcodes.CMSG_TIME_SYNC_RESP -> in.skip(Math.min(8, in.remaining()));
             case Opcodes.CMSG_SET_ACTIVE_MOVER -> in.getU64();
@@ -679,108 +675,6 @@ public final class WorldSession {
             var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(o, false, t));
             send(pkt.opcode(), pkt.payload());
         }
-    }
-
-    private void handleChat(World world, WowBuffer in) {
-        int type = in.getU32();
-        int lang = in.getU32();
-        String target = "";
-        if (type == 0x07 || type == 0x11) {
-            target = in.getCString();
-        }
-        String msg = in.getCString();
-        if (lang == org.tbc.world.companion.CompanionPartyAddon.LANG_ADDON
-                && org.tbc.world.companion.CompanionPartyAddon.handleInbound(this, world, msg)) {
-            return;
-        }
-        if (lang == org.tbc.world.classless.ClasslessPowerAddon.LANG_ADDON
-                && org.tbc.world.classless.ClasslessPowerAddon.handleInbound(this, world, msg)) {
-            return;
-        }
-        if (msg.startsWith(".") || msg.startsWith("!")) {
-            String r = world.gm.handle(world, player, msg);
-            system(r);
-            return;
-        }
-        if (type == 0x07 && lang != 0xFFFFFFFF) {
-            lang = 0;
-        }
-        // CMaNGOS HandleMessagechatOpcode: SPELL_AURA_MOD_LANGUAGE overwrites lang.
-        if (player.hasModLanguage()) {
-            lang = player.modLanguage();
-        }
-        int tag = 0;
-        if (type == 0x01 || type == 0x06) {
-            double range = type == 0x06 ? world.config.yellRange() : world.config.sayRange();
-            byte[] pkt = chatPacket(type, lang, player.guid, player.guid, msg, tag);
-            send(Opcodes.SMSG_MESSAGECHAT, pkt);
-            for (Player o : world.map(player.mapId, player.instanceId).nearbyPlayers(player, range)) {
-                o.session.send(Opcodes.SMSG_MESSAGECHAT, pkt);
-            }
-        } else if (type == 0x07) {
-            Player to = world.playerByName(target);
-            if (to != null && to.session != null) {
-                to.session.send(Opcodes.SMSG_MESSAGECHAT, chatPacket(0x07, lang, player.guid, to.guid, msg, 0));
-                send(Opcodes.SMSG_MESSAGECHAT, chatPacket(0x09, lang, player.guid, to.guid, msg, 0));
-            }
-        } else if (type == 0x02 && player.group != null) {
-            byte[] pkt = chatPacket(type, lang, player.guid, player.guid, msg, 0);
-            for (Player m : player.group.members) {
-                if (m.session != null) {
-                    m.session.send(Opcodes.SMSG_MESSAGECHAT, pkt);
-                }
-            }
-        }
-    }
-
-    /** ChatHandler::HandleEmoteOpcode → Unit::HandleEmoteCommand (SMSG_EMOTE to set). */
-    private void handleEmote(World world, WowBuffer in) {
-        if (in.remaining() < 4) {
-            return;
-        }
-        int emote = in.getU32();
-        if (player.ghost || !player.alive()) {
-            return;
-        }
-        if ((player.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_PREVENT_ANIM) != 0) {
-            return;
-        }
-        if (emote != 0 && emote != 3) {
-            return;
-        }
-        world.spells.cancelCast(player, 0);
-        WowBuffer out = new WowBuffer(12);
-        out.putU32(emote);
-        out.putU64(player.guid);
-        byte[] pkt = out.array();
-        send(Opcodes.SMSG_EMOTE, pkt);
-        for (Player o : world.map(player.mapId, player.instanceId).nearbyPlayers(player, GameMap.VISIBILITY)) {
-            if (o.session != null) {
-                o.session.send(Opcodes.SMSG_EMOTE, pkt);
-            }
-        }
-    }
-
-    private void handleNameQuery(World world, WowBuffer in) {
-        long guid = in.getU64();
-        Player p = world.playerByGuid(guid);
-        String[] declined = p != null ? p.declinedNames : null;
-        WowBuffer out = new WowBuffer(96);
-        out.putU64(guid);
-        out.putCString(p == null ? "Unknown" : p.name);
-        out.putU8(0);
-        out.putU32(p == null ? 0 : p.race);
-        out.putU32(p == null ? 0 : p.gender);
-        out.putU32(p == null ? 0 : p.clazz);
-        boolean has = declined != null && declined.length == PlayerNames.MAX_DECLINED_NAME_CASES
-                && declined[0] != null && !declined[0].isEmpty();
-        out.putU8(has ? 1 : 0);
-        if (has) {
-            for (String caseName : declined) {
-                out.putCString(caseName == null ? "" : caseName);
-            }
-        }
-        send(Opcodes.SMSG_NAME_QUERY_RESPONSE, out.array());
     }
 
     private void handleQueryTime(World world) {
@@ -1472,10 +1366,6 @@ public final class WorldSession {
             data.putU32(0);
         }
         send(Opcodes.SMSG_BATTLEFIELD_LIST, data.array());
-    }
-
-    private void system(String msg) {
-        send(Opcodes.SMSG_MESSAGECHAT, chatPacket(0, 0, 0, 0, msg, 0));
     }
 
     public static byte[] chatPacket(int type, int lang, long sender, long target, String msg, int tag) {

@@ -140,7 +140,9 @@ class OpcodeTableTest {
             Opcodes.CMSG_PLAYED_TIME, Opcodes.CMSG_SET_ACTIONBAR_TOGGLES, Opcodes.CMSG_SHOWING_HELM,
             Opcodes.CMSG_SHOWING_CLOAK, Opcodes.CMSG_SET_TAXI_BENCHMARK_MODE,
             Opcodes.CMSG_SET_WATCHED_FACTION, Opcodes.CMSG_SET_FACTION_INACTIVE,
-            Opcodes.CMSG_SET_FACTION_ATWAR);
+            Opcodes.CMSG_SET_FACTION_ATWAR,
+            // ChatHandler — messagechat / emote / name query
+            Opcodes.CMSG_MESSAGECHAT, Opcodes.CMSG_EMOTE, Opcodes.CMSG_NAME_QUERY);
 
     @Test
     void loggedInWhenBuiltShouldRegisterExactlyTheMovedFamilies() {

@@ -66,6 +66,7 @@ public final class OpcodeTable {
         QuestHandler.register(t);
         CombatHandler.register(t);
         PlayerPrefsHandler.register(t);
+        ChatHandler.register(t);
         return t;
     }
 }
