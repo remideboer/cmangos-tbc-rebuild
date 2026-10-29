@@ -816,19 +816,6 @@ public final class WorldSession {
         return accountData.timesDigest();
     }
 
-    /** MiscHandler::HandleRealmSplitOpcode — echo unk, state 0 (normal), date 01/01/01. */
-    void handleRealmSplit(WowBuffer in) {
-        if (in.remaining() < 4) {
-            return;
-        }
-        int unk = in.getU32();
-        WowBuffer out = new WowBuffer(32);
-        out.putU32(unk);
-        out.putU32(0);
-        out.putCString("01/01/01");
-        send(Opcodes.SMSG_REALM_SPLIT, out.array());
-    }
-
     /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
 
     void sendWs(int field, int value) {

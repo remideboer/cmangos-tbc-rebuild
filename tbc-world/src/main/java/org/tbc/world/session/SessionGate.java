@@ -29,7 +29,7 @@ final class SessionGate {
                 .register(Opcodes.CMSG_AUTH_SESSION, (s, w, in) -> s.handleAuthSession(w, in));
         CharacterHandler.register(characterScreen);
         characterScreen.register(Opcodes.CMSG_GUILD_QUERY, QueryHandler::guild)
-                .register(Opcodes.CMSG_REALM_SPLIT, (s, w, in) -> s.handleRealmSplit(in))
+                .register(Opcodes.CMSG_REALM_SPLIT, MiscHandler::realmSplit)
                 .register(Opcodes.CMSG_OPT_OUT_OF_LOOT, (s, w, in) -> GroupHandler.optOutOfLoot(in));
         // Client flushes UI prefs on logout.
         recentlyLoggedOut.register(Opcodes.CMSG_UPDATE_ACCOUNT_DATA, (s, w, in) -> s.handleUpdateAccountData(w, in));

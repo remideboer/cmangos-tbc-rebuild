@@ -96,4 +96,17 @@ public final class MiscHandler {
                 UpdateBuilder.values(player, UpdateFields.PLAYER_CHOSEN_TITLE));
         s.send(upd.opcode(), upd.payload());
     }
+
+    /** MiscHandler::HandleRealmSplitOpcode — echo unk, state 0 (normal), date 01/01/01. */
+    public static void realmSplit(WorldSession s, World world, WowBuffer in) {
+        if (in.remaining() < 4) {
+            return;
+        }
+        int unk = in.getU32();
+        WowBuffer out = new WowBuffer(32);
+        out.putU32(unk);
+        out.putU32(0);
+        out.putCString("01/01/01");
+        s.send(Opcodes.SMSG_REALM_SPLIT, out.array());
+    }
 }
