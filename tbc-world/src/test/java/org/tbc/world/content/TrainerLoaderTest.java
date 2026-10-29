@@ -46,7 +46,7 @@ class TrainerLoaderTest {
                 TrainerLoader.load(m, c);
             }
             assertEquals(1, m.trainerSpells.get(Content.NPC_LLANE_BESHERE).size(), "spell 0 rows are skipped");
-            ObjectMgr.TrainerSpell shout = m.trainerSpells.get(Content.NPC_LLANE_BESHERE).get(0);
+            TrainerSpell shout = m.trainerSpells.get(Content.NPC_LLANE_BESHERE).get(0);
             assertEquals(Content.SPELL_BATTLE_SHOUT, shout.reqAbility0());
             assertEquals(0, shout.reqAbility1(), "NULL ReqAbility reads as 0");
             assertTrue(m.trainerTemplateSpells.get(7).get(0).primaryProfessionFirstRank());

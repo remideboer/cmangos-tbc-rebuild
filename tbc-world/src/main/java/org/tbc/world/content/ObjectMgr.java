@@ -524,17 +524,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
             return (questFlags & DAILY) != 0;
         }
     }
-    public record TrainerSpell(int spell, int cost, int reqLevel, int reqSkill, int reqSkillValue,
-                               int reqAbility0, int reqAbility1, int reqAbility2,
-                               boolean primaryProfessionFirstRank) {
-        public TrainerSpell(int spell, int cost, int reqLevel) {
-            this(spell, cost, reqLevel, 0, 0, 0, 0, 0, false);
-        }
-
-        public TrainerSpell(int spell, int cost, int reqLevel, int reqSkill, int reqSkillValue) {
-            this(spell, cost, reqLevel, reqSkill, reqSkillValue, 0, 0, 0, false);
-        }
-    }
     /** TaxiNodes.dbc row used by GetNearestTaxiNode. Mount flags = MountCreatureID != 0. */
     public final Map<Integer, Integer> battleMasterBg = new HashMap<>();
     /** npc_trainer keyed by creature entry (CMaNGOS m_mCacheTrainerSpellMap). */

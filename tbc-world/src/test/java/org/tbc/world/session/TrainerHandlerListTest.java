@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -92,12 +93,12 @@ class TrainerHandlerListTest {
         mgr.load(null, null);
         mgr.trainerSpells.remove(Content.NPC_LLANE_BESHERE);
         mgr.trainerTemplateId.put(Content.NPC_LLANE_BESHERE, 10);
-        List<ObjectMgr.TrainerSpell> tmpl = new ArrayList<>();
-        tmpl.add(new ObjectMgr.TrainerSpell(100, 100, 4));
-        tmpl.add(new ObjectMgr.TrainerSpell(772, 100, 4));
-        tmpl.add(new ObjectMgr.TrainerSpell(3127, 100, 1));
-        tmpl.add(new ObjectMgr.TrainerSpell(6343, 100, 6));
-        tmpl.add(new ObjectMgr.TrainerSpell(Content.SPELL_BATTLE_SHOUT, 10, 1));
+        List<TrainerSpell> tmpl = new ArrayList<>();
+        tmpl.add(new TrainerSpell(100, 100, 4));
+        tmpl.add(new TrainerSpell(772, 100, 4));
+        tmpl.add(new TrainerSpell(3127, 100, 1));
+        tmpl.add(new TrainerSpell(6343, 100, 6));
+        tmpl.add(new TrainerSpell(Content.SPELL_BATTLE_SHOUT, 10, 1));
         mgr.trainerTemplateSpells.put(10, tmpl);
         assertEquals(5, mgr.spellsForTrainer(Content.NPC_LLANE_BESHERE).size());
 
@@ -138,7 +139,7 @@ class TrainerHandlerListTest {
         c.npcFlags = Content.UNIT_NPC_FLAG_TRAINER;
         // Keep only Battle Shout so SLA reject empties the list.
         mgr.trainerSpells.put(Content.NPC_LLANE_BESHERE, new ArrayList<>(List.of(
-                new ObjectMgr.TrainerSpell(Content.SPELL_BATTLE_SHOUT, Content.TRAINER_SPELL_BATTLE_SHOUT_COST, 1))));
+                new TrainerSpell(Content.SPELL_BATTLE_SHOUT, Content.TRAINER_SPELL_BATTLE_SHOUT_COST, 1))));
         byte[] payload = TrainerHandler.encodeList(p, c, mgr);
         assertNotNull(payload, "CMaNGOS still sends TRAINER_LIST with count 0");
         WowBuffer b = new WowBuffer(payload);

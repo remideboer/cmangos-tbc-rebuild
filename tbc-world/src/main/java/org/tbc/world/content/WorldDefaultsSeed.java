@@ -12,7 +12,6 @@ import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.Talent;
 import org.tbc.world.content.TalentTab;
 import org.tbc.world.content.TaxiNode;
-import org.tbc.world.content.ObjectMgr.TrainerSpell;
 import org.tbc.world.content.ZoneWeather;
 import org.tbc.world.entity.Player;
 

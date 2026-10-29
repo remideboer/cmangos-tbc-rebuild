@@ -3,7 +3,6 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.content.SpellChainNode;
-import org.tbc.world.content.ObjectMgr.TrainerSpell;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

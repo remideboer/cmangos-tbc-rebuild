@@ -62,7 +62,7 @@ class ObjectMgrTrainerResolveTest {
         mgr.trainerClass.put(16275, 2);
         mgr.trainerTemplateId.put(16275, 22);
         mgr.trainerTemplateSpells.put(22, new ArrayList<>(List.of(
-                new ObjectMgr.TrainerSpell(21084, 10, 1))));
+                new TrainerSpell(21084, 10, 1))));
 
         Player classless = new Player();
         classless.clazz = ClasslessConfig.CLASS_CLASSLESS;
@@ -83,7 +83,7 @@ class ObjectMgrTrainerResolveTest {
         mgr.trainerTypeByEntry.put(15297, TrainerHandler.TRAINER_TYPE_CLASS);
         mgr.trainerClass.put(15297, 8);
         mgr.trainerSpells.put(15297, new ArrayList<>(List.of(
-                new ObjectMgr.TrainerSpell(133, 10, 1))));
+                new TrainerSpell(133, 10, 1))));
         mgr.gossipOptions.put(MENU_JULIA_MAGE, new ArrayList<>(List.of(
                 new ObjectMgr.GossipMenuItem(
                         MENU_JULIA_MAGE, 0, Content.GOSSIP_ICON_TRAINER, "Train",
@@ -109,7 +109,7 @@ class ObjectMgrTrainerResolveTest {
         mgr.trainerClass.put(16275, 2);
         mgr.trainerTemplateId.put(16275, 22);
         mgr.trainerTemplateSpells.put(22, new ArrayList<>(List.of(
-                new ObjectMgr.TrainerSpell(21084, 10, 1))));
+                new TrainerSpell(21084, 10, 1))));
 
         Player paladin = new Player();
         paladin.clazz = 2;

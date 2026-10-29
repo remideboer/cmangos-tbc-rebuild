@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.content.SpellChainNode;
+import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 
@@ -12,11 +13,11 @@ import org.tbc.world.entity.Player;
 public final class TrainerService {
     private TrainerService() {}
 
-    public static int state(Player p, ObjectMgr.TrainerSpell t) {
+    public static int state(Player p, TrainerSpell t) {
         return state(p, t, null);
     }
 
-    public static int state(Player p, ObjectMgr.TrainerSpell t, ObjectMgr mgr) {
+    public static int state(Player p, TrainerSpell t, ObjectMgr mgr) {
         if (p == null || t == null) {
             return TrainerHandler.TRAINER_SPELL_RED;
         }

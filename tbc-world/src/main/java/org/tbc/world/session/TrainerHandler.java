@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -74,9 +75,9 @@ public final class TrainerHandler {
         if (!isTrainerOf(p, c, mgr)) {
             return null;
         }
-        List<ObjectMgr.TrainerSpell> rows = mgr.spellsForTrainer(c.entry);
-        java.util.ArrayList<ObjectMgr.TrainerSpell> listed = new java.util.ArrayList<>();
-        for (ObjectMgr.TrainerSpell s : rows) {
+        List<TrainerSpell> rows = mgr.spellsForTrainer(c.entry);
+        java.util.ArrayList<TrainerSpell> listed = new java.util.ArrayList<>();
+        for (TrainerSpell s : rows) {
             if (!org.tbc.world.classless.ClasslessTrainerPolicy.listIncludes(p, s.spell())) {
                 continue;
             }
@@ -92,7 +93,7 @@ public final class TrainerHandler {
         b.putU64(c.guid);
         b.putU32(trainerType);
         b.putU32(listed.size());
-        for (ObjectMgr.TrainerSpell s : listed) {
+        for (TrainerSpell s : listed) {
             int state = TrainerService.state(p, s, mgr);
             int reqAb0 = s.reqAbility0();
             int reqAb1 = s.reqAbility1();
@@ -144,9 +145,9 @@ public final class TrainerHandler {
         if (!isTrainerOf(p, npc, world.objectMgr)) {
             return;
         }
-        ObjectMgr.TrainerSpell row = null;
-        List<ObjectMgr.TrainerSpell> rows = world.objectMgr.spellsForTrainer(npc.entry);
-        for (ObjectMgr.TrainerSpell t : rows) {
+        TrainerSpell row = null;
+        List<TrainerSpell> rows = world.objectMgr.spellsForTrainer(npc.entry);
+        for (TrainerSpell t : rows) {
             if (t.spell() == spell) {
                 row = t;
                 break;
@@ -192,7 +193,7 @@ public final class TrainerHandler {
     }
 
     /** learnSpell + profession skill step when the trainer row is a primary first-rank. */
-    static void teach(Player p, World world, int spell, ObjectMgr.TrainerSpell row) {
+    static void teach(Player p, World world, int spell, TrainerSpell row) {
         if (!p.spells.contains(spell)) {
             p.spells.add(spell);
         }
