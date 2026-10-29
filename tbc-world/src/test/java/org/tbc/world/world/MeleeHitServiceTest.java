@@ -15,6 +15,13 @@ class MeleeHitServiceTest {
     }
 
     @Test
+    void applyPlayerVsPlayerWhenNullVictimShouldNoOp() {
+        World world = World.inMemory();
+        Player p = new Player();
+        assertDoesNotThrow(() -> MeleeHitService.applyPlayerVsPlayer(world, p, null));
+    }
+
+    @Test
     void applyPlayerVsCreatureWhenNullMapCreatureStillRunsSwingPath() {
         World world = World.inMemory();
         Player p = new Player();

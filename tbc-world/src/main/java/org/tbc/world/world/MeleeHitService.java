@@ -14,11 +14,60 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Player→creature white/next-melee swing apply + combat broadcast helpers
+ * Player/creature white/next-melee swing apply + combat broadcast helpers
  * (CMaNGOS AttackerStateUpdate / SendMessageToSet).
  */
 public final class MeleeHitService {
     private MeleeHitService() {}
+
+    /**
+     * Player auto-attack vs a player (duel). Unit::DealDamage clamps to 1 HP and DuelComplete(DUEL_WON).
+     */
+    public static void applyPlayerVsPlayer(World world, Player p, Player victim) {
+        if (p == null || victim == null || !victim.alive()) {
+            return;
+        }
+        BiConsumer<Integer, byte[]> atkSend = Broadcaster.sinkOrNull(p);
+        world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, atkSend);
+        int min = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
+        int max = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
+        MeleeTable.Result r = MeleeTable.roll(p, victim, min, max);
+        int before = victim.health();
+        int dealt = r.damage();
+        boolean duelEnded = false;
+        if (dealt > 0) {
+            BiConsumer<Integer, byte[]> vicSend = Broadcaster.sinkOrNull(victim);
+            world.spells.removeAurasWithInterruptFlags(victim, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, vicSend);
+            if (p.duelOpponent == victim && dealt >= before - 1) {
+                dealt = Math.max(0, before - 1);
+                duelEnded = true;
+            } else if (dealt > before) {
+                dealt = before;
+            }
+            victim.setHealth(before - dealt);
+            if (dealt != r.damage()) {
+                r = new MeleeTable.Result(r.outcome(), dealt, dealt, r.blocked());
+            }
+        }
+        byte[] log = world.combat.encodeAttack(p, victim, r);
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
+        GameMap hitMap = world.map(p.mapId, p.instanceId);
+        java.util.LinkedHashSet<Player> set = new java.util.LinkedHashSet<>();
+        set.add(p);
+        set.add(victim);
+        set.addAll(hitMap.nearbyPlayers(p, GameMap.VISIBILITY));
+        set.addAll(hitMap.nearbyPlayers(victim, GameMap.VISIBILITY));
+        for (Player pl : set) {
+            if (pl.session == null) {
+                continue;
+            }
+            pl.session.send(Opcodes.SMSG_ATTACKERSTATEUPDATE, log);
+            pl.session.send(hp.opcode(), hp.payload());
+        }
+        if (duelEnded) {
+            DuelService.completeWon(world, world.combat, victim);
+        }
+    }
 
     public static void applyPlayerVsCreature(World world, Player p, Creature c, boolean offhand) {
         GameMap hitMap = world.map(p.mapId, p.instanceId);
