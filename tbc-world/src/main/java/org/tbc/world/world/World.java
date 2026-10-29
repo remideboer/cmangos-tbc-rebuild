@@ -1050,62 +1050,12 @@ public final class World implements Runnable {
 
     /** Unit::_UpdateSpells — periodic ticks before expiry so the last Amplitude is not lost. */
     private void tickPeriodicAuras() {
-        long now = nowMs();
-        for (GameMap m : maps.values()) {
-            for (Player p : m.players()) {
-                pulseUnitPeriodic(m, p, now);
-                // Companion bodies/prey may sit outside visibility of a far owner.
-                if (p.companions != null) {
-                    pulseCompanionCombatAuras(p);
-                }
-            }
-            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
-                pulseUnitPeriodic(m, c, now);
-            }
-        }
-    }
-
-    private void pulseUnitPeriodic(GameMap m, Unit u, long now) {
-        AuraSlots.pulsePeriodic(u, now, a -> {
-            SpellEngine.SpellInfo sp = spells.info(a.spellId());
-            if (spells.eatDrinkRegen(sp)) {
-                spells.accrueEatDrink(u, a, sp, now, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
-                return true;
-            }
-            Unit caster = m.players.get(a.casterGuid());
-            if (caster == null) {
-                caster = m.creatures.get(a.casterGuid());
-            }
-            if (caster == null) {
-                return false;
-            }
-            // CLEU to nearby + pet owner (companion DoTs when owner is far).
-            spells.tickPeriodic(caster, u, sp,
-                    Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY));
-            return false;
-        });
+        AuraPulseService.tickMaps(maps.values(), spells, this::nowMs, this::map);
     }
 
     /** Pulse auras on companion bodies and their victims so far-owner combat still ticks DoTs. */
     public void pulseCompanionCombatAuras(Player owner) {
-        if (owner == null || owner.companions == null) {
-            return;
-        }
-        long now = nowMs();
-        GameMap m = map(owner.mapId, owner.instanceId);
-        for (org.tbc.world.companion.Companion c : owner.companions) {
-            if (c == null || c.worldBody() == null) {
-                continue;
-            }
-            Creature body = c.worldBody();
-            pulseUnitPeriodic(m, body, now);
-            if (body.victim != 0) {
-                Creature prey = m.creatures.get(body.victim);
-                if (prey != null) {
-                    pulseUnitPeriodic(m, prey, now);
-                }
-            }
-        }
+        AuraPulseService.pulseCompanions(owner, nowMs(), spells, this::map);
     }
 
     /** Unit::_UpdateSpells — expire timed holders on in-map units (AURA_REMOVE_BY_EXPIRE). */
