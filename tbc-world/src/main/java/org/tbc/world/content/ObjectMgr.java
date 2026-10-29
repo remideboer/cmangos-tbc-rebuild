@@ -57,7 +57,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     static final int GOSSIP_OPTION_UNLEARNTALENTS = 16;
     static final int GOSSIP_OPTION_UNLEARNPETSKILLS = 17;
     static final int GOSSIP_OPTION_BOT = 99;
-    private static final int CLASS_HUNTER = 3;
+    static final int CLASS_HUNTER = 3;
 
 
     public final Map<Long, CreateInfo> createInfo = new HashMap<>();
@@ -492,45 +492,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         if (c == null) {
             return List.of();
         }
-        List<GossipMenuItem> rows = gossipOptions.getOrDefault(menuId, List.of());
-        List<GossipMenuItem> out = new ArrayList<>();
-        for (GossipMenuItem it : rows) {
-            if (includeGossipOption(p, c, it)) {
-                out.add(it);
-                if (out.size() == GOSSIP_MAX_MENU_ITEMS) {
-                    break;
-                }
-            }
-        }
-        return out;
-    }
-
-    private boolean includeGossipOption(Player p, Creature c, GossipMenuItem it) {
-        if (it.conditionId() != 0) {
-            // Hero (classless): waive SQL classmask/level gates on Train only; isTrainerOf still applies.
-            boolean classlessTrainer = it.optionId() == GOSSIP_OPTION_TRAINER
-                    && org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p);
-            if (!classlessTrainer) {
-                return false;
-            }
-        }
-        if ((it.npcFlag() & c.npcFlags) == 0) {
-            return false;
-        }
-        return switch (it.optionId()) {
-            case GOSSIP_OPTION_GOSSIP -> true;
-            case GOSSIP_OPTION_QUESTGIVER, GOSSIP_OPTION_ARMORER, GOSSIP_OPTION_BOT,
-                    GOSSIP_OPTION_UNLEARNTALENTS, GOSSIP_OPTION_UNLEARNPETSKILLS,
-                    GOSSIP_OPTION_BATTLEFIELD -> false;
-            case GOSSIP_OPTION_VENDOR -> hasVendorStock(c);
-            case GOSSIP_OPTION_TRAINER -> isTrainerOf(p, c);
-            case GOSSIP_OPTION_SPIRITHEALER -> p != null && (p.ghost || !p.alive());
-            case GOSSIP_OPTION_STABLEPET -> p != null && p.clazz == CLASS_HUNTER;
-            case GOSSIP_OPTION_TAXIVENDOR, GOSSIP_OPTION_SPIRITGUIDE, GOSSIP_OPTION_INNKEEPER,
-                    GOSSIP_OPTION_BANKER, GOSSIP_OPTION_PETITIONER, GOSSIP_OPTION_TABARDDESIGNER,
-                    GOSSIP_OPTION_AUCTIONEER -> true;
-            default -> false;
-        };
+        return GossipMenuFilter.select(this, p, c, gossipOptions.getOrDefault(menuId, List.of()), GOSSIP_MAX_MENU_ITEMS);
     }
 
     /**
