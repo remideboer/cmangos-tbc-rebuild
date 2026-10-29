@@ -383,11 +383,6 @@ public final class WorldSession {
             case Opcodes.CMSG_GET_MIRRORIMAGE_DATA -> handleGetMirrorImageData(world, in);
             case Opcodes.CMSG_FAR_SIGHT -> handleFarSight(world, in);
             case Opcodes.CMSG_SUMMON_RESPONSE -> handleSummonResponse(world, in);
-            case Opcodes.CMSG_LIST_INVENTORY -> handleListInventory(world, in);
-            case Opcodes.MSG_AUCTION_HELLO -> handleAuctionHello(world, in);
-            case Opcodes.CMSG_BUY_ITEM -> handleBuy(world, in);
-            case Opcodes.CMSG_BUY_ITEM_IN_SLOT -> handleBuyInSlot(world, in);
-            case Opcodes.CMSG_TRAINER_LIST -> handleTrainer(world, in);
             case Opcodes.CMSG_GAMEOBJ_USE -> handleGoUse(world, in);
             case Opcodes.CMSG_INSPECT -> handleInspect(in);
             case Opcodes.CMSG_DUEL_ACCEPTED -> handleDuel(world);
@@ -1274,38 +1269,6 @@ public final class WorldSession {
             send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
                     caster.guid, t == null ? caster.guid : t.guid, id, world.nowMs(), tgt));
         });
-    }
-
-    private void handleListInventory(World world, WowBuffer in) {
-        world.content.listInventory(player, world.map(player.mapId, player.instanceId), in, this::send);
-    }
-
-    private void handleAuctionHello(World world, WowBuffer in) {
-        long guid = in.remaining() >= 8 ? in.getU64() : 0;
-        WowBuffer out = new WowBuffer(12);
-        out.putU64(guid);
-        out.putU32(1);
-        send(Opcodes.MSG_AUCTION_HELLO, out.array());
-    }
-
-    private void handleBuy(World world, WowBuffer in) {
-        world.content.buy(player, world.map(player.mapId, player.instanceId), in, false, world::nextItemGuid, this::send);
-    }
-
-    private void handleBuyInSlot(World world, WowBuffer in) {
-        world.content.buy(player, world.map(player.mapId, player.instanceId), in, true, world::nextItemGuid, this::send);
-    }
-
-    private void handleTrainer(World world, WowBuffer in) {
-        if (in.remaining() < 8) {
-            return;
-        }
-        long guid = in.getU64();
-        Creature npc = Content.creature(world.map(player.mapId, player.instanceId), guid);
-        if (npc == null || Content.outOfRange(player, npc)) {
-            return;
-        }
-        TrainerHandler.sendList(player, npc, world.objectMgr, this::send);
     }
 
     private void handleGoUse(World world, WowBuffer in) {

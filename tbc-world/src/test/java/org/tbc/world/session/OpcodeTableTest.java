@@ -52,9 +52,9 @@ class OpcodeTableTest {
             Opcodes.CMSG_SET_AMMO, Opcodes.CMSG_READ_ITEM, Opcodes.CMSG_WRAP_ITEM,
             Opcodes.CMSG_CANCEL_TEMP_ENCHANTMENT, Opcodes.CMSG_SWAP_ITEM, Opcodes.CMSG_SELL_ITEM,
             Opcodes.CMSG_BUYBACK_ITEM, Opcodes.CMSG_REPAIR_ITEM, Opcodes.CMSG_SOCKET_GEMS, Opcodes.CMSG_USE_ITEM,
-            Opcodes.CMSG_OPEN_ITEM,
+            Opcodes.CMSG_OPEN_ITEM, Opcodes.CMSG_LIST_INVENTORY, Opcodes.CMSG_BUY_ITEM, Opcodes.CMSG_BUY_ITEM_IN_SLOT,
             // Binder / Trainer / Talent
-            Opcodes.CMSG_BINDER_ACTIVATE, Opcodes.CMSG_TRAINER_BUY_SPELL,
+            Opcodes.CMSG_BINDER_ACTIVATE, Opcodes.CMSG_TRAINER_BUY_SPELL, Opcodes.CMSG_TRAINER_LIST,
             Opcodes.MSG_TALENT_WIPE_CONFIRM, Opcodes.CMSG_LEARN_TALENT,
             // ChannelHandler
             Opcodes.CMSG_TEXT_EMOTE, Opcodes.CMSG_CHANNEL_LIST, Opcodes.CMSG_JOIN_CHANNEL, Opcodes.CMSG_LEAVE_CHANNEL,
@@ -66,7 +66,7 @@ class OpcodeTableTest {
             // AuctionHandler
             Opcodes.CMSG_AUCTION_LIST_ITEMS, Opcodes.CMSG_AUCTION_SELL_ITEM, Opcodes.CMSG_AUCTION_PLACE_BID,
             Opcodes.CMSG_AUCTION_LIST_OWNER_ITEMS, Opcodes.CMSG_AUCTION_LIST_BIDDER_ITEMS,
-            Opcodes.CMSG_AUCTION_REMOVE_ITEM,
+            Opcodes.CMSG_AUCTION_REMOVE_ITEM, Opcodes.MSG_AUCTION_HELLO,
             // DeathHandler
             Opcodes.CMSG_REPOP_REQUEST, Opcodes.MSG_CORPSE_QUERY, Opcodes.CMSG_RECLAIM_CORPSE, Opcodes.CMSG_SELF_RES,
             Opcodes.CMSG_RESURRECT_RESPONSE, Opcodes.CMSG_SPIRIT_HEALER_ACTIVATE,

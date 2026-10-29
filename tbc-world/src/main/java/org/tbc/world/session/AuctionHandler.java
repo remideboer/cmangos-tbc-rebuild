@@ -48,7 +48,16 @@ public final class AuctionHandler {
                 .register(Opcodes.CMSG_AUCTION_PLACE_BID, AuctionHandler::placeBid)
                 .register(Opcodes.CMSG_AUCTION_LIST_OWNER_ITEMS, AuctionHandler::listOwnerItems)
                 .register(Opcodes.CMSG_AUCTION_LIST_BIDDER_ITEMS, AuctionHandler::listBidderItems)
-                .register(Opcodes.CMSG_AUCTION_REMOVE_ITEM, AuctionHandler::removeItem);
+                .register(Opcodes.CMSG_AUCTION_REMOVE_ITEM, AuctionHandler::removeItem)
+                .register(Opcodes.MSG_AUCTION_HELLO, AuctionHandler::hello);
+    }
+
+    public static void hello(WorldSession s, World world, WowBuffer in) {
+        long guid = in.remaining() >= 8 ? in.getU64() : 0;
+        WowBuffer out = new WowBuffer(12);
+        out.putU64(guid);
+        out.putU32(1);
+        s.send(Opcodes.MSG_AUCTION_HELLO, out.array());
     }
 
     public static void sendHello(Creature c, BiConsumer<Integer, byte[]> send) {

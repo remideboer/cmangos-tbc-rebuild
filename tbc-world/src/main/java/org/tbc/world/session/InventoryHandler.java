@@ -41,7 +41,25 @@ public final class InventoryHandler {
                 .register(Opcodes.CMSG_REPAIR_ITEM, InventoryHandler::repairItem)
                 .register(Opcodes.CMSG_SOCKET_GEMS, (s, w, in) -> socketGems(s, in))
                 .register(Opcodes.CMSG_USE_ITEM, InventoryHandler::useItem)
-                .register(Opcodes.CMSG_OPEN_ITEM, (s, w, in) -> openItem(s, in));
+                .register(Opcodes.CMSG_OPEN_ITEM, (s, w, in) -> openItem(s, in))
+                .register(Opcodes.CMSG_LIST_INVENTORY, InventoryHandler::listInventory)
+                .register(Opcodes.CMSG_BUY_ITEM, InventoryHandler::buyItem)
+                .register(Opcodes.CMSG_BUY_ITEM_IN_SLOT, InventoryHandler::buyItemInSlot);
+    }
+
+    public static void listInventory(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.listInventory(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
+    public static void buyItem(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.buy(p, world.map(p.mapId, p.instanceId), in, false, world::nextItemGuid, s::send);
+    }
+
+    public static void buyItemInSlot(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.buy(p, world.map(p.mapId, p.instanceId), in, true, world::nextItemGuid, s::send);
     }
 
     /**

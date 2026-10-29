@@ -42,7 +42,21 @@ public final class TrainerHandler {
     private TrainerHandler() {}
 
     public static void register(OpcodeTable t) {
-        t.register(Opcodes.CMSG_TRAINER_BUY_SPELL, TrainerHandler::buySpell);
+        t.register(Opcodes.CMSG_TRAINER_BUY_SPELL, TrainerHandler::buySpell)
+                .register(Opcodes.CMSG_TRAINER_LIST, TrainerHandler::list);
+    }
+
+    public static void list(WorldSession s, World world, WowBuffer in) {
+        if (in.remaining() < 8) {
+            return;
+        }
+        Player player = s.player();
+        long guid = in.getU64();
+        Creature npc = Content.creature(world.map(player.mapId, player.instanceId), guid);
+        if (npc == null || Content.outOfRange(player, npc)) {
+            return;
+        }
+        sendList(player, npc, world.objectMgr, s::send);
     }
 
     public static void sendList(Player p, Creature c, ObjectMgr mgr, BiConsumer<Integer, byte[]> send) {
