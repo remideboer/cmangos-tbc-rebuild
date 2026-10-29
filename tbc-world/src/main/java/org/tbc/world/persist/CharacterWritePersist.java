@@ -5,7 +5,6 @@ import org.tbc.world.entity.Player;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 
 /** SQL writes for the characters row, action bars, and classless hero stats. */
 final class CharacterWritePersist {
@@ -61,45 +60,6 @@ final class CharacterWritePersist {
         ins.setLong(i++, Integer.toUnsignedLong(p.watchedFaction));
         // CMaNGOS SaveToDB actionBars = GetByteValue(PLAYER_FIELD_BYTES, 2).
         ins.setInt(i++, (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_BYTES) >>> 16) & 0xFF);
-        ins.executeUpdate();
-    }
-
-    static void writeHeroStats(Connection c, Player p) throws Exception {
-        if (!org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
-            return;
-        }
-        try (Statement st = c.createStatement()) {
-            st.execute("""
-                    CREATE TABLE IF NOT EXISTS character_hero_stats (
-                      guid INT PRIMARY KEY,
-                      unspent INT NOT NULL,
-                      str INT NOT NULL,
-                      agi INT NOT NULL,
-                      sta INT NOT NULL,
-                      inte INT NOT NULL,
-                      spi INT NOT NULL,
-                      reset_count INT NOT NULL DEFAULT 0)
-                    """);
-            try {
-                st.execute("ALTER TABLE character_hero_stats ADD COLUMN reset_count INT NOT NULL DEFAULT 0");
-            } catch (Exception ignored) {
-                // column already present
-            }
-        }
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_hero_stats WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_hero_stats (guid, unspent, str, agi, sta, inte, spi, reset_count) "
-                        + "VALUES (?,?,?,?,?,?,?,?)");
-        ins.setInt(1, Guid.low(p.guid));
-        ins.setInt(2, p.heroStats.unspent());
-        ins.setInt(3, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.STR));
-        ins.setInt(4, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.AGI));
-        ins.setInt(5, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.STA));
-        ins.setInt(6, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.INTELLECT));
-        ins.setInt(7, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.SPI));
-        ins.setInt(8, p.heroStats.resetCount());
         ins.executeUpdate();
     }
 

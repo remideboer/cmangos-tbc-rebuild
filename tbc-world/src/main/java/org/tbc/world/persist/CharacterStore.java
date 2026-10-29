@@ -545,7 +545,7 @@ public final class CharacterStore {
                 log.warn("load quest status {}", e.getMessage());
             }
             try {
-                loadHeroStats(c, p, mgr);
+                HeroStatsPersist.load(c, p, mgr);
             } catch (Exception e) {
                 log.warn("load hero stats {}", e.getMessage());
             }
@@ -706,7 +706,7 @@ public final class CharacterStore {
                     log.warn("save quest status {}", e.getMessage());
                 }
                 try {
-                    CharacterWritePersist.writeHeroStats(c, p);
+                    HeroStatsPersist.write(c, p);
                 } catch (Exception e) {
                     log.warn("save hero stats {}", e.getMessage());
                 }
@@ -726,57 +726,6 @@ public final class CharacterStore {
         } catch (Exception e) {
             log.warn("save {}", e.getMessage());
         }
-    }
-
-    private static void loadHeroStats(Connection c, Player p, ObjectMgr mgr) throws Exception {
-        if (!org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
-            return;
-        }
-        org.tbc.world.content.LevelStats ls = mgr != null && mgr.levelStats != null
-                ? mgr.levelStats : org.tbc.world.content.LevelStats.defaults();
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT unspent, str, agi, sta, inte, spi, reset_count FROM character_hero_stats WHERE guid = ?");
-        ResultSet rs;
-        try {
-            ps.setInt(1, Guid.low(p.guid));
-            rs = ps.executeQuery();
-        } catch (Exception e) {
-            // Legacy rows without reset_count — fall back to 6-column select.
-            try {
-                ps.close();
-            } catch (Exception ignored) {
-            }
-            ps = c.prepareStatement(
-                    "SELECT unspent, str, agi, sta, inte, spi FROM character_hero_stats WHERE guid = ?");
-            try {
-                ps.setInt(1, Guid.low(p.guid));
-                rs = ps.executeQuery();
-            } catch (Exception e2) {
-                p.heroStats.backfillUnspent(ls, p.race, p.level);
-                org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);
-                return;
-            }
-            if (!rs.next()) {
-                p.heroStats.backfillUnspent(ls, p.race, p.level);
-            } else {
-                p.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
-                        rs.getInt("sta"), rs.getInt("inte"), rs.getInt("spi"), 0);
-            }
-            org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);
-            return;
-        }
-        if (!rs.next()) {
-            p.heroStats.backfillUnspent(ls, p.race, p.level);
-        } else {
-            int resets = 0;
-            try {
-                resets = rs.getInt("reset_count");
-            } catch (Exception ignored) {
-            }
-            p.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
-                    rs.getInt("sta"), rs.getInt("inte"), rs.getInt("spi"), resets);
-        }
-        org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);
     }
 
     private void persistNew(Player p) {
