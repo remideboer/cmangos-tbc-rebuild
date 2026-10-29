@@ -479,28 +479,7 @@ public final class World implements Runnable {
     }
 
     void creatureMeleeIfReady(Creature c, Unit victim, int diff) {
-        if (c.ai == null || !c.ai.meleeEnabled() || victim == null || !victim.alive() || !c.alive() || c.evading) {
-            return;
-        }
-        c.meleeCooldownMs -= diff;
-        if (c.meleeCooldownMs > 0) {
-            return;
-        }
-        if (!Combat.canReachWithMeleeAttack(c, victim)) {
-            c.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
-            return;
-        }
-        if (!Combat.hasMeleeFacing(c, victim)) {
-            c.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
-            return;
-        }
-        int swing = c.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        c.meleeCooldownMs = swing > 0 ? swing : 2000;
-        if (victim instanceof Player p) {
-            creatureMeleeHit(c, p);
-        } else if (victim instanceof Creature foe) {
-            creatureMeleeHit(c, foe);
-        }
+        MeleeHitService.creatureMeleeIfReady(this, c, victim, diff);
     }
 
     /**

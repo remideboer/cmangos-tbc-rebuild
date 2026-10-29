@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -226,5 +227,30 @@ public final class MeleeHitService {
                                    GameMap hitMap) {
         Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
                 opcode, payload, world::playerByGuid);
+    }
+
+    public static void creatureMeleeIfReady(World world, Creature c, Unit victim, int diff) {
+        if (c.ai == null || !c.ai.meleeEnabled() || victim == null || !victim.alive() || !c.alive() || c.evading) {
+            return;
+        }
+        c.meleeCooldownMs -= diff;
+        if (c.meleeCooldownMs > 0) {
+            return;
+        }
+        if (!org.tbc.world.combat.Combat.canReachWithMeleeAttack(c, victim)) {
+            c.meleeCooldownMs = org.tbc.world.combat.Combat.SWING_ERROR_RETRY_MS;
+            return;
+        }
+        if (!org.tbc.world.combat.Combat.hasMeleeFacing(c, victim)) {
+            c.meleeCooldownMs = org.tbc.world.combat.Combat.SWING_ERROR_RETRY_MS;
+            return;
+        }
+        int swing = c.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+        c.meleeCooldownMs = swing > 0 ? swing : 2000;
+        if (victim instanceof Player p) {
+            applyCreatureVsPlayer(world, c, p);
+        } else if (victim instanceof Creature foe) {
+            applyCreatureVsCreature(world, c, foe);
+        }
     }
 }
