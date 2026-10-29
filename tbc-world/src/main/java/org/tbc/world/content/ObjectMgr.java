@@ -860,12 +860,10 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return tavernAreaTriggers.contains(id);
     }
 
+    private final PlayerCreateLookup playerCreate = new PlayerCreateLookup(createInfo);
+
     public CreateInfo create(int race, int clazz) {
-        CreateInfo i = createInfo.get(key(race, clazz));
-        if (i == null) {
-            i = createInfo.get(key(1, 1));
-        }
-        return i;
+        return playerCreate.create(race, clazz);
     }
 
     /**
@@ -873,16 +871,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
      * else human warrior. Used by classless spawn (BE has no warrior row).
      */
     public CreateInfo createForRace(int race) {
-        CreateInfo warrior = createInfo.get(key(race, 1));
-        if (warrior != null) {
-            return warrior;
-        }
-        for (var e : createInfo.entrySet()) {
-            if ((int) (e.getKey() >> 8) == race) {
-                return e.getValue();
-            }
-        }
-        return createInfo.get(key(1, 1));
+        return playerCreate.createForRace(race);
     }
 
     public Creature spawnCreature(int entry, int map, float x, float y, float z, float o, ScriptRegistry scripts) {
