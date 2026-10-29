@@ -880,44 +880,6 @@ public final class WorldSession {
         send(Opcodes.SMSG_MIRRORIMAGE_DATA, out.array());
     }
 
-    /** spell.md CMSG_FAR_SIGHT — Camera SetView/ResetView, do not rewrite PLAYER_FARSIGHT. */
-    void handleFarSight(World world, WowBuffer in) {
-        if (in.remaining() < 1) {
-            return;
-        }
-        int op = in.getU8() & 0xFF;
-        long far = player.farSightGuid();
-        if (far == 0) {
-            return;
-        }
-        Creature obj = world.map(player.mapId, player.instanceId).creatures.get(far);
-        if (obj == null) {
-            return;
-        }
-        switch (op) {
-            case 0 -> player.setCameraViewGuid(0);
-            case 1 -> player.setCameraViewGuid(far);
-            default -> {
-            }
-        }
-    }
-
-    /** movement.md CMSG_SUMMON_RESPONSE — SummonIfPossible then TeleportTo. */
-    void handleSummonResponse(World world, WowBuffer in) {
-        if (!player.alive() || player.inCombat) {
-            return;
-        }
-        if (in.remaining() < 9) {
-            return;
-        }
-        long summoner = in.getU64();
-        boolean agree = (in.getU8() & 0xFF) != 0;
-        if (!player.summonIfPossible(agree, summoner, world.nowMs())) {
-            return;
-        }
-        world.teleport(player, player.summonMapId, player.summonX, player.summonY, player.summonZ, player.o);
-    }
-
     void handleAttackStop(World world) {
         long victim = player.victim;
         boolean dead = !player.alive();
