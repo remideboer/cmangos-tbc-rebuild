@@ -17,7 +17,7 @@ class AuctionRegistryTest {
     @Test
     void addWhenListingShouldBeVisibleToIteratorAndRemoveIf() {
         AuctionRegistry r = new AuctionRegistry();
-        r.add(new ObjectMgr.Auction(9, 25, 1, 10, 0, 1000, "x"));
+        r.add(new Auction(9, 25, 1, 10, 0, 1000, "x"));
         assertFalse(r.isEmpty());
         assertEquals(1, r.size());
         assertTrue(r.stream().anyMatch(a -> a.id() == 9));

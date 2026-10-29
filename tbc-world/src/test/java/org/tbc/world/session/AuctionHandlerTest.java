@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Auction;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -95,7 +96,7 @@ class AuctionHandlerTest {
         Player p = sink.session.player();
         atChilton(world, p);
         Item it = give(world, p, Content.ITEM_WORN_SHORTSWORD);
-        world.objectMgr.auctions.add(new org.tbc.world.content.ObjectMgr.Auction(
+        world.objectMgr.auctions.add(new org.tbc.world.content.Auction(
                 50, it.entry, p.guid, 100, 0, 1000, "x", it.guid, 0, 0, p.accountId));
         AuctionHandler.sellItem(sink.session, world, sell(chilton(world).guid, it.guid, 100, 0, 720));
         assertEquals(AuctionHandler.AUCTION_ERR_INVENTORY, errorOf(sink));
@@ -147,12 +148,12 @@ class AuctionHandlerTest {
         AuctionHandler.placeBid(sink.session, world, bidBuf(1, 1, 100));
         assertFalse(sink.ops.contains(Opcodes.SMSG_AUCTION_COMMAND_RESULT));
 
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.ObjectMgr.Auction(
+        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, p.guid, 100, 0, 1000, "Worn Shortsword", 0, 0, 0, p.accountId));
         AuctionHandler.placeBid(sink.session, world, bidBuf(ah, 1, 100));
         assertEquals(AuctionHandler.AUCTION_ERR_BID_OWN, errorOf(sink));
 
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.ObjectMgr.Auction(
+        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, 88, 100, 0, 1000, "Worn Shortsword", 0, 0, 0, p.accountId));
         sink.ops.clear();
         sink.last.clear();
@@ -164,7 +165,7 @@ class AuctionHandlerTest {
         AuctionHandler.placeBid(sink.session, world, bidBuf(ah, 77, 100));
         assertEquals(AuctionHandler.AUCTION_ERR_BID_OWN, errorOf(sink));
 
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.ObjectMgr.Auction(
+        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, 99, 100, 0, 1000, "Worn Shortsword", 0, 5, 100, 0));
         sink.ops.clear();
         sink.last.clear();
@@ -183,7 +184,7 @@ class AuctionHandlerTest {
         assertFalse(sink.ops.contains(Opcodes.SMSG_AUCTION_COMMAND_RESULT));
 
         p.setMoney(1000);
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.ObjectMgr.Auction(
+        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, 99, 100, 0, 1000, "Worn Shortsword", 0, 0, 0, 0));
         sink.ops.clear();
         sink.last.clear();
@@ -223,7 +224,7 @@ class AuctionHandlerTest {
         World world = World.inMemory();
         Sink sink = login(world);
         atChilton(world, sink.session.player());
-        world.objectMgr.auctions.add(new org.tbc.world.content.ObjectMgr.Auction(
+        world.objectMgr.auctions.add(new org.tbc.world.content.Auction(
                 99, Content.ITEM_WORN_SHORTSWORD, 99, 100, 0, 1000, "Worn Shortsword", 1, 0, 0, 0));
         WowBuffer in = new WowBuffer(12);
         in.putU64(chilton(world).guid);

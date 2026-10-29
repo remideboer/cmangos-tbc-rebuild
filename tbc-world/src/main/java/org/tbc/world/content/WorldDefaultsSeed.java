@@ -1,7 +1,7 @@
 package org.tbc.world.content;
 
 import org.tbc.world.content.ObjectMgr.AreaTrigger;
-import org.tbc.world.content.ObjectMgr.Auction;
+import org.tbc.world.content.Auction;
 import org.tbc.world.content.ObjectMgr.CreateInfo;
 import org.tbc.world.content.ObjectMgr.CreatureTemplate;
 import org.tbc.world.content.ObjectMgr.GossipMenuItem;

@@ -11,15 +11,15 @@ import java.util.stream.Stream;
  * Runtime auction house listings (separate from static item/creature catalogs).
  * Owns allocation of auction ids and list mutation used by {@code AuctionHandler}.
  */
-public final class AuctionRegistry implements Iterable<ObjectMgr.Auction> {
-    private final List<ObjectMgr.Auction> listings = new ArrayList<>();
+public final class AuctionRegistry implements Iterable<Auction> {
+    private final List<Auction> listings = new ArrayList<>();
     private final AtomicInteger nextId = new AtomicInteger(2);
 
     public int allocateId() {
         return nextId.getAndIncrement();
     }
 
-    public void add(ObjectMgr.Auction auction) {
+    public void add(Auction auction) {
         listings.add(auction);
     }
 
@@ -31,11 +31,11 @@ public final class AuctionRegistry implements Iterable<ObjectMgr.Auction> {
         return listings.size();
     }
 
-    public ObjectMgr.Auction get(int index) {
+    public Auction get(int index) {
         return listings.get(index);
     }
 
-    public void set(int index, ObjectMgr.Auction auction) {
+    public void set(int index, Auction auction) {
         listings.set(index, auction);
     }
 
@@ -43,16 +43,16 @@ public final class AuctionRegistry implements Iterable<ObjectMgr.Auction> {
         listings.remove(index);
     }
 
-    public boolean removeIf(Predicate<ObjectMgr.Auction> filter) {
+    public boolean removeIf(Predicate<Auction> filter) {
         return listings.removeIf(filter);
     }
 
-    public Stream<ObjectMgr.Auction> stream() {
+    public Stream<Auction> stream() {
         return listings.stream();
     }
 
     @Override
-    public Iterator<ObjectMgr.Auction> iterator() {
+    public Iterator<Auction> iterator() {
         return listings.iterator();
     }
 }

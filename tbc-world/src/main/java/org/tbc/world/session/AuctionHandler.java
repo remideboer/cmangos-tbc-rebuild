@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Auction;
 import org.tbc.world.content.AuctionRegistry;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
@@ -96,7 +97,7 @@ public final class AuctionHandler {
             commandResult(s, 0, AUCTION_STARTED, AUCTION_ERR_DATABASE, 0);
             return;
         }
-        for (ObjectMgr.Auction a : world.objectMgr.auctions) {
+        for (Auction a : world.objectMgr.auctions) {
             if (a.itemGuid() == itemGuid) {
                 commandResult(s, 0, AUCTION_STARTED, AUCTION_ERR_INVENTORY, EQUIP_ERR_ITEM_NOT_FOUND);
                 return;
@@ -122,7 +123,7 @@ public final class AuctionHandler {
         p.items.remove(Guid.low(it.guid));
         int id = world.objectMgr.auctions.allocateId();
         String name = t != null && t.name != null ? t.name : "";
-        world.objectMgr.auctions.add(new ObjectMgr.Auction(
+        world.objectMgr.auctions.add(new Auction(
                 id, it.entry, p.guid, bid, buyout, etimeSec * 1000, name,
                 it.guid, 0, 0, p.accountId));
         commandResult(s, id, AUCTION_STARTED, AUCTION_OK, 0);
@@ -144,7 +145,7 @@ public final class AuctionHandler {
         }
         AuctionRegistry list = world.objectMgr.auctions;
         int idx = -1;
-        ObjectMgr.Auction auction = null;
+        Auction auction = null;
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).id() == auctionId) {
                 idx = i;
@@ -182,7 +183,7 @@ public final class AuctionHandler {
         commandResult(s, auction.id(), AUCTION_BID_PLACED, AUCTION_OK, outBid(auction.currentBid()));
         int paid = auction.buyout() != 0 && price > auction.buyout() ? auction.buyout() : price;
         p.setMoney(p.money - paid);
-        list.set(idx, new ObjectMgr.Auction(
+        list.set(idx, new Auction(
                 auction.id(), auction.itemEntry(), auction.owner(), auction.startBid(), auction.buyout(),
                 auction.timeLeftMs(), auction.name(), auction.itemGuid(), p.guid, paid, auction.ownerAccount()));
     }
@@ -198,8 +199,8 @@ public final class AuctionHandler {
             return;
         }
         String q = name == null ? "" : name.toLowerCase();
-        List<ObjectMgr.Auction> hits = new ArrayList<>();
-        for (ObjectMgr.Auction a : world.objectMgr.auctions) {
+        List<Auction> hits = new ArrayList<>();
+        for (Auction a : world.objectMgr.auctions) {
             if (!q.isEmpty() && (a.name() == null || !a.name().toLowerCase().contains(q))) {
                 continue;
             }
@@ -219,8 +220,8 @@ public final class AuctionHandler {
         if (auctioneerOf(world, p, guid) == null) {
             return;
         }
-        List<ObjectMgr.Auction> hits = new ArrayList<>();
-        for (ObjectMgr.Auction a : world.objectMgr.auctions) {
+        List<Auction> hits = new ArrayList<>();
+        for (Auction a : world.objectMgr.auctions) {
             if (a.owner() == p.guid) {
                 hits.add(a);
             }
@@ -243,20 +244,20 @@ public final class AuctionHandler {
         if (auctioneerOf(world, p, guid) == null) {
             return;
         }
-        List<ObjectMgr.Auction> hits = new ArrayList<>();
+        List<Auction> hits = new ArrayList<>();
         for (int i = 0; i < outbidCount && in.remaining() >= 4; i++) {
             int id = in.getU32();
-            for (ObjectMgr.Auction a : world.objectMgr.auctions) {
+            for (Auction a : world.objectMgr.auctions) {
                 if (a.id() == id) {
                     hits.add(a);
                     break;
                 }
             }
         }
-        for (ObjectMgr.Auction a : world.objectMgr.auctions) {
+        for (Auction a : world.objectMgr.auctions) {
             if (a.bidder() == p.guid) {
                 boolean already = false;
-                for (ObjectMgr.Auction h : hits) {
+                for (Auction h : hits) {
                     if (h.id() == a.id()) {
                         already = true;
                         break;
@@ -283,7 +284,7 @@ public final class AuctionHandler {
         }
         AuctionRegistry list = world.objectMgr.auctions;
         int idx = -1;
-        ObjectMgr.Auction auction = null;
+        Auction auction = null;
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).id() == auctionId) {
                 idx = i;
@@ -320,7 +321,7 @@ public final class AuctionHandler {
         return CUT_PERCENT * bid / 100;
     }
 
-    static void sendCancelledToBidder(World world, ObjectMgr.Auction auction) {
+    static void sendCancelledToBidder(World world, Auction auction) {
         Player bidder = world.playerByGuid(auction.bidder());
         if (bidder != null && bidder.session != null) {
             WowBuffer data = new WowBuffer(12);
@@ -358,10 +359,10 @@ public final class AuctionHandler {
         }
     }
 
-    static void sendList(WorldSession s, int opcode, List<ObjectMgr.Auction> hits) {
+    static void sendList(WorldSession s, int opcode, List<Auction> hits) {
         WowBuffer out = new WowBuffer(256);
         out.putU32(hits.size());
-        for (ObjectMgr.Auction a : hits) {
+        for (Auction a : hits) {
             putRow(out, a);
         }
         out.putU32(hits.size());
@@ -417,7 +418,7 @@ public final class AuctionHandler {
         s.send(Opcodes.SMSG_AUCTION_COMMAND_RESULT, data.array());
     }
 
-    static void putRow(WowBuffer out, ObjectMgr.Auction a) {
+    static void putRow(WowBuffer out, Auction a) {
         out.putU32(a.id());
         out.putU32(a.itemEntry());
         for (int i = 0; i < 6; i++) {

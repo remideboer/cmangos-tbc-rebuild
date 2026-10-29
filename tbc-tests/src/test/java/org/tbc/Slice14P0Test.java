@@ -2,6 +2,7 @@ package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Auction;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.content.ObjectMgr;
@@ -435,7 +436,7 @@ class Slice14P0Test {
     @Test
     void tpSl14AuctionExpireOnTick() {
         World world = World.inMemory();
-        world.objectMgr.auctions.add(new ObjectMgr.Auction(
+        world.objectMgr.auctions.add(new Auction(
                 99, Content.ITEM_WORN_SHORTSWORD, 0, 100, 0, 0, "Expired"));
         assertTrue(world.objectMgr.auctions.stream().anyMatch(a -> a.id() == 99));
 
@@ -448,7 +449,7 @@ class Slice14P0Test {
     @Test
     void tpSl14AuctionExpireWhenTimerNotDueShouldKeepListing() {
         World world = World.inMemory();
-        world.objectMgr.auctions.add(new ObjectMgr.Auction(
+        world.objectMgr.auctions.add(new Auction(
                 99, Content.ITEM_WORN_SHORTSWORD, 0, 100, 0, 0, "Expired"));
         world.tick(60_000 - 1);
         assertTrue(world.objectMgr.auctions.stream().anyMatch(a -> a.id() == 99));
