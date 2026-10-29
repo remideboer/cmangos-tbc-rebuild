@@ -1,0 +1,98 @@
+package org.tbc.world.spell;
+
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
+/** SPELL_STATE_PREPARING cast bar: timer, move-interrupt, and cancel. */
+final class SpellCastBar {
+    /** Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. */
+    record PendingCast(Player caster, GameMap map, org.tbc.world.entity.Unit target, SpellEngine.SpellInfo sp,
+                       int castCount, SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished,
+                       int[] timerMs, float castX, float castY, float castZ) {
+        /** Spell::update: m_castPosition differs from the caster's position. */
+        boolean casterMoved() {
+            return caster.x != castX || caster.y != castY || caster.z != castZ;
+        }
+    }
+
+    private final Map<Long, PendingCast> pending = new HashMap<>();
+
+    void arm(PendingCast cast) {
+        pending.put(cast.caster.guid, cast);
+    }
+
+    /** Spell::update while SPELL_STATE_PREPARING: count the timer down, then cast(). */
+    void update(SpellEngine eng, int diff, long nowMs) {
+        var it = pending.values().iterator();
+        List<PendingCast> due = new ArrayList<>();
+        while (it.hasNext()) {
+            PendingCast pc = it.next();
+            // Seeded timed spells (Fireball, Lesser Heal) carry SPELL_INTERRUPT_FLAG_MOVEMENT in Spell.dbc.
+            if (pc.casterMoved()) {
+                it.remove();
+                cancel(eng, pc);
+                continue;
+            }
+            pc.timerMs[0] -= diff;
+            if (pc.timerMs[0] <= 0) {
+                it.remove();
+                due.add(pc);
+            }
+        }
+        for (PendingCast pc : due) {
+            if (!SpellEngine.hasPower(pc.caster, pc.sp)) {
+                eng.sendFail(pc.send, pc.sp.id(), SpellEngine.SPELL_FAILED_NO_POWER, pc.castCount);
+                continue;
+            }
+            eng.finishCast(pc.caster, pc.map, pc.target, pc.sp, pc.castCount, pc.targets, nowMs, pc.send);
+            pc.onFinished.run();
+        }
+    }
+
+    /**
+     * HandleCancelCastOpcode → InterruptNonMeleeSpells. spellId 0 matches any preparing cast.
+     */
+    void cancelCast(SpellEngine eng, Player caster, int spellId) {
+        if (caster == null) {
+            return;
+        }
+        PendingCast pc = pending.get(caster.guid);
+        if (pc == null) {
+            return;
+        }
+        if (spellId != 0 && pc.sp.id() != spellId) {
+            return;
+        }
+        pending.remove(caster.guid);
+        cancel(eng, pc);
+    }
+
+    /** Spell::cancel while SPELL_STATE_CASTING: ResetGCD, SendInterrupted to the set, SendCastResult to the caster. */
+    private void cancel(SpellEngine eng, PendingCast pc) {
+        pc.caster.cooldowns.resetGcd(SpellCooldowns.GCD_CATEGORY_NORMAL);
+        WowBuffer failure = new WowBuffer(16);
+        failure.putPackedGuid(pc.caster.guid);
+        failure.putU32(pc.sp.id());
+        failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
+        WowBuffer other = new WowBuffer(16);
+        other.putPackedGuid(pc.caster.guid);
+        other.putU32(pc.sp.id());
+        for (Player pl : pc.map.nearbyPlayers(pc.caster, GameMap.VISIBILITY)) {
+            if (pl.session != null) {
+                pl.session.send(Opcodes.SMSG_SPELL_FAILURE, failure.array());
+                pl.session.send(Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
+            }
+        }
+        pc.send.accept(Opcodes.SMSG_SPELL_FAILURE, failure.array());
+        pc.send.accept(Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
+        eng.sendFail(pc.send, pc.sp.id(), SpellEngine.SPELL_FAILED_INTERRUPTED, pc.castCount);
+    }
+}

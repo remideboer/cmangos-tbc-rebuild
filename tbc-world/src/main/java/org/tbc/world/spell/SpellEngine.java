@@ -441,19 +441,9 @@ public final class SpellEngine {
         }
     }
 
-    /** Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while SPELL_STATE_PREPARING (cast bar running). */
-    private record PendingCast(Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
-                               SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished,
-                               int[] timerMs, float castX, float castY, float castZ) {
-        /** Spell::update: m_castPosition differs from the caster's position. */
-        boolean casterMoved() {
-            return caster.x != castX || caster.y != castY || caster.z != castZ;
-        }
-    }
-
     public static final int SPELL_FAILED_INTERRUPTED = 0x25;
 
-    private final Map<Long, PendingCast> pendingCasts = new HashMap<>();
+    private final SpellCastBar castBar = new SpellCastBar();
     /** Unit::m_currentSpells[CURRENT_AUTOREPEAT_SPELL] — guid of a caster with an armed auto-repeat. */
     private final Set<Long> autoRepeat = new HashSet<>();
     /** Fireball 133 / Lesser Heal 2050 rank 1: CastingTimeIndex 16 = 1500 ms. */
@@ -837,7 +827,7 @@ public final class SpellEngine {
         }
         send.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, sp.castTimeMs, targets));
         if (sp.castTimeMs > 0) {
-            pendingCasts.put(caster.guid, new PendingCast(caster, map, target, sp, castCount, targets, send,
+            castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
                     onFinished, new int[]{sp.castTimeMs}, caster.x, caster.y, caster.z));
             return true;
         }
@@ -848,69 +838,14 @@ public final class SpellEngine {
 
     /** Spell::update while SPELL_STATE_PREPARING: count the timer down, then cast(). */
     public void update(int diff, long nowMs) {
-        var it = pendingCasts.values().iterator();
-        List<PendingCast> due = new ArrayList<>();
-        while (it.hasNext()) {
-            PendingCast pc = it.next();
-            // Seeded timed spells (Fireball, Lesser Heal) carry SPELL_INTERRUPT_FLAG_MOVEMENT in Spell.dbc.
-            if (pc.casterMoved()) {
-                it.remove();
-                cancel(pc);
-                continue;
-            }
-            pc.timerMs[0] -= diff;
-            if (pc.timerMs[0] <= 0) {
-                it.remove();
-                due.add(pc);
-            }
-        }
-        for (PendingCast pc : due) {
-            if (!hasPower(pc.caster, pc.sp)) {
-                sendFail(pc.send, pc.sp.id, SPELL_FAILED_NO_POWER, pc.castCount);
-                continue;
-            }
-            finishCast(pc.caster, pc.map, pc.target, pc.sp, pc.castCount, pc.targets, nowMs, pc.send);
-            pc.onFinished.run();
-        }
-    }
-
-    /** Spell::cancel while SPELL_STATE_CASTING: ResetGCD, SendInterrupted to the set, SendCastResult to the caster. */
-    private void cancel(PendingCast pc) {
-        pc.caster.cooldowns.resetGcd(SpellCooldowns.GCD_CATEGORY_NORMAL);
-        WowBuffer failure = new WowBuffer(16);
-        failure.putPackedGuid(pc.caster.guid);
-        failure.putU32(pc.sp.id);
-        failure.putU8(SPELL_FAILED_INTERRUPTED);
-        WowBuffer other = new WowBuffer(16);
-        other.putPackedGuid(pc.caster.guid);
-        other.putU32(pc.sp.id);
-        for (Player pl : pc.map.nearbyPlayers(pc.caster, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                pl.session.send(Opcodes.SMSG_SPELL_FAILURE, failure.array());
-                pl.session.send(Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
-            }
-        }
-        pc.send.accept(Opcodes.SMSG_SPELL_FAILURE, failure.array());
-        pc.send.accept(Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
-        sendFail(pc.send, pc.sp.id, SPELL_FAILED_INTERRUPTED, pc.castCount);
+        castBar.update(this, diff, nowMs);
     }
 
     /**
      * HandleCancelCastOpcode → InterruptNonMeleeSpells. spellId 0 matches any preparing cast.
      */
     public void cancelCast(Player caster, int spellId) {
-        if (caster == null) {
-            return;
-        }
-        PendingCast pc = pendingCasts.get(caster.guid);
-        if (pc == null) {
-            return;
-        }
-        if (spellId != 0 && pc.sp.id != spellId) {
-            return;
-        }
-        pendingCasts.remove(caster.guid);
-        cancel(pc);
+        castBar.cancelCast(this, caster, spellId);
     }
 
     /** Unit::SetCurrentCastedSpell(CURRENT_AUTOREPEAT_SPELL). */
@@ -931,7 +866,7 @@ public final class SpellEngine {
     }
 
     /** Spell::cast: TakePower, effects, SMSG_SPELL_GO (+ miss / damage log via SendMessageToSet). */
-    private void finishCast(Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
+    void finishCast(Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
         caster.cooldowns.addSpell(sp.id, sp.recoveryMs, nowMs);
         satFromStandingCancel = false;
