@@ -904,22 +904,10 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return c;
     }
 
+    private final GameObjectSpawner goSpawner = new GameObjectSpawner(gameObjects);
+
     public GameObject spawnGameObject(Spawn s) {
-        GameObject go = new GameObject();
-        go.guid = Guid.HIGH_GAMEOBJECT | (s.guid() & 0xFFFFFFFFL);
-        go.entry = s.entry();
-        go.mapId = s.map();
-        go.relocate(s.x(), s.y(), s.z(), s.o());
-        go.setGuid(org.tbc.world.net.wow8606.UpdateFields.OBJECT_FIELD_GUID, go.guid);
-        GameObjectTemplate t = gameObjects.get(s.entry());
-        if (t != null) {
-            go.type = t.type;
-            go.displayId = t.displayId;
-            go.name = t.name;
-            go.spellFocusId = t.data[0];
-            go.spellFocusDist = t.data[1];
-        }
-        return go;
+        return goSpawner.spawn(s);
     }
 
     private Creature spawnCreature(int entry, int spawnId, int map, float x, float y, float z, float o,
