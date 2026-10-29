@@ -1,6 +1,8 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -14,8 +16,7 @@ import org.tbc.world.world.World;
 
 /**
  * Attack swing / stop, sheath, stand state, and cast entry (CMaNGOS CombatHandler /
- * SpellHandler attack+cast path). Bodies that need session melee timers stay on
- * {@link WorldSession} as package helpers; this type owns OpcodeTable registration.
+ * SpellHandler attack+cast path). Session tick still owns UpdateMeleeAttackingState timers.
  */
 public final class CombatHandler {
     private CombatHandler() {}
@@ -29,7 +30,115 @@ public final class CombatHandler {
     }
 
     public static void attackSwing(WorldSession s, World world, WowBuffer in) {
-        s.handleAttack(world, in);
+        Player player = s.player();
+        if (player == null || in.remaining() < 8) {
+            return;
+        }
+        long guid = in.getU64();
+        Player target = world.playerByGuid(guid);
+        if (target != null) {
+            handlePlayerAttack(s, world, target);
+            return;
+        }
+        GameMap map = world.map(player.mapId, player.instanceId);
+        Creature c = map.creatures.get(guid);
+        if (c == null || !c.alive()) {
+            s.send(Opcodes.SMSG_ATTACKSWING_DEADTARGET, new byte[0]);
+            return;
+        }
+        if (!Relations.canAttackNow(player, c, world.factions)) {
+            s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, c.guid, !player.alive()));
+            return;
+        }
+        if (player.distance2d(c) > Combat.meleeRange(player, c, Combat.meleeLeeway(player, c))) {
+            beginPlayerAutoAttack(s, world, c);
+            s.send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
+            return;
+        }
+        if (!Combat.hasMeleeFacing(player, c)) {
+            beginPlayerAutoAttack(s, world, c);
+            s.sendSwingError(Combat.SWING_ERROR_BAD_FACING);
+            s.retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
+            return;
+        }
+        if (!c.inCombat) {
+            world.engage(c, player);
+        } else {
+            byte[] stopMove = world.combat.startAttack(player, c, world.nowMs());
+            if (stopMove != null) {
+                for (Player pl : map.nearbyPlayers(c, GameMap.VISIBILITY)) {
+                    if (pl.session != null) {
+                        pl.session.send(Opcodes.SMSG_MONSTER_MOVE, stopMove);
+                    }
+                }
+            }
+            beginPlayerAutoAttack(s, world, c);
+        }
+        // Unit::Attack only — AttackerStateUpdate runs from UpdateMeleeAttackingState (session tick).
+        armMeleeSwingReady(s, world);
+        player.lastSwingError = Combat.SWING_ERROR_NONE;
+    }
+
+    /** CMaNGOS Unit::Attack + SendMeleeAttackStart — player auto-attack without creature AttackStart. */
+    private static void beginPlayerAutoAttack(WorldSession s, World world, Creature c) {
+        Player player = s.player();
+        player.victim = c.guid;
+        player.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.guid);
+        byte[] start = world.combat.encodeAttackStart(player.guid, c.guid);
+        s.send(Opcodes.SMSG_ATTACKSTART, start);
+        GameMap map = world.map(player.mapId, player.instanceId);
+        for (Player pl : map.nearbyPlayers(player, GameMap.VISIBILITY)) {
+            if (pl.session != null) {
+                pl.session.send(Opcodes.SMSG_ATTACKSTART, start);
+            }
+        }
+    }
+
+    /** CMaNGOS m_attackTimer[BASE]=0 ready; offhand starts at half speed. */
+    private static void armMeleeSwingReady(WorldSession s, World world) {
+        Player player = s.player();
+        player.lastMeleeMs = 0L;
+        int off = s.swingDelayMs(true);
+        player.lastOffhandMeleeMs = world.nowMs() - off / 2;
+    }
+
+    private static void handlePlayerAttack(WorldSession s, World world, Player target) {
+        Player player = s.player();
+        if (!target.alive()) {
+            s.send(Opcodes.SMSG_ATTACKSWING_DEADTARGET, new byte[0]);
+            return;
+        }
+        if (player.duelOpponent != target) {
+            return;
+        }
+        if (player.distance2d(target) > Combat.meleeRange(player, target, Combat.meleeLeeway(player, target))) {
+            s.send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
+            return;
+        }
+        if (!Combat.hasMeleeFacing(player, target)) {
+            s.sendSwingError(Combat.SWING_ERROR_BAD_FACING);
+            s.retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
+            return;
+        }
+        if (!player.inCombat) {
+            player.inCombat = true;
+            player.victim = target.guid;
+            target.inCombat = true;
+            if (target.victim == 0) {
+                target.victim = player.guid;
+            }
+            player.setGuid(UpdateFields.UNIT_FIELD_TARGET, target.guid);
+            byte[] start = world.combat.encodeAttackStart(player.guid, target.guid);
+            s.send(Opcodes.SMSG_ATTACKSTART, start);
+            if (target.session != null) {
+                target.session.send(Opcodes.SMSG_ATTACKSTART, start);
+            }
+        } else {
+            player.victim = target.guid;
+            player.setGuid(UpdateFields.UNIT_FIELD_TARGET, target.guid);
+        }
+        armMeleeSwingReady(s, world);
+        player.lastSwingError = Combat.SWING_ERROR_NONE;
     }
 
     public static void attackStop(WorldSession s, World world, WowBuffer in) {

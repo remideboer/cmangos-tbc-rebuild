@@ -8,7 +8,6 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.ChrStatic;
 import org.tbc.world.content.Content;
 import org.tbc.world.combat.Combat;
-import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -262,14 +261,14 @@ public final class WorldSession {
         }
     }
 
-    private int swingDelayMs(boolean offhand) {
+    int swingDelayMs(boolean offhand) {
         int delay = player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + (offhand ? 1 : 0));
         return delay > 0 ? delay : 2000;
     }
 
     /**
      * CMaNGOS isAttackReady(BASE): timer 0 means ready. We use {@code lastMeleeMs == 0} for the
-     * armed-ready state from {@link #armMeleeSwingReady}; after a hit {@code lastMeleeMs} is the
+     * armed-ready state from CombatHandler; after a hit {@code lastMeleeMs} is the
      * swing timestamp and the full weapon delay must elapse.
      */
     private boolean isMainhandSwingDue(long nowMs) {
@@ -279,14 +278,14 @@ public final class WorldSession {
         return player.lastMeleeMs + swingDelayMs(false) <= nowMs;
     }
 
-    private void retrySwingIn(World world, int ms) {
+    void retrySwingIn(World world, int ms) {
         long now = world.nowMs();
         player.lastMeleeMs = now - swingDelayMs(false) + ms;
         player.lastOffhandMeleeMs = now - swingDelayMs(true) + ms;
     }
 
     /** CMaNGOS Player::SendAttackSwingBadFacingAttack — only when the error changes. */
-    private void sendSwingError(int error) {
+    void sendSwingError(int error) {
         if (error == player.lastSwingError) {
             return;
         }
@@ -652,115 +651,6 @@ public final class WorldSession {
         logoutAt = world.nowMs() + DISCONNECT_DELAY_MS;
     }
 
-    void handleAttack(World world, WowBuffer in) {
-        if (in.remaining() < 8) {
-            return;
-        }
-        long guid = in.getU64();
-        Player target = world.playerByGuid(guid);
-        if (target != null) {
-            handlePlayerAttack(world, target);
-            return;
-        }
-        GameMap map = world.map(player.mapId, player.instanceId);
-        Creature c = map.creatures.get(guid);
-        if (c == null || !c.alive()) {
-            send(Opcodes.SMSG_ATTACKSWING_DEADTARGET, new byte[0]);
-            return;
-        }
-        if (!Relations.canAttackNow(player, c, world.factions)) {
-            send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, c.guid, !player.alive()));
-            return;
-        }
-        if (player.distance2d(c) > Combat.meleeRange(player, c, Combat.meleeLeeway(player, c))) {
-            beginPlayerAutoAttack(world, c);
-            send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
-            return;
-        }
-        if (!Combat.hasMeleeFacing(player, c)) {
-            beginPlayerAutoAttack(world, c);
-            sendSwingError(Combat.SWING_ERROR_BAD_FACING);
-            retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
-            return;
-        }
-        if (!c.inCombat) {
-            world.engage(c, player);
-        } else {
-            byte[] stopMove = world.combat.startAttack(player, c, world.nowMs());
-            if (stopMove != null) {
-                for (Player pl : map.nearbyPlayers(c, GameMap.VISIBILITY)) {
-                    if (pl.session != null) {
-                        pl.session.send(Opcodes.SMSG_MONSTER_MOVE, stopMove);
-                    }
-                }
-            }
-            beginPlayerAutoAttack(world, c);
-        }
-        // Unit::Attack only — AttackerStateUpdate runs from UpdateMeleeAttackingState (session tick).
-        armMeleeSwingReady(world);
-        player.lastSwingError = Combat.SWING_ERROR_NONE;
-    }
-
-    /** CMaNGOS Unit::Attack + SendMeleeAttackStart — player auto-attack without creature AttackStart. */
-    private void beginPlayerAutoAttack(World world, Creature c) {
-        player.victim = c.guid;
-        player.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.guid);
-        byte[] start = world.combat.encodeAttackStart(player.guid, c.guid);
-        send(Opcodes.SMSG_ATTACKSTART, start);
-        GameMap map = world.map(player.mapId, player.instanceId);
-        for (Player pl : map.nearbyPlayers(player, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                pl.session.send(Opcodes.SMSG_ATTACKSTART, start);
-            }
-        }
-    }
-
-    /** CMaNGOS m_attackTimer[BASE]=0 ready; offhand starts at half speed. */
-    private void armMeleeSwingReady(World world) {
-        player.lastMeleeMs = 0L;
-        int off = swingDelayMs(true);
-        player.lastOffhandMeleeMs = world.nowMs() - off / 2;
-    }
-
-    private void handlePlayerAttack(World world, Player target) {
-        if (!target.alive()) {
-            send(Opcodes.SMSG_ATTACKSWING_DEADTARGET, new byte[0]);
-            return;
-        }
-        if (player.duelOpponent != target) {
-            return;
-        }
-        if (player.distance2d(target) > Combat.meleeRange(player, target, Combat.meleeLeeway(player, target))) {
-            send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
-            return;
-        }
-        if (!Combat.hasMeleeFacing(player, target)) {
-            sendSwingError(Combat.SWING_ERROR_BAD_FACING);
-            retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
-            return;
-        }
-        if (!player.inCombat) {
-            player.inCombat = true;
-            player.victim = target.guid;
-            target.inCombat = true;
-            if (target.victim == 0) {
-                target.victim = player.guid;
-            }
-            player.setGuid(UpdateFields.UNIT_FIELD_TARGET, target.guid);
-            byte[] start = world.combat.encodeAttackStart(player.guid, target.guid);
-            send(Opcodes.SMSG_ATTACKSTART, start);
-            if (target.session != null) {
-                target.session.send(Opcodes.SMSG_ATTACKSTART, start);
-            }
-        } else {
-            player.victim = target.guid;
-            player.setGuid(UpdateFields.UNIT_FIELD_TARGET, target.guid);
-        }
-        armMeleeSwingReady(world);
-        player.lastSwingError = Combat.SWING_ERROR_NONE;
-    }
-
-    /** movement.md CMSG_MOVE_SPLINE_DONE — MovementInfo + uint32 counter (CMaNGOS TaxiHandler). */
     /** MiscHandler::HandlePlayedTime — SMSG_PLAYED_TIME total then level, seconds. */
     void handlePlayedTime() {
         WowBuffer out = new WowBuffer(8);
