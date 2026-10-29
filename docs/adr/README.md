@@ -7,6 +7,7 @@ behavior family, collaborator injection shape, or JaCoCo / ratchet policy for
 | ID | Title | Status |
 |---|---|---|
 | [ADR-0001](0001-record-architecture-decisions.md) | Record architecture decisions here | Accepted |
+| [ADR-0002](0002-kill-rewards-in-world-package.md) | Kill/XP rewards in `world.KillRewardService` | Accepted |
 
 ## When to write an ADR
 

@@ -559,49 +559,7 @@ public final class World implements Runnable {
 
     /** Unit::Kill (creature victim) after the health hit 0: rewards, corpse loot, creature_death scripts, AV. */
     public void onCreatureKilled(Player p, Creature c) {
-        GameMap m = map(c.mapId, p.instanceId);
-        Player tagged = c.taggedBy != 0 ? playerByGuid(c.taggedBy) : null;
-        Player tapper = tagged != null ? tagged : p;
-        rewardKill(p, c);
-        content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
-        companions.afterCreatureKilled(this, c, tapper);
-        spells.grantChannelDeathItems(c);
-        byte[] stop = c.motion.stop(c);
-        if (stop != null) {
-            Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);
-            for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-                if (pl.session != null && pl.guid != p.guid) {
-                    pl.session.send(Opcodes.SMSG_MONSTER_MOVE, stop);
-                }
-            }
-        }
-        sendCorpseValues(m, c);
-        m.dbScripts.start(objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, c.entry, c, p,
-                (src, tgt, spell) -> sendDbScriptCast(m, src, tgt, spell));
-        if (p.mapId == 30 && av.onGeneralKilled(c.entry)) {
-            byte[] log = av.endedPvpLogPayload();
-            for (Player pl : m.players()) {
-                Broadcaster.toPlayer(pl, Opcodes.MSG_PVP_LOG_DATA, log);
-            }
-        }
-    }
-
-    /**
-     * SendMessageToSet after Unit::Kill: HEALTH 0 for everyone in range; UNIT_DYNAMIC_FLAGS built per viewer so
-     * only the loot recipient sees UNIT_DYNFLAG_LOOTABLE (Object::BuildValuesUpdate).
-     */
-    private void sendCorpseValues(GameMap m, Creature c) {
-        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-            if (pl.session == null) {
-                continue;
-            }
-            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
-                    i -> i == UpdateFields.UNIT_DYNAMIC_FLAGS ? Combat.dynamicFlagsFor(c, pl) : c.values[i],
-                    UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_DYNAMIC_FLAGS,
-                    UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
-                    UpdateFields.UNIT_FIELD_FLAGS));
-            pl.session.send(upd.opcode(), upd.payload());
-        }
+        KillRewardService.onCreatureKilled(this, p, c);
     }
 
     /** Loot::ForceLootAnimationClientUpdate — UNIT_DYNAMIC_FLAGS only, per viewer. */
@@ -620,115 +578,7 @@ public final class World implements Runnable {
 
     /** A spell (or other non-melee damage) killed the creature: Combat death bookkeeping, then the kill rewards. */
     public void onCreatureKilledBySpell(Player p, Creature c) {
-        GameMap m = map(c.mapId, p.instanceId);
-        combat.creatureDied(c, p, nowMs(), (cr, t, spell) -> sendEventAiCast(m, cr, t, spell));
-        onCreatureKilled(p, c);
-    }
-
-    /** Unit::Kill → Group::RewardGroupAtKill or RewardSinglePlayerAtKill → GiveXP. */
-    private void rewardKill(Player killer, Creature victim) {
-        Player tapper = victim.taggedBy != 0 ? playerByGuid(victim.taggedBy) : null;
-        if (tapper == null) {
-            tapper = killer;
-        }
-        if (tapper.group != null) {
-            rewardGroupAtKill(tapper.group, victim, tapper);
-            return;
-        }
-        if (org.tbc.world.companion.CompanionService.companionCount(tapper) > 0) {
-            rewardCompanionPair(tapper, victim);
-            return;
-        }
-        applyKillXp(tapper, XpFormulas.gain(tapper, victim), victim, 1.0f);
-    }
-
-    /** Virtual group: owner + companion snapshots share XP (no SMSG_GROUP_LIST). */
-    private void rewardCompanionPair(Player owner, Creature victim) {
-        var snaps = new java.util.ArrayList<Player>();
-        for (var c : owner.companions) {
-            if (c != null && c.snapshot() != null) {
-                snaps.add(c.snapshot());
-            }
-        }
-        if (snaps.isEmpty()) {
-            return;
-        }
-        int sumLevel = owner.level;
-        Player notGrayMax = owner;
-        boolean anyNotGray = !XpFormulas.isTrivialLevelDifference(owner.level, victim.level);
-        for (Player snap : snaps) {
-            sumLevel += snap.level;
-            if (!XpFormulas.isTrivialLevelDifference(snap.level, victim.level)) {
-                anyNotGray = true;
-                if (snap.level > notGrayMax.level) {
-                    notGrayMax = snap;
-                }
-            }
-        }
-        if (!anyNotGray) {
-            return;
-        }
-        float groupRate = XpFormulas.xpInGroupRate(1 + snaps.size());
-        int xp = XpFormulas.gain(notGrayMax, victim);
-        applyKillXp(owner, Math.round(xp * groupRate * owner.level / (float) sumLevel), victim, groupRate);
-        for (var c : owner.companions) {
-            if (c == null || c.snapshot() == null) {
-                continue;
-            }
-            int share = Math.round(xp * groupRate * c.snapshot().level / (float) sumLevel);
-            if (share > 0) {
-                companions.awardXp(this, owner, c, share);
-            }
-        }
-    }
-
-    /** Group.cpp RewardGroupAtKill — in-range living members share Gain × level/sum × xp_in_group_rate. */
-    private void rewardGroupAtKill(Group group, Creature victim, Player tapper) {
-        java.util.LinkedHashSet<Player> near = new java.util.LinkedHashSet<>();
-        for (Player m : group.members) {
-            if (m != null && m.alive() && m.isAtGroupRewardDistance(victim)) {
-                near.add(m);
-            }
-        }
-        if (tapper.alive() && tapper.isAtGroupRewardDistance(victim)) {
-            near.add(tapper);
-        }
-        if (near.isEmpty()) {
-            return;
-        }
-        int sumLevel = 0;
-        Player max = null;
-        Player notGrayMax = null;
-        for (Player m : near) {
-            sumLevel += m.level;
-            if (max == null || m.level > max.level) {
-                max = m;
-            }
-            if (!XpFormulas.isTrivialLevelDifference(m.level, victim.level)
-                    && (notGrayMax == null || m.level > notGrayMax.level)) {
-                notGrayMax = m;
-            }
-        }
-        float groupRate = XpFormulas.xpInGroupRate(near.size());
-        int xp = notGrayMax == null ? 0 : XpFormulas.gain(notGrayMax, victim);
-        for (Player m : near) {
-            if (!m.alive() || notGrayMax == null || m.level > notGrayMax.level) {
-                continue;
-            }
-            float rate = groupRate * (float) m.level / (float) sumLevel;
-            float itr = max == notGrayMax ? xp * rate : xp * rate * 0.5f + 1.0f;
-            applyKillXp(m, Math.round(itr), victim, groupRate);
-        }
-    }
-
-    private void applyKillXp(Player p, int amount, Creature victim, float groupRate) {
-        int[] changed = p.giveXp(amount, victim, groupRate);
-        if (changed.length > 0 && p.session != null) {
-            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, changed));
-            p.session.send(upd.opcode(), upd.payload());
-            org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(p.session, changed);
-            org.tbc.world.classless.ClasslessPowerAddon.pushStatsIfDinged(p.session, changed);
-        }
+        KillRewardService.onCreatureKilledBySpell(this, p, c);
     }
 
     /**
@@ -1027,7 +877,7 @@ public final class World implements Runnable {
         }
         byte[] atkStop = combat.encodeAttackStop(killer.guid, victim.guid, false);
         Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, atkStop);
-        sendCorpseValues(m, victim);
+        KillRewardService.sendCorpseValues(m, victim);
         m.dbScripts.start(objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null,
                 (src, tgt, spell) -> sendDbScriptCast(m, src, tgt, spell));
         EventAi.SpellCast sink = (cr, t, spell) -> sendEventAiCast(m, cr, t, spell);
