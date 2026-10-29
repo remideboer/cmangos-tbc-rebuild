@@ -2462,12 +2462,7 @@ public final class SpellEngine {
 
     /** SMSG_TOTEM_CREATED 0x412: slot, GO guid, extra 0, duration 0. */
     public static byte[] encodeTotemCreated(int slot, long guid) {
-        WowBuffer b = new WowBuffer(17);
-        b.putU8(slot);
-        b.putU64(guid);
-        b.putU32(0);
-        b.putU32(0);
-        return b.array();
+        return SpellMiscPackets.encodeTotemCreated(slot, guid);
     }
 
     /**
@@ -2500,10 +2495,7 @@ public final class SpellEngine {
 
     /** SMSG_DUEL_REQUESTED 0x167: raw arbiter GO guid, raw caster guid. */
     public static byte[] encodeDuelRequested(long flagGuid, long casterGuid) {
-        WowBuffer b = new WowBuffer(16);
-        b.putU64(flagGuid);
-        b.putU64(casterGuid);
-        return b.array();
+        return SpellMiscPackets.encodeDuelRequested(flagGuid, casterGuid);
     }
 
     /**
@@ -2624,16 +2616,12 @@ public final class SpellEngine {
 
     /** SMSG_PLAY_SOUND 0x2D2: uint32 soundId. */
     public static byte[] encodePlaySound(int soundId) {
-        WowBuffer b = new WowBuffer(4);
-        b.putU32(soundId);
-        return b.array();
+        return SpellMiscPackets.encodePlaySound(soundId);
     }
 
     /** SMSG_PLAY_MUSIC 0x277: uint32 soundId. */
     public static byte[] encodePlayMusic(int soundId) {
-        WowBuffer b = new WowBuffer(4);
-        b.putU32(soundId);
-        return b.array();
+        return SpellMiscPackets.encodePlayMusic(soundId);
     }
 
     /** CMaNGOS Movement::gravity — EffectPullTowards projectile Z. */
