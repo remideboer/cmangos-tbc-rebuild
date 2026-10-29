@@ -10,6 +10,7 @@ import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.ChrStatic;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.CreateItem;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -301,7 +302,7 @@ class SliceTests {
     @Test
     void tpSl03StartOutfitOnCreateAndEnum() {
         World w = World.inMemory();
-        w.objectMgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new ObjectMgr.CreateItem(25, 1)));
+        w.objectMgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new CreateItem(25, 1)));
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
         s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
@@ -563,7 +564,7 @@ class SliceTests {
     @Test
     void meleeRangeHealthAndItemCreate() {
         World w = World.inMemory();
-        w.objectMgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new ObjectMgr.CreateItem(25, 1)));
+        w.objectMgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new CreateItem(25, 1)));
         CaptureSink sink = new CaptureSink();
         WorldSession s = loggedIn(w, sink, "Swinger");
         Player p = s.player();

@@ -60,9 +60,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     static final int GOSSIP_OPTION_BOT = 99;
     private static final int CLASS_HUNTER = 3;
 
-    public record CreateInfo(int race, int clazz, int map, int zone, float x, float y, float z, float o) {}
-    public record CreateItem(int itemId, int amount) {}
-    public record CreateSkill(int raceMask, int classMask, int skill, int step) {}
 
     public record CreatureTemplate(int entry, String name, int display, int faction, int hp, int level, int npcFlags,
                                    String scriptName, String gossip, int trainerType,

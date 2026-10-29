@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ChrStatic;
+import org.tbc.world.content.CreateInfo;
 import org.tbc.world.content.ItemSeed;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -137,7 +138,7 @@ class ClasslessPolicyTest {
         mgr.load(null, null);
         // SQL-shaped: BE mage only (no warrior row) — mirrors tbcmangos playercreateinfo.
         mgr.createInfo.put(ObjectMgr.key(10, 8),
-                new ObjectMgr.CreateInfo(10, 8, 530, 3431, 10349.6f, -6357.29f, 33.4026f, 0f));
+                new CreateInfo(10, 8, 530, 3431, 10349.6f, -6357.29f, 33.4026f, 0f));
         Player p = new Player();
         p.guid = 2L;
         p.race = 10;

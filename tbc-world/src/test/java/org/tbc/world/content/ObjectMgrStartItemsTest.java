@@ -26,7 +26,7 @@ class ObjectMgrStartItemsTest {
     void sqlCreateItemsEquipMainhandThenOverflowBackpack() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        mgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new ObjectMgr.CreateItem(25, 2)));
+        mgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new CreateItem(25, 2)));
         Player p = player(1, 1, 0);
         AtomicLong next = new AtomicLong(10);
         mgr.giveStartItems(p, next::getAndIncrement);
@@ -71,8 +71,8 @@ class ObjectMgrStartItemsTest {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
         mgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(
-                new ObjectMgr.CreateItem(999999, 1),
-                new ObjectMgr.CreateItem(25, 1)));
+                new CreateItem(999999, 1),
+                new CreateItem(25, 1)));
         Player p = player(1, 1, 0);
         mgr.giveStartItems(p, () -> 5L);
         assertEquals(1, p.items.size());
@@ -87,10 +87,10 @@ class ObjectMgrStartItemsTest {
     @Test
     void gnomeCreateSkillsIncludeCommonAndDefense() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.createSkills.add(new ObjectMgr.CreateSkill(0, 0, 95, 0));
-        mgr.createSkills.add(new ObjectMgr.CreateSkill(1101, 0, ChrStatic.SKILL_LANG_COMMON, 0));
-        mgr.createSkills.add(new ObjectMgr.CreateSkill(64, 0, ChrStatic.SKILL_LANG_GNOMISH, 0));
-        mgr.createSkills.add(new ObjectMgr.CreateSkill(690, 0, ChrStatic.SKILL_LANG_ORCISH, 0));
+        mgr.createSkills.add(new CreateSkill(0, 0, 95, 0));
+        mgr.createSkills.add(new CreateSkill(1101, 0, ChrStatic.SKILL_LANG_COMMON, 0));
+        mgr.createSkills.add(new CreateSkill(64, 0, ChrStatic.SKILL_LANG_GNOMISH, 0));
+        mgr.createSkills.add(new CreateSkill(690, 0, ChrStatic.SKILL_LANG_ORCISH, 0));
         Player p = player(7, 1, 0);
         p.level = 1;
         mgr.applyCreateSkills(p);

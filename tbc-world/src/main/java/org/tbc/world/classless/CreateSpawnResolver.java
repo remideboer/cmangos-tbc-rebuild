@@ -1,5 +1,6 @@
 package org.tbc.world.classless;
 
+import org.tbc.world.content.CreateInfo;
 import org.tbc.world.content.ObjectMgr;
 
 /**
@@ -23,7 +24,7 @@ public final class CreateSpawnResolver {
     }
 
     public record SpawnChoice(int map, int zone, float x, float y, float z, float o) {
-        static SpawnChoice from(ObjectMgr.CreateInfo ci) {
+        static SpawnChoice from(CreateInfo ci) {
             return new SpawnChoice(ci.map(), ci.zone(), ci.x(), ci.y(), ci.z(), ci.o());
         }
     }
@@ -48,7 +49,7 @@ public final class CreateSpawnResolver {
             // Not implemented — fall through to race default until create UI exists.
         }
         // Future: affinity ALLIANCE/HORDE/NEUTRAL may remap hub; RACE_DEFAULT uses race start.
-        ObjectMgr.CreateInfo ci = mgr.createForRace(race);
+        CreateInfo ci = mgr.createForRace(race);
         return ci == null ? null : SpawnChoice.from(ci);
     }
 }

@@ -12,7 +12,7 @@ class WorldDefaultsSeedTest {
     void defaultsShouldSeedCreateInfoStarterSpellsAndNorthshireNpcs() {
         ObjectMgr m = new ObjectMgr();
         WorldDefaultsSeed.defaults(m);
-        ObjectMgr.CreateInfo human = m.createInfo.get(ObjectMgr.key(1, 1));
+        CreateInfo human = m.createInfo.get(ObjectMgr.key(1, 1));
         assertEquals(12, human.zone());
         assertTrue(m.createSpells.get((int) ObjectMgr.key(1, 1)).contains(6603));
         assertEquals("Kobold Vermin", m.creatures.get(6).name());

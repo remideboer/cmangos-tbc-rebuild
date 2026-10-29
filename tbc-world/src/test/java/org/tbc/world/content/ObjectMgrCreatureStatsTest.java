@@ -45,7 +45,7 @@ class ObjectMgrCreatureStatsTest {
     void giveStartItemsWhenMainhandShouldWriteWeaponDamageAndAttackTime() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
-        mgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new ObjectMgr.CreateItem(25, 1)));
+        mgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new CreateItem(25, 1)));
         Player p = new Player();
         p.guid = 1;
         p.race = 1;
