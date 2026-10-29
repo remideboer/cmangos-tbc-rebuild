@@ -849,23 +849,16 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return playerCreate.createForRace(race);
     }
 
+    private final CreatureSpawner creatureSpawner = new CreatureSpawner(
+            creatures, nextCreatureLow, equipmentByEntry, equipmentItems, items,
+            () -> factions, eventAiStore, eventAiSpells, creatureMana, modelCombatReach);
+
     public Creature spawnCreature(int entry, int map, float x, float y, float z, float o, ScriptRegistry scripts) {
-        return spawnCreature(entry, 0, map, x, y, z, o, scripts);
+        return creatureSpawner.spawn(entry, map, x, y, z, o, scripts);
     }
 
     public Creature spawnCreature(Spawn s, ScriptRegistry scripts) {
-        Creature c = spawnCreature(s.entry(), s.guid(), s.map(), s.x(), s.y(), s.z(), s.o(), scripts);
-        if (s.guid() > 0) {
-            c.guid = Guid.HIGH_CREATURE | (s.guid() & 0xFFFFFFFFL);
-            c.setGuid(org.tbc.world.net.wow8606.UpdateFields.OBJECT_FIELD_GUID, c.guid);
-        }
-        c.spawnDist = s.spawnDist();
-        c.movementType = s.movementType();
-        c.respawnDelayMs = s.randomRespawnSecs() * 1000;
-        c.corpseDelayMs = Math.min(c.respawnDelayMs * 9 / 10,
-                org.tbc.world.combat.Combat.corpseDelayForRank(c.rank));
-        c.startOocMotion();
-        return c;
+        return creatureSpawner.spawn(s, scripts);
     }
 
     private final GameObjectSpawner goSpawner = new GameObjectSpawner(gameObjects);
@@ -874,145 +867,17 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return goSpawner.spawn(s);
     }
 
-    private Creature spawnCreature(int entry, int spawnId, int map, float x, float y, float z, float o,
-            ScriptRegistry scripts) {
-        CreatureTemplate t = creatures.get(entry);
-        if (t == null) {
-            t = new CreatureTemplate(entry, "Creature", 10045, 7, 100, 1, 0, "", "", 0);
-        }
-        Creature c = new Creature();
-        c.guid = Guid.HIGH_CREATURE | (nextCreatureLow.getAndIncrement() & 0xFFFFFFL);
-        c.mapId = map;
-        c.spawnId = Math.max(0, spawnId);
-        c.relocate(x, y, z, o);
-        c.spawnX = x;
-        c.spawnY = y;
-        c.spawnZ = z;
-        c.spawnO = o;
-        c.scriptName = t.scriptName();
-        c.aiName = t.aiName() == null ? "" : t.aiName();
-        c.extraFlags = t.extraFlags();
-        c.inhabitType = t.inhabitType() > 0 ? t.inhabitType() : org.tbc.world.map.CreatureGrounding.DEFAULT_INHABIT;
-        c.applyTemplate(entry, t.name(), t.display(), t.faction(), t.hp(), t.level());
-        applyEquipment(c, entry);
-        applyHeroWarriorTrainerVirtualItems(c, entry);
-        c.applyCombatStats(t.minMeleeDmg(), t.maxMeleeDmg(), t.meleeAttackTime(), combatReach(t));
-        applyCreatureMana(c, t);
-        c.npcFlags = t.npcFlags();
-        c.rank = t.rank();
-        c.corpseDelayMs = Math.min(c.respawnDelayMs * 9 / 10,
-                org.tbc.world.combat.Combat.corpseDelayForRank(c.rank));
-        c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_NPC_FLAGS, t.npcFlags());
-        if (factions != null) {
-            org.tbc.world.combat.FactionTemplate ft = factions.template(c);
-            c.neutralToAll = ft != null && ft.isNeutralToAll();
-        }
-        org.tbc.world.ai.FactorySelector.selectAI(c, scripts);
-        java.util.List<org.tbc.world.ai.EventAi.Script> rows = eventAiStore.scriptsFor(entry, c.spawnId);
-        if (!rows.isEmpty()) {
-            if (c.eventAi == null) {
-                c.eventAi = new org.tbc.world.ai.EventAi();
-            }
-            c.eventAi.load(rows);
-        } else if (entry == 103) {
-            if (c.eventAi == null) {
-                c.eventAi = new org.tbc.world.ai.EventAi();
-            }
-            c.eventAi.load(java.util.List.of(org.tbc.world.ai.EventAi.Script.aggroCast(7164)));
-        } else if (entry == 17849) {
-            // ACID Slain Outrunner — Permanent Feign Death on spawn (in-memory / missing SQL row).
-            if (c.eventAi == null) {
-                c.eventAi = new org.tbc.world.ai.EventAi();
-            }
-            c.eventAi.load(java.util.List.of(org.tbc.world.ai.EventAi.Script.spawnedCast(
-                    SpellEngine.PERMANENT_FEIGN_DEATH,
-                    org.tbc.world.ai.EventAi.CAST_FORCE_TARGET_SELF
-                            | org.tbc.world.ai.EventAi.CAST_AURA_NOT_PRESENT)));
-        }
-        fireEventAiSpawned(c);
-        return c;
-    }
-
-    /**
-     * CMaNGOS Creature::LoadEquipment from the template's EquipmentTemplateId.
-     * A missing item id leaves the slot empty. The hero-trainer override still runs after this.
-     */
-    private void applyEquipment(Creature c, int entry) {
-        Integer set = equipmentByEntry.get(entry);
-        if (set == null || set <= 0) {
-            return;
-        }
-        int[] slots = equipmentItems.get(set);
-        if (slots == null) {
-            return;
-        }
-        for (int i = 0; i < 3 && i < slots.length; i++) {
-            int itemId = slots[i];
-            if (itemId <= 0) {
-                c.clearVirtualItem(i);
-                continue;
-            }
-            ItemTemplate item = items.get(itemId);
-            if (item == null || item.displayId <= 0 || item.displayId == itemId) {
-                continue;
-            }
-            c.setVirtualItem(i, item.displayId, item.itemClass, item.subClass, item.unk, item.material,
-                    item.inventoryType, item.sheath);
-        }
-    }
-
-    private static void applyHeroWarriorTrainerVirtualItems(Creature c, int entry) {
-        if (entry != org.tbc.world.classless.HeroClassUnlock.NPC_HERO_WARRIOR_TRAINER) {
-            return;
-        }
-        c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_VIRTUAL_ITEM_SLOT_DISPLAY,
-                org.tbc.world.classless.HeroClassUnlock.VIRTUAL_ITEM_SWORD_DISPLAY);
-        c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_VIRTUAL_ITEM_SLOT_DISPLAY + 1,
-                org.tbc.world.classless.HeroClassUnlock.VIRTUAL_ITEM_SHIELD_DISPLAY);
-    }
-
     /** CreatureEventAI EVENT_T_SPAWNED — must run before the first CREATE so corpse flags are on the wire. */
     public void fireEventAiSpawned(Creature c) {
-        if (c == null || c.eventAi == null) {
-            return;
-        }
-        c.eventAi.onSpawned(c, (cr, t, spellId) -> {
-            SpellEngine.SpellInfo info = eventAiSpells.info(spellId);
-            if (info != null) {
-                eventAiSpells.apply(cr, t == null ? cr : t, info, 0L);
-            }
-        });
+        creatureSpawner.fireEventAiSpawned(c);
     }
 
     /**
      * CMaNGOS SelectLevel mana: MinLevelMana × PowerMultiplier, UnitClass mage → POWER_MANA.
      */
     void applyCreatureMana(Creature c, CreatureTemplate t) {
-        if (c == null) {
-            return;
-        }
-        int mana = creatureMana.getOrDefault(c.entry, 0);
-        if (mana <= 0) {
-            return;
-        }
-        float mult = t == null ? 1f : t.powerMultiplier();
-        if (mult > 0f && mult != 1f) {
-            mana = Math.max(1, Math.round(mana * mult));
-        }
-        c.applyMana(mana);
+        creatureSpawner.applyCreatureMana(c, t);
     }
-
-    private float combatReach(CreatureTemplate t) {
-        if (t.combatReach() > 0f) {
-            return t.combatReach();
-        }
-        Float fromModel = modelCombatReach.get(t.display());
-        if (fromModel != null && fromModel > 0f) {
-            return fromModel;
-        }
-        return 1.5f;
-    }
-
 
     private final CorpseLootFiller corpseLoot = new CorpseLootFiller(creatures, creatureLoot, items, quests);
 
