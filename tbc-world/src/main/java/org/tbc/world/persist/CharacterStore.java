@@ -31,16 +31,13 @@ public final class CharacterStore {
     private final Map<Integer, Player> memory = new ConcurrentHashMap<>();
     private final Map<Integer, List<Player>> byAccount = new ConcurrentHashMap<>();
     private final Map<Integer, Player> inWorld = new ConcurrentHashMap<>();
-    private final Map<Integer, List<Player.Friend>> social = new ConcurrentHashMap<>();
-    private final Map<Integer, Mail> mails = new ConcurrentHashMap<>();
-    private final Map<Integer, List<Integer>> inbox = new ConcurrentHashMap<>();
-    private final Map<Integer, String[]> declined = new ConcurrentHashMap<>();
     private final AccountDataPersist accountData = new AccountDataPersist();
     private final TutorialPersist tutorials = new TutorialPersist();
-    private final AtomicInteger nextMail = new AtomicInteger(1);
+    private final CharacterSocialMail socialMail;
 
     public CharacterStore(DbPool chars) {
         this.chars = chars;
+        this.socialMail = new CharacterSocialMail(chars);
         if (chars != null) {
             try (Connection c = chars.get(); Statement s = c.createStatement()) {
                 ResultSet rs = s.executeQuery("SELECT IFNULL(MAX(guid),0)+1 FROM characters");
@@ -500,12 +497,12 @@ public final class CharacterStore {
             }
             attachStartItems(p, mgr);
             try {
-                loadSocialSql(c, p);
+                socialMail.loadSocialSql(c, p);
             } catch (Exception e) {
                 log.warn("load social {}", e.getMessage());
             }
             try {
-                loadDeclinedSql(c, p);
+                socialMail.loadDeclinedSql(c, p);
             } catch (Exception e) {
                 log.warn("load declined {}", e.getMessage());
             }
@@ -703,155 +700,43 @@ public final class CharacterStore {
     }
 
     public void attachSocial(Player p) {
-        p.friends.clear();
-        List<Player.Friend> rows = social.get(Guid.low(p.guid));
-        if (rows == null) {
-            return;
-        }
-        for (Player.Friend f : rows) {
-            Player.Friend c = new Player.Friend();
-            c.guid = f.guid;
-            c.flags = f.flags;
-            c.note = f.note;
-            p.friends.add(c);
-        }
+        socialMail.attachSocial(p);
     }
 
     public void setDeclinedNames(long guid, String[] cases) {
-        declined.put(Guid.low(guid), cases.clone());
-        if (chars == null) {
-            return;
-        }
-        int g = Guid.low(guid);
-        try (Connection c = chars.get()) {
-            PreparedStatement del = c.prepareStatement("DELETE FROM character_declinedname WHERE guid = ?");
-            del.setInt(1, g);
-            del.executeUpdate();
-            PreparedStatement ins = c.prepareStatement(
-                    "INSERT INTO character_declinedname (guid, genitive, dative, accusative, instrumental, prepositional) VALUES (?,?,?,?,?,?)");
-            ins.setInt(1, g);
-            for (int i = 0; i < 5; i++) {
-                ins.setString(i + 2, cases[i] == null ? "" : cases[i]);
-            }
-            ins.executeUpdate();
-        } catch (Exception e) {
-            log.warn("setDeclinedNames {}", e.getMessage());
-        }
+        socialMail.setDeclinedNames(guid, cases);
     }
 
     private void attachDeclined(Player p) {
-        String[] cases = declined.get(Guid.low(p.guid));
-        p.declinedNames = cases == null ? null : cases.clone();
+        socialMail.attachDeclined(p);
     }
 
     public void addFriend(int guid, Player.Friend row) {
-        social.computeIfAbsent(guid, k -> new ArrayList<>()).add(row);
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            SocialPersist.insert(c, guid, row);
-        } catch (Exception e) {
-            log.warn("addFriend {}", e.getMessage());
-        }
+        socialMail.addFriend(guid, row);
     }
 
     public void setFriendNote(int guid, long friendGuid, String note) {
-        List<Player.Friend> rows = social.get(guid);
-        if (rows == null) {
-            return;
-        }
-        Player.Friend found = null;
-        for (Player.Friend f : rows) {
-            if (f.guid == friendGuid) {
-                found = f;
-                break;
-            }
-        }
-        if (found == null) {
-            return;
-        }
-        found.note = note == null ? "" : note;
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            SocialPersist.updateNote(c, guid, friendGuid, found.note);
-        } catch (Exception e) {
-            log.warn("setFriendNote {}", e.getMessage());
-        }
+        socialMail.setFriendNote(guid, friendGuid, note);
     }
 
     public void removeFriend(int guid, long friendGuid) {
-        List<Player.Friend> rows = social.get(guid);
-        if (rows != null) {
-            rows.removeIf(f -> f.guid == friendGuid);
-        }
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            SocialPersist.delete(c, guid, friendGuid);
-        } catch (Exception e) {
-            log.warn("removeFriend {}", e.getMessage());
-        }
+        socialMail.removeFriend(guid, friendGuid);
     }
 
     public int nextMailId() {
-        return nextMail.getAndIncrement();
+        return socialMail.nextMailId();
     }
 
     public void storeMail(Mail m) {
-        mails.put(m.id, m);
-        inbox.computeIfAbsent(m.receiver, k -> new ArrayList<>());
-        List<Integer> ids = inbox.get(m.receiver);
-        if (!ids.contains(m.id)) {
-            ids.add(m.id);
-        }
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            MailPersist.write(c, m);
-        } catch (Exception e) {
-            log.warn("storeMail {}", e.getMessage());
-        }
+        socialMail.storeMail(m);
     }
 
     public Mail mail(int id) {
-        return mails.get(id);
+        return socialMail.mail(id);
     }
 
     public List<Mail> inbox(int receiver, long nowUnix) {
-        List<Mail> out = new ArrayList<>();
-        for (int id : inbox.getOrDefault(receiver, List.of())) {
-            Mail m = mails.get(id);
-            if (m != null && m.deliverTime <= nowUnix && m.state != Mail.MAIL_STATE_DELETED) {
-                out.add(m);
-            }
-        }
-        return out;
-    }
-
-    private void loadSocialSql(Connection c, Player p) throws Exception {
-        social.put(Guid.low(p.guid), SocialPersist.load(c, Guid.low(p.guid)));
-    }
-
-    private void loadDeclinedSql(Connection c, Player p) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT genitive, dative, accusative, instrumental, prepositional FROM character_declinedname WHERE guid = ?");
-        ps.setInt(1, Guid.low(p.guid));
-        ResultSet rs = ps.executeQuery();
-        if (!rs.next()) {
-            return;
-        }
-        String[] cases = new String[5];
-        cases[0] = rs.getString(1);
-        cases[1] = rs.getString(2);
-        cases[2] = rs.getString(3);
-        cases[3] = rs.getString(4);
-        cases[4] = rs.getString(5);
-        declined.put(Guid.low(p.guid), cases);
+        return socialMail.inbox(receiver, nowUnix);
     }
 
     /**
