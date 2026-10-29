@@ -16,7 +16,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Guild;
-import org.tbc.world.entity.ArenaTeam;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.DbcFile;
@@ -567,7 +566,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, ZoneWeather> weather = new HashMap<>();
     public final AuctionRegistry auctions = new AuctionRegistry();
     public final GuildRegistry guilds = new GuildRegistry();
-    public final Map<Integer, ArenaTeam> arenaTeams = new HashMap<>();
+    public final ArenaTeamRegistry arenaTeams = new ArenaTeamRegistry();
     /** Talent.dbc / TalentTab.dbc. Player.cpp LearnTalent. */
     public record Talent(int id, int tab, int row, int col, int rank0, int rank1, int rank2, int rank3, int rank4,
                          int dependsOn, int dependsOnRank, int dependsOnSpell) {
