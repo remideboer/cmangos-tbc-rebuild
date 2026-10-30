@@ -151,4 +151,56 @@ class ObjectMgrTrainerResolveTest {
         dane.npcFlags = Content.UNIT_NPC_FLAG_TRAINER;
         assertTrue(mgr.isTrainerOf(mage, dane));
     }
+
+    @Test
+    void isTrainerOfWhenPlayerOrCreatureMissingShouldRefuse() {
+        ObjectMgr mgr = seededClassTrainer(1);
+        Creature npc = trainerNpc(1);
+        assertFalse(mgr.isTrainerOf(null, npc));
+        assertFalse(mgr.isTrainerOf(playerOfClass(1), null));
+    }
+
+    @Test
+    void isTrainerOfWhenPetTrainerShouldOfferOnlyToHunters() {
+        ObjectMgr mgr = seededClassTrainer(3);
+        mgr.trainerTypeByEntry.put(1, TrainerHandler.TRAINER_TYPE_PETS);
+        Creature npc = trainerNpc(1);
+        assertTrue(mgr.isTrainerOf(playerOfClass(3), npc));
+        assertFalse(mgr.isTrainerOf(playerOfClass(8), npc));
+    }
+
+    @Test
+    void isTrainerOfWhenMountTrainerShouldOfferWhileRaceGateIsDeferred() {
+        ObjectMgr mgr = seededClassTrainer(1);
+        mgr.trainerTypeByEntry.put(1, TrainerHandler.TRAINER_TYPE_MOUNTS);
+        assertTrue(mgr.isTrainerOf(playerOfClass(1), trainerNpc(1)));
+    }
+
+    @Test
+    void isTrainerOfWhenTrainerTypeUnknownShouldRefuse() {
+        ObjectMgr mgr = seededClassTrainer(1);
+        mgr.trainerTypeByEntry.put(1, 99);
+        assertFalse(mgr.isTrainerOf(playerOfClass(1), trainerNpc(1)));
+    }
+
+    private static ObjectMgr seededClassTrainer(int reqClass) {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.trainerTypeByEntry.put(1, TrainerHandler.TRAINER_TYPE_CLASS);
+        mgr.trainerClass.put(1, reqClass);
+        mgr.trainerSpells.put(1, new ArrayList<>(List.of(new TrainerSpell(78, 1, 0))));
+        return mgr;
+    }
+
+    private static Player playerOfClass(int clazz) {
+        Player p = new Player();
+        p.clazz = clazz;
+        return p;
+    }
+
+    private static Creature trainerNpc(int entry) {
+        Creature npc = new Creature();
+        npc.entry = entry;
+        npc.npcFlags = Content.UNIT_NPC_FLAG_TRAINER;
+        return npc;
+    }
 }

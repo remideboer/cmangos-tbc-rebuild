@@ -57,6 +57,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     static final int GOSSIP_OPTION_UNLEARNTALENTS = 16;
     static final int GOSSIP_OPTION_UNLEARNPETSKILLS = 17;
     static final int GOSSIP_OPTION_BOT = 99;
+    /** SharedDefines.h CLASS_HUNTER. Package-visible for {@link TrainerEligibility}. */
     static final int CLASS_HUNTER = 3;
 
 
@@ -495,32 +496,9 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return GossipMenuFilter.select(this, p, c, gossipOptions.getOrDefault(menuId, List.of()), GOSSIP_MAX_MENU_ITEMS);
     }
 
-    /**
-     * CMaNGOS Creature::IsTrainerOf — non-empty spell list (entry or template) and type/class rules.
-     * Used for gossip TRAINER option and CMSG_TRAINER_LIST / BUY.
-     */
+    /** Gossip TRAINER option and CMSG_TRAINER_LIST / BUY. */
     public boolean isTrainerOf(Player p, Creature c) {
-        if (p == null || c == null) {
-            return false;
-        }
-        List<TrainerSpell> spells = spellsForTrainer(c.entry);
-        if (spells.isEmpty()) {
-            return false;
-        }
-        if (org.tbc.world.classless.ClasslessTrainerPolicy.isTrainerOf(p, c, this)) {
-            return true;
-        }
-        int type = trainerType(c.entry);
-        int reqClass = trainerClass.getOrDefault(c.entry, 0);
-        return switch (type) {
-            // Creature.cpp IsTrainerOf TRAINER_TYPE_CLASS — exact TrainerClass match.
-            case org.tbc.world.session.TrainerHandler.TRAINER_TYPE_CLASS -> p.clazz == reqClass;
-            case org.tbc.world.session.TrainerHandler.TRAINER_TYPE_TRADESKILLS -> true;
-            case org.tbc.world.session.TrainerHandler.TRAINER_TYPE_PETS -> p.clazz == CLASS_HUNTER;
-            // Mount race/exalted gating deferred; empty list already refused above.
-            case org.tbc.world.session.TrainerHandler.TRAINER_TYPE_MOUNTS -> true;
-            default -> false;
-        };
+        return TrainerEligibility.isTrainerOf(this, p, c);
     }
 
     public static long key(int race, int clazz) {
