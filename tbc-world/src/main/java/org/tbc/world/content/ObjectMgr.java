@@ -375,21 +375,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     public void fillItemVisuals(Player p) {
-        if (p == null) {
-            return;
-        }
-        for (Item it : p.items.values()) {
-            ItemTemplate t = items.get(it.entry);
-            if (t == null) {
-                continue;
-            }
-            it.displayId = t.displayId > 0 && t.displayId != it.entry ? t.displayId : 0;
-            it.quality = t.quality;
-            applyWeaponProto(it, t);
-            if (it.durability <= 0) {
-                it.durability = t.maxDurability;
-            }
-        }
+        ItemVisuals.fill(items, p);
     }
 
     /** CMaNGOS LearnDefaultSkills from playercreateinfo_skills. Languages are 300/300. */
