@@ -59,4 +59,57 @@ class ObjectMgrPublishedQuestOverlayTest {
         mgr.loadPublishedQuestOverlays(tmp.resolve("missing"));
         assertEquals(quests, mgr.quests.size());
     }
+
+    @Test
+    void loadPublishedQuestOverlaysWhenDirNullShouldNoOp() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        int quests = mgr.quests.size();
+        mgr.loadPublishedQuestOverlays(null);
+        assertEquals(quests, mgr.quests.size());
+    }
+
+    @Test
+    void loadPublishedQuestOverlaysWhenFileIsNotYamlShouldIgnoreIt() throws Exception {
+        Path published = tmp.resolve("published");
+        Files.createDirectories(published);
+        Files.writeString(published.resolve("notes.txt"), "not a quest");
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        int quests = mgr.quests.size();
+        mgr.loadPublishedQuestOverlays(published);
+        assertEquals(quests, mgr.quests.size());
+    }
+
+    @Test
+    void loadPublishedQuestOverlaysWhenYamlIsBrokenShouldSkipThatFile() throws Exception {
+        Path published = tmp.resolve("published");
+        Files.createDirectories(published);
+        Files.writeString(published.resolve("broken.yaml"), "id: [");
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        int quests = mgr.quests.size();
+        mgr.loadPublishedQuestOverlays(published);
+        assertEquals(quests, mgr.quests.size());
+    }
+
+    @Test
+    void loadPublishedQuestOverlaysWhenYmlPresentShouldInstallQuest() throws Exception {
+        Path published = tmp.resolve("published");
+        Files.createDirectories(published);
+        Files.writeString(published.resolve("95021.yml"), """
+                kind: quest
+                id: 95021
+                title: Yml Quest
+                details: Details
+                objectives: Objectives
+                minLevel: 1
+                questLevel: 1
+                zoneOrSort: 12
+                """);
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        mgr.loadPublishedQuestOverlays(published);
+        assertEquals("Yml Quest", mgr.quests.get(95021).title());
+    }
 }

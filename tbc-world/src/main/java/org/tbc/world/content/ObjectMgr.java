@@ -1,7 +1,5 @@
 package org.tbc.world.content;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.DbPool;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAiStore;
@@ -21,7 +19,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,7 +33,6 @@ import java.util.function.LongSupplier;
 
 /** ObjectMgr: playercreateinfo, creatures, gossip, quests from tbc-db. */
 public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, ItemCatalog, QuestCatalog, SpawnCatalog {
-    private static final Logger log = LoggerFactory.getLogger(ObjectMgr.class);
     private static final int GOSSIP_MAX_MENU_ITEMS = 32;
     static final int GOSSIP_OPTION_GOSSIP = 1;
     static final int GOSSIP_OPTION_QUESTGIVER = 2;
@@ -186,31 +182,11 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     public void loadPublishedQuestOverlays() {
-        loadPublishedQuestOverlays(Path.of("content", "quests", "published"));
+        PublishedQuestOverlays.load(this);
     }
 
     public void loadPublishedQuestOverlays(Path dir) {
-        if (dir == null || !Files.isDirectory(dir)) {
-            return;
-        }
-        try (java.util.stream.Stream<Path> stream = Files.list(dir)) {
-            List<Path> files = stream
-                    .filter(p -> {
-                        String n = p.getFileName().toString().toLowerCase();
-                        return Files.isRegularFile(p) && (n.endsWith(".yaml") || n.endsWith(".yml"));
-                    })
-                    .sorted()
-                    .toList();
-            for (Path file : files) {
-                try {
-                    applyQuestOverlay(QuestOverlayYaml.read(file));
-                } catch (Exception e) {
-                    log.warn("quest overlay {}: {}", file, e.getMessage());
-                }
-            }
-        } catch (Exception e) {
-            log.debug("quest overlay dir skipped: {}", e.getMessage());
-        }
+        PublishedQuestOverlays.load(this, dir);
     }
 
     private final QuestOverlayApplier questOverlays = new QuestOverlayApplier(
