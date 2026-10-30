@@ -70,7 +70,43 @@ final class PeriodicAuraTicks {
             tickPeriodicDamagePercent(caster, target, sp, send);
             return true;
         }
+        if (sp.aura() == AuraEngine.SPELL_AURA_MOD_REGEN) {
+            tickModRegen(target, sp, send);
+            return true;
+        }
+        if (sp.aura() == AuraEngine.SPELL_AURA_MOD_POWER_REGEN) {
+            tickModPowerRegen(target, sp, send);
+            return true;
+        }
         return false;
+    }
+
+    /** HandleModRegen PeriodicTick → ModifyHealth(amount). */
+    private static void tickModRegen(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        if (!target.alive()) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        target.setHealth(target.health() + amount);
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        send.accept(hp.opcode(), hp.payload());
+    }
+
+    /** HandleModPowerRegen PeriodicTick → ModifyPower for matching power type (mana drinks). */
+    private static void tickModPowerRegen(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        if (!target.alive() || !(target instanceof Player p) || p.powerType != 0) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        if (amount <= 0) {
+            return;
+        }
+        p.setPower(p.power() + amount);
+        var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_POWER1));
+        send.accept(pwr.opcode(), pwr.payload());
     }
 
     /** SPELL_AURA_PERIODIC_DAMAGE — DoT tick; SMSG_PERIODICAURALOG. */
