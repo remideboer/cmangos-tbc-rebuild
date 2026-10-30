@@ -3,6 +3,7 @@ package org.tbc.world.spell.effects;
 import static org.tbc.world.spell.SpellEngine.EFFECT_ADD_COMBO_POINTS;
 import static org.tbc.world.spell.SpellEngine.EFFECT_ADD_EXTRA_ATTACKS;
 import static org.tbc.world.spell.SpellEngine.EFFECT_ATTACK_ME;
+import static org.tbc.world.spell.SpellEngine.EFFECT_DISPEL;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DISPEL_MECHANIC;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DISTRACT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_ENERGIZE;
@@ -111,6 +112,10 @@ final class UnitEffects {
             float destX = caster != null ? caster.x : target.x;
             float destY = caster != null ? caster.y : target.y;
             e.distract(target, destX, destY);
+            return 0;
+        });
+        t.register(EFFECT_DISPEL, (e, caster, target, sp, now) -> {
+            e.dispel(target, Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2), e.effectPackets());
             return 0;
         });
         t.register(EFFECT_DISPEL_MECHANIC, (e, caster, target, sp, now) -> {

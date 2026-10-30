@@ -29,7 +29,8 @@ class EffectTableTest {
     @Test
     void standardWhenBuiltShouldRegisterMovementFamily() {
         Set<Integer> movement = Set.of(
-                SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER, SpellEngine.EFFECT_TELEPORT_GRAVEYARD,
+                SpellEngine.EFFECT_TELEPORT_UNITS, SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER,
+                SpellEngine.EFFECT_TELEPORT_GRAVEYARD,
                 SpellEngine.EFFECT_CHARGE, SpellEngine.EFFECT_CHARGE_DEST,
                 SpellEngine.EFFECT_LEAP, SpellEngine.EFFECT_LEAP_BACK,
                 SpellEngine.EFFECT_KNOCK_BACK, SpellEngine.EFFECT_KNOCKBACK_FROM_POSITION,
@@ -43,6 +44,7 @@ class EffectTableTest {
     @Test
     void standardWhenBuiltShouldRegisterItemFamily() {
         Set<Integer> item = Set.of(
+                SpellEngine.EFFECT_CREATE_ITEM,
                 SpellEngine.EFFECT_OPEN_LOCK, SpellEngine.EFFECT_OPEN_LOCK_ITEM,
                 SpellEngine.EFFECT_SUMMON_CHANGE_ITEM, SpellEngine.EFFECT_ENCHANT_HELD_ITEM,
                 SpellEngine.EFFECT_ENCHANT_ITEM, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY,
@@ -98,7 +100,7 @@ class EffectTableTest {
                 SpellEngine.EFFECT_HEAL_PCT, SpellEngine.EFFECT_ENERGIZE_PCT, SpellEngine.EFFECT_SELF_RESURRECT,
                 SpellEngine.EFFECT_HEAL_MECHANICAL, SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE,
                 SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, SpellEngine.EFFECT_DISTRACT,
-                SpellEngine.EFFECT_DISPEL_MECHANIC, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF,
+                SpellEngine.EFFECT_DISPEL, SpellEngine.EFFECT_DISPEL_MECHANIC, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF,
                 SpellEngine.EFFECT_MODIFY_THREAT_PERCENT, SpellEngine.EFFECT_REDIRECT_THREAT,
                 SpellEngine.EFFECT_HEAL_MAX_HEALTH, SpellEngine.EFFECT_ENERGIZE);
 
@@ -121,6 +123,12 @@ class EffectTableTest {
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE,
                 SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, SpellEngine.EFFECT_HEAL);
         assertTrue(EffectTable.standard().effects().containsAll(combat));
+    }
+
+    @Test
+    void standardWhenBuiltShouldRegisterDummyAndScript() {
+        Set<Integer> dummy = Set.of(SpellEngine.EFFECT_DUMMY, SpellEngine.EFFECT_SCRIPT);
+        assertTrue(EffectTable.standard().effects().containsAll(dummy));
     }
 
     @Test

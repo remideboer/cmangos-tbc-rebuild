@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.common.Codes;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.DynamicObject;
@@ -22,7 +23,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.Honor;
-import org.tbc.world.script.ClassScripts;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,6 +34,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
 
 /** CMSG_CAST_SPELL + SMSG_CAST_RESULT 0x130. SPELL_CAST_OK 0xFF is never sent. */
 public final class SpellEngine {
@@ -626,6 +627,19 @@ public final class SpellEngine {
         log.debug("spell effect {} dummy/script has no plugin", effectId);
     }
 
+    /** Sheet packet sink for effect handlers (dispel). Null when apply has no wire. */
+    public BiConsumer<Integer, byte[]> effectPackets() {
+        return effectSend;
+    }
+
+    public SkillLineAbility skillLineAbilities() {
+        return wiring.skillLineAbilities();
+    }
+
+    public IntSupplier craftSkillRoll() {
+        return wiring.craftSkillRoll();
+    }
+
     public boolean knownEffect(int effect) {
         return KNOWN_EFFECTS.contains(effect);
     }
@@ -1133,30 +1147,6 @@ public final class SpellEngine {
         EffectHandler handler = EFFECTS.get(sp.effect);
         if (handler != null) {
             return handler.apply(this, caster, target, sp, nowMs);
-        }
-        if (sp.effect == EFFECT_TELEPORT_UNITS) {
-            // Player NearTeleportTo is World.teleport (MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD).
-            // Domain NearTeleportTo for hearthstone: callers use teleportUnits() directly.
-            return 0;
-        }
-        if (sp.effect == EFFECT_DISPEL) {
-            dispel(target, Math.max(0, (sp.minDmg + sp.maxDmg) / 2), effectSend);
-            return 0;
-        }
-        if (sp.effect == EFFECT_CREATE_ITEM) {
-            int count = Math.max(0, (sp.minDmg + sp.maxDmg) / 2);
-            long guid = target instanceof Player p ? p.items.size() + 1L : 0;
-            Item created = createItem(target, sp.misc(), count, guid);
-            if (created != null && caster instanceof Player p) {
-                p.updateCraftSkill(sp.id, wiring.skillLineAbilities(), wiring.craftSkillRoll());
-            }
-            return 0;
-        }
-        if (sp.effect == EFFECT_DUMMY || sp.effect == EFFECT_SCRIPT) {
-            catalogDummy(sp.effect);
-            if (sp.id == ClassScripts.SPELL_EXECUTE) {
-                ClassScripts.warriorExecute(100);
-            }
         }
         return 0;
     }

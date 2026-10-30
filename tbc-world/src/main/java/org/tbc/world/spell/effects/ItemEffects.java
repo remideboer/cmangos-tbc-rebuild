@@ -1,5 +1,6 @@
 package org.tbc.world.spell.effects;
 
+import static org.tbc.world.spell.SpellEngine.EFFECT_CREATE_ITEM;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DISENCHANT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DURABILITY_DAMAGE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT;
@@ -30,6 +31,15 @@ final class ItemEffects {
     }
 
     static void register(EffectTable t) {
+        t.register(EFFECT_CREATE_ITEM, (e, caster, target, sp, now) -> {
+            int count = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
+            long guid = target instanceof Player player ? player.items.size() + 1L : 0L;
+            Item created = e.createItem(target, sp.misc(), count, guid);
+            if (created != null && caster instanceof Player crafter) {
+                crafter.updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
+            }
+            return 0;
+        });
         t.register(EFFECT_OPEN_LOCK, (e, caster, target, sp, now) -> {
             e.openLock(caster, itemTarget(caster), sp.misc());
             return 0;

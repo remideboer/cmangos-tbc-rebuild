@@ -21,6 +21,7 @@ public final class EffectTable {
         TriggerEffects.register(t);
         CombatEffects.register(t);
         AuraEffects.register(t);
+        DummyEffects.register(t);
         return t;
     }
 

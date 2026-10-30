@@ -13,6 +13,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SEND_TAXI;
 import static org.tbc.world.spell.SpellEngine.EFFECT_STUCK;
 import static org.tbc.world.spell.SpellEngine.EFFECT_SUMMON_PLAYER;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TELEPORT_GRAVEYARD;
+import static org.tbc.world.spell.SpellEngine.EFFECT_TELEPORT_UNITS;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER;
 
 import org.tbc.world.map.GraveyardManager;
@@ -24,6 +25,8 @@ final class MovementEffects {
     }
 
     static void register(EffectTable t) {
+        // Player NearTeleportTo is World.teleport. Domain hearthstone uses teleportUnits() directly.
+        t.register(EFFECT_TELEPORT_UNITS, (e, caster, target, sp, now) -> 0);
         t.register(EFFECT_TELEPORT_UNITS_FACE_CASTER, (e, caster, target, sp, now) -> {
             e.teleportUnitsFaceCaster(caster, target);
             return 0;
