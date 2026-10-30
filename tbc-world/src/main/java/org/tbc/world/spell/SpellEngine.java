@@ -379,7 +379,7 @@ public final class SpellEngine {
             EFFECT_EVADE, EFFECT_CALL_PET, EFFECT_PULL, EFFECT_SPELL_DEFENSE, EFFECT_BIND_SIGHT, EFFECT_STEALTH,
             EFFECT_DETECT, EFFECT_CREATE_HOUSE);
 
-    private static final Set<Integer> APPLY_AREA_AURA_EFFECTS = Set.of(
+    static final Set<Integer> APPLY_AREA_AURA_EFFECTS = Set.of(
             EFFECT_APPLY_AREA_AURA_PARTY, EFFECT_APPLY_AREA_AURA_FRIEND, EFFECT_APPLY_AREA_AURA_ENEMY,
             EFFECT_APPLY_AREA_AURA_PET, EFFECT_APPLY_AREA_AURA_OWNER);
 
@@ -458,11 +458,11 @@ public final class SpellEngine {
     /** Effect families moved out of {@link #apply}; effects it does not list stay inline below. */
     private static final EffectTable EFFECTS = EffectTable.standard();
     /** Wire sink while {@link #finishCast} runs effects (dispel VALUES). Null outside cast. */
-    private BiConsumer<Integer, byte[]> effectSend;
+    BiConsumer<Integer, byte[]> effectSend;
     /** Last school/weapon absorb (CalculateAbsorbAndResist); reset in finishCast. */
-    private int lastAbsorb;
+    int lastAbsorb;
     /** True when this cast's STANDING_CANCELS aura moved the target from stand to sit. */
-    private boolean satFromStandingCancel;
+    boolean satFromStandingCancel;
     /** World-wired collaborators (visibility updater, skill bands, item templates, skill rolls). */
     private final SpellWiring wiring;
 
@@ -882,82 +882,12 @@ public final class SpellEngine {
     /** Spell::cast: TakePower, effects, SMSG_SPELL_GO (+ miss / damage log via SendMessageToSet). */
     void finishCast(Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
-        caster.cooldowns.addSpell(sp.id, sp.recoveryMs, nowMs);
-        satFromStandingCancel = false;
-        lastAbsorb = 0;
-        takePower(caster, sp, send);
-        int hpBefore = target.health();
-        int dmg = 0;
-        BiConsumer<Integer, byte[]> prevSend = effectSend;
-        effectSend = send;
-        try {
-            dmg = apply(caster, target, sp, nowMs);
-            List<SpellInfo> extra = extraEffects.get(sp.id);
-            if (extra != null) {
-                for (SpellInfo e : extra) {
-                    apply(caster, target, e, nowMs);
-                }
-            }
-        } finally {
-            effectSend = prevSend;
-        }
-        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
-        boolean schoolMiss = sp.effect == EFFECT_SCHOOL_DAMAGE && dmg == 0 && lastAbsorb == 0;
-        if (schoolMiss) {
-            toSet.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets, SPELL_MISS_MISS));
-            toSet.accept(Opcodes.SMSG_SPELLLOGMISS, encodeSpellLogMiss(sp.id, caster.guid, target.guid));
-        } else {
-            toSet.accept(Opcodes.SMSG_SPELL_GO, encodeGo(caster.guid, target.guid, sp.id, nowMs, targets));
-            if (dmg > 0 || lastAbsorb > 0) {
-                toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        encodeDamageLog(target.guid, caster.guid, sp, dmg, lastAbsorb, 0));
-                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-                toSet.accept(hp.opcode(), hp.payload());
-            }
-            SpellTargetTriggers.proc(this, caster, target, sp);
-            if (sp.effect == EFFECT_HEAL) {
-                int healed = target.health() - hpBefore;
-                int base = (sp.minDmg + sp.maxDmg) / 2;
-                toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                        encodeHealLog(target.guid, caster.guid, sp.id, healed, healed > base));
-                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-                toSet.accept(hp.opcode(), hp.payload());
-            }
-            if (sp.effect == EFFECT_APPLY_AURA || APPLY_AREA_AURA_EFFECTS.contains(sp.effect)) {
-                int dur = areaAuraPermanent(sp) ? 0 : auraDurationMs(sp);
-                AuraSlots.sendApply(target, caster, sp.id, dur, dur, send);
-                sendAuraStatValues(target, sp, send);
-                List<SpellInfo> extras = extraEffects.get(sp.id);
-                if (extras != null) {
-                    for (SpellInfo e : extras) {
-                        sendAuraStatValues(target, e, send);
-                    }
-                }
-                if (satFromStandingCancel) {
-                    var sit = UpdateBuilder.maybeCompress(
-                            UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_BYTES_1));
-                    send.accept(sit.opcode(), sit.payload());
-                }
-            }
-        }
-        if (isChanneled(sp)) {
-            sendChannelStart(caster, sp, send);
-        }
+        SpellCastFinish.finish(this, caster, map, target, sp, castCount, targets, nowMs, send);
     }
 
     /** Spell.dbc AttributesEx SPELL_ATTR_EX_IS_CHANNELED (0x4) — seeded Drain Life 689. */
     static boolean isChanneled(SpellInfo sp) {
         return sp != null && sp.id == DRAIN_LIFE;
-    }
-
-    /** Spell::SendChannelStart — MSG_CHANNEL_START packed caster, spell u32, duration u32. */
-    private void sendChannelStart(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        caster.channeling = true;
-        WowBuffer ch = new WowBuffer(16);
-        ch.putPackedGuid(caster.guid);
-        ch.putU32(sp.id);
-        ch.putU32(auraDurationMs(sp));
-        send.accept(Opcodes.MSG_CHANNEL_START, ch.array());
     }
 
     /** Spell::SendChannelUpdate(0) on InterruptSpell(CURRENT_CHANNELED_SPELL). */

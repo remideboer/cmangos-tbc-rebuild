@@ -1,0 +1,97 @@
+package org.tbc.world.spell;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellEngine.SpellInfo;
+
+/** Spell::cast after the cast bar: power, effects, SPELL_GO, logs, aura icons, channel start. */
+final class SpellCastFinish {
+
+    private SpellCastFinish() {
+    }
+
+    static void finish(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
+            SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
+        caster.cooldowns.addSpell(sp.id(), sp.recoveryMs(), nowMs);
+        engine.satFromStandingCancel = false;
+        engine.lastAbsorb = 0;
+        SpellEngine.takePower(caster, sp, send);
+        int hpBefore = target.health();
+        int dmg = 0;
+        BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
+        engine.effectSend = send;
+        try {
+            dmg = engine.apply(caster, target, sp, nowMs);
+            List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
+            if (extra != null) {
+                for (SpellInfo e : extra) {
+                    engine.apply(caster, target, e, nowMs);
+                }
+            }
+        } finally {
+            engine.effectSend = prevSend;
+        }
+        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
+        boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0;
+        if (schoolMiss) {
+            toSet.accept(Opcodes.SMSG_SPELL_GO,
+                    engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, SpellEngine.SPELL_MISS_MISS));
+            toSet.accept(Opcodes.SMSG_SPELLLOGMISS, engine.encodeSpellLogMiss(sp.id(), caster.guid, target.guid));
+        } else {
+            toSet.accept(Opcodes.SMSG_SPELL_GO, engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets));
+            if (dmg > 0 || engine.lastAbsorb > 0) {
+                toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                        engine.encodeDamageLog(target.guid, caster.guid, sp, dmg, engine.lastAbsorb, 0));
+                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+                toSet.accept(hp.opcode(), hp.payload());
+            }
+            SpellTargetTriggers.proc(engine, caster, target, sp);
+            if (sp.effect() == SpellEngine.EFFECT_HEAL) {
+                int healed = target.health() - hpBefore;
+                int base = (sp.minDmg() + sp.maxDmg()) / 2;
+                toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
+                        engine.encodeHealLog(target.guid, caster.guid, sp.id(), healed, healed > base));
+                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+                toSet.accept(hp.opcode(), hp.payload());
+            }
+            if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
+                    || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
+                int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : SpellEngine.auraDurationMs(sp);
+                AuraSlots.sendApply(target, caster, sp.id(), dur, dur, send);
+                SpellEngine.sendAuraStatValues(target, sp, send);
+                List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
+                if (extras != null) {
+                    for (SpellInfo e : extras) {
+                        SpellEngine.sendAuraStatValues(target, e, send);
+                    }
+                }
+                if (engine.satFromStandingCancel) {
+                    var sit = UpdateBuilder.maybeCompress(
+                            UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_BYTES_1));
+                    send.accept(sit.opcode(), sit.payload());
+                }
+            }
+        }
+        if (SpellEngine.isChanneled(sp)) {
+            sendChannelStart(caster, sp, send);
+        }
+    }
+
+    /** Spell::SendChannelStart — MSG_CHANNEL_START packed caster, spell u32, duration u32. */
+    private static void sendChannelStart(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        caster.channeling = true;
+        WowBuffer ch = new WowBuffer(16);
+        ch.putPackedGuid(caster.guid);
+        ch.putU32(sp.id());
+        ch.putU32(SpellEngine.auraDurationMs(sp));
+        send.accept(Opcodes.MSG_CHANNEL_START, ch.array());
+    }
+}
