@@ -47,4 +47,29 @@ class ObjectMgrVendorResolveTest {
         mgr.vendorTemplateItems.put(1001, new ArrayList<>(List.of(2488, 2489)));
         assertEquals(List.of(25, 2488, 2489), mgr.itemsForVendor(50));
     }
+
+    @Test
+    void itemsForVendorWhenOnlyEntryStockShouldReturnThatList() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.vendorItems.put(10, new ArrayList<>(List.of(25)));
+        assertEquals(List.of(25), mgr.itemsForVendor(10));
+    }
+
+    @Test
+    void itemsForVendorWhenTemplateIdHasNoRowsShouldReturnEntryStock() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.vendorItems.put(10, new ArrayList<>(List.of(25)));
+        mgr.vendorTemplateId.put(10, 7);
+        assertEquals(List.of(25), mgr.itemsForVendor(10));
+    }
+
+    @Test
+    void itemsForVendorWhenNeitherListHasItemsShouldBeEmpty() {
+        assertEquals(List.of(), new ObjectMgr().itemsForVendor(10));
+    }
+
+    @Test
+    void hasVendorStockWhenCreatureMissingShouldBeFalse() {
+        assertFalse(new ObjectMgr().hasVendorStock(null));
+    }
 }

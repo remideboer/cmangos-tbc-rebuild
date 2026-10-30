@@ -305,37 +305,13 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return t == null ? 0 : t.trainerType();
     }
 
-    /**
-     * CMaNGOS SendListInventory — npc_vendor for the entry plus npc_vendor_template via VendorTemplateId.
-     */
+    /** npc_vendor for the entry plus npc_vendor_template via VendorTemplateId. */
     public List<Integer> itemsForVendor(int entry) {
-        List<Integer> direct = vendorItems.getOrDefault(entry, List.of());
-        int tmpl = vendorTemplateId.getOrDefault(entry, 0);
-        List<Integer> fromTemplate = tmpl == 0
-                ? List.of()
-                : vendorTemplateItems.getOrDefault(tmpl, List.of());
-        if (direct.isEmpty()) {
-            return fromTemplate;
-        }
-        if (fromTemplate.isEmpty()) {
-            return direct;
-        }
-        List<Integer> merged = new ArrayList<>(direct.size() + fromTemplate.size());
-        for (int item : direct) {
-            if (!merged.contains(item)) {
-                merged.add(item);
-            }
-        }
-        for (int item : fromTemplate) {
-            if (!merged.contains(item)) {
-                merged.add(item);
-            }
-        }
-        return merged;
+        return VendorStock.items(vendorItems, vendorTemplateId, vendorTemplateItems, entry);
     }
 
     public boolean hasVendorStock(Creature c) {
-        return c != null && !itemsForVendor(c.entry).isEmpty();
+        return VendorStock.hasStock(this, c);
     }
 
     public boolean dbCreature(int guid) {
