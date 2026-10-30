@@ -1,0 +1,29 @@
+kind: quest
+id: 95001
+title: ''
+details: ''
+objectives: ''
+minLevel: 1
+questLevel: 1
+type: 0
+rewMoney: 0
+prevQuestId: 0
+requiredRaces: 0
+zoneOrSort: 3431
+giverNpc: 0
+turnInNpc: 0
+editor:
+  overlayPath: ''
+  overlayHash: ''
+  notes: ''
+  calibration: ''
+  surfaces: [
+    ]
+  graph:
+    panX: 0.0
+    panY: 0.0
+    zoom: 1.0
+    collapsed: [
+      ]
+    nodes: [
+      ]

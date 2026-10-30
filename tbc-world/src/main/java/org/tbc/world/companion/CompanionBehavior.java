@@ -1127,7 +1127,7 @@ public final class CompanionBehavior {
         int[] fields = bodyFields.stream().mapToInt(Integer::intValue).toArray();
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, fields));
         LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
-        if (owner.session != null) {
+            if (owner.session != null) {
             viewers.put(owner.guid, owner);
         }
         for (Player pl : world.map(owner.mapId, owner.instanceId).nearbyPlayers(body, GameMap.VISIBILITY)) {
