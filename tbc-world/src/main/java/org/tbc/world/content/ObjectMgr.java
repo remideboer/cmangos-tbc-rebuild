@@ -405,30 +405,9 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return text != null ? text : MISSING_ITEM_TEXT;
     }
 
-    /** ObjectMgr.cpp GetNearestTaxiNode. Alliance team 469 uses MountCreatureID[1]. */
+    /** ObjectMgr.cpp GetNearestTaxiNode. Alliance team 469 uses the alliance mount flag. */
     public int nearestTaxiNode(float x, float y, float z, int mapId, int team) {
-        boolean alliance = team == 469;
-        int id = 0;
-        float best = Float.MAX_VALUE;
-        boolean found = false;
-        for (TaxiNode n : taxiNodes.values()) {
-            if (n.mapId() != mapId) {
-                continue;
-            }
-            if (alliance ? !n.alliance() : !n.horde()) {
-                continue;
-            }
-            float dx = n.x() - x;
-            float dy = n.y() - y;
-            float dz = n.z() - z;
-            float dist2 = dx * dx + dy * dy + dz * dz;
-            if (!found || dist2 < best) {
-                found = true;
-                best = dist2;
-                id = n.id();
-            }
-        }
-        return id;
+        return NearestTaxiNode.find(taxiNodes, x, y, z, mapId, team);
     }
 
     public int gossipMenuId(int entry) {
