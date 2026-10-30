@@ -1,0 +1,74 @@
+package org.tbc.world.content;
+
+import java.nio.file.Path;
+import java.sql.Connection;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.common.DbPool;
+
+/** SQL and seed pass for {@link ObjectMgr#load}. Log category stays {@code ObjectMgr}. */
+final class ObjectMgrLoad {
+    private static final Logger log = LoggerFactory.getLogger(ObjectMgr.class);
+
+    private ObjectMgrLoad() {
+    }
+
+    static void load(ObjectMgr mgr, DbPool world, Path dataDir) {
+        if (world == null) {
+            WorldDefaultsSeed.defaults(mgr);
+            WorldDefaultsSeed.queryDefaults(mgr);
+            mgr.loadStartOutfit(dataDir);
+            mgr.loadTalents(dataDir);
+            mgr.levelStats.loadGt(dataDir);
+            DurabilityCosts.load(dataDir);
+            mgr.skillLineAbilities.loadFromDataDir(dataDir);
+            mgr.loadPublishedQuestOverlays();
+            return;
+        }
+        try (Connection c = world.get()) {
+            try {
+                PlayerCreateLoader.load(mgr, c);
+            } catch (Exception e) {
+                log.warn("playercreateinfo load failed: {}", e.getMessage());
+            }
+            mgr.levelStats.load(c);
+            CreatureLoader.load(mgr, c);
+            mgr.eventAiStore.load(c);
+            mgr.dbScriptStore.load(c);
+            SpawnLoader.load(mgr, c);
+            QuestLoader.load(mgr, c);
+            WorldTableLoader.areaTriggers(mgr, c);
+            ItemLoader.load(mgr, c);
+            VendorLoader.load(mgr, c);
+            try {
+                GossipLoader.load(mgr, c);
+            } catch (Exception e) {
+                log.debug("gossip load skipped: {}", e.getMessage());
+            }
+            GameObjectLoader.load(mgr, c);
+            WorldTableLoader.weatherAndBattlemasters(mgr, c);
+            TrainerLoader.load(mgr, c);
+        } catch (Exception e) {
+            log.warn("ObjectMgr SQL load failed, using defaults: {}", e.getMessage());
+            WorldDefaultsSeed.defaults(mgr);
+        }
+        if (mgr.createInfo.isEmpty()) {
+            WorldDefaultsSeed.defaults(mgr);
+        }
+        if (mgr.createActions.isEmpty()) {
+            CreateActionSeed.seed(mgr);
+        }
+        // SQL item rows may lack spell columns until loadItemSpells; always force usable seeds.
+        mgr.mergeUsableItemSpells(ItemSeed.hearthstone());
+        mgr.mergeUsableItemSpells(ItemSeed.toughJerky());
+        mgr.mergeUsableItemSpells(ItemSeed.refreshingSpringWater());
+        WorldDefaultsSeed.queryDefaults(mgr);
+        mgr.loadStartOutfit(dataDir);
+        mgr.loadTalents(dataDir);
+        mgr.levelStats.loadGt(dataDir);
+        DurabilityCosts.load(dataDir);
+        mgr.skillLineAbilities.loadFromDataDir(dataDir);
+        mgr.loadPublishedQuestOverlays();
+    }
+}
