@@ -34,7 +34,7 @@ class ArchitectureRulesTest {
     /** Content is a facade over QuestGiver/Gossip/Vendor/Banker; new NPC behavior goes into those, not here. */
     static final int CONTENT_MAX_LINES = 511;
     /** Table SQL lives in persist/{Inventory,QuestStatus,Aura,Spell}Persist; CharacterStore orchestrates save/load. */
-    static final int CHARACTER_STORE_MAX_LINES = 645;
+    static final int CHARACTER_STORE_MAX_LINES = 604;
     /** Lines in entity/spell/combat/content/map that name {@code org.tbc.world.session.}. */
     static final int DOMAIN_SESSION_DEPENDENCIES_MAX = 19;
     /**

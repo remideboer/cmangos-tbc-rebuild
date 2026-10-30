@@ -250,43 +250,11 @@ public final class CharacterStore {
 
     /** ObjectMgr::GetPlayerNameByGUID — in-world first, then snapshot, then SQL. */
     public String nameByGuid(long guid) {
-        int g = Guid.low(guid);
-        Player live = inWorld.get(g);
-        if (live != null) {
-            return live.name;
-        }
-        Player snap = memory.get(g);
-        if (snap != null) {
-            return snap.name;
-        }
-        if (chars == null) {
-            return null;
-        }
-        try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT name FROM characters WHERE guid = ?");
-            ps.setInt(1, g);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getString(1);
-            }
-            return null;
-        } catch (Exception e) {
-            log.warn("nameByGuid {}", e.getMessage());
-            return null;
-        }
+        return CharacterNameLookup.nameByGuid(inWorld, memory, chars, guid);
     }
 
     public boolean nameInUse(String name) {
-        if (chars == null) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
-        }
-        try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT 1 FROM characters WHERE name = ? AND deleteDate IS NULL");
-            ps.setString(1, name);
-            return ps.executeQuery().next();
-        } catch (Exception e) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
-        }
+        return CharacterNameLookup.nameInUse(memory, chars, name);
     }
 
     /**
@@ -333,16 +301,7 @@ public final class CharacterStore {
     }
 
     private boolean nameExistsForRename(String name) {
-        if (chars == null) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
-        }
-        try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT 1 FROM characters WHERE name = ?");
-            ps.setString(1, name);
-            return ps.executeQuery().next();
-        } catch (Exception e) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
-        }
+        return CharacterNameLookup.nameExists(memory, chars, name);
     }
 
     private void applyRename(Player snap, String newName) {
