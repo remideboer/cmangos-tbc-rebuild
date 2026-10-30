@@ -67,8 +67,16 @@ final class VMapFixture {
     }
 
     VMapFixture spawn(int id, float[] pos, float scale, float[] lo, float[] hi, String name) {
-        return u32(HAS_BOUND).u16(0).u32(id).f32(pos).f32(0f, 0f, 0f).f32(scale).f32(lo).f32(hi)
-                .u32(name.length()).raw(name);
+        return spawn(HAS_BOUND, id, pos, scale, lo, hi, name);
+    }
+
+    /** {@code flags} is ModelFlags (MOD_M2 = 1, MOD_HAS_BOUND = 4). */
+    VMapFixture spawn(int flags, int id, float[] pos, float scale, float[] lo, float[] hi, String name) {
+        VMapFixture f = u32(flags).u16(0).u32(id).f32(pos).f32(0f, 0f, 0f).f32(scale);
+        if ((flags & HAS_BOUND) != 0) {
+            f.f32(lo).f32(hi);
+        }
+        return f.u32(name.length()).raw(name);
     }
 
     byte[] bytes() {

@@ -616,6 +616,40 @@ class EventAiTest {
     }
 
     @Test
+    void onOocLosWhenBeyondScriptRangeShouldNotCast() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(new EventAi.Script(EventAi.EVENT_OOC_LOS, 0, 100, EventAi.EFLAG_REPEATABLE, 0, 10, 0, 0,
+                EventAi.Action.cast(7164, EventAi.TARGET_SELF), EventAi.Action.none(), EventAi.Action.none())));
+        Creature c = creature();
+        c.faction = 7;
+        Player v = player();
+        v.faction = 1;
+        c.relocate(0, 0, 0, 0);
+        v.relocate(40, 0, 0, 0);
+        List<Integer> casts = new ArrayList<>();
+        ai.onOocLos(c, v, (cr, t, id) -> casts.add(id), (a, b) -> {
+            throw new AssertionError("vmap ray must not run outside the script range");
+        });
+        assertTrue(casts.isEmpty());
+    }
+
+    @Test
+    void onOocLosWhenLineOfSightBlockedShouldNotCast() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(new EventAi.Script(EventAi.EVENT_OOC_LOS, 0, 100, EventAi.EFLAG_REPEATABLE, 0, 10, 0, 0,
+                EventAi.Action.cast(7164, EventAi.TARGET_SELF), EventAi.Action.none(), EventAi.Action.none())));
+        Creature c = creature();
+        c.faction = 7;
+        Player v = player();
+        v.faction = 1;
+        c.relocate(0, 0, 0, 0);
+        v.relocate(5, 0, 0, 0);
+        List<Integer> casts = new ArrayList<>();
+        ai.onOocLos(c, v, (cr, t, id) -> casts.add(id), (a, b) -> false);
+        assertTrue(casts.isEmpty());
+    }
+
+    @Test
     void onOocLosWhenNoHostileAndSameFactionShouldCast() {
         EventAi ai = new EventAi();
         ai.load(List.of(new EventAi.Script(EventAi.EVENT_OOC_LOS, 0, 100, 0, 1, 10, 0, 0,

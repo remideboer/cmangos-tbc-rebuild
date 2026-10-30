@@ -115,4 +115,31 @@ final class StaticMapTree {
         }
         return maxSearchDist >= 0f ? z - maxDist[0] : z + maxDist[0];
     }
+
+    /**
+     * StaticMapTree::isInLineOfSight. Position is vmap-internal. True when nothing is hit.
+     * A zero-length segment is clear (CMaNGOS rejects NaN from a zero direction).
+     */
+    synchronized boolean isInLineOfSight(float x1, float y1, float z1, float x2, float y2, float z2,
+            boolean ignoreM2) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float dz = z2 - z1;
+        float maxDist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (maxDist < 1e-10f) {
+            return true;
+        }
+        float inv = 1f / maxDist;
+        float[] dist = {maxDist};
+        boolean[] hit = {false};
+        tree.intersectRay(Ray.of(x1, y1, z1, dx * inv, dy * inv, dz * inv), (ray, entry, d) -> {
+            ModelInstance instance = values[entry];
+            if (instance != null && instance.intersectRay(ray, d, ignoreM2)) {
+                hit[0] = true;
+                return true;
+            }
+            return false;
+        }, dist);
+        return !hit[0];
+    }
 }

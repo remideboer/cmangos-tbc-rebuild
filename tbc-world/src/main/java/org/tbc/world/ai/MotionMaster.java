@@ -5,6 +5,7 @@ import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.CreatureGrounding;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.SurfaceResult;
 import org.tbc.world.map.Terrain;
@@ -65,6 +66,8 @@ public final class MotionMaster {
     private int splineElapsedMs;
     private boolean splineActive;
     private PathFinder pathFinder = PathFinder.straightLine();
+    /** Null in tests that have no vmaps: shortcut stays allowed (LOS calc disabled). */
+    private LineOfSight lineOfSight;
     private final List<Waypoint> pathRest = new ArrayList<>();
 
     public int type() {
@@ -77,6 +80,16 @@ public final class MotionMaster {
 
     public void pathFinder(PathFinder pathFinder) {
         this.pathFinder = pathFinder == null ? PathFinder.straightLine() : pathFinder;
+    }
+
+    public void lineOfSight(LineOfSight lineOfSight) {
+        this.lineOfSight = lineOfSight;
+    }
+
+    /** Path and sight used by creature chase and companion motion. */
+    public void bindNavigation(PathFinder pathFinder, LineOfSight lineOfSight) {
+        pathFinder(pathFinder);
+        this.lineOfSight = lineOfSight;
     }
 
     public void moveChase(Unit victim) {
@@ -470,6 +483,10 @@ public final class MotionMaster {
             return false;
         }
         Waypoint first = r.points().get(0);
+        if ((r.type() & PathType.SHORTCUT) != 0 && lineOfSight != null
+                && !lineOfSight.clear(c.mapId, c.x, c.y, c.z, first.x(), first.y(), first.z())) {
+            return false;
+        }
         destX = first.x();
         destY = first.y();
         destZ = first.z();

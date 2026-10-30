@@ -36,6 +36,9 @@ final class ModelInstance {
         }
     }
 
+    /** ModelFlags::MOD_M2. MapTree copies spawn.flags onto the model; aggro LOS skips these. */
+    static final int MOD_M2 = 1;
+
     private final Spawn spawn;
     private final WorldModel model;
     private final float[] invRot;
@@ -51,6 +54,13 @@ final class ModelInstance {
     }
 
     boolean intersectRay(Ray ray, float[] maxDist) {
+        return intersectRay(ray, maxDist, false);
+    }
+
+    boolean intersectRay(Ray ray, float[] maxDist, boolean ignoreM2) {
+        if (ignoreM2 && (spawn.flags() & MOD_M2) != 0) {
+            return false;
+        }
         if (model == null || !ray.hitsBox(spawn.lo(), spawn.hi())) {
             return false;
         }

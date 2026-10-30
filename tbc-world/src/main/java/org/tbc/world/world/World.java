@@ -25,7 +25,6 @@ import org.tbc.world.gm.GmCommands;
 import org.tbc.world.map.AreaTable;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.GraveyardManager;
-import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -506,7 +505,7 @@ public final class World implements Runnable {
         }
         float oldX = body.x;
         float oldY = body.y;
-        body.motion.pathFinder(pathFinder);
+        body.motion.bindNavigation(pathFinder, surfaces.lineOfSight());
         byte[] spline = body.motion.update(body, diff, surfaces);
         map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
         return spline;

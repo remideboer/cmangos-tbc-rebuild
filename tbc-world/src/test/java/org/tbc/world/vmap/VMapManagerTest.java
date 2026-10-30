@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.Terrain;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -198,6 +201,137 @@ class VMapManagerTest {
         assertEquals(List.of(1), visited(bih, 2.5f));
         assertEquals(List.of(0), visited(bih, 0.5f));
         assertEquals(List.of(), visited(bih, 1.5f));
+    }
+
+    @Test
+    void isInLineOfSightWhenNoDataDirShouldBeClear() {
+        assertTrue(VMapManager.fromDataDir(null).isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));
+    }
+
+    @Test
+    void isInLineOfSightWhenWmoSlabBetweenPointsShouldBlock() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        VMapManager vmap = VMapManager.fromDataDir(dataDir);
+        assertFalse(vmap.isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));
+    }
+
+    @Test
+    void isInLineOfSightWhenSameHeightOpenAirShouldBeClear() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        VMapManager vmap = VMapManager.fromDataDir(dataDir);
+        assertTrue(vmap.isInLineOfSight(0, X, Y, 15f, X + 2f, Y, 15f, true));
+    }
+
+    @Test
+    void isInLineOfSightWhenM2AndIgnoreM2ShouldStayClear() throws IOException {
+        Path dir = vmaps();
+        Files.write(dir.resolve("doodad.m2.vmo"), VMapFixture.model(floorTriangleAtQuery(10f), new int[]{0, 1, 2}));
+        VMapFixture.tree(false, 1)
+                .spawn(VMapFixture.HAS_BOUND | 1, 1, new float[3], 1f, LO, HI, "doodad.m2").u32(0)
+                .write(dir.resolve("000.vmtree"));
+        VMapManager vmap = VMapManager.fromDataDir(dataDir);
+        assertTrue(vmap.isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));
+        assertFalse(vmap.isInLineOfSight(0, X, Y, 0f, X, Y, 20f, false));
+    }
+
+    @Test
+    void isInLineOfSightWhenTiledSlabShouldBlock() throws IOException {
+        Path dir = vmaps();
+        Files.write(dir.resolve("floor.wmo.vmo"),
+                VMapFixture.model(floorTriangleAtQuery(10f), new int[]{0, 1, 2}));
+        VMapFixture.tree(true, 1).write(dir.resolve("000.vmtree"));
+        int tileX = (int) (32 - X / Terrain.SIZE_OF_GRIDS);
+        int tileY = (int) (32 - Y / Terrain.SIZE_OF_GRIDS);
+        VMapFixture.create().raw("VMAP_7.0").u32(1)
+                .spawn(1, new float[3], 1f, LO, HI, "floor.wmo").u32(0)
+                .write(dir.resolve(String.format("000_%02d_%02d.vmtile", tileY, tileX)));
+        assertFalse(VMapManager.fromDataDir(dataDir).isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));
+    }
+
+    @Test
+    void clearWhenFeetShareAFloorShouldStayClearAndCeilingShouldBlock() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(20f));
+        LineOfSight los = new LineOfSight(VMapManager.fromDataDir(dataDir));
+        Creature below = creatureAt(X, Y, 0f);
+        Creature beside = creatureAt(X + 1f, Y, 0f);
+        assertTrue(los.clear(below, beside));
+        assertFalse(los.clear(below, creatureAt(X, Y, 40f)));
+        Creature otherMap = creatureAt(X, Y, 40f);
+        otherMap.mapId = 1;
+        assertFalse(los.clear(below, otherMap));
+    }
+
+    @Test
+    void isInLineOfSightWhenSamePointShouldBeClear() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        assertTrue(VMapManager.fromDataDir(dataDir).isInLineOfSight(0, X, Y, 10f, X, Y, 10f, true));
+    }
+
+    @Test
+    void isInLineOfSightWhenRayMissesSlabShouldBeClear() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        assertTrue(VMapManager.fromDataDir(dataDir).isInLineOfSight(0, X + 50f, Y, 0f, X + 50f, Y, 20f, true));
+    }
+
+    @Test
+    void isInLineOfSightWhenSlabOnMiddleTileShouldBlock() throws IOException {
+        float midY = Y + Terrain.SIZE_OF_GRIDS;
+        float[] center = VMapManager.convertPosition(X, midY, 10f);
+        float[] verts = {center[0] - 5, center[1] - 5, 10f, center[0] + 5, center[1] - 5, 10f,
+                center[0], center[1] + 5, 10f};
+        Path dir = vmaps();
+        Files.write(dir.resolve("floor.wmo.vmo"), VMapFixture.model(verts, new int[]{0, 1, 2}));
+        VMapFixture.tree(true, 1).write(dir.resolve("000.vmtree"));
+        int tileX = (int) (32 - X / Terrain.SIZE_OF_GRIDS);
+        int tileY = (int) (32 - midY / Terrain.SIZE_OF_GRIDS);
+        VMapFixture.create().raw("VMAP_7.0").u32(1)
+                .spawn(1, new float[3], 1f, LO, HI, "floor.wmo").u32(0)
+                .write(dir.resolve(String.format("000_%02d_%02d.vmtile", tileY, tileX)));
+        float endY = Y + 2f * Terrain.SIZE_OF_GRIDS;
+        assertFalse(VMapManager.fromDataDir(dataDir).isInLineOfSight(0, X, Y, 0f, X, endY, 20f, true));
+    }
+
+    @Test
+    void chaseWhenShortcutCrossesSlabShouldNotClimb() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        LineOfSight los = new LineOfSight(VMapManager.fromDataDir(dataDir));
+        Creature kobold = creatureAt(X, Y, 0f);
+        kobold.guid = 2;
+        Player party = new Player();
+        party.guid = 1;
+        party.mapId = 0;
+        party.relocate(X + 8f, Y, 30f, 0f);
+        kobold.motion.lineOfSight(los);
+        kobold.motion.moveChase(party);
+        kobold.motion.update(kobold, 1000);
+        assertEquals(0f, kobold.z, 0.05f);
+        assertEquals(X, kobold.x, 0.05f);
+        assertTrue(kobold.chaseUnreachable);
+    }
+
+    @Test
+    void chaseWhenSameFloorWithLosShouldStillClose() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        LineOfSight los = new LineOfSight(VMapManager.fromDataDir(dataDir));
+        Creature kobold = creatureAt(X, Y, 0f);
+        kobold.guid = 2;
+        Player party = new Player();
+        party.guid = 1;
+        party.mapId = 0;
+        party.relocate(X + 15f, Y, 0f, 0f);
+        kobold.motion.lineOfSight(los);
+        kobold.motion.moveChase(party);
+        kobold.motion.update(kobold, 1000);
+        assertTrue(kobold.x > X + 1f, "same-floor chase must still close");
+        assertEquals(0f, kobold.z, 0.5f);
+        assertFalse(kobold.chaseUnreachable);
+    }
+
+    private static Creature creatureAt(float x, float y, float z) {
+        Creature c = new Creature();
+        c.mapId = 0;
+        c.relocate(x, y, z, 0f);
+        return c;
     }
 
     private static List<Integer> visited(Bih bih, float x) {

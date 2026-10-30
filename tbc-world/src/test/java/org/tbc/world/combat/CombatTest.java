@@ -1486,6 +1486,69 @@ class CombatTest {
         assertTrue(Combat.canAggroOnSight(c, p, Factions.seeded()));
     }
 
+    /**
+     * CMaNGOS DetectOrAttack uses 3D distance. A mine kobold under a party
+     * in XY range must not aggro through the floor.
+     */
+    @Test
+    void canAggroOnSightWhenHostileFarBelowShouldBeFalse() {
+        setFaction(p, 1);
+        p.level = 1;
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        p.setHealth(50);
+        p.relocate(5, 0, 30, 0);
+        setFaction(c, 7);
+        c.level = 1;
+        c.relocate(0, 0, 0, 0);
+        org.tbc.world.ai.FactorySelector.selectAI(c, null);
+        assertFalse(Combat.canAggroOnSight(c, p, Factions.seeded()));
+    }
+
+    /** Slope inside the 18-yard detection sphere still aggros. A hard Z cap would drop this. */
+    @Test
+    void canAggroOnSightWhenHostileOnSlopeWithinRangeShouldBeTrue() {
+        setFaction(p, 1);
+        p.level = 1;
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        p.setHealth(50);
+        p.relocate(10, 0, 10, 0);
+        setFaction(c, 7);
+        c.level = 1;
+        c.relocate(0, 0, 0, 0);
+        org.tbc.world.ai.FactorySelector.selectAI(c, null);
+        assertTrue(Combat.canAggroOnSight(c, p, Factions.seeded()));
+    }
+
+    @Test
+    void canAggroOnSightWhenHostileAtDetectionEdgeShouldBeTrue() {
+        setFaction(p, 1);
+        p.level = 1;
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        p.setHealth(50);
+        p.relocate(0, 0, 18, 0);
+        setFaction(c, 7);
+        c.level = 1;
+        c.detectionRange = 18f;
+        c.relocate(0, 0, 0, 0);
+        org.tbc.world.ai.FactorySelector.selectAI(c, null);
+        assertTrue(Combat.canAggroOnSight(c, p, Factions.seeded()));
+    }
+
+    @Test
+    void canAggroOnSightWhenHostileJustBeyondDetectionShouldBeFalse() {
+        setFaction(p, 1);
+        p.level = 1;
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        p.setHealth(50);
+        p.relocate(0, 0, 18.5f, 0);
+        setFaction(c, 7);
+        c.level = 1;
+        c.detectionRange = 18f;
+        c.relocate(0, 0, 0, 0);
+        org.tbc.world.ai.FactorySelector.selectAI(c, null);
+        assertFalse(Combat.canAggroOnSight(c, p, Factions.seeded()));
+    }
+
     @Test
     void canAggroOnSightWhenPlayerHatesMonsterGroupShouldBeTrue() {
         setFaction(p, 115);

@@ -25,6 +25,8 @@ public final class SurfaceQuery {
     private final List<GeometryProvider> providers;
     private final boolean available;
     private final Function<QueryArgs, SurfaceResult> override;
+    /** Missing vmaps stay clear. {@link #combine} replaces this when a manager is loaded. */
+    private LineOfSight sight = new LineOfSight(VMapManager.fromDataDir(null));
 
     private record QueryArgs(int mapId, float x, float y, float hintZ, int inhabitType, float maxSearchDist) {
     }
@@ -81,7 +83,12 @@ public final class SurfaceQuery {
 
     /** TerrainInfo::GetHeightStatic with ADT + VMAP; falls back to {@link #fromHeight} when vmap misses. */
     public static SurfaceQuery combine(Terrain.Height adt, VMapManager vmap) {
-        return vmap == null ? fromHeight(adt) : combineHeights(adt, vmap::getHeight);
+        if (vmap == null) {
+            return fromHeight(adt);
+        }
+        SurfaceQuery query = combineHeights(adt, vmap::getHeight);
+        query.sight = new LineOfSight(vmap);
+        return query;
     }
 
     static SurfaceQuery combineHeights(Terrain.Height adt, VmapHeight vmap) {
@@ -117,6 +124,10 @@ public final class SurfaceQuery {
             }
             return SurfaceResult.valid(vmapZ);
         });
+    }
+
+    public LineOfSight lineOfSight() {
+        return sight;
     }
 
     public SurfaceResult query(int mapId, float x, float y, float hintZ, int inhabitType) {

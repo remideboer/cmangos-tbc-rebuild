@@ -65,6 +65,14 @@ public class Entity {
         return Math.sqrt(dx * dx + dy * dy);
     }
 
+    /** CMaNGOS GetDistance(..., is3D=true, DIST_CALC_NONE) as a length. */
+    public double distance3d(Entity o) {
+        double dx = x - o.x;
+        double dy = y - o.y;
+        double dz = z - o.z;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
     public boolean visibleToOwner(int field, boolean owner) {
         int vis = UpdateFields.visibility(field);
         if ((vis & UpdateFields.PUBLIC) != 0 || (vis & UpdateFields.DYNAMIC) != 0) {

@@ -31,18 +31,30 @@ public final class VMapManager {
         return new float[]{MID - x, MID - y, z};
     }
 
+    /**
+     * VMapManager2::isInLineOfSight. No tree (LOS calc disabled / missing vmaps) is clear.
+     * {@code ignoreM2} skips doodads; WMO shells still block.
+     */
+    public boolean isInLineOfSight(int mapId, float x1, float y1, float z1, float x2, float y2, float z2,
+            boolean ignoreM2) {
+        StaticMapTree tree = mapTree(mapId);
+        if (tree == null) {
+            return true;
+        }
+        ensureSegmentTiles(tree, x1, y1, x2, y2);
+        float[] a = convertPosition(x1, y1, z1);
+        float[] b = convertPosition(x2, y2, z2);
+        return tree.isInLineOfSight(a[0], a[1], a[2], b[0], b[1], b[2], ignoreM2);
+    }
+
     /** Ground height below (maxSearchDist >= 0) or above (< 0) z; {@link Terrain#INVALID} on miss. */
     public float getHeight(int mapId, float x, float y, float z, float maxSearchDist) {
-        if (dir == null) {
-            return Terrain.INVALID;
-        }
-        int tileX = (int) (32 - x / Terrain.SIZE_OF_GRIDS);
-        int tileY = (int) (32 - y / Terrain.SIZE_OF_GRIDS);
+        int tileX = tileCoord(x);
+        int tileY = tileCoord(y);
         if (tileX < 0 || tileX > 63 || tileY < 0 || tileY > 63) {
             return Terrain.INVALID;
         }
-        StaticMapTree tree = trees.computeIfAbsent(mapId,
-                id -> Optional.ofNullable(StaticMapTree.open(id, dir, this::model))).orElse(null);
+        StaticMapTree tree = mapTree(mapId);
         if (tree == null) {
             return Terrain.INVALID;
         }
@@ -50,6 +62,48 @@ public final class VMapManager {
         float[] pos = convertPosition(x, y, z);
         float height = tree.getHeight(pos[0], pos[1], pos[2], maxSearchDist);
         return height < Float.POSITIVE_INFINITY ? height : Terrain.INVALID;
+    }
+
+    private StaticMapTree mapTree(int mapId) {
+        if (dir == null) {
+            return null;
+        }
+        return trees.computeIfAbsent(mapId,
+                id -> Optional.ofNullable(StaticMapTree.open(id, dir, this::model))).orElse(null);
+    }
+
+    private static int tileCoord(float world) {
+        return (int) (32 - world / Terrain.SIZE_OF_GRIDS);
+    }
+
+    /** Load every map tile the world-space segment crosses so a doorway ray sees both sides. */
+    private static void ensureSegmentTiles(StaticMapTree tree, float x1, float y1, float x2, float y2) {
+        int x = tileCoord(x1);
+        int y = tileCoord(y1);
+        int xEnd = tileCoord(x2);
+        int yEnd = tileCoord(y2);
+        int dx = Math.abs(xEnd - x);
+        int dy = Math.abs(yEnd - y);
+        int sx = x < xEnd ? 1 : -1;
+        int sy = y < yEnd ? 1 : -1;
+        int err = dx - dy;
+        while (true) {
+            if (x >= 0 && x <= 63 && y >= 0 && y <= 63) {
+                tree.ensureTile(x, y);
+            }
+            if (x == xEnd && y == yEnd) {
+                return;
+            }
+            int e2 = err * 2;
+            if (e2 > -dy) {
+                err -= dy;
+                x += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                y += sy;
+            }
+        }
     }
 
     private WorldModel model(String name) {

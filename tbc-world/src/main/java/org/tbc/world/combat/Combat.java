@@ -236,7 +236,7 @@ public final class Combat {
         if (!redBar && !Relations.canAttackOnSight(c, target, factions)) {
             return false;
         }
-        return c.distance2d(target) <= attackDistance(c, target);
+        return c.distance3d(target) <= attackDistance(c, target);
     }
 
     /**

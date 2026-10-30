@@ -3,12 +3,12 @@ package org.tbc.world.ai;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.map.LineOfSight;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiPredicate;
 import java.util.function.IntSupplier;
 
 /** EventAI interpreter. spec/05-domain/eventai-catalog.md + scripting-plugin-contract.md */
@@ -288,6 +288,13 @@ public final class EventAi {
     }
 
     public void onOocLos(Creature c, Unit who, SpellCast cast) {
+        onOocLos(c, who, cast, null);
+    }
+
+    /**
+     * Range is checked before the vmap ray. {@code los} null means LOS calc disabled (in-memory tests).
+     */
+    public void onOocLos(Creature c, Unit who, SpellCast cast, BiPredicate<Creature, Unit> los) {
         if (inCombat || who == null || c == null) {
             return;
         }
@@ -313,7 +320,7 @@ public final class EventAi {
             if (c.distance2d(who) > h.script.param2()) {
                 continue;
             }
-            if (!LineOfSight.clear(c, who)) {
+            if (los != null && !los.test(c, who)) {
                 continue;
             }
             processEvent(h, c, who, who, cast, null);
