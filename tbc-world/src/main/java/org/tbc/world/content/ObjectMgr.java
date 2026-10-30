@@ -246,18 +246,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     void mergeUsableItemSpells(ItemTemplate seed) {
-        ItemTemplate t = items.get(seed.entry);
-        if (t == null) {
-            items.put(seed.entry, seed);
-            return;
-        }
-        for (int i = 0; i < 5; i++) {
-            if (seed.spellId[i] != 0) {
-                t.spellId[i] = seed.spellId[i];
-                t.spellTrigger[i] = seed.spellTrigger[i];
-                t.spellCharges[i] = seed.spellCharges[i];
-            }
-        }
+        UsableItemSpells.merge(items, seed);
     }
 
     /** MapDataContainer::GetBattleMasterBG — 0 if the entry is not a battlemaster. */
