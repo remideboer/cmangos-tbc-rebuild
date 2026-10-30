@@ -275,25 +275,9 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         questOverlays.apply(o);
     }
 
-    /**
-     * CMaNGOS SendTrainerList — npc_trainer rows for the entry plus npc_trainer_template via TrainerTemplateId.
-     */
+    /** npc_trainer rows for the entry plus npc_trainer_template via TrainerTemplateId. */
     public List<TrainerSpell> spellsForTrainer(int entry) {
-        List<TrainerSpell> direct = trainerSpells.getOrDefault(entry, List.of());
-        int tmpl = trainerTemplateId.getOrDefault(entry, 0);
-        List<TrainerSpell> fromTemplate = tmpl == 0
-                ? List.of()
-                : trainerTemplateSpells.getOrDefault(tmpl, List.of());
-        if (direct.isEmpty()) {
-            return fromTemplate;
-        }
-        if (fromTemplate.isEmpty()) {
-            return direct;
-        }
-        List<TrainerSpell> merged = new ArrayList<>(direct.size() + fromTemplate.size());
-        merged.addAll(direct);
-        merged.addAll(fromTemplate);
-        return merged;
+        return TrainerSpellList.spells(trainerSpells, trainerTemplateId, trainerTemplateSpells, entry);
     }
 
     public int trainerType(int entry) {

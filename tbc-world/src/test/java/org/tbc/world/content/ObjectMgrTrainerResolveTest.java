@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -150,6 +151,39 @@ class ObjectMgrTrainerResolveTest {
         dane.entry = Content.NPC_DANE_LINDGREN;
         dane.npcFlags = Content.UNIT_NPC_FLAG_TRAINER;
         assertTrue(mgr.isTrainerOf(mage, dane));
+    }
+
+    @Test
+    void spellsForTrainerWhenOnlyEntryRowsShouldReturnThoseRows() {
+        ObjectMgr mgr = new ObjectMgr();
+        TrainerSpell hero = new TrainerSpell(78, 10, 1);
+        mgr.trainerSpells.put(1, new ArrayList<>(List.of(hero)));
+        assertEquals(List.of(hero), mgr.spellsForTrainer(1));
+    }
+
+    @Test
+    void spellsForTrainerWhenTemplateIdHasNoRowsShouldReturnEntryRows() {
+        ObjectMgr mgr = new ObjectMgr();
+        TrainerSpell hero = new TrainerSpell(78, 10, 1);
+        mgr.trainerSpells.put(1, new ArrayList<>(List.of(hero)));
+        mgr.trainerTemplateId.put(1, 9);
+        assertEquals(List.of(hero), mgr.spellsForTrainer(1));
+    }
+
+    @Test
+    void spellsForTrainerWhenEntryAndTemplateRepeatASpellShouldKeepBothRows() {
+        ObjectMgr mgr = new ObjectMgr();
+        TrainerSpell entry = new TrainerSpell(78, 10, 1);
+        TrainerSpell again = new TrainerSpell(78, 20, 1);
+        mgr.trainerSpells.put(1, new ArrayList<>(List.of(entry)));
+        mgr.trainerTemplateId.put(1, 9);
+        mgr.trainerTemplateSpells.put(9, new ArrayList<>(List.of(again)));
+        assertEquals(List.of(entry, again), mgr.spellsForTrainer(1));
+    }
+
+    @Test
+    void spellsForTrainerWhenNeitherListHasRowsShouldBeEmpty() {
+        assertEquals(List.of(), new ObjectMgr().spellsForTrainer(1));
     }
 
     @Test
