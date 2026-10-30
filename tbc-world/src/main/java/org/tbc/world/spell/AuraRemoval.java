@@ -1,0 +1,71 @@
+package org.tbc.world.spell;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellEngine.SpellInfo;
+
+/** Drop aura holders and their sheet modifiers. Interrupt flags follow CMaNGOS RemoveAurasWithInterruptFlags. */
+final class AuraRemoval {
+
+    private AuraRemoval() {
+    }
+
+    static void unapply(SpellEngine engine, Unit target, int spellId) {
+        if (target == null) {
+            return;
+        }
+        SpellInfo sp = engine.info(spellId);
+        boolean vis = false;
+        if (sp != null) {
+            engine.auras().unapply(target, sp);
+            vis = SpellEngine.affectsVisibility(sp);
+        }
+        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        if (extras != null) {
+            for (SpellInfo e : extras) {
+                engine.auras().unapply(target, e);
+                vis = vis || SpellEngine.affectsVisibility(e);
+            }
+        }
+        if (vis) {
+            engine.wiring().visibilityUpdater().accept(target);
+        }
+    }
+
+    static void removeWithInterruptFlags(SpellEngine engine, Unit target, int flags,
+            BiConsumer<Integer, byte[]> send) {
+        if (target == null || flags == 0) {
+            return;
+        }
+        ArrayList<Integer> drop = new ArrayList<>();
+        for (Unit.Aura a : target.auras) {
+            int mask = engine.auraInterruptFlags(a.spellId());
+            if ((mask & flags) != 0) {
+                drop.add(a.spellId());
+            }
+        }
+        for (int spellId : drop) {
+            int slot = AuraSlots.slotOf(target, spellId);
+            engine.cancelAura(target, spellId);
+            engine.unapplyAura(target, spellId);
+            if (send != null) {
+                engine.sendUnapplyAuraValues(target, spellId, send);
+                if (slot >= 0) {
+                    AuraSlots.clearVisible(target, slot);
+                    var upd = UpdateBuilder.maybeCompress(
+                            UpdateBuilder.values(target,
+                                    UpdateFields.UNIT_FIELD_AURA + slot,
+                                    UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
+                                    UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
+                                    UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
+                    send.accept(upd.opcode(), upd.payload());
+                }
+            }
+        }
+    }
+}

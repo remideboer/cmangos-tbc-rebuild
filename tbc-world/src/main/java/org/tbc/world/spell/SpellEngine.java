@@ -926,25 +926,7 @@ public final class SpellEngine {
 
     /** Reverse MOD_RESISTANCE (and extras) when a timed holder expires or is cancelled. */
     public void unapplyAura(Unit target, int spellId) {
-        if (target == null) {
-            return;
-        }
-        SpellInfo sp = info(spellId);
-        boolean vis = false;
-        if (sp != null) {
-            auras.unapply(target, sp);
-            vis = affectsVisibility(sp);
-        }
-        List<SpellInfo> extras = extraEffects.get(spellId);
-        if (extras != null) {
-            for (SpellInfo e : extras) {
-                auras.unapply(target, e);
-                vis = vis || affectsVisibility(e);
-            }
-        }
-        if (vis) {
-            wiring.visibilityUpdater().accept(target);
-        }
+        AuraRemoval.unapply(this, target, spellId);
     }
 
     /**
@@ -952,34 +934,7 @@ public final class SpellEngine {
      * AuraInterruptFlags overlap {@code flags}.
      */
     public void removeAurasWithInterruptFlags(Unit target, int flags, BiConsumer<Integer, byte[]> send) {
-        if (target == null || flags == 0) {
-            return;
-        }
-        ArrayList<Integer> drop = new ArrayList<>();
-        for (Unit.Aura a : target.auras) {
-            int mask = auraInterruptFlags.getOrDefault(a.spellId(), 0);
-            if ((mask & flags) != 0) {
-                drop.add(a.spellId());
-            }
-        }
-        for (int spellId : drop) {
-            int slot = AuraSlots.slotOf(target, spellId);
-            cancelAura(target, spellId);
-            unapplyAura(target, spellId);
-            if (send != null) {
-                sendUnapplyAuraValues(target, spellId, send);
-                if (slot >= 0) {
-                    AuraSlots.clearVisible(target, slot);
-                    var upd = UpdateBuilder.maybeCompress(
-                            UpdateBuilder.values(target,
-                                    UpdateFields.UNIT_FIELD_AURA + slot,
-                                    UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
-                                    UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
-                                    UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
-                    send.accept(upd.opcode(), upd.payload());
-                }
-            }
-        }
+        AuraRemoval.removeWithInterruptFlags(this, target, flags, send);
     }
 
     public int auraInterruptFlags(int spellId) {
