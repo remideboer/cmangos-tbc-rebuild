@@ -29,10 +29,10 @@ import java.util.List;
  */
 public final class CompanionBehavior {
     /**
-     * CMaNGOS FollowMovementGenerator–style recalculate gate. Keep tight so companions
-     * do not trail a full FOV behind a running player (was 2.5 yd).
+     * A tighter gate restarts the client spline every yard and the model hitches at high FPS.
+     * ~2.5 yd is the follow that stayed smooth while the owner ran.
      */
-    private static final float FOLLOW_REPATH_RANGE = 1.0f;
+    private static final float FOLLOW_REPATH_RANGE = 2.5f;
     private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
     /** Stop stepping when this close to the commanded follow dest. */
     private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;
@@ -891,7 +891,8 @@ public final class CompanionBehavior {
         float toSlot = (float) Math.sqrt(toSlotX * toSlotX + toSlotY * toSlotY + toSlotZ * toSlotZ);
 
         if (toSlot > FOLLOW_TELEPORT_RANGE) {
-            byte[] spline = body.motion.launchMove(
+            c.followSplineSpeed = UpdateBuilder.RUN;
+            byte[] spline = MotionMaster.monsterMove(
                     body, slotPos[0], slotPos[1], slotPos[2], UpdateBuilder.RUN);
             body.relocate(slotPos[0], slotPos[1], slotPos[2], owner.o);
             body.mapId = owner.mapId;
@@ -922,7 +923,8 @@ public final class CompanionBehavior {
         boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ;
         if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
             float speed = followSpeed(owner, toSlot);
-            byte[] spline = body.motion.launchMove(
+            c.followSplineSpeed = speed;
+            byte[] spline = MotionMaster.monsterMove(
                     body, slotPos[0], slotPos[1], slotPos[2], speed);
             broadcastMove(world, owner, body, spline);
             c.lastBroadcastX = slotPos[0];
@@ -950,7 +952,7 @@ public final class CompanionBehavior {
             body.mapId = owner.mapId;
             return;
         }
-        float speed = followSpeed(owner, dist);
+        float speed = c.followSplineSpeed > 0f ? c.followSplineSpeed : followSpeed(owner, dist);
         float step = speed * (Math.max(0, diff) / 1000f);
         if (step > dist) {
             step = dist;

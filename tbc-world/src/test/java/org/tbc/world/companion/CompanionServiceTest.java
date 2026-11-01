@@ -55,7 +55,7 @@ class CompanionServiceTest {
     }
 
     @Test
-    void followWhenOwnerMovesShouldSendOneSplinePerRepathWithANewId() {
+    void followWhenOwnerMovesShouldReuseSplineId() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
@@ -73,7 +73,22 @@ class CompanionServiceTest {
         CompanionBehavior.tick(world, owner, 50);
         assertEquals(1, count(sink, Opcodes.SMSG_MONSTER_MOVE));
         byte[] second = sink.last.get(Opcodes.SMSG_MONSTER_MOVE);
-        assertNotEquals(splineId(first), splineId(second));
+        assertEquals(splineId(first), splineId(second));
+    }
+
+    @Test
+    void followWhenOwnerRunsAYardShouldKeepTheSameSpline() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
+        owner.relocate(owner.x + 1.2f, owner.y, owner.z, owner.o);
+        sink.ops.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(0, count(sink, Opcodes.SMSG_MONSTER_MOVE));
     }
 
     @Test

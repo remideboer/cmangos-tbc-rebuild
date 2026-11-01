@@ -20,6 +20,8 @@ public final class Companion {
     public float lastBroadcastY;
     public float lastBroadcastZ;
     public boolean hasBroadcastPos;
+    /** Speed baked into the spline the client is already playing. */
+    public float followSplineSpeed;
     /** Global GCD-style gate for companion auto-cast (ms remaining). */
     public int castCooldownMs;
     /** Near-death escape: already launched flee motion. */
