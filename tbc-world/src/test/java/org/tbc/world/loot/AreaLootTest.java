@@ -1,0 +1,195 @@
+package org.tbc.world.loot;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Player;
+import org.tbc.world.loot.AreaLoot.Bag;
+import org.tbc.world.loot.AreaLoot.Offer;
+import org.tbc.world.loot.AreaLoot.Pick;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.session.PacketSink;
+import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.World;
+import org.junit.jupiter.api.Test;
+
+class AreaLootTest {
+    private static final World.Account ACC =
+            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+
+    @Test
+    void chooseWhenThreeSlotsShouldKeepGreenWhiteAndRichestGrey() {
+        List<Offer> offers = List.of(
+                offer(0, 1, 2, 1, 5, 1),
+                offer(1, 2, 1, 1, 4, 1),
+                offer(2, 3, 0, 1, 50, 1),
+                offer(3, 4, 0, 1, 10, 1),
+                offer(4, 5, 0, 1, 9, 1),
+                offer(5, 6, 0, 1, 8, 1),
+                offer(6, 7, 0, 1, 7, 1));
+        List<Pick> picks = AreaLoot.choose(offers, List.of(Bag.empty(3)));
+        assertEquals(List.of(1, 2, 3), ids(picks));
+    }
+
+    @Test
+    void chooseWhenGreysStackShouldPreferTheHigherStackedValue() {
+        Offer pile = offer(0, 10, 0, 5, 30, 20);
+        Offer rich = offer(1, 11, 0, 1, 100, 1);
+        List<Pick> picks = AreaLoot.choose(List.of(pile, rich), List.of(Bag.empty(1)));
+        assertEquals(1, picks.size());
+        assertEquals(10, picks.get(0).itemId());
+        assertEquals(5, picks.get(0).count());
+    }
+
+    @Test
+    void chooseWhenQuestItemNeedsASlotShouldBeatAGreen() {
+        Offer green = offer(0, 1, 2, 1, 500, 1);
+        Offer quest = new Offer(0, 0, 2, 1, 0, 1, 1, 0, true);
+        List<Pick> picks = AreaLoot.choose(List.of(green, quest), List.of(Bag.empty(1)));
+        assertEquals(2, picks.get(0).itemId());
+    }
+
+    @Test
+    void chooseWhenOwnerFullShouldOverflowToTheNextBag() {
+        Offer a = offer(0, 1, 2, 1, 5, 1);
+        Offer b = offer(1, 2, 1, 1, 4, 1);
+        Offer c = offer(2, 3, 0, 1, 3, 1);
+        List<Pick> picks = AreaLoot.choose(List.of(a, b, c), List.of(Bag.empty(0), Bag.empty(1), Bag.empty(1)));
+        assertEquals(2, picks.size());
+        assertEquals(1, picks.get(0).itemId());
+        assertEquals(1, picks.get(0).bag());
+        assertEquals(2, picks.get(1).itemId());
+        assertEquals(2, picks.get(1).bag());
+    }
+
+    @Test
+    void chooseWhenStackRoomExistsShouldSpendNoSlot() {
+        Bag bag = Bag.empty(0);
+        bag.stackRoom.put(10, 5);
+        List<Pick> picks = AreaLoot.choose(List.of(offer(0, 10, 0, 3, 1, 20)), List.of(bag));
+        assertEquals(1, picks.size());
+        assertEquals(3, picks.get(0).count());
+        assertEquals(0, bag.freeSlots);
+    }
+
+    @Test
+    void chooseWhenUniqueAlreadyOwnedShouldRefuse() {
+        Bag bag = Bag.empty(3);
+        bag.owned.put(8, 1);
+        Offer unique = new Offer(0, 0, 8, 1, 4, 100, 1, 1, false);
+        assertTrue(AreaLoot.choose(List.of(unique), List.of(bag)).isEmpty());
+    }
+
+    @Test
+    void tickWhenTaggedCorpseWithinFifteenYardsShouldBagItAndSayLoots() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        Creature near = corpse(owner, 10f, 4242);
+        Creature far = corpse(owner, 16f, 4243);
+        world.map(owner.mapId, owner.instanceId).add(near);
+        world.map(owner.mapId, owner.instanceId).add(far);
+        sink.ops.clear();
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(1, carried(owner, 4242));
+        assertEquals(0, carried(owner, 4243));
+        assertFalse(near.lootable);
+        assertTrue(far.lootable);
+        assertTrue(chatContains(sink, "loots"));
+    }
+
+    @Test
+    void tickWhenNoCompanionShouldLeaveTheCorpse() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Solo");
+        Player owner = sink.session.player();
+        Creature near = corpse(owner, 2f, 4242);
+        world.map(owner.mapId, owner.instanceId).add(near);
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(0, carried(owner, 4242));
+        assertTrue(near.lootable);
+    }
+
+    private static Offer offer(int slot, int itemId, int quality, int count, int sell, int stack) {
+        return new Offer(0, slot, itemId, count, quality, sell, stack, 0, false);
+    }
+
+    private static List<Integer> ids(List<Pick> picks) {
+        List<Integer> ids = new ArrayList<>();
+        for (Pick p : picks) {
+            ids.add(p.itemId());
+        }
+        return ids;
+    }
+
+    private static Creature corpse(Player owner, float dx, int itemId) {
+        Creature c = new Creature();
+        c.guid = 0xF130000000000000L | itemId;
+        c.mapId = owner.mapId;
+        c.relocate(owner.x + dx, owner.y, owner.z, 0);
+        c.setHealth(0);
+        c.lootable = true;
+        c.taggedBy = owner.guid;
+        c.lootItems.add(new LootSlot(0, itemId, 1, 0));
+        return c;
+    }
+
+    private static int carried(Player p, int entry) {
+        int n = 0;
+        for (Item it : p.items.values()) {
+            if (it.entry == entry) {
+                n += it.count;
+            }
+        }
+        return n;
+    }
+
+    private static boolean chatContains(Sink sink, String text) {
+        for (Map.Entry<Integer, byte[]> e : sink.last.entrySet()) {
+            if (e.getKey() == Opcodes.SMSG_MESSAGECHAT && new String(e.getValue()).contains(text)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Sink login(World world, String name) {
+        Sink sink = new Sink();
+        WorldSession s = new WorldSession(sink, 1);
+        s.injectAccount(ACC);
+        Player created = world.characters.create(ACC.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        WowBuffer g = new WowBuffer(8);
+        g.putU64(created.guid);
+        s.handle(world, Opcodes.CMSG_PLAYER_LOGIN, g.array());
+        sink.ops.clear();
+        sink.last.clear();
+        sink.session = s;
+        return sink;
+    }
+
+    private static final class Sink implements PacketSink {
+        final List<Integer> ops = new ArrayList<>();
+        final Map<Integer, byte[]> last = new java.util.HashMap<>();
+        WorldSession session;
+
+        @Override
+        public void send(int opcode, byte[] payload) {
+            ops.add(opcode);
+            last.put(opcode, payload);
+        }
+
+        @Override
+        public void close() {
+        }
+    }
+}

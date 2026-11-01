@@ -3,6 +3,7 @@ package org.tbc.world.companion;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
@@ -55,6 +56,7 @@ public final class CompanionBehavior {
         if (owner == null || owner.companions == null) {
             return;
         }
+        AreaLoot.tick(world, owner, diff);
         Pet stockPet = owner.pet;
         Companion stockAlias = owner.companion;
         try {
