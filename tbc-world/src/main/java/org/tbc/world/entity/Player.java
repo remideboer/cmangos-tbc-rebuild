@@ -268,6 +268,8 @@ public final class Player extends Unit {
      * 1 = right follow. {@link #companion} always mirrors {@code companions[0]}.
      */
     public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[2];
+    /** Area-loot round robin across the owner and summoned companions. Not persisted. */
+    public int companionLootTurn;
     /** Slot-0 (left) companion; always equals {@code companions[0]}. */
     public org.tbc.world.companion.Companion companion;
     private Item spellItemTarget;

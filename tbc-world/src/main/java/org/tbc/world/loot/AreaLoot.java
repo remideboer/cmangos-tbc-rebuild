@@ -1,6 +1,7 @@
 package org.tbc.world.loot;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -160,54 +161,15 @@ public final class AreaLoot {
             }
             corpses.add(c);
         }
+        corpses.sort(Comparator.comparingLong(c -> c.guid));
         List<Player> who = recipients(owner);
-        List<Bag> bags = new ArrayList<>();
-        for (Player p : who) {
-            bags.add(Bag.of(p, world));
+        int turn = owner.companionLootTurn;
+        for (Creature c : corpses) {
+            Player dest = who.get(Math.floorMod(turn, who.size()));
+            turn++;
+            takeCorpse(world, owner, map, c, dest, who);
         }
-        List<Offer> offers = new ArrayList<>();
-        for (int i = 0; i < corpses.size(); i++) {
-            Creature c = corpses.get(i);
-            if (c.lootGold > 0) {
-                int copper = c.lootGold;
-                c.lootGold = 0;
-                owner.setMoney(owner.money + copper);
-                say(owner, owner.name + " loots " + copper + " copper.");
-            }
-            for (LootSlot line : c.lootItems) {
-                ItemTemplate t = world.objectMgr.item(line.itemId());
-                offers.add(Offer.of(i, line, t, needsQuest(world, owner, line.itemId())));
-            }
-        }
-        List<Pick> picks = choose(offers, bags);
-        boolean[] touched = new boolean[who.size()];
-        for (Pick pick : picks) {
-            Creature c = corpses.get(pick.corpse);
-            Player dest = who.get(pick.bag);
-            List<StoredItem> stored = world.objectMgr.storeNewItem(
-                    dest, pick.itemId, pick.count, world::nextItemGuid);
-            int added = 0;
-            for (StoredItem st : stored) {
-                added += st.added();
-            }
-            if (added <= 0) {
-                continue;
-            }
-            consume(c, pick.slot, added);
-            touched[pick.bag] = true;
-            String itemName = nameOf(world, pick.itemId);
-            String qty = added > 1 ? " x" + added : "";
-            say(owner, dest.name + " loots " + itemName + qty + ".");
-            if (dest == owner && owner.session != null) {
-                sendBagUpdate(owner, stored, added);
-                world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
-            }
-        }
-        for (int i = 1; i < who.size(); i++) {
-            if (touched[i]) {
-                world.characters.save(who.get(i));
-            }
-        }
+        owner.companionLootTurn = turn;
         for (Creature c : corpses) {
             if (c.lootItems.isEmpty() && c.lootGold == 0) {
                 c.lootable = false;
@@ -215,6 +177,65 @@ public final class AreaLoot {
                 world.combat.reduceCorpseDecayTimer(c, world.nowMs());
             }
         }
+    }
+
+    /** One corpse, one recipient. Quest items they do not need stay for a later turn. */
+    private static void takeCorpse(World world, Player owner, GameMap map, Creature c, Player dest, List<Player> who) {
+        if (c.lootGold > 0) {
+            int copper = c.lootGold;
+            c.lootGold = 0;
+            dest.setMoney(dest.money + copper);
+            say(owner, dest.name + " loots " + copper + " copper.");
+        }
+        Bag bag = Bag.of(dest, world);
+        List<Offer> needed = new ArrayList<>();
+        List<Offer> plain = new ArrayList<>();
+        for (LootSlot line : c.lootItems) {
+            ItemTemplate t = world.objectMgr.item(line.itemId());
+            boolean mine = needsQuest(world, dest, line.itemId());
+            if (mine) {
+                needed.add(Offer.of(0, line, t, true));
+            } else if (!anyoneNeeds(world, who, line.itemId())) {
+                plain.add(Offer.of(0, line, t, false));
+            }
+        }
+        List<Pick> picks = new ArrayList<>();
+        picks.addAll(choose(needed, List.of(bag)));
+        picks.addAll(choose(plain, List.of(bag)));
+        boolean stored = false;
+        for (Pick pick : picks) {
+            List<StoredItem> got = world.objectMgr.storeNewItem(
+                    dest, pick.itemId, pick.count, world::nextItemGuid);
+            int added = 0;
+            for (StoredItem st : got) {
+                added += st.added();
+            }
+            if (added <= 0) {
+                continue;
+            }
+            consume(c, pick.slot, added);
+            stored = true;
+            String qty = added > 1 ? " x" + added : "";
+            say(owner, dest.name + " loots " + nameOf(world, pick.itemId) + qty + ".");
+            if (dest == owner && owner.session != null) {
+                sendBagUpdate(owner, got, added);
+                world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
+            } else {
+                world.content.itemAddedQuestCheck(dest, map, pick.itemId, added, (op, bytes) -> { });
+            }
+        }
+        if (stored && dest != owner) {
+            world.characters.save(dest);
+        }
+    }
+
+    private static boolean anyoneNeeds(World world, List<Player> who, int itemId) {
+        for (Player p : who) {
+            if (needsQuest(world, p, itemId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void sendBagUpdate(Player owner, List<StoredItem> stored, int added) {

@@ -5,6 +5,8 @@ public record QuestExtras(int reqSpell1, int specialFlags, int questFlags, int l
                           int pointMapId, float pointX, float pointY,
                           int reqRepFaction, int reqRepValue, int rewRepFaction, int rewRepValue) {
     public static final int EXPLORE = 0x002;
+    /** QuestDef.h QUEST_FLAGS_SHARABLE — Player::CanShareQuest. */
+    public static final int SHARABLE = 0x00000008;
     public static final int DAILY = 0x1000;
 
     public static QuestExtras explore() {

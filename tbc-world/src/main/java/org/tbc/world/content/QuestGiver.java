@@ -7,8 +7,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
@@ -19,6 +21,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.WorldSession;
 
 /**
  * Quest giver: CMSG_QUESTGIVER_* dialog, quest log slots, objective credit and rewards
@@ -264,7 +267,9 @@ final class QuestGiver {
         writeLogField(p, slot);
         send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
         sendLogUpdate(p, slot, send);
-        questGiverStatusMultiple(p, map, send);
+        if (map != null) {
+            questGiverStatusMultiple(p, map, send);
+        }
     }
 
     /** Creature, item, game-object, spell, and explore objectives. */
@@ -354,15 +359,96 @@ final class QuestGiver {
             send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(50));
             return;
         }
-        clearQuestSlot(p, slot);
-        p.questLogId[slot] = questId;
-        QuestExtras extra = mgr.questExtras.get(questId);
-        if (extra != null && extra.limitSeconds() > 0) {
-            p.questExpiry[slot] = System.currentTimeMillis() + extra.limitSeconds() * 1000L;
-        }
         if (c != null && taken.type() == QUEST_TYPE_ESCORT) {
             c.followTarget = p.guid;
         }
+        addAcceptedQuest(p, taken, nextItemGuid, send);
+        send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
+        if (objectivesMet(p, slot, taken)) {
+            markQuestObjectivesComplete(p, map, slot, questId, send);
+        } else if (c != null) {
+            sendQuestGiverStatus(p, c, send);
+        } else {
+            sendQuestGiverStatus(p, go.guid, goDialogStatus(p, giverEntry), send);
+        }
+    }
+
+    /** QuestDef.h QUEST_PARTY_MSG_ACCEPT. Owner cannot share: {@link #SHARE_SKIP}. */
+    public static final int SHARE_SKIP = -1;
+    public static final int PARTY_MSG_CANT_TAKE = 1;
+    public static final int PARTY_MSG_ACCEPT = 2;
+    public static final int PARTY_MSG_TOO_FAR = 4;
+    public static final int PARTY_MSG_LOG_FULL = 6;
+    public static final int PARTY_MSG_HAVE_QUEST = 7;
+    public static final int PARTY_MSG_FINISH_QUEST = 8;
+    /** HandlePushQuestToParty distance check. */
+    public static final float SHARE_RANGE = 10f;
+
+    /**
+     * HandlePushQuestToParty + PlayerbotAI::AcceptQuest for one companion snapshot.
+     * Writes the log when the companion may take the quest. No quest-details packet.
+     */
+    public int shareWithCompanion(Player owner, Player dest, Creature body, int questId,
+                                  LongSupplier nextItemGuid) {
+        if (!canShare(owner, questId)) {
+            return SHARE_SKIP;
+        }
+        if (body == null || shareDistance(owner, body) > SHARE_RANGE) {
+            return PARTY_MSG_TOO_FAR;
+        }
+        int existing = slotOf(dest, questId);
+        if (existing >= 0) {
+            if (dest.questLogState[existing] == QUEST_STATE_COMPLETE) {
+                return PARTY_MSG_FINISH_QUEST;
+            }
+            return PARTY_MSG_HAVE_QUEST;
+        }
+        QuestTemplate taken = mgr.quest(questId);
+        if (taken == null || !canTake(dest, taken)) {
+            return PARTY_MSG_CANT_TAKE;
+        }
+        if (freeSlot(dest) < 0) {
+            return PARTY_MSG_LOG_FULL;
+        }
+        if (sourceItemsToGive(dest, taken) > 0 && nextBackpackSlot(dest) < 0) {
+            return PARTY_MSG_CANT_TAKE;
+        }
+        BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
+        addAcceptedQuest(dest, taken, nextItemGuid, quiet);
+        int slot = slotOf(dest, questId);
+        if (objectivesMet(dest, slot, taken)) {
+            markQuestObjectivesComplete(dest, null, slot, questId, quiet);
+        }
+        return PARTY_MSG_ACCEPT;
+    }
+
+    /** Player::CanShareQuest — current log entry and QUEST_FLAGS_SHARABLE. */
+    private boolean canShare(Player owner, int questId) {
+        if (slotOf(owner, questId) < 0) {
+            return false;
+        }
+        QuestExtras extra = mgr.questExtras.get(questId);
+        return extra != null && (extra.questFlags() & QuestExtras.SHARABLE) != 0;
+    }
+
+    private static float shareDistance(Player owner, Creature body) {
+        float dx = body.x - owner.x;
+        float dy = body.y - owner.y;
+        float dz = body.z - owner.z;
+        return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /** Player::AddQuest log write plus source items. Caller already checked the slot and bags. */
+    private void addAcceptedQuest(Player p, QuestTemplate taken, LongSupplier nextItemGuid,
+                                  BiConsumer<Integer, byte[]> send) {
+        int slot = freeSlot(p);
+        clearQuestSlot(p, slot);
+        p.questLogId[slot] = taken.id();
+        QuestExtras extra = mgr.questExtras.get(taken.id());
+        if (extra != null && extra.limitSeconds() > 0) {
+            p.questExpiry[slot] = System.currentTimeMillis() + extra.limitSeconds() * 1000L;
+        }
+        int need = sourceItemsToGive(p, taken);
         if (need > 0) {
             storeRewardItem(p, taken.srcItemId(), need, nextItemGuid, send);
             int[] added = new int[1];
@@ -376,14 +462,6 @@ final class QuestGiver {
         }
         writeLogField(p, slot);
         sendLogUpdate(p, slot, send);
-        send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
-        if (objectivesMet(p, slot, taken)) {
-            markQuestObjectivesComplete(p, map, slot, questId, send);
-        } else if (c != null) {
-            sendQuestGiverStatus(p, c, send);
-        } else {
-            sendQuestGiverStatus(p, go.guid, goDialogStatus(p, giverEntry), send);
-        }
     }
 
     /** Player::CanGiveQuestSourceItemIfNeed — only the shortfall is created. */
@@ -423,6 +501,11 @@ final class QuestGiver {
 
     public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
                               BiConsumer<Integer, byte[]> send) {
+        completeQuest(p, map, in, nextItemGuid, send, player -> { });
+    }
+
+    public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                              BiConsumer<Integer, byte[]> send, Consumer<Player> persist) {
         if (in.remaining() < 12) {
             return;
         }
@@ -449,7 +532,39 @@ final class QuestGiver {
         if (org.tbc.world.classless.HeroClassUnlock.isHeroOnly(questId) && !p.alive()) {
             return;
         }
-        // Player::RewardQuest — DestroyItemCount ReqItemId/ReqItemCount before rewards.
+        int[] granted = rewardTurnIn(p, slot, q, reward, nextItemGuid, send);
+        send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE, encodeQuestComplete(q, granted[0], granted[1], 0));
+        questGiverStatusMultiple(p, map, send);
+        rewardSharedCompanions(p, q, reward, nextItemGuid, send, persist);
+    }
+
+    /**
+     * Owner turn-in also finishes the quest on each companion who accepted it.
+     * Companion objectives are not required.
+     */
+    private void rewardSharedCompanions(Player owner, QuestTemplate q, int reward, LongSupplier nextItemGuid,
+                                        BiConsumer<Integer, byte[]> ownerSend, Consumer<Player> persist) {
+        BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            Player snap = c.snapshot();
+            int slot = slotOf(snap, q.id());
+            if (slot < 0) {
+                continue;
+            }
+            rewardTurnIn(snap, slot, q, reward, nextItemGuid, quiet);
+            ownerSend.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                    0, 0, 0, 0, snap.name + " completes " + q.title() + ".", 0));
+            persist.accept(snap);
+        }
+    }
+
+    /** Player::RewardQuest. Returns xp, then copper granted, for SMSG_QUESTGIVER_QUEST_COMPLETE. */
+    private int[] rewardTurnIn(Player p, int slot, QuestTemplate q, int reward, LongSupplier nextItemGuid,
+                               BiConsumer<Integer, byte[]> send) {
+        int questId = q.id();
         for (int i = 0; i < 4; i++) {
             int reqId = q.reqItemId(i);
             if (reqId > 0) {
@@ -477,7 +592,6 @@ final class QuestGiver {
         p.rewardedQuests.add(questId);
         int rewSpell = mgr.questRewSpell.getOrDefault(questId, 0);
         learnQuestRewardSpell(p, rewSpell, send);
-        // Hero's First Lesson: Heroic Strike needs Battle Stance 2457 for the stance bar (like a warrior).
         if (questId == org.tbc.world.classless.HeroClassUnlock.QUEST_HEROS_FIRST_LESSON) {
             learnQuestRewardSpell(p, org.tbc.world.spell.SpellEngine.SPELL_BATTLE_STANCE, send);
         }
@@ -496,8 +610,7 @@ final class QuestGiver {
         clearQuestSlot(p, slot);
         writeLogField(p, slot);
         sendLogUpdate(p, slot, send);
-        send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE, encodeQuestComplete(q, xp, money, 0));
-        questGiverStatusMultiple(p, map, send);
+        return new int[] { xp, money };
     }
 
     private static void learnQuestRewardSpell(Player p, int spellId, BiConsumer<Integer, byte[]> send) {

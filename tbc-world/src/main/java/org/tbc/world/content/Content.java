@@ -26,23 +26,14 @@ public final class Content {
     public static final int UNIT_NPC_FLAG_AUCTIONEER = 0x200000;
     public static final int UNIT_NPC_FLAG_BANKER = Banker.UNIT_NPC_FLAG_BANKER;
     public static final int UNIT_NPC_FLAG_INNKEEPER = 0x00010000;
-    /** Unit.h UNIT_NPC_FLAG_REPAIR. */
     public static final int UNIT_NPC_FLAG_REPAIR = 0x00001000;
-    /** Unit.h UNIT_NPC_FLAG_PETITIONER. */
     public static final int UNIT_NPC_FLAG_PETITIONER = 0x00040000;
-    /** Unit.h UNIT_NPC_FLAG_TABARDDESIGNER. */
     public static final int UNIT_NPC_FLAG_TABARDDESIGNER = 0x00080000;
-    /** GossipDef.h DEFAULT_GOSSIP_MESSAGE; menu 0 title text. */
     public static final int DEFAULT_GOSSIP_MESSAGE = 0x00FFFFFF;
-    /** NPCHandler.h MAX_GOSSIP_TEXT_OPTIONS. */
     public static final int MAX_GOSSIP_TEXT_OPTIONS = 8;
-    /** QueryHandler.cpp missing npc_text fill. */
     public static final String DEFAULT_NPC_TEXT = "Greetings $N";
-    /** GossipDef.h GOSSIP_ICON_VENDOR; brown bag. */
     public static final int GOSSIP_ICON_VENDOR = 1;
-    /** GossipDef.h GOSSIP_ICON_TAXI; flight. */
     public static final int GOSSIP_ICON_TAXI = 2;
-    /** GossipDef.h GOSSIP_ICON_INTERACT_2; innkeeper. */
     public static final int GOSSIP_ICON_INTERACT_2 = 5;
     /** GossipDef.h GOSSIP_ICON_TRAINER; book. */
     public static final int GOSSIP_ICON_TRAINER = 3;
@@ -326,6 +317,10 @@ public final class Content {
         quests.acceptQuest(p, map, in, nextItemGuid, send);
     }
 
+    public int shareWithCompanion(Player owner, Player dest, Creature body, int questId, LongSupplier nextItemGuid) {
+        return quests.shareWithCompanion(owner, dest, body, questId, nextItemGuid);
+    }
+
     public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.removeQuest(p, in, send);
     }
@@ -333,6 +328,11 @@ public final class Content {
     public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
                               BiConsumer<Integer, byte[]> send) {
         quests.completeQuest(p, map, in, nextItemGuid, send);
+    }
+
+    public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                              BiConsumer<Integer, byte[]> send, java.util.function.Consumer<Player> persist) {
+        quests.completeQuest(p, map, in, nextItemGuid, send, persist);
     }
 
     public void destroyItemCount(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {

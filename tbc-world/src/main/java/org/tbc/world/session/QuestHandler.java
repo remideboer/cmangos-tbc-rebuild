@@ -67,7 +67,8 @@ public final class QuestHandler {
 
     public static void questComplete(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.completeQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send);
+        world.content.completeQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send,
+                world.characters::save);
         // Hero 90001 teaches Battle Stance into the spellbook; apply the form same-session.
         world.spells.applyDefaultWarriorStance(p);
     }

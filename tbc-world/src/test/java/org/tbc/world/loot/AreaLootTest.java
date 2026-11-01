@@ -11,6 +11,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.loot.AreaLoot.Bag;
 import org.tbc.world.loot.AreaLoot.Offer;
 import org.tbc.world.loot.AreaLoot.Pick;
@@ -118,6 +119,59 @@ class AreaLootTest {
         AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
         assertEquals(0, carried(owner, 4242));
         assertTrue(near.lootable);
+    }
+
+    @Test
+    void tickWhenTwoCorpsesShouldGiveTheNextQuestItemToTheCompanion() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        world.objectMgr.quests.put(88021, questNeeding(88021, 200));
+        owner.companion.snapshot().questLogId[0] = 88021;
+        Creature plain = corpse(owner, 2f, 100);
+        Creature quest = corpse(owner, 3f, 200);
+        world.map(owner.mapId, owner.instanceId).add(plain);
+        world.map(owner.mapId, owner.instanceId).add(quest);
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(1, carried(owner, 100));
+        assertEquals(0, carried(owner, 200));
+        assertEquals(1, carried(owner.companion.snapshot(), 200));
+        assertEquals(1, owner.companion.snapshot().questLogItemCount[0][0]);
+    }
+
+    @Test
+    void tickWhenQuestItemIsNotTheOwnersShouldWaitForTheCompanionTurn() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        world.objectMgr.quests.put(88021, questNeeding(88021, 200));
+        owner.companion.snapshot().questLogId[0] = 88021;
+        Creature quest = corpse(owner, 2f, 200);
+        world.map(owner.mapId, owner.instanceId).add(quest);
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(0, carried(owner, 200));
+        assertEquals(0, carried(owner.companion.snapshot(), 200));
+        assertTrue(quest.lootable);
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(0, carried(owner, 200));
+        assertEquals(1, carried(owner.companion.snapshot(), 200));
+        assertFalse(quest.lootable);
+    }
+
+    private static QuestTemplate questNeeding(int questId, int itemId) {
+        return new QuestTemplate(questId, "Loot", 1, 0, 0, "", "",
+                0, 0, itemId, 1,
+                1, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0);
     }
 
     private static Offer offer(int slot, int itemId, int quality, int count, int sell, int stack) {
