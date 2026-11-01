@@ -52,7 +52,7 @@ class ContentQuestLoopTest {
     @Test
     void dialogStatusWhenTakenShouldShowIncompleteThenReward() {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         content.questGiverStatusQuery(p, map, u64(mcbride.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_INCOMPLETE, statusByte());
 
@@ -60,7 +60,7 @@ class ContentQuestLoopTest {
         content.questGiverStatusQuery(p, map, u64(willem.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_AVAILABLE, statusByte());
 
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         content.questGiverStatusQuery(p, map, u64(mcbride.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_REWARD, statusByte());
         content.questGiverStatusQuery(p, map, u64(willem.guid), this::capture);
@@ -71,7 +71,7 @@ class ContentQuestLoopTest {
     @Test
     void dialogStatusWhenLogCompleteShouldShowRewardEvenIfKillCounterShort() {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
         content.questGiverStatusQuery(p, map, u64(mcbride.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_REWARD, statusByte());
@@ -86,7 +86,7 @@ class ContentQuestLoopTest {
     void acceptWhenTalkQuestShouldPushRewardStatusOnTurnIn() {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
         assertTrue(ops.contains(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
         WowBuffer multi = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_STATUS_MULTIPLE));
@@ -161,7 +161,7 @@ class ContentQuestLoopTest {
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, Content.NPC_KOBOLD_VERMIN, 1, Content.NPC_MARSHAL_DUGHAN, 1,
                 0, 0, 0, 0, 1, 0, 0));
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         content.killedMonsterCredit(p, map, spawn(Content.NPC_KOBOLD_VERMIN), this::capture);
         assertEquals(0, p.questLogState[0]);
         assertTrue(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_KILL));
@@ -183,7 +183,7 @@ class ContentQuestLoopTest {
                 Content.QUEST_BROTHERHOOD_OF_THIEVES, 0, 0, 0, 0,
                 Content.ITEM_RED_BURLAP_BANDANA, 1, Content.ITEM_WORN_SHORTSWORD, 1, 1, 0, 0));
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         content.itemAddedQuestCheck(p, map, Content.ITEM_RED_BURLAP_BANDANA, 1, this::capture);
         assertEquals(0, p.questLogState[0]);
         content.itemAddedQuestCheck(p, map, Content.ITEM_WORN_SHORTSWORD, 1, this::capture);
@@ -194,7 +194,7 @@ class ContentQuestLoopTest {
     @Test
     void completeQuestWhenObjectivesShortShouldNotReward() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         content.completeQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 1L, this::capture);
         content.requestReward(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE));
@@ -219,13 +219,13 @@ class ContentQuestLoopTest {
         assertTrue(gossipQuestIds().contains(Content.QUEST_A_THREAT_WITHIN));
         assertFalse(gossipQuestIds().contains(Content.QUEST_BROTHERHOOD_OF_THIEVES));
 
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.gossipHello(p, map, u64(willem.guid), this::capture);
         assertFalse(gossipQuestIds().contains(Content.QUEST_A_THREAT_WITHIN));
 
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.gossipHello(p, map, u64(willem.guid), this::capture);
@@ -248,14 +248,14 @@ class ContentQuestLoopTest {
     @Test
     void gossipQuestRowWhenTakenShouldUseIncompleteOrRewardIcon() {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.gossipHello(p, map, u64(mcbride.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_INCOMPLETE, gossipQuestIcon(Content.QUEST_KOBOLD_CAMP_CLEANUP));
 
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.gossipHello(p, map, u64(mcbride.guid), this::capture);
@@ -266,7 +266,7 @@ class ContentQuestLoopTest {
     void completeQuestgiverWhenObjectivesMetShouldOfferRewardNotAcceptDetails() {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.gossipHello(p, map, u64(mcbride.guid), this::capture);
@@ -320,7 +320,7 @@ class ContentQuestLoopTest {
     @Test
     void acceptQuestWhenTakenShouldSendQuestLogId() throws Exception {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertEquals(Content.QUEST_A_THREAT_WITHIN, questLogIdOnWire());
     }
 
@@ -517,7 +517,7 @@ class ContentQuestLoopTest {
     void completeQuestWhenRewardedShouldClearLogValuesAndPushStatusMultiple() {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
         Content.writeLogField(p, 0);
         ops.clear();
@@ -538,7 +538,7 @@ class ContentQuestLoopTest {
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, Content.NPC_KOBOLD_VERMIN, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0));
         mgr.questGivers.put(Content.NPC_MARSHAL_MCBRIDE, new ArrayList<>(List.of(Content.QUEST_KOBOLD_CAMP_CLEANUP)));
         mgr.questInvolved.put(Content.NPC_MARSHAL_MCBRIDE, new ArrayList<>(List.of(Content.QUEST_KOBOLD_CAMP_CLEANUP)));
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.killedMonsterCredit(p, map, spawn(Content.NPC_KOBOLD_VERMIN), this::capture);
@@ -600,7 +600,7 @@ class ContentQuestLoopTest {
         assertEquals(Content.DIALOG_STATUS_AVAILABLE, statusByte());
         content.useGameObject(p, map, poster, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS));
-        content.acceptQuest(p, map, quest(poster.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(poster.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertEquals(Content.QUEST_REST_AND_RELAXATION, p.questLogId[0]);
     }
 
@@ -608,7 +608,7 @@ class ContentQuestLoopTest {
     void acceptWhenGameObjectGivesIncompleteQuestShouldSendGiverStatus() {
         GameObject poster = go(Content.GO_ICE_STONE);
         mgr.goQuestGivers.put(Content.GO_ICE_STONE, new ArrayList<>(List.of(Content.QUEST_KOBOLD_CAMP_CLEANUP)));
-        content.acceptQuest(p, map, quest(poster.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(poster.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         assertEquals(Content.QUEST_KOBOLD_CAMP_CLEANUP, p.questLogId[0]);
         assertEquals(0, p.questLogState[0]);
         assertTrue(ops.contains(Opcodes.SMSG_QUESTGIVER_STATUS));
@@ -658,10 +658,10 @@ class ContentQuestLoopTest {
         mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.reputation(72, 100, 72, 50));
         content.questGiverStatusQuery(p, map, u64(farley.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_NONE, statusByte());
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertEquals(0, p.questLogId[0]);
         p.modifyReputation(72, 50);
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertEquals(Content.QUEST_REST_AND_RELAXATION, p.questLogId[0]);
         p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 1L, this::capture);
@@ -696,7 +696,7 @@ class ContentQuestLoopTest {
         mgr.quests.put(Content.QUEST_A_THREAT_WITHIN, new QuestTemplate(
                 Content.QUEST_A_THREAT_WITHIN, "Escort", 1, Content.QUEST_TYPE_ESCORT));
         mgr.questExtras.put(Content.QUEST_A_THREAT_WITHIN, QuestExtras.point(0, 10f, 0f));
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertEquals(p.guid, willem.followTarget);
         p.relocate(10, 0, 0, 0);
         content.tickEscort(p, map, this::capture);
@@ -710,7 +710,7 @@ class ContentQuestLoopTest {
         mgr.questExtras.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, QuestExtras.limit(60));
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE);
         mgr.questGivers.put(Content.NPC_MARSHAL_MCBRIDE, new ArrayList<>(List.of(Content.QUEST_KOBOLD_CAMP_CLEANUP)));
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         long expiry = p.questExpiry[0];
         content.failExpired(p, expiry - 1, this::capture);
         assertEquals(0, p.questLogState[0]);
@@ -730,25 +730,25 @@ class ContentQuestLoopTest {
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
         mgr.questExtras.put(Content.QUEST_REST_AND_RELAXATION, QuestExtras.daily());
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 1L, this::capture);
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertFalse(containsQuest(Content.QUEST_REST_AND_RELAXATION));
         content.resetDailies(p);
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertTrue(containsQuest(Content.QUEST_REST_AND_RELAXATION));
     }
 
     @Test
     void objectiveCreditWhenTheConditionDoesNotMatchShouldLeaveTheLog() {
         content.questGiverStatusQuery(p, map, u64(999), this::capture);
-        content.acceptQuest(p, map, quest(999, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(999, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertFalse(content.useGameObject(p, map, null, this::capture));
         GameObject far = go(Content.GO_ICE_STONE);
         far.relocate(100, 0, 0, 0);
         assertFalse(content.useGameObject(p, map, far, this::capture));
-        content.acceptQuest(p, map, quest(far.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(far.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
 
         GameObject plain = go(Content.GO_ICE_BLOCK);
         mgr.goQuestGivers.put(Content.GO_ICE_BLOCK, new ArrayList<>());
@@ -757,7 +757,7 @@ class ContentQuestLoopTest {
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 0));
         assertFalse(content.useGameObject(p, map, plain, this::capture));
-        content.acceptQuest(p, map, quest(plain.guid, 7), this::capture);
+        content.acceptQuest(p, map, quest(plain.guid, 7), () -> 0L, this::capture);
 
         content.exploreAreaTrigger(p, map, 99, this::capture);
         mgr.areaTriggerQuests.put(45, Content.QUEST_A_THREAT_WITHIN);
@@ -848,7 +848,7 @@ class ContentQuestLoopTest {
 
         GameObject stone = go(Content.GO_ICE_STONE);
         mgr.goQuestGivers.put(Content.GO_ICE_STONE, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
-        content.acceptQuest(p, map, quest(stone.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(stone.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
 
         mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, questTemplate(
                 Content.QUEST_KOBOLD_CAMP_CLEANUP, -Content.GO_ICE_BLOCK, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0));

@@ -38,7 +38,7 @@ final class QuestOverlayApplier {
                 o.reqCreatureId[2], o.reqCreatureCount[2],
                 o.reqCreatureId[3], o.reqCreatureCount[3],
                 o.reqItemId[1], o.reqItemCount[1], o.reqItemId[2], o.reqItemCount[2],
-                o.reqItemId[3], o.reqItemCount[3], o.prevQuestId, o.requiredRaces, o.zoneOrSort));
+                o.reqItemId[3], o.reqItemCount[3], o.prevQuestId, o.requiredRaces, o.zoneOrSort, 0, 0));
         if (o.giverNpc != 0) {
             ObjectMgr.addQuestRelation(questGivers, o.giverNpc, o.id);
         }

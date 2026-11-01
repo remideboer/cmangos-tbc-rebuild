@@ -295,7 +295,7 @@ class ContentTest {
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_KILL));
         p.questLogId[0] = 0;
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE, 0, 0);
-        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), this::capture);
+        content.acceptQuest(p, map, quest(mcbride.guid, Content.QUEST_KOBOLD_CAMP_CLEANUP), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         Creature kobold = spawn(6, 0, 0);
@@ -344,7 +344,7 @@ class ContentTest {
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM));
         p.questLogId[0] = 0;
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.itemAddedQuestCheck(p, map, Content.ITEM_WORN_SHORTSWORD, 1, this::capture);
@@ -380,7 +380,7 @@ class ContentTest {
         p.initStatsForLevel(mgr.levelStats);
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE, 0, 0);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.completeQuest(p, map, quest(mcbride.guid, Content.QUEST_A_THREAT_WITHIN), () -> nextItem++, this::capture);
@@ -392,7 +392,7 @@ class ContentTest {
         assertEquals(0, done.getU32());
         assertEquals(0, done.getU32());
 
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         p.level = Player.MAX_LEVEL;
         int moneyBefore = p.money;
         ops.clear();
@@ -411,24 +411,24 @@ class ContentTest {
         mgr.quests.put(99, new QuestTemplate(99, "ZeroRewCount", 1, 0, 0, "", "", 0, 0, 0, 0, 1, 0,
                 Content.ITEM_WORN_SHORTSWORD, 0));
         Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        content.acceptQuest(p, map, quest(farley.guid, 99), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, 99), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.completeQuest(p, map, quest(farley.guid, 99), () -> nextItem++, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> nextItem++, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
         ops.clear();
         last.clear();
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ItemTemplate water = new ItemTemplate();
         water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
         water.displayId = 180;
@@ -445,7 +445,7 @@ class ContentTest {
         assertEquals(Content.ITEM_REFRESHING_SPRING_WATER, done.getU32());
         assertEquals(5, done.getU32());
         fillBackpack();
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> nextItem++, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
@@ -455,7 +455,7 @@ class ContentTest {
     void rewardQuestWhenChoiceIndexOneShouldStoreOnlyThatChoiceItem() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
         ops.clear();
         last.clear();
@@ -466,7 +466,7 @@ class ContentTest {
         assertFalse(p.items.values().stream().anyMatch(it -> it.entry == Content.ITEM_MILITIA_DAGGER));
         ops.clear();
         last.clear();
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
         content.completeQuest(p, map, chooseReward(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES, 6),
                 () -> nextItem++, this::capture);
@@ -483,7 +483,7 @@ class ContentTest {
     void completeQuestWhenChoiceRewardShouldCreateItemAndBindInventorySlot() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
         ops.clear();
         last.clear();
@@ -507,7 +507,7 @@ class ContentTest {
     void completeQuestWhenReqItemsInBagShouldDestroyRequiredCount() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
         Item bandanas = new Item(5001, Content.ITEM_RED_BURLAP_BANDANA);
         bandanas.bag = 0;
@@ -532,7 +532,7 @@ class ContentTest {
     void completeQuestWhenExtraReqItemsShouldOnlyDestroyRequiredCount() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
         Item bandanas = new Item(5002, Content.ITEM_RED_BURLAP_BANDANA);
         bandanas.bag = 0;
@@ -601,7 +601,7 @@ class ContentTest {
         Creature mcbride = spawn(Content.NPC_MARSHAL_MCBRIDE, 0, 0);
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.requestReward(p, map, quest(mcbride.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
@@ -625,7 +625,7 @@ class ContentTest {
                 Content.QUEST_A_THREAT_WITHIN, "A Threat Within", 1, 0, 0, "Speak with Marshal McBride.",
                 "Speak with Marshal McBride.", 0, 0, 0, 0, 1, 24, 0, 0));
 
-        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[1][0] = 12;
         ops.clear();
         last.clear();
@@ -652,7 +652,7 @@ class ContentTest {
         mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(
                 Content.QUEST_A_THREAT_WITHIN, Content.QUEST_BROTHERHOOD_OF_THIEVES, 98)));
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES, 98)));
-        content.acceptQuest(p, map, quest(willem.guid, 98), this::capture);
+        content.acceptQuest(p, map, quest(willem.guid, 98), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.requestReward(p, map, quest(willem.guid, 98), this::capture);
@@ -673,7 +673,7 @@ class ContentTest {
         water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
         water.displayId = 180;
         mgr.items.put(Content.ITEM_REFRESHING_SPRING_WATER, water);
-        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         last.clear();
         content.requestReward(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), this::capture);
@@ -1222,17 +1222,17 @@ class ContentTest {
         assertTrue(ops.contains(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS));
         content.queryQuest(p, map, quest(turn.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
         ops.clear();
-        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertEquals(Content.QUEST_A_THREAT_WITHIN, p.questLogId[0]);
         assertTrue(ops.contains(Opcodes.SMSG_GOSSIP_COMPLETE));
         ops.clear();
-        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         assertEquals(Content.QUEST_BROTHERHOOD_OF_THIEVES, p.questLogId[1]);
         ops.clear();
         content.questGiverStatusQuery(p, map, u64(giver.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_INCOMPLETE, last.get(Opcodes.SMSG_QUESTGIVER_STATUS)[8] & 0xFF);
         ops.clear();
-        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_GOSSIP_COMPLETE));
         ops.clear();
         content.completeQuest(p, map, quest(turn.guid, Content.QUEST_A_THREAT_WITHIN), () -> nextItem++, this::capture);
@@ -1244,7 +1244,7 @@ class ContentTest {
     @Test
     void removeQuestWhenAcceptedShouldClearSlotAndSendUpdate() {
         Creature giver = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
-        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertEquals(Content.QUEST_A_THREAT_WITHIN, p.questLogId[0]);
         ops.clear();
         content.removeQuest(p, slot(0), this::capture);
@@ -1271,7 +1271,7 @@ class ContentTest {
         content.buy(p, map, new WowBuffer(8), false, () -> nextItem++, this::capture);
         content.queryQuest(p, map, new WowBuffer(8), this::capture);
         content.requestReward(p, map, new WowBuffer(8), this::capture);
-        content.acceptQuest(p, map, new WowBuffer(8), this::capture);
+        content.acceptQuest(p, map, new WowBuffer(8), () -> 0L, this::capture);
         content.removeQuest(p, new WowBuffer(0), this::capture);
         content.removeQuest(p, slot(Content.MAX_QUEST_LOG_SIZE), this::capture);
         content.completeQuest(p, map, new WowBuffer(8), () -> nextItem++, this::capture);
@@ -1280,7 +1280,7 @@ class ContentTest {
         content.listInventory(p, map, u64(0), this::capture);
         content.listInventory(p, map, u64(99), this::capture);
         content.queryQuest(p, map, quest(99, 783), this::capture);
-        content.acceptQuest(p, map, quest(99, 783), this::capture);
+        content.acceptQuest(p, map, quest(99, 783), () -> 0L, this::capture);
         content.completeQuest(p, map, quest(99, 783), () -> nextItem++, this::capture);
         content.requestReward(p, map, quest(99, 783), this::capture);
         content.requestReward(p, map, quest(turn.guid, 783), this::capture);
@@ -1289,7 +1289,7 @@ class ContentTest {
         content.listInventory(p, map, u64(vendor.guid), this::capture);
         content.buy(p, map, buy(vendor.guid, 25, 1), false, () -> nextItem++, this::capture);
         content.queryQuest(p, map, quest(giver.guid, 783), this::capture);
-        content.acceptQuest(p, map, quest(giver.guid, 783), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, 783), () -> 0L, this::capture);
         content.completeQuest(p, map, quest(turn.guid, 783), () -> nextItem++, this::capture);
         content.requestReward(p, map, quest(turn.guid, 783), this::capture);
         p.relocate(0, 0, 0, 0);
@@ -1297,7 +1297,7 @@ class ContentTest {
         content.buy(p, map, buy(kobold.guid, 25, 1), false, () -> nextItem++, this::capture);
         content.buy(p, map, buy(99, 25, 1), false, () -> nextItem++, this::capture);
         content.queryQuest(p, map, quest(kobold.guid, 783), this::capture);
-        content.acceptQuest(p, map, quest(turn.guid, 783), this::capture);
+        content.acceptQuest(p, map, quest(turn.guid, 783), () -> 0L, this::capture);
         content.completeQuest(p, map, quest(giver.guid, 783), () -> nextItem++, this::capture);
         content.requestReward(p, map, quest(giver.guid, 783), this::capture);
         content.completeQuest(p, map, quest(turn.guid, 783), () -> nextItem++, this::capture);
@@ -1343,11 +1343,11 @@ class ContentTest {
         Creature emptyVendor = vendor(9001);
         Creature gossipOnly = spawn(Content.NPC_MARSHAL_DUGHAN, 0, 0);
         mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_A_THREAT_WITHIN, 1)));
-        content.acceptQuest(p, map, quest(giver.guid, 1), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, 1), () -> 0L, this::capture);
         for (int i = 0; i < 25; i++) {
             p.questLogId[i] = 100 + i;
         }
-        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), this::capture);
+        content.acceptQuest(p, map, quest(giver.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_QUESTLOG_FULL));
         p.questLogId[24] = Content.QUEST_A_THREAT_WITHIN;
         mgr.quests.remove(Content.QUEST_A_THREAT_WITHIN);
@@ -1411,6 +1411,110 @@ class ContentTest {
         }
         assertTrue(listId >= 0);
         return new int[] { menuId, listId };
+    }
+
+    @Test
+    void acceptQuestWhenSourceItemShouldPutItInBackpack() {
+        int questId = 4242;
+        int itemId = 2589;
+        mgr.quests.put(questId, deliveryQuest(questId, itemId, 1));
+        ObjectMgr.addQuestRelation(mgr.questGivers, 4242, questId);
+        Creature giver = spawn(4242, 0, 0);
+        content.acceptQuest(p, map, quest(giver.guid, questId), () -> nextItem++, this::capture);
+        assertEquals(questId, p.questLogId[0]);
+        assertEquals(1, carried(itemId));
+        assertEquals(1, p.questLogItemCount[0][0]);
+        assertTrue(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
+    }
+
+    @Test
+    void acceptQuestWhenSourceItemAndFullBagsShouldRefuse() {
+        int questId = 4242;
+        int itemId = 2589;
+        mgr.quests.put(questId, deliveryQuest(questId, itemId, 1));
+        ObjectMgr.addQuestRelation(mgr.questGivers, 4242, questId);
+        Creature giver = spawn(4242, 0, 0);
+        for (int slot = Content.BACKPACK_START; slot < Content.BACKPACK_END; slot++) {
+            Item it = new Item(nextItem++, 25);
+            it.bag = 0;
+            it.slot = slot;
+            it.count = 1;
+            p.items.put(Guid.low(it.guid), it);
+        }
+        content.acceptQuest(p, map, quest(giver.guid, questId), () -> nextItem++, this::capture);
+        assertEquals(0, p.questLogId[0]);
+        assertEquals(0, carried(itemId));
+        assertTrue(ops.contains(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE));
+    }
+
+    @Test
+    void acceptQuestWhenSourceItemAlreadyCarriedShouldNotAddAnother() {
+        int questId = 4242;
+        int itemId = 2589;
+        mgr.quests.put(questId, deliveryQuest(questId, itemId, 1));
+        ObjectMgr.addQuestRelation(mgr.questGivers, 4242, questId);
+        Creature giver = spawn(4242, 0, 0);
+        Item held = new Item(nextItem++, itemId);
+        held.bag = 0;
+        held.slot = Content.BACKPACK_START;
+        held.count = 1;
+        p.items.put(Guid.low(held.guid), held);
+        content.acceptQuest(p, map, quest(giver.guid, questId), () -> nextItem++, this::capture);
+        assertEquals(questId, p.questLogId[0]);
+        assertEquals(1, carried(itemId));
+    }
+
+    @Test
+    void acceptQuestWhenSourceItemIsNotAnObjectiveShouldStillBagIt() {
+        int questId = 4243;
+        int itemId = 2589;
+        mgr.quests.put(questId, new QuestTemplate(questId, "Letter", 1, 0, 0, "", "",
+                0, 0, 0, 0,
+                1, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0,
+                itemId, 1));
+        ObjectMgr.addQuestRelation(mgr.questGivers, 4243, questId);
+        Creature giver = spawn(4243, 0, 0);
+        content.acceptQuest(p, map, quest(giver.guid, questId), () -> nextItem++, this::capture);
+        assertEquals(questId, p.questLogId[0]);
+        assertEquals(1, carried(itemId));
+        assertEquals(0, p.questLogItemCount[0][0]);
+        assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM));
+    }
+
+    @Test
+    void removeQuestWhenSourceItemShouldTakeItBack() {
+        int questId = 4242;
+        int itemId = 2589;
+        mgr.quests.put(questId, deliveryQuest(questId, itemId, 1));
+        ObjectMgr.addQuestRelation(mgr.questGivers, 4242, questId);
+        Creature giver = spawn(4242, 0, 0);
+        content.acceptQuest(p, map, quest(giver.guid, questId), () -> nextItem++, this::capture);
+        content.removeQuest(p, slot(0), this::capture);
+        assertEquals(0, p.questLogId[0]);
+        assertEquals(0, carried(itemId));
+    }
+
+    private QuestTemplate deliveryQuest(int questId, int itemId, int count) {
+        return new QuestTemplate(questId, "Deliver", 1, 0, 0, "", "",
+                0, 0, itemId, count,
+                1, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0,
+                itemId, count);
+    }
+
+    private int carried(int itemId) {
+        int n = 0;
+        for (Item it : p.items.values()) {
+            if (it.entry == itemId) {
+                n += it.count;
+            }
+        }
+        return n;
     }
 
     private Creature spawn(int entry, float x, float y) {

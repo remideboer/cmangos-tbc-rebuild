@@ -33,7 +33,7 @@ final class QuestLoader {
                 + "ReqItemId1, ReqItemCount1, ReqItemId2, ReqItemCount2, ReqItemId3, ReqItemCount3, "
                 + "ReqItemId4, ReqItemCount4, QuestLevel, RewMoneyMaxLevel, RewItemId1, RewItemCount1, "
                 + "RewChoiceItemId1, RewChoiceItemCount1, RewChoiceItemId2, RewChoiceItemCount2, "
-                + "PrevQuestId, RewOrReqMoney, RequiredRaces, ZoneOrSort FROM quest_template";
+                + "PrevQuestId, RewOrReqMoney, RequiredRaces, ZoneOrSort, SrcItemId, SrcItemCount FROM quest_template";
         return java.util.List.of(
                 full,
                 "SELECT entry, Title, MinLevel, Type, ReqCreatureOrGOId1, ReqCreatureOrGOCount1, ReqItemId1, ReqItemCount1, "
@@ -107,7 +107,8 @@ final class QuestLoader {
                 rs.getInt("ReqItemId2"), rs.getInt("ReqItemCount2"),
                 rs.getInt("ReqItemId3"), rs.getInt("ReqItemCount3"),
                 rs.getInt("ReqItemId4"), rs.getInt("ReqItemCount4"),
-                rs.getInt("PrevQuestId"), rs.getInt("RequiredRaces"), rs.getInt("ZoneOrSort"));
+                rs.getInt("PrevQuestId"), rs.getInt("RequiredRaces"), rs.getInt("ZoneOrSort"),
+                rs.getInt("SrcItemId"), rs.getInt("SrcItemCount"));
     }
 
     private void loadQuestRelations(Connection c) {

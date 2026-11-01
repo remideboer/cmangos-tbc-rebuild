@@ -9,27 +9,28 @@ public record QuestTemplate(int id, String title, int minLevel, int type, int re
                            int reqCreatureOrGOId3, int reqCreatureOrGOCount3,
                            int reqCreatureOrGOId4, int reqCreatureOrGOCount4,
                            int reqItemId2, int reqItemCount2, int reqItemId3, int reqItemCount3,
-                           int reqItemId4, int reqItemCount4, int prevQuestId, int requiredRaces, int zoneOrSort) {
+                           int reqItemId4, int reqItemCount4, int prevQuestId, int requiredRaces, int zoneOrSort,
+                           int srcItemId, int srcItemCount) {
     public QuestTemplate(int id, String title, int minLevel, int type) {
         this(id, title, minLevel, type, 0, "", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives) {
         this(id, title, minLevel, type, rewMoney, details, objectives, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives,
                          int reqCreatureOrGOId1, int reqCreatureOrGOCount1) {
         this(id, title, minLevel, type, rewMoney, details, objectives, reqCreatureOrGOId1, reqCreatureOrGOCount1,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives,
                          int reqCreatureOrGOId1, int reqCreatureOrGOCount1, int reqItemId1, int reqItemCount1) {
         this(id, title, minLevel, type, rewMoney, details, objectives, reqCreatureOrGOId1, reqCreatureOrGOCount1,
-                reqItemId1, reqItemCount1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                reqItemId1, reqItemCount1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives,
@@ -37,7 +38,7 @@ public record QuestTemplate(int id, String title, int minLevel, int type, int re
                          int questLevel, int rewMoneyMaxLevel, int rewItemId1, int rewItemCount1) {
         this(id, title, minLevel, type, rewMoney, details, objectives, reqCreatureOrGOId1, reqCreatureOrGOCount1,
                 reqItemId1, reqItemCount1, questLevel, rewMoneyMaxLevel, rewItemId1, rewItemCount1, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives,
@@ -47,7 +48,7 @@ public record QuestTemplate(int id, String title, int minLevel, int type, int re
         this(id, title, minLevel, type, rewMoney, details, objectives, reqCreatureOrGOId1, reqCreatureOrGOCount1,
                 reqItemId1, reqItemCount1, questLevel, rewMoneyMaxLevel, rewItemId1, rewItemCount1,
                 rewChoiceItemId1, rewChoiceItemCount1, rewChoiceItemId2, rewChoiceItemCount2,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives,
@@ -64,7 +65,7 @@ public record QuestTemplate(int id, String title, int minLevel, int type, int re
                 rewChoiceItemId1, rewChoiceItemCount1, rewChoiceItemId2, rewChoiceItemCount2,
                 reqCreatureOrGOId2, reqCreatureOrGOCount2, reqCreatureOrGOId3, reqCreatureOrGOCount3,
                 reqCreatureOrGOId4, reqCreatureOrGOCount4, reqItemId2, reqItemCount2, reqItemId3, reqItemCount3,
-                reqItemId4, reqItemCount4, prevQuestId, requiredRaces, 0);
+                reqItemId4, reqItemCount4, prevQuestId, requiredRaces, 0, 0, 0);
     }
 
     int rewChoiceItemId(int index) {
@@ -126,6 +127,14 @@ public record QuestTemplate(int id, String title, int minLevel, int type, int re
             case 3 -> reqItemId4;
             default -> 0;
         };
+    }
+
+    /** CMaNGOS ObjectMgr: SrcItemId set and SrcItemCount 0 is stored as 1. */
+    public int sourceItemCount() {
+        if (srcItemId <= 0) {
+            return 0;
+        }
+        return srcItemCount > 0 ? srcItemCount : 1;
     }
 
     public int reqItemCount(int index) {

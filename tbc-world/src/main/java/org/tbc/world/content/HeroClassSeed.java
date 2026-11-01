@@ -160,7 +160,7 @@ final class HeroClassSeed {
                 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0,
                 prevQuestId, 0,
-                org.tbc.world.classless.HeroClassUnlock.questLogZoneOrSortForQuest(id));
+                org.tbc.world.classless.HeroClassUnlock.questLogZoneOrSortForQuest(id), 0, 0);
     }
 
     private void seedHeroPaladinUnlock() {

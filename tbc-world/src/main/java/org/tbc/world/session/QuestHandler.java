@@ -53,7 +53,7 @@ public final class QuestHandler {
 
     public static void questAccept(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in, s::send);
+        world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send);
     }
 
     public static void questRequestReward(WorldSession s, World world, WowBuffer in) {

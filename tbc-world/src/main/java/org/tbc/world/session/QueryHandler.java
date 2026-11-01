@@ -171,7 +171,7 @@ public final class QueryHandler {
         out.putU32(0);
         out.putU32(0);
         out.putU32(0);
-        out.putU32(0);
+        out.putU32(t.srcItemId());
         out.putU32(0);
         out.putU32(0);
         out.putU32(t.rewItemId1());

@@ -11,7 +11,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
-import java.util.function.LongSupplier;
 
 /** Gossip, vendor buy, starter quest. Packets: gossip.md, quest.md, inventory-gossip-quest.md. */
 public final class Content {
@@ -323,8 +322,8 @@ public final class Content {
         return quests.objectivesMet(p, slot, q);
     }
 
-    public void acceptQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
-        quests.acceptQuest(p, map, in, send);
+    public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send) {
+        quests.acceptQuest(p, map, in, nextItemGuid, send);
     }
 
     public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send) {

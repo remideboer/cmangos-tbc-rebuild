@@ -305,6 +305,11 @@ final class QuestGiver {
     }
 
     public void acceptQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
+        acceptQuest(p, map, in, () -> 0L, send);
+    }
+
+    public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                            BiConsumer<Integer, byte[]> send) {
         if (in.remaining() < 12) {
             return;
         }
@@ -344,6 +349,11 @@ final class QuestGiver {
             send.accept(Opcodes.SMSG_QUESTLOG_FULL, new byte[0]);
             return;
         }
+        int need = sourceItemsToGive(p, taken);
+        if (need > 0 && nextBackpackSlot(p) < 0) {
+            send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(50));
+            return;
+        }
         clearQuestSlot(p, slot);
         p.questLogId[slot] = questId;
         QuestExtras extra = mgr.questExtras.get(questId);
@@ -352,6 +362,17 @@ final class QuestGiver {
         }
         if (c != null && taken.type() == QUEST_TYPE_ESCORT) {
             c.followTarget = p.guid;
+        }
+        if (need > 0) {
+            storeRewardItem(p, taken.srcItemId(), need, nextItemGuid, send);
+            int[] added = new int[1];
+            int objective = creditItem(p, slot, taken, taken.srcItemId(), need, added);
+            if (objective >= 0) {
+                WowBuffer pkt = new WowBuffer(8);
+                pkt.putU32(taken.reqItemId(objective));
+                pkt.putU32(added[0]);
+                send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
+            }
         }
         writeLogField(p, slot);
         sendLogUpdate(p, slot, send);
@@ -365,6 +386,21 @@ final class QuestGiver {
         }
     }
 
+    /** Player::CanGiveQuestSourceItemIfNeed — only the shortfall is created. */
+    private static int sourceItemsToGive(Player p, QuestTemplate q) {
+        int count = q.sourceItemCount();
+        if (count <= 0) {
+            return 0;
+        }
+        int has = 0;
+        for (Item it : p.items.values()) {
+            if (it.entry == q.srcItemId()) {
+                has += it.count;
+            }
+        }
+        return Math.max(0, count - has);
+    }
+
     /** HandleQuestLogRemoveQuest → SetQuestSlot(slot, 0). */
     public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         if (in.remaining() < 1) {
@@ -374,11 +410,15 @@ final class QuestGiver {
         if (slot >= MAX_QUEST_LOG_SIZE) {
             return;
         }
+        QuestTemplate abandoned = mgr.quest(p.questLogId[slot]);
         clearQuestSlot(p, slot);
         writeLogField(p, slot);
         int base = UpdateFields.PLAYER_QUEST_LOG_1_1 + slot * 4;
         var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, base, base + 1, base + 2));
         send.accept(upd.opcode(), upd.payload());
+        if (abandoned != null && abandoned.sourceItemCount() > 0) {
+            destroyItemCount(p, abandoned.srcItemId(), abandoned.sourceItemCount(), send);
+        }
     }
 
     public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,

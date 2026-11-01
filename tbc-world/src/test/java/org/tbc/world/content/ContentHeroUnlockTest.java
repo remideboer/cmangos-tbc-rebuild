@@ -93,7 +93,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(trainer.guid);
         in.putU32(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         assertEquals(0, p.questLogId[0]);
     }
 
@@ -104,7 +104,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(trainer.guid);
         in.putU32(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         assertEquals(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON, p.questLogId[0]);
     }
 
@@ -115,13 +115,13 @@ class ContentHeroUnlockTest {
         WowBuffer denied = new WowBuffer(12);
         denied.putU64(trainer.guid);
         denied.putU32(HeroClassUnlock.QUEST_RALLY_THE_LINE);
-        content.acceptQuest(p, map, denied, this::capture);
+        content.acceptQuest(p, map, denied, () -> 0L, this::capture);
         assertEquals(0, p.questLogId[0]);
         p.rewardedQuests.add(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
         WowBuffer allowed = new WowBuffer(12);
         allowed.putU64(trainer.guid);
         allowed.putU32(HeroClassUnlock.QUEST_RALLY_THE_LINE);
-        content.acceptQuest(p, map, allowed, this::capture);
+        content.acceptQuest(p, map, allowed, () -> 0L, this::capture);
         assertEquals(HeroClassUnlock.QUEST_RALLY_THE_LINE, p.questLogId[0]);
     }
 
@@ -201,7 +201,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(llane.guid);
         in.putU32(HeroClassUnlock.QUEST_RALLY_THE_LINE);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         ops.clear();
         last.clear();
         assertNotNull(content.creditTextEmoteNearNpc(p, map, HeroClassUnlock.TEXT_EMOTE_ROAR, this::capture));
@@ -225,7 +225,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(mcbride.guid);
         in.putU32(Content.QUEST_KOBOLD_CAMP_CLEANUP);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         Creature wyrm = spawnWyrm();
         content.creatureHitCredit(p, map, wyrm, this::capture);
         assertEquals(0, p.questLogCounts[0][1]);
@@ -285,7 +285,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(trainer.guid);
         in.putU32(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         float ox = trainer.x;
         float oy = trainer.y;
         trainer.relocate((float) GameMap.VISIBILITY + 20f, 0f, 0f, 0f);
@@ -416,7 +416,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(trainer.guid);
         in.putU32(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         ops.clear();
         last.clear();
     }
@@ -427,7 +427,7 @@ class ContentHeroUnlockTest {
         WowBuffer in = new WowBuffer(12);
         in.putU64(trainer.guid);
         in.putU32(HeroClassUnlock.QUEST_RALLY_THE_LINE);
-        content.acceptQuest(p, map, in, this::capture);
+        content.acceptQuest(p, map, in, () -> 0L, this::capture);
         ops.clear();
         last.clear();
     }
