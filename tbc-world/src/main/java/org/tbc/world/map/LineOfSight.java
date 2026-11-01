@@ -27,4 +27,13 @@ public final class LineOfSight {
         float h = DEFAULT_COLLISION_HEIGHT;
         return vmaps.isInLineOfSight(mapId, x1, y1, z1 + h, x2, y2, z2 + h, true);
     }
+
+    /**
+     * Map::GetHitPosition static vmaps for one ground step. WMO and M2 both block.
+     * Ends are raised so the ray does not strike the floor under the creature's feet.
+     */
+    public boolean clearMove(int mapId, float x1, float y1, float z1, float x2, float y2, float z2) {
+        float h = DEFAULT_COLLISION_HEIGHT;
+        return vmaps.isInLineOfSight(mapId, x1, y1, z1 + h, x2, y2, z2 + h, false);
+    }
 }

@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.tbc.world.ai.NavQuery;
+import org.tbc.world.ai.PathFinder;
+import org.tbc.world.ai.Waypoint;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.LineOfSight;
@@ -38,11 +41,36 @@ class VMapManagerTest {
     }
 
     private void writeNonTiledFloor(int mapId, float[] verts) throws IOException {
+        writeNonTiledModel(mapId, verts, VMapFixture.HAS_BOUND, "floor.wmo");
+    }
+
+    private void writeNonTiledModel(int mapId, float[] verts, int flags, String name) throws IOException {
         Path dir = vmaps();
-        Files.write(dir.resolve("floor.wmo.vmo"), VMapFixture.model(verts, new int[]{0, 1, 2}));
+        Files.write(dir.resolve(name + ".vmo"), VMapFixture.model(verts, new int[]{0, 1, 2}));
         VMapFixture.tree(false, 1)
-                .spawn(1, new float[3], 1f, LO, HI, "floor.wmo").u32(0)
+                .spawn(flags, 1, new float[3], 1f, LO, HI, name).u32(0)
                 .write(dir.resolve(String.format("%03d.vmtree", mapId)));
+    }
+
+    private static NavQuery farPoint() {
+        return new NavQuery() {
+            @Override
+            public boolean available(int mapId) {
+                return true;
+            }
+
+            @Override
+            public List<Waypoint> findPath(int mapId, float sx, float sy, float sz,
+                    float dx, float dy, float dz, boolean straightLine) {
+                return List.of(new Waypoint(dx, dy, dz));
+            }
+
+            @Override
+            public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius,
+                    double angle01, double dist01) {
+                return List.of();
+            }
+        };
     }
 
     @Test
@@ -325,6 +353,54 @@ class VMapManagerTest {
         assertTrue(kobold.x > X + 1f, "same-floor chase must still close");
         assertEquals(0f, kobold.z, 0.5f);
         assertFalse(kobold.chaseUnreachable);
+    }
+
+    @Test
+    void chaseWhenNavStepCrossesWallShouldStayThisSide() throws IOException {
+        writeNonTiledFloor(0, wallBetween(X + 0.5f));
+        LineOfSight los = new LineOfSight(VMapManager.fromDataDir(dataDir));
+        assertFalse(los.clear(0, X, Y, 0f, X + 2f, Y, 0f), "wall fixture must block the step ray");
+        Creature kobold = creatureAt(X, Y, 0f);
+        kobold.guid = 2;
+        Player party = new Player();
+        party.guid = 1;
+        party.mapId = 0;
+        party.relocate(X + 8f, Y, 0f, 0f);
+        kobold.motion.pathFinder(PathFinder.requiring(farPoint()));
+        kobold.motion.lineOfSight(los);
+        kobold.motion.moveChase(party);
+        kobold.motion.update(kobold, 200);
+        assertEquals(X, kobold.x, 0.05f);
+        assertEquals(Y, kobold.y, 0.05f);
+        assertTrue(kobold.chaseUnreachable);
+    }
+
+    @Test
+    void chaseWhenNavStepCrossesDoodadShouldStayThisSide() throws IOException {
+        writeNonTiledModel(0, wallBetween(X + 0.5f), VMapFixture.HAS_BOUND | 1, "doodad.m2");
+        LineOfSight los = new LineOfSight(VMapManager.fromDataDir(dataDir));
+        assertTrue(los.clear(0, X, Y, 0f, X + 2f, Y, 0f), "aggro LOS ignores doodads");
+        Creature kobold = creatureAt(X, Y, 0f);
+        kobold.guid = 2;
+        Player party = new Player();
+        party.guid = 1;
+        party.mapId = 0;
+        party.relocate(X + 8f, Y, 0f, 0f);
+        kobold.motion.pathFinder(PathFinder.requiring(farPoint()));
+        kobold.motion.lineOfSight(los);
+        kobold.motion.moveChase(party);
+        kobold.motion.update(kobold, 200);
+        assertEquals(X, kobold.x, 0.05f);
+        assertEquals(Y, kobold.y, 0.05f);
+        assertTrue(kobold.chaseUnreachable);
+    }
+
+    /** Vertical WMO in the plane world-x = wallX, covering the chest-height ray along +X. */
+    private static float[] wallBetween(float wallX) {
+        float[] a = VMapManager.convertPosition(wallX, Y - 4f, -2f);
+        float[] b = VMapManager.convertPosition(wallX, Y + 4f, -2f);
+        float[] c = VMapManager.convertPosition(wallX, Y, 6f);
+        return new float[]{a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]};
     }
 
     private static Creature creatureAt(float x, float y, float z) {

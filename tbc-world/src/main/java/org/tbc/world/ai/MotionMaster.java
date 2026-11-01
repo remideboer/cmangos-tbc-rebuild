@@ -365,6 +365,9 @@ public final class MotionMaster {
                 o += (float) (Math.PI * 2);
             }
         }
+        if (stepCrossesWall(c, x, y, z)) {
+            return;
+        }
         SurfaceResult ground = sq.query(c.mapId, x, y, z, c.inhabitType);
         c.relocate(x, y, SurfaceQuery.resolveOrHint(ground, z), o);
     }
@@ -376,7 +379,7 @@ public final class MotionMaster {
         pathRest.clear();
     }
 
-    /** @return MonsterMoveStop when ground is blocked; otherwise null */
+    /** @return MonsterMoveStop when the ground or a wall blocks the step; otherwise null */
     private byte[] advance(Creature c, float toX, float toY, float toZ, float speed, int diffMs,
             SurfaceQuery sq, Unit faceToward) {
         double dx = toX - c.x;
@@ -400,6 +403,13 @@ public final class MotionMaster {
             if (type == CHASE) {
                 c.chaseUnreachable = true;
             }
+            return stop(c, sq);
+        }
+        if (stepCrossesWall(c, nx, ny, hintZ)) {
+            if (type == CHASE) {
+                c.chaseUnreachable = true;
+            }
+            clearSpline();
             return stop(c, sq);
         }
         float o = faceToward == null ? c.o : angleTo(c, faceToward);
@@ -466,6 +476,11 @@ public final class MotionMaster {
 
     private boolean arrived(Creature c) {
         return Math.hypot(destX - c.x, destY - c.y) < 0.2;
+    }
+
+    /** A ground step must not pass a WMO or doodad. Missing vmaps stay open. */
+    private boolean stepCrossesWall(Creature c, float nx, float ny, float nz) {
+        return lineOfSight != null && !lineOfSight.clearMove(c.mapId, c.x, c.y, c.z, nx, ny, nz);
     }
 
     private boolean applyNavPath(Creature c, float tx, float ty, float tz, boolean forceDest,
