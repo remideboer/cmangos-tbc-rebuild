@@ -34,7 +34,7 @@ public final class MotionMaster {
     /** Creature chase/face poll. CMaNGOS i_recheckDistance 250ms; animals ~150ms. */
     public static final int CHASE_REACTION_MS = 150;
     /** Any player move counts; CMaNGOS currentTargetPos != i_lastTargetPos. */
-    private static final float TARGET_MOVE_YARDS = 0.01f;
+    private static final float TARGET_MOVE_YARDS = 1.0f;
     /** CMaNGOS HasInArc(0.01) on finalize. */
     private static final float FACE_RESEND_RAD = 0.01f;
 
@@ -572,6 +572,11 @@ public final class MotionMaster {
 
     public static byte[] monsterMove(Creature c, float destX, float destY, float destZ, float speed) {
         return monsterMove(c, destX, destY, destZ, speed, 0, 1);
+    }
+
+    /** One client spline. The id increases so a later packet is not the same spline restarted. */
+    public byte[] launchMove(Creature c, float destX, float destY, float destZ, float speed) {
+        return monsterMove(c, destX, destY, destZ, speed, 0, nextSplineId++);
     }
 
     static byte[] monsterMove(Creature c, float destX, float destY, float destZ, float speed, long faceGuid) {

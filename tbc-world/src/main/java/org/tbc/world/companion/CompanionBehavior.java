@@ -313,7 +313,7 @@ public final class CompanionBehavior {
         float nx = body.x + dx * FLEE_YARDS;
         float ny = body.y + dy * FLEE_YARDS;
         float nz = body.z;
-        byte[] spline = MotionMaster.monsterMove(body, nx, ny, nz, UpdateBuilder.RUN);
+        byte[] spline = body.motion.launchMove(body, nx, ny, nz, UpdateBuilder.RUN);
         float ox = body.x;
         float oy = body.y;
         body.relocate(nx, ny, nz, body.o);
@@ -889,7 +889,7 @@ public final class CompanionBehavior {
         float toSlot = (float) Math.sqrt(toSlotX * toSlotX + toSlotY * toSlotY + toSlotZ * toSlotZ);
 
         if (toSlot > FOLLOW_TELEPORT_RANGE) {
-            byte[] spline = MotionMaster.monsterMove(
+            byte[] spline = body.motion.launchMove(
                     body, slotPos[0], slotPos[1], slotPos[2], UpdateBuilder.RUN);
             body.relocate(slotPos[0], slotPos[1], slotPos[2], owner.o);
             body.mapId = owner.mapId;
@@ -920,7 +920,7 @@ public final class CompanionBehavior {
         boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ;
         if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
             float speed = followSpeed(owner, toSlot);
-            byte[] spline = MotionMaster.monsterMove(
+            byte[] spline = body.motion.launchMove(
                     body, slotPos[0], slotPos[1], slotPos[2], speed);
             broadcastMove(world, owner, body, spline);
             c.lastBroadcastX = slotPos[0];
@@ -985,15 +985,11 @@ public final class CompanionBehavior {
             return;
         }
         Broadcaster.toPlayer(owner, Opcodes.SMSG_MONSTER_MOVE, spline);
-        if (body.messageToSet != null) {
-            body.messageToSet.accept(Opcodes.SMSG_MONSTER_MOVE, spline);
-        } else {
-            for (Player pl : world.map(owner.mapId, owner.instanceId).nearbyPlayers(body, GameMap.VISIBILITY)) {
-                if (pl == owner || pl.session == null) {
-                    continue;
-                }
-                pl.session.send(Opcodes.SMSG_MONSTER_MOVE, spline);
+        for (Player pl : world.map(owner.mapId, owner.instanceId).nearbyPlayers(body, GameMap.VISIBILITY)) {
+            if (pl == owner || pl.session == null) {
+                continue;
             }
+            pl.session.send(Opcodes.SMSG_MONSTER_MOVE, spline);
         }
     }
 

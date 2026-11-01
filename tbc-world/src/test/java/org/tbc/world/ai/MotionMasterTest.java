@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MotionMasterTest {
@@ -67,7 +68,7 @@ class MotionMasterTest {
         p.relocate(0, 0, 0, 0);
         c.motion.moveChase(p);
         assertNotNull(c.motion.update(c, 50));
-        p.relocate(1, 0, 0, 0);
+        p.relocate(2, 0, 0, 0);
         assertNotNull(c.motion.update(c, MotionMaster.CHASE_REACTION_MS));
     }
 
@@ -86,7 +87,7 @@ class MotionMasterTest {
     }
 
     @Test
-    void chaseWhenVictimNudgesShouldRepathWithinReactionMs() {
+    void chaseWhenVictimNudgesShouldKeepTheSpline() {
         Creature c = new Creature();
         c.guid = 2;
         c.relocate(20, 0, 0, 0);
@@ -96,7 +97,7 @@ class MotionMasterTest {
         c.motion.moveChase(p);
         assertNotNull(c.motion.update(c, 50));
         p.relocate(0.1f, 0, 0, 0);
-        assertNotNull(c.motion.update(c, MotionMaster.CHASE_REACTION_MS));
+        assertNull(c.motion.update(c, MotionMaster.CHASE_REACTION_MS));
     }
 
     @Test
@@ -109,11 +110,25 @@ class MotionMasterTest {
         p.relocate(0, 0, 0, 0);
         c.motion.moveChase(p);
         byte[] first = c.motion.update(c, 50);
-        p.relocate(1, 0, 0, 0);
+        p.relocate(2, 0, 0, 0);
         byte[] second = c.motion.update(c, MotionMaster.CHASE_REACTION_MS);
         assertNotNull(first);
         assertNotNull(second);
         assertNotEquals(splineId(first), splineId(second));
+    }
+
+    @Test
+    void chaseWhenTargetDriftsAnInchShouldKeepTheSpline() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(20, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        c.motion.moveChase(p);
+        assertNotNull(c.motion.update(c, 50));
+        p.relocate(0.05f, 0, 0, 0);
+        assertNull(c.motion.update(c, MotionMaster.CHASE_REACTION_MS));
     }
 
     @Test

@@ -55,6 +55,28 @@ class CompanionServiceTest {
     }
 
     @Test
+    void followWhenOwnerMovesShouldSendOneSplinePerRepathWithANewId() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
+        owner.relocate(owner.x + 3f, owner.y, owner.z, owner.o);
+        sink.ops.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(1, count(sink, Opcodes.SMSG_MONSTER_MOVE));
+        byte[] first = sink.last.get(Opcodes.SMSG_MONSTER_MOVE);
+        owner.relocate(owner.x + 3f, owner.y, owner.z, owner.o);
+        sink.ops.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(1, count(sink, Opcodes.SMSG_MONSTER_MOVE));
+        byte[] second = sink.last.get(Opcodes.SMSG_MONSTER_MOVE);
+        assertNotEquals(splineId(first), splineId(second));
+    }
+
+    @Test
     void summonWhenSameAccountOfflineShouldSendPetSpellsBar() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -2529,6 +2551,25 @@ class CompanionServiceTest {
         mob.z = body.z;
         world.map(owner.mapId, owner.instanceId).creatures.put(mob.guid, mob);
         return mob;
+    }
+
+    private static int count(Sink sink, int opcode) {
+        int n = 0;
+        for (int op : sink.ops) {
+            if (op == opcode) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static int splineId(byte[] spline) {
+        WowBuffer pkt = new WowBuffer(spline);
+        pkt.getPackedGuid();
+        pkt.getFloat();
+        pkt.getFloat();
+        pkt.getFloat();
+        return pkt.getU32();
     }
 
     private static Sink login(World world, String name) {
