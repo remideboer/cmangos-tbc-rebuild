@@ -11,6 +11,8 @@ import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.WorldSession;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -443,6 +445,42 @@ class MotionMasterTest {
             assertFalse(Math.round(c.x) == 5 && Math.abs(c.y) <= 2, "tunneled through wall");
         }
         assertTrue(c.x > 0.5f || Math.abs(c.y) > 0.5f);
+    }
+
+    @Test
+    void chaseWhenCloserThanTwelveYardsShouldFollowDetour() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.mapId = 0;
+        c.relocate(0, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(8, 0, 0, 0);
+        c.motion.pathFinder(PathFinder.requiring(new NavQuery() {
+            @Override
+            public boolean available(int mapId) {
+                return true;
+            }
+
+            @Override
+            public List<Waypoint> findPath(int mapId, float sx, float sy, float sz,
+                    float dx, float dy, float dz, boolean straightLine) {
+                if (straightLine) {
+                    return List.of(new Waypoint(dx, dy, dz));
+                }
+                return List.of(new Waypoint(sx, sy + 4f, sz), new Waypoint(dx, dy, dz));
+            }
+
+            @Override
+            public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius,
+                    double angle01, double dist01) {
+                return List.of();
+            }
+        }));
+        c.motion.moveChase(p);
+        c.motion.update(c, 200);
+        assertTrue(c.y > 1f, "close chase must step along the detour");
+        assertTrue(Math.abs(c.x) < 0.2f, "close chase must not take the straight chord");
     }
 
     @Test

@@ -247,8 +247,7 @@ public final class MotionMaster {
         float mz = SurfaceQuery.resolveOrHint(ground, target.z);
         boolean targetMoved = hasDest && Math.hypot(target.x - lastTargetX, target.y - lastTargetY) > TARGET_MOVE_YARDS;
         if (!hasDest || targetMoved) {
-            boolean straight = dist < 12f;
-            if (!applyNavPath(c, mx, my, mz, false, straight)) {
+            if (!applyNavPath(c, mx, my, mz, false, false)) {
                 c.chaseUnreachable = true;
                 return stop(c, sq);
             }
