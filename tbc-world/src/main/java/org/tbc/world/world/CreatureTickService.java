@@ -22,6 +22,10 @@ public final class CreatureTickService {
         if (c.playerControlledPet) {
             return;
         }
+        LineOfSight los = world.surfaces().lineOfSight();
+        if (c.eventAi != null) {
+            c.eventAi.lineOfSight(los::clear);
+        }
         boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME
                 || c.motion.type() == MotionMaster.RANDOM;
         if (!combatPulse) {
@@ -38,7 +42,6 @@ public final class CreatureTickService {
             return;
         }
         EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
-        LineOfSight los = world.surfaces().lineOfSight();
         if (!c.inCombat && !c.evading && c.ai != null) {
             c.ai.updateOoc(c, m.nearbyPlayers(c, GameMap.VISIBILITY),
                     m.nearbyCreatures(c, GameMap.VISIBILITY), world.factions, los::clear, target -> {

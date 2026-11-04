@@ -709,6 +709,76 @@ class EventAiTest {
         assertTrue(casts.isEmpty());
     }
 
+    @Test
+    void castWhenHostileBehindWallShouldNotCast() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(hostileAggroCast(7164, 0)));
+        ai.lineOfSight((a, b) -> false);
+        List<Integer> casts = new ArrayList<>();
+        ai.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
+        assertTrue(casts.isEmpty(), "SPELL_FAILED_LINE_OF_SIGHT: no cast through a wall");
+    }
+
+    @Test
+    void castWhenHostileInSightShouldCast() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(hostileAggroCast(7164, 0)));
+        ai.lineOfSight((a, b) -> true);
+        List<Integer> casts = new ArrayList<>();
+        ai.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
+        assertEquals(List.of(7164), casts);
+    }
+
+    @Test
+    void castWhenTriggeredShouldIgnoreWall() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(hostileAggroCast(7164, EventAi.CAST_TRIGGERED)));
+        ai.lineOfSight((a, b) -> false);
+        List<Integer> casts = new ArrayList<>();
+        ai.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
+        assertEquals(List.of(7164), casts);
+    }
+
+    @Test
+    void castWhenSpellIgnoresLosShouldCastThroughWall() {
+        org.tbc.world.spell.SpellLosRules.put(7164, org.tbc.world.spell.SpellLosRules.ATTR_EX2_IGNORE_LOS);
+        try {
+            EventAi ai = new EventAi();
+            ai.load(List.of(hostileAggroCast(7164, 0)));
+            ai.lineOfSight((a, b) -> false);
+            List<Integer> casts = new ArrayList<>();
+            ai.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
+            assertEquals(List.of(7164), casts);
+        } finally {
+            org.tbc.world.spell.SpellLosRules.clear();
+        }
+    }
+
+    @Test
+    void castWhenSelfTargetBehindWallShouldStillCast() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(EventAi.Script.aggroCast(7164)));
+        ai.lineOfSight((a, b) -> false);
+        List<Integer> casts = new ArrayList<>();
+        ai.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
+        assertEquals(List.of(7164), casts);
+    }
+
+    @Test
+    void castWhenNoSightBoundShouldCast() {
+        EventAi ai = new EventAi();
+        ai.load(List.of(hostileAggroCast(7164, 0)));
+        List<Integer> casts = new ArrayList<>();
+        ai.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
+        assertEquals(List.of(7164), casts);
+    }
+
+    private static EventAi.Script hostileAggroCast(int spellId, int castFlags) {
+        return new EventAi.Script(EventAi.EVENT_AGGRO, 0, 100, 0, 0, 0, 0, 0,
+                EventAi.Action.cast(spellId, EventAi.TARGET_HOSTILE, castFlags),
+                EventAi.Action.none(), EventAi.Action.none());
+    }
+
     private static Creature creature() {
         Creature c = new Creature();
         c.guid = 2;

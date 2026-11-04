@@ -36,10 +36,11 @@ public final class SpellTemplateLoader {
                              + "EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, "
                              + "EffectAmplitude1, EffectAmplitude2, EffectAmplitude3, "
                              + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, "
-                             + "ProcFlags, EffectTriggerSpell1, SchoolMask FROM spell_template")) {
+                             + "ProcFlags, EffectTriggerSpell1, SchoolMask, AttributesEx2 FROM spell_template")) {
             int n = 0;
             while (rs.next()) {
                 int id = rs.getInt("Id");
+                SpellLosRules.put(id, rs.getInt("AttributesEx2"));
                 spells.putTemplate(id,
                         rs.getInt("Effect1"), rs.getInt("EffectApplyAuraName1"), rs.getInt("SchoolMask"),
                         rs.getInt("ManaCost"),

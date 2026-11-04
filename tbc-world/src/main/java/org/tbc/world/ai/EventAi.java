@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellLosRules;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,8 @@ public final class EventAi {
     public static final int TARGET_INVOKER = 6;
     public static final int TARGET_NONE = 15;
 
+    /** CMaNGOS CAST_TRIGGERED: skips Spell::CheckCast, so no line-of-sight gate. */
+    public static final int CAST_TRIGGERED = 2;
     public static final int CAST_FORCE_TARGET_SELF = 16;
     public static final int CAST_AURA_NOT_PRESENT = 32;
 
@@ -205,6 +208,8 @@ public final class EventAi {
     private int eventUpdateTime = EVENT_UPDATE_TIME;
     private int eventDiff;
     private boolean hasOocLos;
+    /** Caster→target sight for ACTION_T_CAST (Spell::CheckCast LINE_OF_SIGHT). Null = no vmaps. */
+    private BiPredicate<Creature, Unit> castLos;
 
     public EventAi() {
         this(() -> ThreadLocalRandom.current().nextInt());
@@ -212,6 +217,11 @@ public final class EventAi {
 
     public EventAi(IntSupplier urand) {
         this.urand = urand == null ? () -> ThreadLocalRandom.current().nextInt() : urand;
+    }
+
+    /** Bind the map's vmap sight so non-triggered casts stop at walls. */
+    public void lineOfSight(BiPredicate<Creature, Unit> los) {
+        this.castLos = los;
     }
 
     public void load(List<Script> scripts) {
@@ -622,8 +632,19 @@ public final class EventAi {
         if ((a.param3() & CAST_AURA_NOT_PRESENT) != 0 && auraStacks(t, a.param1()) > 0) {
             return false;
         }
+        if (castBlockedByWall(a, c, t)) {
+            return false;
+        }
         cast.cast(c, t, a.param1());
         return true;
+    }
+
+    /** Spell::CheckCast SPELL_FAILED_LINE_OF_SIGHT: untriggered, non-self, spell not IGNORE_LOS. */
+    private boolean castBlockedByWall(Action a, Creature c, Unit t) {
+        if (castLos == null || t == c || (a.param3() & CAST_TRIGGERED) != 0) {
+            return false;
+        }
+        return !SpellLosRules.ignoresLos(a.param1()) && !castLos.test(c, t);
     }
 
     private static Unit resolveCastTarget(int targetType, int castFlags, Creature c, Unit victim, Unit invoker) {
