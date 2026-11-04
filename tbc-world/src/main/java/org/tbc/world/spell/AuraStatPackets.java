@@ -43,6 +43,12 @@ final class AuraStatPackets {
             send.accept(upd.opcode(), upd.payload());
             return;
         }
+        if (aura == AuraEngine.SPELL_AURA_MOD_ATTACKSPEED) {
+            var upd = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_BASEATTACKTIME));
+            send.accept(upd.opcode(), upd.payload());
+            return;
+        }
         if (aura == AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER) {
             var upd = UpdateBuilder.maybeCompress(
                     UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));

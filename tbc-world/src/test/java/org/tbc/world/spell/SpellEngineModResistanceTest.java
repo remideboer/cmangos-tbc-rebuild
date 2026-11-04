@@ -187,6 +187,20 @@ class SpellEngineModResistanceTest {
     }
 
     @Test
+    void sendAuraStatValuesWhenAttackSpeedShouldPushMainhandAttackTime() {
+        SpellEngine.SpellInfo haste = new SpellEngine.SpellInfo(
+                999_009, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_ATTACKSPEED, 0, 0, 20, 20, 0f);
+        engine.auras().apply(p, haste);
+        assertEquals(Math.round(2000 * 100.0f / 120.0f),
+                p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
+
+        SpellEngine.sendAuraStatValues(p, haste, this::capture);
+
+        assertFalse(valuesPayloads.isEmpty());
+    }
+
+    @Test
     void sendAuraStatValuesWhenRangedAttackPowerShouldPushModsField() {
         SpellEngine.SpellInfo rap = engine.info(SpellEngine.ATTACK_POWER_RANGED_60);
         engine.auras().apply(p, rap);
