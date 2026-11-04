@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.DbcFile;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
@@ -39,34 +40,43 @@ public final class SpellTemplateLoader {
                              + "ProcFlags, EffectTriggerSpell1, SchoolMask, AttributesEx2 FROM spell_template")) {
             int n = 0;
             while (rs.next()) {
-                int id = rs.getInt("Id");
-                SpellLosRules.put(id, rs.getInt("AttributesEx2"));
+                int id = sqlInt(rs, "Id");
+                SpellLosRules.put(id, sqlInt(rs, "AttributesEx2"));
                 spells.putTemplate(id,
-                        rs.getInt("Effect1"), rs.getInt("EffectApplyAuraName1"), rs.getInt("SchoolMask"),
-                        rs.getInt("ManaCost"),
-                        points(rs.getInt("EffectBasePoints1"), rs.getInt("EffectDieSides1"), true),
-                        points(rs.getInt("EffectBasePoints1"), rs.getInt("EffectDieSides1"), false),
-                        range.getOrDefault(rs.getInt("RangeIndex"), 0f),
-                        castMs.getOrDefault(rs.getInt("CastingTimeIndex"), 0),
-                        rs.getInt("StartRecoveryTime"),
-                        rs.getInt("RecoveryTime"),
-                        durationMs.getOrDefault(rs.getInt("DurationIndex"), 0),
-                        rs.getInt("Effect2"), rs.getInt("EffectApplyAuraName2"),
-                        points(rs.getInt("EffectBasePoints2"), rs.getInt("EffectDieSides2"), true),
-                        points(rs.getInt("EffectBasePoints2"), rs.getInt("EffectDieSides2"), false),
-                        rs.getInt("Effect3"), rs.getInt("EffectApplyAuraName3"),
-                        points(rs.getInt("EffectBasePoints3"), rs.getInt("EffectDieSides3"), true),
-                        points(rs.getInt("EffectBasePoints3"), rs.getInt("EffectDieSides3"), false),
-                        rs.getInt("ProcFlags"), rs.getInt("EffectTriggerSpell1"),
-                        rs.getInt("EffectMiscValue1"), rs.getInt("EffectMiscValue2"), rs.getInt("EffectMiscValue3"),
-                        rs.getInt("EffectAmplitude1"), rs.getInt("EffectAmplitude2"), rs.getInt("EffectAmplitude3"),
-                        rs.getInt("powerType"));
+                        sqlInt(rs, "Effect1"), sqlInt(rs, "EffectApplyAuraName1"), sqlInt(rs, "SchoolMask"),
+                        sqlInt(rs, "ManaCost"),
+                        points(sqlInt(rs, "EffectBasePoints1"), sqlInt(rs, "EffectDieSides1"), true),
+                        points(sqlInt(rs, "EffectBasePoints1"), sqlInt(rs, "EffectDieSides1"), false),
+                        range.getOrDefault(sqlInt(rs, "RangeIndex"), 0f),
+                        castMs.getOrDefault(sqlInt(rs, "CastingTimeIndex"), 0),
+                        sqlInt(rs, "StartRecoveryTime"),
+                        sqlInt(rs, "RecoveryTime"),
+                        durationMs.getOrDefault(sqlInt(rs, "DurationIndex"), 0),
+                        sqlInt(rs, "Effect2"), sqlInt(rs, "EffectApplyAuraName2"),
+                        points(sqlInt(rs, "EffectBasePoints2"), sqlInt(rs, "EffectDieSides2"), true),
+                        points(sqlInt(rs, "EffectBasePoints2"), sqlInt(rs, "EffectDieSides2"), false),
+                        sqlInt(rs, "Effect3"), sqlInt(rs, "EffectApplyAuraName3"),
+                        points(sqlInt(rs, "EffectBasePoints3"), sqlInt(rs, "EffectDieSides3"), true),
+                        points(sqlInt(rs, "EffectBasePoints3"), sqlInt(rs, "EffectDieSides3"), false),
+                        sqlInt(rs, "ProcFlags"), sqlInt(rs, "EffectTriggerSpell1"),
+                        sqlInt(rs, "EffectMiscValue1"), sqlInt(rs, "EffectMiscValue2"), sqlInt(rs, "EffectMiscValue3"),
+                        sqlInt(rs, "EffectAmplitude1"), sqlInt(rs, "EffectAmplitude2"), sqlInt(rs, "EffectAmplitude3"),
+                        sqlInt(rs, "powerType"));
                 n++;
             }
             log.info("loaded {} spell_template rows", n);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());
         }
+    }
+
+    /**
+     * spell_template integer columns are unsigned. JDBC {@code getInt} throws on 2147483648
+     * and aborts the whole catalog (Seal of the Crusader then casts as SPELL_FAILED_ERROR).
+     * The low 32 bits are the value the rest of the engine already treats as a bit pattern.
+     */
+    static int sqlInt(ResultSet rs, String column) throws SQLException {
+        return (int) rs.getLong(column);
     }
 
     /** EffectBasePoints is the minimum minus 1. Die sides widen the max. */
