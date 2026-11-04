@@ -4116,7 +4116,22 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
+        if (target instanceof Player player) {
+            player.modifyMainhandAttackSpeed(amount, apply);
+            if (isSealOfTheCrusader(sp.id())) {
+                float reduction = -100.0f * amount / (amount + 100.0f);
+                player.modifyMainhandDamagePercent(reduction, apply);
+            }
+            return;
+        }
         applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_BASEATTACKTIME, amount, apply);
+    }
+
+    private static boolean isSealOfTheCrusader(int spellId) {
+        return switch (spellId) {
+            case 21082, 20162, 20305, 20306, 20307, 20308, 27158 -> true;
+            default -> false;
+        };
     }
 
     /**

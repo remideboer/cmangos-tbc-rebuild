@@ -367,11 +367,10 @@ final class EquippedItemBonuses {
         healEquippedWeaponLine(p, Player.EQUIPMENT_SLOT_OFFHAND);
         ItemTemplate main = equippedTemplate(p, Player.EQUIPMENT_SLOT_MAINHAND);
         if (main != null && main.dmgMax[0] > 0f) {
-            p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME, main.delay > 0 ? main.delay : 2000);
-            p.setBaseMainhandDamage(main.dmgMin[0], main.dmgMax[0]);
+            p.setBaseMainhandWeapon(main.dmgMin[0], main.dmgMax[0],
+                    main.delay > 0 ? main.delay : 2000);
         } else {
-            p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2000);
-            p.setBaseMainhandDamage(1.0f, 3.0f);
+            p.setBaseMainhandWeapon(1.0f, 3.0f, 2000);
         }
     }
 

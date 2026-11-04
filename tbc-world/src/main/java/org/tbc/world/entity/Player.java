@@ -624,6 +624,9 @@ public final class Player extends Unit {
     /** CMaNGOS base weapon damage kept separately from AP-derived UNIT_FIELD damage. */
     private float baseMainhandMinDamage = 1.0f;
     private float baseMainhandMaxDamage = 3.0f;
+    private int baseMainhandAttackTimeMs = 2000;
+    private float mainhandAttackTimeMultiplier = 1.0f;
+    private float mainhandDamageMultiplier = 1.0f;
     private int equippedAttackPowerBonus;
     private int attackPowerAuraBonus;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
@@ -1190,9 +1193,26 @@ public final class Player extends Unit {
      * CMaNGOS SetBaseWeaponDamage + UpdateDamagePhysical(BASE_ATTACK).
      * Weapon damage remains fixed while AP contributes {@code AP / 14 * attack time}.
      */
-    public void setBaseMainhandDamage(float minDamage, float maxDamage) {
+    public void setBaseMainhandWeapon(float minDamage, float maxDamage, int attackTimeMs) {
         baseMainhandMinDamage = minDamage;
         baseMainhandMaxDamage = maxDamage;
+        baseMainhandAttackTimeMs = attackTimeMs;
+        updateMainhandAttackTime();
+        updateMainhandDamage();
+    }
+
+    /** CMaNGOS ApplyAttackTimePercentMod(BASE_ATTACK), retained across equipment refreshes. */
+    public void modifyMainhandAttackSpeed(int amount, boolean apply) {
+        float factor = (100.0f + Math.abs(amount)) / 100.0f;
+        boolean shorten = amount > 0;
+        mainhandAttackTimeMultiplier *= apply == shorten ? 1.0f / factor : factor;
+        updateMainhandAttackTime();
+    }
+
+    /** UNIT_MOD_DAMAGE_MAINHAND TOTAL_PCT, retained across AP and equipment refreshes. */
+    public void modifyMainhandDamagePercent(float amount, boolean apply) {
+        float factor = (100.0f + amount) / 100.0f;
+        mainhandDamageMultiplier *= apply ? factor : 1.0f / factor;
         updateMainhandDamage();
     }
 
@@ -1210,10 +1230,17 @@ public final class Player extends Unit {
 
     /** Rebuild the published main-hand range consumed by white melee and the 8606 character sheet. */
     public void updateMainhandDamage() {
-        float attackTimeSeconds = getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME) / 1000.0f;
+        float attackTimeSeconds = baseMainhandAttackTimeMs / 1000.0f;
         float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds;
-        setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, baseMainhandMinDamage + attackPowerDamage);
-        setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, baseMainhandMaxDamage + attackPowerDamage);
+        setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE,
+                (baseMainhandMinDamage + attackPowerDamage) * mainhandDamageMultiplier);
+        setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE,
+                (baseMainhandMaxDamage + attackPowerDamage) * mainhandDamageMultiplier);
+    }
+
+    private void updateMainhandAttackTime() {
+        setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME,
+                Math.round(baseMainhandAttackTimeMs * mainhandAttackTimeMultiplier));
     }
 
     private void updateAttackPowerMods() {
