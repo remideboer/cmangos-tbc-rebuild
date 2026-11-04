@@ -315,16 +315,33 @@ public final class CompanionBehavior {
             dx /= len;
             dy /= len;
         }
-        float nx = body.x + dx * FLEE_YARDS;
-        float ny = body.y + dy * FLEE_YARDS;
-        float nz = body.z;
-        byte[] spline = body.motion.launchMove(body, nx, ny, nz, UpdateBuilder.RUN);
+        float[] dest = fleeDestination(world, body, dx, dy);
+        byte[] spline = body.motion.launchMove(body, dest[0], dest[1], dest[2], UpdateBuilder.RUN);
         float ox = body.x;
         float oy = body.y;
-        body.relocate(nx, ny, nz, body.o);
+        body.relocate(dest[0], dest[1], dest[2], body.o);
         world.map(owner.mapId, owner.instanceId).reindex(body, ox, oy);
         broadcastMove(world, owner, body, spline);
         sendLeaveCombat(world, owner, body, preyGuid);
+    }
+
+    /**
+     * Shorten the dash until it lands on a vmap floor and crosses no WMO or doodad (CMaNGOS
+     * FleeingMovementGenerator stops at GetHitPosition). Stays put when even 1 yd is blocked.
+     */
+    private static float[] fleeDestination(World world, Creature body, float dx, float dy) {
+        SurfaceQuery surfaces = world.surfaces();
+        for (float yards = FLEE_YARDS; yards >= 1f; yards /= 2f) {
+            float nx = body.x + dx * yards;
+            float ny = body.y + dy * yards;
+            SurfaceResult ground = surfaces.query(body.mapId, nx, ny, body.z, body.inhabitType);
+            float nz = SurfaceQuery.resolveOrHint(ground, body.z);
+            if (!ground.blocksGroundMove()
+                    && surfaces.lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, nx, ny, nz)) {
+                return new float[]{nx, ny, nz};
+            }
+        }
+        return new float[]{body.x, body.y, body.z};
     }
 
     /** No hostiles left — clear stuck companion IN_COMBAT / victim for nearby viewers. */
