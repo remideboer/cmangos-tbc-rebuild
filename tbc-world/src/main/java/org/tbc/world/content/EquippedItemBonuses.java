@@ -269,7 +269,7 @@ final class EquippedItemBonuses {
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HASTE_SPELL, spellHasteRating);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_EXPERTISE, expertiseRating);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_SHIELD_BLOCK, shieldBlock);
-        p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS, onEquipAttackPower(p));
+        p.setEquippedAttackPowerBonus(onEquipAttackPower(p));
         applyEquippedItemSpells(p);
         applySpellDamageDoneFields(p);
         p.updateExpertise();
@@ -367,13 +367,11 @@ final class EquippedItemBonuses {
         healEquippedWeaponLine(p, Player.EQUIPMENT_SLOT_OFFHAND);
         ItemTemplate main = equippedTemplate(p, Player.EQUIPMENT_SLOT_MAINHAND);
         if (main != null && main.dmgMax[0] > 0f) {
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MINDAMAGE, main.dmgMin[0]);
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXDAMAGE, main.dmgMax[0]);
             p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME, main.delay > 0 ? main.delay : 2000);
+            p.setBaseMainhandDamage(main.dmgMin[0], main.dmgMax[0]);
         } else {
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MINDAMAGE, 1.0f);
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXDAMAGE, 3.0f);
             p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2000);
+            p.setBaseMainhandDamage(1.0f, 3.0f);
         }
     }
 

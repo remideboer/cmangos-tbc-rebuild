@@ -621,6 +621,11 @@ public final class Player extends Unit {
     private int expertiseAuraMod;
     /** Weapon-gated MOD_EXPERTISE — [amount, equippedItemClass, subClassMask]. */
     private final java.util.ArrayList<int[]> weaponExpertiseAuras = new java.util.ArrayList<>();
+    /** CMaNGOS base weapon damage kept separately from AP-derived UNIT_FIELD damage. */
+    private float baseMainhandMinDamage = 1.0f;
+    private float baseMainhandMaxDamage = 3.0f;
+    private int equippedAttackPowerBonus;
+    private int attackPowerAuraBonus;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
     /** CMaNGOS HostileRefManager links — creatures that currently track this player. */
@@ -1179,6 +1184,42 @@ public final class Player extends Unit {
         setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 4, frost);
         setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 5, shadow);
         setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 6, arcane);
+    }
+
+    /**
+     * CMaNGOS SetBaseWeaponDamage + UpdateDamagePhysical(BASE_ATTACK).
+     * Weapon damage remains fixed while AP contributes {@code AP / 14 * attack time}.
+     */
+    public void setBaseMainhandDamage(float minDamage, float maxDamage) {
+        baseMainhandMinDamage = minDamage;
+        baseMainhandMaxDamage = maxDamage;
+        updateMainhandDamage();
+    }
+
+    /** Keep ON_EQUIP AP separate so an equipment refresh cannot erase active AP auras. */
+    public void setEquippedAttackPowerBonus(int amount) {
+        equippedAttackPowerBonus = amount;
+        updateAttackPowerMods();
+    }
+
+    /** CMaNGOS HandleAuraModAttackPower → TOTAL_VALUE followed by physical damage refresh. */
+    public void modifyAttackPowerAuraBonus(int delta) {
+        attackPowerAuraBonus += delta;
+        updateAttackPowerMods();
+    }
+
+    /** Rebuild the published main-hand range consumed by white melee and the 8606 character sheet. */
+    public void updateMainhandDamage() {
+        float attackTimeSeconds = getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME) / 1000.0f;
+        float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds;
+        setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, baseMainhandMinDamage + attackPowerDamage);
+        setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, baseMainhandMaxDamage + attackPowerDamage);
+    }
+
+    private void updateAttackPowerMods() {
+        setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
+                equippedAttackPowerBonus + attackPowerAuraBonus);
+        updateMainhandDamage();
     }
 
     /**

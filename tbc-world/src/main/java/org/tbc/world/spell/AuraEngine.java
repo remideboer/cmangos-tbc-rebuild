@@ -3918,6 +3918,10 @@ public final class AuraEngine {
             return;
         }
         int delta = apply ? amount : -amount;
+        if (target instanceof Player player) {
+            player.modifyAttackPowerAuraBonus(delta);
+            return;
+        }
         target.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
                 target.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS) + delta);
     }
@@ -3979,6 +3983,9 @@ public final class AuraEngine {
         float delta = (apply ? amount : -amount) / 100.0f;
         target.setFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER,
                 target.getFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER) + delta);
+        if (target instanceof Player player) {
+            player.updateMainhandDamage();
+        }
     }
 
     /**

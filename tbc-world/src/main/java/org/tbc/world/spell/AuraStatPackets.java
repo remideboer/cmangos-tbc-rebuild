@@ -27,7 +27,19 @@ final class AuraStatPackets {
         }
         if (aura == AuraEngine.SPELL_AURA_MOD_ATTACK_POWER) {
             var upd = UpdateBuilder.maybeCompress(
-                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
+                    UpdateBuilder.values(target,
+                            UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
+                            UpdateFields.UNIT_FIELD_MINDAMAGE,
+                            UpdateFields.UNIT_FIELD_MAXDAMAGE));
+            send.accept(upd.opcode(), upd.payload());
+            return;
+        }
+        if (aura == AuraEngine.SPELL_AURA_MOD_ATTACK_POWER_PCT) {
+            var upd = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(target,
+                            UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER,
+                            UpdateFields.UNIT_FIELD_MINDAMAGE,
+                            UpdateFields.UNIT_FIELD_MAXDAMAGE));
             send.accept(upd.opcode(), upd.payload());
             return;
         }
