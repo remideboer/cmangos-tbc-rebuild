@@ -176,12 +176,17 @@ public final class MotionMaster {
         if (c == null) {
             return null;
         }
+        return monsterMoveStop(c, nextSplineId++);
+    }
+
+    /** MonsterMoveStop at the unit's current position (MoveSplineInit::Stop). */
+    public static byte[] monsterMoveStop(Creature c, int splineId) {
         WowBuffer b = new WowBuffer(32);
         b.putPackedGuid(c.guid);
         b.putFloat(c.x);
         b.putFloat(c.y);
         b.putFloat(c.z);
-        b.putU32(nextSplineId++);
+        b.putU32(splineId);
         b.putU8(TaxiHandler.MONSTER_MOVE_STOP);
         return b.array();
     }
@@ -437,14 +442,7 @@ public final class MotionMaster {
     private byte[] emitStopPacket(Creature c) {
         sincePacketMs = 0;
         sentPacket = true;
-        WowBuffer b = new WowBuffer(32);
-        b.putPackedGuid(c.guid);
-        b.putFloat(c.x);
-        b.putFloat(c.y);
-        b.putFloat(c.z);
-        b.putU32(nextSplineId++);
-        b.putU8(TaxiHandler.MONSTER_MOVE_STOP);
-        return b.array();
+        return monsterMoveStop(c, nextSplineId++);
     }
 
     private boolean readyToSend() {

@@ -572,7 +572,7 @@ public final class World implements Runnable {
         return pathFinder;
     }
 
-    org.tbc.world.map.SurfaceQuery surfaces() {
+    public org.tbc.world.map.SurfaceQuery surfaces() {
         return surfaces;
     }
 

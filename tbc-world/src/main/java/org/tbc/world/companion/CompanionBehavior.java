@@ -10,6 +10,8 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.SurfaceQuery;
+import org.tbc.world.map.SurfaceResult;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -883,8 +885,11 @@ public final class CompanionBehavior {
         }
         float oldX = body.x;
         float oldY = body.y;
+        SurfaceQuery surfaces = world.surfaces();
         float[] slotPos = CompanionService.separateFollowSlot(
                 owner, slot, CompanionService.followPosition(owner, slot));
+        slotPos[2] = SurfaceQuery.resolveOrHint(
+                surfaces.query(owner.mapId, slotPos[0], slotPos[1], slotPos[2], body.inhabitType), slotPos[2]);
         float toSlotX = slotPos[0] - body.x;
         float toSlotY = slotPos[1] - body.y;
         float toSlotZ = slotPos[2] - body.z;
@@ -924,6 +929,7 @@ public final class CompanionBehavior {
         if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
             float speed = followSpeed(owner, toSlot);
             c.followSplineSpeed = speed;
+            c.followBlocked = false;
             byte[] spline = MotionMaster.monsterMove(
                     body, slotPos[0], slotPos[1], slotPos[2], speed);
             broadcastMove(world, owner, body, spline);
@@ -964,7 +970,17 @@ public final class CompanionBehavior {
         if (o < 0) {
             o += (float) (Math.PI * 2);
         }
-        body.relocate(nx, ny, nz, o);
+        // Same ground rule as a creature step: stand on the vmap floor, never pass a WMO or doodad.
+        SurfaceResult ground = surfaces.query(body.mapId, nx, ny, nz, body.inhabitType);
+        if (ground.blocksGroundMove()
+                || !surfaces.lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, nx, ny, nz)) {
+            if (!c.followBlocked) {
+                c.followBlocked = true;
+                broadcastMove(world, owner, body, MotionMaster.monsterMoveStop(body, FACING_SPLINE_ID));
+            }
+            return;
+        }
+        body.relocate(nx, ny, SurfaceQuery.resolveOrHint(ground, nz), o);
         body.mapId = owner.mapId;
         world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
     }

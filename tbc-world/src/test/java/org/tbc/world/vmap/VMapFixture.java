@@ -9,16 +9,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Writes tiny VMAP_7.0 files in the layout CMaNGOS reads (VMapManager2 / MapTree / WorldModel). */
-final class VMapFixture {
-    static final int HAS_BOUND = 4;
+public final class VMapFixture {
+    public static final int HAS_BOUND = 4;
 
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-    static VMapFixture create() {
+    public static VMapFixture create() {
         return new VMapFixture();
     }
 
-    VMapFixture raw(String s) {
+    /** World position in the vmap internal frame (VMapManager2::convertPositionToInternalRep). */
+    public static float[] internal(float x, float y, float z) {
+        return VMapManager.convertPosition(x, y, z);
+    }
+
+    public VMapFixture raw(String s) {
         out.writeBytes(s.getBytes(StandardCharsets.US_ASCII));
         return this;
     }
@@ -33,7 +38,7 @@ final class VMapFixture {
         return this;
     }
 
-    VMapFixture u32(int v) {
+    public VMapFixture u32(int v) {
         out.writeBytes(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(v).array());
         return this;
     }
@@ -71,7 +76,7 @@ final class VMapFixture {
     }
 
     /** {@code flags} is ModelFlags (MOD_M2 = 1, MOD_HAS_BOUND = 4). */
-    VMapFixture spawn(int flags, int id, float[] pos, float scale, float[] lo, float[] hi, String name) {
+    public VMapFixture spawn(int flags, int id, float[] pos, float scale, float[] lo, float[] hi, String name) {
         VMapFixture f = u32(flags).u16(0).u32(id).f32(pos).f32(0f, 0f, 0f).f32(scale);
         if ((flags & HAS_BOUND) != 0) {
             f.f32(lo).f32(hi);
@@ -83,12 +88,12 @@ final class VMapFixture {
         return out.toByteArray();
     }
 
-    void write(Path file) throws IOException {
+    public void write(Path file) throws IOException {
         Files.write(file, bytes());
     }
 
     /** .vmo with one group holding the triangles (vertex xyz triples, index triples). */
-    static byte[] model(float[] verts, int[] tris) {
+    public static byte[] model(float[] verts, int[] tris) {
         float[] lo = {-1e6f, -1e6f, -1e6f};
         float[] hi = {1e6f, 1e6f, 1e6f};
         VMapFixture f = create().raw("VMAP_7.0").raw("WMOD").u32(8).u32(1).raw("GMOD").u32(1)
@@ -102,7 +107,7 @@ final class VMapFixture {
     }
 
     /** .vmtree: NODE BIH over {@code prims} instances, GOBJ block follows. */
-    static VMapFixture tree(boolean tiled, int prims) {
+    public static VMapFixture tree(boolean tiled, int prims) {
         float[] lo = {-1e6f, -1e6f, -1e6f};
         float[] hi = {1e6f, 1e6f, 1e6f};
         return create().raw("VMAP_7.0").u8(tiled ? 1 : 0).raw("NODE").leafBih(lo, hi, prims).raw("GOBJ");
