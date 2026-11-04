@@ -3,6 +3,7 @@ package org.tbc.launcher;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -22,6 +23,7 @@ public final class ServerProcessService {
     public static final String REALMD = "conf/realmd.conf";
     public static final String LOCAL_MANGOSD = "conf/local-mangosd.conf";
     public static final String MANGOSD = "conf/mangosd.conf";
+    static final String NATIVE_LIB_DIR = "native/tbc-nav";
     static final long DEFAULT_STOP_WAIT_MS = 3000L;
 
     private final Path home;
@@ -139,11 +141,14 @@ public final class ServerProcessService {
     private Process spawn(String name, Path java, Path jar, Path conf, String logName,
             boolean pipeOutput, Consumer<String> onLine, String extraArg) {
         Path log = home.resolve("logs").resolve(logName);
-        List<String> command;
-        if (extraArg == null) {
-            command = List.of(java.toString(), "-jar", relativize(jar), relativize(conf));
-        } else {
-            command = List.of(java.toString(), "-jar", relativize(jar), relativize(conf), extraArg);
+        List<String> command = new ArrayList<>();
+        command.add(java.toString());
+        command.add("-Djava.library.path=" + relativize(home.resolve(NATIVE_LIB_DIR)));
+        command.add("-jar");
+        command.add(relativize(jar));
+        command.add(relativize(conf));
+        if (extraArg != null) {
+            command.add(extraArg);
         }
         try {
             Process p = starter.start(command, home, log, pipeOutput);

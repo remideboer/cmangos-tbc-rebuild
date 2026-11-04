@@ -13,6 +13,11 @@ conf/local-*.conf
 .settings/
 content/out/
 docs/features/
+native/tbc-nav/build/
+native/tbc-nav/*.dll
+native/tbc-nav/*.dll.a
+native/tbc-nav/*.so
+native/tbc-nav/*.dylib
 
 # Headless Ghidra export drafts (promote to client-paths/*.path manually)
 tbc-tests/src/main/resources/client-paths/drafts/*

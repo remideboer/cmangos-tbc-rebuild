@@ -36,6 +36,7 @@ if not exist "tbc-admin\target\tbc-admin-0.1.0-SNAPSHOT.jar" goto :missing
 if not exist "tbc-editor\target\tbc-editor-0.1.0-SNAPSHOT.jar" goto :missing
 if not exist "tbc-launcher\target\tbc-launcher-0.1.0-SNAPSHOT.jar" goto :missing
 if not exist "TbcLauncher.exe" goto :missing
+call :build_tbcnav
 
 echo.
 echo Shaded jars (launcher starts these paths under this folder):
@@ -154,4 +155,28 @@ if not defined LAB_DATA (
 rem Mount as stock-8606 enUS\patch-enUS-3.MPQ + clear Cache/WDB (see content\install-client-patch.bat).
 call "%~dp0content\install-client-patch.bat" "%SRC_MPQ%"
 if errorlevel 1 exit /b 1
+goto :eof
+
+:build_tbcnav
+rem Optional Detour JNI. Soft-skip without cmake/ninja; world still starts and shortcuts.
+where cmake >nul 2>&1
+if errorlevel 1 (
+  echo native: cmake not found - skip tbcnav
+  goto :eof
+)
+cmake -S "%~dp0native\tbc-nav" -B "%~dp0native\tbc-nav\build" -G Ninja -DCMAKE_CXX_COMPILER=g++
+if errorlevel 1 (
+  echo native: tbcnav configure failed - mmap will shortcut
+  goto :eof
+)
+cmake --build "%~dp0native\tbc-nav\build"
+if errorlevel 1 (
+  echo native: tbcnav compile failed - mmap will shortcut
+  goto :eof
+)
+if exist "%~dp0native\tbc-nav\tbcnav.dll" (
+  echo native: tbcnav.dll ready
+) else (
+  echo native: tbcnav.dll missing after compile - mmap will shortcut
+)
 goto :eof

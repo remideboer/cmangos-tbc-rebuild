@@ -68,9 +68,9 @@ class ServerProcessServiceTest {
         svc.openQuestEditor();
         assertCmd(starter.calls.get(2), ADMIN_JAR, "local-realmd.conf", "admin.log", false);
         assertCmd(starter.calls.get(3), EDITOR_JAR, "local-mangosd.conf", "editor.log", false);
-        assertEquals(4, starter.calls.get(3).command().size());
+        assertEquals(5, starter.calls.get(3).command().size());
         assertCmd(starter.calls.get(4), EDITOR_JAR, "local-mangosd.conf", "editor.log", false);
-        assertEquals("--quest", starter.calls.get(4).command().get(4));
+        assertEquals("--quest", starter.calls.get(4).command().get(5));
         assertTrue(svc.isAuthRunning());
 
         svc.stopServers();
@@ -463,9 +463,10 @@ class ServerProcessServiceTest {
     }
 
     private void assertCmd(StartCall call, String jar, String conf, String log, boolean pipeOutput) {
-        assertEquals("-jar", call.command().get(1));
-        assertTrue(call.command().get(2).replace('\\', '/').endsWith(jar), call.command().get(2));
-        assertTrue(call.command().get(3).replace('\\', '/').endsWith(conf), call.command().get(3));
+        assertEquals("-Djava.library.path=" + Path.of("native", "tbc-nav"), call.command().get(1));
+        assertEquals("-jar", call.command().get(2));
+        assertTrue(call.command().get(3).replace('\\', '/').endsWith(jar), call.command().get(3));
+        assertTrue(call.command().get(4).replace('\\', '/').endsWith(conf), call.command().get(4));
         assertEquals(home.toAbsolutePath().normalize(), call.workDir());
         assertTrue(call.logFile().endsWith(Path.of("logs", log)));
         assertEquals(pipeOutput, call.pipeOutput());
