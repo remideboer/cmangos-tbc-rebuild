@@ -916,14 +916,19 @@ public final class CompanionBehavior {
         SurfaceQuery surfaces = world.surfaces();
         float[] slotPos = CompanionService.separateFollowSlot(
                 owner, slot, CompanionService.followPosition(owner, slot));
-        slotPos[2] = SurfaceQuery.resolveOrHint(
-                surfaces.query(owner.mapId, slotPos[0], slotPos[1], slotPos[2], body.inhabitType), slotPos[2]);
+        SurfaceResult slotGround =
+                surfaces.query(owner.mapId, slotPos[0], slotPos[1], slotPos[2], body.inhabitType);
+        slotPos[2] = SurfaceQuery.resolveOrHint(slotGround, slotPos[2]);
         float toSlotX = slotPos[0] - body.x;
         float toSlotY = slotPos[1] - body.y;
         float toSlotZ = slotPos[2] - body.z;
         float toSlot = (float) Math.sqrt(toSlotX * toSlotX + toSlotY * toSlotY + toSlotZ * toSlotZ);
 
         if (toSlot > FOLLOW_TELEPORT_RANGE) {
+            if (blockedFollow(surfaces, body, slotPos, slotGround)) {
+                stopFollowAtGeometry(world, owner, body, c);
+                return;
+            }
             c.followSplineSpeed = UpdateBuilder.RUN;
             byte[] spline = MotionMaster.monsterMove(
                     body, slotPos[0], slotPos[1], slotPos[2], UpdateBuilder.RUN);
@@ -955,6 +960,10 @@ public final class CompanionBehavior {
                 + slotFromDestZ * slotFromDestZ;
         boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ;
         if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
+            if (blockedFollow(surfaces, body, slotPos, slotGround)) {
+                stopFollowAtGeometry(world, owner, body, c);
+                return;
+            }
             float speed = followSpeed(owner, toSlot);
             c.followSplineSpeed = speed;
             c.followBlocked = false;
@@ -1000,17 +1009,32 @@ public final class CompanionBehavior {
         }
         // Same ground rule as a creature step: stand on the vmap floor, never pass a WMO or doodad.
         SurfaceResult ground = surfaces.query(body.mapId, nx, ny, nz, body.inhabitType);
-        if (ground.blocksGroundMove()
-                || !surfaces.lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, nx, ny, nz)) {
-            if (!c.followBlocked) {
-                c.followBlocked = true;
-                broadcastMove(world, owner, body, MotionMaster.monsterMoveStop(body, FACING_SPLINE_ID));
-            }
+        if (blockedFollow(surfaces, body, nx, ny, nz, ground)) {
+            stopFollowAtGeometry(world, owner, body, c);
             return;
         }
         body.relocate(nx, ny, SurfaceQuery.resolveOrHint(ground, nz), o);
         body.mapId = owner.mapId;
         world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
+    }
+
+    private static boolean blockedFollow(SurfaceQuery surfaces, Creature body, float[] dest,
+            SurfaceResult ground) {
+        return blockedFollow(surfaces, body, dest[0], dest[1], dest[2], ground);
+    }
+
+    private static boolean blockedFollow(SurfaceQuery surfaces, Creature body, float x, float y, float z,
+            SurfaceResult ground) {
+        return ground.blocksGroundMove()
+                || !surfaces.lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, x, y, z);
+    }
+
+    private static void stopFollowAtGeometry(World world, Player owner, Creature body, Companion companion) {
+        if (companion.followBlocked) {
+            return;
+        }
+        companion.followBlocked = true;
+        broadcastMove(world, owner, body, MotionMaster.monsterMoveStop(body, FACING_SPLINE_ID));
     }
 
     /** Walk with walking owner / near slot; run when catching up or owner runs. */

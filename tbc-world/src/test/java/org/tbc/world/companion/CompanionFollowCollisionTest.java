@@ -52,6 +52,28 @@ class CompanionFollowCollisionTest {
         }
 
         assertTrue(body.x < X + 0.5f, "follow must not step through the WMO: x=" + body.x);
+        assertEquals(0, count(sink, TaxiHandler.MONSTER_MOVE_NORMAL),
+                "client must not receive a straight spline through the wall");
+        assertEquals(1, count(sink, TaxiHandler.MONSTER_MOVE_STOP), "one MonsterMoveStop at the wall");
+    }
+
+    @Test
+    void followWhenOwnerLeapsAcrossWallShouldNotTeleportThroughWall() throws IOException {
+        writeWmo(wallBetween(X + 0.5f));
+        World world = worldWithVmaps();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.relocate(X, Y, 0f, 0f);
+        Creature body = summon(world, owner);
+        CompanionBehavior.tick(world, owner, 50);
+
+        owner.relocate(X + 50f, Y, 0f, 0f);
+        sink.moves.clear();
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(body.x < X + 0.5f, "leash snap must not pass the WMO: x=" + body.x);
+        assertEquals(0, count(sink, TaxiHandler.MONSTER_MOVE_NORMAL),
+                "client must not receive a spline through the wall");
         assertEquals(1, count(sink, TaxiHandler.MONSTER_MOVE_STOP), "one MonsterMoveStop at the wall");
     }
 
