@@ -23,6 +23,46 @@ final class SpellTemplatePut {
                       int effect3, int aura3, int min3, int max3,
                       int procFlag, int triggerSpell, int misc1, int misc2, int misc3,
                       int amp1, int amp2, int amp3, int powerType) {
+        apply(spells, extraEffects, procFlags, triggerSpells, engine,
+                id, effect, aura, school, mana, minDmg, maxDmg, range,
+                castMs, gcdMs, recoveryMs, durationMs,
+                effect2, aura2, min2, max2, effect3, aura3, min3, max3,
+                procFlag, triggerSpell, misc1, misc2, misc3, amp1, amp2, amp3, powerType,
+                0f, 0f, 0f, 0f, 0f, 0f, 0, 0);
+    }
+
+    static void apply(Map<Integer, SpellInfo> spells,
+                      Map<Integer, List<SpellInfo>> extraEffects,
+                      Map<Integer, Integer> procFlags,
+                      Map<Integer, Integer> triggerSpells,
+                      SpellEngine engine, SpellTemplateRow row) {
+        apply(spells, extraEffects, procFlags, triggerSpells, engine,
+                row.id(), row.effect(), row.aura(), row.school(), row.mana(),
+                row.minDmg(), row.maxDmg(), row.range(),
+                row.castMs(), row.gcdMs(), row.recoveryMs(), row.durationMs(),
+                row.effect2(), row.aura2(), row.min2(), row.max2(),
+                row.effect3(), row.aura3(), row.min3(), row.max3(),
+                row.procFlag(), row.triggerSpell(), row.misc1(), row.misc2(), row.misc3(),
+                row.amp1(), row.amp2(), row.amp3(), row.powerType(),
+                row.coefficient1(), row.coefficient2(), row.coefficient3(),
+                row.apCoefficient1(), row.apCoefficient2(), row.apCoefficient3(),
+                row.maxLevel(), row.spellLevel());
+    }
+
+    static void apply(Map<Integer, SpellInfo> spells,
+                      Map<Integer, List<SpellInfo>> extraEffects,
+                      Map<Integer, Integer> procFlags,
+                      Map<Integer, Integer> triggerSpells,
+                      SpellEngine engine,
+                      int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float range,
+                      int castMs, int gcdMs, int recoveryMs, int durationMs,
+                      int effect2, int aura2, int min2, int max2,
+                      int effect3, int aura3, int min3, int max3,
+                      int procFlag, int triggerSpell, int misc1, int misc2, int misc3,
+                      int amp1, int amp2, int amp3, int powerType,
+                      float coefficient1, float coefficient2, float coefficient3,
+                      float apCoefficient1, float apCoefficient2, float apCoefficient3,
+                      int maxLevel, int spellLevel) {
         int dur = durationMs;
         if (dur <= 0) {
             SpellInfo prev = spells.get(id);
@@ -69,15 +109,18 @@ final class SpellTemplatePut {
         }
         spells.put(id, new SpellInfo(id, effect, aura, school, mana, amountMin, amountMax, range, misc)
                 .withCastTime(castMs).withGcd(gcdMs).withRecovery(recoveryMs).withDuration(dur)
-                .withAmplitude(amp).withPowerType(engine.powerTypeForTemplate(id, powerType)));
+                .withAmplitude(amp).withPowerType(engine.powerTypeForTemplate(id, powerType))
+                .withBonusScaling(coefficient1, apCoefficient1, maxLevel, spellLevel));
         List<SpellInfo> extra = new ArrayList<>();
         if (effect2 != 0) {
             extra.add(new SpellInfo(id, effect2, aura2, school, 0, min2, max2, range, misc2)
-                    .withAmplitude(amp2));
+                    .withAmplitude(amp2)
+                    .withBonusScaling(coefficient2, apCoefficient2, maxLevel, spellLevel));
         }
         if (effect3 != 0) {
             extra.add(new SpellInfo(id, effect3, aura3, school, 0, min3, max3, range, misc3)
-                    .withAmplitude(amp3));
+                    .withAmplitude(amp3)
+                    .withBonusScaling(coefficient3, apCoefficient3, maxLevel, spellLevel));
         }
         if (extra.isEmpty()) {
             extraEffects.remove(id);

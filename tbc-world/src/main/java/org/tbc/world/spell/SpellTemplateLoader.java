@@ -37,12 +37,15 @@ public final class SpellTemplateLoader {
                              + "EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, "
                              + "EffectAmplitude1, EffectAmplitude2, EffectAmplitude3, "
                              + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, "
-                             + "ProcFlags, EffectTriggerSpell1, SchoolMask, AttributesEx2 FROM spell_template")) {
+                             + "ProcFlags, EffectTriggerSpell1, SchoolMask, AttributesEx2, MaxLevel, SpellLevel, "
+                             + "EffectBonusCoefficient1, EffectBonusCoefficient2, EffectBonusCoefficient3, "
+                             + "EffectBonusCoefficientFromAP1, EffectBonusCoefficientFromAP2, "
+                             + "EffectBonusCoefficientFromAP3 FROM spell_template")) {
             int n = 0;
             while (rs.next()) {
                 int id = sqlInt(rs, "Id");
                 SpellLosRules.put(id, sqlInt(rs, "AttributesEx2"));
-                spells.putTemplate(id,
+                spells.putTemplate(new SpellTemplateRow(id,
                         sqlInt(rs, "Effect1"), sqlInt(rs, "EffectApplyAuraName1"), sqlInt(rs, "SchoolMask"),
                         sqlInt(rs, "ManaCost"),
                         points(sqlInt(rs, "EffectBasePoints1"), sqlInt(rs, "EffectDieSides1"), true),
@@ -61,7 +64,14 @@ public final class SpellTemplateLoader {
                         sqlInt(rs, "ProcFlags"), sqlInt(rs, "EffectTriggerSpell1"),
                         sqlInt(rs, "EffectMiscValue1"), sqlInt(rs, "EffectMiscValue2"), sqlInt(rs, "EffectMiscValue3"),
                         sqlInt(rs, "EffectAmplitude1"), sqlInt(rs, "EffectAmplitude2"), sqlInt(rs, "EffectAmplitude3"),
-                        sqlInt(rs, "powerType"));
+                        sqlInt(rs, "powerType"),
+                        rs.getFloat("EffectBonusCoefficient1"),
+                        rs.getFloat("EffectBonusCoefficient2"),
+                        rs.getFloat("EffectBonusCoefficient3"),
+                        rs.getFloat("EffectBonusCoefficientFromAP1"),
+                        rs.getFloat("EffectBonusCoefficientFromAP2"),
+                        rs.getFloat("EffectBonusCoefficientFromAP3"),
+                        sqlInt(rs, "MaxLevel"), sqlInt(rs, "SpellLevel")));
                 n++;
             }
             log.info("loaded {} spell_template rows", n);
