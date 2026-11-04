@@ -19,6 +19,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellLosRules;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -422,7 +423,8 @@ public final class CompanionBehavior {
      */
     static boolean tryAutoCast(World world, Player owner, Creature body, Creature prey, AutoCastChoice choice) {
         Companion companion = owner.companion;
-        if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()) {
+        if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()
+                || castBlockedByWall(world, body, prey, choice.spellId())) {
             return false;
         }
         if (isFriendlyCompanionTarget(owner, body, prey)) {
@@ -722,11 +724,20 @@ public final class CompanionBehavior {
         }
         var a = action.get();
         Unit ally = resolveCastUnit(world, owner, body, a.targetGuid());
-        if (ally == null || !ally.alive()) {
+        if (ally == null || !ally.alive() || castBlockedByWall(world, body, ally, a.spellId())) {
             return false;
         }
         startAllyCast(world, owner, body, ally, new AutoCastChoice(a.spellId(), a.spell(), false));
         return true;
+    }
+
+    /**
+     * CMaNGOS Spell::CheckCast SPELL_FAILED_LINE_OF_SIGHT for a pet cast: the companion must see
+     * its target through the vmaps unless the spell has AttributesEx2 IGNORE_LOS. Self is always seen.
+     */
+    private static boolean castBlockedByWall(World world, Creature body, Unit target, int spellId) {
+        return target != body && !SpellLosRules.ignoresLos(spellId)
+                && !world.surfaces().lineOfSight().clear(body, target);
     }
 
     /** Nearby hostiles pressuring companion/owner (for heal triage). */
