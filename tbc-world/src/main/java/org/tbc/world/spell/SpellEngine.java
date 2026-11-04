@@ -1011,6 +1011,7 @@ public final class SpellEngine {
         }
         Unit victim = SpellMagnets.selectVictim(sp, target);
         int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
+        dmg += sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) : 0;
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }

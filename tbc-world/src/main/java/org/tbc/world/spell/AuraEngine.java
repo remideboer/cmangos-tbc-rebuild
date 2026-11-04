@@ -2680,6 +2680,7 @@ public final class AuraEngine {
         if (sp.equippedItemClass() != -1) {
             return;
         }
+        target.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
         int base = positive
                 ? UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS
                 : UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG;

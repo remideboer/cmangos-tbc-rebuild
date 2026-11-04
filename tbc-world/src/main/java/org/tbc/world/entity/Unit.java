@@ -235,6 +235,8 @@ public class Unit extends Entity {
     private final java.util.ArrayList<int[]> damageDoneVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_CRIT_PERCENT_VERSUS — [creatureTypeMask, amount]. */
     private final java.util.ArrayList<int[]> critPercentVersusMods = new java.util.ArrayList<>();
+    /** Item-neutral SPELL_AURA_MOD_DAMAGE_DONE — [schoolMask, amount]. */
+    private final java.util.ArrayList<int[]> flatSpellDamageDoneMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT — [schoolMask, stat, amount]. */
     private final java.util.ArrayList<int[]> spellDamageOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER — [schoolMask, amount]. */
@@ -1744,6 +1746,24 @@ public class Unit extends Entity {
         return sum;
     }
 
+    /** CMaNGOS item-neutral SPELL_AURA_MOD_DAMAGE_DONE apply/unapply. */
+    public void applyFlatSpellDamageDoneMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            flatSpellDamageDoneMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < flatSpellDamageDoneMods.size(); i++) {
+            int[] mod = flatSpellDamageDoneMods.get(i);
+            if (mod[0] == schoolMask && mod[1] == amount) {
+                flatSpellDamageDoneMods.remove(i);
+                return;
+            }
+        }
+    }
+
     /** CMaNGOS SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT apply/unapply. */
     public void applySpellDamageOfStatPercentMod(int schoolMask, int stat, int amount, boolean apply) {
         if (schoolMask == 0 || amount == 0 || stat < 0 || stat > 4) {
@@ -1771,6 +1791,11 @@ public class Unit extends Entity {
             return 0;
         }
         int sum = 0;
+        for (int[] mod : flatSpellDamageDoneMods) {
+            if ((mod[0] & schoolMask) != 0) {
+                sum += mod[1];
+            }
+        }
         for (int[] m : spellDamageOfStatPercentMods) {
             if ((m[0] & schoolMask) != 0) {
                 sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[1]) * m[2] / 100.0f);
