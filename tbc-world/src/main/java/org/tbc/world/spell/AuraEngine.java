@@ -2055,14 +2055,15 @@ public final class AuraEngine {
 
     /**
      * Aura 135 — CMaNGOS HandleModHealingDone → UpdateSpellHealingBonus:
-     * PLAYER_FIELD_MOD_HEALING_DONE_POS += amount when misc school mask non-zero (client-only).
+     * SpellBaseHealingBonusDone plus PLAYER_FIELD_MOD_HEALING_DONE_POS for players.
      */
     private static void modHealingDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0 || sp.misc() == 0) {
+            return;
+        }
+        target.applyFlatHealingDoneMod(sp.misc(), amount, apply);
+        if (!(target instanceof Player)) {
             return;
         }
         int delta = apply ? amount : -amount;

@@ -163,6 +163,8 @@ public class Unit extends Entity {
     private int scale2Mod;
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_HEALING_DONE — SpellBaseHealingBonusDone by school mask. */
+    private final java.util.ArrayList<int[]> flatHealingDoneMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_DONE_PERCENT — product in SpellHealingBonusDone. */
     private final java.util.ArrayList<Integer> healingDonePctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MECHANIC_RESISTANCE — GetTotalAuraModifierByMiscValue. */
@@ -1865,12 +1867,35 @@ public class Unit extends Entity {
         return spellBaseHealingBonusDone(~0);
     }
 
+    /** CMaNGOS SPELL_AURA_MOD_HEALING_DONE apply/unapply. */
+    public void applyFlatHealingDoneMod(int schoolMask, int amount, boolean apply) {
+        if (schoolMask == 0 || amount == 0) {
+            return;
+        }
+        if (apply) {
+            flatHealingDoneMods.add(new int[]{schoolMask, amount});
+            return;
+        }
+        for (int i = 0; i < flatHealingDoneMods.size(); i++) {
+            int[] mod = flatHealingDoneMods.get(i);
+            if (mod[0] == schoolMask && mod[1] == amount) {
+                flatHealingDoneMods.remove(i);
+                return;
+            }
+        }
+    }
+
     /**
-     * CMaNGOS Unit::SpellBaseHealingBonusDone — aura 175 + 238:
+     * CMaNGOS Unit::SpellBaseHealingBonusDone — auras 135 + 175 + 238:
      * GetStat * amount / 100 and GetTotalAttackPowerValue(BASE) * amount / 100 by school.
      */
     public int spellBaseHealingBonusDone(int schoolMask) {
         int sum = 0;
+        for (int[] mod : flatHealingDoneMods) {
+            if ((mod[0] & schoolMask) != 0) {
+                sum += mod[1];
+            }
+        }
         for (int[] m : spellHealingOfStatPercentMods) {
             sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 100.0f);
         }

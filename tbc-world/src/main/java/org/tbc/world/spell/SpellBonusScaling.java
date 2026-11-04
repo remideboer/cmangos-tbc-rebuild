@@ -7,12 +7,27 @@ final class SpellBonusScaling {
     private SpellBonusScaling() {}
 
     static int damageBonus(Unit caster, SpellEngine.SpellInfo spell) {
+        int benefit = caster == null ? 0 : caster.spellBaseDamageBonusDone(spell.school());
+        return coefficientBonus(caster, spell, benefit, true);
+    }
+
+    static int healingAmount(Unit caster, Unit target, SpellEngine.SpellInfo spell) {
+        int base = Math.max(1, (spell.minDmg() + spell.maxDmg()) / 2);
+        int doneBenefit = caster == null ? 0 : caster.spellBaseHealingBonusDone(spell.school());
+        int heal = base + coefficientBonus(caster, spell, doneBenefit, true);
+        if (caster != null) {
+            heal = (int) (heal * caster.healingDonePctMultiplier());
+        }
+        heal += coefficientBonus(caster, spell, target.healingTakenBonus(spell.school()), false);
+        return Math.max(0, (int) (heal * target.healingTakenPctMultiplier()));
+    }
+
+    private static int coefficientBonus(Unit caster, SpellEngine.SpellInfo spell, int benefit, boolean includeAp) {
         if (caster == null) {
             return 0;
         }
-        int benefit = caster.spellBaseDamageBonusDone(spell.school());
         int bonus = (int) (benefit * spell.bonusCoefficient() * levelPenalty(caster, spell));
-        if (spell.attackPowerCoefficient() > 0f) {
+        if (includeAp && spell.attackPowerCoefficient() > 0f) {
             bonus += (int) (caster.totalAttackPowerValue() * spell.attackPowerCoefficient());
         }
         return bonus;

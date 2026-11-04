@@ -1018,7 +1018,7 @@ public final class SpellEngine {
         return SchoolAbsorbs.deal(victim, sp.school, dmg, a -> lastAbsorb = a);
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
-        int heal = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
+        int heal = SpellBonusScaling.healingAmount(caster, target, sp);
         if (caster instanceof Player player
                 && missRoll.getAsDouble() < player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1) / 100.0) {
             heal += heal / 2;
