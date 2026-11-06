@@ -30,7 +30,7 @@ public final class Creature extends Unit {
     /** creature_template.InhabitType (SharedDefines INHABIT_*). Default ground|water. */
     public int inhabitType = org.tbc.world.map.CreatureGrounding.DEFAULT_INHABIT;
     public int npcFlags;
-    /** creature_template.Rank (CreatureEliteType); elites double kill XP. */
+    /** creature_template.Rank (CreatureEliteType). Kill XP ignores rank. */
     public int rank;
     public String aiName = "";
     public UnitAI ai;

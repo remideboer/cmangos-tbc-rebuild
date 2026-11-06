@@ -98,7 +98,7 @@ public final class KillRewardService {
             tapper = killer;
         }
         if (tapper.group != null) {
-            rewardGroupAtKill(world, tapper.group, victim, tapper);
+            rewardGroupAtKill(tapper.group, victim, tapper);
             return;
         }
         if (org.tbc.world.companion.CompanionService.companionCount(tapper) > 0) {
@@ -109,45 +109,19 @@ public final class KillRewardService {
     }
 
     private static void rewardCompanionPair(World world, Player owner, Creature victim) {
-        var snaps = new java.util.ArrayList<Player>();
-        for (var c : owner.companions) {
-            if (c != null && c.snapshot() != null) {
-                snaps.add(c.snapshot());
-            }
-        }
-        if (snaps.isEmpty()) {
-            return;
-        }
-        int sumLevel = owner.level;
-        Player notGrayMax = owner;
-        boolean anyNotGray = !XpFormulas.isTrivialLevelDifference(owner.level, victim.level);
-        for (Player snap : snaps) {
-            sumLevel += snap.level;
-            if (!XpFormulas.isTrivialLevelDifference(snap.level, victim.level)) {
-                anyNotGray = true;
-                if (snap.level > notGrayMax.level) {
-                    notGrayMax = snap;
-                }
-            }
-        }
-        if (!anyNotGray) {
-            return;
-        }
-        float groupRate = XpFormulas.xpInGroupRate(1 + snaps.size());
-        int xp = XpFormulas.gain(notGrayMax, victim);
-        applyKillXp(owner, Math.round(xp * groupRate * owner.level / (float) sumLevel), victim, groupRate);
+        applyKillXp(owner, XpFormulas.gain(owner, victim), victim, 1.0f);
         for (var c : owner.companions) {
             if (c == null || c.snapshot() == null) {
                 continue;
             }
-            int share = Math.round(xp * groupRate * c.snapshot().level / (float) sumLevel);
-            if (share > 0) {
-                world.companions.awardXp(world, owner, c, share);
+            int xp = XpFormulas.gain(c.snapshot(), victim);
+            if (xp > 0) {
+                world.companions.awardXp(world, owner, c, xp);
             }
         }
     }
 
-    private static void rewardGroupAtKill(World world, Group group, Creature victim, Player tapper) {
+    private static void rewardGroupAtKill(Group group, Creature victim, Player tapper) {
         java.util.LinkedHashSet<Player> near = new java.util.LinkedHashSet<>();
         for (Player m : group.members) {
             if (m != null && m.alive() && m.isAtGroupRewardDistance(victim)) {
@@ -157,31 +131,8 @@ public final class KillRewardService {
         if (tapper.alive() && tapper.isAtGroupRewardDistance(victim)) {
             near.add(tapper);
         }
-        if (near.isEmpty()) {
-            return;
-        }
-        int sumLevel = 0;
-        Player max = null;
-        Player notGrayMax = null;
         for (Player m : near) {
-            sumLevel += m.level;
-            if (max == null || m.level > max.level) {
-                max = m;
-            }
-            if (!XpFormulas.isTrivialLevelDifference(m.level, victim.level)
-                    && (notGrayMax == null || m.level > notGrayMax.level)) {
-                notGrayMax = m;
-            }
-        }
-        float groupRate = XpFormulas.xpInGroupRate(near.size());
-        int xp = notGrayMax == null ? 0 : XpFormulas.gain(notGrayMax, victim);
-        for (Player m : near) {
-            if (!m.alive() || notGrayMax == null || m.level > notGrayMax.level) {
-                continue;
-            }
-            float rate = groupRate * (float) m.level / (float) sumLevel;
-            float itr = max == notGrayMax ? xp * rate : xp * rate * 0.5f + 1.0f;
-            applyKillXp(m, Math.round(itr), victim, groupRate);
+            applyKillXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
         }
     }
 

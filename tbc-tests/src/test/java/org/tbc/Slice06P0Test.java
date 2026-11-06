@@ -620,8 +620,8 @@ class Slice06P0Test {
     }
 
     /**
-     * TP-SL06-011 — RewardSinglePlayerAtKill → GiveXP(MaNGOS::XP::Gain) → SendLogXPGain.
-     * Level 1 vs level-1 Kobold Vermin on map 0: BaseGain = 1*5 + 45 = 50.
+     * TP-SL06-011 — RewardSinglePlayerAtKill → GiveXP → SendLogXPGain.
+     * Level 1 vs level-1 Kobold Vermin is a yellow nameplate: 3 XP.
      */
     @Test
     void tpSl06KillGrantsXp() {
@@ -635,17 +635,17 @@ class Slice06P0Test {
         byte[] log = client.payload(Opcodes.SMSG_LOG_XPGAIN);
         assertEquals(22, log.length);
         assertEquals(c.guid, WowClientDouble.u64le(log, 0));
-        assertEquals(50, WowClientDouble.u32le(log, 8));
+        assertEquals(3, WowClientDouble.u32le(log, 8));
         assertEquals(0, log[12]);
-        assertEquals(50, WowClientDouble.u32le(log, 13));
+        assertEquals(3, WowClientDouble.u32le(log, 13));
         assertEquals(1.0f, WowClientDouble.floatle(log, 17));
         assertEquals(0, log[21]);
-        assertEquals(50, client.valuesField(p.guid, UpdateFields.PLAYER_XP));
+        assertEquals(3, client.valuesField(p.guid, UpdateFields.PLAYER_XP));
     }
 
     /**
      * TP-SL06-030 — Group::RewardGroupAtKill: two level-1 members in MaxGroupXPDistance 74 yd
-     * each get Gain×(level/sum)×xp_in_group_rate(2)=25 and SMSG_LOG_XPGAIN group rate 1.0.
+     * each get the full yellow amount (3). Party size does not split it. Group rate stays 1.0.
      */
     @Test
     void tpSl06GroupedKillSharesXp() {
@@ -672,13 +672,13 @@ class Slice06P0Test {
         byte[] logB = bravo.payload(Opcodes.SMSG_LOG_XPGAIN);
         assertEquals(c.guid, WowClientDouble.u64le(logA, 0));
         assertEquals(c.guid, WowClientDouble.u64le(logB, 0));
-        assertEquals(25, WowClientDouble.u32le(logA, 8));
-        assertEquals(25, WowClientDouble.u32le(logB, 8));
+        assertEquals(3, WowClientDouble.u32le(logA, 8));
+        assertEquals(3, WowClientDouble.u32le(logB, 8));
         assertEquals(0, logA[12]);
-        assertEquals(25, WowClientDouble.u32le(logA, 13));
+        assertEquals(3, WowClientDouble.u32le(logA, 13));
         assertEquals(1.0f, WowClientDouble.floatle(logA, 17));
-        assertEquals(25, alpha.valuesField(a.guid, UpdateFields.PLAYER_XP));
-        assertEquals(25, bravo.valuesField(b.guid, UpdateFields.PLAYER_XP));
+        assertEquals(3, alpha.valuesField(a.guid, UpdateFields.PLAYER_XP));
+        assertEquals(3, bravo.valuesField(b.guid, UpdateFields.PLAYER_XP));
     }
 
     /**
@@ -691,7 +691,7 @@ class Slice06P0Test {
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Dinger", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 350;
+        created.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         Player p = client.session().player();
@@ -957,11 +957,11 @@ class Slice06P0Test {
         Creature c = killKobold(world, client, p);
         byte[] log = client.payload(Opcodes.SMSG_LOG_XPGAIN);
         assertEquals(c.guid, WowClientDouble.u64le(log, 0));
-        assertEquals(100, WowClientDouble.u32le(log, 8));
+        assertEquals(6, WowClientDouble.u32le(log, 8));
         assertEquals(0, log[12]);
-        assertEquals(50, WowClientDouble.u32le(log, 13));
-        assertEquals(50f, p.restBonus, 0.01f);
-        assertEquals(50, client.valuesField(p.guid, UpdateFields.PLAYER_REST_STATE_EXPERIENCE));
+        assertEquals(3, WowClientDouble.u32le(log, 13));
+        assertEquals(97f, p.restBonus, 0.01f);
+        assertEquals(97, client.valuesField(p.guid, UpdateFields.PLAYER_REST_STATE_EXPERIENCE));
         assertEquals(Player.REST_STATE_RESTED,
                 (client.valuesField(p.guid, UpdateFields.PLAYER_BYTES_2) >>> 24) & 0xFF);
     }

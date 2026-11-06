@@ -142,8 +142,8 @@ class Slice07P0Test {
         byte[] log = client.payload(Opcodes.SMSG_LOG_XPGAIN);
         assertEquals(22, log.length);
         assertEquals(c.guid, WowClientDouble.u64le(log, 0));
-        assertEquals(50, WowClientDouble.u32le(log, 8));
-        assertEquals(50, client.valuesField(p.guid, UpdateFields.PLAYER_XP));
+        assertEquals(3, WowClientDouble.u32le(log, 8));
+        assertEquals(3, client.valuesField(p.guid, UpdateFields.PLAYER_XP));
         client.clear();
         client.loot(world, c.guid);
         assertTrue(client.saw(Opcodes.SMSG_LOOT_RESPONSE));

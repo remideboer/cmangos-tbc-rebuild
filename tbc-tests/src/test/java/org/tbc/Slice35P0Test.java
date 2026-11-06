@@ -494,7 +494,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Dinghero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 350;
+        created.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         sendHeroPowerEnable(client, world);
@@ -542,7 +542,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Statding", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 350;
+        created.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         Player p = client.session().player();
@@ -578,7 +578,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Spendhero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 350;
+        created.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         sendHeroPowerEnable(client, world);
@@ -629,7 +629,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Applyhero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 350;
+        created.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         client.clear();
@@ -670,7 +670,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Resethero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 350;
+        created.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         sendHeroPowerEnable(client, world);
