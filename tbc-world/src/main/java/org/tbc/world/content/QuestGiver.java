@@ -202,12 +202,9 @@ final class QuestGiver {
         return DIALOG_STATUS_NONE;
     }
 
-    /** Player::CanTakeQuest for level, race, previous quest, and already rewarded. */
+    /** Player::CanTakeQuest for race, previous quest, and already rewarded. Level does not gate. */
     boolean canTake(Player p, QuestTemplate q) {
         if (p.rewardedQuests.contains(q.id())) {
-            return false;
-        }
-        if (p.level < q.minLevel()) {
             return false;
         }
         if (!raceMatches(p, q.requiredRaces())) {
@@ -310,11 +307,16 @@ final class QuestGiver {
     }
 
     public void acceptQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
-        acceptQuest(p, map, in, () -> 0L, send);
+        acceptQuest(p, map, in, () -> 0L, send, player -> { });
     }
 
     public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
                             BiConsumer<Integer, byte[]> send) {
+        acceptQuest(p, map, in, nextItemGuid, send, player -> { });
+    }
+
+    public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                            BiConsumer<Integer, byte[]> send, Consumer<Player> persist) {
         if (in.remaining() < 12) {
             return;
         }
@@ -371,6 +373,7 @@ final class QuestGiver {
         } else {
             sendQuestGiverStatus(p, go.guid, goDialogStatus(p, giverEntry), send);
         }
+        copyOwnerQuests(p, nextItemGuid, send, persist);
     }
 
     /** QuestDef.h QUEST_PARTY_MSG_ACCEPT. Owner cannot share: {@link #SHARE_SKIP}. */
@@ -438,6 +441,133 @@ final class QuestGiver {
         return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
+    /** Each summoned companion takes the owner's open quests when {@link #canTake} allows it. */
+    void copyOwnerQuests(Player owner, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send,
+                         Consumer<Player> persist) {
+        for (int id : owner.questLogId) {
+            if (id <= 0) {
+                continue;
+            }
+            QuestTemplate q = mgr.quest(id);
+            if (q == null) {
+                continue;
+            }
+            copyAcceptedQuest(owner, q, nextItemGuid, send, persist, true);
+        }
+    }
+
+    private void copyAcceptedQuest(Player owner, QuestTemplate taken, LongSupplier nextItemGuid,
+                                   BiConsumer<Integer, byte[]> send, Consumer<Player> persist, boolean announce) {
+        BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            Player snap = c.snapshot();
+            int ownerSlot = slotOf(owner, taken.id());
+            int existing = slotOf(snap, taken.id());
+            if (existing >= 0) {
+                if (ownerSlot >= 0) {
+                    copyQuestProgress(owner, ownerSlot, snap, existing);
+                    persist.accept(snap);
+                }
+                continue;
+            }
+            if (!canTake(snap, taken) || freeSlot(snap) < 0) {
+                continue;
+            }
+            if (sourceItemsToGive(snap, taken) > 0 && nextBackpackSlot(snap) < 0) {
+                continue;
+            }
+            addAcceptedQuest(snap, taken, nextItemGuid, quiet);
+            int slot = slotOf(snap, taken.id());
+            if (ownerSlot >= 0) {
+                copyQuestProgress(owner, ownerSlot, snap, slot);
+            }
+            if (objectivesMet(snap, slot, taken)) {
+                markQuestObjectivesComplete(snap, null, slot, taken.id(), quiet);
+            }
+            if (announce) {
+                send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                        0, 0, 0, 0, snap.name + " accepts " + taken.title() + ".", 0));
+            }
+            persist.accept(snap);
+        }
+    }
+
+    private void abandonCompanions(Player owner, int questId, QuestTemplate abandoned,
+                                   BiConsumer<Integer, byte[]> send, Consumer<Player> persist) {
+        BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            Player snap = c.snapshot();
+            int slot = slotOf(snap, questId);
+            if (slot < 0) {
+                continue;
+            }
+            clearQuestSlot(snap, slot);
+            writeLogField(snap, slot);
+            if (abandoned != null && abandoned.sourceItemCount() > 0) {
+                destroyItemCount(snap, abandoned.srcItemId(), abandoned.sourceItemCount(), quiet);
+            }
+            if (abandoned != null) {
+                send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                        0, 0, 0, 0, snap.name + " abandons " + abandoned.title() + ".", 0));
+            }
+            persist.accept(snap);
+        }
+    }
+
+    /**
+     * Choice reward the companion can use. Highest item level, then quality, then sell price.
+     * {@code -1} means none fit, so the quest money is the reward.
+     */
+    private int rewardChoice(Player p, QuestTemplate q) {
+        int best = -1;
+        long bestScore = Long.MIN_VALUE;
+        for (int i = 0; i < 2; i++) {
+            int itemId = q.rewChoiceItemId(i);
+            if (itemId <= 0) {
+                continue;
+            }
+            ItemTemplate t = mgr.item(itemId);
+            if (!rewardFits(p, t)) {
+                continue;
+            }
+            long score = rewardScore(t);
+            if (score > bestScore) {
+                bestScore = score;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static boolean rewardFits(Player p, ItemTemplate t) {
+        if (t == null || !maskAllows(t.allowableClass, p.clazz) || !maskAllows(t.allowableRace, p.race)) {
+            return false;
+        }
+        if (t.itemClass == Player.ITEM_CLASS_WEAPON && p.weaponProficiency() != 0
+                && (p.weaponProficiency() & (1 << t.subClass)) == 0) {
+            return false;
+        }
+        if (t.itemClass == Player.ITEM_CLASS_ARMOR && t.subClass != 0 && p.armorProficiency() != 0
+                && (p.armorProficiency() & (1 << t.subClass)) == 0) {
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean maskAllows(int mask, int index) {
+        return mask == -1 || (mask & (1 << (index - 1))) != 0;
+    }
+
+    private static long rewardScore(ItemTemplate t) {
+        return t.itemLevel * 1_000_000L + t.quality * 10_000L + t.sellPrice;
+    }
+
     /** Player::AddQuest log write plus source items. Caller already checked the slot and bags. */
     private void addAcceptedQuest(Player p, QuestTemplate taken, LongSupplier nextItemGuid,
                                   BiConsumer<Integer, byte[]> send) {
@@ -481,6 +611,10 @@ final class QuestGiver {
 
     /** HandleQuestLogRemoveQuest → SetQuestSlot(slot, 0). */
     public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send) {
+        removeQuest(p, in, send, player -> { });
+    }
+
+    public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send, Consumer<Player> persist) {
         if (in.remaining() < 1) {
             return;
         }
@@ -488,7 +622,8 @@ final class QuestGiver {
         if (slot >= MAX_QUEST_LOG_SIZE) {
             return;
         }
-        QuestTemplate abandoned = mgr.quest(p.questLogId[slot]);
+        int questId = p.questLogId[slot];
+        QuestTemplate abandoned = mgr.quest(questId);
         clearQuestSlot(p, slot);
         writeLogField(p, slot);
         int base = UpdateFields.PLAYER_QUEST_LOG_1_1 + slot * 4;
@@ -496,6 +631,9 @@ final class QuestGiver {
         send.accept(upd.opcode(), upd.payload());
         if (abandoned != null && abandoned.sourceItemCount() > 0) {
             destroyItemCount(p, abandoned.srcItemId(), abandoned.sourceItemCount(), send);
+        }
+        if (questId > 0) {
+            abandonCompanions(p, questId, abandoned, send, persist);
         }
     }
 
@@ -535,14 +673,15 @@ final class QuestGiver {
         int[] granted = rewardTurnIn(p, slot, q, reward, nextItemGuid, send);
         send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE, encodeQuestComplete(q, granted[0], granted[1], 0));
         questGiverStatusMultiple(p, map, send);
-        rewardSharedCompanions(p, q, reward, nextItemGuid, send, persist);
+        copyAcceptedQuest(p, q, nextItemGuid, send, persist, false);
+        rewardSharedCompanions(p, q, nextItemGuid, send, persist);
     }
 
     /**
      * Owner turn-in also finishes the quest on each companion who accepted it.
      * Companion objectives are not required.
      */
-    private void rewardSharedCompanions(Player owner, QuestTemplate q, int reward, LongSupplier nextItemGuid,
+    private void rewardSharedCompanions(Player owner, QuestTemplate q, LongSupplier nextItemGuid,
                                         BiConsumer<Integer, byte[]> ownerSend, Consumer<Player> persist) {
         BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
         for (Companion c : owner.companions) {
@@ -554,7 +693,7 @@ final class QuestGiver {
             if (slot < 0) {
                 continue;
             }
-            rewardTurnIn(snap, slot, q, reward, nextItemGuid, quiet);
+            rewardTurnIn(snap, slot, q, rewardChoice(snap, q), nextItemGuid, quiet);
             ownerSend.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
                     0, 0, 0, 0, snap.name + " completes " + q.title() + ".", 0));
             persist.accept(snap);
@@ -575,8 +714,9 @@ final class QuestGiver {
         send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
         int xp;
         int money = q.rewMoney();
+        int shown = shownQuestLevel(q);
         if (p.level < Player.MAX_LEVEL) {
-            xp = QuestXp.xpValue(p.level, q.questLevel(), q.rewMoneyMaxLevel());
+            xp = QuestXp.xpValue(p.level, shown, q.rewMoneyMaxLevel());
             int[] changed = p.giveXp(xp, null);
             if (changed.length > 0) {
                 var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, changed));
@@ -584,7 +724,7 @@ final class QuestGiver {
             }
         } else {
             xp = 0;
-            money += q.rewMoneyMaxLevel();
+            money += QuestXp.moneyAtCap(p.level, shown, q.rewMoneyMaxLevel());
         }
         p.setMoney(p.money + money);
         storeRewardItem(p, q.rewItemId1(), q.rewItemCount1(), nextItemGuid, send);
@@ -1158,6 +1298,12 @@ final class QuestGiver {
     }
 
     static void writeLogField(Player p, int slot) {
+        writeQuestLogFields(p, slot);
+        mirrorQuestProgress(p, slot);
+    }
+
+    /** Packed PLAYER_QUEST_LOG fields. Does not touch companions. */
+    private static void writeQuestLogFields(Player p, int slot) {
         int base = UpdateFields.PLAYER_QUEST_LOG_1_1 + slot * 4;
         p.setInt(base, p.questLogId[slot]);
         p.setInt(base + 1, p.questLogState[slot]);
@@ -1169,13 +1315,47 @@ final class QuestGiver {
         p.setInt(base + 3, 0);
     }
 
+    /** The companion character's log slot keeps the owner's counts, items, and state. */
+    private static void mirrorQuestProgress(Player owner, int slot) {
+        int questId = owner.questLogId[slot];
+        if (questId <= 0) {
+            return;
+        }
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            Player snap = c.snapshot();
+            int dest = -1;
+            for (int i = 0; i < snap.questLogId.length; i++) {
+                if (snap.questLogId[i] == questId) {
+                    dest = i;
+                    break;
+                }
+            }
+            if (dest < 0) {
+                continue;
+            }
+            copyQuestProgress(owner, slot, snap, dest);
+            owner.saveCompanionProgress(snap);
+        }
+    }
+
+    private static void copyQuestProgress(Player from, int fromSlot, Player to, int toSlot) {
+        to.questLogState[toSlot] = from.questLogState[fromSlot];
+        to.questExpiry[toSlot] = from.questExpiry[fromSlot];
+        System.arraycopy(from.questLogCounts[fromSlot], 0, to.questLogCounts[toSlot], 0, 4);
+        System.arraycopy(from.questLogItemCount[fromSlot], 0, to.questLogItemCount[toSlot], 0, 4);
+        writeQuestLogFields(to, toSlot);
+    }
+
     byte[] encodeOfferReward(long guid, QuestTemplate q) {
         int choices = q.rewChoiceItemsCount();
         int items = q.rewItemsCount();
         WowBuffer b = new WowBuffer(64 + q.title().length() + choices * 12 + items * 12);
         b.putU64(guid);
         b.putU32(q.id());
-        b.putCString(q.title());
+        b.putCString(q.displayTitle());
         b.putCString("");
         b.putU32(1);
         b.putU32(0);
@@ -1219,7 +1399,7 @@ final class QuestGiver {
                 + q.title().length() + q.details().length() + q.objectives().length());
         b.putU64(guid);
         b.putU32(q.id());
-        b.putCString(q.title());
+        b.putCString(q.displayTitle());
         b.putCString(q.details());
         b.putCString(q.objectives());
         b.putU32(1);

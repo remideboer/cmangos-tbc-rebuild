@@ -730,7 +730,7 @@ public final class SocialHandler {
             tradeStatus(s, TRADE_NO_TARGET, 0, 0);
             return false;
         }
-        if (p.team != t.team) {
+        if (!companionTrade && p.team != t.team) {
             tradeStatus(s, TRADE_WRONG_FACTION, 0, 0);
             return false;
         }

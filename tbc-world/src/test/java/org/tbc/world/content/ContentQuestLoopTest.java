@@ -64,7 +64,7 @@ class ContentQuestLoopTest {
         content.questGiverStatusQuery(p, map, u64(mcbride.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_REWARD, statusByte());
         content.questGiverStatusQuery(p, map, u64(willem.guid), this::capture);
-        assertEquals(Content.DIALOG_STATUS_NONE, statusByte());
+        assertEquals(Content.DIALOG_STATUS_AVAILABLE, statusByte());
     }
 
     /** CMaNGOS getDialogStatus: QUEST_STATUS_COMPLETE on the finisher is yellow ? (REWARD 8). */
@@ -104,13 +104,13 @@ class ContentQuestLoopTest {
     }
 
     @Test
-    void dialogStatusWhenLevelRacePrevOrRewardedShouldStayNone() {
+    void dialogStatusWhenRacePrevOrRewardedShouldStayNone() {
         Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY);
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0));
         mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
         content.questGiverStatusQuery(p, map, u64(farley.guid), this::capture);
-        assertEquals(Content.DIALOG_STATUS_NONE, statusByte());
+        assertEquals(Content.DIALOG_STATUS_AVAILABLE, statusByte());
         p.level = 2;
         content.questGiverStatusQuery(p, map, u64(farley.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_AVAILABLE, statusByte());
@@ -153,6 +153,77 @@ class ContentQuestLoopTest {
                 Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
         content.questGiverStatusQuery(p, map, u64(farley.guid), this::capture);
         assertEquals(Content.DIALOG_STATUS_NONE, statusByte());
+    }
+
+    @Test
+    void gossipWhenPlayerBelowMinLevelShouldOfferQuestWithLevelInTitle() {
+        int questId = 88012;
+        mgr.quests.put(questId, new QuestTemplate(questId, "Kobold Camp Cleanup", 12, 0, 0, "details", "objectives",
+                0, 0, 0, 0, 12, 0, 0, 0));
+        mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(questId)));
+        mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(questId)));
+        Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
+        content.questGiverStatusQuery(p, map, u64(willem.guid), this::capture);
+        assertEquals(Content.DIALOG_STATUS_AVAILABLE, statusByte());
+
+        ops.clear();
+        last.clear();
+        content.gossipHello(p, map, u64(willem.guid), this::capture);
+        WowBuffer menu = gossipMenu();
+        assertEquals(1, menu.getU32());
+        assertEquals(questId, menu.getU32());
+        menu.getU32();
+        assertEquals(12, menu.getU32());
+        assertEquals("[12] Kobold Camp Cleanup", menu.getCString());
+
+        content.acceptQuest(p, map, quest(willem.guid, questId), () -> 0L, this::capture);
+        assertEquals(questId, p.questLogId[0]);
+
+        ops.clear();
+        last.clear();
+        content.queryQuest(p, map, quest(willem.guid, questId), this::capture);
+        WowBuffer details = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS));
+        details.getU64();
+        assertEquals(questId, details.getU32());
+        assertEquals("[12] Kobold Camp Cleanup", details.getCString());
+
+        ops.clear();
+        last.clear();
+        content.requestReward(p, map, quest(willem.guid, questId), this::capture);
+        WowBuffer offer = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_OFFER_REWARD));
+        offer.getU64();
+        assertEquals(questId, offer.getU32());
+        assertEquals("[12] Kobold Camp Cleanup", offer.getCString());
+    }
+
+    @Test
+    void gossipWhenQuestLevelMissingOrNegativeShouldPrefixMinLevelOrLeaveTitle() {
+        int fallback = 88013;
+        mgr.quests.put(fallback, new QuestTemplate(fallback, "Errand", 7, 0, 0, "", "",
+                0, 0, 0, 0, 0, 0, 0, 0));
+        mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(fallback)));
+        Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
+        content.gossipHello(p, map, u64(willem.guid), this::capture);
+        WowBuffer menu = gossipMenu();
+        assertEquals(1, menu.getU32());
+        assertEquals(fallback, menu.getU32());
+        menu.getU32();
+        assertEquals(7, menu.getU32());
+        assertEquals("[7] Errand", menu.getCString());
+
+        int daily = 88014;
+        mgr.quests.put(daily, new QuestTemplate(daily, "Daily", 1, 0, 0, "", "",
+                0, 0, 0, 0, -1, 0, 0, 0));
+        mgr.questGivers.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(daily)));
+        ops.clear();
+        last.clear();
+        content.gossipHello(p, map, u64(willem.guid), this::capture);
+        menu = gossipMenu();
+        assertEquals(1, menu.getU32());
+        assertEquals(daily, menu.getU32());
+        menu.getU32();
+        assertEquals(-1, menu.getU32());
+        assertEquals("Daily", menu.getCString());
     }
 
     @Test
@@ -217,7 +288,7 @@ class ContentQuestLoopTest {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
         content.gossipHello(p, map, u64(willem.guid), this::capture);
         assertTrue(gossipQuestIds().contains(Content.QUEST_A_THREAT_WITHIN));
-        assertFalse(gossipQuestIds().contains(Content.QUEST_BROTHERHOOD_OF_THIEVES));
+        assertTrue(gossipQuestIds().contains(Content.QUEST_BROTHERHOOD_OF_THIEVES));
 
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         ops.clear();
@@ -755,7 +826,7 @@ class ContentQuestLoopTest {
         assertFalse(content.useGameObject(p, map, plain, this::capture));
         mgr.goQuestGivers.put(Content.GO_ICE_BLOCK, new ArrayList<>(List.of(99, Content.QUEST_REST_AND_RELAXATION)));
         mgr.quests.put(Content.QUEST_REST_AND_RELAXATION, questTemplate(
-                Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 0));
+                Content.QUEST_REST_AND_RELAXATION, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0));
         assertFalse(content.useGameObject(p, map, plain, this::capture));
         content.acceptQuest(p, map, quest(plain.guid, 7), () -> 0L, this::capture);
 

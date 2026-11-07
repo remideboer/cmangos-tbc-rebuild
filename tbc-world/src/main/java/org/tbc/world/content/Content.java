@@ -271,58 +271,58 @@ public final class Content {
     public void gossipHello(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         gossip.gossipHello(p, map, in, send);
     }
-
     public void gossipSelect(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         gossip.gossipSelect(p, map, in, send);
     }
-
     public void listInventory(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         vendor.listInventory(p, map, in, send);
     }
-
     public void buy(Player p, GameMap map, WowBuffer in, boolean inSlot, LongSupplier nextItemGuid,
                     BiConsumer<Integer, byte[]> send) {
         vendor.buy(p, map, in, inSlot, nextItemGuid, send);
     }
-
     public void queryQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.queryQuest(p, map, in, send);
     }
-
     public void requestReward(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.requestReward(p, map, in, send);
     }
-
     public void questGiverStatusQuery(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.questGiverStatusQuery(p, map, in, send);
     }
-
     public void sendQuestGiverStatus(Player p, Creature c, BiConsumer<Integer, byte[]> send) {
         quests.sendQuestGiverStatus(p, c, send);
     }
-
     public void questGiverStatusMultiple(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
         quests.questGiverStatusMultiple(p, map, send);
     }
-
     boolean canTake(Player p, QuestTemplate q) {
         return quests.canTake(p, q);
     }
-
     boolean objectivesMet(Player p, int slot, QuestTemplate q) {
         return quests.objectivesMet(p, slot, q);
     }
-
     public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send) {
         quests.acceptQuest(p, map, in, nextItemGuid, send);
     }
-
+    public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send,
+                            java.util.function.Consumer<Player> persist) {
+        quests.acceptQuest(p, map, in, nextItemGuid, send, persist);
+    }
+    public void copyOwnerQuests(Player owner, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send,
+                                java.util.function.Consumer<Player> persist) {
+        quests.copyOwnerQuests(owner, nextItemGuid, send, persist);
+    }
     public int shareWithCompanion(Player owner, Player dest, Creature body, int questId, LongSupplier nextItemGuid) {
         return quests.shareWithCompanion(owner, dest, body, questId, nextItemGuid);
     }
-
     public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.removeQuest(p, in, send);
+    }
+
+    public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send,
+                            java.util.function.Consumer<Player> persist) {
+        quests.removeQuest(p, in, send, persist);
     }
 
     public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,

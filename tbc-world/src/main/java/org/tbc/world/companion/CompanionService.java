@@ -267,6 +267,9 @@ public final class CompanionService {
         Creature body = spawnWorldBody(world, owner, snap, pet, slot);
         companion.setWorldBody(body);
         pet.bindBody(body);
+        snap.rememberSelfSave(world.characters::save);
+        CompanionAuraMirror.replay(world, body, snap);
+        CompanionAuraMirror.watch(body, snap);
         setCompanionAt(owner, slot, companion);
         relinkStockPet(owner);
         revealBody(world, owner, body);
@@ -275,6 +278,12 @@ public final class CompanionService {
         }
         CompanionPartyAddon.pushState(owner.session);
         CompanionPartyAddon.pushRoster(owner.session, world);
+        owner.rememberCompanionSave(world.characters::save);
+        world.content.copyOwnerQuests(owner, world::nextItemGuid, (op, bytes) -> {
+            if (owner.session != null) {
+                owner.session.send(op, bytes);
+            }
+        }, world.characters::save);
         return OK_SUMMON;
     }
 
@@ -718,6 +727,7 @@ public final class CompanionService {
         if (body == null) {
             return;
         }
+        CompanionAuraMirror.unwatch(body);
         int instanceId = owner != null ? owner.instanceId : 0;
         GameMap map = world.map(body.mapId, instanceId);
         WowBuffer destroy = new WowBuffer(8);

@@ -53,7 +53,8 @@ public final class QuestHandler {
 
     public static void questAccept(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send);
+        world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send,
+                world.characters::save);
     }
 
     public static void questRequestReward(WorldSession s, World world, WowBuffer in) {
@@ -62,7 +63,7 @@ public final class QuestHandler {
     }
 
     public static void questLogRemove(WorldSession s, World world, WowBuffer in) {
-        world.content.removeQuest(s.player(), in, s::send);
+        world.content.removeQuest(s.player(), in, s::send, world.characters::save);
     }
 
     public static void questComplete(WorldSession s, World world, WowBuffer in) {

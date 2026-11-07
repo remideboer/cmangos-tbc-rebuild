@@ -6,33 +6,35 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class QuestXpTest {
     @Test
-    void xpValueWhenRewMoneyMaxLevelMissingShouldBeZero() {
-        assertEquals(0, QuestXp.xpValue(1, 1, 0));
-        assertEquals(0, QuestXp.xpValue(1, 0, 24));
+    void xpValueWhenColorBandShouldUseFlatAmounts() {
+        assertEquals(150, QuestXp.xpValue(10, 15, 0));
+        assertEquals(60, QuestXp.xpValue(10, 13, 0));
+        assertEquals(25, QuestXp.xpValue(10, 8, 24));
+        assertEquals(10, QuestXp.xpValue(10, 5, 0));
+        assertEquals(1, QuestXp.xpValue(10, 4, 0));
+        assertEquals(25, QuestXp.xpValue(10, -1, 0));
     }
 
     @Test
-    void xpValueWhenLevelOneNorthshireShouldUsePointSixDivisor() {
-        assertEquals(40, QuestXp.xpValue(1, 1, 24));
-        assertEquals(40, QuestXp.xpValue(6, 1, 24));
+    void moneyAtCapWhenYellowShouldKeepOriginalAndScaleOtherColors() {
+        assertEquals(0, QuestXp.moneyAtCap(70, 70, 0));
+        assertEquals(15000, QuestXp.moneyAtCap(70, 70, 15000));
+        assertEquals(90000, QuestXp.moneyAtCap(70, 75, 15000));
+        assertEquals(36000, QuestXp.moneyAtCap(70, 73, 15000));
+        assertEquals(6000, QuestXp.moneyAtCap(70, 62, 15000));
+        assertEquals(600, QuestXp.moneyAtCap(70, 61, 15000));
+        assertEquals(1, QuestXp.moneyAtCap(70, 1, 24));
     }
 
     @Test
-    void xpValueWhenPlayerOutlevelsQuestShouldGrey() {
-        assertEquals(32, QuestXp.xpValue(7, 1, 24));
-        assertEquals(24, QuestXp.xpValue(8, 1, 24));
-        assertEquals(16, QuestXp.xpValue(9, 1, 24));
-        assertEquals(8, QuestXp.xpValue(10, 1, 24));
-        assertEquals(4, QuestXp.xpValue(11, 1, 24));
-    }
-
-    @Test
-    void xpValueWhenOutlandQuestLevelShouldUseHighDivisors() {
-        assertEquals(50, QuestXp.xpValue(61, 61, 60));
-        assertEquals(25, QuestXp.xpValue(62, 62, 60));
-        assertEquals(17, QuestXp.xpValue(63, 63, 60));
-        assertEquals(13, QuestXp.xpValue(64, 64, 60));
-        assertEquals(10, QuestXp.xpValue(65, 65, 60));
-        assertEquals(10, QuestXp.xpValue(70, 70, 60));
+    void queryRewMoneyWhenBelowCapShouldSeedClientXpAndAtCapShouldSeedGold() {
+        assertEquals(15, QuestXp.queryRewMoneyMaxLevel(10, 10, 15000));
+        assertEquals(1, QuestXp.queryRewMoneyMaxLevel(10, 1, 24));
+        assertEquals(30, QuestXp.queryRewMoneyMaxLevel(61, 61, 15000));
+        assertEquals(60, QuestXp.queryRewMoneyMaxLevel(62, 62, 15000));
+        assertEquals(90, QuestXp.queryRewMoneyMaxLevel(63, 63, 15000));
+        assertEquals(120, QuestXp.queryRewMoneyMaxLevel(64, 64, 15000));
+        assertEquals(900, QuestXp.queryRewMoneyMaxLevel(65, 70, 15000));
+        assertEquals(15000, QuestXp.queryRewMoneyMaxLevel(70, 70, 15000));
     }
 }

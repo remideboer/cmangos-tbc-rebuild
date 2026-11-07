@@ -30,21 +30,32 @@ public final class XpFormulas {
         return playerLevel - 9;
     }
 
+    /** Formulas.h GetColorCode. 0 gray, 1 green, 2 yellow, 3 orange, 4 red. */
+    public static int nameplateBand(int playerLevel, int otherLevel) {
+        if (otherLevel >= playerLevel + 5) {
+            return 4;
+        }
+        if (otherLevel >= playerLevel + 3) {
+            return 3;
+        }
+        if (otherLevel >= playerLevel - 2) {
+            return 2;
+        }
+        if (otherLevel > grayLevel(playerLevel)) {
+            return 1;
+        }
+        return 0;
+    }
+
     /** Formulas.h GetColorCode, mapped to gray 0, green 1, yellow 3, orange 5, red 8. */
     static int xpForLevels(int playerLevel, int mobLevel) {
-        if (mobLevel >= playerLevel + 5) {
-            return RED;
-        }
-        if (mobLevel >= playerLevel + 3) {
-            return ORANGE;
-        }
-        if (mobLevel >= playerLevel - 2) {
-            return YELLOW;
-        }
-        if (mobLevel > grayLevel(playerLevel)) {
-            return GREEN;
-        }
-        return GRAY;
+        return switch (nameplateBand(playerLevel, mobLevel)) {
+            case 4 -> RED;
+            case 3 -> ORANGE;
+            case 2 -> YELLOW;
+            case 1 -> GREEN;
+            default -> GRAY;
+        };
     }
 
     /** Color amount for this player. Pets and totems give nothing. Party size does not change it. */

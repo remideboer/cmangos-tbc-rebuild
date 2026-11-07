@@ -169,7 +169,7 @@ final class Gossip {
             b.putU32(id);
             b.putU32(questMenuIcon(p, id, q));
             b.putU32(q == null ? 1 : QuestGiver.shownQuestLevel(q));
-            b.putCString(q == null ? "" : q.title());
+            b.putCString(q == null ? "" : q.displayTitle());
         }
         return b.array();
     }

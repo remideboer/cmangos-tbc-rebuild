@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestTemplate;
+import org.tbc.world.content.QuestXp;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.GameObjectTemplate;
@@ -167,7 +168,12 @@ public final class QueryHandler {
         out.putU32(0);
         out.putU32(0);
         out.putU32(t.rewMoney());
-        out.putU32(t.rewMoneyMaxLevel());
+        Player querier = session.player();
+        int shown = t.questLevel() != 0 ? t.questLevel() : t.minLevel();
+        int rewMax = querier == null
+                ? t.rewMoneyMaxLevel()
+                : QuestXp.queryRewMoneyMaxLevel(querier.level, shown, t.rewMoneyMaxLevel());
+        out.putU32(rewMax);
         out.putU32(0);
         out.putU32(0);
         out.putU32(0);
@@ -192,7 +198,7 @@ public final class QueryHandler {
         out.putFloat(0);
         out.putFloat(0);
         out.putU32(0);
-        out.putCString(nz(t.title()));
+        out.putCString(nz(t.displayTitle()));
         out.putCString(nz(t.objectives()));
         out.putCString(nz(t.details()));
         out.putCString("");

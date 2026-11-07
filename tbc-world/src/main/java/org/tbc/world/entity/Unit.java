@@ -3642,7 +3642,7 @@ public class Unit extends Entity {
     /** Object.h m_phaseMask — default 1; SPELL_AURA_PHASE. */
     private int phaseMask = 1;
     public String scriptName = "";
-    public final List<Aura> auras = new ArrayList<>();
+    public final List<Aura> auras = new AuraList();
     private final List<Unit> attackers = new ArrayList<>();
 
     /** CMaNGOS getAttackers — units currently attacking this one. */

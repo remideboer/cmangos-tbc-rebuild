@@ -384,7 +384,7 @@ class Slice08P0Test {
 
     /**
      * TP-SL08-023 — Player::RewardQuest / SendQuestReward.
-     * Quest 783: XP 40 (RewMoneyMaxLevel 24 / 0.6). Quest 2158: RewItemId1 159 × 5 + PUSH.
+     * Quest 783: yellow nameplate XP 25. Quest 2158: RewItemId1 159 × 5 + PUSH.
      */
     @Test
     void tpSl08QuestRewardXpAndItems() {
@@ -412,12 +412,12 @@ class Slice08P0Test {
         WowBuffer complete = new WowBuffer(client.payload(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE));
         assertEquals(Content.QUEST_A_THREAT_WITHIN, complete.getU32());
         assertEquals(0x03, complete.getU32());
-        assertEquals(40, complete.getU32());
+        assertEquals(25, complete.getU32());
         assertEquals(0, complete.getU32());
         assertEquals(0, complete.getU32());
         assertEquals(0, complete.getU32());
-        assertEquals(40, p.xp);
-        assertEquals(40, p.getInt(UpdateFields.PLAYER_XP));
+        assertEquals(25, p.xp);
+        assertEquals(25, p.getInt(UpdateFields.PLAYER_XP));
 
         world.objectMgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY,
                 new java.util.ArrayList<>(java.util.List.of(Content.QUEST_REST_AND_RELAXATION)));
@@ -584,7 +584,7 @@ class Slice08P0Test {
         WowBuffer offer = new WowBuffer(client.payload(Opcodes.SMSG_QUESTGIVER_OFFER_REWARD));
         assertEquals(mcbride.guid, offer.getU64());
         assertEquals(Content.QUEST_A_THREAT_WITHIN, offer.getU32());
-        assertEquals("A Threat Within", offer.getCString());
+        assertEquals("[1] A Threat Within", offer.getCString());
         assertEquals("", offer.getCString());
         assertEquals(1, offer.getU32());
         assertEquals(0, offer.getU32());

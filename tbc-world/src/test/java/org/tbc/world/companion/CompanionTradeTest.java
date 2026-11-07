@@ -240,6 +240,22 @@ class CompanionTradeTest {
     }
 
     @Test
+    void openTradeWhenCompanionIsOtherFactionShouldStillOpen() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 2, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        assertNotNull(owner.companion);
+        assertTrue(owner.team != owner.companion.snapshot().team);
+        assertEquals(owner.faction, owner.companion.worldBody().faction);
+
+        assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
+        assertCompanionDepositOpened(sink, owner);
+    }
+
+    @Test
     void tpComp010OpenTradeWhenNoCompanionShouldReportNone() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");

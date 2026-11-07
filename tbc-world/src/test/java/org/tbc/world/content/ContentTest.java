@@ -387,7 +387,7 @@ class ContentTest {
         WowBuffer done = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE));
         assertEquals(Content.QUEST_A_THREAT_WITHIN, done.getU32());
         assertEquals(0x03, done.getU32());
-        assertEquals(40, done.getU32());
+        assertEquals(25, done.getU32());
         assertEquals(0, done.getU32());
         assertEquals(0, done.getU32());
         assertEquals(0, done.getU32());
@@ -402,8 +402,8 @@ class ContentTest {
         done.getU32();
         done.getU32();
         assertEquals(0, done.getU32());
-        assertEquals(24, done.getU32());
-        assertEquals(moneyBefore + 24, p.money);
+        assertEquals(1, done.getU32());
+        assertEquals(moneyBefore + 1, p.money);
 
         p.level = 1;
         mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION, 99)));
@@ -609,7 +609,7 @@ class ContentTest {
         WowBuffer offer = new WowBuffer(last.get(Opcodes.SMSG_QUESTGIVER_OFFER_REWARD));
         assertEquals(mcbride.guid, offer.getU64());
         assertEquals(Content.QUEST_A_THREAT_WITHIN, offer.getU32());
-        assertEquals("A Threat Within", offer.getCString());
+        assertEquals("[1] A Threat Within", offer.getCString());
         assertEquals("", offer.getCString());
         assertEquals(1, offer.getU32());
         assertEquals(0, offer.getU32());

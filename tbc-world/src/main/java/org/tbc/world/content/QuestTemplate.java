@@ -68,6 +68,15 @@ public record QuestTemplate(int id, String title, int minLevel, int type, int re
                 reqItemId4, reqItemCount4, prevQuestId, requiredRaces, 0, 0, 0);
     }
 
+    /** Wire title. A positive shown level is prefixed; a negative quest level is left as stored. */
+    public String displayTitle() {
+        int level = questLevel != 0 ? questLevel : minLevel;
+        if (level <= 0) {
+            return title;
+        }
+        return "[" + level + "] " + title;
+    }
+
     int rewChoiceItemId(int index) {
         return switch (index) {
             case 0 -> rewChoiceItemId1;

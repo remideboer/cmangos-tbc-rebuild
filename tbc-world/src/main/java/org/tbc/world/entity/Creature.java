@@ -38,6 +38,8 @@ public final class Creature extends Unit {
     public BossScript script;
     public boolean pet;
     public boolean playerControlledPet;
+    /** Offline character this companion body stands in for. World creatures leave this null. */
+    public Player representedCharacter;
     public boolean charmer;
     public boolean temporarySummon;
     public boolean totem;

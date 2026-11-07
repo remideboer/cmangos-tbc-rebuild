@@ -268,6 +268,31 @@ public final class Player extends Unit {
      * 1 = right follow. {@link #companion} always mirrors {@code companions[0]}.
      */
     public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[2];
+    /** Saves a companion character after their quest log is mirrored from the owner. */
+    private java.util.function.Consumer<Player> companionProgressSave;
+
+    public void rememberCompanionSave(java.util.function.Consumer<Player> save) {
+        companionProgressSave = save;
+    }
+
+    public void saveCompanionProgress(Player snap) {
+        if (companionProgressSave != null) {
+            companionProgressSave.accept(snap);
+        }
+    }
+
+    /** Saves this character after an aura on their companion body changes. */
+    private java.util.function.Consumer<Player> selfSave;
+
+    public void rememberSelfSave(java.util.function.Consumer<Player> save) {
+        selfSave = save;
+    }
+
+    public void saveSelf() {
+        if (selfSave != null) {
+            selfSave.accept(this);
+        }
+    }
     /** Area-loot round robin across the owner and summoned companions. Not persisted. */
     public int companionLootTurn;
     /** Slot-0 (left) companion; always equals {@code companions[0]}. */

@@ -296,7 +296,7 @@ class QueryHandlerTest {
         b.getFloat();
         b.getFloat();
         b.getU32();
-        assertEquals("Kobold Camp Cleanup", b.getCString());
+        assertEquals("[1] Kobold Camp Cleanup", b.getCString());
         b.getCString();
         b.getCString();
         b.getCString();
