@@ -26,6 +26,7 @@ public final class SpellTemplateLoader {
         }
         Map<Integer, Integer> castMs = castTimes(dataDir);
         Map<Integer, Integer> durationMs = durations(dataDir);
+        Map<Integer, Integer> durationMax = durationMaxes(dataDir);
         Map<Integer, Float> range = ranges(dataDir);
         try (Connection c = world.get();
              Statement st = c.createStatement();
@@ -40,7 +41,9 @@ public final class SpellTemplateLoader {
                              + "ProcFlags, EffectTriggerSpell1, SchoolMask, AttributesEx2, MaxLevel, SpellLevel, "
                              + "EffectBonusCoefficient1, EffectBonusCoefficient2, EffectBonusCoefficient3, "
                              + "EffectBonusCoefficientFromAP1, EffectBonusCoefficientFromAP2, "
-                             + "EffectBonusCoefficientFromAP3 FROM spell_template")) {
+                             + "EffectBonusCoefficientFromAP3, AttributesEx, EffectPointsPerComboPoint1, "
+                             + "SpellFamilyFlags, EffectImplicitTargetA1, EffectImplicitTargetA2, "
+                             + "EffectImplicitTargetA3 FROM spell_template")) {
             int n = 0;
             while (rs.next()) {
                 int id = sqlInt(rs, "Id");
@@ -72,6 +75,11 @@ public final class SpellTemplateLoader {
                         rs.getFloat("EffectBonusCoefficientFromAP2"),
                         rs.getFloat("EffectBonusCoefficientFromAP3"),
                         sqlInt(rs, "MaxLevel"), sqlInt(rs, "SpellLevel")));
+                spells.combo.note(id, sqlInt(rs, "AttributesEx"), rs.getFloat("EffectPointsPerComboPoint1"),
+                        sqlLow32(rs, "SpellFamilyFlags"),
+                        durationMax.getOrDefault(sqlInt(rs, "DurationIndex"), 0));
+                spells.combo.noteTargets(id, sqlInt(rs, "EffectImplicitTargetA1"),
+                        sqlInt(rs, "EffectImplicitTargetA2"), sqlInt(rs, "EffectImplicitTargetA3"));
                 n++;
             }
             log.info("loaded {} spell_template rows", n);
@@ -87,6 +95,18 @@ public final class SpellTemplateLoader {
      */
     static int sqlInt(ResultSet rs, String column) throws SQLException {
         return (int) rs.getLong(column);
+    }
+
+    /** Low 32 bits. SpellFamilyFlags is a bigint; eviscerate's 0x20000 bit lives in that half. */
+    static int sqlLow32(ResultSet rs, String column) throws SQLException {
+        Object v = rs.getObject(column);
+        if (v == null) {
+            return 0;
+        }
+        if (v instanceof Number n) {
+            return n.intValue();
+        }
+        return (int) Long.parseUnsignedLong(v.toString());
     }
 
     /** EffectBasePoints is the minimum minus 1. Die sides widen the max. */
@@ -115,6 +135,29 @@ public final class SpellTemplateLoader {
         m.put(30, SpellEngine.FROST_ARMOR_DURATION_MS);
         m.put(85, SpellEngine.FOOD_DURATION_MS);
         loadDurationDbc(dataDir, m);
+        return m;
+    }
+
+    /** SpellDuration.dbc Duration[2]. Seeds cover combo finishers when the DBC is absent. */
+    private static Map<Integer, Integer> durationMaxes(Path dataDir) {
+        Map<Integer, Integer> m = new HashMap<>();
+        m.put(185, 21_000);
+        m.put(187, 5_000);
+        m.put(553, 16_000);
+        if (dataDir == null) {
+            return m;
+        }
+        try {
+            DbcFile f = DbcFile.load(dataDir.resolve("dbc").resolve("SpellDuration.dbc"));
+            for (int[] row : f.records) {
+                if (row.length > 3) {
+                    int v = row[3];
+                    m.put(row[0], v == -1 ? 0 : Math.abs(v));
+                }
+            }
+        } catch (Exception ignored) {
+            // DataDir without this file keeps the seed.
+        }
         return m;
     }
 

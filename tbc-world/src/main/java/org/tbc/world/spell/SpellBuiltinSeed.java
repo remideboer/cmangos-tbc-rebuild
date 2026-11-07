@@ -5,6 +5,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ClassScripts;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.tbc.world.spell.SpellEngine.*;
@@ -13,7 +14,8 @@ import static org.tbc.world.spell.SpellEngine.*;
 final class SpellBuiltinSeed {
     private SpellBuiltinSeed() {}
 
-    static void catalog(Map<Integer, SpellInfo> spells, Map<Integer, Integer> auraInterruptFlags) {
+    static void catalog(Map<Integer, SpellInfo> spells, Map<Integer, Integer> auraInterruptFlags,
+                        ComboPoints combo, Map<Integer, List<SpellInfo>> extraEffects) {
         spells.put(HEROIC_STRIKE, new SpellInfo(HEROIC_STRIKE, EFFECT_WEAPON_DAMAGE, 0, 0, 150, 1, 3, 5f)
                 .withPowerType(Player.POWER_RAGE));
         // Spell.dbc StartRecoveryTime 1500 / StartRecoveryCategory 133; on-next-swing Heroic Strike has none.
@@ -203,13 +205,14 @@ final class SpellBuiltinSeed {
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withDuration(18_000).withAmplitude(3_000));
         spells.put(1752, new SpellInfo(1752, EFFECT_WEAPON_DAMAGE, 0, 0, 45, 3, 3, 5f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS));
-        spells.put(2098, new SpellInfo(2098, EFFECT_SCHOOL_DAMAGE, 0, 0, 35, 6, 10, 5f)
+        // Eviscerate rank 1 — Spell.dbc base 1..5. Per-combo and the AP script live on ComboPoints.
+        spells.put(2098, new SpellInfo(2098, EFFECT_SCHOOL_DAMAGE, 0, 0, 35, 1, 5, 5f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS));
-        // Slice and Dice Rank 1 — Hero rogue follow-up reward (melee haste).
+        // Slice and Dice rank 1 — DurationIndex 185 is 6000..21000. One point is 9000.
         spells.put(org.tbc.world.classless.HeroClassUnlock.SPELL_SLICE_AND_DICE, new SpellInfo(
                 org.tbc.world.classless.HeroClassUnlock.SPELL_SLICE_AND_DICE, EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_MELEE_HASTE, 0, 0, 30, 30, 0f)
-                .withGcd(SpellCooldowns.GCD_NORMAL_MS).withDuration(9_000));
+                .withGcd(SpellCooldowns.GCD_NORMAL_MS).withDuration(6_000));
         spells.put(2764, new SpellInfo(2764, EFFECT_SCHOOL_DAMAGE, 0, 0, 0, 1, 3, 30f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS));
         spells.put(686, new SpellInfo(686, EFFECT_SCHOOL_DAMAGE, 0, 5, 25, 12, 16, 30f)
@@ -281,5 +284,6 @@ final class SpellBuiltinSeed {
         spells.put(28880, new SpellInfo(28880, EFFECT_HEAL, 0, 2, 0, 50, 50, 40f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(180_000));
         SpellProfessionSeed.catalog(spells);
+        combo.seed(extraEffects);
     }
 }

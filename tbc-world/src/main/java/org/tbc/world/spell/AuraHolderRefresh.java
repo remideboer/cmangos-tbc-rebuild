@@ -15,7 +15,7 @@ final class AuraHolderRefresh {
 
     static void addOrRefresh(SpellEngine engine, Unit target, Unit caster, SpellInfo sp, long nowMs) {
         boolean permanent = SpellEngine.areaAuraPermanent(sp);
-        int duration = permanent ? 0 : SpellEngine.auraDurationMs(sp);
+        int duration = permanent ? 0 : engine.combo.durationMs(engine, sp, caster);
         long expireAt = permanent || nowMs <= 0 ? 0 : nowMs + duration;
         int amp = sp.amplitudeMs();
         // Eat/drink credit time starts now so each world tick pays amount/5s, not one lump.

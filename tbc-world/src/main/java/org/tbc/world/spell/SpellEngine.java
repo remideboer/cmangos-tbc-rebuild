@@ -475,7 +475,7 @@ public final class SpellEngine {
     public SpellEngine(DoubleSupplier missRoll, SpellWiring wiring) {
         this.missRoll = missRoll;
         this.wiring = wiring;
-        SpellBuiltinSeed.catalog(spells, auraInterruptFlags);
+        SpellBuiltinSeed.catalog(spells, auraInterruptFlags, combo, extraEffects);
     }
 
     public static SpellEngine alwaysHit() {
@@ -502,6 +502,7 @@ public final class SpellEngine {
     }
 
     private final Map<Integer, List<SpellInfo>> extraEffects = new HashMap<>();
+    final ComboPoints combo = new ComboPoints();
     private final Map<Integer, Integer> procFlags = new HashMap<>();
     private final Map<Integer, Integer> triggerSpells = new HashMap<>();
 
@@ -824,9 +825,9 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_OUT_OF_RANGE, castCount);
             return false;
         }
-        if (sp.mana > 0 && !hasPower(caster, sp)) {
-            sendFail(send, spellId, SPELL_FAILED_NO_POWER, castCount);
-            return false;
+        int gate = sp.mana > 0 && !hasPower(caster, sp) ? SPELL_FAILED_NO_POWER : combo.castError(caster, target, sp);
+        if (gate != 0) {
+            sendFail(send, spellId, gate, castCount); return false;
         }
         // Spell::prepare → AddGCD at cast start; nothing is sent (client runs its own GCD timer).
         caster.cooldowns.addGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, sp.gcdMs, nowMs);
@@ -1011,7 +1012,7 @@ public final class SpellEngine {
         }
         Unit victim = SpellMagnets.selectVictim(sp, target);
         int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
-        dmg += sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) : 0;
+        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) : 0) + combo.bonusDamage(caster, target, sp);
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }

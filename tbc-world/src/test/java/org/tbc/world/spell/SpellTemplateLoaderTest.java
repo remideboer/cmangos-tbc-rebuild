@@ -3,6 +3,11 @@ package org.tbc.world.spell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.DbPool;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 
 import java.lang.reflect.Method;
 import java.nio.file.Path;
@@ -25,7 +30,8 @@ class SpellTemplateLoaderTest {
             + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, ProcFlags, EffectTriggerSpell1, SchoolMask, "
             + "AttributesEx2, MaxLevel, SpellLevel, EffectBonusCoefficient1, EffectBonusCoefficient2, "
             + "EffectBonusCoefficient3, EffectBonusCoefficientFromAP1, EffectBonusCoefficientFromAP2, "
-            + "EffectBonusCoefficientFromAP3";
+            + "EffectBonusCoefficientFromAP3, AttributesEx, EffectPointsPerComboPoint1, SpellFamilyFlags, "
+            + "EffectImplicitTargetA1, EffectImplicitTargetA2, EffectImplicitTargetA3";
 
     @AfterEach
     void reset() {
@@ -51,10 +57,10 @@ class SpellTemplateLoaderTest {
                 st.execute("CREATE TABLE spell_template (" + tableColumns(false) + ")");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "7164, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, "
-                        + SpellLosRules.ATTR_EX2_IGNORE_LOS + ", 0, 0, 0, 0, 0, 0, 0, 0)");
+                        + SpellLosRules.ATTR_EX2_IGNORE_LOS + ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "133, 1, 0, 0, 0, 0, 1, 0, 2, 2, 0, 1, 1, 0, 9, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, "
-                        + "0, 6, 1, 0.428571, 0.25, 0, 0.15, 0.05, 0)");
+                        + "0, 6, 1, 0.428571, 0.25, 0, 0.15, 0.05, 0, 0, 0, 0, 0, 0, 0)");
             }
             SpellEngine spells = SpellEngine.alwaysHit(SpellWiring.defaults());
             SpellTemplateLoader.load(worldDb, null, spells);
@@ -86,10 +92,10 @@ class SpellTemplateLoaderTest {
                 st.execute("CREATE TABLE spell_template (" + tableColumns(true) + ")");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "128, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
-                        + "2147483648, 0, 0, 0, 0, 0, 0, 0, 0)");
+                        + "2147483648, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "21082, 1, 0, 1500, 30, 25, 1, 0, 6, 6, 6, 1, 1, 1, 35, 39, 21182, 99, 9, 4, "
-                        + "0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
+                        + "0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
             }
             SpellEngine spells = SpellEngine.alwaysHit(SpellWiring.defaults());
             SpellTemplateLoader.load(worldDb, null, spells);
@@ -101,6 +107,65 @@ class SpellTemplateLoaderTest {
         }
     }
 
+    /**
+     * A spell_template finisher (not the built-in seed shape) must require points,
+     * add EffectPointsPerComboPoint, and put a duration finisher's caster aura on the rogue.
+     */
+    @Test
+    void loadWhenFinisherColumnsPresentShouldScaleDamageAndSliceAndDice() throws Exception {
+        String url = "jdbc:h2:mem:spell_template_combo_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spell-template-combo")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE spell_template (" + tableColumns(false) + ")");
+                st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
+                        + "5171, 1, 0, 0, 185, 0, 1, 0, 3, 6, 0, 1, 1, 0, 0, 29, 0, 0, 138, 0, "
+                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+                        + "4195328, 0, 0, 6, 1, 0)");
+                st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
+                        + "88001, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, "
+                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+                        + "1049088, 5, 8519680, 6, 0, 0)");
+            }
+            SpellEngine spells = SpellEngine.alwaysHit();
+            SpellTemplateLoader.load(worldDb, null, spells);
+            Player rogue = new Player();
+            rogue.guid = 3L;
+            rogue.clazz = Player.CLASS_ROGUE;
+            rogue.spells.add(5171);
+            rogue.spells.add(88001);
+            GameMap map = new GameMap(0, 0);
+            map.add(rogue);
+            Creature mob = new Creature();
+            mob.guid = 9L;
+            mob.setHealth(1_000);
+            map.add(mob);
+            rogue.addComboPoints(mob, 5);
+            assertTrue(spells.cast(rogue, map, 0, 5171, 1, unitTarget(mob.guid), (op, payload) -> { }));
+            Unit.Aura haste = null;
+            for (Unit.Aura aura : rogue.auras) {
+                if (aura.spellId() == 5171) {
+                    haste = aura;
+                }
+            }
+            assertNotNull(haste);
+            assertEquals(21_000, haste.durationMs());
+            assertTrue(mob.auras.stream().noneMatch(a -> a.spellId() == 5171));
+            assertFalse(spells.cast(rogue, map, 1_500, 88001, 1, unitTarget(mob.guid), (op, payload) -> { }));
+            rogue.addComboPoints(mob, 2);
+            int before = mob.health();
+            assertTrue(spells.cast(rogue, map, 3_000, 88001, 1, unitTarget(mob.guid), (op, payload) -> { }));
+            assertEquals(13, before - mob.health());
+        }
+    }
+
+    private static WowBuffer unitTarget(long guid) {
+        WowBuffer b = new WowBuffer(16);
+        b.putU32(SpellCastTargets.UNIT);
+        b.putPackedGuid(guid);
+        return b;
+    }
+
     private static String tableColumns(boolean unsignedAttributesEx2) {
         String columns = COLUMNS.replace(", ", " INT, ") + " INT";
         columns = columns
@@ -109,7 +174,8 @@ class SpellTemplateLoaderTest {
                 .replace("EffectBonusCoefficient3 INT", "EffectBonusCoefficient3 FLOAT")
                 .replace("EffectBonusCoefficientFromAP1 INT", "EffectBonusCoefficientFromAP1 FLOAT")
                 .replace("EffectBonusCoefficientFromAP2 INT", "EffectBonusCoefficientFromAP2 FLOAT")
-                .replace("EffectBonusCoefficientFromAP3 INT", "EffectBonusCoefficientFromAP3 FLOAT");
+                .replace("EffectBonusCoefficientFromAP3 INT", "EffectBonusCoefficientFromAP3 FLOAT")
+                .replace("EffectPointsPerComboPoint1 INT", "EffectPointsPerComboPoint1 FLOAT");
         return unsignedAttributesEx2
                 ? columns.replace("AttributesEx2 INT", "AttributesEx2 BIGINT")
                 : columns;

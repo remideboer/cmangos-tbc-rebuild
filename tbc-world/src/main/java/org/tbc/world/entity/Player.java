@@ -376,12 +376,18 @@ public final class Player extends Unit {
 
     public int comboPoints;
     private long comboTargetGuid;
+    /** Unit currently holding this player in its combo-point holder list. */
+    private Unit comboTarget;
     /** SPELL_AURA_MOD_RANGED_AMMO_HASTE — Player::m_highestAmmoMod. */
     private int highestAmmoMod;
     private final ArrayList<Integer> rangedAmmoHasteMods = new ArrayList<>();
 
     public int comboPoints() {
         return comboPoints;
+    }
+
+    public long comboTargetGuid() {
+        return comboTargetGuid;
     }
 
     /** CMaNGOS Player::GetHighestAmmoMod. */
@@ -426,6 +432,18 @@ public final class Player extends Unit {
         if (comboPoints < 0) {
             comboPoints = 0;
         }
+        sendComboPoints();
+    }
+
+    /** CMaNGOS Unit::ClearComboPoints — tell the client 0, then drop the target. */
+    public void clearComboPoints() {
+        if (comboTargetGuid == 0) {
+            return;
+        }
+        comboPoints = 0;
+        sendComboPoints();
+        detachComboTarget();
+        comboTargetGuid = 0;
     }
 
     /** CMaNGOS Unit::AddComboPoints — same target accumulates, else reset; clamp 0..5. */
@@ -436,8 +454,11 @@ public final class Player extends Unit {
         if (target.guid == comboTargetGuid) {
             comboPoints += count;
         } else {
+            detachComboTarget();
+            comboTarget = target;
             comboTargetGuid = target.guid;
             comboPoints = count;
+            target.addComboHolder(this);
         }
         if (comboPoints > 5) {
             comboPoints = 5;
@@ -445,6 +466,25 @@ public final class Player extends Unit {
         if (comboPoints < 0) {
             comboPoints = 0;
         }
+        sendComboPoints();
+    }
+
+    private void detachComboTarget() {
+        if (comboTarget != null) {
+            comboTarget.removeComboHolder(this);
+            comboTarget = null;
+        }
+    }
+
+    /** Player::SendComboPoints — packed target guid, uint8 points. No-op once the target is gone. */
+    private void sendComboPoints() {
+        if (session == null || comboTargetGuid == 0) {
+            return;
+        }
+        WowBuffer data = new WowBuffer(16);
+        data.putPackedGuid(comboTargetGuid);
+        data.putU8(comboPoints);
+        session.send(Opcodes.SMSG_UPDATE_COMBO_POINTS, data.array());
     }
 
     public int selectedTitle;

@@ -3721,7 +3721,36 @@ public class Unit extends Entity {
     }
 
     public void setHealth(int h) {
-        setInt(UpdateFields.UNIT_FIELD_HEALTH, Math.max(0, Math.min(h, maxHealth() == 0 ? h : maxHealth())));
+        int before = health();
+        int next = Math.max(0, Math.min(h, maxHealth() == 0 ? h : maxHealth()));
+        setInt(UpdateFields.UNIT_FIELD_HEALTH, next);
+        if (before > 0 && next == 0) {
+            dropComboHolders();
+        }
+    }
+
+    private final List<Player> comboHolders = new ArrayList<>();
+
+    void addComboHolder(Player player) {
+        if (player != null && !comboHolders.contains(player)) {
+            comboHolders.add(player);
+        }
+    }
+
+    void removeComboHolder(Player player) {
+        comboHolders.remove(player);
+    }
+
+    /** CMaNGOS Unit::ClearComboPointHolders — death drops every rogue's points on this unit. */
+    private void dropComboHolders() {
+        if (comboHolders.isEmpty()) {
+            return;
+        }
+        List<Player> held = new ArrayList<>(comboHolders);
+        comboHolders.clear();
+        for (Player player : held) {
+            player.clearComboPoints();
+        }
     }
 
     public int power() {

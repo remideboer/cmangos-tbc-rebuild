@@ -29,11 +29,12 @@ final class SpellCastFinish {
         BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
         engine.effectSend = send;
         try {
-            dmg = engine.apply(caster, target, sp, nowMs);
+            dmg = engine.apply(caster, engine.combo.effectUnit(sp.id(), 0, caster, target), sp, nowMs);
             List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
             if (extra != null) {
-                for (SpellInfo e : extra) {
-                    engine.apply(caster, target, e, nowMs);
+                for (int i = 0; i < extra.size(); i++) {
+                    engine.apply(caster, engine.combo.effectUnit(sp.id(), i + 1, caster, target),
+                            extra.get(i), nowMs);
                 }
             }
         } finally {
@@ -64,13 +65,15 @@ final class SpellCastFinish {
             }
             if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                     || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
-                int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : SpellEngine.auraDurationMs(sp);
-                AuraSlots.sendApply(target, caster, sp.id(), dur, dur, send);
-                SpellEngine.sendAuraStatValues(target, sp, send);
+                Unit auraUnit = engine.combo.effectUnit(sp.id(), 0, caster, target);
+                int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
+                AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
+                SpellEngine.sendAuraStatValues(auraUnit, sp, send);
                 List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
                 if (extras != null) {
-                    for (SpellInfo e : extras) {
-                        SpellEngine.sendAuraStatValues(target, e, send);
+                    for (int i = 0; i < extras.size(); i++) {
+                        SpellEngine.sendAuraStatValues(
+                                engine.combo.effectUnit(sp.id(), i + 1, caster, target), extras.get(i), send);
                     }
                 }
                 if (engine.satFromStandingCancel) {
@@ -78,10 +81,33 @@ final class SpellCastFinish {
                             UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_BYTES_1));
                     send.accept(sit.opcode(), sit.payload());
                 }
+            } else {
+                sendExtraAura(engine, caster, target, sp, send);
             }
         }
         if (SpellEngine.isChanneled(sp)) {
             sendChannelStart(caster, sp, send);
+        }
+        engine.combo.consume(caster, sp, schoolMiss);
+    }
+
+    /** spell_template Slice and Dice: the haste aura is effect 2, aimed at the caster. */
+    private static void sendExtraAura(SpellEngine engine, Player caster, Unit target, SpellInfo sp,
+            BiConsumer<Integer, byte[]> send) {
+        List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
+        if (extras == null) {
+            return;
+        }
+        for (int i = 0; i < extras.size(); i++) {
+            SpellInfo extra = extras.get(i);
+            if (extra.effect() != SpellEngine.EFFECT_APPLY_AURA
+                    && !SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(extra.effect())) {
+                continue;
+            }
+            Unit who = engine.combo.effectUnit(sp.id(), i + 1, caster, target);
+            int dur = SpellEngine.areaAuraPermanent(extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
+            AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
+            SpellEngine.sendAuraStatValues(who, extra, send);
         }
     }
 
