@@ -75,7 +75,7 @@ public final class TrainerHandler {
         if (!isTrainerOf(p, c, mgr)) {
             return null;
         }
-        List<TrainerSpell> rows = mgr.spellsForTrainer(c.entry);
+        List<TrainerSpell> rows = rowsFor(p, c.entry, mgr);
         java.util.ArrayList<TrainerSpell> listed = new java.util.ArrayList<>();
         for (TrainerSpell s : rows) {
             if (!org.tbc.world.classless.ClasslessTrainerPolicy.listIncludes(p, s.spell())) {
@@ -128,6 +128,40 @@ public final class TrainerHandler {
         return b.array();
     }
 
+    /**
+     * Class trainers whose entry list was seeded for heroes also have the real class template.
+     * A class character sees the template. A hero sees the seed rows, plus template spells the seed does not repeat.
+     */
+    static List<TrainerSpell> rowsFor(Player p, int entry, ObjectMgr mgr) {
+        List<TrainerSpell> merged = mgr.spellsForTrainer(entry);
+        if (mgr.trainerType(entry) != TRAINER_TYPE_CLASS) {
+            return merged;
+        }
+        int tmpl = mgr.trainerTemplateId.getOrDefault(entry, 0);
+        List<TrainerSpell> fromTemplate = tmpl == 0
+                ? List.of()
+                : mgr.trainerTemplateSpells.getOrDefault(tmpl, List.of());
+        List<TrainerSpell> direct = mgr.trainerSpells.getOrDefault(entry, List.of());
+        if (fromTemplate.isEmpty() || direct.isEmpty()) {
+            return merged;
+        }
+        if (!org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
+            return fromTemplate;
+        }
+        java.util.HashSet<Integer> heroIds = new java.util.HashSet<>();
+        for (TrainerSpell row : direct) {
+            heroIds.add(row.spell());
+        }
+        java.util.ArrayList<TrainerSpell> out = new java.util.ArrayList<>();
+        for (TrainerSpell row : fromTemplate) {
+            if (!heroIds.contains(row.spell())) {
+                out.add(row);
+            }
+        }
+        out.addAll(direct);
+        return out;
+    }
+
     /** Delegates to ObjectMgr — gossip and trainer packets share one rule. */
     static boolean isTrainerOf(Player p, Creature c, ObjectMgr mgr) {
         return mgr.isTrainerOf(p, c);
@@ -146,7 +180,7 @@ public final class TrainerHandler {
             return;
         }
         TrainerSpell row = null;
-        List<TrainerSpell> rows = world.objectMgr.spellsForTrainer(npc.entry);
+        List<TrainerSpell> rows = rowsFor(p, npc.entry, world.objectMgr);
         for (TrainerSpell t : rows) {
             if (t.spell() == spell) {
                 row = t;

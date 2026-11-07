@@ -8,6 +8,7 @@ import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.SpellEngine;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -147,5 +148,93 @@ class TrainerHandlerListTest {
         b.getU32();
         assertEquals(0, b.getU32());
         assertEquals(TrainerHandler.DEFAULT_GREETING, b.getCString());
+    }
+
+    /**
+     * Starter class trainers keep the template price. The hero seed's copy of the same
+     * spell, and spells that exist only on that seed, stay off this list.
+     */
+    @Test
+    void encodeListWhenClassTrainerAlsoHasHeroSeedShouldShowTemplatePriceOnce() {
+        ObjectMgr mgr = paladinTrainerWithHeroSeed();
+        Player paladin = new Player();
+        paladin.clazz = Player.CLASS_PALADIN;
+        paladin.level = 1;
+        paladin.race = 10;
+
+        assertEquals(List.of(
+                SpellEngine.DEVOTION_AURA + ":10:1",
+                HeroClassUnlock.SPELL_BLESSING_OF_MIGHT + ":100:4",
+                "3127:100:1"),
+                listedRows(TrainerHandler.encodeList(paladin, paladinTrainer(), mgr)));
+    }
+
+    /** A hero sees the seed row for a duplicated starter, and hero-only spells, each once. */
+    @Test
+    void encodeListWhenClasslessShouldSeeHeroStartingRowOnce() {
+        ObjectMgr mgr = paladinTrainerWithHeroSeed();
+        Player hero = new Player();
+        hero.clazz = ClasslessConfig.CLASS_CLASSLESS;
+        hero.level = 1;
+        hero.race = 10;
+        hero.rewardedQuests.add(HeroClassUnlock.QUEST_A_VOW_TESTED);
+        hero.rewardedQuests.add(HeroClassUnlock.QUEST_STAND_FAST);
+        hero.rewardedQuests.add(HeroClassUnlock.QUEST_STRENGTH_IN_SERVICE);
+        hero.rewardedQuests.add(HeroClassUnlock.QUEST_MERCYS_LESSON);
+
+        assertEquals(List.of(
+                "3127:100:1",
+                SpellEngine.DEVOTION_AURA + ":100:1",
+                HeroClassUnlock.SPELL_BLESSING_OF_MIGHT + ":100:1",
+                SpellEngine.HOLY_LIGHT + ":100:1"),
+                listedRows(TrainerHandler.encodeList(hero, paladinTrainer(), mgr)));
+    }
+
+    private static ObjectMgr paladinTrainerWithHeroSeed() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.trainerTypeByEntry.put(15280, TrainerHandler.TRAINER_TYPE_CLASS);
+        mgr.trainerClass.put(15280, Player.CLASS_PALADIN);
+        mgr.trainerTemplateId.put(15280, 20);
+        mgr.trainerTemplateSpells.put(20, new ArrayList<>(List.of(
+                new TrainerSpell(SpellEngine.DEVOTION_AURA, 10, 1),
+                new TrainerSpell(HeroClassUnlock.SPELL_BLESSING_OF_MIGHT, 100, 4),
+                new TrainerSpell(3127, 100, 1))));
+        mgr.trainerSpells.put(15280, new ArrayList<>(List.of(
+                new TrainerSpell(SpellEngine.DEVOTION_AURA, 100, 1),
+                new TrainerSpell(HeroClassUnlock.SPELL_BLESSING_OF_MIGHT, 100, 1),
+                new TrainerSpell(SpellEngine.HOLY_LIGHT, 100, 1))));
+        return mgr;
+    }
+
+    private static Creature paladinTrainer() {
+        Creature npc = new Creature();
+        npc.guid = 9;
+        npc.entry = 15280;
+        npc.npcFlags = Content.UNIT_NPC_FLAG_TRAINER;
+        return npc;
+    }
+
+    private static List<String> listedRows(byte[] payload) {
+        assertNotNull(payload);
+        WowBuffer b = new WowBuffer(payload);
+        b.getU64();
+        b.getU32();
+        int count = b.getU32();
+        List<String> rows = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            int spell = b.getU32();
+            b.getU8();
+            int cost = b.getU32();
+            b.getU32();
+            b.getU32();
+            int reqLevel = b.getU8();
+            b.getU32();
+            b.getU32();
+            b.getU32();
+            b.getU32();
+            b.getU32();
+            rows.add(spell + ":" + cost + ":" + reqLevel);
+        }
+        return rows;
     }
 }
