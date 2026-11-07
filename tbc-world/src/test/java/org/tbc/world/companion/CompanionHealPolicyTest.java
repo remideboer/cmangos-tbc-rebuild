@@ -78,6 +78,30 @@ class CompanionHealPolicyTest {
         assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, false, 0, List.of()));
     }
 
+    @Test
+    void decideWhenOtherCompanionInjuredAndOwnerFullShouldHealThatCompanion() {
+        Creature body = unit(1L, 1000, 1000);
+        Player owner = player(2L, 1000, 1000);
+        Creature mate = unit(3L, 1000, 500);
+        mate.x = 1f;
+        Companion other = new Companion(3L, new Player(), new org.tbc.world.entity.Pet());
+        other.setWorldBody(mate);
+        owner.companions[1] = other;
+        assertSame(mate, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+    }
+
+    @Test
+    void decideWhenOwnerAndOtherCompanionInjuredShouldPreferOwner() {
+        Creature body = unit(1L, 1000, 1000);
+        Player owner = player(2L, 1000, 500);
+        Creature mate = unit(3L, 1000, 200);
+        mate.x = 1f;
+        Companion other = new Companion(3L, new Player(), new org.tbc.world.entity.Pet());
+        other.setWorldBody(mate);
+        owner.companions[1] = other;
+        assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+    }
+
     /** Combat chip damage (6%) with a large heal must not top off — efficiency gate. */
     @Test
     void decideWhenCombatSixPercentMissingLargeHealShouldSkip() {

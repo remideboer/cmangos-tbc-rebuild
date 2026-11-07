@@ -35,7 +35,8 @@ public final class CompanionHealPolicy {
      * @param currentMana companion snapshot mana (POWER1)
      * @param inCombat    body or owner in combat
      * @param nearbyHostileCount living hostiles in {@link #HOSTILE_SCAN_YARDS} pressuring body/owner
-     * @param groupMembers other party players (may be empty); owner is passed separately
+     * @param groupMembers other party players (may be empty); owner is passed separately.
+     *                     Other summoned companions are considered with them.
      * @return heal target or null to skip (regen / reserve mana)
      */
     public static Unit decide(SpellEngine.SpellInfo sp, Creature body, Player owner,
@@ -71,17 +72,34 @@ public final class CompanionHealPolicy {
                 if (m == null || m == owner) {
                     continue;
                 }
-                if (!eligible(body, m, range, expected, reactive, highThreat, currentMana, cost, false)) {
-                    continue;
-                }
-                float pct = healthPct(m);
+                float pct = consider(body, m, range, expected, reactive, highThreat, currentMana, cost);
                 if (pct < bestPct) {
                     best = m;
                     bestPct = pct;
                 }
             }
         }
+        for (Companion c : owner.companions) {
+            if (c == null || c.worldBody() == null || c.worldBody() == body) {
+                continue;
+            }
+            Creature mate = c.worldBody();
+            float pct = consider(body, mate, range, expected, reactive, highThreat, currentMana, cost);
+            if (pct < bestPct) {
+                best = mate;
+                bestPct = pct;
+            }
+        }
         return best;
+    }
+
+    /** Health fraction when the candidate should be healed, or a value above any real fraction. */
+    private static float consider(Creature body, Unit candidate, float range, int expected,
+                                  boolean reactive, boolean highThreat, int currentMana, int cost) {
+        if (!eligible(body, candidate, range, expected, reactive, highThreat, currentMana, cost, false)) {
+            return 2f;
+        }
+        return healthPct(candidate);
     }
 
     public static int expectedHeal(SpellEngine.SpellInfo sp) {

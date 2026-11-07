@@ -114,7 +114,7 @@ public final class CompanionBehavior {
         }
         companion.fleeing = false;
 
-        // Positive EFFECT_HEAL autocast (PetAI self → owner → group) before hostile victim work.
+        // Positive EFFECT_HEAL autocast (self → owner → party and other companions) before hostile victim work.
         if (companion.isCasting()) {
             SpellEngine.SpellInfo pendingSp = world.spells.info(companion.pendingSpellId());
             if (pendingSp != null && isHealEffect(pendingSp.effect())) {
