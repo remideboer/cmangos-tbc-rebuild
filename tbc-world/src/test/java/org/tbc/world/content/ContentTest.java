@@ -452,6 +452,35 @@ class ContentTest {
     }
 
     @Test
+    void rewardQuestWhenPartialStackExistsShouldGrowThatStack() {
+        ItemTemplate water = new ItemTemplate();
+        water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
+        water.displayId = 180;
+        water.stackable = 20;
+        mgr.items.put(Content.ITEM_REFRESHING_SPRING_WATER, water);
+        Item stack = new Item(50, Content.ITEM_REFRESHING_SPRING_WATER);
+        stack.bag = 0;
+        stack.slot = Content.BACKPACK_START;
+        stack.count = 1;
+        stack.ownerGuid = Guid.low(p.guid);
+        p.items.put(Guid.low(stack.guid), stack);
+        mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY,
+                new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
+        mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY,
+                new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));
+        Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
+        content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
+        ops.clear();
+        last.clear();
+        int before = p.items.size();
+        content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> nextItem++, this::capture);
+        assertEquals(6, stack.count);
+        assertEquals(before, p.items.size());
+        assertTrue(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
+        assertTrue(ops.contains(Opcodes.SMSG_UPDATE_OBJECT));
+    }
+
+    @Test
     void rewardQuestWhenChoiceIndexOneShouldStoreOnlyThatChoiceItem() {
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));

@@ -768,34 +768,36 @@ final class QuestGiver {
         if (itemId <= 0 || count <= 0) {
             return;
         }
-        int bagSlot = nextBackpackSlot(p);
-        if (bagSlot < 0) {
+        long firstGuid = nextItemGuid.getAsLong();
+        if (firstGuid == 0) {
             return;
         }
-        long itemGuid = nextItemGuid.getAsLong();
-        if (itemGuid == 0) {
+        List<StoredItem> stored = mgr.storeNewItem(p, itemId, count, new LongSupplier() {
+            private boolean first = true;
+
+            @Override
+            public long getAsLong() {
+                if (first) {
+                    first = false;
+                    return firstGuid;
+                }
+                return nextItemGuid.getAsLong();
+            }
+        });
+        if (stored.isEmpty()) {
             return;
         }
-        Item it = new Item(itemGuid, itemId);
-        it.ownerGuid = Guid.low(p.guid);
-        it.bag = 0;
-        it.slot = bagSlot;
-        it.count = count;
-        ItemTemplate t = mgr.item(itemId);
-        if (t != null) {
-            it.displayId = t.displayId;
-            it.quality = t.quality;
-            ObjectMgr.applyWeaponProto(it, t);
-        }
-        p.items.put(Guid.low(it.guid), it);
-        p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2, UpdateBuilder.itemGuid(it));
         p.dirty = true;
-        var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid));
-        send.accept(created.opcode(), created.payload());
-        int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
-        var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
-        send.accept(inv.opcode(), inv.payload());
-        send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodePush(p, it, it.count));
+        for (StoredItem s : stored) {
+            if (s.created()) {
+                StoredItemAnnounce.send(p, s.item(), send);
+            } else {
+                var stack = UpdateBuilder.maybeCompress(
+                        UpdateBuilder.valuesItem(s.item(), UpdateFields.ITEM_FIELD_STACK_COUNT));
+                send.accept(stack.opcode(), stack.payload());
+            }
+        }
+        send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodePush(p, stored.get(0).item(), count));
     }
 
     /**
