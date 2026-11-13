@@ -31,16 +31,15 @@ final class ItemStore {
         int left = count;
         int maxStack = t == null ? 1 : Math.max(1, t.stackable);
         if (maxStack > 1) {
-            for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END && left > 0; slot++) {
-                Item existing = p.itemAt(0, slot);
-                if (existing == null || existing.entry != itemId || existing.count >= maxStack) {
+            left = mergeInto(p, 0, Player.INVENTORY_SLOT_ITEM_START, Player.INVENTORY_SLOT_ITEM_END,
+                    itemId, maxStack, left, out);
+            for (int bagSlot = Player.INVENTORY_SLOT_BAG_START;
+                 bagSlot < Player.INVENTORY_SLOT_BAG_END && left > 0; bagSlot++) {
+                Item holder = p.itemAt(0, bagSlot);
+                if (holder == null || holder.containerSlots <= 0) {
                     continue;
                 }
-                int room = maxStack - existing.count;
-                int add = Math.min(room, left);
-                existing.count += add;
-                left -= add;
-                out.add(new StoredItem(existing, add, false));
+                left = mergeInto(p, bagSlot, 0, holder.containerSlots, itemId, maxStack, left, out);
             }
         }
         while (left > 0) {
@@ -72,6 +71,23 @@ final class ItemStore {
             p.dirty = true;
         }
         return out;
+    }
+
+    /** Fill matching stacks in one container. Returns the count still unstored. */
+    private static int mergeInto(Player p, int bag, int from, int to, int itemId, int maxStack, int left,
+                                 List<StoredItem> out) {
+        for (int slot = from; slot < to && left > 0; slot++) {
+            Item existing = p.itemAt(bag, slot);
+            if (existing == null || existing.entry != itemId || existing.count >= maxStack) {
+                continue;
+            }
+            int room = maxStack - existing.count;
+            int add = Math.min(room, left);
+            existing.count += add;
+            left -= add;
+            out.add(new StoredItem(existing, add, false));
+        }
+        return left;
     }
 
     /** Backpack or an equipped bag still has a free slot. CMaNGOS CanStoreNewItem. */

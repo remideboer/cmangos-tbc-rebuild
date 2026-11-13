@@ -842,6 +842,73 @@ class BagContentsWireTest {
         assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
     }
 
+    @Test
+    void chooseRewardWhenBagStackHasRoomShouldGrowThatStack() throws Exception {
+        World world = World.inMemory();
+        ItemTemplate proto = world.objectMgr.items.get(Content.ITEM_REFRESHING_SPRING_WATER);
+        if (proto == null) {
+            proto = new ItemTemplate();
+            proto.entry = Content.ITEM_REFRESHING_SPRING_WATER;
+            world.objectMgr.items.put(proto.entry, proto);
+        }
+        proto.stackable = 20;
+        world.objectMgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY,
+                new java.util.ArrayList<>(java.util.List.of(Content.QUEST_REST_AND_RELAXATION)));
+        world.objectMgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY,
+                new java.util.ArrayList<>(java.util.List.of(Content.QUEST_REST_AND_RELAXATION)));
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackStack", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Creature farley = world.objectMgr.spawnCreature(
+                Content.NPC_INNKEEPER_FARLEY, 0, p.x, p.y, p.z, p.o, world.scripts);
+        world.map(p.mapId, p.instanceId).add(farley);
+        WowBuffer accept = new WowBuffer(12);
+        accept.putU64(farley.guid);
+        accept.putU32(Content.QUEST_REST_AND_RELAXATION);
+        client.handle(world, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, accept.array());
+
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
+            Item junk = new Item(world.nextItemGuid(), 117);
+            junk.bag = 0;
+            junk.slot = slot;
+            p.items.put((int) junk.guid, junk);
+        }
+        Item water = new Item(world.nextItemGuid(), Content.ITEM_REFRESHING_SPRING_WATER);
+        water.bag = sack.slot;
+        water.slot = 0;
+        water.count = 1;
+        p.items.put((int) water.guid, water);
+        for (int slot = 1; slot < sack.containerSlots; slot++) {
+            Item junk = new Item(world.nextItemGuid(), 117);
+            junk.bag = sack.slot;
+            junk.slot = slot;
+            p.items.put((int) junk.guid, junk);
+        }
+
+        int before = p.items.size();
+        client.clear();
+        WowBuffer choose = new WowBuffer(16);
+        choose.putU64(farley.guid);
+        choose.putU32(Content.QUEST_REST_AND_RELAXATION);
+        choose.putU32(0);
+        client.handle(world, Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, choose.array());
+
+        assertEquals(6, water.count);
+        assertEquals(before, p.items.size());
+        assertEquals(6, client.valuesField(UpdateBuilder.itemGuid(water), UpdateFields.ITEM_FIELD_STACK_COUNT));
+    }
+
     /** A missing player-slot update means the head slot was left alone. A zero would be the bag-slot mixup. */
     private static int helmStillThere(WowClientDouble client, long playerGuid, long helmGuid) {
         return slotStillThere(client, playerGuid, invSlot(0), helmGuid);
