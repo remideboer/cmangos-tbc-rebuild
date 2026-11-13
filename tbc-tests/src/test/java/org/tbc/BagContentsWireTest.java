@@ -641,6 +641,64 @@ class BagContentsWireTest {
         assertEquals((int) (p.guid >>> 32), client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
     }
 
+    @Test
+    void buyItemWhenBackpackFullShouldWriteContainerSlotAndContained() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackBuy", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        p.setMoney(50);
+
+        Item helm = new Item(world.nextItemGuid(), 25);
+        helm.bag = 0;
+        helm.slot = 0;
+        p.items.put((int) helm.guid, helm);
+        p.setGuid(invSlot(0), UpdateBuilder.itemGuid(helm));
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
+            Item junk = new Item(world.nextItemGuid(), 117);
+            junk.bag = 0;
+            junk.slot = slot;
+            p.items.put((int) junk.guid, junk);
+        }
+
+        Creature vendor = world.objectMgr.spawnCreature(
+                Content.NPC_CORINA_STEELE, 0, p.x, p.y, p.z, p.o, world.scripts);
+        world.map(p.mapId, p.instanceId).add(vendor);
+        java.util.Set<Integer> before = new java.util.HashSet<>(p.items.keySet());
+        client.clear();
+        client.buyItem(world, vendor.guid, Content.ITEM_WORN_SHORTSWORD, 1);
+
+        Item bought = null;
+        for (java.util.Map.Entry<Integer, Item> e : p.items.entrySet()) {
+            if (!before.contains(e.getKey())) {
+                bought = e.getValue();
+                break;
+            }
+        }
+        if (bought == null) {
+            throw new AssertionError("shortsword was not stored");
+        }
+        long boughtGuid = UpdateBuilder.itemGuid(bought);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        long helmGuid = UpdateBuilder.itemGuid(helm);
+        assertEquals((int) boughtGuid, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (boughtGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) sackGuid, createField(client, boughtGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (sackGuid >>> 32), createField(client, boughtGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+        assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
+    }
+
     /** A missing player-slot update means the head slot was left alone. A zero would be the bag-slot mixup. */
     private static int helmStillThere(WowClientDouble client, long playerGuid, long helmGuid) {
         return slotStillThere(client, playerGuid, invSlot(0), helmGuid);

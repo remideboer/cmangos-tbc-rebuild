@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.StoredItemAnnounce;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -131,11 +132,7 @@ public final class LootHandler {
         for (StoredItem st : stored) {
             if (st.created()) {
                 anyCreated = true;
-                var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(st.item(), p.guid));
-                s.send(created.opcode(), created.payload());
-                int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + st.item().slot * 2;
-                var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
-                s.send(inv.opcode(), inv.payload());
+                StoredItemAnnounce.send(p, st.item(), s::send);
             } else {
                 var stack = UpdateBuilder.maybeCompress(
                         UpdateBuilder.valuesItem(st.item(), UpdateFields.ITEM_FIELD_STACK_COUNT));

@@ -121,11 +121,7 @@ final class Vendor {
         for (StoredItem s : stored) {
             if (s.created()) {
                 anyCreated = true;
-                var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(s.item(), p.guid));
-                send.accept(created.opcode(), created.payload());
-                int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + s.item().slot * 2;
-                var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
-                send.accept(inv.opcode(), inv.payload());
+                StoredItemAnnounce.send(p, s.item(), send);
             } else {
                 var stack = UpdateBuilder.maybeCompress(
                         UpdateBuilder.valuesItem(s.item(), UpdateFields.ITEM_FIELD_STACK_COUNT));

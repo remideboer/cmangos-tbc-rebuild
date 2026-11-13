@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.StoredItemAnnounce;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.StoredItem;
@@ -251,11 +252,7 @@ public final class AreaLoot {
         for (StoredItem st : stored) {
             if (st.created()) {
                 anyCreated = true;
-                var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(st.item(), owner.guid));
-                s.send(created.opcode(), created.payload());
-                int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + st.item().slot * 2;
-                var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(owner, field, field + 1));
-                s.send(inv.opcode(), inv.payload());
+                StoredItemAnnounce.send(owner, st.item(), s::send);
             } else {
                 var stack = UpdateBuilder.maybeCompress(
                         UpdateBuilder.valuesItem(st.item(), UpdateFields.ITEM_FIELD_STACK_COUNT));

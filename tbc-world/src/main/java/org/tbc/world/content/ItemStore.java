@@ -19,7 +19,7 @@ final class ItemStore {
 
     /**
      * CMaNGOS CanStoreNewItem / StoreNewItem: fill existing stacks up to {@code stackable}, then
-     * new backpack slots. Returns each touched stack (merged or created). Missing templates are
+     * new backpack slots, then an equipped bag. Returns each touched stack (merged or created). Missing templates are
      * treated as non-stackable (loot rows may reference entries before a seed exists).
      */
     List<StoredItem> storeNewItem(Player p, int itemId, int count, LongSupplier nextGuid) {
@@ -44,15 +44,15 @@ final class ItemStore {
             }
         }
         while (left > 0) {
-            int bagSlot = firstFreeBackpack(p);
-            if (bagSlot < 0) {
+            Dest dest = firstFree(p);
+            if (dest == null) {
                 break;
             }
             int stack = Math.min(left, maxStack);
             Item it = new Item(nextGuid.getAsLong(), itemId);
             it.ownerGuid = Guid.low(p.guid);
-            it.bag = 0;
-            it.slot = bagSlot;
+            it.bag = dest.bag;
+            it.slot = dest.slot;
             it.count = stack;
             if (t != null) {
                 it.displayId = t.displayId;
@@ -61,8 +61,10 @@ final class ItemStore {
                 it.durability = t.maxDurability;
             }
             p.items.put(Guid.low(it.guid), it);
-            p.setGuid(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2,
-                    Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
+            if (dest.bag == 0) {
+                p.setGuid(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dest.slot * 2,
+                        Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
+            }
             out.add(new StoredItem(it, stack, true));
             left -= stack;
         }
@@ -79,6 +81,26 @@ final class ItemStore {
         }
     }
 
+    /** Backpack first, then the first free slot of an equipped bag. CMaNGOS CanStoreItem. */
+    private static Dest firstFree(Player p) {
+        int backpack = firstFreeBackpack(p);
+        if (backpack >= 0) {
+            return new Dest(0, backpack);
+        }
+        for (int bagSlot = Player.INVENTORY_SLOT_BAG_START; bagSlot < Player.INVENTORY_SLOT_BAG_END; bagSlot++) {
+            Item holder = p.itemAt(0, bagSlot);
+            if (holder == null || holder.containerSlots <= 0) {
+                continue;
+            }
+            for (int slot = 0; slot < holder.containerSlots; slot++) {
+                if (p.itemAt(bagSlot, slot) == null) {
+                    return new Dest(bagSlot, slot);
+                }
+            }
+        }
+        return null;
+    }
+
     private static int firstFreeBackpack(Player p) {
         for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
             if (p.itemAt(0, slot) == null) {
@@ -87,4 +109,6 @@ final class ItemStore {
         }
         return -1;
     }
+
+    private record Dest(int bag, int slot) {}
 }
