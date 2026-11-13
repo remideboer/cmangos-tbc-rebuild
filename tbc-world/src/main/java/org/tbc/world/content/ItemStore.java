@@ -74,6 +74,11 @@ final class ItemStore {
         return out;
     }
 
+    /** Backpack or an equipped bag still has a free slot. CMaNGOS CanStoreNewItem. */
+    static boolean hasRoomForNewItem(Player p) {
+        return firstFree(p) != null;
+    }
+
     void ensureStackable(int entry, int minStack) {
         ItemTemplate t = templates.get(entry);
         if (t != null && t.stackable < minStack) {

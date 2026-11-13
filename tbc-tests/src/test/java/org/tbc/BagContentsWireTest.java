@@ -26,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class BagContentsWireTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final int QUEST_REPORT_TO_GOLDSHIRE = 54;
+    private static final int ITEM_MCBRIDE_DOCUMENTS = 745;
 
     @Test
     void swapItemWhenBackpackToBagSlot19ShouldWriteContainerSlotAndContained() throws Exception {
@@ -766,6 +768,77 @@ class BagContentsWireTest {
         assertEquals((int) (waterGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
         assertEquals((int) sackGuid, createField(client, waterGuid, UpdateFields.ITEM_FIELD_CONTAINED));
         assertEquals((int) (sackGuid >>> 32), createField(client, waterGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+        assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
+    }
+
+    @Test
+    void acceptQuestWhenBackpackFullShouldWriteContainerSlotAndContained() throws Exception {
+        World world = World.inMemory();
+        world.objectMgr.quests.put(QUEST_REPORT_TO_GOLDSHIRE, new org.tbc.world.content.QuestTemplate(
+                QUEST_REPORT_TO_GOLDSHIRE, "Report to Goldshire", 1, 0, 0, "", "",
+                0, 0, 0, 0, 5, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                21, 1101, 0,
+                ITEM_MCBRIDE_DOCUMENTS, 1));
+        world.objectMgr.questGivers.computeIfAbsent(Content.NPC_MARSHAL_MCBRIDE, k -> new java.util.ArrayList<>())
+                .add(QUEST_REPORT_TO_GOLDSHIRE);
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackSrc", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        p.rewardedQuests.add(21);
+
+        Item helm = new Item(world.nextItemGuid(), 35);
+        helm.bag = 0;
+        helm.slot = 0;
+        p.items.put((int) helm.guid, helm);
+        p.setGuid(invSlot(0), UpdateBuilder.itemGuid(helm));
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
+            Item junk = new Item(world.nextItemGuid(), 117);
+            junk.bag = 0;
+            junk.slot = slot;
+            p.items.put((int) junk.guid, junk);
+        }
+
+        Creature mcbride = world.objectMgr.spawnCreature(
+                Content.NPC_MARSHAL_MCBRIDE, 0, p.x, p.y, p.z, p.o, world.scripts);
+        world.map(p.mapId, p.instanceId).add(mcbride);
+        java.util.Set<Integer> before = new java.util.HashSet<>(p.items.keySet());
+        client.clear();
+        WowBuffer accept = new WowBuffer(12);
+        accept.putU64(mcbride.guid);
+        accept.putU32(QUEST_REPORT_TO_GOLDSHIRE);
+        client.handle(world, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, accept.array());
+
+        Item docs = null;
+        for (java.util.Map.Entry<Integer, Item> e : p.items.entrySet()) {
+            if (!before.contains(e.getKey()) && e.getValue().entry == ITEM_MCBRIDE_DOCUMENTS) {
+                docs = e.getValue();
+                break;
+            }
+        }
+        if (docs == null) {
+            throw new AssertionError("documents were not stored");
+        }
+        long docsGuid = UpdateBuilder.itemGuid(docs);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        long helmGuid = UpdateBuilder.itemGuid(helm);
+        assertEquals((int) docsGuid, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (docsGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) sackGuid, createField(client, docsGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (sackGuid >>> 32), createField(client, docsGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
         assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
     }
 
