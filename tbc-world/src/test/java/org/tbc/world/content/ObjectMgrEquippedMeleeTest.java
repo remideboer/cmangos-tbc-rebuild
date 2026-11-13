@@ -131,6 +131,17 @@ class ObjectMgrEquippedMeleeTest {
     }
 
     @Test
+    void applyWeaponProtoWhenBagShouldCopyContainerSlots() {
+        ItemTemplate t = new ItemTemplate();
+        t.itemClass = 1;
+        t.containerSlots = 10;
+        Item it = new Item(194001, 5576);
+        ObjectMgr.applyWeaponProto(it, t);
+        assertEquals(1, it.itemClass);
+        assertEquals(10, it.containerSlots);
+    }
+
+    @Test
     void applyWeaponProtoWhenNullShouldNoOp() {
         ObjectMgr.applyWeaponProto(null, null);
         Item it = new Item(1, 25);

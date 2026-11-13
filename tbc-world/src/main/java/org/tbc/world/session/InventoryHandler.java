@@ -234,9 +234,19 @@ public final class InventoryHandler {
         }
         Item a = p.itemAt(srcBag, srcSlot);
         Item b = p.itemAt(dstBag, dstSlot);
+        if (srcBag == 0 && dstBag == 0
+                && (unequippingNonemptyBag(p, srcSlot, dstSlot) || unequippingNonemptyBag(p, dstSlot, srcSlot))) {
+            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG);
+            return;
+        }
         if (srcBag == 0 && dstBag == 0 && tryMergeStacks(s, world, a, b, srcSlot, dstSlot)) {
             return;
         }
+        if (srcBag != 0 || dstBag != 0) {
+            swapWithBag(s, p, a, b, srcBag, srcSlot, dstBag, dstSlot);
+            return;
+        }
+        exchangeBagChildren(p, srcSlot, dstSlot);
         if (a != null) {
             a.bag = dstBag;
             a.slot = dstSlot;
@@ -244,9 +254,6 @@ public final class InventoryHandler {
         if (b != null) {
             b.bag = srcBag;
             b.slot = srcSlot;
-        }
-        if (srcBag != 0 || dstBag != 0) {
-            return;
         }
         int srcField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + srcSlot * 2;
         int dstField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dstSlot * 2;
@@ -292,6 +299,130 @@ public final class InventoryHandler {
         s.send(pkt.opcode(), pkt.payload());
     }
 
+    /**
+     * CMaNGOS Player::SwapItem into an equipped bag: no position change unless the bag slot
+     * update and ITEM_FIELD_CONTAINED go out on the same call.
+     */
+    private static void swapWithBag(WorldSession s, Player p, Item srcItem, Item dstItem,
+                                    int srcBag, int srcSlot, int dstBag, int dstSlot) {
+        Item srcHolder = srcBag == 0 ? null : p.itemAt(0, srcBag);
+        Item dstHolder = dstBag == 0 ? null : p.itemAt(0, dstBag);
+        if (srcBag != 0 && !bagAccepts(srcHolder, srcSlot)) {
+            return;
+        }
+        if (dstBag != 0 && !bagAccepts(dstHolder, dstSlot)) {
+            return;
+        }
+        if (srcItem != null && srcItem == dstHolder) {
+            return;
+        }
+        if (dstItem != null && dstItem == srcHolder) {
+            return;
+        }
+        if (srcItem != null) {
+            srcItem.bag = dstBag;
+            srcItem.slot = dstSlot;
+        }
+        if (dstItem != null) {
+            dstItem.bag = srcBag;
+            dstItem.slot = srcSlot;
+        }
+        publishSlot(s, p, srcBag, srcSlot, srcHolder, dstItem);
+        publishSlot(s, p, dstBag, dstSlot, dstHolder, srcItem);
+        if (srcItem != null) {
+            long contained = dstBag == 0 ? p.guid : UpdateBuilder.itemGuid(dstHolder);
+            sendItem(s, UpdateBuilder.valuesItemGuid(srcItem, UpdateFields.ITEM_FIELD_CONTAINED, contained));
+        }
+        if (dstItem != null) {
+            long contained = srcBag == 0 ? p.guid : UpdateBuilder.itemGuid(srcHolder);
+            sendItem(s, UpdateBuilder.valuesItemGuid(dstItem, UpdateFields.ITEM_FIELD_CONTAINED, contained));
+        }
+    }
+
+    private static boolean bagAccepts(Item holder, int slot) {
+        return UpdateBuilder.isContainer(holder) && holder.containerSlots > 0
+                && slot >= 0 && slot < holder.containerSlots;
+    }
+
+    private static void publishSlot(WorldSession s, Player p, int bag, int slot, Item holder, Item occupant) {
+        long guid = occupant == null ? 0L : UpdateBuilder.itemGuid(occupant);
+        if (bag == 0) {
+            int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + slot * 2;
+            p.setGuid(field, guid);
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
+            s.send(pkt.opcode(), pkt.payload());
+            return;
+        }
+        int field = UpdateFields.CONTAINER_FIELD_SLOT_1 + slot * 2;
+        sendItem(s, UpdateBuilder.valuesItemGuid(holder, field, guid));
+    }
+
+    private static void sendItem(WorldSession s, byte[] raw) {
+        var pkt = UpdateBuilder.maybeCompress(raw);
+        s.send(pkt.opcode(), pkt.payload());
+    }
+
+    /** Contents are addressed by the equipped bag's slot, so they follow that bag. */
+    private static void exchangeBagChildren(Player p, int srcSlot, int dstSlot) {
+        if (!bagEquipmentSlot(srcSlot) || !bagEquipmentSlot(dstSlot) || srcSlot == dstSlot) {
+            return;
+        }
+        for (Item child : p.items.values()) {
+            if (child.bag == srcSlot) {
+                child.bag = -1;
+            }
+        }
+        for (Item child : p.items.values()) {
+            if (child.bag == dstSlot) {
+                child.bag = srcSlot;
+            }
+        }
+        for (Item child : p.items.values()) {
+            if (child.bag == -1) {
+                child.bag = dstSlot;
+            }
+        }
+    }
+
+    private static boolean bagEquipmentSlot(int slot) {
+        return slot >= Player.INVENTORY_SLOT_BAG_START && slot < Player.INVENTORY_SLOT_BAG_END;
+    }
+
+    /** CanUnequipItem: a non-empty equipped bag may move only onto another bag slot. */
+    private static boolean unequippingNonemptyBag(Player p, int from, int to) {
+        if (from < Player.INVENTORY_SLOT_BAG_START || from >= Player.INVENTORY_SLOT_BAG_END) {
+            return false;
+        }
+        if (to >= Player.INVENTORY_SLOT_BAG_START && to < Player.INVENTORY_SLOT_BAG_END) {
+            return false;
+        }
+        return !containerEmpty(p, from);
+    }
+
+    /** True when slot is not a container, or the container has no child items. */
+    private static boolean containerEmpty(Player p, int slot) {
+        Item holder = p.itemAt(0, slot);
+        if (holder == null || !UpdateBuilder.isContainer(holder) || holder.containerSlots <= 0) {
+            return true;
+        }
+        for (Item child : p.items.values()) {
+            if (child != holder && child.bag == slot) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** SMSG_INVENTORY_CHANGE_FAILURE: result, two raw guids, bag. inventory.md */
+    private static void sendEquipErr(WorldSession s, int result) {
+        WowBuffer b = new WowBuffer(18);
+        b.putU8(result);
+        b.putU64(0);
+        b.putU64(0);
+        b.putU8(0);
+        s.send(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, b.array());
+    }
+
     /** bag, slot, count (0 = whole stack). Layout: spec/03-protocol/packets/inventory.md */
     public static void destroyItem(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
@@ -305,7 +436,22 @@ public final class InventoryHandler {
         if (it == null) {
             return;
         }
+        if (bag == 0 && !containerEmpty(p, slot)) {
+            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG);
+            return;
+        }
         p.items.remove((int) it.guid);
+        if (bag != 0) {
+            Item holder = p.itemAt(0, bag);
+            if (holder != null) {
+                int field = UpdateFields.CONTAINER_FIELD_SLOT_1 + slot * 2;
+                sendItem(s, UpdateBuilder.valuesItemGuid(holder, field, 0));
+            }
+            WowBuffer gone = new WowBuffer(8);
+            gone.putU64(UpdateBuilder.itemGuid(it));
+            s.send(Opcodes.SMSG_DESTROY_OBJECT, gone.array());
+            return;
+        }
         int destroyedSlot = it.slot;
         int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
         p.setGuid(field, 0);
@@ -360,7 +506,11 @@ public final class InventoryHandler {
         int dstBag = bagIndex(in.getU8());
         int dstSlot = in.getU8();
         int count = in.getU8();
-        if (count == 0 || srcBag != 0 || dstBag != 0 || srcSlot == dstSlot) {
+        if (count == 0 || (srcBag == dstBag && srcSlot == dstSlot)) {
+            return;
+        }
+        if (srcBag != 0 || dstBag != 0) {
+            splitIntoContainer(s, world, p, srcBag, srcSlot, dstBag, dstSlot, count);
             return;
         }
         Item src = p.itemAt(srcBag, srcSlot);
@@ -380,6 +530,35 @@ public final class InventoryHandler {
         s.send(created.opcode(), created.payload());
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, dstField, dstField + 1));
         s.send(pkt.opcode(), pkt.payload());
+    }
+
+    /**
+     * CMaNGOS Player::SplitItem into or out of an equipped bag: source stack count, a new item
+     * create, and the destination slot GUID. Count that empties the source is refused.
+     */
+    private static void splitIntoContainer(WorldSession s, World world, Player p,
+                                           int srcBag, int srcSlot, int dstBag, int dstSlot, int count) {
+        if (srcBag != 0 && !bagAccepts(p.itemAt(0, srcBag), srcSlot)) {
+            return;
+        }
+        if (dstBag != 0 && !bagAccepts(p.itemAt(0, dstBag), dstSlot)) {
+            return;
+        }
+        Item src = p.itemAt(srcBag, srcSlot);
+        if (src == null || world == null || src.count <= count || p.itemAt(dstBag, dstSlot) != null) {
+            return;
+        }
+        src.count -= count;
+        Item split = new Item(world.nextItemGuid(), src.entry);
+        split.ownerGuid = Guid.low(p.guid);
+        split.bag = dstBag;
+        split.slot = dstSlot;
+        split.count = count;
+        p.items.put((int) split.guid, split);
+        sendItem(s, UpdateBuilder.valuesItem(src, UpdateFields.ITEM_FIELD_STACK_COUNT));
+        var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(split, p.guid, p.items.values()));
+        s.send(created.opcode(), created.payload());
+        publishSlot(s, p, dstBag, dstSlot, dstBag == 0 ? null : p.itemAt(0, dstBag), split);
     }
 
     /** guid raw banker. Layout: spec/03-protocol/packets/inventory.md */
@@ -430,6 +609,20 @@ public final class InventoryHandler {
         s.send(Opcodes.SMSG_BUY_BANK_SLOT_RESULT, out.array());
     }
 
+    /** CMaNGOS CanBankItem from an equipped bag: clear the bag slot, fill the bank slot. */
+    private static void bankFromContainer(WorldSession s, Player p, int srcBag, int srcSlot) {
+        Item holder = p.itemAt(0, srcBag);
+        if (!bagAccepts(holder, srcSlot)) {
+            return;
+        }
+        Item it = p.itemAt(srcBag, srcSlot);
+        int dest = p.firstFreeBankSlot();
+        if (it == null || dest < 0) {
+            return;
+        }
+        swapWithBag(s, p, it, null, srcBag, srcSlot, 0, dest);
+    }
+
     /** srcbag, srcslot. Always inventory → bank. inventory.md */
     public static void autobankItem(WorldSession s, WowBuffer in) {
         Player p = s.player();
@@ -438,7 +631,11 @@ public final class InventoryHandler {
         }
         int srcBag = bagIndex(in.getU8());
         int srcSlot = in.getU8();
-        if (srcBag != 0 || srcSlot >= Player.BANK_SLOT_ITEM_START) {
+        if (srcBag != 0) {
+            bankFromContainer(s, p, srcBag, srcSlot);
+            return;
+        }
+        if (srcSlot >= Player.BANK_SLOT_ITEM_START) {
             return;
         }
         Item it = p.itemAt(srcBag, srcSlot);
@@ -465,6 +662,7 @@ public final class InventoryHandler {
         int srcBag = bagIndex(in.getU8());
         int srcSlot = in.getU8();
         if (srcBag != 0) {
+            bankFromContainer(s, p, srcBag, srcSlot);
             return;
         }
         int dst;
@@ -496,6 +694,7 @@ public final class InventoryHandler {
         int srcBag = bagIndex(in.getU8());
         int srcSlot = in.getU8();
         if (srcBag != 0) {
+            equipFromContainer(s, world, p, srcBag, srcSlot);
             return;
         }
         Item it = p.itemAt(srcBag, srcSlot);
@@ -509,6 +708,10 @@ public final class InventoryHandler {
             return;
         }
         Item occupied = p.itemAt(0, dest);
+        if (unequippingNonemptyBag(p, dest, srcSlot)) {
+            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG);
+            return;
+        }
         it.slot = dest;
         if (occupied != null) {
             occupied.slot = srcSlot;
@@ -560,6 +763,84 @@ public final class InventoryHandler {
         }
     }
 
+    /**
+     * CMaNGOS HandleAutoEquipItem when the source is an equipped bag: RemoveItem on the bag,
+     * then EquipItem. Slot GUIDs go out with the move; weapon line follows.
+     */
+    private static void equipFromContainer(WorldSession s, World world, Player p, int srcBag, int srcSlot) {
+        Item it = p.itemAt(srcBag, srcSlot);
+        if (it == null || world == null || world.objectMgr == null) {
+            return;
+        }
+        ItemTemplate t = world.objectMgr.item(it.entry);
+        int invType = t != null ? t.inventoryType : it.inventoryType;
+        int dest = world.objectMgr.destEquipSlot(p, invType);
+        if (dest < 0) {
+            return;
+        }
+        Item occupied = p.itemAt(0, dest);
+        swapWithBag(s, p, it, occupied, srcBag, srcSlot, 0, dest);
+        if (it.bag != 0 || it.slot != dest) {
+            return;
+        }
+        world.objectMgr.applyEquippedMelee(p);
+        var pkt = UpdateBuilder.maybeCompress(
+                UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, -1, dest,
+                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
+                        UpdateFields.UNIT_FIELD_BASEATTACKTIME))));
+        s.send(pkt.opcode(), pkt.payload());
+        if (dest >= Player.INVENTORY_SLOT_BAG_START && dest < Player.INVENTORY_SLOT_BAG_END) {
+            WowBuffer opened = new WowBuffer(8);
+            opened.putU64(UpdateBuilder.itemGuid(it));
+            s.send(Opcodes.SMSG_OPEN_CONTAINER, opened.array());
+        }
+    }
+
+    /**
+     * CMaNGOS HandleAutoStoreBagItem: free slot in {@code dstBag} (equipped bag or backpack),
+     * then the same slot and contained updates as a drag.
+     */
+    private static void storeIntoContainer(WorldSession s, World world, Player p,
+                                           int srcBag, int srcSlot, int dstBag) {
+        Item it = p.itemAt(srcBag, srcSlot);
+        if (it == null) {
+            return;
+        }
+        int dest = firstFreeContainerSlot(p, dstBag);
+        if (dest < 0 || (srcBag == dstBag && dest == srcSlot)) {
+            return;
+        }
+        boolean equipped = srcBag == 0 && srcSlot >= 0 && srcSlot < Player.EQUIPMENT_SLOT_END;
+        swapWithBag(s, p, it, null, srcBag, srcSlot, dstBag, dest);
+        if (!equipped || it.slot == srcSlot) {
+            return;
+        }
+        if (world != null && world.objectMgr != null) {
+            world.objectMgr.applyEquippedMelee(p);
+        }
+        var pkt = UpdateBuilder.maybeCompress(
+                UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, -1,
+                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
+                        UpdateFields.UNIT_FIELD_BASEATTACKTIME))));
+        s.send(pkt.opcode(), pkt.payload());
+    }
+
+    private static int firstFreeContainerSlot(Player p, int bag) {
+        if (bag == 0) {
+            return p.firstFreeBagSlot();
+        }
+        Item holder = p.itemAt(0, bag);
+        if (holder == null || !UpdateBuilder.isContainer(holder) || holder.containerSlots <= 0) {
+            return -1;
+        }
+        for (int slot = 0; slot < holder.containerSlots; slot++) {
+            if (p.itemAt(bag, slot) == null) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
     /** srcbag, srcslot, dstbag. Store into a free slot of dstbag. inventory.md */
     public static void autostoreBagItem(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
@@ -570,6 +851,7 @@ public final class InventoryHandler {
         int srcSlot = in.getU8();
         int dstBag = bagIndex(in.getU8());
         if (srcBag != 0 || dstBag != 0) {
+            storeIntoContainer(s, world, p, srcBag, srcSlot, dstBag);
             return;
         }
         Item it = p.itemAt(srcBag, srcSlot);
@@ -653,6 +935,66 @@ public final class InventoryHandler {
         s.send(Opcodes.SMSG_READ_ITEM_OK, ok.array());
     }
 
+    /**
+     * Same wrap rules as the backpack path. Paper and gift may sit in an equipped bag;
+     * the slot clear then goes to that container, and the wrapped flag goes on the item.
+     */
+    private static void wrapFromContainer(WorldSession s, World world, Player p,
+                                          int paperBag, int paperSlot, int itemBag, int itemSlot) {
+        Item paper = p.itemAt(paperBag, paperSlot);
+        Item gift = p.itemAt(itemBag, itemSlot);
+        if (paper == null || gift == null || paper == gift) {
+            return;
+        }
+        if (itemBag == 0 && itemSlot < Player.INVENTORY_SLOT_BAG_START) {
+            return;
+        }
+        if (itemBag != 0 && !bagAccepts(p.itemAt(0, itemBag), itemSlot)) {
+            return;
+        }
+        if (paperBag != 0 && !bagAccepts(p.itemAt(0, paperBag), paperSlot)) {
+            return;
+        }
+        if (gift.count != 1 || (gift.flags & Content.ITEM_DYNFLAG_WRAPPED) != 0) {
+            return;
+        }
+        if (gift.inventoryType == 18 || gift.soulbound) {
+            return;
+        }
+        ItemTemplate giftTpl = world.objectMgr.item(gift.entry);
+        if (giftTpl != null && giftTpl.maxCount > 0) {
+            return;
+        }
+        ItemTemplate t = world.objectMgr.item(paper.entry);
+        if (t == null || (t.flags & Content.ITEM_FLAG_IS_WRAPPER) == 0 || t.stackable <= 1) {
+            return;
+        }
+        if (paper.count > 1) {
+            paper.count--;
+            sendItem(s, UpdateBuilder.valuesItem(paper, UpdateFields.ITEM_FIELD_STACK_COUNT));
+        } else {
+            p.items.remove((int) paper.guid);
+            clearHeldSlot(s, p, paperBag, paperSlot);
+        }
+        gift.flags = Content.ITEM_DYNFLAG_WRAPPED;
+        sendItem(s, UpdateBuilder.valuesItem(gift, UpdateFields.ITEM_FIELD_FLAGS));
+    }
+
+    private static void clearHeldSlot(WorldSession s, Player p, int bag, int slot) {
+        if (bag == 0) {
+            int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + slot * 2;
+            p.setGuid(field, 0);
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
+            s.send(pkt.opcode(), pkt.payload());
+            return;
+        }
+        Item holder = p.itemAt(0, bag);
+        if (holder != null) {
+            sendItem(s, UpdateBuilder.valuesItemGuid(holder,
+                    UpdateFields.CONTAINER_FIELD_SLOT_1 + slot * 2, 0));
+        }
+    }
+
     /** gift_bag, gift_slot, item_bag, item_slot. Consume 1 wrapper; ITEM_DYNFLAG_WRAPPED. inventory.md */
     public static void wrapItem(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
@@ -667,6 +1009,7 @@ public final class InventoryHandler {
         int itemBag = bagIndex(in.getU8());
         int itemSlot = in.getU8();
         if (giftBag != 0 || itemBag != 0) {
+            wrapFromContainer(s, world, p, giftBag, giftSlot, itemBag, itemSlot);
             return;
         }
         Item paper = p.itemAt(giftBag, giftSlot);
@@ -732,6 +1075,8 @@ public final class InventoryHandler {
 
     public static final int BUYBACK_SLOT_START = 74;
     public static final int BUYBACK_SLOT_END = 86;
+    /** Item.h EQUIP_ERR_CAN_ONLY_DO_WITH_EMPTY_BAGS. */
+    public static final int EQUIP_ERR_NONEMPTY_BAG = 31;
     public static final int SELL_ERR_CANT_FIND_ITEM = 1;
     public static final int SELL_ERR_CANT_SELL_ITEM = 2;
     public static final int SELL_ERR_CANT_FIND_VENDOR = 3;
@@ -838,6 +1183,17 @@ public final class InventoryHandler {
             return;
         }
         p.items.remove(Guid.low(it.guid));
+        if (it.bag != 0) {
+            Item holder = p.itemAt(0, it.bag);
+            if (holder != null) {
+                int slotField = UpdateFields.CONTAINER_FIELD_SLOT_1 + it.slot * 2;
+                sendItem(s, UpdateBuilder.valuesItemGuid(holder, slotField, 0));
+            }
+            WowBuffer gone = new WowBuffer(8);
+            gone.putU64(UpdateBuilder.itemGuid(it));
+            s.send(Opcodes.SMSG_DESTROY_OBJECT, gone.array());
+            return;
+        }
         int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
         p.setGuid(field, 0);
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
@@ -883,8 +1239,10 @@ public final class InventoryHandler {
             return;
         }
         int money = t.sellPrice * sellCount;
+        int sourceBag = it.bag;
         int invSlot = it.slot;
         int invField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + invSlot * 2;
+        boolean fromBag = sourceBag != 0 && sellCount >= it.count;
         if (sellCount < it.count) {
             it.count -= sellCount;
             Item sold = new Item(world.nextItemGuid(), it.entry);
@@ -901,13 +1259,29 @@ public final class InventoryHandler {
             s.send(created.opcode(), created.payload());
         } else {
             p.items.remove(Guid.low(it.guid));
-            p.setGuid(invField, 0);
+            if (!fromBag) {
+                p.setGuid(invField, 0);
+            }
             addToBuyback(p, it, money);
         }
         p.setMoney(p.money + money);
         p.dirty = true;
         int priceField = UpdateFields.PLAYER_FIELD_BUYBACK_PRICE_1;
         int backField = UpdateFields.PLAYER_FIELD_VENDORBUYBACK_SLOT_1;
+        if (fromBag) {
+            Item holder = p.itemAt(0, sourceBag);
+            if (holder != null) {
+                int slotField = UpdateFields.CONTAINER_FIELD_SLOT_1 + invSlot * 2;
+                sendItem(s, UpdateBuilder.valuesItemGuid(holder, slotField, 0));
+            }
+            WowBuffer gone = new WowBuffer(8);
+            gone.putU64(UpdateBuilder.itemGuid(it));
+            s.send(Opcodes.SMSG_DESTROY_OBJECT, gone.array());
+            var bagPkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(
+                    p, UpdateFields.PLAYER_FIELD_COINAGE, priceField, backField, backField + 1));
+            s.send(bagPkt.opcode(), bagPkt.payload());
+            return;
+        }
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(
                 p, invField, invField + 1, UpdateFields.PLAYER_FIELD_COINAGE, priceField, backField, backField + 1));
         s.send(pkt.opcode(), pkt.payload());

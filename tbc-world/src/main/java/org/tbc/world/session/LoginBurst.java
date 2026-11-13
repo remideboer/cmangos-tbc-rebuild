@@ -14,6 +14,7 @@ import org.tbc.world.world.World;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 
@@ -208,8 +209,19 @@ public final class LoginBurst {
      * unique entry so client item tips use live item_template — not a stale WDB row or empty proto.
      */
     public static void sendInventory(WorldSession s, Player p, World world) {
-        for (Item it : p.items.values()) {
-            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid));
+        Collection<Item> carried = p.items.values();
+        for (Item it : carried) {
+            if (it.bag != 0) {
+                continue;
+            }
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid, carried));
+            s.send(pkt.opcode(), pkt.payload());
+        }
+        for (Item it : carried) {
+            if (it.bag == 0) {
+                continue;
+            }
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid, carried));
             s.send(pkt.opcode(), pkt.payload());
         }
         pushItemQueries(s, p, world);

@@ -1,0 +1,722 @@
+package org.tbc;
+
+import org.junit.jupiter.api.Test;
+import org.tbc.bdd.WowClientDouble;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemTemplate;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.LoginBurst;
+import org.tbc.world.world.World;
+
+import java.util.zip.Inflater;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+/**
+ * Equipped bag slot 19 is a container. Moving a backpack item into it must update the bag's
+ * slot GUID and the item's contained GUID on the wire, and login must recreate those slots.
+ */
+class BagContentsWireTest {
+    private static final World.Account ACC =
+            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+
+    @Test
+    void swapItemWhenBackpackToBagSlot19ShouldWriteContainerSlotAndContained() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "Sack", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = 0;
+        bread.slot = Player.INVENTORY_SLOT_ITEM_START;
+        int backpack = bread.slot;
+        p.items.put((int) bread.guid, bread);
+        p.setGuid(invSlot(backpack), UpdateBuilder.itemGuid(bread));
+
+        client.clear();
+        WowBuffer swap = new WowBuffer(4);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_START);
+        swap.putU8(0);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_0);
+        swap.putU8(Player.INVENTORY_SLOT_ITEM_START);
+        client.handle(world, Opcodes.CMSG_SWAP_ITEM, swap.array());
+
+        assertFalse(client.saw(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE));
+        long breadGuid = UpdateBuilder.itemGuid(bread);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        assertEquals(0, client.valuesField(p.guid, invSlot(backpack)));
+        assertEquals(0, client.valuesField(p.guid, invSlot(backpack) + 1));
+        assertEquals((int) breadGuid, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (breadGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) sackGuid, client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (sackGuid >>> 32), client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+    }
+
+    @Test
+    void sendInventoryWhenItemInsideBagShouldCreateContainerSlotAndContained() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackLoad", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) sack.guid, sack);
+        p.items.put((int) bread.guid, bread);
+
+        client.clear();
+        LoginBurst.sendInventory(client.session(), p, world);
+
+        long breadGuid = UpdateBuilder.itemGuid(bread);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        assertEquals((int) breadGuid, createField(client, sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (breadGuid >>> 32), createField(client, sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) sackGuid, createField(client, breadGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (sackGuid >>> 32), createField(client, breadGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+    }
+
+    @Test
+    void destroyItemWhenInsideEquippedBagShouldClearContainerSlotAndKeepPlayerHead() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackDel", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item helm = new Item(world.nextItemGuid(), 25);
+        helm.bag = 0;
+        helm.slot = 0;
+        p.items.put((int) helm.guid, helm);
+        p.setGuid(invSlot(0), UpdateBuilder.itemGuid(helm));
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) bread.guid, bread);
+
+        client.clear();
+        WowBuffer destroy = new WowBuffer(3);
+        destroy.putU8(Player.INVENTORY_SLOT_BAG_START);
+        destroy.putU8(0);
+        destroy.putU8(0);
+        client.handle(world, Opcodes.CMSG_DESTROYITEM, destroy.array());
+
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        long helmGuid = UpdateBuilder.itemGuid(helm);
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        int head = helmStillThere(client, p.guid, helmGuid);
+        assertEquals((int) helmGuid, head);
+        WowBuffer gone = new WowBuffer(client.payload(Opcodes.SMSG_DESTROY_OBJECT));
+        assertEquals(UpdateBuilder.itemGuid(bread), gone.getU64());
+    }
+
+    @Test
+    void autoequipItemWhenInsideEquippedBagShouldMoveToMainhandAndClearContainerSlot() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackEquip", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item sword = new Item(world.nextItemGuid(), Content.ITEM_WORN_SHORTSWORD);
+        sword.bag = Player.INVENTORY_SLOT_BAG_START;
+        sword.slot = 0;
+        p.items.put((int) sword.guid, sword);
+        Item previous = p.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND);
+        long previousGuid = previous == null ? 0L : UpdateBuilder.itemGuid(previous);
+
+        client.clear();
+        WowBuffer equip = new WowBuffer(2);
+        equip.putU8(Player.INVENTORY_SLOT_BAG_START);
+        equip.putU8(0);
+        client.handle(world, Opcodes.CMSG_AUTOEQUIP_ITEM, equip.array());
+
+        long swordGuid = UpdateBuilder.itemGuid(sword);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        assertEquals((int) swordGuid, client.valuesField(p.guid, invSlot(Player.EQUIPMENT_SLOT_MAINHAND)));
+        assertEquals((int) (swordGuid >>> 32), client.valuesField(p.guid, invSlot(Player.EQUIPMENT_SLOT_MAINHAND) + 1));
+        assertEquals((int) previousGuid, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (previousGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) p.guid, client.valuesField(swordGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (p.guid >>> 32), client.valuesField(swordGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+    }
+
+    @Test
+    void autostoreBagItemWhenBackpackToBagSlot19ShouldWriteContainerSlotAndContained() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackStore", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = 0;
+        bread.slot = Player.INVENTORY_SLOT_ITEM_START;
+        int backpack = bread.slot;
+        p.items.put((int) bread.guid, bread);
+        p.setGuid(invSlot(backpack), UpdateBuilder.itemGuid(bread));
+
+        client.clear();
+        WowBuffer store = new WowBuffer(3);
+        store.putU8(Player.INVENTORY_SLOT_BAG_0);
+        store.putU8(backpack);
+        store.putU8(Player.INVENTORY_SLOT_BAG_START);
+        client.handle(world, Opcodes.CMSG_AUTOSTORE_BAG_ITEM, store.array());
+
+        long breadGuid = UpdateBuilder.itemGuid(bread);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        assertEquals(0, client.valuesField(p.guid, invSlot(backpack)));
+        assertEquals(0, client.valuesField(p.guid, invSlot(backpack) + 1));
+        assertEquals((int) breadGuid, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (breadGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) sackGuid, client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (sackGuid >>> 32), client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+    }
+
+    @Test
+    void splitItemWhenBackpackStackToBagSlotShouldWriteStackCountAndContainerSlot() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackSplit", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = 0;
+        bread.slot = Player.INVENTORY_SLOT_ITEM_START;
+        bread.count = 5;
+        p.items.put((int) bread.guid, bread);
+        p.setGuid(invSlot(bread.slot), UpdateBuilder.itemGuid(bread));
+
+        client.clear();
+        WowBuffer split = new WowBuffer(5);
+        split.putU8(Player.INVENTORY_SLOT_BAG_0);
+        split.putU8(bread.slot);
+        split.putU8(Player.INVENTORY_SLOT_BAG_START);
+        split.putU8(0);
+        split.putU8(1);
+        client.handle(world, Opcodes.CMSG_SPLIT_ITEM, split.array());
+
+        Item part = p.itemAt(Player.INVENTORY_SLOT_BAG_START, 0);
+        assertEquals(4, client.valuesField(UpdateBuilder.itemGuid(bread), UpdateFields.ITEM_FIELD_STACK_COUNT));
+        long partGuid = UpdateBuilder.itemGuid(part);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        assertEquals((int) partGuid, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals((int) (partGuid >>> 32), client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) sackGuid, createField(client, partGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (sackGuid >>> 32), createField(client, partGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+    }
+
+    @Test
+    void useItemWhenLastStackInsideEquippedBagShouldClearContainerSlotAndKeepPlayerHead() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackDrink", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item helm = new Item(world.nextItemGuid(), 25);
+        helm.bag = 0;
+        helm.slot = 0;
+        p.items.put((int) helm.guid, helm);
+        p.setGuid(invSlot(0), UpdateBuilder.itemGuid(helm));
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item water = new Item(world.nextItemGuid(), Content.ITEM_REFRESHING_SPRING_WATER);
+        water.bag = Player.INVENTORY_SLOT_BAG_START;
+        water.slot = 0;
+        water.count = 1;
+        p.items.put((int) water.guid, water);
+
+        client.clear();
+        WowBuffer use = new WowBuffer(20);
+        use.putU8(Player.INVENTORY_SLOT_BAG_START);
+        use.putU8(0);
+        use.putU8(0);
+        use.putU8(1);
+        use.putU64(UpdateBuilder.itemGuid(water));
+        use.putU32(0);
+        client.handle(world, Opcodes.CMSG_USE_ITEM, use.array());
+
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        long helmGuid = UpdateBuilder.itemGuid(helm);
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
+        WowBuffer gone = new WowBuffer(client.payload(Opcodes.SMSG_DESTROY_OBJECT));
+        assertEquals(UpdateBuilder.itemGuid(water), gone.getU64());
+    }
+
+    @Test
+    void sellItemWhenInsideEquippedBagShouldClearContainerSlotAndKeepPlayerHead() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackSell", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item helm = new Item(world.nextItemGuid(), 25);
+        helm.bag = 0;
+        helm.slot = 0;
+        p.items.put((int) helm.guid, helm);
+        p.setGuid(invSlot(0), UpdateBuilder.itemGuid(helm));
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item sword = new Item(world.nextItemGuid(), Content.ITEM_WORN_SHORTSWORD);
+        sword.bag = Player.INVENTORY_SLOT_BAG_START;
+        sword.slot = 0;
+        sword.count = 1;
+        p.items.put((int) sword.guid, sword);
+
+        Creature vendor = world.objectMgr.spawnCreature(Content.NPC_CORINA_STEELE,
+                0, p.x, p.y, p.z, p.o, world.scripts);
+        vendor.npcFlags |= Content.UNIT_NPC_FLAG_VENDOR;
+        world.map(p.mapId, p.instanceId).add(vendor);
+
+        client.clear();
+        WowBuffer sell = new WowBuffer(17);
+        sell.putU64(vendor.guid);
+        sell.putU64(UpdateBuilder.itemGuid(sword));
+        sell.putU8(0);
+        client.handle(world, Opcodes.CMSG_SELL_ITEM, sell.array());
+
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        long helmGuid = UpdateBuilder.itemGuid(helm);
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
+    }
+
+    @Test
+    void destroyItemWhenEquippedBagStillHoldsAnItemShouldRefuseAndLeaveTheBag() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackFull", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) bread.guid, bread);
+
+        client.clear();
+        WowBuffer destroy = new WowBuffer(3);
+        destroy.putU8(Player.INVENTORY_SLOT_BAG_0);
+        destroy.putU8(Player.INVENTORY_SLOT_BAG_START);
+        destroy.putU8(0);
+        client.handle(world, Opcodes.CMSG_DESTROYITEM, destroy.array());
+
+        assertEquals(31, client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE)[0] & 0xFF);
+        assertEquals((int) UpdateBuilder.itemGuid(sack),
+                slotStillThere(client, p.guid, invSlot(Player.INVENTORY_SLOT_BAG_START), UpdateBuilder.itemGuid(sack)));
+        assertFalse(client.saw(Opcodes.SMSG_DESTROY_OBJECT));
+    }
+
+    @Test
+    void swapItemWhenEquippedBagStillHoldsAnItemShouldRefuseAndLeaveTheBag() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackDrag", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) bread.guid, bread);
+
+        client.clear();
+        WowBuffer swap = new WowBuffer(4);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_0);
+        swap.putU8(Player.INVENTORY_SLOT_ITEM_START);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_0);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_START);
+        client.handle(world, Opcodes.CMSG_SWAP_ITEM, swap.array());
+
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        assertEquals(31, client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE)[0] & 0xFF);
+        assertEquals((int) sackGuid,
+                slotStillThere(client, p.guid, invSlot(Player.INVENTORY_SLOT_BAG_START), sackGuid));
+    }
+
+    @Test
+    void autoequipItemWhenAllBagSlotsFullShouldRefuseToDisplaceNonemptyBag() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackEquipAll", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item full = null;
+        for (int slot = Player.INVENTORY_SLOT_BAG_START; slot < Player.INVENTORY_SLOT_BAG_END; slot++) {
+            Item sack = new Item(world.nextItemGuid(), 5576);
+            sack.bag = 0;
+            sack.slot = slot;
+            sack.itemClass = 1;
+            sack.containerSlots = 10;
+            sack.inventoryType = 18;
+            p.items.put((int) sack.guid, sack);
+            p.setGuid(invSlot(slot), UpdateBuilder.itemGuid(sack));
+            if (slot == Player.INVENTORY_SLOT_BAG_START) {
+                full = sack;
+            }
+        }
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) bread.guid, bread);
+
+        Item extra = new Item(world.nextItemGuid(), 5576);
+        extra.bag = 0;
+        extra.slot = Player.INVENTORY_SLOT_ITEM_START;
+        extra.itemClass = 1;
+        extra.containerSlots = 10;
+        extra.inventoryType = 18;
+        p.items.put((int) extra.guid, extra);
+        p.setGuid(invSlot(extra.slot), UpdateBuilder.itemGuid(extra));
+
+        client.clear();
+        WowBuffer equip = new WowBuffer(2);
+        equip.putU8(Player.INVENTORY_SLOT_BAG_0);
+        equip.putU8(Player.INVENTORY_SLOT_ITEM_START);
+        client.handle(world, Opcodes.CMSG_AUTOEQUIP_ITEM, equip.array());
+
+        long fullGuid = UpdateBuilder.itemGuid(full);
+        assertEquals(31, client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE)[0] & 0xFF);
+        assertEquals((int) fullGuid,
+                slotStillThere(client, p.guid, invSlot(Player.INVENTORY_SLOT_BAG_START), fullGuid));
+    }
+
+    @Test
+    void swapItemWhenTwoEquippedBagsShouldKeepContentsWithTheMovedBag() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item left = new Item(world.nextItemGuid(), 5576);
+        left.bag = 0;
+        left.slot = Player.INVENTORY_SLOT_BAG_START;
+        left.itemClass = 1;
+        left.containerSlots = 10;
+        p.items.put((int) left.guid, left);
+        p.setGuid(invSlot(left.slot), UpdateBuilder.itemGuid(left));
+
+        Item right = new Item(world.nextItemGuid(), 5576);
+        right.bag = 0;
+        right.slot = Player.INVENTORY_SLOT_BAG_START + 1;
+        right.itemClass = 1;
+        right.containerSlots = 10;
+        p.items.put((int) right.guid, right);
+        p.setGuid(invSlot(right.slot), UpdateBuilder.itemGuid(right));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) bread.guid, bread);
+
+        WowBuffer swap = new WowBuffer(4);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_0);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_START + 1);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_0);
+        swap.putU8(Player.INVENTORY_SLOT_BAG_START);
+        client.handle(world, Opcodes.CMSG_SWAP_ITEM, swap.array());
+
+        client.clear();
+        WowBuffer destroy = new WowBuffer(3);
+        destroy.putU8(Player.INVENTORY_SLOT_BAG_START + 1);
+        destroy.putU8(0);
+        destroy.putU8(0);
+        client.handle(world, Opcodes.CMSG_DESTROYITEM, destroy.array());
+
+        long leftGuid = UpdateBuilder.itemGuid(left);
+        assertEquals(0, client.valuesField(leftGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals(0, client.valuesField(leftGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+    }
+
+    @Test
+    void wrapItemWhenGiftInsideEquippedBagShouldSetWrappedFlagAndKeepPlayerHead() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "SackWrap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        ItemTemplate paperTpl = new ItemTemplate();
+        paperTpl.entry = Content.ITEM_RED_RIBBONED_WRAPPING_PAPER;
+        paperTpl.flags = Content.ITEM_FLAG_IS_WRAPPER;
+        paperTpl.stackable = 20;
+        world.objectMgr.items.put(paperTpl.entry, paperTpl);
+
+        Item helm = new Item(world.nextItemGuid(), 25);
+        helm.bag = 0;
+        helm.slot = 0;
+        p.items.put((int) helm.guid, helm);
+        p.setGuid(invSlot(0), UpdateBuilder.itemGuid(helm));
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item sword = new Item(world.nextItemGuid(), Content.ITEM_WORN_SHORTSWORD);
+        sword.bag = Player.INVENTORY_SLOT_BAG_START;
+        sword.slot = 0;
+        sword.count = 1;
+        p.items.put((int) sword.guid, sword);
+
+        int paperSlot = Player.INVENTORY_SLOT_ITEM_START;
+        Item paper = new Item(world.nextItemGuid(), Content.ITEM_RED_RIBBONED_WRAPPING_PAPER);
+        paper.bag = 0;
+        paper.slot = paperSlot;
+        paper.count = 1;
+        p.items.put((int) paper.guid, paper);
+        p.setGuid(invSlot(paperSlot), UpdateBuilder.itemGuid(paper));
+
+        client.clear();
+        WowBuffer wrap = new WowBuffer(4);
+        wrap.putU8(Player.INVENTORY_SLOT_BAG_0);
+        wrap.putU8(paperSlot);
+        wrap.putU8(Player.INVENTORY_SLOT_BAG_START);
+        wrap.putU8(0);
+        client.handle(world, Opcodes.CMSG_WRAP_ITEM, wrap.array());
+
+        long swordGuid = UpdateBuilder.itemGuid(sword);
+        long helmGuid = UpdateBuilder.itemGuid(helm);
+        assertEquals(Content.ITEM_DYNFLAG_WRAPPED, client.valuesField(swordGuid, UpdateFields.ITEM_FIELD_FLAGS));
+        assertEquals(0, client.valuesField(p.guid, invSlot(paperSlot)));
+        assertEquals((int) helmGuid, helmStillThere(client, p.guid, helmGuid));
+    }
+
+    @Test
+    void autobankItemWhenInsideEquippedBagShouldClearContainerSlotAndFillBankSlot() throws Exception {
+        bankFromBag(Opcodes.CMSG_AUTOBANK_ITEM, "SackBank");
+    }
+
+    @Test
+    void autostoreBankItemWhenInsideEquippedBagShouldClearContainerSlotAndFillBankSlot() throws Exception {
+        bankFromBag(Opcodes.CMSG_AUTOSTORE_BANK_ITEM, "SackBankStore");
+    }
+
+    private static void bankFromBag(int opcode, String name) throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+
+        Item bread = new Item(world.nextItemGuid(), 4540);
+        bread.bag = Player.INVENTORY_SLOT_BAG_START;
+        bread.slot = 0;
+        p.items.put((int) bread.guid, bread);
+
+        client.clear();
+        WowBuffer bank = new WowBuffer(2);
+        bank.putU8(Player.INVENTORY_SLOT_BAG_START);
+        bank.putU8(0);
+        client.handle(world, opcode, bank.array());
+
+        long breadGuid = UpdateBuilder.itemGuid(bread);
+        long sackGuid = UpdateBuilder.itemGuid(sack);
+        int bankSlot = Player.BANK_SLOT_ITEM_START;
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1));
+        assertEquals(0, client.valuesField(sackGuid, UpdateFields.CONTAINER_FIELD_SLOT_1 + 1));
+        assertEquals((int) breadGuid, client.valuesField(p.guid, invSlot(bankSlot)));
+        assertEquals((int) (breadGuid >>> 32), client.valuesField(p.guid, invSlot(bankSlot) + 1));
+        assertEquals((int) p.guid, client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED));
+        assertEquals((int) (p.guid >>> 32), client.valuesField(breadGuid, UpdateFields.ITEM_FIELD_CONTAINED + 1));
+    }
+
+    /** A missing player-slot update means the head slot was left alone. A zero would be the bag-slot mixup. */
+    private static int helmStillThere(WowClientDouble client, long playerGuid, long helmGuid) {
+        return slotStillThere(client, playerGuid, invSlot(0), helmGuid);
+    }
+
+    /** A missing update means the slot was left alone. A zero would be a cleared bag. */
+    private static int slotStillThere(WowClientDouble client, long playerGuid, int field, long still) {
+        try {
+            return client.valuesField(playerGuid, field);
+        } catch (AssertionError missing) {
+            if (missing.getMessage() != null && missing.getMessage().startsWith("no VALUES update")) {
+                return (int) still;
+            }
+            throw missing;
+        }
+    }
+
+    private static int invSlot(int slot) {
+        return UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + slot * 2;
+    }
+
+    private static int createField(WowClientDouble client, long guid, int field) throws Exception {
+        for (int i = 0; i < client.opcodes.size(); i++) {
+            byte[] raw = inflate(client.opcodes.get(i), client.payloads.get(i));
+            Integer v = readCreateField(raw, guid, field);
+            if (v != null) {
+                return v;
+            }
+        }
+        throw new AssertionError("no create field " + field + " for " + Long.toHexString(guid));
+    }
+
+    private static Integer readCreateField(byte[] raw, long guid, int field) {
+        if (raw == null || raw.length < 8) {
+            return null;
+        }
+        WowBuffer b = new WowBuffer(raw);
+        b.getU32();
+        b.getU8();
+        if (b.remaining() == 0 || b.getU8() != UpdateBuilder.UPDATETYPE_CREATE_OBJECT) {
+            return null;
+        }
+        if (b.getPackedGuid() != guid) {
+            return null;
+        }
+        b.getU8();
+        b.getU8();
+        b.getU32();
+        b.getU32();
+        int nblocks = b.getU8();
+        int[] mask = new int[nblocks];
+        for (int i = 0; i < nblocks; i++) {
+            mask[i] = b.getU32();
+        }
+        for (int i = 0; i < nblocks * 32; i++) {
+            if ((mask[i / 32] & (1 << (i % 32))) == 0) {
+                continue;
+            }
+            int v = b.getU32();
+            if (i == field) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    private static byte[] inflate(int opcode, byte[] payload) throws Exception {
+        if (opcode != Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT) {
+            return payload;
+        }
+        int size = WowClientDouble.u32le(payload, 0);
+        Inflater inf = new Inflater();
+        inf.setInput(payload, 4, payload.length - 4);
+        byte[] out = new byte[size];
+        inf.inflate(out);
+        inf.end();
+        return out;
+    }
+}

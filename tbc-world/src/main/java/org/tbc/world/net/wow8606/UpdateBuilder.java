@@ -17,7 +17,10 @@ public final class UpdateBuilder {
     public static final int UPDATETYPE_CREATE_OBJECT2 = 3;
     public static final int UPDATETYPE_OUT_OF_RANGE = 4;
     public static final int TYPEID_ITEM = 1;
+    public static final int TYPEID_CONTAINER = 2;
     public static final int TYPEMASK_OBJECT_ITEM = 0x0003;
+    /** OBJECT | ITEM | CONTAINER. CMaNGOS Bag sets this; a class-1 item sent as a plain item crashes Bag_C. */
+    public static final int TYPEMASK_CONTAINER = 0x0007;
     public static final int ITEM_HIGHGUID = 0x4000;
     public static final int ITEM_CREATE_FLAGS = Unit.UPDATEFLAG_LOWGUID | Unit.UPDATEFLAG_HIGHGUID;
     public static final float WALK = 2.5f;
@@ -67,18 +70,34 @@ public final class UpdateBuilder {
         return Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL);
     }
 
+    /** Item.dbc class 1, or a template that already copied ContainerSlots. */
+    public static boolean isContainer(Item it) {
+        return it != null && (it.containerSlots > 0 || it.itemClass == 1);
+    }
+
     public static byte[] createItem(Item it, long ownerGuid) {
+        return createItem(it, ownerGuid, null);
+    }
+
+    /**
+     * Bag create includes {@code CONTAINER_FIELD_SLOT_*} for carried items whose {@code bag}
+     * is this bag's equipment slot. An item stored in that bag gets {@code ITEM_FIELD_CONTAINED}
+     * of the bag, not the player.
+     */
+    public static byte[] createItem(Item it, long ownerGuid, Iterable<Item> carried) {
         long guid = itemGuid(it);
-        int[] v = new int[UpdateFields.ITEM_END];
+        boolean bag = isContainer(it);
+        long contained = containedGuid(it, ownerGuid, carried);
+        int[] v = new int[bag ? UpdateFields.CONTAINER_END : UpdateFields.ITEM_END];
         v[UpdateFields.OBJECT_FIELD_GUID] = (int) guid;
         v[UpdateFields.OBJECT_FIELD_GUID + 1] = (int) (guid >>> 32);
-        v[UpdateFields.OBJECT_FIELD_TYPE] = TYPEMASK_OBJECT_ITEM;
+        v[UpdateFields.OBJECT_FIELD_TYPE] = bag ? TYPEMASK_CONTAINER : TYPEMASK_OBJECT_ITEM;
         v[UpdateFields.OBJECT_FIELD_ENTRY] = it.entry;
         v[UpdateFields.OBJECT_FIELD_SCALE_X] = Float.floatToIntBits(1.0f);
         v[UpdateFields.ITEM_FIELD_OWNER] = (int) ownerGuid;
         v[UpdateFields.ITEM_FIELD_OWNER + 1] = (int) (ownerGuid >>> 32);
-        v[UpdateFields.ITEM_FIELD_CONTAINED] = (int) ownerGuid;
-        v[UpdateFields.ITEM_FIELD_CONTAINED + 1] = (int) (ownerGuid >>> 32);
+        v[UpdateFields.ITEM_FIELD_CONTAINED] = (int) contained;
+        v[UpdateFields.ITEM_FIELD_CONTAINED + 1] = (int) (contained >>> 32);
         v[UpdateFields.ITEM_FIELD_STACK_COUNT] = Math.max(1, it.count);
         if (it.durability > 0) {
             v[UpdateFields.ITEM_FIELD_DURABILITY] = it.durability;
@@ -87,15 +106,51 @@ public final class UpdateBuilder {
         if (it.enchant != 0) {
             v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 5 * 3] = it.enchant;
         }
+        if (bag) {
+            if (it.containerSlots > 0) {
+                v[UpdateFields.CONTAINER_FIELD_NUM_SLOTS] = it.containerSlots;
+            }
+            writeBagSlots(v, it, carried);
+        }
         WowBuffer block = new WowBuffer(256);
         block.putU8(UPDATETYPE_CREATE_OBJECT);
         block.putPackedGuid(guid);
-        block.putU8(TYPEID_ITEM);
+        block.putU8(bag ? TYPEID_CONTAINER : TYPEID_ITEM);
         block.putU8(ITEM_CREATE_FLAGS);
         block.putU32(Guid.low(guid));
         block.putU32(ITEM_HIGHGUID);
         writeValues(block, v);
         return wrap(block);
+    }
+
+    private static long containedGuid(Item it, long ownerGuid, Iterable<Item> carried) {
+        if (it.bag == 0 || carried == null) {
+            return ownerGuid;
+        }
+        for (Item holder : carried) {
+            if (holder != it && holder.bag == 0 && holder.slot == it.bag && isContainer(holder)) {
+                return itemGuid(holder);
+            }
+        }
+        return ownerGuid;
+    }
+
+    private static void writeBagSlots(int[] values, Item bag, Iterable<Item> carried) {
+        if (carried == null || bag.slot == 0) {
+            return;
+        }
+        for (Item child : carried) {
+            if (child == bag || child.bag == 0 || child.bag != bag.slot) {
+                continue;
+            }
+            int field = UpdateFields.CONTAINER_FIELD_SLOT_1 + child.slot * 2;
+            if (field < 0 || field + 1 >= values.length) {
+                continue;
+            }
+            long guid = itemGuid(child);
+            values[field] = (int) guid;
+            values[field + 1] = (int) (guid >>> 32);
+        }
     }
 
     public static byte[] values(Unit u, int... fields) {
@@ -107,9 +162,23 @@ public final class UpdateBuilder {
         return values(u.guid, u.values.length, viewerValue, fields);
     }
 
-    /** Item VALUES (packed item GUID, ITEM_END). CMaNGOS Item::SetUInt32Value. */
+    /** One GUID field on an item or bag (slot clear writes 0). CMaNGOS SetGuidValue. */
+    public static byte[] valuesItemGuid(Item it, int field, long guid) {
+        int end = isContainer(it) ? UpdateFields.CONTAINER_END : UpdateFields.ITEM_END;
+        return values(itemGuid(it), end, f -> {
+            if (f == field) {
+                return (int) guid;
+            }
+            if (f == field + 1) {
+                return (int) (guid >>> 32);
+            }
+            return 0;
+        }, field, field + 1);
+    }
+
     public static byte[] valuesItem(Item it, int... fields) {
-        return values(itemGuid(it), UpdateFields.ITEM_END, f -> {
+        int end = isContainer(it) ? UpdateFields.CONTAINER_END : UpdateFields.ITEM_END;
+        return values(itemGuid(it), end, f -> {
             if (f == UpdateFields.ITEM_FIELD_STACK_COUNT) {
                 return Math.max(1, it.count);
             }
@@ -118,6 +187,9 @@ public final class UpdateBuilder {
             }
             if (f == UpdateFields.ITEM_FIELD_MAXDURABILITY) {
                 return it.maxDurability;
+            }
+            if (f == UpdateFields.ITEM_FIELD_FLAGS) {
+                return it.flags;
             }
             return 0;
         }, fields);

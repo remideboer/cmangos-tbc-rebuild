@@ -36,6 +36,51 @@ class UpdateBuilderTest {
     }
 
     @Test
+    void bagCreateWhenContainerSlotsSetShouldBeTypeContainer() {
+        Item sack = new Item(194001, 5576);
+        sack.count = 1;
+        sack.containerSlots = 10;
+        byte[] raw = UpdateBuilder.createItem(sack, 9082);
+        WowBuffer b = new WowBuffer(raw);
+        assertEquals(1, b.getU32());
+        assertEquals(0, b.getU8());
+        assertEquals(UpdateBuilder.UPDATETYPE_CREATE_OBJECT, b.getU8());
+        assertEquals(UpdateBuilder.itemGuid(sack), b.getPackedGuid());
+        assertEquals(2, b.getU8());
+        assertEquals(UpdateBuilder.ITEM_CREATE_FLAGS, b.getU8());
+        assertEquals(194001, b.getU32());
+        assertEquals(UpdateBuilder.ITEM_HIGHGUID, b.getU32());
+        int nblocks = b.getU8();
+        assertEquals((UpdateFields.CONTAINER_END + 31) / 32, nblocks);
+        int[] mask = new int[nblocks];
+        for (int i = 0; i < nblocks; i++) {
+            mask[i] = b.getU32();
+        }
+        int[] values = new int[nblocks * 32];
+        for (int i = 0; i < values.length; i++) {
+            if ((mask[i / 32] & (1 << (i % 32))) != 0) {
+                values[i] = b.getU32();
+            }
+        }
+        assertEquals(0x0007, values[UpdateFields.OBJECT_FIELD_TYPE]);
+        assertEquals(10, values[UpdateFields.CONTAINER_FIELD_NUM_SLOTS]);
+    }
+
+    @Test
+    void bagCreateWhenItemClassContainerAndNoSlotsShouldStillBeContainer() {
+        Item sack = new Item(194001, 5576);
+        sack.itemClass = 1;
+        sack.containerSlots = 0;
+        byte[] raw = UpdateBuilder.createItem(sack, 9082);
+        WowBuffer b = new WowBuffer(raw);
+        b.getU32();
+        b.getU8();
+        b.getU8();
+        b.getPackedGuid();
+        assertEquals(UpdateBuilder.TYPEID_CONTAINER, b.getU8());
+    }
+
+    @Test
     void itemCreateIsTypeIdItemWithLowHighGuid() {
         Item it = new Item(7, 25);
         it.count = 1;

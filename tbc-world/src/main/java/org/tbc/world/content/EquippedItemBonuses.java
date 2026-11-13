@@ -383,6 +383,7 @@ final class EquippedItemBonuses {
             return;
         }
         it.itemClass = t.itemClass;
+        it.containerSlots = t.containerSlots;
         it.subClass = t.subClass;
         it.inventoryType = t.inventoryType;
         it.delay = t.delay;
