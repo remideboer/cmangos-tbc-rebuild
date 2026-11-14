@@ -137,6 +137,10 @@ public final class CompanionBehavior {
                 // Always clear mid-cast when OOC — flags may already be gone (stopCompanionAttack).
                 leaveCombat(world, owner, body, body.victim != 0 ? body.victim : companion.pendingTargetGuid());
             }
+            CompanionEatDrink.outOfCombat(world, owner, companion, body);
+            if (CompanionEatDrink.resting(world, body)) {
+                return;
+            }
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body, diff);
             }
@@ -160,6 +164,7 @@ public final class CompanionBehavior {
             return;
         }
         owner.pet.victim = target;
+        CompanionEatDrink.breakForCombat(world, owner, body);
         enterCombatIfNeeded(world, owner, body, prey);
         markCombatTarget(body, prey);
         if (companion.isCasting()) {

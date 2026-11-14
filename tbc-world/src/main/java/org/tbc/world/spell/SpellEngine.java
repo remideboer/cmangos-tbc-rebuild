@@ -2480,8 +2480,7 @@ public final class SpellEngine {
             return true;
         }
         boolean food = sp.aura == AuraEngine.SPELL_AURA_MOD_REGEN;
-        boolean mana = sp.aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN
-                && target instanceof Player p && p.powerType == 0;
+        boolean mana = sp.aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN && EatDrinkMana.hasPool(target);
         if (!food && !mana) {
             return true;
         }
@@ -2495,10 +2494,9 @@ public final class SpellEngine {
             }
             return true;
         }
-        Player drinker = (Player) target;
-        drinker.setPower(drinker.power() + gain);
+        target.setPower(target.power() + gain);
         if (send != null) {
-            var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(drinker, UpdateFields.UNIT_FIELD_POWER1));
+            var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_POWER1));
             send.accept(pwr.opcode(), pwr.payload());
         }
         return true;

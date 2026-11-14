@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -152,10 +153,11 @@ class SpellEngineFoodDrinkSitTest {
         drinker.powerType = 1;
         assertTrue(eng.accrueEatDrink(drinker, drink, eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(10, drinker.getInt(UpdateFields.UNIT_FIELD_POWER1));
-        org.tbc.world.entity.Creature mob = new org.tbc.world.entity.Creature();
+        Creature mob = new Creature();
         mob.setHealth(40);
         mob.auras.add(drink);
         assertTrue(eng.accrueEatDrink(mob, drink, eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        assertEquals(0, mob.power());
         drinker.powerType = 0;
         assertTrue(eng.accrueEatDrink(drinker, drink, eng.info(SpellEngine.SPELL_DRINK), 6_000,
                 (op, payload) -> { }));
@@ -207,6 +209,32 @@ class SpellEngineFoodDrinkSitTest {
                 new WowBuffer(new byte[0]), (op, payload) -> sent.add(new Captured(op, payload)), () -> { }, false));
         assertTrue(p.isStanding());
         assertNull(sitByte(sent, p.guid));
+    }
+
+    /** TP-COMP-022 — drink credits POWER1 on any unit that actually has a mana pool. */
+    @Test
+    void accrueEatDrinkWhenCreatureHasManaPoolShouldCreditPower() {
+        SpellEngine eng = new SpellEngine();
+        Creature mana = new Creature();
+        mana.guid = 9;
+        mana.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        mana.setHealth(40);
+        mana.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
+        mana.setPower(10);
+        eng.apply(mana, mana, eng.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(eng.accrueEatDrink(mana, mana.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        assertEquals(52, mana.power());
+
+        Creature rage = new Creature();
+        rage.guid = 10;
+        rage.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        rage.setHealth(40);
+        rage.setInt(UpdateFields.UNIT_FIELD_BYTES_0, Player.POWER_RAGE << 24);
+        rage.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
+        rage.setPower(10);
+        eng.apply(rage, rage, eng.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(eng.accrueEatDrink(rage, rage.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        assertEquals(10, rage.power());
     }
 
     private static Player standingPlayer() {
