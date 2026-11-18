@@ -108,8 +108,9 @@ public final class MovementHandler {
         m.stime = (int) world.nowMs();
         WowBuffer echo = new WowBuffer(64);
         m.write(echo, true, player.guid, m.stime);
+        byte[] echoed = echo.array();
         for (Player o : world.map(player.mapId, player.instanceId).nearbyPlayers(player, GameMap.VISIBILITY)) {
-            o.session.send(opcode, echo.array());
+            o.session.send(opcode, echoed);
         }
         if (player.duelOpponent != null && player.distance2d(player.duelOpponent) > 50) {
             s.send(Opcodes.SMSG_DUEL_OUTOFBOUNDS, new byte[0]);
