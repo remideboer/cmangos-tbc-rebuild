@@ -18,12 +18,12 @@ public final class CombatLeaveService {
     public static void dropWithoutHostiles(World world, Collection<GameMap> maps, Combat combat) {
         for (GameMap m : maps) {
             for (Player p : m.players()) {
-                if (p == null) {
+                if (p == null || !p.inCombat || p.duelOpponent != null) {
                     continue;
                 }
                 var nearby = m.nearbyCreatures(p, GameMap.VISIBILITY);
                 // Hold while companion tanks — leaveIfStillFighting only after shouldLeaveCombat.
-                if (p.duelOpponent != null || !combat.shouldLeaveCombat(p, nearby)) {
+                if (!combat.shouldLeaveCombat(p, nearby)) {
                     continue;
                 }
                 org.tbc.world.companion.CompanionBehavior.leaveIfStillFighting(world, p);
