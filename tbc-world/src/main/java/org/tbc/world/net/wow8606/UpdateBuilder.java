@@ -266,11 +266,14 @@ public final class UpdateBuilder {
         return pkt.array();
     }
 
+    private static final ThreadLocal<Deflater> DEFLATER = ThreadLocal.withInitial(() -> new Deflater(1));
+
     public static Compressed maybeCompress(byte[] uncompressed) {
         if (uncompressed.length <= 100) {
             return new Compressed(Opcodes.SMSG_UPDATE_OBJECT, uncompressed);
         }
-        Deflater def = new Deflater(1);
+        Deflater def = DEFLATER.get();
+        def.reset();
         def.setInput(uncompressed);
         def.finish();
         ByteArrayOutputStream bos = new ByteArrayOutputStream(uncompressed.length);
@@ -279,7 +282,6 @@ public final class UpdateBuilder {
             int n = def.deflate(buf);
             bos.write(buf, 0, n);
         }
-        def.end();
         byte[] z = bos.toByteArray();
         WowBuffer out = new WowBuffer(z.length + 4);
         out.putU32(uncompressed.length);

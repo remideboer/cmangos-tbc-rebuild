@@ -7,7 +7,9 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UpdateBuilderTest {
@@ -243,6 +245,47 @@ class UpdateBuilderTest {
         inf.end();
         assertEquals(unsized, got);
         assertEquals(java.util.Arrays.hashCode(raw), java.util.Arrays.hashCode(round));
+    }
+
+    @Test
+    void maybeCompressWhenCalledTwiceShouldRoundtripBothPayloads() throws Exception {
+        byte[] first = new byte[101];
+        byte[] second = new byte[180];
+        for (int i = 0; i < first.length; i++) {
+            first[i] = (byte) (i * 3);
+        }
+        for (int i = 0; i < second.length; i++) {
+            second[i] = (byte) (255 - i);
+        }
+        UpdateBuilder.Compressed a = UpdateBuilder.maybeCompress(first);
+        UpdateBuilder.Compressed b = UpdateBuilder.maybeCompress(second);
+        assertEquals(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT, a.opcode());
+        assertEquals(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT, b.opcode());
+        assertArrayEquals(first, inflateUpdate(a.payload()));
+        assertArrayEquals(second, inflateUpdate(b.payload()));
+        byte[] small = new byte[100];
+        UpdateBuilder.Compressed raw = UpdateBuilder.maybeCompress(small);
+        assertEquals(Opcodes.SMSG_UPDATE_OBJECT, raw.opcode());
+        assertSame(small, raw.payload());
+    }
+
+    private static byte[] inflateUpdate(byte[] payload) throws Exception {
+        WowBuffer hdr = new WowBuffer(payload);
+        int unsized = hdr.getU32();
+        java.util.zip.Inflater inf = new java.util.zip.Inflater();
+        inf.setInput(hdr.remainingBytes());
+        byte[] round = new byte[unsized];
+        int got = 0;
+        while (got < unsized && !inf.finished()) {
+            int n = inf.inflate(round, got, unsized - got);
+            if (n == 0) {
+                break;
+            }
+            got += n;
+        }
+        inf.end();
+        assertEquals(unsized, got);
+        return round;
     }
 
     @Test
