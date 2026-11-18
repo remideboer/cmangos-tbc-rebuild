@@ -115,6 +115,35 @@ class GameMapTest {
     }
 
     @Test
+    void creaturesNearPlayersWhenBeyondVisibilityOrOtherPhaseShouldOmit() {
+        GameMap map = new GameMap(0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        map.add(p);
+        Creature window = new Creature();
+        window.guid = 2;
+        window.applyTemplate(6, "Window", 1, 7, 10, 1);
+        window.relocate(200, 0, 0, 0);
+        map.add(window);
+        Creature corpse = new Creature();
+        corpse.guid = 3;
+        corpse.applyTemplate(6, "Corpse", 1, 7, 10, 1);
+        corpse.relocate(20, 0, 0, 0);
+        corpse.setHealth(0);
+        map.add(corpse);
+        Creature otherPhase = new Creature();
+        otherPhase.guid = 4;
+        otherPhase.applyTemplate(6, "Phased", 1, 7, 10, 1);
+        otherPhase.relocate(10, 0, 0, 0);
+        otherPhase.setPhaseMask(2);
+        map.add(otherPhase);
+        var found = map.creaturesNearPlayers(GameMap.VISIBILITY);
+        assertEquals(1, found.size());
+        assertEquals(3, found.get(0).guid);
+    }
+
+    @Test
     void nearbyPlayersWhenFarCellShouldOmit() {
         GameMap map = new GameMap(0, 0);
         Creature c = new Creature();

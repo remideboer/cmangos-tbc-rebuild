@@ -149,7 +149,11 @@ public final class GameMap {
                     if (cell == null) {
                         continue;
                     }
-                    out.putAll(cell);
+                    for (Creature c : cell.values()) {
+                        if (p.inSamePhase(c) && p.distance2d(c) <= range) {
+                            out.put(c.guid, c);
+                        }
+                    }
                 }
             }
         }
