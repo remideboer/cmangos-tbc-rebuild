@@ -68,6 +68,8 @@ public final class CompanionService {
     public static final float FOLLOW_MIN_SEPARATION = 2.0f;
     /** Max companion slots (left + right). */
     public static final int MAX_SLOTS = 2;
+    /** Unit.h SHEATH_STATE_MELEE — CMaNGOS Pet::SetSheath so the client draws the weapon. */
+    private static final int SHEATH_STATE_MELEE = 1;
 
     /** ActionButtonType ACTION_BUTTON_SPELL = 0. */
     private static final int ACTION_SPELL = 0;
@@ -679,7 +681,7 @@ public final class CompanionService {
         pet.nameTimestamp = nameTimestamp;
         c.setInt(UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, nameTimestamp);
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_PLAYER_CONTROLLED);
-        int bytes2 = pet.unitBytes2() | (Player.PLAYER_CONTROLLED_DEBUFF_LIMIT << 8);
+        int bytes2 = (pet.unitBytes2() | (Player.PLAYER_CONTROLLED_DEBUFF_LIMIT << 8)) | SHEATH_STATE_MELEE;
         c.setInt(UpdateFields.UNIT_FIELD_BYTES_2, bytes2);
         CompanionAppearance.applyOnSpawn(c, snap, world.objectMgr);
         world.map(owner.mapId, owner.instanceId).add(c);

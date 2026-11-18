@@ -3,6 +3,7 @@ package org.tbc.world.companion;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -291,6 +292,57 @@ class CompanionServiceTest {
 
         world.companions.dismiss(world, owner);
         assertFalse(owner.isControllingPet());
+    }
+
+    /**
+     * A saved alt is reloaded from the memory snapshot, which drops derived weapon fields.
+     * The companion body must still swing for weapon + AP damage and draw the weapon.
+     */
+    @Test
+    void summonWhenSavedAltHasMainhandShouldSwingWeaponDamageWithMeleeSheath() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Armed", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.spells.clear();
+        java.util.Arrays.fill(alt.actionButtons, 0);
+
+        int entry = 900_441;
+        ItemTemplate weapon = new ItemTemplate();
+        weapon.entry = entry;
+        weapon.itemClass = Player.ITEM_CLASS_WEAPON;
+        weapon.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
+        weapon.delay = 2800;
+        weapon.dmgMin[0] = 80f;
+        weapon.dmgMax[0] = 120f;
+        world.objectMgr.items.put(entry, weapon);
+
+        Item mainhand = new Item(world.nextItemGuid(), entry);
+        mainhand.bag = 0;
+        mainhand.slot = Player.EQUIPMENT_SLOT_MAINHAND;
+        alt.items.put((int) mainhand.guid, mainhand);
+        world.objectMgr.applyEquippedMelee(alt);
+        float expectMin = alt.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
+        float expectMax = alt.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE);
+        int expectSpeed = alt.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+        assertTrue(expectMin >= 80f, "fixture weapon must beat fist damage");
+        world.characters.save(alt);
+
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Armed"));
+        Creature body = owner.companion.worldBody();
+        assertEquals(expectMin, body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE),
+                "body must copy weapon + AP damage, not fist 1-3");
+        assertEquals(expectMax, body.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
+        assertEquals(expectSpeed, body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
+        assertEquals(1, body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF, "SHEATH_STATE_MELEE");
+
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        owner.victim = mob.guid;
+        int hpBefore = mob.health();
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(hpBefore - mob.health() >= Math.round(expectMin),
+                "white swing must land for at least the weapon minimum");
     }
 
     @Test

@@ -373,6 +373,7 @@ public final class CharacterStore {
             applyOfflineRest(copy);
             if (mgr != null) {
                 mgr.grantCreateSecondaries(copy);
+                mgr.applyEquippedMelee(copy);
             }
             relocateIfInvalidPosition(copy);
             attachSocial(copy);
@@ -391,9 +392,8 @@ public final class CharacterStore {
     }
 
     /**
-     * Refreshes the two persisted surfaces used to build a companion's abilities.
-     * The in-memory store is already authoritative; SQL-backed stores must bypass
-     * the character cache so a stale snapshot cannot grant an unavailable spell.
+     * Reload spells and action buttons. SQL stores bypass the cache so a stale snapshot
+     * cannot grant an unavailable spell; the in-memory store is already authoritative.
      */
     public boolean refreshCompanionAbilities(Player player) {
         if (player == null) {
