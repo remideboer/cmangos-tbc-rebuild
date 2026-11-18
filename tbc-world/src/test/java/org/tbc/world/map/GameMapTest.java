@@ -144,6 +144,30 @@ class GameMapTest {
     }
 
     @Test
+    void creaturesNearWhenCorpseInsideRangeShouldIncludeAndFarCellShouldOmit() {
+        GameMap map = new GameMap(0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        map.add(p);
+        Creature near = new Creature();
+        near.guid = 2;
+        near.applyTemplate(6, "Near", 1, 7, 10, 1);
+        near.relocate(10, 0, 0, 0);
+        near.setHealth(0);
+        map.add(near);
+        Creature far = new Creature();
+        far.guid = 3;
+        far.applyTemplate(6, "Far", 1, 7, 10, 1);
+        far.relocate(500, 0, 0, 0);
+        far.setHealth(0);
+        map.add(far);
+        var found = map.creaturesNear(p, 15);
+        assertEquals(1, found.size());
+        assertEquals(2, found.get(0).guid);
+    }
+
+    @Test
     void nearbyPlayersWhenFarCellShouldOmit() {
         GameMap map = new GameMap(0, 0);
         Creature c = new Creature();

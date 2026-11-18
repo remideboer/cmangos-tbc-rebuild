@@ -153,7 +153,7 @@ public final class AreaLoot {
     private static void scan(World world, Player owner) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         List<Creature> corpses = new ArrayList<>();
-        for (Creature c : map.creatures.values()) {
+        for (Creature c : map.creaturesNear(owner, RANGE)) {
             if (c == null || !c.lootable || c.alive() || c.taggedBy != owner.guid || c.guid == owner.lootGuid) {
                 continue;
             }

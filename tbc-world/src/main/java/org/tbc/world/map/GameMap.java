@@ -177,6 +177,13 @@ public final class GameMap {
     }
 
     public List<Creature> nearbyCreatures(Unit u, double range) {
+        List<Creature> out = creaturesNear(u, range);
+        out.removeIf(c -> !c.alive());
+        return out;
+    }
+
+    /** Includes corpses. Area loot cannot use {@link #nearbyCreatures}, which skips the dead. */
+    public List<Creature> creaturesNear(Unit u, double range) {
         List<Creature> out = new ArrayList<>();
         int span = cellSpan(range);
         int cx = (int) Math.floor(u.x / CELL);
@@ -188,7 +195,7 @@ public final class GameMap {
                     continue;
                 }
                 for (Creature c : cell.values()) {
-                    if (c.alive() && u.inSamePhase(c) && c.distance2d(u) <= range) {
+                    if (u.inSamePhase(c) && c.distance2d(u) <= range) {
                         out.add(c);
                     }
                 }
