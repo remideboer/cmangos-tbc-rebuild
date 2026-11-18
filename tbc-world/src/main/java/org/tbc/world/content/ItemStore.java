@@ -90,9 +90,69 @@ final class ItemStore {
         return left;
     }
 
-    /** Backpack or an equipped bag still has a free slot. CMaNGOS CanStoreNewItem. */
-    static boolean hasRoomForNewItem(Player p) {
-        return firstFree(p) != null;
+    /**
+     * Unused stack space for {@code itemId} in the backpack and equipped bags, then free slots
+     * for whatever is still left. A missing template is non-stackable, same as {@link #storeNewItem}.
+     */
+    static boolean hasRoomForNewItem(Player p, Map<Integer, ItemTemplate> templates, int itemId, int count) {
+        if (count <= 0) {
+            return true;
+        }
+        ItemTemplate t = templates == null ? null : templates.get(itemId);
+        int maxStack = t == null ? 1 : Math.max(1, t.stackable);
+        int left = count;
+        if (maxStack > 1) {
+            left -= stackRoom(p, itemId, maxStack);
+        }
+        if (left <= 0) {
+            return true;
+        }
+        return left <= (long) freeSlots(p) * maxStack;
+    }
+
+    /** Room left in existing stacks of {@code itemId}. Bank bags are not scanned. */
+    private static int stackRoom(Player p, int itemId, int maxStack) {
+        int room = roomIn(p, 0, Player.INVENTORY_SLOT_ITEM_START, Player.INVENTORY_SLOT_ITEM_END, itemId, maxStack);
+        for (int bagSlot = Player.INVENTORY_SLOT_BAG_START; bagSlot < Player.INVENTORY_SLOT_BAG_END; bagSlot++) {
+            Item holder = p.itemAt(0, bagSlot);
+            if (holder == null || holder.containerSlots <= 0) {
+                continue;
+            }
+            room += roomIn(p, bagSlot, 0, holder.containerSlots, itemId, maxStack);
+        }
+        return room;
+    }
+
+    private static int roomIn(Player p, int bag, int from, int to, int itemId, int maxStack) {
+        int room = 0;
+        for (int slot = from; slot < to; slot++) {
+            Item existing = p.itemAt(bag, slot);
+            if (existing != null && existing.entry == itemId && existing.count < maxStack) {
+                room += maxStack - existing.count;
+            }
+        }
+        return room;
+    }
+
+    private static int freeSlots(Player p) {
+        int slots = 0;
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
+            if (p.itemAt(0, slot) == null) {
+                slots++;
+            }
+        }
+        for (int bagSlot = Player.INVENTORY_SLOT_BAG_START; bagSlot < Player.INVENTORY_SLOT_BAG_END; bagSlot++) {
+            Item holder = p.itemAt(0, bagSlot);
+            if (holder == null || holder.containerSlots <= 0) {
+                continue;
+            }
+            for (int slot = 0; slot < holder.containerSlots; slot++) {
+                if (p.itemAt(bagSlot, slot) == null) {
+                    slots++;
+                }
+            }
+        }
+        return slots;
     }
 
     void ensureStackable(int entry, int minStack) {

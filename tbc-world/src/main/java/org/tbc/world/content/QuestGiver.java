@@ -357,7 +357,7 @@ final class QuestGiver {
             return;
         }
         int need = sourceItemsToGive(p, taken);
-        if (need > 0 && !ItemStore.hasRoomForNewItem(p)) {
+        if (need > 0 && !ItemStore.hasRoomForNewItem(p, mgr.items, taken.srcItemId(), need)) {
             send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(50));
             return;
         }
@@ -413,7 +413,8 @@ final class QuestGiver {
         if (freeSlot(dest) < 0) {
             return PARTY_MSG_LOG_FULL;
         }
-        if (sourceItemsToGive(dest, taken) > 0 && !ItemStore.hasRoomForNewItem(dest)) {
+        int give = sourceItemsToGive(dest, taken);
+        if (give > 0 && !ItemStore.hasRoomForNewItem(dest, mgr.items, taken.srcItemId(), give)) {
             return PARTY_MSG_CANT_TAKE;
         }
         BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
@@ -476,7 +477,8 @@ final class QuestGiver {
             if (!canTake(snap, taken) || freeSlot(snap) < 0) {
                 continue;
             }
-            if (sourceItemsToGive(snap, taken) > 0 && !ItemStore.hasRoomForNewItem(snap)) {
+            int give = sourceItemsToGive(snap, taken);
+            if (give > 0 && !ItemStore.hasRoomForNewItem(snap, mgr.items, taken.srcItemId(), give)) {
                 continue;
             }
             addAcceptedQuest(snap, taken, nextItemGuid, quiet);

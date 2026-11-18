@@ -909,6 +909,112 @@ class BagContentsWireTest {
         assertEquals(6, client.valuesField(UpdateBuilder.itemGuid(water), UpdateFields.ITEM_FIELD_STACK_COUNT));
     }
 
+    /**
+     * TP-SL14-029. The quest asks for two waters and the player already holds one, so one more
+     * must merge into that stack. No backpack or pouch slot is free.
+     */
+    @Test
+    void acceptQuestWhenOnlyPartialStackHasRoomShouldGrowThatStack() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        Player p = loginWithWaterSource(world, client, "SackSrcRoom", 2);
+        Item water = fillBagsAroundWater(world, p, 1);
+        int before = p.items.size();
+
+        client.clear();
+        acceptRestAndRelaxation(world, client, p);
+
+        assertFalse(client.saw(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE));
+        assertEquals(Content.QUEST_REST_AND_RELAXATION,
+                client.valuesField(p.guid, UpdateFields.PLAYER_QUEST_LOG_1_1));
+        assertEquals(2, water.count);
+        assertEquals(before, p.items.size());
+        assertEquals(2, client.valuesField(UpdateBuilder.itemGuid(water), UpdateFields.ITEM_FIELD_STACK_COUNT));
+    }
+
+    /** TP-SL14-029. A full water stack and no empty slot still answers inventory-full. */
+    @Test
+    void acceptQuestWhenBagStackIsFullShouldSendInventoryFull() throws Exception {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        Player p = loginWithWaterSource(world, client, "SackSrcFull", 21);
+        Item water = fillBagsAroundWater(world, p, 20);
+
+        client.clear();
+        acceptRestAndRelaxation(world, client, p);
+
+        assertEquals(50, client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE)[0] & 0xFF);
+        assertEquals(20, water.count);
+        for (int id : p.questLogId) {
+            assertFalse(id == Content.QUEST_REST_AND_RELAXATION);
+        }
+    }
+
+    /** Source count is the quest total. The player already holds {@code held}, so the shortfall is the rest. */
+    private static Player loginWithWaterSource(World world, WowClientDouble client, String name, int sourceCount)
+            throws Exception {
+        ItemTemplate proto = world.objectMgr.items.get(Content.ITEM_REFRESHING_SPRING_WATER);
+        if (proto == null) {
+            proto = new ItemTemplate();
+            proto.entry = Content.ITEM_REFRESHING_SPRING_WATER;
+            world.objectMgr.items.put(proto.entry, proto);
+        }
+        proto.stackable = 20;
+        world.objectMgr.quests.put(Content.QUEST_REST_AND_RELAXATION, new org.tbc.world.content.QuestTemplate(
+                Content.QUEST_REST_AND_RELAXATION, "Rest and Relaxation", 1, 0, 0, "", "",
+                0, 0, 0, 0, 5, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0,
+                Content.ITEM_REFRESHING_SPRING_WATER, sourceCount));
+        world.objectMgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY,
+                new java.util.ArrayList<>(java.util.List.of(Content.QUEST_REST_AND_RELAXATION)));
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        return client.session().player();
+    }
+
+    /** Backpack 23–38 and pouch 19 are full. Slot 0 of the pouch is water at {@code waterCount}. */
+    private static Item fillBagsAroundWater(World world, Player p, int waterCount) {
+        Item sack = new Item(world.nextItemGuid(), 5576);
+        sack.bag = 0;
+        sack.slot = Player.INVENTORY_SLOT_BAG_START;
+        sack.itemClass = 1;
+        sack.containerSlots = 10;
+        p.items.put((int) sack.guid, sack);
+        p.setGuid(invSlot(sack.slot), UpdateBuilder.itemGuid(sack));
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
+            Item junk = new Item(world.nextItemGuid(), 117);
+            junk.bag = 0;
+            junk.slot = slot;
+            p.items.put((int) junk.guid, junk);
+        }
+        Item water = new Item(world.nextItemGuid(), Content.ITEM_REFRESHING_SPRING_WATER);
+        water.bag = sack.slot;
+        water.slot = 0;
+        water.count = waterCount;
+        p.items.put((int) water.guid, water);
+        for (int slot = 1; slot < sack.containerSlots; slot++) {
+            Item junk = new Item(world.nextItemGuid(), 117);
+            junk.bag = sack.slot;
+            junk.slot = slot;
+            p.items.put((int) junk.guid, junk);
+        }
+        return water;
+    }
+
+    private static void acceptRestAndRelaxation(World world, WowClientDouble client, Player p) {
+        Creature farley = world.objectMgr.spawnCreature(
+                Content.NPC_INNKEEPER_FARLEY, 0, p.x, p.y, p.z, p.o, world.scripts);
+        world.map(p.mapId, p.instanceId).add(farley);
+        WowBuffer accept = new WowBuffer(12);
+        accept.putU64(farley.guid);
+        accept.putU32(Content.QUEST_REST_AND_RELAXATION);
+        client.handle(world, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, accept.array());
+    }
+
     /** A missing player-slot update means the head slot was left alone. A zero would be the bag-slot mixup. */
     private static int helmStillThere(WowClientDouble client, long playerGuid, long helmGuid) {
         return slotStillThere(client, playerGuid, invSlot(0), helmGuid);
