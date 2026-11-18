@@ -20,7 +20,7 @@ public final class AuraExpireService {
             for (Player p : m.players()) {
                 expireUnit(m, p, now, spells);
             }
-            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
+            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, now)) {
                 expireUnit(m, c, now, spells);
             }
         }

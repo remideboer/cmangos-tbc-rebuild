@@ -27,7 +27,7 @@ public final class AuraPulseService {
                     pulseCompanions(p, now, spells, mapLookup);
                 }
             }
-            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
+            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, now)) {
                 pulseUnit(m, c, now, spells);
             }
         }

@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameMapTest {
@@ -88,6 +89,29 @@ class GameMapTest {
         assertTrue(found.stream().noneMatch(c -> c.guid == 3));
         map.remove(p);
         assertTrue(map.creaturesNearPlayers(GameMap.VISIBILITY).isEmpty());
+    }
+
+    @Test
+    void creaturesNearPlayersWhenSameNowShouldReuseListUntilNowChanges() {
+        GameMap map = new GameMap(0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        map.add(p);
+        Creature near = new Creature();
+        near.guid = 2;
+        near.applyTemplate(6, "Near", 1, 7, 10, 1);
+        near.relocate(10, 0, 0, 0);
+        map.add(near);
+        var first = map.creaturesNearPlayers(GameMap.VISIBILITY, 1_000L);
+        assertSame(first, map.creaturesNearPlayers(GameMap.VISIBILITY, 1_000L));
+        float oldX = near.x;
+        near.relocate(500, 0, 0, 0);
+        map.reindex(near, oldX, 0);
+        assertSame(first, map.creaturesNearPlayers(GameMap.VISIBILITY, 1_000L));
+        assertTrue(first.stream().anyMatch(c -> c.guid == 2));
+        var next = map.creaturesNearPlayers(GameMap.VISIBILITY, 1_050L);
+        assertTrue(next.stream().noneMatch(c -> c.guid == 2));
     }
 
     @Test

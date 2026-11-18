@@ -535,6 +535,7 @@ public final class World implements Runnable {
 
     public void tick(int diff) {
         nowMs.set(System.currentTimeMillis() + clockOffsetMs.get());
+        maps.values().forEach(GameMap::invalidateCreaturesNearPlayers);
         timers.advance(diff);
         ticker.tick(diff);
     }
@@ -557,7 +558,7 @@ public final class World implements Runnable {
     private void tickCreatures(int diff) {
         for (GameMap m : maps.values()) {
             // CMaNGOS Map::Update → VisitNearbyCellsOf(player), not every continent spawn.
-            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY)) {
+            for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, nowMs())) {
                 if (CreatureLifecycle.tickDead(m, c, nowMs(), combat, objectMgr,
                         this::destroyCreatureObject, this::createCreatureObject, this::broadcastCreatureHealth)) {
                     continue;

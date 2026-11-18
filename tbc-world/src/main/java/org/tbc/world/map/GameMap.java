@@ -26,6 +26,9 @@ public final class GameMap {
     private static final float CELL = 100f;
     private final Map<Long, Map<Long, Creature>> cells = new ConcurrentHashMap<>();
     private final Map<Long, Map<Long, Player>> playerCells = new ConcurrentHashMap<>();
+    private long nearSnapshotAt = Long.MIN_VALUE;
+    private double nearSnapshotRange = Double.NaN;
+    private List<Creature> nearSnapshot;
 
     public GameMap(int mapId, int instanceId) {
         this.mapId = mapId;
@@ -151,6 +154,22 @@ public final class GameMap {
             }
         }
         return new ArrayList<>(out.values());
+    }
+
+    /** Same timestamp reuses the list so one world tick does not rebuild it. */
+    public List<Creature> creaturesNearPlayers(double range, long nowMs) {
+        if (nearSnapshot != null && nearSnapshotAt == nowMs && nearSnapshotRange == range) {
+            return nearSnapshot;
+        }
+        nearSnapshot = creaturesNearPlayers(range);
+        nearSnapshotAt = nowMs;
+        nearSnapshotRange = range;
+        return nearSnapshot;
+    }
+
+    /** Drop the tick snapshot so the next call rebuilds. World.tick calls this once per tick. */
+    public void invalidateCreaturesNearPlayers() {
+        nearSnapshot = null;
     }
 
     public List<Creature> nearbyCreatures(Unit u, double range) {
