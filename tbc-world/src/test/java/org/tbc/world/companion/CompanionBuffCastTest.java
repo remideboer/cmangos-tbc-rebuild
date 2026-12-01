@@ -1,0 +1,219 @@
+package org.tbc.world.companion;
+
+import org.junit.jupiter.api.Test;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.PetHandler;
+import org.tbc.world.session.PacketSink;
+import org.tbc.world.session.WorldSession;
+import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.zip.Inflater;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * TP-COMP-024 — a companion tick casts Fortitude on itself and the owner sees the aura slot.
+ * A cast-time buff waits out the cast, then applies on the ally.
+ */
+class CompanionBuffCastTest {
+    @Test
+    void tickWhenFortitudeReadyShouldBuffSelfAndSendAuraSlot() {
+        World world = World.inMemory();
+        Capture sink = new Capture();
+        Player owner = ownerWithSession(sink);
+        Creature body = summonCaster(owner, 500);
+        enable(owner, SpellEngine.POWER_WORD_FORTITUDE);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(body.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
+        assertTrue(updateFor(sink, body.guid, SpellEngine.POWER_WORD_FORTITUDE),
+                "owner session missing companion aura slot");
+        assertEquals(440, owner.companion.snapshot().getInt(UpdateFields.UNIT_FIELD_POWER1));
+    }
+
+    @Test
+    void tickWhenBuffHasCastTimeShouldApplyAfterTheCastFinishes() {
+        World world = World.inMemory();
+        Capture sink = new Capture();
+        Player owner = ownerWithSession(sink);
+        Creature body = summonCaster(owner, 500);
+        world.spells.putTemplate(SpellEngine.POWER_WORD_FORTITUDE, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_STAT, 2, 60, 3, 3, 30f,
+                1_500, 1_500, 0, 1_800_000,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 2, 0, 0);
+        enable(owner, SpellEngine.POWER_WORD_FORTITUDE);
+        assertEquals(1_500, world.spells.info(SpellEngine.POWER_WORD_FORTITUDE).castTimeMs());
+
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(owner.companion.isCasting());
+        assertFalse(body.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
+
+        sink.clear();
+        CompanionBehavior.tick(world, owner, 1_500);
+        assertTrue(body.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
+        assertTrue(updateFor(sink, body.guid, SpellEngine.POWER_WORD_FORTITUDE));
+    }
+
+    private static Player ownerWithSession(Capture sink) {
+        Player owner = new Player();
+        owner.guid = 1;
+        owner.mapId = 0;
+        owner.session = new WorldSession(sink, 1);
+        owner.relocate(0f, 0f, 0f, 0f);
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        owner.setHealth(100);
+        return owner;
+    }
+
+    private static Creature summonCaster(Player owner, int mana) {
+        Player snap = new Player();
+        snap.guid = 1_010;
+        snap.setInt(UpdateFields.UNIT_FIELD_POWER1, mana);
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 1_000);
+        Pet pet = new Pet();
+        pet.guid = 10;
+        pet.alive = true;
+        Creature body = new Creature();
+        body.guid = 10;
+        body.mapId = 0;
+        body.pet = true;
+        body.playerControlledPet = true;
+        body.relocate(1f, 0f, 0f, 0f);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        body.setHealth(100);
+        body.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner.guid);
+        Companion companion = new Companion(snap.guid, snap, pet);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        owner.companions[0] = companion;
+        owner.companion = companion;
+        owner.pet = pet;
+        return body;
+    }
+
+    private static void enable(Player owner, int spellId) {
+        owner.pet.spells.add(spellId);
+        owner.pet.actionBar[PetHandlerBar.SPELL_SLOT_START] =
+                spellId | (PetHandler.ACT_ENABLED << 24);
+    }
+
+    private static boolean updateFor(Capture sink, long guid, int spellId) {
+        byte[] packed = packedGuid(guid);
+        for (int i = 0; i < sink.ops.size(); i++) {
+            byte[] raw = updatePayload(sink.ops.get(i), sink.payloads.get(i));
+            if (raw != null && indexOf(raw, packed) >= 0 && containsLe32(raw, spellId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static byte[] updatePayload(int opcode, byte[] payload) {
+        if (opcode == Opcodes.SMSG_UPDATE_OBJECT) {
+            return payload;
+        }
+        if (opcode != Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT || payload == null || payload.length < 4) {
+            return null;
+        }
+        int size = (payload[0] & 0xFF) | ((payload[1] & 0xFF) << 8)
+                | ((payload[2] & 0xFF) << 16) | ((payload[3] & 0xFF) << 24);
+        if (size <= 0 || size > 1_000_000) {
+            return null;
+        }
+        try {
+            Inflater inflater = new Inflater();
+            inflater.setInput(payload, 4, payload.length - 4);
+            byte[] out = new byte[size];
+            inflater.inflate(out);
+            inflater.end();
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] packedGuid(long guid) {
+        int mask = 0;
+        int n = 0;
+        byte[] bytes = new byte[8];
+        for (int i = 0; i < 8; i++) {
+            int b = (int) ((guid >>> (8 * i)) & 0xFF);
+            if (b != 0) {
+                mask |= 1 << i;
+                bytes[n++] = (byte) b;
+            }
+        }
+        byte[] packed = new byte[n + 1];
+        packed[0] = (byte) mask;
+        System.arraycopy(bytes, 0, packed, 1, n);
+        return packed;
+    }
+
+    private static boolean containsLe32(byte[] data, int value) {
+        if (data == null) {
+            return false;
+        }
+        for (int i = 0; i + 3 < data.length; i++) {
+            int v = (data[i] & 0xFF)
+                    | ((data[i + 1] & 0xFF) << 8)
+                    | ((data[i + 2] & 0xFF) << 16)
+                    | ((data[i + 3] & 0xFF) << 24);
+            if (v == value) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int indexOf(byte[] data, byte[] needle) {
+        if (data == null || needle.length == 0 || data.length < needle.length) {
+            return -1;
+        }
+        for (int i = 0; i <= data.length - needle.length; i++) {
+            boolean match = true;
+            for (int j = 0; j < needle.length; j++) {
+                if (data[i + j] != needle[j]) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static final class Capture implements PacketSink {
+        final List<Integer> ops = new ArrayList<>();
+        final List<byte[]> payloads = new ArrayList<>();
+
+        void clear() {
+            ops.clear();
+            payloads.clear();
+        }
+
+        @Override
+        public void send(int opcode, byte[] payload) {
+            ops.add(opcode);
+            payloads.add(payload);
+        }
+
+        @Override
+        public void close() {
+        }
+    }
+}

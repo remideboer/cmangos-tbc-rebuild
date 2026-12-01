@@ -8,5 +8,7 @@ public enum AbilityTag {
     WEAPON_DAMAGE,
     PERIODIC_DAMAGE,
     TAUNT,
-    THREAT
+    THREAT,
+    /** Beneficial APPLY_AURA / party / friend / pet area aura. Not a heal and not a debuff. */
+    BUFF
 }

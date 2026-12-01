@@ -1,6 +1,7 @@
 package org.tbc.world.companion.role;
 
 import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionBuffPolicy;
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.entity.Creature;
@@ -28,6 +29,22 @@ public final class CompanionActionSelector {
             return Optional.empty();
         }
         return RoleStrategies.forRole(ctx.role()).decideHeal(ctx);
+    }
+
+    /** One missing beneficial buff, or empty when none is worth casting. */
+    public static Optional<CompanionBuffPolicy.Choice> decideBuff(World world, Player owner, Creature body) {
+        CompanionCombatContext ctx = context(world, owner, body, null);
+        if (ctx == null || world.surfaces() == null) {
+            return Optional.empty();
+        }
+        List<SpellEngine.SpellInfo> spells = new ArrayList<>();
+        for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
+            spells.add(bs.spell());
+        }
+        CompanionBuffPolicy.Choice choice = CompanionBuffPolicy.decide(
+                body, owner, owner.companion.snapshot(), ctx.inCombat(), ctx.nearbyHostiles(), spells,
+                (from, to) -> world.surfaces().lineOfSight().clear(from, to));
+        return Optional.ofNullable(choice);
     }
 
     public static Optional<CompanionAction> decideDamage(World world, Player owner, Creature body,

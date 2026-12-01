@@ -17,6 +17,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellLosRules;
@@ -117,12 +118,14 @@ public final class CompanionBehavior {
         // Positive EFFECT_HEAL autocast (self → owner → party and other companions) before hostile victim work.
         if (companion.isCasting()) {
             SpellEngine.SpellInfo pendingSp = world.spells.info(companion.pendingSpellId());
-            if (pendingSp != null && isHealEffect(pendingSp.effect())) {
+            if (pendingSp != null && isFriendlyCast(pendingSp)) {
                 Unit ally = resolveCastUnit(world, owner, body, companion.pendingTargetGuid());
                 updatePendingAllyCast(world, owner, body, ally, pendingSp, diff);
                 return;
             }
         } else if (tryStartAllyHeal(world, owner, body)) {
+            return;
+        } else if (tryStartAllyBuff(world, owner, body)) {
             return;
         }
 
@@ -731,6 +734,34 @@ public final class CompanionBehavior {
         return effect == SpellEngine.EFFECT_HEAL;
     }
 
+    /** Heal or beneficial buff. Hostile casts stay on the prey path. */
+    private static boolean isFriendlyCast(SpellEngine.SpellInfo sp) {
+        return sp != null && (isHealEffect(sp.effect())
+                || org.tbc.world.companion.role.CompanionAbilityTags.isBuff(sp));
+    }
+
+    /**
+     * Cast one missing buff on self, the owner, another companion, or a same-subgroup player.
+     * Heals already had their chance this tick.
+     */
+    private static boolean tryStartAllyBuff(World world, Player owner, Creature body) {
+        Companion companion = owner.companion;
+        if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()) {
+            return false;
+        }
+        var choice = org.tbc.world.companion.role.CompanionActionSelector.decideBuff(world, owner, body);
+        if (choice.isEmpty()) {
+            return false;
+        }
+        var picked = choice.get();
+        if (castBlockedByWall(world, body, picked.target(), picked.spell().id())) {
+            return false;
+        }
+        startAllyCast(world, owner, body, picked.target(),
+                new AutoCastChoice(picked.spell().id(), picked.spell(), false));
+        return true;
+    }
+
     /**
      * CMaNGOS PetAI positive autocast: heal injured self / owner / group when an EFFECT_HEAL
      * spell is enabled on the bar.
@@ -839,15 +870,23 @@ public final class CompanionBehavior {
         byte[] healLog = healed > 0
                 ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed, false) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(ally, UpdateFields.UNIT_FIELD_HEALTH));
-        for (Player pl : allyViewers(world, owner, body, ally).values()) {
-            if (pl.session == null) {
-                continue;
+        var viewers = allyViewers(world, owner, body, ally);
+        java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) -> {
+            for (Player pl : viewers.values()) {
+                if (pl.session != null) {
+                    pl.session.send(op, payload);
+                }
             }
-            pl.session.send(Opcodes.SMSG_SPELL_GO, go);
-            if (healLog != null) {
-                pl.session.send(Opcodes.SMSG_SPELLHEALLOG, healLog);
-            }
-            pl.session.send(hp.opcode(), hp.payload());
+        };
+        send.accept(Opcodes.SMSG_SPELL_GO, go);
+        if (healLog != null) {
+            send.accept(Opcodes.SMSG_SPELLHEALLOG, healLog);
+        }
+        send.accept(hp.opcode(), hp.payload());
+        if (org.tbc.world.companion.role.CompanionAbilityTags.isBuff(sp)) {
+            int dur = sp.durationMs() > 0 ? sp.durationMs() : 0;
+            AuraSlots.sendApply(ally, body, spellId, dur, dur, send);
+            SpellEngine.sendAuraStatValues(ally, sp, send);
         }
     }
 
