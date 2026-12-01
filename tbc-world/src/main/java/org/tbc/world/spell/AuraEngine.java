@@ -1979,7 +1979,51 @@ public final class AuraEngine {
             if (touchInt) {
                 p.recalculateMaxManaFromIntellect();
             }
+        } else if (target instanceof Creature body && body.playerControlledPet) {
+            refreshCompanionPools(body, touchSta, touchInt);
         }
+    }
+
+    /**
+     * Companion sheet stats live on the body; create health and mana live on the represented
+     * character. The body's stat fields hold the aura delta, so the pool uses both.
+     */
+    private static void refreshCompanionPools(Creature body, boolean stamina, boolean intellect) {
+        Player snap = body.representedCharacter;
+        if (snap == null) {
+            return;
+        }
+        if (stamina) {
+            int pool = snap.healthPoolForStamina(
+                    snap.getInt(UpdateFields.UNIT_FIELD_STAT2) + body.getInt(UpdateFields.UNIT_FIELD_STAT2));
+            if (pool > 0) {
+                scalePool(body, UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_HEALTH, pool);
+            }
+        }
+        if (intellect) {
+            int pool = snap.manaPoolForIntellect(
+                    snap.getInt(UpdateFields.UNIT_FIELD_STAT3) + body.getInt(UpdateFields.UNIT_FIELD_STAT3));
+            if (pool > 0) {
+                scalePool(body, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1, pool);
+            }
+        }
+    }
+
+    private static void scalePool(Creature body, int maxField, int currentField, int max) {
+        int oldMax = body.getInt(maxField);
+        int oldCurrent = body.getInt(currentField);
+        body.setInt(maxField, max);
+        if (oldMax <= 0) {
+            return;
+        }
+        int current = (int) ((long) oldCurrent * max / oldMax);
+        if (current < 0) {
+            current = 0;
+        }
+        if (current > max) {
+            current = max;
+        }
+        body.setInt(currentField, current);
     }
 
     /**
@@ -2655,41 +2699,46 @@ public final class AuraEngine {
      * Aura 13 — CMaNGOS HandleModDamageDone client fields only:
      * NORMAL → PLAYER_FIELD_MOD_DAMAGE_DONE_POS (or NEG if amount negative);
      * magic schools when EquippedItemClass −1 → POS/NEG+i for bits in misc mask.
-     * Skips UNIT_MOD_DAMAGE_* / weapon-dependent / pet scaling (min green).
+     * A companion body records that magic-school flat bonus for its spell damage.
+     * Other creatures stay unchanged (no PLAYER_FIELD writes).
      */
     private static void modDamageDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
+        boolean companion = target instanceof Creature creature && creature.playerControlledPet;
+        if (!(target instanceof Player) && !companion) {
+            return;
+        }
         int mask = sp.misc();
-        boolean positive = amount >= 0;
-        int abs = Math.abs(amount);
-        int signed = apply ? abs : -abs;
-        if ((mask & 1) != 0) {
-            int field = positive
+        if (target instanceof Player) {
+            boolean positive = amount >= 0;
+            int abs = Math.abs(amount);
+            int signed = apply ? abs : -abs;
+            if ((mask & 1) != 0) {
+                int field = positive
+                        ? UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS
+                        : UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG;
+                target.setInt(field, target.getInt(field) + signed);
+            }
+            if ((mask & 0x7E) == 0 || sp.equippedItemClass() != -1) {
+                return;
+            }
+            target.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
+            int base = positive
                     ? UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS
                     : UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG;
-            target.setInt(field, target.getInt(field) + signed);
-        }
-        if ((mask & 0x7E) == 0) {
-            return;
-        }
-        if (sp.equippedItemClass() != -1) {
-            return;
-        }
-        target.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
-        int base = positive
-                ? UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS
-                : UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG;
-        for (int i = 1; i < MAX_SPELL_SCHOOL; i++) {
-            if ((mask & (1 << i)) == 0) {
-                continue;
+            for (int i = 1; i < MAX_SPELL_SCHOOL; i++) {
+                if ((mask & (1 << i)) == 0) {
+                    continue;
+                }
+                target.setInt(base + i, target.getInt(base + i) + signed);
             }
-            target.setInt(base + i, target.getInt(base + i) + signed);
+            return;
+        }
+        if ((mask & 0x7E) != 0 && sp.equippedItemClass() == -1) {
+            target.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
         }
     }
 
@@ -3265,7 +3314,8 @@ public final class AuraEngine {
      * Affect mask from spell_affect is not loaded yet → {@link SpellModifiers#AFFECT_ALL}.
      */
     private static void addSpellModifier(Unit target, SpellEngine.SpellInfo sp, int modType, boolean apply) {
-        if (!(target instanceof Player player)) {
+        Player player = spellModPlayer(target);
+        if (player == null) {
             return;
         }
         int op = sp.misc();
@@ -3275,6 +3325,17 @@ public final class AuraEngine {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         player.spellMods().add(new SpellModifiers.SpellModifier(
                 op, modType, amount, sp.id(), SpellModifiers.AFFECT_ALL), apply);
+    }
+
+    /** Players keep their own spell mods. A companion body uses the represented character. */
+    private static Player spellModPlayer(Unit target) {
+        if (target instanceof Player player) {
+            return player;
+        }
+        if (target instanceof Creature body && body.playerControlledPet) {
+            return body.representedCharacter;
+        }
+        return null;
     }
 
     /**
@@ -3926,6 +3987,22 @@ public final class AuraEngine {
         }
         target.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
                 target.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS) + delta);
+        if (target instanceof Creature body && body.playerControlledPet) {
+            addWeaponDamageFromAttackPower(body, delta);
+        }
+    }
+
+    /** TBC weapon damage: AP / 14 * weapon speed in seconds, on top of the body's base range. */
+    private static void addWeaponDamageFromAttackPower(Creature body, int attackPowerDelta) {
+        int attackMs = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+        if (attackMs <= 0 || attackPowerDelta == 0) {
+            return;
+        }
+        float extra = attackPowerDelta / 14.0f * (attackMs / 1000.0f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE,
+                body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE) + extra);
+        body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE,
+                body.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE) + extra);
     }
 
     /**

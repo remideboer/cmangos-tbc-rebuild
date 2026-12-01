@@ -1,48 +1,50 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.companion.Companion;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Broadcaster;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * AreaAura::Update on the caster copy (CMaNGOS SpellAuras.cpp AREA_AURA_PARTY).
  * Grouped living same-subgroup allies in range receive a caster-owned copy; leaving range,
  * subgroup, or the group drops it.
+ * A companion body uses its owner as master (GetMaster): the owner, the owner's other
+ * living companions, and the owner's same-subgroup party (and their companions) are the party.
  */
 final class PartyAreaAuraUpdate {
     private PartyAreaAuraUpdate() {}
 
     static void update(SpellEngine eng, Unit caster, GameMap map) {
-        if (!(caster instanceof Player paladin) || map == null) {
+        if (caster == null || map == null) {
             return;
         }
-        Group group = paladin.group;
-        if (group == null) {
-            dropUngroupedCopies(eng, paladin, map);
-            return;
+        if (caster instanceof Player paladin) {
+            updatePlayer(eng, paladin, map);
+        } else if (caster instanceof Creature body && body.playerControlledPet) {
+            updateCompanion(eng, body, map);
         }
-        Set<Integer> casterPartySpells = new HashSet<>();
-        for (Unit.Aura a : paladin.auras) {
-            SpellEngine.SpellInfo sp = eng.info(a.spellId());
-            if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
-                continue;
-            }
-            if (a.casterGuid() != 0 && a.casterGuid() != paladin.guid) {
-                continue;
-            }
-            if (radiusYards(sp) <= 0f) {
-                continue;
-            }
-            casterPartySpells.add(sp.id());
-        }
-        int subgroup = group.subgroups.getOrDefault(paladin.guid, 0);
-        for (Player member : group.members) {
+    }
+
+    /**
+     * Player caster: same roster as a pet (CMaNGOS GetPet on each subgroup member, plus the
+     * caster's own pet when ungrouped). The caster already holds the aura.
+     */
+    private static void updatePlayer(SpellEngine eng, Player paladin, GameMap map) {
+        Set<Integer> casterPartySpells = partySpells(eng, paladin);
+        List<Unit> party = companionParty(paladin);
+        for (Unit member : party) {
             if (member == paladin) {
                 continue;
             }
@@ -50,19 +52,177 @@ final class PartyAreaAuraUpdate {
                 SpellEngine.SpellInfo sp = eng.info(spellId);
                 boolean inRange = member.alive()
                         && member.mapId == paladin.mapId
-                        && group.subgroups.getOrDefault(member.guid, 0) == subgroup
                         && distSq(paladin, member) <= sq(radiusYards(sp));
                 if (inRange) {
                     if (!hasAuraFrom(member, spellId, paladin.guid)) {
                         eng.apply(paladin, member, sp, 0L);
+                        publishApply(map, paladin, member, sp);
                     }
                 } else if (hasAuraFrom(member, spellId, paladin.guid)) {
-                    dropCopy(eng, member, spellId);
+                    dropCopy(eng, map, paladin, member, spellId);
                 }
             }
-            dropStaleCopies(eng, member, paladin.guid, casterPartySpells);
+            dropStaleCopies(eng, map, paladin, member, casterPartySpells);
         }
-        dropUngroupedCopies(eng, paladin, map);
+        dropOutsideParty(eng, paladin, paladin, map, party);
+    }
+
+    /**
+     * Pet caster: owner is GetMaster. CMaNGOS adds the master when ungrouped, and same-subgroup
+     * members plus each member's pet when grouped. Every living companion body of those players
+     * stands in for GetPet (this server can have more than one).
+     */
+    private static void updateCompanion(SpellEngine eng, Creature body, GameMap map) {
+        Player owner = ownerOf(body, map);
+        if (owner == null) {
+            return;
+        }
+        Set<Integer> casterPartySpells = partySpells(eng, body);
+        List<Unit> party = companionParty(owner);
+        for (Unit member : party) {
+            if (member == body) {
+                continue;
+            }
+            for (int spellId : List.copyOf(casterPartySpells)) {
+                SpellEngine.SpellInfo sp = eng.info(spellId);
+                boolean inRange = member.alive()
+                        && member.mapId == body.mapId
+                        && distSq(body, member) <= sq(radiusYards(sp));
+                if (inRange) {
+                    if (!hasAuraFrom(member, spellId, body.guid)) {
+                        eng.apply(body, member, sp, 0L);
+                        publishApply(map, body, member, sp);
+                    }
+                } else if (hasAuraFrom(member, spellId, body.guid)) {
+                    dropCopy(eng, map, body, member, spellId);
+                }
+            }
+            dropStaleCopies(eng, map, body, member, casterPartySpells);
+        }
+        dropOutsideParty(eng, body, owner, map, party);
+    }
+
+    private static Set<Integer> partySpells(SpellEngine eng, Unit caster) {
+        Set<Integer> spells = new HashSet<>();
+        for (Unit.Aura a : caster.auras) {
+            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
+                continue;
+            }
+            if (a.casterGuid() != 0 && a.casterGuid() != caster.guid) {
+                continue;
+            }
+            if (radiusYards(sp) <= 0f) {
+                continue;
+            }
+            spells.add(sp.id());
+        }
+        return spells;
+    }
+
+    /** Owner, owner's companions, and same-subgroup party members plus their companions. */
+    private static List<Unit> companionParty(Player owner) {
+        ArrayList<Unit> party = new ArrayList<>();
+        addPartyUnit(party, owner);
+        addCompanionBodies(party, owner);
+        Group group = owner.group;
+        if (group == null) {
+            return party;
+        }
+        int subgroup = group.subgroups.getOrDefault(owner.guid, 0);
+        for (Player member : group.members) {
+            if (member == null || member == owner) {
+                continue;
+            }
+            if (group.subgroups.getOrDefault(member.guid, 0) != subgroup) {
+                continue;
+            }
+            addPartyUnit(party, member);
+            addCompanionBodies(party, member);
+        }
+        return party;
+    }
+
+    private static void addCompanionBodies(List<Unit> party, Player player) {
+        for (Companion c : player.companions) {
+            if (c == null) {
+                continue;
+            }
+            addPartyUnit(party, c.worldBody());
+        }
+    }
+
+    private static void addPartyUnit(List<Unit> party, Unit unit) {
+        if (unit != null && !party.contains(unit)) {
+            party.add(unit);
+        }
+    }
+
+    private static Player ownerOf(Creature body, GameMap map) {
+        long ownerGuid = body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        if (ownerGuid == 0) {
+            return null;
+        }
+        for (Player player : map.players()) {
+            if (player.guid == ownerGuid) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    /** Copies on players or companion bodies that left the party (other subgroup, not the caster). */
+    private static void dropOutsideParty(SpellEngine eng, Unit caster, Player owner, GameMap map,
+                                          List<Unit> party) {
+        Set<Unit> allowed = new HashSet<>(party);
+        for (Player player : map.players()) {
+            if (player == null || allowed.contains(player)) {
+                continue;
+            }
+            dropPartyCopiesFrom(eng, map, caster, player);
+        }
+        dropCompanionCopiesOutside(eng, map, caster, owner, allowed);
+        Group group = owner.group;
+        if (group == null) {
+            return;
+        }
+        for (Player member : group.members) {
+            dropCompanionCopiesOutside(eng, map, caster, member, allowed);
+        }
+    }
+
+    private static void dropCompanionCopiesOutside(SpellEngine eng, GameMap map, Unit caster, Player player,
+                                                    Set<Unit> allowed) {
+        if (player == null) {
+            return;
+        }
+        for (Companion c : player.companions) {
+            if (c == null || c.worldBody() == null) {
+                continue;
+            }
+            Creature body = c.worldBody();
+            if (body == caster || allowed.contains(body)) {
+                continue;
+            }
+            dropPartyCopiesFrom(eng, map, caster, body);
+        }
+    }
+
+    private static void dropPartyCopiesFrom(SpellEngine eng, GameMap map, Unit caster, Unit target) {
+        ArrayList<Integer> drop = new ArrayList<>();
+        for (Unit.Aura a : target.auras) {
+            if (a.casterGuid() != caster.guid) {
+                continue;
+            }
+            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
+                continue;
+            }
+            drop.add(a.spellId());
+        }
+        for (int spellId : drop) {
+            dropCopy(eng, map, caster, target, spellId);
+        }
     }
 
     static float radiusYards(SpellEngine.SpellInfo sp) {
@@ -75,35 +235,6 @@ final class PartyAreaAuraUpdate {
         return 0f;
     }
 
-    private static void dropUngroupedCopies(SpellEngine eng, Player paladin, GameMap map) {
-        Group group = paladin.group;
-        int subgroup = group == null ? 0 : group.subgroups.getOrDefault(paladin.guid, 0);
-        for (Player pl : map.players()) {
-            if (pl == paladin) {
-                continue;
-            }
-            boolean sameGroup = group != null && group.contains(pl)
-                    && group.subgroups.getOrDefault(pl.guid, 0) == subgroup;
-            if (sameGroup) {
-                continue;
-            }
-            ArrayList<Integer> drop = new ArrayList<>();
-            for (Unit.Aura a : pl.auras) {
-                if (a.casterGuid() != paladin.guid) {
-                    continue;
-                }
-                SpellEngine.SpellInfo sp = eng.info(a.spellId());
-                if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
-                    continue;
-                }
-                drop.add(a.spellId());
-            }
-            for (int spellId : drop) {
-                dropCopy(eng, pl, spellId);
-            }
-        }
-    }
-
     private static boolean hasAuraFrom(Unit target, int spellId, long casterGuid) {
         for (Unit.Aura a : target.auras) {
             if (a.spellId() == spellId && a.casterGuid() == casterGuid) {
@@ -113,10 +244,11 @@ final class PartyAreaAuraUpdate {
         return false;
     }
 
-    private static void dropStaleCopies(SpellEngine eng, Player member, long casterGuid, Set<Integer> stillOnCaster) {
+    private static void dropStaleCopies(SpellEngine eng, GameMap map, Unit caster, Unit member,
+                                         Set<Integer> stillOnCaster) {
         ArrayList<Integer> drop = new ArrayList<>();
         for (Unit.Aura a : member.auras) {
-            if (a.casterGuid() != casterGuid) {
+            if (a.casterGuid() != caster.guid) {
                 continue;
             }
             SpellEngine.SpellInfo sp = eng.info(a.spellId());
@@ -128,17 +260,47 @@ final class PartyAreaAuraUpdate {
             }
         }
         for (int spellId : drop) {
-            dropCopy(eng, member, spellId);
+            dropCopy(eng, map, caster, member, spellId);
         }
     }
 
-    private static void dropCopy(SpellEngine eng, Unit target, int spellId) {
-        eng.unapplyAura(target, spellId);
+    private static void dropCopy(SpellEngine eng, GameMap map, Unit caster, Unit target, int spellId) {
         int slot = AuraSlots.slotOf(target, spellId);
+        eng.unapplyAura(target, spellId);
         target.auras.removeIf(a -> a.spellId() == spellId);
         if (slot >= 0) {
             AuraSlots.clearVisible(target, slot);
         }
+        publishDrop(eng, map, caster, target, spellId, slot);
+    }
+
+    /** Aura slot plus the sheet fields the copy changed, to the owner and nearby players. */
+    private static void publishApply(GameMap map, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+        BiConsumer<Integer, byte[]> send = viewers(map, caster, target);
+        int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : SpellEngine.auraDurationMs(sp);
+        AuraSlots.sendApply(target, caster, sp.id(), dur, dur, send);
+        SpellEngine.sendAuraStatValues(target, sp, send);
+    }
+
+    private static void publishDrop(SpellEngine eng, GameMap map, Unit caster, Unit target,
+                                     int spellId, int slot) {
+        BiConsumer<Integer, byte[]> send = viewers(map, caster, target);
+        if (slot >= 0) {
+            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(target,
+                    UpdateFields.UNIT_FIELD_AURA + slot,
+                    UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
+                    UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
+                    UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
+            send.accept(upd.opcode(), upd.payload());
+        }
+        if (caster instanceof Player cp && cp.session != null) {
+            AuraSlots.sendClearExtraAuraInfo(target, spellId, cp.session::send);
+        }
+        eng.sendUnapplyAuraValues(target, spellId, send);
+    }
+
+    private static BiConsumer<Integer, byte[]> viewers(GameMap map, Unit caster, Unit target) {
+        return Broadcaster.messageToSetSink(map, caster, target, GameMap.VISIBILITY);
     }
 
     private static float distSq(Unit a, Unit b) {

@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SpellEngine;
@@ -14,6 +15,11 @@ public final class PartyAreaAuraService {
         for (GameMap m : maps) {
             for (Player p : m.players()) {
                 spells.updatePartyAreaAuras(p, m);
+            }
+            for (Creature c : m.creatures.values()) {
+                if (c.playerControlledPet) {
+                    spells.updatePartyAreaAuras(c, m);
+                }
             }
         }
     }

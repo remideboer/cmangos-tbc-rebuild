@@ -465,7 +465,7 @@ public final class CompanionBehavior {
             }
             return false;
         }
-        SpellEngine.takePower(snap, sp, null);
+        int spent = takePowerSpent(snap, sp);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
         float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
         body.relocate(body.x, body.y, body.z, o);
@@ -487,7 +487,7 @@ public final class CompanionBehavior {
             companion.castCooldownMs = AUTO_CAST_GCD_MS;
             return true;
         }
-        companion.beginCast(spellId, prey.guid, castMs, sp.mana());
+        companion.beginCast(spellId, prey.guid, castMs, spent);
         return true;
     }
 
@@ -778,7 +778,7 @@ public final class CompanionBehavior {
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
         SpellEngine.SpellInfo sp = choice.spell();
-        SpellEngine.takePower(snap, sp, null);
+        int spent = takePowerSpent(snap, sp);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
         float o = Combat.angleTo(body.x, body.y, ally.x, ally.y);
         body.relocate(body.x, body.y, body.z, o);
@@ -796,7 +796,7 @@ public final class CompanionBehavior {
             companion.castCooldownMs = AUTO_CAST_GCD_MS;
             return;
         }
-        companion.beginCast(spellId, ally.guid, castMs, sp.mana());
+        companion.beginCast(spellId, ally.guid, castMs, spent);
     }
 
     private static void updatePendingAllyCast(World world, Player owner, Creature body, Unit ally,
@@ -1214,6 +1214,19 @@ public final class CompanionBehavior {
         if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
             CompanionPartyAddon.pushVitals(owner.session, world);
         }
+    }
+
+    /** SpellPowerCost after spell mods. Returns the power actually removed, for a later refund. */
+    private static int takePowerSpent(Player snap, SpellEngine.SpellInfo sp) {
+        int field = UpdateFields.UNIT_FIELD_POWER1;
+        if (sp != null && sp.powerType() == Player.POWER_RAGE) {
+            field = UpdateFields.UNIT_FIELD_POWER2;
+        } else if (sp != null && sp.powerType() == Player.POWER_ENERGY) {
+            field = UpdateFields.UNIT_FIELD_POWER4;
+        }
+        int before = snap.getInt(field);
+        SpellEngine.takePower(snap, sp, null);
+        return Math.max(0, before - snap.getInt(field));
     }
 
     /** After SpellPowerCost.TakePower on the snap, mirror the spent pool onto the pet body + addon. */

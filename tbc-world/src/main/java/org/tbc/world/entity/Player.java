@@ -1444,6 +1444,29 @@ public final class Player extends Unit {
         }
     }
 
+    /**
+     * Max health for a stamina total using this character's create health.
+     * Returns 0 when create health was never set.
+     */
+    public int healthPoolForStamina(int stamina) {
+        if (createHealth == 0) {
+            return 0;
+        }
+        int max = createHealth + healthBonusFromStamina(Math.max(0, stamina));
+        return Math.max(1, max);
+    }
+
+    /**
+     * Max mana for an intellect total using this character's create mana.
+     * Returns 0 when create mana was never set.
+     */
+    public int manaPoolForIntellect(int intellect) {
+        if (createMana == 0) {
+            return 0;
+        }
+        return Math.max(0, createMana + manaBonusFromIntellect(Math.max(0, intellect)));
+    }
+
     /** CMaNGOS Unit::UpdateMaxHealth after stamina mods (create HP + bonus from current STAT_STAMINA). */
     public void recalculateMaxHealthFromStamina() {
         if (createHealth == 0) {
