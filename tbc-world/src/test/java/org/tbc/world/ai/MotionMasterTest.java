@@ -61,6 +61,33 @@ class MotionMasterTest {
     }
 
     @Test
+    void monsterMoveWhenPathBendsShouldPackTheMiddlePoint() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(0, 0, 0, 0);
+        byte[] spline = MotionMaster.monsterMove(c,
+                List.of(new Waypoint(10, 0, 0), new Waypoint(10, 10, 0)),
+                UpdateBuilder.RUN, 0, 7);
+        WowBuffer pkt = new WowBuffer(spline);
+        pkt.getPackedGuid();
+        assertEquals(0f, pkt.getFloat(), 1e-4f);
+        assertEquals(0f, pkt.getFloat(), 1e-4f);
+        assertEquals(0f, pkt.getFloat(), 1e-4f);
+        assertEquals(7, pkt.getU32());
+        assertEquals(TaxiHandler.MONSTER_MOVE_NORMAL, pkt.getU8());
+        pkt.getU32();
+        pkt.getU32();
+        assertEquals(2, pkt.getU32());
+        assertEquals(10f, pkt.getFloat(), 1e-4f);
+        assertEquals(10f, pkt.getFloat(), 1e-4f);
+        assertEquals(0f, pkt.getFloat(), 1e-4f);
+        float midX = 5f;
+        float midY = 5f;
+        int packed = MotionMaster.packXyz(midX - 10f, midY - 0f, 0f);
+        assertEquals(packed, pkt.getU32());
+    }
+
+    @Test
     void chaseWhenVictimSidestepsShouldSendNewSpline() {
         Creature c = new Creature();
         c.guid = 2;

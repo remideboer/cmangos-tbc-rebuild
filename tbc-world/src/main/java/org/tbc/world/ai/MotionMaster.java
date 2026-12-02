@@ -69,6 +69,9 @@ public final class MotionMaster {
     /** Null in tests that have no vmaps: shortcut stays allowed (LOS calc disabled). */
     private LineOfSight lineOfSight;
     private final List<Waypoint> pathRest = new ArrayList<>();
+    /** Polyline from the position at launch through each waypoint. Empty when idle. */
+    private final List<Waypoint> route = new ArrayList<>();
+    private float routeTravelled;
 
     public int type() {
         return type;
@@ -265,15 +268,17 @@ public final class MotionMaster {
         }
         byte[] spline = null;
         if (!splineSent && readyToSend()) {
-            beginSpline(c, destX, destY, destZ, UpdateBuilder.RUN);
+            List<Waypoint> points = launchedPoints();
+            beginRoute(c, points, UpdateBuilder.RUN);
             // NORMAL run (not FACING_TARGET): 8606 FACING_TARGET tracks the guid until
             // MonsterMoveStop; a missed death-stop left corpses spinning toward the looter.
             // Path already aims at the melee point; in-melee uses MonsterMoveFacingAngle.
-            spline = emit(c, destX, destY, destZ, UpdateBuilder.RUN, 0);
+            spline = emitPoints(c, points, UpdateBuilder.RUN, 0);
             splineSent = true;
             faceSent = true;
             facingTargetBound = false;
             lastFaceO = angleTo(c, target);
+            pathRest.clear();
         }
         if (splineActive) {
             splineElapsedMs += diffMs;
@@ -294,9 +299,11 @@ public final class MotionMaster {
         }
         byte[] spline = null;
         if (!splineSent && readyToSend()) {
-            beginSpline(c, destX, destY, destZ, UpdateBuilder.RUN);
-            spline = emit(c, destX, destY, destZ, UpdateBuilder.RUN, 0);
+            List<Waypoint> points = launchedPoints();
+            beginRoute(c, points, UpdateBuilder.RUN);
+            spline = emitPoints(c, points, UpdateBuilder.RUN, 0);
             splineSent = true;
+            pathRest.clear();
         }
         if (splineActive) {
             splineElapsedMs += diffMs;
@@ -329,9 +336,11 @@ public final class MotionMaster {
             } else if (!pickDest(c, sq)) {
                 return null;
             } else {
-                beginSpline(c, destX, destY, destZ, UpdateBuilder.WALK);
-                spline = monsterMove(c, destX, destY, destZ, UpdateBuilder.WALK);
+                List<Waypoint> points = launchedPoints();
+                beginRoute(c, points, UpdateBuilder.WALK);
+                spline = monsterMove(c, points, UpdateBuilder.WALK, 0, nextSplineId++);
                 splineSent = true;
+                pathRest.clear();
             }
         }
         if (splineActive) {
@@ -342,39 +351,49 @@ public final class MotionMaster {
     }
 
     private void beginSpline(Creature c, float toX, float toY, float toZ, float speed) {
-        float dx = toX - c.x;
-        float dy = toY - c.y;
-        float dz = toZ - c.z;
-        float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        beginRoute(c, List.of(new Waypoint(toX, toY, toZ)), speed);
+    }
+
+    /** Walk every waypoint. Position follows the polyline and does not jump to the end. */
+    private void beginRoute(Creature c, List<Waypoint> points, float speed) {
+        route.clear();
+        route.add(new Waypoint(c.x, c.y, c.z));
+        route.addAll(points);
+        routeTravelled = 0f;
+        Waypoint end = route.get(route.size() - 1);
         splineFromX = c.x;
         splineFromY = c.y;
         splineFromZ = c.z;
-        destX = toX;
-        destY = toY;
-        destZ = toZ;
+        destX = end.x();
+        destY = end.y();
+        destZ = end.z();
+        float dist = pathLength(route);
         splineDurationMs = Math.max(1, (int) (dist / Math.max(1e-3f, speed) * 1000f));
         splineElapsedMs = 0;
         splineActive = true;
     }
 
-    /** CMaNGOS MoveSpline::ComputePosition for the linear monster-move we launched. */
+    /** CMaNGOS MoveSpline::ComputePosition along the launched polyline. */
     private void syncSplinePosition(Creature c, SurfaceQuery sq) {
-        float t = Math.min(1f, splineElapsedMs / (float) splineDurationMs);
-        float x = splineFromX + (destX - splineFromX) * t;
-        float y = splineFromY + (destY - splineFromY) * t;
-        float z = splineFromZ + (destZ - splineFromZ) * t;
-        float o = c.o;
-        if (Math.hypot(destX - splineFromX, destY - splineFromY) > 1e-3) {
-            o = (float) Math.atan2(destY - splineFromY, destX - splineFromX);
-            if (o < 0) {
-                o += (float) (Math.PI * 2);
+        if (route.size() < 2) {
+            float t = Math.min(1f, splineElapsedMs / (float) splineDurationMs);
+            float x = splineFromX + (destX - splineFromX) * t;
+            float y = splineFromY + (destY - splineFromY) * t;
+            float z = splineFromZ + (destZ - splineFromZ) * t;
+            if (stepCrossesWall(c, x, y, z)) {
+                return;
             }
-        }
-        if (stepCrossesWall(c, x, y, z)) {
+            SurfaceResult ground = sq.query(c.mapId, x, y, z, c.inhabitType);
+            c.relocate(x, y, SurfaceQuery.resolveOrHint(ground, z), c.o);
             return;
         }
-        SurfaceResult ground = sq.query(c.mapId, x, y, z, c.inhabitType);
-        c.relocate(x, y, SurfaceQuery.resolveOrHint(ground, z), o);
+        float travel = horizontalLength(route) * Math.min(1f, splineElapsedMs / (float) splineDurationMs);
+        float[] at = pointAlongHorizontal(route, travel);
+        if (stepCrossesWall(c, at[0], at[1], at[2])) {
+            return;
+        }
+        SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
+        c.relocate(at[0], at[1], SurfaceQuery.resolveOrHint(ground, at[2]), c.o);
     }
 
     private void clearSpline() {
@@ -382,11 +401,31 @@ public final class MotionMaster {
         splineElapsedMs = 0;
         splineDurationMs = 1;
         pathRest.clear();
+        route.clear();
+        routeTravelled = 0f;
     }
 
     /** @return MonsterMoveStop when the ground or a wall blocks the step; otherwise null */
     private byte[] advance(Creature c, float toX, float toY, float toZ, float speed, int diffMs,
             SurfaceQuery sq, Unit faceToward) {
+        if (route.size() >= 2) {
+            float step = speed * (diffMs / 1000f);
+            float length = horizontalLength(route);
+            float travel = Math.min(length, routeTravelled + step);
+            float[] at = pointAlongHorizontal(route, travel);
+            SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
+            if (ground.blocksGroundMove() || stepCrossesWall(c, at[0], at[1], at[2])) {
+                if (type == CHASE) {
+                    c.chaseUnreachable = true;
+                }
+                clearSpline();
+                return stop(c, sq);
+            }
+            float o = faceToward == null ? heading(route, travel) : angleTo(c, faceToward);
+            c.relocate(at[0], at[1], SurfaceQuery.resolveOrHint(ground, at[2]), o);
+            routeTravelled = travel;
+            return null;
+        }
         double dx = toX - c.x;
         double dy = toY - c.y;
         double len = Math.hypot(dx, dy);
@@ -449,10 +488,17 @@ public final class MotionMaster {
         return !sentPacket || sincePacketMs >= CHASE_REACTION_MS;
     }
 
-    private byte[] emit(Creature c, float x, float y, float z, float speed, long faceGuid) {
+    private byte[] emitPoints(Creature c, List<Waypoint> points, float speed, long faceGuid) {
         sincePacketMs = 0;
         sentPacket = true;
-        return monsterMove(c, x, y, z, speed, faceGuid, nextSplineId++);
+        return monsterMove(c, points, speed, faceGuid, nextSplineId++);
+    }
+
+    private List<Waypoint> launchedPoints() {
+        List<Waypoint> points = new ArrayList<>();
+        points.add(new Waypoint(destX, destY, destZ));
+        points.addAll(pathRest);
+        return points;
     }
 
     private static float angleDelta(float a, float b) {
@@ -499,13 +545,38 @@ public final class MotionMaster {
                 && !lineOfSight.canEngage(c.mapId, c.x, c.y, c.z, first.x(), first.y(), first.z())) {
             return false;
         }
-        destX = first.x();
-        destY = first.y();
-        destZ = first.z();
-        for (int i = 1; i < r.points().size(); i++) {
-            pathRest.add(r.points().get(i));
+        List<Waypoint> kept = trimBlocked(c, r.points());
+        if (kept.isEmpty()) {
+            return false;
+        }
+        destX = kept.get(0).x();
+        destY = kept.get(0).y();
+        destZ = kept.get(0).z();
+        for (int i = 1; i < kept.size(); i++) {
+            pathRest.add(kept.get(i));
         }
         return true;
+    }
+
+    /** Drop the point that starts a chord through a WMO or doodad, and everything after it. */
+    private List<Waypoint> trimBlocked(Creature c, List<Waypoint> points) {
+        if (lineOfSight == null) {
+            return points;
+        }
+        List<Waypoint> kept = new ArrayList<>();
+        float x = c.x;
+        float y = c.y;
+        float z = c.z;
+        for (Waypoint w : points) {
+            if (!lineOfSight.clearMove(c.mapId, x, y, z, w.x(), w.y(), w.z())) {
+                break;
+            }
+            kept.add(w);
+            x = w.x();
+            y = w.y();
+            z = w.z();
+        }
+        return kept;
     }
 
     private boolean nextPathPoint() {
@@ -583,12 +654,21 @@ public final class MotionMaster {
 
     static byte[] monsterMove(Creature c, float destX, float destY, float destZ, float speed, long faceGuid,
             int splineId) {
-        float dx = destX - c.x;
-        float dy = destY - c.y;
-        float dz = destZ - c.z;
-        float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        int duration = Math.max(1, (int) (dist / speed * 1000f));
-        WowBuffer b = new WowBuffer(64);
+        return monsterMove(c, List.of(new Waypoint(destX, destY, destZ)), speed, faceGuid, splineId);
+    }
+
+    public static byte[] monsterMove(Creature c, List<Waypoint> points, float speed) {
+        return monsterMove(c, points, speed, 0, 1);
+    }
+
+    /**
+     * CMaNGOS WriteLinearPath: {@code last_idx}, absolute destination, then packed offsets
+     * for the points between the start and the destination. One point stays count 1 plus XYZ.
+     */
+    static byte[] monsterMove(Creature c, List<Waypoint> points, float speed, long faceGuid, int splineId) {
+        float dist = pathLength(c.x, c.y, c.z, points);
+        int duration = Math.max(1, (int) (dist / Math.max(1e-3f, speed) * 1000f));
+        WowBuffer b = new WowBuffer(64 + points.size() * 4);
         b.putPackedGuid(c.guid);
         b.putFloat(c.x);
         b.putFloat(c.y);
@@ -602,11 +682,96 @@ public final class MotionMaster {
         }
         b.putU32(TaxiHandler.SPLINE_FLAG_RUNMODE);
         b.putU32(duration);
-        b.putU32(1);
-        b.putFloat(destX);
-        b.putFloat(destY);
-        b.putFloat(destZ);
+        writeLinearPath(b, c.x, c.y, c.z, points);
         return b.array();
+    }
+
+    static void writeLinearPath(WowBuffer b, float sx, float sy, float sz, List<Waypoint> points) {
+        Waypoint dest = points.get(points.size() - 1);
+        int lastIdx = points.size();
+        b.putU32(lastIdx);
+        b.putFloat(dest.x());
+        b.putFloat(dest.y());
+        b.putFloat(dest.z());
+        if (lastIdx <= 1) {
+            return;
+        }
+        float midX = (sx + dest.x()) * 0.5f;
+        float midY = (sy + dest.y()) * 0.5f;
+        float midZ = (sz + dest.z()) * 0.5f;
+        for (int i = 0; i < points.size() - 1; i++) {
+            Waypoint p = points.get(i);
+            b.putU32(packXyz(midX - p.x(), midY - p.y(), midZ - p.z()));
+        }
+    }
+
+    /** CMaNGOS ByteBuffer::appendPackXYZ. */
+    static int packXyz(float x, float y, float z) {
+        int packed = ((int) (x / 0.25f)) & 0x7FF;
+        packed |= (((int) (y / 0.25f)) & 0x7FF) << 11;
+        packed |= (((int) (z / 0.25f)) & 0x3FF) << 22;
+        return packed;
+    }
+
+    private static float pathLength(float sx, float sy, float sz, List<Waypoint> points) {
+        float dist = 0f;
+        float x = sx;
+        float y = sy;
+        float z = sz;
+        for (Waypoint p : points) {
+            float dx = p.x() - x;
+            float dy = p.y() - y;
+            float dz = p.z() - z;
+            dist += (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+            x = p.x();
+            y = p.y();
+            z = p.z();
+        }
+        return dist;
+    }
+
+    private static float pathLength(List<Waypoint> route) {
+        if (route.size() < 2) {
+            return 0f;
+        }
+        return pathLength(route.get(0).x(), route.get(0).y(), route.get(0).z(), route.subList(1, route.size()));
+    }
+
+    private static float horizontalLength(List<Waypoint> route) {
+        float dist = 0f;
+        for (int i = 1; i < route.size(); i++) {
+            Waypoint a = route.get(i - 1);
+            Waypoint b = route.get(i);
+            dist += (float) Math.hypot(b.x() - a.x(), b.y() - a.y());
+        }
+        return dist;
+    }
+
+    /** Run speed is horizontal. Z is interpolated along the same fraction of each segment. */
+    private static float[] pointAlongHorizontal(List<Waypoint> route, float travel) {
+        float left = Math.max(0f, travel);
+        Waypoint a = route.get(0);
+        for (int i = 1; i < route.size(); i++) {
+            Waypoint b = route.get(i);
+            float dx = b.x() - a.x();
+            float dy = b.y() - a.y();
+            float seg = (float) Math.hypot(dx, dy);
+            if (left <= seg || i == route.size() - 1) {
+                float t = seg < 1e-4f ? 1f : Math.min(1f, left / seg);
+                return new float[] {a.x() + dx * t, a.y() + dy * t, a.z() + (b.z() - a.z()) * t};
+            }
+            left -= seg;
+            a = b;
+        }
+        Waypoint end = route.get(route.size() - 1);
+        return new float[] {end.x(), end.y(), end.z()};
+    }
+
+    private static float heading(List<Waypoint> route, float travel) {
+        float[] at = pointAlongHorizontal(route, travel);
+        float[] ahead = pointAlongHorizontal(route, travel + 0.05f);
+        float ang = (float) Math.atan2(ahead[1] - at[1], ahead[0] - at[0]);
+        return ang >= 0 ? ang : (float) (Math.PI * 2 + ang);
     }
 
     /** In-place orientation — CMaNGOS MoveSplineInit::SetFacing(angle) + Launch. */

@@ -10,6 +10,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.PetHandler;
@@ -402,6 +403,32 @@ class CompanionServiceTest {
         float[] slot = CompanionService.followPosition(owner, 0);
         float toSlot = (float) Math.hypot(body.x - slot[0], body.y - slot[1]);
         assertTrue(toSlot > 1f, "one 50 ms step must leave companion short of the new slot, dist=" + toSlot);
+    }
+
+    @Test
+    void followWhenFartherThanFortyYardsShouldStepAtRunSpeedNotSnap() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 0f;
+        owner.y = 0f;
+        owner.z = 0f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        CompanionBehavior.tick(world, owner, 50);
+        owner.x = 50f;
+        float beforeX = body.x;
+        float beforeY = body.y;
+        CompanionBehavior.tick(world, owner, 50);
+        float[] slot = CompanionService.followPosition(owner, 0);
+        float toSlot = (float) Math.hypot(body.x - slot[0], body.y - slot[1]);
+        float moved = (float) Math.hypot(body.x - beforeX, body.y - beforeY);
+        assertTrue(toSlot > 1f, "must not snap onto the slot, dist=" + toSlot);
+        float step = UpdateBuilder.RUN * 0.05f;
+        assertTrue(moved < step + 0.2f, "one tick stays near run speed, moved=" + moved);
+        assertTrue(moved > 0.05f, "must still take a step, moved=" + moved);
     }
 
     @Test

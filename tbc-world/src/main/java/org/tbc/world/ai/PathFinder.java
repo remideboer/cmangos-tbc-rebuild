@@ -47,9 +47,6 @@ public final class PathFinder {
         }
         List<Waypoint> path = nav.findPath(mapId, sx, sy, sz, dx, dy, dz, straightLine);
         if (path == null || path.isEmpty()) {
-            if (forceDest) {
-                return shortcut(dx, dy, dz);
-            }
             return new Result(PathType.NOPATH, List.of());
         }
         return new Result(PathType.NORMAL, List.copyOf(path));

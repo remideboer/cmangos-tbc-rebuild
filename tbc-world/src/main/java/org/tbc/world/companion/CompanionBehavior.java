@@ -39,10 +39,8 @@ public final class CompanionBehavior {
      */
     private static final float FOLLOW_REPATH_RANGE = 2.5f;
     private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
-    /** Stop stepping when this close to the commanded follow dest. */
+    /** Stop stepping when this close to the commanded follow slot. */
     private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;
-    /** Snap when left far behind (leash-style catch-up). */
-    private static final float FOLLOW_TELEPORT_RANGE = 40f;
     private static final int AUTO_CAST_GCD_MS = 1500;
     private static final int FACING_SPLINE_ID = 1;
     /** Spells with maxRange above this act like Imp/warlock minions (hold range, no white melee). */
@@ -990,25 +988,12 @@ public final class CompanionBehavior {
         float toSlotY = slotPos[1] - body.y;
         float toSlotZ = slotPos[2] - body.z;
         float toSlot = (float) Math.sqrt(toSlotX * toSlotX + toSlotY * toSlotY + toSlotZ * toSlotZ);
-
-        if (toSlot > FOLLOW_TELEPORT_RANGE) {
-            if (blockedFollow(surfaces, body, slotPos, slotGround)) {
-                stopFollowAtGeometry(world, owner, body, c);
-                return;
-            }
-            c.followSplineSpeed = UpdateBuilder.RUN;
-            byte[] spline = MotionMaster.monsterMove(
-                    body, slotPos[0], slotPos[1], slotPos[2], UpdateBuilder.RUN);
-            body.relocate(slotPos[0], slotPos[1], slotPos[2], owner.o);
-            body.mapId = owner.mapId;
-            world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
-            broadcastMove(world, owner, body, spline);
-            c.lastBroadcastX = slotPos[0];
-            c.lastBroadcastY = slotPos[1];
-            c.lastBroadcastZ = slotPos[2];
-            c.hasBroadcastPos = true;
+        List<org.tbc.world.ai.Waypoint> points = followPath(world, body, slotPos);
+        if (points == null) {
+            stopFollowAtGeometry(world, owner, body, c);
             return;
         }
+        org.tbc.world.ai.Waypoint stepTo = points.get(0);
 
         if (!c.hasBroadcastPos) {
             c.lastBroadcastX = slotPos[0];
@@ -1027,37 +1012,38 @@ public final class CompanionBehavior {
                 + slotFromDestZ * slotFromDestZ;
         boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ;
         if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
-            if (blockedFollow(surfaces, body, slotPos, slotGround)) {
-                stopFollowAtGeometry(world, owner, body, c);
-                return;
-            }
             float speed = followSpeed(owner, toSlot);
             c.followSplineSpeed = speed;
             c.followBlocked = false;
-            byte[] spline = MotionMaster.monsterMove(
-                    body, slotPos[0], slotPos[1], slotPos[2], speed);
+            byte[] spline = points.size() == 1
+                    ? MotionMaster.monsterMove(body, stepTo.x(), stepTo.y(), stepTo.z(), speed)
+                    : MotionMaster.monsterMove(body, points, speed);
             broadcastMove(world, owner, body, spline);
             c.lastBroadcastX = slotPos[0];
             c.lastBroadcastY = slotPos[1];
             c.lastBroadcastZ = slotPos[2];
-            destX = slotPos[0];
-            destY = slotPos[1];
-            destZ = slotPos[2];
+            destX = stepTo.x();
+            destY = stepTo.y();
+            destZ = stepTo.z();
         } else if (needRepath) {
             // Owner slot drifted but companion is already close — adopt quietly.
             c.lastBroadcastX = slotPos[0];
             c.lastBroadcastY = slotPos[1];
             c.lastBroadcastZ = slotPos[2];
-            destX = slotPos[0];
-            destY = slotPos[1];
-            destZ = slotPos[2];
+            destX = stepTo.x();
+            destY = stepTo.y();
+            destZ = stepTo.z();
+        } else {
+            destX = stepTo.x();
+            destY = stepTo.y();
+            destZ = stepTo.z();
         }
 
         float dx = destX - body.x;
         float dy = destY - body.y;
         float dz = destZ - body.z;
         float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist <= FOLLOW_ARRIVAL_RANGE) {
+        if (toSlot <= FOLLOW_ARRIVAL_RANGE) {
             body.relocate(body.x, body.y, body.z, owner.o);
             body.mapId = owner.mapId;
             return;
@@ -1083,6 +1069,29 @@ public final class CompanionBehavior {
         body.relocate(nx, ny, SurfaceQuery.resolveOrHint(ground, nz), o);
         body.mapId = owner.mapId;
         world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
+    }
+
+    /**
+     * First mesh waypoint toward the slot. Null when there is no path or the chord is blocked.
+     */
+    private static List<org.tbc.world.ai.Waypoint> followPath(World world, Creature body, float[] slotPos) {
+        org.tbc.world.ai.PathFinder.Result path = world.pathFinder().calculate(
+                body.mapId, body.x, body.y, body.z, slotPos[0], slotPos[1], slotPos[2], false, false);
+        if (path.nopath() || !path.usable() || path.points().isEmpty()) {
+            return null;
+        }
+        org.tbc.world.ai.Waypoint first = path.points().get(0);
+        SurfaceQuery surfaces = world.surfaces();
+        SurfaceResult ground = surfaces.query(body.mapId, first.x(), first.y(), first.z(), body.inhabitType);
+        if ((path.type() & org.tbc.world.ai.PathType.SHORTCUT) != 0
+                && blockedFollow(surfaces, body, first.x(), first.y(), first.z(), ground)) {
+            return null;
+        }
+        if (!surfaces.lineOfSight().clearMove(
+                body.mapId, body.x, body.y, body.z, first.x(), first.y(), first.z())) {
+            return null;
+        }
+        return path.points();
     }
 
     private static boolean blockedFollow(SurfaceQuery surfaces, Creature body, float[] dest,

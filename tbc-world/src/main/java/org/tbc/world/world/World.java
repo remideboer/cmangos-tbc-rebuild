@@ -569,7 +569,7 @@ public final class World implements Runnable {
         }
     }
 
-    org.tbc.world.ai.PathFinder pathFinder() {
+    public org.tbc.world.ai.PathFinder pathFinder() {
         return pathFinder;
     }
 

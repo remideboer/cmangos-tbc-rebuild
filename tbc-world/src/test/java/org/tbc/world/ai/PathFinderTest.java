@@ -60,7 +60,7 @@ class PathFinderTest {
     }
 
     @Test
-    void calculateForceDestWhenNopathShouldShortcut() {
+    void calculateWhenForceDestAndEmptyPathShouldNopath() {
         NavQuery none = new NavQuery() {
             @Override
             public boolean available(int mapId) {
@@ -81,7 +81,7 @@ class PathFinderTest {
         };
         PathFinder pf = PathFinder.requiring(none);
         PathFinder.Result r = pf.calculate(0, 0, 0, 0, 3, 4, 5, true, false);
-        assertTrue(r.usable());
-        assertEquals(3f, r.points().get(0).x(), 1e-4f);
+        assertTrue(r.nopath());
+        assertTrue(r.points().isEmpty());
     }
 }
