@@ -24,7 +24,7 @@ public final class CreatureTickService {
         }
         LineOfSight los = world.surfaces().lineOfSight();
         if (c.eventAi != null) {
-            c.eventAi.lineOfSight(los::clear);
+            c.eventAi.lineOfSight(los::canEngage);
         }
         boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME
                 || c.motion.type() == MotionMaster.RANDOM;
@@ -44,7 +44,7 @@ public final class CreatureTickService {
         EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
         if (!c.inCombat && !c.evading && c.ai != null) {
             c.ai.updateOoc(c, m.nearbyPlayers(c, GameMap.VISIBILITY),
-                    m.nearbyCreatures(c, GameMap.VISIBILITY), world.factions, los::clear, target -> {
+                    m.nearbyCreatures(c, GameMap.VISIBILITY), world.factions, los::canEngage, target -> {
                         if (target instanceof Player pl) {
                             world.engage(c, pl);
                         } else if (target instanceof Creature foe) {
@@ -94,7 +94,7 @@ public final class CreatureTickService {
         }
         if (!c.inCombat && c.eventAi != null && c.eventAi.hasOocLos()) {
             for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-                c.eventAi.onOocLos(c, pl, sink, los::clear);
+                c.eventAi.onOocLos(c, pl, sink, los::canEngage);
             }
         }
         if (!c.inCombat && !c.evading && c.motion.type() != MotionMaster.HOME) {

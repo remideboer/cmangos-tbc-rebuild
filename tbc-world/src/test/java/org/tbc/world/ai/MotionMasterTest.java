@@ -5,7 +5,9 @@ import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.CreatureGrounding;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
+import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.WorldSession;
@@ -543,6 +545,27 @@ class MotionMasterTest {
         SurfaceQuery hole = SurfaceQuery.of((map, x, y) -> new float[0]);
         assertEquals(null, c.motion.update(c, 1000, hole));
         assertEquals(12f, c.z, 1e-3f);
+    }
+
+    @Test
+    void chaseWhenShortcutCrossesWallShouldStayUnreachable() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.mapId = 0;
+        c.relocate(0, 0, 10, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.mapId = 0;
+        p.relocate(8, 0, 10, 0);
+        c.motion.pathFinder(PathFinder.straightLine());
+        c.motion.lineOfSight(LineOfSight.probe(
+                (map, x1, y1, z1, x2, y2, z2, ignoreM2) -> ignoreM2,
+                (map, x, y, z, dist) -> Terrain.INVALID));
+        c.motion.moveChase(p);
+        c.motion.update(c, 200);
+        assertTrue(c.chaseUnreachable);
+        assertEquals(MotionMaster.IDLE, c.motion.type());
+        assertEquals(0f, c.x, 1e-3f);
     }
 
     private static int splineId(byte[] spline) {

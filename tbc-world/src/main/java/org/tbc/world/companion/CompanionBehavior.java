@@ -10,6 +10,7 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.SurfaceResult;
 import org.tbc.world.net.wow8606.MovementInfo;
@@ -133,6 +134,18 @@ public final class CompanionBehavior {
                 ? owner.pet.victim
                 : owner.pet.commandState != PetHandlerBar.COMMAND_STAY
                         && owner.pet.reactState != PetHandlerBar.REACT_PASSIVE ? owner.victim : 0;
+        if (target != 0) {
+            Creature sight = world.map(owner.mapId, owner.instanceId).creatures.get(target);
+            LineOfSight los = world.surfaces() == null ? null : world.surfaces().lineOfSight();
+            if (sight != null && sight.alive() && !sight.evading && !mayChase(los, body, sight)) {
+                owner.pet.victim = 0;
+                if (body.motion.type() == MotionMaster.CHASE && body.motion.target() == sight) {
+                    body.chaseUnreachable = true;
+                    body.motion.moveIdle();
+                }
+                target = 0;
+            }
+        }
         if (target == 0) {
             boolean flagged = body.inCombat || body.victim != 0
                     || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
@@ -710,7 +723,17 @@ public final class CompanionBehavior {
         return new AutoCastChoice(a.spellId(), a.spell(), requested);
     }
 
-    /** Companion must never cast harmful effects at herself or the owner. */
+    /** A floor between them is not a chase target. A vertical wall still allows an IGNORE_LOS cast. */
+    static boolean mayChase(LineOfSight los, Creature body, Creature prey) {
+        if (body == null || prey == null) {
+            return false;
+        }
+        if (los == null) {
+            return true;
+        }
+        return los.sameFloor(body, prey);
+    }
+
     private static boolean isFriendlyCompanionTarget(Player owner, Creature body, Creature prey) {
         if (owner == null || prey == null) {
             return true;

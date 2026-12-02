@@ -496,7 +496,7 @@ public final class MotionMaster {
         }
         Waypoint first = r.points().get(0);
         if ((r.type() & PathType.SHORTCUT) != 0 && lineOfSight != null
-                && !lineOfSight.clear(c.mapId, c.x, c.y, c.z, first.x(), first.y(), first.z())) {
+                && !lineOfSight.canEngage(c.mapId, c.x, c.y, c.z, first.x(), first.y(), first.z())) {
             return false;
         }
         destX = first.x();
