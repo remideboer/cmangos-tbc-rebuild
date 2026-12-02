@@ -418,15 +418,6 @@ public final class Content {
         return -1;
     }
 
-    static int nextBackpackSlot(Player p) {
-        for (int slot = BACKPACK_START; slot < BACKPACK_END; slot++) {
-            if (!slotOccupied(p, slot)) {
-                return slot;
-            }
-        }
-        return -1;
-    }
-
     static boolean slotOccupied(Player p, int slot) {
         for (Item it : p.items.values()) {
             if (it.bag == 0 && it.slot == slot) {
