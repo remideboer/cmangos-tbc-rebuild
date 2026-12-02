@@ -94,6 +94,14 @@ class SurfaceQueryTest {
     }
 
     @Test
+    void combineWhenHintIsOnUpperFloorShouldNotPullDownToAdt() {
+        Terrain.Height adt = (map, x, y, hint) -> 50f;
+        SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> 48f);
+        SurfaceResult r = q.query(0, 0, 0, 80f, CreatureGrounding.DEFAULT_INHABIT, 10f);
+        assertEquals(80f, r.z(), 1e-4f);
+    }
+
+    @Test
     void combineWhenBelowAdtSurfaceShouldUseVmapFloor() {
         Terrain.Height adt = (map, x, y, hint) -> 50f;
         SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> 20f);
@@ -138,7 +146,7 @@ class SurfaceQueryTest {
     }
 
     @Test
-    void combineWhenAdtAboveHintShouldRetryVmapNearTerrain() {
+    void combineWhenAdtIsAnotherStoreyAboveHintShouldKeepHint() {
         List<float[]> calls = new ArrayList<>();
         Terrain.Height adt = (map, x, y, hint) -> 200f;
         SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> {
@@ -146,7 +154,7 @@ class SurfaceQueryTest {
             return z == 202f ? 195f : Terrain.INVALID;
         });
         SurfaceResult r = q.query(0, 0, 0, 100f, CreatureGrounding.DEFAULT_INHABIT, 10f);
-        assertEquals(195f, r.z(), 1e-4f);
+        assertEquals(100f, r.z(), 1e-4f);
         assertEquals(-10f, calls.get(2)[1], 1e-4f);
         assertEquals(SurfaceQuery.DEFAULT_HEIGHT_SEARCH, calls.get(3)[1], 1e-4f);
     }
@@ -175,6 +183,11 @@ class SurfaceQueryTest {
     void resolveOrHintWhenValidShouldUseFloor() {
         assertEquals(5f, SurfaceQuery.resolveOrHint(
                 SurfaceResult.valid(5f), 9f), 1e-4f);
+    }
+
+    @Test
+    void resolveOrHintWhenFloorIsAnotherStoreyShouldKeepHint() {
+        assertEquals(80f, SurfaceQuery.resolveOrHint(SurfaceResult.valid(50f), 80f), 1e-4f);
     }
 
     @Test

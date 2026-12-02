@@ -119,10 +119,14 @@ public final class SurfaceQuery {
                 return adtOnly.query(args.mapId, args.x, args.y, args.hintZ, args.inhabitType,
                         args.maxSearchDist);
             }
-            if (haveMap && args.hintZ >= mapZ && vmapZ <= mapZ) {
+            if (haveMap && args.hintZ >= mapZ && vmapZ <= mapZ
+                    && sameStorey(args.hintZ, mapZ)) {
                 return SurfaceResult.valid(mapZ);
             }
-            return SurfaceResult.valid(vmapZ);
+            if (sameStorey(args.hintZ, vmapZ)) {
+                return SurfaceResult.valid(vmapZ);
+            }
+            return SurfaceResult.valid(args.hintZ);
         });
     }
 
@@ -181,11 +185,15 @@ public final class SurfaceQuery {
         return SurfaceResult.valid(best);
     }
 
-    /** Relocate helper: use floor when VALID, else keep hint (CI / unavailable). */
+    /** Relocate helper: use a same-storey floor, otherwise keep the path or spawn hint. */
     public static float resolveOrHint(SurfaceResult result, float hintZ) {
-        if (result != null && result.kind() == SurfaceResult.Kind.VALID) {
+        if (result != null && result.kind() == SurfaceResult.Kind.VALID && sameStorey(hintZ, result.z())) {
             return result.z();
         }
         return hintZ;
+    }
+
+    private static boolean sameStorey(float hintZ, float floorZ) {
+        return Math.abs(hintZ - floorZ) <= LineOfSight.FLOOR_STEP_YARDS;
     }
 }
