@@ -20,6 +20,8 @@ public final class AreaTable {
     public static final int GOLDSHIRE = 87;
     /** AreaTable.dbc / playercreateinfo Elwynn Forest. */
     public static final int ELWYNN_FOREST = 12;
+    /** AreaTable.dbc Stormwind City. Parent 0; graveyard links use this id. */
+    public static final int STORMWIND = 1519;
     /** AreaTable.dbc Dun Morogh. */
     public static final int DUN_MOROGH = 1;
     /** AreaTable.dbc Eversong Woods (Blood Elf continent zone). */

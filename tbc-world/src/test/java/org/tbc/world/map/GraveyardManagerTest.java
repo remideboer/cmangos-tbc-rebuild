@@ -24,6 +24,25 @@ class GraveyardManagerTest {
     }
 
     /**
+     * world_safe_locs 107 (Elwynn Forest, Stormwind) sits outside the gates and has no
+     * spirit healer. Alliance deaths in the city use the nearest Elwynn healer:
+     * 106 Goldshire or 105 Northshire.
+     */
+    @Test
+    void closestWhenStormwindShouldUseNearestElwynnSpiritHealer() {
+        GraveyardManager g = GraveyardManager.seeded();
+        g.addLoc(new GraveyardManager.Loc(107, 0, -9151.98f, 410.944f, 92.6966f, 0f));
+        g.addLink(107, AreaTable.STORMWIND, GraveyardManager.AREALINK, GraveyardManager.ALLIANCE);
+        g.applyStormwindSpiritHealers();
+        GraveyardManager.Loc trade = g.closest(0, -8832f, 622f, 94f, GraveyardManager.ALLIANCE,
+                AreaTable.STORMWIND, AreaTable.STORMWIND);
+        assertEquals(106, trade.id());
+        GraveyardManager.Loc east = g.closest(0, -8300f, 600f, 94f, GraveyardManager.ALLIANCE,
+                AreaTable.STORMWIND, AreaTable.STORMWIND);
+        assertEquals(105, east.id());
+    }
+
+    /**
      * CMaNGOS GetClosestGraveYard: area AREALINK, then zone AREALINK. Goldshire
      * (area 87) has no own row; Elwynn Forest zone 12 links world_safe_locs 106.
      */

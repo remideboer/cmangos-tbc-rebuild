@@ -94,6 +94,7 @@ public final class GraveyardManager {
         g.addLink(34, AreaTable.MULGORE, AREALINK, HORDE);
         // EK Horde map safety: Deathknell instead of Barrens default / void.
         g.addLink(94, 0, MAPLINK, HORDE);
+        g.applyStormwindSpiritHealers();
         return g;
     }
 
@@ -135,6 +136,27 @@ public final class GraveyardManager {
             log.warn("graveyard load failed: {}", e.getMessage());
         }
         ensureSunstriderSafety();
+        applyStormwindSpiritHealers();
+    }
+
+    /**
+     * tbc-db links Stormwind City 1519 to world_safe_locs 107, outside the gates, and
+     * no spirit healer is spawned there. Alliance ghosts use the nearest Elwynn healer
+     * instead: 105 Northshire, 106 Goldshire, 854 Eastvale.
+     */
+    void applyStormwindSpiritHealers() {
+        removeLink(107, AreaTable.STORMWIND, AREALINK);
+        addLink(105, AreaTable.STORMWIND, AREALINK, ALLIANCE);
+        addLink(106, AreaTable.STORMWIND, AREALINK, ALLIANCE);
+        addLink(854, AreaTable.STORMWIND, AREALINK, ALLIANCE);
+    }
+
+    private void removeLink(int locId, int ghostLoc, int linkKind) {
+        List<Link> list = links.get(key(ghostLoc, linkKind));
+        if (list == null) {
+            return;
+        }
+        list.removeIf(link -> link.locId == locId);
     }
 
     /** tbc-db has no 3431 AREALINK; keep Isle GY 912 after SQL overlay. */
