@@ -197,6 +197,16 @@ public final class SurfaceQuery {
     }
 
     /**
+     * UpdateAllowedPositionZ for a follower. The downward ray starts at the higher of the path
+     * point and the master's client Z, so a navmesh point already under the tread still hits it.
+     */
+    public static float allowedPositionZ(SurfaceQuery surfaces, int mapId, float x, float y,
+            float pointZ, float masterZ, int inhabitType) {
+        float hint = Math.max(pointZ, masterZ);
+        return resolveOrHint(surfaces.query(mapId, x, y, hint, inhabitType), hint);
+    }
+
+    /**
      * Relocate helper. A floor above the hint is a lift. A floor more than one storey below
      * stays the path or spawn hint.
      */

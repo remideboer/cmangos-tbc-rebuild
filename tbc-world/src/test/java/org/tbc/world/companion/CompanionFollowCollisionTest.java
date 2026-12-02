@@ -98,6 +98,24 @@ class CompanionFollowCollisionTest {
                 "spline destination is on the floor");
     }
 
+    @Test
+    void followWhenBodyIsUnderFloorShouldStandOnFloorFoundFromOwner() throws IOException {
+        writeWmo(floorTriangleAtQuery(10f));
+        World world = worldWithVmaps();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.relocate(X, Y, 10f, 0f);
+        Creature body = summon(world, owner);
+        CompanionBehavior.tick(world, owner, 50);
+        body.relocate(body.x, body.y, 8f, body.o);
+        sink.last.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(10f, body.z, 0.1f, "a point under the floor is lifted by the ray from the owner");
+        if (sink.last.containsKey(Opcodes.SMSG_MONSTER_MOVE)) {
+            assertEquals(10f, destZ(sink.last.get(Opcodes.SMSG_MONSTER_MOVE)), 0.1f);
+        }
+    }
+
     private World worldWithVmaps() throws IOException {
         Path conf = dataDir.resolve("test.conf");
         Files.writeString(conf, "DataDir = \"" + dataDir.toString().replace('\\', '/') + "\"\n");

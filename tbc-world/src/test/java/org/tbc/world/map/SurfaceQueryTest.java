@@ -118,6 +118,14 @@ class SurfaceQueryTest {
     }
 
     @Test
+    void allowedPositionZWhenPointIsUnderMasterFloorShouldSearchFromMaster() {
+        Terrain.Height adt = (map, x, y, hint) -> 0f;
+        SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> z >= 12f ? 10f : 0f);
+        assertEquals(10f, SurfaceQuery.allowedPositionZ(
+                q, 0, 0f, 0f, 8f, 10f, CreatureGrounding.DEFAULT_INHABIT), 1e-4f);
+    }
+
+    @Test
     void combineWhenBelowAdtSurfaceShouldUseVmapFloor() {
         Terrain.Height adt = (map, x, y, hint) -> 50f;
         SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> 20f);
