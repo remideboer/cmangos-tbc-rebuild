@@ -1,0 +1,49 @@
+# Movement and pathfinding
+
+## Purpose
+
+Accept client movement, replicate to observers, move NPCs along splines/navmesh.
+
+## Invariants
+
+- Server position is authoritative for spells/loot/interact (client is slightly ahead).
+- `STATUS_TRANSFER` ignores living move opcodes until worldport ack.
+- NPC paths must not enter collision if mmaps enabled (may fail and idle).
+
+## Player movement
+
+Parse `MSG_MOVE_*` → update `Player` xyz/o and movement flags → broadcast to visibility set (except self, who predicted locally).
+
+Heartbeats and stop packets keep the server in sync. Jump/fall include vertical velocity.
+
+## Teleport
+
+Set position, send new-world or teleport-ack, wait for client ack, then re-add visibility.
+
+Taxi: predefined path from DBC `TaxiPath`; server spline; client [taxi.md](../03-protocol/packets/taxi.md) (`CMSG_ACTIVATETAXI` / `EXPRESS`). Cost deducted on activate. Taximask: 16 × uint32.
+
+Transports (boats/zeps): `HIGHGUID_MO_TRANSPORT`; passengers have transport-relative coords. Period from `transports.period`. Path from GO taxi path. ACKs: [movement.md](../03-protocol/packets/movement.md). FR-MOV-006.
+
+## NPC movement
+
+`MotionMaster` stack: idle, random, waypoint, chase, flee, point, home (evade), follow, spline.
+
+`PathFinder` (Detour) queries `mmaps/%03d.mmap` + tiles. Fallback: straight line.
+
+Server sends `SMSG_MONSTER_MOVE` with spline points and duration.
+
+## Persistence
+
+Player xyz on save. Waypoints: `creature_movement` / `waypoint_path`.
+
+## 8606 mapping
+
+[packets/movement.md](../03-protocol/packets/movement.md).
+
+## Acceptance
+
+US-020. Chase: mob reaches melee range without tunneling through vmap walls when mmaps exist.
+
+## Source
+
+`MovementHandler.cpp`, `MoveSpline.cpp`, `MotionMaster.cpp`, `PathFinder.cpp`, `MoveMap.cpp`.

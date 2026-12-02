@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "spec" / "03-protocol"
-OUT = ROOT / "tbc-server" / "tbc-world" / "src" / "main" / "java" / "org" / "tbc" / "world" / "net" / "wow8606"
+REPO = Path(__file__).resolve().parents[1]
+SPEC = REPO / "spec" / "03-protocol"
+OUT = REPO / "tbc-world" / "src" / "main" / "java" / "org" / "tbc" / "world" / "net" / "wow8606"
 
 
 def parse_opcodes():
@@ -172,7 +172,7 @@ def is_client_command(o):
 
 
 def write_client_commands(ops):
-    out_dir = ROOT / "tbc-server" / "tbc-tests" / "src" / "test" / "java" / "org" / "tbc" / "matrix"
+    out_dir = REPO / "tbc-tests" / "src" / "test" / "java" / "org" / "tbc" / "matrix"
     out_dir.mkdir(parents=True, exist_ok=True)
     clients = [o for o in ops if is_client_command(o)]
     lines = [

@@ -1,0 +1,207 @@
+# EventAI catalog
+
+Enable with `creature_template.AIName = 'EventAI'`. Interpreter: load ACID (`tbc-db/ACID/acid_tbc.sql`) as-is. Tutorials and examples stay in `mangos-tbc/doc/EventAI.txt` — do not copy them here.
+
+Model: IF `event_type` THEN up to **3** actions. Times in **milliseconds**. `event_inverse_phase_mask`: event does **not** fire in those phases.
+
+## `creature_ai_scripts`
+
+| Column | Meaning |
+|--------|---------|
+| `id` | row id |
+| `creature_id` | positive = `creature_template.entry`; negative = `creature.guid` override |
+| `event_type` | see events |
+| `event_inverse_phase_mask` | skip in these phases |
+| `event_chance` | 0–100 |
+| `event_flags` | see flags |
+| `event_param1` … `event_param6` | per event type |
+| `action1_type` + `action1_param1`…`3` | first action |
+| `action2_*` / `action3_*` | same |
+| `comment` | |
+
+Related: `creature_ai_texts` (negative text ids for say), `creature_ai_summons` (action 32 spawn coords).
+
+## Events (txt 0–37)
+
+Gap **19–20** in the txt; C++ still defines them (below). Params map to `event_param1`….
+
+| Id | Name | Params |
+|----|------|--------|
+| 0 | TIMER_IN_COMBAT | InitMin, InitMax, RepeatMin, RepeatMax |
+| 1 | TIMER_OOC | InitMin, InitMax, RepeatMin, RepeatMax |
+| 2 | HP | HPMax%, HPMin%, RepeatMin, RepeatMax |
+| 3 | MANA | ManaMax%, ManaMin%, RepeatMin, RepeatMax |
+| 4 | AGGRO | none |
+| 5 | KILL | RepeatMin, RepeatMax, PlayerOnly |
+| 6 | DEATH | ConditionId |
+| 7 | EVADE | none |
+| 8 | SPELLHIT | SpellID, Schoolmask, RepeatMin, RepeatMax |
+| 9 | RANGE | MinDist, MaxDist, RepeatMin, RepeatMax |
+| 10 | OOC_LOS | NoHostile, MaxRange, RepeatMin, RepeatMax, PlayerOnly, ConditionId |
+| 11 | SPAWNED | Condition, CondValue1 |
+| 12 | TARGET_HP | HPMax%, HPMin%, RepeatMin, RepeatMax |
+| 13 | TARGET_CASTING | RepeatMin, RepeatMax |
+| 14 | FRIENDLY_HP | HPDeficit, Radius, RepeatMin, RepeatMax, IsPercent |
+| 15 | FRIENDLY_IS_CC | DispelType, Radius, RepeatMin, RepeatMax |
+| 16 | FRIENDLY_MISSING_BUFF | SpellId, Radius, RepeatMin, RepeatMax, Flags |
+| 17 | SUMMONED_UNIT | CreatureId, RepeatMin, RepeatMax |
+| 18 | TARGET_MANA | ManaMax%, ManaMin%, RepeatMin, RepeatMax |
+| 21 | REACHED_HOME | none |
+| 22 | RECEIVE_EMOTE | EmoteId, ConditionId |
+| 23 | AURA | SpellID, Stack, RepeatMin, RepeatMax |
+| 24 | TARGET_AURA | SpellID, Stack, RepeatMin, RepeatMax |
+| 25 | SUMMONED_JUST_DIED | CreatureId, RepeatMin, RepeatMax |
+| 26 | SUMMONED_JUST_DESPAWN | CreatureId, RepeatMin, RepeatMax |
+| 27 | MISSING_AURA | SpellID, Stack, RepeatMin, RepeatMax |
+| 28 | TARGET_MISSING_AURA | SpellID, Stack, RepeatMin, RepeatMax |
+| 29 | TIMER_GENERIC | InitMin, InitMax, RepeatMin, RepeatMax |
+| 30 | RECEIVE_AI_EVENT | AIEventType, SenderEntry |
+| 31 | ENERGY | EnergyMax%, EnergyMin%, RepeatMin, RepeatMax |
+| 32 | SELECT_ATTACKING_TARGET | MinRange, MaxRange, RepeatMin, RepeatMax (deprecated) |
+| 33 | FACING_TARGET | BackOrFront, unused, RepeatMin, RepeatMax |
+| 34 | SPELLHIT_TARGET | SpellID, Schoolmask, RepeatMin, RepeatMax |
+| 35 | DEATH_PREVENTED | none |
+| 36 | TARGET_NOT_REACHABLE | none |
+| 37 | SPELL_CAST | SpellID |
+
+### C++-only events (interpreter extras; unused in TBC ACID)
+
+| Id | Name |
+|----|------|
+| 19 | QUEST_ACCEPT |
+| 20 | QUEST_COMPLETE |
+| 38–42 | BOARD_VEHICLE, PASSENGER_BOARDED, VEHICLE_RETURN, PASSENGER_SPAWN, PASSENGER_CONTROL_END |
+
+## Actions (0–65)
+
+C++ names: txt `QUEST_CASTCREATUREGO` / `CASTCREATUREGO_ALL` = `CAST_EVENT` / `CAST_EVENT_ALL`. Unused 6–8 named `RANDOM_SAY/YELL/TEXTEMOTE` in C++.
+
+| Id | Name | Params |
+|----|------|--------|
+| 0 | NONE | — |
+| 1 | TEXT | −TextId1..3 (prefer 54) |
+| 2 | SET_FACTION | FactionId, Flags |
+| 3 | MORPH_TO_ENTRY_OR_MODEL | CreatureEntry, ModelId |
+| 4 | SOUND | SoundId |
+| 5 | EMOTE | EmoteId |
+| 6–8 | UNUSED | — |
+| 9 | RANDOM_SOUND | SoundId1..3 |
+| 10 | RANDOM_EMOTE | EmoteId1..3 |
+| 11 | CAST | SpellId, Target, CastFlags |
+| 12 | SPAWN | CreatureID, Target, DurationMs |
+| 13 | THREAT_SINGLE | Threat, Target, IsDirect |
+| 14 | THREAT_ALL_PCT | Threat% |
+| 15 | QUEST_EVENT | QuestID, Target, RewardGroup |
+| 16 | CAST_EVENT | CreatureID, SpellId, Target |
+| 17 | SET_UNIT_FIELD | Field, Value, Target (deprecated) |
+| 18 | SET_UNIT_FLAG | Flags, Target |
+| 19 | REMOVE_UNIT_FLAG | Flags, Target |
+| 20 | AUTO_ATTACK | AllowAutoAttack |
+| 21 | COMBAT_MOVEMENT | AllowCombatMovement |
+| 22 | SET_PHASE | Phase |
+| 23 | INC_PHASE | Value |
+| 24 | EVADE | CombatOnly? |
+| 25 | FLEE_FOR_ASSIST | — |
+| 26 | QUEST_EVENT_ALL | QuestId, UseThreatList |
+| 27 | CAST_EVENT_ALL | QuestId, SpellId |
+| 28 | REMOVEAURASFROMSPELL | Target, Spellid |
+| 29 | RANGED_MOVEMENT | Distance, Angle |
+| 30 | RANDOM_PHASE | PhaseId1..3 |
+| 31 | RANDOM_PHASE_RANGE | PhaseMin, PhaseMax |
+| 32 | SUMMON_ID | CreatureID, Target, SummonID |
+| 33 | KILLED_MONSTER | CreatureID, Target |
+| 34 | SET_INST_DATA | Field, Data |
+| 35 | SET_INST_DATA64 | Field, Target |
+| 36 | UPDATE_TEMPLATE | TemplateId, Team |
+| 37 | DIE | — |
+| 38 | ZONE_COMBAT_PULSE | — |
+| 39 | CALL_FOR_HELP | Radius |
+| 40 | SET_SHEATH | 0/1/2 |
+| 41 | FORCE_DESPAWN | Delay ms |
+| 42 | SET_DEATH_PREVENTION | 0/1 |
+| 43 | MOUNT_TO_ENTRY_OR_MODEL | Entry, ModelId |
+| 44 | CHANCED_TEXT | Chance, −TextId1/2 (prefer 54) |
+| 45 | THROW_AI_EVENT | EventType, Radius, Target |
+| 46 | SET_THROW_MASK | EventTypeMask |
+| 47 | SET_STAND_STATE | StandState |
+| 48 | CHANGE_MOVEMENT | MovementType, Wander/PathId |
+| 49 | REUSE | — |
+| 50 | SET_REACT_STATE | ReactState |
+| 51 | PAUSE_WAYPOINTS | DoPause |
+| 52 | INTERRUPT_SPELL | CurrentSpellTypes |
+| 53 | START_RELAY_SCRIPT | RelayId, Target |
+| 54 | TEXT_NEW | TextId, Target, TemplateId |
+| 55 | ATTACK_START | Target |
+| 56 | DESPAWN_GUARDIANS | EntryId (0=all) |
+| 57 | SET_RANGED_MODE | RangeModeType, chaseDistance |
+| 58 | SET_WALK | WalkSetting |
+| 59 | SET_FACING | Target, Reset |
+| 60 | SET_SPELL_SET | SetId |
+| 61 | SET_IMMOBILIZED_STATE | Apply, CombatOnly |
+| 62 | SET_DESPAWN_AGGREGATION | Mask, Entry1, Entry2 |
+| 63 | SET_IMMUNITY_SET | SetId |
+| 64 | SET_FOLLOW_MOVEMENT | 0/1 |
+| 65 | RETREAT | — |
+
+## Targets (action CAST param2)
+
+| Id | Name |
+|----|------|
+| 0 | SELF |
+| 1 | HOSTILE (top threat) |
+| 2 | HOSTILE_SECOND_AGGRO |
+| 3 | HOSTILE_LAST_AGGRO |
+| 4 | HOSTILE_RANDOM |
+| 5 | HOSTILE_RANDOM_NOT_TOP |
+| 6 | ACTION_INVOKER |
+| 7 | ACTION_INVOKER_OWNER |
+| 8 | HOSTILE_RANDOM_PLAYER |
+| 9 | HOSTILE_RANDOM_NOT_TOP_PLAYER |
+| 10 | EVENT_SENDER |
+| 11 | SPAWNER |
+| 12 | EVENT_SPECIFIC |
+| 13 | PLAYER_INVOKER |
+| 14 | PLAYER_TAPPED |
+| 15 | NONE (nullptr / self-only spells) |
+| 16 | HOSTILE_RANDOM_MANA |
+| 17 | NEAREST_AOE_TARGET |
+| 18 | HOSTILE_FARTHEST_AWAY |
+
+## Cast flags (action 11 param3, bits)
+
+| Bit value | Name |
+|----------:|------|
+| 1 | INTERRUPT_PREVIOUS |
+| 2 | TRIGGERED |
+| 4 | FORCE_CAST |
+| 8 | NO_MELEE_IF_OOM |
+| 16 | FORCE_TARGET_SELF |
+| 32 | AURA_NOT_PRESENT |
+| 64 | IGNORE_UNSELECTABLE (deprecated) |
+| 128 | SWITCH_CASTER_TARGET |
+| 256 | MAIN_SPELL |
+| 512 | PLAYER_ONLY |
+| 1024 | DISTANCE_YOURSELF |
+| 2048 | TARGET_CASTING |
+| 4096 | ONLY_XYZ |
+
+## Event flags (`event_flags`, bits)
+
+| Bit value | Name |
+|----------:|------|
+| 1 | REPEATABLE |
+| 2 | NORMAL (instance difficulty) |
+| 4 | HEROIC |
+| 32 | RANDOM_ACTION (pick one of the 3 actions) |
+| 128 | DEBUG_ONLY |
+| 256 | RANGED_MODE_ONLY |
+| 512 | MELEE_MODE_ONLY |
+| 1024 | COMBAT_ACTION (timer resets only if action 1 CAST succeeds) |
+
+Without `REPEATABLE`, a timer/HP event fires once until evade/respawn. AGGRO/DEATH/SPAWNED/EVADE/REACHED_HOME never repeat.
+
+## Source
+
+- `mangos-tbc/doc/EventAI.txt`
+- `mangos-tbc/src/game/AI/EventAI/CreatureEventAI.h`
+- `mangos-tbc/sql/base/mangos.sql` (`creature_ai_scripts`)

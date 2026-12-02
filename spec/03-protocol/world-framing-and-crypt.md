@@ -1,0 +1,100 @@
+# World framing and AuthCrypt
+
+Source: `WorldSocket.cpp`, `WorldSocket.h`, `AuthCrypt.cpp`.
+
+## Packet layout
+
+All multi-byte integers in the **payload** are little-endian unless a specific field says otherwise.
+
+### Client → server header (6 bytes)
+
+Packed struct `ClientPktHeader`:
+
+| Offset | Type | Field | Endian after decrypt |
+|--------|------|--------|----------------------|
+| 0 | uint16 | `size` | **big-endian** (`EndianConvertReverse`) |
+| 2 | uint32 | `cmd` | little-endian |
+
+`size` = number of bytes **following the size field** = 4 (opcode) + payload.
+
+Payload length = `size - 4`.
+
+Reject if `size < 4` or `size > 0x2800` or `cmd >= 0x424`.
+
+### Server → client header (4 bytes)
+
+Packed struct `ServerPktHeader`:
+
+| Offset | Type | Field | Endian after encrypt |
+|--------|------|--------|----------------------|
+| 0 | uint16 | `size` | **big-endian** |
+| 2 | uint16 | `cmd` | little-endian |
+
+`size` = 2 (opcode) + payload. CMaNGOS: `header.size = pct.size() + 2` then reverse endian.
+
+Payload is **not** encrypted. Only the header bytes listed below are.
+
+## Encryption window
+
+| Direction | Bytes encrypted | Constant |
+|-----------|-----------------|----------|
+| Server send | first **4** header bytes | `CRYPTED_SEND_LEN` |
+| Client recv (server decrypt) | first **6** header bytes | `CRYPTED_RECV_LEN` |
+
+If `AuthCrypt` is not initialized, encrypt/decrypt are no-ops. That covers `SMSG_AUTH_CHALLENGE` and `CMSG_AUTH_SESSION`.
+
+## AuthCrypt algorithm (TBC)
+
+Not RC4. Custom byte mixer keyed by HMAC-SHA1.
+
+**Init** (`AuthCrypt::Init(K)`):
+
+```
+recvSeed = 38 A7 83 15 F8 92 25 30 71 98 67 B1 8C 04 E2 AA   # 16 bytes
+key = HMAC-SHA1(key=recvSeed, data=K)   # 20 bytes
+_send_i = _send_j = _recv_i = _recv_j = 0
+initialized = true
+```
+
+`K` is the 40-byte SRP session key.
+
+**EncryptSend** (server, each of 4 header bytes):
+
+```
+x = (data[t] XOR key[send_i % 20]) + send_j    # uint8 wrap
+data[t] = send_j = x
+send_i++
+```
+
+**DecryptRecv** (server, each of 6 header bytes):
+
+```
+x = (data[t] - recv_j) XOR key[recv_i % 20]    # uint8 wrap
+recv_i++
+recv_j = data[t]          # original ciphertext byte
+data[t] = x
+```
+
+Client uses the matching inverse. Interoperability requires this exact mixer, not OpenSSL RC4.
+
+Note: CMaNGOS `Init` currently derives **one** key from the recv seed only (the send-seed HMAC used in some other emulators is not applied here). Match this file, not Trinity/WotLK variants, unless you verify against a 2.4.3 client.
+
+## Opcode in the header vs payload
+
+The opcode lives in the header, not in the payload. `WorldPacket` payload is opcode-free.
+
+## Cooldowns (server-side)
+
+Default none. CMaNGOS sets 5000 ms for `CMSG_WHO`, `CMSG_WHOIS`, `CMSG_INSPECT`. Extra copies during cooldown are dropped.
+
+## Ping
+
+Handled on the network thread, not queued:
+
+`CMSG_PING`: uint32 ping, uint32 latency → `SMSG_PONG`: uint32 ping.
+
+If consecutive pings arrive &lt; 27 seconds apart, increment overspeed counter; kick players when counter exceeds `MaxOverspeedPings` (default 2).
+
+## TCP
+
+`TCP_NODELAY` default on. CMaNGOS uses Boost.Asio `AsyncSocket`.

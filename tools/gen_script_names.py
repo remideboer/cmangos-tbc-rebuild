@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "spec" / "05-domain" / "scripts"
-OUT = ROOT / "tbc-server" / "tbc-world" / "src" / "main" / "java" / "org" / "tbc" / "world" / "script" / "ScriptNames.java"
+REPO = Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "spec" / "05-domain" / "scripts"
+OUT = REPO / "tbc-world" / "src" / "main" / "java" / "org" / "tbc" / "world" / "script" / "ScriptNames.java"
 
 names = set()
 for p in SCRIPTS.rglob("*.md"):
@@ -19,7 +19,7 @@ for p in SCRIPTS.rglob("*.md"):
                 names.add(n)
 
 # class spell script keys
-cls = ROOT / "spec" / "05-domain" / "class-spell-scripts.md"
+cls = REPO / "spec" / "05-domain" / "class-spell-scripts.md"
 if cls.exists():
     for m in re.finditer(r"`(spell_[a-z0-9_]+)`", cls.read_text(encoding="utf-8")):
         names.add(m.group(1))

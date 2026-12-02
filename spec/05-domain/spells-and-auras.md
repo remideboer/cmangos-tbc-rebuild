@@ -1,0 +1,91 @@
+# Spells and auras
+
+## Purpose
+
+Cast spells from DBC, apply effects and lasting auras, spend resources, start cooldowns.
+
+Actors: caster unit; targets; A-SYSTEM for aura ticks.
+
+## Invariants
+
+- Spell id must exist in `Spell.dbc` / spell template.
+- Players may only cast spells they know (or item spells from the item being used).
+- GCD and cooldown start according to DBC (`StartRecoveryCategory/Time`, `RecoveryTime`).
+- Aura stacks per `StackAmount` and CMaNGOS `SpellStacking.cpp` (exclusive groups).
+- Effects are a **registry** keyed by `SpellEffects` id (0–153), not one class per spell. Class `Spells/Scripts` stay plugin (same rule as ScriptDevAI bosses).
+- Failed checks: `SMSG_CAST_RESULT` (`0x130`). There is no `SMSG_CAST_FAILED` on TBC.
+
+## Domain types and state
+
+| Type | Role |
+|------|------|
+| `Spell` | one cast: caster, `SpellEntry`, `SpellCastTargets`, state |
+| `Aura` | lasting modifier; up to 56 visible (`MAX_AURAS`) |
+| Effect registry | `SpellEffects` id → handler |
+| Aura registry | `AuraType` id → apply/unapply/tick |
+
+Ids: [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.md](spell-auras-catalog.md). **Every** effect 0–153 and aura 0–261: [spell-algorithms.md](spell-algorithms.md).
+
+## Cast pipeline
+
+1. **Prepare** — resolve caster, spell info, targets (`SpellCastTargets`).
+2. **Check** — range, LOS, facing, power, reagents, stance, silence, immunities, caster moving (if not instant), target hostile/friendly.
+3. **Start** — `SMSG_SPELL_START`; consume reagents if required at start; lock facing.
+4. **Cast time** — wait `CastingTime` modified by haste (`UNIT_MOD_CAST_SPEED`) unless instant (`cast_count` still sent).
+5. **Go** — `SMSG_SPELL_GO`; spend power; run each effect slot 0..2 if `Effect[i] != NONE`.
+6. **Auras** — apply `Aura` objects; periodic ticks; proc hooks (`UnitAuraProcHandler.cpp`).
+7. **Finish** — cooldown, GCD, combo points, channel (`Channeled` spells stay in channel until cancelled).
+
+## Effect algorithms (v1)
+
+Each `Effect[i]` has `EffectBasePoints[i] + 1` as the typical die roll base (`damage` in CMaNGOS). Three indexes max.
+
+**2 `SCHOOL_DAMAGE`:** `SpellDamageBonusDone` then taken mods; combat log `SMSG_SPELLNONMELEEDAMAGELOG`. Hit/resist uses magic miss table (`CalculateSpellMissChance`, base **4%**), not the melee die.
+
+**10 `HEAL` / 136 `HEAL_PCT`:** `SpellHealingBonusDone`; log heal packet. Crit on heals uses spell crit (1.5× default).
+
+**6 `APPLY_AURA` / 35, 119, 128, 129, 143 area auras:** create `Aura` of `EffectApplyAuraName[i]`; duration from DBC. Periodic auras set `m_isPeriodic` and tick on `Amplitude`.
+
+**58 `WEAPON_DAMAGE` / 31 `WEAPON_PERCENT_DAMAGE` / 17 `WEAPON_DAMAGE_NOSCHOOL` / 121 `NORMALIZED_WEAPON_DMG`:** weapon damage lines × percent/normalized; melee miss table if `DmgClass` melee/ranged.
+
+**30 `ENERGIZE` / 137 `ENERGIZE_PCT`:** add power type from `EffectMiscValue`; log energize.
+
+**36 `LEARN_SPELL`:** add `EffectTriggerSpell` / misc spell to the player’s spell book (`character_spell`).
+
+**24 `CREATE_ITEM`:** add item id from effect; `SMSG_ITEM_PUSH_RESULT`.
+
+**33 `OPEN_LOCK` / 59 `OPEN_LOCK_ITEM`:** skill check vs lock DBC; loot or open GO.
+
+**64 `TRIGGER_SPELL` / 142 `TRIGGER_SPELL_WITH_VALUE` / 32 `TRIGGER_MISSILE`:** nested `Spell` with triggered flags (no GCD).
+
+**3 `DUMMY` / 77 `SCRIPT_EFFECT`:** plugin (`Spell/Scripts` or dummy map). Empty handler: log, no crash.
+
+**Coeffs:** `SpellBonusWithCoeffs` uses `effectBonusCoefficient` and `effectBonusCoefficientFromAP` on the spell template (DBC/SQL). Creatures skip player coeffs (`coeff = 1`). Level penalty: [combat-and-threat.md](combat-and-threat.md) is melee; spell uses `CalculateLevelPenalty` (below-20 penalty 3.75% per missing level). Historical table `spell_bonus_data` was merged into template columns (`s2475`); runtime follows the template.
+
+Remaining effects (summon types, knockback, charge, skinning, taxi, RAF, …): [spell-algorithms.md](spell-algorithms.md).
+
+## Auras (v1)
+
+**Auras:** Apply → modify stats/speed/school; unapply reverses. Every type 0–261: [spell-algorithms.md](spell-algorithms.md). Tick: `PERIODIC_DAMAGE` (3), `PERIODIC_HEAL` (8), `PERIODIC_TRIGGER_SPELL` (23), `PERIODIC_ENERGIZE` (24), `PERIODIC_LEECH` (53). Control: stun (12), root (26), silence (27), fear (7). `MOD_STAT` (29), `MOUNTED` (78), `PROC_TRIGGER_SPELL` (42).
+
+**Procs:** on hit/crit/cast, `spell_proc_event` row (or DBC family flags) + `IsSpellProcEventCanTriggeredBy`; chance and cooldown from that row. Then cast the trigger spell as triggered.
+
+## Persistence
+
+`character_spell`, `character_spell_cooldown`, `character_aura` (reapply on login if the spell is persistable).
+
+SQL overrides: `spell_proc_event`, `spell_chain` (rank), `spell_affect`, `spell_target_position`, `spell_area`. Coeffs: spell template bonus columns (not a separate live `spell_bonus_data` after s2475).
+
+## 8606 mapping
+
+[packets/spell.md](../03-protocol/packets/spell.md). Combat-log after a hit: [packets/combat-log.md](../03-protocol/packets/combat-log.md). Spell visual ids are DBC; server sends spell id and the client plays animation.
+
+## Acceptance
+
+US-031. Interrupt on damage for pushback; dispel removes matching auras.
+
+Human warrior **Heroic Strike** (or class starter damage spell): `SCHOOL_DAMAGE` or `WEAPON_DAMAGE` path; mana/rage spent; `SMSG_SPELLNONMELEEDAMAGELOG` (or melee `ATTACKERSTATEUPDATE` if it is a next-swing spell) matches health delta. A dummy-only spell with no plugin logs and does not crash.
+
+## Source
+
+`Spell.cpp`, `SpellAuras.cpp`, `SpellEffects.cpp`, `SpellMgr.cpp`, `Unit.cpp` (`SpellDamageBonusDone`, `SpellBonusWithCoeffs`), `UnitAuraProcHandler.cpp`, `DBCStores` Spell.dbc, [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.md](spell-auras-catalog.md).

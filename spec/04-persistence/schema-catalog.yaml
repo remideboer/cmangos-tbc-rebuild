@@ -1,0 +1,1035 @@
+# Generated from mangos-tbc/sql/base/{realmd,mangos,characters,logs}.sql
+# spec_depth: core = deep table doc in tables/; content = reuse tbc-db rows; catalog = schema only
+databases:
+  - name: tbcrealmd
+    source: mangos-tbc/sql/base/realmd.sql
+    tables:
+      - name: realmd_db_version
+        pk: ""
+        spec_depth: catalog
+        columns: 1
+      - name: account
+        pk: "id"
+        spec_depth: core
+        columns: 23
+      - name: account_banned
+        pk: "id"
+        spec_depth: core
+        columns: 9
+      - name: account_logons
+        pk: "id"
+        spec_depth: catalog
+        columns: 5
+      - name: account_raf
+        pk: "referrer,referred"
+        spec_depth: catalog
+        columns: 2
+      - name: ip_banned
+        pk: "ip,banned_at"
+        spec_depth: core
+        columns: 5
+      - name: realmcharacters
+        pk: "realmid,acctid"
+        spec_depth: core
+        columns: 4
+      - name: realmlist
+        pk: "id"
+        spec_depth: core
+        columns: 11
+      - name: uptime
+        pk: "realmid,starttime"
+        spec_depth: core
+        columns: 5
+      - name: system_fingerprint_usage
+        pk: "id"
+        spec_depth: catalog
+        columns: 14
+      - name: antispam_replacement
+        pk: "from"
+        spec_depth: catalog
+        columns: 2
+      - name: antispam_unicode_replacement
+        pk: "from"
+        spec_depth: catalog
+        columns: 2
+      - name: antispam_blacklist
+        pk: "string"
+        spec_depth: catalog
+        columns: 1
+  - name: tbcmangos
+    source: mangos-tbc/sql/base/mangos.sql
+    tables:
+      - name: db_version
+        pk: ""
+        spec_depth: content
+        columns: 3
+      - name: areatrigger_involvedrelation
+        pk: "id"
+        spec_depth: content
+        columns: 2
+      - name: areatrigger_tavern
+        pk: "id"
+        spec_depth: content
+        columns: 2
+      - name: areatrigger_teleport
+        pk: "id"
+        spec_depth: core
+        columns: 16
+      - name: battleground_events
+        pk: "map,event1,event2"
+        spec_depth: content
+        columns: 4
+      - name: battleground_template
+        pk: "id"
+        spec_depth: content
+        columns: 9
+      - name: battlemaster_entry
+        pk: "entry"
+        spec_depth: content
+        columns: 2
+      - name: command
+        pk: "name"
+        spec_depth: core
+        columns: 3
+      - name: conditions
+        pk: "condition_entry"
+        spec_depth: content
+        columns: 9
+      - name: creature
+        pk: "guid"
+        spec_depth: core
+        columns: 14
+      - name: creature_addon
+        pk: "guid"
+        spec_depth: content
+        columns: 7
+      - name: creature_zone
+        pk: "Guid"
+        spec_depth: content
+        columns: 4
+      - name: creature_ai_scripts
+        pk: "id"
+        spec_depth: core
+        columns: 25
+      - name: creature_ai_summons
+        pk: "id"
+        spec_depth: content
+        columns: 7
+      - name: creature_battleground
+        pk: "guid"
+        spec_depth: content
+        columns: 3
+      - name: creature_conditional_spawn
+        pk: "Guid"
+        spec_depth: content
+        columns: 4
+      - name: creature_spawn_data
+        pk: "Guid"
+        spec_depth: content
+        columns: 2
+      - name: creature_spawn_data_template
+        pk: "Entry,UnitFlags,ModelId,EquipmentId,CurHealth,CurMana,SpawnFlags"
+        spec_depth: content
+        columns: 12
+      - name: creature_spawn_entry
+        pk: "guid,entry"
+        spec_depth: content
+        columns: 2
+      - name: creature_equip_template
+        pk: "entry"
+        spec_depth: content
+        columns: 4
+      - name: creature_equip_template_raw
+        pk: "entry"
+        spec_depth: content
+        columns: 10
+      - name: creature_involvedrelation
+        pk: "id,quest"
+        spec_depth: content
+        columns: 2
+      - name: creature_linking
+        pk: "guid"
+        spec_depth: content
+        columns: 3
+      - name: creature_linking_template
+        pk: "entry,map"
+        spec_depth: content
+        columns: 5
+      - name: creature_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: creature_model_info
+        pk: "modelid"
+        spec_depth: content
+        columns: 8
+      - name: creature_model_race
+        pk: "modelid,racemask"
+        spec_depth: content
+        columns: 4
+      - name: creature_movement
+        pk: "Id,Point"
+        spec_depth: content
+        columns: 9
+      - name: creature_movement_template
+        pk: "Entry,PathId,Point"
+        spec_depth: content
+        columns: 10
+      - name: creature_onkill_reputation
+        pk: "creature_id"
+        spec_depth: content
+        columns: 10
+      - name: creature_questrelation
+        pk: "id,quest"
+        spec_depth: content
+        columns: 2
+      - name: creature_template
+        pk: "entry"
+        spec_depth: core
+        columns: 101
+      - name: creature_template_addon
+        pk: "entry"
+        spec_depth: content
+        columns: 7
+      - name: creature_template_spells
+        pk: "entry,setId"
+        spec_depth: content
+        columns: 12
+      - name: creature_cooldowns
+        pk: "entry,SpellId"
+        spec_depth: content
+        columns: 4
+      - name: creature_spell_list_entry
+        pk: "Id"
+        spec_depth: content
+        columns: 4
+      - name: creature_spell_list
+        pk: "Id,Position"
+        spec_depth: content
+        columns: 1
+      - name: creature_spell_targeting
+        pk: "Id"
+        spec_depth: content
+        columns: 1
+      - name: creature_immunities
+        pk: "Entry,SetId,Type,Value"
+        spec_depth: content
+        columns: 4
+      - name: custom_texts
+        pk: "entry"
+        spec_depth: content
+        columns: 15
+      - name: dbscripts_on_creature_movement
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscript_random_templates
+        pk: "id,type,target_id"
+        spec_depth: content
+        columns: 5
+      - name: disenchant_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: exploration_basexp
+        pk: "level"
+        spec_depth: content
+        columns: 2
+      - name: fishing_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: game_event
+        pk: "entry"
+        spec_depth: core
+        columns: 7
+      - name: game_event_time
+        pk: "entry"
+        spec_depth: content
+        columns: 3
+      - name: game_event_creature
+        pk: "guid,event"
+        spec_depth: content
+        columns: 2
+      - name: game_event_creature_data
+        pk: "guid,event"
+        spec_depth: content
+        columns: 8
+      - name: game_event_gameobject
+        pk: "guid,event"
+        spec_depth: content
+        columns: 2
+      - name: game_event_mail
+        pk: "event,raceMask,quest"
+        spec_depth: content
+        columns: 5
+      - name: game_event_quest
+        pk: "quest,event"
+        spec_depth: content
+        columns: 2
+      - name: game_graveyard_zone
+        pk: "id,ghost_loc,link_kind"
+        spec_depth: content
+        columns: 4
+      - name: game_tele
+        pk: "id"
+        spec_depth: content
+        columns: 7
+      - name: game_weather
+        pk: "zone"
+        spec_depth: content
+        columns: 13
+      - name: gameobject
+        pk: "guid"
+        spec_depth: core
+        columns: 16
+      - name: gameobject_addon
+        pk: "guid"
+        spec_depth: content
+        columns: 4
+      - name: gameobject_zone
+        pk: "Guid"
+        spec_depth: content
+        columns: 4
+      - name: gameobject_spawn_entry
+        pk: "guid,entry"
+        spec_depth: content
+        columns: 2
+      - name: gameobject_battleground
+        pk: "guid"
+        spec_depth: content
+        columns: 3
+      - name: gameobject_involvedrelation
+        pk: "id,quest"
+        spec_depth: content
+        columns: 2
+      - name: gameobject_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: gameobject_questrelation
+        pk: "id,quest"
+        spec_depth: content
+        columns: 2
+      - name: gameobject_template
+        pk: "entry"
+        spec_depth: core
+        columns: 40
+      - name: gameobject_template_addon
+        pk: "entry"
+        spec_depth: content
+        columns: 5
+      - name: gossip_menu
+        pk: "entry,text_id,script_id"
+        spec_depth: core
+        columns: 4
+      - name: gossip_menu_option
+        pk: "menu_id,id"
+        spec_depth: core
+        columns: 15
+      - name: gossip_texts
+        pk: "entry"
+        spec_depth: content
+        columns: 11
+      - name: instance_encounters
+        pk: "entry"
+        spec_depth: content
+        columns: 4
+      - name: instance_template
+        pk: "map"
+        spec_depth: core
+        columns: 8
+      - name: item_enchantment_template
+        pk: "entry,ench"
+        spec_depth: content
+        columns: 3
+      - name: item_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: item_required_target
+        pk: ""
+        spec_depth: content
+        columns: 4
+      - name: item_template
+        pk: "entry"
+        spec_depth: core
+        columns: 142
+      - name: locales_areatrigger_teleport
+        pk: "Entry"
+        spec_depth: content
+        columns: 9
+      - name: locales_creature
+        pk: "entry"
+        spec_depth: content
+        columns: 17
+      - name: locales_gameobject
+        pk: "entry"
+        spec_depth: content
+        columns: 25
+      - name: locales_gossip_menu_option
+        pk: "menu_id,id"
+        spec_depth: content
+        columns: 18
+      - name: locales_item
+        pk: "entry"
+        spec_depth: content
+        columns: 17
+      - name: locales_npc_text
+        pk: "entry"
+        spec_depth: content
+        columns: 129
+      - name: locales_page_text
+        pk: "entry"
+        spec_depth: content
+        columns: 9
+      - name: locales_points_of_interest
+        pk: "entry"
+        spec_depth: content
+        columns: 9
+      - name: locales_quest
+        pk: "entry"
+        spec_depth: content
+        columns: 81
+      - name: locales_questgiver_greeting
+        pk: "Entry,Type"
+        spec_depth: content
+        columns: 10
+      - name: locales_trainer_greeting
+        pk: "Entry"
+        spec_depth: content
+        columns: 9
+      - name: mail_level_reward
+        pk: "level,raceMask"
+        spec_depth: content
+        columns: 4
+      - name: mail_loot_template
+        pk: "entry,item"
+        spec_depth: content
+        columns: 8
+      - name: mangos_string
+        pk: "entry"
+        spec_depth: content
+        columns: 10
+      - name: npc_gossip
+        pk: "npc_guid"
+        spec_depth: content
+        columns: 2
+      - name: npc_text
+        pk: "ID"
+        spec_depth: core
+        columns: 81
+      - name: npc_text_broadcast_text
+        pk: "ID"
+        spec_depth: content
+        columns: 17
+      - name: npc_trainer
+        pk: ""
+        spec_depth: core
+        columns: 11
+      - name: npc_trainer_template
+        pk: ""
+        spec_depth: content
+        columns: 11
+      - name: npc_vendor
+        pk: "entry,item"
+        spec_depth: core
+        columns: 7
+      - name: npc_vendor_template
+        pk: "entry,item"
+        spec_depth: content
+        columns: 7
+      - name: page_text
+        pk: "entry"
+        spec_depth: content
+        columns: 3
+      - name: pet_levelstats
+        pk: "creature_entry,level"
+        spec_depth: content
+        columns: 10
+      - name: pet_autocast_spell_list
+        pk: "CreatureEntry,SpellId"
+        spec_depth: content
+        columns: 5
+      - name: pet_name_generation
+        pk: "id"
+        spec_depth: content
+        columns: 4
+      - name: petcreateinfo_spell
+        pk: "entry"
+        spec_depth: content
+        columns: 5
+      - name: pickpocketing_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: player_classlevelstats
+        pk: "class,level"
+        spec_depth: content
+        columns: 4
+      - name: player_levelstats
+        pk: "race,class,level"
+        spec_depth: content
+        columns: 8
+      - name: player_xp_for_level
+        pk: "lvl"
+        spec_depth: content
+        columns: 2
+      - name: playercreateinfo
+        pk: "race,class"
+        spec_depth: core
+        columns: 8
+      - name: playercreateinfo_action
+        pk: "race,class,button"
+        spec_depth: core
+        columns: 5
+      - name: playercreateinfo_item
+        pk: ""
+        spec_depth: core
+        columns: 5
+      - name: playercreateinfo_skills
+        pk: "raceMask,classMask,skill"
+        spec_depth: core
+        columns: 5
+      - name: playercreateinfo_spell
+        pk: "race,class,Spell"
+        spec_depth: core
+        columns: 4
+      - name: points_of_interest
+        pk: "entry"
+        spec_depth: content
+        columns: 7
+      - name: pool_creature
+        pk: "guid"
+        spec_depth: content
+        columns: 5
+      - name: pool_creature_template
+        pk: "id"
+        spec_depth: content
+        columns: 5
+      - name: pool_gameobject
+        pk: "guid"
+        spec_depth: content
+        columns: 5
+      - name: pool_gameobject_template
+        pk: "id"
+        spec_depth: content
+        columns: 5
+      - name: pool_pool
+        pk: "pool_id"
+        spec_depth: content
+        columns: 5
+      - name: pool_template
+        pk: "entry"
+        spec_depth: content
+        columns: 3
+      - name: prospecting_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: quest_template
+        pk: "entry"
+        spec_depth: core
+        columns: 136
+      - name: questgiver_greeting
+        pk: "Entry,Type"
+        spec_depth: content
+        columns: 5
+      - name: reference_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: reference_loot_template_names
+        pk: "entry"
+        spec_depth: content
+        columns: 2
+      - name: reputation_reward_rate
+        pk: "faction"
+        spec_depth: content
+        columns: 4
+      - name: reputation_spillover_template
+        pk: "faction"
+        spec_depth: content
+        columns: 13
+      - name: reserved_name
+        pk: "name"
+        spec_depth: content
+        columns: 1
+      - name: script_texts
+        pk: "entry"
+        spec_depth: content
+        columns: 16
+      - name: script_waypoint
+        pk: "Entry,PathId,Point"
+        spec_depth: content
+        columns: 10
+      - name: scripted_areatrigger
+        pk: "entry"
+        spec_depth: content
+        columns: 2
+      - name: scripted_event_id
+        pk: "id"
+        spec_depth: content
+        columns: 2
+      - name: skill_discovery_template
+        pk: "spellId"
+        spec_depth: content
+        columns: 3
+      - name: skill_extra_item_template
+        pk: "spellId"
+        spec_depth: content
+        columns: 4
+      - name: skill_fishing_base_level
+        pk: "entry"
+        spec_depth: content
+        columns: 2
+      - name: skinning_loot_template
+        pk: "entry,item"
+        spec_depth: core
+        columns: 8
+      - name: spawn_group
+        pk: "Id"
+        spec_depth: content
+        columns: 10
+      - name: spawn_group_spawn
+        pk: "Id,Guid"
+        spec_depth: content
+        columns: 4
+      - name: spawn_group_entry
+        pk: "Id,Entry"
+        spec_depth: content
+        columns: 5
+      - name: spawn_group_formation
+        pk: "Id"
+        spec_depth: content
+        columns: 7
+      - name: spawn_group_linked_group
+        pk: "Id,LinkedId"
+        spec_depth: content
+        columns: 2
+      - name: spawn_group_squad
+        pk: "Id,SquadId,Guid"
+        spec_depth: content
+        columns: 4
+      - name: spam_records
+        pk: "id"
+        spec_depth: content
+        columns: 2
+      - name: spell_affect
+        pk: "entry,effectId"
+        spec_depth: content
+        columns: 3
+      - name: spell_area
+        pk: "spell,area,quest_start,quest_start_active,aura_spell,racemask,gender"
+        spec_depth: content
+        columns: 10
+      - name: spell_bonus_data
+        pk: "entry"
+        spec_depth: content
+        columns: 6
+      - name: spell_chain
+        pk: "spell_id"
+        spec_depth: core
+        columns: 5
+      - name: spell_elixir
+        pk: "entry"
+        spec_depth: content
+        columns: 2
+      - name: spell_group
+        pk: "Id"
+        spec_depth: content
+        columns: 3
+      - name: spell_group_spell
+        pk: "Id,SpellId"
+        spec_depth: content
+        columns: 2
+      - name: spell_learn_spell
+        pk: "entry,SpellID"
+        spec_depth: content
+        columns: 3
+      - name: spell_pet_auras
+        pk: "spell,pet"
+        spec_depth: content
+        columns: 3
+      - name: spell_proc_event
+        pk: "entry"
+        spec_depth: core
+        columns: 11
+      - name: spell_proc_item_enchant
+        pk: "entry"
+        spec_depth: content
+        columns: 2
+      - name: spell_script_target
+        pk: ""
+        spec_depth: content
+        columns: 5
+      - name: spell_target_position
+        pk: "id"
+        spec_depth: content
+        columns: 6
+      - name: spell_template
+        pk: "id"
+        spec_depth: core
+        columns: 12
+      - name: spell_threat
+        pk: "entry"
+        spec_depth: content
+        columns: 5
+      - name: taxi_shortcuts
+        pk: "pathid"
+        spec_depth: content
+        columns: 4
+      - name: trainer_greeting
+        pk: "Entry"
+        spec_depth: content
+        columns: 2
+      - name: transports
+        pk: "entry"
+        spec_depth: content
+        columns: 3
+      - name: warden_scans
+        pk: ""
+        spec_depth: content
+        columns: 10
+      - name: waypoint_path
+        pk: "PathId,Point"
+        spec_depth: content
+        columns: 9
+      - name: waypoint_path_name
+        pk: "PathId"
+        spec_depth: content
+        columns: 2
+      - name: world_safe_locs
+        pk: "id"
+        spec_depth: content
+        columns: 7
+      - name: worldstate_name
+        pk: "Id"
+        spec_depth: content
+        columns: 2
+      - name: world_template
+        pk: "map"
+        spec_depth: content
+        columns: 2
+      - name: dbscripts_on_event
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_go_use
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_go_template_use
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_gossip
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_quest_end
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_quest_start
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_spell
+        pk: ""
+        spec_depth: content
+        columns: 22
+      - name: dbscripts_on_creature_death
+        pk: ""
+        spec_depth: content
+        columns: 22
+  - name: tbccharacters
+    source: mangos-tbc/sql/base/characters.sql
+    tables:
+      - name: character_db_version
+        pk: ""
+        spec_depth: catalog
+        columns: 1
+      - name: ahbot_items
+        pk: "item"
+        spec_depth: catalog
+        columns: 5
+      - name: account_data
+        pk: "account,type"
+        spec_depth: catalog
+        columns: 4
+      - name: account_instances_entered
+        pk: "AccountId,InstanceId"
+        spec_depth: catalog
+        columns: 3
+      - name: arena_team
+        pk: "arenateamid"
+        spec_depth: catalog
+        columns: 9
+      - name: arena_team_member
+        pk: "arenateamid,guid"
+        spec_depth: catalog
+        columns: 7
+      - name: arena_team_stats
+        pk: "arenateamid"
+        spec_depth: catalog
+        columns: 7
+      - name: auction
+        pk: "id"
+        spec_depth: core
+        columns: 13
+      - name: bugreport
+        pk: "id"
+        spec_depth: catalog
+        columns: 3
+      - name: character_account_data
+        pk: "guid,type"
+        spec_depth: catalog
+        columns: 4
+      - name: character_action
+        pk: "guid,button"
+        spec_depth: core
+        columns: 4
+      - name: character_aura
+        pk: "guid,caster_guid,item_guid,spell"
+        spec_depth: core
+        columns: 15
+      - name: character_battleground_data
+        pk: "guid"
+        spec_depth: catalog
+        columns: 8
+      - name: character_declinedname
+        pk: "guid"
+        spec_depth: catalog
+        columns: 6
+      - name: character_gifts
+        pk: "item_guid"
+        spec_depth: core
+        columns: 5
+      - name: character_homebind
+        pk: "guid"
+        spec_depth: core
+        columns: 6
+      - name: character_instance
+        pk: "guid,instance"
+        spec_depth: core
+        columns: 4
+      - name: character_inventory
+        pk: "item"
+        spec_depth: core
+        columns: 6
+      - name: character_pet
+        pk: "id"
+        spec_depth: core
+        columns: 25
+      - name: character_pet_declinedname
+        pk: "id"
+        spec_depth: catalog
+        columns: 8
+      - name: character_queststatus
+        pk: "guid,quest"
+        spec_depth: core
+        columns: 14
+      - name: character_queststatus_daily
+        pk: "guid,quest"
+        spec_depth: catalog
+        columns: 2
+      - name: character_queststatus_monthly
+        pk: "guid,quest"
+        spec_depth: catalog
+        columns: 2
+      - name: character_queststatus_weekly
+        pk: "guid,quest"
+        spec_depth: catalog
+        columns: 2
+      - name: character_reputation
+        pk: "guid,faction"
+        spec_depth: core
+        columns: 4
+      - name: character_skills
+        pk: "guid,skill"
+        spec_depth: core
+        columns: 4
+      - name: character_social
+        pk: "guid,friend,flags"
+        spec_depth: core
+        columns: 6
+      - name: character_spell
+        pk: "guid,spell"
+        spec_depth: core
+        columns: 5
+      - name: character_spell_cooldown
+        pk: "guid,SpellId"
+        spec_depth: core
+        columns: 6
+      - name: character_stats
+        pk: "guid"
+        spec_depth: catalog
+        columns: 30
+      - name: character_tutorial
+        pk: "account"
+        spec_depth: catalog
+        columns: 9
+      - name: characters
+        pk: "guid"
+        spec_depth: core
+        columns: 68
+      - name: corpse
+        pk: "guid"
+        spec_depth: core
+        columns: 14
+      - name: creature_respawn
+        pk: "guid,instance"
+        spec_depth: catalog
+        columns: 4
+      - name: event_group_chosen
+        pk: "eventGroup,entry"
+        spec_depth: catalog
+        columns: 2
+      - name: game_event_status
+        pk: "event"
+        spec_depth: catalog
+        columns: 1
+      - name: gm_tickets
+        pk: "id"
+        spec_depth: catalog
+        columns: 23
+      - name: gm_surveys
+        pk: "ticketid"
+        spec_depth: catalog
+        columns: 13
+      - name: gameobject_respawn
+        pk: "guid,instance"
+        spec_depth: catalog
+        columns: 4
+      - name: group_instance
+        pk: "leaderGuid,instance"
+        spec_depth: catalog
+        columns: 4
+      - name: group_member
+        pk: "groupId,memberGuid"
+        spec_depth: core
+        columns: 5
+      - name: groups
+        pk: "groupId"
+        spec_depth: core
+        columns: 18
+      - name: guild
+        pk: "guildid"
+        spec_depth: core
+        columns: 12
+      - name: guild_bank_eventlog
+        pk: "guildid,LogGuid,TabId"
+        spec_depth: catalog
+        columns: 11
+      - name: guild_bank_item
+        pk: "guildid,TabId,SlotId"
+        spec_depth: catalog
+        columns: 6
+      - name: guild_bank_right
+        pk: "guildid,TabId,rid"
+        spec_depth: catalog
+        columns: 5
+      - name: guild_bank_tab
+        pk: "guildid,TabId"
+        spec_depth: catalog
+        columns: 5
+      - name: guild_eventlog
+        pk: "guildid,LogGuid"
+        spec_depth: catalog
+        columns: 10
+      - name: guild_member
+        pk: ""
+        spec_depth: core
+        columns: 21
+      - name: guild_rank
+        pk: "guildid,rid"
+        spec_depth: core
+        columns: 6
+      - name: instance
+        pk: "id"
+        spec_depth: core
+        columns: 8
+      - name: instance_reset
+        pk: "mapid"
+        spec_depth: catalog
+        columns: 2
+      - name: item_instance
+        pk: "guid"
+        spec_depth: core
+        columns: 14
+      - name: item_loot
+        pk: "guid,itemid"
+        spec_depth: catalog
+        columns: 7
+      - name: item_text
+        pk: "id"
+        spec_depth: catalog
+        columns: 2
+      - name: mail
+        pk: "id"
+        spec_depth: core
+        columns: 15
+      - name: mail_items
+        pk: "mail_id,item_guid"
+        spec_depth: core
+        columns: 5
+      - name: pet_aura
+        pk: "guid,caster_guid,item_guid,spell"
+        spec_depth: catalog
+        columns: 15
+      - name: pet_spell
+        pk: "guid,spell"
+        spec_depth: catalog
+        columns: 3
+      - name: pet_spell_cooldown
+        pk: "guid,spell"
+        spec_depth: catalog
+        columns: 3
+      - name: petition
+        pk: "ownerguid,type"
+        spec_depth: catalog
+        columns: 5
+      - name: petition_sign
+        pk: "petitionguid,playerguid"
+        spec_depth: catalog
+        columns: 7
+      - name: playerbot_saved_data
+        pk: "guid"
+        spec_depth: catalog
+        columns: 9
+      - name: pvpstats_battlegrounds
+        pk: "id"
+        spec_depth: catalog
+        columns: 5
+      - name: pvpstats_players
+        pk: "battleground_id,character_guid"
+        spec_depth: catalog
+        columns: 13
+      - name: saved_variables
+        pk: ""
+        spec_depth: catalog
+        columns: 5
+      - name: world
+        pk: "map"
+        spec_depth: catalog
+        columns: 2
+      - name: world_state
+        pk: "Id"
+        spec_depth: catalog
+        columns: 1
+  - name: tbclogs
+    source: mangos-tbc/sql/base/logs.sql
+    tables:
+      - name: logs_db_version
+        pk: ""
+        spec_depth: core
+        columns: 1
+      - name: logs_anticheat
+        pk: "id"
+        spec_depth: core
+        columns: 13
+      - name: logs_spamdetect
+        pk: "id"
+        spec_depth: core
+        columns: 9

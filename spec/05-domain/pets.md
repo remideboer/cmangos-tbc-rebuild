@@ -1,0 +1,79 @@
+# Pets, stables, totems
+
+Hunter pets, warlock demons, guardians, minipets, charm/possess, and shaman totems. Packets: [pet.md](../03-protocol/packets/pet.md). Summon effect **56** `SPELL_EFFECT_SUMMON_PET`.
+
+Actors: player (owner), `Pet` / `Totem` creatures, stable-master NPC.
+
+## Invariants
+
+- One **current** controlled pet (`PET_SAVE_AS_CURRENT` slot 0) plus up to **`MAX_PET_STABLES = 2`** hunter stable slots.
+- Only `HUNTER_PET` uses the stable and rename/unlearn/loyalty/happiness.
+- `SUMMON_PET` (warlock) always matches owner level; hunter pet cannot exceed owner level.
+- Totems occupy four exclusive slots; replacing a slot unsummons the previous totem.
+- Action bar has **10** indices (`ACTION_BAR_INDEX_START..END`). Spell slots 3–6.
+- Missing owner or dead owner: totem unsummons; pet follows `RemovePet` save mode.
+
+```mermaid
+flowchart TB
+  spell[SUMMON_PET / tame]
+  current[slot 0 current]
+  stable[slots 1-2]
+  totem[4 totem slots]
+  spell --> current
+  current --> stable
+  spell --> totem
+```
+
+## Pet types (`PetType`)
+
+| Value | Name | Persist | Notes |
+|-------|------|---------|-------|
+| 0 | `SUMMON_PET` | `character_pet` while summoned | Warlock demons; dismiss despawns; no hunter stable |
+| 1 | `HUNTER_PET` | always (unless abandon) | Tame, loyalty, happiness, rename once, unlearn |
+| 2 | `GUARDIAN_PET` | no | Temporary; `PetAI`/`GuardianAI` |
+| 3 | `MINI_PET` | no | Companion; not combat |
+
+## Summon / dismiss / death
+
+`Spell::EffectSummonPet`: create or reload `character_pet` for that owner. Hunter tame creates `HUNTER_PET` with rename flag.
+
+Dismiss command (`COMMAND_DISMISS`): hunter pets ignore it (client uses spell **2641** Dismiss Pet → `Unsummon` current). Warlock: `ForcedDespawn`. Charm: `BreakCharmOutgoing`.
+
+Player death: `RemovePet(PET_SAVE_REAGENTS)` (slice 17). Mount / taxi: temporary unsummon (`GetTemporaryUnsummonedPetNumber`); restable as current when landing.
+
+Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse forces despawn.
+
+## Action bar and AI
+
+`CharmInfo` holds bar + command (`STAY/FOLLOW/ATTACK/DISMISS`) + react (`PASSIVE/DEFENSIVE/AGGRESSIVE`). `PetAI` follows command state: stay at saved xyz, follow owner, attack victim.
+
+Autocast: `ACT_ENABLED` vs `ACT_DISABLED` on spell buttons; `CMSG_PET_SPELL_AUTOCAST` toggles.
+
+## Hunter stable
+
+`m_stableSlots` (bought, 0–2). Buy via `StableSlotPrices.dbc` at a stable master. `CMSG_STABLE_PET` finds the lowest free slot in `[1, m_stableSlots]` and `Unsummon(that slot)`. Unstable loads `character_pet` by `id` (pet number) and may swap the current pet into the vacated slot.
+
+`CMSG_STABLE_REVIVE_PET` is a stub (no-op).
+
+## Totems
+
+`Unit::m_TotemSlot[4]`. Summon selects slot from totem spell; duration from spell; owner-race display override. `CMSG_TOTEM_DESTROYED` unsummons that slot. Totem AI is `TotemAI` (plugin selectAI).
+
+## Persistence
+
+`character_pet`: `id` (pet number), `entry`, `owner`, `modelid`, `CreatedBySpell`, `PetType`, `level`, `exp`, `Reactstate`, `loyaltypoints`, `loyalty`, `xpForNextLoyalty`, `trainpoint`, `name`, `renamed`, `slot` (`PetSaveMode`), health/mana/happiness, `savetime`, unlearn cost/time, `abdata` (action bar), `teachspelldata`.
+
+`character_pet_declinedname`: five Russian cases for the pet number.
+
+`characters.stable_slots` (or player field) is `m_stableSlots`.
+
+## 8606 mapping
+
+Bar init after summon: `SMSG_PET_SPELLS`. Hide: same opcode with guid 0. Stable UI: `MSG_LIST_STABLED_PETS`. Failures: `SMSG_PET_TAME_FAILURE` / `SMSG_STABLE_RESULT`.
+
+## Source
+
+- `mangos-tbc/src/game/Entities/Pet.cpp`, `Pet.h`, `PetAI.cpp`, `Totem.cpp`
+- `mangos-tbc/src/game/Entities/PetHandler.cpp`, `NPCHandler.cpp` stable
+- `mangos-tbc/src/game/Spells/SpellEffects.cpp` `EffectSummonPet`
+- `mangos-tbc/sql/base/characters.sql` `character_pet`

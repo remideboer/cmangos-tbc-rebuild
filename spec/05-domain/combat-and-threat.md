@@ -1,0 +1,125 @@
+# Combat and threat
+
+## Purpose
+
+Melee auto-attack, hit-table math, threat tables, evade, death, tagging for loot.
+
+Actors: players and creatures; A-SYSTEM for corpse decay.
+
+## Invariants
+
+- A unit in combat has a threat list **or** a player victim; leaving combat clears it (except forced flags).
+- Creatures evade if leashed / timed out (`creature_template` Leash, Pursuit). CMaNGOS `CombatManager`: pursuit (default 15 s, reset on direct damage) then `LeashRadius` 30 yd from last refresh; template Leash is from combat-start. Outdoor template Leash **0** still hard-leashes at **90** yd from combat-start (CMaNGOS comment “drop combat”; a hitting chase cannot cross the map). Unreachable chase (`SelectHostileTarget`) starts a 10 s evade timer — incoming melee is `MELEE_HIT_EVADE` — then `EnterEvadeMode`. Evading creatures do not `MoveInLineOfSight` re-aggro until they finish home.
+- Aggro, evade, and death can fire EventAI ([scripting-plugin-contract.md](scripting-plugin-contract.md)).
+- Only the tagging player/group may loot (except FFA rules, skinning).
+- Players do not “evade”; they leave combat when no hostiles and no recent damage.
+- Melee auto-attack uses **one sequential roll** (`urand(1, 10000)`), not independent rolls per outcome.
+
+## Domain types and state
+
+| Type | Role |
+|------|------|
+| `CalcDamageInfo` | one swing: attack type, schools, `totalDamage`, `hitOutCome` |
+| `MeleeHitOutcome` | miss / dodge / parry / block / glance / crit / crush / normal / evade |
+| `ThreatManager` | per-creature float threat per attacker |
+
+Skill cap: `GetSkillMaxForLevel = level × 5`. Creatures use `GetUnitMeleeSkill = level × 5` for both weapon and defense. Players use `GetSkillValue` vs NPCs; vs players they take `max(skill, skillMax)` plus ratings.
+
+## Auto-attack
+
+When auto-attack is on and victim is in melee range (with leeway if moving) **and** the attacker `HasInArc` the victim (`2π/3`, CMaNGOS `UpdateMeleeAttackingState`): on each mainhand/offhand timer, roll the hit table, apply damage, add threat, send `SMSG_ATTACKERSTATEUPDATE`. Bad facing: `SMSG_ATTACKSWING_BADFACING`, swingError retry **100 ms**, no damage. Creatures out of melee **chase** (`ChaseMovementGenerator`) and do not swing; `UpdateMeleeAttackingState` swingError retries in **100 ms** (not a full `BASEATTACKTIME`). They do not `AttackStop` merely for range — combat continues until evade / empty hostiles.
+
+Range: `ATTACK_DISTANCE` 5 yd + combat reach + `MELEE_LEEWAY` when moving. Damage: `frand(UNIT_FIELD_MINDAMAGE, UNIT_FIELD_MAXDAMAGE)` (offhand/ranged fields for those attacks).
+
+## Hit table (one roll)
+
+`RollMeleeOutcomeAgainst` (`Unit.cpp`). Evade mode → `MELEE_HIT_EVADE`. Else build a `Die` whose sides are percents stored as `round(chance × 100)` (so 5.00% = 500 of 10000).
+
+Walk sides in this order; first side whose cumulative chance covers the roll wins; leftover is **hit**:
+
+1. miss
+2. dodge (if victim can react and dodge)
+3. parry (if can parry; **never** on ranged)
+4. block (if can block this school)
+5. glance (player/pet vs NPC whose **level > 10**)
+6. crit
+7. crush (NPC vs player/pet only)
+8. hit (default)
+
+Sitting player who can be crit: miss still rolls; crit chance is forced to 100% of the remaining table (die crit slot = 10000).
+
+If the stacked percents exceed 100%, later outcomes are squeezed off the table.
+
+```mermaid
+flowchart TB
+  swing[weapon timer]
+  die[urand 1 to 10000]
+  miss[miss]
+  dodge[dodge]
+  parry[parry]
+  block[block]
+  glance[glance]
+  crit[crit]
+  crush[crush]
+  hit[hit]
+  swing --> die
+  die --> miss
+  miss --> dodge
+  dodge --> parry
+  parry --> block
+  block --> glance
+  glance --> crit
+  crit --> crush
+  crush --> hit
+```
+
+## Formulas (percent, clamped 0–100 unless noted)
+
+`difference` signs: dodge/parry/block/miss use **defense − attacker weapon skill**. Crit uses **attacker skill − defense**.
+
+Base victim avoid (creatures): dodge/parry/block each start at **5%** (`GetDodgeChance` / parry / block). Players use rating/stat fields (`m_modDodgeChance`, …) with **no** extra +5. If that base is `< 0.005`, that outcome is 0 (incapable).
+
+**Miss** (`CalculateEffectiveMissChance`): victim base **5%** melee (totems 0). Dual-wield white swing: **+19** (skipped if a next-melee-swing spell is queued). Skill: vs player/pet, `× 0.04` per point of (defense − skill). Vs NPC, if difference `> 0`: first 10 points at 0.1 each, then extra `0.2` per remaining point plus `factor 0.4` on the leftover difference (pre-WotLK yellow-mob miss). Subtract attacker hit %. Floor **0** unless magic-class ability or `difference > 10` (floor **1**).
+
+**Dodge** (`CalculateEffectiveDodgeChance`): base + `(defense − skill) × factor`. Factor **0.04**; NPC victim with positive difference: **0.1**. Minus attacker expertise. Aura `SPELL_AURA_MOD_ENEMY_DODGE`.
+
+**Parry:** same as dodge, but if NPC and difference `> 10`: factor **0.6**, else if `> 0`: **0.1**. Ranged: 0.
+
+**Block:** same skill term with factor **0.04**; NPC **does not** gain bonus from positive difference (`factor = 0`). Partial block subtracts `GetShieldBlockValue`; full block if that ≥ damage.
+
+**Glance** (players vs NPC level **> 10**): `10 + (defense − cappedWeaponSkill)`, or caster-wand-users below 30: `level + (defense − skill)`. Damage: multiplier rolled between lowEnd and highEnd. Non-caster bases 1.2 / 1.3; casters 0.9 / 0.6; then `−0.03 × difference` / `−0.05 × difference`; highEnd in `[0.20, 0.99]`, lowEnd in `[0.01, min(maxLowEnd, highEnd)]`.
+
+**Crit** (`CalculateEffectiveCritChance`): attacker crit % (creatures **+5** base; players from `m_modCritChance`). Vs NPC, weapon skill **does not** raise crit (`GetSkillMaxForLevel` instead of weapon skill); factor **0.2** per (skill − defense) — **−1% crit per NPC level above**. Vs player: factor **0.04**. Melee crit damage: **2×** (`GetCritMultiplier` without a spell), then victim resilience taken-multiplier. Cannot go below the non-crit amount.
+
+**Crush** (NPC vs player/pet): if `weaponSkill − min(defense, victimSkillCap) ≥ 15`: chance `(2 × deficit) − 15`. Damage **150%**.
+
+Auras/ratings (hit taken, expertise, resilience) stack on top; do not invent extra terms.
+
+## Threat
+
+Only units that `CanHaveThreatList` (creatures) keep a list. `HandleDamageDealt`: `threat = damage × GetSpellThreatMultiplier(spell)` (white melee: multiplier 1). `AddThreat` → `ThreatCalcHelper::CalcThreat` (mods, crit-threat auras, school modifier). Healing threat is a separate path (typically 0.5× gain in aura code). **Taunt** retargets via `ThreatManager::TauntUpdate` (highest-threat unless taunt/fixate). Reset on evade. Players generate no threat list.
+
+## Death
+
+- Creature: generate loot if tagged, start corpse decay (`CorpseDecay` / type), grant XP/rep/kill credit, `dbscripts_on_creature_death` / EventAI death.
+- Player: `KillPlayer` (6 min release timer on continents) → `CMSG_REPOP_REQUEST` → ghost + corpse → graveyard. Reclaim at corpse (50% HP, 39 yd) or spirit healer (50% HP, 25% durability all bags, sickness **15007**). Packets: [packets/death.md](../03-protocol/packets/death.md).
+
+## Persistence
+
+Creature respawn timestamps. Player health/power on save. No threat persistence.
+
+## 8606 mapping
+
+[packets/combat-log.md](../03-protocol/packets/combat-log.md): selection, swing, `SMSG_ATTACKERSTATEUPDATE`, spell damage/periodic/miss. Loot window: [packets/loot.md](../03-protocol/packets/loot.md). Cast: [packets/spell.md](../03-protocol/packets/spell.md). Death/ghost/corpse: [packets/death.md](../03-protocol/packets/death.md). HitInfo / VictimState bits stay in the combat-log file.
+
+## Acceptance
+
+US-030. Creature returns to spawn and resets health after evade.
+
+Slice 17: die in Elwynn, release spirit, reclaim at corpse after 30 s or resurrect at a spirit healer (sickness at level ≥ 11).
+
+Level-1 warrior, one-hand, **no offhand**, vs **Kobold Vermin** (`creature_id` **6**, Northshire, same-level skill 5 vs 5): miss **5.00%**, creature dodge/parry/block **5%** each if capable, **no glance** (victim level ≤ 10), **no crush** (player attacker). Roll `urand(1,10000)` against those stacked sides; leftover is hit. Crit % is the player’s melee crit (agi/weapon), not +5 creature base. Combat log `hitInfo` / `targetState` must match the side that won.
+
+## Source
+
+`Entities/Unit.cpp` (`RollMeleeOutcomeAgainst`, `SelectHostileTarget`, `EvadeTimerExpired`), `Combat/CombatManager.cpp` (pursuit / `LeashRadius` / 10 s unreachable timer), `Entities/Unit.h` (`GetSkillMaxForLevel`, `GetUnitMeleeSkill`), `Entities/StatSystem.cpp` (player dodge/parry/crit from rating), `Combat/ThreatManager.cpp`, `Entities/Player.cpp` (`KillPlayer`, `BuildPlayerRepop`, `ResurrectPlayer`), `Entities/Corpse.cpp`.
