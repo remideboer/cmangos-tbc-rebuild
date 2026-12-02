@@ -102,6 +102,22 @@ class SurfaceQueryTest {
     }
 
     @Test
+    void combineWhenHintIsSlightlyAboveAdtShouldNotPullDown() {
+        Terrain.Height adt = (map, x, y, hint) -> 50f;
+        SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> 49f);
+        SurfaceResult r = q.query(0, 0, 0, 52f, CreatureGrounding.DEFAULT_INHABIT, 10f);
+        assertEquals(52f, r.z(), 1e-4f);
+    }
+
+    @Test
+    void combineWhenVmapFloorIsAboveHintShouldLift() {
+        Terrain.Height adt = (map, x, y, hint) -> 40f;
+        SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> 55f);
+        SurfaceResult r = q.query(0, 0, 0, 48f, CreatureGrounding.DEFAULT_INHABIT, 10f);
+        assertEquals(55f, r.z(), 1e-4f);
+    }
+
+    @Test
     void combineWhenBelowAdtSurfaceShouldUseVmapFloor() {
         Terrain.Height adt = (map, x, y, hint) -> 50f;
         SurfaceQuery q = SurfaceQuery.combineHeights(adt, (map, x, y, z, search) -> 20f);
@@ -188,6 +204,11 @@ class SurfaceQueryTest {
     @Test
     void resolveOrHintWhenFloorIsAnotherStoreyShouldKeepHint() {
         assertEquals(80f, SurfaceQuery.resolveOrHint(SurfaceResult.valid(50f), 80f), 1e-4f);
+    }
+
+    @Test
+    void resolveOrHintWhenFloorIsAboveHintShouldLift() {
+        assertEquals(55f, SurfaceQuery.resolveOrHint(SurfaceResult.valid(55f), 48f), 1e-4f);
     }
 
     @Test

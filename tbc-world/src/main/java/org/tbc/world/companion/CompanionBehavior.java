@@ -9,6 +9,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.map.CreatureGrounding;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
@@ -993,6 +994,7 @@ public final class CompanionBehavior {
             stopFollowAtGeometry(world, owner, body, c);
             return;
         }
+        points = floorPath(surfaces, body, points);
         org.tbc.world.ai.Waypoint stepTo = points.get(0);
 
         if (!c.hasBroadcastPos) {
@@ -1010,8 +1012,9 @@ public final class CompanionBehavior {
         float slotFromDestSq = slotFromDestX * slotFromDestX
                 + slotFromDestY * slotFromDestY
                 + slotFromDestZ * slotFromDestZ;
-        boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ;
-        if (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE) {
+        boolean needZ = Math.abs(slotPos[2] - c.lastBroadcastZ) > CreatureGrounding.SNAP_EPSILON;
+        boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ || needZ;
+        if (needZ || (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE)) {
             float speed = followSpeed(owner, toSlot);
             c.followSplineSpeed = speed;
             c.followBlocked = false;
@@ -1044,7 +1047,7 @@ public final class CompanionBehavior {
         float dz = destZ - body.z;
         float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (toSlot <= FOLLOW_ARRIVAL_RANGE) {
-            body.relocate(body.x, body.y, body.z, owner.o);
+            body.relocate(body.x, body.y, slotPos[2], owner.o);
             body.mapId = owner.mapId;
             return;
         }
@@ -1092,6 +1095,18 @@ public final class CompanionBehavior {
             return null;
         }
         return path.points();
+    }
+
+    /** Stand each waypoint on the floor the client will draw. The spline is not collided. */
+    private static List<org.tbc.world.ai.Waypoint> floorPath(SurfaceQuery surfaces, Creature body,
+            List<org.tbc.world.ai.Waypoint> points) {
+        List<org.tbc.world.ai.Waypoint> floored = new ArrayList<>(points.size());
+        for (org.tbc.world.ai.Waypoint p : points) {
+            float z = SurfaceQuery.resolveOrHint(
+                    surfaces.query(body.mapId, p.x(), p.y(), p.z(), body.inhabitType), p.z());
+            floored.add(new org.tbc.world.ai.Waypoint(p.x(), p.y(), z));
+        }
+        return floored;
     }
 
     private static boolean blockedFollow(SurfaceQuery surfaces, Creature body, float[] dest,

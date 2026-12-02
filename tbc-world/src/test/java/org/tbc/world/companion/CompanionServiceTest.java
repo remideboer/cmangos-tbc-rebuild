@@ -386,6 +386,45 @@ class CompanionServiceTest {
     }
 
     @Test
+    void followWhenSlotRisesLessThanRepathRangeShouldSendTheFloor() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 0f;
+        owner.y = 0f;
+        owner.z = 0f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
+        sink.last.clear();
+        owner.z = 1.2f;
+        CompanionBehavior.tick(world, owner, 50);
+        byte[] spline = sink.last.get(Opcodes.SMSG_MONSTER_MOVE);
+        assertNotNull(spline, "a floor change inside the repath range must still correct the spline");
+        assertEquals(1.2f, monsterMoveDestZ(spline), 0.05f);
+    }
+
+    @Test
+    void followWhenArrivedBelowSlotShouldStandOnSlot() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 0f;
+        owner.y = 0f;
+        owner.z = 10f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        CompanionBehavior.tick(world, owner, 50);
+        float[] slot = CompanionService.followPosition(owner, 0);
+        body.relocate(slot[0], slot[1], slot[2] - 0.6f, owner.o);
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(slot[2], body.z, 0.05f, "arrived companion stands on the slot, not in the floor");
+    }
+
+    @Test
     void followWhenAdvancingShouldNotSnapToSlotInOneTick() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -2645,6 +2684,22 @@ class CompanionServiceTest {
         mob.z = body.z;
         world.map(owner.mapId, owner.instanceId).creatures.put(mob.guid, mob);
         return mob;
+    }
+
+    private static float monsterMoveDestZ(byte[] spline) {
+        WowBuffer pkt = new WowBuffer(spline);
+        pkt.getPackedGuid();
+        pkt.getFloat();
+        pkt.getFloat();
+        pkt.getFloat();
+        pkt.getU32();
+        pkt.getU8();
+        pkt.getU32();
+        pkt.getU32();
+        pkt.getU32();
+        pkt.getFloat();
+        pkt.getFloat();
+        return pkt.getFloat();
     }
 
     private static int count(Sink sink, int opcode) {

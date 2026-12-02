@@ -119,14 +119,25 @@ public final class SurfaceQuery {
                 return adtOnly.query(args.mapId, args.x, args.y, args.hintZ, args.inhabitType,
                         args.maxSearchDist);
             }
-            if (haveMap && args.hintZ >= mapZ && vmapZ <= mapZ
-                    && sameStorey(args.hintZ, mapZ)) {
-                return SurfaceResult.valid(mapZ);
-            }
-            if (sameStorey(args.hintZ, vmapZ)) {
+            if (!haveMap) {
                 return SurfaceResult.valid(vmapZ);
             }
-            return SurfaceResult.valid(args.hintZ);
+            // Under the terrain: the vmap is a cave floor. A hit on another storey is a roof.
+            if (args.hintZ < mapZ) {
+                if (sameStorey(args.hintZ, vmapZ)) {
+                    return SurfaceResult.valid(vmapZ);
+                }
+                return SurfaceResult.valid(args.hintZ);
+            }
+            // Building, bridge, or stair above the ADT. Lift a hint that is underneath it.
+            if (vmapZ > mapZ) {
+                return SurfaceResult.valid(vmapZ);
+            }
+            // Hint is already on that higher surface. Do not bury it in the ADT.
+            if (args.hintZ > mapZ + CreatureGrounding.SNAP_EPSILON) {
+                return SurfaceResult.valid(args.hintZ);
+            }
+            return SurfaceResult.valid(mapZ);
         });
     }
 
@@ -185,10 +196,16 @@ public final class SurfaceQuery {
         return SurfaceResult.valid(best);
     }
 
-    /** Relocate helper: use a same-storey floor, otherwise keep the path or spawn hint. */
+    /**
+     * Relocate helper. A floor above the hint is a lift. A floor more than one storey below
+     * stays the path or spawn hint.
+     */
     public static float resolveOrHint(SurfaceResult result, float hintZ) {
-        if (result != null && result.kind() == SurfaceResult.Kind.VALID && sameStorey(hintZ, result.z())) {
-            return result.z();
+        if (result != null && result.kind() == SurfaceResult.Kind.VALID) {
+            float floor = result.z();
+            if (floor >= hintZ || sameStorey(hintZ, floor)) {
+                return floor;
+            }
         }
         return hintZ;
     }
