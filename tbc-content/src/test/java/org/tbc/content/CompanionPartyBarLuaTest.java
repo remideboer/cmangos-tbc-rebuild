@@ -62,6 +62,18 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("label:Hide()") || lua.contains("button.label:Hide()"),
                 "icon-only squares like the stock pet bar");
         assertTrue(lua.contains("button:Show()"));
+        assertTrue(lua.contains("Ability_Physical_Taunt")
+                        && lua.contains("Spell_Nature_TimeStop")
+                        && lua.contains("Ability_Racial_BloodRage"),
+                "command icons must be the 8606 pet-bar textures");
+        assertFalse(lua.contains("Ability_Hunter_Pet_Assist"),
+                "WotLK pet-assist icon is not in the 8606 client");
+        assertTrue(lua.contains("slotShown"), "empty spell slots must not keep a grid cell");
+        assertTrue(lua.contains("headerRight"), "frame width follows the header, not a fixed plate");
+        assertTrue(lua.contains("CheckButtonHilight") && lua.contains("commandState")
+                        && lua.contains("reactState"),
+                "the active follow/attack/stay and react mode must check like the stock pet bar");
+        assertTrue(lua.contains("vitalMax"), "power bars with no pool must stay hidden");
     }
 
     @Test

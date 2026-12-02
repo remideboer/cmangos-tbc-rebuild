@@ -13,14 +13,18 @@ local COMMAND_NAMES = {
     [10] = "Passive",
 }
 
+-- 8606 PetActionBarFrame.xml textures (Attack/Follow/Stay, Aggressive/Defensive/Passive).
 local COMMAND_ICONS = {
-    [1] = "Interface\\Icons\\Ability_Hunter_Pet_Assist",
+    [1] = "Interface\\Icons\\Ability_Physical_Taunt",
     [2] = "Interface\\Icons\\Ability_Tracking",
-    [3] = "Interface\\Icons\\Ability_Hunter_Pet_Goto",
-    [8] = "Interface\\Icons\\Ability_Racial_Cannibalize",
+    [3] = "Interface\\Icons\\Spell_Nature_TimeStop",
+    [8] = "Interface\\Icons\\Ability_Racial_BloodRage",
     [9] = "Interface\\Icons\\Ability_Defend",
     [10] = "Interface\\Icons\\Ability_Seal",
 }
+-- Slot → Unit.h command / react id. Defaults match Pet: Follow (1), Defensive (1).
+local COMMAND_ID = { [1] = 2, [2] = 1, [3] = 0 }
+local REACT_ID = { [8] = 2, [9] = 1, [10] = 0 }
 
 -- Race ids → TemporaryPortrait file names (TBC CharacterFrame).
 local RACE_FILES = {
@@ -63,8 +67,8 @@ local THREAT_BAR_H = 6
 -- Bar order: health, mana, rage, focus, xp, then threat strip.
 local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
 local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + THREAT_BAR_H
--- Vitals left, 2×5 pet-sized buttons right — height is header + max(vitals, button grid).
-local ACTION_GRID_H = BUTTON_SIZE * 2 + BUTTON_GAP
+-- Vitals left, one row of real buttons to the right. Empty spell slots are not drawn.
+local ACTION_GRID_H = BUTTON_SIZE
 local BODY_H = math.max(VITAL_STACK_H, ACTION_GRID_H)
 local ROW_ACTIVE_H = HEADER_H + BODY_H + 4
 local ACTION_LEFT = 8 + VITAL_WIDTH + 6
@@ -405,6 +409,13 @@ local function createButton(row, slot)
     border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
     button.border = border
 
+    local checked = button:CreateTexture(nil, "OVERLAY")
+    checked:SetAllPoints(button)
+    checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+    checked:SetBlendMode("ADD")
+    checked:Hide()
+    button.checked = checked
+
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetPoint("TOPLEFT", button, "TOPLEFT", 2, -2)
     highlight:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
@@ -614,6 +625,13 @@ local function clearVitals(row)
         end
         row.threatBar:Hide()
     end
+    row.threatPct = 0
+    for i = 1, table.getn(VITAL_ORDER) do
+        local barFrame = row.vitals[VITAL_ORDER[i]]
+        if barFrame then
+            barFrame.vitalMax = nil
+        end
+    end
 end
 
 local function showVitals(row)
@@ -631,60 +649,152 @@ local function showVitals(row)
     end
 end
 
-setRowChrome = function(row, isActive)
-    if not row then
-        return
+local function slotShown(row, slot)
+    if not row.active then
+        return false
     end
-    row.active = isActive and true or false
-    if row.summon then
-        row.summon:Show()
+    if COMMAND_NAMES[slot] then
+        return true
     end
-    if row.dismiss then
-        if isActive then
-            row.dismiss:Show()
-        else
-            row.dismiss:Hide()
-        end
-    end
-    if row.trade then
-        if isActive then
-            row.trade:Show()
-        else
-            row.trade:Hide()
-        end
-    end
+    local data = row.slots[slot]
+    return data ~= nil and data.action ~= 0
+end
+
+local function layoutHeader(row)
+    local prev
+    local right = 8 + NAME_MAX_W + 4
     if row.roleBtns then
         for i = 1, table.getn(ROLE_CYCLE) do
             local btn = row.roleBtns[ROLE_CYCLE[i]]
             if btn then
-                if isActive then
+                btn:ClearAllPoints()
+                if row.active then
+                    if i == 1 then
+                        btn:SetPoint("TOPLEFT", row.frame, "TOPLEFT", ROLE_LEFT, -2)
+                    else
+                        btn:SetPoint("LEFT", prev, "RIGHT", 2, 0)
+                    end
                     btn:Show()
+                    prev = btn
                 else
                     btn:Hide()
                 end
             end
         end
-        if isActive then
-            refreshRoleButtons(row)
+        if row.active then
+            right = ROLE_LEFT + table.getn(ROLE_CYCLE) * (ROLE_BTN_W + 2)
         end
     end
+    local function chain(btn, w, show)
+        if not btn then
+            return
+        end
+        btn:ClearAllPoints()
+        if show then
+            if prev then
+                btn:SetPoint("LEFT", prev, "RIGHT", 2, 0)
+            else
+                btn:SetPoint("TOPLEFT", row.frame, "TOPLEFT", right, -2)
+            end
+            btn:Show()
+            prev = btn
+            right = right + w + 2
+        else
+            btn:Hide()
+        end
+    end
+    chain(row.trade, 48, row.active)
+    chain(row.dismiss, 56, row.active)
+    chain(row.summon, 56, true)
+    row.headerRight = right + 6
+end
+
+local function layoutVitals(row)
+    local y = HEADER_H
+    if row.vitals then
+        for i = 1, table.getn(VITAL_ORDER) do
+            local sb = row.vitals[VITAL_ORDER[i]]
+            if sb then
+                sb:ClearAllPoints()
+                if row.active and sb.vitalMax and sb.vitalMax > 1 then
+                    sb:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 8, -y)
+                    sb:Show()
+                    y = y + VITAL_BAR_H + VITAL_BAR_GAP
+                else
+                    sb:Hide()
+                end
+            end
+        end
+    end
+    if row.threatBar then
+        row.threatBar:ClearAllPoints()
+        if row.active and (row.threatPct or 0) > 0 then
+            row.threatBar:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 8, -y)
+            row.threatBar:Show()
+            y = y + THREAT_BAR_H
+        else
+            row.threatBar:Hide()
+        end
+    end
+    row.vitalBottom = y
+end
+
+local function layoutActions(row)
+    local x = ACTION_LEFT
+    local step = BUTTON_SIZE + BUTTON_GAP
+    local shown = 0
     for slot = 1, 10 do
         local button = row.buttons[slot]
         if button then
-            if isActive then
+            button:ClearAllPoints()
+            if slotShown(row, slot) then
+                button:SetPoint("TOPLEFT", row.frame, "TOPLEFT", x, -HEADER_H)
                 button:Show()
+                x = x + step
+                shown = shown + 1
             else
                 button:Hide()
             end
         end
     end
-    if isActive then
-        showVitals(row)
-        row.frame:SetHeight(ROW_ACTIVE_H)
+    row.actionRight = shown > 0 and (x + 6) or ACTION_LEFT
+end
+
+local function layoutRow(row)
+    if not row or not row.frame then
+        return
+    end
+    layoutHeader(row)
+    layoutVitals(row)
+    layoutActions(row)
+    if row.active then
+        local vitalH = (row.vitalBottom or HEADER_H) - HEADER_H
+        local body = ACTION_GRID_H
+        if vitalH > body then
+            body = vitalH
+        end
+        row.frame:SetHeight(HEADER_H + body + 4)
     else
-        clearVitals(row)
         row.frame:SetHeight(ROW_IDLE_H)
     end
+    local width = row.headerRight or 160
+    if row.actionRight and row.actionRight > width then
+        width = row.actionRight
+    end
+    row.frame:SetWidth(width)
+end
+
+setRowChrome = function(row, isActive)
+    if not row then
+        return
+    end
+    row.active = isActive and true or false
+    if isActive then
+        refreshRoleButtons(row)
+    else
+        clearVitals(row)
+    end
+    layoutBar()
 end
 
 layoutBar = function()
@@ -692,17 +802,20 @@ layoutBar = function()
         return
     end
     local y = 0
+    local width = 160
     for i = 1, NUM_COMPANIONS do
         local row = rows[i]
         if row then
-            local h = row.active and ROW_ACTIVE_H or ROW_IDLE_H
+            layoutRow(row)
             row.frame:ClearAllPoints()
             row.frame:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, -y)
-            row.frame:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, -y)
-            row.frame:SetHeight(h)
-            y = y + h
+            y = y + row.frame:GetHeight()
+            if row.frame:GetWidth() > width then
+                width = row.frame:GetWidth()
+            end
         end
     end
+    bar:SetWidth(width)
     bar:SetHeight(math.max(ROW_IDLE_H, y))
 end
 
@@ -715,8 +828,8 @@ local function buildCompanionRow(index)
         active = false,
     }
     local frame = CreateFrame("Frame", ADDON .. "Row" .. index, bar)
-    -- Wider header: Tank+Heal+DPS beside Trade/Dismiss/Summon.
-    frame:SetWidth(400)
+    -- Width is rewritten by layoutRow to the header or the button row.
+    frame:SetWidth(160)
     frame:SetHeight(ROW_IDLE_H)
     row.frame = frame
 
@@ -736,7 +849,7 @@ local function buildCompanionRow(index)
     row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
     row.summon:SetWidth(56)
     row.summon:SetHeight(16)
-    row.summon:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -4, -2)
+    row.summon:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + NAME_MAX_W + 4, -2)
     row.summon:SetText("Summon")
     row.summon:SetScript("OnClick", function()
         toggleRoster(index)
@@ -787,6 +900,14 @@ local function buildCompanionRow(index)
         btn:Hide()
         row.roleBtns[role] = btn
         prevRole = btn
+    end
+    if prevRole then
+        row.trade:ClearAllPoints()
+        row.trade:SetPoint("LEFT", prevRole, "RIGHT", 2, 0)
+        row.dismiss:ClearAllPoints()
+        row.dismiss:SetPoint("LEFT", row.trade, "RIGHT", 2, 0)
+        row.summon:ClearAllPoints()
+        row.summon:SetPoint("LEFT", row.dismiss, "RIGHT", 2, 0)
     end
     -- Back-compat alias used by older SavedVariables / notes.
     row.roleBtn = row.roleBtns.DPS
@@ -861,7 +982,7 @@ ensureBar = function()
         return
     end
     bar = CreateFrame("Frame", ADDON .. "Frame", UIParent)
-    bar:SetWidth(400)
+    bar:SetWidth(160)
     bar:SetHeight(ROW_IDLE_H * NUM_COMPANIONS)
     bar:SetFrameStrata("HIGH")
     bar:SetFrameLevel(20)
@@ -1035,6 +1156,16 @@ ensureBar = function()
     bar:Hide()
 end
 
+local function modeActive(row, slot)
+    if COMMAND_ID[slot] ~= nil then
+        return (row.commandState or 1) == COMMAND_ID[slot]
+    end
+    if REACT_ID[slot] ~= nil then
+        return (row.reactState or 1) == REACT_ID[slot]
+    end
+    return false
+end
+
 local function updateButton(row, slot)
     local button = row and row.buttons[slot]
     local data = row and row.slots[slot]
@@ -1047,15 +1178,26 @@ local function updateButton(row, slot)
     if command then
         button.icon:SetTexture(COMMAND_ICONS[slot])
         button:Enable()
-        button.background:SetVertexColor(0.12, 0.20, 0.32)
-        button.icon:SetVertexColor(1, 1, 1)
-        button.icon:SetAlpha(0.85)
+        if modeActive(row, slot) then
+            button.background:SetVertexColor(0.45, 0.32, 0.05)
+            button.icon:SetVertexColor(1, 1, 1)
+            button.icon:SetAlpha(1)
+            button.border:SetVertexColor(1, 0.82, 0)
+            button.checked:Show()
+        else
+            button.background:SetVertexColor(0.12, 0.12, 0.12)
+            button.icon:SetVertexColor(0.55, 0.55, 0.55)
+            button.icon:SetAlpha(0.55)
+            button.border:SetVertexColor(0.4, 0.4, 0.4)
+            button.checked:Hide()
+        end
     elseif data.action ~= 0 then
         local spellName, _, spellIcon = GetSpellInfo(data.action)
         button.icon:SetTexture(spellIcon or "Interface\\Icons\\INV_Misc_QuestionMark")
         button:Enable()
         button.background:SetVertexColor(0.12, 0.12, 0.12)
         button.icon:SetVertexColor(1, 1, 1)
+        button.checked:Hide()
         if data.actionType == ACT_ENABLED then
             -- Autocast on: gold edge like the stock pet bar's AutoCastable shine.
             button.border:SetVertexColor(1, 0.82, 0)
@@ -1069,8 +1211,8 @@ local function updateButton(row, slot)
         button.background:SetVertexColor(0.08, 0.08, 0.08)
         button.icon:SetVertexColor(0.35, 0.35, 0.35)
         button.icon:SetAlpha(0.25)
+        button.checked:Hide()
     end
-    button:Show()
 end
 
 local function deactivateRow(companionSlot)
@@ -1157,7 +1299,8 @@ local function handleState(message)
         deactivateRow(companionSlot)
         return
     end
-    if table.getn(fields) ~= 14 then
+    local fieldCount = table.getn(fields)
+    if fieldCount ~= 14 and fieldCount ~= 16 then
         return
     end
     for slot = 1, 10 do
@@ -1169,6 +1312,13 @@ local function handleState(message)
             action = tonumber(action),
             actionType = tonumber(actionType),
         }
+    end
+    if fieldCount == 16 then
+        row.commandState = tonumber(fields[15]) or 1
+        row.reactState = tonumber(fields[16]) or 1
+    else
+        row.commandState = 1
+        row.reactState = 1
     end
     syncElapsed = 0
     row.baseName = fields[4] or ("Companion " .. companionSlot)
@@ -1219,20 +1369,19 @@ local function handleThreat(message)
     if pct > 100 then
         pct = 100
     end
+    row.threatPct = pct
     row.threatBar:SetMinMaxValues(0, 100)
     row.threatBar:SetValue(pct)
     local r, g, b = threatColor(status)
     row.threatBar:SetStatusBarColor(r, g, b)
     if row.threatBar.text then
-        if pct > 0 or status > 0 then
+        if pct > 0 then
             row.threatBar.text:SetText(math.floor(pct + 0.5) .. "%")
         else
             row.threatBar.text:SetText("")
         end
     end
-    if row.active then
-        row.threatBar:Show()
-    end
+    layoutBar()
 end
 
 -- Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus;level;xp;nextXp
@@ -1272,25 +1421,23 @@ local function handleVitals(message)
         if sb and pair then
             local cur = pair[1]
             local maxv = pair[2]
-            if maxv < 1 then
-                maxv = 1
-            end
-            if cur < 0 then
-                cur = 0
-            end
-            if cur > maxv then
-                cur = maxv
-            end
-            sb:SetMinMaxValues(0, maxv)
-            sb:SetValue(cur)
-            if sb.text then
-                sb.text:SetText(math.floor(cur + 0.5) .. "/" .. math.floor(maxv + 0.5))
-            end
-            if row.active then
-                sb:Show()
+            sb.vitalMax = maxv
+            if maxv > 1 then
+                if cur < 0 then
+                    cur = 0
+                end
+                if cur > maxv then
+                    cur = maxv
+                end
+                sb:SetMinMaxValues(0, maxv)
+                sb:SetValue(cur)
+                if sb.text then
+                    sb.text:SetText(math.floor(cur + 0.5) .. "/" .. math.floor(maxv + 0.5))
+                end
             end
         end
     end
+    layoutBar()
 end
 
 local function handleTradeSlot(message)

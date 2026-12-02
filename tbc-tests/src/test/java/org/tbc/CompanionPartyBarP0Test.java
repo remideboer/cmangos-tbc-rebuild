@@ -45,10 +45,12 @@ class CompanionPartyBarP0Test {
         assertEquals("1", fields[1]);
         assertEquals("1", fields[2]);
         assertEquals("Acantha", fields[3]);
-        assertEquals(14, fields.length);
+        assertEquals(16, fields.length, state);
         assertEquals("2,7", fields[4]);
         assertEquals(SpellEngine.FIREBALL + "," + PetHandler.ACT_ENABLED, fields[7]);
         assertEquals("0,6", fields[13]);
+        assertEquals("1", fields[14], "commandState Follow");
+        assertEquals("1", fields[15], "reactState Defensive");
 
         f.client.clear();
         f.world.companions.dismiss(f.world, f.owner);
