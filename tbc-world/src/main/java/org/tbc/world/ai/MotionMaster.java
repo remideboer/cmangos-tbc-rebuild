@@ -100,6 +100,9 @@ public final class MotionMaster {
     }
 
     public void moveChase(Unit victim, float distance) {
+        if (victim instanceof Creature corpse && isCorpse(corpse)) {
+            return;
+        }
         type = CHASE;
         target = victim;
         chaseDistance = distance;
@@ -182,6 +185,11 @@ public final class MotionMaster {
         return monsterMoveStop(c, nextSplineId++);
     }
 
+    /** Real corpse (death set the decay timer). Health 0 alone is a motion-test dummy. */
+    private static boolean isCorpse(Creature c) {
+        return c != null && !c.alive() && (c.corpseExpireAtMs > 0 || c.corpseRemoved);
+    }
+
     /** MonsterMoveStop at the unit's current position (MoveSplineInit::Stop). */
     public static byte[] monsterMoveStop(Creature c, int splineId) {
         WowBuffer b = new WowBuffer(32);
@@ -204,6 +212,13 @@ public final class MotionMaster {
 
     public byte[] update(Creature c, int diffMs, SurfaceQuery surfaces) {
         if (c == null || diffMs <= 0) {
+            return null;
+        }
+        // A corpse left in CHASE must not face or step. 8606 would keep turning it toward the looter.
+        if (isCorpse(c)) {
+            if (type != IDLE) {
+                moveIdle();
+            }
             return null;
         }
         SurfaceQuery sq = surfaces == null ? SurfaceQuery.fromHeight(Terrain.NONE) : surfaces;

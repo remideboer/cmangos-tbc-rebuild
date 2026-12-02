@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Slice 6 combat P0 wire: AttackStart, aggro, idle throttle, corpse respawn, evade. */
@@ -911,6 +912,18 @@ class Slice06P0Test {
         assertEquals(corpseO, c.o, 0.001f, "corpse orientation must not track the looter");
         assertEquals(corpseX, c.x, 0.001f, "corpse must not slide after death");
         assertEquals(corpseY, c.y, 0.001f, "corpse must not slide after death");
+        // Chase re-selected on the corpse must still not face when the looter moves.
+        c.motion.moveChase(p);
+        client.clear();
+        ox = p.x;
+        oy = p.y;
+        p.relocate(c.x + 6f, c.y + 6f, c.z, c.o);
+        world.map(p.mapId, p.instanceId).reindex(p, ox, oy);
+        world.tick(200);
+        assertNull(c.motion.update(c, 200));
+        assertFalse(client.saw(Opcodes.SMSG_MONSTER_MOVE), "re-selected chase on a corpse must not face");
+        assertEquals(corpseO, c.o, 0.001f, "corpse orientation stays frozen after chase is re-selected");
+        assertEquals(org.tbc.world.ai.MotionMaster.IDLE, c.motion.type());
     }
 
     /**

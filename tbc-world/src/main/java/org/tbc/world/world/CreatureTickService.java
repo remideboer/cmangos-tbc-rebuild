@@ -19,7 +19,14 @@ public final class CreatureTickService {
 
     public static void tickAlive(World world, GameMap m, Creature c, int diff) {
         // CompanionBehavior already advances the visible PetAI body through mmap/vmap.
-        if (c.playerControlledPet) {
+        if (c == null || c.playerControlledPet) {
+            return;
+        }
+        // Corpse decay is CreatureLifecycle. A dead body must not chase or face.
+        if (!c.alive() && (c.corpseExpireAtMs > 0 || c.corpseRemoved)) {
+            if (c.motion.type() != MotionMaster.IDLE) {
+                c.motion.moveIdle();
+            }
             return;
         }
         LineOfSight los = world.surfaces().lineOfSight();

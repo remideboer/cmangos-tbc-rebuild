@@ -250,6 +250,29 @@ class MotionMasterTest {
         return pkt.getU8();
     }
 
+    /**
+     * A corpse left in CHASE must not rotate toward the looter. Health 0 alone is not enough:
+     * motion tests chase with unset health. A real corpse has {@code corpseExpireAtMs} set.
+     */
+    @Test
+    void updateWhenCorpseStillChasingShouldNotRotate() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.setHealth(100);
+        c.relocate(5, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        c.motion.moveChase(p);
+        c.setHealth(0);
+        c.corpseExpireAtMs = 60_000;
+        float o = c.o;
+        p.relocate(0, 5, 0, 0);
+        assertNull(c.motion.update(c, 200));
+        assertEquals(o, c.o, 0.001f);
+        assertEquals(MotionMaster.IDLE, c.motion.type());
+    }
+
     @Test
     void stopWhenCalledShouldIdleSoUpdateDoesNotFace() {
         Creature c = new Creature();
