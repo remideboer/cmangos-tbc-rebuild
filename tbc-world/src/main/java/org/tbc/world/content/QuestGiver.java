@@ -592,8 +592,60 @@ final class QuestGiver {
                 send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
             }
         }
+        adjustQuestReqItemCount(p, slot, taken);
         writeLogField(p, slot);
         sendLogUpdate(p, slot, send);
+    }
+
+    /**
+     * Player::AdjustQuestReqItemCount. Raises each item objective to the count already
+     * in bags and bank, clamped to the requirement. Does not lower a saved counter.
+     */
+    void adjustQuestReqItemCounts(Player p) {
+        if (p == null) {
+            return;
+        }
+        for (int slot = 0; slot < p.questLogId.length; slot++) {
+            int questId = p.questLogId[slot];
+            if (questId == 0) {
+                continue;
+            }
+            QuestTemplate q = mgr.quest(questId);
+            if (q == null) {
+                continue;
+            }
+            adjustQuestReqItemCount(p, slot, q);
+            if (p.questLogState[slot] == QUEST_STATE_FAIL) {
+                continue;
+            }
+            if (objectivesMet(p, slot, q)) {
+                p.questLogState[slot] = QUEST_STATE_COMPLETE;
+            }
+        }
+    }
+
+    private void adjustQuestReqItemCount(Player p, int slot, QuestTemplate q) {
+        for (int i = 0; i < 4; i++) {
+            int reqId = q.reqItemId(i);
+            int reqCount = q.reqItemCount(i);
+            if (reqId <= 0 || reqCount <= 0) {
+                continue;
+            }
+            int has = Math.min(itemCount(p, reqId), reqCount);
+            if (has > p.questLogItemCount[slot][i]) {
+                p.questLogItemCount[slot][i] = has;
+            }
+        }
+    }
+
+    private static int itemCount(Player p, int entry) {
+        int has = 0;
+        for (Item it : p.items.values()) {
+            if (it != null && it.entry == entry && it.count > 0) {
+                has += it.count;
+            }
+        }
+        return has;
     }
 
     /** Player::CanGiveQuestSourceItemIfNeed — only the shortfall is created. */

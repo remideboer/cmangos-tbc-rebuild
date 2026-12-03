@@ -331,6 +331,59 @@ class ContentTest {
     }
 
     @Test
+    void acceptQuestWhenItemsAlreadyInBagsShouldComplete() {
+        Item meat = new Item(nextItem++, Content.ITEM_RED_BURLAP_BANDANA);
+        meat.count = 12;
+        p.items.put((int) meat.guid, meat);
+        Creature willem = spawn(Content.NPC_DEPUTY_WILLEM, 0, 0);
+        content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> nextItem++, this::capture);
+        assertEquals(12, p.questLogItemCount[0][0]);
+        assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
+        assertTrue(ops.contains(Opcodes.SMSG_QUESTUPDATE_COMPLETE));
+    }
+
+    @Test
+    void adjustQuestReqItemCountsWhenSavedCounterIsZeroShouldCompleteFromBags() {
+        Item meat = new Item(nextItem++, Content.ITEM_RED_BURLAP_BANDANA);
+        meat.count = 12;
+        p.items.put((int) meat.guid, meat);
+        p.questLogId[0] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
+        p.questLogItemCount[0][0] = 0;
+        Content.adjustQuestReqItemCounts(p, mgr);
+        assertEquals(12, p.questLogItemCount[0][0]);
+        assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
+    }
+
+    @Test
+    void adjustQuestReqItemCountsWhenShortFailedOrUnknownShouldLeaveThoseSlots() {
+        new QuestGiver(mgr).adjustQuestReqItemCounts(null);
+        Item shortStack = new Item(nextItem++, Content.ITEM_RED_BURLAP_BANDANA);
+        shortStack.count = 3;
+        p.items.put((int) shortStack.guid, shortStack);
+        p.items.put((int) nextItem++, null);
+        Item negative = new Item(nextItem++, Content.ITEM_RED_BURLAP_BANDANA);
+        negative.count = -2;
+        p.items.put((int) negative.guid, negative);
+        Item other = new Item(nextItem++, Content.ITEM_WORN_SHORTSWORD);
+        p.items.put((int) other.guid, other);
+        p.questLogId[0] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
+        p.questLogItemCount[0][0] = 5;
+        p.questLogId[1] = 40404;
+        mgr.quests.put(9, new QuestTemplate(9, "NoCount", 1, 0, 0, "", "", 0, 0,
+                Content.ITEM_RED_BURLAP_BANDANA, 0));
+        p.questLogId[3] = 9;
+        p.questLogId[2] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
+        p.questLogState[2] = Content.QUEST_STATE_FAIL;
+        p.questLogItemCount[2][0] = 0;
+        Content.adjustQuestReqItemCounts(p, mgr);
+        assertEquals(5, p.questLogItemCount[0][0], "a higher saved counter is not lowered");
+        assertEquals(0, p.questLogState[0]);
+        assertEquals(0, p.questLogId[1] == 40404 ? p.questLogState[1] : -1);
+        assertEquals(Content.QUEST_STATE_FAIL, p.questLogState[2]);
+        assertEquals(3, p.questLogItemCount[2][0]);
+    }
+
+    @Test
     void itemAddedQuestCheckWhenCollectQuestShouldCountAndComplete() {
         content.itemAddedQuestCheck(p, map, 0, 1, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM));

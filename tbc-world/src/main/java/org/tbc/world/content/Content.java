@@ -448,6 +448,11 @@ public final class Content {
         QuestGiver.syncQuestLogFields(p);
     }
 
+    /** Player::AdjustQuestReqItemCount after inventory is loaded, or on accept. */
+    public static void adjustQuestReqItemCounts(Player p, ObjectMgr mgr) {
+        new QuestGiver(mgr).adjustQuestReqItemCounts(p);
+    }
+
     static void writeLogField(Player p, int slot) {
         QuestGiver.writeLogField(p, slot);
     }

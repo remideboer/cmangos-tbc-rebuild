@@ -2,6 +2,7 @@ package org.tbc.world.persist;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 
@@ -79,6 +80,10 @@ final class CharacterLoadSession {
         }
         try {
             QuestStatusPersist.load(c, p);
+            if (mgr != null) {
+                Content.adjustQuestReqItemCounts(p, mgr);
+                Content.syncQuestLogFields(p);
+            }
         } catch (Exception e) {
             log.warn("load quest status {}", e.getMessage());
         }
