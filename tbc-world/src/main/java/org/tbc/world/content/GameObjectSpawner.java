@@ -14,22 +14,27 @@ final class GameObjectSpawner {
         this.templates = templates;
     }
 
-GameObject spawn(Spawn s) {
-    GameObject go = new GameObject();
-    go.guid = Guid.HIGH_GAMEOBJECT | (s.guid() & 0xFFFFFFFFL);
-    go.entry = s.entry();
-    go.mapId = s.map();
-    go.relocate(s.x(), s.y(), s.z(), s.o());
-    go.setGuid(org.tbc.world.net.wow8606.UpdateFields.OBJECT_FIELD_GUID, go.guid);
-    GameObjectTemplate t = templates.get(s.entry());
-    if (t != null) {
-        go.type = t.type;
-        go.displayId = t.displayId;
-        go.name = t.name;
-        go.spellFocusId = t.data[0];
-        go.spellFocusDist = t.data[1];
+    GameObject spawn(Spawn s) {
+        GameObject go = new GameObject();
+        go.guid = Guid.HIGH_GAMEOBJECT | (s.guid() & 0xFFFFFFFFL);
+        go.entry = s.entry();
+        go.mapId = s.map();
+        go.relocate(s.x(), s.y(), s.z(), s.o());
+        go.setGuid(UpdateFields.OBJECT_FIELD_GUID, go.guid);
+        go.rot0 = s.rot0();
+        go.rot1 = s.rot1();
+        go.rot2 = s.rot2();
+        go.rot3 = s.rot3();
+        GameObjectTemplate t = templates.get(s.entry());
+        if (t != null) {
+            go.type = t.type;
+            go.displayId = t.displayId;
+            go.name = t.name;
+            go.size = t.size > 0f ? t.size : 1f;
+            go.spellFocusId = t.data[0];
+            go.spellFocusDist = t.data[1];
+        }
+        return go;
     }
-    return go;
-}
 
 }

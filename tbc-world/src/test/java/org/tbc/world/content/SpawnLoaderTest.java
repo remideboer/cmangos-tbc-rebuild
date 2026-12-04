@@ -57,6 +57,27 @@ class SpawnLoaderTest {
     }
 
     @Test
+    void loadWhenRotationColumnsExistShouldKeepTheQuaternion() throws Exception {
+        String url = "jdbc:h2:mem:spawn_loader_rot_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spawn-loader-rot-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE gameobject (guid INT, id INT, map INT, position_x FLOAT, position_y FLOAT, "
+                        + "position_z FLOAT, orientation FLOAT, rotation0 FLOAT, rotation1 FLOAT, rotation2 FLOAT, "
+                        + "rotation3 FLOAT)");
+                st.execute("INSERT INTO gameobject VALUES (21, 1618, 0, 1, 2, 3, 0, 0, 0, 0.5, 0.866)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                SpawnLoader.load(m, c);
+            }
+            Spawn row = m.goSpawns.get(0);
+            assertEquals(0.5f, row.rot2(), 0.001f);
+            assertEquals(0.866f, row.rot3(), 0.001f);
+        }
+    }
+
+    @Test
     void loadWhenNoSpawnTablesShouldLeaveListsEmpty() throws Exception {
         String url = "jdbc:h2:mem:spawn_loader_empty_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";

@@ -1,10 +1,12 @@
 package org.tbc.world.net.wow8606;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.GameObjectUse;
 
 import java.util.function.IntUnaryOperator;
 import java.util.zip.Deflater;
@@ -23,6 +25,14 @@ public final class UpdateBuilder {
     public static final int TYPEMASK_CONTAINER = 0x0007;
     public static final int ITEM_HIGHGUID = 0x4000;
     public static final int ITEM_CREATE_FLAGS = Unit.UPDATEFLAG_LOWGUID | Unit.UPDATEFLAG_HIGHGUID;
+    /** GameObject::m_updateFlag on 2.4.3 — LOWGUID | HIGHGUID | HAS_POSITION. */
+    public static final int GO_CREATE_FLAGS =
+            Unit.UPDATEFLAG_LOWGUID | Unit.UPDATEFLAG_HIGHGUID | Unit.UPDATEFLAG_HAS_POSITION;
+    /** ObjectGuid::GetHigh() for HIGHGUID_GAMEOBJECT. */
+    public static final int GO_HIGHGUID = 0xF110;
+    /** SharedDefines GO_DYNFLAG_LO_ACTIVATE | GO_DYNFLAG_LO_SPARKLE. */
+    public static final int GO_DYNFLAG_SPARKLE = 0x09;
+    public static final int GO_DYNFLAG_ACTIVATE = 0x01;
     public static final float WALK = 2.5f;
     public static final float RUN = 7f;
     public static final float RUN_BACK = 4.5f;
@@ -120,6 +130,55 @@ public final class UpdateBuilder {
         block.putU32(Guid.low(guid));
         block.putU32(ITEM_HIGHGUID);
         writeValues(block, v);
+        return wrap(block);
+    }
+
+    /**
+     * First create of a game object. update-object.md typeId 5, flags 0x58, position then low/high guid.
+     * Chests, generics, spell foci and goobers sparkle; quest givers are only activatable.
+     */
+    public static byte[] createGameObject(GameObject go) {
+        go.setGuid(UpdateFields.OBJECT_FIELD_GUID, go.guid);
+        go.setInt(UpdateFields.OBJECT_FIELD_TYPE, 0x21);
+        go.setInt(UpdateFields.OBJECT_FIELD_ENTRY, go.entry);
+        go.setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, go.size > 0f ? go.size : 1f);
+        go.setInt(UpdateFields.GAMEOBJECT_DISPLAYID, go.displayId);
+        go.setInt(UpdateFields.GAMEOBJECT_FLAGS, go.flags);
+        go.setFloat(UpdateFields.GAMEOBJECT_ROTATION, go.rot0);
+        go.setFloat(UpdateFields.GAMEOBJECT_ROTATION + 1, go.rot1);
+        float rot2 = go.rot2;
+        float rot3 = go.rot3;
+        if (rot2 == 0f && rot3 == 0f) {
+            rot2 = (float) Math.sin(go.o / 2.0);
+            rot3 = (float) Math.cos(go.o / 2.0);
+        }
+        go.setFloat(UpdateFields.GAMEOBJECT_ROTATION + 2, rot2);
+        go.setFloat(UpdateFields.GAMEOBJECT_ROTATION + 3, rot3);
+        go.setFloat(UpdateFields.GAMEOBJECT_FACING, go.o);
+        go.setInt(UpdateFields.GAMEOBJECT_STATE, go.state);
+        go.setFloat(UpdateFields.GAMEOBJECT_POS_X, go.x);
+        go.setFloat(UpdateFields.GAMEOBJECT_POS_Y, go.y);
+        go.setFloat(UpdateFields.GAMEOBJECT_POS_Z, go.z);
+        if (go.type == GameObjectUse.TYPE_CHEST || go.type == GameObjectUse.TYPE_GENERIC
+                || go.type == GameObjectUse.TYPE_SPELL_FOCUS || go.type == GameObjectUse.TYPE_GOOBER) {
+            go.setInt(UpdateFields.GAMEOBJECT_DYN_FLAGS, GO_DYNFLAG_SPARKLE);
+        } else if (go.type == GameObject.TYPE_QUESTGIVER) {
+            go.setInt(UpdateFields.GAMEOBJECT_DYN_FLAGS, GO_DYNFLAG_ACTIVATE);
+        }
+        go.setInt(UpdateFields.GAMEOBJECT_FACTION, go.faction);
+        go.setInt(UpdateFields.GAMEOBJECT_TYPE_ID, go.type);
+        WowBuffer block = new WowBuffer(256);
+        block.putU8(UPDATETYPE_CREATE_OBJECT2);
+        block.putPackedGuid(go.guid);
+        block.putU8(GameObject.TYPEID_GAMEOBJECT);
+        block.putU8(GO_CREATE_FLAGS);
+        block.putFloat(go.x);
+        block.putFloat(go.y);
+        block.putFloat(go.z);
+        block.putFloat(go.o);
+        block.putU32(Guid.low(go.guid));
+        block.putU32((int) ((go.guid >>> 48) & 0xFFFFL));
+        writeValues(block, go.values);
         return wrap(block);
     }
 

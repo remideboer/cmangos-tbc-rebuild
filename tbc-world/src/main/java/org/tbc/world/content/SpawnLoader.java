@@ -61,9 +61,13 @@ final class SpawnLoader {
     /** Gameobject spawn SELECTs, first match wins. Event rows stay out via the join. */
     static java.util.List<String> gameObjectSpawnQueries() {
         String cols = "g.guid, g.id, g.map, g.position_x, g.position_y, g.position_z, g.orientation";
+        String rot = cols + ", g.rotation0, g.rotation1, g.rotation2, g.rotation3";
         String join = " FROM gameobject g LEFT OUTER JOIN game_event_gameobject geg ON g.guid = geg.guid AND geg.`event` > 0";
         return java.util.List.of(
+                "SELECT " + rot + join + " WHERE geg.guid IS NULL",
                 "SELECT " + cols + join + " WHERE geg.guid IS NULL",
+                "SELECT guid, id, map, position_x, position_y, position_z, orientation, "
+                        + "rotation0, rotation1, rotation2, rotation3 FROM gameobject",
                 "SELECT guid, id, map, position_x, position_y, position_z, orientation FROM gameobject");
     }
 
@@ -101,9 +105,21 @@ final class SpawnLoader {
         Exception last = null;
         for (String sql : sqls) {
             try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+                boolean rotation = sql.contains("rotation0");
                 while (rs.next()) {
+                    float rot0 = 0f;
+                    float rot1 = 0f;
+                    float rot2 = 0f;
+                    float rot3 = 1f;
+                    if (rotation) {
+                        rot0 = rs.getFloat(8);
+                        rot1 = rs.getFloat(9);
+                        rot2 = rs.getFloat(10);
+                        rot3 = rs.getFloat(11);
+                    }
                     m.goSpawns.add(new Spawn(rs.getInt(1), rs.getInt(2), rs.getInt(3),
-                            rs.getFloat(4), rs.getFloat(5), rs.getFloat(6), rs.getFloat(7)));
+                            rs.getFloat(4), rs.getFloat(5), rs.getFloat(6), rs.getFloat(7),
+                            rot0, rot1, rot2, rot3));
                 }
                 log.info("loaded {} gameobject spawns", m.goSpawns.size());
                 return;

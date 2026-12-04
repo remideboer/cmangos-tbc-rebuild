@@ -26,6 +26,7 @@ public final class GameMap {
     private static final float CELL = 100f;
     private final Map<Long, Map<Long, Creature>> cells = new ConcurrentHashMap<>();
     private final Map<Long, Map<Long, Player>> playerCells = new ConcurrentHashMap<>();
+    private final Map<Long, Map<Long, GameObject>> goCells = new ConcurrentHashMap<>();
     private long nearSnapshotAt = Long.MIN_VALUE;
     private double nearSnapshotRange = Double.NaN;
     private List<Creature> nearSnapshot;
@@ -63,10 +64,36 @@ public final class GameMap {
 
     public void add(GameObject go) {
         gameObjects.put(go.guid, go);
+        goCells.computeIfAbsent(cellKey(go.x, go.y), k -> new ConcurrentHashMap<>()).put(go.guid, go);
     }
 
     public void remove(GameObject go) {
         gameObjects.remove(go.guid);
+        Map<Long, GameObject> cell = goCells.get(cellKey(go.x, go.y));
+        if (cell != null) {
+            cell.remove(go.guid);
+        }
+    }
+
+    public List<GameObject> nearbyGameObjects(Unit u, double range) {
+        List<GameObject> out = new ArrayList<>();
+        int span = cellSpan(range);
+        int cx = (int) Math.floor(u.x / CELL);
+        int cy = (int) Math.floor(u.y / CELL);
+        for (int dx = -span; dx <= span; dx++) {
+            for (int dy = -span; dy <= span; dy++) {
+                Map<Long, GameObject> cell = goCells.get(cellKeyIndex(cx + dx, cy + dy));
+                if (cell == null) {
+                    continue;
+                }
+                for (GameObject go : cell.values()) {
+                    if (u.distance2d(go) <= range) {
+                        out.add(go);
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     public void reindex(Creature c, float oldX, float oldY) {

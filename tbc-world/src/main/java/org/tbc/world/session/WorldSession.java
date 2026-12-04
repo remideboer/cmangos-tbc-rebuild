@@ -522,8 +522,8 @@ public final class WorldSession {
         return Set.copyOf(seen);
     }
 
-    public void markSeen(long guid) {
-        seen.add(guid);
+    public boolean markSeen(long guid) {
+        return seen.add(guid);
     }
 
     /** Creature::RemoveCorpse — out of client view until respawn CREATE. */
@@ -573,37 +573,7 @@ public final class WorldSession {
     }
 
     public void revealNearby(World world) {
-        if (player == null) {
-            return;
-        }
-        GameMap map = world.map(player.mapId, player.instanceId);
-        int t = (int) world.nowMs();
-        for (Creature c : map.nearbyCreatures(player, GameMap.VISIBILITY)) {
-            if (c.corpseRemoved) {
-                continue;
-            }
-            if (isSpiritService(c) && player.alive() && !player.ghost) {
-                continue;
-            }
-            if (!seen.add(c.guid)) {
-                continue;
-            }
-            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(c, false, t));
-            send(pkt.opcode(), pkt.payload());
-            if ((c.npcFlags & Content.UNIT_NPC_FLAG_QUESTGIVER) != 0) {
-                world.content.sendQuestGiverStatus(player, c, this::send);
-            }
-        }
-        for (Player o : map.nearbyPlayers(player, GameMap.VISIBILITY)) {
-            if (!org.tbc.world.classless.CasterArmorPolicy.visibleTo(o, player, world.objectMgr)) {
-                continue;
-            }
-            if (!seen.add(o.guid)) {
-                continue;
-            }
-            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(o, false, t));
-            send(pkt.opcode(), pkt.payload());
-        }
+        NearbyReveal.send(this, world);
     }
 
     void clearLogoutAt() {

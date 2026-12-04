@@ -12,6 +12,14 @@ public final class GameObject extends Entity {
     public String name = "";
     public String scriptName = "";
     public int state = 1;
+    public float size = 1f;
+    public int flags;
+    public int faction;
+    /** gameobject.rotation0–3. Both of the last pair at 0 means “derive from facing”. */
+    public float rot0;
+    public float rot1;
+    public float rot2;
+    public float rot3 = 1f;
     /** MO transport path progress ms (movement.md); period from DB when loaded. */
     public int pathProgress;
     public int periodMs;
