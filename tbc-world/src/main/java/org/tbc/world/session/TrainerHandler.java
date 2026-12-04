@@ -156,8 +156,10 @@ public final class TrainerHandler {
         }
         java.util.ArrayList<TrainerSpell> out = new java.util.ArrayList<>();
         for (TrainerSpell row : fromTemplate) {
-            if (!heroIds.contains(row.spell())) {
-                out.add(row);
+            TrainerSpell offered = row.spell() == org.tbc.world.spell.Judgement.TRAINER_SPELL
+                    ? row.withSpell(org.tbc.world.spell.Judgement.SPELL) : row;
+            if (!heroIds.contains(offered.spell())) {
+                out.add(offered);
             }
         }
         out.addAll(direct);

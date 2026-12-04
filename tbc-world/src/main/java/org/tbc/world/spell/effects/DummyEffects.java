@@ -5,6 +5,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SCRIPT;
 
 import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ClassScripts;
+import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
 
 /** Effects 3 and 77 — dummy and script. Execute is the one scripted dummy. */
@@ -20,6 +21,9 @@ final class DummyEffects {
 
     private static int apply(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
         engine.catalogDummy(sp.effect());
+        if (Judgement.isJudgement(sp.id())) {
+            return Judgement.apply(engine, caster, target);
+        }
         if (sp.id() == ClassScripts.SPELL_EXECUTE) {
             ClassScripts.warriorExecute(100);
         }

@@ -1,0 +1,9 @@
+# Spell 10321 is what paladin trainers teach instead of Judgement 20271.
+# Stock Spell.dbc leaves its description empty, so the button has no tip.
+# Text is Spell.dbc 20271 SpellDescription0, copied, not rewritten.
+# After edit: compile + install MPQ — see content/README.md.
+kind: spell
+id: 10321
+client:
+  Spell:
+    Description_lang_enUS: "Unleashes the energy of a Seal spell upon an enemy.  Refer to individual Seals for Judgement effect."

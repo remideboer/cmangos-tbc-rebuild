@@ -10,8 +10,10 @@ client:
   Spell:
     AuraDescription_lang_enUS: >-
       Melee attacks cause additional Holy damage based on your weapon (see combat log).
-    Description_lang_enUS: >-
+    Description_lang_enUS: |
       Fills the Paladin with holy spirit for $d, granting each melee attack additional Holy damage based on your weapon (see combat log).  Only one Seal can be active on the Paladin at any one time.
+
+      Unleashing this Seal's energy will cause $20187s1 Holy damage to an enemy.
 ---
 kind: spell
 id: 21084

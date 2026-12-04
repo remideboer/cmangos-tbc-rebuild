@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,6 +37,25 @@ class SorYamlExampleTest {
             assertFalse(tip.contains("$MW"), "no live weapon formula in tip for " + d.id());
             assertTrue(tip.contains("see combat log"), "overlay marker missing for " + d.id());
             assertTrue(desc.contains("see combat log"), "overlay marker missing in desc for " + d.id());
+            if (d.id() == 20154) {
+                assertTrue(desc.contains("Unleashing this Seal's energy will cause $20187s1 Holy damage"),
+                        "hero seal must name the judgement hit");
+            }
         }
+    }
+
+    @Test
+    void judgementTrainerSpellWhenLoadedShouldUseTheStockJudgementDescription() throws Exception {
+        Path yaml = Path.of(System.getProperty("user.dir"))
+                .resolve("../content/spells/judgement.yaml")
+                .normalize();
+        if (!Files.isRegularFile(yaml)) {
+            yaml = Path.of("d:/projecten/wow/tbc-server/content/spells/judgement.yaml");
+        }
+        List<ContentDelta> deltas = YamlDeltaLoader.loadFile(yaml);
+        assertEquals(1, deltas.size());
+        String desc = String.valueOf(deltas.get(0).client().get("Spell").get("Description_lang_enUS"));
+        assertEquals("Unleashes the energy of a Seal spell upon an enemy.  Refer to individual Seals for Judgement effect.",
+                desc);
     }
 }

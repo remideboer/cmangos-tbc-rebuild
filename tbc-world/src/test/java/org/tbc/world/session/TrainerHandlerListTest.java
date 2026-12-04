@@ -190,6 +190,22 @@ class TrainerHandlerListTest {
                 listedRows(TrainerHandler.encodeList(hero, paladinTrainer(), mgr)));
     }
 
+    /** Template 20 teaches 10321. A hero is offered Judgement 20271, which has the client tip. */
+    @Test
+    void encodeListWhenClasslessShouldOfferJudgementInsteadOfTheLearnSpell() {
+        ObjectMgr mgr = paladinTrainerWithHeroSeed();
+        mgr.trainerTemplateSpells.get(20).add(new TrainerSpell(10321, 100, 4));
+        Player hero = new Player();
+        hero.clazz = ClasslessConfig.CLASS_CLASSLESS;
+        hero.level = 4;
+        hero.race = 10;
+        hero.rewardedQuests.add(HeroClassUnlock.QUEST_A_VOW_TESTED);
+
+        List<String> rows = listedRows(TrainerHandler.encodeList(hero, paladinTrainer(), mgr));
+        assertTrue(rows.contains("20271:100:4"));
+        assertTrue(rows.stream().noneMatch(row -> row.startsWith("10321:")));
+    }
+
     private static ObjectMgr paladinTrainerWithHeroSeed() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.trainerTypeByEntry.put(15280, TrainerHandler.TRAINER_TYPE_CLASS);

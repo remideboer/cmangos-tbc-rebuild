@@ -142,14 +142,16 @@ final class SpellMeleeProcs {
         }
     }
 
-    /** One seal at a time: drop the previous Seal of Righteousness icon and holder. */
+    /** One seal at a time: drop every Seal of Righteousness rank icon and holder. */
     static void dropSeal(Unit target) {
-        int slot = AuraSlots.slotOf(target, SpellEngine.SEAL_OF_RIGHTEOUSNESS);
-        if (slot >= 0) {
-            AuraSlots.clearVisible(target, slot);
+        for (int id : SEAL_OF_RIGHTEOUSNESS_TRIGGERS.keySet()) {
+            int slot = AuraSlots.slotOf(target, id);
+            if (slot >= 0) {
+                AuraSlots.clearVisible(target, slot);
+            }
         }
         for (int i = target.auras.size() - 1; i >= 0; i--) {
-            if (target.auras.get(i).spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS) {
+            if (isSealOfRighteousness(target.auras.get(i).spellId())) {
                 target.auras.remove(i);
             }
         }

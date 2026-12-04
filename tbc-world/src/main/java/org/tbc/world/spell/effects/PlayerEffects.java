@@ -19,6 +19,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SKILL_STEP;
 import static org.tbc.world.spell.SpellEngine.EFFECT_UNLEARN_SPECIALIZATION;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.Judgement;
 
 /** Effects on a player's progression and social state (quests, skills, honor, reputation, duel, sounds). */
 final class PlayerEffects {
@@ -88,6 +89,9 @@ final class PlayerEffects {
             return 0;
         });
         t.register(EFFECT_LEARN_SPELL, (e, caster, target, sp, now) -> {
+            if (Judgement.isJudgement(sp.id())) {
+                return Judgement.apply(e, caster, target);
+            }
             e.learnSpell(target, sp.misc());
             return 0;
         });
