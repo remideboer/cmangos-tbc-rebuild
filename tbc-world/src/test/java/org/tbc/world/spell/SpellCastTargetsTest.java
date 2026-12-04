@@ -50,4 +50,36 @@ class SpellCastTargetsTest {
         none.write(z);
         assertEquals(4, z.size());
     }
+
+    @Test
+    void readWhenGameObjectOrLockedShouldKeepThePackedGuid() {
+        WowBuffer go = new WowBuffer(16);
+        go.putU32(SpellCastTargets.GAMEOBJECT);
+        go.putPackedGuid(0xF11000000000004DL);
+        SpellCastTargets read = SpellCastTargets.read(go);
+        assertEquals(0xF11000000000004DL, read.gameObjectGuid);
+        WowBuffer locked = new WowBuffer(16);
+        locked.putU32(SpellCastTargets.LOCKED);
+        locked.putPackedGuid(9);
+        assertEquals(9L, SpellCastTargets.read(locked).gameObjectGuid);
+        WowBuffer both = new WowBuffer(24);
+        both.putU32(SpellCastTargets.UNIT | SpellCastTargets.GAMEOBJECT);
+        both.putPackedGuid(3);
+        both.putPackedGuid(4);
+        SpellCastTargets pair = SpellCastTargets.read(both);
+        assertEquals(3L, pair.unitGuid);
+        assertEquals(4L, pair.gameObjectGuid);
+        WowBuffer truncated = new WowBuffer(4);
+        truncated.putU32(SpellCastTargets.GAMEOBJECT);
+        assertEquals(0L, SpellCastTargets.read(truncated).gameObjectGuid);
+        WowBuffer lockedShort = new WowBuffer(4);
+        lockedShort.putU32(SpellCastTargets.LOCKED);
+        assertEquals(0L, SpellCastTargets.read(lockedShort).gameObjectGuid);
+        SpellCastTargets out = new SpellCastTargets();
+        out.mask = SpellCastTargets.GAMEOBJECT;
+        out.gameObjectGuid = 0xF11000000000004DL;
+        WowBuffer written = new WowBuffer(16);
+        out.write(written);
+        assertEquals(0xF11000000000004DL, SpellCastTargets.read(new WowBuffer(written.array())).gameObjectGuid);
+    }
 }

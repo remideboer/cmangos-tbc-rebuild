@@ -113,5 +113,6 @@ public final class CreatureTickService {
 
     public static void processMapScripts(World world, GameMap m, int diff) {
         m.dbScripts.process(diff, (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+        org.tbc.world.spell.Gathering.tickRespawn(world, m);
     }
 }

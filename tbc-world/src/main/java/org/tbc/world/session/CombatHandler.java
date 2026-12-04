@@ -10,6 +10,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Gathering;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
@@ -201,6 +202,9 @@ public final class CombatHandler {
         GameMap map = world.map(player.mapId, player.instanceId);
         byte[] rest = in.remainingBytes();
         SpellCastTargets targets = SpellCastTargets.read(new WowBuffer(rest));
+        if (Gathering.cast(world, player, map, spellId, castCount, targets, s::send)) {
+            return;
+        }
         Unit unit = SpellEngine.resolve(player, map, targets.unitGuid);
         int hpBefore = unit == null ? 0 : unit.health();
         boolean wasAlive = unit != null && unit.alive();

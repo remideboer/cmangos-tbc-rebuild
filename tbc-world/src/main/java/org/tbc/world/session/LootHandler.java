@@ -6,8 +6,10 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.StoredItemAnnounce;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.Gathering;
 import org.tbc.world.loot.GroupLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -112,8 +114,10 @@ public final class LootHandler {
         int slot = in.getU8();
         Player p = s.player();
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(p.lootGuid);
-        List<StoredItem> stored =
-                world.combat.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr);
+        List<StoredItem> stored = c != null
+                ? world.combat.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr)
+                : Gathering.take(world, p,
+                        world.map(p.mapId, p.instanceId).gameObjects.get(p.lootGuid), slot);
         if (stored.isEmpty()) {
             return;
         }
@@ -184,6 +188,11 @@ public final class LootHandler {
         s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(guid));
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(guid);
         if (c == null) {
+            GameObject go = world.map(p.mapId, p.instanceId).gameObjects.get(guid);
+            byte[] destroy = Gathering.release(world, go);
+            if (destroy != null) {
+                s.destroyObject(go.guid, destroy);
+            }
             return;
         }
         if (c.lootItems.isEmpty() && c.lootGold > 0 && world.combat.takeMoney(p, c)) {

@@ -26,6 +26,14 @@ public final class GameObject extends Entity {
     /** Chest / interactable loot (FillLoot for gameobject_loot_template). */
     public int lootGold;
     public boolean lootable;
+    /** False after a gather until {@link #respawnAtMs}. */
+    public boolean spawned = true;
+    /** gameobject_template data1 for a chest. */
+    public int lootId;
+    public int respawnDelayMs = 300_000;
+    public long respawnAtMs;
+    /** Players who already received one gather skill-up from this spawn. */
+    public final java.util.Set<Long> gatherSkilled = new java.util.HashSet<>();
     /** gameobject_template data0 when type is SPELL_FOCUS (SpellFocusObject.dbc). */
     public int spellFocusId;
     /** gameobject_template data1 focus radius; 0 → interact range. */

@@ -47,7 +47,7 @@ final class NearbyReveal {
             s.send(pkt.opcode(), pkt.payload());
         }
         for (GameObject go : map.nearbyGameObjects(player, GameMap.VISIBILITY)) {
-            if (!s.markSeen(go.guid)) {
+            if (!go.spawned || !s.markSeen(go.guid)) {
                 continue;
             }
             var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createGameObject(go));
