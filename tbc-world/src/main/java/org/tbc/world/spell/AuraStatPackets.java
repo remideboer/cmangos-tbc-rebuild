@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -60,7 +61,20 @@ final class AuraStatPackets {
         }
         if (aura == AuraEngine.SPELL_AURA_MOD_STAT) {
             sendModStat(target, sp, send);
+            return;
         }
+        if (aura == AuraEngine.SPELL_AURA_TRACK_RESOURCES && target instanceof Player) {
+            sendOne(target, UpdateFields.PLAYER_TRACK_RESOURCES, send);
+            return;
+        }
+        if (aura == AuraEngine.SPELL_AURA_TRACK_CREATURES && target instanceof Player) {
+            sendOne(target, UpdateFields.PLAYER_TRACK_CREATURES, send);
+        }
+    }
+
+    private static void sendOne(Unit target, int field, BiConsumer<Integer, byte[]> send) {
+        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, field));
+        send.accept(upd.opcode(), upd.payload());
     }
 
     /** MOD_STAT — STAT/POSSTAT sheet + max health/mana when stamina/intellect change. */
