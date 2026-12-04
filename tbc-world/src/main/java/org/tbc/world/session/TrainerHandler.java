@@ -2,6 +2,8 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.ProfessionSpells;
+import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
@@ -224,6 +226,9 @@ public final class TrainerHandler {
         WowBuffer learned = new WowBuffer(4);
         learned.putU32(spell);
         s.send(Opcodes.SMSG_LEARNED_SPELL, learned.array());
+        if (world != null) {
+            ProfessionSpells.grantKnown(p, world.objectMgr.skillLineAbilities, s::send);
+        }
     }
 
     /** learnSpell + profession skill step when the trainer row is a primary first-rank. */
@@ -243,6 +248,26 @@ public final class TrainerHandler {
         if (spell == SPELL_APPRENTICE_BLACKSMITH && !p.hasSkill(SKILL_BLACKSMITHING)) {
             p.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
         }
+        int gather = gatherSkill(world, spell);
+        if (gather != 0 && p.skillValue(gather) < 1) {
+            p.learnSkill(gather, 1, 75, 1);
+        }
+    }
+
+    /** Skill line of a gather profession spell. Other professions stay on their own trainer path. */
+    static int gatherSkill(World world, int spell) {
+        if (world == null) {
+            return 0;
+        }
+        SkillLineAbility.Entry e = world.objectMgr.skillLineAbilities.bySpell(spell);
+        if (e == null) {
+            return 0;
+        }
+        int skill = e.skillId();
+        if (skill == Content.SKILL_HERBALISM || skill == Content.SKILL_MINING || skill == Content.SKILL_SKINNING) {
+            return skill;
+        }
+        return 0;
     }
 
     static int skillForProfessionSpell(int spell) {

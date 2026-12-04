@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.entity.Player;
 
 import java.sql.Connection;
@@ -77,6 +78,9 @@ final class CharacterLoadSession {
                 mgr.applyCreateSkills(p);
             }
             log.warn("load skills {}", e.getMessage());
+        }
+        if (mgr != null) {
+            ProfessionSpells.grantKnown(p, mgr.skillLineAbilities, null);
         }
         try {
             QuestStatusPersist.load(c, p);

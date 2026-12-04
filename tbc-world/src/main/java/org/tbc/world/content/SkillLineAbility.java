@@ -16,7 +16,8 @@ import java.util.Map;
 /**
  * SkillLineAbility.dbc — spell → profession skill + orange/grey band (min_value / max_value),
  * plus race/class masks for {@code Player::IsSpellFitByClassAndRace}.
- * fmt {@code niiiixxiiiiixxi}: skillId[1], spellId[2], racemask[3], classmask[4], max_value[10], min_value[11].
+ * fmt {@code niiiixxiiiiixxi}: skillId[1], spellId[2], racemask[3], classmask[4],
+ * learnOnGet[9], max_value[10], min_value[11].
  */
 public final class SkillLineAbility {
     private static final Logger log = LoggerFactory.getLogger(SkillLineAbility.class);
@@ -25,13 +26,22 @@ public final class SkillLineAbility {
     public static final int SPELL_ROUGH_SHARPENING_STONE = 2660;
     public static final int SKILL_BLACKSMITHING = 164;
 
-    public record Entry(int skillId, int spellId, int minValue, int maxValue, int classMask, int raceMask) {
+    public record Entry(int skillId, int spellId, int minValue, int maxValue, int classMask, int raceMask,
+                        int learnOnGet) {
+        public Entry(int skillId, int spellId, int minValue, int maxValue, int classMask, int raceMask) {
+            this(skillId, spellId, minValue, maxValue, classMask, raceMask, 0);
+        }
+
         public Entry(int skillId, int spellId, int minValue, int maxValue) {
-            this(skillId, spellId, minValue, maxValue, 0, 0);
+            this(skillId, spellId, minValue, maxValue, 0, 0, 0);
         }
     }
 
+    /** CMaNGOS ABILITY_LEARNED_ON_GET_PROFESSION_SKILL. */
+    public static final int LEARN_ON_GET_PROFESSION = 1;
+
     private final Map<Integer, List<Entry>> bySpellId = new HashMap<>();
+    private final Map<Integer, List<Entry>> bySkillId = new HashMap<>();
 
     public static SkillLineAbility seeded() {
         SkillLineAbility c = new SkillLineAbility();
@@ -45,11 +55,32 @@ public final class SkillLineAbility {
     }
 
     public void put(int spellId, int skillId, int minValue, int maxValue, int classMask, int raceMask) {
+        put(spellId, skillId, minValue, maxValue, classMask, raceMask, 0);
+    }
+
+    public void put(int spellId, int skillId, int minValue, int maxValue, int classMask, int raceMask,
+                    int learnOnGet) {
         if (spellId == 0 || skillId == 0) {
             return;
         }
-        bySpellId.computeIfAbsent(spellId, k -> new ArrayList<>())
-                .add(new Entry(skillId, spellId, minValue, maxValue, classMask, raceMask));
+        Entry entry = new Entry(skillId, spellId, minValue, maxValue, classMask, raceMask, learnOnGet);
+        bySpellId.computeIfAbsent(spellId, k -> new ArrayList<>()).add(entry);
+        bySkillId.computeIfAbsent(skillId, k -> new ArrayList<>()).add(entry);
+    }
+
+    /** Spells CMaNGOS teaches when the profession skill is first gained. */
+    public List<Integer> learnedOnProfessionGet(int skillId) {
+        List<Entry> list = bySkillId.get(skillId);
+        if (list == null || list.isEmpty()) {
+            return List.of();
+        }
+        List<Integer> spells = new ArrayList<>();
+        for (Entry e : list) {
+            if (e.learnOnGet() == LEARN_ON_GET_PROFESSION) {
+                spells.add(e.spellId());
+            }
+        }
+        return spells;
     }
 
     public Entry bySpell(int spellId) {
@@ -103,6 +134,7 @@ public final class SkillLineAbility {
         try {
             DbcFile dbc = DbcFile.load(file);
             bySpellId.clear();
+            bySkillId.clear();
             for (int[] row : dbc.records) {
                 if (row.length < 12) {
                     continue;
@@ -111,9 +143,10 @@ public final class SkillLineAbility {
                 int spellId = row[2];
                 int raceMask = row[3];
                 int classMask = row[4];
+                int learnOnGet = row[9];
                 int maxValue = row[10];
                 int minValue = row[11];
-                put(spellId, skillId, minValue, maxValue, classMask, raceMask);
+                put(spellId, skillId, minValue, maxValue, classMask, raceMask, learnOnGet);
             }
             log.info("loaded {} SkillLineAbility rows", size());
         } catch (Exception e) {

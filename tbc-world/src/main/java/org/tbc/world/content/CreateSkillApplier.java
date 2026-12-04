@@ -8,7 +8,7 @@ import java.util.List;
 final class CreateSkillApplier {
     private CreateSkillApplier() {}
 
-    static void apply(Player p, List<CreateSkill> createSkills) {
+    static void apply(Player p, List<CreateSkill> createSkills, SkillLineAbility catalog) {
         if (p == null) {
             return;
         }
@@ -35,5 +35,6 @@ final class CreateSkillApplier {
         if (p.clazz == 3 && p.skillValue(Content.SKILL_SKINNING) < 1) {
             p.learnSkill(Content.SKILL_SKINNING, 1, Math.max(1, p.level * 5), 0);
         }
+        ProfessionSpells.grantKnown(p, catalog, null);
     }
 }

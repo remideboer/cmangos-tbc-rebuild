@@ -368,7 +368,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
 
     /** CMaNGOS LearnDefaultSkills from playercreateinfo_skills. Languages are 300/300. */
     public void applyCreateSkills(Player p) {
-        CreateSkillApplier.apply(p, createSkills);
+        CreateSkillApplier.apply(p, createSkills, skillLineAbilities);
     }
 
     /** Cooking / First Aid / Fishing / Riding skills + apprentice spells (every class / Hero). */
