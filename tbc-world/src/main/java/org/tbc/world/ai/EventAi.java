@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
 /** EventAI interpreter. spec/05-domain/eventai-catalog.md + scripting-plugin-contract.md */
@@ -210,6 +211,8 @@ public final class EventAi {
     private boolean hasOocLos;
     /** Caster→target sight for ACTION_T_CAST (Spell::CheckCast LINE_OF_SIGHT). Null = no vmaps. */
     private BiPredicate<Creature, Unit> castLos;
+    /** ACTION_DIE: world sets the decay timer and broadcasts MonsterMoveStop. */
+    private Consumer<Creature> killed;
 
     public EventAi() {
         this(() -> ThreadLocalRandom.current().nextInt());
@@ -222,6 +225,16 @@ public final class EventAi {
     /** Bind the map's vmap sight so non-triggered casts stop at walls. */
     public void lineOfSight(BiPredicate<Creature, Unit> los) {
         this.castLos = los;
+    }
+
+    /** World binds this so ACTION_DIE uses the same death path as a killing blow. */
+    public void whenKilled(Consumer<Creature> hook) {
+        this.killed = hook;
+    }
+
+    /** One script action, the same path {@link #update} uses. */
+    public boolean apply(Action a, Creature c) {
+        return processAction(a, c, null, null, NOOP, () -> {});
     }
 
     public void load(List<Script> scripts) {
@@ -606,6 +619,9 @@ public final class EventAi {
                 return false;
             }
             c.setHealth(0);
+            if (killed != null) {
+                killed.accept(c);
+            }
             return true;
         }
         if (a.type() == ACTION_COMBAT_MOVEMENT) {

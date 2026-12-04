@@ -473,11 +473,11 @@ public final class Combat {
     }
 
     /** Unit::Kill for a creature victim (any damage type): combat stop, lootable, respawn timer, EventAI death. */
-    public void creatureDied(Creature c, Player killer, long nowMs, EventAi.SpellCast deathCast) {
-        creatureDied(c, (Unit) killer, nowMs, deathCast);
+    public byte[] creatureDied(Creature c, Player killer, long nowMs, EventAi.SpellCast deathCast) {
+        return creatureDied(c, (Unit) killer, nowMs, deathCast);
     }
 
-    public void creatureDied(Creature c, Unit killer, long nowMs, EventAi.SpellCast deathCast) {
+    public byte[] creatureDied(Creature c, Unit killer, long nowMs, EventAi.SpellCast deathCast) {
         if (killer instanceof Player p && c.taggedBy == 0) {
             c.taggedBy = p.guid;
         }
@@ -496,9 +496,8 @@ public final class Combat {
             c.corpseExpireAtMs = nowMs + corpseMs;
             c.respawnAtMs = nowMs + Math.max(1, c.respawnDelayMs);
         }
-        // SetDeathState JUST_DIED → StopMoving (sync spline, idle). World re-sends the
-        // MonsterMoveStop bytes to the set in onCreatureKilled.
-        c.motion.stop(c);
+        // SetDeathState JUST_DIED → StopMoving (sync spline, idle). Callers broadcast the bytes.
+        byte[] stop = c.motion.stop(c);
         clearCombatVisual(c);
         if (killer instanceof Player p) {
             stopAttack(p);
@@ -512,6 +511,7 @@ public final class Combat {
             EventAi.SpellCast cast = deathCast != null ? deathCast : EventAi.NOOP;
             c.eventAi.onDeath(c, killer, cast);
         }
+        return stop;
     }
 
     /**

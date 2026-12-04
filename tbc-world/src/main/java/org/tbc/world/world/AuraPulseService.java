@@ -19,22 +19,32 @@ public final class AuraPulseService {
 
     public static void tickMaps(Collection<GameMap> maps, SpellEngine spells, LongSupplier nowMs,
                                 BiFunction<Integer, Integer, GameMap> mapLookup) {
+        tickMaps(maps, spells, nowMs, mapLookup, null);
+    }
+
+    public static void tickMaps(Collection<GameMap> maps, SpellEngine spells, LongSupplier nowMs,
+                                BiFunction<Integer, Integer, GameMap> mapLookup, World world) {
         long now = nowMs.getAsLong();
         for (GameMap m : maps) {
             for (Player p : m.players()) {
-                pulseUnit(m, p, now, spells);
+                pulseUnit(m, p, now, spells, world);
                 if (p.companions != null) {
-                    pulseCompanions(p, now, spells, mapLookup);
+                    pulseCompanions(p, now, spells, mapLookup, world);
                 }
             }
             for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, now)) {
-                pulseUnit(m, c, now, spells);
+                pulseUnit(m, c, now, spells, world);
             }
         }
     }
 
     public static void pulseCompanions(Player owner, long now, SpellEngine spells,
                                        BiFunction<Integer, Integer, GameMap> mapLookup) {
+        pulseCompanions(owner, now, spells, mapLookup, null);
+    }
+
+    public static void pulseCompanions(Player owner, long now, SpellEngine spells,
+                                       BiFunction<Integer, Integer, GameMap> mapLookup, World world) {
         if (owner == null || owner.companions == null) {
             return;
         }
@@ -44,17 +54,19 @@ public final class AuraPulseService {
                 continue;
             }
             Creature body = c.worldBody();
-            pulseUnit(m, body, now, spells);
+            pulseUnit(m, body, now, spells, world);
             if (body.victim != 0) {
                 Creature prey = m.creatures.get(body.victim);
                 if (prey != null) {
-                    pulseUnit(m, prey, now, spells);
+                    pulseUnit(m, prey, now, spells, world);
                 }
             }
         }
     }
 
-    static void pulseUnit(GameMap m, Unit u, long now, SpellEngine spells) {
+    static void pulseUnit(GameMap m, Unit u, long now, SpellEngine spells, World world) {
+        boolean wasAlive = u.alive();
+        Unit[] killer = new Unit[1];
         AuraSlots.pulsePeriodic(u, now, a -> {
             SpellEngine.SpellInfo sp = spells.info(a.spellId());
             if (spells.eatDrinkRegen(sp)) {
@@ -70,7 +82,13 @@ public final class AuraPulseService {
             }
             spells.tickPeriodic(caster, u, sp,
                     Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY));
+            if (wasAlive && !u.alive()) {
+                killer[0] = caster;
+            }
             return false;
         });
+        if (world != null && wasAlive && u instanceof Creature c && !c.alive()) {
+            KillRewardService.finishEffectDeath(world, m, c, killer[0]);
+        }
     }
 }

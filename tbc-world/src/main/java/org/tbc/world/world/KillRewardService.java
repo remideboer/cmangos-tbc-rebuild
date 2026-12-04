@@ -6,6 +6,7 @@ import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -44,6 +45,22 @@ public final class KillRewardService {
             for (Player pl : m.players()) {
                 Broadcaster.toPlayer(pl, Opcodes.MSG_PVP_LOG_DATA, log);
             }
+        }
+    }
+
+    /**
+     * DoT or EventAI ACTION_DIE: same decay timer and MonsterMoveStop as a melee kill,
+     * without XP. A second call (death script that dies again) is ignored.
+     */
+    public static void finishEffectDeath(World world, GameMap m, Creature c, Unit killer) {
+        if (c.corpseExpireAtMs > 0 || c.corpseRemoved) {
+            return;
+        }
+        byte[] stop = world.combat.creatureDied(c, killer, world.nowMs(),
+                (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell));
+        Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
+        if (killer instanceof Player p) {
+            Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);
         }
     }
 

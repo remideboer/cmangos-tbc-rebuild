@@ -593,12 +593,12 @@ public final class World implements Runnable {
 
     /** Unit::_UpdateSpells — periodic ticks before expiry so the last Amplitude is not lost. */
     private void tickPeriodicAuras() {
-        AuraPulseService.tickMaps(maps.values(), spells, this::nowMs, this::map);
+        AuraPulseService.tickMaps(maps.values(), spells, this::nowMs, this::map, this);
     }
 
     /** Pulse auras on companion bodies and their victims so far-owner combat still ticks DoTs. */
     public void pulseCompanionCombatAuras(Player owner) {
-        AuraPulseService.pulseCompanions(owner, nowMs(), spells, this::map);
+        AuraPulseService.pulseCompanions(owner, nowMs(), spells, this::map, this);
     }
 
     /** Unit::_UpdateSpells — expire timed holders on in-map units (AURA_REMOVE_BY_EXPIRE). */
