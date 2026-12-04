@@ -880,7 +880,11 @@ public final class Combat {
     }
 
     private static boolean canLoot(Player p, Creature c) {
-        if (p == null || c == null || !c.lootable) {
+        if (p == null || c == null) {
+            return false;
+        }
+        // Corpse meat uses lootable. Skinning opens after that flag is already off.
+        if (!c.lootable && !(c.skinned && !c.lootItems.isEmpty())) {
             return false;
         }
         return c.taggedBy == 0 || c.taggedBy == p.guid;

@@ -680,6 +680,25 @@ class CombatTest {
     }
 
     @Test
+    void takeItemWhenSkinnedCorpseShouldMoveTheHideEvenIfNotLootable() {
+        c.lootable = false;
+        c.skinned = true;
+        c.taggedBy = p.guid;
+        c.lootItems.add(new LootSlot(0, 2318, 1, 7));
+        Item it = combat.takeItem(p, c, 0, 100);
+        assertNotNull(it);
+        assertEquals(2318, it.entry);
+        assertEquals(it, p.items.get(Guid.low(100)));
+    }
+
+    @Test
+    void takeItemWhenSkinnedButEmptyShouldStayClosed() {
+        c.lootable = false;
+        c.skinned = true;
+        assertNull(combat.takeItem(p, c, 0, 1));
+    }
+
+    @Test
     void takeItemWhenOwnerLootableSlotShouldMoveItemToBackpack() {
         c.lootable = true;
         c.taggedBy = p.guid;

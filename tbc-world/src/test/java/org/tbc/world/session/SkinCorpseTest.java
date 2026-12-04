@@ -63,6 +63,11 @@ class SkinCorpseTest {
         assertEquals(1, b.getU8());
         b.getU8();
         assertEquals(Content.ITEM_REFRESHING_SPRING_WATER, b.getU32());
+        WowBuffer take = new WowBuffer(1);
+        take.putU8(0);
+        sink.session.handle(world, Opcodes.CMSG_AUTOSTORE_LOOT_ITEM, take.array());
+        assertTrue(p.items.values().stream().anyMatch(i -> i != null
+                && i.entry == Content.ITEM_REFRESHING_SPRING_WATER));
     }
 
     @Test
