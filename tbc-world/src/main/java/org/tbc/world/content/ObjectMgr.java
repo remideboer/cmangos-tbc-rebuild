@@ -61,11 +61,10 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final DbScriptStore dbScriptStore = new DbScriptStore();
     /** Applies EventAI spawn casts (Permanent Feign Death, etc.) without a live World session. */
     private final SpellEngine eventAiSpells = new SpellEngine();
-    /**
-     * creature_template MinLevelMana (and seeds). Entry → mana pool before PowerMultiplier.
-     * Mana Wyrm 15274 and other caster NPCs need this for the client mana bar / Mana Tap.
-     */
+    /** creature_template MinLevelMana. Entry → mana pool before PowerMultiplier. */
     public final Map<Integer, Integer> creatureMana = new HashMap<>();
+    /** creature_template.SkinningLootId plus skinning_loot_template. */
+    public final SkinningTables skinning = new SkinningTables();
     public final Map<Integer, List<Integer>> createSpells = new HashMap<>();
     /** player_classlevelstats / player_levelstats (create-self.md "Stats (level 1)"). */
     public final LevelStats levelStats = new LevelStats();

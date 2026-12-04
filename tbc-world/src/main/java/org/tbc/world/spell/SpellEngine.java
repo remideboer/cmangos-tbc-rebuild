@@ -1771,18 +1771,7 @@ public final class SpellEngine {
      * UpdateGatherSkill once when loot is first opened (skill known).
      */
     public void skinning(Unit caster, Unit target) {
-        if (!(caster instanceof Player p) || !(target instanceof Creature c)) {
-            return;
-        }
-        c.clearSkinnableFlag();
-        int skill = Content.SKILL_SKINNING;
-        int pure = p.skillValue(skill);
-        if (pure > 0) {
-            int reqValue = c.level < 10 ? 0 : c.level < 20 ? (c.level - 10) * 10 : c.level * 5;
-            int mult = c.rank > 0 ? 2 : 1;
-            p.updateGatherSkill(skill, pure, reqValue, mult, wiring.gatherSkillRoll());
-        }
-        p.showSkinningLoot(c.guid);
+        Skinning.open(this, caster, target, wiring.objectMgr(), wiring.gatherSkillRoll(), effectSend);
     }
 
     /** SMSG_LOOT_RESPONSE 0x160: guid + clientLootType 2 + gold 0 + itemCount 0. */

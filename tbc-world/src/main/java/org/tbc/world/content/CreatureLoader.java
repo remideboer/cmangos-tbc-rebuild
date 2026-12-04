@@ -30,6 +30,8 @@ final class CreatureLoader {
         l.loadModelInfo(c);
         l.loadCreatureLoot(c);
         l.loadGameObjectLoot(c);
+        l.loadSkinningLootIds(c);
+        l.loadSkinningLoot(c);
     }
     /** Side-load gear ids. A missing column must not fail the creature_template name/display load. */
     private void loadEquipment(Connection c) {
@@ -242,6 +244,49 @@ final class CreatureLoader {
             log.info("loaded {} creature_loot_template rows", n);
         } catch (Exception e) {
             log.debug("creature_loot_template load skipped: {}", e.getMessage());
+        }
+    }
+
+    private void loadSkinningLootIds(Connection c) {
+        String[] sqls = {
+                "SELECT Entry, SkinningLootId FROM creature_template WHERE SkinningLootId > 0",
+                "SELECT entry, skinning_lootid FROM creature_template WHERE skinning_lootid > 0"
+        };
+        for (String sql : sqls) {
+            try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+                int n = 0;
+                while (rs.next()) {
+                    m.skinning.lootIdByEntry.put(rs.getInt(1), rs.getInt(2));
+                    n++;
+                }
+                log.info("loaded {} SkinningLootId rows", n);
+                return;
+            } catch (Exception e) {
+                log.debug("SkinningLootId load skipped: {}", e.getMessage());
+            }
+        }
+    }
+
+    private void loadSkinningLoot(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT entry, item, ChanceOrQuestChance, mincountOrRef, maxcount FROM skinning_loot_template");
+             ResultSet rs = ps.executeQuery()) {
+            int n = 0;
+            while (rs.next()) {
+                int minCount = rs.getInt(4);
+                if (minCount < 0) {
+                    continue;
+                }
+                float chanceRaw = rs.getFloat(3);
+                boolean needsQuest = chanceRaw < 0f;
+                float chance = Math.abs(chanceRaw);
+                m.skinning.rows.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>())
+                        .add(new LootRow(rs.getInt(2), chance, minCount, Math.max(minCount, rs.getInt(5)), needsQuest));
+                n++;
+            }
+            log.info("loaded {} skinning_loot_template rows", n);
+        } catch (Exception e) {
+            log.debug("skinning_loot_template load skipped: {}", e.getMessage());
         }
     }
 

@@ -63,6 +63,8 @@ public final class Creature extends Unit {
     public long evadeHomeAtMs;
     public long taggedBy;
     public boolean lootable;
+    /** Set when skinning loot has been opened. The corpse despawns once that loot is taken. */
+    public boolean skinned;
     public int lootGold;
     public final java.util.List<org.tbc.world.loot.LootSlot> lootItems = new java.util.ArrayList<>();
     public long combatStartMs;

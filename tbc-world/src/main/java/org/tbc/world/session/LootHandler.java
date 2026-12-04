@@ -9,6 +9,8 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.loot.GroupLoot;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -172,8 +174,7 @@ public final class LootHandler {
         p.lootGuid = 0;
         s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(c.guid));
         world.sendLootableFlags(c, p.instanceId);
-        // SetLootStatus(LOOTED) without skinning → ReduceCorpseDecayTimer (2 min).
-        world.combat.reduceCorpseDecayTimer(c, world.nowMs());
+        markSkinnableOrDecay(s, world, c);
     }
 
     /**
@@ -200,9 +201,38 @@ public final class LootHandler {
         }
         if (c.lootItems.isEmpty() && c.lootGold == 0) {
             c.lootable = false;
-            world.combat.reduceCorpseDecayTimer(c, world.nowMs());
+            markSkinnableOrDecay(s, world, c);
         }
         world.sendLootableFlags(c, p.instanceId);
+    }
+
+    /** LOOTED + SkinningLootId sets UNIT_FLAG_SKINNABLE. After the skin is taken, the corpse expires. */
+    static void markSkinnableOrDecay(WorldSession s, World world, Creature c) {
+        if (c == null) {
+            return;
+        }
+        if (c.skinned) {
+            c.clearSkinnableFlag();
+            c.corpseExpireAtMs = world.nowMs();
+            return;
+        }
+        Integer skin = world.objectMgr.skinning.lootIdByEntry.get(c.entry);
+        if (skin != null && skin > 0) {
+            int flags = c.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+            if ((flags & Unit.UNIT_FLAG_SKINNABLE) == 0) {
+                c.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags | Unit.UNIT_FLAG_SKINNABLE);
+                var upd = UpdateBuilder.maybeCompress(
+                        UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_FLAGS));
+                GameMap map = world.map(c.mapId, s.player().instanceId);
+                for (Player pl : map.nearbyPlayers(c, GameMap.VISIBILITY)) {
+                    if (pl.session != null) {
+                        pl.session.send(upd.opcode(), upd.payload());
+                    }
+                }
+            }
+            return;
+        }
+        world.combat.reduceCorpseDecayTimer(c, world.nowMs());
     }
 
     public static void maybeStartRoll(Player p, Creature c, long guid) {
