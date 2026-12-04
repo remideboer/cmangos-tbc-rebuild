@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.common.DbPool;
+import org.tbc.world.session.QueryHandler;
 
 import java.sql.Connection;
 import java.sql.Statement;
@@ -48,6 +49,30 @@ class ItemLoaderTest {
         }
     }
 
+    /**
+     * Skinning Knife 7005 is TotemCategory 1. The 8606 client refuses Skinning with
+     * "requires skinning knife" when the item query publishes 0.
+     */
+    @Test
+    void loadWhenSkinningKnifeHasTotemCategoryShouldPublishItOnTheItemQuery() throws Exception {
+        String url = "jdbc:h2:mem:item_totem_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "item-totem-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE item_template (" + BASE_COLUMNS + ", TotemCategory INT)");
+                st.execute("INSERT INTO item_template VALUES (7005, 2, 14, 'Skinning Knife', 6440, 1, 0, 82, 16, 13, "
+                        + "-1, -1, 4, 1, 0, 1, 0, 0, 1600, 0, '', 20, 0, -1, 1)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                ItemLoader.load(m, c);
+            }
+            ItemTemplate knife = m.items.get(Content.ITEM_SKINNING_KNIFE);
+            assertEquals(1, knife.totemCategory);
+            assertEquals(1, totemCategoryFromQuery(knife));
+        }
+    }
+
     @Test
     void loadWhenNoItemTableShouldLeaveItemsEmpty() throws Exception {
         String url = "jdbc:h2:mem:item_loader_empty_" + UUID.randomUUID().toString().replace("-", "")
@@ -59,5 +84,34 @@ class ItemLoaderTest {
             }
             assertTrue(m.items.isEmpty());
         }
+    }
+
+    /** sheath, then eight u32s, then TotemCategory. */
+    private static int totemCategoryFromQuery(ItemTemplate t) {
+        byte[] wire = QueryHandler.encodeItemQuery(t);
+        int off = 4 + 12;
+        while (off < wire.length && wire[off] != 0) {
+            off++;
+        }
+        off++;
+        off += 3;
+        off += 20 * 4;
+        off += 20 * 4;
+        off += 5 * 12;
+        off += 9 * 4;
+        off += 4;
+        off += 5 * 6 * 4;
+        off += 4;
+        while (off < wire.length && wire[off] != 0) {
+            off++;
+        }
+        off++;
+        off += 5 * 4;
+        off += 4;
+        off += 9 * 4;
+        return (wire[off] & 0xFF)
+                | ((wire[off + 1] & 0xFF) << 8)
+                | ((wire[off + 2] & 0xFF) << 16)
+                | ((wire[off + 3] & 0xFF) << 24);
     }
 }

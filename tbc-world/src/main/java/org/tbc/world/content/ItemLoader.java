@@ -9,7 +9,8 @@ import java.sql.ResultSet;
 
 /**
  * SQL load of item_template: base rows with progressively shorter SELECT fallbacks, then the spell and
- * sheath columns merged onto the loaded templates. Carved from ObjectMgr in refactoring plan cycle 4.2.
+ * sheath and totem-category columns merged onto the loaded templates. Carved from ObjectMgr in
+ * refactoring plan cycle 4.2.
  */
 final class ItemLoader {
     private static final Logger log = LoggerFactory.getLogger(ItemLoader.class);
@@ -19,12 +20,13 @@ final class ItemLoader {
         this.m = m;
     }
 
-    /** Same order as ObjectMgr.load: items, then spell columns, then sheath. */
+    /** Same order as ObjectMgr.load: items, then spell columns, sheath, and tool category. */
     static void load(ObjectMgr m, Connection c) {
         ItemLoader l = new ItemLoader(m);
         l.loadItems(c);
         l.loadItemSpells(c);
         l.loadItemSheath(c);
+        l.loadItemTotemCategory(c);
     }
     /**
      * item_template spellid_1..5 / spelltrigger_1..5 / spellcharges_1..5 — not in the base SELECT.
@@ -70,6 +72,25 @@ final class ItemLoader {
             }
         } catch (Exception e) {
             log.warn("item_template sheath load failed: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * item_template.TotemCategory — Skinning Knife is 1. The item query must publish it or the
+     * 8606 client reports "requires skinning knife" even when the knife is in the bags.
+     */
+    private void loadItemTotemCategory(Connection c) {
+        String sql = "SELECT entry, TotemCategory FROM item_template WHERE TotemCategory <> 0";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                if (t == null) {
+                    continue;
+                }
+                t.totemCategory = rs.getInt(2);
+            }
+        } catch (Exception e) {
+            log.warn("item_template TotemCategory load failed: {}", e.getMessage());
         }
     }
 

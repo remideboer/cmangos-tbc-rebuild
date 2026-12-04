@@ -87,6 +87,7 @@ public final class ItemSeed {
         t.delay = 1600;
         t.maxDurability = 20;
         t.requiredDisenchantSkill = -1;
+        t.totemCategory = 1;
         return t;
     }
 
