@@ -7,6 +7,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.content.CorpseSkin;
 import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.GameMap;
@@ -488,6 +489,7 @@ public final class CompanionService {
             return;
         }
         world.objectMgr.fillCorpseLoot(c, tapper);
+        CorpseSkin.markIfNothingToLoot(c, world.objectMgr);
         leaveCompanionCombatIfFighting(world, tapper, c.guid);
     }
 

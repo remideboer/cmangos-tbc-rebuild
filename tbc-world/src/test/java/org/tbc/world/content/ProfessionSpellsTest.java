@@ -20,7 +20,7 @@ class ProfessionSpellsTest {
     @Test
     void grantWhenLearnOnGetShouldAddTheGatherSpellAndSkipOtherProfessions() {
         SkillLineAbility sla = new SkillLineAbility();
-        sla.put(HERB_GATHERING, Content.SKILL_HERBALISM, 1, 75, 0, 0, SkillLineAbility.LEARN_ON_GET_PROFESSION);
+        sla.put(HERB_GATHERING, Content.SKILL_HERBALISM, 1, 75, 0, 0, SkillLineAbility.LEARN_ON_GET_PROFESSION, 2383);
         sla.put(Content.SPELL_APPRENTICE_BLACKSMITH, Content.SKILL_BLACKSMITHING, 1, 75, 0, 0,
                 SkillLineAbility.LEARN_ON_GET_PROFESSION);
         sla.put(2383, Content.SKILL_HERBALISM, 1, 75, 0, 0, 0);
@@ -53,5 +53,19 @@ class ProfessionSpellsTest {
         ProfessionSpells.grant(null, Content.SKILL_HERBALISM, sla, null);
         ProfessionSpells.grant(p, Content.SKILL_HERBALISM, null, null);
         ProfessionSpells.grantKnown(null, sla, null);
+    }
+
+    @Test
+    void grantWhenSkinningSkillShouldTeachTheBaseCastNotTheNextRank() {
+        SkillLineAbility sla = new SkillLineAbility();
+        sla.put(8613, Content.SKILL_SKINNING, 0, 0, 0, 0, 0, 8617);
+        sla.put(8617, Content.SKILL_SKINNING, 0, 0, 0, 0, 0, 8618);
+        Player p = new Player();
+        p.learnSkill(Content.SKILL_SKINNING, 1, 5, 0);
+        ProfessionSpells.grantKnown(p, sla, null);
+        assertTrue(p.spells.contains(8613));
+        assertFalse(p.spells.contains(8617));
+        assertEquals(ProfessionSpells.APPRENTICE_MAX, p.skillMax(Content.SKILL_SKINNING));
+        assertEquals(1, p.skillValue(Content.SKILL_SKINNING));
     }
 }

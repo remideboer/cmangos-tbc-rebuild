@@ -27,13 +27,18 @@ public final class SkillLineAbility {
     public static final int SKILL_BLACKSMITHING = 164;
 
     public record Entry(int skillId, int spellId, int minValue, int maxValue, int classMask, int raceMask,
-                        int learnOnGet) {
+                        int learnOnGet, int forwardSpell) {
+        public Entry(int skillId, int spellId, int minValue, int maxValue, int classMask, int raceMask,
+                     int learnOnGet) {
+            this(skillId, spellId, minValue, maxValue, classMask, raceMask, learnOnGet, 0);
+        }
+
         public Entry(int skillId, int spellId, int minValue, int maxValue, int classMask, int raceMask) {
-            this(skillId, spellId, minValue, maxValue, classMask, raceMask, 0);
+            this(skillId, spellId, minValue, maxValue, classMask, raceMask, 0, 0);
         }
 
         public Entry(int skillId, int spellId, int minValue, int maxValue) {
-            this(skillId, spellId, minValue, maxValue, 0, 0, 0);
+            this(skillId, spellId, minValue, maxValue, 0, 0, 0, 0);
         }
     }
 
@@ -60,12 +65,44 @@ public final class SkillLineAbility {
 
     public void put(int spellId, int skillId, int minValue, int maxValue, int classMask, int raceMask,
                     int learnOnGet) {
+        put(spellId, skillId, minValue, maxValue, classMask, raceMask, learnOnGet, 0);
+    }
+
+    public void put(int spellId, int skillId, int minValue, int maxValue, int classMask, int raceMask,
+                    int learnOnGet, int forwardSpell) {
         if (spellId == 0 || skillId == 0) {
             return;
         }
-        Entry entry = new Entry(skillId, spellId, minValue, maxValue, classMask, raceMask, learnOnGet);
+        Entry entry = new Entry(skillId, spellId, minValue, maxValue, classMask, raceMask, learnOnGet, forwardSpell);
         bySpellId.computeIfAbsent(spellId, k -> new ArrayList<>()).add(entry);
         bySkillId.computeIfAbsent(skillId, k -> new ArrayList<>()).add(entry);
+    }
+
+    /**
+     * First gather cast on the skill: not learned-on-get, and not a later rank
+     * (no other row lists it as {@code forward_spellid}). Lowest spell id wins.
+     */
+    public int baseGatherSpell(int skillId) {
+        List<Entry> list = bySkillId.get(skillId);
+        if (list == null || list.isEmpty()) {
+            return 0;
+        }
+        java.util.Set<Integer> laterRanks = new java.util.HashSet<>();
+        for (Entry e : list) {
+            if (e.forwardSpell() != 0) {
+                laterRanks.add(e.forwardSpell());
+            }
+        }
+        int best = 0;
+        for (Entry e : list) {
+            if (e.learnOnGet() != 0 || laterRanks.contains(e.spellId())) {
+                continue;
+            }
+            if (best == 0 || e.spellId() < best) {
+                best = e.spellId();
+            }
+        }
+        return best;
     }
 
     /** Spells CMaNGOS teaches when the profession skill is first gained. */
@@ -143,10 +180,11 @@ public final class SkillLineAbility {
                 int spellId = row[2];
                 int raceMask = row[3];
                 int classMask = row[4];
+                int forwardSpell = row[8];
                 int learnOnGet = row[9];
                 int maxValue = row[10];
                 int minValue = row[11];
-                put(spellId, skillId, minValue, maxValue, classMask, raceMask, learnOnGet);
+                put(spellId, skillId, minValue, maxValue, classMask, raceMask, learnOnGet, forwardSpell);
             }
             log.info("loaded {} SkillLineAbility rows", size());
         } catch (Exception e) {

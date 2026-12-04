@@ -229,6 +229,9 @@ public final class LootHandler {
                         pl.session.send(upd.opcode(), upd.payload());
                     }
                 }
+                if (s.player().session != null) {
+                    s.player().session.send(upd.opcode(), upd.payload());
+                }
             }
             return;
         }
