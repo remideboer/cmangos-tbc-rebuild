@@ -136,7 +136,8 @@ public final class CompanionBehavior {
         if (target != 0) {
             Creature sight = world.map(owner.mapId, owner.instanceId).creatures.get(target);
             LineOfSight los = world.surfaces() == null ? null : world.surfaces().lineOfSight();
-            if (sight != null && sight.alive() && !sight.evading && !mayChase(los, body, sight)) {
+            if (sight != null && sight.alive() && !sight.evading && !mayChase(los, body, sight)
+                    && !sameFloorIgnoreLosCast(los, world, owner, body, sight)) {
                 owner.pet.victim = 0;
                 if (body.motion.type() == MotionMaster.CHASE && body.motion.target() == sight) {
                     body.chaseUnreachable = true;
@@ -722,7 +723,19 @@ public final class CompanionBehavior {
         return new AutoCastChoice(a.spellId(), a.spell(), requested);
     }
 
-    /** A floor between them is not a chase target. A vertical wall still allows an IGNORE_LOS cast. */
+    /**
+     * A same-floor wall still allows a cast that ignores line of sight. Another storey does not.
+     */
+    private static boolean sameFloorIgnoreLosCast(LineOfSight los, World world, Player owner,
+            Creature body, Creature prey) {
+        if (!los.sameFloor(body, prey)) {
+            return false;
+        }
+        AutoCastChoice choice = autoCastChoice(world, owner, prey);
+        return choice != null && SpellLosRules.ignoresLos(choice.spellId());
+    }
+
+    /** A floor or a same-storey wall is not a chase target. No vmap tree stays open. */
     static boolean mayChase(LineOfSight los, Creature body, Creature prey) {
         if (body == null || prey == null) {
             return false;
@@ -730,7 +743,7 @@ public final class CompanionBehavior {
         if (los == null) {
             return true;
         }
-        return los.sameFloor(body, prey);
+        return los.canEngage(body, prey);
     }
 
     private static boolean isFriendlyCompanionTarget(Player owner, Creature body, Creature prey) {

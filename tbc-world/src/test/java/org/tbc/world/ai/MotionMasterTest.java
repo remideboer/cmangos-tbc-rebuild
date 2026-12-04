@@ -9,6 +9,7 @@ import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.vmap.VMapManager;
 import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.WorldSession;
 import org.junit.jupiter.api.Test;
@@ -595,6 +596,48 @@ class MotionMasterTest {
         SurfaceQuery hole = SurfaceQuery.of((map, x, y) -> new float[0]);
         assertEquals(null, c.motion.update(c, 1000, hole));
         assertEquals(12f, c.z, 1e-3f);
+    }
+
+    @Test
+    void chaseWhenBodyUnderFloorWallShouldStop() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.mapId = 0;
+        c.relocate(0, 0, 9, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.mapId = 0;
+        p.relocate(8, 0, 10, 0);
+        c.motion.pathFinder(PathFinder.straightLine());
+        // Collision height is added before the ray. Under the tread (z 9 → about 11) the wall is missed.
+        c.motion.lineOfSight(LineOfSight.probe(
+                (map, x1, y1, z1, x2, y2, z2, ignoreM2) -> z1 < 11.5f || z2 < 11.5f,
+                (map, x, y, z, dist) -> 10f));
+        SurfaceQuery floor = SurfaceQuery.of((map, x, y) -> new float[] {10f});
+        c.motion.moveChase(p);
+        c.motion.update(c, 200, floor);
+        assertTrue(c.chaseUnreachable);
+        assertEquals(MotionMaster.IDLE, c.motion.type());
+        assertEquals(0f, c.x, 1e-3f);
+    }
+
+    /** No vmaps tree means the step is open. A missing tile is not a wall. */
+    @Test
+    void chaseWhenVmapFileMissingShouldStayOpen() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.mapId = 0;
+        c.relocate(0, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.mapId = 0;
+        p.relocate(8, 0, 10, 0);
+        c.motion.bindNavigation(PathFinder.straightLine(), new LineOfSight(VMapManager.fromDataDir(null)));
+        SurfaceQuery floor = SurfaceQuery.of((map, x, y) -> new float[] {10f});
+        c.motion.moveChase(p);
+        c.motion.update(c, 200, floor);
+        assertFalse(c.chaseUnreachable);
+        assertTrue(c.x > 0f);
     }
 
     @Test

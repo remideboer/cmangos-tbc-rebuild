@@ -270,7 +270,7 @@ public final class MotionMaster {
         float mz = SurfaceQuery.resolveOrHint(ground, target.z);
         boolean targetMoved = hasDest && Math.hypot(target.x - lastTargetX, target.y - lastTargetY) > TARGET_MOVE_YARDS;
         if (!hasDest || targetMoved) {
-            if (!applyNavPath(c, mx, my, mz, false, false)) {
+            if (!applyNavPath(c, mx, my, mz, false, false, sq)) {
                 c.chaseUnreachable = true;
                 return stop(c, sq);
             }
@@ -305,7 +305,7 @@ public final class MotionMaster {
     private byte[] updateHome(Creature c, int diffMs, SurfaceQuery sq) {
         sincePacketMs += diffMs;
         if (!hasDest) {
-            if (!applyNavPath(c, c.spawnX, c.spawnY, c.spawnZ, true, false)) {
+            if (!applyNavPath(c, c.spawnX, c.spawnY, c.spawnZ, true, false, sq)) {
                 return stop(c, sq);
             }
             hasDest = true;
@@ -395,7 +395,7 @@ public final class MotionMaster {
             float x = splineFromX + (destX - splineFromX) * t;
             float y = splineFromY + (destY - splineFromY) * t;
             float z = splineFromZ + (destZ - splineFromZ) * t;
-            if (stepCrossesWall(c, x, y, z)) {
+            if (stepCrossesWall(c, x, y, z, sq)) {
                 return;
             }
             SurfaceResult ground = sq.query(c.mapId, x, y, z, c.inhabitType);
@@ -404,7 +404,7 @@ public final class MotionMaster {
         }
         float travel = horizontalLength(route) * Math.min(1f, splineElapsedMs / (float) splineDurationMs);
         float[] at = pointAlongHorizontal(route, travel);
-        if (stepCrossesWall(c, at[0], at[1], at[2])) {
+        if (stepCrossesWall(c, at[0], at[1], at[2], sq)) {
             return;
         }
         SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
@@ -429,7 +429,7 @@ public final class MotionMaster {
             float travel = Math.min(length, routeTravelled + step);
             float[] at = pointAlongHorizontal(route, travel);
             SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
-            if (ground.blocksGroundMove() || stepCrossesWall(c, at[0], at[1], at[2])) {
+            if (ground.blocksGroundMove() || stepCrossesWall(c, at[0], at[1], at[2], sq)) {
                 if (type == CHASE) {
                     c.chaseUnreachable = true;
                 }
@@ -464,7 +464,7 @@ public final class MotionMaster {
             }
             return stop(c, sq);
         }
-        if (stepCrossesWall(c, nx, ny, hintZ)) {
+        if (stepCrossesWall(c, nx, ny, hintZ, sq)) {
             if (type == CHASE) {
                 c.chaseUnreachable = true;
             }
@@ -538,12 +538,29 @@ public final class MotionMaster {
     }
 
     /** A ground step must not pass a WMO or doodad. Missing vmaps stay open. */
-    private boolean stepCrossesWall(Creature c, float nx, float ny, float nz) {
-        return lineOfSight != null && !lineOfSight.clearMove(c.mapId, c.x, c.y, c.z, nx, ny, nz);
+    private boolean stepCrossesWall(Creature c, float nx, float ny, float nz, SurfaceQuery sq) {
+        if (lineOfSight == null) {
+            return false;
+        }
+        float fromZ = standZ(sq, c, c.x, c.y, c.z);
+        float toZ = standZ(sq, c, nx, ny, nz);
+        return !lineOfSight.clearMove(c.mapId, c.x, c.y, fromZ, nx, ny, toZ);
+    }
+
+    /**
+     * Same floor sample follow uses. A chase target on this storey lifts a body that is
+     * under the tread. A target on another storey does not, or the ray would clear the floor.
+     */
+    private float standZ(SurfaceQuery sq, Creature c, float x, float y, float z) {
+        float master = c.z;
+        if (target != null && Math.abs(target.z - c.z) <= LineOfSight.FLOOR_STEP_YARDS) {
+            master = target.z;
+        }
+        return SurfaceQuery.allowedPositionZ(sq, c.mapId, x, y, z, master, c.inhabitType);
     }
 
     private boolean applyNavPath(Creature c, float tx, float ty, float tz, boolean forceDest,
-            boolean straightLine) {
+            boolean straightLine, SurfaceQuery sq) {
         pathRest.clear();
         if (CreatureGrounding.canFly(c.inhabitType)) {
             destX = tx;
@@ -557,10 +574,11 @@ public final class MotionMaster {
         }
         Waypoint first = r.points().get(0);
         if ((r.type() & PathType.SHORTCUT) != 0 && lineOfSight != null
-                && !lineOfSight.canEngage(c.mapId, c.x, c.y, c.z, first.x(), first.y(), first.z())) {
+                && !lineOfSight.canEngage(c.mapId, c.x, c.y, standZ(sq, c, c.x, c.y, c.z),
+                        first.x(), first.y(), standZ(sq, c, first.x(), first.y(), first.z()))) {
             return false;
         }
-        List<Waypoint> kept = trimBlocked(c, r.points());
+        List<Waypoint> kept = trimBlocked(c, r.points(), sq);
         if (kept.isEmpty()) {
             return false;
         }
@@ -574,22 +592,23 @@ public final class MotionMaster {
     }
 
     /** Drop the point that starts a chord through a WMO or doodad, and everything after it. */
-    private List<Waypoint> trimBlocked(Creature c, List<Waypoint> points) {
+    private List<Waypoint> trimBlocked(Creature c, List<Waypoint> points, SurfaceQuery sq) {
         if (lineOfSight == null) {
             return points;
         }
         List<Waypoint> kept = new ArrayList<>();
         float x = c.x;
         float y = c.y;
-        float z = c.z;
+        float z = standZ(sq, c, c.x, c.y, c.z);
         for (Waypoint w : points) {
-            if (!lineOfSight.clearMove(c.mapId, x, y, z, w.x(), w.y(), w.z())) {
+            float wz = standZ(sq, c, w.x(), w.y(), w.z());
+            if (!lineOfSight.clearMove(c.mapId, x, y, z, w.x(), w.y(), wz)) {
                 break;
             }
             kept.add(w);
             x = w.x();
             y = w.y();
-            z = w.z();
+            z = wz;
         }
         return kept;
     }
