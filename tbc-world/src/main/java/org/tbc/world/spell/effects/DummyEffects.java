@@ -22,7 +22,7 @@ final class DummyEffects {
     private static int apply(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
         engine.catalogDummy(sp.effect());
         if (Judgement.isJudgement(sp.id())) {
-            return Judgement.apply(engine, caster, target);
+            return Judgement.apply(engine, caster, target, nowMs);
         }
         if (sp.id() == ClassScripts.SPELL_EXECUTE) {
             ClassScripts.warriorExecute(100);

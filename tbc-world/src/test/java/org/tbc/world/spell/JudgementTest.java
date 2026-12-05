@@ -12,11 +12,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Hero Judgement consumes Seal of Righteousness and deals Judgement of Righteousness. */
+/** Judgement consumes the active seal and unleashes its judgement spell. */
 class JudgementTest {
     private static final int JUDGEMENT = 20271;
     private static final int JUDGEMENT_TRAINER = 10321;
     private static final int JUDGEMENT_OF_RIGHTEOUSNESS = 20187;
+    private static final int SEAL_OF_THE_CRUSADER = 21082;
+    private static final int JUDGEMENT_OF_THE_CRUSADER = 21183;
+    /** SPELL_SCHOOL_MASK_HOLY — JoC raises holy damage taken. */
+    private static final int SCHOOL_MASK_HOLY = 2;
 
     @Test
     void castWhenSealOfRighteousnessIsUpShouldRemoveItAndDealHolyDamage() {
@@ -52,6 +56,18 @@ class JudgementTest {
         assertEquals(before, h.target.health());
     }
 
+    @Test
+    void castWhenSealOfTheCrusaderIsUpShouldRemoveItAndApplyCrusaderDebuff() {
+        Harness h = harness();
+        h.paladin.auras.add(new Unit.Aura(SEAL_OF_THE_CRUSADER, 30_000, 1));
+        int before = h.target.health();
+        assertTrue(h.engine.cast(h.paladin, h.map, 0, JUDGEMENT, 1, unit(h.target.guid), (op, payload) -> {}));
+        assertEquals(before, h.target.health());
+        assertFalse(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SEAL_OF_THE_CRUSADER));
+        assertTrue(h.target.hasAura(JUDGEMENT_OF_THE_CRUSADER));
+        assertEquals(22, h.target.damageTakenBonus(SCHOOL_MASK_HOLY));
+    }
+
     private static Harness harness() {
         SpellEngine engine = SpellEngine.alwaysHit();
         engine.putTemplate(JUDGEMENT, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f,
@@ -64,6 +80,12 @@ class JudgementTest {
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0);
+        engine.putTemplate(JUDGEMENT_OF_THE_CRUSADER, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 2, 0, 22, 22, 30f,
+                0, 0, 0, 20_000,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, SCHOOL_MASK_HOLY, 0, 0);
         Player paladin = new Player();
         paladin.guid = 1;
         paladin.level = 4;

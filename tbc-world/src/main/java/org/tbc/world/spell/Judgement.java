@@ -7,24 +7,35 @@ import java.util.Map;
 /**
  * CMaNGOS spell_judgement (20271). The seal's third effect names the judgement spell.
  * Rank-1 hero seal 20154 has that effect cleared in spell_template; 21084 still points at 20187.
+ * Seal of the Crusader ranks use CalculateSimpleValue(EFFECT_INDEX_2) → Judgement of the Crusader.
  */
 public final class Judgement {
     public static final int SPELL = 20271;
     /** Trainer template spell. CMaNGOS teaches this instead of 20271; the client shows a blank tip. */
     public static final int TRAINER_SPELL = 10321;
 
-    /** Seal of Righteousness rank → Judgement of Righteousness, matching the YAML {@code $spell} tokens. */
-    private static final Map<Integer, Integer> SEAL_TO_JUDGEMENT = Map.of(
-            20154, 20187,
-            21084, 20187,
-            20287, 20280,
-            20288, 20281,
-            20289, 20282,
-            20290, 20283,
-            20291, 20284,
-            20292, 20285,
-            20293, 20286,
-            27155, 27157);
+    /**
+     * Active seal → judgement spell. SoR → Judgement of Righteousness (school damage).
+     * SoC → Judgement of the Crusader (holy damage-taken aura). Ids from spell_template EffectBasePoints3+1.
+     */
+    private static final Map<Integer, Integer> SEAL_TO_JUDGEMENT = Map.ofEntries(
+            Map.entry(20154, 20187),
+            Map.entry(21084, 20187),
+            Map.entry(20287, 20280),
+            Map.entry(20288, 20281),
+            Map.entry(20289, 20282),
+            Map.entry(20290, 20283),
+            Map.entry(20291, 20284),
+            Map.entry(20292, 20285),
+            Map.entry(20293, 20286),
+            Map.entry(27155, 27157),
+            Map.entry(21082, 21183),
+            Map.entry(20162, 20188),
+            Map.entry(20305, 20300),
+            Map.entry(20306, 20301),
+            Map.entry(20307, 20302),
+            Map.entry(20308, 20303),
+            Map.entry(27158, 27159));
 
     private Judgement() {}
 
@@ -32,15 +43,21 @@ public final class Judgement {
         return spellId == SPELL || spellId == TRAINER_SPELL;
     }
 
-    /** Holy damage of the seal's judgement spell, or 0 when no Seal of Righteousness is up. */
+    /** Consume the seal and apply its judgement spell; 0 when no known seal is up. */
     public static int apply(SpellEngine engine, Unit caster, Unit target) {
+        return apply(engine, caster, target, 0L);
+    }
+
+    public static int apply(SpellEngine engine, Unit caster, Unit target, long nowMs) {
         if (engine == null || caster == null || target == null) {
             return 0;
         }
+        int sealId = 0;
         int judged = 0;
         for (Unit.Aura aura : caster.auras) {
             int spell = SEAL_TO_JUDGEMENT.getOrDefault(aura.spellId(), 0);
             if (spell != 0) {
+                sealId = aura.spellId();
                 judged = spell;
                 break;
             }
@@ -48,11 +65,30 @@ public final class Judgement {
         if (judged == 0) {
             return 0;
         }
-        SpellMeleeProcs.dropSeal(caster);
-        SpellEngine.SpellInfo jor = engine.info(judged);
-        if (jor == null || jor.effect() != SpellEngine.EFFECT_SCHOOL_DAMAGE) {
+        dropMatchedSeal(engine, caster, sealId);
+        SpellEngine.SpellInfo judgement = engine.info(judged);
+        if (judgement == null) {
             return 0;
         }
-        return engine.applySchoolOrWeaponDamage(caster, target, jor);
+        if (judgement.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
+            return engine.applySchoolOrWeaponDamage(caster, target, judgement);
+        }
+        if (judgement.effect() == SpellEngine.EFFECT_APPLY_AURA) {
+            return engine.applyAuraEffect(caster, target, judgement, nowMs);
+        }
+        return 0;
+    }
+
+    /** Reverse sheet mods (SoC haste/damage) and clear the holder the client shows. */
+    private static void dropMatchedSeal(SpellEngine engine, Unit caster, int sealId) {
+        int slot = AuraSlots.slotOf(caster, sealId);
+        engine.unapplyAura(caster, sealId);
+        engine.cancelAura(caster, sealId);
+        if (slot >= 0) {
+            AuraSlots.clearVisible(caster, slot);
+        }
+        if (SpellMeleeProcs.isSealOfRighteousness(sealId)) {
+            SpellMeleeProcs.dropSeal(caster);
+        }
     }
 }

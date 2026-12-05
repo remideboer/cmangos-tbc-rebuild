@@ -90,7 +90,7 @@ final class PlayerEffects {
         });
         t.register(EFFECT_LEARN_SPELL, (e, caster, target, sp, now) -> {
             if (Judgement.isJudgement(sp.id())) {
-                return Judgement.apply(e, caster, target);
+                return Judgement.apply(e, caster, target, now);
             }
             e.learnSpell(target, sp.misc());
             return 0;
