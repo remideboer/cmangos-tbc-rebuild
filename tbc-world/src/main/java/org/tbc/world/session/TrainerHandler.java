@@ -133,11 +133,12 @@ public final class TrainerHandler {
     /**
      * Class trainers whose entry list was seeded for heroes also have the real class template.
      * A class character sees the template. A hero sees the seed rows, plus template spells the seed does not repeat.
+     * Every path remaps trainer Judgement 10321 → 20271 so the client gets the tipped spell.
      */
     static List<TrainerSpell> rowsFor(Player p, int entry, ObjectMgr mgr) {
         List<TrainerSpell> merged = mgr.spellsForTrainer(entry);
         if (mgr.trainerType(entry) != TRAINER_TYPE_CLASS) {
-            return merged;
+            return offerJudgement(merged);
         }
         int tmpl = mgr.trainerTemplateId.getOrDefault(entry, 0);
         List<TrainerSpell> fromTemplate = tmpl == 0
@@ -145,25 +146,53 @@ public final class TrainerHandler {
                 : mgr.trainerTemplateSpells.getOrDefault(tmpl, List.of());
         List<TrainerSpell> direct = mgr.trainerSpells.getOrDefault(entry, List.of());
         if (fromTemplate.isEmpty() || direct.isEmpty()) {
-            return merged;
+            return offerJudgement(merged);
         }
         if (!org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
-            return fromTemplate;
+            return offerJudgement(fromTemplate);
         }
         java.util.HashSet<Integer> heroIds = new java.util.HashSet<>();
         for (TrainerSpell row : direct) {
-            heroIds.add(row.spell());
+            heroIds.add(offerJudgementSpell(row.spell()));
         }
         java.util.ArrayList<TrainerSpell> out = new java.util.ArrayList<>();
         for (TrainerSpell row : fromTemplate) {
-            TrainerSpell offered = row.spell() == org.tbc.world.spell.Judgement.TRAINER_SPELL
-                    ? row.withSpell(org.tbc.world.spell.Judgement.SPELL) : row;
+            TrainerSpell offered = offerJudgementRow(row);
             if (!heroIds.contains(offered.spell())) {
                 out.add(offered);
             }
         }
         out.addAll(direct);
+        return offerJudgement(out);
+    }
+
+    /** npc_trainer 10321 is a blank learn-spell; offer Judgement 20271 instead. */
+    static List<TrainerSpell> offerJudgement(List<TrainerSpell> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return rows == null ? List.of() : rows;
+        }
+        java.util.ArrayList<TrainerSpell> out = new java.util.ArrayList<>(rows.size());
+        java.util.HashSet<Integer> seen = new java.util.HashSet<>();
+        for (TrainerSpell row : rows) {
+            TrainerSpell offered = offerJudgementRow(row);
+            if (seen.add(offered.spell())) {
+                out.add(offered);
+            }
+        }
         return out;
+    }
+
+    static TrainerSpell offerJudgementRow(TrainerSpell row) {
+        if (row == null) {
+            return null;
+        }
+        return row.withSpell(offerJudgementSpell(row.spell()));
+    }
+
+    static int offerJudgementSpell(int spell) {
+        return spell == org.tbc.world.spell.Judgement.TRAINER_SPELL
+                ? org.tbc.world.spell.Judgement.SPELL
+                : spell;
     }
 
     /** Delegates to ObjectMgr — gossip and trainer packets share one rule. */

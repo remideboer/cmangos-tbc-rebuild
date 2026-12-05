@@ -12,7 +12,7 @@ public record TrainerSpell(int spell, int cost, int reqLevel, int reqSkill, int 
         this(spell, cost, reqLevel, reqSkill, reqSkillValue, 0, 0, 0, false);
     }
 
-    /** Same row, different spell id. Used when a classless trainer offers Judgement 20271 instead of 10321. */
+    /** Same row, different spell id. Used when a trainer offers Judgement 20271 instead of 10321. */
     public TrainerSpell withSpell(int spell) {
         return new TrainerSpell(spell, cost, reqLevel, reqSkill, reqSkillValue,
                 reqAbility0, reqAbility1, reqAbility2, primaryProfessionFirstRank);

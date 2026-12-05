@@ -206,6 +206,45 @@ class TrainerHandlerListTest {
         assertTrue(rows.stream().noneMatch(row -> row.startsWith("10321:")));
     }
 
+    /** Template-only trainer (no hero seed): class paladin still gets Judgement 20271, not 10321. */
+    @Test
+    void encodeListWhenClassPaladinTemplateOnlyShouldOfferJudgementNotLearnSpell() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.trainerTypeByEntry.put(15280, TrainerHandler.TRAINER_TYPE_CLASS);
+        mgr.trainerClass.put(15280, Player.CLASS_PALADIN);
+        mgr.trainerTemplateId.put(15280, 20);
+        mgr.trainerTemplateSpells.put(20, new ArrayList<>(List.of(
+                new TrainerSpell(10321, 100, 4))));
+        Player paladin = new Player();
+        paladin.clazz = Player.CLASS_PALADIN;
+        paladin.level = 4;
+        paladin.race = 10;
+
+        List<String> rows = listedRows(TrainerHandler.encodeList(paladin, paladinTrainer(), mgr));
+        assertTrue(rows.contains("20271:100:4"));
+        assertTrue(rows.stream().noneMatch(row -> row.startsWith("10321:")));
+    }
+
+    /** Classless with template only (no entry seed) must also remap 10321 → 20271. */
+    @Test
+    void encodeListWhenClasslessTemplateOnlyShouldOfferJudgementNotLearnSpell() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.trainerTypeByEntry.put(15280, TrainerHandler.TRAINER_TYPE_CLASS);
+        mgr.trainerClass.put(15280, Player.CLASS_PALADIN);
+        mgr.trainerTemplateId.put(15280, 20);
+        mgr.trainerTemplateSpells.put(20, new ArrayList<>(List.of(
+                new TrainerSpell(10321, 100, 4))));
+        Player hero = new Player();
+        hero.clazz = ClasslessConfig.CLASS_CLASSLESS;
+        hero.level = 4;
+        hero.race = 10;
+        hero.rewardedQuests.add(HeroClassUnlock.QUEST_A_VOW_TESTED);
+
+        List<String> rows = listedRows(TrainerHandler.encodeList(hero, paladinTrainer(), mgr));
+        assertTrue(rows.contains("20271:100:4"));
+        assertTrue(rows.stream().noneMatch(row -> row.startsWith("10321:")));
+    }
+
     private static ObjectMgr paladinTrainerWithHeroSeed() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.trainerTypeByEntry.put(15280, TrainerHandler.TRAINER_TYPE_CLASS);
