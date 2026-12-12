@@ -1,11 +1,16 @@
 package org.tbc.world.spell;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.profession.CoinFromOre;
+import org.tbc.world.spell.GameObjectUse;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -66,5 +71,34 @@ class SpellEngineProfessionMenuTest {
         assertNotNull(go);
         assertEquals(SpellProfessionSeed.GO_BASIC_CAMPFIRE, go.entry);
         assertTrue(go.x == 10f && go.y == 20f && go.z == 30f);
+    }
+
+    /** Basic Campfire must land on the map as SPELL_FOCUS cooking fire — no flint/tinder needed. */
+    @Test
+    void castCampfireWhenFinishedShouldPlaceCookingFocusOnMapWithoutReagents() {
+        SpellEngine eng = SpellEngine.alwaysHit();
+        eng.putTemplate(CreateSecondaries.SPELL_BASIC_CAMPFIRE, SpellEngine.EFFECT_TRANS_DOOR,
+                0, 0, 0, 0, 0, 0f,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, SpellProfessionSeed.GO_BASIC_CAMPFIRE, 0, 0);
+        Player p = new Player();
+        p.guid = 1L;
+        p.spells.add(CreateSecondaries.SPELL_BASIC_CAMPFIRE);
+        p.relocate(10f, 20f, 30f, 0f);
+        assertTrue(p.items.isEmpty());
+        GameMap map = new GameMap(0, 0);
+        map.add(p);
+        assertTrue(eng.cast(p, map, 0, CreateSecondaries.SPELL_BASIC_CAMPFIRE, 1,
+                new WowBuffer(new byte[0]), (op, payload) -> {}));
+        GameObject go = p.lastTransmittedObject();
+        assertNotNull(go);
+        assertEquals(SpellProfessionSeed.GO_BASIC_CAMPFIRE, go.entry);
+        assertEquals(GameObjectUse.TYPE_SPELL_FOCUS, go.type);
+        assertEquals(CoinFromOre.SPELL_FOCUS_COOKING, go.spellFocusId);
+        assertEquals(10, go.spellFocusDist);
+        assertTrue(map.gameObjects.containsKey(go.guid));
+        assertFalse(p.items.values().stream().anyMatch(it -> it.entry == 4470 || it.entry == 4471));
     }
 }

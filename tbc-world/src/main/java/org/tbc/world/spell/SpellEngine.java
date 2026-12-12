@@ -453,6 +453,8 @@ public final class SpellEngine {
     private static final EffectTable EFFECTS = EffectTable.standard();
     /** Wire sink while {@link #finishCast} runs effects (dispel VALUES). Null outside cast. */
     BiConsumer<Integer, byte[]> effectSend;
+    /** Map for the active cast finish — TRANS_DOOR / summons place GOs here. */
+    GameMap effectMap;
     /** Last school/weapon absorb (CalculateAbsorbAndResist); reset in finishCast. */
     int lastAbsorb;
     /** True when this cast's STANDING_CANCELS aura moved the target from stand to sit. */
@@ -1882,18 +1884,12 @@ public final class SpellEngine {
     }
 
     /**
-     * Effect 50 — SPELL_EFFECT_TRANS_DOOR. CMaNGOS EffectTransmitted: GO at caster.
-     * Lightwell 724 misc GO 181102. No object slot (unlike SLOT1/2).
+     * Effect 50 — SPELL_EFFECT_TRANS_DOOR. CMaNGOS EffectTransmitted: GO at caster on the map.
+     * Lightwell 724 misc GO 181102. Basic Campfire 818 → GO 29784 cooking SPELL_FOCUS.
+     * No object slot (unlike SLOT1/2).
      */
     public void transmitted(Unit caster, int goEntry) {
-        if (caster == null || goEntry <= 0) {
-            return;
-        }
-        GameObject go = new GameObject();
-        go.entry = goEntry;
-        go.guid = Guid.HIGH_GAMEOBJECT | (caster.guid & 0xFFFFFFFFL);
-        go.relocate(caster.x, caster.y, caster.z, caster.o);
-        caster.setLastTransmittedObject(go);
+        SpellTransmitted.place(this, caster, goEntry);
     }
 
     /**

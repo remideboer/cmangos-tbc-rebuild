@@ -27,7 +27,9 @@ final class SpellCastFinish {
         int hpBefore = target.health();
         int dmg = 0;
         BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
+        GameMap prevMap = engine.effectMap;
         engine.effectSend = send;
+        engine.effectMap = map;
         try {
             dmg = engine.apply(caster, engine.combo.effectUnit(sp.id(), 0, caster, target), sp, nowMs);
             List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
@@ -39,6 +41,7 @@ final class SpellCastFinish {
             }
         } finally {
             engine.effectSend = prevSend;
+            engine.effectMap = prevMap;
         }
         BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
         boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0;

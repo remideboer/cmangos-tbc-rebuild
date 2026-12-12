@@ -4886,6 +4886,11 @@ class Slice14P0Test {
         assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "campfire must not fail cast");
         assertNotNull(client.session().player().lastTransmittedObject());
         assertEquals(29784, client.session().player().lastTransmittedObject().entry);
+        var campfire = client.session().player().lastTransmittedObject();
+        assertEquals(org.tbc.world.spell.GameObjectUse.TYPE_SPELL_FOCUS, campfire.type);
+        assertEquals(org.tbc.world.profession.CoinFromOre.SPELL_FOCUS_COOKING, campfire.spellFocusId);
+        assertTrue(world.map(client.session().player().mapId, client.session().player().instanceId)
+                .gameObjects.containsKey(campfire.guid), "campfire must be on the map");
     }
 
     @Test
