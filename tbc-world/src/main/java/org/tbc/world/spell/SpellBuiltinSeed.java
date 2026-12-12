@@ -15,6 +15,7 @@ final class SpellBuiltinSeed {
     private SpellBuiltinSeed() {}
 
     static void catalog(Map<Integer, SpellInfo> spells, Map<Integer, Integer> auraInterruptFlags,
+                        Map<Integer, Integer> requiresSpellFocus,
                         ComboPoints combo, Map<Integer, List<SpellInfo>> extraEffects) {
         spells.put(HEROIC_STRIKE, new SpellInfo(HEROIC_STRIKE, EFFECT_WEAPON_DAMAGE, 0, 0, 150, 1, 3, 5f)
                 .withPowerType(Player.POWER_RAGE));
@@ -283,7 +284,7 @@ final class SpellBuiltinSeed {
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(120_000));
         spells.put(28880, new SpellInfo(28880, EFFECT_HEAL, 0, 2, 0, 50, 50, 40f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(180_000));
-        SpellProfessionSeed.catalog(spells);
+        SpellProfessionSeed.catalog(spells, requiresSpellFocus);
         combo.seed(extraEffects);
     }
 }

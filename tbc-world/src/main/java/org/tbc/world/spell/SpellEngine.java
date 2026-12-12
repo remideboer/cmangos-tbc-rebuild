@@ -45,6 +45,10 @@ public final class SpellEngine {
     public static final int SPELL_FAILED_NOT_READY = 0x3F;
     public static final int SPELL_FAILED_NO_POWER = 0x50;
     public static final int SPELL_FAILED_OUT_OF_RANGE = 0x5C;
+    /** SpellDefines.h SPELL_FAILED_REQUIRES_SPELL_FOCUS — extra: RequiredSpellFocus u32. */
+    public static final int SPELL_FAILED_REQUIRES_SPELL_FOCUS = 0x61;
+    /** SpellDefines.h SPELL_FAILED_REAGENTS — extra: missing item id u32. */
+    public static final int SPELL_FAILED_REAGENTS = 0x5F;
     public static final int SPELL_FAILED_ERROR = 0x1E;
     /** Holy Light rank 1. TBC: 35 mana, 2.5 s, heal 42–51, 40 yd. */
     public static final int HOLY_LIGHT = 635;
@@ -447,6 +451,8 @@ public final class SpellEngine {
     private final Map<Integer, SpellInfo> spells = new HashMap<>();
     /** Spell.dbc AuraInterruptFlags by spell id (CMaNGOS RemoveAurasWithInterruptFlags). */
     private final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
+    /** Spell.dbc RequiresSpellFocus (SpellFocusObject.dbc); 0 = none. */
+    private final Map<Integer, Integer> requiresSpellFocus = new HashMap<>();
     final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
     private final AuraEngine auras = new AuraEngine();
     /** Effect families moved out of {@link #apply}; effects it does not list stay inline below. */
@@ -477,7 +483,12 @@ public final class SpellEngine {
     public SpellEngine(DoubleSupplier missRoll, SpellWiring wiring) {
         this.missRoll = missRoll;
         this.wiring = wiring;
-        SpellBuiltinSeed.catalog(spells, auraInterruptFlags, combo, extraEffects);
+        SpellBuiltinSeed.catalog(spells, auraInterruptFlags, requiresSpellFocus, combo, extraEffects);
+    }
+
+    /** SpellFocusObject.dbc id required to cast, or 0. */
+    public int requiresSpellFocus(int spellId) {
+        return requiresSpellFocus.getOrDefault(spellId, 0);
     }
 
     public static SpellEngine alwaysHit() {
@@ -750,14 +761,7 @@ public final class SpellEngine {
     }
 
     public void sendFail(BiConsumer<Integer, byte[]> send, int spellId, int result, int castCount) {
-        if (result == SPELL_CAST_OK) {
-            return;
-        }
-        WowBuffer b = new WowBuffer(16);
-        b.putU32(spellId);
-        b.putU8(result);
-        b.putU8(castCount);
-        send.accept(Opcodes.SMSG_CAST_RESULT, b.array());
+        SpellCastFail.send(send, spellId, result, castCount);
     }
 
     public static int opcodeCastResult() {
@@ -825,6 +829,10 @@ public final class SpellEngine {
         }
         if (outOfRange(caster, target, sp)) {
             sendFail(send, spellId, SPELL_FAILED_OUT_OF_RANGE, castCount);
+            return false;
+        }
+        if (SpellFocusCheck.refuse(caster, map, requiresSpellFocus.getOrDefault(spellId, 0),
+                spellId, castCount, send)) {
             return false;
         }
         int gate = sp.mana > 0 && !hasPower(caster, sp) ? SPELL_FAILED_NO_POWER : combo.castError(caster, target, sp);

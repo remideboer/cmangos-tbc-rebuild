@@ -20,7 +20,10 @@ final class SpellProfessionSeed {
 
     private SpellProfessionSeed() {}
 
-    static void catalog(Map<Integer, SpellEngine.SpellInfo> spells) {
+    /** SpellFocusObject.dbc Cooking Fire — RequiredSpellFocus for starter cook recipes. */
+    static final int SPELL_FOCUS_COOKING = 4;
+
+    static void catalog(Map<Integer, SpellEngine.SpellInfo> spells, Map<Integer, Integer> requiresSpellFocus) {
         spells.put(CreateSecondaries.SPELL_APPRENTICE_COOKING, new SpellEngine.SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_COOKING, SpellEngine.EFFECT_TRADE_SKILL,
                 0, 0, 0, 0, 0, 0f));
@@ -41,6 +44,11 @@ final class SpellProfessionSeed {
         createItem(spells, CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, ITEM_ROASTED_BOAR_MEAT);
         createItem(spells, CreateSecondaries.SPELL_HERB_BAKED_EGG, ITEM_HERB_BAKED_EGG);
         createItem(spells, CreateSecondaries.SPELL_LINEN_BANDAGE, ITEM_LINEN_BANDAGE);
+        if (requiresSpellFocus != null) {
+            requiresSpellFocus.put(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, SPELL_FOCUS_COOKING);
+            requiresSpellFocus.put(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, SPELL_FOCUS_COOKING);
+            requiresSpellFocus.put(CreateSecondaries.SPELL_HERB_BAKED_EGG, SPELL_FOCUS_COOKING);
+        }
     }
 
     private static void createItem(Map<Integer, SpellEngine.SpellInfo> spells, int spellId, int itemId) {
