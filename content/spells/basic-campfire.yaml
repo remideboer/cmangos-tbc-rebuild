@@ -1,0 +1,23 @@
+# Basic Campfire 818 — no Flint and Tinder / Simple Wood on the 8606 client.
+# Server CheckItems already has empty reagents; stock Spell.dbc still lists 4471/4470.
+# After edit: compile + install overlay MPQ — see content/README.md (quit wowme first).
+kind: spell
+id: 818
+client:
+  Spell:
+    Reagent1: 0
+    Reagent2: 0
+    Reagent3: 0
+    Reagent4: 0
+    Reagent5: 0
+    Reagent6: 0
+    Reagent7: 0
+    Reagent8: 0
+    ReagentCount1: 0
+    ReagentCount2: 0
+    ReagentCount3: 0
+    ReagentCount4: 0
+    ReagentCount5: 0
+    ReagentCount6: 0
+    ReagentCount7: 0
+    ReagentCount8: 0
