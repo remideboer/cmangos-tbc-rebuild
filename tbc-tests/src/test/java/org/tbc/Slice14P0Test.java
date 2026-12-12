@@ -4968,6 +4968,50 @@ class Slice14P0Test {
         assertTrue(client.saw(Opcodes.SMSG_ITEM_PUSH_RESULT));
     }
 
+    /**
+     * TP-SL14-032 — CREATE_ITEM must push bag CREATE/INV_SLOT and destroy reagents on the wire
+     * (not only server p.items + ITEM_PUSH toast).
+     */
+    @Test
+    void tpSl14CookShouldAnnounceBagItemAndDestroyReagentOnWire() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "CookWire", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        p.relocate(CreateSecondaries.LIONS_PRIDE_HEARTH_X, CreateSecondaries.LIONS_PRIDE_HEARTH_Y,
+                CreateSecondaries.LIONS_PRIDE_HEARTH_Z, 0f);
+        Item meat = new Item(world.nextItemGuid(), 2672);
+        meat.bag = 0;
+        meat.slot = p.firstFreeBagSlot();
+        meat.count = 1;
+        p.items.put((int) (meat.guid & 0xFFFFFFFFL), meat);
+        p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + meat.slot * 2, UpdateBuilder.itemGuid(meat));
+        long meatGuid = UpdateBuilder.itemGuid(meat);
+        java.util.Set<Integer> before = new java.util.HashSet<>(p.items.keySet());
+
+        client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, 1, 0);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
+        assertTrue(client.saw(Opcodes.SMSG_ITEM_PUSH_RESULT));
+        assertTrue(client.saw(Opcodes.SMSG_DESTROY_OBJECT), "reagent must DESTROY on wire");
+        assertEquals(meatGuid, WowClientDouble.u64le(lastPayload(client, Opcodes.SMSG_DESTROY_OBJECT), 0));
+
+        Item food = p.items.entrySet().stream()
+                .filter(e -> !before.contains(e.getKey()) || e.getValue().entry == 2679)
+                .map(java.util.Map.Entry::getValue)
+                .filter(it -> it.entry == 2679)
+                .findFirst()
+                .orElseThrow();
+        assertTrue(client.sawCreateObject(UpdateBuilder.itemGuid(food)), "food CREATE must reach client");
+        int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + food.slot * 2;
+        long slotGuid = Integer.toUnsignedLong(client.valuesField(p.guid, field))
+                | ((long) client.valuesField(p.guid, field + 1) << 32);
+        assertEquals(UpdateBuilder.itemGuid(food), slotGuid);
+        assertFalse(p.items.values().stream().anyMatch(it -> it.entry == 2672));
+    }
+
     @Test
     void tpSl14LoadShouldBackfillSecondaryProfessions() {
         World world = World.inMemory();

@@ -3092,6 +3092,22 @@ cases:
       - "SMSG_ITEM_PUSH_RESULT"
     automation: "Slice14P0Test.tpSl14LionsPrideHearthShouldAllowCookWithoutCampfire"
 
+  - id: TP-SL14-032
+    slice: 14
+    severity: P0
+    method: [junit]
+    fr: [FR-ECO-001]
+    us: [US-013]
+    spec: [03-protocol/packets/spell.md, 03-protocol/packets/inventory-gossip-quest.md]
+    preconditions: ["Cooking focus nearby", "Stringy Wolf Meat 2672 in bag with INV_SLOT set"]
+    steps: ["CMSG_CAST_SPELL Charred Wolf Meat 2538"]
+    expect:
+      - "SMSG_SPELL_GO and SMSG_ITEM_PUSH_RESULT"
+      - "SMSG_DESTROY_OBJECT for reagent"
+      - "item CREATE + PLAYER_FIELD_INV_SLOT VALUES for Charred Wolf Meat 2679"
+      - "reagent gone from bag"
+    automation: "Slice14P0Test.tpSl14CookShouldAnnounceBagItemAndDestroyReagentOnWire"
+
   # ---------------------------------------------------------------------------
   # Slice 15 — Social leftover
   # ---------------------------------------------------------------------------

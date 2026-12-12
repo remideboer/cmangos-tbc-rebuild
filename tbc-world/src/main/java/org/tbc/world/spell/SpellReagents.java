@@ -1,7 +1,12 @@
 package org.tbc.world.spell;
 
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,27 +59,54 @@ final class SpellReagents {
         return 0;
     }
 
-    void take(Player p, int spellId) {
+    void take(Player p, int spellId, BiConsumer<Integer, byte[]> send) {
         if (p == null) {
             return;
         }
         for (Need n : of(spellId)) {
-            int left = n.count();
-            for (Item it : new ArrayList<>(p.items.values())) {
-                if (left <= 0) {
-                    break;
+            destroyCount(p, n.itemId(), n.count(), send);
+        }
+    }
+
+    /** QuestGiver.destroyItemCount wire — INV clear + DESTROY or stack VALUES. */
+    private static void destroyCount(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {
+        if (itemId <= 0 || count <= 0) {
+            return;
+        }
+        int left = count;
+        List<Item> stacks = new ArrayList<>();
+        for (Item it : p.items.values()) {
+            if (it.entry == itemId && it.bag == 0) {
+                stacks.add(it);
+            }
+        }
+        for (Item it : stacks) {
+            if (left <= 0) {
+                break;
+            }
+            if (it.count <= left) {
+                left -= it.count;
+                p.items.remove(Guid.low(it.guid));
+                int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
+                p.setGuid(field, 0);
+                p.dirty = true;
+                if (send != null) {
+                    var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
+                    send.accept(inv.opcode(), inv.payload());
+                    WowBuffer destroy = new WowBuffer(8);
+                    destroy.putU64(UpdateBuilder.itemGuid(it));
+                    send.accept(Opcodes.SMSG_DESTROY_OBJECT, destroy.array());
                 }
-                if (it.entry != n.itemId() || it.bag != 0) {
-                    continue;
-                }
-                int use = Math.min(left, it.count);
-                it.count -= use;
-                left -= use;
-                if (it.count <= 0) {
-                    p.items.remove(org.tbc.world.entity.Guid.low(it.guid));
+            } else {
+                it.count -= left;
+                left = 0;
+                p.dirty = true;
+                if (send != null) {
+                    var stack = UpdateBuilder.maybeCompress(
+                            UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_STACK_COUNT));
+                    send.accept(stack.opcode(), stack.payload());
                 }
             }
-            p.dirty = true;
         }
     }
 

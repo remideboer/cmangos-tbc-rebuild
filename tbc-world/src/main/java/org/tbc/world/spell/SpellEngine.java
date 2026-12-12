@@ -492,9 +492,13 @@ public final class SpellEngine {
         return requiresSpellFocus.getOrDefault(spellId, 0);
     }
 
-    /** Consume spell reagents after a successful CREATE_ITEM (CMaNGOS TakeReagents). */
+    /** Consume spell reagents (CMaNGOS TakeReagents); optional sink updates the 8606 bag. */
     public void takeReagents(Player player, int spellId) {
-        reagents.take(player, spellId);
+        takeReagents(player, spellId, null);
+    }
+
+    public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
+        reagents.take(player, spellId, send);
     }
 
     public static SpellEngine alwaysHit() {
@@ -2348,46 +2352,13 @@ public final class SpellEngine {
         return ChannelDeathItems.grantOnDeath(victim, this);
     }
 
-    /** Effect 24 — add item id × count from damage; SMSG_ITEM_PUSH_RESULT created=1. */
+    /** Effect 24 — add item id × count from damage; bag CREATE/INV + ITEM_PUSH. */
     public Item createItem(Unit target, int itemId, int count, long itemGuid) {
         return createItem(target, itemId, count, itemGuid, null);
     }
 
     public Item createItem(Unit target, int itemId, int count, long itemGuid, BiConsumer<Integer, byte[]> send) {
-        if (!(target instanceof Player p) || itemId <= 0 || count <= 0 || itemGuid == 0) {
-            return null;
-        }
-        int slot = p.firstFreeBagSlot();
-        if (slot < 0) {
-            return null;
-        }
-        Item it = new Item(itemGuid, itemId);
-        it.ownerGuid = Guid.low(p.guid);
-        it.bag = 0;
-        it.slot = slot;
-        it.count = count;
-        p.items.put(Guid.low(it.guid), it);
-        p.dirty = true;
-        if (send != null) {
-            send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodeCreateItemPush(p, it, count));
-        }
-        return it;
-    }
-
-    byte[] encodeCreateItemPush(Player p, Item it, int count) {
-        WowBuffer b = new WowBuffer(48);
-        b.putU64(p.guid);
-        b.putU32(0);
-        b.putU32(1);
-        b.putU32(1);
-        b.putU8(it.bag);
-        b.putU32(it.slot);
-        b.putU32(it.entry);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(count);
-        b.putU32(count);
-        return b.array();
+        return SpellCreateItem.create(target, itemId, count, itemGuid, send);
     }
 
     /** Effect 36 — add TriggerSpell / misc to the player's book (spells-and-auras.md). */
