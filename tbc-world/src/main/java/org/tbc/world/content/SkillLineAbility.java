@@ -52,6 +52,10 @@ public final class SkillLineAbility {
         SkillLineAbility c = new SkillLineAbility();
         // SkillLineAbility.dbc: orange below min_value, grey at/above max_value (Rough Sharpening Stone).
         c.put(SPELL_ROUGH_SHARPENING_STONE, SKILL_BLACKSMITHING, 1, 40);
+        // Starter cooking recipes (skill 185) — apprentice orange band.
+        c.put(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, Content.SKILL_COOKING, 1, 40);
+        c.put(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, Content.SKILL_COOKING, 1, 45);
+        c.put(CreateSecondaries.SPELL_HERB_BAKED_EGG, Content.SKILL_COOKING, 1, 50);
         return c;
     }
 
