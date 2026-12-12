@@ -34,8 +34,7 @@ public final class ChannelDeathItems {
                     continue;
                 }
             }
-            long guid = p.items.size() + 1L;
-            if (eng.createItem(p, cdi.itemId(), cdi.count(), guid) != null) {
+            if (eng.createItem(p, cdi.itemId(), cdi.count(), 0L) != null) {
                 granted++;
             }
         }

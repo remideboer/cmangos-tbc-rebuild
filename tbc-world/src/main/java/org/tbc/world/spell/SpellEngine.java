@@ -843,7 +843,8 @@ public final class SpellEngine {
         }
         if (SpellFocusCheck.refuse(caster, map, requiresSpellFocus.getOrDefault(spellId, 0),
                 spellId, castCount, send)
-                || reagents.refuse(caster, spellId, castCount, send)) {
+                || reagents.refuse(caster, spellId, castCount, send,
+                sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())) {
             return false;
         }
         int gate = sp.mana > 0 && !hasPower(caster, sp) ? SPELL_FAILED_NO_POWER : combo.castError(caster, target, sp);
@@ -2358,7 +2359,8 @@ public final class SpellEngine {
     }
 
     public Item createItem(Unit target, int itemId, int count, long itemGuid, BiConsumer<Integer, byte[]> send) {
-        return SpellCreateItem.create(target, itemId, count, itemGuid, send);
+        return SpellCreateItem.create(target, itemId, count, itemGuid, send,
+                wiring.objectMgr(), wiring.nextItemGuid());
     }
 
     /** Effect 36 — add TriggerSpell / misc to the player's book (spells-and-auras.md). */

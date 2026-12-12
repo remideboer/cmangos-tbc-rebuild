@@ -75,7 +75,7 @@ class SpellEngineCreateItemTest {
         assertNull(eng.createItem(p, -1, 1, 1));
         assertNull(eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, 0, 1));
         assertNull(eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, -1, 1));
-        assertNull(eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, 1, 0));
+        // guid 0 uses nextItemGuid from wiring (unique lows); only fail when supplier absent.
         assertEquals(0, p.items.size());
         assertEquals(0, eng.apply(p, c, new SpellEngine.SpellInfo(
                 1, SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, Content.ITEM_WORN_SHORTSWORD)));

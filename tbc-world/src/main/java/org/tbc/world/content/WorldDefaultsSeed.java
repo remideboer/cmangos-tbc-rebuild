@@ -291,6 +291,11 @@ final class WorldDefaultsSeed {
         m.ensureStackable(Content.ITEM_RED_BURLAP_BANDANA, 20);
         m.ensureStackable(Content.ITEM_REFRESHING_SPRING_WATER, 20);
         m.ensureStackable(Content.ITEM_MINOR_HEALING_POTION, 5);
+        // Starter cook foods (Spell.dbc EffectItemType) — stack like live Item.dbc.
+        m.ensureStackable(2679, 20);
+        m.ensureStackable(2681, 20);
+        m.ensureStackable(6888, 20);
+        m.ensureStackable(2682, 20);
         m.quests.putIfAbsent(Content.QUEST_A_THREAT_WITHIN, new QuestTemplate(Content.QUEST_A_THREAT_WITHIN, "A Threat Within", 1, 0,
                 0, "Speak with Marshal McBride.", "Speak with Marshal McBride.", 0, 0, 0, 0, 1, 24, 0, 0));
         m.quests.putIfAbsent(Content.QUEST_REST_AND_RELAXATION, new QuestTemplate(Content.QUEST_REST_AND_RELAXATION,

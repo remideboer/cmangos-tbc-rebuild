@@ -38,8 +38,8 @@ final class ItemEffects {
             if (caster instanceof Player crafter) {
                 e.takeReagents(crafter, sp.id(), send);
             }
-            long guid = target instanceof Player player ? player.items.size() + 1L : 0L;
-            Item created = e.createItem(target, sp.misc(), count, guid, send);
+            // Guid from nextItemGuid / StoreNewItem — never items.size()+1 (overwrites prior crafts).
+            Item created = e.createItem(target, sp.misc(), count, 0L, send);
             if (created != null && caster instanceof Player crafter) {
                 crafter.updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
             }

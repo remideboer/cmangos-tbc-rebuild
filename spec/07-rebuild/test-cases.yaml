@@ -3108,6 +3108,20 @@ cases:
       - "reagent gone from bag"
     automation: "Slice14P0Test.tpSl14CookShouldAnnounceBagItemAndDestroyReagentOnWire"
 
+  - id: TP-SL14-033
+    slice: 14
+    severity: P0
+    method: [junit]
+    fr: [FR-ECO-001]
+    us: [US-013]
+    spec: [03-protocol/packets/inventory-gossip-quest.md]
+    preconditions: ["Five reagent stacks", "cooking focus", "Charred Wolf Meat stackable 20"]
+    steps: ["Cast cook spell 2538 five times"]
+    expect:
+      - "food count sum is 5 (no guid overwrite)"
+      - "stackable merges into existing stack when present"
+    automation: "SpellEngineCookingMultiCraftTest"
+
   # ---------------------------------------------------------------------------
   # Slice 15 — Social leftover
   # ---------------------------------------------------------------------------

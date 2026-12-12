@@ -34,12 +34,27 @@ final class SpellReagents {
 
     /** @return true when cast must abort (missing reagent or no bag room for CREATE_ITEM crafts). */
     boolean refuse(Player p, int spellId, int castCount, BiConsumer<Integer, byte[]> send) {
+        return refuse(p, spellId, castCount, send, 0, null);
+    }
+
+    /**
+     * @param productId CREATE_ITEM EffectItemType / misc; 0 → free-slot-only check
+     * @param mgr catalog for CanStoreNewItem stack-room (null → free-slot-only)
+     */
+    boolean refuse(Player p, int spellId, int castCount, BiConsumer<Integer, byte[]> send,
+                   int productId, org.tbc.world.content.ObjectMgr mgr) {
         int missing = missing(p, spellId);
         if (missing != 0) {
             SpellCastFail.send(send, spellId, SpellEngine.SPELL_FAILED_REAGENTS, castCount, missing);
             return true;
         }
-        if (!of(spellId).isEmpty() && p != null && p.firstFreeBagSlot() < 0) {
+        if (of(spellId).isEmpty() || p == null) {
+            return false;
+        }
+        boolean noRoom = productId > 0 && mgr != null
+                ? !org.tbc.world.content.ItemStore.hasRoomForNewItem(p, mgr.items, productId, 1)
+                : p.firstFreeBagSlot() < 0;
+        if (noRoom) {
             SpellCastFail.send(send, spellId, SpellEngine.SPELL_FAILED_ERROR, castCount);
             return true;
         }

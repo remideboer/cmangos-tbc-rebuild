@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.function.LongSupplier;
 
 /** CMaNGOS CanStoreNewItem / StoreNewItem — stack then backpack. */
-final class ItemStore {
+public final class ItemStore {
     private final Map<Integer, ItemTemplate> templates;
 
     ItemStore(Map<Integer, ItemTemplate> templates) {
@@ -94,7 +94,7 @@ final class ItemStore {
      * Unused stack space for {@code itemId} in the backpack and equipped bags, then free slots
      * for whatever is still left. A missing template is non-stackable, same as {@link #storeNewItem}.
      */
-    static boolean hasRoomForNewItem(Player p, Map<Integer, ItemTemplate> templates, int itemId, int count) {
+    public static boolean hasRoomForNewItem(Player p, Map<Integer, ItemTemplate> templates, int itemId, int count) {
         if (count <= 0) {
             return true;
         }

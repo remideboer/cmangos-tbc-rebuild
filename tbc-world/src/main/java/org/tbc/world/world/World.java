@@ -120,7 +120,7 @@ public final class World implements Runnable {
                 ? new Combat(MeleeTable.alwaysHit(), () -> 0.0)
                 : new Combat();
         SpellWiring wiring = SpellWiring.defaults().withVisibilityUpdater(this::updateObjectVisibility)
-                .withSkillLineAbilities(objectMgr.skillLineAbilities).withObjectMgr(objectMgr);
+                .withSkillLineAbilities(objectMgr.skillLineAbilities).withObjectMgr(objectMgr).withNextItemGuid(this::nextItemGuid);
         this.spells = conf == null ? SpellEngine.alwaysHit(wiring) : new SpellEngine(wiring);
         this.login = login;
         this.worldDb = worldDb;
