@@ -3092,6 +3092,22 @@ cases:
       - "SMSG_ITEM_PUSH_RESULT"
     automation: "Slice14P0Test.tpSl14LionsPrideHearthShouldAllowCookWithoutCampfire"
 
+  - id: TP-SL14-034
+    slice: 14
+    severity: P0
+    method: [junit]
+    fr: [FR-ECO-001]
+    us: [US-013]
+    spec: [03-protocol/packets/spell.md, 03-protocol/packets/update-object.md]
+    preconditions: ["Player knows Basic Campfire 818", "standing still through 10s cast"]
+    steps: ["CMSG_CAST_SPELL Basic Campfire 818", "wait cast finish"]
+    expect:
+      - "SMSG_SPELL_GO"
+      - "GO 29784 cooking SPELL_FOCUS on map in front of caster"
+      - "SMSG_UPDATE_OBJECT CREATE for campfire guid (standing caster)"
+      - "displayId > 0"
+    automation: "Slice14P0Test.tpSl14CastCookingAndFirstAidShouldSpellGoOpenProfessionMenu"
+
   - id: TP-SL14-032
     slice: 14
     severity: P0

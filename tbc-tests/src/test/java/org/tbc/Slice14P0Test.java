@@ -4879,18 +4879,32 @@ class Slice14P0Test {
         assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "Riding must not fail cast");
 
         client.clear();
+        Player caster = client.session().player();
+        float castX = caster.x;
+        float castY = caster.y;
+        float castO = caster.o;
         client.castSpell(world, CreateSecondaries.SPELL_BASIC_CAMPFIRE, 1, 0);
         assertFalse(client.saw(Opcodes.SMSG_SPELL_GO), "campfire bar still running");
         world.tick(10_000);
         assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "Basic Campfire must SPELL_GO");
         assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "campfire must not fail cast");
-        assertNotNull(client.session().player().lastTransmittedObject());
-        assertEquals(29784, client.session().player().lastTransmittedObject().entry);
-        var campfire = client.session().player().lastTransmittedObject();
+        assertNotNull(caster.lastTransmittedObject());
+        assertEquals(29784, caster.lastTransmittedObject().entry);
+        var campfire = caster.lastTransmittedObject();
         assertEquals(org.tbc.world.spell.GameObjectUse.TYPE_SPELL_FOCUS, campfire.type);
         assertEquals(org.tbc.world.profession.CoinFromOre.SPELL_FOCUS_COOKING, campfire.spellFocusId);
-        assertTrue(world.map(client.session().player().mapId, client.session().player().instanceId)
+        assertTrue(campfire.displayId > 0, "campfire needs a client display model");
+        assertTrue(world.map(caster.mapId, caster.instanceId)
                 .gameObjects.containsKey(campfire.guid), "campfire must be on the map");
+        // Standing caster must receive CREATE — NearbyReveal only runs on move/login.
+        assertTrue(client.sawCreateObject(campfire.guid),
+                "Basic Campfire CREATE must reach the caster after cast finish");
+        float dx = campfire.x - castX;
+        float dy = campfire.y - castY;
+        assertTrue(dx * dx + dy * dy > 0.25f, "campfire should be in front of the caster, not underfoot");
+        float forwardX = (float) Math.cos(castO);
+        float forwardY = (float) Math.sin(castO);
+        assertTrue(dx * forwardX + dy * forwardY > 0f, "campfire should be along caster facing");
     }
 
     /** TP-SL14-cook-train — Tomas teaches Cooked Crab Claw (2545) via TRAINER_BUY. */

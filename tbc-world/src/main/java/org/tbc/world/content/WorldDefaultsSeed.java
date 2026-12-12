@@ -424,6 +424,13 @@ final class WorldDefaultsSeed {
         m.gameObjects.putIfAbsent(CreateSecondaries.GO_COZY_FIRE,
                 new GameObjectTemplate(CreateSecondaries.GO_COZY_FIRE, 8, 199, "Cozy Fire",
                         "", "", "", cookFocus, 1.24f));
+        // Basic Campfire (SPELL_FOCUS cooking 4 / radius 10, displayId 192) for TRANS_DOOR 818.
+        int[] campFocus = new int[24];
+        campFocus[0] = 4;
+        campFocus[1] = 10;
+        m.gameObjects.putIfAbsent(CreateSecondaries.GO_BASIC_CAMPFIRE,
+                new GameObjectTemplate(CreateSecondaries.GO_BASIC_CAMPFIRE, 8, 192, "Basic Campfire",
+                        "", "", "", campFocus, 1f));
         boolean hasHearth = false;
         for (Spawn s : m.goSpawns) {
             if (s.map() != 0) {

@@ -27,8 +27,11 @@ class SpellEngineCampfireMapTest {
         GameObject go = p.lastTransmittedObject();
         assertNotNull(go);
         assertEquals(GameObjectUse.TYPE_SPELL_FOCUS, go.type);
+        assertEquals(SpellTransmitted.CAMPFIRE_DISPLAY_ID, go.displayId);
         assertEquals(CoinFromOre.SPELL_FOCUS_COOKING, go.spellFocusId);
         assertEquals(10, go.spellFocusDist);
+        assertEquals(1f + SpellTransmitted.PLACE_AHEAD_YARDS, go.x, 0.001f);
+        assertEquals(2f, go.y, 0.001f);
         assertTrue(eng.effectMap.gameObjects.containsKey(go.guid));
     }
 

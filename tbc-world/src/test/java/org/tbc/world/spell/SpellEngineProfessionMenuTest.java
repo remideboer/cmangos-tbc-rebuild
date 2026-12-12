@@ -70,7 +70,10 @@ class SpellEngineProfessionMenuTest {
         GameObject go = p.lastTransmittedObject();
         assertNotNull(go);
         assertEquals(SpellProfessionSeed.GO_BASIC_CAMPFIRE, go.entry);
-        assertTrue(go.x == 10f && go.y == 20f && go.z == 30f);
+        assertEquals(SpellTransmitted.CAMPFIRE_DISPLAY_ID, go.displayId);
+        assertEquals(30f, go.z, 0.001f);
+        assertEquals(10f + SpellTransmitted.PLACE_AHEAD_YARDS, go.x, 0.001f);
+        assertEquals(20f, go.y, 0.001f);
     }
 
     /** Basic Campfire must land on the map as SPELL_FOCUS cooking fire — no flint/tinder needed. */
@@ -96,8 +99,11 @@ class SpellEngineProfessionMenuTest {
         assertNotNull(go);
         assertEquals(SpellProfessionSeed.GO_BASIC_CAMPFIRE, go.entry);
         assertEquals(GameObjectUse.TYPE_SPELL_FOCUS, go.type);
+        assertEquals(SpellTransmitted.CAMPFIRE_DISPLAY_ID, go.displayId);
         assertEquals(CoinFromOre.SPELL_FOCUS_COOKING, go.spellFocusId);
         assertEquals(10, go.spellFocusDist);
+        assertEquals(10f + SpellTransmitted.PLACE_AHEAD_YARDS, go.x, 0.001f);
+        assertEquals(20f, go.y, 0.001f);
         assertTrue(map.gameObjects.containsKey(go.guid));
         assertFalse(p.items.values().stream().anyMatch(it -> it.entry == 4470 || it.entry == 4471));
     }

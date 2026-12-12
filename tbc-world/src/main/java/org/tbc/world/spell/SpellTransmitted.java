@@ -4,15 +4,23 @@ import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.profession.CoinFromOre;
+import org.tbc.world.world.Broadcaster;
 
 /**
- * SPELL_EFFECT_TRANS_DOOR — CMaNGOS EffectTransmitted: GO at caster on the map.
+ * SPELL_EFFECT_TRANS_DOOR — CMaNGOS EffectTransmitted: GO in front of caster on the map.
  * Basic Campfire 818 → GO 29784 cooking SPELL_FOCUS.
  */
 final class SpellTransmitted {
+
+    /** CMaNGOS GetClosePoint offset when EffectRadius / range places the GO ahead of the caster. */
+    static final float PLACE_AHEAD_YARDS = 2.0f;
+    /** gameobject_template 29784 displayId (TBCDB). */
+    static final int CAMPFIRE_DISPLAY_ID = 192;
 
     private SpellTransmitted() {
     }
@@ -25,13 +33,30 @@ final class SpellTransmitted {
         go.entry = goEntry;
         go.guid = Guid.HIGH_GAMEOBJECT | (caster.guid & 0xFFFFFFFFL);
         go.mapId = caster.mapId;
-        go.relocate(caster.x, caster.y, caster.z, caster.o);
+        float fx = caster.x + (float) Math.cos(caster.o) * PLACE_AHEAD_YARDS;
+        float fy = caster.y + (float) Math.sin(caster.o) * PLACE_AHEAD_YARDS;
+        go.relocate(fx, fy, caster.z, caster.o);
         applyTemplate(engine.wiring().objectMgr(), go, goEntry);
         caster.setLastTransmittedObject(go);
         GameMap map = engine.effectMap;
         if (map != null) {
             map.add(go);
+            announce(map, caster, go);
         }
+    }
+
+    /** Map::Add visibility — standing casters never get NearbyReveal until they move. */
+    private static void announce(GameMap map, Unit caster, GameObject go) {
+        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createGameObject(go));
+        if (caster instanceof Player self && self.session != null) {
+            self.session.markSeen(go.guid);
+        }
+        for (Player pl : map.nearbyPlayers(caster, GameMap.VISIBILITY)) {
+            if (pl.session != null) {
+                pl.session.markSeen(go.guid);
+            }
+        }
+        Broadcaster.nearbyAndSelf(map, caster, GameMap.VISIBILITY, pkt.opcode(), pkt.payload());
     }
 
     static void applyTemplate(ObjectMgr mgr, GameObject go, int goEntry) {
@@ -49,6 +74,7 @@ final class SpellTransmitted {
         }
         if (goEntry == SpellProfessionSeed.GO_BASIC_CAMPFIRE) {
             go.type = GameObjectUse.TYPE_SPELL_FOCUS;
+            go.displayId = CAMPFIRE_DISPLAY_ID;
             go.name = "Basic Campfire";
             go.spellFocusId = CoinFromOre.SPELL_FOCUS_COOKING;
             go.spellFocusDist = 10;

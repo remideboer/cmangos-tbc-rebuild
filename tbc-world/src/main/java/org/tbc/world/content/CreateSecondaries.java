@@ -27,6 +27,8 @@ public final class CreateSecondaries {
     public static final int TRAINER_SPELL_COOKED_CRAB_CLAW_COST = 100;
     /** Lion's Pride kitchen Cozy Fire (SPELL_FOCUS focus 4 / radius 8, displayId 199). */
     public static final int GO_COZY_FIRE = 22775;
+    /** Basic Campfire GO (SPELL_FOCUS focus 4 / radius 10, displayId 192) — spell 818 misc. */
+    public static final int GO_BASIC_CAMPFIRE = 29784;
     /** Kitchen hearth coords (live DB guid 26810 near Tomas). */
     public static final float LIONS_PRIDE_HEARTH_X = -9469.2f;
     public static final float LIONS_PRIDE_HEARTH_Y = -6.83f;

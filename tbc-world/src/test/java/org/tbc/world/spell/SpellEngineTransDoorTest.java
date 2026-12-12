@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * TP-SL26-090 — SPELL_EFFECT_TRANS_DOOR (50). Lightwell 724 misc GO 181102.
- * CMaNGOS EffectTransmitted: GO at caster, no object slot.
+ * CMaNGOS EffectTransmitted: GO ahead of caster (GetClosePoint), no object slot.
  */
 class SpellEngineTransDoorTest {
     @Test
@@ -27,8 +27,10 @@ class SpellEngineTransDoorTest {
         GameObject go = p.lastTransmittedObject();
         assertNotNull(go);
         assertEquals(181102, go.entry);
-        assertEquals(1f, go.x, 0.01f);
-        assertEquals(2f, go.y, 0.01f);
+        float expectX = 1f + (float) Math.cos(0.5f) * SpellTransmitted.PLACE_AHEAD_YARDS;
+        float expectY = 2f + (float) Math.sin(0.5f) * SpellTransmitted.PLACE_AHEAD_YARDS;
+        assertEquals(expectX, go.x, 0.01f);
+        assertEquals(expectY, go.y, 0.01f);
         assertEquals(3f, go.z, 0.01f);
         assertNull(p.objectSlot(0));
         assertNull(p.lastWildObject());
