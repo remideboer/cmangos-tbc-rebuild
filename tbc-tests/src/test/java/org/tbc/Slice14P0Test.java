@@ -4893,6 +4893,33 @@ class Slice14P0Test {
                 .gameObjects.containsKey(campfire.guid), "campfire must be on the map");
     }
 
+    /** TP-SL14-cook-train — Tomas teaches Cooked Crab Claw (2545) via TRAINER_BUY. */
+    @Test
+    void tpSl14CookingTrainerBuyShouldLearnRecipe() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "CookTrain", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        Creature trainer = find(world, CreateSecondaries.NPC_TOMAS);
+        assertNotNull(trainer, "Tomas cooking trainer must spawn");
+        p.relocate(trainer.x, trainer.y, trainer.z, trainer.o);
+        p.setMoney(CreateSecondaries.TRAINER_SPELL_COOKED_CRAB_CLAW_COST);
+        assertFalse(p.spells.contains(CreateSecondaries.SPELL_COOKED_CRAB_CLAW));
+        client.clear();
+        WowBuffer buy = new WowBuffer(12);
+        buy.putU64(trainer.guid);
+        buy.putU32(CreateSecondaries.SPELL_COOKED_CRAB_CLAW);
+        client.handle(world, Opcodes.CMSG_TRAINER_BUY_SPELL, buy.array());
+
+        assertTrue(client.saw(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
+        assertTrue(client.saw(Opcodes.SMSG_LEARNED_SPELL));
+        WowBuffer learned = new WowBuffer(lastPayload(client, Opcodes.SMSG_LEARNED_SPELL));
+        assertEquals(CreateSecondaries.SPELL_COOKED_CRAB_CLAW, learned.getU32());
+        assertTrue(p.spells.contains(CreateSecondaries.SPELL_COOKED_CRAB_CLAW));
+    }
+
     @Test
     void tpSl14LoadShouldBackfillSecondaryProfessions() {
         World world = World.inMemory();

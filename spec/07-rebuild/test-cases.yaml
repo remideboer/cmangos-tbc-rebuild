@@ -3060,6 +3060,21 @@ cases:
       - "a water stack already at 20 with source count 21 and no empty slot still returns equip error 50"
     automation: "BagContentsWireTest.acceptQuestWhenOnlyPartialStackHasRoomShouldGrowThatStack"
 
+  - id: TP-SL14-030
+    slice: 14
+    severity: P0
+    method: [junit]
+    fr: [FR-ECO-001]
+    us: [US-013]
+    spec: [03-protocol/packets/trainer.md]
+    preconditions: ["In-memory world with Tomas 1430 cooking trainer", "Player has Cooking skill from create"]
+    steps: ["CMSG_TRAINER_BUY_SPELL Cooked Crab Claw 2545"]
+    expect:
+      - "SMSG_TRAINER_BUY_SUCCEEDED"
+      - "SMSG_LEARNED_SPELL spell 2545"
+      - "player spellbook contains 2545"
+    automation: "Slice14P0Test.tpSl14CookingTrainerBuyShouldLearnRecipe"
+
   # ---------------------------------------------------------------------------
   # Slice 15 — Social leftover
   # ---------------------------------------------------------------------------

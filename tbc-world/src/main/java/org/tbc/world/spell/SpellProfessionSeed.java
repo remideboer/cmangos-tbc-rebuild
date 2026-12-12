@@ -16,6 +16,7 @@ final class SpellProfessionSeed {
     static final int ITEM_CHARRED_WOLF_MEAT = 2679;
     static final int ITEM_ROASTED_BOAR_MEAT = 2681;
     static final int ITEM_HERB_BAKED_EGG = 6888;
+    static final int ITEM_COOKED_CRAB_CLAW = 2682;
     static final int ITEM_LINEN_BANDAGE = 1251;
 
     private SpellProfessionSeed() {}
@@ -49,11 +50,13 @@ final class SpellProfessionSeed {
         createItem(spells, CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, ITEM_CHARRED_WOLF_MEAT);
         createItem(spells, CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, ITEM_ROASTED_BOAR_MEAT);
         createItem(spells, CreateSecondaries.SPELL_HERB_BAKED_EGG, ITEM_HERB_BAKED_EGG);
+        createItem(spells, CreateSecondaries.SPELL_COOKED_CRAB_CLAW, ITEM_COOKED_CRAB_CLAW);
         createItem(spells, CreateSecondaries.SPELL_LINEN_BANDAGE, ITEM_LINEN_BANDAGE);
         if (requiresSpellFocus != null) {
             requiresSpellFocus.put(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, SPELL_FOCUS_COOKING);
             requiresSpellFocus.put(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, SPELL_FOCUS_COOKING);
             requiresSpellFocus.put(CreateSecondaries.SPELL_HERB_BAKED_EGG, SPELL_FOCUS_COOKING);
+            requiresSpellFocus.put(CreateSecondaries.SPELL_COOKED_CRAB_CLAW, SPELL_FOCUS_COOKING);
         }
         if (reagents != null) {
             reagents.put(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, REAGENT_STRINGY_WOLF_MEAT, 1);

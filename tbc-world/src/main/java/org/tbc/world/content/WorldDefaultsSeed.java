@@ -122,6 +122,13 @@ final class WorldDefaultsSeed {
         m.trainerSpells.put(Content.NPC_DANE_LINDGREN, new ArrayList<>(List.of(
                 new TrainerSpell(Content.SPELL_APPRENTICE_BLACKSMITH, Content.TRAINER_SPELL_APPRENTICE_BLACKSMITH_COST, 1,
                         0, 0, 0, 0, 0, true))));
+        // SharedDefines.h TRAINER_TYPE_TRADESKILLS = 2 (literal avoids domain→session ratchet).
+        m.creatures.put(CreateSecondaries.NPC_TOMAS, new CreatureTemplate(CreateSecondaries.NPC_TOMAS, "Tomas", 0, 12, 100, 5,
+                Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_TRAINER, "", "", 2));
+        m.trainerTypeByEntry.put(CreateSecondaries.NPC_TOMAS, 2);
+        m.trainerSpells.put(CreateSecondaries.NPC_TOMAS, new ArrayList<>(List.of(
+                new TrainerSpell(CreateSecondaries.SPELL_COOKED_CRAB_CLAW,
+                        CreateSecondaries.TRAINER_SPELL_COOKED_CRAB_CLAW_COST, 1))));
         m.creatures.put(Content.NPC_DUNGAR_LONGDRINK, new CreatureTemplate(Content.NPC_DUNGAR_LONGDRINK, "Dungar Longdrink", 0, 12, 100, 5,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_FLIGHTMASTER, "", "", 0));
         m.creatures.put(Content.NPC_INNKEEPER_FARLEY, new CreatureTemplate(Content.NPC_INNKEEPER_FARLEY, "Innkeeper Farley", 0, 12, 100, 5,
@@ -173,6 +180,7 @@ final class WorldDefaultsSeed {
             m.spawns.add(new Spawn(7, Content.NPC_LLANE_BESHERE, 0, -8918.36f, -208.411f, 82.309f, 0f));
             m.spawns.add(new Spawn(15, Content.NPC_KHELDEN_BREMEN, 0, -8920f, -210f, 82.3f, 0f));
             m.spawns.add(new Spawn(14, Content.NPC_DANE_LINDGREN, 0, -8910f, -200f, 82f, 0f));
+            m.spawns.add(new Spawn(16, CreateSecondaries.NPC_TOMAS, 0, -9465f, 16f, 57f, 0f));
             m.spawns.add(new Spawn(8, Content.NPC_DUNGAR_LONGDRINK, 0, -8835.76f, 490.084f, 109.699f, 0f));
             m.spawns.add(new Spawn(9, Content.NPC_AUCTIONEER_CHILTON, 0, -8912f, -122f, 80f, 0f));
             m.spawns.add(new Spawn(10, Content.NPC_OLIVIA_BURNSIDE, 0, -8914f, -124f, 80f, 0f));
@@ -350,6 +358,12 @@ final class WorldDefaultsSeed {
         m.trainerSpells.putIfAbsent(Content.NPC_DANE_LINDGREN, new ArrayList<>(List.of(
                 new TrainerSpell(Content.SPELL_APPRENTICE_BLACKSMITH, Content.TRAINER_SPELL_APPRENTICE_BLACKSMITH_COST, 1,
                         0, 0, 0, 0, 0, true))));
+        m.creatures.putIfAbsent(CreateSecondaries.NPC_TOMAS, new CreatureTemplate(CreateSecondaries.NPC_TOMAS, "Tomas", 0, 12, 100, 5,
+                Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_TRAINER, "", "", 2));
+        m.trainerTypeByEntry.putIfAbsent(CreateSecondaries.NPC_TOMAS, 2);
+        m.trainerSpells.putIfAbsent(CreateSecondaries.NPC_TOMAS, new ArrayList<>(List.of(
+                new TrainerSpell(CreateSecondaries.SPELL_COOKED_CRAB_CLAW,
+                        CreateSecondaries.TRAINER_SPELL_COOKED_CRAB_CLAW_COST, 1))));
         m.creatures.putIfAbsent(Content.NPC_DUNGAR_LONGDRINK, new CreatureTemplate(Content.NPC_DUNGAR_LONGDRINK, "Dungar Longdrink", 0, 12, 100, 5,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_FLIGHTMASTER, "", "", 0));
         m.creatures.putIfAbsent(Content.NPC_INNKEEPER_FARLEY, new CreatureTemplate(Content.NPC_INNKEEPER_FARLEY, "Innkeeper Farley", 0, 12, 100, 5,
@@ -377,14 +391,20 @@ final class WorldDefaultsSeed {
         m.eventGameObjects.putIfAbsent(Content.GAME_EVENT_MIDSUMMER, new ArrayList<>(List.of(
                 new Spawn(5470020, Content.GO_ICE_STONE, 547, -69.9045f, -162.245f, -2.36656f, 2.42601f))));
         boolean hasPetitioner = false;
+        boolean hasTomas = false;
         for (Spawn s : m.spawns) {
             if (s.entry() == Content.NPC_REBECCA_LAUGHLIN) {
                 hasPetitioner = true;
-                break;
+            }
+            if (s.entry() == CreateSecondaries.NPC_TOMAS) {
+                hasTomas = true;
             }
         }
         if (!hasPetitioner) {
             m.spawns.add(new Spawn(1_000_013, Content.NPC_REBECCA_LAUGHLIN, 0, -8916f, -126f, 80f, 0f));
+        }
+        if (!hasTomas) {
+            m.spawns.add(new Spawn(1_000_016, CreateSecondaries.NPC_TOMAS, 0, -9465f, 16f, 57f, 0f));
         }
         HeroClassSeed.seed(m);
         menu0();

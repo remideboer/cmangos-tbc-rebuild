@@ -20,6 +20,11 @@ public final class CreateSecondaries {
     public static final int SPELL_HERB_BAKED_EGG = 8604;
     /** Starter first-aid recipe (historic spell_learn_spell for 3273). */
     public static final int SPELL_LINEN_BANDAGE = 3275;
+    /** Goldshire Lion's Pride Inn cooking trainer. */
+    public static final int NPC_TOMAS = 1430;
+    /** Cooked Crab Claw — Tomas recipe (not create-granted). */
+    public static final int SPELL_COOKED_CRAB_CLAW = 2545;
+    public static final int TRAINER_SPELL_COOKED_CRAB_CLAW_COST = 100;
     /** Apprentice skill step from Spell.dbc SPELL_EFFECT_SKILL base points. */
     public static final int APPRENTICE_STEP = 1;
 
