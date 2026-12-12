@@ -28,6 +28,10 @@ class BasicCampfireYamlTest {
         assertEquals("spell", d.kind());
         assertEquals(818, d.id());
         Map<String, Object> spell = d.client().get("Spell");
+        assertEquals(0, ((Number) spell.get("Totem1")).intValue(), "Totem1 Flint and Tinder");
+        assertEquals(0, ((Number) spell.get("Totem2")).intValue(), "Totem2");
+        assertEquals(0, ((Number) spell.get("TotemCategory1")).intValue());
+        assertEquals(0, ((Number) spell.get("TotemCategory2")).intValue());
         for (int i = 1; i <= 8; i++) {
             assertEquals(0, ((Number) spell.get("Reagent" + i)).intValue(), "Reagent" + i);
             assertEquals(0, ((Number) spell.get("ReagentCount" + i)).intValue(), "ReagentCount" + i);
