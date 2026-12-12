@@ -4921,7 +4921,7 @@ class Slice14P0Test {
     }
 
     /**
-     * TP-SL14-031 — Lion's Pride kitchen has a world Cooking Fire (focus 4);
+     * TP-SL14-031 — Lion's Pride kitchen Cozy Fire hearth (focus 4);
      * cook Charred Wolf Meat there without a player campfire.
      */
     @Test
@@ -4932,18 +4932,20 @@ class Slice14P0Test {
         Player created = world.characters.create(ACC.id(), "HearthCook", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        p.relocate(Content.GOLDSHIRE_X, Content.GOLDSHIRE_Y, Content.GOLDSHIRE_Z, 0f);
+        p.relocate(CreateSecondaries.LIONS_PRIDE_HEARTH_X, CreateSecondaries.LIONS_PRIDE_HEARTH_Y,
+                CreateSecondaries.LIONS_PRIDE_HEARTH_Z, 0f);
         var map = world.map(p.mapId, p.instanceId);
         boolean hearth = false;
         for (var go : map.gameObjects.values()) {
-            if (go.entry == CreateSecondaries.GO_COOKING_FIRE
-                    && go.type == org.tbc.world.spell.GameObjectUse.TYPE_SPELL_FOCUS
-                    && go.spellFocusId == org.tbc.world.profession.CoinFromOre.SPELL_FOCUS_COOKING) {
+            if (go.type == org.tbc.world.spell.GameObjectUse.TYPE_SPELL_FOCUS
+                    && go.spellFocusId == org.tbc.world.profession.CoinFromOre.SPELL_FOCUS_COOKING
+                    && Math.abs(go.x - CreateSecondaries.LIONS_PRIDE_HEARTH_X) < 20f
+                    && Math.abs(go.y - CreateSecondaries.LIONS_PRIDE_HEARTH_Y) < 20f) {
                 hearth = true;
                 break;
             }
         }
-        assertTrue(hearth, "Lion's Pride kitchen Cooking Fire must be on map 0");
+        assertTrue(hearth, "Lion's Pride kitchen Cozy Fire hearth must be on map 0");
 
         Item meat = new Item(world.nextItemGuid(), 2672);
         meat.bag = 0;

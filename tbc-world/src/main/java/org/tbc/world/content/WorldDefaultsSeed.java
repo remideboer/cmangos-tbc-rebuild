@@ -180,7 +180,10 @@ final class WorldDefaultsSeed {
             m.spawns.add(new Spawn(7, Content.NPC_LLANE_BESHERE, 0, -8918.36f, -208.411f, 82.309f, 0f));
             m.spawns.add(new Spawn(15, Content.NPC_KHELDEN_BREMEN, 0, -8920f, -210f, 82.3f, 0f));
             m.spawns.add(new Spawn(14, Content.NPC_DANE_LINDGREN, 0, -8910f, -200f, 82f, 0f));
-            m.spawns.add(new Spawn(16, CreateSecondaries.NPC_TOMAS, 0, -9465f, 16f, 57f, 0f));
+            m.spawns.add(new Spawn(16, CreateSecondaries.NPC_TOMAS, 0,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_X - 2f,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_Y + 2f,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_Z, 0f));
             m.spawns.add(new Spawn(8, Content.NPC_DUNGAR_LONGDRINK, 0, -8835.76f, 490.084f, 109.699f, 0f));
             m.spawns.add(new Spawn(9, Content.NPC_AUCTIONEER_CHILTON, 0, -8912f, -122f, 80f, 0f));
             m.spawns.add(new Spawn(10, Content.NPC_OLIVIA_BURNSIDE, 0, -8914f, -124f, 80f, 0f));
@@ -404,31 +407,53 @@ final class WorldDefaultsSeed {
             m.spawns.add(new Spawn(1_000_013, Content.NPC_REBECCA_LAUGHLIN, 0, -8916f, -126f, 80f, 0f));
         }
         if (!hasTomas) {
-            m.spawns.add(new Spawn(1_000_016, CreateSecondaries.NPC_TOMAS, 0, -9465f, 16f, 57f, 0f));
+            m.spawns.add(new Spawn(1_000_016, CreateSecondaries.NPC_TOMAS, 0,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_X - 2f,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_Y + 2f,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_Z, 0f));
         }
-        // Lion's Pride kitchen Cooking Fire (type SPELL_FOCUS / focus 4) when DB has none.
+        // Lion's Pride kitchen Cozy Fire (hearth model, SPELL_FOCUS 4) when DB has none.
         int[] cookFocus = new int[24];
         cookFocus[0] = 4;
-        cookFocus[1] = 10;
-        m.gameObjects.putIfAbsent(CreateSecondaries.GO_COOKING_FIRE,
-                new GameObjectTemplate(CreateSecondaries.GO_COOKING_FIRE, 8, 192, "Cooking Fire",
-                        "", "", "", cookFocus, 1f));
-        boolean hasCookingFire = false;
+        cookFocus[1] = 8;
+        m.gameObjects.putIfAbsent(CreateSecondaries.GO_COZY_FIRE,
+                new GameObjectTemplate(CreateSecondaries.GO_COZY_FIRE, 8, 199, "Cozy Fire",
+                        "", "", "", cookFocus, 1.24f));
+        boolean hasHearth = false;
         for (Spawn s : m.goSpawns) {
-            if (s.entry() == CreateSecondaries.GO_COOKING_FIRE && s.map() == 0
-                    && Math.abs(s.x() - Content.GOLDSHIRE_X) < 40f
-                    && Math.abs(s.y() - Content.GOLDSHIRE_Y) < 40f) {
-                hasCookingFire = true;
+            if (s.map() != 0) {
+                continue;
+            }
+            if (Math.abs(s.x() - CreateSecondaries.LIONS_PRIDE_HEARTH_X) > 50f
+                    || Math.abs(s.y() - CreateSecondaries.LIONS_PRIDE_HEARTH_Y) > 50f) {
+                continue;
+            }
+            if (isLionsPrideCookingFocus(s.entry())) {
+                hasHearth = true;
+                break;
+            }
+            GameObjectTemplate t = m.gameObjects.get(s.entry());
+            if (t != null && t.type == 8 && t.data != null && t.data.length > 0 && t.data[0] == 4) {
+                hasHearth = true;
                 break;
             }
         }
-        if (!hasCookingFire) {
-            m.goSpawns.add(new Spawn(1_000_1915, CreateSecondaries.GO_COOKING_FIRE, 0,
-                    Content.GOLDSHIRE_X, Content.GOLDSHIRE_Y, Content.GOLDSHIRE_Z, 0f));
+        if (!hasHearth) {
+            m.goSpawns.add(new Spawn(1_000_22775, CreateSecondaries.GO_COZY_FIRE, 0,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_X,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_Y,
+                    CreateSecondaries.LIONS_PRIDE_HEARTH_Z, 0f));
         }
         HeroClassSeed.seed(m);
         menu0();
         farleyGossip();
+    }
+
+    /** Lion's Pride Cozy Fire entries (SPELL_FOCUS cooking). */
+    private static boolean isLionsPrideCookingFocus(int entry) {
+        return entry == 22772 || entry == 22773 || entry == 22774
+                || entry == CreateSecondaries.GO_COZY_FIRE
+                || entry == 22776 || entry == 22777;
     }
 
     private void talents() {
