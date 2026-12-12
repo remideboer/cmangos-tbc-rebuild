@@ -453,6 +453,7 @@ public final class SpellEngine {
     private final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
     /** Spell.dbc RequiresSpellFocus (SpellFocusObject.dbc); 0 = none. */
     private final Map<Integer, Integer> requiresSpellFocus = new HashMap<>();
+    private final SpellReagents reagents = new SpellReagents();
     final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
     private final AuraEngine auras = new AuraEngine();
     /** Effect families moved out of {@link #apply}; effects it does not list stay inline below. */
@@ -483,12 +484,17 @@ public final class SpellEngine {
     public SpellEngine(DoubleSupplier missRoll, SpellWiring wiring) {
         this.missRoll = missRoll;
         this.wiring = wiring;
-        SpellBuiltinSeed.catalog(spells, auraInterruptFlags, requiresSpellFocus, combo, extraEffects);
+        SpellBuiltinSeed.catalog(spells, auraInterruptFlags, requiresSpellFocus, reagents, combo, extraEffects);
     }
 
     /** SpellFocusObject.dbc id required to cast, or 0. */
     public int requiresSpellFocus(int spellId) {
         return requiresSpellFocus.getOrDefault(spellId, 0);
+    }
+
+    /** Consume spell reagents after a successful CREATE_ITEM (CMaNGOS TakeReagents). */
+    public void takeReagents(Player player, int spellId) {
+        reagents.take(player, spellId);
     }
 
     public static SpellEngine alwaysHit() {
@@ -832,7 +838,8 @@ public final class SpellEngine {
             return false;
         }
         if (SpellFocusCheck.refuse(caster, map, requiresSpellFocus.getOrDefault(spellId, 0),
-                spellId, castCount, send)) {
+                spellId, castCount, send)
+                || reagents.refuse(caster, spellId, castCount, send)) {
             return false;
         }
         int gate = sp.mana > 0 && !hasPower(caster, sp) ? SPELL_FAILED_NO_POWER : combo.castError(caster, target, sp);

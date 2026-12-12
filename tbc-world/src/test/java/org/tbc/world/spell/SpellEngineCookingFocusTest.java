@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
+import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -47,6 +48,11 @@ class SpellEngineCookingFocusTest {
     void castWhenCharredWolfMeatNearCookingFireShouldSpellGo() {
         SpellEngine eng = SpellEngine.alwaysHit();
         Player p = cook(eng);
+        Item meat = new Item(50L, SpellProfessionSeed.REAGENT_STRINGY_WOLF_MEAT);
+        meat.bag = 0;
+        meat.slot = p.firstFreeBagSlot();
+        meat.count = 1;
+        p.items.put(Guid.low(meat.guid), meat);
         GameMap map = new GameMap(0, 0);
         map.add(p);
         map.add(cookingFire(p.x, p.y, p.z));

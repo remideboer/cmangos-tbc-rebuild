@@ -22,8 +22,14 @@ final class SpellProfessionSeed {
 
     /** SpellFocusObject.dbc Cooking Fire — RequiredSpellFocus for starter cook recipes. */
     static final int SPELL_FOCUS_COOKING = 4;
+    /** spell_template reagents for starter cook recipes. */
+    static final int REAGENT_STRINGY_WOLF_MEAT = 2672;
+    static final int REAGENT_CHUNK_OF_BOAR_MEAT = 769;
+    static final int REAGENT_SMALL_EGG = 6889;
+    static final int REAGENT_MILD_SPICES = 2678;
 
-    static void catalog(Map<Integer, SpellEngine.SpellInfo> spells, Map<Integer, Integer> requiresSpellFocus) {
+    static void catalog(Map<Integer, SpellEngine.SpellInfo> spells, Map<Integer, Integer> requiresSpellFocus,
+                        SpellReagents reagents) {
         spells.put(CreateSecondaries.SPELL_APPRENTICE_COOKING, new SpellEngine.SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_COOKING, SpellEngine.EFFECT_TRADE_SKILL,
                 0, 0, 0, 0, 0, 0f));
@@ -48,6 +54,12 @@ final class SpellProfessionSeed {
             requiresSpellFocus.put(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, SPELL_FOCUS_COOKING);
             requiresSpellFocus.put(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, SPELL_FOCUS_COOKING);
             requiresSpellFocus.put(CreateSecondaries.SPELL_HERB_BAKED_EGG, SPELL_FOCUS_COOKING);
+        }
+        if (reagents != null) {
+            reagents.put(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, REAGENT_STRINGY_WOLF_MEAT, 1);
+            reagents.put(CreateSecondaries.SPELL_ROASTED_BOAR_MEAT, REAGENT_CHUNK_OF_BOAR_MEAT, 1);
+            reagents.put(CreateSecondaries.SPELL_HERB_BAKED_EGG, REAGENT_SMALL_EGG, 1);
+            reagents.put(CreateSecondaries.SPELL_HERB_BAKED_EGG, REAGENT_MILD_SPICES, 1);
         }
     }
 
