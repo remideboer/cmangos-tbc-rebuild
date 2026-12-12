@@ -406,6 +406,26 @@ final class WorldDefaultsSeed {
         if (!hasTomas) {
             m.spawns.add(new Spawn(1_000_016, CreateSecondaries.NPC_TOMAS, 0, -9465f, 16f, 57f, 0f));
         }
+        // Lion's Pride kitchen Cooking Fire (type SPELL_FOCUS / focus 4) when DB has none.
+        int[] cookFocus = new int[24];
+        cookFocus[0] = 4;
+        cookFocus[1] = 10;
+        m.gameObjects.putIfAbsent(CreateSecondaries.GO_COOKING_FIRE,
+                new GameObjectTemplate(CreateSecondaries.GO_COOKING_FIRE, 8, 192, "Cooking Fire",
+                        "", "", "", cookFocus, 1f));
+        boolean hasCookingFire = false;
+        for (Spawn s : m.goSpawns) {
+            if (s.entry() == CreateSecondaries.GO_COOKING_FIRE && s.map() == 0
+                    && Math.abs(s.x() - Content.GOLDSHIRE_X) < 40f
+                    && Math.abs(s.y() - Content.GOLDSHIRE_Y) < 40f) {
+                hasCookingFire = true;
+                break;
+            }
+        }
+        if (!hasCookingFire) {
+            m.goSpawns.add(new Spawn(1_000_1915, CreateSecondaries.GO_COOKING_FIRE, 0,
+                    Content.GOLDSHIRE_X, Content.GOLDSHIRE_Y, Content.GOLDSHIRE_Z, 0f));
+        }
         HeroClassSeed.seed(m);
         menu0();
         farleyGossip();

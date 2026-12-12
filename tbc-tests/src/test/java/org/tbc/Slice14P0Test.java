@@ -4920,6 +4920,52 @@ class Slice14P0Test {
         assertTrue(p.spells.contains(CreateSecondaries.SPELL_COOKED_CRAB_CLAW));
     }
 
+    /**
+     * TP-SL14-031 — Lion's Pride kitchen has a world Cooking Fire (focus 4);
+     * cook Charred Wolf Meat there without a player campfire.
+     */
+    @Test
+    void tpSl14LionsPrideHearthShouldAllowCookWithoutCampfire() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "HearthCook", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        p.relocate(Content.GOLDSHIRE_X, Content.GOLDSHIRE_Y, Content.GOLDSHIRE_Z, 0f);
+        var map = world.map(p.mapId, p.instanceId);
+        boolean hearth = false;
+        for (var go : map.gameObjects.values()) {
+            if (go.entry == CreateSecondaries.GO_COOKING_FIRE
+                    && go.type == org.tbc.world.spell.GameObjectUse.TYPE_SPELL_FOCUS
+                    && go.spellFocusId == org.tbc.world.profession.CoinFromOre.SPELL_FOCUS_COOKING) {
+                hearth = true;
+                break;
+            }
+        }
+        assertTrue(hearth, "Lion's Pride kitchen Cooking Fire must be on map 0");
+
+        Item meat = new Item(world.nextItemGuid(), 2672);
+        meat.bag = 0;
+        meat.slot = p.firstFreeBagSlot();
+        meat.count = 1;
+        p.items.put((int) (meat.guid & 0xFFFFFFFFL), meat);
+
+        client.clear();
+        client.castSpell(world, CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, 1, 0);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "cook at world hearth must SPELL_GO");
+        assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT), "must not fail RequiresSpellFocus");
+        boolean hasFood = false;
+        for (Item it : p.items.values()) {
+            if (it.entry == 2679) {
+                hasFood = true;
+                break;
+            }
+        }
+        assertTrue(hasFood, "Charred Wolf Meat 2679 must land in bag");
+        assertTrue(client.saw(Opcodes.SMSG_ITEM_PUSH_RESULT));
+    }
+
     @Test
     void tpSl14LoadShouldBackfillSecondaryProfessions() {
         World world = World.inMemory();

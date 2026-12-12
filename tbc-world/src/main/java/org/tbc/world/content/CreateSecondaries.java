@@ -25,6 +25,8 @@ public final class CreateSecondaries {
     /** Cooked Crab Claw — Tomas recipe (not create-granted). */
     public static final int SPELL_COOKED_CRAB_CLAW = 2545;
     public static final int TRAINER_SPELL_COOKED_CRAB_CLAW_COST = 100;
+    /** gameobject_template Cooking Fire (SPELL_FOCUS focus 4 / radius 10). */
+    public static final int GO_COOKING_FIRE = 1915;
     /** Apprentice skill step from Spell.dbc SPELL_EFFECT_SKILL base points. */
     public static final int APPRENTICE_STEP = 1;
 

@@ -3075,6 +3075,23 @@ cases:
       - "player spellbook contains 2545"
     automation: "Slice14P0Test.tpSl14CookingTrainerBuyShouldLearnRecipe"
 
+  - id: TP-SL14-031
+    slice: 14
+    severity: P0
+    method: [junit]
+    fr: [FR-ECO-001]
+    us: [US-013]
+    spec: [03-protocol/packets/spell.md, 03-protocol/packets/inventory-gossip-quest.md]
+    preconditions: ["In-memory map 0 with Lion's Pride Cooking Fire 1915 (SPELL_FOCUS 4)", "Player at Goldshire inn kitchen", "Stringy Wolf Meat 2672 in bag"]
+    steps: ["CMSG_CAST_SPELL Charred Wolf Meat 2538 without player campfire"]
+    expect:
+      - "world GO 1915 present as SPELL_FOCUS focus 4"
+      - "SMSG_SPELL_GO"
+      - "no SMSG_CAST_RESULT RequiresSpellFocus"
+      - "bag contains Charred Wolf Meat 2679"
+      - "SMSG_ITEM_PUSH_RESULT"
+    automation: "Slice14P0Test.tpSl14LionsPrideHearthShouldAllowCookWithoutCampfire"
+
   # ---------------------------------------------------------------------------
   # Slice 15 — Social leftover
   # ---------------------------------------------------------------------------
