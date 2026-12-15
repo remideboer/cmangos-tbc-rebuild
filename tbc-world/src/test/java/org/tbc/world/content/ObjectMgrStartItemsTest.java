@@ -34,6 +34,8 @@ class ObjectMgrStartItemsTest {
         assertNotNull(mh);
         assertEquals(25, mh.entry);
         assertEquals(10, mh.guid);
+        assertEquals(20, mh.maxDurability);
+        assertEquals(20, mh.durability);
         Item bag = p.itemAt(0, 23);
         assertNotNull(bag);
         assertEquals(25, bag.entry);

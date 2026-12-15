@@ -109,9 +109,9 @@ public final class UpdateBuilder {
         v[UpdateFields.ITEM_FIELD_CONTAINED] = (int) contained;
         v[UpdateFields.ITEM_FIELD_CONTAINED + 1] = (int) (contained >>> 32);
         v[UpdateFields.ITEM_FIELD_STACK_COUNT] = Math.max(1, it.count);
-        if (it.durability > 0) {
+        if (it.maxDurability > 0) {
             v[UpdateFields.ITEM_FIELD_DURABILITY] = it.durability;
-            v[UpdateFields.ITEM_FIELD_MAXDURABILITY] = Math.max(it.durability, 1);
+            v[UpdateFields.ITEM_FIELD_MAXDURABILITY] = it.maxDurability;
         }
         if (it.enchant != 0) {
             v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 5 * 3] = it.enchant;

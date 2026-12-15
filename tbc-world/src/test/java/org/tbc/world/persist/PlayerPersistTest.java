@@ -45,6 +45,8 @@ class PlayerPersistTest {
         it.count = 3;
         it.bag = 0;
         it.slot = 23;
+        it.durability = 5;
+        it.maxDurability = 20;
         src.items.put(5, it);
         Player d = PlayerPersist.copy(src);
         assertEquals(1, d.items.size());
@@ -53,6 +55,8 @@ class PlayerPersistTest {
         assertEquals(25, c.entry);
         assertEquals(3, c.count);
         assertEquals(23, c.slot);
+        assertEquals(5, c.durability);
+        assertEquals(20, c.maxDurability);
         it.count = 9;
         assertEquals(3, c.count);
     }

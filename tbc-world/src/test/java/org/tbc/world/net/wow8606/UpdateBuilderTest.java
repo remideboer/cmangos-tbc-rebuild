@@ -102,6 +102,52 @@ class UpdateBuilderTest {
     }
 
     @Test
+    void itemCreateWhenDamagedShouldWireCurrentBelowProtoMax() {
+        Item it = new Item(7, 25);
+        it.count = 1;
+        it.durability = 5;
+        it.maxDurability = 20;
+        int[] values = decodeItemCreateValues(UpdateBuilder.createItem(it, 9032));
+        assertEquals(5, values[UpdateFields.ITEM_FIELD_DURABILITY]);
+        assertEquals(20, values[UpdateFields.ITEM_FIELD_MAXDURABILITY]);
+    }
+
+    @Test
+    void itemCreateWhenMaxDurabilityZeroShouldOmitDurabilityFields() {
+        Item it = new Item(8, 6948);
+        it.count = 1;
+        it.durability = 0;
+        it.maxDurability = 0;
+        int[] values = decodeItemCreateValues(UpdateBuilder.createItem(it, 9032));
+        assertEquals(0, values[UpdateFields.ITEM_FIELD_DURABILITY]);
+        assertEquals(0, values[UpdateFields.ITEM_FIELD_MAXDURABILITY]);
+    }
+
+    private static int[] decodeItemCreateValues(byte[] raw) {
+        WowBuffer b = new WowBuffer(raw);
+        b.getU32();
+        b.getU8();
+        b.getU8();
+        b.getPackedGuid();
+        b.getU8();
+        b.getU8();
+        b.getU32();
+        b.getU32();
+        int nblocks = b.getU8();
+        int[] mask = new int[nblocks];
+        for (int i = 0; i < nblocks; i++) {
+            mask[i] = b.getU32();
+        }
+        int[] values = new int[nblocks * 32];
+        for (int i = 0; i < values.length; i++) {
+            if ((mask[i / 32] & (1 << (i % 32))) != 0) {
+                values[i] = b.getU32();
+            }
+        }
+        return values;
+    }
+
+    @Test
     void valuesUpdateWritesZeroHealth() {
         Creature c = new Creature();
         c.guid = Guid.HIGH_CREATURE | 42;

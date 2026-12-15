@@ -122,6 +122,7 @@ public final class PlayerPersist {
         d.bag = src.bag;
         d.slot = src.slot;
         d.durability = src.durability;
+        d.maxDurability = src.maxDurability;
         d.ownerGuid = src.ownerGuid;
         d.displayId = src.displayId;
         d.inventoryType = src.inventoryType;

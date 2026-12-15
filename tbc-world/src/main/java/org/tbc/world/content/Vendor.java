@@ -99,6 +99,8 @@ final class Vendor {
             it.displayId = t.displayId;
             it.quality = t.quality;
             ObjectMgr.applyWeaponProto(it, t);
+            ItemVisuals.applyDurability(it, t);
+            it.durability = t.maxDurability;
             p.items.put(Guid.low(it.guid), it);
             p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + requestedSlot * 2,
                     Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));

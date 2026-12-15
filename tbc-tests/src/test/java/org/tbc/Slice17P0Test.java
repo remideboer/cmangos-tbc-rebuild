@@ -844,6 +844,23 @@ class Slice17P0Test {
         assertEquals(0, deathDur.length);
     }
 
+    /** TP-SL17-008 — no durable gear → no false SMSG_DURABILITY_DAMAGE_DEATH icon. */
+    @Test
+    void tpSl17DeathWhenNoMaxDurabilityShouldOmitDeathDurabilityPacket() {
+        World world = World.inMemory();
+        WowClientDouble client = login(world, "DeathNoDur");
+        Player p = client.session().player();
+        Item paper = new Item(world.nextItemGuid(), Content.ITEM_WORN_SHORTSWORD);
+        paper.slot = Player.EQUIPMENT_SLOT_MAINHAND;
+        paper.durability = 0;
+        paper.maxDurability = 0;
+        p.items.put((int) paper.guid, paper);
+        client.clear();
+        DeathHandler.killPlayer(client.session(), world);
+        assertFalse(client.saw(Opcodes.SMSG_DURABILITY_DAMAGE_DEATH));
+        assertEquals(0, paper.durability);
+    }
+
     /**
      * TP-SL17-009 — CMSG_REPAIR_ITEM cost is lost × DurabilityCosts[ilvl] × DurabilityQuality
      * (inventory.md); broke player is left unrepaired.

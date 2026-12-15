@@ -101,6 +101,7 @@ final class CreateItemApplier {
         it.displayId = t.displayId;
         it.quality = t.quality;
         EquippedItemBonuses.applyWeaponProto(it, t);
+        ItemVisuals.applyDurability(it, t);
         it.durability = t.maxDurability;
         p.items.put(Guid.low(it.guid), it);
     }
