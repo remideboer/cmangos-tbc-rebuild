@@ -872,8 +872,9 @@ class Slice17P0Test {
         Player p = client.session().player();
         Creature smith = world.objectMgr.spawnCreature(Content.NPC_CORINA_STEELE,
                 0, p.x, p.y, p.z, p.o, world.scripts);
-        smith.npcFlags |= Content.UNIT_NPC_FLAG_REPAIR;
         world.map(p.mapId, p.instanceId).add(smith);
+        assertTrue((smith.npcFlags & Content.UNIT_NPC_FLAG_REPAIR) != 0,
+                "seed Corina must expose UNIT_NPC_FLAG_REPAIR for the client Repair button");
         Item first = durableSword(world, p.firstFreeBagSlot());
         first.durability = 10;
         p.items.put((int) first.guid, first);
@@ -906,6 +907,32 @@ class Slice17P0Test {
         assertEquals(0, p.money);
         assertFalse(client.saw(Opcodes.SMSG_UPDATE_OBJECT));
         assertFalse(client.saw(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
+    }
+
+    /**
+     * TP-SL17-009 — damaged equip → seeded Corina REPAIR → DUR at max + COINAGE VALUES
+     * without manually ORing the NPC flag.
+     */
+    @Test
+    void tpSl17RepairDamagedEquipViaSeededCorina() {
+        World world = World.inMemory();
+        WowClientDouble client = login(world, "RepairEquip");
+        Player p = client.session().player();
+        Creature smith = world.objectMgr.spawnCreature(Content.NPC_CORINA_STEELE,
+                0, p.x, p.y, p.z, p.o, world.scripts);
+        world.map(p.mapId, p.instanceId).add(smith);
+        Item sword = durableSword(world, Player.EQUIPMENT_SLOT_MAINHAND);
+        sword.durability = 5;
+        p.items.put((int) sword.guid, sword);
+        p.setMoney(50);
+        client.clear();
+        WowBuffer pkt = new WowBuffer(17);
+        pkt.putU64(smith.guid);
+        pkt.putU64(sword.guid);
+        pkt.putU8(0);
+        client.handle(world, Opcodes.CMSG_REPAIR_ITEM, pkt.array());
+        assertEquals(20, client.valuesField(UpdateBuilder.itemGuid(sword), UpdateFields.ITEM_FIELD_DURABILITY));
+        assertEquals(38, client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_COINAGE));
     }
 
     /** creature_template 6491: CreatureTypeFlags 2 (CREATURE_TYPEFLAGS_GHOST_VISIBLE), CreatureType 7. */

@@ -74,7 +74,7 @@ final class WorldDefaultsSeed {
         // Lion's Pride Inn (Goldshire) — areatrigger_tavern id 562.
         m.tavernAreaTriggers.add(562);
         m.creatures.put(Content.NPC_CORINA_STEELE, new CreatureTemplate(Content.NPC_CORINA_STEELE, "Corina Steele", 0, 12, 100, 5,
-                Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_VENDOR, "", "", 0));
+                Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_VENDOR | Content.UNIT_NPC_FLAG_REPAIR, "", "", 0));
         m.creatures.put(Content.NPC_MARSHAL_DUGHAN, new CreatureTemplate(Content.NPC_MARSHAL_DUGHAN, "Marshal Dughan", 0, 12, 100, 10,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_QUESTGIVER, "", "", 0));
         m.creatures.put(Content.NPC_DEPUTY_WILLEM, new CreatureTemplate(Content.NPC_DEPUTY_WILLEM, "Deputy Willem", 0, 12, 100, 5,
@@ -218,6 +218,9 @@ final class WorldDefaultsSeed {
         m.battleMasterBg.putIfAbsent(2302, 2);
         m.creatures.putIfAbsent(Content.NPC_LLANE_BESHERE, new CreatureTemplate(Content.NPC_LLANE_BESHERE, "Llane Beshere", 0, 12, 100, 5,
                 Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_QUESTGIVER | Content.UNIT_NPC_FLAG_TRAINER, "", "", 0));
+        // tbc-db Corina npcflag 0x1080 (VENDOR|REPAIR); seed/lab without SQL needs the same Repair button.
+        m.creatures.putIfAbsent(Content.NPC_CORINA_STEELE, new CreatureTemplate(Content.NPC_CORINA_STEELE, "Corina Steele", 0, 12, 100, 5,
+                Content.UNIT_NPC_FLAG_GOSSIP | Content.UNIT_NPC_FLAG_VENDOR | Content.UNIT_NPC_FLAG_REPAIR, "", "", 0));
         m.items.putIfAbsent(25, ItemSeed.wornShortsword());
         m.items.putIfAbsent(Content.ITEM_SKINNING_KNIFE, ItemSeed.skinningKnife());
         m.items.putIfAbsent(38, ItemSeed.recruitsShirt());

@@ -19,6 +19,7 @@ class WorldDefaultsSeedTest {
         assertEquals("Llane Beshere", m.creatures.get(Content.NPC_LLANE_BESHERE).name());
         assertEquals(1, m.trainerClass.get(Content.NPC_LLANE_BESHERE));
         assertNotNull(m.talents.get(124));
+        assertTrue((m.creatures.get(Content.NPC_CORINA_STEELE).npcFlags() & Content.UNIT_NPC_FLAG_REPAIR) != 0);
     }
 
     @Test
@@ -31,6 +32,7 @@ class WorldDefaultsSeedTest {
         assertEquals(Content.GOSSIP_MENU_FARLEY, m.gossipMenuIds.get(Content.NPC_INNKEEPER_FARLEY));
         assertNotNull(m.taxiPaths.get(ObjectMgr.taxiKey(Content.TAXI_STORMWIND, Content.TAXI_IRONFORGE)));
         assertTrue(m.spawns.stream().anyMatch(s -> s.entry() == Content.NPC_REBECCA_LAUGHLIN));
+        assertTrue((m.creatures.get(Content.NPC_CORINA_STEELE).npcFlags() & Content.UNIT_NPC_FLAG_REPAIR) != 0);
     }
 
     @Test
