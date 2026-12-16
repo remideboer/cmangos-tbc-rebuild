@@ -158,6 +158,7 @@ Internal id remains class 6 / `CLASS_CLASSLESS`.
 - Drag its header/background outside combat to move it.
 - Use `/cpb reset` to restore the default position.
 - Attack, Follow, Stay, four learned spell slots, and the three reaction modes use the server-validated pet-action path.
+- **Play** becomes that companion after a loading screen. The previous character is summoned in the same left-to-right line. See [the project README](../README.md#play-as-a-companion).
 - Dismissing the companion restores stock pet-bar behavior. Normal hunter/warlock pets do not activate the companion bar.
 
 Install with `build.bat` or [`install-addons.bat`](install-addons.bat). To roll back, disable the AddOn or delete `Interface\AddOns\CompanionPartyBar\`; no MPQ, FrameXML, or client binary restore is needed.

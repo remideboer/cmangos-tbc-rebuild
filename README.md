@@ -87,7 +87,48 @@ What a TBC client already expects, in the order a player meets it. Coverage belo
 Personal additions on top of the 8606 loop.
 
 - **Hero** (class id 6). A classless character with its own starting stats. Three power bars come from the HeroPowerBars addon. Each class trainer has an unlock quest before that class's spells appear. Seen on the lab client (slice 35, `p0_client`).
-- **Companions.** An offline alt summoned as a pet, off the group list. It follows, stays, and attacks. It eats and drinks from its own bags. Player party auras land on the body and change its stats and ability numbers. It casts a missing buff on itself first, then the owner, other companions, and same-subgroup players, when it can pay the cost (`p0_junit`).
+- **Companions.** An offline alt summoned as a pet, off the group list. It follows, stays, and attacks. It eats and drinks from its own bags. Player party auras land on the body and change its stats and ability numbers. It casts a missing buff on itself first, then the owner, other companions, and same-subgroup players, when it can pay the cost (`p0_junit`). **Play** on that bar takes over the alt. Details below.
+
+### Play as a companion
+
+Enable **CompanionPartyBar**, summon an offline alt on the same account, and press **Play** on that companion's row. You get the loading screen, then you are that character at the spot where the companion stood, with their bags, spells, and action bars. Your previous character is summoned beside you. Press **Play** on them to switch back.
+
+The swap stays on the same outdoor map. It runs while you are alive, standing, and out of combat. A loading screen is part of the handoff: the 8606 client resets its object manager on `SMSG_NEW_WORLD`, which is what lets the portrait, camera, and unit follow the new character.
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant Bar as CompanionPartyBar
+  participant Server
+  participant Client as 8606 client
+  You->>Bar: Play on Beryl
+  Bar->>Server: PlayAs slot
+  Server->>Client: TRANSFER_PENDING then NEW_WORLD
+  Note over Client: Loading screen
+  Client->>Server: WORLDPORT_ACK
+  Server->>Client: Enter world as Beryl
+  Server->>Client: Summon Alder on her right
+  Server->>Bar: Played Beryl
+  Bar->>Client: Player-frame name and action bars
+```
+
+The people already out stay in the same left-to-right line. Slot 0 stands on your left. Slot 1 stands on your right. After you become the character who was on the left, the old player is on your right, and anyone who stood to their right is still there.
+
+```mermaid
+flowchart LR
+  subgraph before [Playing as Alder]
+    direction LR
+    b1[Beryl] --- a1[Alder]
+    a1 --- c1[Third]
+  end
+  subgraph after [After Play on Beryl]
+    direction LR
+    b2[Beryl] --- a2[Alder]
+    a2 --- c2[Third]
+  end
+```
+
+The stock client still remembers the name and bar icons from the character you picked on the character screen. CompanionPartyBar writes the current name onto the player frame and redraws the bars after **Play**. `/swapcheck` reads that frame name.
 - **Content YAML** under [content/](content/). Spell and class deltas compile to world SQL and a client MPQ. The client shows the change after compile and install. Checklist: [content/README.md](content/README.md).
 - **Operator tools.** Three Swing apps beside the servers. The table below is the feature list.
 
