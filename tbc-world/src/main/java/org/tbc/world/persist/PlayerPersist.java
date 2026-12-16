@@ -42,6 +42,8 @@ public final class PlayerPersist {
         d.mapId = src.mapId;
         d.zoneId = src.zoneId;
         d.relocate(src.x, src.y, src.z, src.o);
+        d.lineupIndex = src.lineupIndex;
+        d.lineupSet = src.lineupSet;
         d.online = src.online;
         d.resting = src.resting;
         d.restBonus = src.restBonus;

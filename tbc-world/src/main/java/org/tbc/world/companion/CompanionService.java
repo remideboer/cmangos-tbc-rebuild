@@ -635,7 +635,7 @@ public final class CompanionService {
     }
 
     static Creature spawnWorldBody(World world, Player owner, Player snap, Pet pet, int slot) {
-        float[] pos = followPosition(owner, slot);
+        float[] pos = spawnFollow(owner, snap, slot);
         Creature c = new Creature();
         c.guid = pet.guid;
         c.entry = COMPANION_ENTRY_BASE + (Guid.low(snap.guid) & 0xFFFF);
@@ -696,10 +696,50 @@ public final class CompanionService {
 
     /** Follow offset: slot 0 left flank, slot 1 right flank (pet-like). */
     static float[] followPosition(Player owner, int slot) {
-        float angle = owner.o + (slot == 1 ? FOLLOW_ANGLE_RIGHT : FOLLOW_ANGLE);
-        float x = owner.x + FOLLOW_DIST * (float) Math.cos(angle);
-        float y = owner.y + FOLLOW_DIST * (float) Math.sin(angle);
+        return followPositionSteps(owner, slot == 1 ? 1 : -1);
+    }
+
+    /**
+     * Steps along the flank line. Negative is left of facing, positive is right.
+     * One step is {@link #FOLLOW_DIST}.
+     */
+    public static float[] followPositionSteps(Player owner, int stepsRight) {
+        int steps = stepsRight == 0 ? -1 : stepsRight;
+        float angle = owner.o + (steps > 0 ? FOLLOW_ANGLE_RIGHT : FOLLOW_ANGLE);
+        float dist = FOLLOW_DIST * Math.abs(steps);
+        float x = owner.x + dist * (float) Math.cos(angle);
+        float y = owner.y + dist * (float) Math.sin(angle);
         return new float[]{x, y, owner.z};
+    }
+
+    /** {@link Integer#MIN_VALUE} when this pair still uses the slot flank. */
+    public static int stepsRight(Player owner, Player snap) {
+        if (owner == null || snap == null || !owner.lineupSet || !snap.lineupSet) {
+            return Integer.MIN_VALUE;
+        }
+        return snap.lineupIndex - owner.lineupIndex;
+    }
+
+    private static float[] spawnFollow(Player owner, Player snap, int slot) {
+        int steps = stepsRight(owner, snap);
+        return steps == Integer.MIN_VALUE ? followPosition(owner, slot) : followPositionSteps(owner, steps);
+    }
+
+    /** Move a live companion onto another player without despawning the body. */
+    static void giveCompanion(Player from, Player to, int fromSlot, int toSlot) {
+        Companion c = companionAt(from, fromSlot);
+        if (c == null || to == null) {
+            return;
+        }
+        setCompanionAt(from, fromSlot, null);
+        setCompanionAt(to, toSlot, c);
+        Creature body = c.worldBody();
+        if (body != null) {
+            body.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, to.guid);
+            body.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, to.guid);
+        }
+        relinkStockPet(from);
+        relinkStockPet(to);
     }
 
     /**

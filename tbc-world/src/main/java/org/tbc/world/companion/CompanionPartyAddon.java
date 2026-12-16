@@ -44,6 +44,8 @@ public final class CompanionPartyAddon {
             pushRoster(session, world);
         } else if (body.startsWith("Summon;")) {
             summon(session, world, body);
+        } else if (body.startsWith("PlayAs;")) {
+            playAs(session, world, body);
         } else if ("Dismiss".equals(body) || body.startsWith("Dismiss;")) {
             dismiss(session, world, body);
         } else if ("Trade".equals(body) || body.startsWith("Trade;")) {
@@ -135,6 +137,24 @@ public final class CompanionPartyAddon {
         system(session, result);
         pushState(session);
         pushRoster(session, world);
+    }
+
+    /** Inbound: {@code PlayAs;<wireSlot>} (1-based). Loading-screen identity handoff. */
+    private static void playAs(WorldSession session, World world, String body) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        String[] fields = body.split(";", -1);
+        if (fields.length < 2 || fields[1].isBlank()) {
+            return;
+        }
+        int slot;
+        try {
+            slot = Integer.parseInt(fields[1]) - 1;
+        } catch (NumberFormatException e) {
+            return;
+        }
+        system(session, CompanionIdentityTransfer.begin(world, session, slot));
     }
 
     private static void dismiss(WorldSession session, World world, String body) {

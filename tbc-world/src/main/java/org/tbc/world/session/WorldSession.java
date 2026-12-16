@@ -82,10 +82,26 @@ public final class WorldSession {
     private boolean companionPartyAddonEnabled;
     /** CMaNGOS m_Tutorials — account-scoped tut0..tut7 (char select + LoginBurst). */
     final int[] tutorials = new int[8];
+    private String identityTransferSummonFormer;
 
     public WorldSession(PacketSink sink, int serverSeed) {
         this.sink = sink;
         this.serverSeed = serverSeed;
+    }
+
+    public boolean identityTransferPending() {
+        return identityTransferSummonFormer != null;
+    }
+
+    /** Bind {@code to} until WORLDPORT_ACK; {@code summonFormer} is summoned after enter. */
+    public void armIdentityTransfer(Player to, String summonFormer) {
+        this.player = to;
+        to.session = this;
+        this.identityTransferSummonFormer = summonFormer;
+        lastCharGuidLow = Guid.low(to.guid);
+        to.gmLevel = account.gmlevel();
+        to.teleportPending = true;
+        status = STATUS_LOGGEDIN;
     }
 
     public long id() {
@@ -495,6 +511,14 @@ public final class WorldSession {
         if (player == null) {
             return;
         }
+        if (identityTransferSummonFormer != null) {
+            String former = identityTransferSummonFormer;
+            identityTransferSummonFormer = null;
+            player.teleportPending = false;
+            enterWorld(world, player);
+            org.tbc.world.companion.CompanionIdentityTransfer.summonFormer(world, player, former);
+            return;
+        }
         player.teleportPending = false;
         seen.clear();
         seen.add(player.guid);
@@ -599,6 +623,7 @@ public final class WorldSession {
         world.channels.leaveAll(player.guid);
         player.session = null;
         player = null;
+        identityTransferSummonFormer = null;
         logoutAt = 0;
         socketClosed = false;
         offline = false;

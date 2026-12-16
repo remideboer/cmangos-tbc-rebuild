@@ -993,8 +993,10 @@ public final class CompanionBehavior {
         float oldX = body.x;
         float oldY = body.y;
         SurfaceQuery surfaces = world.surfaces();
-        float[] slotPos = CompanionService.separateFollowSlot(
-                owner, slot, CompanionService.followPosition(owner, slot));
+        int steps = CompanionService.stepsRight(owner, c.snapshot());
+        float[] slotPos = steps == Integer.MIN_VALUE
+                ? CompanionService.separateFollowSlot(owner, slot, CompanionService.followPosition(owner, slot))
+                : CompanionService.followPositionSteps(owner, steps);
         SurfaceResult slotGround =
                 surfaces.query(owner.mapId, slotPos[0], slotPos[1], slotPos[2], body.inhabitType);
         slotPos[2] = SurfaceQuery.resolveOrHint(slotGround, slotPos[2]);

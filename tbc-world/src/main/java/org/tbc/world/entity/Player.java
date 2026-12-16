@@ -265,9 +265,14 @@ public final class Player extends Unit {
     public Pet pet;
     /**
      * Offline-character companions (gated by CompanionConfig). Index 0 = left follow,
-     * 1 = right follow. {@link #companion} always mirrors {@code companions[0]}.
+     * 1 = right follow, unless {@link #lineupSet} places them on a shared line.
+     * {@link #companion} always mirrors {@code companions[0]}.
      */
     public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[2];
+    /** Place in the left-to-right companion line. Set with {@link #lineupSet}. */
+    public int lineupIndex;
+    /** When set, follow distance is {@code lineupIndex} relative to the current player. */
+    public boolean lineupSet;
     /** Saves a companion character after their quest log is mirrored from the owner. */
     private java.util.function.Consumer<Player> companionProgressSave;
 

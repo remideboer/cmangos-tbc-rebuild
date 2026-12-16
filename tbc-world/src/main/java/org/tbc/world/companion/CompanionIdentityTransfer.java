@@ -1,0 +1,139 @@
+package org.tbc.world.companion;
+
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.World;
+
+/**
+ * Lab/feature handoff: leave the current player, force a far-teleport loading screen
+ * ({@code SMSG_TRANSFER_PENDING} + {@code SMSG_NEW_WORLD}), then enter the companion
+ * character on {@code MSG_MOVE_WORLDPORT_ACK} and summon the former player.
+ * Same-map destinations still use {@code SMSG_NEW_WORLD} so the 8606 object manager resets.
+ */
+public final class CompanionIdentityTransfer {
+    public static final String OK = "Playing as companion.";
+    public static final String ERR_DISABLED = "Companions are disabled.";
+    public static final String ERR_NONE = "No companion in that slot.";
+    public static final String ERR_BUSY = "Cannot switch while transferring.";
+    public static final String ERR_STATE = "Cannot switch in the current state.";
+    public static final String ERR_LOAD = "Could not load companion character.";
+
+    private CompanionIdentityTransfer() {
+    }
+
+    /** Begin transfer into the companion at {@code slot} (0-based). */
+    public static String begin(World world, WorldSession session, int slot) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        if (world == null || session == null) {
+            return ERR_STATE;
+        }
+        Player from = session.player();
+        if (from == null || from.teleportPending || session.identityTransferPending()) {
+            return ERR_BUSY;
+        }
+        if (!from.alive() || from.ghost) {
+            return ERR_STATE;
+        }
+        Companion c = CompanionService.companionAt(from, slot);
+        if (c == null) {
+            return ERR_NONE;
+        }
+        stampLineup(from);
+        long targetGuid = c.sourceGuid();
+        String formerName = from.name;
+        int account = from.accountId;
+        int formerIndex = from.lineupIndex;
+        Companion kept = otherCompanion(from, slot);
+        int keptSlot = kept == null ? -1 : kept.snapshot().lineupIndex < formerIndex ? 0 : 1;
+        int keptFrom = CompanionService.slotOf(from, kept);
+        if (!CompanionService.OK_DISMISS.equals(world.companions.dismiss(world, from, slot))) {
+            return ERR_STATE;
+        }
+        Player to = world.characters.load(account, targetGuid, world.objectMgr);
+        if (to == null || to.ghost || !to.alive()) {
+            return ERR_LOAD;
+        }
+        if (kept != null && keptFrom >= 0) {
+            CompanionService.giveCompanion(from, to, keptFrom, keptSlot);
+        }
+        world.characters.save(from);
+        world.map(from.mapId, from.instanceId).remove(from);
+        world.characters.setOnline(from, false);
+        from.online = false;
+        from.session = null;
+        to.movement.moveFlags = 0;
+        to.movement.moveFlags2 = 0;
+        to.movement.fallTime = 0;
+        session.armIdentityTransfer(to, formerName);
+        sendLoadingScreen(session, to);
+        return OK;
+    }
+
+    private static void sendLoadingScreen(WorldSession session, Player to) {
+        WowBuffer pending = new WowBuffer(4);
+        pending.putU32(to.mapId);
+        session.send(Opcodes.SMSG_TRANSFER_PENDING, pending.array());
+        WowBuffer nw = new WowBuffer(20);
+        nw.putU32(to.mapId);
+        nw.putFloat(to.x);
+        nw.putFloat(to.y);
+        nw.putFloat(to.z);
+        nw.putFloat(to.o);
+        session.send(Opcodes.SMSG_NEW_WORLD, nw.array());
+        session.forgetSeen();
+    }
+
+    /** After WORLDPORT_ACK, summon the former player into the slot that keeps the line. */
+    public static void summonFormer(World world, Player owner, String formerName) {
+        if (world == null || owner == null || formerName == null) {
+            return;
+        }
+        int formerIndex = owner.lineupIndex + 1;
+        for (Player listed : world.characters.enumAccount(owner.accountId, world.objectMgr)) {
+            if (listed != null && formerName.equalsIgnoreCase(listed.name) && listed.lineupSet) {
+                formerIndex = listed.lineupIndex;
+                break;
+            }
+        }
+        int slot = 0;
+        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+            Companion other = CompanionService.companionAt(owner, i);
+            if (other != null && other.snapshot() != null && other.snapshot().lineupSet
+                    && other.snapshot().lineupIndex < formerIndex) {
+                slot = i + 1;
+            }
+        }
+        if (slot >= CompanionService.maxSlots()) {
+            slot = CompanionService.maxSlots() - 1;
+        }
+        world.companions.summon(world, owner, formerName, slot);
+    }
+
+    private static void stampLineup(Player owner) {
+        if (!owner.lineupSet) {
+            owner.lineupIndex = 0;
+            owner.lineupSet = true;
+        }
+        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+            Companion c = CompanionService.companionAt(owner, i);
+            if (c == null || c.snapshot() == null || c.snapshot().lineupSet) {
+                continue;
+            }
+            c.snapshot().lineupIndex = owner.lineupIndex + (i == 1 ? 1 : -1);
+            c.snapshot().lineupSet = true;
+        }
+    }
+
+    private static Companion otherCompanion(Player owner, int slot) {
+        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+            if (i != slot && CompanionService.companionAt(owner, i) != null) {
+                return CompanionService.companionAt(owner, i);
+            }
+        }
+        return null;
+    }
+}

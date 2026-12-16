@@ -9574,6 +9574,98 @@ cases:
   # ---------------------------------------------------------------------------
   # Optional companion (CompanionConfig.enabled) — Vision-Out carve-out
   # ---------------------------------------------------------------------------
+  - id: TP-COMP-SWAP-001
+    slice: 35
+    severity: P0
+    method: [junit, packet, client]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/login-burst.md, 03-protocol/packets/create-self.md, 03-protocol/packets/update-object.md, 03-protocol/packets/session-misc.md]
+    preconditions: ["Disposable 8606 lab only; Alder logged in with Beryl summoned"]
+    steps: ["Present Beryl on the same connection", "Clear Beryl's first action button", "Return to Alder", "Verify both on subsequent normal logins"]
+    expect:
+      - "Distinct player GUID, money, inventory, quest log, spellbook and action bar each way; only Beryl's button is cleared"
+      - "No SMSG_NEW_WORLD, SMSG_LOGOUT_COMPLETE or cinematic during the round trip"
+      - "Native 8606 gate: camera, movement and full player UI follow the active character with no loading or selection screen"
+    automation: "companion_swap_lab.feature @tp-comp-swap-001 (offline wire replay only; native A to B failed with error 132)"
+
+  - id: TP-COMP-SWAP-002
+    slice: 35
+    severity: P1
+    method: [junit, packet, client]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/pet.md, 03-protocol/packets/update-object.md, 03-protocol/packets/create-self.md, 03-protocol/packets/login-burst.md]
+    preconditions: ["Offline replay only; human warrior Alder with female gnome mage Beryl summoned"]
+    steps: ["Present Beryl once without retiring Alder's client object", "Inspect the wire replay; do not run on a native client"]
+    expect:
+      - "Only Beryl's pet GUID from SMSG_PET_SPELLS is destroyed; no player destroy, new world, logout or cinematic"
+      - "Beryl receives CREATE self and her private fields; the lab refuses a return without sending packets"
+      - "Self race/model changes from human male to gnome female; SMSG_ACTION_BUTTONS has only Fireball in slot 6 on Beryl's first page"
+      - "Record native camera, movement, identity and UI separately; this cannot pass the round-trip gate"
+    automation: "companion_swap_lab.feature @tp-comp-swap-002 (offline only; native shutdown failed with error 132)"
+
+  - id: TP-COMP-SWAP-003
+    slice: 35
+    severity: P1
+    method: [junit, packet]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/pet.md, 03-protocol/packets/update-object.md]
+    preconditions: ["Login-backed disposable lab with Alder active and Beryl summoned; WowClientDouble only"]
+    steps: ["Request the failed one-way replay", "Dismiss Beryl normally"]
+    expect:
+      - "Refuse the replay before emitting any packets or dismissing Beryl"
+      - "Normal dismissal still destroys the pet GUID from the initial SMSG_PET_SPELLS"
+    automation: "companion_swap_lab.feature @tp-comp-swap-003 (lab safety only, not a native swap pass)"
+
+  - id: TP-COMP-SWAP-004
+    slice: 35
+    severity: P1
+    method: [junit, packet, client]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/logout.md, 03-protocol/packets/character.md, 03-protocol/packets/pet.md, 03-protocol/packets/update-object.md, 03-protocol/packets/login-burst.md, 03-protocol/packets/create-self.md, 03-protocol/packets/session-misc.md]
+    preconditions: ["Disposable logout/login lab only; non-GM Alder out of combat with Beryl summoned"]
+    steps: ["Use normal logout and select Beryl", "Add Fireball in slot 1 and log out to Alder", "Select Beryl again to verify persistence"]
+    expect:
+      - "SMSG_LOGOUT_RESPONSE reason 0, instant 1; remove the pet before empty SMSG_LOGOUT_COMPLETE"
+      - "SMSG_CHAR_ENUM lists both characters; only a selected CMSG_PLAYER_LOGIN begins the next login"
+      - "Beryl enters at the companion position; both logins restore the selected GUID, model, backpack, wallet, quest and spell bar"
+      - "Alder retains Heroic Strike; only Beryl retains the extra Fireball button"
+      - "Native: verify names, camera, movement, UI, no duplicate bodies and clean exit. Character selection and loading are expected."
+    automation: "companion_swap_lab.feature @tp-comp-swap-004 (separate login flow; native check pending)"
+
+  - id: TP-COMP-SWAP-005
+    slice: 35
+    severity: P0
+    method: [junit, packet, client]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/instance.md, 03-protocol/packets/login-burst.md, 03-protocol/packets/create-self.md, 03-protocol/packets/pet.md, 03-protocol/packets/update-object.md]
+    preconditions: ["Disposable lab; Alder out of combat with Beryl summoned on the same outdoor map"]
+    steps: ["Begin identity transfer into Beryl", "Client answers MSG_MOVE_WORLDPORT_ACK", "Verify Beryl self and Alder companion"]
+    expect:
+      - "SMSG_TRANSFER_PENDING then SMSG_NEW_WORLD at the companion pose; no SMSG_LOGOUT_COMPLETE or SMSG_CHAR_ENUM"
+      - "After WORLDPORT_ACK, Beryl is CREATE self with her wallet, bags, quest and Fireball bar; Alder is summoned as companion"
+      - "Loading screen is expected; character selection is not. Native: names, camera, movement, clean exit"
+    automation: "companion_swap_lab.feature @tp-comp-swap-005"
+
+  - id: TP-COMP-SWAP-006
+    slice: 35
+    severity: P0
+    method: [junit, packet]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/instance.md, 03-protocol/packets/pet.md]
+    preconditions: ["Alder centered, Beryl on his left flank, a third character on his right"]
+    steps: ["Play as Beryl through the loading transfer", "Acknowledge WORLDPORT_ACK"]
+    expect:
+      - "Beryl stays on the left of the line"
+      - "Alder is summoned on Beryl's right, where Alder was standing"
+      - "The third character stays to Alder's right"
+    automation: "companion_swap_lab.feature @tp-comp-swap-006"
+
   - id: TP-COMP-001
     slice: 35
     severity: P0

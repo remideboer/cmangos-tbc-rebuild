@@ -1,0 +1,6 @@
+## Interface: 20400
+## Title: Companion Swap Check (lab)
+## Notes: /swapcheck compares local player and UI data. Does not switch characters.
+## Version: 1.0
+
+CompanionSwapCheck.lua

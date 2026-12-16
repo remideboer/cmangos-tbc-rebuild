@@ -703,6 +703,7 @@ local function layoutHeader(row)
             btn:Hide()
         end
     end
+    chain(row.playAs, 40, row.active)
     chain(row.trade, 48, row.active)
     chain(row.dismiss, 56, row.active)
     chain(row.summon, 56, true)
@@ -875,6 +876,17 @@ local function buildCompanionRow(index)
     end)
     row.trade:Hide()
 
+    -- Loading-screen handoff: play as this companion (SMSG_NEW_WORLD → WORLDPORT_ACK).
+    row.playAs = CreateFrame("Button", ADDON .. "PlayAs" .. index, frame, "UIPanelButtonTemplate")
+    row.playAs:SetWidth(40)
+    row.playAs:SetHeight(16)
+    row.playAs:SetPoint("RIGHT", row.trade, "LEFT", -2, 0)
+    row.playAs:SetText("Play")
+    row.playAs:SetScript("OnClick", function()
+        send("PlayAs;" .. tostring(index))
+    end)
+    row.playAs:Hide()
+
     -- Party role: Tank / Heal / DPS left of the action chrome (not stacked under Trade).
     row.role = "DPS"
     row.roleBtns = {}
@@ -902,8 +914,10 @@ local function buildCompanionRow(index)
         prevRole = btn
     end
     if prevRole then
+        row.playAs:ClearAllPoints()
+        row.playAs:SetPoint("LEFT", prevRole, "RIGHT", 2, 0)
         row.trade:ClearAllPoints()
-        row.trade:SetPoint("LEFT", prevRole, "RIGHT", 2, 0)
+        row.trade:SetPoint("LEFT", row.playAs, "RIGHT", 2, 0)
         row.dismiss:ClearAllPoints()
         row.dismiss:SetPoint("LEFT", row.trade, "RIGHT", 2, 0)
         row.summon:ClearAllPoints()
