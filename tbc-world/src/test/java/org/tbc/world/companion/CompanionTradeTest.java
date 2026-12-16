@@ -4,8 +4,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
@@ -41,6 +44,7 @@ class CompanionTradeTest {
     @AfterEach
     void reset() {
         CompanionConfig.reset();
+        CrossFaction.setEnabled(true);
     }
 
     @Test
@@ -249,10 +253,35 @@ class CompanionTradeTest {
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
         assertNotNull(owner.companion);
         assertTrue(owner.team != owner.companion.snapshot().team);
-        assertEquals(owner.faction, owner.companion.worldBody().faction);
+        assertEquals(owner.companion.snapshot().faction, owner.companion.worldBody().faction);
+        assertEquals(owner.companion.snapshot(), owner.companion.worldBody().representedCharacter);
 
         assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
         assertCompanionDepositOpened(sink, owner);
+    }
+
+    @Test
+    void spawnWhenCharacterHasNoFactionShouldWearTheOwner() {
+        World world = World.inMemory();
+        Player owner = new Player();
+        owner.faction = 1;
+        Player snap = new Player();
+        snap.name = "Alt";
+        Creature body = CompanionService.spawnWorldBody(world, owner, snap, new Pet());
+        assertEquals(owner.faction, body.faction);
+    }
+
+    @Test
+    void summonWhenCrossFactionOffShouldWearTheOwnersFaction() {
+        World world = World.inMemory();
+        CrossFaction.setEnabled(false);
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 2, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        assertTrue(owner.faction != owner.companion.snapshot().faction);
+        assertEquals(owner.faction, owner.companion.worldBody().faction);
     }
 
     @Test

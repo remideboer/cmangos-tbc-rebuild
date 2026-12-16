@@ -54,13 +54,25 @@ public final class CrossFaction {
         session.send(Opcodes.SMSG_SET_FORCED_REACTIONS, out.array());
     }
 
-    /** Other team's multi-race quests. A single race bit stays exclusive. */
+    /**
+     * Other team's quests, including a single race, while that side's parent city
+     * (Stormwind or Orgrimmar) is Neutral or better.
+     */
     public static boolean allowsOtherTeamQuest(Player player, int requiredRaces) {
-        if (!enabled || player == null || Integer.bitCount(requiredRaces) < 2) {
+        if (!enabled || player == null || requiredRaces == 0) {
             return false;
         }
         int other = player.team == ReputationMgr.TEAM_ALLIANCE ? HORDE_RACES : ALLIANCE_RACES;
-        return (requiredRaces & ~other) == 0;
+        if ((requiredRaces & ~other) != 0) {
+            return false;
+        }
+        return opposingCityStanding(player) >= ReputationMgr.OPPOSING_NEUTRAL_STANDING;
+    }
+
+    private static int opposingCityStanding(Player player) {
+        int faction = player.team == ReputationMgr.TEAM_ALLIANCE
+                ? ReputationMgr.FACTION_ORGRIMMAR : ReputationMgr.FACTION_STORMWIND;
+        return player.reputations.standing(ReputationMgr.listIdForFaction(faction));
     }
 
     /**

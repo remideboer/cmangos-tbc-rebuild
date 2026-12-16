@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -651,7 +652,9 @@ public final class CompanionService {
         c.temporarySummon = true;
         int display = snap.displayId > 0 ? snap.displayId : 49;
         int maxHp = Math.max(1, snap.maxHealth() > 0 ? snap.maxHealth() : 100);
-        int faction = owner.faction != 0 ? owner.faction : snap.faction;
+        int faction = CrossFaction.enabled() && snap.faction != 0
+                ? snap.faction
+                : (owner.faction != 0 ? owner.faction : snap.faction);
         c.applyTemplate(c.entry, c.name, display, faction, maxHp, Math.max(1, snap.level));
         int curHp = snap.health();
         if (curHp > 0 && curHp < maxHp) {

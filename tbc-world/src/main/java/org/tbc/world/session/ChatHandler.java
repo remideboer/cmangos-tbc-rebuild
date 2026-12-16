@@ -108,10 +108,25 @@ public final class ChatHandler {
     public static void nameQuery(WorldSession s, World world, WowBuffer in) {
         long guid = in.getU64();
         Player p = world.playerByGuid(guid);
+        if (p == null && s.player() != null && s.player().guid == guid) {
+            p = s.player();
+        }
+        s.send(Opcodes.SMSG_NAME_QUERY_RESPONSE, namePacket(guid, p));
+    }
+
+    /** Seed the 8606 name cache so summon titles use this character, not "Unknown". */
+    public static void publishName(WorldSession s, Player p) {
+        if (s == null || p == null) {
+            return;
+        }
+        s.send(Opcodes.SMSG_NAME_QUERY_RESPONSE, namePacket(p.guid, p));
+    }
+
+    private static byte[] namePacket(long guid, Player p) {
         String[] declined = p != null ? p.declinedNames : null;
         WowBuffer out = new WowBuffer(96);
         out.putU64(guid);
-        out.putCString(p == null ? "Unknown" : p.name);
+        out.putCString(p == null || p.name == null ? "Unknown" : p.name);
         out.putU8(0);
         out.putU32(p == null ? 0 : p.race);
         out.putU32(p == null ? 0 : p.gender);
@@ -124,6 +139,6 @@ public final class ChatHandler {
                 out.putCString(caseName == null ? "" : caseName);
             }
         }
-        s.send(Opcodes.SMSG_NAME_QUERY_RESPONSE, out.array());
+        return out.array();
     }
 }

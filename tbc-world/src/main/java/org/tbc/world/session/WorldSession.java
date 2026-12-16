@@ -519,6 +519,7 @@ public final class WorldSession {
             String former = identityTransferSummonFormer;
             identityTransferSummonFormer = null;
             player.teleportPending = false;
+            ChatHandler.publishName(this, player);
             enterWorld(world, player);
             org.tbc.world.companion.CompanionIdentityTransfer.summonFormer(world, player, former);
             return;

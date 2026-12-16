@@ -88,6 +88,9 @@ Personal additions on top of the 8606 loop.
 
 - **Hero** (class id 6). A classless character with its own starting stats. Three power bars come from the HeroPowerBars addon. Each class trainer has an unlock quest before that class's spells appear. Seen on the lab client (slice 35, `p0_client`).
 - **Companions.** An offline alt summoned as a pet, off the group list. It follows, stays, and attacks. It eats and drinks from its own bags. Player party auras land on the body and change its stats and ability numbers. It casts a missing buff on itself first, then the owner, other companions, and same-subgroup players, when it can pay the cost (`p0_junit`). **Play** on that bar takes over the alt. Details below.
+- **Cross-faction play.** Horde and Alliance start Neutral to each other. On by default. A launcher checkbox turns it off. Details below.
+- **Content YAML** under [content/](content/). Spell and class deltas compile to world SQL and a client MPQ. The client shows the change after compile and install. Checklist: [content/README.md](content/README.md).
+- **Operator tools.** Three Swing apps beside the servers. The table below is the feature list.
 
 ### Play as a companion
 
@@ -129,8 +132,33 @@ flowchart LR
 ```
 
 The stock client still remembers the name and bar icons from the character you picked on the character screen. CompanionPartyBar writes the current name onto the player frame and redraws the bars after **Play**. `/swapcheck` reads that frame name.
-- **Content YAML** under [content/](content/). Spell and class deltas compile to world SQL and a client MPQ. The client shows the change after compile and install. Checklist: [content/README.md](content/README.md).
-- **Operator tools.** Three Swing apps beside the servers. The table below is the feature list.
+
+### Cross-faction play
+
+Horde and Alliance characters start Neutral with the other side's cities, and those cities are not at war. Stormwind, Ironforge, Darnassus, Exodar, and Gnomeregan are the Alliance cities. Orgrimmar, Thunder Bluff, Undercity, Darkspear, and Silvermoon are the Horde cities. Your own cities stay on their usual standing.
+
+The launcher checkbox **Neutral opposing factions** is on by default. It writes `CrossFactionNeutral` into `conf/local-mangosd.conf`. Restart the world after you change it. Characters who already exist receive the Neutral rows on the next login while the setting is on.
+
+```mermaid
+flowchart TD
+  login[Login or create]
+  login --> rows[Opposing cities visible at Neutral]
+  rows --> world[Walk the other faction's towns]
+  world --> quest{Parent city still Neutral or better?}
+  quest -->|yes| take[Other side's quests are offered]
+  quest -->|no| hidden[Those quests stay hidden]
+  take --> harm[A quest that kills the other side's friends]
+  harm --> drop[That parent city loses standing]
+  drop --> quest
+```
+
+Guards and quest givers whose hostility is only the other team treat you as Neutral, so you can talk to them. A creature whose template hates every player stays hostile. Two players of opposite teams are Neutral to each other, so neither side aggros on sight. The server tells the client to paint those factions Neutral, which is the yellow nameplate.
+
+Quests limited to the other team's races are offered while that side's parent city is Neutral or better. Alliance quests, including a human-only quest, use Stormwind. Horde quests, including an orc-only quest, use Orgrimmar. The yellow `!` and the gossip list follow that rule. When the city falls below Neutral, those quests close. A quest you already match by your own race is unchanged.
+
+Finishing a quest that kills a creature friendly to the other team lowers that parent city. The loss is the quest's positive reputation reward, or 100 when the quest grants none.
+
+A companion uses the character it represents while this setting is on. A Horde alt in Elwynn is Neutral to Stormwind guards, the same as that Horde character. An Alliance alt keeps the Alliance side. With the setting off, a companion wears your faction and stands on your side.
 
 ## Operator tools
 
@@ -142,6 +170,7 @@ Swing apps for this machine. They talk to the same MySQL catalogs as auth and wo
 | `tbc-launcher` | Logs | Live auth and world panes, 500 lines each, also written to `logs/auth.log` and `logs/world.log`. |
 | `tbc-launcher` | Other apps | Opens account admin, the character editor, and the quest editor in their own processes. |
 | `tbc-launcher` | Client | Remembers the 8606 exe in `conf/local-launcher.conf`. Starts `wowme.exe` beside `Wow.exe` when that unsigned binary is there. |
+| `tbc-launcher` | Neutral opposing factions | Checkbox, on by default. Writes `CrossFactionNeutral` into `conf/local-mangosd.conf`. Restart world after a change. |
 | `tbc-launcher` | Package | `mvn package` also builds `TbcLauncher.exe` (Launch4j). A jar older than its compiled classes is refused until you package again. |
 | `tbc-admin` | Accounts | Lists id, username, role, and expansion from `tbcrealmd.account`. |
 | `tbc-admin` | Create | Username (stored uppercase, 16 characters), password with confirm, role, and expansion Classic (0) or TBC (1). |

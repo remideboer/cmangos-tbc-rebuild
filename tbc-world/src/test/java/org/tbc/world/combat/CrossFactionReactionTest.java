@@ -40,9 +40,48 @@ class CrossFactionReactionTest {
     @Test
     void reactionWhenHordeMeetsStormwindNpcShouldBeNeutral() {
         Factions factions = Factions.seeded();
-        Creature guard = new Creature();
-        guard.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 12);
-        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(horde(), guard));
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(horde(), stormwindGuard()));
+    }
+
+    @Test
+    void reactionWhenHordeCompanionMeetsStormwindGuardShouldBeNeutral() {
+        Factions factions = Factions.seeded();
+        Creature companion = hordeCompanion();
+        Creature guard = stormwindGuard();
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(companion, guard));
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(guard, companion));
+    }
+
+    @Test
+    void reactionWhenHordeCompanionAndSettingOffShouldStayHostile() {
+        CrossFaction.setEnabled(false);
+        Factions factions = Factions.seeded();
+        assertEquals(FactionTemplate.REP_HOSTILE, factions.reaction(hordeCompanion(), stormwindGuard()));
+    }
+
+    @Test
+    void reactionWhenWolfMeetsHordeCompanionShouldStayHostile() {
+        Factions factions = Factions.seeded();
+        Creature wolf = new Creature();
+        wolf.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 7);
+        assertEquals(FactionTemplate.REP_HOSTILE, factions.reaction(wolf, hordeCompanion()));
+    }
+
+    @Test
+    void reactionWhenHordeCreatureWithoutCharacterMeetsStormwindGuardShouldStayHostile() {
+        Factions factions = Factions.seeded();
+        Creature body = new Creature();
+        body.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 2);
+        assertEquals(FactionTemplate.REP_HOSTILE, factions.reaction(body, stormwindGuard()));
+    }
+
+    @Test
+    void reactionWhenOwnerMeetsOpposingCompanionShouldBeNeutral() {
+        Factions factions = Factions.seeded();
+        Creature companion = new Creature();
+        companion.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 1);
+        companion.representedCharacter = alliance();
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(horde(), companion));
     }
 
     private static Player alliance() {
@@ -57,5 +96,18 @@ class CrossFactionReactionTest {
         p.team = 67;
         p.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 2);
         return p;
+    }
+
+    private static Creature hordeCompanion() {
+        Creature body = new Creature();
+        body.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 2);
+        body.representedCharacter = horde();
+        return body;
+    }
+
+    private static Creature stormwindGuard() {
+        Creature guard = new Creature();
+        guard.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 12);
+        return guard;
     }
 }

@@ -3,6 +3,7 @@ package org.tbc.world.combat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.CrossFaction;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
@@ -56,16 +57,26 @@ public final class Factions {
                 || (fb.enemyGroupMask & FactionTemplate.GROUP_PLAYER) != 0) {
             return false;
         }
-        if (a instanceof Player pa && b instanceof Player pb) {
+        Player pa = persona(a);
+        Player pb = persona(b);
+        if (pa != null && pb != null) {
             return pa.team != 0 && pb.team != 0 && pa.team != pb.team;
         }
-        if (a instanceof Player pa) {
+        if (pa != null) {
             return opposes(fb, pa);
         }
-        if (b instanceof Player pb) {
+        if (pb != null) {
             return opposes(fa, pb);
         }
         return false;
+    }
+
+    /** Logged-in player, or the character a companion body stands in for. */
+    private static Player persona(Unit u) {
+        if (u instanceof Player player) {
+            return player;
+        }
+        return ((Creature) u).representedCharacter;
     }
 
     private static boolean opposes(FactionTemplate npc, Player player) {

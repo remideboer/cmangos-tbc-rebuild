@@ -207,6 +207,24 @@ public class CompanionSwapLabSteps {
         client.worldportAck(world);
     }
 
+    @Then("the client learns Beryl's name before any unit is created")
+    public void nameBeforeUnits() {
+        int nameAt = -1;
+        for (int i = 0; i < client.opcodes.size(); i++) {
+            if (client.opcodes.get(i) != Opcodes.SMSG_NAME_QUERY_RESPONSE) {
+                continue;
+            }
+            WowBuffer packet = new WowBuffer(client.payloads.get(i));
+            if (packet.getU64() == mage && "Beryl".equals(packet.getCString())) {
+                nameAt = i;
+                break;
+            }
+        }
+        assertTrue(nameAt >= 0, "name cache packet for Beryl");
+        int created = client.opcodes.indexOf(Opcodes.SMSG_UPDATE_OBJECT);
+        assertTrue(created < 0 || nameAt < created, "name arrives before units are created");
+    }
+
     @Then("Beryl is the local player with her bags and spellbook at the companion position")
     public void berylAfterTransfer() {
         var location = new WowBuffer(client.payload(Opcodes.SMSG_LOGIN_VERIFY_WORLD));

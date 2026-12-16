@@ -23,18 +23,49 @@ class CrossFactionQuestTest {
     }
 
     @Test
-    void canTakeWhenHordeAndAllianceMaskShouldAllow() {
+    void canTakeWhenHordeAtNeutralShouldAllowAllianceAndHumanQuests() {
         Content content = new Content(new ObjectMgr());
         Player horde = horde();
+        horde.reputations.applyCrossFactionNeutral(horde.team);
         assertTrue(content.canTake(horde, quest(CrossFaction.ALLIANCE_RACES, 0)));
+        assertTrue(content.canTake(horde, quest(1, 0)));
+        assertFalse(content.canTake(horde, quest(16, 0)));
+    }
+
+    @Test
+    void canTakeWhenHordeStormwindBelowNeutralShouldRefuseAllianceQuests() {
+        Content content = new Content(new ObjectMgr());
+        Player horde = horde();
+        horde.reputations.applyCrossFactionNeutral(horde.team);
+        horde.reputations.setStanding(ReputationMgr.LIST_STORMWIND,
+                ReputationMgr.OPPOSING_NEUTRAL_STANDING - 1);
+        assertFalse(content.canTake(horde, quest(CrossFaction.ALLIANCE_RACES, 0)));
         assertFalse(content.canTake(horde, quest(1, 0)));
+    }
+
+    @Test
+    void canTakeWhenHordeStormwindEmptyShouldRefuseAllianceQuests() {
+        Content content = new Content(new ObjectMgr());
+        assertFalse(content.canTake(horde(), quest(CrossFaction.ALLIANCE_RACES, 0)));
+        assertFalse(content.canTake(horde(), quest(1, 0)));
+    }
+
+    @Test
+    void canTakeWhenAllianceAtNeutralShouldAllowHordeAndOrcQuests() {
+        Content content = new Content(new ObjectMgr());
+        Player alliance = alliance();
+        alliance.reputations.applyCrossFactionNeutral(alliance.team);
+        assertTrue(content.canTake(alliance, quest(CrossFaction.HORDE_RACES, 0)));
+        assertTrue(content.canTake(alliance, quest(2, 0)));
     }
 
     @Test
     void canTakeWhenSettingOffShouldKeepTheRaceGate() {
         CrossFaction.setEnabled(false);
         Content content = new Content(new ObjectMgr());
-        assertFalse(content.canTake(horde(), quest(CrossFaction.ALLIANCE_RACES, 0)));
+        Player horde = horde();
+        horde.reputations.applyCrossFactionNeutral(horde.team);
+        assertFalse(content.canTake(horde, quest(CrossFaction.ALLIANCE_RACES, 0)));
     }
 
     @Test
@@ -62,6 +93,14 @@ class CrossFactionQuestTest {
         Player p = new Player();
         p.race = 2;
         p.team = 67;
+        p.level = 1;
+        return p;
+    }
+
+    private static Player alliance() {
+        Player p = new Player();
+        p.race = 1;
+        p.team = ReputationMgr.TEAM_ALLIANCE;
         p.level = 1;
         return p;
     }

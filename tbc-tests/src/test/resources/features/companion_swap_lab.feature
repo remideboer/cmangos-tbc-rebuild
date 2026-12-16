@@ -42,7 +42,8 @@ Feature: 8606 companion identity feasibility fixture (wire only)
     When the lab begins a loading transfer into the mage
     Then the client receives transfer pending and new world without logout
     When the client acknowledges the worldport
-    Then Beryl is the local player with her bags and spellbook at the companion position
+    Then the client learns Beryl's name before any unit is created
+    And Beryl is the local player with her bags and spellbook at the companion position
     And Alder is summoned as a companion
     And the human warrior is replaced by a female gnome with Fireball only in slot six
     And the client is told Beryl's name after her action bar
