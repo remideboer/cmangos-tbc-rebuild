@@ -48,6 +48,9 @@ public final class LoginBurst {
 
     public static List<Integer> send(WorldSession s, Player p, World world) {
         Judgement.replaceTrainerSpell(p);
+        if (world != null) {
+            org.tbc.world.persist.ReputationPersist.grantRewardedQuestReputation(p, world.objectMgr);
+        }
         List<Integer> sent = new ArrayList<>();
         s.send(Opcodes.MSG_SET_DUNGEON_DIFFICULTY, u32(p.difficulty, 1, 0));
         sent.add(Opcodes.MSG_SET_DUNGEON_DIFFICULTY);

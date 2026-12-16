@@ -53,6 +53,7 @@ public final class PlayerPersist {
         d.deleteDateMs = src.deleteDateMs;
         d.watchedFaction = src.watchedFaction;
         d.reputations.copyFrom(src.reputations);
+        src.copyReputationLedger(d);
         System.arraycopy(src.questLogId, 0, d.questLogId, 0, src.questLogId.length);
         System.arraycopy(src.questLogState, 0, d.questLogState, 0, src.questLogState.length);
         for (int i = 0; i < src.questLogCounts.length; i++) {

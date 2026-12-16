@@ -182,6 +182,30 @@ public final class ReputationMgr {
         return standing[listId];
     }
 
+    /** Wire standing already includes this for an opposing city, so the client shows Neutral. */
+    public static int crossFactionBaseline(int team, int factionId) {
+        for (int[] city : CITIES) {
+            if (city[0] == factionId && city[2] != team) {
+                return OPPOSING_NEUTRAL_STANDING;
+            }
+        }
+        return 0;
+    }
+
+    /** Faction ids written to character_reputation. */
+    public static int[] persistedFactions() {
+        int[] ids = new int[1 + CITIES.length];
+        ids[0] = FACTION_BOOTY_BAY;
+        for (int i = 0; i < CITIES.length; i++) {
+            ids[i + 1] = CITIES[i][0];
+        }
+        return ids;
+    }
+
+    public boolean occupied(int listId) {
+        return listId >= 0 && listId < SLOTS && occupied[listId];
+    }
+
     /** Faction.dbc id → reputationListID for seeded factions. */
     public static int listIdForFaction(int factionId) {
         if (factionId == FACTION_BOOTY_BAY) {

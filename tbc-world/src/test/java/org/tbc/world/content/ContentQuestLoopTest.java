@@ -746,6 +746,27 @@ class ContentQuestLoopTest {
     }
 
     @Test
+    void completeWhenAllianceTurnsInSilvermoonQuestShouldRaiseThatStanding() {
+        p.reputations.applyCrossFactionNeutral(p.team);
+        Creature giver = spawn(Content.NPC_INNKEEPER_FARLEY);
+        mgr.questInvolved.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(8325)));
+        mgr.quests.put(8325, questTemplate(8325, 0, 0, 0, 0, 0, 0, 0, 0, 1, 512, 0));
+        mgr.questExtras.put(8325, QuestExtras.reputation(ReputationMgr.FACTION_SILVERMOON, 250, 0, 0));
+        p.questLogId[0] = 8325;
+        p.questLogState[0] = Content.QUEST_STATE_COMPLETE;
+        content.completeQuest(p, map, quest(giver.guid, 8325), () -> 1L, this::capture);
+        assertEquals(ReputationMgr.OPPOSING_NEUTRAL_STANDING + 250,
+                p.reputations.standing(ReputationMgr.LIST_SILVERMOON));
+        assertEquals(250, p.reputationStanding(ReputationMgr.FACTION_SILVERMOON));
+        assertTrue(ops.contains(Opcodes.SMSG_SET_FACTION_STANDING));
+        WowBuffer standing = new WowBuffer(last.get(Opcodes.SMSG_SET_FACTION_STANDING));
+        standing.getFloat();
+        assertEquals(1, standing.getU32());
+        assertEquals(ReputationMgr.LIST_SILVERMOON, standing.getU32());
+        assertEquals(ReputationMgr.OPPOSING_NEUTRAL_STANDING + 250, standing.getU32());
+    }
+
+    @Test
     void completeWhenRewRepFactionUnknownShouldSkipStandingPacket() {
         Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY);
         mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(Content.QUEST_REST_AND_RELAXATION)));

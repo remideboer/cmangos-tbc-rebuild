@@ -130,6 +130,12 @@ public final class Player extends Unit {
         setInt(UpdateFields.PLAYER_BYTES_3, (bytes & ~0xFFFF) | packed);
     }
 
+    /**
+     * No {@code character_reputation} rows were stored, so rewarded quests have not been
+     * applied to the reputation list yet.
+     */
+    public boolean reputationBackfillFromQuests;
+
     /** CMaNGOS ReputationMgr::ModifyReputation — standing += amount; list Standing when known. */
     public void modifyReputation(int factionId, int amount) {
         if (factionId <= 0 || amount == 0) {
@@ -144,6 +150,20 @@ public final class Player extends Unit {
 
     public int reputationStanding(int factionId) {
         return reputation.getOrDefault(factionId, 0);
+    }
+
+    /** Restore the earned ledger (wire standing minus the cross-faction baseline). */
+    public void restoreEarnedReputation(int factionId, int earned) {
+        if (factionId <= 0 || earned == 0) {
+            return;
+        }
+        reputation.put(factionId, earned);
+    }
+
+    public void copyReputationLedger(Player dest) {
+        dest.reputation.clear();
+        dest.reputation.putAll(reputation);
+        dest.reputationBackfillFromQuests = reputationBackfillFromQuests;
     }
 
     private int weaponProficiency;

@@ -57,6 +57,11 @@ final class CharacterSavePersist {
             log.warn("save quest status {}", e.getMessage());
         }
         try {
+            ReputationPersist.write(c, p);
+        } catch (Exception e) {
+            log.warn("save reputation {}", e.getMessage());
+        }
+        try {
             HeroStatsPersist.write(c, p);
         } catch (Exception e) {
             log.warn("save hero stats {}", e.getMessage());
