@@ -89,6 +89,7 @@ public final class CompanionIdentityTransfer {
 
     /** After WORLDPORT_ACK, summon the former player into the slot that keeps the line. */
     public static void summonFormer(World world, Player owner, String formerName) {
+        CompanionPartyAddon.pushPlayed(owner == null ? null : owner.session);
         if (world == null || owner == null || formerName == null) {
             return;
         }

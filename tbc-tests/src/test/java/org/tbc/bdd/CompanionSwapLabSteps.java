@@ -128,6 +128,30 @@ public class CompanionSwapLabSteps {
         priestY = cade.y;
     }
 
+    @Then("the client is told Beryl's name after her action bar")
+    public void playedNameAfterButtons() {
+        int buttons = client.opcodes.indexOf(Opcodes.SMSG_ACTION_BUTTONS);
+        int played = -1;
+        for (int i = 0; i < client.opcodes.size(); i++) {
+            if (client.opcodes.get(i) != Opcodes.SMSG_MESSAGECHAT) {
+                continue;
+            }
+            WowBuffer packet = new WowBuffer(client.payloads.get(i));
+            packet.getU8();
+            packet.getU32();
+            packet.getU64();
+            packet.getU32();
+            packet.getU64();
+            packet.getU32();
+            if ("CompanionBar\tPlayed;Beryl".equals(packet.getCString())) {
+                played = i;
+                break;
+            }
+        }
+        assertTrue(buttons >= 0, "action bar packet");
+        assertTrue(played > buttons, "name repaint follows the new action bar");
+    }
+
     @Then("Beryl stands where she was, Alder is on her right, and the priest is still right of Alder")
     public void lineupHeld() {
         for (int i = 0; i < 20; i++) {

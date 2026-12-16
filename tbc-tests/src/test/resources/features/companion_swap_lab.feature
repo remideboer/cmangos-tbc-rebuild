@@ -45,6 +45,7 @@ Feature: 8606 companion identity feasibility fixture (wire only)
     Then Beryl is the local player with her bags and spellbook at the companion position
     And Alder is summoned as a companion
     And the human warrior is replaced by a female gnome with Fireball only in slot six
+    And the client is told Beryl's name after her action bar
 
   @tp-comp-swap-006
   Scenario: Playing as the left companion keeps the lineup
@@ -52,3 +53,4 @@ Feature: 8606 companion identity feasibility fixture (wire only)
     When the lab begins a loading transfer into the mage
     And the client acknowledges the worldport
     Then Beryl stands where she was, Alder is on her right, and the priest is still right of Alder
+    And the client is told Beryl's name after her action bar

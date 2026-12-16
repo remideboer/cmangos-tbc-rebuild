@@ -591,6 +591,14 @@ public final class CompanionPartyAddon {
         return Long.parseUnsignedLong(value);
     }
 
+    /** After a loading-screen swap, the stock client keeps the character-screen name and bar icons. */
+    static void pushPlayed(WorldSession session) {
+        if (session == null || session.player() == null || session.player().name == null) {
+            return;
+        }
+        send(session, "Played;" + session.player().name);
+    }
+
     private static void system(WorldSession session, String msg) {
         if (session == null || msg == null || msg.isEmpty()) {
             return;

@@ -1506,8 +1506,91 @@ local function handleRole(message)
     refreshRoleButtons(row)
 end
 
+local playedName
+local reapplyNameUntil = 0
+
+local function applyPlayedName()
+    if not playedName then
+        return
+    end
+    if PlayerName and PlayerName.SetText and PlayerName:GetText() ~= playedName then
+        PlayerName:SetText(playedName)
+    end
+    if PlayerFrame and PlayerFrame.name and PlayerFrame.name.SetText
+            and PlayerFrame.name:GetText() ~= playedName then
+        PlayerFrame.name:SetText(playedName)
+    end
+end
+
+local function holdPlayedName()
+    if GetTime then
+        reapplyNameUntil = GetTime() + 5
+    end
+    applyPlayedName()
+end
+
+local function refreshActionButton(button)
+    if not button then
+        return
+    end
+    local previous = this
+    this = button
+    local name = button.GetName and button:GetName() or ""
+    if string.find(name, "Bonus") and BonusActionButton_Update then
+        BonusActionButton_Update()
+    elseif ActionButton_Update then
+        ActionButton_Update()
+    end
+    if ActionButton_UpdateState then
+        ActionButton_UpdateState()
+    end
+    this = previous
+end
+
+local ACTION_BARS = {
+    "ActionButton",
+    "BonusActionButton",
+    "MultiBarBottomLeftButton",
+    "MultiBarBottomRightButton",
+    "MultiBarRightButton",
+    "MultiBarLeftButton",
+}
+
+local function refreshActionBars()
+    for bar = 1, table.getn(ACTION_BARS) do
+        for slot = 1, 12 do
+            refreshActionButton(getglobal(ACTION_BARS[bar] .. slot))
+        end
+    end
+end
+
+if UnitFrame_Update then
+    local originalUnitFrameUpdate = UnitFrame_Update
+    UnitFrame_Update = function()
+        originalUnitFrameUpdate()
+        if this == PlayerFrame then
+            applyPlayedName()
+        end
+    end
+end
+
+-- UNIT_NAME_UPDATE writes UnitName("player") straight onto the frame, past UnitFrame_Update.
+if UnitFrame_OnEvent then
+    local originalUnitFrameOnEvent = UnitFrame_OnEvent
+    UnitFrame_OnEvent = function(frameEvent)
+        originalUnitFrameOnEvent(frameEvent)
+        if this == PlayerFrame then
+            applyPlayedName()
+        end
+    end
+end
+
 local function handleAddonMessage(message)
-    if string.sub(message, 1, 6) == "State;" then
+    if string.sub(message, 1, 7) == "Played;" then
+        playedName = string.sub(message, 8)
+        holdPlayedName()
+        refreshActionBars()
+    elseif string.sub(message, 1, 6) == "State;" then
         handleState(message)
     elseif string.sub(message, 1, 7) == "Vitals;" then
         handleVitals(message)
@@ -1601,6 +1684,7 @@ events:RegisterEvent("UNIT_PET")
 events:RegisterEvent("PET_BAR_UPDATE")
 events:RegisterEvent("PARTY_MEMBERS_CHANGED")
 events:RegisterEvent("CHAT_MSG_ADDON")
+events:RegisterEvent("UNIT_NAME_UPDATE")
 
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "CHAT_MSG_ADDON" then
@@ -1608,6 +1692,15 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
             handleAddonMessage(arg2)
         end
         return
+    end
+    if event == "UNIT_NAME_UPDATE" then
+        if arg1 == "player" then
+            applyPlayedName()
+        end
+        return
+    end
+    if event == "PLAYER_ENTERING_WORLD" and playedName then
+        holdPlayedName()
     end
     if event == "PLAYER_REGEN_ENABLED" then
         if stockUpdatePending then
@@ -1624,6 +1717,9 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
 end)
 
 events:SetScript("OnUpdate", function(self, elapsed)
+    if playedName and GetTime and GetTime() < reapplyNameUntil then
+        applyPlayedName()
+    end
     self.elapsed = (self.elapsed or 0) + elapsed
     syncElapsed = syncElapsed + elapsed
     if self.elapsed < 0.5 then

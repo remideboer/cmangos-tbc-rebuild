@@ -14,7 +14,9 @@ events:SetScript("OnEvent", function(_, event, prefix, body)
 end)
 
 local function sample()
-    local guid, name = UnitGUID("player"), UnitName("player")
+    local guid = UnitGUID("player")
+    -- UnitName("player") stays on the character chosen at the character screen.
+    local name = (PlayerName and PlayerName:GetText()) or UnitName("player")
     if not guid or not name then return end
     local bags, spells, actions, quests = {}, {}, {}, {}
     for bag = 0, 4 do
