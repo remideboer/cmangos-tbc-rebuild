@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.StoredItemAnnounce;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.QuestTemplate;
@@ -193,6 +194,9 @@ public final class AreaLoot {
         List<Offer> plain = new ArrayList<>();
         for (LootSlot line : c.lootItems) {
             ItemTemplate t = world.objectMgr.item(line.itemId());
+            if (t != null && t.maxCount > 0 && ItemStore.carried(owner, line.itemId()) >= t.maxCount) {
+                continue;
+            }
             boolean mine = needsQuest(world, dest, line.itemId());
             if (mine) {
                 needed.add(Offer.of(0, line, t, true));
@@ -223,6 +227,9 @@ public final class AreaLoot {
                 world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
             } else {
                 world.content.itemAddedQuestCheck(dest, map, pick.itemId, added, (op, bytes) -> { });
+                if (owner.session != null) {
+                    world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
+                }
             }
         }
         if (stored && dest != owner) {

@@ -29,6 +29,12 @@ public final class ItemStore {
         }
         ItemTemplate t = templates.get(itemId);
         int left = count;
+        if (t != null && t.maxCount > 0) {
+            left = Math.min(left, Math.max(0, t.maxCount - carried(p, itemId)));
+        }
+        if (left <= 0) {
+            return out;
+        }
         int maxStack = t == null ? 1 : Math.max(1, t.stackable);
         if (maxStack > 1) {
             left = mergeInto(p, 0, Player.INVENTORY_SLOT_ITEM_START, Player.INVENTORY_SLOT_ITEM_END,
@@ -72,6 +78,27 @@ public final class ItemStore {
             p.dirty = true;
         }
         return out;
+    }
+
+    public static int carried(Player p, int itemId) {
+        int n = count(p, itemId);
+        for (org.tbc.world.companion.Companion c : p.companions) {
+            Player bag = c == null ? null : c.snapshot();
+            if (bag != null) {
+                n += count(bag, itemId);
+            }
+        }
+        return n;
+    }
+
+    private static int count(Player p, int itemId) {
+        int n = 0;
+        for (Item it : p.items.values()) {
+            if (it != null && it.entry == itemId && it.count > 0) {
+                n += it.count;
+            }
+        }
+        return n;
     }
 
     /** Fill matching stacks in one container. Returns the count still unstored. */

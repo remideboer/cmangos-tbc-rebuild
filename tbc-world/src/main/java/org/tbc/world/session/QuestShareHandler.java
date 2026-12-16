@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
+import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
@@ -49,6 +50,10 @@ public final class QuestShareHandler {
             one.putU8(code);
             s.send(Opcodes.MSG_QUEST_PUSH_RESULT, one.array());
             if (code == 2) {
+                QuestTemplate taken = world.objectMgr.quest(questId);
+                String title = taken == null || taken.title() == null ? "" : taken.title();
+                s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                        0, 0, 0, 0, c.snapshot().name + " accepts " + title + ".", 0));
                 world.characters.save(c.snapshot());
             }
         }

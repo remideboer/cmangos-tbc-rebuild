@@ -640,8 +640,8 @@ public final class SpellEngine {
         auras.apply(target, sp);
     }
 
-    /** Package hook for {@link PersistedAuraRestore} — multi-effect templates. */
-    List<SpellInfo> extraEffectsOf(int spellId) {
+    /** Effects 2 and 3 from the spell template. Companion casts apply these after the hit. */
+    public List<SpellInfo> extraEffectsOf(int spellId) {
         return extraEffects.get(spellId);
     }
 
@@ -1021,6 +1021,9 @@ public final class SpellEngine {
         }
         AuraHolderRefresh.addOrRefresh(this, target, caster, sp, nowMs);
         auras.apply(caster, target, sp);
+        if (Judgement.isSeal(sp.id())) {
+            Judgement.refreshSealAuraState(target);
+        }
         if (affectsVisibility(sp)) {
             wiring.visibilityUpdater().accept(target);
         }
@@ -2401,6 +2404,9 @@ public final class SpellEngine {
             return;
         }
         target.auras.removeIf(a -> a.spellId() == spellId);
+        if (Judgement.isSeal(spellId)) {
+            Judgement.refreshSealAuraState(target);
+        }
     }
 
     public static final int SPELL_AURA_PERIODIC_DAMAGE = 3;

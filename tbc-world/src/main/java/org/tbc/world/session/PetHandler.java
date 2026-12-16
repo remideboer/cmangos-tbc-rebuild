@@ -196,6 +196,7 @@ public final class PetHandler {
      */
     private static void stopCompanionAttack(World world, Player p) {
         if (p.pet != null) {
+            p.pet.assistVictim = 0;
             p.pet.victim = 0;
         }
         if (p.companion != null) {

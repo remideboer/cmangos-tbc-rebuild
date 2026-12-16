@@ -1062,6 +1062,51 @@ class CompanionServiceTest {
     }
 
     @Test
+    void behaviorWhenOwnerSwitchesVictimShouldMoveCompanionsOntoTheNewTarget() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Beryl", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Cade", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Beryl", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Cade", 1));
+        Creature firstBody = owner.companions[0].worldBody();
+        Creature first = spawnPrey(world, owner, firstBody, 50_000);
+        Creature second = preyBeside(world, owner, firstBody, 0xF1300000000000A2L, 50_000);
+        owner.victim = first.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(first.guid, owner.companions[0].pet().victim);
+        assertEquals(first.guid, owner.companions[1].pet().victim);
+
+        owner.victim = second.guid;
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(second.guid, owner.companions[0].pet().victim);
+        assertEquals(second.guid, owner.companions[1].pet().victim);
+        assertEquals(second.guid, owner.companions[0].worldBody().victim);
+        assertEquals(second.guid, owner.companions[1].worldBody().victim);
+    }
+
+    @Test
+    void behaviorWhenOrderedOntoAnotherMobShouldIgnoreTheOwnersNewTarget() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        Creature body = owner.companion.worldBody();
+        Creature assisted = spawnPrey(world, owner, body, 50_000);
+        Creature ordered = preyBeside(world, owner, body, 0xF1300000000000A2L, 50_000);
+        owner.victim = assisted.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        owner.pet.victim = ordered.guid;
+        owner.victim = 0xF1300000000000A9L;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(ordered.guid, owner.pet.victim);
+        assertEquals(ordered.guid, body.victim);
+    }
+
+    @Test
     void companionAssistMeleeWhenCompanionHitsAndOwnerDoesNotShouldMakeMobAttackCompanion() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -2671,6 +2716,19 @@ class CompanionServiceTest {
         assertNotNull(p.pet);
         assertNull(p.companion);
         assertTrue(sink.last.containsKey(Opcodes.SMSG_PET_SPELLS));
+    }
+
+    private static Creature preyBeside(World world, Player owner, Creature body, long guid, int health) {
+        Creature mob = new Creature();
+        mob.guid = guid;
+        mob.applyTemplate(6, "Prey", 1, 7, health, 1);
+        mob.applyCombatStats(5f, 5f, 2000, 1.5f);
+        mob.mapId = owner.mapId;
+        mob.x = body.x;
+        mob.y = body.y;
+        mob.z = body.z;
+        world.map(owner.mapId, owner.instanceId).creatures.put(guid, mob);
+        return mob;
     }
 
     private static Creature spawnPrey(World world, Player owner, Creature body, int health) {

@@ -91,6 +91,11 @@ final class SpellCastFinish {
         if (SpellEngine.isChanneled(sp)) {
             sendChannelStart(caster, sp, send);
         }
+        if (Judgement.isSeal(sp.id()) || Judgement.isJudgement(sp.id())) {
+            var state = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_AURASTATE));
+            send.accept(state.opcode(), state.payload());
+        }
         engine.combo.consume(caster, sp, schoolMiss);
     }
 

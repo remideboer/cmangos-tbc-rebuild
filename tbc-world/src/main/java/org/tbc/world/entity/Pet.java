@@ -35,6 +35,11 @@ public final class Pet {
     public boolean retreating;
     /** Current melee victim (0 = not attacking). */
     public long victim;
+    /**
+     * Last prey copied from the character being played. When {@link #victim} differs, that victim
+     * is an attack order and is not replaced by the played character's new target.
+     */
+    public long assistVictim;
     public boolean alive = true;
     public final java.util.List<Integer> spells = new java.util.ArrayList<>();
     private Unit body;

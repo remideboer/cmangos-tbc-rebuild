@@ -9,7 +9,9 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
@@ -26,6 +28,42 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A cast-time buff waits out the cast, then applies on the ally.
  */
 class CompanionBuffCastTest {
+    @Test
+    void tickWhenCompanionHasASealShouldCastJudgement() {
+        World world = World.inMemory();
+        Capture sink = new Capture();
+        Player owner = ownerWithSession(sink);
+        Creature body = summonCaster(owner, 500);
+        world.map(0, 0).add(owner);
+        world.map(0, 0).add(body);
+        Creature mob = new Creature();
+        mob.guid = 0xF1300000000000B1L;
+        mob.applyTemplate(6, "Prey", 1, 7, 200, 1);
+        mob.setHealth(200);
+        mob.mapId = 0;
+        mob.relocate(2f, 0f, 0f, 0f);
+        world.map(0, 0).add(mob);
+        world.spells.putTemplate(20271, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0);
+        world.spells.putTemplate(20187, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 15, 15, 30f,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0);
+        enable(owner, 20271);
+        owner.companion.snapshot().auras.add(
+                new org.tbc.world.entity.Unit.Aura(SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1_800_000, 1));
+        owner.victim = mob.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(mob.health() < 200, "companion judgement should hit the owner's target");
+        assertTrue(owner.companion.snapshot().hasAura(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+    }
+
     @Test
     void tickWhenFortitudeReadyShouldBuffSelfAndSendAuraSlot() {
         World world = World.inMemory();
@@ -65,6 +103,35 @@ class CompanionBuffCastTest {
         CompanionBehavior.tick(world, owner, 1_500);
         assertTrue(body.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
         assertTrue(updateFor(sink, body.guid, SpellEngine.POWER_WORD_FORTITUDE));
+    }
+
+    @Test
+    void castWhenImmolateHitsShouldShowTheBurnDebuff() {
+        World world = World.inMemory();
+        Capture sink = new Capture();
+        Player owner = ownerWithSession(sink);
+        Creature body = summonCaster(owner, 500);
+        int immolate = HeroClassUnlock.SPELL_IMMOLATE;
+        world.spells.putTemplate(immolate, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 25, 20, 20, 30f,
+                0, 1_500, 0, 15_000,
+                SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 8, 8,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0,
+                0, 3_000, 0);
+        Creature prey = new Creature();
+        prey.guid = 20;
+        prey.mapId = 0;
+        prey.relocate(2f, 0f, 0f, 0f);
+        prey.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        prey.setHealth(200);
+        world.map(0, 0).add(owner);
+        world.map(0, 0).add(prey);
+        SpellEngine.SpellInfo sp = world.spells.info(immolate);
+        assertTrue(CompanionBehavior.tryAutoCast(world, owner, body, prey,
+                new CompanionBehavior.AutoCastChoice(immolate, sp, true)));
+        assertTrue(prey.hasAura(immolate));
+        assertEquals(immolate, prey.getInt(UpdateFields.UNIT_FIELD_AURA + AuraSlots.slotOf(prey, immolate)));
+        assertTrue(updateFor(sink, prey.guid, immolate), "owner session missing immolate debuff");
     }
 
     private static Player ownerWithSession(Capture sink) {

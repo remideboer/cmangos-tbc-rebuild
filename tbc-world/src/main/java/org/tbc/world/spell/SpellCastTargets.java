@@ -5,16 +5,30 @@ import org.tbc.common.WowBuffer;
 /** CMSG read vs SMSG write are different (spell.md). Slice 7: SELF and UNIT* guids. */
 public final class SpellCastTargets {
     public static final int UNIT = 0x00000002;
+    public static final int ITEM = 0x00000010;
+    public static final int SOURCE_LOCATION = 0x00000020;
+    public static final int DEST_LOCATION = 0x00000040;
     public static final int UNIT_ENEMY = 0x00000080;
     public static final int GAMEOBJECT = 0x00000800;
+    public static final int TRADE_ITEM = 0x00001000;
+    public static final int STRING = 0x00002000;
     public static final int LOCKED = 0x00004000;
     public static final int UNIT_MINIPET = 0x00010000;
     public static final int UNIT_READ = UNIT | UNIT_ENEMY | UNIT_MINIPET;
     public static final int GO_READ = GAMEOBJECT | LOCKED;
+    public static final int ITEM_READ = ITEM | TRADE_ITEM;
 
     public int mask;
     public long unitGuid;
     public long gameObjectGuid;
+    public long itemGuid;
+    public float srcX;
+    public float srcY;
+    public float srcZ;
+    public float destX;
+    public float destY;
+    public float destZ;
+    public String targetString = "";
 
     public static SpellCastTargets read(WowBuffer in) {
         SpellCastTargets t = new SpellCastTargets();
@@ -31,6 +45,22 @@ public final class SpellCastTargets {
         if ((t.mask & GO_READ) != 0 && in.remaining() > 0) {
             t.gameObjectGuid = in.getPackedGuid();
         }
+        if ((t.mask & ITEM_READ) != 0 && in.remaining() > 0) {
+            t.itemGuid = in.getPackedGuid();
+        }
+        if ((t.mask & SOURCE_LOCATION) != 0 && in.remaining() >= 12) {
+            t.srcX = in.getFloat();
+            t.srcY = in.getFloat();
+            t.srcZ = in.getFloat();
+        }
+        if ((t.mask & DEST_LOCATION) != 0 && in.remaining() >= 12) {
+            t.destX = in.getFloat();
+            t.destY = in.getFloat();
+            t.destZ = in.getFloat();
+        }
+        if ((t.mask & STRING) != 0 && in.remaining() > 0) {
+            t.targetString = in.getCString();
+        }
         return t;
     }
 
@@ -42,6 +72,26 @@ public final class SpellCastTargets {
             out.putPackedGuid(gameObjectGuid);
         } else if ((mask & UNIT_MINIPET) != 0) {
             out.putU8(0);
+        }
+        if ((mask & ITEM_READ) != 0) {
+            if (itemGuid != 0) {
+                out.putPackedGuid(itemGuid);
+            } else {
+                out.putU8(0);
+            }
+        }
+        if ((mask & SOURCE_LOCATION) != 0) {
+            out.putFloat(srcX);
+            out.putFloat(srcY);
+            out.putFloat(srcZ);
+        }
+        if ((mask & DEST_LOCATION) != 0) {
+            out.putFloat(destX);
+            out.putFloat(destY);
+            out.putFloat(destZ);
+        }
+        if ((mask & STRING) != 0) {
+            out.putCString(targetString == null ? "" : targetString);
         }
     }
 }

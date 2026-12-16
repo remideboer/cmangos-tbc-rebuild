@@ -27,11 +27,27 @@ final class ItemLoader {
         l.loadItemSpells(c);
         l.loadItemSheath(c);
         l.loadItemTotemCategory(c);
+        l.loadItemStartQuest(c);
     }
     /**
      * item_template spellid_1..5 / spelltrigger_1..5 / spellcharges_1..5 — not in the base SELECT.
      * Merges onto templates already loaded by {@link #loadItems(Connection)}.
      */
+    /** item_template.startquest — the quest the client offers when the item is used. */
+    private void loadItemStartQuest(Connection c) {
+        String sql = "SELECT entry, startquest FROM item_template WHERE startquest <> 0";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                if (t != null) {
+                    t.startQuest = rs.getInt(2);
+                }
+            }
+        } catch (Exception e) {
+            log.debug("item startquest load skipped: {}", e.getMessage());
+        }
+    }
+
     private void loadItemSpells(Connection c) {
         String sql = "SELECT entry, spellid_1, spelltrigger_1, spellcharges_1, "
                 + "spellid_2, spelltrigger_2, spellcharges_2, "

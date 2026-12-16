@@ -43,7 +43,8 @@ final class AuraPersist {
             }
             long caster = a.casterGuid() != 0 ? a.casterGuid() : p.guid;
             ins.setInt(1, Guid.low(p.guid));
-            ins.setLong(2, caster);
+            // character_aura.caster_guid is BIGINT UNSIGNED. A creature/pet guid has the high bit set.
+            ins.setString(2, Long.toUnsignedString(caster));
             ins.setInt(3, 0);
             ins.setInt(4, a.spellId());
             ins.setInt(5, Math.max(1, a.stacks()));

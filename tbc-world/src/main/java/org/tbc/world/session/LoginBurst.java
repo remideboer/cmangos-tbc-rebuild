@@ -9,6 +9,7 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Judgement;
 import org.tbc.world.world.World;
 
 import java.time.LocalDateTime;
@@ -46,6 +47,7 @@ public final class LoginBurst {
     private LoginBurst() {}
 
     public static List<Integer> send(WorldSession s, Player p, World world) {
+        Judgement.replaceTrainerSpell(p);
         List<Integer> sent = new ArrayList<>();
         s.send(Opcodes.MSG_SET_DUNGEON_DIFFICULTY, u32(p.difficulty, 1, 0));
         sent.add(Opcodes.MSG_SET_DUNGEON_DIFFICULTY);

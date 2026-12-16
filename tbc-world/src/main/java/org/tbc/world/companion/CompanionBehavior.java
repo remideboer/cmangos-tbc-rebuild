@@ -82,6 +82,22 @@ public final class CompanionBehavior {
         }
     }
 
+    /**
+     * Default prey is whoever the played character is attacking. A victim that was not copied from
+     * that character is an attack or spell order and stays until Follow, Stay, or Passive.
+     */
+    private static long assistTarget(Player owner) {
+        Pet pet = owner.pet;
+        if (pet.commandState == PetHandlerBar.COMMAND_STAY
+                || pet.reactState == PetHandlerBar.REACT_PASSIVE) {
+            return 0;
+        }
+        if (pet.victim != 0 && pet.victim != pet.assistVictim) {
+            return pet.victim;
+        }
+        return owner.victim;
+    }
+
     private static void tickOne(World world, Player owner, Companion companion, int diff) {
         Creature body = companion.worldBody();
         if (body == null) {
@@ -129,10 +145,7 @@ public final class CompanionBehavior {
             return;
         }
 
-        long target = owner.pet.victim != 0
-                ? owner.pet.victim
-                : owner.pet.commandState != PetHandlerBar.COMMAND_STAY
-                        && owner.pet.reactState != PetHandlerBar.REACT_PASSIVE ? owner.victim : 0;
+        long target = assistTarget(owner);
         if (target != 0) {
             Creature sight = world.map(owner.mapId, owner.instanceId).creatures.get(target);
             LineOfSight los = world.surfaces() == null ? null : world.surfaces().lineOfSight();
@@ -178,6 +191,9 @@ public final class CompanionBehavior {
                 followOwner(world, owner, body, diff);
             }
             return;
+        }
+        if (target == owner.victim) {
+            owner.pet.assistVictim = target;
         }
         owner.pet.victim = target;
         CompanionEatDrink.breakForCombat(world, owner, body);
@@ -315,6 +331,7 @@ public final class CompanionBehavior {
         Creature prey = preyGuid != 0
                 ? world.map(owner.mapId, owner.instanceId).creatures.get(preyGuid) : null;
         if (owner.pet != null) {
+            owner.pet.assistVictim = 0;
             owner.pet.victim = 0;
         }
         owner.companion.clearRequestedSpell();
@@ -397,6 +414,9 @@ public final class CompanionBehavior {
                 : owner.companion;
         Pet pet = c != null ? c.pet() : owner.pet;
         if (pet != null && (preyGuid == 0 || pet.victim == preyGuid || !alivePrey(world, owner, pet.victim))) {
+            if (pet.assistVictim == pet.victim || pet.assistVictim == preyGuid) {
+                pet.assistVictim = 0;
+            }
             pet.victim = 0;
         }
         if (c != null) {
@@ -540,8 +560,11 @@ public final class CompanionBehavior {
         int hpOpcode = 0;
         long now = world.nowMs();
         Player snap = owner.companion.snapshot();
-        if (isCombatDamageEffect(sp.effect())) {
-            dmg = world.spells.apply(body, prey, sp, now);
+        if (sp.effect() == SpellEngine.EFFECT_POWER_DRAIN) {
+            int amount = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
+            world.spells.powerDrain(snap, prey, amount);
+        } else {
+            dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
             if (dmg > 0) {
                 prey.threatManager.add(body, dmg, owner);
                 prey.threat += dmg;
@@ -551,13 +574,9 @@ public final class CompanionBehavior {
                 hpOpcode = hp.opcode();
                 hpPayload = hp.payload();
             }
-        } else if (sp.effect() == SpellEngine.EFFECT_POWER_DRAIN) {
-            int amount = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
-            world.spells.powerDrain(snap, prey, amount);
-        } else {
-            world.spells.apply(body, prey, sp, now);
         }
         sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_GO, go);
+        publishCompanionAuras(world, owner, body, prey, spellId, sp);
         if (damageLog != null) {
             sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, damageLog);
             if (prey.alive() && hpPayload != null) {
@@ -757,6 +776,66 @@ public final class CompanionBehavior {
             return true;
         }
         return prey.guid == owner.guid;
+    }
+
+    /** Primary effect plus spell_template effects 2 and 3. Damage is the sum of hit effects. */
+    private static int applyCompanionSpell(World world, Player owner, Creature body, Creature prey, int spellId,
+            SpellEngine.SpellInfo sp, long now) {
+        if (org.tbc.world.spell.Judgement.isJudgement(spellId) && owner.companion != null) {
+            return Math.max(0, org.tbc.world.spell.Judgement.apply(
+                    world.spells, owner.companion.snapshot(), prey, now));
+        }
+        int dmg = 0;
+        int got = world.spells.apply(body, prey, sp, now);
+        if (isCombatDamageEffect(sp.effect()) && got > 0) {
+            dmg += got;
+        }
+        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(spellId);
+        if (extras == null) {
+            return dmg;
+        }
+        for (SpellEngine.SpellInfo extra : extras) {
+            int extraDmg = world.spells.apply(body, prey, extra, now);
+            if (isCombatDamageEffect(extra.effect()) && extraDmg > 0) {
+                dmg += extraDmg;
+            }
+        }
+        return dmg;
+    }
+
+    /** Aura icon for the hit's debuff. The client only shows a slot that was sent. */
+    private static void publishCompanionAuras(World world, Player owner, Creature body, Creature prey,
+            int spellId, SpellEngine.SpellInfo sp) {
+        java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) ->
+                sendToCombatViewers(world, owner, body, prey, op, payload);
+        if (isAuraEffect(sp.effect())) {
+            sendAuraIcon(world, body, prey, sp, send);
+        }
+        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(spellId);
+        if (extras == null) {
+            return;
+        }
+        for (SpellEngine.SpellInfo extra : extras) {
+            if (isAuraEffect(extra.effect())) {
+                sendAuraIcon(world, body, prey, extra, send);
+            }
+        }
+    }
+
+    private static void sendAuraIcon(World world, Creature body, Creature prey, SpellEngine.SpellInfo sp,
+            java.util.function.BiConsumer<Integer, byte[]> send) {
+        int dur = sp.durationMs();
+        if (dur <= 0) {
+            SpellEngine.SpellInfo primary = world.spells.info(sp.id());
+            if (primary != null && primary.durationMs() > 0) {
+                dur = primary.durationMs();
+            }
+        }
+        AuraSlots.sendApply(prey, body, sp.id(), dur, dur, send);
+    }
+
+    private static boolean isAuraEffect(int effect) {
+        return effect == SpellEngine.EFFECT_APPLY_AURA;
     }
 
     private static boolean isCombatDamageEffect(int effect) {

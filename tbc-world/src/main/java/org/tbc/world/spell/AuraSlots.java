@@ -98,7 +98,8 @@ public final class AuraSlots {
                 UpdateFields.UNIT_FIELD_AURA + slot,
                 UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
                 UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
-                UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
+                UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4,
+                UpdateFields.UNIT_FIELD_AURASTATE));
         send.accept(upd.opcode(), upd.payload());
         if (target instanceof Player tp) {
             // Duration opcode has no GUID — always the target's own session (CMaNGOS SendAuraDuration).

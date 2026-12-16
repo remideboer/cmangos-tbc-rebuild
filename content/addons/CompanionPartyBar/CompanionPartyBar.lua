@@ -1738,3 +1738,21 @@ events:SetScript("OnUpdate", function(self, elapsed)
         PetActionBarFrame:Hide()
     end
 end)
+
+-- The stock Share button stays off unless you are in a party. A summoned companion is the share target.
+local function enableCompanionShare()
+    if not anyCompanionActive() or not GetQuestLogPushable or not GetQuestLogPushable() then
+        return
+    end
+    if QuestLogFrameShareButton and QuestLogFrameShareButton.Enable then
+        QuestLogFrameShareButton:Enable()
+    end
+end
+
+if QuestLog_UpdateQuestDetails then
+    local originalQuestLogDetails = QuestLog_UpdateQuestDetails
+    QuestLog_UpdateQuestDetails = function(doNotScroll)
+        originalQuestLogDetails(doNotScroll)
+        enableCompanionShare()
+    end
+end

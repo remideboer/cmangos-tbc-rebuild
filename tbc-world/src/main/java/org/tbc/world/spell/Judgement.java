@@ -1,6 +1,8 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.Map;
 
@@ -11,6 +13,10 @@ import java.util.Map;
  */
 public final class Judgement {
     public static final int SPELL = 20271;
+    /** SpellAuraDefines.h AURA_STATE_JUDGEMENT. Seals set this; the client greys Judgement without it. */
+    public static final int AURA_STATE_JUDGEMENT = 5;
+    /** Unit::ModifyAuraState uses 1 << (state - 1) in UNIT_FIELD_AURASTATE. */
+    public static final int AURA_STATE_JUDGEMENT_FLAG = 1 << (AURA_STATE_JUDGEMENT - 1);
     /** Trainer template spell. CMaNGOS teaches this instead of 20271; the client shows a blank tip. */
     public static final int TRAINER_SPELL = 10321;
 
@@ -43,7 +49,56 @@ public final class Judgement {
         return spellId == SPELL || spellId == TRAINER_SPELL;
     }
 
-    /** Consume the seal and apply its judgement spell; 0 when no known seal is up. */
+    public static boolean isSeal(int spellId) {
+        return SEAL_TO_JUDGEMENT.containsKey(spellId);
+    }
+
+    public static boolean hasSeal(Unit unit) {
+        if (unit == null) {
+            return false;
+        }
+        for (Unit.Aura aura : unit.auras) {
+            if (isSeal(aura.spellId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** CMaNGOS SpellAuraHolder: a seal raises AURA_STATE_JUDGEMENT; the last seal clears it. */
+    public static void refreshSealAuraState(Unit unit) {
+        if (unit == null) {
+            return;
+        }
+        int cur = unit.getInt(UpdateFields.UNIT_FIELD_AURASTATE);
+        if (hasSeal(unit)) {
+            unit.setInt(UpdateFields.UNIT_FIELD_AURASTATE, cur | AURA_STATE_JUDGEMENT_FLAG);
+        } else {
+            unit.setInt(UpdateFields.UNIT_FIELD_AURASTATE, cur & ~AURA_STATE_JUDGEMENT_FLAG);
+        }
+    }
+
+    /**
+     * 10321 is a self-cast learn spell. The stock client aims 20271 at an enemy.
+     * Spell buttons keep type 0; other button types stay as they are.
+     */
+    public static void replaceTrainerSpell(Player player) {
+        if (!player.spells.contains(TRAINER_SPELL)) {
+            return;
+        }
+        player.spells.remove(Integer.valueOf(TRAINER_SPELL));
+        if (!player.spells.contains(SPELL)) {
+            player.spells.add(SPELL);
+        }
+        for (int i = 0; i < player.actionButtons.length; i++) {
+            int packed = player.actionButtons[i];
+            if ((packed & 0xFFFFFF) == TRAINER_SPELL && (packed >>> 24) == 0) {
+                player.actionButtons[i] = SPELL;
+            }
+        }
+    }
+
+    /** Apply the judgement spell while a seal aura is up. The seal stays. 0 when none is up. */
     public static int apply(SpellEngine engine, Unit caster, Unit target) {
         return apply(engine, caster, target, 0L);
     }
@@ -52,12 +107,10 @@ public final class Judgement {
         if (engine == null || caster == null || target == null) {
             return 0;
         }
-        int sealId = 0;
         int judged = 0;
         for (Unit.Aura aura : caster.auras) {
             int spell = SEAL_TO_JUDGEMENT.getOrDefault(aura.spellId(), 0);
             if (spell != 0) {
-                sealId = aura.spellId();
                 judged = spell;
                 break;
             }
@@ -65,7 +118,6 @@ public final class Judgement {
         if (judged == 0) {
             return 0;
         }
-        dropMatchedSeal(engine, caster, sealId);
         SpellEngine.SpellInfo judgement = engine.info(judged);
         if (judgement == null) {
             return 0;
@@ -77,18 +129,5 @@ public final class Judgement {
             return engine.applyAuraEffect(caster, target, judgement, nowMs);
         }
         return 0;
-    }
-
-    /** Reverse sheet mods (SoC haste/damage) and clear the holder the client shows. */
-    private static void dropMatchedSeal(SpellEngine engine, Unit caster, int sealId) {
-        int slot = AuraSlots.slotOf(caster, sealId);
-        engine.unapplyAura(caster, sealId);
-        engine.cancelAura(caster, sealId);
-        if (slot >= 0) {
-            AuraSlots.clearVisible(caster, slot);
-        }
-        if (SpellMeleeProcs.isSealOfRighteousness(sealId)) {
-            SpellMeleeProcs.dropSeal(caster);
-        }
     }
 }

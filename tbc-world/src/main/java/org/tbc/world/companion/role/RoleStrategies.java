@@ -2,7 +2,9 @@ package org.tbc.world.companion.role;
 
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.Judgement;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,9 +148,31 @@ public final class RoleStrategies {
                 }
             }
         }
+        Optional<CompanionAction> judgement = judgementWhileSealed(ctx);
+        if (judgement.isPresent()) {
+            return judgement;
+        }
         Optional<CompanionCombatContext.BarSpell> pick = firstTagged(ctx, ctx.profile().damagePriority());
         return pick.map(bs -> new CompanionAction(CompanionAction.Kind.DAMAGE, bs.spellId(),
                 bs.spell(), ctx.prey().guid));
+    }
+
+    /** A sealed companion spends the seal before other damage spells. */
+    static Optional<CompanionAction> judgementWhileSealed(CompanionCombatContext ctx) {
+        if (ctx.prey() == null || ctx.owner().companion == null) {
+            return Optional.empty();
+        }
+        Player snap = ctx.owner().companion.snapshot();
+        if (!Judgement.hasSeal(snap)) {
+            return Optional.empty();
+        }
+        for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
+            if (Judgement.isJudgement(bs.spellId())) {
+                return Optional.of(new CompanionAction(CompanionAction.Kind.DAMAGE, bs.spellId(),
+                        bs.spell(), ctx.prey().guid));
+            }
+        }
+        return Optional.empty();
     }
 
     private static Optional<CompanionCombatContext.BarSpell> firstTagged(

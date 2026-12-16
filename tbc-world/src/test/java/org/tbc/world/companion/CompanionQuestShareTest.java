@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
@@ -161,6 +162,38 @@ class CompanionQuestShareTest {
         assertEquals(QUEST, snap.questLogId[0]);
         assertEquals(1, carried(snap, 2589));
         assertEquals(MSG_ACCEPT, resultCode(sink, snap));
+    }
+
+    @Test
+    void pushWhenBloodElfQuestIsNotSharableShouldSkip() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        world.objectMgr.quests.put(QUEST, raceLocked(512));
+        owner.questLogId[0] = QUEST;
+        owner.companion.snapshot().reputations.setStanding(ReputationMgr.LIST_ORGRIMMAR,
+                ReputationMgr.OPPOSING_NEUTRAL_STANDING - 1);
+        sink.clear();
+        push(sink, world, QUEST);
+        assertNotEquals(QUEST, owner.companion.snapshot().questLogId[0]);
+    }
+
+    @Test
+    void pushWhenSharableBloodElfQuestShouldAutoAcceptOntoHumanCompanion() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        world.objectMgr.quests.put(QUEST, raceLocked(512));
+        world.objectMgr.questExtras.put(QUEST, new QuestExtras(0, 0, SHARABLE, 0, 0, 0f, 0f, 0, 0, 0, 0));
+        owner.questLogId[0] = QUEST;
+        owner.companion.snapshot().reputations.setStanding(ReputationMgr.LIST_ORGRIMMAR,
+                ReputationMgr.OPPOSING_NEUTRAL_STANDING - 1);
+        sink.clear();
+        push(sink, world, QUEST);
+        assertEquals(QUEST, owner.companion.snapshot().questLogId[0]);
+        assertTrue(chatContains(sink, "Alt accepts Share."));
     }
 
     @Test
@@ -329,6 +362,23 @@ class CompanionQuestShareTest {
         assertTrue(chatContains(sink, "Alt accepts Share."));
         Player stored = world.characters.load(ACC.id(), snap.guid, world.objectMgr);
         assertEquals(QUEST, stored.questLogId[0]);
+    }
+
+    @Test
+    void acceptWhenQuestIsBloodElfOnlyShouldStillCopyOntoHumanCompanion() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        world.objectMgr.quests.put(QUEST, raceLocked(512));
+        owner.companion.snapshot().reputations.setStanding(ReputationMgr.LIST_ORGRIMMAR,
+                ReputationMgr.OPPOSING_NEUTRAL_STANDING - 1);
+        Creature npc = giver(world, owner);
+        sink.clear();
+        accept(sink, world, owner, npc);
+        assertEquals(QUEST, owner.questLogId[0]);
+        assertEquals(QUEST, owner.companion.snapshot().questLogId[0]);
+        assertTrue(chatContains(sink, "Alt accepts Share."));
     }
 
     @Test
@@ -812,6 +862,158 @@ class CompanionQuestShareTest {
     }
 
     @Test
+    void turnInWhenQuestItemsAreSplitAcrossCompanionsShouldCompleteAndConsumeThem() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Beryl", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Cade", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Beryl", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Cade", 1));
+        int item = 2589;
+        QuestTemplate q = new QuestTemplate(QUEST, "Collect", 1, 0, 0, "", "",
+                0, 0, item, 8,
+                1, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0);
+        world.objectMgr.quests.put(QUEST, q);
+        owner.questLogId[0] = QUEST;
+        Player beryl = owner.companions[0].snapshot();
+        Player cade = owner.companions[1].snapshot();
+        beryl.questLogId[0] = QUEST;
+        cade.questLogId[0] = QUEST;
+        giveStack(owner, item, 5, 1);
+        giveStack(beryl, item, 2, 2);
+        giveStack(cade, item, 1, 3);
+        sink.clear();
+        world.content.itemAddedQuestCheck(owner, world.map(owner.mapId, owner.instanceId),
+                item, 1, sink::send);
+        assertEquals(8, owner.questLogItemCount[0][0]);
+        assertEquals(8, beryl.questLogItemCount[0][0]);
+        assertEquals(8, cade.questLogItemCount[0][0]);
+        assertEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+        Creature npc = turnInNpc(world, owner);
+        sink.clear();
+        complete(sink, world, owner, npc, 0);
+        assertTrue(owner.rewardedQuests.contains(QUEST));
+        assertTrue(beryl.rewardedQuests.contains(QUEST));
+        assertTrue(cade.rewardedQuests.contains(QUEST));
+        assertEquals(0, carried(owner, item));
+        assertEquals(0, carried(beryl, item));
+        assertEquals(0, carried(cade, item));
+    }
+
+    @Test
+    void checkWhenTheGroupIsShortShouldStayIncomplete() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        int item = 2589;
+        world.objectMgr.quests.put(QUEST, collectQuest(item, 8));
+        owner.questLogId[0] = QUEST;
+        Player alt = owner.companion.snapshot();
+        alt.questLogId[0] = QUEST;
+        giveStack(owner, item, 3, 1);
+        giveStack(alt, item, 1, 2);
+        sink.clear();
+        world.content.itemAddedQuestCheck(owner, world.map(owner.mapId, owner.instanceId),
+                item, 1, sink::send);
+        assertEquals(4, owner.questLogItemCount[0][0]);
+        assertEquals(4, alt.questLogItemCount[0][0]);
+        assertNotEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_QUESTUPDATE_COMPLETE));
+        Creature npc = turnInNpc(world, owner);
+        complete(sink, world, owner, npc, 0);
+        assertFalse(owner.rewardedQuests.contains(QUEST));
+        assertEquals(3, carried(owner, item));
+        assertEquals(1, carried(alt, item));
+    }
+
+    @Test
+    void checkWhenAlreadyCompleteShouldNotSendCompleteAgain() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        int item = 2589;
+        world.objectMgr.quests.put(QUEST, collectQuest(item, 8));
+        owner.questLogId[0] = QUEST;
+        owner.questLogState[0] = Content.QUEST_STATE_COMPLETE;
+        owner.questLogItemCount[0][0] = 8;
+        owner.companion.snapshot().questLogId[0] = QUEST;
+        giveStack(owner, item, 8, 1);
+        sink.clear();
+        world.content.itemAddedQuestCheck(owner, world.map(owner.mapId, owner.instanceId),
+                item, 1, sink::send);
+        assertEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_QUESTUPDATE_COMPLETE));
+    }
+
+    @Test
+    void checkWhenTheQuestTemplateIsMissingShouldLeaveTheLog() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        int missing = 88099;
+        owner.questLogId[0] = missing;
+        world.content.itemAddedQuestCheck(owner, world.map(owner.mapId, owner.instanceId),
+                2589, 1, sink::send);
+        assertEquals(missing, owner.questLogId[0]);
+        assertNotEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+    }
+
+    @Test
+    void checkWhenTheQuestIsFailedShouldStayFailed() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        int item = 2589;
+        world.objectMgr.quests.put(QUEST, collectQuest(item, 8));
+        owner.questLogId[0] = QUEST;
+        owner.questLogState[0] = Content.QUEST_STATE_FAIL;
+        owner.companion.snapshot().questLogId[0] = QUEST;
+        giveStack(owner, item, 8, 1);
+        sink.clear();
+        world.content.itemAddedQuestCheck(owner, world.map(owner.mapId, owner.instanceId),
+                item, 1, sink::send);
+        assertEquals(Content.QUEST_STATE_FAIL, owner.questLogState[0]);
+        assertFalse(sink.last.containsKey(Opcodes.SMSG_QUESTUPDATE_COMPLETE));
+        Creature npc = turnInNpc(world, owner);
+        complete(sink, world, owner, npc, 0);
+        assertFalse(owner.rewardedQuests.contains(QUEST));
+        assertEquals(8, carried(owner, item));
+    }
+
+    @Test
+    void turnInWhenTheOwnerHoldsEveryItemShouldLeaveTheCompanionRemainder() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        int item = 2589;
+        world.objectMgr.quests.put(QUEST, collectQuest(item, 8));
+        owner.questLogId[0] = QUEST;
+        Player alt = owner.companion.snapshot();
+        alt.questLogId[0] = QUEST;
+        giveStack(owner, item, 8, 1);
+        giveStack(alt, item, 3, 2);
+        world.content.itemAddedQuestCheck(owner, world.map(owner.mapId, owner.instanceId),
+                item, 1, sink::send);
+        assertEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+        Creature npc = turnInNpc(world, owner);
+        complete(sink, world, owner, npc, 0);
+        assertTrue(owner.rewardedQuests.contains(QUEST));
+        assertTrue(alt.rewardedQuests.contains(QUEST));
+        assertEquals(0, carried(owner, item));
+        assertEquals(3, carried(alt, item));
+    }
+
+    @Test
     void removeWhenTheSlotIsEmptyShouldLeaveTheCompanion() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -920,6 +1122,25 @@ class CompanionQuestShareTest {
         }
     }
 
+    private static QuestTemplate collectQuest(int item, int count) {
+        return new QuestTemplate(QUEST, "Collect", 1, 0, 0, "", "",
+                0, 0, item, count,
+                1, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0);
+    }
+
+    private static void giveStack(Player p, int entry, int count, int slot) {
+        Item it = new Item(slot, entry);
+        it.count = count;
+        it.bag = 0;
+        it.slot = slot;
+        it.ownerGuid = org.tbc.world.entity.Guid.low(p.guid);
+        p.items.put(slot, it);
+    }
+
     private static int carried(Player p, int entry) {
         int n = 0;
         for (Item it : p.items.values()) {
@@ -934,6 +1155,17 @@ class CompanionQuestShareTest {
         byte[] res = sink.last.get(Opcodes.MSG_QUEST_PUSH_RESULT);
         assertEquals(snap.guid, u64(res, 0));
         return res[8] & 0xFF;
+    }
+
+    /** Blood-elf RequiredRaces is 512. The human companion is outside that mask. */
+    private static QuestTemplate raceLocked(int requiredRaces) {
+        return new QuestTemplate(QUEST, "Share", 1, 0, 0, "", "",
+                0, 0, 0, 0,
+                1, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
+                0, requiredRaces, 0, 0, 0);
     }
 
     private static QuestTemplate quest(int id, int minLevel, int prev, int srcItem, int srcCount,

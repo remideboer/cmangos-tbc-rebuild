@@ -25,9 +25,11 @@ final class CharacterSavePersist {
         } catch (Exception e) {
             log.warn("save spell cooldowns {}", e.getMessage());
         }
+        Savepoint auras = c.setSavepoint();
         try {
             AuraPersist.write(c, p);
         } catch (Exception e) {
+            c.rollback(auras);
             log.warn("save auras {}", e.getMessage());
         }
         try {

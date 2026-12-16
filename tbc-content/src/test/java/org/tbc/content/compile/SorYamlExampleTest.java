@@ -54,8 +54,14 @@ class SorYamlExampleTest {
         }
         List<ContentDelta> deltas = YamlDeltaLoader.loadFile(yaml);
         assertEquals(1, deltas.size());
-        String desc = String.valueOf(deltas.get(0).client().get("Spell").get("Description_lang_enUS"));
+        var spell = deltas.get(0).client().get("Spell");
+        String desc = String.valueOf(spell.get("Description_lang_enUS"));
         assertEquals("Unleashes the energy of a Seal spell upon an enemy.  Refer to individual Seals for Judgement effect.",
                 desc);
+        assertEquals(77, ((Number) spell.get("Effect1")).intValue());
+        assertEquals(6, ((Number) spell.get("EffectImplicitTargetA1")).intValue());
+        assertEquals(0, ((Number) spell.get("Targets")).intValue());
+        assertEquals(5, ((Number) spell.get("CasterAuraState")).intValue());
+        assertEquals(7, ((Number) spell.get("RangeIndex")).intValue());
     }
 }

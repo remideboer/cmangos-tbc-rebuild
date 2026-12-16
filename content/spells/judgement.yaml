@@ -1,9 +1,29 @@
 # Spell 10321 is what paladin trainers teach instead of Judgement 20271.
-# Stock Spell.dbc leaves its description empty, so the button has no tip.
-# Text is Spell.dbc 20271 SpellDescription0, copied, not rewritten.
+# Stock Spell.dbc is a self-cast learn spell, so the client will not aim it at an enemy.
+# Cast fields match 20271: enemy implicit target, Targets 0 (not ally-only 256),
+# range index 7, and CasterAuraState 5 so a seal must be up.
+# Description is Spell.dbc 20271 SpellDescription0, copied.
 # After edit: compile + install MPQ — see content/README.md.
 kind: spell
 id: 10321
 client:
   Spell:
     Description_lang_enUS: "Unleashes the energy of a Seal spell upon an enemy.  Refer to individual Seals for Judgement effect."
+    Effect1: 77
+    Effect2: 0
+    Effect3: 0
+    EffectImplicitTargetA1: 6
+    EffectImplicitTargetA2: 0
+    EffectTriggerSpell1: 0
+    EffectTriggerSpell2: 0
+    Targets: 0
+    CasterAuraState: 5
+    RangeIndex: 7
+    RecoveryTime: 10000
+    CastingTimeIndex: 1
+    Attributes: 327680
+    AttributesEx2: 1048576
+    AttributesEx3: 196608
+    SpellVisual1: 5651
+    SpellFamilyName: 10
+    SpellFamilyFlags1: 8388608

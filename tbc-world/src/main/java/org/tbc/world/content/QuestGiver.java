@@ -204,10 +204,18 @@ final class QuestGiver {
 
     /** Player::CanTakeQuest for race, previous quest, and already rewarded. Level does not gate. */
     boolean canTake(Player p, QuestTemplate q) {
+        return canTake(p, q, true);
+    }
+
+    /**
+     * Companion copy and share skip the race mask. The owner already qualified, and the
+     * companion is doing that quest with them.
+     */
+    private boolean canTake(Player p, QuestTemplate q, boolean enforceRace) {
         if (p.rewardedQuests.contains(q.id())) {
             return false;
         }
-        if (!raceMatches(p, q.requiredRaces())
+        if (enforceRace && !raceMatches(p, q.requiredRaces())
                 && !org.tbc.world.CrossFaction.allowsOtherTeamQuest(p, q.requiredRaces())) {
             return false;
         }
@@ -408,7 +416,7 @@ final class QuestGiver {
             return PARTY_MSG_HAVE_QUEST;
         }
         QuestTemplate taken = mgr.quest(questId);
-        if (taken == null || !canTake(dest, taken)) {
+        if (taken == null || !canTake(dest, taken, false)) {
             return PARTY_MSG_CANT_TAKE;
         }
         if (freeSlot(dest) < 0) {
@@ -443,7 +451,7 @@ final class QuestGiver {
         return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    /** Each summoned companion takes the owner's open quests when {@link #canTake} allows it. */
+    /** Each summoned companion takes the owner's open quests. Race does not block a companion. */
     void copyOwnerQuests(Player owner, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send,
                          Consumer<Player> persist) {
         for (int id : owner.questLogId) {
@@ -475,7 +483,7 @@ final class QuestGiver {
                 }
                 continue;
             }
-            if (!canTake(snap, taken) || freeSlot(snap) < 0) {
+            if (!canTake(snap, taken, false) || freeSlot(snap) < 0) {
                 continue;
             }
             int give = sourceItemsToGive(snap, taken);
@@ -632,9 +640,90 @@ final class QuestGiver {
             if (reqId <= 0 || reqCount <= 0) {
                 continue;
             }
-            int has = Math.min(itemCount(p, reqId), reqCount);
-            if (has > p.questLogItemCount[slot][i]) {
+            int held = hasCompanion(p) ? groupItemCount(p, reqId) : itemCount(p, reqId);
+            int has = Math.min(held, reqCount);
+            if (hasCompanion(p)) {
+                if (p.questLogItemCount[slot][i] != has) {
+                    p.questLogItemCount[slot][i] = has;
+                }
+            } else if (has > p.questLogItemCount[slot][i]) {
                 p.questLogItemCount[slot][i] = has;
+            }
+        }
+    }
+
+    private static boolean hasCompanion(Player p) {
+        for (Companion c : p.companions) {
+            if (c != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Owner bags plus every summoned companion. Item objectives use this sum. */
+    private static int groupItemCount(Player owner, int entry) {
+        int has = itemCount(owner, entry);
+        for (Companion c : owner.companions) {
+            if (c != null) {
+                has += itemCount(c.snapshot(), entry);
+            }
+        }
+        return has;
+    }
+
+    /**
+     * Take the required count once, starting with the owner, then companions.
+     * A companion who holds 2 of 8 loses those 2, not another full 8.
+     */
+    private void consumeSharedQuestItems(Player owner, QuestTemplate q, BiConsumer<Integer, byte[]> send) {
+        BiConsumer<Integer, byte[]> quiet = (op, bytes) -> { };
+        for (int i = 0; i < 4; i++) {
+            int reqId = q.reqItemId(i);
+            int left = q.reqItemCount(i);
+            if (reqId <= 0) {
+                continue;
+            }
+            left = destroyUpTo(owner, reqId, left, send);
+            for (Companion c : owner.companions) {
+                if (c == null || left <= 0) {
+                    continue;
+                }
+                left = destroyUpTo(c.snapshot(), reqId, left, quiet);
+            }
+        }
+    }
+
+    private int destroyUpTo(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {
+        int before = itemCount(p, itemId);
+        destroyItemCount(p, itemId, count, send);
+        int removed = Math.max(0, before - itemCount(p, itemId));
+        return count - removed;
+    }
+
+    private void refreshSharedItemObjectives(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
+        for (int slot = 0; slot < p.questLogId.length; slot++) {
+            int questId = p.questLogId[slot];
+            if (questId == 0) {
+                continue;
+            }
+            QuestTemplate q = mgr.quest(questId);
+            if (q == null) {
+                continue;
+            }
+            adjustQuestReqItemCount(p, slot, q);
+            if (p.questLogState[slot] == QUEST_STATE_FAIL) {
+                continue;
+            }
+            boolean wasComplete = p.questLogState[slot] == QUEST_STATE_COMPLETE;
+            if (objectivesMet(p, slot, q)) {
+                p.questLogState[slot] = QUEST_STATE_COMPLETE;
+            }
+            writeLogField(p, slot);
+            if (!wasComplete && p.questLogState[slot] == QUEST_STATE_COMPLETE) {
+                send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
+                sendLogUpdate(p, slot, send);
+                questGiverStatusMultiple(p, map, send);
             }
         }
     }
@@ -719,13 +808,22 @@ final class QuestGiver {
             return;
         }
         QuestTemplate q = mgr.quest(questId);
-        if (q == null || !readyToTurnIn(p, slot, q)) {
+        if (q == null || p.questLogState[slot] == QUEST_STATE_FAIL) {
+            return;
+        }
+        if (hasCompanion(p)) {
+            adjustQuestReqItemCount(p, slot, q);
+            if (objectivesMet(p, slot, q)) {
+                p.questLogState[slot] = QUEST_STATE_COMPLETE;
+            }
+        }
+        if (!readyToTurnIn(p, slot, q)) {
             return;
         }
         if (org.tbc.world.classless.HeroClassUnlock.isHeroOnly(questId) && !p.alive()) {
             return;
         }
-        int[] granted = rewardTurnIn(p, slot, q, reward, nextItemGuid, send);
+        int[] granted = rewardTurnIn(p, slot, q, reward, nextItemGuid, send, true);
         send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE, encodeQuestComplete(q, granted[0], granted[1], 0));
         questGiverStatusMultiple(p, map, send);
         copyAcceptedQuest(p, q, nextItemGuid, send, persist, false);
@@ -748,7 +846,7 @@ final class QuestGiver {
             if (slot < 0) {
                 continue;
             }
-            rewardTurnIn(snap, slot, q, rewardChoice(snap, q), nextItemGuid, quiet);
+            rewardTurnIn(snap, slot, q, rewardChoice(snap, q), nextItemGuid, quiet, false);
             ownerSend.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
                     0, 0, 0, 0, snap.name + " completes " + q.title() + ".", 0));
             persist.accept(snap);
@@ -757,12 +855,18 @@ final class QuestGiver {
 
     /** Player::RewardQuest. Returns xp, then copper granted, for SMSG_QUESTGIVER_QUEST_COMPLETE. */
     private int[] rewardTurnIn(Player p, int slot, QuestTemplate q, int reward, LongSupplier nextItemGuid,
-                               BiConsumer<Integer, byte[]> send) {
+                               BiConsumer<Integer, byte[]> send, boolean takeItems) {
         int questId = q.id();
-        for (int i = 0; i < 4; i++) {
-            int reqId = q.reqItemId(i);
-            if (reqId > 0) {
-                destroyItemCount(p, reqId, q.reqItemCount(i), send);
+        if (takeItems) {
+            if (hasCompanion(p)) {
+                consumeSharedQuestItems(p, q, send);
+            } else {
+                for (int i = 0; i < 4; i++) {
+                    int reqId = q.reqItemId(i);
+                    if (reqId > 0) {
+                        destroyItemCount(p, reqId, q.reqItemCount(i), send);
+                    }
+                }
             }
         }
         p.questLogState[slot] = QUEST_STATE_COMPLETE;
@@ -917,11 +1021,36 @@ final class QuestGiver {
             return c.guid;
         }
         GameObject go = map.gameObjects.get(guid);
-        if (go == null || p.distance2d(go) > INTERACT_RANGE
-                || !questNpcRelated(go.entry, questId, offer, true)) {
+        if (go != null) {
+            if (p.distance2d(go) > INTERACT_RANGE || !questNpcRelated(go.entry, questId, offer, true)) {
+                return 0;
+            }
+            return go.guid;
+        }
+        return itemQuestGiver(p, guid, questId, offer);
+    }
+
+    /** Item in the player's bags whose item_template.startquest is this quest. */
+    private long itemQuestGiver(Player p, long guid, int questId, boolean offer) {
+        if (!offer) {
             return 0;
         }
-        return go.guid;
+        int low = Guid.low(guid);
+        Item held = null;
+        for (Item it : p.items.values()) {
+            if (it != null && (it.guid == guid || Guid.low(it.guid) == low)) {
+                held = it;
+                break;
+            }
+        }
+        if (held == null) {
+            return 0;
+        }
+        ItemTemplate proto = mgr.item(held.entry);
+        if (proto == null || proto.startQuest != questId) {
+            return 0;
+        }
+        return guid;
     }
 
     private boolean questNpcRelated(int entry, int questId, boolean offer, boolean gameObject) {
@@ -1280,6 +1409,10 @@ final class QuestGiver {
      * Item objective slots 1–4. Packet is item u32 + added count u32 — not quest id.
      */
     public void itemAddedQuestCheck(Player p, GameMap map, int entry, int count, BiConsumer<Integer, byte[]> send) {
+        if (hasCompanion(p)) {
+            refreshSharedItemObjectives(p, map, send);
+            return;
+        }
         for (int slot = 0; slot < p.questLogId.length; slot++) {
             int questId = p.questLogId[slot];
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {

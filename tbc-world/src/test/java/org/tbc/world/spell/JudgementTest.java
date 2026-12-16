@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Judgement consumes the active seal and unleashes its judgement spell. */
+/** Judgement hits while a seal aura is up and leaves that seal in place. */
 class JudgementTest {
     private static final int JUDGEMENT = 20271;
     private static final int JUDGEMENT_TRAINER = 10321;
@@ -23,13 +23,36 @@ class JudgementTest {
     private static final int SCHOOL_MASK_HOLY = 2;
 
     @Test
-    void castWhenSealOfRighteousnessIsUpShouldRemoveItAndDealHolyDamage() {
+    void castWhenSealIsAppliedShouldEnableJudgementOnTheClient() {
+        Harness h = harness();
+        h.engine.putTemplate(SpellEngine.SEAL_OF_RIGHTEOUSNESS, SpellEngine.EFFECT_APPLY_AURA,
+                0, 2, 0, 0, 0, 0f,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0, 0, 0,
+                0, 0);
+        h.paladin.spells.add(SpellEngine.SEAL_OF_RIGHTEOUSNESS);
+        assertTrue(h.engine.cast(h.paladin, h.map, 1_000, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1,
+                new WowBuffer(0), (op, payload) -> {}));
+        assertEquals(Judgement.AURA_STATE_JUDGEMENT_FLAG,
+                h.paladin.getInt(UpdateFields.UNIT_FIELD_AURASTATE) & Judgement.AURA_STATE_JUDGEMENT_FLAG);
+        assertTrue(h.engine.cast(h.paladin, h.map, 2_000, JUDGEMENT, 1, unit(h.target.guid), (op, payload) -> {}));
+        assertEquals(Judgement.AURA_STATE_JUDGEMENT_FLAG,
+                h.paladin.getInt(UpdateFields.UNIT_FIELD_AURASTATE) & Judgement.AURA_STATE_JUDGEMENT_FLAG);
+        assertTrue(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+    }
+
+    @Test
+    void castWhenSealOfRighteousnessIsUpShouldDealHolyDamageAndKeepTheSeal() {
         Harness h = harness();
         h.paladin.auras.add(new Unit.Aura(SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1_800_000, 1));
         int before = h.target.health();
         assertTrue(h.engine.cast(h.paladin, h.map, 0, JUDGEMENT, 1, unit(h.target.guid), (op, payload) -> {}));
         assertEquals(before - 15, h.target.health());
-        assertFalse(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        assertTrue(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        assertTrue(h.engine.cast(h.paladin, h.map, 2_000, JUDGEMENT, 1, unit(h.target.guid), (op, payload) -> {}));
+        assertEquals(before - 30, h.target.health());
+        assertTrue(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS));
     }
 
     @Test
@@ -45,7 +68,7 @@ class JudgementTest {
         int before = h.target.health();
         assertTrue(h.engine.cast(h.paladin, h.map, 0, JUDGEMENT_TRAINER, 1, unit(h.target.guid), (op, payload) -> {}));
         assertEquals(before - 15, h.target.health());
-        assertFalse(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        assertTrue(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SEAL_OF_RIGHTEOUSNESS));
     }
 
     @Test
@@ -57,13 +80,28 @@ class JudgementTest {
     }
 
     @Test
-    void castWhenSealOfTheCrusaderIsUpShouldRemoveItAndApplyCrusaderDebuff() {
+    void replaceTrainerSpellWhenKnownShouldPutRealJudgementOnTheBar() {
+        Player paladin = new Player();
+        paladin.spells.add(JUDGEMENT_TRAINER);
+        paladin.spells.add(SpellEngine.SEAL_OF_RIGHTEOUSNESS);
+        paladin.actionButtons[3] = JUDGEMENT_TRAINER;
+        paladin.actionButtons[4] = JUDGEMENT_TRAINER | (1 << 24);
+        Judgement.replaceTrainerSpell(paladin);
+        assertFalse(paladin.spells.contains(JUDGEMENT_TRAINER));
+        assertTrue(paladin.spells.contains(JUDGEMENT));
+        assertTrue(paladin.spells.contains(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        assertEquals(JUDGEMENT, paladin.actionButtons[3]);
+        assertEquals(JUDGEMENT_TRAINER | (1 << 24), paladin.actionButtons[4]);
+    }
+
+    @Test
+    void castWhenSealOfTheCrusaderIsUpShouldKeepItAndApplyCrusaderDebuff() {
         Harness h = harness();
         h.paladin.auras.add(new Unit.Aura(SEAL_OF_THE_CRUSADER, 30_000, 1));
         int before = h.target.health();
         assertTrue(h.engine.cast(h.paladin, h.map, 0, JUDGEMENT, 1, unit(h.target.guid), (op, payload) -> {}));
         assertEquals(before, h.target.health());
-        assertFalse(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SEAL_OF_THE_CRUSADER));
+        assertTrue(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SEAL_OF_THE_CRUSADER));
         assertTrue(h.target.hasAura(JUDGEMENT_OF_THE_CRUSADER));
         assertEquals(22, h.target.damageTakenBonus(SCHOOL_MASK_HOLY));
     }

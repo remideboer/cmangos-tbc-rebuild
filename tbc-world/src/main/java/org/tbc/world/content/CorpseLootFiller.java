@@ -74,6 +74,11 @@ final class CorpseLootFiller {
                     continue;
                 }
             }
+            ItemTemplate unique = items.get(row.item());
+            if (unique != null && unique.maxCount > 0 && lootOwner != null
+                    && ItemStore.carried(lootOwner, row.item()) >= unique.maxCount) {
+                continue;
+            }
             if (row.chance() < 100f
                     && ThreadLocalRandom.current().nextFloat() * 100f >= row.chance()) {
                 continue;
