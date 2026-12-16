@@ -37,6 +37,9 @@ final class CharacterCreate {
         p.cinematic = 0;
         CharacterStore.fillRace(p);
         p.reputations.seedCreateDefaults(p.team);
+        if (org.tbc.world.CrossFaction.enabled()) {
+            p.reputations.applyCrossFactionNeutral(p.team);
+        }
         if (classless) {
             org.tbc.world.classless.ClasslessCharacterPolicy.applyCreate(p, mgr, store::nextItemGuid);
             if (mgr != null) {

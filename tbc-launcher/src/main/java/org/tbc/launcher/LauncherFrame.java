@@ -2,6 +2,7 @@ package org.tbc.launcher;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -41,6 +42,7 @@ public final class LauncherFrame extends JFrame {
     private final JButton questEditorBtn = new JButton("Open quest editor");
     private final JButton clientBtn = new JButton("Start client");
     private final JButton clientPathBtn = new JButton("Client path…");
+    private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
     private final ClientLauncher client;
     private final ClientPathDialogs dialogs;
     private boolean closing;
@@ -67,9 +69,14 @@ public final class LauncherFrame extends JFrame {
         tools.add(questEditorBtn);
         tools.add(clientBtn);
         tools.add(clientPathBtn);
-        JPanel buttons = new JPanel(new GridLayout(2, 1, 0, 0));
+        JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        crossFaction.setSelected(CrossFactionConf.read(service.home()));
+        crossFaction.addActionListener(e -> saveCrossFaction());
+        options.add(crossFaction);
+        JPanel buttons = new JPanel(new GridLayout(3, 1, 0, 0));
         buttons.add(servers);
         buttons.add(tools);
+        buttons.add(options);
         JPanel center = new JPanel(new GridBagLayout());
         center.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         GridBagConstraints c = new GridBagConstraints();
@@ -144,6 +151,18 @@ public final class LauncherFrame extends JFrame {
             }
         });
         refreshRunning();
+    }
+
+    JCheckBox crossFactionBox() {
+        return crossFaction;
+    }
+
+    private void saveCrossFaction() {
+        try {
+            CrossFactionConf.write(service.home(), crossFaction.isSelected());
+        } catch (java.io.IOException e) {
+            status.setText("Could not save neutral factions setting.");
+        }
     }
 
     JTextArea authLogArea() {

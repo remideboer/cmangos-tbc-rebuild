@@ -32,14 +32,56 @@ public final class ReputationMgr {
     public static final int FACTION_BOOTY_BAY = 21;
     /** Faction.dbc 72 Stormwind City. */
     public static final int FACTION_STORMWIND = 72;
+    /** Faction.dbc 47 Ironforge. */
+    public static final int FACTION_IRONFORGE = 47;
+    /** Faction.dbc 69 Darnassus. */
+    public static final int FACTION_DARNASSUS = 69;
+    /** Faction.dbc 930 Exodar. */
+    public static final int FACTION_EXODAR = 930;
+    /** Faction.dbc 54 Gnomeregan Exiles. */
+    public static final int FACTION_GNOMEREGAN = 54;
+    /** Faction.dbc 76 Orgrimmar. */
+    public static final int FACTION_ORGRIMMAR = 76;
+    /** Faction.dbc 81 Thunder Bluff. */
+    public static final int FACTION_THUNDER_BLUFF = 81;
+    /** Faction.dbc 68 Undercity. */
+    public static final int FACTION_UNDERCITY = 68;
+    /** Faction.dbc 530 Darkspear Trolls. */
+    public static final int FACTION_DARKSPEAR = 530;
+    /** Faction.dbc 911 Silvermoon City. */
+    public static final int FACTION_SILVERMOON = 911;
     /** Faction.dbc 21 Booty Bay reputationListID. */
     public static final int LIST_BOOTY_BAY = 1;
     /** Faction.dbc 72 Stormwind reputationListID. */
     public static final int LIST_STORMWIND = 19;
-    /** Faction.dbc 72 ReputationFlags for Alliance race indices (VISIBLE|PEACE_FORCED). */
-    public static final int STORMWIND_ALLIANCE_FLAGS = FLAG_VISIBLE | FLAG_PEACE_FORCED;
+    public static final int LIST_IRONFORGE = 20;
+    public static final int LIST_DARNASSUS = 21;
+    public static final int LIST_EXODAR = 49;
+    public static final int LIST_GNOMEREGAN = 18;
+    public static final int LIST_ORGRIMMAR = 14;
+    public static final int LIST_THUNDER_BLUFF = 16;
+    public static final int LIST_UNDERCITY = 17;
+    public static final int LIST_DARKSPEAR = 15;
+    public static final int LIST_SILVERMOON = 55;
+    /** Wire standing that cancels a Faction.dbc hated base of -42000, so the client shows Neutral. */
+    public static final int OPPOSING_NEUTRAL_STANDING = 42_000;
     /** ChrStatic.team Alliance / Faction.dbc Stormwind parent. */
     public static final int TEAM_ALLIANCE = 469;
+    private static final int TEAM_HORDE = 67;
+    private static final int[][] CITIES = {
+            {FACTION_STORMWIND, LIST_STORMWIND, TEAM_ALLIANCE},
+            {FACTION_IRONFORGE, LIST_IRONFORGE, TEAM_ALLIANCE},
+            {FACTION_DARNASSUS, LIST_DARNASSUS, TEAM_ALLIANCE},
+            {FACTION_EXODAR, LIST_EXODAR, TEAM_ALLIANCE},
+            {FACTION_GNOMEREGAN, LIST_GNOMEREGAN, TEAM_ALLIANCE},
+            {FACTION_ORGRIMMAR, LIST_ORGRIMMAR, TEAM_HORDE},
+            {FACTION_THUNDER_BLUFF, LIST_THUNDER_BLUFF, TEAM_HORDE},
+            {FACTION_UNDERCITY, LIST_UNDERCITY, TEAM_HORDE},
+            {FACTION_DARKSPEAR, LIST_DARKSPEAR, TEAM_HORDE},
+            {FACTION_SILVERMOON, LIST_SILVERMOON, TEAM_HORDE}
+    };
+    /** Faction.dbc 72 ReputationFlags for Alliance race indices (VISIBLE|PEACE_FORCED). */
+    public static final int STORMWIND_ALLIANCE_FLAGS = FLAG_VISIBLE | FLAG_PEACE_FORCED;
 
     private final boolean[] occupied = new boolean[SLOTS];
     private final int[] flags = new int[SLOTS];
@@ -55,6 +97,24 @@ public final class ReputationMgr {
         put(LIST_BOOTY_BAY, 0);
         if (team == TEAM_ALLIANCE) {
             put(LIST_STORMWIND, STORMWIND_ALLIANCE_FLAGS);
+        }
+    }
+
+    /**
+     * Fill city factions that are still empty. The other team is visible and not at war,
+     * with a standing the client shows as Neutral. Own cities stay at the DBC base.
+     */
+    public void applyCrossFactionNeutral(int team) {
+        for (int[] city : CITIES) {
+            int list = city[1];
+            if (list < 0 || list >= SLOTS || occupied[list]) {
+                continue;
+            }
+            boolean opposing = city[2] != team;
+            put(list, opposing ? FLAG_VISIBLE : FLAG_VISIBLE | FLAG_PEACE_FORCED);
+            if (opposing) {
+                setStanding(list, OPPOSING_NEUTRAL_STANDING);
+            }
         }
     }
 
@@ -124,11 +184,13 @@ public final class ReputationMgr {
 
     /** Faction.dbc id → reputationListID for seeded factions. */
     public static int listIdForFaction(int factionId) {
-        if (factionId == FACTION_STORMWIND) {
-            return LIST_STORMWIND;
-        }
         if (factionId == FACTION_BOOTY_BAY) {
             return LIST_BOOTY_BAY;
+        }
+        for (int[] city : CITIES) {
+            if (city[0] == factionId) {
+                return city[1];
+            }
         }
         return -1;
     }

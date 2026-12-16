@@ -2,6 +2,9 @@ package org.tbc.world.combat;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.CrossFaction;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.DbcFile;
 
@@ -37,7 +40,38 @@ public final class Factions {
         if (fa == null || fb == null) {
             return FactionTemplate.REP_NEUTRAL;
         }
-        return fa.reactionTo(fb);
+        int raw = fa.reactionTo(fb);
+        if (!CrossFaction.enabled() || raw >= FactionTemplate.REP_UNFRIENDLY) {
+            return raw;
+        }
+        if (opposingTeamOnly(a, b, fa, fb)) {
+            return FactionTemplate.REP_NEUTRAL;
+        }
+        return raw;
+    }
+
+    /** Hostile only because one side's template lists the other team, not all players. */
+    private static boolean opposingTeamOnly(Unit a, Unit b, FactionTemplate fa, FactionTemplate fb) {
+        if ((fa.enemyGroupMask & FactionTemplate.GROUP_PLAYER) != 0
+                || (fb.enemyGroupMask & FactionTemplate.GROUP_PLAYER) != 0) {
+            return false;
+        }
+        if (a instanceof Player pa && b instanceof Player pb) {
+            return pa.team != 0 && pb.team != 0 && pa.team != pb.team;
+        }
+        if (a instanceof Player pa) {
+            return opposes(fb, pa);
+        }
+        if (b instanceof Player pb) {
+            return opposes(fa, pb);
+        }
+        return false;
+    }
+
+    private static boolean opposes(FactionTemplate npc, Player player) {
+        int bit = player.team == ReputationMgr.TEAM_ALLIANCE
+                ? FactionTemplate.GROUP_ALLIANCE : FactionTemplate.GROUP_HORDE;
+        return (npc.enemyGroupMask & bit) != 0;
     }
 
     public boolean isHostile(Unit a, Unit b) {

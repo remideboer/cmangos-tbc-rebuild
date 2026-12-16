@@ -207,7 +207,8 @@ final class QuestGiver {
         if (p.rewardedQuests.contains(q.id())) {
             return false;
         }
-        if (!raceMatches(p, q.requiredRaces())) {
+        if (!raceMatches(p, q.requiredRaces())
+                && !org.tbc.world.CrossFaction.allowsOtherTeamQuest(p, q.requiredRaces())) {
             return false;
         }
         if (!repAndDailyAllow(p, q)) {
@@ -798,6 +799,7 @@ final class QuestGiver {
                 send.accept(Opcodes.SMSG_SET_FACTION_STANDING, standingPkt);
             }
         }
+        org.tbc.world.CrossFaction.penalizeHarm(p, q, mgr, send);
         if (extra != null && extra.isDaily()) {
             p.dailyQuestDone.add(questId);
         }

@@ -71,6 +71,7 @@ public final class WorldBootstrap {
         graveyards.load(worldDb);
         GmCommands gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
         WorldConfig config = conf == null ? WorldConfig.inMemory() : WorldConfig.fromConf(conf);
+        org.tbc.world.CrossFaction.setEnabled(config.crossFactionNeutral());
         return new Assets(terrain, surfaces, pathFinder, areas, graveyards, factions, gm, config);
     }
 

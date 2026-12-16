@@ -246,6 +246,20 @@ class LauncherFrameTest {
     }
 
     @Test
+    void crossFactionBoxShouldDefaultOnAndWriteTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> assertTrue(frame.crossFactionBox().isSelected()));
+            onEdt(() -> frame.crossFactionBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf")).contains("CrossFactionNeutral = 0"));
+            onEdt(() -> frame.crossFactionBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf")).contains("CrossFactionNeutral = 1"));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
     void givenClientPathSetWhenStartClientClickedThenStartsWithoutAsking() throws Exception {
         client.setClientPath(exe);
         LauncherFrame frame = constructFrame();

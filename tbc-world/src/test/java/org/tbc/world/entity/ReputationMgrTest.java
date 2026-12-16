@@ -69,6 +69,28 @@ class ReputationMgrTest {
     }
 
     @Test
+    void applyCrossFactionNeutralWhenHordeShouldShowStormwindNeutral() {
+        ReputationMgr r = new ReputationMgr();
+        r.seedCreateDefaults(67);
+        r.applyCrossFactionNeutral(67);
+        assertEquals(ReputationMgr.FLAG_VISIBLE, r.flags(ReputationMgr.LIST_STORMWIND));
+        assertEquals(0, r.flags(ReputationMgr.LIST_STORMWIND) & ReputationMgr.FLAG_AT_WAR);
+        assertEquals(ReputationMgr.OPPOSING_NEUTRAL_STANDING, r.standing(ReputationMgr.LIST_STORMWIND));
+        assertEquals(ReputationMgr.FLAG_VISIBLE | ReputationMgr.FLAG_PEACE_FORCED,
+                r.flags(ReputationMgr.LIST_ORGRIMMAR));
+        assertEquals(0, r.standing(ReputationMgr.LIST_ORGRIMMAR));
+    }
+
+    @Test
+    void applyCrossFactionNeutralWhenAlreadySetShouldKeepStanding() {
+        ReputationMgr r = new ReputationMgr();
+        r.applyCrossFactionNeutral(ReputationMgr.TEAM_ALLIANCE);
+        r.setStanding(ReputationMgr.LIST_ORGRIMMAR, 100);
+        r.applyCrossFactionNeutral(ReputationMgr.TEAM_ALLIANCE);
+        assertEquals(100, r.standing(ReputationMgr.LIST_ORGRIMMAR));
+    }
+
+    @Test
     void seedCreateDefaultsWhenHordeShouldLeaveStormwindEmpty() {
         ReputationMgr r = new ReputationMgr();
         r.seedCreateDefaults(67);
