@@ -118,6 +118,7 @@ class ObjectMgrEquippedMeleeTest {
     @Test
     void applyWeaponProtoWhenTwoHandSubclassShouldNormalizeInventoryType() {
         ItemTemplate t = new ItemTemplate();
+        t.itemClass = Player.ITEM_CLASS_WEAPON;
         t.subClass = org.tbc.world.combat.MainhandWeaponStats.SUBCLASS_MACE2;
         t.inventoryType = 21;
         t.delay = 3500;
@@ -128,6 +129,28 @@ class ObjectMgrEquippedMeleeTest {
         assertEquals(SpellEngine.INVTYPE_2HWEAPON, it.inventoryType);
         assertEquals(org.tbc.world.combat.MainhandWeaponStats.SUBCLASS_MACE2, it.subClass);
         assertEquals(3500, it.delay);
+    }
+
+    @Test
+    void applyWeaponProtoWhenShieldShouldKeepShieldInventoryType() {
+        ItemTemplate t = new ItemTemplate();
+        t.itemClass = Player.ITEM_CLASS_ARMOR;
+        t.subClass = 6;
+        t.inventoryType = 14;
+        Item it = new Item(1, 17186);
+        ObjectMgr.applyWeaponProto(it, t);
+        assertEquals(14, it.inventoryType);
+    }
+
+    @Test
+    void applyWeaponProtoWhenOneHandWeaponShouldKeepItsInventoryType() {
+        ItemTemplate t = new ItemTemplate();
+        t.itemClass = Player.ITEM_CLASS_WEAPON;
+        t.subClass = 7;
+        t.inventoryType = 13;
+        Item it = new Item(1, 25);
+        ObjectMgr.applyWeaponProto(it, t);
+        assertEquals(13, it.inventoryType);
     }
 
     @Test

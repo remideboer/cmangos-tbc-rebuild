@@ -389,7 +389,8 @@ final class EquippedItemBonuses {
         it.delay = t.delay;
         it.dmgMin = t.dmgMin[0];
         it.dmgMax = t.dmgMax[0];
-        if (MainhandWeaponStats.isTwoHandSubclass(t.subClass)) {
+        // Armor subclass 6 is a shield. Weapon subclass 6 is a polearm. Only weapons fold into 2H.
+        if (t.itemClass == Player.ITEM_CLASS_WEAPON && MainhandWeaponStats.isTwoHandSubclass(t.subClass)) {
             it.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
         }
     }
