@@ -37,6 +37,7 @@ public final class LauncherFrame extends JFrame {
     private final JButton startBtn = new JButton("Start servers");
     private final JButton stopBtn = new JButton("Stop servers");
     private final JButton restartBtn = new JButton("Restart servers");
+    private final JButton freshBuildBtn = new JButton("Fresh build");
     private final JButton adminBtn = new JButton("Open admin");
     private final JButton editorBtn = new JButton("Open editor");
     private final JButton questEditorBtn = new JButton("Open quest editor");
@@ -45,17 +46,23 @@ public final class LauncherFrame extends JFrame {
     private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
     private final ClientLauncher client;
     private final ClientPathDialogs dialogs;
+    private final ProjectBuild build;
     private boolean closing;
 
     public LauncherFrame(ServerProcessService service, ClientLauncher client) {
-        this(service, client, null);
+        this(service, client, null, new ProjectBuild(service.home(), new ProcessBuilderStarter()));
     }
 
     LauncherFrame(ServerProcessService service, ClientLauncher client, ClientPathDialogs dialogs) {
+        this(service, client, dialogs, new ProjectBuild(service.home(), new ProcessBuilderStarter()));
+    }
+
+    LauncherFrame(ServerProcessService service, ClientLauncher client, ClientPathDialogs dialogs, ProjectBuild build) {
         super("TBC Launcher");
         this.service = service;
         this.client = client;
         this.dialogs = dialogs != null ? dialogs : ClientPathDialogs.swing(this);
+        this.build = build;
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         setSize(720, 520);
         setLocationRelativeTo(null);
@@ -63,6 +70,7 @@ public final class LauncherFrame extends JFrame {
         servers.add(startBtn);
         servers.add(stopBtn);
         servers.add(restartBtn);
+        servers.add(freshBuildBtn);
         JPanel tools = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         tools.add(adminBtn);
         tools.add(editorBtn);
@@ -128,6 +136,16 @@ public final class LauncherFrame extends JFrame {
             run("Restarting servers…", () -> {
                 service.restartServers();
                 return "Servers restarted.";
+            });
+        });
+        freshBuildBtn.addActionListener(e -> {
+            authLog.setText("");
+            run("Building…", () -> {
+                if (service.isAuthRunning() || service.isWorldRunning()) {
+                    service.stopServers();
+                }
+                build.run(line -> appendLog(authLog, line));
+                return "Build finished.";
             });
         });
         adminBtn.addActionListener(e -> run("Opening admin…", () -> {
@@ -327,6 +345,7 @@ public final class LauncherFrame extends JFrame {
         startBtn.setEnabled(!busy);
         stopBtn.setEnabled(!busy);
         restartBtn.setEnabled(!busy);
+        freshBuildBtn.setEnabled(!busy);
         adminBtn.setEnabled(!busy);
         editorBtn.setEnabled(!busy);
         questEditorBtn.setEnabled(!busy);

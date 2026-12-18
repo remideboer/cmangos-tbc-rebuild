@@ -68,7 +68,8 @@ class LauncherFrameTest {
                 frame.setVisible(true);
                 frame.validate();
             });
-            for (String text : new String[]{"Open editor", "Open quest editor", "Start client", "Client path…"}) {
+            for (String text : new String[]{
+                    "Fresh build", "Open editor", "Open quest editor", "Start client", "Client path…"}) {
                 JButton btn = findButton(frame, text);
                 assertNotNull(btn, text);
                 onEdt(() -> {
@@ -173,6 +174,47 @@ class LauncherFrameTest {
                 assertTrue(frame.worldLogArea().getText().contains("world-line"));
             });
             svc.stopServers();
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
+    void givenFreshBuildWhenClickedThenRunsBuildBatAndShowsOutput() throws Exception {
+        Files.writeString(home.resolve("build.bat"), "@echo off\n");
+        starter.buildStdout = "packaged\n";
+        LauncherFrame frame = constructFrame();
+        try {
+            JButton build = findButton(frame, "Fresh build");
+            assertNotNull(build, "Fresh build");
+            onEdt(() -> build.doClick());
+            awaitCalls(1);
+            String joined = String.join(" ", starter.calls.get(0));
+            assertTrue(joined.contains("cmd.exe"), joined);
+            assertTrue(joined.contains("build.bat"), joined);
+            awaitAuthLog(frame, "packaged");
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
+    void givenServersRunningWhenFreshBuildClickedThenStopsThemBeforeBuildBat() throws Exception {
+        touch(ServerProcessService.AUTH_JAR);
+        touch(ServerProcessService.WORLD_JAR);
+        Files.writeString(home.resolve(ServerProcessService.LOCAL_REALMD), "realmd");
+        Files.writeString(home.resolve("build.bat"), "@echo off\n");
+        svc.startServers();
+        LauncherFrame frame = constructFrame();
+        try {
+            JButton build = findButton(frame, "Fresh build");
+            assertNotNull(build, "Fresh build");
+            onEdt(() -> build.doClick());
+            awaitCalls(3);
+            String joined = String.join(" ", starter.calls.get(2)).replace('\\', '/');
+            assertTrue(joined.contains("build.bat"), joined);
+            assertFalse(svc.isAuthRunning());
+            assertFalse(svc.isWorldRunning());
         } finally {
             onEdt(frame::dispose);
         }
@@ -332,6 +374,19 @@ class LauncherFrameTest {
         }
     }
 
+    private void awaitAuthLog(LauncherFrame frame, String needle) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+        while (System.nanoTime() < deadline) {
+            AtomicReference<String> text = new AtomicReference<>();
+            onEdt(() -> text.set(frame.authLogArea().getText()));
+            if (text.get() != null && text.get().contains(needle)) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        onEdt(() -> assertTrue(frame.authLogArea().getText().contains(needle), frame.authLogArea().getText()));
+    }
+
     private void awaitCalls(int n) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
         while (starter.calls.size() < n && System.nanoTime() < deadline) {
@@ -342,7 +397,8 @@ class LauncherFrameTest {
 
     private LauncherFrame constructFrame() throws Exception {
         AtomicReference<LauncherFrame> out = new AtomicReference<>();
-        SwingUtilities.invokeAndWait(() -> out.set(new LauncherFrame(svc, client, dialogs)));
+        SwingUtilities.invokeAndWait(() -> out.set(
+                new LauncherFrame(svc, client, dialogs, new ProjectBuild(home, starter))));
         return out.get();
     }
 
@@ -394,13 +450,15 @@ class LauncherFrameTest {
         final List<List<String>> calls = new ArrayList<>();
         String authStdout = "";
         String worldStdout = "";
+        String buildStdout = "";
 
         @Override
         public Process start(List<String> command, Path workDir, Path logFile, boolean pipeOutput) {
             calls.add(List.copyOf(command));
             String joined = String.join(" ", command).replace('\\', '/');
             String stdout = joined.contains("tbc-auth/") ? authStdout
-                    : joined.contains("tbc-world/") ? worldStdout : "";
+                    : joined.contains("tbc-world/") ? worldStdout
+                    : joined.contains("build.bat") ? buildStdout : "";
             return new FakeProcess(stdout);
         }
     }

@@ -11,9 +11,11 @@ public final class LauncherMain {
     public static void main(String[] args) {
         Path home = detectHome(Path.of("").toAbsolutePath());
         ServerProcessService service = new ServerProcessService(home);
+        ProcessBuilderStarter starter = new ProcessBuilderStarter();
         ClientLauncher client = new ClientLauncher(
-                home.resolve("conf").resolve(ClientLauncher.SETTINGS_FILE), new ProcessBuilderStarter());
-        SwingUtilities.invokeLater(() -> new LauncherFrame(service, client).setVisible(true));
+                home.resolve("conf").resolve(ClientLauncher.SETTINGS_FILE), starter);
+        ProjectBuild build = new ProjectBuild(home, starter);
+        SwingUtilities.invokeLater(() -> new LauncherFrame(service, client, null, build).setVisible(true));
     }
 
     static Path detectHome(Path start) {
