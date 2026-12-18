@@ -62,6 +62,10 @@ class ServerProcessServiceTest {
         assertEquals(2, starter.calls.size());
         assertCmd(starter.calls.get(0), AUTH_JAR, "local-realmd.conf", "auth.log", true);
         assertCmd(starter.calls.get(1), WORLD_JAR, "local-mangosd.conf", "world.log", true);
+        assertTrue(starter.calls.get(1).command().contains("-Xmx4g"),
+                starter.calls.get(1).command().toString());
+        assertTrue(starter.calls.get(1).command().contains("-XX:HeapBaseMinAddress=32g"),
+                starter.calls.get(1).command().toString());
 
         svc.openAdmin();
         svc.openEditor();
@@ -463,10 +467,12 @@ class ServerProcessServiceTest {
     }
 
     private void assertCmd(StartCall call, String jar, String conf, String log, boolean pipeOutput) {
+        int jarFlag = call.command().indexOf("-jar");
+        assertTrue(jarFlag > 1, call.command().toString());
         assertEquals("-Djava.library.path=" + Path.of("native", "tbc-nav"), call.command().get(1));
-        assertEquals("-jar", call.command().get(2));
-        assertTrue(call.command().get(3).replace('\\', '/').endsWith(jar), call.command().get(3));
-        assertTrue(call.command().get(4).replace('\\', '/').endsWith(conf), call.command().get(4));
+        assertEquals("-jar", call.command().get(jarFlag));
+        assertTrue(call.command().get(jarFlag + 1).replace('\\', '/').endsWith(jar), call.command().get(jarFlag + 1));
+        assertTrue(call.command().get(jarFlag + 2).replace('\\', '/').endsWith(conf), call.command().get(jarFlag + 2));
         assertEquals(home.toAbsolutePath().normalize(), call.workDir());
         assertTrue(call.logFile().endsWith(Path.of("logs", log)));
         assertEquals(pipeOutput, call.pipeOutput());

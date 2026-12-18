@@ -144,6 +144,13 @@ public final class ServerProcessService {
         List<String> command = new ArrayList<>();
         command.add(java.toString());
         command.add("-Djava.library.path=" + relativize(home.resolve(NATIVE_LIB_DIR)));
+        if ("world".equals(name)) {
+            // Default ~8GB heap is reserved under 32GB (zero-based compressed oops) and
+            // that base is the ceiling for native malloc. Login then aborts the JVM.
+            command.add("-Xms512m");
+            command.add("-Xmx4g");
+            command.add("-XX:HeapBaseMinAddress=32g");
+        }
         command.add("-jar");
         command.add(relativize(jar));
         command.add(relativize(conf));
