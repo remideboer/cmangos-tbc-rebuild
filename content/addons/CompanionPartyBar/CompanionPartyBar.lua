@@ -252,15 +252,43 @@ local function portraitPath(race, gender)
     return "Interface\\CharacterFrame\\TemporaryPortrait-" .. sex .. "-" .. raceFile
 end
 
-local function applyStockPetBar()
-    if not PetActionBarFrame then
+local stockPetFrameUpdate
+
+local function keepStockPetFrameHidden()
+    -- 8606 lays PetFrame out again on a window resize and crashes if the companion
+    -- pet has no happiness object. Keep the stock portrait hidden while companions are out.
+    if PetFrame_Update and not stockPetFrameUpdate then
+        stockPetFrameUpdate = PetFrame_Update
+        function PetFrame_Update()
+            if anyCompanionActive() then
+                if PetFrame and not (InCombatLockdown and InCombatLockdown()) then
+                    PetFrame:Hide()
+                end
+                return
+            end
+            stockPetFrameUpdate()
+        end
+    end
+    if not PetFrame or not anyCompanionActive() then
         return
     end
     if InCombatLockdown and InCombatLockdown() then
         stockUpdatePending = true
         return
     end
+    PetFrame:Hide()
+end
+
+local function applyStockPetBar()
+    if InCombatLockdown and InCombatLockdown() then
+        stockUpdatePending = true
+        return
+    end
     stockUpdatePending = false
+    keepStockPetFrameHidden()
+    if not PetActionBarFrame then
+        return
+    end
     if anyCompanionActive() then
         PetActionBarFrame:Hide()
     elseif UnitExists("pet") then
@@ -1341,9 +1369,13 @@ events:SetScript("OnUpdate", function(self, elapsed)
     elseif rosterIsOpen() then
         syncElapsed = 0
     end
-    if anyCompanionActive() and PetActionBarFrame and PetActionBarFrame:IsShown()
-            and not (InCombatLockdown and InCombatLockdown()) then
-        PetActionBarFrame:Hide()
+    if anyCompanionActive() and not (InCombatLockdown and InCombatLockdown()) then
+        if PetActionBarFrame and PetActionBarFrame:IsShown() then
+            PetActionBarFrame:Hide()
+        end
+        if PetFrame and PetFrame:IsShown() then
+            PetFrame:Hide()
+        end
     end
 end)
 

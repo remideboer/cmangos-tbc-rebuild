@@ -211,6 +211,14 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarWhenOutShouldHideStockPetFrame() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("PetFrame:Hide()"));
+        assertTrue(lua.contains("PetFrame_Update"));
+    }
+
+    @Test
     void companionPartyBarRosterShouldStayOpenThroughIdleStateSync() throws Exception {
         String lua = Files.readString(addonLua());
 
