@@ -44,36 +44,28 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("bar:SetFrameStrata(\"HIGH\")"));
         assertTrue(lua.contains("bar:SetAlpha(1)"));
         assertTrue(lua.contains("command == \"show\""));
-        assertTrue(lua.contains("bar:SetPoint(\"TOPLEFT\", UIParent, \"TOPLEFT\""));
+        assertTrue(lua.contains("PlayerPortrait"), "portraits hang under the player portrait");
+        assertTrue(lua.contains("bar:SetPoint(\"TOPLEFT\", PlayerPortrait, \"BOTTOMLEFT\", 16, -2)"));
     }
 
     @Test
-    void companionPartyBarButtonsShouldMatchPetBarSquareSizeBesideVitals() throws Exception {
+    void companionPartyBarPortraitsShouldSitUnderThePlayerFrame() throws Exception {
         String lua = Files.readString(addonLua());
 
-        assertTrue(lua.contains("SetFrameLevel(row.frame:GetFrameLevel() + 2)")
-                        || lua.contains("SetFrameLevel(bar:GetFrameLevel() + 2)"),
-                "action buttons must sit above the companion row/bar");
-        assertTrue(lua.contains("buttonBackground:SetTexture(0.12, 0.12, 0.12)"));
-        assertTrue(lua.contains("BUTTON_SIZE = 30") || lua.contains("local BUTTON_SIZE = 30"),
-                "buttons must match PetActionButton 30×30 square");
-        assertTrue(lua.contains("ACTION_LEFT") || lua.contains("VITAL_WIDTH"),
-                "vitals left + action grid right to reduce row height");
-        assertTrue(lua.contains("label:Hide()") || lua.contains("button.label:Hide()"),
-                "icon-only squares like the stock pet bar");
-        assertTrue(lua.contains("button:Show()"));
+        assertTrue(lua.contains("PORTRAIT_SIZE = 28") || lua.contains("local PORTRAIT_SIZE = 28"));
+        assertTrue(lua.contains("SetFrameLevel(bar:GetFrameLevel() + 2)"));
+        assertTrue(lua.contains("row.button:Show()"));
+        assertTrue(lua.contains("openCommandMenu"));
+        assertTrue(lua.contains("\"RightButton\""));
+        assertTrue(lua.contains("TargetByName"));
         assertTrue(lua.contains("Ability_Physical_Taunt")
                         && lua.contains("Spell_Nature_TimeStop")
                         && lua.contains("Ability_Racial_BloodRage"),
                 "command icons must be the 8606 pet-bar textures");
         assertFalse(lua.contains("Ability_Hunter_Pet_Assist"),
                 "WotLK pet-assist icon is not in the 8606 client");
-        assertTrue(lua.contains("slotShown"), "empty spell slots must not keep a grid cell");
-        assertTrue(lua.contains("headerRight"), "frame width follows the header, not a fixed plate");
-        assertTrue(lua.contains("CheckButtonHilight") && lua.contains("commandState")
-                        && lua.contains("reactState"),
-                "the active follow/attack/stay and react mode must check like the stock pet bar");
-        assertTrue(lua.contains("vitalMax"), "power bars with no pool must stay hidden");
+        assertTrue(lua.contains("commandState") && lua.contains("reactState"),
+                "the active follow/attack/stay and react mode must check in the menu");
     }
 
     @Test
@@ -89,9 +81,9 @@ class CompanionPartyBarLuaTest {
     void companionPartyBarWhenSpellSlotRightClickedShouldToggleAutocastAndHighlightEdge() throws Exception {
         String lua = Files.readString(addonLua());
 
-        assertTrue(lua.contains("\"RightButtonUp\""));
+        assertTrue(lua.contains("\"RightButton\""));
         assertTrue(lua.contains("\"Autocast;\""));
-        assertTrue(lua.contains("border:SetVertexColor(1, 0.82, 0)"));
+        assertTrue(lua.contains("IsShiftKeyDown"));
     }
 
     @Test
@@ -106,14 +98,14 @@ class CompanionPartyBarLuaTest {
                         && lua.indexOf("\"rage\"") < lua.indexOf("\"focus\"")
                         && lua.indexOf("\"focus\"") < lua.indexOf("\"xp\""),
                 "bars must be ordered health, mana, rage, focus, xp");
-        assertTrue(lua.contains("CreateFrame(\"StatusBar\""));
-        assertTrue(lua.contains("Vital_health") || lua.contains("vitals[kind]"));
+        assertTrue(lua.contains("vitalValues"));
+        assertTrue(lua.contains("portraitTooltip") || lua.contains("GameTooltip:AddLine"));
         assertTrue(lua.contains("fields[11]") && lua.contains("fields[12]") && lua.contains("fields[13]"),
                 "handleVitals must parse level/xp/nextXp after power pairs");
         assertTrue(lua.contains(" Lv ") || lua.contains("\" Lv \""),
-                "active row name must show companion level");
-        assertTrue(lua.contains("0.58") || lua.contains("kind == \"xp\""),
-                "xp bar needs purple tint");
+                "tooltip must show companion level");
+        assertFalse(lua.contains("CreateFrame(\"StatusBar\""),
+                "vitals stay on the tooltip, not a status-bar stack");
     }
 
     @Test
@@ -122,8 +114,8 @@ class CompanionPartyBarLuaTest {
 
         assertTrue(lua.contains("sendTrade") || lua.contains("Trade;"),
                 "trade must send slotted Trade;<slot>");
-        assertTrue(lua.contains("SetText(\"Trade\")"));
-        assertTrue(lua.contains("ADDON .. \"Trade\""));
+        assertTrue(lua.contains("\"Trade\""));
+        assertTrue(lua.contains("ADDON .. \"TradeFrame\""));
     }
 
     @Test
@@ -134,14 +126,9 @@ class CompanionPartyBarLuaTest {
                 "role must send Role;<slot>;TANK|HEALER|DPS");
         assertTrue(lua.contains("ROLE_CYCLE") && lua.contains("TANK")
                 && lua.contains("HEALER") && lua.contains("DPS"));
-        assertTrue(lua.contains("roleBtns"), "Tank/Heal/DPS must be three visible buttons, not one cycle");
-        assertTrue(lua.contains("refreshRoleButtons"));
-        assertTrue(lua.contains("ROLE_LEFT") && lua.contains("NAME_MAX_W"),
-                "roles must sit left of Trade chrome with a capped name width");
-        assertTrue(lua.contains("TOPLEFT\", frame, \"TOPLEFT\", ROLE_LEFT"),
-                "first role button anchors TOPLEFT so Tank/Heal are not clipped under Trade");
+        assertTrue(lua.contains("ROLE_LABEL"), "Tank/Heal/DPS are menu lines on the portrait");
         assertTrue(lua.contains("handleRole"));
-        assertTrue(lua.contains("ADDON .. \"Role\""));
+        assertTrue(lua.contains("openCommandMenu"));
         assertFalse(lua.contains("nextRole("), "role cycle helper must not remain — options are always visible");
     }
 
@@ -186,8 +173,8 @@ class CompanionPartyBarLuaTest {
     void companionPartyBarWhenIdleShouldExposeSummonMenuWithPortraitAndDismiss() throws Exception {
         String lua = Files.readString(addonLua());
 
-        assertTrue(lua.contains("SetText(\"Summon\")"));
-        assertTrue(lua.contains("SetText(\"Dismiss\")"));
+        assertTrue(lua.contains("\"Summon\""));
+        assertTrue(lua.contains("\"Dismiss\""));
         assertTrue(lua.contains("Summon;") && lua.contains("rosterCompanionSlot"),
                 "summon must send slotted Summon;<slot>;name");
         assertTrue(lua.contains("sendDismiss") || lua.contains("Dismiss;"));
@@ -195,10 +182,10 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("TemporaryPortrait-"));
         assertTrue(lua.contains("handleRoster"));
         assertTrue(lua.contains("ADDON .. \"Roster\""));
-        assertTrue(lua.contains("NUM_COMPANIONS = 2") || lua.contains("NUM_COMPANIONS=2"),
-                "toolbar must support two companion rows");
-        assertTrue(lua.contains("Companion (right)") || lua.contains("buildCompanionRow"),
-                "second row chrome for right-side companion");
+        assertTrue(lua.contains("NUM_COMPANIONS = 4") || lua.contains("NUM_COMPANIONS=4"),
+                "portraits must support four companions");
+        assertTrue(lua.contains("createPortrait"),
+                "each companion is a portrait under the player frame");
     }
 
     @Test

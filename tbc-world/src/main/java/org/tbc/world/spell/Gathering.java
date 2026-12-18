@@ -10,6 +10,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.loot.LootSlot;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.world.World;
 
 import java.util.function.BiConsumer;
@@ -29,7 +30,7 @@ public final class Gathering {
     private Gathering() {}
 
     /**
-     * @return true when this cast was a herb or mine on a game object (handled here)
+     * @return true when this cast opened a herb, a mine, or a chest (handled here)
      */
     public static boolean cast(World world, Player p, GameMap map, int spellId, int castCount,
                                SpellCastTargets targets, BiConsumer<Integer, byte[]> send) {
@@ -41,32 +42,93 @@ public final class Gathering {
             return false;
         }
         int skill = SpellEngine.skillForLockType(sp.misc());
-        if (skill != Content.SKILL_HERBALISM && skill != Content.SKILL_MINING) {
+        boolean gather = skill == Content.SKILL_HERBALISM || skill == Content.SKILL_MINING;
+        GameObject go = map.gameObjects.get(targets.gameObjectGuid);
+        if (!gather && (go == null || !GameObjectUse.isChest(go))) {
             return false;
         }
-        GameObject go = map.gameObjects.get(targets.gameObjectGuid);
         if (go == null || !go.spawned) {
             world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_BAD_TARGETS, castCount);
             return true;
         }
-        if (!p.spells.contains(spellId) || p.skillValue(skill) <= 0) {
-            world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_NOT_KNOWN, castCount);
+        if (gather) {
+            if (!p.spells.contains(spellId) || p.skillValue(skill) <= 0) {
+                world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_NOT_KNOWN, castCount);
+                return true;
+            }
+        } else if (!p.spells.contains(spellId) || !canOpen(world, p, go)) {
+            world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_BAD_TARGETS, castCount);
+            quench(world, p, go, send);
             return true;
         }
         send.accept(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(p.guid, spellId, castCount, 0, targets));
         send.accept(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(p.guid, go.guid, spellId, world.nowMs(), targets));
-        fill(world, p, go);
-        if (go.gatherSkilled.add(p.guid)) {
+        send.accept(Opcodes.SMSG_LOOT_RESPONSE, openChest(world, p, go));
+        if (gather && go.gatherSkilled.add(p.guid)) {
             p.updateGatherSkill(skill, p.skillValue(skill), 1, 1, Gathering::roll);
         }
-        p.lootGuid = go.guid;
-        send.accept(Opcodes.SMSG_LOOT_RESPONSE, encodeLoot(go));
         return true;
     }
 
-    /** @return destroy payload when the node was up, otherwise null */
+    /**
+     * A chest opens while it still has plain loot, or a quest item this log still needs.
+     */
+    public static boolean canOpen(World world, Player p, GameObject go) {
+        if (world == null || p == null || go == null || !go.spawned || !GameObjectUse.isChest(go)) {
+            return false;
+        }
+        List<LootRow> rows = world.objectMgr.gameObjectLoot.get(go.lootId);
+        if (rows == null || rows.isEmpty()) {
+            return (go.flags & GameObjectUse.GO_FLAG_INTERACT_COND) == 0;
+        }
+        boolean plain = false;
+        boolean needed = false;
+        for (LootRow row : rows) {
+            if (row.minCount() < 0) {
+                continue;
+            }
+            if (!row.needsQuest()) {
+                plain = true;
+            } else if (world.objectMgr.hasQuestForItem(p, row.item())) {
+                needed = true;
+            }
+        }
+        return plain || needed;
+    }
+
+    /**
+     * Chest click: quest-only rows appear only while the log still needs that item.
+     * The object stays spawned when the window is empty.
+     */
+    public static byte[] openChest(World world, Player p, GameObject go) {
+        fill(world, p, go);
+        if (p != null && go != null) {
+            p.lootGuid = go.guid;
+        }
+        return encodeLoot(go);
+    }
+
+    /**
+     * The client keeps the chest sparkle until the object is created again without it.
+     * The spawn stays in the world for anyone who still needs the item.
+     */
+    public static void quench(World world, Player p, GameObject go, BiConsumer<Integer, byte[]> send) {
+        if (send == null || p == null || go == null || go.consumable || !GameObjectUse.isChest(go)) {
+            return;
+        }
+        if (canOpen(world, p, go) || !p.chestSparkleCleared.add(go.guid)) {
+            return;
+        }
+        WowBuffer d = new WowBuffer(8);
+        d.putU64(go.guid);
+        send.accept(Opcodes.SMSG_DESTROY_OBJECT, d.array());
+        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createGameObject(go, false));
+        send.accept(pkt.opcode(), pkt.payload());
+    }
+
+    /** @return destroy payload when a consumable node was up, otherwise null */
     public static byte[] release(World world, GameObject go) {
-        if (world == null || go == null || !go.spawned) {
+        if (world == null || go == null || !go.spawned || !go.consumable) {
             return null;
         }
         go.spawned = false;

@@ -138,6 +138,11 @@ public final class UpdateBuilder {
      * Chests, generics, spell foci and goobers sparkle; quest givers are only activatable.
      */
     public static byte[] createGameObject(GameObject go) {
+        return createGameObject(go, true);
+    }
+
+    /** {@code sparkle} is false when this viewer no longer has a quest reason to use the chest. */
+    public static byte[] createGameObject(GameObject go, boolean sparkle) {
         go.setGuid(UpdateFields.OBJECT_FIELD_GUID, go.guid);
         go.setInt(UpdateFields.OBJECT_FIELD_TYPE, 0x21);
         go.setInt(UpdateFields.OBJECT_FIELD_ENTRY, go.entry);
@@ -159,11 +164,14 @@ public final class UpdateBuilder {
         go.setFloat(UpdateFields.GAMEOBJECT_POS_X, go.x);
         go.setFloat(UpdateFields.GAMEOBJECT_POS_Y, go.y);
         go.setFloat(UpdateFields.GAMEOBJECT_POS_Z, go.z);
-        if (go.type == GameObjectUse.TYPE_CHEST || go.type == GameObjectUse.TYPE_GENERIC
-                || go.type == GameObjectUse.TYPE_SPELL_FOCUS || go.type == GameObjectUse.TYPE_GOOBER) {
+        boolean lootSparkle = go.type == GameObjectUse.TYPE_CHEST || go.type == GameObjectUse.TYPE_GENERIC
+                || go.type == GameObjectUse.TYPE_SPELL_FOCUS || go.type == GameObjectUse.TYPE_GOOBER;
+        if (sparkle && lootSparkle) {
             go.setInt(UpdateFields.GAMEOBJECT_DYN_FLAGS, GO_DYNFLAG_SPARKLE);
         } else if (go.type == GameObject.TYPE_QUESTGIVER) {
             go.setInt(UpdateFields.GAMEOBJECT_DYN_FLAGS, GO_DYNFLAG_ACTIVATE);
+        } else if (lootSparkle) {
+            go.setInt(UpdateFields.GAMEOBJECT_DYN_FLAGS, 0);
         }
         go.setInt(UpdateFields.GAMEOBJECT_FACTION, go.faction);
         go.setInt(UpdateFields.GAMEOBJECT_TYPE_ID, go.type);
@@ -178,7 +186,7 @@ public final class UpdateBuilder {
         block.putFloat(go.o);
         block.putU32(Guid.low(go.guid));
         block.putU32((int) ((go.guid >>> 48) & 0xFFFFL));
-        writeValues(block, go.values);
+        writeValues(block, go.values, sparkle ? -1 : UpdateFields.GAMEOBJECT_DYN_FLAGS);
         return wrap(block);
     }
 
@@ -298,12 +306,17 @@ public final class UpdateBuilder {
     }
 
     static void writeValues(WowBuffer out, int[] values) {
+        writeValues(out, values, -1);
+    }
+
+    /** {@code forceField} is written even when it is 0, so a chest can be created with no sparkle. */
+    static void writeValues(WowBuffer out, int[] values, int forceField) {
         int count = values.length;
         int blocks = (count + 31) / 32;
         out.putU8(blocks);
         int[] mask = new int[blocks];
         for (int i = 0; i < count; i++) {
-            if (values[i] != 0) {
+            if (values[i] != 0 || i == forceField) {
                 mask[i / 32] |= 1 << (i % 32);
             }
         }

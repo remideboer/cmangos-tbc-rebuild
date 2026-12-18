@@ -3686,6 +3686,8 @@ public class Unit extends Entity {
     }
     public long lastMeleeMs;
     public long lastOffhandMeleeMs;
+    /** Ranged swing clock for Auto Shot. 0 means the next shot is ready. */
+    public long lastRangedMs;
     public int lastSwingError;
     public int threat;
 

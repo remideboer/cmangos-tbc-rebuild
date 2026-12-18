@@ -13,6 +13,7 @@ import org.tbc.world.pvp.AbBattlefield;
 import org.tbc.world.pvp.AvBattlefield;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.GameObjectUse;
+import org.tbc.world.spell.Gathering;
 
 /**
  * World object / duel / PvP-flag / summon / far-sight / mirror-image / unlearn-skill
@@ -249,8 +250,12 @@ public final class InteractionHandler {
             return;
         }
         if (go != null && GameObjectUse.isChest(go)) {
+            if (!Gathering.canOpen(world, player, go)) {
+                Gathering.quench(world, player, go, s::send);
+                return;
+            }
             GameObjectUse.openLock(go);
-            s.send(Opcodes.SMSG_LOOT_RESPONSE, world.combat.encodeLoot(guid, 0, 0));
+            s.send(Opcodes.SMSG_LOOT_RESPONSE, Gathering.openChest(world, player, go));
             return;
         }
         if (go != null && world.content.useGameObject(player, map, go, s::send)) {

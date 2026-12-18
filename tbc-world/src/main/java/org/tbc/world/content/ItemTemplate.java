@@ -26,6 +26,8 @@ public final class ItemTemplate {
     public int requiredReputationRank;
     public int maxCount;
     public int stackable = 1;
+    /** item_template.buycount. Ammo is 200: one vendor click is that many. */
+    public int buyCount = 1;
     public int containerSlots;
     public final int[] statType = new int[10];
     public final int[] statValue = new int[10];

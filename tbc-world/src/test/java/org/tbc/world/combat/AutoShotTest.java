@@ -1,0 +1,359 @@
+package org.tbc.world.combat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.world.World;
+
+/** Auto Shot 75 repeats a ranged swing only with a bow and ammo, from 5 to 35 yards. */
+class AutoShotTest {
+    private static final int BOW = 2507;
+    private static final int ARROW = 2512;
+
+    @Test
+    void castWhenAutoShotShouldArmRepeatWithoutDamaging() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        int before = target.health();
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        assertTrue(world.spells.cast(hunter, world.map(0, 0), 0L, AutoShot.SPELL_ID, 1,
+                unit(target.guid), (op, bytes) -> opcodes.add(op)));
+        assertTrue(world.spells.hasAutoRepeat(hunter.guid));
+        assertEquals(before, target.health());
+        assertEquals(5, arrow(hunter).count);
+        assertEquals(target.guid, hunter.victim);
+        assertEquals(target.guid, hunter.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTART));
+    }
+
+    @Test
+    void castWhenAutoShotShouldMakeCompanionsAttackThatTarget() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature prey = prey(world, 20f);
+        Pet pet = new Pet();
+        pet.guid = 80;
+        pet.alive = true;
+        Player snap = new Player();
+        snap.guid = 8;
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        snap.setHealth(100);
+        Companion companion = new Companion(snap.guid, snap, pet);
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.relocate(hunter.x, hunter.y, hunter.z, hunter.o);
+        body.setHealth(100);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        hunter.companions[0] = companion;
+        hunter.companion = companion;
+        hunter.pet = pet;
+        world.map(0, 0).add(body);
+
+        assertTrue(world.spells.cast(hunter, world.map(0, 0), 0L, AutoShot.SPELL_ID, 1,
+                unit(prey.guid), (op, bytes) -> {}));
+        CompanionBehavior.tick(world, hunter, 50);
+
+        assertEquals(prey.guid, hunter.victim);
+        assertEquals(prey.guid, pet.victim);
+        assertTrue(body.inCombat);
+    }
+
+    @Test
+    void tickWhenInRangeWithAmmoShouldDamageAndSpendOneArrow() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        world.spells.armAutoRepeat(hunter.guid);
+        int before = target.health();
+        assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
+        assertTrue(target.health() < before);
+        assertEquals(4, arrow(hunter).count);
+        assertTrue(world.spells.hasAutoRepeat(hunter.guid));
+    }
+
+    @Test
+    void tickWhenSelectionHasNoMeleeVictimShouldHitSpendAmmoAndPull() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        hunter.victim = 0;
+        hunter.selection = target.guid;
+        world.spells.armAutoRepeat(hunter.guid);
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        assertTrue(AutoShot.tick(world, hunter, hunter, null, hunter, (op, bytes) -> opcodes.add(op)));
+        assertTrue(target.health() < 200);
+        assertEquals(4, arrow(hunter).count);
+        assertTrue(target.inCombat);
+        assertEquals(hunter.guid, target.victim);
+        assertEquals(target.guid, hunter.victim);
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_UPDATE_OBJECT)
+                || opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
+    }
+
+    @Test
+    void tickWhenTimerElapsesShouldShootAgainAndSpendAnotherArrow() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        hunter.selection = target.guid;
+        world.spells.armAutoRepeat(hunter.guid);
+        assertTrue(AutoShot.tick(world, hunter, hunter, null, hunter, (op, bytes) -> {}));
+        int afterFirst = target.health();
+        assertEquals(4, arrow(hunter).count);
+        assertFalse(AutoShot.tick(world, hunter, hunter, null, hunter, (op, bytes) -> {}));
+        world.advanceMs(2000);
+        assertTrue(AutoShot.tick(world, hunter, hunter, null, hunter, (op, bytes) -> {}));
+        assertTrue(target.health() < afterFirst);
+        assertEquals(3, arrow(hunter).count);
+        assertTrue(world.spells.hasAutoRepeat(hunter.guid));
+    }
+
+    @Test
+    void tickWhenInsideMinimumRangeShouldSpendNothing() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 2f);
+        world.spells.armAutoRepeat(hunter.guid);
+        int before = target.health();
+        assertFalse(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
+        assertEquals(before, target.health());
+        assertEquals(5, arrow(hunter).count);
+        assertTrue(world.spells.hasAutoRepeat(hunter.guid));
+    }
+
+    @Test
+    void tickWhenAmmoIsGoneShouldClearTheRepeat() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        arrow(hunter).count = 0;
+        Creature target = prey(world, 20f);
+        world.spells.armAutoRepeat(hunter.guid);
+        int before = target.health();
+        assertFalse(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
+        assertEquals(before, target.health());
+        assertFalse(world.spells.hasAutoRepeat(hunter.guid));
+    }
+
+    @Test
+    void tickWhenBeyondMaximumRangeShouldSpendNothing() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 40f);
+        world.spells.armAutoRepeat(hunter.guid);
+        assertFalse(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
+        assertEquals(200, target.health());
+        assertEquals(5, arrow(hunter).count);
+        assertTrue(world.spells.hasAutoRepeat(hunter.guid));
+    }
+
+    @Test
+    void tickWhenNoRangedWeaponShouldClearTheRepeat() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        hunter.items.remove(11);
+        Creature target = prey(world, 20f);
+        world.spells.armAutoRepeat(hunter.guid);
+        assertFalse(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
+        assertEquals(200, target.health());
+        assertEquals(5, arrow(hunter).count);
+        assertFalse(world.spells.hasAutoRepeat(hunter.guid));
+    }
+
+    @Test
+    void tickWhenCompanionHasAmmoShouldShootWithoutClosingToMelee() {
+        World world = World.inMemory();
+        Player owner = new Player();
+        owner.guid = 1;
+        owner.relocate(20f, 0f, 0f, 0f);
+        world.map(0, 0).add(owner);
+        Player snap = hunter(world);
+        snap.guid = 8;
+        Pet pet = new Pet();
+        pet.guid = 80;
+        pet.alive = true;
+        Companion companion = new Companion(snap.guid, snap, pet);
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.relocate(20f, 0f, 0f, 0f);
+        body.setHealth(100);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        owner.companions[0] = companion;
+        owner.companion = companion;
+        owner.pet = pet;
+        world.map(0, 0).add(body);
+        Creature prey = prey(world, 0f);
+        owner.victim = prey.guid;
+        int before = prey.health();
+        double start = body.distance2d(prey);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(prey.health() < before, "autoshot should hit from range");
+        assertTrue(body.distance2d(prey) > AutoShot.MIN_RANGE);
+        assertEquals(start, body.distance2d(prey), 0.5);
+        assertEquals(4, arrow(snap).count);
+        assertTrue(prey.inCombat, "the shot must pull the creature");
+        assertEquals(body.guid, prey.victim);
+        assertTrue(prey.threatManager.threatOf(body) > 0f);
+    }
+
+    @Test
+    void tickWhenCompanionIsInMeleeShouldSwingAndStillPull() {
+        World world = World.inMemory();
+        Player owner = new Player();
+        owner.guid = 1;
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        owner.setHealth(100);
+        owner.relocate(0f, 0f, 0f, 0f);
+        world.map(0, 0).add(owner);
+        Player snap = hunter(world);
+        snap.guid = 8;
+        Pet pet = new Pet();
+        pet.guid = 80;
+        pet.alive = true;
+        Companion companion = new Companion(snap.guid, snap, pet);
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.relocate(0f, 0f, 0f, 0f);
+        body.setHealth(100);
+        body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 9f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 9f);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        owner.companions[0] = companion;
+        owner.companion = companion;
+        owner.pet = pet;
+        world.map(0, 0).add(body);
+        Creature prey = prey(world, 2f);
+        owner.victim = prey.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(5, arrow(snap).count, "melee does not spend a shot");
+        assertTrue(prey.health() < 200);
+        assertTrue(prey.inCombat);
+        assertEquals(body.guid, prey.victim);
+        assertTrue(prey.threatManager.threatOf(body) > 0f);
+    }
+
+    @Test
+    void switchRangeWhenCreatureClosesShouldMeleeAndResumeAutoShotWhenItLeaves() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature prey = prey(world, 2f);
+        hunter.selection = prey.guid;
+        world.spells.armAutoRepeat(hunter.guid);
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        assertEquals(AutoShot.RANGE_MELEE, AutoShot.switchRange(world, hunter, (op, bytes) -> opcodes.add(op)));
+        assertEquals(prey.guid, hunter.victim);
+        assertEquals(5, arrow(hunter).count);
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTART));
+
+        prey.relocate(20f, 0f, 0f, 0f);
+        assertEquals(AutoShot.RANGE_SHOT, AutoShot.switchRange(world, hunter, (op, bytes) -> opcodes.add(op)));
+        assertEquals(prey.guid, hunter.victim);
+        assertEquals(prey.guid, hunter.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+        assertFalse(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTOP));
+        assertTrue(AutoShot.tick(world, hunter, hunter, null, hunter, (op, bytes) -> {}));
+        assertEquals(4, arrow(hunter).count);
+        assertTrue(prey.health() < 200);
+    }
+
+    @Test
+    void tickWhenCompanionHasNoAmmoShouldChaseIntoMelee() {
+        World world = World.inMemory();
+        Player owner = new Player();
+        owner.guid = 1;
+        owner.relocate(20f, 0f, 0f, 0f);
+        world.map(0, 0).add(owner);
+        Player snap = hunter(world);
+        snap.guid = 8;
+        snap.setInt(UpdateFields.PLAYER_AMMO_ID, 0);
+        Pet pet = new Pet();
+        pet.guid = 80;
+        pet.alive = true;
+        Companion companion = new Companion(snap.guid, snap, pet);
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.relocate(20f, 0f, 0f, 0f);
+        body.setHealth(100);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        owner.companions[0] = companion;
+        owner.companion = companion;
+        owner.pet = pet;
+        world.map(0, 0).add(body);
+        Creature prey = prey(world, 0f);
+        owner.victim = prey.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(org.tbc.world.ai.MotionMaster.CHASE, body.motion.type());
+        assertTrue(body.motion.chaseDistance() < AutoShot.MIN_RANGE);
+    }
+
+    private static Player hunter(World world) {
+        Player p = new Player();
+        p.guid = 4;
+        p.spells.add(AutoShot.SPELL_ID);
+        p.relocate(0f, 0f, 0f, 0f);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        p.setHealth(100);
+        p.setInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, 2000);
+        Item bow = new Item(11, BOW);
+        bow.bag = 0;
+        bow.slot = Player.EQUIPMENT_SLOT_RANGED;
+        bow.itemClass = Player.ITEM_CLASS_WEAPON;
+        bow.subClass = AutoShot.SUBCLASS_BOW;
+        bow.dmgMin = 10f;
+        bow.dmgMax = 10f;
+        bow.delay = 2000;
+        p.items.put(11, bow);
+        Item arrows = new Item(12, ARROW);
+        arrows.bag = 0;
+        arrows.slot = 23;
+        arrows.itemClass = AutoShot.ITEM_CLASS_PROJECTILE;
+        arrows.subClass = AutoShot.SUBCLASS_ARROW;
+        arrows.count = 5;
+        p.items.put(12, arrows);
+        p.setInt(UpdateFields.PLAYER_AMMO_ID, ARROW);
+        world.map(0, 0).add(p);
+        return p;
+    }
+
+    private static Creature prey(World world, float x) {
+        Creature c = new Creature();
+        c.guid = 90;
+        c.relocate(x, 0f, 0f, 0f);
+        c.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        c.setHealth(200);
+        world.map(0, 0).add(c);
+        return c;
+    }
+
+    private static Item arrow(Player hunter) {
+        return hunter.items.get(12);
+    }
+
+    private static WowBuffer unit(long guid) {
+        WowBuffer b = new WowBuffer(16);
+        b.putU32(SpellCastTargets.UNIT);
+        b.putPackedGuid(guid);
+        return b;
+    }
+}

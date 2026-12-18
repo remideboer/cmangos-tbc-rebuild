@@ -46,10 +46,15 @@ public final class CompanionIdentityTransfer {
         long targetGuid = c.sourceGuid();
         String formerName = from.name;
         int account = from.accountId;
-        int formerIndex = from.lineupIndex;
-        Companion kept = otherCompanion(from, slot);
-        int keptSlot = kept == null ? -1 : kept.snapshot().lineupIndex < formerIndex ? 0 : 1;
-        int keptFrom = CompanionService.slotOf(from, kept);
+        int playedLineup = c.snapshot() != null && c.snapshot().lineupSet
+                ? c.snapshot().lineupIndex : from.lineupIndex;
+        int[] keptFrom = new int[CompanionService.MAX_SLOTS];
+        int keptCount = 0;
+        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+            if (i != slot && CompanionService.companionAt(from, i) != null) {
+                keptFrom[keptCount++] = i;
+            }
+        }
         if (!CompanionService.OK_DISMISS.equals(world.companions.dismiss(world, from, slot))) {
             return ERR_STATE;
         }
@@ -57,8 +62,10 @@ public final class CompanionIdentityTransfer {
         if (to == null || to.ghost || !to.alive()) {
             return ERR_LOAD;
         }
-        if (kept != null && keptFrom >= 0) {
-            CompanionService.giveCompanion(from, to, keptFrom, keptSlot);
+        to.lineupIndex = playedLineup;
+        to.lineupSet = true;
+        for (int k = 0; k < keptCount; k++) {
+            CompanionService.giveCompanion(from, to, keptFrom[k], k);
         }
         world.characters.save(from);
         world.map(from.mapId, from.instanceId).remove(from);
@@ -108,8 +115,18 @@ public final class CompanionIdentityTransfer {
                 slot = i + 1;
             }
         }
-        if (slot >= CompanionService.maxSlots()) {
-            slot = CompanionService.maxSlots() - 1;
+        if (slot >= CompanionService.maxSlots() || CompanionService.companionAt(owner, slot) != null) {
+            int free = -1;
+            for (int i = 0; i < CompanionService.maxSlots(); i++) {
+                if (CompanionService.companionAt(owner, i) == null) {
+                    free = i;
+                    break;
+                }
+            }
+            if (free < 0) {
+                return;
+            }
+            slot = free;
         }
         world.companions.summon(world, owner, formerName, slot);
     }
@@ -124,17 +141,9 @@ public final class CompanionIdentityTransfer {
             if (c == null || c.snapshot() == null || c.snapshot().lineupSet) {
                 continue;
             }
-            c.snapshot().lineupIndex = owner.lineupIndex + (i == 1 ? 1 : -1);
+            int delta = CompanionService.flankSteps(i);
+            c.snapshot().lineupIndex = owner.lineupIndex + delta;
             c.snapshot().lineupSet = true;
         }
-    }
-
-    private static Companion otherCompanion(Player owner, int slot) {
-        for (int i = 0; i < CompanionService.maxSlots(); i++) {
-            if (i != slot && CompanionService.companionAt(owner, i) != null) {
-                return CompanionService.companionAt(owner, i);
-            }
-        }
-        return null;
     }
 }

@@ -102,7 +102,13 @@ public final class Player extends Unit {
     /** character_declinedname five cases; null if unset. */
     public String[] declinedNames;
     public long selection;
+    /** Unit guid Auto Shot keeps firing at. Updated from the cast and from {@link #selection}. */
+    public long autoShotTarget;
+    /** True while Auto Shot has swapped this hunter into a melee swing. */
+    public boolean rangedMeleeSwing;
     public long lootGuid;
+    /** Quest chests whose sparkle was already removed for this player. */
+    public final Set<Long> chestSparkleCleared = new HashSet<>();
     private int gossipMenuId;
     private int[] gossipOptionIds;
     private int[] gossipActionMenus;
@@ -284,11 +290,11 @@ public final class Player extends Unit {
     public int zoneClient;
     public Pet pet;
     /**
-     * Offline-character companions (gated by CompanionConfig). Index 0 = left follow,
-     * 1 = right follow, unless {@link #lineupSet} places them on a shared line.
+     * Offline-character companions (gated by CompanionConfig). Slots 0 and 2 stand left,
+     * 1 and 3 stand right, unless {@link #lineupSet} places them on a shared line.
      * {@link #companion} always mirrors {@code companions[0]}.
      */
-    public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[2];
+    public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[4];
     /** Place in the left-to-right companion line. Set with {@link #lineupSet}. */
     public int lineupIndex;
     /** When set, follow distance is {@code lineupIndex} relative to the current player. */

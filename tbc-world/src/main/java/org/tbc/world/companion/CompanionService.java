@@ -68,8 +68,8 @@ public final class CompanionService {
     public static final float FOLLOW_ANGLE_RIGHT = -FOLLOW_ANGLE;
     /** Minimum center distance between two companion follow slots (diameter at FOLLOW_DIST). */
     public static final float FOLLOW_MIN_SEPARATION = 2.0f;
-    /** Max companion slots (left + right). */
-    public static final int MAX_SLOTS = 2;
+    /** Max companion slots (two on each flank). */
+    public static final int MAX_SLOTS = 4;
     /** Unit.h SHEATH_STATE_MELEE — CMaNGOS Pet::SetSheath so the client draws the weapon. */
     private static final int SHEATH_STATE_MELEE = 1;
 
@@ -697,9 +697,23 @@ public final class CompanionService {
         return followPosition(owner, 0);
     }
 
-    /** Follow offset: slot 0 left flank, slot 1 right flank (pet-like). */
+    /**
+     * Follow offset along the flank. Slot 0 stays one yard left (pet follow).
+     * Slot 1 is one yard right. The two inner companions are two yards apart.
+     * Slots 2 and 3 stand that same two yards further out on each side.
+     */
     static float[] followPosition(Player owner, int slot) {
-        return followPositionSteps(owner, slot == 1 ? 1 : -1);
+        return followPositionSteps(owner, flankSteps(slot));
+    }
+
+    /** Signed flank steps at {@link #FOLLOW_DIST} yards each. */
+    static int flankSteps(int slot) {
+        return switch (slot) {
+            case 1 -> 1;
+            case 2 -> -3;
+            case 3 -> 3;
+            default -> -1;
+        };
     }
 
     /**
@@ -724,8 +738,35 @@ public final class CompanionService {
     }
 
     private static float[] spawnFollow(Player owner, Player snap, int slot) {
-        int steps = stepsRight(owner, snap);
-        return steps == Integer.MIN_VALUE ? followPosition(owner, slot) : followPositionSteps(owner, steps);
+        return followPositionSteps(owner, followSteps(owner, snap, slot));
+    }
+
+    /**
+     * Lineup order when each companion has a distinct index. A shared index, or no lineup,
+     * uses the slot flank so two bodies cannot stand on one point.
+     */
+    static int followSteps(Player owner, Player snap, int slot) {
+        int lineup = stepsRight(owner, snap);
+        if (lineup == Integer.MIN_VALUE || lineup == 0 || lineupShared(owner, lineup)) {
+            return flankSteps(slot);
+        }
+        return lineup;
+    }
+
+    private static boolean lineupShared(Player owner, int lineup) {
+        if (owner == null || owner.companions == null) {
+            return false;
+        }
+        int matches = 0;
+        for (Companion c : owner.companions) {
+            if (c == null) {
+                continue;
+            }
+            if (stepsRight(owner, c.snapshot()) == lineup) {
+                matches++;
+            }
+        }
+        return matches > 1;
     }
 
     /** Move a live companion onto another player without despawning the body. */
@@ -753,11 +794,17 @@ public final class CompanionService {
         if (owner == null || owner.companions == null || pos == null || pos.length < 3) {
             return pos;
         }
-        int other = slot == 0 ? 1 : 0;
-        if (other < 0 || other >= owner.companions.length || owner.companions[other] == null) {
-            return pos;
+        float[] out = pos;
+        for (int other = 0; other < owner.companions.length; other++) {
+            if (other == slot || owner.companions[other] == null) {
+                continue;
+            }
+            out = pushApart(out, followPosition(owner, other));
         }
-        float[] otherPos = followPosition(owner, other);
+        return out;
+    }
+
+    private static float[] pushApart(float[] pos, float[] otherPos) {
         float dx = pos[0] - otherPos[0];
         float dy = pos[1] - otherPos[1];
         float dist = (float) Math.hypot(dx, dy);

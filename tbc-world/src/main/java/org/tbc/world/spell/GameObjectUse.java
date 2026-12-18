@@ -28,6 +28,8 @@ public final class GameObjectUse {
     public static final int STATE_ACTIVE_ALTERNATIVE = 2;
     /** SharedDefines.h GO_FLAG_IN_USE. */
     public static final int GO_FLAG_IN_USE = 0x00000001;
+    /** SharedDefines.h GO_FLAG_INTERACT_COND — usable only while the player still needs it. */
+    public static final int GO_FLAG_INTERACT_COND = 0x00000004;
     /** GameObject.h GameObjectActions::OPEN / DESTROY. */
     public static final int ACTION_OPEN = 8;
     public static final int ACTION_DESTROY = 12;

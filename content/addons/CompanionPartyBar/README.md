@@ -1,21 +1,14 @@
 # CompanionPartyBar
 
-Companion-only controls for the offline-character companion. The movable frame appears beside the party frames by default and shows:
+Companion portraits sit in a short row under the player frame. Up to four companions can be out. A dim circle on the right opens the summon list when a slot is free.
 
-- Attack, Follow, and Stay
-- the four spell slots supplied by the server
-- Aggressive, Defensive, and Passive
-- **Role** button (Tank / Heal / DPS) — cycles party role so the companion picks abilities for that job
-- **Play** — become this summoned character. The loading screen runs, you enter as them, and your previous character is summoned in the same left-to-right line
-- health / mana / rage / focus bars, plus level, XP, and a threat % strip (green = has aggro) for the summoned alt
+Left-click a portrait to target that companion. Right-click it for Attack, Follow, Stay, react mode, Tank / Heal / DPS, spells, Play, Trade, and Dismiss. Shift-click a spell line to toggle autocast. Hover a portrait for health, power, level, and threat. The melee Attack ability never appears as a spell: the Attack command already covers it.
 
-Action buttons are **30×30** squares (same as the stock pet bar), icon-only, with vitals on the left and the 2×5 grid on the right so the row stays short. The title is the summoned character's name and level. Buttons send their slot and the current target GUID through `LANG_ADDON`; the server validates the slot and executes it through the normal pet-action handler.
-
-Right-click a spell button to toggle its autocast, like the stock pet bar. A gold edge means the companion will use that spell on its own in combat; a plain edge means it only casts it when you left-click. The melee Attack ability never appears as a spell: the Attack command already covers it.
+**Play** becomes that summoned character. The loading screen runs, you enter as them, and your previous character is summoned in the same left-to-right line.
 
 ## Play
 
-**Play** is on each summoned row, between the role buttons and Trade. You must be alive, standing, and out of combat, on the same map as that companion.
+**Play** is on the portrait's right-click menu. You must be alive, standing, and out of combat, on the same map as that companion.
 
 ```mermaid
 flowchart LR
@@ -45,10 +38,7 @@ Or run `build.bat`, which packages the server and installs all AddOns when the l
 
 ## Move and reset
 
-- Outside combat, drag the frame by its header/background.
-- Use `/cpb reset` to return to the default party-frame position.
-
-The position is stored in `CompanionPartyBarDB`.
+The portraits stay under the player frame. `/cpb reset` puts them back there if the frame was moved.
 
 ## Stock pet bar and rollback
 

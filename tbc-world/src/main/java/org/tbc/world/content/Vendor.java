@@ -78,6 +78,7 @@ final class Vendor {
         if (t == null) {
             return;
         }
+        int amount = count * t.buyCount;
         int price = t.buyPrice * count;
         if (p.money < price) {
             send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(EQUIP_ERR_NOT_ENOUGH_MONEY));
@@ -95,7 +96,7 @@ final class Vendor {
             it.ownerGuid = Guid.low(p.guid);
             it.bag = 0;
             it.slot = requestedSlot;
-            it.count = count;
+            it.count = amount;
             it.displayId = t.displayId;
             it.quality = t.quality;
             ObjectMgr.applyWeaponProto(it, t);
@@ -104,9 +105,9 @@ final class Vendor {
             p.items.put(Guid.low(it.guid), it);
             p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + requestedSlot * 2,
                     Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
-            stored = List.of(new StoredItem(it, count, true));
+            stored = List.of(new StoredItem(it, amount, true));
         } else {
-            stored = mgr.storeNewItem(p, itemId, count, guids);
+            stored = mgr.storeNewItem(p, itemId, amount, guids);
         }
         if (stored.isEmpty()) {
             return;
@@ -142,8 +143,8 @@ final class Vendor {
         Item pushItem = stored.get(0).item();
         // storeNewItem appends creates after merges, so the last entry is the new slot when anyCreated.
         int pushSlot = anyCreated ? stored.get(stored.size() - 1).item().slot : 0xFFFFFFFF;
-        send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodePush(p, pushItem, count, 1, total, pushSlot));
-        onItemAdded.itemAdded(p, map, itemId, count, send);
+        send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodePush(p, pushItem, amount, 1, total, pushSlot));
+        onItemAdded.itemAdded(p, map, itemId, amount, send);
     }
 
     byte[] encodeVendorList(Creature c) {
@@ -165,7 +166,7 @@ final class Vendor {
             b.putU32(0xFFFFFFFF);
             b.putU32(t == null ? 0 : t.buyPrice);
             b.putU32(t == null ? 0 : t.maxDurability);
-            b.putU32(1);
+            b.putU32(t == null ? 1 : t.buyCount);
             b.putU32(0);
         }
         return b.array();

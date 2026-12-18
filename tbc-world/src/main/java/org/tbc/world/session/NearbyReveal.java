@@ -7,6 +7,8 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.spell.GameObjectUse;
+import org.tbc.world.spell.Gathering;
 import org.tbc.world.world.World;
 
 /** Creates nearby creatures, players, and game objects the client has not seen yet. */
@@ -50,7 +52,8 @@ final class NearbyReveal {
             if (!go.spawned || !s.markSeen(go.guid)) {
                 continue;
             }
-            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createGameObject(go));
+            boolean sparkle = !GameObjectUse.isChest(go) || Gathering.canOpen(world, player, go);
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createGameObject(go, sparkle));
             s.send(pkt.opcode(), pkt.payload());
         }
     }

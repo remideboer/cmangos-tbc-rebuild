@@ -25,7 +25,7 @@ import org.tbc.world.world.World;
 
 /**
  * While a companion is out, take tagged corpse loot within a short walk of the player.
- * Bags fill player, then companion 0, then companion 1. Higher rarity wins a slot;
+ * Bags fill the player, then each companion in slot order. Higher rarity wins a slot;
  * inside a rarity the fitting stack worth the most copper wins.
  */
 public final class AreaLoot {
@@ -273,11 +273,10 @@ public final class AreaLoot {
     private static List<Player> recipients(Player owner) {
         List<Player> who = new ArrayList<>();
         who.add(owner);
-        if (owner.companions[0] != null && owner.companions[0].snapshot() != null) {
-            who.add(owner.companions[0].snapshot());
-        }
-        if (owner.companions.length > 1 && owner.companions[1] != null && owner.companions[1].snapshot() != null) {
-            who.add(owner.companions[1].snapshot());
+        for (org.tbc.world.companion.Companion c : owner.companions) {
+            if (c != null && c.snapshot() != null) {
+                who.add(c.snapshot());
+            }
         }
         return who;
     }

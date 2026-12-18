@@ -925,6 +925,9 @@ class CompanionQuestShareTest {
         assertEquals(4, alt.questLogItemCount[0][0]);
         assertNotEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
         assertFalse(sink.last.containsKey(Opcodes.SMSG_QUESTUPDATE_COMPLETE));
+        WowBuffer add = new WowBuffer(sink.last.get(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM));
+        assertEquals(item, add.getU32());
+        assertEquals(4, add.getU32());
         Creature npc = turnInNpc(world, owner);
         complete(sink, world, owner, npc, 0);
         assertFalse(owner.rewardedQuests.contains(QUEST));

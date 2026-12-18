@@ -959,6 +959,20 @@ public final class Combat {
     }
 
     public byte[] encodeAttackStart(long attacker, long victim) {
+        return attackStartPacket(attacker, victim);
+    }
+
+    /**
+     * CMaNGOS Unit::Attack for the player: victim and target field, plus the SMSG_ATTACKSTART
+     * payload. The creature is not engaged until a hit lands.
+     */
+    public static byte[] beginPlayerAttack(Player player, long victimGuid) {
+        player.victim = victimGuid;
+        player.setGuid(UpdateFields.UNIT_FIELD_TARGET, victimGuid);
+        return attackStartPacket(player.guid, victimGuid);
+    }
+
+    private static byte[] attackStartPacket(long attacker, long victim) {
         WowBuffer b = new WowBuffer(16);
         b.putU64(attacker);
         b.putU64(victim);

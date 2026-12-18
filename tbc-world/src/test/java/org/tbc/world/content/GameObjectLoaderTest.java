@@ -19,16 +19,20 @@ class GameObjectLoaderTest {
         try (DbPool worldDb = new DbPool(url, "sa", "", "go-loader-test")) {
             try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
                 StringBuilder ddl = new StringBuilder("CREATE TABLE gameobject_template (entry INT, type INT, "
-                        + "displayId INT, name VARCHAR(64), IconName VARCHAR(64), OpeningText VARCHAR(64), "
-                        + "ClosingText VARCHAR(64), size FLOAT");
+                        + "displayId INT, name VARCHAR(64), IconName VARCHAR(64), castBarCaption VARCHAR(64), "
+                        + "faction INT, flags INT, ExtraFlags INT, size FLOAT");
                 StringBuilder row = new StringBuilder("INSERT INTO gameobject_template VALUES (181582, 9, 7510, "
-                        + "'Mailbox', '', '', '', 1.5");
+                        + "'Mailbox', '', 'Opening', 0, 0, 0, 1.5");
+                StringBuilder soil = new StringBuilder("INSERT INTO gameobject_template VALUES (180921, 3, 49, "
+                        + "'Tainted Soil Sample', '', 'Collecting', 0, 0, 0, 1");
                 for (int i = 0; i < 24; i++) {
                     ddl.append(", data").append(i).append(" INT");
                     row.append(", ").append(i == 3 ? 42 : 0);
+                    soil.append(", ").append(i == 1 ? 17809 : 0);
                 }
                 st.execute(ddl.append(")").toString());
                 st.execute(row.append(")").toString());
+                st.execute(soil.append(")").toString());
                 st.execute("CREATE TABLE page_text (entry INT, text VARCHAR(255), next_page INT)");
                 st.execute("INSERT INTO page_text VALUES (1, 'Page one', 2)");
                 st.execute("INSERT INTO page_text VALUES (2, NULL, 0)");
@@ -39,8 +43,16 @@ class GameObjectLoaderTest {
             }
             GameObjectTemplate mailbox = m.gameObjects.get(181582);
             assertEquals("Mailbox", mailbox.name);
+            assertEquals(9, mailbox.type);
+            assertEquals(7510, mailbox.displayId);
             assertEquals(1.5f, mailbox.size);
+            assertEquals("Opening", mailbox.openingText);
             assertEquals(42, mailbox.data[3]);
+            GameObjectTemplate soil = m.gameObjects.get(180921);
+            assertEquals(3, soil.type);
+            assertEquals(49, soil.displayId);
+            assertEquals(1f, soil.size);
+            assertEquals(17809, soil.data[1]);
             assertEquals(2, m.pageTexts.get(1).nextPage());
             assertEquals("", m.pageTexts.get(2).text(), "NULL text reads as empty");
         }

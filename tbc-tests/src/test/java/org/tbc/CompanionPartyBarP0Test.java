@@ -34,6 +34,8 @@ class CompanionPartyBarP0Test {
         sendAddon(f.client, f.world, "enable");
         assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;1;0"));
         assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;2;0"));
+        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;3;0"));
+        assertTrue(chatBodies(f.client).contains(WIRE_PREFIX + "\tState;4;0"));
 
         f.client.clear();
         assertEquals(CompanionService.OK_SUMMON,
@@ -45,12 +47,14 @@ class CompanionPartyBarP0Test {
         assertEquals("1", fields[1]);
         assertEquals("1", fields[2]);
         assertEquals("Acantha", fields[3]);
-        assertEquals(16, fields.length, state);
+        assertEquals(18, fields.length, state);
         assertEquals("2,7", fields[4]);
         assertEquals(SpellEngine.FIREBALL + "," + PetHandler.ACT_ENABLED, fields[7]);
         assertEquals("0,6", fields[13]);
         assertEquals("1", fields[14], "commandState Follow");
         assertEquals("1", fields[15], "reactState Defensive");
+        assertEquals("1", fields[16], "race");
+        assertEquals("0", fields[17], "gender");
 
         f.client.clear();
         f.world.companions.dismiss(f.world, f.owner);

@@ -30,6 +30,8 @@ public final class GameObject extends Entity {
     public boolean spawned = true;
     /** gameobject_template data1 for a chest. */
     public int lootId;
+    /** Chest data3. Consumable nodes despawn when the loot window closes. */
+    public boolean consumable;
     public int respawnDelayMs = 300_000;
     public long respawnAtMs;
     /** Players who already received one gather skill-up from this spawn. */

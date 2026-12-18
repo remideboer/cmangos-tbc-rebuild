@@ -23,22 +23,23 @@ final class GameObjectLoader {
         l.loadPageTexts(c);
     }
     private void loadGameObjects(Connection c) {
-        String sql = "SELECT entry, type, displayId, name, IconName, OpeningText, ClosingText, size, "
+        String sql = "SELECT entry, type, displayId, name, IconName, castBarCaption, faction, flags, ExtraFlags, size, "
                 + "data0, data1, data2, data3, data4, data5, data6, data7, data8, data9, data10, data11, "
                 + "data12, data13, data14, data15, data16, data17, data18, data19, data20, data21, data22, data23 "
-                + "FROM gameobject_template LIMIT 20000";
+                + "FROM gameobject_template";
         try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 int[] data = new int[24];
                 for (int i = 0; i < 24; i++) {
-                    data[i] = rs.getInt(9 + i);
+                    data[i] = rs.getInt(11 + i);
                 }
                 int entry = rs.getInt(1);
                 m.gameObjects.put(entry, new GameObjectTemplate(entry, rs.getInt(2), rs.getInt(3),
-                        rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7), data, rs.getFloat(8)));
+                        rs.getString(4), rs.getString(5), rs.getString(6), "", data, rs.getFloat(10),
+                        rs.getInt(8)));
             }
         } catch (Exception e) {
-            log.debug("gameobject_template load skipped: {}", e.getMessage());
+            log.warn("gameobject_template load skipped: {}", e.getMessage());
         }
     }
 

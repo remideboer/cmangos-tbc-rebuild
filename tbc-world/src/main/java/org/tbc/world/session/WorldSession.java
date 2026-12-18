@@ -224,45 +224,7 @@ public final class WorldSession {
         if (player.duelCountdownStartMs != 0 && world.nowMs() >= player.duelCountdownStartMs + 3000) {
             player.promoteDuel(world.nowMs());
         }
-        if (player.victim != 0 && isMainhandSwingDue(world.nowMs())) {
-            Creature c = meleeTarget(world);
-            if (c != null) {
-                if (!Combat.canReachWithMeleeAttack(player, c)) {
-                    sendSwingError(Combat.SWING_ERROR_NOT_IN_RANGE);
-                    retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
-                } else if (!Combat.hasMeleeFacing(player, c)) {
-                    sendSwingError(Combat.SWING_ERROR_BAD_FACING);
-                    retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
-                } else {
-                    player.lastSwingError = Combat.SWING_ERROR_NONE;
-                    world.meleeHit(player, c);
-                    player.lastMeleeMs = world.nowMs();
-                }
-            } else {
-                Player opp = world.playerByGuid(player.victim);
-                if (opp != null && opp == player.duelOpponent && opp.alive()) {
-                    if (!Combat.canReachWithMeleeAttack(player, opp)) {
-                        sendSwingError(Combat.SWING_ERROR_NOT_IN_RANGE);
-                        retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
-                    } else if (!Combat.hasMeleeFacing(player, opp)) {
-                        sendSwingError(Combat.SWING_ERROR_BAD_FACING);
-                        retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
-                    } else {
-                        player.lastSwingError = Combat.SWING_ERROR_NONE;
-                        world.playerMeleeHit(player, opp);
-                        player.lastMeleeMs = world.nowMs();
-                    }
-                }
-            }
-        }
-        if (player.victim != 0 && player.hasOffhandWeapon()
-                && player.lastOffhandMeleeMs + swingDelayMs(true) <= world.nowMs()) {
-            Creature c = meleeTarget(world);
-            if (c != null && Combat.hasMeleeFacing(player, c)) {
-                world.meleeHitOffhand(player, c);
-                player.lastOffhandMeleeMs = world.nowMs();
-            }
-        }
+        PlayerCombatTick.swings(this, world);
         if (player.mapId == 529) {
             world.ab.advance(world.nowMs());
             flushWorldStates(world.ab.drainWorldStates());
@@ -287,7 +249,7 @@ public final class WorldSession {
      * armed-ready state from CombatHandler; after a hit {@code lastMeleeMs} is the
      * swing timestamp and the full weapon delay must elapse.
      */
-    private boolean isMainhandSwingDue(long nowMs) {
+    boolean isMainhandSwingDue(long nowMs) {
         if (player.lastMeleeMs == 0L) {
             return true;
         }
@@ -313,7 +275,7 @@ public final class WorldSession {
         }
     }
 
-    private Creature meleeTarget(World world) {
+    Creature meleeTarget(World world) {
         GameMap map = world.map(player.mapId, player.instanceId);
         Creature c = map.creatures.get(player.victim);
         if (c != null && c.alive()) {

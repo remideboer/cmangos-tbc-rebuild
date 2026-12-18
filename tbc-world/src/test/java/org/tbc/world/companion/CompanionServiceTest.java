@@ -633,6 +633,31 @@ class CompanionServiceTest {
         assertTrue(sep >= CompanionService.FOLLOW_MIN_SEPARATION - 0.05f,
                 "slot centers must keep natural spacing, sep=" + sep);
         assertEquals(2.0f, sep, 0.05f, "π/2 flanks at FOLLOW_DIST yield 2 yard separation");
+        float[] farLeft = CompanionService.followPosition(owner, 2);
+        float[] farRight = CompanionService.followPosition(owner, 3);
+        assertTrue(farLeft[1] > left[1], "slot 2 stands further left than slot 0");
+        assertTrue(farRight[1] < right[1], "slot 3 stands further right than slot 1");
+        assertEquals(sep, (float) Math.hypot(farLeft[0] - left[0], farLeft[1] - left[1]), 0.05f,
+                "outer companion stands as far from the inner one as the inner pair stand from each other");
+        assertEquals(sep, (float) Math.hypot(farRight[0] - right[0], farRight[1] - right[1]), 0.05f,
+                "outer companion stands as far from the inner one as the inner pair stand from each other");
+    }
+
+    @Test
+    void playWhenTwoCompanionsAreOutShouldMoveTheOneNotPlayed() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Right", 1));
+        assertEquals(CompanionIdentityTransfer.OK,
+                CompanionIdentityTransfer.begin(world, sink.session, 0));
+        Player now = sink.session.player();
+        assertEquals("Left", now.name);
+        assertNotNull(now.companions[0]);
+        assertEquals("Right", now.companions[0].snapshot().name);
     }
 
     @Test
@@ -663,16 +688,20 @@ class CompanionServiceTest {
     }
 
     @Test
-    void summonWhenTwoActiveShouldReject() {
+    void summonWhenFourActiveShouldReject() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
         world.characters.create(ACC.id(), "A", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.characters.create(ACC.id(), "B", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.characters.create(ACC.id(), "C", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "D", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "E", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "A"));
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "B"));
-        assertEquals(CompanionService.ERR_ALREADY, world.companions.summon(world, owner, "C"));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "C"));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "D"));
+        assertEquals(CompanionService.ERR_ALREADY, world.companions.summon(world, owner, "E"));
     }
 
     @Test

@@ -11,9 +11,16 @@ public final class GameObjectTemplate {
     public final String closingText;
     public final int[] data;
     public final float size;
+    /** gameobject_template.flags. 4 is GO_FLAG_INTERACT_COND. */
+    public final int flags;
 
     public GameObjectTemplate(int entry, int type, int displayId, String name, String iconName,
                               String openingText, String closingText, int[] data, float size) {
+        this(entry, type, displayId, name, iconName, openingText, closingText, data, size, 0);
+    }
+
+    public GameObjectTemplate(int entry, int type, int displayId, String name, String iconName,
+                              String openingText, String closingText, int[] data, float size, int flags) {
         this.entry = entry;
         this.type = type;
         this.displayId = displayId;
@@ -23,5 +30,6 @@ public final class GameObjectTemplate {
         this.closingText = closingText == null ? "" : closingText;
         this.data = data == null ? new int[24] : data;
         this.size = size;
+        this.flags = flags;
     }
 }

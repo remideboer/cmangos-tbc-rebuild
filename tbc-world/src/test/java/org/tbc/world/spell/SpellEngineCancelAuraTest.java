@@ -2,6 +2,8 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.ClassScripts;
 import org.junit.jupiter.api.Test;
 
@@ -32,5 +34,16 @@ class SpellEngineCancelAuraTest {
         assertEquals(1, c.auras.size());
         eng.cancelAura(c, SpellEngine.FIREBALL);
         assertEquals(1, c.auras.size());
+    }
+
+    @Test
+    void cancelAuraWhenSealShouldClearJudgementState() {
+        SpellEngine eng = new SpellEngine();
+        Player p = new Player();
+        p.auras.add(new Unit.Aura(20154, 30_000, 1));
+        p.setInt(UpdateFields.UNIT_FIELD_AURASTATE, Judgement.AURA_STATE_JUDGEMENT_FLAG);
+        eng.cancelAura(p, 20154);
+        assertTrue(p.auras.isEmpty());
+        assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_AURASTATE) & Judgement.AURA_STATE_JUDGEMENT_FLAG);
     }
 }

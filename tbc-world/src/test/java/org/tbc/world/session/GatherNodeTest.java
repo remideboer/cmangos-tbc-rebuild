@@ -52,6 +52,7 @@ class GatherNodeTest {
         map.reindex(p, ox, oy);
         int[] data = new int[24];
         data[1] = LOOT_ID;
+        data[3] = 1;
         world.objectMgr.gameObjects.put(ENTRY, new GameObjectTemplate(
                 ENTRY, GameObjectUse.TYPE_CHEST, 269, "Peacebloom", "", "", "", data, 1f));
         world.objectMgr.gameObjectLoot.put(LOOT_ID, List.of(
@@ -102,6 +103,7 @@ class GatherNodeTest {
                 0, 0, SpellEngine.LOCKTYPE_HERBALISM, 0, 0);
         int[] data = new int[24];
         data[1] = LOOT_ID;
+        data[3] = 1;
         world.objectMgr.gameObjects.put(ENTRY, new GameObjectTemplate(
                 ENTRY, GameObjectUse.TYPE_CHEST, 269, "Peacebloom", "", "", "", data, 1f));
         world.objectMgr.gameObjectLoot.put(LOOT_ID, List.of(

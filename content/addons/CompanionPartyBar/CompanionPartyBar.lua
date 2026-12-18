@@ -54,25 +54,12 @@ local CLASS_NAMES = {
 
 local events = CreateFrame("Frame", ADDON .. "Events")
 local bar
-local NUM_COMPANIONS = 2
-local ROW_IDLE_H = 24
-local HEADER_H = 20
--- Match stock PetActionButton square size (PetActionBarFrame).
-local BUTTON_SIZE = 30
-local BUTTON_GAP = 2
-local VITAL_BAR_H = 8
-local VITAL_BAR_GAP = 1
-local VITAL_WIDTH = 118
-local THREAT_BAR_H = 6
--- Bar order: health, mana, rage, focus, xp, then threat strip.
+local NUM_COMPANIONS = 4
+local PORTRAIT_SIZE = 28
+local PORTRAIT_GAP = 2
+-- Tooltip order: health, mana, rage, focus, xp. Bars are not drawn.
 local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
-local VITAL_STACK_H = (VITAL_BAR_H + VITAL_BAR_GAP) * 5 + THREAT_BAR_H
--- Vitals left, one row of real buttons to the right. Empty spell slots are not drawn.
-local ACTION_GRID_H = BUTTON_SIZE
-local BODY_H = math.max(VITAL_STACK_H, ACTION_GRID_H)
-local ROW_ACTIVE_H = HEADER_H + BODY_H + 4
-local ACTION_LEFT = 8 + VITAL_WIDTH + 6
-local rows = {} -- [1..2] = { frame, nameText, baseName, summon, dismiss, trade, buttons={}, slots={}, vitals={}, active=false }
+local rows = {} -- [1..4] portraits under PlayerFrame
 local rosterFrame
 local rosterCompanionSlot = 1
 local tradeFrame
@@ -87,6 +74,7 @@ local stockUpdatePending = false
 local syncElapsed = 0
 -- Forward decl: toggleRoster / createButton call ensureBar before its definition.
 local ensureBar
+local toggleRoster
 local hideTradeFrame
 local showTradeFrame
 local clearTradeSlots
@@ -129,10 +117,6 @@ end
 
 local ROLE_CYCLE = { "TANK", "HEALER", "DPS" }
 local ROLE_LABEL = { TANK = "Tank", HEALER = "Heal", DPS = "DPS" }
-local ROLE_BTN_W = 40
--- Cap the name so Tank/Heal/DPS stay readable left of Trade/Dismiss/Summon.
-local NAME_MAX_W = 90
-local ROLE_LEFT = 8 + NAME_MAX_W + 4
 
 local function sendDismiss(companionSlot)
     send("Dismiss;" .. tostring(companionSlot or 1))
@@ -146,26 +130,6 @@ end
 
 local function sendRole(companionSlot, role)
     send("Role;" .. tostring(companionSlot or 1) .. ";" .. tostring(role or "DPS"))
-end
-
-local function refreshRoleButtons(row)
-    if not row or not row.roleBtns then
-        return
-    end
-    local cur = string.upper(tostring(row.role or "DPS"))
-    for i = 1, table.getn(ROLE_CYCLE) do
-        local role = ROLE_CYCLE[i]
-        local btn = row.roleBtns[role]
-        if btn then
-            if role == cur then
-                btn:Disable()
-                btn:SetText("|cffffd100" .. (ROLE_LABEL[role] or role) .. "|r")
-            else
-                btn:Enable()
-                btn:SetText(ROLE_LABEL[role] or role)
-            end
-        end
-    end
 end
 
 anyCompanionActive = function()
@@ -306,34 +270,17 @@ end
 
 local function defaultPosition()
     bar:ClearAllPoints()
-    if GetNumPartyMembers() > 0 and PartyMemberFrame1 then
-        bar:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 180, -180)
+    if PlayerPortrait then
+        -- Just under the round portrait, inset so the row clears the left frame edge.
+        bar:SetPoint("TOPLEFT", PlayerPortrait, "BOTTOMLEFT", 16, -2)
     else
-        bar:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 220, -110)
+        local anchor = PlayerFrame or UIParent
+        bar:SetPoint("TOPLEFT", anchor, "TOPLEFT", 62, -78)
     end
 end
 
 local function restorePosition()
-    if CompanionPartyBarDB.point then
-        bar:ClearAllPoints()
-        bar:SetPoint(
-            CompanionPartyBarDB.point,
-            UIParent,
-            CompanionPartyBarDB.relativePoint,
-            CompanionPartyBarDB.x,
-            CompanionPartyBarDB.y
-        )
-    else
-        defaultPosition()
-    end
-end
-
-local function savePosition()
-    local point, _, relativePoint, x, y = bar:GetPoint()
-    CompanionPartyBarDB.point = point
-    CompanionPartyBarDB.relativePoint = relativePoint
-    CompanionPartyBarDB.x = x
-    CompanionPartyBarDB.y = y
+    defaultPosition()
 end
 
 -- CMaNGOS ActiveStates: ACT_ENABLED 0xC1 (autocast on), ACT_DISABLED 0x81 (autocast off).
@@ -355,96 +302,160 @@ local function sendAutocast(companionSlot, barSlot)
     send("Autocast;" .. companionSlot .. ";" .. barSlot)
 end
 
-local function buttonTooltip(button)
-    local slot = button.slot
-    local row = button.row
-    local data = row and row.slots[slot]
-    if not data or data.action == 0 then
+local menuFrame
+local menuRow
+
+local function portraitTooltip(row)
+    if not row or not row.button then
         return
     end
-    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-    local command = COMMAND_NAMES[slot]
-    if command then
-        GameTooltip:SetText(command, 1, 1, 1)
-        GameTooltip:AddLine("Companion command", 0.7, 0.7, 0.7)
-    else
-        local spellName, spellRank = GetSpellInfo(data.action)
-        GameTooltip:SetText(spellName or ("Spell " .. data.action), 1, 1, 1)
-        if spellRank and spellRank ~= "" then
-            GameTooltip:AddLine(spellRank, 0.7, 0.7, 0.7)
-        end
-        if isSpellSlot(row, slot) then
-            local state = data.actionType == ACT_ENABLED and "on" or "off"
-            GameTooltip:AddLine("Autocast: " .. state .. " (right-click to toggle)", 0.7, 0.7, 0.7)
+    GameTooltip:SetOwner(row.button, "ANCHOR_RIGHT")
+    if not row.active then
+        GameTooltip:SetText("Summon", 1, 1, 1)
+        GameTooltip:AddLine("Right-click to choose a companion", 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+        return
+    end
+    local title = row.baseName or "Companion"
+    if row.level and row.level > 0 then
+        title = title .. "  Lv " .. row.level
+    end
+    GameTooltip:SetText(title, 1, 1, 1)
+    local values = row.vitalValues or {}
+    for i = 1, table.getn(VITAL_ORDER) do
+        local kind = VITAL_ORDER[i]
+        local pair = values[kind]
+        if pair and pair[2] and pair[2] > 1 then
+            GameTooltip:AddLine(kind .. " " .. math.floor(pair[1] + 0.5) .. "/" .. math.floor(pair[2] + 0.5), 0.7, 0.7, 0.7)
         end
     end
+    if (row.threatPct or 0) > 0 then
+        GameTooltip:AddLine("Threat " .. math.floor(row.threatPct + 0.5) .. "%", 0.9, 0.2, 0.2)
+    end
+    GameTooltip:AddLine("Right-click for commands", 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end
 
-local function createButton(row, slot)
-    local button = CreateFrame("Button", ADDON .. "R" .. row.index .. "B" .. slot, row.frame)
-    button:SetWidth(BUTTON_SIZE)
-    button:SetHeight(BUTTON_SIZE)
-    button:SetFrameLevel(row.frame:GetFrameLevel() + 2)
-    button.slot = slot
-    button.row = row
-    button.companionSlot = row.index
+local function addMenuButton(text, func, checked)
+    local info = {}
+    info.text = text
+    info.func = func
+    info.notCheckable = checked == nil
+    if checked ~= nil then
+        info.checked = checked
+    end
+    UIDropDownMenu_AddButton(info)
+end
+
+local function initCommandMenu()
+    local row = menuRow
+    if not row or not row.active then
+        return
+    end
+    local order = { 1, 2, 3, 8, 9, 10 }
+    for i = 1, table.getn(order) do
+        local slot = order[i]
+        local checked = false
+        if COMMAND_ID[slot] ~= nil then
+            checked = (row.commandState or 1) == COMMAND_ID[slot]
+        elseif REACT_ID[slot] ~= nil then
+            checked = (row.reactState or 1) == REACT_ID[slot]
+        end
+        addMenuButton(COMMAND_NAMES[slot], function()
+            sendAction(row.index, slot)
+        end, checked)
+    end
+    for i = 1, table.getn(ROLE_CYCLE) do
+        local role = ROLE_CYCLE[i]
+        addMenuButton(ROLE_LABEL[role], function()
+            row.role = role
+            sendRole(row.index, role)
+        end, string.upper(tostring(row.role or "DPS")) == role)
+    end
+    for slot = 1, 10 do
+        local captured = slot
+        local data = row.slots[captured]
+        if data and data.action ~= 0 and not COMMAND_NAMES[captured] then
+            local spellName = GetSpellInfo(data.action)
+            local label = spellName or ("Spell " .. data.action)
+            local auto = data.actionType == ACT_ENABLED
+            addMenuButton(label, function()
+                if IsShiftKeyDown and IsShiftKeyDown() then
+                    send("Autocast;" .. row.index .. ";" .. captured)
+                else
+                    sendAction(row.index, captured)
+                end
+            end, auto)
+        end
+    end
+    addMenuButton("Play", function()
+        send("PlayAs;" .. tostring(row.index))
+    end, nil)
+    addMenuButton("Trade", function()
+        sendTrade(row.index)
+    end, nil)
+    addMenuButton("Dismiss", function()
+        sendDismiss(row.index)
+    end, nil)
+end
+
+local function openCommandMenu(row)
+    menuRow = row
+    if not menuFrame then
+        menuFrame = CreateFrame("Frame", ADDON .. "Menu", UIParent, "UIDropDownMenuTemplate")
+    end
+    UIDropDownMenu_Initialize(menuFrame, initCommandMenu, "MENU")
+    ToggleDropDownMenu(1, nil, menuFrame, "cursor", 0, 0)
+end
+
+local function createPortrait(index)
+    local row = {
+        index = index,
+        slots = {},
+        vitalValues = {},
+        active = false,
+        role = "DPS",
+    }
+    local button = CreateFrame("Button", ADDON .. "Portrait" .. index, bar)
+    button:SetWidth(PORTRAIT_SIZE)
+    button:SetHeight(PORTRAIT_SIZE)
+    button:SetFrameLevel(bar:GetFrameLevel() + 2)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:Hide()
+    row.button = button
 
-    local buttonBackground = button:CreateTexture(nil, "BACKGROUND")
-    buttonBackground:SetAllPoints(button)
-    buttonBackground:SetTexture(0.12, 0.12, 0.12)
-    buttonBackground:SetAlpha(0.95)
-    button.background = buttonBackground
-
-    local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetPoint("TOPLEFT", button, "TOPLEFT", 2, -2)
-    icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
-    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    icon:SetAlpha(0.45)
-    button.icon = icon
+    local portrait = button:CreateTexture(nil, "ARTWORK")
+    portrait:SetAllPoints(button)
+    portrait:SetTexture(0.12, 0.12, 0.12)
+    portrait:SetAlpha(0.95)
+    row.portrait = portrait
 
     local border = button:CreateTexture(nil, "OVERLAY")
     border:SetAllPoints(button)
     border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
-    button.border = border
-
-    local checked = button:CreateTexture(nil, "OVERLAY")
-    checked:SetAllPoints(button)
-    checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
-    checked:SetBlendMode("ADD")
-    checked:Hide()
-    button.checked = checked
-
-    local highlight = button:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetPoint("TOPLEFT", button, "TOPLEFT", 2, -2)
-    highlight:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
-    highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
-    highlight:SetBlendMode("ADD")
-
-    -- Icon-only like PetActionButton; names stay on the tooltip.
-    local label = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    label:SetPoint("CENTER", button, "CENTER", 0, 0)
-    label:SetWidth(BUTTON_SIZE - 4)
-    label:SetTextColor(1, 1, 1)
-    label:SetShadowColor(0, 0, 0)
-    label:SetShadowOffset(1, -1)
-    label:Hide()
-    button.label = label
+    row.border = border
 
     button:SetScript("OnClick", function(self, mouseButton)
-        if mouseButton == "RightButton" and isSpellSlot(self.row, self.slot) then
-            sendAutocast(self.companionSlot, self.slot)
+        if mouseButton == "RightButton" then
+            if row.active then
+                openCommandMenu(row)
+            else
+                toggleRoster(row.index)
+            end
+        elseif row.active and row.baseName and TargetByName then
+            TargetByName(row.baseName, true)
         else
-            sendAction(self.companionSlot, self.slot)
+            toggleRoster(row.index)
         end
     end)
-    button:SetScript("OnEnter", buttonTooltip)
+    button:SetScript("OnEnter", function()
+        portraitTooltip(row)
+    end)
     button:SetScript("OnLeave", function()
         GameTooltip:Hide()
     end)
-    button:Show()
-    return button
+    rows[index] = row
+    return row
 end
 
 local ROSTER_ROW_HEIGHT = 36
@@ -546,7 +557,7 @@ local function refreshRosterRows()
     rosterFrame:SetWidth(ROSTER_WIDTH)
 end
 
-local function toggleRoster(companionSlot)
+toggleRoster = function(companionSlot)
     ensureBar()
     if not rosterFrame then
         return
@@ -559,9 +570,9 @@ local function toggleRoster(companionSlot)
     requestRoster()
     refreshRosterRows()
     local row = rows[rosterCompanionSlot]
-    if row and row.summon then
+    if row and row.button then
         rosterFrame:ClearAllPoints()
-        rosterFrame:SetPoint("TOPRIGHT", row.summon, "BOTTOMRIGHT", 0, -2)
+        rosterFrame:SetPoint("TOPRIGHT", row.button, "BOTTOMRIGHT", 0, -2)
     end
     rosterFrame:Show()
 end
@@ -602,187 +613,59 @@ local function threatColor(status)
     return 0.9, 0.1, 0.1
 end
 
-local function clearVitals(row)
-    if not row or not row.vitals then
+local function applyPortrait(row)
+    if not row or not row.portrait then
         return
     end
-    for i = 1, table.getn(VITAL_ORDER) do
-        local barFrame = row.vitals[VITAL_ORDER[i]]
-        if barFrame then
-            barFrame:SetMinMaxValues(0, 1)
-            barFrame:SetValue(0)
-            if barFrame.text then
-                barFrame.text:SetText("")
-            end
-            barFrame:Hide()
-        end
-    end
-    if row.threatBar then
-        row.threatBar:SetMinMaxValues(0, 100)
-        row.threatBar:SetValue(0)
-        if row.threatBar.text then
-            row.threatBar.text:SetText("")
-        end
-        row.threatBar:Hide()
-    end
-    row.threatPct = 0
-    for i = 1, table.getn(VITAL_ORDER) do
-        local barFrame = row.vitals[VITAL_ORDER[i]]
-        if barFrame then
-            barFrame.vitalMax = nil
-        end
+    if row.active then
+        row.portrait:SetTexture(portraitPath(row.race, row.gender))
+        row.portrait:SetVertexColor(1, 1, 1)
+        row.portrait:SetAlpha(1)
+    else
+        row.portrait:SetTexture(0.12, 0.12, 0.12)
+        row.portrait:SetVertexColor(1, 1, 1)
+        row.portrait:SetAlpha(0.55)
     end
 end
 
-local function showVitals(row)
-    if not row or not row.vitals then
+local function firstEmptySlot()
+    for i = 1, NUM_COMPANIONS do
+        if rows[i] and not rows[i].active then
+            return i
+        end
+    end
+    return nil
+end
+
+layoutBar = function()
+    if not bar then
         return
     end
-    for i = 1, table.getn(VITAL_ORDER) do
-        local barFrame = row.vitals[VITAL_ORDER[i]]
-        if barFrame then
-            barFrame:Show()
-        end
-    end
-    if row.threatBar then
-        row.threatBar:Show()
-    end
-end
-
-local function slotShown(row, slot)
-    if not row.active then
-        return false
-    end
-    if COMMAND_NAMES[slot] then
-        return true
-    end
-    local data = row.slots[slot]
-    return data ~= nil and data.action ~= 0
-end
-
-local function layoutHeader(row)
-    local prev
-    local right = 8 + NAME_MAX_W + 4
-    if row.roleBtns then
-        for i = 1, table.getn(ROLE_CYCLE) do
-            local btn = row.roleBtns[ROLE_CYCLE[i]]
-            if btn then
-                btn:ClearAllPoints()
-                if row.active then
-                    if i == 1 then
-                        btn:SetPoint("TOPLEFT", row.frame, "TOPLEFT", ROLE_LEFT, -2)
-                    else
-                        btn:SetPoint("LEFT", prev, "RIGHT", 2, 0)
-                    end
-                    btn:Show()
-                    prev = btn
-                else
-                    btn:Hide()
-                end
-            end
-        end
-        if row.active then
-            right = ROLE_LEFT + table.getn(ROLE_CYCLE) * (ROLE_BTN_W + 2)
-        end
-    end
-    local function chain(btn, w, show)
-        if not btn then
-            return
-        end
-        btn:ClearAllPoints()
-        if show then
-            if prev then
-                btn:SetPoint("LEFT", prev, "RIGHT", 2, 0)
-            else
-                btn:SetPoint("TOPLEFT", row.frame, "TOPLEFT", right, -2)
-            end
-            btn:Show()
-            prev = btn
-            right = right + w + 2
-        else
-            btn:Hide()
-        end
-    end
-    chain(row.playAs, 40, row.active)
-    chain(row.trade, 48, row.active)
-    chain(row.dismiss, 56, row.active)
-    chain(row.summon, 56, true)
-    row.headerRight = right + 6
-end
-
-local function layoutVitals(row)
-    local y = HEADER_H
-    if row.vitals then
-        for i = 1, table.getn(VITAL_ORDER) do
-            local sb = row.vitals[VITAL_ORDER[i]]
-            if sb then
-                sb:ClearAllPoints()
-                if row.active and sb.vitalMax and sb.vitalMax > 1 then
-                    sb:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 8, -y)
-                    sb:Show()
-                    y = y + VITAL_BAR_H + VITAL_BAR_GAP
-                else
-                    sb:Hide()
-                end
-            end
-        end
-    end
-    if row.threatBar then
-        row.threatBar:ClearAllPoints()
-        if row.active and (row.threatPct or 0) > 0 then
-            row.threatBar:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 8, -y)
-            row.threatBar:Show()
-            y = y + THREAT_BAR_H
-        else
-            row.threatBar:Hide()
-        end
-    end
-    row.vitalBottom = y
-end
-
-local function layoutActions(row)
-    local x = ACTION_LEFT
-    local step = BUTTON_SIZE + BUTTON_GAP
+    defaultPosition()
+    local x = 0
     local shown = 0
-    for slot = 1, 10 do
-        local button = row.buttons[slot]
-        if button then
-            button:ClearAllPoints()
-            if slotShown(row, slot) then
-                button:SetPoint("TOPLEFT", row.frame, "TOPLEFT", x, -HEADER_H)
-                button:Show()
-                x = x + step
+    local empty = firstEmptySlot()
+    for i = 1, NUM_COMPANIONS do
+        local row = rows[i]
+        if row and row.button then
+            row.button:ClearAllPoints()
+            local show = row.active or i == empty
+            if show then
+                row.button:SetPoint("LEFT", bar, "LEFT", x, 0)
+                applyPortrait(row)
+                row.button:Show()
+                x = x + PORTRAIT_SIZE + PORTRAIT_GAP
                 shown = shown + 1
             else
-                button:Hide()
+                row.button:Hide()
             end
         end
     end
-    row.actionRight = shown > 0 and (x + 6) or ACTION_LEFT
-end
-
-local function layoutRow(row)
-    if not row or not row.frame then
-        return
+    if shown < 1 then
+        shown = 1
     end
-    layoutHeader(row)
-    layoutVitals(row)
-    layoutActions(row)
-    if row.active then
-        local vitalH = (row.vitalBottom or HEADER_H) - HEADER_H
-        local body = ACTION_GRID_H
-        if vitalH > body then
-            body = vitalH
-        end
-        row.frame:SetHeight(HEADER_H + body + 4)
-    else
-        row.frame:SetHeight(ROW_IDLE_H)
-    end
-    local width = row.headerRight or 160
-    if row.actionRight and row.actionRight > width then
-        width = row.actionRight
-    end
-    row.frame:SetWidth(width)
+    bar:SetWidth(shown * (PORTRAIT_SIZE + PORTRAIT_GAP))
+    bar:SetHeight(PORTRAIT_SIZE)
 end
 
 setRowChrome = function(row, isActive)
@@ -790,205 +673,13 @@ setRowChrome = function(row, isActive)
         return
     end
     row.active = isActive and true or false
-    if isActive then
-        refreshRoleButtons(row)
-    else
-        clearVitals(row)
+    if not isActive then
+        row.vitalValues = {}
+        row.threatPct = 0
+        row.level = nil
+        row.baseName = nil
     end
     layoutBar()
-end
-
-layoutBar = function()
-    if not bar then
-        return
-    end
-    local y = 0
-    local width = 160
-    for i = 1, NUM_COMPANIONS do
-        local row = rows[i]
-        if row then
-            layoutRow(row)
-            row.frame:ClearAllPoints()
-            row.frame:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, -y)
-            y = y + row.frame:GetHeight()
-            if row.frame:GetWidth() > width then
-                width = row.frame:GetWidth()
-            end
-        end
-    end
-    bar:SetWidth(width)
-    bar:SetHeight(math.max(ROW_IDLE_H, y))
-end
-
-local function buildCompanionRow(index)
-    local row = {
-        index = index,
-        buttons = {},
-        slots = {},
-        vitals = {},
-        active = false,
-    }
-    local frame = CreateFrame("Frame", ADDON .. "Row" .. index, bar)
-    -- Width is rewritten by layoutRow to the header or the button row.
-    frame:SetWidth(160)
-    frame:SetHeight(ROW_IDLE_H)
-    row.frame = frame
-
-    local background = frame:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints(frame)
-    background:SetTexture(0, 0, 0)
-    background:SetAlpha(0.72)
-
-    local label = (index == 1) and "Companion (left)" or "Companion (right)"
-    row.nameText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    row.nameText:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -4)
-    row.nameText:SetWidth(NAME_MAX_W)
-    row.nameText:SetJustifyH("LEFT")
-    row.nameText:SetText(label)
-
-    -- Header: name | Tank Heal DPS | Trade Dismiss Summon. Body: vitals left, pet buttons right.
-    row.summon = CreateFrame("Button", ADDON .. "Summon" .. index, frame, "UIPanelButtonTemplate")
-    row.summon:SetWidth(56)
-    row.summon:SetHeight(16)
-    row.summon:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + NAME_MAX_W + 4, -2)
-    row.summon:SetText("Summon")
-    row.summon:SetScript("OnClick", function()
-        toggleRoster(index)
-    end)
-
-    row.dismiss = CreateFrame("Button", ADDON .. "Dismiss" .. index, frame, "UIPanelButtonTemplate")
-    row.dismiss:SetWidth(56)
-    row.dismiss:SetHeight(16)
-    row.dismiss:SetPoint("RIGHT", row.summon, "LEFT", -2, 0)
-    row.dismiss:SetText("Dismiss")
-    row.dismiss:SetScript("OnClick", function()
-        sendDismiss(index)
-    end)
-    row.dismiss:Hide()
-
-    row.trade = CreateFrame("Button", ADDON .. "Trade" .. index, frame, "UIPanelButtonTemplate")
-    row.trade:SetWidth(48)
-    row.trade:SetHeight(16)
-    row.trade:SetPoint("RIGHT", row.dismiss, "LEFT", -2, 0)
-    row.trade:SetText("Trade")
-    row.trade:SetScript("OnClick", function()
-        sendTrade(index)
-    end)
-    row.trade:Hide()
-
-    -- Loading-screen handoff: play as this companion (SMSG_NEW_WORLD → WORLDPORT_ACK).
-    row.playAs = CreateFrame("Button", ADDON .. "PlayAs" .. index, frame, "UIPanelButtonTemplate")
-    row.playAs:SetWidth(40)
-    row.playAs:SetHeight(16)
-    row.playAs:SetPoint("RIGHT", row.trade, "LEFT", -2, 0)
-    row.playAs:SetText("Play")
-    row.playAs:SetScript("OnClick", function()
-        send("PlayAs;" .. tostring(index))
-    end)
-    row.playAs:Hide()
-
-    -- Party role: Tank / Heal / DPS left of the action chrome (not stacked under Trade).
-    row.role = "DPS"
-    row.roleBtns = {}
-    local prevRole
-    for i = 1, table.getn(ROLE_CYCLE) do
-        local role = ROLE_CYCLE[i]
-        local btn = CreateFrame("Button", ADDON .. "Role" .. index .. role, frame, "UIPanelButtonTemplate")
-        btn:SetWidth(ROLE_BTN_W)
-        btn:SetHeight(16)
-        if prevRole then
-            btn:SetPoint("LEFT", prevRole, "RIGHT", 2, 0)
-        else
-            btn:SetPoint("TOPLEFT", frame, "TOPLEFT", ROLE_LEFT, -2)
-        end
-        btn:SetText(ROLE_LABEL[role] or role)
-        btn.role = role
-        btn:SetFrameLevel(frame:GetFrameLevel() + 3)
-        btn:SetScript("OnClick", function(self)
-            row.role = self.role
-            refreshRoleButtons(row)
-            sendRole(index, self.role)
-        end)
-        btn:Hide()
-        row.roleBtns[role] = btn
-        prevRole = btn
-    end
-    if prevRole then
-        row.playAs:ClearAllPoints()
-        row.playAs:SetPoint("LEFT", prevRole, "RIGHT", 2, 0)
-        row.trade:ClearAllPoints()
-        row.trade:SetPoint("LEFT", row.playAs, "RIGHT", 2, 0)
-        row.dismiss:ClearAllPoints()
-        row.dismiss:SetPoint("LEFT", row.trade, "RIGHT", 2, 0)
-        row.summon:ClearAllPoints()
-        row.summon:SetPoint("LEFT", row.dismiss, "RIGHT", 2, 0)
-    end
-    -- Back-compat alias used by older SavedVariables / notes.
-    row.roleBtn = row.roleBtns.DPS
-
-    -- StatusBars: health…xp + threat, left column beside the action grid.
-    for i = 1, table.getn(VITAL_ORDER) do
-        local kind = VITAL_ORDER[i]
-        local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Vital_" .. kind, frame)
-        sb:SetWidth(VITAL_WIDTH)
-        sb:SetHeight(VITAL_BAR_H)
-        sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -(HEADER_H + (i - 1) * (VITAL_BAR_H + VITAL_BAR_GAP)))
-        sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-        local r, g, b = vitalColor(kind)
-        sb:SetStatusBarColor(r, g, b)
-        local bg = sb:CreateTexture(nil, "BACKGROUND")
-        bg:SetAllPoints(sb)
-        bg:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
-        bg:SetVertexColor(0, 0, 0)
-        bg:SetAlpha(0.55)
-        local text = sb:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
-        text:SetPoint("CENTER", sb, "CENTER", 0, 0)
-        sb.text = text
-        sb.kind = kind
-        sb:SetMinMaxValues(0, 1)
-        sb:SetValue(0)
-        sb:Hide()
-        row.vitals[kind] = sb
-    end
-    do
-        local threatY = -(HEADER_H + table.getn(VITAL_ORDER) * (VITAL_BAR_H + VITAL_BAR_GAP))
-        local sb = CreateFrame("StatusBar", ADDON .. "R" .. index .. "Threat", frame)
-        sb:SetWidth(VITAL_WIDTH)
-        sb:SetHeight(THREAT_BAR_H)
-        sb:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, threatY)
-        sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-        sb:SetStatusBarColor(0.9, 0.1, 0.1)
-        local bg = sb:CreateTexture(nil, "BACKGROUND")
-        bg:SetAllPoints(sb)
-        bg:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
-        bg:SetVertexColor(0, 0, 0)
-        bg:SetAlpha(0.55)
-        local text = sb:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
-        text:SetPoint("CENTER", sb, "CENTER", 0, 0)
-        sb.text = text
-        sb:SetMinMaxValues(0, 100)
-        sb:SetValue(0)
-        sb:Hide()
-        row.threatBar = sb
-    end
-
-    local ok, err = pcall(function()
-        local step = BUTTON_SIZE + BUTTON_GAP
-        for slot = 1, 10 do
-            local button = createButton(row, slot)
-            local column = (slot - 1) % 5
-            local brow = math.floor((slot - 1) / 5)
-            button:SetPoint("TOPLEFT", frame, "TOPLEFT", ACTION_LEFT + column * step, -(HEADER_H + brow * step))
-            row.buttons[slot] = button
-            button:Hide()
-        end
-    end)
-    if not ok then
-        CompanionPartyBarDB.buildError = tostring(err)
-        DEFAULT_CHAT_FRAME:AddMessage("CompanionPartyBar button build failed: " .. tostring(err))
-    end
-    rows[index] = row
-    return row
 end
 
 ensureBar = function()
@@ -996,22 +687,24 @@ ensureBar = function()
         return
     end
     bar = CreateFrame("Frame", ADDON .. "Frame", UIParent)
-    bar:SetWidth(160)
-    bar:SetHeight(ROW_IDLE_H * NUM_COMPANIONS)
+    bar:SetWidth(PORTRAIT_SIZE)
+    bar:SetHeight(PORTRAIT_SIZE)
     bar:SetFrameStrata("HIGH")
     bar:SetFrameLevel(20)
     bar:SetClampedToScreen(true)
-    bar:SetMovable(true)
+    bar:SetAlpha(1)
     bar:EnableMouse(true)
-    bar:RegisterForDrag("LeftButton")
 
-    for i = 1, NUM_COMPANIONS do
-        buildCompanionRow(i)
+    local ok, err = pcall(function()
+        for i = 1, NUM_COMPANIONS do
+            createPortrait(i)
+        end
+    end)
+    if not ok then
+        CompanionPartyBarDB.buildError = tostring(err)
+        DEFAULT_CHAT_FRAME:AddMessage("CompanionPartyBar button build failed: " .. tostring(err))
     end
-    CompanionPartyBarDB.buttonsBuilt = 0
-    for i = 1, NUM_COMPANIONS do
-        CompanionPartyBarDB.buttonsBuilt = CompanionPartyBarDB.buttonsBuilt + table.getn(rows[i].buttons)
-    end
+    CompanionPartyBarDB.buttonsBuilt = NUM_COMPANIONS
     layoutBar()
 
     -- Addon deposit UI — never open the stock trade panel; companion is not a live player.
@@ -1133,7 +826,7 @@ ensureBar = function()
     rosterFrame = CreateFrame("Frame", ADDON .. "Roster", UIParent)
     rosterFrame:SetWidth(ROSTER_WIDTH)
     rosterFrame:SetHeight(ROSTER_HEADER + ROSTER_PAD * 2 + ROSTER_ROW_HEIGHT)
-    local anchorSummon = rows[1] and rows[1].summon or bar
+    local anchorSummon = rows[1] and rows[1].button or bar
     rosterFrame:SetPoint("TOPRIGHT", anchorSummon, "BOTTOMRIGHT", 0, -2)
     rosterFrame:SetFrameStrata("DIALOG")
     rosterFrame:SetFrameLevel(100)
@@ -1152,81 +845,12 @@ ensureBar = function()
     rosterFrame.emptyLabel = emptyLabel
     rosterFrame:Hide()
 
-    bar:SetScript("OnDragStart", function()
-        if not (InCombatLockdown and InCombatLockdown()) then
-            bar:StartMoving()
-        end
-    end)
-    bar:SetScript("OnDragStop", function()
-        bar:StopMovingOrSizing()
-        savePosition()
-    end)
-
     restorePosition()
     for i = 1, NUM_COMPANIONS do
         setRowChrome(rows[i], false)
     end
     layoutBar()
     bar:Hide()
-end
-
-local function modeActive(row, slot)
-    if COMMAND_ID[slot] ~= nil then
-        return (row.commandState or 1) == COMMAND_ID[slot]
-    end
-    if REACT_ID[slot] ~= nil then
-        return (row.reactState or 1) == REACT_ID[slot]
-    end
-    return false
-end
-
-local function updateButton(row, slot)
-    local button = row and row.buttons[slot]
-    local data = row and row.slots[slot]
-    local command = COMMAND_NAMES[slot]
-    if not button or not data then
-        return
-    end
-    button.border:SetVertexColor(1, 1, 1)
-    button.label:Hide()
-    if command then
-        button.icon:SetTexture(COMMAND_ICONS[slot])
-        button:Enable()
-        if modeActive(row, slot) then
-            button.background:SetVertexColor(0.45, 0.32, 0.05)
-            button.icon:SetVertexColor(1, 1, 1)
-            button.icon:SetAlpha(1)
-            button.border:SetVertexColor(1, 0.82, 0)
-            button.checked:Show()
-        else
-            button.background:SetVertexColor(0.12, 0.12, 0.12)
-            button.icon:SetVertexColor(0.55, 0.55, 0.55)
-            button.icon:SetAlpha(0.55)
-            button.border:SetVertexColor(0.4, 0.4, 0.4)
-            button.checked:Hide()
-        end
-    elseif data.action ~= 0 then
-        local spellName, _, spellIcon = GetSpellInfo(data.action)
-        button.icon:SetTexture(spellIcon or "Interface\\Icons\\INV_Misc_QuestionMark")
-        button:Enable()
-        button.background:SetVertexColor(0.12, 0.12, 0.12)
-        button.icon:SetVertexColor(1, 1, 1)
-        button.checked:Hide()
-        if data.actionType == ACT_ENABLED then
-            -- Autocast on: gold edge like the stock pet bar's AutoCastable shine.
-            button.border:SetVertexColor(1, 0.82, 0)
-            button.icon:SetAlpha(spellName and 1 or 0.35)
-        else
-            button.icon:SetAlpha(spellName and 0.85 or 0.35)
-        end
-    else
-        button.icon:SetTexture("Interface\\Buttons\\UI-Quickslot")
-        button:Disable()
-        button.background:SetVertexColor(0.08, 0.08, 0.08)
-        button.icon:SetVertexColor(0.35, 0.35, 0.35)
-        button.icon:SetAlpha(0.25)
-        button.checked:Hide()
-    end
 end
 
 local function deactivateRow(companionSlot)
@@ -1236,11 +860,9 @@ local function deactivateRow(companionSlot)
     if not row then
         return
     end
-    local label = (companionSlot == 1) and "Companion (left)" or "Companion (right)"
-    row.baseName = nil
-    row.level = nil
-    row.nameText:SetText(label)
     row.slots = {}
+    row.race = nil
+    row.gender = nil
     setRowChrome(row, false)
     layoutBar()
     bar:SetAlpha(1)
@@ -1314,7 +936,7 @@ local function handleState(message)
         return
     end
     local fieldCount = table.getn(fields)
-    if fieldCount ~= 14 and fieldCount ~= 16 then
+    if fieldCount ~= 14 and fieldCount ~= 16 and fieldCount ~= 18 then
         return
     end
     for slot = 1, 10 do
@@ -1327,24 +949,20 @@ local function handleState(message)
             actionType = tonumber(actionType),
         }
     end
-    if fieldCount == 16 then
+    if fieldCount >= 16 then
         row.commandState = tonumber(fields[15]) or 1
         row.reactState = tonumber(fields[16]) or 1
     else
         row.commandState = 1
         row.reactState = 1
     end
+    if fieldCount >= 18 then
+        row.race = tonumber(fields[17]) or 1
+        row.gender = tonumber(fields[18]) or 0
+    end
     syncElapsed = 0
     row.baseName = fields[4] or ("Companion " .. companionSlot)
-    if row.level then
-        row.nameText:SetText(row.baseName .. "  Lv " .. row.level)
-    else
-        row.nameText:SetText(row.baseName)
-    end
     setRowChrome(row, true)
-    for slot = 1, 10 do
-        updateButton(row, slot)
-    end
     layoutBar()
     bar:SetAlpha(1)
     bar:Show()
@@ -1372,11 +990,10 @@ local function handleThreat(message)
         return
     end
     local row = rows[companionSlot]
-    if not row or not row.threatBar then
+    if not row then
         return
     end
     local pct = tonumber(fields[3]) or 0
-    local status = tonumber(fields[4]) or 0
     if pct < 0 then
         pct = 0
     end
@@ -1384,18 +1001,7 @@ local function handleThreat(message)
         pct = 100
     end
     row.threatPct = pct
-    row.threatBar:SetMinMaxValues(0, 100)
-    row.threatBar:SetValue(pct)
-    local r, g, b = threatColor(status)
-    row.threatBar:SetStatusBarColor(r, g, b)
-    if row.threatBar.text then
-        if pct > 0 then
-            row.threatBar.text:SetText(math.floor(pct + 0.5) .. "%")
-        else
-            row.threatBar.text:SetText("")
-        end
-    end
-    layoutBar()
+    row.threatStatus = tonumber(fields[4]) or 0
 end
 
 -- Vitals;<slot>;hp;maxHp;mana;maxMana;rage;maxRage;focus;maxFocus;level;xp;nextXp
@@ -1411,47 +1017,20 @@ local function handleVitals(message)
         return
     end
     local row = rows[companionSlot]
-    if not row or not row.vitals then
+    if not row then
         return
     end
     local level = tonumber(fields[11]) or 0
     local xp = tonumber(fields[12]) or 0
     local nextXp = tonumber(fields[13]) or 0
     row.level = level
-    if row.baseName and level > 0 then
-        row.nameText:SetText(row.baseName .. "  Lv " .. level)
-    end
-    local values = {
+    row.vitalValues = {
         health = { tonumber(fields[3]) or 0, tonumber(fields[4]) or 1 },
         mana = { tonumber(fields[5]) or 0, tonumber(fields[6]) or 0 },
         rage = { tonumber(fields[7]) or 0, tonumber(fields[8]) or 0 },
         focus = { tonumber(fields[9]) or 0, tonumber(fields[10]) or 0 },
         xp = { xp, nextXp },
     }
-    for i = 1, table.getn(VITAL_ORDER) do
-        local kind = VITAL_ORDER[i]
-        local sb = row.vitals[kind]
-        local pair = values[kind]
-        if sb and pair then
-            local cur = pair[1]
-            local maxv = pair[2]
-            sb.vitalMax = maxv
-            if maxv > 1 then
-                if cur < 0 then
-                    cur = 0
-                end
-                if cur > maxv then
-                    cur = maxv
-                end
-                sb:SetMinMaxValues(0, maxv)
-                sb:SetValue(cur)
-                if sb.text then
-                    sb.text:SetText(math.floor(cur + 0.5) .. "/" .. math.floor(maxv + 0.5))
-                end
-            end
-        end
-    end
-    layoutBar()
 end
 
 local function handleTradeSlot(message)
@@ -1495,7 +1074,7 @@ local function handleRole(message)
         return
     end
     local row = rows[companionSlot]
-    if not row or not row.roleBtns then
+    if not row then
         return
     end
     local role = string.upper(tostring(fields[3] or "DPS"))
@@ -1503,7 +1082,6 @@ local function handleRole(message)
         role = "DPS"
     end
     row.role = role
-    refreshRoleButtons(row)
 end
 
 local playedName
@@ -1671,8 +1249,8 @@ SlashCmdList.COMPANIONPARTYBAR = function(command)
         )
     else
         DEFAULT_CHAT_FRAME:AddMessage(
-            "CompanionPartyBar: Summon opens the alt menu; Dismiss clears; "
-            .. "right-click a spell toggles autocast; /cpb show forces visibility."
+            "CompanionPartyBar: portraits sit under the player frame. "
+            .. "Right-click a portrait for commands; shift-click a spell toggles autocast."
         )
     end
 end

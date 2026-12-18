@@ -2,6 +2,7 @@ package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
@@ -228,6 +229,36 @@ public final class CompanionBehavior {
                 advanceChase(world, owner, body, diff);
             } else if (body.motion.type() == MotionMaster.CHASE) {
                 body.motion.moveIdle();
+            }
+            return;
+        }
+
+        Player snap = companion.snapshot();
+        if (AutoShot.canShoot(world, snap)) {
+            if (Combat.canReachWithMeleeAttack(body, prey)) {
+                float meleeStop = Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f);
+                ensureChasing(body, prey, meleeStop);
+                advanceChase(world, owner, body, diff);
+                if (!Combat.hasMeleeFacing(body, prey)) {
+                    float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
+                    body.relocate(body.x, body.y, body.z, o);
+                    byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
+                    broadcastMove(world, owner, body, face);
+                }
+                world.companionAssistMelee(owner, body, prey);
+                world.pulseCompanionCombatAuras(owner);
+                return;
+            }
+            float dist = (float) body.distance2d(prey);
+            if (dist > AutoShot.MAX_RANGE) {
+                ensureChasing(body, prey, AutoShot.HOLD_RANGE);
+                advanceChase(world, owner, body, diff);
+            } else if (body.motion.type() == MotionMaster.CHASE) {
+                body.motion.moveIdle();
+            }
+            if (AutoShot.inBand(body, prey)) {
+                AutoShot.fire(world, snap, body, prey, owner,
+                        owner.session == null ? null : owner.session::send);
             }
             return;
         }
@@ -1072,8 +1103,8 @@ public final class CompanionBehavior {
         float oldX = body.x;
         float oldY = body.y;
         SurfaceQuery surfaces = world.surfaces();
-        int steps = CompanionService.stepsRight(owner, c.snapshot());
-        float[] slotPos = steps == Integer.MIN_VALUE
+        int steps = CompanionService.followSteps(owner, c.snapshot(), slot);
+        float[] slotPos = steps == CompanionService.flankSteps(slot)
                 ? CompanionService.separateFollowSlot(owner, slot, CompanionService.followPosition(owner, slot))
                 : CompanionService.followPositionSteps(owner, steps);
         SurfaceResult slotGround =

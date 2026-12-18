@@ -316,7 +316,7 @@ public final class CompanionPartyAddon {
 
     /**
      * Outbound per slot (1-based): {@code State;<slot>;0} or
-     * {@code State;<slot>;1;<name>;10× action,type;<commandState>;<reactState>}.
+     * {@code State;<slot>;1;<name>;10× action,type;<commandState>;<reactState>;<race>;<gender>}.
      * Command and react match {@code SMSG_PET_SPELLS} (Stay 0, Follow 1, Attack 2;
      * Passive 0, Defensive 1, Aggressive 2). Active slots also get {@link #pushVitals}.
      */
@@ -344,6 +344,10 @@ public final class CompanionPartyAddon {
             }
             body.append(';').append(c.pet().commandState)
                     .append(';').append(c.pet().reactState);
+            Player snap = c.snapshot();
+            int race = snap == null ? 1 : snap.race;
+            int gender = snap == null ? 0 : snap.gender;
+            body.append(';').append(race).append(';').append(gender);
             send(session, body.toString());
             pushVitalsFor(session, c, wireSlot, null);
         }

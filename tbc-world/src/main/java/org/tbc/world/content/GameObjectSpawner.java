@@ -32,11 +32,15 @@ final class GameObjectSpawner {
             go.type = t.type;
             go.displayId = t.displayId;
             go.name = t.name;
+            go.flags = t.flags;
             go.size = t.size > 0f ? t.size : 1f;
             go.spellFocusId = t.data[0];
             go.spellFocusDist = t.data[1];
             if (t.type == GameObjectUse.TYPE_CHEST && t.data.length > 1) {
                 go.lootId = t.data[1];
+            }
+            if (t.type == GameObjectUse.TYPE_CHEST && t.data.length > 3) {
+                go.consumable = t.data[3] != 0;
             }
         }
         return go;

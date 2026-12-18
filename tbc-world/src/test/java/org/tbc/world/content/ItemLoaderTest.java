@@ -73,6 +73,55 @@ class ItemLoaderTest {
         }
     }
 
+    /**
+     * The 8606 client multiplies Auto Shot range by item_template.RangedModRange / 100 and
+     * matches the ammo slot to ammo_type. Publishing 0 makes every bow and gun "out of range"
+     * and ignores ammo sitting in the gear slot.
+     */
+    @Test
+    void loadWhenBowHasRangeModShouldPublishRangeAndAmmoType() throws Exception {
+        String url = "jdbc:h2:mem:item_ranged_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "item-ranged-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE item_template (" + BASE_COLUMNS
+                        + ", RangedModRange FLOAT, ammo_type INT)");
+                st.execute("INSERT INTO item_template VALUES (2504, 2, 2, 'Worn Shortbow', 2057, 1, 0, 28, 5, 15, "
+                        + "-1, -1, 2, 1, 0, 1, 0, 0, 2300, 0, '', 25, 0, -1, 100, 2)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                ItemLoader.load(m, c);
+            }
+            ItemTemplate bow = m.items.get(2504);
+            assertEquals(100f, bow.rangedModRange);
+            assertEquals(2, bow.ammoType);
+            byte[] wire = QueryHandler.encodeItemQuery(bow);
+            int ammoOff = ammoTypeOffset(wire);
+            assertEquals(2, u32le(wire, ammoOff));
+            assertEquals(100f, Float.intBitsToFloat(u32le(wire, ammoOff + 4)));
+        }
+    }
+
+    @Test
+    void loadWhenArrowBuyCountIs200ShouldKeepThatPurchaseSize() throws Exception {
+        String url = "jdbc:h2:mem:item_buycount_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "item-buycount-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE item_template (" + BASE_COLUMNS + ", buycount INT)");
+                st.execute("INSERT INTO item_template VALUES (2512, 6, 2, 'Rough Arrow', 5996, 1, 0, 10, 2, 0, "
+                        + "-1, -1, 1, 1, 0, 200, 0, 0, 0, 0, '', 0, 0, -1, 200)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                ItemLoader.load(m, c);
+            }
+            assertEquals(200, m.items.get(2512).buyCount);
+            assertEquals(200, m.items.get(2512).stackable);
+        }
+    }
+
     @Test
     void loadWhenNoItemTableShouldLeaveItemsEmpty() throws Exception {
         String url = "jdbc:h2:mem:item_loader_empty_" + UUID.randomUUID().toString().replace("-", "")
@@ -84,6 +133,28 @@ class ItemLoaderTest {
             }
             assertTrue(m.items.isEmpty());
         }
+    }
+
+    /** armor + 6 resists + delay, then ammo_type. rangedModRange is the next float. */
+    private static int ammoTypeOffset(byte[] wire) {
+        int off = 4 + 12;
+        while (off < wire.length && wire[off] != 0) {
+            off++;
+        }
+        off++;
+        off += 3;
+        off += 20 * 4;
+        off += 20 * 4;
+        off += 5 * 12;
+        off += 8 * 4;
+        return off;
+    }
+
+    private static int u32le(byte[] b, int off) {
+        return (b[off] & 0xFF)
+                | ((b[off + 1] & 0xFF) << 8)
+                | ((b[off + 2] & 0xFF) << 16)
+                | ((b[off + 3] & 0xFF) << 24);
     }
 
     /** sheath, then eight u32s, then TotemCategory. */

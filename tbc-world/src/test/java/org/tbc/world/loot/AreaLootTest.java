@@ -11,6 +11,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.companion.CompanionService;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.loot.AreaLoot.Bag;
 import org.tbc.world.loot.AreaLoot.Offer;
@@ -162,6 +163,29 @@ class AreaLootTest {
         assertEquals(0, carried(owner, 200));
         assertEquals(1, carried(owner.companion.snapshot(), 200));
         assertFalse(quest.lootable);
+    }
+
+    @Test
+    void tickWhenQuestItemIsForALaterSlotShouldReachThatCompanion() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "One", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Two", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Three", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "One", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Two", 1));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Three", 2));
+        world.objectMgr.quests.put(88021, questNeeding(88021, 200));
+        owner.companions[2].snapshot().questLogId[0] = 88021;
+        Creature quest = corpse(owner, 2f, 200);
+        world.map(owner.mapId, owner.instanceId).add(quest);
+        for (int i = 0; i < 4 && carried(owner.companions[2].snapshot(), 200) == 0; i++) {
+            AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        }
+        assertEquals(0, carried(owner, 200));
+        assertEquals(0, carried(owner.companions[0].snapshot(), 200));
+        assertEquals(1, carried(owner.companions[2].snapshot(), 200));
     }
 
     private static QuestTemplate questNeeding(int questId, int itemId) {

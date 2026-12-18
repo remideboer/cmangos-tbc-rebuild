@@ -117,6 +117,9 @@ final class Bih {
                             intervalMax = tf <= intervalMax ? tf : intervalMax;
                             continue;
                         }
+                        if (stackPos >= MAX_STACK_SIZE) {
+                            return;
+                        }
                         stackNode[stackPos] = back;
                         stackNear[stackPos] = tb >= intervalMin ? tb : intervalMin;
                         stackFar[stackPos] = intervalMax;

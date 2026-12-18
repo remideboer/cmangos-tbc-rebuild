@@ -711,9 +711,19 @@ final class QuestGiver {
             if (q == null) {
                 continue;
             }
+            int[] before = p.questLogItemCount[slot].clone();
             adjustQuestReqItemCount(p, slot, q);
             if (p.questLogState[slot] == QUEST_STATE_FAIL) {
                 continue;
+            }
+            for (int i = 0; i < 4; i++) {
+                int delta = p.questLogItemCount[slot][i] - before[i];
+                if (delta > 0) {
+                    WowBuffer pkt = new WowBuffer(8);
+                    pkt.putU32(q.reqItemId(i));
+                    pkt.putU32(delta);
+                    send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
+                }
             }
             boolean wasComplete = p.questLogState[slot] == QUEST_STATE_COMPLETE;
             if (objectivesMet(p, slot, q)) {

@@ -851,6 +851,9 @@ public final class SpellEngine {
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
         }
+        if (org.tbc.world.combat.AutoShot.begin(this, caster, map, sp, castCount, targets, send, onFinished)) {
+            return true;
+        }
         // Spell::prepare → AddGCD at cast start; nothing is sent (client runs its own GCD timer).
         caster.cooldowns.addGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, sp.gcdMs, nowMs);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.

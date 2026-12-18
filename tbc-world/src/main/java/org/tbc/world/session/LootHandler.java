@@ -41,7 +41,16 @@ public final class LootHandler {
         }
         Player player = s.player();
         long guid = in.getU64();
-        Creature c = world.map(player.mapId, player.instanceId).creatures.get(guid);
+        GameMap map = world.map(player.mapId, player.instanceId);
+        Creature c = map.creatures.get(guid);
+        if (c == null) {
+            GameObject go = map.gameObjects.get(guid);
+            if (Gathering.canOpen(world, player, go)) {
+                player.lootGuid = guid;
+                s.send(Opcodes.SMSG_LOOT_RESPONSE, Gathering.openChest(world, player, go));
+            }
+            return;
+        }
         byte[] pkt = world.combat.lootResponse(player, c);
         if (pkt != null) {
             player.lootGuid = guid;
@@ -149,7 +158,11 @@ public final class LootHandler {
         int pushSlot = anyCreated ? stored.get(stored.size() - 1).item().slot : 0xFFFFFFFF;
         s.send(Opcodes.SMSG_ITEM_PUSH_RESULT,
                 Content.encodePush(p, it, added, 0, total, pushSlot));
-        world.content.itemAddedQuestCheck(p, world.map(p.mapId, p.instanceId), it.entry, added, s::send);
+        GameMap map = world.map(p.mapId, p.instanceId);
+        world.content.itemAddedQuestCheck(p, map, it.entry, added, s::send);
+        if (c == null) {
+            Gathering.quench(world, p, map.gameObjects.get(p.lootGuid), s::send);
+        }
         maybeReleaseEmptyCorpse(s, world, p, c);
     }
 
@@ -193,6 +206,8 @@ public final class LootHandler {
             byte[] destroy = Gathering.release(world, go);
             if (destroy != null) {
                 s.destroyObject(go.guid, destroy);
+            } else {
+                Gathering.quench(world, p, go, s::send);
             }
             return;
         }

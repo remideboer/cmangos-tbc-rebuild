@@ -45,4 +45,31 @@ class AuraPersistTest {
             assertTrue(a.expireAtMs() == 0, "permanent aura has no expiry");
         }
     }
+
+    @Test
+    void loadWhenCasterGuidIsUnsignedPetShouldRestoreAuraAndSkipCorruptRow() throws Exception {
+        String url = "jdbc:h2:mem:ap_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
+        long pet = 0xF1400008105A4B3CL;
+        try (Connection c = DriverManager.getConnection(url, "sa", "")) {
+            try (Statement st = c.createStatement()) {
+                st.execute("""
+                        CREATE TABLE character_aura (
+                          guid INT, caster_guid VARCHAR(32), item_guid INT, spell INT,
+                          stackcount INT, remaincharges INT,
+                          basepoints0 INT, basepoints1 INT, basepoints2 INT,
+                          periodictime0 INT, periodictime1 INT, periodictime2 INT,
+                          maxduration INT, remaintime INT, effIndexMask INT)
+                        """);
+                st.execute("INSERT INTO character_aura VALUES (5, 'nope', 0, 111, 1, 0, 0, 0, 0, 0, 0, 0, 0, -1, 1)");
+                st.execute("INSERT INTO character_aura VALUES (5, '" + Long.toUnsignedString(pet)
+                        + "', 0, 1243, 1, 0, 0, 0, 0, 0, 0, 0, -1, -1, 1)");
+            }
+            Player loaded = new Player();
+            loaded.guid = 5;
+            AuraPersist.load(c, loaded);
+            assertEquals(1, loaded.auras.size());
+            assertEquals(1243, loaded.auras.get(0).spellId());
+            assertEquals(pet, loaded.auras.get(0).casterGuid());
+        }
+    }
 }

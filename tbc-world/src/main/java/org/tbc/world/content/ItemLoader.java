@@ -9,7 +9,7 @@ import java.sql.ResultSet;
 
 /**
  * SQL load of item_template: base rows with progressively shorter SELECT fallbacks, then the spell and
- * sheath and totem-category columns merged onto the loaded templates. Carved from ObjectMgr in
+ * sheath, totem-category, and ranged range columns merged onto the loaded templates. Carved from ObjectMgr in
  * refactoring plan cycle 4.2.
  */
 final class ItemLoader {
@@ -20,7 +20,7 @@ final class ItemLoader {
         this.m = m;
     }
 
-    /** Same order as ObjectMgr.load: items, then spell columns, sheath, and tool category. */
+    /** Items, then spell columns, sheath, tool category, start quest, and ranged range. */
     static void load(ObjectMgr m, Connection c) {
         ItemLoader l = new ItemLoader(m);
         l.loadItems(c);
@@ -28,6 +28,8 @@ final class ItemLoader {
         l.loadItemSheath(c);
         l.loadItemTotemCategory(c);
         l.loadItemStartQuest(c);
+        l.loadItemRanged(c);
+        l.loadItemBuyCount(c);
     }
     /**
      * item_template spellid_1..5 / spelltrigger_1..5 / spellcharges_1..5 — not in the base SELECT.
@@ -88,6 +90,42 @@ final class ItemLoader {
             }
         } catch (Exception e) {
             log.warn("item_template sheath load failed: {}", e.getMessage());
+        }
+    }
+
+    /** item_template.buycount. Arrows and bullets are 200, so a vendor sells that stack per click. */
+    private void loadItemBuyCount(Connection c) {
+        String sql = "SELECT entry, buycount FROM item_template WHERE buycount > 1";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                if (t != null) {
+                    t.buyCount = Math.max(1, rs.getInt(2));
+                }
+            }
+        } catch (Exception e) {
+            log.debug("item buycount load skipped: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * item_template.RangedModRange and ammo_type. The 8606 client multiplies Auto Shot's range by
+     * RangedModRange/100 and will only fire the ammo sitting in the gear slot when ammo_type matches.
+     * Leaving both at 0 makes every bow and gun report out of range.
+     */
+    private void loadItemRanged(Connection c) {
+        String sql = "SELECT entry, RangedModRange, ammo_type FROM item_template";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                if (t == null) {
+                    continue;
+                }
+                t.rangedModRange = rs.getFloat(2);
+                t.ammoType = rs.getInt(3);
+            }
+        } catch (Exception e) {
+            log.warn("item_template ranged columns load failed: {}", e.getMessage());
         }
     }
 

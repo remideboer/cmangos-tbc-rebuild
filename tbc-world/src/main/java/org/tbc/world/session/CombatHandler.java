@@ -83,9 +83,7 @@ public final class CombatHandler {
     /** CMaNGOS Unit::Attack + SendMeleeAttackStart — player auto-attack without creature AttackStart. */
     private static void beginPlayerAutoAttack(WorldSession s, World world, Creature c) {
         Player player = s.player();
-        player.victim = c.guid;
-        player.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.guid);
-        byte[] start = world.combat.encodeAttackStart(player.guid, c.guid);
+        byte[] start = Combat.beginPlayerAttack(player, c.guid);
         s.send(Opcodes.SMSG_ATTACKSTART, start);
         GameMap map = world.map(player.mapId, player.instanceId);
         for (Player pl : map.nearbyPlayers(player, GameMap.VISIBILITY)) {
