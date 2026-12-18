@@ -66,8 +66,17 @@ public final class CompanionService {
     public static final float FOLLOW_ANGLE = (float) (Math.PI / 2.0);
     /** Radians right of owner facing (mirror of {@link #FOLLOW_ANGLE}). Slot 1. */
     public static final float FOLLOW_ANGLE_RIGHT = -FOLLOW_ANGLE;
-    /** Minimum center distance between two companion follow slots (diameter at FOLLOW_DIST). */
-    public static final float FOLLOW_MIN_SEPARATION = 2.0f;
+    /**
+     * Radians the flank is swung toward the rear. At π/4 the slot distance is the
+     * hypotenuse of an equal back and side offset, viewed from above.
+     */
+    public static final float FOLLOW_V_ANGLE = (float) (Math.PI / 4.0);
+    /**
+     * Minimum center distance between two companion follow slots.
+     * Just under the inner-pair chord so {@code separateFollowSlot} leaves the V in place.
+     */
+    public static final float FOLLOW_MIN_SEPARATION =
+            2f * FOLLOW_DIST * (float) Math.cos(FOLLOW_V_ANGLE) - 0.01f;
     /** Max companion slots (two on each flank). */
     public static final int MAX_SLOTS = 4;
     /** Unit.h SHEATH_STATE_MELEE — CMaNGOS Pet::SetSheath so the client draws the weapon. */
@@ -698,9 +707,9 @@ public final class CompanionService {
     }
 
     /**
-     * Follow offset along the flank. Slot 0 stays one yard left (pet follow).
-     * Slot 1 is one yard right. The two inner companions are two yards apart.
-     * Slots 2 and 3 stand that same two yards further out on each side.
+     * Follow offset on a trailing V. The slot distance is the top-down hypotenuse.
+     * Slot 0 is one yard left-rear, slot 1 one yard right-rear.
+     * Slots 2 and 3 sit on those same rays at three yards, two yards beyond the inner pair.
      */
     static float[] followPosition(Player owner, int slot) {
         return followPositionSteps(owner, flankSteps(slot));
@@ -717,12 +726,14 @@ public final class CompanionService {
     }
 
     /**
-     * Steps along the flank line. Negative is left of facing, positive is right.
-     * One step is {@link #FOLLOW_DIST}.
+     * Steps along a trailing V. Negative is left of facing, positive is right.
+     * One step is {@link #FOLLOW_DIST} along the hypotenuse, swung back by {@link #FOLLOW_V_ANGLE}.
      */
     public static float[] followPositionSteps(Player owner, int stepsRight) {
         int steps = stepsRight == 0 ? -1 : stepsRight;
-        float angle = owner.o + (steps > 0 ? FOLLOW_ANGLE_RIGHT : FOLLOW_ANGLE);
+        float angle = owner.o + (steps > 0
+                ? FOLLOW_ANGLE_RIGHT - FOLLOW_V_ANGLE
+                : FOLLOW_ANGLE + FOLLOW_V_ANGLE);
         float dist = FOLLOW_DIST * Math.abs(steps);
         float x = owner.x + dist * (float) Math.cos(angle);
         float y = owner.y + dist * (float) Math.sin(angle);

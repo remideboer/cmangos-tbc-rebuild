@@ -31,12 +31,8 @@ public class CompanionSwapLabSteps {
     private long warriorItem;
     private long pet;
     private byte[] companionPose;
-    private float alderX;
-    private float alderY;
     private float berylX;
     private float berylY;
-    private float priestX;
-    private float priestY;
 
     @Given("an isolated warrior with a summoned mage and distinct wallets")
     public void enterLab() {
@@ -118,14 +114,9 @@ public class CompanionSwapLabSteps {
         Player owner = client.session().player();
         world.characters.create(1, "Cade", 1, Player.CLASS_PRIEST, 0, 1, 1, 1, 1, 0, world.objectMgr);
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Cade", 1));
-        alderX = owner.x;
-        alderY = owner.y;
         var beryl = CompanionService.companionAt(owner, 0).worldBody();
-        var cade = CompanionService.companionAt(owner, 1).worldBody();
         berylX = beryl.x;
         berylY = beryl.y;
-        priestX = cade.x;
-        priestY = cade.y;
     }
 
     @Then("the client is told Beryl's name after her action bar")
@@ -163,10 +154,39 @@ public class CompanionSwapLabSteps {
         assertEquals(berylY, beryl.y, 0.2f);
         var alder = companionNamed(beryl, "Alder").worldBody();
         var cade = companionNamed(beryl, "Cade").worldBody();
-        assertEquals(alderX, alder.x, 0.2f, "Alder stays in the center of the line");
-        assertEquals(alderY, alder.y, 0.2f, "Alder stays in the center of the line");
-        assertEquals(priestX, cade.x, 0.2f, "priest stays right of Alder");
-        assertEquals(priestY, cade.y, 0.2f, "priest stays right of Alder");
+        assertNearRightRear(beryl, alder.x, alder.y, CompanionService.FOLLOW_DIST, "Alder");
+        assertNearRightRear(beryl, cade.x, cade.y, 2f * CompanionService.FOLLOW_DIST, "priest");
+        assertTrue(rightward(beryl, cade.x, cade.y) > rightward(beryl, alder.x, alder.y),
+                "priest stays right of Alder");
+    }
+
+    /** Within follow arrival of the trailing-V slot {@code yards} on the owner's right. */
+    private static void assertNearRightRear(Player owner, float x, float y, float yards, String who) {
+        float[] slot = rightRear(owner, yards);
+        float miss = (float) Math.hypot(x - slot[0], y - slot[1]);
+        assertTrue(miss <= 0.8f, who + " stands on the right-rear ray, miss=" + miss);
+        assertTrue(rightward(owner, x, y) > 0f, who + " is on the right");
+    }
+
+    private static float[] rightRear(Player owner, float yards) {
+        float facing = owner.o;
+        float back = (float) Math.sin(CompanionService.FOLLOW_V_ANGLE);
+        float side = (float) Math.cos(CompanionService.FOLLOW_V_ANGLE);
+        float fx = (float) Math.cos(facing);
+        float fy = (float) Math.sin(facing);
+        float rx = (float) Math.sin(facing);
+        float ry = -(float) Math.cos(facing);
+        return new float[] {
+                owner.x + yards * (-fx * back + rx * side),
+                owner.y + yards * (-fy * back + ry * side)
+        };
+    }
+
+    private static float rightward(Player owner, float x, float y) {
+        float facing = owner.o;
+        float rx = (float) Math.sin(facing);
+        float ry = -(float) Math.cos(facing);
+        return (x - owner.x) * rx + (y - owner.y) * ry;
     }
 
     private org.tbc.world.companion.Companion companionNamed(Player owner, String name) {

@@ -148,9 +148,10 @@ class CompanionServiceTest {
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
         assertEquals(CompanionService.FOLLOW_DIST, dist, 0.05f);
         assertEquals(1.0f, CompanionService.FOLLOW_DIST, 0.001f);
-        // o=0 → slot 0 left flank (+Y), pet-like PET_FOLLOW_ANGLE π/2
+        // o=0 → slot 0 on the left-rear ray of the 45° V (hypotenuse FOLLOW_DIST)
         assertTrue(dy > 0f, "left companion on +Y");
-        assertEquals(0f, dx, 0.05f, "left companion abreast, not trailing off-screen");
+        assertTrue(dx < 0f, "left companion trails behind facing +X");
+        assertEquals(-dx, dy, 0.05f, "45 degree V: back equals side");
         assertEquals(body, world.map(owner.mapId, owner.instanceId).creatures.get(body.guid));
         assertTrue(sink.last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
                 || sink.last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
@@ -625,22 +626,36 @@ class CompanionServiceTest {
                 (float) Math.hypot(left[0] - owner.x, left[1] - owner.y), 0.05f);
         assertEquals(CompanionService.FOLLOW_DIST,
                 (float) Math.hypot(right[0] - owner.x, right[1] - owner.y), 0.05f);
+        assertTrue(left[0] < owner.x, "slot 0 trails behind facing +X");
+        assertTrue(right[0] < owner.x, "slot 1 trails behind facing +X");
         assertTrue(left[1] > owner.y, "slot 0 stays on left when facing +X");
         assertTrue(right[1] < owner.y, "slot 1 stays on right when facing +X");
-        assertEquals(owner.x, left[0], 0.05f, "slot 0 abreast of owner (pet follow)");
-        assertEquals(owner.x, right[0], 0.05f, "slot 1 abreast of owner (pet follow)");
+        assertEquals(owner.x - left[0], left[1] - owner.y, 0.05f, "slot 0 back equals side");
+        assertEquals(owner.x - right[0], owner.y - right[1], 0.05f, "slot 1 back equals side");
         float sep = (float) Math.hypot(left[0] - right[0], left[1] - right[1]);
-        assertTrue(sep >= CompanionService.FOLLOW_MIN_SEPARATION - 0.05f,
-                "slot centers must keep natural spacing, sep=" + sep);
-        assertEquals(2.0f, sep, 0.05f, "π/2 flanks at FOLLOW_DIST yield 2 yard separation");
+        float innerChord = 2f * CompanionService.FOLLOW_DIST * (float) Math.cos(Math.PI / 4.0);
+        assertEquals(innerChord, sep, 0.05f, "45 degree V brings the inner pair closer than a 2 yard flank");
         float[] farLeft = CompanionService.followPosition(owner, 2);
         float[] farRight = CompanionService.followPosition(owner, 3);
+        assertEquals(3f * CompanionService.FOLLOW_DIST,
+                (float) Math.hypot(farLeft[0] - owner.x, farLeft[1] - owner.y), 0.05f);
+        assertEquals(3f * CompanionService.FOLLOW_DIST,
+                (float) Math.hypot(farRight[0] - owner.x, farRight[1] - owner.y), 0.05f);
+        assertTrue(farLeft[0] < owner.x, "slot 2 trails behind facing +X");
+        assertTrue(farRight[0] < owner.x, "slot 3 trails behind facing +X");
         assertTrue(farLeft[1] > left[1], "slot 2 stands further left than slot 0");
         assertTrue(farRight[1] < right[1], "slot 3 stands further right than slot 1");
-        assertEquals(sep, (float) Math.hypot(farLeft[0] - left[0], farLeft[1] - left[1]), 0.05f,
-                "outer companion stands as far from the inner one as the inner pair stand from each other");
-        assertEquals(sep, (float) Math.hypot(farRight[0] - right[0], farRight[1] - right[1]), 0.05f,
-                "outer companion stands as far from the inner one as the inner pair stand from each other");
+        assertEquals(0f,
+                (left[0] - owner.x) * (farLeft[1] - owner.y) - (left[1] - owner.y) * (farLeft[0] - owner.x),
+                0.05f, "outer left lies on the inner left ray");
+        assertEquals(0f,
+                (right[0] - owner.x) * (farRight[1] - owner.y) - (right[1] - owner.y) * (farRight[0] - owner.x),
+                0.05f, "outer right lies on the inner right ray");
+        assertEquals(2f, (float) Math.hypot(farLeft[0] - left[0], farLeft[1] - left[1]), 0.05f,
+                "outer companion stays 2 yards from the inner one along the arm");
+        assertEquals(2f, (float) Math.hypot(farRight[0] - right[0], farRight[1] - right[1]), 0.05f,
+                "outer companion stays 2 yards from the inner one along the arm");
+        assertTrue(Math.abs(farLeft[1] - left[1]) < 2f, "sideways gap is shorter than the old flank line");
     }
 
     @Test
