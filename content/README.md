@@ -23,7 +23,7 @@ rem Example (credentials from conf\local-mangosd.conf WorldDatabaseInfo):
 mysql -h127.0.0.1 -P3306 -uroot -p tbcmangos < content\out\spell_template_patch.sql
 ```
 
-**Locked MPQ:** quit the client before install (`patch-enUS-3.MPQ` in use → copy fails). **#131 File Corrupt:** stock `Wow.exe` rejects custom `Spell.dbc` — use `wowme.exe` ([unsigned-client-8606.md](unsigned-client-8606.md)).
+**Locked MPQ:** quit the client before install (`patch-enUS-3.MPQ` in use → copy fails). **#131 File Corrupt:** stock `Wow.exe` rejects custom `Spell.dbc` — use `wowme.exe` ([unsigned-client-8606.md](unsigned-client-8606.md)). **#132 on resize with a companion out:** stock `PetFrame` faults; the lab hides it from [`CompanionPartyBar`](petframe-resize-8606.md) via `install-addons.bat`.
 
 Commit **YAML + tests** only (`content/out/` and client MPQs are gitignored / not committed).
 
@@ -38,6 +38,7 @@ Commit **YAML + tests** only (`content/out/` and client MPQs are gitignored / no
 | `out/` | Generated artifacts (**gitignored**) |
 | `install-client-patch.bat` | Mounts the overlay into the lab 8606 client |
 | `unsigned-client-8606.md` | How/why `wowme.exe` was unsigned (offsets + recreate) |
+| `petframe-resize-8606.md` | ERROR #132 on window resize with a companion out (AddOn recreate) |
 | `sor-tip-combat-align.md` | SoR tip / action-bar / combat number alignment contract |
 | `patch-wowme.ps1` | Rebuild `wowme.exe` from stock `Wow.exe` |
 
@@ -159,7 +160,7 @@ Internal id remains class 6 / `CLASS_CLASSLESS`.
 - Use `/cpb reset` to restore the default position.
 - Attack, Follow, Stay, four learned spell slots, and the three reaction modes use the server-validated pet-action path.
 - **Play** becomes that companion after a loading screen. The previous character is summoned in the same left-to-right line. See [the project README](../README.md#play-as-a-companion).
-- Dismissing the companion restores stock pet-bar behavior. Normal hunter/warlock pets do not activate the companion bar.
+- Dismissing the companion restores stock pet-bar behavior. Normal hunter/warlock pets do not activate the companion bar. While a companion is out, the AddOn also hides stock `PetFrame` so a window resize does not crash 8606 ([petframe-resize-8606.md](petframe-resize-8606.md)).
 
-Install with `build.bat` or [`install-addons.bat`](install-addons.bat). To roll back, disable the AddOn or delete `Interface\AddOns\CompanionPartyBar\`; no MPQ, FrameXML, or client binary restore is needed.
+Install with `build.bat` or [`install-addons.bat`](install-addons.bat). That copy is the recreate step for a fresh lab client. To roll back, disable the AddOn or delete `Interface\AddOns\CompanionPartyBar\`; no MPQ, FrameXML, or client binary restore is needed.
 
