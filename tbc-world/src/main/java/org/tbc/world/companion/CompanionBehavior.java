@@ -215,8 +215,9 @@ public final class CompanionBehavior {
             updatePendingCast(world, owner, body, prey, diff);
             return;
         }
+        boolean dryHunter = hunterWithoutShot(world, companion.snapshot());
         AutoCastChoice autoCast = autoCastChoice(world, owner, prey);
-        if (autoCast != null) {
+        if (autoCast != null && !dryHunter) {
             float castRange = Math.max(5f, autoCast.spell().maxRange());
             if (body.distance2d(prey) > castRange) {
                 ensureChasing(body, prey, castRange * 0.85f);
@@ -233,7 +234,8 @@ public final class CompanionBehavior {
         }
 
         // Imp-style: while a ranged damage spell is known/ready, do not close to melee.
-        if (isRangedCaster(world, owner)) {
+        // A hunter with no bow or no ammo cannot shoot, so that hold would leave them idle.
+        if (isRangedCaster(world, owner) && !dryHunter) {
             float hold = rangedHoldDistance(world, owner);
             if (body.distance2d(prey) > hold) {
                 ensureChasing(body, prey, hold * 0.85f);
@@ -695,6 +697,11 @@ public final class CompanionBehavior {
             }
         }
         companion.clearPendingCast();
+    }
+
+    /** Hunter whose ranged slot cannot fire: no bow, gun, or crossbow, or no matching ammo. */
+    private static boolean hunterWithoutShot(World world, Player snap) {
+        return snap != null && snap.clazz == Player.CLASS_HUNTER && !AutoShot.canShoot(world, snap);
     }
 
     /** True when an enabled combat-damage bar spell has Imp-like ranged maxRange. */

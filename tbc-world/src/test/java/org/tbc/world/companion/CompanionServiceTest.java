@@ -19,6 +19,7 @@ import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.Waypoint;
@@ -2930,6 +2931,76 @@ class CompanionServiceTest {
         world.companions.dismiss(world, owner);
         assertEquals(CompanionService.OK_SUMMON, world.gm.handle(world, owner, ".companion Alt"));
         assertNotNull(owner.companion);
+    }
+
+    @Test
+    void hunterWhenNoAmmoShouldCloseToMeleeInsteadOfHoldingSpellRange() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Hunt", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        armRangedShot(owner, snap);
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        body.relocate(mob.x + 40f, mob.y, mob.z, 0f);
+        owner.victim = mob.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(MotionMaster.CHASE, body.motion.type());
+        assertTrue(body.motion.chaseDistance() < 8f,
+                "dry hunter must close to melee, chase " + body.motion.chaseDistance());
+    }
+
+    @Test
+    void hunterWhenAmmoEquippedShouldKeepRangedHold() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Hunt", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        armRangedShot(owner, snap);
+        equipBowAndArrows(snap);
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        body.relocate(mob.x + 40f, mob.y, mob.z, 0f);
+        owner.victim = mob.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(MotionMaster.CHASE, body.motion.type());
+        assertTrue(body.motion.chaseDistance() > 10f,
+                "hunter with ammo must stay at range, chase " + body.motion.chaseDistance());
+    }
+
+    private static void armRangedShot(Player owner, Player snap) {
+        int spellId = 3044;
+        owner.pet.spells.add(spellId);
+        owner.pet.actionBar[PetHandlerBar.SPELL_SLOT_START] = spellId | (PetHandler.ACT_ENABLED << 24);
+        snap.setInt(UpdateFields.UNIT_FIELD_POWER1, 500);
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 500);
+    }
+
+    private static void equipBowAndArrows(Player snap) {
+        Item bow = new Item(9_001, 2504);
+        bow.bag = 0;
+        bow.slot = Player.EQUIPMENT_SLOT_RANGED;
+        bow.itemClass = Player.ITEM_CLASS_WEAPON;
+        bow.subClass = 2;
+        bow.dmgMin = 5f;
+        bow.dmgMax = 9f;
+        snap.items.put(Player.EQUIPMENT_SLOT_RANGED, bow);
+        Item arrows = new Item(9_002, 2512);
+        arrows.bag = 0;
+        arrows.slot = 20;
+        arrows.count = 100;
+        arrows.itemClass = 6;
+        arrows.subClass = 2;
+        snap.items.put(20, arrows);
+        snap.setInt(UpdateFields.PLAYER_AMMO_ID, arrows.entry);
     }
 
     @Test
