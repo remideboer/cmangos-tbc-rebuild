@@ -27,6 +27,7 @@ public final class KillRewardService {
         rewardKill(world, p, c);
         world.content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
         world.companions.afterCreatureKilled(world, c, tapper);
+        org.tbc.world.session.LivingPresence.struck(world, tapper);
         world.spells.grantChannelDeathItems(c);
         byte[] stop = c.motion.stop(c);
         if (stop != null) {

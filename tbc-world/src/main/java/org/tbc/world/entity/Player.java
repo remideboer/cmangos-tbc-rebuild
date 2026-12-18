@@ -288,6 +288,8 @@ public final class Player extends Unit {
     /** CMaNGOS WorldSession order counter — SMSG_FORCE_* orders the client ACKs in sequence (movement.md). */
     private int moveOrderCounter;
     public int zoneClient;
+    /** Zone whose living situation this session has entered. Not persisted. */
+    public int livingZone;
     public Pet pet;
     /**
      * Offline-character companions (gated by CompanionConfig). Slots 0 and 2 stand on the

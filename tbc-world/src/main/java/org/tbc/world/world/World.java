@@ -88,10 +88,10 @@ public final class World implements Runnable {
     public final EyBattlefield ey = new EyBattlefield();
     public final OutdoorPvp outdoorPvp = new OutdoorPvp();
     public final GameEventMgr events = new GameEventMgr();
+    public final org.tbc.world.living.SituationBoard living = new org.tbc.world.living.SituationBoard();
     public final WorldTimers timers = new WorldTimers();
     private final WorldTicker ticker;
     public final Map<Long, Corpse> corpses = new ConcurrentHashMap<>();
-    /** Chat channels: membership, owner, flags, password, bans, toggles (Channel.cpp). */
     public final ChannelRegistry channels = new ChannelRegistry();
     public final Terrain terrain;
     private final SurfaceQuery surfaces;

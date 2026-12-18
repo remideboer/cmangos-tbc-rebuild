@@ -204,5 +204,6 @@ public final class CharacterHandler {
             return;
         }
         s.enterWorld(world, p);
+        LivingPresence.arrive(world, p);
     }
 }
