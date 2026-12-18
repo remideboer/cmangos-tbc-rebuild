@@ -1,5 +1,6 @@
 package org.tbc.world.companion;
 
+import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.combat.Combat;
@@ -12,6 +13,8 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.persist.CompanionPartyPersist;
+import org.tbc.world.persist.CompanionPartyPersist.PartySeat;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.WorldSession;
@@ -28,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -1653,6 +1657,79 @@ class CompanionServiceTest {
     }
 
     @Test
+    void summonPartyWhenPlayingSavedCompanionShouldSummonTheOthers() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player alder = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, alder, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, alder, "Right", 1));
+        assertEquals("Party saved.", world.companions.saveParty(world, alder));
+        assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, alder));
+        world.map(alder.mapId, alder.instanceId).remove(alder);
+        world.characters.setOnline(alder, false);
+        Player left = accountCharacter(world, alder.accountId, "Left");
+
+        String summoned = world.companions.summonParty(world, left);
+
+        assertTrue(summoned.contains("Alder"), summoned);
+        assertTrue(summoned.contains("Right"), summoned);
+        assertFalse(summoned.contains("Left"), summoned);
+        assertNotNull(companionNamed(left, "Alder"));
+        assertNotNull(companionNamed(left, "Right"));
+        assertNull(companionNamed(left, "Left"));
+    }
+
+    @Test
+    void summonPartyWhenMemberAlreadyOutShouldNotSummonThemTwice() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player alder = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, alder, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, alder, "Right", 1));
+        world.companions.saveParty(world, alder);
+        assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, alder, 0));
+
+        String summoned = world.companions.summonParty(world, alder);
+
+        assertTrue(summoned.contains("Left"), summoned);
+        assertFalse(summoned.contains("Right"), summoned);
+        assertEquals(1, CompanionService.slotOfSource(alder, companionNamed(alder, "Right").sourceGuid()));
+        assertEquals(0, CompanionService.slotOfSource(alder, companionNamed(alder, "Left").sourceGuid()));
+    }
+
+    @Test
+    void summonPartyWhenMemoryMissesShouldLoadTheSavedParty() throws Exception {
+        String url = "jdbc:h2:mem:party_svc_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool chars = new DbPool(url, "sa", "", "party-svc")) {
+            CompanionPartyPersist.write(chars, ACC.id(), List.of(
+                    new PartySeat(-1, "Alder"),
+                    new PartySeat(0, "Left"),
+                    new PartySeat(1, "Right")));
+            World fresh = new World(null, null, null, chars);
+            Player playing = new Player();
+            playing.accountId = ACC.id();
+            playing.name = "Alder";
+
+            assertEquals(CompanionService.ERR_PARTY_OUT, fresh.companions.summonParty(fresh, playing));
+        }
+    }
+
+    @Test
+    void summonPartyWhenNothingSavedShouldLeaveTheGroupEmpty() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player alder = sink.session.player();
+
+        assertEquals("No saved party.", world.companions.summonParty(world, alder));
+        assertNull(alder.companion);
+    }
+
+    @Test
     void recenterWhenSwappedLineupShouldPutCompanionsOnBothFlanks() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
@@ -2882,6 +2959,27 @@ class CompanionServiceTest {
         mob.z = body.z;
         world.map(owner.mapId, owner.instanceId).creatures.put(guid, mob);
         return mob;
+    }
+
+    private static Player accountCharacter(World world, int accountId, String name) {
+        for (Player listed : world.characters.enumAccount(accountId, world.objectMgr)) {
+            if (listed != null && name.equalsIgnoreCase(listed.name)) {
+                return listed;
+            }
+        }
+        return null;
+    }
+
+    private static Companion companionNamed(Player owner, String name) {
+        if (owner == null || owner.companions == null) {
+            return null;
+        }
+        for (Companion c : owner.companions) {
+            if (c != null && c.snapshot() != null && name.equalsIgnoreCase(c.snapshot().name)) {
+                return c;
+            }
+        }
+        return null;
     }
 
     private static Creature spawnPrey(World world, Player owner, Creature body, int health) {

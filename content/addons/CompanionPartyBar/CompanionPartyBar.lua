@@ -412,6 +412,12 @@ local function initCommandMenu()
             hideTradeFrame()
         end
     end, nil)
+    addMenuButton("Save party", function()
+        send("SaveParty")
+    end, nil)
+    addMenuButton("Summon party", function()
+        send("SummonParty")
+    end, nil)
 end
 
 local function openCommandMenu(row)
@@ -476,7 +482,7 @@ end
 local ROSTER_ROW_HEIGHT = 36
 local ROSTER_WIDTH = 220
 local ROSTER_PAD = 8
-local ROSTER_HEADER = 22
+local ROSTER_HEADER = 44
 
 local function rosterIsOpen()
     return rosterFrame and rosterFrame:IsShown()
@@ -854,6 +860,15 @@ ensureBar = function()
     local rosterTitle = rosterFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     rosterTitle:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", ROSTER_PAD, -4)
     rosterTitle:SetText("Select companion")
+    local summonParty = CreateFrame("Button", ADDON .. "SummonParty", rosterFrame, "UIPanelButtonTemplate")
+    summonParty:SetWidth(ROSTER_WIDTH - ROSTER_PAD * 2)
+    summonParty:SetHeight(18)
+    summonParty:SetPoint("TOPLEFT", rosterFrame, "TOPLEFT", ROSTER_PAD, -20)
+    summonParty:SetText("Summon party")
+    summonParty:SetScript("OnClick", function()
+        send("SummonParty")
+        hideRoster()
+    end)
     local emptyLabel = rosterFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     emptyLabel:SetPoint("TOP", rosterFrame, "TOP", 0, -(ROSTER_HEADER + 4))
     emptyLabel:SetText("No alts available")

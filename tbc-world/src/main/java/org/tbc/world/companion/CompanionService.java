@@ -15,6 +15,8 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.persist.CompanionPartyPersist;
+import org.tbc.world.persist.CompanionPartyPersist.PartySeat;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
@@ -49,6 +51,10 @@ public final class CompanionService {
     public static final String ERR_BAD_SLOT = "Invalid companion slot.";
     public static final String OK_SUMMON = "Companion summoned.";
     public static final String OK_DISMISS = "Companion dismissed.";
+    public static final String OK_PARTY_SAVED = "Party saved.";
+    public static final String ERR_NO_PARTY = "No saved party.";
+    public static final String ERR_PARTY_OUT = "Party is already out.";
+    public static final String ERR_PARTY_EMPTY = "No companions to save.";
     public static final String OK_TRADE = "Trading with companion.";
     public static final String ERR_TRADE = "Cannot open companion trade.";
 
@@ -98,6 +104,8 @@ public final class CompanionService {
     private final Map<Long, int[]> savedBars = new HashMap<>();
     /** Per-alt companion role (source guid-low → role). */
     private final Map<Long, CompanionRole> savedRoles = new HashMap<>();
+    /** Account id → saved party. Slot -1 is the character who was being played. */
+    private final Map<Integer, List<PartySeat>> savedParties = new HashMap<>();
 
     public String handleCommand(World world, Player owner, String[] parts) {
         if (!CompanionConfig.get().enabled()) {
@@ -362,6 +370,110 @@ public final class CompanionService {
             owner.pet = stockPet;
             owner.companion = stock;
         }
+    }
+
+    /**
+     * Remember the played character and each companion who is out.
+     * Slot -1 is the center; companion slots keep their flank.
+     */
+    public String saveParty(World world, Player owner) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        if (owner == null || owner.name == null || owner.name.isBlank()) {
+            return ERR_USAGE;
+        }
+        if (companionCount(owner) == 0) {
+            return ERR_PARTY_EMPTY;
+        }
+        List<PartySeat> seats = new ArrayList<>();
+        seats.add(new PartySeat(-1, owner.name));
+        for (int slot = 0; slot < owner.companions.length; slot++) {
+            Companion c = owner.companions[slot];
+            if (c == null || c.snapshot() == null || c.snapshot().name == null) {
+                continue;
+            }
+            seats.add(new PartySeat(slot, c.snapshot().name));
+        }
+        savedParties.put(owner.accountId, seats);
+        CompanionPartyPersist.write(world == null ? null : world.charsDb, owner.accountId, seats);
+        return OK_PARTY_SAVED;
+    }
+
+    /**
+     * Summon the saved party except the character being played.
+     * Saved slots are kept when free. The saved center takes the first free slot.
+     */
+    public String summonParty(World world, Player owner) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        if (owner == null) {
+            return ERR_USAGE;
+        }
+        List<PartySeat> seats = savedParty(world, owner.accountId);
+        if (seats == null || seats.isEmpty()) {
+            return ERR_NO_PARTY;
+        }
+        List<PartySeat> order = new ArrayList<>();
+        PartySeat center = null;
+        for (PartySeat seat : seats) {
+            if (seat == null || seat.name() == null || seat.name().isBlank()) {
+                continue;
+            }
+            if (seat.slot() < 0) {
+                center = seat;
+            } else {
+                order.add(seat);
+            }
+        }
+        if (center != null) {
+            order.add(center);
+        }
+        List<String> summoned = new ArrayList<>();
+        for (PartySeat seat : order) {
+            if (seat.name().equalsIgnoreCase(owner.name) || namedOut(owner, seat.name())) {
+                continue;
+            }
+            int slot = seat.slot();
+            if (slot < 0 || companionAt(owner, slot) != null) {
+                slot = nextFreeSlot(owner);
+            }
+            if (slot < 0) {
+                break;
+            }
+            if (OK_SUMMON.equals(summon(world, owner, seat.name(), slot))) {
+                summoned.add(seat.name());
+            }
+        }
+        if (summoned.isEmpty()) {
+            return ERR_PARTY_OUT;
+        }
+        return "Summoned " + String.join(", ", summoned) + ".";
+    }
+
+    private List<PartySeat> savedParty(World world, int accountId) {
+        List<PartySeat> seats = savedParties.get(accountId);
+        if (seats != null || world == null) {
+            return seats;
+        }
+        seats = CompanionPartyPersist.load(world.charsDb, accountId);
+        if (seats != null) {
+            savedParties.put(accountId, seats);
+        }
+        return seats;
+    }
+
+    private static boolean namedOut(Player owner, String name) {
+        if (owner.companions == null || name == null) {
+            return false;
+        }
+        for (Companion c : owner.companions) {
+            if (c != null && c.snapshot() != null && name.equalsIgnoreCase(c.snapshot().name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Dismiss every active companion (GM / stock dismiss-all). */

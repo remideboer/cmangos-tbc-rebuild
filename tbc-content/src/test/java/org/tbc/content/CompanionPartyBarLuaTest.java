@@ -201,6 +201,16 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarWhenOutShouldOfferSavedParty() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("\"Save party\""));
+        assertTrue(lua.contains("\"Summon party\""));
+        assertTrue(lua.contains("send(\"SaveParty\")"));
+        assertTrue(lua.contains("send(\"SummonParty\")"));
+    }
+
+    @Test
     void companionPartyBarRosterShouldStayOpenThroughIdleStateSync() throws Exception {
         String lua = Files.readString(addonLua());
 

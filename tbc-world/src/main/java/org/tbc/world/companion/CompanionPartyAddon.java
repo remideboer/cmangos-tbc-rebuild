@@ -54,6 +54,10 @@ public final class CompanionPartyAddon {
             center(session, ownerOf(session));
         } else if ("StopAttack".equals(body)) {
             stopAttack(session, world);
+        } else if ("SaveParty".equals(body)) {
+            saveParty(session, world);
+        } else if ("SummonParty".equals(body)) {
+            summonParty(session, world);
         } else if ("Trade".equals(body) || body.startsWith("Trade;")) {
             tradeOpen(session, world, body);
         } else if (body.startsWith("GiveItem;")) {
@@ -182,6 +186,32 @@ public final class CompanionPartyAddon {
         }
         CompanionService.recenter(owner);
         system(session, "Companions centered on you.");
+    }
+
+    private static void saveParty(WorldSession session, World world) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        system(session, world.companions.saveParty(world, owner));
+        pushState(session);
+        pushRoster(session, world);
+    }
+
+    private static void summonParty(WorldSession session, World world) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        system(session, world.companions.summonParty(world, owner));
+        pushState(session);
+        pushRoster(session, world);
     }
 
     private static void stopAttack(WorldSession session, World world) {

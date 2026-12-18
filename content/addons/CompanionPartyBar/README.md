@@ -2,7 +2,7 @@
 
 Companion portraits sit in a short row under the player frame. Up to four companions can be out. A dim circle on the right opens the summon list when a slot is free.
 
-Left-click a portrait to target that companion. Right-click it for Attack, Follow, Stay, react mode, Tank / Heal / DPS, spells, Play, Trade, and Dismiss. The same menu ends with group commands: Center on me (put the character you are playing in the middle of the V), Stop attacking, and Dismiss all. Shift-click a spell line to toggle autocast. Hover a portrait for health, power, level, and threat. The melee Attack ability never appears as a spell: the Attack command already covers it.
+Left-click a portrait to target that companion. Right-click it for Attack, Follow, Stay, react mode, Tank / Heal / DPS, spells, Play, Trade, and Dismiss. The same menu ends with group commands: Center on me (put the character you are playing in the middle of the V), Stop attacking, Dismiss all, Save party, and Summon party. Save party remembers you and whoever is out. Summon party, also the button on the empty-slot list, brings that group back except the character you are playing. Shift-click a spell line to toggle autocast. Hover a portrait for health, power, level, and threat. The melee Attack ability never appears as a spell: the Attack command already covers it.
 
 **Play** becomes that summoned character. The loading screen runs, you enter as them, and your previous character is summoned in the same left-to-right line.
 
