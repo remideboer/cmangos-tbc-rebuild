@@ -91,8 +91,9 @@ public final class CompanionBehavior {
     /**
      * Default prey is whoever the played character is attacking. A victim that was not copied from
      * that character is an attack or spell order and stays until Follow, Stay, or Passive.
+     * Defensive and aggressive also answer a nearby creature that is hitting the owner or a party member.
      */
-    private static long assistTarget(Player owner) {
+    private static long assistTarget(World world, Player owner) {
         Pet pet = owner.pet;
         if (pet.commandState == PetHandlerBar.COMMAND_STAY
                 || pet.reactState == PetHandlerBar.REACT_PASSIVE) {
@@ -107,7 +108,42 @@ public final class CompanionBehavior {
         if (pet.victim != 0 && pet.victim != pet.assistVictim) {
             return pet.victim;
         }
-        return owner.victim;
+        if (owner.victim != 0) {
+            return owner.victim;
+        }
+        return attackerOfParty(world, owner);
+    }
+
+    /** First nearby hostile whose current swing target is the owner or a group member. */
+    private static long attackerOfParty(World world, Player owner) {
+        if (world == null || owner == null) {
+            return 0;
+        }
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        for (Creature creature : map.nearbyCreatures(owner, CompanionHealPolicy.HOSTILE_SCAN_YARDS)) {
+            if (creature == null || creature.evading || creature.pet || creature.playerControlledPet) {
+                continue;
+            }
+            if (creature.victim != 0 && defends(owner, creature.victim)) {
+                return creature.guid;
+            }
+        }
+        return 0;
+    }
+
+    private static boolean defends(Player owner, long victimGuid) {
+        if (victimGuid == owner.guid) {
+            return true;
+        }
+        if (owner.group == null) {
+            return false;
+        }
+        for (Player member : owner.group.members) {
+            if (member != null && member.guid == victimGuid) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void tickOne(World world, Player owner, Companion companion, int diff) {
@@ -157,7 +193,7 @@ public final class CompanionBehavior {
             return;
         }
 
-        long target = assistTarget(owner);
+        long target = assistTarget(world, owner);
         if (target != 0) {
             Creature sight = world.map(owner.mapId, owner.instanceId).creatures.get(target);
             LineOfSight los = world.surfaces() == null ? null : world.surfaces().lineOfSight();
@@ -204,7 +240,8 @@ public final class CompanionBehavior {
             }
             return;
         }
-        if (target == owner.victim) {
+        boolean explicitOrder = owner.pet.victim != 0 && owner.pet.victim != owner.pet.assistVictim;
+        if (target != 0 && !explicitOrder) {
             owner.pet.assistVictim = target;
         }
         owner.pet.victim = target;

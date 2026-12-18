@@ -2976,6 +2976,88 @@ class CompanionServiceTest {
                 "hunter with ammo must stay at range, chase " + body.motion.chaseDistance());
     }
 
+    @Test
+    void tickWhenDefensiveAndPartyMemberAttackedShouldAttackTheAttacker() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Player mate = partyMate(owner, 0x111L);
+        owner.pet.reactState = PetHandler.REACT_DEFENSIVE;
+        Creature mob = attackerOf(world, owner, mate.guid, 0xF1300000000000B1L);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(mob.guid, owner.pet.victim);
+    }
+
+    @Test
+    void tickWhenPassiveAndPartyMemberAttackedShouldNotAssist() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Player mate = partyMate(owner, 0x112L);
+        owner.pet.reactState = PetHandler.REACT_PASSIVE;
+        attackerOf(world, owner, mate.guid, 0xF1300000000000B2L);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(0L, owner.pet.victim);
+    }
+
+    @Test
+    void tickWhenAggressiveAndPartyMemberAttackedShouldAttackTheAttacker() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Player mate = partyMate(owner, 0x113L);
+        owner.pet.reactState = PetHandler.REACT_AGGRESSIVE;
+        Creature mob = attackerOf(world, owner, mate.guid, 0xF1300000000000B3L);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(mob.guid, owner.pet.victim);
+    }
+
+    @Test
+    void tickWhenDefensiveAndOwnerIsAttackedShouldAttackTheAttacker() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        owner.pet.reactState = PetHandler.REACT_DEFENSIVE;
+        Creature mob = attackerOf(world, owner, owner.guid, 0xF1300000000000B4L);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(mob.guid, owner.pet.victim);
+    }
+
+    private static Player summonedCompanion(World world) {
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        owner.victim = 0;
+        return owner;
+    }
+
+    private static Player partyMate(Player owner, long guid) {
+        Player mate = new Player();
+        mate.guid = guid;
+        org.tbc.world.entity.Group group = new org.tbc.world.entity.Group();
+        group.members.add(owner);
+        group.members.add(mate);
+        owner.group = group;
+        mate.group = group;
+        return mate;
+    }
+
+    private static Creature attackerOf(World world, Player owner, long victimGuid, long mobGuid) {
+        Creature mob = new Creature();
+        mob.guid = mobGuid;
+        mob.applyTemplate(6, "Attacker", 1, 7, 5_000, 1);
+        mob.mapId = owner.mapId;
+        mob.relocate(owner.x, owner.y, owner.z, 0f);
+        mob.victim = victimGuid;
+        world.map(owner.mapId, owner.instanceId).add(mob);
+        return mob;
+    }
+
     private static void armRangedShot(Player owner, Player snap) {
         int spellId = 3044;
         owner.pet.spells.add(spellId);
