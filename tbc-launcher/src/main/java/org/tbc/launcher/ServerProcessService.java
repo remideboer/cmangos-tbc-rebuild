@@ -31,6 +31,7 @@ public final class ServerProcessService {
     private final String javaHome;
     private final String userHome;
     private final long stopWaitMs;
+    private final Consumer<String> staleStop;
     private Process auth;
     private Process world;
     private Thread authPump;
@@ -41,15 +42,21 @@ public final class ServerProcessService {
 
     public ServerProcessService(Path home) {
         this(home, new ProcessBuilderStarter(), System.getenv("JAVA_HOME"),
-                System.getProperty("user.home"), DEFAULT_STOP_WAIT_MS);
+                System.getProperty("user.home"), DEFAULT_STOP_WAIT_MS, StaleJavaProcesses::stop);
     }
 
     ServerProcessService(Path home, ProcessStarter starter, String javaHome, String userHome, long stopWaitMs) {
+        this(home, starter, javaHome, userHome, stopWaitMs, jar -> { });
+    }
+
+    ServerProcessService(Path home, ProcessStarter starter, String javaHome, String userHome, long stopWaitMs,
+            Consumer<String> staleStop) {
         this.home = home.toAbsolutePath().normalize();
         this.starter = starter;
         this.javaHome = javaHome;
         this.userHome = userHome;
         this.stopWaitMs = stopWaitMs;
+        this.staleStop = staleStop;
     }
 
     public Path home() {
@@ -87,6 +94,8 @@ public final class ServerProcessService {
         Path mangosd = resolveConf(LOCAL_MANGOSD, MANGOSD);
         notifyLog(authLogListener, jarStartLine("auth", authJar));
         notifyLog(worldLogListener, jarStartLine("world", worldJar));
+        staleStop.accept(AUTH_JAR);
+        staleStop.accept(WORLD_JAR);
         auth = spawn("auth", java, authJar, realmd, "auth.log", true, authLogListener);
         authPump = lastPump;
         world = spawn("world", java, worldJar, mangosd, "world.log", true, worldLogListener);

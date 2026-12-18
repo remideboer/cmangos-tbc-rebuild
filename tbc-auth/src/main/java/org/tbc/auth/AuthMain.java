@@ -35,12 +35,28 @@ public final class AuthMain {
                             ch.pipeline().addLast(new AuthHandler(db));
                         }
                     });
+            var bound = b.bind(bind, port).sync().channel();
             log.info("tbc-auth listening {}:{}", bind, port);
-            b.bind(bind, port).sync().channel().closeFuture().sync();
+            bound.closeFuture().sync();
+        } catch (Exception e) {
+            if (!bindFailure(e)) {
+                throw e;
+            }
+            log.error("tbc-auth {}:{} is already in use", bind, port);
         } finally {
             boss.shutdownGracefully();
             worker.shutdownGracefully();
             db.close();
         }
+    }
+
+    /** Netty sneaks {@link java.net.BindException} out of {@code ChannelFuture.sync()}. */
+    private static boolean bindFailure(Throwable error) {
+        for (Throwable e = error; e != null; e = e.getCause()) {
+            if (e instanceof java.net.BindException) {
+                return true;
+            }
+        }
+        return false;
     }
 }

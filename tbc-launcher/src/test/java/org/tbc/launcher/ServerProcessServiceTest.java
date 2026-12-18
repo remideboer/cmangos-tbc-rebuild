@@ -55,6 +55,15 @@ class ServerProcessServiceTest {
     }
 
     @Test
+    void startServersShouldStopLeftoverAuthAndWorldBeforeSpawn() {
+        List<String> stopped = new ArrayList<>();
+        svc = new ServerProcessService(home, starter, jdk.toString(), userHome.toString(), 1L, stopped::add);
+        svc.startServers();
+        assertEquals(List.of(ServerProcessService.AUTH_JAR, ServerProcessService.WORLD_JAR), stopped);
+        svc.stopServers();
+    }
+
+    @Test
     void startStopRestartAndOpenShouldRecordCommands() {
         svc.startServers();
         assertTrue(svc.isAuthRunning());
