@@ -157,6 +157,7 @@ public final class CompanionBehavior {
             return;
         }
         regenerateCompanion(world, owner, companion, body, diff);
+        equipHunterAmmo(world, companion);
         if (body.meleeCooldownMs > 0) {
             body.meleeCooldownMs -= Math.max(0, diff);
         }
@@ -739,6 +740,14 @@ public final class CompanionBehavior {
     /** Hunter whose ranged slot cannot fire: no bow, gun, or crossbow, or no matching ammo. */
     private static boolean hunterWithoutShot(World world, Player snap) {
         return snap != null && snap.clazz == Player.CLASS_HUNTER && !AutoShot.canShoot(world, snap);
+    }
+
+    /** Bagged arrows or bullets become the ammo slot when the hunter has not selected any. */
+    private static void equipHunterAmmo(World world, Companion companion) {
+        Player snap = companion == null ? null : companion.snapshot();
+        if (snap != null && snap.clazz == Player.CLASS_HUNTER) {
+            AutoShot.equipCarriedAmmo(world, snap);
+        }
     }
 
     /** True when an enabled combat-damage bar spell has Imp-like ranged maxRange. */

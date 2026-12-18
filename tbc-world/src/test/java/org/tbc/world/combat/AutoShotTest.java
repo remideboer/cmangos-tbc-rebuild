@@ -307,6 +307,36 @@ class AutoShotTest {
         assertTrue(body.motion.chaseDistance() < AutoShot.MIN_RANGE);
     }
 
+    @Test
+    void equipCarriedAmmoWhenBowAndArrowsInBagShouldSetTheAmmoId() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        hunter.clazz = Player.CLASS_HUNTER;
+        hunter.setInt(UpdateFields.PLAYER_AMMO_ID, 0);
+
+        AutoShot.equipCarriedAmmo(world, hunter);
+
+        assertEquals(ARROW, hunter.getInt(UpdateFields.PLAYER_AMMO_ID));
+        assertTrue(AutoShot.canShoot(world, hunter));
+    }
+
+    @Test
+    void equipCarriedAmmoWhenOnlyBulletsForABowShouldLeaveTheSlotEmpty() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        hunter.setInt(UpdateFields.PLAYER_AMMO_ID, 0);
+        for (Item it : hunter.items.values()) {
+            if (it.entry == ARROW) {
+                it.subClass = AutoShot.SUBCLASS_BULLET;
+            }
+        }
+
+        AutoShot.equipCarriedAmmo(world, hunter);
+
+        assertEquals(0, hunter.getInt(UpdateFields.PLAYER_AMMO_ID));
+        assertFalse(AutoShot.canShoot(world, hunter));
+    }
+
     private static Player hunter(World world) {
         Player p = new Player();
         p.guid = 4;

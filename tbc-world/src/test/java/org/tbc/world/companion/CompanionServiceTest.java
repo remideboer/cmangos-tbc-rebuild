@@ -2977,6 +2977,30 @@ class CompanionServiceTest {
     }
 
     @Test
+    void hunterWhenArrowsInBagShouldEquipThemAndKeepRangedHold() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Hunt", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        armRangedShot(owner, snap);
+        equipBowAndArrows(snap);
+        snap.setInt(UpdateFields.PLAYER_AMMO_ID, 0);
+        Creature mob = spawnPrey(world, owner, body, 50_000);
+        body.relocate(mob.x + 40f, mob.y, mob.z, 0f);
+        owner.victim = mob.guid;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(2512, snap.getInt(UpdateFields.PLAYER_AMMO_ID));
+        assertEquals(MotionMaster.CHASE, body.motion.type());
+        assertTrue(body.motion.chaseDistance() > 10f,
+                "hunter with bagged arrows must stay at range, chase " + body.motion.chaseDistance());
+    }
+
+    @Test
     void tickWhenDefensiveAndPartyMemberAttackedShouldAttackTheAttacker() {
         World world = World.inMemory();
         Player owner = summonedCompanion(world);

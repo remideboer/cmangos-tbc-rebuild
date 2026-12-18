@@ -116,6 +116,45 @@ public final class AutoShot {
         return rangedWeapon(world, gear) != null && ammoStack(world, gear) != null;
     }
 
+    /**
+     * A hunter companion keeps arrows or bullets in a bag without {@code PLAYER_AMMO_ID}.
+     * Point the ammo slot at a stack that matches the ranged weapon.
+     */
+    public static void equipCarriedAmmo(World world, Player gear) {
+        if (gear == null || rangedWeapon(world, gear) == null || ammoStack(world, gear) != null) {
+            return;
+        }
+        int wantSub = ammoSubclass(world, rangedWeapon(world, gear));
+        Item best = null;
+        for (Item it : gear.items.values()) {
+            if (it == null || it.count <= 0) {
+                continue;
+            }
+            if (it.bag == 0 && it.slot == Player.EQUIPMENT_SLOT_RANGED) {
+                continue;
+            }
+            int sub = it.subClass;
+            int clazz = it.itemClass;
+            if (world != null && world.objectMgr != null) {
+                ItemTemplate t = world.objectMgr.item(it.entry);
+                if (t != null) {
+                    if (clazz == 0) {
+                        clazz = t.itemClass;
+                    }
+                    if (sub == 0) {
+                        sub = t.subClass;
+                    }
+                }
+            }
+            if (clazz == ITEM_CLASS_PROJECTILE && sub == wantSub && (best == null || it.count > best.count)) {
+                best = it;
+            }
+        }
+        if (best != null) {
+            gear.setInt(UpdateFields.PLAYER_AMMO_ID, best.entry);
+        }
+    }
+
     public static boolean inBand(Unit from, Unit target) {
         if (from == null || target == null) {
             return false;
