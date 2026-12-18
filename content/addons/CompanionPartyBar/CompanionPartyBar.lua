@@ -397,6 +397,21 @@ local function initCommandMenu()
     addMenuButton("Dismiss", function()
         sendDismiss(row.index)
     end, nil)
+    addMenuButton("Center on me", function()
+        send("Center")
+    end, nil)
+    addMenuButton("Stop attacking", function()
+        send("StopAttack")
+    end, nil)
+    addMenuButton("Dismiss all", function()
+        send("DismissAll")
+        if rosterFrame then
+            rosterFrame:Hide()
+        end
+        if hideTradeFrame then
+            hideTradeFrame()
+        end
+    end, nil)
 end
 
 local function openCommandMenu(row)

@@ -300,6 +300,70 @@ public final class CompanionService {
         return OK_SUMMON;
     }
 
+    /**
+     * The played character becomes the center of the V. Each companion's lineup is rewritten
+     * to that slot's flank, even when Play had left the old order in place.
+     */
+    public static void recenter(Player owner) {
+        if (owner == null) {
+            return;
+        }
+        owner.lineupIndex = 0;
+        owner.lineupSet = true;
+        if (owner.companions == null) {
+            return;
+        }
+        for (int slot = 0; slot < owner.companions.length; slot++) {
+            Companion c = owner.companions[slot];
+            if (c == null || c.snapshot() == null) {
+                continue;
+            }
+            c.snapshot().lineupIndex = flankSteps(slot);
+            c.snapshot().lineupSet = true;
+            owner.saveCompanionProgress(c.snapshot());
+        }
+        owner.saveSelf();
+    }
+
+    /**
+     * Drop every companion's prey and follow. They do not resume the owner's current victim
+     * until that victim changes.
+     */
+    public static void stopAttacking(World world, Player owner) {
+        if (world == null || owner == null || owner.companions == null) {
+            return;
+        }
+        long held = owner.victim;
+        Pet stockPet = owner.pet;
+        Companion stock = owner.companion;
+        try {
+            for (Companion c : owner.companions) {
+                if (c == null || c.pet() == null) {
+                    continue;
+                }
+                Pet pet = c.pet();
+                long prey = pet.victim;
+                Creature body = c.worldBody();
+                if (body != null && body.victim != 0) {
+                    prey = body.victim;
+                }
+                pet.holdAssistGuid = held;
+                pet.commandState = PetHandler.COMMAND_FOLLOW;
+                pet.retreating = false;
+                pet.victim = 0;
+                pet.assistVictim = 0;
+                owner.pet = pet;
+                owner.companion = c;
+                if (body != null) {
+                    CompanionBehavior.leaveCombat(world, owner, body, prey);
+                }
+            }
+        } finally {
+            owner.pet = stockPet;
+            owner.companion = stock;
+        }
+    }
+
     /** Dismiss every active companion (GM / stock dismiss-all). */
     public String dismiss(World world, Player owner) {
         if (!CompanionConfig.get().enabled()) {

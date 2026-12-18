@@ -189,6 +189,18 @@ class CompanionPartyBarLuaTest {
     }
 
     @Test
+    void companionPartyBarWhenOutShouldOfferGroupCommands() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("\"Center on me\""));
+        assertTrue(lua.contains("\"Stop attacking\""));
+        assertTrue(lua.contains("\"Dismiss all\""));
+        assertTrue(lua.contains("send(\"Center\")"));
+        assertTrue(lua.contains("send(\"StopAttack\")"));
+        assertTrue(lua.contains("send(\"DismissAll\")"));
+    }
+
+    @Test
     void companionPartyBarRosterShouldStayOpenThroughIdleStateSync() throws Exception {
         String lua = Files.readString(addonLua());
 

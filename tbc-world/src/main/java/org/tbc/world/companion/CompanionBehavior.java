@@ -98,6 +98,12 @@ public final class CompanionBehavior {
                 || pet.reactState == PetHandlerBar.REACT_PASSIVE) {
             return 0;
         }
+        if (pet.holdAssistGuid != 0) {
+            if (owner.victim == pet.holdAssistGuid) {
+                return 0;
+            }
+            pet.holdAssistGuid = 0;
+        }
         if (pet.victim != 0 && pet.victim != pet.assistVictim) {
             return pet.victim;
         }

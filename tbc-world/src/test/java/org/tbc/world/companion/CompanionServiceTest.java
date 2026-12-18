@@ -1653,6 +1653,73 @@ class CompanionServiceTest {
     }
 
     @Test
+    void recenterWhenSwappedLineupShouldPutCompanionsOnBothFlanks() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Right", 1));
+        owner.lineupIndex = -1;
+        owner.lineupSet = true;
+        owner.companions[0].snapshot().lineupIndex = 0;
+        owner.companions[0].snapshot().lineupSet = true;
+        owner.companions[1].snapshot().lineupIndex = 1;
+        owner.companions[1].snapshot().lineupSet = true;
+        assertNotEquals(CompanionService.flankSteps(0),
+                CompanionService.followSteps(owner, owner.companions[0].snapshot(), 0));
+
+        CompanionService.recenter(owner);
+
+        assertEquals(0, owner.lineupIndex);
+        assertTrue(owner.lineupSet);
+        assertEquals(CompanionService.flankSteps(0),
+                CompanionService.followSteps(owner, owner.companions[0].snapshot(), 0));
+        assertEquals(CompanionService.flankSteps(1),
+                CompanionService.followSteps(owner, owner.companions[1].snapshot(), 1));
+    }
+
+    @Test
+    void stopAttackingWhenOwnerKeepsVictimShouldNotReassistUntilTargetChanges() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Right", 1));
+        Creature left = owner.companions[0].worldBody();
+        Creature right = owner.companions[1].worldBody();
+        Creature mob = spawnPrey(world, owner, left, 50_000);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(left.inCombat);
+        assertTrue(right.inCombat);
+
+        CompanionService.stopAttacking(world, owner);
+        assertFalse(left.inCombat);
+        assertFalse(right.inCombat);
+        assertEquals(0L, owner.companions[0].pet().victim);
+        assertEquals(0L, owner.companions[1].pet().victim);
+        assertEquals(PetHandler.COMMAND_FOLLOW, owner.companions[0].pet().commandState);
+        assertEquals(PetHandler.COMMAND_FOLLOW, owner.companions[1].pet().commandState);
+
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(left.inCombat, "same owner victim must not pull them back in");
+        assertEquals(0L, owner.companions[0].pet().victim);
+        assertEquals(0L, owner.companions[1].pet().victim);
+
+        Creature next = spawnPrey(world, owner, left, 50_000);
+        next.guid = mob.guid + 1;
+        world.map(owner.mapId, owner.instanceId).creatures.put(next.guid, next);
+        owner.victim = next.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(next.guid, owner.companions[0].pet().victim);
+        assertEquals(next.guid, owner.companions[1].pet().victim);
+    }
+
+    @Test
     void petStopAttackWhenCompanionShouldLeaveCombatAndNotifyNearby() {
         World world = World.inMemory();
         Sink ownerSink = login(world, "Owner");

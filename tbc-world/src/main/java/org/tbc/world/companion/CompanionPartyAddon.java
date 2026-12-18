@@ -46,8 +46,14 @@ public final class CompanionPartyAddon {
             summon(session, world, body);
         } else if (body.startsWith("PlayAs;")) {
             playAs(session, world, body);
+        } else if ("DismissAll".equals(body)) {
+            dismissAll(session, world);
         } else if ("Dismiss".equals(body) || body.startsWith("Dismiss;")) {
             dismiss(session, world, body);
+        } else if ("Center".equals(body)) {
+            center(session, ownerOf(session));
+        } else if ("StopAttack".equals(body)) {
+            stopAttack(session, world);
         } else if ("Trade".equals(body) || body.startsWith("Trade;")) {
             tradeOpen(session, world, body);
         } else if (body.startsWith("GiveItem;")) {
@@ -155,6 +161,43 @@ public final class CompanionPartyAddon {
             return;
         }
         system(session, CompanionIdentityTransfer.begin(world, session, slot));
+    }
+
+    private static void dismissAll(WorldSession session, World world) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        system(session, world.companions.dismiss(world, owner));
+        pushState(session);
+        pushRoster(session, world);
+    }
+
+    private static void center(WorldSession session, Player owner) {
+        if (!session.companionPartyAddonEnabled() || owner == null) {
+            return;
+        }
+        CompanionService.recenter(owner);
+        system(session, "Companions centered on you.");
+    }
+
+    private static void stopAttack(WorldSession session, World world) {
+        if (!session.companionPartyAddonEnabled() || world == null) {
+            return;
+        }
+        Player owner = session.player();
+        if (owner == null) {
+            return;
+        }
+        CompanionService.stopAttacking(world, owner);
+        system(session, "Companions stopped attacking.");
+    }
+
+    private static Player ownerOf(WorldSession session) {
+        return session == null ? null : session.player();
     }
 
     private static void dismiss(WorldSession session, World world, String body) {

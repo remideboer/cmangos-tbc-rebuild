@@ -40,6 +40,11 @@ public final class Pet {
      * is an attack order and is not replaced by the played character's new target.
      */
     public long assistVictim;
+    /**
+     * Owner victim ignored after Stop attacking. Cleared when the owner switches or drops
+     * that target, so assist does not resume the same mob on the next tick.
+     */
+    public long holdAssistGuid;
     public boolean alive = true;
     public final java.util.List<Integer> spells = new java.util.ArrayList<>();
     private Unit body;

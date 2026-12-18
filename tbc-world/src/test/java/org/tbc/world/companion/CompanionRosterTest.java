@@ -116,6 +116,24 @@ class CompanionRosterTest {
     }
 
     @Test
+    void dismissAllViaAddonShouldClearEveryCompanion() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        sendAddon(sink, world, "enable");
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Right", 1));
+
+        sendAddon(sink, world, "DismissAll");
+
+        assertNull(owner.companions[0]);
+        assertNull(owner.companions[1]);
+        assertNull(owner.companion);
+    }
+
+    @Test
     void dismissViaAddonShouldClearCompanionAndPushInactiveState() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
