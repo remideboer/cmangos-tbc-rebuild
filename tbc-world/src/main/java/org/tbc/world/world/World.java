@@ -95,7 +95,7 @@ public final class World implements Runnable {
     public final ChannelRegistry channels = new ChannelRegistry();
     public final Terrain terrain;
     private final SurfaceQuery surfaces;
-    private final org.tbc.world.ai.PathFinder pathFinder;
+    private org.tbc.world.ai.PathFinder pathFinder;
     public final AreaTable areas;
     public final GraveyardManager graveyards;
     /** mangosd.conf tunables (motd, realm id, logout, ping, chat range, save interval, opcode trace). */
@@ -511,10 +511,7 @@ public final class World implements Runnable {
         return spline;
     }
 
-    /**
-     * CMaNGOS World::Update order; built in the constructor after the engines it schedules exist.
-     * "spells" is Unit::Update -> m_currentSpells[i]->update(diff): cast bars finish there.
-     */
+    /** CMaNGOS World::Update order. Spell updates finish cast bars in this step. */
     private WorldTicker buildTicker() {
         return new WorldTicker()
                 .every(timers, WorldTimers.AUCTIONS, "auctions", () -> AuctionHandler.expire(this))
@@ -572,6 +569,8 @@ public final class World implements Runnable {
     public org.tbc.world.ai.PathFinder pathFinder() {
         return pathFinder;
     }
+
+    public void pathFinder(org.tbc.world.ai.PathFinder next) { if (next != null) pathFinder = next; }
 
     public org.tbc.world.map.SurfaceQuery surfaces() {
         return surfaces;

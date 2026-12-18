@@ -43,6 +43,11 @@ public final class CompanionBehavior {
     private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
     /** Stop stepping when this close to the commanded follow slot. */
     private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;
+    /**
+     * A follow chord this short steps straight when the vmap is clear.
+     * Detour is reserved for a longer catch-up or a blocked chord.
+     */
+    private static final float FOLLOW_DIRECT_YARDS = 8f;
     private static final int AUTO_CAST_GCD_MS = 1500;
     private static final int FACING_SPLINE_ID = 1;
     /** Spells with maxRange above this act like Imp/warlock minions (hold range, no white melee). */
@@ -1114,54 +1119,62 @@ public final class CompanionBehavior {
         float toSlotY = slotPos[1] - body.y;
         float toSlotZ = slotPos[2] - body.z;
         float toSlot = (float) Math.sqrt(toSlotX * toSlotX + toSlotY * toSlotY + toSlotZ * toSlotZ);
-        List<org.tbc.world.ai.Waypoint> points = followPath(world, body, slotPos, owner.z);
-        if (points == null) {
-            stopFollowAtGeometry(world, owner, body, c);
-            return;
-        }
-        org.tbc.world.ai.Waypoint stepTo = points.get(0);
-        float sentZ = points.get(points.size() - 1).z();
-
         if (!c.hasBroadcastPos) {
             c.lastBroadcastX = slotPos[0];
             c.lastBroadcastY = slotPos[1];
             c.lastBroadcastZ = slotPos[2];
             c.hasBroadcastPos = true;
         }
-        float destX = c.lastBroadcastX;
-        float destY = c.lastBroadcastY;
-        float destZ = c.lastBroadcastZ;
-        float slotFromDestX = slotPos[0] - destX;
-        float slotFromDestY = slotPos[1] - destY;
-        float slotFromDestZ = slotPos[2] - destZ;
+        float slotFromDestX = slotPos[0] - c.lastBroadcastX;
+        float slotFromDestY = slotPos[1] - c.lastBroadcastY;
+        float slotFromDestZ = slotPos[2] - c.lastBroadcastZ;
         float slotFromDestSq = slotFromDestX * slotFromDestX
                 + slotFromDestY * slotFromDestY
                 + slotFromDestZ * slotFromDestZ;
         boolean needZ = Math.abs(slotPos[2] - c.lastBroadcastZ) > CreatureGrounding.SNAP_EPSILON;
         boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ || needZ;
-        if (needZ || (needRepath && toSlot > FOLLOW_ARRIVAL_RANGE)) {
-            float speed = followSpeed(owner, toSlot);
-            c.followSplineSpeed = speed;
-            c.followBlocked = false;
-            byte[] spline = points.size() == 1
-                    ? MotionMaster.monsterMove(body, stepTo.x(), stepTo.y(), stepTo.z(), speed)
-                    : MotionMaster.monsterMove(body, points, speed);
-            broadcastMove(world, owner, body, spline);
-            c.lastBroadcastX = slotPos[0];
-            c.lastBroadcastY = slotPos[1];
-            c.lastBroadcastZ = sentZ;
-            destX = stepTo.x();
-            destY = stepTo.y();
-            destZ = stepTo.z();
-        } else if (needRepath) {
-            // Owner slot drifted but companion is already close — adopt quietly.
-            c.lastBroadcastX = slotPos[0];
-            c.lastBroadcastY = slotPos[1];
-            c.lastBroadcastZ = slotPos[2];
-            destX = stepTo.x();
-            destY = stepTo.y();
-            destZ = stepTo.z();
+        if (!needRepath && toSlot <= FOLLOW_ARRIVAL_RANGE) {
+            body.relocate(body.x, body.y, slotPos[2], owner.o);
+            body.mapId = owner.mapId;
+            return;
+        }
+        float destX;
+        float destY;
+        float destZ;
+        if (!needRepath) {
+            // Slot drifted inside the spline gate. Walk the chord; do not query the mesh.
+            destX = slotPos[0];
+            destY = slotPos[1];
+            destZ = slotPos[2];
         } else {
+            List<org.tbc.world.ai.Waypoint> points = followPath(world, body, slotPos, owner.z);
+            if (points == null) {
+                stopFollowAtGeometry(world, owner, body, c);
+                return;
+            }
+            org.tbc.world.ai.Waypoint stepTo = points.get(0);
+            float sentZ = points.get(points.size() - 1).z();
+            if (needZ || toSlot > FOLLOW_ARRIVAL_RANGE) {
+                float speed = followSpeed(owner, toSlot);
+                c.followSplineSpeed = speed;
+                c.followBlocked = false;
+                byte[] spline = points.size() == 1
+                        ? MotionMaster.monsterMove(body, stepTo.x(), stepTo.y(), stepTo.z(), speed)
+                        : MotionMaster.monsterMove(body, points, speed);
+                broadcastMove(world, owner, body, spline);
+                c.lastBroadcastX = slotPos[0];
+                c.lastBroadcastY = slotPos[1];
+                c.lastBroadcastZ = sentZ;
+            } else {
+                c.lastBroadcastX = slotPos[0];
+                c.lastBroadcastY = slotPos[1];
+                c.lastBroadcastZ = slotPos[2];
+            }
+            if (toSlot <= FOLLOW_ARRIVAL_RANGE) {
+                body.relocate(body.x, body.y, slotPos[2], owner.o);
+                body.mapId = owner.mapId;
+                return;
+            }
             destX = stepTo.x();
             destY = stepTo.y();
             destZ = stepTo.z();
@@ -1171,7 +1184,7 @@ public final class CompanionBehavior {
         float dy = destY - body.y;
         float dz = destZ - body.z;
         float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (toSlot <= FOLLOW_ARRIVAL_RANGE) {
+        if (dist < 1e-4f || toSlot <= FOLLOW_ARRIVAL_RANGE) {
             body.relocate(body.x, body.y, slotPos[2], owner.o);
             body.mapId = owner.mapId;
             return;
@@ -1209,25 +1222,34 @@ public final class CompanionBehavior {
      */
     private static List<org.tbc.world.ai.Waypoint> followPath(World world, Creature body, float[] slotPos,
             float masterZ) {
+        SurfaceQuery surfaces = world.surfaces();
+        float fromZ = SurfaceQuery.allowedPositionZ(
+                surfaces, body.mapId, body.x, body.y, body.z, masterZ, body.inhabitType);
+        float dx = slotPos[0] - body.x;
+        float dy = slotPos[1] - body.y;
+        float dz = slotPos[2] - body.z;
+        float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist <= FOLLOW_DIRECT_YARDS
+                && surfaces.lineOfSight().clearMove(
+                        body.mapId, body.x, body.y, fromZ, slotPos[0], slotPos[1], slotPos[2])) {
+            float z = SurfaceQuery.allowedPositionZ(
+                    surfaces, body.mapId, slotPos[0], slotPos[1], slotPos[2], masterZ, body.inhabitType);
+            return List.of(new org.tbc.world.ai.Waypoint(slotPos[0], slotPos[1], z));
+        }
         org.tbc.world.ai.PathFinder.Result path = world.pathFinder().calculate(
                 body.mapId, body.x, body.y, body.z, slotPos[0], slotPos[1], slotPos[2], false, false);
         if (path.nopath() || !path.usable() || path.points().isEmpty()) {
             return null;
         }
-        SurfaceQuery surfaces = world.surfaces();
         List<org.tbc.world.ai.Waypoint> points = floorPath(surfaces, body, path.points(), masterZ);
         org.tbc.world.ai.Waypoint first = points.get(0);
-        float fromZ = SurfaceQuery.allowedPositionZ(
-                surfaces, body.mapId, body.x, body.y, body.z, masterZ, body.inhabitType);
         SurfaceResult ground = surfaces.query(body.mapId, first.x(), first.y(), first.z(), body.inhabitType);
-        if ((path.type() & org.tbc.world.ai.PathType.SHORTCUT) != 0
-                && (ground.blocksGroundMove()
-                || !surfaces.lineOfSight().clearMove(
-                        body.mapId, body.x, body.y, fromZ, first.x(), first.y(), first.z()))) {
+        boolean losBlocked = !surfaces.lineOfSight().clearMove(
+                body.mapId, body.x, body.y, fromZ, first.x(), first.y(), first.z());
+        if (losBlocked) {
             return null;
         }
-        if (!surfaces.lineOfSight().clearMove(
-                body.mapId, body.x, body.y, fromZ, first.x(), first.y(), first.z())) {
+        if ((path.type() & org.tbc.world.ai.PathType.SHORTCUT) != 0 && ground.blocksGroundMove()) {
             return null;
         }
         return points;

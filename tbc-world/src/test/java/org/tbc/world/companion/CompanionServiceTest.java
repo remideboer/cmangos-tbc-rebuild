@@ -16,6 +16,9 @@ import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.ai.NavQuery;
+import org.tbc.world.ai.PathFinder;
+import org.tbc.world.ai.Waypoint;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -345,6 +348,45 @@ class CompanionServiceTest {
         CompanionBehavior.tick(world, owner, 50);
         assertTrue(hpBefore - mob.health() >= Math.round(expectMin),
                 "white swing must land for at least the weapon minimum");
+    }
+
+    @Test
+    void followWhenAlreadyAtSlotShouldNotQueryTheMesh() {
+        World world = World.inMemory();
+        CountingNav nav = new CountingNav();
+        world.pathFinder(PathFinder.requiring(nav));
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
+        nav.finds = 0;
+        CompanionBehavior.tick(world, owner, 50);
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(0, nav.finds, "a companion already on its slot must not pathfind");
+    }
+
+    @Test
+    void followWhenOwnerLeapsShouldQueryTheMeshOnceUntilTheSlotDriftsAgain() {
+        World world = World.inMemory();
+        CountingNav nav = new CountingNav();
+        world.pathFinder(PathFinder.requiring(nav));
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        owner.x = 0f;
+        owner.y = 0f;
+        owner.z = 0f;
+        owner.o = 0f;
+        world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, owner, "Alt");
+        CompanionBehavior.tick(world, owner, 50);
+        nav.finds = 0;
+        owner.x = 20f;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(1, nav.finds, "a long follow asks the mesh once");
+        nav.finds = 0;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(0, nav.finds, "the next tick keeps walking that path");
     }
 
     @Test
@@ -2887,6 +2929,29 @@ class CompanionServiceTest {
 
         @Override
         public void close() {
+        }
+    }
+
+    /** Mesh that counts queries and returns a straight chord. */
+    private static final class CountingNav implements NavQuery {
+        int finds;
+
+        @Override
+        public boolean available(int mapId) {
+            return true;
+        }
+
+        @Override
+        public List<Waypoint> findPath(int mapId, float sx, float sy, float sz,
+                float dx, float dy, float dz, boolean straightLine) {
+            finds++;
+            return List.of(new Waypoint(dx, dy, dz));
+        }
+
+        @Override
+        public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius,
+                double angle01, double dist01) {
+            return List.of();
         }
     }
 }

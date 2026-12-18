@@ -9,6 +9,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "DetourNavMesh.h"
@@ -34,9 +35,28 @@ struct MapData {
     dtNavMeshQuery* query{};
 };
 
+struct TileKey {
+    int mapId;
+    int gx;
+    int gy;
+    bool operator==(const TileKey& o) const {
+        return mapId == o.mapId && gx == o.gx && gy == o.gy;
+    }
+};
+
+struct TileKeyHash {
+    size_t operator()(const TileKey& k) const {
+        size_t h = (size_t)k.mapId;
+        h = h * 1315423911u + (size_t)k.gx;
+        return h * 1315423911u + (size_t)k.gy;
+    }
+};
+
 static std::string g_base;
 static std::mutex g_mu;
 static std::unordered_map<int, MapData> g_maps;
+/** Tiles already loaded or known missing. findPath must not fopen the same .mmtile again. */
+static std::unordered_set<TileKey, TileKeyHash> g_triedTiles;
 
 static int gridX(float x) {
     return (int)(32.f - x / SIZE_OF_GRIDS);
@@ -123,9 +143,11 @@ static bool loadTile(int mapId, int gx, int gy) {
 }
 
 static void ensureTiles(int mapId, float x, float y) {
-    int gx = gridX(x);
-    int gy = gridY(y);
-    loadTile(mapId, gx, gy);
+    TileKey key{mapId, gridX(x), gridY(y)};
+    if (!g_triedTiles.insert(key).second) {
+        return;
+    }
+    loadTile(mapId, key.gx, key.gy);
 }
 
 static std::vector<float> queryPath(int mapId, float sx, float sy, float sz,
@@ -186,6 +208,7 @@ Java_org_tbc_world_mmap_DetourNative_setDataDir(JNIEnv* env, jclass, jstring pat
     const char* p = env->GetStringUTFChars(path, nullptr);
     std::lock_guard<std::mutex> lock(g_mu);
     g_base = p ? p : "";
+    g_triedTiles.clear();
     env->ReleaseStringUTFChars(path, p);
     return JNI_TRUE;
 }
