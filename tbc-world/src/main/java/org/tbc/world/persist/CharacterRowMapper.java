@@ -68,6 +68,8 @@ final class CharacterRowMapper {
         }
         int flags = col(rs, "playerFlags", 0);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS, flags);
+        // CMaNGOS LoadFromDB fields[57] → PLAYER_AMMO_ID.
+        p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_AMMO_ID, col(rs, "ammoId", 0));
         // CMaNGOS LoadFromDB fields[59] → SetByteValue(PLAYER_FIELD_BYTES, ACTION_BAR_TOGGLES).
         int actionBars = col(rs, "actionBars", 0) & 0xFF;
         int shift = Player.PLAYER_FIELD_BYTES_OFFSET_ACTION_BAR_TOGGLES * 8;

@@ -151,6 +151,17 @@ class PlayerPersistTest {
     }
 
     @Test
+    void copyWhenAmmoEquippedShouldKeepPlayerAmmoId() {
+        Player src = new Player();
+        src.guid = 20;
+        src.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_AMMO_ID, 2512);
+        Player d = PlayerPersist.copy(src);
+        assertEquals(2512, d.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_AMMO_ID));
+        src.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_AMMO_ID, 0);
+        assertEquals(2512, d.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_AMMO_ID), "clone is independent");
+    }
+
+    @Test
     void copyWhenActionBarTogglesSetShouldKeepByte() {
         Player src = new Player();
         src.guid = 16;

@@ -3,6 +3,7 @@ package org.tbc.world.companion;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.CrossFaction;
 import org.tbc.world.companion.role.CompanionRole;
+import org.tbc.world.combat.AutoShot;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Pet;
@@ -269,6 +270,10 @@ public final class CompanionService {
             return ERR_DEAD;
         }
         world.characters.refreshCompanionAbilities(snap);
+        if (snap.clazz == Player.CLASS_HUNTER) {
+            AutoShot.equipCarriedAmmo(world, snap);
+            world.characters.save(snap);
+        }
         snap.session = null;
         Pet pet = buildPet(snap, world.objectMgr);
         int[] saved = savedBars.get(snap.guid);

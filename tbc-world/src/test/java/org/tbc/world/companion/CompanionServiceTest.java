@@ -3001,6 +3001,25 @@ class CompanionServiceTest {
     }
 
     @Test
+    void hunterCompanionWhenBagAmmoEquippedShouldRememberAmmoAfterDismissAndSummon() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Hunt", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        Player snap = owner.companion.snapshot();
+        equipBowAndArrows(snap);
+        snap.setInt(UpdateFields.PLAYER_AMMO_ID, 0);
+
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(2512, snap.getInt(UpdateFields.PLAYER_AMMO_ID));
+
+        assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, owner));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        assertEquals(2512, owner.companion.snapshot().getInt(UpdateFields.PLAYER_AMMO_ID));
+    }
+
+    @Test
     void tickWhenDefensiveAndPartyMemberAttackedShouldAttackTheAttacker() {
         World world = World.inMemory();
         Player owner = summonedCompanion(world);

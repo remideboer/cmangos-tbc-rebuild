@@ -4219,6 +4219,38 @@ class Slice14P0Test {
         assertEquals(Content.ITEM_ROUGH_ARROW, intAt(update, UpdateFields.PLAYER_AMMO_ID));
     }
 
+    /**
+     * CMSG_SET_AMMO writes PLAYER_AMMO_ID. CMaNGOS SaveToDB stores characters.ammoId;
+     * login create-self must still show Rough Arrow 2512 after logout.
+     */
+    @Test
+    void tpSl14SetAmmoShouldSurviveRelog() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "AmmoRelog", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        long guid = p.guid;
+
+        int src = p.firstFreeBagSlot();
+        Item arrows = new Item(world.nextItemGuid(), Content.ITEM_ROUGH_ARROW);
+        arrows.slot = src;
+        p.items.put((int) arrows.guid, arrows);
+        p.setGuid(invSlotField(src), UpdateBuilder.itemGuid(arrows));
+
+        WowBuffer ammo = new WowBuffer(4);
+        ammo.putU32(Content.ITEM_ROUGH_ARROW);
+        client.handle(world, Opcodes.CMSG_SET_AMMO, ammo.array());
+        client.session().logout(world, true);
+
+        WowClientDouble relog = new WowClientDouble();
+        relog.connect(ACC);
+        relog.login(world, guid);
+        Integer ammoId = relog.selfCreateValues().get(UpdateFields.PLAYER_AMMO_ID);
+        assertEquals(Content.ITEM_ROUGH_ARROW, ammoId != null ? ammoId : 0);
+    }
+
     @Test
     void tpSl14TrainerBuySpell() {
         World world = World.inMemory();
