@@ -3148,6 +3148,70 @@ class CompanionServiceTest {
         assertEquals(mob.guid, owner.pet.victim);
     }
 
+    @Test
+    void tickWhenCreatureAttacksCompanionShouldFightBack() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Creature body = owner.companion.worldBody();
+        owner.pet.reactState = PetHandler.REACT_DEFENSIVE;
+        Creature mob = attackerOf(world, owner, body.guid, 0xF1300000000000C1L);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(mob.guid, owner.pet.victim);
+        assertEquals(mob.guid, body.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+    }
+
+    @Test
+    void tickWhenPlayerTargetAndSelfAttackedShouldPreferPlayerTarget() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Creature body = owner.companion.worldBody();
+        Creature hittingCompanion = attackerOf(world, owner, body.guid, 0xF1300000000000C2L);
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(hittingCompanion.guid, owner.pet.victim);
+
+        Creature playerPrey = preyBeside(world, owner, body, 0xF1300000000000C3L, 50_000);
+        owner.victim = playerPrey.guid;
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(playerPrey.guid, owner.pet.victim);
+        assertEquals(playerPrey.guid, body.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+    }
+
+    @Test
+    void tickWhenStayShouldNotChasePlayerTargetButStillDefend() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Creature body = owner.companion.worldBody();
+        Creature prey = preyBeside(world, owner, body, 0xF1300000000000C4L, 50_000);
+        owner.pet.commandState = PetHandler.COMMAND_STAY;
+        owner.victim = prey.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(0L, owner.pet.victim);
+
+        owner.victim = 0;
+        Creature attacker = attackerOf(world, owner, body.guid, 0xF1300000000000C5L);
+        CompanionBehavior.tick(world, owner, 50);
+        assertEquals(attacker.guid, owner.pet.victim);
+    }
+
+    @Test
+    void tickWhenPassiveShouldNotAssistOrDefend() {
+        World world = World.inMemory();
+        Player owner = summonedCompanion(world);
+        Creature body = owner.companion.worldBody();
+        Creature prey = preyBeside(world, owner, body, 0xF1300000000000C6L, 50_000);
+        owner.pet.reactState = PetHandler.REACT_PASSIVE;
+        owner.victim = prey.guid;
+        attackerOf(world, owner, body.guid, 0xF1300000000000C7L);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(0L, owner.pet.victim);
+        assertEquals(0L, body.victim);
+    }
+
     private static Player summonedCompanion(World world) {
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();

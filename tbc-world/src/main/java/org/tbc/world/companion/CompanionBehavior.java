@@ -91,12 +91,12 @@ public final class CompanionBehavior {
     /**
      * Default prey is whoever the played character is attacking. A victim that was not copied from
      * that character is an attack or spell order and stays until Follow, Stay, or Passive.
-     * Defensive and aggressive also answer a nearby creature that is hitting the owner or a party member.
+     * Stay does not chase the owner victim. Defensive and aggressive answer a nearby creature
+     * that is hitting the owner, a party member, or a companion body (PetAI AttackedBy).
      */
     private static long assistTarget(World world, Player owner) {
         Pet pet = owner.pet;
-        if (pet.commandState == PetHandlerBar.COMMAND_STAY
-                || pet.reactState == PetHandlerBar.REACT_PASSIVE) {
+        if (pet.reactState == PetHandlerBar.REACT_PASSIVE) {
             return 0;
         }
         if (pet.holdAssistGuid != 0) {
@@ -108,19 +108,39 @@ public final class CompanionBehavior {
         if (pet.victim != 0 && pet.victim != pet.assistVictim) {
             return pet.victim;
         }
-        if (owner.victim != 0) {
+        if (pet.commandState != PetHandlerBar.COMMAND_STAY && owner.victim != 0) {
             return owner.victim;
         }
         return attackerOfParty(world, owner);
     }
 
-    /** First nearby hostile whose current swing target is the owner or a group member. */
+    /** First nearby hostile whose current swing target is the owner, a group member, or a companion. */
     private static long attackerOfParty(World world, Player owner) {
         if (world == null || owner == null) {
             return 0;
         }
         GameMap map = world.map(owner.mapId, owner.instanceId);
-        for (Creature creature : map.nearbyCreatures(owner, CompanionHealPolicy.HOSTILE_SCAN_YARDS)) {
+        long hit = attackerNear(map, owner, owner);
+        if (hit != 0) {
+            return hit;
+        }
+        if (owner.companions == null) {
+            return 0;
+        }
+        for (Companion companion : owner.companions) {
+            if (companion == null || companion.worldBody() == null || !companion.worldBody().alive()) {
+                continue;
+            }
+            hit = attackerNear(map, companion.worldBody(), owner);
+            if (hit != 0) {
+                return hit;
+            }
+        }
+        return 0;
+    }
+
+    private static long attackerNear(GameMap map, Unit around, Player owner) {
+        for (Creature creature : map.nearbyCreatures(around, CompanionHealPolicy.HOSTILE_SCAN_YARDS)) {
             if (creature == null || creature.evading || creature.pet || creature.playerControlledPet) {
                 continue;
             }
@@ -134,6 +154,14 @@ public final class CompanionBehavior {
     private static boolean defends(Player owner, long victimGuid) {
         if (victimGuid == owner.guid) {
             return true;
+        }
+        if (owner.companions != null) {
+            for (Companion companion : owner.companions) {
+                if (companion != null && companion.worldBody() != null
+                        && companion.worldBody().guid == victimGuid) {
+                    return true;
+                }
+            }
         }
         if (owner.group == null) {
             return false;
