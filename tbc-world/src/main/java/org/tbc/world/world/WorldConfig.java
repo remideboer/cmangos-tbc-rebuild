@@ -8,12 +8,15 @@ import org.tbc.common.Conf;
  */
 public record WorldConfig(String motd, int realmId, int instantLogout, int maxOverspeedPings, double sayRange,
                           double yellRange, int saveIntervalMs, boolean inboundOpcodeTrace,
-                          boolean crossFactionNeutral) {
+                          boolean crossFactionNeutral, boolean hunterBeastControlSpells,
+                          boolean debugMcpEnable, int debugMcpPort) {
     private static final String DEFAULT_MOTD = "Welcome to the 8606 rebuild.";
+    public static final int DEFAULT_DEBUG_MCP_PORT = 18765;
 
     /** Defaults used by {@link World#inMemory()} and when a key is absent from the conf. */
     public static WorldConfig inMemory() {
-        return new WorldConfig(DEFAULT_MOTD, 1, 3, 2, 25, 300, 900_000, false, true);
+        return new WorldConfig(DEFAULT_MOTD, 1, 3, 2, 25, 300, 900_000, false, true, true, false,
+                DEFAULT_DEBUG_MCP_PORT);
     }
 
     public static WorldConfig fromConf(Conf conf) {
@@ -26,6 +29,9 @@ public record WorldConfig(String motd, int realmId, int instantLogout, int maxOv
                 300,
                 conf.getInt("PlayerSave.Interval", 900_000),
                 conf.getBool("LogInboundOpcodes", false),
-                conf.getBool("CrossFactionNeutral", true));
+                conf.getBool("CrossFactionNeutral", true),
+                conf.getBool("HunterBeastControlSpells", true),
+                conf.getBool("DebugMcp.Enable", false),
+                conf.getInt("DebugMcp.Port", DEFAULT_DEBUG_MCP_PORT));
     }
 }

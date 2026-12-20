@@ -224,7 +224,7 @@ final class PeriodicAuraTicks {
         if (nested == null) {
             return;
         }
-        eng.apply(caster, target, nested);
+        eng.apply(caster, HunterTame.triggerTarget(eng, caster, target, nested), nested);
     }
 
     /**

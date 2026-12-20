@@ -1375,7 +1375,7 @@ class CombatTest {
         hostile.combatMovement = true;
         combat.startAttack(guard, hostile, 10);
         assertEquals(1500, guard.meleeCooldownMs);
-        assertEquals(1800, hostile.meleeCooldownMs);
+        assertEquals(0, hostile.meleeCooldownMs, "AttackStart must not reset the victim swing timer");
         assertEquals(org.tbc.world.ai.MotionMaster.CHASE, guard.motion.type());
         assertEquals(org.tbc.world.ai.MotionMaster.CHASE, hostile.motion.type());
     }

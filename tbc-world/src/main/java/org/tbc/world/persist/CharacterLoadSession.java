@@ -101,6 +101,11 @@ final class CharacterLoadSession {
         } catch (Exception e) {
             log.warn("load hero stats {}", e.getMessage());
         }
+        try {
+            PetPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load pet {}", e.getMessage());
+        }
         if (mgr != null) {
             mgr.grantCreateSecondaries(p);
         }

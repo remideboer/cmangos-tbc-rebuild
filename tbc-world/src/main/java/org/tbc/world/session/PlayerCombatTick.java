@@ -16,6 +16,10 @@ final class PlayerCombatTick {
         if (player == null) {
             return;
         }
+        // CMaNGOS Unit::UpdateMeleeAttackingState / IsNonMeleeSpellCasted: channel skips melee and Auto Shot.
+        if (player.channeling) {
+            return;
+        }
         int range = AutoShot.switchRange(world, player, s::send);
         if (range != AutoShot.RANGE_SHOT && player.victim != 0 && s.isMainhandSwingDue(world.nowMs())) {
             Creature c = s.meleeTarget(world);

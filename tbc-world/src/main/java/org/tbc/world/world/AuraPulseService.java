@@ -80,8 +80,17 @@ public final class AuraPulseService {
             if (caster == null) {
                 return false;
             }
-            spells.tickPeriodic(caster, u, sp,
-                    Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY));
+            var sink = Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY);
+            spells.bindEffectMap(m);
+            spells.tickPeriodic(caster, u, sp, sink);
+            var extras = spells.extraEffectsOf(a.spellId());
+            if (extras != null) {
+                for (SpellEngine.SpellInfo extra : extras) {
+                    if (extra.amplitudeMs() > 0) {
+                        spells.tickPeriodic(caster, u, extra, sink);
+                    }
+                }
+            }
             if (wasAlive && !u.alive()) {
                 killer[0] = caster;
             }

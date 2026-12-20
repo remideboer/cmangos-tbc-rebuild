@@ -66,6 +66,11 @@ final class CharacterSavePersist {
         } catch (Exception e) {
             log.warn("save hero stats {}", e.getMessage());
         }
+        try {
+            PetPersist.write(c, p);
+        } catch (Exception e) {
+            log.warn("save pet {}", e.getMessage());
+        }
         c.commit();
     }
 }

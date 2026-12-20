@@ -27,4 +27,13 @@ public final class Guid {
     public static boolean isPlayer(long guid) {
         return (guid >>> 48) == 0;
     }
+
+    /** CMaNGOS ObjectGuid(HIGHGUID_PET, pet_number, counter). */
+    public static long pet(int petNumber, int counter) {
+        return HIGH_PET | ((petNumber & 0xFFFFFFL) << 24) | (counter & 0xFFFFFFL);
+    }
+
+    public static int petNumber(long guid) {
+        return (int) ((guid >>> 24) & 0xFFFFFFL);
+    }
 }

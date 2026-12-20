@@ -72,6 +72,7 @@ public final class WorldBootstrap {
         GmCommands gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
         WorldConfig config = conf == null ? WorldConfig.inMemory() : WorldConfig.fromConf(conf);
         org.tbc.world.CrossFaction.setEnabled(config.crossFactionNeutral());
+        org.tbc.world.HunterBeastControl.setEnabled(config.hunterBeastControlSpells());
         return new Assets(terrain, surfaces, pathFinder, areas, graveyards, factions, gm, config);
     }
 

@@ -26,6 +26,9 @@ class WorldConfigTest {
         assertEquals(900_000, c.saveIntervalMs());
         assertFalse(c.inboundOpcodeTrace());
         assertTrue(c.crossFactionNeutral());
+        assertTrue(c.hunterBeastControlSpells());
+        assertFalse(c.debugMcpEnable());
+        assertEquals(18765, c.debugMcpPort());
     }
 
     @Test
@@ -45,7 +48,10 @@ class WorldConfigTest {
                 "MaxOverspeedPings = 0",
                 "PlayerSave.Interval = 60000",
                 "LogInboundOpcodes = 1",
-                "CrossFactionNeutral = 0"));
+                "CrossFactionNeutral = 0",
+                "HunterBeastControlSpells = 0",
+                "DebugMcp.Enable = 1",
+                "DebugMcp.Port = 19001"));
         WorldConfig c = WorldConfig.fromConf(Conf.load(f, null));
         assertEquals("Hello@World", c.motd());
         assertEquals(7, c.realmId());
@@ -54,6 +60,9 @@ class WorldConfigTest {
         assertEquals(60_000, c.saveIntervalMs());
         assertTrue(c.inboundOpcodeTrace());
         assertFalse(c.crossFactionNeutral());
+        assertFalse(c.hunterBeastControlSpells());
+        assertTrue(c.debugMcpEnable());
+        assertEquals(19001, c.debugMcpPort());
         assertEquals(25.0, c.sayRange(), "say/yell range are not configurable in 2.4.3 mangosd.conf");
         assertEquals(300.0, c.yellRange());
     }

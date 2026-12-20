@@ -1,6 +1,7 @@
 package org.tbc.world.persist;
 
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
 import org.junit.jupiter.api.Test;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerPersistTest {
@@ -209,5 +211,38 @@ class PlayerPersistTest {
         assertEquals(src.heroStats.resetCount(), d.heroStats.resetCount());
         src.heroStats.spend(0, 1);
         assertEquals(1, d.heroStats.spent(0), "clone is independent");
+    }
+
+    @Test
+    void copyWhenNoPetShouldLeavePetNull() {
+        Player src = new Player();
+        src.guid = 20;
+        Player d = PlayerPersist.copy(src);
+        assertNull(d.pet);
+    }
+
+    @Test
+    void copyWhenHunterPetSavedShouldClonePetWithoutLiveBody() {
+        Player src = new Player();
+        src.guid = 21;
+        src.pet = new Pet();
+        src.pet.guid = 99;
+        src.pet.entry = 90001;
+        src.pet.name = "Wolf";
+        src.pet.level = 4;
+        src.pet.petType = Pet.HUNTER_PET;
+        src.pet.summoned = false;
+        src.pet.canRename = true;
+        Player d = PlayerPersist.copy(src);
+        assertNotSame(src.pet, d.pet);
+        assertEquals(99, d.pet.guid);
+        assertEquals(90001, d.pet.entry);
+        assertEquals("Wolf", d.pet.name);
+        assertEquals(4, d.pet.level);
+        assertEquals(Pet.HUNTER_PET, d.pet.petType);
+        assertFalse(d.pet.summoned);
+        assertTrue(d.pet.canRename);
+        src.pet.entry = 1;
+        assertEquals(90001, d.pet.entry, "clone is independent");
     }
 }

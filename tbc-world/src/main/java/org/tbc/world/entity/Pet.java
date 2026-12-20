@@ -15,6 +15,8 @@ public final class Pet {
     public static final int PET_NAME_TOO_LONG = 4;
     /** Unit.h UNIT_CAN_BE_RENAMED on UNIT_BYTES_2_OFFSET_PET_FLAGS. */
     public static final int UNIT_CAN_BE_RENAMED = 0x01;
+    /** Unit.h UNIT_CAN_BE_ABANDONED on UNIT_BYTES_2_OFFSET_PET_FLAGS. */
+    public static final int UNIT_CAN_BE_ABANDONED = 0x02;
     public static final int UNIT_BYTES_2_OFFSET_PET_FLAGS = 2;
 
     public long guid;
@@ -81,6 +83,9 @@ public final class Pet {
     /** UNIT_FIELD_BYTES_2 with pet flags in byte 2. */
     public int unitBytes2() {
         int flags = canRename ? UNIT_CAN_BE_RENAMED : 0;
+        if (petType == HUNTER_PET) {
+            flags |= UNIT_CAN_BE_ABANDONED;
+        }
         return flags << (8 * UNIT_BYTES_2_OFFSET_PET_FLAGS);
     }
 

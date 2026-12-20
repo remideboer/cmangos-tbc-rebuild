@@ -68,6 +68,8 @@ public final class WorldSocket extends ChannelInboundHandlerAdapter implements P
             acc.readBytes(payload);
             acc.discardReadBytes();
             pendingHdr = null;
+            String who = session.player() == null ? "-" : session.player().name;
+            org.tbc.world.debug.DebugPacketRing.record(who, "C2S", opcode, Opcodes.name(opcode), payloadLen);
             // WorldSocket.cpp OnRead: AUTH_SESSION, PING, KEEP_ALIVE are not QueuePacket.
             if (opcode == Opcodes.CMSG_PING || opcode == Opcodes.CMSG_AUTH_SESSION
                     || opcode == Opcodes.CMSG_KEEP_ALIVE) {
@@ -83,6 +85,9 @@ public final class WorldSocket extends ChannelInboundHandlerAdapter implements P
         if (ctx == null || !ctx.channel().isActive()) {
             return;
         }
+        String who = session == null || session.player() == null ? "-" : session.player().name;
+        int len = payload == null ? 0 : payload.length;
+        org.tbc.world.debug.DebugPacketRing.record(who, "S2C", opcode, Opcodes.name(opcode), len);
         byte[] pkt = org.tbc.common.WorldHeader.serverPacket(opcode, payload);
         synchronized (sendLock) {
             if (crypt.isInitialized()) {

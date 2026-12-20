@@ -3,6 +3,7 @@ package org.tbc.world.persist;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 
@@ -93,6 +94,30 @@ public final class PlayerPersist {
         copySkills(src, d);
         copyExploredZones(src, d);
         copyAuras(src, d);
+        d.pet = copyPet(src.pet);
+        return d;
+    }
+
+    static Pet copyPet(Pet src) {
+        if (src == null) {
+            return null;
+        }
+        Pet d = new Pet();
+        d.guid = src.guid;
+        d.entry = src.entry;
+        d.name = src.name;
+        d.level = src.level;
+        d.slot = src.slot;
+        d.happiness = src.happiness;
+        d.petType = src.petType;
+        d.canRename = src.canRename;
+        d.nameTimestamp = src.nameTimestamp;
+        System.arraycopy(src.actionBar, 0, d.actionBar, 0, src.actionBar.length);
+        d.summoned = src.summoned;
+        d.commandState = src.commandState;
+        d.reactState = src.reactState;
+        d.alive = src.alive;
+        d.spells.addAll(src.spells);
         return d;
     }
 

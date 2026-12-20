@@ -2977,6 +2977,60 @@ class CompanionServiceTest {
     }
 
     @Test
+    void hunterCompanionWhenPreyAtTwentyYardsShouldAutoShot() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Hunt", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        armRangedShot(owner, snap);
+        equipBowAndArrows(snap);
+        snap.lastRangedMs = 0L;
+        Creature mob = spawnPrey(world, owner, body, 200);
+        world.map(owner.mapId, owner.instanceId).add(mob);
+        mob.relocate(body.x + 20f, body.y, body.z, 0f);
+        owner.victim = mob.guid;
+        int before = mob.health();
+        int arrows = snap.itemAt(0, 20).count;
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(mob.health() < before, "armed hunter companion must Auto Shot from 20 yards");
+        assertEquals(arrows - 1, snap.itemAt(0, 20).count);
+        assertTrue(body.distance2d(mob) > Combat.ATTACK_DISTANCE,
+                "shot must land before the hunter closes to melee");
+    }
+
+    @Test
+    void hunterCompanionWhenPreyClosesToMeleeShouldSwing() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        world.characters.create(ACC.id(), "Hunt", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Hunt"));
+        Creature body = owner.companion.worldBody();
+        Player snap = owner.companion.snapshot();
+        armRangedShot(owner, snap);
+        equipBowAndArrows(snap);
+        snap.lastRangedMs = 0L;
+        Creature mob = spawnPrey(world, owner, body, 200);
+        world.map(owner.mapId, owner.instanceId).add(mob);
+        mob.relocate(body.x + 20f, body.y, body.z, 0f);
+        owner.victim = mob.guid;
+        CompanionBehavior.tick(world, owner, 50);
+        int afterShot = mob.health();
+        int arrows = snap.itemAt(0, 20).count;
+
+        mob.relocate(body.x + 2f, body.y, body.z, 0f);
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(mob.health() < afterShot, "hunter companion must swing when the prey enters melee");
+        assertEquals(arrows, snap.itemAt(0, 20).count, "melee must not spend an arrow");
+    }
+
+    @Test
     void hunterWhenArrowsInBagShouldEquipThemAndKeepRangedHold() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");

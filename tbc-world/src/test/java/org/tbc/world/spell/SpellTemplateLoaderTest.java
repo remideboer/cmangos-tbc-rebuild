@@ -27,7 +27,8 @@ class SpellTemplateLoaderTest {
             + "ManaCost, RangeIndex, powerType, Effect1, Effect2, Effect3, EffectDieSides1, EffectDieSides2, "
             + "EffectDieSides3, EffectBasePoints1, EffectBasePoints2, EffectBasePoints3, EffectApplyAuraName1, "
             + "EffectApplyAuraName2, EffectApplyAuraName3, EffectAmplitude1, EffectAmplitude2, EffectAmplitude3, "
-            + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, ProcFlags, EffectTriggerSpell1, SchoolMask, "
+            + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, ProcFlags, EffectTriggerSpell1, "
+            + "EffectTriggerSpell2, EffectTriggerSpell3, SchoolMask, "
             + "AttributesEx2, MaxLevel, SpellLevel, EffectBonusCoefficient1, EffectBonusCoefficient2, "
             + "EffectBonusCoefficient3, EffectBonusCoefficientFromAP1, EffectBonusCoefficientFromAP2, "
             + "EffectBonusCoefficientFromAP3, AttributesEx, EffectPointsPerComboPoint1, SpellFamilyFlags, "
@@ -56,10 +57,10 @@ class SpellTemplateLoaderTest {
             try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
                 st.execute("CREATE TABLE spell_template (" + tableColumns(false) + ")");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
-                        + "7164, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, "
+                        + "7164, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, "
                         + SpellLosRules.ATTR_EX2_IGNORE_LOS + ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
-                        + "133, 1, 0, 0, 0, 0, 1, 0, 2, 2, 0, 1, 1, 0, 9, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, "
+                        + "133, 1, 0, 0, 0, 0, 1, 0, 2, 2, 0, 1, 1, 0, 9, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, "
                         + "0, 6, 1, 0.428571, 0.25, 0, 0.15, 0.05, 0, 0, 0, 0, 0, 0, 0)");
             }
             SpellEngine spells = SpellEngine.alwaysHit(SpellWiring.defaults());
@@ -91,11 +92,11 @@ class SpellTemplateLoaderTest {
             try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
                 st.execute("CREATE TABLE spell_template (" + tableColumns(true) + ")");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
-                        + "128, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+                        + "128, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
                         + "2147483648, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "21082, 1, 0, 1500, 30, 25, 1, 0, 6, 6, 6, 1, 1, 1, 35, 39, 21182, 99, 9, 4, "
-                        + "0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
+                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)");
             }
             SpellEngine spells = SpellEngine.alwaysHit(SpellWiring.defaults());
             SpellTemplateLoader.load(worldDb, null, spells);
@@ -120,11 +121,11 @@ class SpellTemplateLoaderTest {
                 st.execute("CREATE TABLE spell_template (" + tableColumns(false) + ")");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "5171, 1, 0, 0, 185, 0, 1, 0, 3, 6, 0, 1, 1, 0, 0, 29, 0, 0, 138, 0, "
-                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
                         + "4195328, 0, 0, 6, 1, 0)");
                 st.execute("INSERT INTO spell_template (" + COLUMNS + ") VALUES ("
                         + "88001, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, "
-                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+                        + "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
                         + "1049088, 5, 8519680, 6, 0, 0)");
             }
             SpellEngine spells = SpellEngine.alwaysHit();

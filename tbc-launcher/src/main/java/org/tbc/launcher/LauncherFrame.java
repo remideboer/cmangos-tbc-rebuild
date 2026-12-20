@@ -8,8 +8,10 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
+import javax.swing.BoxLayout;
 import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
@@ -50,6 +52,9 @@ public final class LauncherFrame extends JFrame {
     private final JButton clientBtn = new JButton("Start client");
     private final JButton clientPathBtn = new JButton("Client path…");
     private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
+    private final JCheckBox hunterBeastControl = new JCheckBox("Hunter beast-control spells");
+    private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
+    private final JTabbedPane tabs = new JTabbedPane();
     private final ClientLauncher client;
     private final ClientPathDialogs dialogs;
     private final ProjectBuild build;
@@ -71,7 +76,7 @@ public final class LauncherFrame extends JFrame {
         this.build = build;
         this.poller = new StatusPoller(service);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        setSize(720, 548);
+        setSize(760, 560);
         setLocationRelativeTo(null);
         JPanel lights = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 4));
         lights.add(mysqlLight);
@@ -88,15 +93,12 @@ public final class LauncherFrame extends JFrame {
         tools.add(questEditorBtn);
         tools.add(clientBtn);
         tools.add(clientPathBtn);
-        JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        crossFaction.setSelected(CrossFactionConf.read(service.home()));
-        crossFaction.addActionListener(e -> saveCrossFaction());
-        options.add(crossFaction);
-        JPanel buttons = new JPanel(new GridLayout(4, 1, 0, 0));
+        JPanel buttons = new JPanel(new GridLayout(3, 1, 0, 0));
         buttons.add(lights);
         buttons.add(servers);
         buttons.add(tools);
-        buttons.add(options);
+        JPanel play = new JPanel(new BorderLayout());
+        play.add(buttons, BorderLayout.NORTH);
         JPanel center = new JPanel(new GridBagLayout());
         center.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         GridBagConstraints c = new GridBagConstraints();
@@ -124,9 +126,26 @@ public final class LauncherFrame extends JFrame {
         c.fill = GridBagConstraints.BOTH;
         c.insets = new Insets(0, 0, 0, 0);
         center.add(scroll(worldLog, "World log"), c);
+        play.add(center, BorderLayout.CENTER);
+        JPanel settings = new JPanel();
+        settings.setLayout(new BoxLayout(settings, BoxLayout.Y_AXIS));
+        settings.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        crossFaction.setSelected(CrossFactionConf.read(service.home()));
+        crossFaction.addActionListener(e -> saveCrossFaction());
+        hunterBeastControl.setSelected(HunterBeastControlConf.read(service.home()));
+        hunterBeastControl.addActionListener(e -> saveHunterBeastControl());
+        debugMcp.setSelected(DebugMcpConf.read(service.home()));
+        debugMcp.addActionListener(e -> saveDebugMcp());
+        settings.add(crossFaction);
+        settings.add(hunterBeastControl);
+        settings.add(debugMcp);
+        JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
+        mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
+        settings.add(mcpHint);
+        tabs.addTab("Play", play);
+        tabs.addTab("Settings", settings);
         status.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-        add(buttons, BorderLayout.NORTH);
-        add(center, BorderLayout.CENTER);
+        add(tabs, BorderLayout.CENTER);
         add(status, BorderLayout.SOUTH);
         service.setAuthLogListener(line -> appendLog(authLog, line));
         service.setWorldLogListener(line -> appendLog(worldLog, line));
@@ -212,11 +231,39 @@ public final class LauncherFrame extends JFrame {
         return crossFaction;
     }
 
+    JCheckBox hunterBeastControlBox() {
+        return hunterBeastControl;
+    }
+
+    JCheckBox debugMcpBox() {
+        return debugMcp;
+    }
+
+    JTabbedPane tabs() {
+        return tabs;
+    }
+
     private void saveCrossFaction() {
         try {
             CrossFactionConf.write(service.home(), crossFaction.isSelected());
         } catch (java.io.IOException e) {
             status.setText("Could not save neutral factions setting.");
+        }
+    }
+
+    private void saveHunterBeastControl() {
+        try {
+            HunterBeastControlConf.write(service.home(), hunterBeastControl.isSelected());
+        } catch (java.io.IOException e) {
+            status.setText("Could not save hunter beast-control setting.");
+        }
+    }
+
+    private void saveDebugMcp() {
+        try {
+            DebugMcpConf.write(service.home(), debugMcp.isSelected());
+        } catch (java.io.IOException e) {
+            status.setText("Could not save debug MCP setting.");
         }
     }
 

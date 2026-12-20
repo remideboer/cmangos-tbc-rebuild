@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.JButton;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
@@ -302,6 +303,59 @@ class LauncherFrameTest {
     }
 
     @Test
+    void hunterBeastControlBoxShouldDefaultOnAndWriteTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> assertTrue(frame.hunterBeastControlBox().isSelected()));
+            onEdt(() -> frame.hunterBeastControlBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                    .contains("HunterBeastControlSpells = 0"));
+            onEdt(() -> frame.hunterBeastControlBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                    .contains("HunterBeastControlSpells = 1"));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
+    void debugMcpBoxShouldDefaultOffAndWriteTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> assertFalse(frame.debugMcpBox().isSelected()));
+            onEdt(() -> frame.debugMcpBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                    .contains("DebugMcp.Enable = 1"));
+            onEdt(() -> frame.debugMcpBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                    .contains("DebugMcp.Enable = 0"));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
+    void givenFrameWhenShownThenSettingsTabHoldsWorldToggles() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> {
+                frame.setVisible(true);
+                frame.validate();
+                JTabbedPane tabs = frame.tabs();
+                assertNotNull(tabs);
+                assertEquals("Play", tabs.getTitleAt(0));
+                assertEquals("Settings", tabs.getTitleAt(1));
+                assertTrue(isUnder(tabs.getComponentAt(1), frame.crossFactionBox()));
+                assertTrue(isUnder(tabs.getComponentAt(1), frame.hunterBeastControlBox()));
+                assertTrue(isUnder(tabs.getComponentAt(1), frame.debugMcpBox()));
+                assertFalse(isUnder(tabs.getComponentAt(0), frame.crossFactionBox()));
+            });
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
     void givenClientPathSetWhenStartClientClickedThenStartsWithoutAsking() throws Exception {
         client.setClientPath(exe);
         LauncherFrame frame = constructFrame();
@@ -429,6 +483,15 @@ class LauncherFrameTest {
         Path p = home.resolve(relative);
         Files.createDirectories(p.getParent());
         Files.writeString(p, "x");
+    }
+
+    private static boolean isUnder(Component root, Component child) {
+        for (Component c = child; c != null; c = c.getParent()) {
+            if (c == root) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static JButton findButton(Container root, String text) {

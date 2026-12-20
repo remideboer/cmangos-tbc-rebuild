@@ -594,10 +594,13 @@ public final class Player extends Unit {
     /** CMaNGOS LfgInfo.autojoin — CMSG_LFG_SET_AUTOJOIN / CLEAR_AUTOJOIN. */
     public boolean lfgAutoJoin;
     public boolean channeling;
+    /** CMaNGOS Unit::GetChannelObject — Tame Beast 13481 TARGET_UNIT_CHANNEL_TARGET. */
+    public long channelGuid;
 
     /** CMaNGOS Unit::InterruptSpell — stop current channeled/generic cast. */
     public void interruptCast() {
         channeling = false;
+        channelGuid = 0L;
     }
 
     public boolean nextMeleeSwingQueued;

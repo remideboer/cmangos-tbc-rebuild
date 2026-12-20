@@ -31,11 +31,11 @@ final class SpellCastFinish {
         engine.effectSend = send;
         engine.effectMap = map;
         try {
-            dmg = engine.apply(caster, engine.combo.effectUnit(sp.id(), 0, caster, target), sp, nowMs);
+            dmg = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), 0, caster, target), sp, nowMs);
             List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
             if (extra != null) {
                 for (int i = 0; i < extra.size(); i++) {
-                    engine.apply(caster, engine.combo.effectUnit(sp.id(), i + 1, caster, target),
+                    engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target),
                             extra.get(i), nowMs);
                 }
             }
@@ -68,7 +68,7 @@ final class SpellCastFinish {
             }
             if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                     || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
-                Unit auraUnit = engine.combo.effectUnit(sp.id(), 0, caster, target);
+                Unit auraUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
                 int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
                 AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
                 SpellEngine.sendAuraStatValues(auraUnit, sp, send);
@@ -76,7 +76,7 @@ final class SpellCastFinish {
                 if (extras != null) {
                     for (int i = 0; i < extras.size(); i++) {
                         SpellEngine.sendAuraStatValues(
-                                engine.combo.effectUnit(sp.id(), i + 1, caster, target), extras.get(i), send);
+                                HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target), extras.get(i), send);
                     }
                 }
                 if (engine.satFromStandingCancel) {
@@ -89,6 +89,7 @@ final class SpellCastFinish {
             }
         }
         if (SpellEngine.isChanneled(sp)) {
+            HunterTame.noteChannel(caster, target);
             sendChannelStart(caster, sp, send);
         }
         if (Judgement.isSeal(sp.id()) || Judgement.isJudgement(sp.id())) {
@@ -112,7 +113,7 @@ final class SpellCastFinish {
                     && !SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(extra.effect())) {
                 continue;
             }
-            Unit who = engine.combo.effectUnit(sp.id(), i + 1, caster, target);
+            Unit who = HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target);
             int dur = SpellEngine.areaAuraPermanent(extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
             AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
             SpellEngine.sendAuraStatValues(who, extra, send);

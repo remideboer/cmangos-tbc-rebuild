@@ -104,7 +104,13 @@ public final class MovementHandler {
         if ((m.moveFlags & MovementInfo.MOVEFLAG_MASK_MOVING_OR_TURN) != 0 && player.isSitState()) {
             player.stand();
         }
+        float ox = player.x;
+        float oy = player.y;
+        float oz = player.z;
         apply(world, player, m);
+        if (player.x != ox || player.y != oy || player.z != oz) {
+            world.spells.interruptChannelOnMove(player, world.map(player.mapId, player.instanceId), s::send);
+        }
         m.stime = (int) world.nowMs();
         WowBuffer echo = new WowBuffer(64);
         m.write(echo, true, player.guid, m.stime);

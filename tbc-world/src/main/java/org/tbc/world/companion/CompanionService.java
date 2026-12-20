@@ -270,6 +270,9 @@ public final class CompanionService {
             return ERR_DEAD;
         }
         world.characters.refreshCompanionAbilities(snap);
+        if (org.tbc.world.HunterBeastControl.grantIfHunter(snap) > 0) {
+            world.characters.save(snap);
+        }
         if (snap.clazz == Player.CLASS_HUNTER) {
             AutoShot.equipCarriedAmmo(world, snap);
             world.characters.save(snap);

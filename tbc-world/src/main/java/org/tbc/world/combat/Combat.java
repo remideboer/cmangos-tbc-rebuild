@@ -297,7 +297,6 @@ public final class Combat {
         refreshCombatTimer(attacker, nowMs);
         refreshCombatTimer(victim, nowMs);
         attacker.meleeCooldownMs = swingMs(attacker);
-        victim.meleeCooldownMs = swingMs(victim);
         byte[] stopMove = null;
         int motion = attacker.motion.type();
         if (motion == org.tbc.world.ai.MotionMaster.RANDOM || motion == org.tbc.world.ai.MotionMaster.HOME) {

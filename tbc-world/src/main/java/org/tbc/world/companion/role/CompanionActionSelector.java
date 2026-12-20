@@ -1,5 +1,6 @@
 package org.tbc.world.companion.role;
 
+import org.tbc.world.combat.AutoShot;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionBuffPolicy;
 import org.tbc.world.companion.CompanionHealPolicy;
@@ -84,6 +85,10 @@ public final class CompanionActionSelector {
             int act = (packed >>> 24) & 0xFF;
             int spellId = packed & 0xFFFFFF;
             if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
+                continue;
+            }
+            // Auto Shot 75 is the hunter ranged swing, not a pet-bar nuke.
+            if (AutoShot.isAutoShot(spellId)) {
                 continue;
             }
             SpellEngine.SpellInfo sp = world.spells.info(spellId);

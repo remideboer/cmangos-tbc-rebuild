@@ -213,6 +213,118 @@ class AutoShotTest {
     }
 
     @Test
+    void tickWhenCompanionBarHasAutoShotAndRaptorStrikeShouldShootFromRange() {
+        World world = World.inMemory();
+        Player owner = new Player();
+        owner.guid = 1;
+        owner.relocate(20f, 0f, 0f, 0f);
+        world.map(0, 0).add(owner);
+        Player snap = hunter(world);
+        snap.guid = 8;
+        snap.clazz = Player.CLASS_HUNTER;
+        snap.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
+        Pet pet = new Pet();
+        pet.guid = 80;
+        pet.alive = true;
+        pet.spells.add(2973);
+        pet.spells.add(AutoShot.SPELL_ID);
+        pet.actionBar[3] = 2973 | (org.tbc.world.session.PetHandler.ACT_ENABLED << 24);
+        pet.actionBar[4] = AutoShot.SPELL_ID | (org.tbc.world.session.PetHandler.ACT_ENABLED << 24);
+        Companion companion = new Companion(snap.guid, snap, pet);
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.relocate(20f, 0f, 0f, 0f);
+        body.setHealth(100);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        owner.companions[0] = companion;
+        owner.companion = companion;
+        owner.pet = pet;
+        world.map(0, 0).add(body);
+        Creature prey = prey(world, 0f);
+        owner.victim = prey.guid;
+        int before = prey.health();
+        double start = body.distance2d(prey);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertTrue(prey.health() < before, "hunter companion with Auto Shot on the bar must shoot");
+        assertEquals(4, arrow(snap).count);
+        assertTrue(body.distance2d(prey) > AutoShot.MIN_RANGE);
+        assertEquals(start, body.distance2d(prey), 0.5);
+    }
+
+    @Test
+    void sessionTickWhenHunterCastsAutoShotShouldShootThenMeleeWhenPreyCloses() {
+        World world = World.inMemory();
+        org.tbc.world.session.PacketSink sink = new org.tbc.world.session.PacketSink() {
+            @Override
+            public void send(int opcode, byte[] payload) {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        org.tbc.world.session.WorldSession session = new org.tbc.world.session.WorldSession(sink, 1);
+        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        session.injectAccount(acc);
+        Player created = world.characters.create(acc.id(), "Barlan", 3, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        WowBuffer login = new WowBuffer(8);
+        login.putU64(created.guid);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_PLAYER_LOGIN, login.array());
+        Player hunter = session.player();
+        hunter.spells.add(AutoShot.SPELL_ID);
+        hunter.items.clear();
+        Item bow = new Item(11, BOW);
+        bow.bag = 0;
+        bow.slot = Player.EQUIPMENT_SLOT_RANGED;
+        bow.itemClass = Player.ITEM_CLASS_WEAPON;
+        bow.subClass = AutoShot.SUBCLASS_BOW;
+        bow.dmgMin = 10f;
+        bow.dmgMax = 10f;
+        bow.delay = 2000;
+        hunter.items.put(11, bow);
+        Item arrows = new Item(12, ARROW);
+        arrows.bag = 0;
+        arrows.slot = 23;
+        arrows.itemClass = AutoShot.ITEM_CLASS_PROJECTILE;
+        arrows.subClass = AutoShot.SUBCLASS_ARROW;
+        arrows.count = 5;
+        hunter.items.put(12, arrows);
+        hunter.setInt(UpdateFields.PLAYER_AMMO_ID, ARROW);
+        hunter.setInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, 2000);
+        hunter.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 9f);
+        hunter.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 9f);
+        Creature prey = prey(world, hunter.x + 20f);
+        prey.relocate(hunter.x + 20f, hunter.y, hunter.z, 0f);
+        WowBuffer select = new WowBuffer(8);
+        select.putU64(prey.guid);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_SET_SELECTION, select.array());
+        WowBuffer cast = new WowBuffer(16);
+        cast.putU32(AutoShot.SPELL_ID);
+        cast.putU8(1);
+        cast.putU32(SpellCastTargets.UNIT);
+        cast.putPackedGuid(prey.guid);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_CAST_SPELL, cast.array());
+        int before = prey.health();
+
+        session.tick(world, 50);
+
+        assertTrue(prey.health() < before, "played hunter Auto Shot must damage from 20 yards");
+        assertEquals(4, hunter.items.get(12).count);
+        int afterShot = prey.health();
+
+        prey.relocate(hunter.x + 2f, hunter.y, hunter.z, 0f);
+        session.tick(world, 2000);
+
+        assertTrue(prey.health() < afterShot, "played hunter must melee when the prey closes");
+        assertEquals(4, hunter.items.get(12).count, "melee must not spend an arrow");
+    }
+
+    @Test
     void tickWhenCompanionIsInMeleeShouldSwingAndStillPull() {
         World world = World.inMemory();
         Player owner = new Player();

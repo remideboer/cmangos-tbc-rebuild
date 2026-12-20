@@ -485,6 +485,7 @@ public final class SpellEngine {
         this.missRoll = missRoll;
         this.wiring = wiring;
         SpellBuiltinSeed.catalog(spells, auraInterruptFlags, requiresSpellFocus, reagents, combo, extraEffects);
+        HunterTame.seed(this);
     }
 
     /** SpellFocusObject.dbc id required to cast, or 0. */
@@ -851,6 +852,9 @@ public final class SpellEngine {
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
         }
+        if (HunterTame.refuseCast(this, caster, target, sp, castCount, send)) {
+            return false;
+        }
         if (org.tbc.world.combat.AutoShot.begin(this, caster, map, sp, castCount, targets, send, onFinished)) {
             return true;
         }
@@ -909,9 +913,9 @@ public final class SpellEngine {
         SpellCastFinish.finish(this, caster, map, target, sp, castCount, targets, nowMs, send);
     }
 
-    /** Spell.dbc AttributesEx SPELL_ATTR_EX_IS_CHANNELED (0x4) — seeded Drain Life 689. */
+    /** Spell.dbc AttributesEx SPELL_ATTR_EX_IS_CHANNELED (0x4) — Drain Life 689, Tame Beast 1515. */
     static boolean isChanneled(SpellInfo sp) {
-        return sp != null && sp.id == DRAIN_LIFE;
+        return sp != null && (sp.id == DRAIN_LIFE || sp.id == HunterTame.TAME_BEAST);
     }
 
     /** Spell::SendChannelUpdate(0) on InterruptSpell(CURRENT_CHANNELED_SPELL). */
@@ -920,6 +924,7 @@ public final class SpellEngine {
             return;
         }
         p.channeling = false;
+        p.channelGuid = 0L;
         if (send == null) {
             return;
         }
@@ -927,6 +932,11 @@ public final class SpellEngine {
         upd.putPackedGuid(p.guid);
         upd.putU32(0);
         send.accept(Opcodes.MSG_CHANNEL_UPDATE, upd.array());
+    }
+
+    /** CMaNGOS Spell::update: moving during Tame Beast channel cancels the tame. */
+    public void interruptChannelOnMove(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
+        HunterTame.interruptOnMove(this, map, p, send);
     }
 
     /** SpellDuration.dbc when DurationIndex is seeded; otherwise the v1 30 s holder default. */
@@ -1024,6 +1034,7 @@ public final class SpellEngine {
         }
         AuraHolderRefresh.addOrRefresh(this, target, caster, sp, nowMs);
         auras.apply(caster, target, sp);
+        HunterTame.onDummyApply(this, caster, target, sp, nowMs);
         if (Judgement.isSeal(sp.id())) {
             Judgement.refreshSealAuraState(target);
         }
@@ -2041,7 +2052,7 @@ public final class SpellEngine {
         if (!(caster instanceof Player p) || p.pet == null || !p.pet.summoned) {
             return;
         }
-        p.pet = null;
+        HunterTame.dismiss(this, p);
     }
 
     /**
@@ -2074,18 +2085,7 @@ public final class SpellEngine {
      * target, ForcedDespawn the beast. Tame Beast 13481.
      */
     public void tameCreature(Unit caster, Unit target) {
-        if (!(caster instanceof Player p) || p.clazz != Player.CLASS_HUNTER) {
-            return;
-        }
-        if (!(target instanceof Creature c) || c.entry <= 0) {
-            return;
-        }
-        Pet pet = new Pet();
-        pet.entry = c.entry;
-        pet.level = c.level;
-        pet.summoned = true;
-        p.pet = pet;
-        c.setHealth(0);
+        HunterTame.complete(this, caster, target);
     }
 
     /**
@@ -2097,9 +2097,7 @@ public final class SpellEngine {
             return;
         }
         if (p.clazz == Player.CLASS_HUNTER) {
-            if (p.pet != null && !p.pet.summoned) {
-                p.pet.summoned = true;
-            }
+            HunterTame.resummon(this, p);
             return;
         }
         if (petEntry <= 0) {
@@ -2497,6 +2495,11 @@ public final class SpellEngine {
             return;
         }
         PeriodicAuraTicks.tickKnown(this, caster, target, sp, send);
+    }
+
+    /** Pulse bind so 13481 ForcedDespawn can drop the beast from the map. */
+    public void bindEffectMap(GameMap map) {
+        this.effectMap = map;
     }
 
     /** Effect 45 — add honor points from damage (spell-algorithms.md). */

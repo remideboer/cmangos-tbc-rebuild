@@ -70,6 +70,7 @@ final class CharacterCreate {
         if (mgr != null) {
             mgr.grantCreateSecondaries(p);
         }
+        org.tbc.world.HunterBeastControl.grantIfHunter(p);
         if (classless) {
             org.tbc.world.classless.ClasslessCharacterPolicy.applyPowers(p);
         }

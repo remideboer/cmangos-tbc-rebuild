@@ -10,8 +10,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.Conf;
 import org.tbc.common.DbPool;
+import org.tbc.world.debug.DebugMcpHost;
+import org.tbc.world.debug.DebugMcpStdio;
 import org.tbc.world.net.wow8606.WorldSocket;
 import org.tbc.world.world.World;
+import org.tbc.world.world.WorldConfig;
 
 import java.nio.file.Path;
 
@@ -19,6 +22,14 @@ public final class WorldMain {
     private static final Logger log = LoggerFactory.getLogger(WorldMain.class);
 
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && "--mcp-stdio".equals(args[0])) {
+            int port = WorldConfig.DEFAULT_DEBUG_MCP_PORT;
+            if (args.length > 1) {
+                port = Integer.parseInt(args[1]);
+            }
+            DebugMcpStdio.run(port);
+            return;
+        }
         Path confFile = Path.of(args.length > 0 ? args[0] : "conf/mangosd.conf");
         Conf conf = Conf.load(confFile, "Mangosd_");
         if (conf.getBool("Ra.Enable", false) || conf.getBool("SOAP.Enabled", false)) {
@@ -29,6 +40,8 @@ public final class WorldMain {
         DbPool chars = new DbPool(conf.db("CharacterDatabaseInfo"), "world-chars");
         DbPool logs = new DbPool(conf.db("LogsDatabaseInfo"), "world-logs");
         World world = new World(conf, login, worldDb, chars);
+        org.tbc.world.HunterBeastControl.watchConf(confFile);
+        DebugMcpHost.attach(world, confFile);
         Thread tick = new Thread(world, "WorldRunnable");
         tick.setDaemon(false);
         tick.start();
@@ -50,6 +63,7 @@ public final class WorldMain {
             log.info("tbc-world listening {}:{} tick {}ms", bind, port, World.TICK_MS);
             b.bind(bind, port).sync().channel().closeFuture().sync();
         } finally {
+            DebugMcpHost.stop();
             world.stop();
             tick.interrupt();
             boss.shutdownGracefully();

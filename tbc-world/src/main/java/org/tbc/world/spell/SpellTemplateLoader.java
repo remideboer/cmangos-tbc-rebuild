@@ -38,7 +38,8 @@ public final class SpellTemplateLoader {
                              + "EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, "
                              + "EffectAmplitude1, EffectAmplitude2, EffectAmplitude3, "
                              + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, "
-                             + "ProcFlags, EffectTriggerSpell1, SchoolMask, AttributesEx2, MaxLevel, SpellLevel, "
+                             + "ProcFlags, EffectTriggerSpell1, EffectTriggerSpell2, EffectTriggerSpell3, "
+                             + "SchoolMask, AttributesEx2, MaxLevel, SpellLevel, "
                              + "EffectBonusCoefficient1, EffectBonusCoefficient2, EffectBonusCoefficient3, "
                              + "EffectBonusCoefficientFromAP1, EffectBonusCoefficientFromAP2, "
                              + "EffectBonusCoefficientFromAP3, AttributesEx, EffectPointsPerComboPoint1, "
@@ -64,7 +65,7 @@ public final class SpellTemplateLoader {
                         sqlInt(rs, "Effect3"), sqlInt(rs, "EffectApplyAuraName3"),
                         points(sqlInt(rs, "EffectBasePoints3"), sqlInt(rs, "EffectDieSides3"), true),
                         points(sqlInt(rs, "EffectBasePoints3"), sqlInt(rs, "EffectDieSides3"), false),
-                        sqlInt(rs, "ProcFlags"), sqlInt(rs, "EffectTriggerSpell1"),
+                        sqlInt(rs, "ProcFlags"), triggerSpell(rs),
                         sqlInt(rs, "EffectMiscValue1"), sqlInt(rs, "EffectMiscValue2"), sqlInt(rs, "EffectMiscValue3"),
                         sqlInt(rs, "EffectAmplitude1"), sqlInt(rs, "EffectAmplitude2"), sqlInt(rs, "EffectAmplitude3"),
                         sqlInt(rs, "powerType"),
@@ -95,6 +96,16 @@ public final class SpellTemplateLoader {
      */
     static int sqlInt(ResultSet rs, String column) throws SQLException {
         return (int) rs.getLong(column);
+    }
+
+    /** First non-zero EffectTriggerSpell — Tame Beast 1515 stores 13481 on effect 2. */
+    static int triggerSpell(ResultSet rs) throws SQLException {
+        int t1 = sqlInt(rs, "EffectTriggerSpell1");
+        if (t1 != 0) {
+            return t1;
+        }
+        int t2 = sqlInt(rs, "EffectTriggerSpell2");
+        return t2 != 0 ? t2 : sqlInt(rs, "EffectTriggerSpell3");
     }
 
     /** Low 32 bits. SpellFamilyFlags is a bigint; eviscerate's 0x20000 bit lives in that half. */
@@ -133,6 +144,7 @@ public final class SpellTemplateLoader {
         m.put(21, 15_000);
         m.put(28, SpellEngine.DRAIN_LIFE_DURATION_MS);
         m.put(30, SpellEngine.FROST_ARMOR_DURATION_MS);
+        m.put(18, 20_000);
         m.put(85, SpellEngine.FOOD_DURATION_MS);
         loadDurationDbc(dataDir, m);
         return m;

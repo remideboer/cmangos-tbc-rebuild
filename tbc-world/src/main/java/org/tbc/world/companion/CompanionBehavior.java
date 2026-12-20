@@ -253,6 +253,37 @@ public final class CompanionBehavior {
             updatePendingCast(world, owner, body, prey, diff);
             return;
         }
+        // Armed hunter: Auto Shot from 5–35 yd. Raptor Strike must not close to melee first.
+        Player snap = companion.snapshot();
+        if (AutoShot.canShoot(world, snap)) {
+            if (Combat.canReachWithMeleeAttack(body, prey)) {
+                float meleeStop = Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f);
+                ensureChasing(body, prey, meleeStop);
+                advanceChase(world, owner, body, diff);
+                if (!Combat.hasMeleeFacing(body, prey)) {
+                    float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
+                    body.relocate(body.x, body.y, body.z, o);
+                    byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
+                    broadcastMove(world, owner, body, face);
+                }
+                world.companionAssistMelee(owner, body, prey);
+                world.pulseCompanionCombatAuras(owner);
+                return;
+            }
+            float dist = (float) body.distance2d(prey);
+            if (dist > AutoShot.MAX_RANGE) {
+                ensureChasing(body, prey, AutoShot.HOLD_RANGE);
+                advanceChase(world, owner, body, diff);
+            } else if (body.motion.type() == MotionMaster.CHASE) {
+                body.motion.moveIdle();
+            }
+            if (AutoShot.inBand(body, prey)) {
+                AutoShot.fire(world, snap, body, prey, owner,
+                        owner.session == null ? null : owner.session::send);
+            }
+            return;
+        }
+
         boolean dryHunter = hunterWithoutShot(world, companion.snapshot());
         AutoCastChoice autoCast = autoCastChoice(world, owner, prey);
         if (autoCast != null && !dryHunter) {
@@ -280,36 +311,6 @@ public final class CompanionBehavior {
                 advanceChase(world, owner, body, diff);
             } else if (body.motion.type() == MotionMaster.CHASE) {
                 body.motion.moveIdle();
-            }
-            return;
-        }
-
-        Player snap = companion.snapshot();
-        if (AutoShot.canShoot(world, snap)) {
-            if (Combat.canReachWithMeleeAttack(body, prey)) {
-                float meleeStop = Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f);
-                ensureChasing(body, prey, meleeStop);
-                advanceChase(world, owner, body, diff);
-                if (!Combat.hasMeleeFacing(body, prey)) {
-                    float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
-                    body.relocate(body.x, body.y, body.z, o);
-                    byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
-                    broadcastMove(world, owner, body, face);
-                }
-                world.companionAssistMelee(owner, body, prey);
-                world.pulseCompanionCombatAuras(owner);
-                return;
-            }
-            float dist = (float) body.distance2d(prey);
-            if (dist > AutoShot.MAX_RANGE) {
-                ensureChasing(body, prey, AutoShot.HOLD_RANGE);
-                advanceChase(world, owner, body, diff);
-            } else if (body.motion.type() == MotionMaster.CHASE) {
-                body.motion.moveIdle();
-            }
-            if (AutoShot.inBand(body, prey)) {
-                AutoShot.fire(world, snap, body, prey, owner,
-                        owner.session == null ? null : owner.session::send);
             }
             return;
         }
@@ -770,6 +771,10 @@ public final class CompanionBehavior {
             int act = (packed >>> 24) & 0xFF;
             int spellId = packed & 0xFFFFFF;
             if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
+                continue;
+            }
+            // Auto Shot is fired from AutoShot.fire, not an Imp-style hold with no swing.
+            if (AutoShot.isAutoShot(spellId)) {
                 continue;
             }
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
