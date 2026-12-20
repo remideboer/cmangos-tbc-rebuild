@@ -1683,6 +1683,30 @@ class CompanionServiceTest {
     }
 
     @Test
+    void summonPartyWhenRolesWereSavedShouldRestoreTankHealerAndDps() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player alder = sink.session.player();
+        world.characters.create(ACC.id(), "Left", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.create(ACC.id(), "Right", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, alder, "Left", 0));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, alder, "Right", 1));
+        assertEquals(CompanionService.OK_ROLE, world.companions.setRole(alder, 0, CompanionRole.TANK));
+        assertEquals(CompanionService.OK_ROLE, world.companions.setRole(alder, 1, CompanionRole.HEALER));
+        assertEquals("Party saved.", world.companions.saveParty(world, alder));
+        assertEquals(CompanionService.OK_ROLE, world.companions.setRole(alder, 0, CompanionRole.DPS));
+        assertEquals(CompanionService.OK_ROLE, world.companions.setRole(alder, 1, CompanionRole.DPS));
+        assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, alder));
+
+        String summoned = world.companions.summonParty(world, alder);
+
+        assertTrue(summoned.contains("Left"), summoned);
+        assertTrue(summoned.contains("Right"), summoned);
+        assertEquals(CompanionRole.TANK, companionNamed(alder, "Left").role());
+        assertEquals(CompanionRole.HEALER, companionNamed(alder, "Right").role());
+    }
+
+    @Test
     void summonPartyWhenMemberAlreadyOutShouldNotSummonThemTwice() {
         World world = World.inMemory();
         Sink sink = login(world, "Alder");

@@ -395,13 +395,13 @@ public final class CompanionService {
             return ERR_PARTY_EMPTY;
         }
         List<PartySeat> seats = new ArrayList<>();
-        seats.add(new PartySeat(-1, owner.name));
+        seats.add(new PartySeat(-1, owner.name, savedRole(owner.guid).name()));
         for (int slot = 0; slot < owner.companions.length; slot++) {
             Companion c = owner.companions[slot];
             if (c == null || c.snapshot() == null || c.snapshot().name == null) {
                 continue;
             }
-            seats.add(new PartySeat(slot, c.snapshot().name));
+            seats.add(new PartySeat(slot, c.snapshot().name, c.role().name()));
         }
         savedParties.put(owner.accountId, seats);
         CompanionPartyPersist.write(world == null ? null : world.charsDb, owner.accountId, seats);
@@ -423,6 +423,7 @@ public final class CompanionService {
         if (seats == null || seats.isEmpty()) {
             return ERR_NO_PARTY;
         }
+        rememberSavedRoles(world, owner, seats);
         List<PartySeat> order = new ArrayList<>();
         PartySeat center = null;
         for (PartySeat seat : seats) {
@@ -470,6 +471,23 @@ public final class CompanionService {
             savedParties.put(accountId, seats);
         }
         return seats;
+    }
+
+    /** Put saved tank / healer / DPS back on each alt before summonParty brings them out. */
+    private void rememberSavedRoles(World world, Player owner, List<PartySeat> seats) {
+        if (world == null || owner == null || seats == null) {
+            return;
+        }
+        for (PartySeat seat : seats) {
+            if (seat == null || seat.name() == null || seat.name().isBlank()) {
+                continue;
+            }
+            Player listed = findAccountCharacter(world, owner.accountId, seat.name());
+            if (listed == null) {
+                continue;
+            }
+            savedRoles.put(listed.guid, CompanionRole.parse(seat.role()));
+        }
     }
 
     private static boolean namedOut(Player owner, String name) {

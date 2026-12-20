@@ -16,7 +16,26 @@ public final class CompanionPartyPersist {
     private static final Logger log = LoggerFactory.getLogger(CompanionPartyPersist.class);
 
     /** A character in the saved party. {@code slot} -1 is whoever was being played. */
-    public record PartySeat(int slot, String name) {}
+    public record PartySeat(int slot, String name, String role) {
+        public PartySeat(int slot, String name) {
+            this(slot, name, "DPS");
+        }
+
+        public PartySeat {
+            role = normalizeRole(role);
+        }
+    }
+
+    static String normalizeRole(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "DPS";
+        }
+        return switch (raw.trim().toUpperCase()) {
+            case "TANK" -> "TANK";
+            case "HEALER", "HEAL" -> "HEALER";
+            default -> "DPS";
+        };
+    }
 
     private CompanionPartyPersist() {}
 
@@ -32,7 +51,7 @@ public final class CompanionPartyPersist {
                 del.executeUpdate();
             }
             try (PreparedStatement ins = c.prepareStatement(
-                    "INSERT INTO account_companion_party (account, slot, name) VALUES (?,?,?)")) {
+                    "INSERT INTO account_companion_party (account, slot, name, role) VALUES (?,?,?,?)")) {
                 for (PartySeat seat : seats) {
                     if (seat == null || seat.name() == null || seat.name().isBlank()) {
                         continue;
@@ -40,6 +59,7 @@ public final class CompanionPartyPersist {
                     ins.setInt(1, accountId);
                     ins.setInt(2, seat.slot());
                     ins.setString(3, seat.name());
+                    ins.setString(4, seat.role());
                     ins.executeUpdate();
                 }
             }
@@ -57,13 +77,13 @@ public final class CompanionPartyPersist {
         try (Connection c = chars.get()) {
             ensureTable(c);
             try (PreparedStatement ps = c.prepareStatement(
-                    "SELECT slot, name FROM account_companion_party WHERE account=? ORDER BY slot")) {
+                    "SELECT slot, name, role FROM account_companion_party WHERE account=? ORDER BY slot")) {
                 ps.setInt(1, accountId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         String name = rs.getString(2);
                         if (name != null && !name.isBlank()) {
-                            seats.add(new PartySeat(rs.getInt(1), name));
+                            seats.add(new PartySeat(rs.getInt(1), name, rs.getString(3)));
                         }
                     }
                 }
@@ -82,8 +102,14 @@ public final class CompanionPartyPersist {
                       account INT NOT NULL,
                       slot INT NOT NULL,
                       name VARCHAR(12) NOT NULL,
+                      role VARCHAR(8) NOT NULL DEFAULT 'DPS',
                       PRIMARY KEY (account, slot))
                     """);
+            try {
+                st.execute("ALTER TABLE account_companion_party ADD COLUMN role VARCHAR(8) NOT NULL DEFAULT 'DPS'");
+            } catch (Exception ignored) {
+                // Column already present on tables created before roles were saved.
+            }
         }
     }
 }
