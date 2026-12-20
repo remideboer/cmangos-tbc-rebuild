@@ -13,6 +13,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -21,6 +22,7 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
@@ -29,6 +31,10 @@ public final class LauncherFrame extends JFrame {
     static final int LOG_ROWS = 10;
     static final int LOG_MAX_LINES = 500;
     private final ServerProcessService service;
+    private final StatusPoller poller;
+    private final JLabel mysqlLight = lightLabel("MySQL");
+    private final JLabel authLight = lightLabel("Auth");
+    private final JLabel worldLight = lightLabel("World");
     private final JLabel authStatus = new JLabel("Auth: stopped");
     private final JLabel worldStatus = new JLabel("World: stopped");
     private final JTextArea authLog = logArea();
@@ -63,9 +69,14 @@ public final class LauncherFrame extends JFrame {
         this.client = client;
         this.dialogs = dialogs != null ? dialogs : ClientPathDialogs.swing(this);
         this.build = build;
+        this.poller = new StatusPoller(service);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        setSize(720, 520);
+        setSize(720, 548);
         setLocationRelativeTo(null);
+        JPanel lights = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 4));
+        lights.add(mysqlLight);
+        lights.add(authLight);
+        lights.add(worldLight);
         JPanel servers = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         servers.add(startBtn);
         servers.add(stopBtn);
@@ -81,7 +92,8 @@ public final class LauncherFrame extends JFrame {
         crossFaction.setSelected(CrossFactionConf.read(service.home()));
         crossFaction.addActionListener(e -> saveCrossFaction());
         options.add(crossFaction);
-        JPanel buttons = new JPanel(new GridLayout(3, 1, 0, 0));
+        JPanel buttons = new JPanel(new GridLayout(4, 1, 0, 0));
+        buttons.add(lights);
         buttons.add(servers);
         buttons.add(tools);
         buttons.add(options);
@@ -119,6 +131,9 @@ public final class LauncherFrame extends JFrame {
         service.setAuthLogListener(line -> appendLog(authLog, line));
         service.setWorldLogListener(line -> appendLog(worldLog, line));
         startBtn.addActionListener(e -> {
+            if (!confirmMysqlForStart()) {
+                return;
+            }
             authLog.setText("");
             worldLog.setText("");
             run("Starting servers…", () -> {
@@ -131,6 +146,9 @@ public final class LauncherFrame extends JFrame {
             return "Servers stopped.";
         }));
         restartBtn.addActionListener(e -> {
+            if (!confirmMysqlForStart()) {
+                return;
+            }
             authLog.setText("");
             worldLog.setText("");
             run("Restarting servers…", () -> {
@@ -169,6 +187,25 @@ public final class LauncherFrame extends JFrame {
             }
         });
         refreshRunning();
+        poller.start(this::applyLights);
+    }
+
+    @Override
+    public void dispose() {
+        poller.close();
+        super.dispose();
+    }
+
+    JLabel mysqlLight() {
+        return mysqlLight;
+    }
+
+    JLabel authLight() {
+        return authLight;
+    }
+
+    JLabel worldLight() {
+        return worldLight;
     }
 
     JCheckBox crossFactionBox() {
@@ -339,6 +376,48 @@ public final class LauncherFrame extends JFrame {
     private void refreshRunning() {
         authStatus.setText(service.isAuthRunning() ? "Auth: running" : "Auth: stopped");
         worldStatus.setText(service.isWorldRunning() ? "World: running" : "World: stopped");
+    }
+
+    private void applyLights(StatusSnapshot snap) {
+        paint(mysqlLight, "MySQL", snap.mysql());
+        paint(authLight, "Auth", snap.auth());
+        paint(worldLight, "World", snap.world());
+        refreshRunning();
+    }
+
+    private boolean confirmMysqlForStart() {
+        StatusSnapshot snap = poller.last();
+        StatusView mysql = snap == null
+                ? new StatusView(Light.DOWN, "MySQL status unknown")
+                : snap.mysql();
+        Optional<String> warn = ServiceStatus.mysqlStartWarningOf(mysql);
+        if (warn.isEmpty()) {
+            return true;
+        }
+        int r = JOptionPane.showConfirmDialog(
+                this,
+                warn.get(),
+                "TBC Launcher",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        return r == JOptionPane.OK_OPTION;
+    }
+
+    private static JLabel lightLabel(String name) {
+        JLabel label = new JLabel("● " + name);
+        label.setForeground(Color.RED.darker());
+        label.setToolTipText(name + " down");
+        return label;
+    }
+
+    private static void paint(JLabel label, String name, StatusView view) {
+        label.setText("● " + name);
+        label.setToolTipText(view.tooltip());
+        label.setForeground(switch (view.light()) {
+            case ONLINE -> new Color(0x1B8A1B);
+            case STARTING -> new Color(0xC9A000);
+            case DOWN -> Color.RED.darker();
+        });
     }
 
     private void setBusy(boolean busy) {

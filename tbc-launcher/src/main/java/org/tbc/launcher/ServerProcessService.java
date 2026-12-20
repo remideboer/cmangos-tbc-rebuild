@@ -79,6 +79,14 @@ public final class ServerProcessService {
         return alive(world);
     }
 
+    Process authProcess() {
+        return auth;
+    }
+
+    Process worldProcess() {
+        return world;
+    }
+
     public void startServers() {
         forgetDead();
         if (alive(auth)) {
