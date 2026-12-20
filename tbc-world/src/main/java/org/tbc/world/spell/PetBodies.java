@@ -1,0 +1,128 @@
+package org.tbc.world.spell;
+
+import org.tbc.world.ai.FactorySelector;
+import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Guid;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.World;
+
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
+/**
+ * Map bodies for warlock pets, guardians, and totems so combat log packets have a real GUID
+ * and UNIT_FIELD_SUMMONEDBY / CREATEDBY (CMaNGOS Pet::SetOwnerGuid / Totem::Create).
+ */
+public final class PetBodies {
+    /** Stay above typical spawn lows so a summon GUID does not replace a continent creature. */
+    private static final AtomicInteger PET_IDS = new AtomicInteger(10_000);
+    private static final AtomicInteger CREATURE_LOWS = new AtomicInteger(0x00F00000);
+
+    private PetBodies() {
+    }
+
+    public static long nextPetGuid() {
+        int petId = PET_IDS.getAndIncrement();
+        return Guid.pet(petId, petId);
+    }
+
+    public static long nextCreatureGuid() {
+        return Guid.HIGH_CREATURE | (CREATURE_LOWS.getAndIncrement() & 0xFFFFFFL);
+    }
+
+    static void placeWarlockPet(SpellEngine engine, Player owner, Pet pet) {
+        GameMap map = engine.effectMap;
+        if (map == null || owner == null || pet == null) {
+            return;
+        }
+        placeControlled(map, engine.wiring().objectMgr(), engine.wiring().visibilityUpdater(), owner, pet);
+    }
+
+    /** Slice 18 dummy / command-summoned pet: HIGH_PET body with owner fields. */
+    public static void placeControlled(World world, Player owner, Pet pet) {
+        if (world == null || owner == null || pet == null) {
+            return;
+        }
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        placeControlled(map, world.objectMgr, world::updateObjectVisibility, owner, pet);
+    }
+
+    private static void placeControlled(GameMap map, ObjectMgr mgr, Consumer<Unit> visibility,
+            Player owner, Pet pet) {
+        if (map == null || owner == null || pet == null) {
+            return;
+        }
+        if (pet.guid == 0) {
+            pet.guid = nextPetGuid();
+        }
+        if (map.creatures.containsKey(pet.guid)) {
+            Creature existing = map.creatures.get(pet.guid);
+            if (existing.playerControlledPet || existing.pet) {
+                pet.bindBody(existing);
+                return;
+            }
+            pet.guid = nextPetGuid();
+        }
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.pet = true;
+        body.playerControlledPet = true;
+        applyEntry(mgr, body, pet.entry, pet.name == null || pet.name.isEmpty() ? "Pet" : pet.name,
+                owner.faction, Math.max(1, pet.level > 0 ? pet.level : owner.level));
+        body.mapId = owner.mapId;
+        body.relocate(owner.x, owner.y, owner.z, owner.o);
+        body.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner.guid);
+        body.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, owner.guid);
+        body.setInt(UpdateFields.UNIT_FIELD_PETNUMBER, Guid.petNumber(pet.guid));
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_PLAYER_CONTROLLED);
+        FactorySelector.selectAI(body, null);
+        map.add(body);
+        pet.bindBody(body);
+        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, pet.guid);
+        if (visibility != null) {
+            visibility.accept(body);
+        }
+    }
+
+    static void placeGuardian(SpellEngine engine, Unit caster, Creature summoned) {
+        GameMap map = engine.effectMap;
+        if (map == null || caster == null || summoned == null) {
+            return;
+        }
+        summoned.temporarySummon = true;
+        applyEntry(engine.wiring().objectMgr(), summoned, summoned.entry, "Guardian", caster.faction,
+                Math.max(1, caster.level));
+        summoned.mapId = caster.mapId;
+        summoned.relocate(caster.x, caster.y, caster.z, caster.o);
+        summoned.lastRefreshX = summoned.x;
+        summoned.lastRefreshY = summoned.y;
+        summoned.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, caster.guid);
+        if (caster instanceof Player) {
+            summoned.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, 0);
+        }
+        summoned.ai = new org.tbc.world.ai.GuardianAI();
+        if (!map.creatures.containsKey(summoned.guid)) {
+            map.add(summoned);
+        }
+        engine.wiring().visibilityUpdater().accept(summoned);
+    }
+
+    private static void applyEntry(ObjectMgr mgr, Creature body, int entry, String name, int faction, int level) {
+        int display = 4;
+        int hp = Math.max(1, level * 40);
+        CreatureTemplate t = mgr == null ? null : mgr.creature(entry);
+        if (t != null) {
+            display = t.display();
+            name = t.name() != null && !t.name().isEmpty() ? t.name() : name;
+        }
+        body.applyTemplate(entry, name, display, faction, hp, level);
+        body.setHealth(hp);
+    }
+}

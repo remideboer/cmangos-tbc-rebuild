@@ -19,7 +19,18 @@ public final class CreatureTickService {
 
     public static void tickAlive(World world, GameMap m, Creature c, int diff) {
         // CompanionBehavior already advances the visible PetAI body through mmap/vmap.
-        if (c == null || c.playerControlledPet) {
+        if (c == null) {
+            return;
+        }
+        if (c.totem) {
+            PetCombat.pulseTotem(world, m, c);
+            if (c.meleeCooldownMs > 0) {
+                c.meleeCooldownMs -= diff;
+            }
+            return;
+        }
+        if (c.playerControlledPet) {
+            PetCombat.tickControlled(world, m, c, diff);
             return;
         }
         // Corpse decay is CreatureLifecycle. A dead body must not chase or face.

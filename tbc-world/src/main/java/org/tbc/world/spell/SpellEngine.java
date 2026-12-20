@@ -1939,9 +1939,10 @@ public final class SpellEngine {
         }
         Creature summoned = new Creature();
         summoned.entry = creatureEntry;
-        summoned.guid = Guid.HIGH_CREATURE | (caster.guid & 0xFFFFFFFFL);
+        summoned.guid = PetBodies.nextCreatureGuid();
         summoned.relocate(caster.x, caster.y, caster.z, caster.o);
         caster.setLastSummon(summoned);
+        PetBodies.placeGuardian(this, caster, summoned);
     }
 
     /**
@@ -2107,6 +2108,7 @@ public final class SpellEngine {
         pet.entry = petEntry;
         pet.summoned = true;
         p.pet = pet;
+        PetBodies.placeWarlockPet(this, p, pet);
     }
 
     /**

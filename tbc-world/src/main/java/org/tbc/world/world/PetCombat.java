@@ -1,0 +1,197 @@
+package org.tbc.world.world;
+
+import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellEngine;
+
+/**
+ * Stock pet melee / spell combat log. CMaNGOS {@code SendMessageToSet}: owner + nearby,
+ * attacker GUID is the pet (not the owner).
+ */
+public final class PetCombat {
+    private PetCombat() {
+    }
+
+    public static Creature body(World world, Player owner, Pet pet) {
+        if (world == null || owner == null || pet == null || pet.guid == 0) {
+            return null;
+        }
+        Creature found = world.map(owner.mapId, owner.instanceId).creatures.get(pet.guid);
+        if (found == null || (!found.playerControlledPet && !found.pet)) {
+            return null;
+        }
+        return found;
+    }
+
+    public static void melee(World world, Player owner, Pet pet, Creature prey) {
+        if (world == null || owner == null || pet == null || prey == null || !prey.alive()) {
+            return;
+        }
+        Creature body = body(world, owner, pet);
+        Unit attacker = body;
+        MeleeTable.Result hit;
+        if (body != null) {
+            hit = world.combat.swing(body, prey, world.nowMs());
+            int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+            body.meleeCooldownMs = swing > 0 ? swing : 2000;
+            body.victim = prey.guid;
+        } else {
+            attacker = new Unit(UpdateFields.UNIT_END, Unit.TYPEID_UNIT);
+            attacker.guid = pet.guid;
+            int dmg = Math.max(1, (int) attacker.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
+            prey.setHealth(Math.max(0, prey.health() - dmg));
+            hit = new MeleeTable.Result(MeleeTable.Outcome.HIT, dmg, dmg);
+        }
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        Unit source = body != null ? body : owner;
+        Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKERSTATEUPDATE,
+                world.combat.encodeAttack(attacker, prey, hit), world::playerByGuid);
+        if (prey.alive()) {
+            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
+            Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, hp.opcode(), hp.payload(),
+                    world::playerByGuid);
+        }
+    }
+
+    public static void cast(World world, Player owner, Pet pet, int spellId, SpellCastTargets targets) {
+        if (world == null || owner == null || pet == null || spellId == 0) {
+            return;
+        }
+        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        if (sp == null) {
+            return;
+        }
+        Creature body = body(world, owner, pet);
+        Unit caster = body;
+        if (caster == null) {
+            caster = pet.asUnit();
+        }
+        long hitGuid = targets != null && targets.unitGuid != 0 ? targets.unitGuid : pet.guid;
+        Unit hit = resolve(world, owner, hitGuid);
+        if (hit == null) {
+            hit = caster;
+            hitGuid = caster.guid;
+        }
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        Unit source = body != null ? body : owner;
+        SpellCastTargets used = targets == null ? new SpellCastTargets() : targets;
+        Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_START,
+                world.spells.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), used), world::playerByGuid);
+        int before = hit.health();
+        int applied = world.spells.apply(caster, hit, sp, world.nowMs());
+        Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
+                world.spells.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
+        if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
+            Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                    world.spells.encodeDamageLog(hitGuid, pet.guid, sp, applied), world::playerByGuid);
+        } else if (sp.effect() == SpellEngine.EFFECT_HEAL) {
+            int healed = Math.max(0, hit.health() - before);
+            if (healed > 0) {
+                Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLHEALLOG,
+                        world.spells.encodeHealLog(hitGuid, pet.guid, spellId, healed, false), world::playerByGuid);
+            }
+        }
+        if (hit.alive()) {
+            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(hit, UpdateFields.UNIT_FIELD_HEALTH));
+            Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, hp.opcode(), hp.payload(),
+                    world::playerByGuid);
+        }
+        if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {
+            int dur = sp.durationMs() > 0 ? sp.durationMs() : 0;
+            Unit finalHit = hit;
+            AuraSlots.sendApply(finalHit, caster, spellId, dur, dur, (op, payload) ->
+                    Broadcaster.messageToSet(map, source, finalHit, GameMap.VISIBILITY, op, payload,
+                            world::playerByGuid));
+        }
+    }
+
+    /** Stock controlled pet (not a custom companion body): CMaNGOS PetAI melee on the map pulse. */
+    public static void tickControlled(World world, GameMap map, Creature body, int diff) {
+        if (world == null || body == null) {
+            return;
+        }
+        Player owner = world.playerByGuid(body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY));
+        if (owner == null || owner.pet == null) {
+            return;
+        }
+        if (owner.companions != null) {
+            for (int i = 0; i < owner.companions.length; i++) {
+                if (owner.companions[i] != null && owner.companions[i].worldBody() == body) {
+                    return;
+                }
+            }
+        }
+        if (owner.companion != null && owner.companion.worldBody() == body) {
+            return;
+        }
+        tickStockPet(world, owner, diff);
+    }
+
+    public static void tickStockPet(World world, Player owner, int diff) {
+        if (world == null || owner == null || owner.pet == null || owner.pet.victim == 0) {
+            return;
+        }
+        if (owner.companion != null && owner.companion.pet() == owner.pet) {
+            return;
+        }
+        Creature body = body(world, owner, owner.pet);
+        if (body == null || !body.alive()) {
+            return;
+        }
+        Creature prey = world.map(owner.mapId, owner.instanceId).creatures.get(owner.pet.victim);
+        if (prey == null || !prey.alive()) {
+            return;
+        }
+        body.meleeCooldownMs -= diff;
+        if (body.meleeCooldownMs > 0) {
+            return;
+        }
+        int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+        body.meleeCooldownMs = swing > 0 ? swing : 2000;
+        melee(world, owner, owner.pet, prey);
+    }
+
+    public static void pulseTotem(World world, GameMap map, Creature totem) {
+        if (world == null || map == null || totem == null || !totem.totem || totem.totemSpell == 0
+                || !totem.alive()) {
+            return;
+        }
+        if (totem.meleeCooldownMs > 0) {
+            return;
+        }
+        Creature prey = null;
+        for (Creature other : map.nearbyCreatures(totem, GameMap.VISIBILITY)) {
+            if (other == null || other == totem || !other.alive() || other.totem || other.pet
+                    || other.playerControlledPet) {
+                continue;
+            }
+            prey = other;
+            break;
+        }
+        if (prey == null) {
+            return;
+        }
+        totem.meleeCooldownMs = 2000;
+        world.sendEventAiCast(map, totem, prey, totem.totemSpell);
+    }
+
+    private static Unit resolve(World world, Player owner, long guid) {
+        if (guid == owner.guid) {
+            return owner;
+        }
+        Player pl = world.playerByGuid(guid);
+        if (pl != null) {
+            return pl;
+        }
+        return world.map(owner.mapId, owner.instanceId).creatures.get(guid);
+    }
+}

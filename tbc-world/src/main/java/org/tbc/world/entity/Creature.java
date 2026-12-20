@@ -51,6 +51,8 @@ public final class Creature extends Unit {
     public boolean charmer;
     public boolean temporarySummon;
     public boolean totem;
+    /** Spell the totem pulses (CMaNGOS Totem::GetSpell). 0 = no pulse. */
+    public int totemSpell;
     public int extraFlags;
     public boolean neutralToAll;
     /** CMaNGOS Creature m_detectionRange default / GetDetectionRange. */

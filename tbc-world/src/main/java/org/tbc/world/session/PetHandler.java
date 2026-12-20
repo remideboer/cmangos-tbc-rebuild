@@ -6,7 +6,6 @@ import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -81,11 +80,12 @@ public final class PetHandler {
             p.pet = new Pet();
             p.pet.summoned = true;
             p.pet.name = "Pet";
-            p.pet.guid = Guid.HIGH_CREATURE | (p.guid & 0xFFFFFF);
+            p.pet.guid = org.tbc.world.spell.PetBodies.nextPetGuid();
             if (p.clazz == CLASS_HUNTER) {
                 p.pet.petType = Pet.HUNTER_PET;
                 p.pet.canRename = true;
             }
+            org.tbc.world.spell.PetBodies.placeControlled(world, p, p.pet);
         } else if (petGuid != 0 && p.pet.guid != 0 && p.pet.guid != petGuid) {
             return;
         }
@@ -115,7 +115,8 @@ public final class PetHandler {
             return;
         }
         if (p.pet != null && p.pet.guid == 0) {
-            p.pet.guid = petGuid != 0 ? petGuid : (Guid.HIGH_CREATURE | (p.guid & 0xFFFFFF));
+            p.pet.guid = petGuid != 0 ? petGuid : org.tbc.world.spell.PetBodies.nextPetGuid();
+            org.tbc.world.spell.PetBodies.placeControlled(world, p, p.pet);
         }
         if (type == ACT_COMMAND && (cmd == COMMAND_STAY || cmd == COMMAND_FOLLOW)) {
             p.pet.commandState = cmd;
@@ -134,12 +135,7 @@ public final class PetHandler {
                     // Companion: first swing via World.companionAssistMelee on next tick — no raw setHealth.
                     world.companionAssistMelee(p, p.companion.worldBody(), prey);
                 } else {
-                    Unit petUnit = new Unit(UpdateFields.UNIT_END, Unit.TYPEID_UNIT);
-                    petUnit.guid = p.pet.guid;
-                    int dmg = Math.max(1, (int) petUnit.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
-                    prey.setHealth(Math.max(0, prey.health() - dmg));
-                    MeleeTable.Result hit = new MeleeTable.Result(MeleeTable.Outcome.HIT, dmg, dmg);
-                    s.send(Opcodes.SMSG_ATTACKERSTATEUPDATE, world.combat.encodeAttack(petUnit, prey, hit));
+                    org.tbc.world.world.PetCombat.melee(world, p, p.pet, prey);
                 }
             }
         } else if (type == ACT_REACTION && cmd >= REACT_PASSIVE && cmd <= REACT_AGGRESSIVE) {
@@ -429,11 +425,7 @@ public final class PetHandler {
                 snap.setInt(UpdateFields.UNIT_FIELD_POWER1, power - sp.mana());
             }
         }
-        s.send(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), targets));
-        if (sp.castTimeMs() == 0) {
-            long hit = targets.unitGuid != 0 ? targets.unitGuid : pet.guid;
-            s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(pet.guid, hit, spellId, world.nowMs(), targets));
-        }
+        org.tbc.world.world.PetCombat.cast(world, p, pet, spellId, targets);
     }
 
     public static void abandon(WorldSession s, WowBuffer in) {
