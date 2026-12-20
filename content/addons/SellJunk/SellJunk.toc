@@ -1,0 +1,7 @@
+## Interface: 20400
+## Title: Sell Junk
+## Notes: Sell all gray items from the vendor window
+## Author: tbc-server
+## Version: 1.0
+
+SellJunk.lua

@@ -164,3 +164,9 @@ Internal id remains class 6 / `CLASS_CLASSLESS`.
 
 Install with `build.bat` or [`install-addons.bat`](install-addons.bat). That copy is the recreate step for a fresh lab client. To roll back, disable the AddOn or delete `Interface\AddOns\CompanionPartyBar\`; no MPQ, FrameXML, or client binary restore is needed.
 
+## Sell Junk AddOn
+
+[`addons/SellJunk`](addons/SellJunk/) adds a **Sell Junk** button inside the vendor frame, at the bottom right above the coins. Clicking it sells every gray item in the backpack and bags through the normal merchant sell.
+
+Enable **Sell Junk** on the character AddOns list and `/reload`. Install with `build.bat` or [`install-addons.bat`](install-addons.bat). Disable the AddOn or delete `Interface\AddOns\SellJunk\` to remove the button.
+
