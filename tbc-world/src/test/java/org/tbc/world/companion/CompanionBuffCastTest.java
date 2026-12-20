@@ -10,10 +10,12 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.classless.HeroClassUnlock;
+import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
+import org.tbc.common.WowBuffer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,6 +108,45 @@ class CompanionBuffCastTest {
     }
 
     @Test
+    void summonWhenSecondariesFillBarShouldBuffSelfThenOwnerThenMate() {
+        World world = World.inMemory();
+        Player owner = loginOwner(world, "Owner");
+        summonPriest(world, owner, "Healer", 500, true);
+        summonPriest(world, owner, "Mate", 500, false);
+        Creature self = owner.companions[0].worldBody();
+        Creature mate = owner.companions[1].worldBody();
+        fillMana(owner.companions[0], 500);
+        fillMana(owner.companions[1], 500);
+
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(self.hasAura(SpellEngine.POWER_WORD_FORTITUDE), "self first");
+        assertFalse(owner.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
+        assertFalse(mate.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
+
+        CompanionBehavior.tick(world, owner, 1_500);
+        assertTrue(owner.hasAura(SpellEngine.POWER_WORD_FORTITUDE), "owner second");
+        assertFalse(mate.hasAura(SpellEngine.POWER_WORD_FORTITUDE));
+
+        CompanionBehavior.tick(world, owner, 1_500);
+        assertTrue(mate.hasAura(SpellEngine.POWER_WORD_FORTITUDE), "other companion third");
+    }
+
+    @Test
+    void tickWhenManaShortShouldSkipBuffThenCastAfterPowerReturns() {
+        World world = World.inMemory();
+        Player owner = loginOwner(world, "Owner");
+        summonPriest(world, owner, "Healer", 10, true);
+        Creature self = owner.companion.worldBody();
+
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(self.hasAura(SpellEngine.POWER_WORD_FORTITUDE), "not enough mana");
+
+        fillMana(owner.companion, 500);
+        CompanionBehavior.tick(world, owner, 50);
+        assertTrue(self.hasAura(SpellEngine.POWER_WORD_FORTITUDE), "buff after mana returns");
+    }
+
+    @Test
     void castWhenImmolateHitsShouldShowTheBurnDebuff() {
         World world = World.inMemory();
         Capture sink = new Capture();
@@ -132,6 +173,44 @@ class CompanionBuffCastTest {
         assertTrue(prey.hasAura(immolate));
         assertEquals(immolate, prey.getInt(UpdateFields.UNIT_FIELD_AURA + AuraSlots.slotOf(prey, immolate)));
         assertTrue(updateFor(sink, prey.guid, immolate), "owner session missing immolate debuff");
+    }
+
+    private static Player loginOwner(World world, String name) {
+        Capture sink = new Capture();
+        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        WorldSession session = new WorldSession(sink, acc.id());
+        session.injectAccount(acc);
+        Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        WowBuffer login = new WowBuffer(8);
+        login.putU64(created.guid);
+        session.handle(world, Opcodes.CMSG_PLAYER_LOGIN, login.array());
+        return session.player();
+    }
+
+    private static void summonPriest(World world, Player owner, String name, int mana, boolean fortitude) {
+        Player alt = world.characters.create(owner.accountId, name, 1, Player.CLASS_PRIEST, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        alt.actionButtons[0] = CreateSecondaries.SPELL_APPRENTICE_COOKING;
+        alt.actionButtons[1] = CreateSecondaries.SPELL_BASIC_CAMPFIRE;
+        alt.actionButtons[2] = CreateSecondaries.SPELL_APPRENTICE_FIRST_AID;
+        alt.actionButtons[3] = CreateSecondaries.SPELL_LINEN_BANDAGE;
+        if (fortitude) {
+            alt.spells.add(SpellEngine.POWER_WORD_FORTITUDE);
+            alt.actionButtons[4] = SpellEngine.POWER_WORD_FORTITUDE;
+        }
+        alt.setInt(UpdateFields.UNIT_FIELD_POWER1, mana);
+        alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 1_000);
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, name));
+        fillMana(owner.companion, mana);
+    }
+
+    private static void fillMana(Companion companion, int mana) {
+        companion.snapshot().setInt(UpdateFields.UNIT_FIELD_POWER1, mana);
+        companion.snapshot().setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 1_000);
+        Creature body = companion.worldBody();
+        body.setInt(UpdateFields.UNIT_FIELD_POWER1, mana);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 1_000);
     }
 
     private static Player ownerWithSession(Capture sink) {

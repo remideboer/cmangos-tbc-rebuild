@@ -130,6 +130,28 @@ class CompanionBuffPolicyTest {
     }
 
     @Test
+    void decideWhenAllyInOtherSubgroupShouldSkipThatPlayer() {
+        SpellEngine eng = new SpellEngine();
+        Player owner = livingPlayer(1, 0f, 0f);
+        Player other = livingPlayer(2, 3f, 0f);
+        Group group = new Group();
+        group.members.add(owner);
+        group.members.add(other);
+        group.subgroups.put(owner.guid, 0);
+        group.subgroups.put(other.guid, 1);
+        owner.group = group;
+        other.group = group;
+        Player snap = snapshot(10);
+        Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
+        SpellEngine.SpellInfo fort = eng.info(SpellEngine.POWER_WORD_FORTITUDE);
+        eng.apply(self, self, fort, 1_000L);
+        eng.apply(self, owner, fort, 1_000L);
+
+        assertNull(CompanionBuffPolicy.decide(self, owner, snap, false, 0, List.of(fort), null),
+                "other subgroup is not a buff target");
+    }
+
+    @Test
     void decideWhenWallBlocksOwnerShouldSkipToNextClearTarget() {
         SpellEngine eng = new SpellEngine();
         Player owner = livingPlayer(1, 0f, 0f);

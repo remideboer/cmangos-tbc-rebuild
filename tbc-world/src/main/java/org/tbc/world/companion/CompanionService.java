@@ -10,6 +10,7 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.content.CorpseSkin;
+import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.map.GameMap;
@@ -1115,6 +1116,11 @@ public final class CompanionService {
                 continue;
             }
             if (!pet.spells.contains(action)) {
+                continue;
+            }
+            // Create-granted cooking/first aid/campfire occupy later action-bar pages and
+            // would crowd class buffs off the four pet slots.
+            if (CreateSecondaries.isCreateSecondarySpell(action)) {
                 continue;
             }
             pet.actionBar[slot] = action | (PetHandlerBar.ACT_ENABLED << 24);
