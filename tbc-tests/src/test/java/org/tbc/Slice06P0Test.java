@@ -446,6 +446,40 @@ class Slice06P0Test {
     }
 
     /**
+     * A second CMSG_ATTACKSWING while the creature is already fighting this player must not
+     * restart its swing timer (CMaNGOS Unit::Attack on the same victim).
+     */
+    @Test
+    void tpSl06RepeatedAttackSwingShouldStillLetCreatureDamagePlayer() {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), "Clicked", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        float ox = p.x;
+        float oy = p.y;
+        p.relocate(20_000f, 20_000f, 80f, 0);
+        world.map(p.mapId, p.instanceId).reindex(p, ox, oy);
+        Creature c = world.objectMgr.spawnCreature(6, 0, p.x, p.y, p.z, p.o, world.scripts);
+        world.map(p.mapId, p.instanceId).add(c);
+        c.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100_000);
+        c.setHealth(100_000);
+        client.attackSwing(world, c.guid);
+        int swing = c.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+        assertTrue(swing > 100, "creature attack time");
+        world.tick(swing - 100);
+        client.attackSwing(world, c.guid);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        p.setHealth(200);
+        client.clear();
+        world.tick(200);
+        assertTrue(p.health() < 200, "creature swing must land after the original timer");
+        Integer damage = creatureSwingDamage(client, c.guid, p.guid);
+        assertTrue(damage != null && damage > 0, "SMSG_ATTACKERSTATEUPDATE attacker is the creature");
+    }
+
+    /**
      * TP-SL06-022 — outdoor combat-start leash (CMaNGOS 90 yd drop): a chase that keeps
      * landing hits still EnterEvadeMode when the creature is past combat start.
      */
@@ -1092,5 +1126,20 @@ class Slice06P0Test {
     private static void setFaction(Unit u, int templateId) {
         u.faction = templateId;
         u.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, templateId);
+    }
+
+    private static Integer creatureSwingDamage(WowClientDouble client, long attacker, long victim) {
+        for (int i = 0; i < client.opcodes.size(); i++) {
+            if (client.opcodes.get(i) != Opcodes.SMSG_ATTACKERSTATEUPDATE) {
+                continue;
+            }
+            WowBuffer swing = new WowBuffer(client.payloads.get(i));
+            swing.getU32();
+            if (swing.getPackedGuid() != attacker || swing.getPackedGuid() != victim) {
+                continue;
+            }
+            return swing.getU32();
+        }
+        return null;
     }
 }

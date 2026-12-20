@@ -244,6 +244,8 @@ public final class Combat {
      * @return MonsterMoveStop payload when RANDOM/HOME was interrupted; otherwise null
      */
     public byte[] startAttack(Player p, Creature c, long nowMs) {
+        // Unit::Attack on the same victim does not restart the creature swing timer.
+        boolean alreadyFightingVictim = c.inCombat && c.victim == p.guid;
         p.inCombat = true;
         p.victim = c.guid;
         c.inCombat = true;
@@ -255,8 +257,10 @@ public final class Combat {
         p.addAttacker(c);
         c.lastMeleeMs = nowMs;
         refreshCombatTimer(c, nowMs);
-        int swing = c.getInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        c.meleeCooldownMs = swing > 0 ? swing : 2000;
+        if (!alreadyFightingVictim) {
+            int swing = c.getInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME);
+            c.meleeCooldownMs = swing > 0 ? swing : 2000;
+        }
         byte[] stopMove = null;
         int motion = c.motion.type();
         if (motion == org.tbc.world.ai.MotionMaster.RANDOM || motion == org.tbc.world.ai.MotionMaster.HOME) {

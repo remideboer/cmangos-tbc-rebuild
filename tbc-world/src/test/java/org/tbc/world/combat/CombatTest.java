@@ -1639,6 +1639,27 @@ class CombatTest {
                 c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT);
     }
 
+    /** Unit::Attack on the same victim must not restart the creature swing timer. */
+    @Test
+    void startAttackWhenAlreadyFightingSameVictimShouldKeepSwingTimer() {
+        combat.startAttack(p, c, 10);
+        c.meleeCooldownMs = 250;
+        combat.startAttack(p, c, 20);
+        assertEquals(250, c.meleeCooldownMs);
+        assertEquals(p.guid, c.victim);
+    }
+
+    @Test
+    void startAttackWhenVictimChangesShouldResetSwingTimer() {
+        combat.startAttack(p, c, 10);
+        c.meleeCooldownMs = 250;
+        Player other = new Player();
+        other.guid = 99;
+        combat.startAttack(other, c, 20);
+        assertEquals(2000, c.meleeCooldownMs);
+        assertEquals(other.guid, c.victim);
+    }
+
     @Test
     void startAttackWhenCombatMovementShouldChaseVictim() {
         combat.startAttack(p, c, 10);
