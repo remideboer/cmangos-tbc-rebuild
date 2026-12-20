@@ -294,6 +294,8 @@ public final class CompanionBehavior {
                     byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
                     broadcastMove(world, owner, body, face);
                 }
+                AutoShot.setSheath(world, body, AutoShot.SHEATH_MELEE,
+                        owner.session == null ? null : owner.session::send);
                 world.companionAssistMelee(owner, body, prey);
                 world.pulseCompanionCombatAuras(owner);
                 return;

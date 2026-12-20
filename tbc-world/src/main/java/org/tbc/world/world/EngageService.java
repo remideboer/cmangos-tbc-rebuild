@@ -40,9 +40,12 @@ public final class EngageService {
         byte[] them = world.combat.encodeAttackStart(c.guid, p.guid);
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
+        boolean hunterShot = world.spells.hasAutoRepeat(p.guid);
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session != null) {
-                pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
+                if (!hunterShot) {
+                    pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
+                }
                 pl.session.send(Opcodes.SMSG_ATTACKSTART, them);
                 pl.session.send(vis.opcode(), vis.payload());
             }

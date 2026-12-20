@@ -28,7 +28,7 @@ public final class SpellCancelHandler {
     }
 
     public static void cancelAutoRepeat(WorldSession s, World world) {
-        world.spells.interruptAutoRepeat(s.player().guid);
+        org.tbc.world.combat.AutoShot.stop(world, s.player(), s.player(), s::send);
     }
 
     public static void cancelChannelling(WorldSession s, World world, WowBuffer in) {

@@ -35,7 +35,8 @@ class AutoShotTest {
         assertEquals(5, arrow(hunter).count);
         assertEquals(target.guid, hunter.victim);
         assertEquals(target.guid, hunter.getGuid(UpdateFields.UNIT_FIELD_TARGET));
-        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTART));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START));
+        assertFalse(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTART));
     }
 
     @Test
@@ -380,7 +381,7 @@ class AutoShotTest {
         assertEquals(AutoShot.RANGE_SHOT, AutoShot.switchRange(world, hunter, (op, bytes) -> opcodes.add(op)));
         assertEquals(prey.guid, hunter.victim);
         assertEquals(prey.guid, hunter.getGuid(UpdateFields.UNIT_FIELD_TARGET));
-        assertFalse(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTOP));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTOP));
         assertTrue(AutoShot.tick(world, hunter, hunter, null, hunter, (op, bytes) -> {}));
         assertEquals(4, arrow(hunter).count);
         assertTrue(prey.health() < 200);
@@ -447,6 +448,220 @@ class AutoShotTest {
 
         assertEquals(0, hunter.getInt(UpdateFields.PLAYER_AMMO_ID));
         assertFalse(AutoShot.canShoot(world, hunter));
+    }
+
+    @Test
+    void castWhenAutoShotShouldSheathRangedAndStartWithAmmoWithoutMeleeAttack() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        java.util.Map<Integer, byte[]> last = new java.util.LinkedHashMap<>();
+        assertTrue(world.spells.cast(hunter, world.map(0, 0), 0L, AutoShot.SPELL_ID, 1,
+                unit(target.guid), (op, bytes) -> {
+                    opcodes.add(op);
+                    last.put(op, bytes);
+                }));
+        assertEquals(2, hunter.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF,
+                "Auto Shot start must draw the ranged weapon");
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START));
+        assertFalse(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_ATTACKSTART),
+                "Auto Shot must not start a melee swing");
+        assertAmmoStart(last.get(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START), hunter.guid, target.guid);
+        assertEquals(target.guid, hunter.victim);
+    }
+
+    @Test
+    void tickWhenAutoShotShouldSendStartAndGoWithAmmo() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        hunter.selection = target.guid;
+        world.spells.armAutoRepeat(hunter.guid);
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        java.util.Map<Integer, byte[]> last = new java.util.LinkedHashMap<>();
+        assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {
+            opcodes.add(op);
+            last.put(op, bytes);
+        }));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_GO));
+        assertAmmoStart(last.get(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START), hunter.guid, target.guid);
+        assertAmmoGo(last.get(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_GO), hunter.guid, target.guid);
+        assertEquals(2, hunter.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
+    }
+
+    @Test
+    void nearbyPlayerWhenHunterAutoShotsShouldSeeStartGoAndRangedSheath() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Creature target = prey(world, 20f);
+        Player observer = new Player();
+        observer.guid = 5;
+        observer.relocate(2f, 0f, 0f, 0f);
+        observer.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        observer.setHealth(100);
+        java.util.List<Integer> seen = new java.util.ArrayList<>();
+        observer.session = new org.tbc.world.session.WorldSession(new org.tbc.world.session.PacketSink() {
+            @Override
+            public void send(int opcode, byte[] payload) {
+                seen.add(opcode);
+            }
+
+            @Override
+            public void close() {
+            }
+        }, 2);
+        world.map(0, 0).add(observer);
+        hunter.selection = target.guid;
+        assertTrue(world.spells.cast(hunter, world.map(0, 0), 0L, AutoShot.SPELL_ID, 1,
+                unit(target.guid), (op, bytes) -> {}));
+        assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
+        assertTrue(seen.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START),
+                "nearby player must see Auto Shot START");
+        assertTrue(seen.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_GO),
+                "nearby player must see Auto Shot GO");
+        assertTrue(seen.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_UPDATE_OBJECT)
+                || seen.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT),
+                "nearby player must see ranged sheath VALUES");
+    }
+
+    @Test
+    void tickWhenCompanionHunterShootsShouldSheathRangedAndSendAmmoStart() {
+        World world = World.inMemory();
+        Player owner = new Player();
+        owner.guid = 1;
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        owner.setHealth(100);
+        owner.relocate(20f, 0f, 0f, 0f);
+        world.map(0, 0).add(owner);
+        Player snap = hunter(world);
+        snap.guid = 8;
+        snap.clazz = Player.CLASS_HUNTER;
+        Pet pet = new Pet();
+        pet.guid = 80;
+        pet.alive = true;
+        pet.spells.add(AutoShot.SPELL_ID);
+        pet.actionBar[4] = AutoShot.SPELL_ID | (org.tbc.world.session.PetHandler.ACT_ENABLED << 24);
+        Companion companion = new Companion(snap.guid, snap, pet);
+        Creature body = new Creature();
+        body.guid = pet.guid;
+        body.relocate(20f, 0f, 0f, 0f);
+        body.setHealth(100);
+        body.setInt(UpdateFields.UNIT_FIELD_BYTES_2, 1);
+        companion.setWorldBody(body);
+        pet.bindBody(body);
+        owner.companions[0] = companion;
+        owner.companion = companion;
+        owner.pet = pet;
+        world.map(0, 0).add(body);
+        Creature prey = prey(world, 0f);
+        owner.victim = prey.guid;
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        owner.session = new org.tbc.world.session.WorldSession(new org.tbc.world.session.PacketSink() {
+            @Override
+            public void send(int opcode, byte[] payload) {
+                opcodes.add(opcode);
+            }
+
+            @Override
+            public void close() {
+            }
+        }, 1);
+
+        CompanionBehavior.tick(world, owner, 50);
+
+        assertEquals(2, body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF,
+                "companion hunter Auto Shot must draw the ranged weapon");
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_START));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_GO));
+    }
+
+    @Test
+    void cancelWhenAutoShotArmedShouldRestoreUnarmedSheath() {
+        World world = World.inMemory();
+        org.tbc.world.session.WorldSession session = new org.tbc.world.session.WorldSession(
+                new org.tbc.world.session.PacketSink() {
+                    @Override
+                    public void send(int opcode, byte[] payload) {
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                }, 1);
+        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        session.injectAccount(acc);
+        Player created = world.characters.create(acc.id(), "Barlan", 3, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0,
+                world.objectMgr);
+        WowBuffer login = new WowBuffer(8);
+        login.putU64(created.guid);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_PLAYER_LOGIN, login.array());
+        Player hunter = session.player();
+        hunter.spells.add(AutoShot.SPELL_ID);
+        hunter.items.clear();
+        Item bow = new Item(11, BOW);
+        bow.bag = 0;
+        bow.slot = Player.EQUIPMENT_SLOT_RANGED;
+        bow.itemClass = Player.ITEM_CLASS_WEAPON;
+        bow.subClass = AutoShot.SUBCLASS_BOW;
+        hunter.items.put(11, bow);
+        Item arrows = new Item(12, ARROW);
+        arrows.bag = 0;
+        arrows.slot = 23;
+        arrows.itemClass = AutoShot.ITEM_CLASS_PROJECTILE;
+        arrows.subClass = AutoShot.SUBCLASS_ARROW;
+        arrows.count = 5;
+        hunter.items.put(12, arrows);
+        hunter.setInt(UpdateFields.PLAYER_AMMO_ID, ARROW);
+        hunter.setInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, 2000);
+        Creature prey = prey(world, hunter.x + 20f);
+        prey.relocate(hunter.x + 20f, hunter.y, hunter.z, 0f);
+        WowBuffer select = new WowBuffer(8);
+        select.putU64(prey.guid);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_SET_SELECTION, select.array());
+        WowBuffer cast = new WowBuffer(16);
+        cast.putU32(AutoShot.SPELL_ID);
+        cast.putU8(1);
+        cast.putU32(SpellCastTargets.UNIT);
+        cast.putPackedGuid(prey.guid);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_CAST_SPELL, cast.array());
+        assertTrue(world.spells.hasAutoRepeat(hunter.guid), "session cast must arm Auto Shot");
+        assertEquals(2, hunter.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
+        session.handle(world, org.tbc.world.net.wow8606.Opcodes.CMSG_CANCEL_AUTO_REPEAT_SPELL, new byte[0]);
+        assertFalse(world.spells.hasAutoRepeat(hunter.guid));
+        assertEquals(0, hunter.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF,
+                "stopping Auto Shot must sheathe weapons");
+    }
+
+    private static void assertAmmoStart(byte[] payload, long caster, long target) {
+        WowBuffer b = new WowBuffer(payload);
+        assertEquals(caster, b.getPackedGuid());
+        assertEquals(caster, b.getPackedGuid());
+        assertEquals(AutoShot.SPELL_ID, b.getU32());
+        b.getU8();
+        assertEquals(0x22, b.getU16(), "START flags UNKNOWN2|AMMO");
+        b.getU32();
+        assertEquals(SpellCastTargets.UNIT, b.getU32());
+        assertEquals(target, b.getPackedGuid());
+        assertEquals(5996, b.getU32());
+        assertEquals(24, b.getU32());
+    }
+
+    private static void assertAmmoGo(byte[] payload, long caster, long target) {
+        WowBuffer b = new WowBuffer(payload);
+        assertEquals(caster, b.getPackedGuid());
+        assertEquals(caster, b.getPackedGuid());
+        assertEquals(AutoShot.SPELL_ID, b.getU32());
+        assertEquals(0x120, b.getU16(), "GO flags UNKNOWN9|AMMO");
+        b.getU32();
+        assertEquals(1, b.getU8());
+        assertEquals(target, b.getU64());
+        assertEquals(0, b.getU8());
+        assertEquals(SpellCastTargets.UNIT, b.getU32());
+        assertEquals(target, b.getPackedGuid());
+        assertEquals(5996, b.getU32());
+        assertEquals(24, b.getU32());
     }
 
     private static Player hunter(World world) {

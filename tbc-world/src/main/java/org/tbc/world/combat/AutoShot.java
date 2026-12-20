@@ -42,6 +42,10 @@ public final class AutoShot {
     private static final int AMMO_DISPLAY_ARROW = 5996;
     private static final int AMMO_DISPLAY_BULLET = 5998;
     private static final int CAST_FLAG_AMMO = 0x20;
+    /** Unit.h SHEATH_STATE_* — UNIT_FIELD_BYTES_2 byte 0. */
+    public static final int SHEATH_UNARMED = 0;
+    public static final int SHEATH_MELEE = 1;
+    public static final int SHEATH_RANGED = 2;
     /** {@link #switchRange} is not steering this swing. */
     public static final int RANGE_NONE = 0;
     /** Creature is in melee reach: swing, do not shoot. */
@@ -70,18 +74,45 @@ public final class AutoShot {
         caster.autoShotTarget = guid;
         caster.lastRangedMs = 0L;
         if (guid != 0L) {
-            byte[] start = Combat.beginPlayerAttack(caster, guid);
-            if (send != null) {
-                send.accept(Opcodes.SMSG_ATTACKSTART, start);
-            }
-            if (map != null) {
-                Broadcaster.nearby(map, caster, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART, start);
-            }
+            caster.victim = guid;
+            caster.setGuid(UpdateFields.UNIT_FIELD_TARGET, guid);
+        }
+        setSheath(map, caster, SHEATH_RANGED, send);
+        if (guid != 0L) {
+            SpellCastTargets shot = targets == null ? new SpellCastTargets() : targets;
+            int[] ammo = ammoVisual((World) null, caster);
+            byte[] start = encodeShotStart(caster.guid, sp.id(), castCount, shot, ammo[0], ammo[1]);
+            fanSpell(map, caster, send, Opcodes.SMSG_SPELL_START, start);
         }
         if (onFinished != null) {
             onFinished.run();
         }
         return true;
+    }
+
+    /** CMSG_CANCEL_AUTO_REPEAT_SPELL / ammo gone: drop the repeat and sheathe. */
+    public static void stop(World world, Player gear, Unit from, BiConsumer<Integer, byte[]> send) {
+        if (world == null || gear == null) {
+            return;
+        }
+        world.spells.interruptAutoRepeat(gear.guid);
+        gear.autoShotTarget = 0L;
+        gear.rangedMeleeSwing = false;
+        Unit body = from == null ? gear : from;
+        int restore = body instanceof Creature ? SHEATH_MELEE : SHEATH_UNARMED;
+        GameMap map = mapOf(world, gear, body);
+        setSheath(map, body, restore, send);
+    }
+
+    /** Draw or sheathe one unit and publish UNIT_FIELD_BYTES_2. */
+    public static void setSheath(World world, Unit unit, int sheath, BiConsumer<Integer, byte[]> send) {
+        if (world == null || unit == null) {
+            return;
+        }
+        GameMap map = unit instanceof Player player
+                ? world.map(player.mapId, player.instanceId)
+                : world.map(unit.mapId, 0);
+        setSheath(map, unit, sheath, send);
     }
 
     /**
@@ -173,7 +204,7 @@ public final class AutoShot {
             return false;
         }
         if (!canShoot(world, gear)) {
-            world.spells.interruptAutoRepeat(gear.guid);
+            stop(world, gear, from, send);
             return false;
         }
         if (target == null) {
@@ -208,9 +239,10 @@ public final class AutoShot {
                 world.onCreatureKilled(credit, creature);
             }
         }
+        setSheath(world, from, SHEATH_RANGED, send);
         publishShot(world, gear, from, target, dealt, send);
         if (!canShoot(world, gear)) {
-            world.spells.interruptAutoRepeat(gear.guid);
+            stop(world, gear, from, send);
         }
         return true;
     }
@@ -234,16 +266,22 @@ public final class AutoShot {
                 hunter.autoShotTarget = creature.guid;
                 hunter.lastMeleeMs = 0L;
                 hunter.rangedMeleeSwing = true;
+                setSheath(world, hunter, SHEATH_MELEE, send);
                 fan(world, hunter, creature, send).accept(Opcodes.SMSG_ATTACKSTART, start);
             }
             return RANGE_MELEE;
         }
+        if (hunter.rangedMeleeSwing) {
+            byte[] stop = world.combat.encodeAttackStop(hunter.guid, creature.guid, false);
+            fan(world, hunter, creature, send).accept(Opcodes.SMSG_ATTACKSTOP, stop);
+        }
         if (hunter.victim != creature.guid) {
-            byte[] start = Combat.beginPlayerAttack(hunter, creature.guid);
+            hunter.victim = creature.guid;
+            hunter.setGuid(UpdateFields.UNIT_FIELD_TARGET, creature.guid);
             hunter.autoShotTarget = creature.guid;
-            fan(world, hunter, creature, send).accept(Opcodes.SMSG_ATTACKSTART, start);
         }
         hunter.rangedMeleeSwing = false;
+        setSheath(world, hunter, SHEATH_RANGED, send);
         return RANGE_SHOT;
     }
 
@@ -279,12 +317,29 @@ public final class AutoShot {
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = target.guid;
         int[] ammo = ammoVisual(world, gear);
+        fan.accept(Opcodes.SMSG_SPELL_START,
+                encodeShotStart(from.guid, shot.id(), 0, targets, ammo[0], ammo[1]));
         fan.accept(Opcodes.SMSG_SPELL_GO, encodeShotGo(from.guid, target.guid, shot.id(), world.nowMs(), targets,
                 ammo[0], ammo[1]));
         fan.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                 world.spells.encodeDamageLog(target.guid, from.guid, shot, dealt));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         fan.accept(hp.opcode(), hp.payload());
+    }
+
+    private static byte[] encodeShotStart(long caster, int spellId, int castCount, SpellCastTargets targets,
+            int ammoDisplay, int ammoInvType) {
+        WowBuffer b = new WowBuffer(80);
+        b.putPackedGuid(caster);
+        b.putPackedGuid(caster);
+        b.putU32(spellId);
+        b.putU8(castCount);
+        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN2 | CAST_FLAG_AMMO);
+        b.putU32(0);
+        targets.write(b);
+        b.putU32(ammoDisplay);
+        b.putU32(ammoInvType);
+        return b.array();
     }
 
     private static byte[] encodeShotGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets,
@@ -304,12 +359,47 @@ public final class AutoShot {
         return b.array();
     }
 
+    private static void fanSpell(GameMap map, Unit from, BiConsumer<Integer, byte[]> send, int opcode,
+            byte[] payload) {
+        if (send != null) {
+            send.accept(opcode, payload);
+        }
+        if (map != null) {
+            Broadcaster.nearby(map, from, GameMap.VISIBILITY, opcode, payload);
+        }
+    }
+
+    private static GameMap mapOf(World world, Player gear, Unit from) {
+        if (gear != null) {
+            return world.map(gear.mapId, gear.instanceId);
+        }
+        return world.map(from.mapId, 0);
+    }
+
+    private static void setSheath(GameMap map, Unit unit, int sheath, BiConsumer<Integer, byte[]> send) {
+        if (unit == null) {
+            return;
+        }
+        int bytes2 = unit.getInt(UpdateFields.UNIT_FIELD_BYTES_2);
+        if ((bytes2 & 0xFF) == (sheath & 0xFF)) {
+            return;
+        }
+        unit.setInt(UpdateFields.UNIT_FIELD_BYTES_2, (bytes2 & ~0xFF) | (sheath & 0xFF));
+        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(unit, UpdateFields.UNIT_FIELD_BYTES_2));
+        if (send != null) {
+            send.accept(upd.opcode(), upd.payload());
+        }
+        if (map != null) {
+            Broadcaster.nearby(map, unit, GameMap.VISIBILITY, upd.opcode(), upd.payload());
+        }
+    }
+
     private static int[] ammoVisual(World world, Player gear) {
         Item stack = ammoStack(world, gear);
         int display = stack != null && ammoSubclass(world, rangedWeapon(world, gear)) == SUBCLASS_BULLET
                 ? AMMO_DISPLAY_BULLET : AMMO_DISPLAY_ARROW;
         int inv = INVTYPE_AMMO;
-        if (stack != null && world.objectMgr != null) {
+        if (stack != null && world != null && world.objectMgr != null) {
             ItemTemplate t = world.objectMgr.item(stack.entry);
             if (t != null) {
                 if (t.displayId != 0) {
