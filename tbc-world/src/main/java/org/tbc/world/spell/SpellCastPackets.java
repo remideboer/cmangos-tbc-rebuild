@@ -59,6 +59,17 @@ final class SpellCastPackets {
         return b.array();
     }
 
+    /** Unit::SendEnergizeSpellLog — packed victim, packed caster, spellId, powerType, amount. */
+    static byte[] encodeEnergizeLog(long victim, long caster, int spellId, int powerType, int amount) {
+        WowBuffer b = new WowBuffer(32);
+        b.putPackedGuid(victim);
+        b.putPackedGuid(caster);
+        b.putU32(spellId);
+        b.putU32(powerType);
+        b.putU32(amount);
+        return b.array();
+    }
+
     /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */
     static byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
         WowBuffer b = new WowBuffer(32);

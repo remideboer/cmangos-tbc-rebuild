@@ -25,3 +25,5 @@ Death.SicknessLevel = 11
 MaxHonorPoints = 75000
 # Lab: log inbound C2S opcodes (skip ping/movement) to world.log. 0 = off.
 # LogInboundOpcodes = 0
+# Lab: log every outbound S2C packet (opcode, size, recipient) to world.log. 0 = off.
+# LogOutboundPackets = 0

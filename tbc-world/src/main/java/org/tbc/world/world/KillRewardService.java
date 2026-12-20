@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.XpFormulas;
@@ -24,6 +25,7 @@ public final class KillRewardService {
         GameMap m = world.map(c.mapId, p.instanceId);
         Player tagged = c.taggedBy != 0 ? world.playerByGuid(c.taggedBy) : null;
         Player tapper = tagged != null ? tagged : p;
+        sendPartyKillLog(p, c);
         rewardKill(world, p, c);
         world.content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
         world.companions.afterCreatureKilled(world, c, tapper);
@@ -57,6 +59,7 @@ public final class KillRewardService {
         if (c.corpseExpireAtMs > 0 || c.corpseRemoved) {
             return;
         }
+        sendPartyKillLog(responsiblePlayer(world, killer), c);
         byte[] stop = world.combat.creatureDied(c, killer, world.nowMs(),
                 (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell));
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
@@ -94,6 +97,40 @@ public final class KillRewardService {
                 EvadeService.enterEvadeMode(world, m, other, sink);
             }
         }
+    }
+
+    /** Unit::Kill — SMSG_PARTYKILLLOG raw responsible player + raw victim. */
+    static void sendPartyKillLog(Player responsible, Creature victim) {
+        if (responsible == null || victim == null || responsible.guid == victim.guid) {
+            return;
+        }
+        WowBuffer data = new WowBuffer(16);
+        data.putU64(responsible.guid);
+        data.putU64(victim.guid);
+        byte[] log = data.array();
+        Broadcaster.toPlayer(responsible, Opcodes.SMSG_PARTYKILLLOG, log);
+        if (responsible.group == null) {
+            return;
+        }
+        for (Player m : responsible.group.members) {
+            if (m != null && m.guid != responsible.guid && m.isAtGroupRewardDistance(victim)) {
+                Broadcaster.toPlayer(m, Opcodes.SMSG_PARTYKILLLOG, log);
+            }
+        }
+    }
+
+    static Player responsiblePlayer(World world, Unit killer) {
+        if (killer instanceof Player p) {
+            return p;
+        }
+        if (killer instanceof Creature c) {
+            long owner = c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+            if (owner == 0) {
+                owner = c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY);
+            }
+            return owner == 0 || world == null ? null : world.playerByGuid(owner);
+        }
+        return null;
     }
 
     static void sendCorpseValues(GameMap m, Creature c) {

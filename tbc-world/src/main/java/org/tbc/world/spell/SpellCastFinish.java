@@ -25,6 +25,8 @@ final class SpellCastFinish {
         engine.lastAbsorb = 0;
         SpellEngine.takePower(caster, sp, send);
         int hpBefore = target.health();
+        Unit energizeUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
+        int powerBefore = energizeUnit.power();
         int dmg = 0;
         BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
         GameMap prevMap = engine.effectMap;
@@ -65,6 +67,14 @@ final class SpellCastFinish {
                         engine.encodeHealLog(target.guid, caster.guid, sp.id(), healed, healed > base));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 toSet.accept(hp.opcode(), hp.payload());
+            }
+            if (sp.effect() == SpellEngine.EFFECT_ENERGIZE || sp.effect() == SpellEngine.EFFECT_ENERGIZE_PCT) {
+                int gained = energizeUnit.power() - powerBefore;
+                if (gained > 0) {
+                    int type = energizeUnit instanceof Player p ? p.powerType : 0;
+                    toSet.accept(Opcodes.SMSG_SPELLENERGIZELOG,
+                            engine.encodeEnergizeLog(energizeUnit.guid, caster.guid, sp.id(), type, gained));
+                }
             }
             if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                     || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {

@@ -25,6 +25,7 @@ class WorldConfigTest {
         assertEquals(300.0, c.yellRange());
         assertEquals(900_000, c.saveIntervalMs());
         assertFalse(c.inboundOpcodeTrace());
+        assertFalse(c.outboundOpcodeTrace());
         assertTrue(c.crossFactionNeutral());
         assertTrue(c.hunterBeastControlSpells());
         assertFalse(c.debugMcpEnable());
@@ -48,6 +49,7 @@ class WorldConfigTest {
                 "MaxOverspeedPings = 0",
                 "PlayerSave.Interval = 60000",
                 "LogInboundOpcodes = 1",
+                "LogOutboundPackets = 1",
                 "CrossFactionNeutral = 0",
                 "HunterBeastControlSpells = 0",
                 "DebugMcp.Enable = 1",
@@ -59,6 +61,7 @@ class WorldConfigTest {
         assertEquals(0, c.maxOverspeedPings());
         assertEquals(60_000, c.saveIntervalMs());
         assertTrue(c.inboundOpcodeTrace());
+        assertTrue(c.outboundOpcodeTrace());
         assertFalse(c.crossFactionNeutral());
         assertFalse(c.hunterBeastControlSpells());
         assertTrue(c.debugMcpEnable());

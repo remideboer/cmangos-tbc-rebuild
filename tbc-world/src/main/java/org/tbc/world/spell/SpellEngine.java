@@ -860,14 +860,15 @@ public final class SpellEngine {
         }
         // Spell::prepare → AddGCD at cast start; nothing is sent (client runs its own GCD timer).
         caster.cooldowns.addGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, sp.gcdMs, nowMs);
+        BiConsumer<Integer, byte[]> startToSet = SpellCleu.sink(map, caster, target, send);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
         if (NEXT_SWING_SPELLS.contains(spellId)) {
             int bonus = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
             caster.queueNextMeleeSpell(spellId, castCount, bonus);
-            send.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
+            startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
             return true;
         }
-        send.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, sp.castTimeMs, targets));
+        startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, sp.castTimeMs, targets));
         if (sp.castTimeMs > 0) {
             castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
                     onFinished, new int[]{sp.castTimeMs}, caster.x, caster.y, caster.z));
@@ -2525,6 +2526,10 @@ public final class SpellEngine {
             return c;
         }
         return map.players.get(guid);
+    }
+
+    public byte[] encodeEnergizeLog(long victim, long caster, int spellId, int powerType, int amount) {
+        return SpellCastPackets.encodeEnergizeLog(victim, caster, spellId, powerType, amount);
     }
 
     public byte[] encodeStart(long caster, int spellId, int castCount, SpellCastTargets targets) {

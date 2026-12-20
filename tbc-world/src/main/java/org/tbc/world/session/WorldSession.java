@@ -165,8 +165,7 @@ public final class WorldSession {
     }
 
     public void send(int opcode, byte[] payload) {
-        sentOpcodes.add(opcode);
-        sink.send(opcode, payload == null ? new byte[0] : payload);
+        sink.send(opcode, OutboundPacketTrace.take(sentOpcodes, player, opcode, payload));
     }
 
     public void queue(int opcode, byte[] payload) {
