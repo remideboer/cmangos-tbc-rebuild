@@ -54,6 +54,9 @@ public final class EngageService {
         if (attacker == null || victim == null || attacker == victim || !attacker.alive() || !victim.alive()) {
             return;
         }
+        if (attacker.isCritter() || victim.isCritter()) {
+            return;
+        }
         if (attacker.inCombat && attacker.victim == victim.guid) {
             return;
         }

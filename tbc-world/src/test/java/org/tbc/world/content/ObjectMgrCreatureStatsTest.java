@@ -42,6 +42,19 @@ class ObjectMgrCreatureStatsTest {
     }
 
     @Test
+    void spawnCreatureWhenTemplateTypeIsCritterShouldCopyCreatureType() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        mgr.creatures.put(721, new CreatureTemplate(
+                721, "Rabbit", 1, 31, 5, 1, 0, "", "", 0,
+                "", "", 0, 0, 0, 0, Creature.CREATURE_TYPE_CRITTER, 0, 0, 0,
+                1f, 1f, 0));
+        Creature c = mgr.spawnCreature(721, 0, 0, 0, 0, 0, null);
+        assertEquals(Creature.CREATURE_TYPE_CRITTER, c.creatureType);
+        assertTrue(c.isCritter());
+    }
+
+    @Test
     void giveStartItemsWhenMainhandShouldWriteWeaponDamageAndAttackTime() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);

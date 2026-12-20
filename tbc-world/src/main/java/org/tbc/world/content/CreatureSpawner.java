@@ -87,6 +87,7 @@ final class CreatureSpawner {
         c.extraFlags = t.extraFlags();
         c.inhabitType = t.inhabitType() > 0 ? t.inhabitType() : org.tbc.world.map.CreatureGrounding.DEFAULT_INHABIT;
         c.applyTemplate(entry, t.name(), t.display(), t.faction(), t.hp(), t.level());
+        c.creatureType = t.type();
         applyEquipment(c, entry);
         applyHeroWarriorTrainerVirtualItems(c, entry);
         c.applyCombatStats(t.minMeleeDmg(), t.maxMeleeDmg(), t.meleeAttackTime(), combatReach(t));

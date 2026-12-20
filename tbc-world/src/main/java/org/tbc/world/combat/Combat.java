@@ -287,19 +287,16 @@ public final class Combat {
         if (attacker == null || victim == null) {
             return null;
         }
+        if (attacker.isCritter() || victim.isCritter()) {
+            return null;
+        }
         attacker.inCombat = true;
-        victim.inCombat = true;
         attacker.victim = victim.guid;
-        victim.victim = attacker.guid;
         attacker.setGuid(UpdateFields.UNIT_FIELD_TARGET, victim.guid);
-        victim.setGuid(UpdateFields.UNIT_FIELD_TARGET, attacker.guid);
         attacker.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 attacker.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
-        victim.setInt(UpdateFields.UNIT_FIELD_FLAGS,
-                victim.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
         attacker.lastMeleeMs = nowMs;
         refreshCombatTimer(attacker, nowMs);
-        refreshCombatTimer(victim, nowMs);
         attacker.meleeCooldownMs = swingMs(attacker);
         byte[] stopMove = null;
         int motion = attacker.motion.type();
@@ -311,16 +308,33 @@ public final class Combat {
             attacker.combatStartX = attacker.x;
             attacker.combatStartY = attacker.y;
         }
+        attacker.motion.moveChase(victim);
+        if (keepsThreatTarget(victim, attacker)) {
+            return stopMove;
+        }
+        victim.inCombat = true;
+        victim.victim = attacker.guid;
+        victim.setGuid(UpdateFields.UNIT_FIELD_TARGET, attacker.guid);
+        victim.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                victim.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
+        refreshCombatTimer(victim, nowMs);
         if (victim.combatStartMs == 0) {
             victim.combatStartMs = nowMs;
             victim.combatStartX = victim.x;
             victim.combatStartY = victim.y;
         }
-        attacker.motion.moveChase(victim);
         if (victim.combatMovement) {
             victim.motion.moveChase(attacker);
         }
         return stopMove;
+    }
+
+    /**
+     * Defender already hates a different unit. Sight aggro must not replace that target;
+     * damage updates the victim through the threat list.
+     */
+    private static boolean keepsThreatTarget(Creature victim, Creature attacker) {
+        return victim.victim != 0 && victim.victim != attacker.guid;
     }
 
     private static int swingMs(Creature c) {

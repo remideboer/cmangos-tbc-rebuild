@@ -30,8 +30,16 @@ public final class Creature extends Unit {
     /** creature_template.InhabitType (SharedDefines INHABIT_*). Default ground|water. */
     public int inhabitType = org.tbc.world.map.CreatureGrounding.DEFAULT_INHABIT;
     public int npcFlags;
+    /** SharedDefines CREATURE_TYPE_CRITTER. Beasts do not acquire these as victims. */
+    public static final int CREATURE_TYPE_CRITTER = 8;
+    /** creature_template.CreatureType. 0 until the spawner copies the template. */
+    public int creatureType;
     /** creature_template.Rank (CreatureEliteType). Kill XP ignores rank. */
     public int rank;
+
+    public boolean isCritter() {
+        return creatureType == CREATURE_TYPE_CRITTER;
+    }
     public String aiName = "";
     public UnitAI ai;
     public EventAi eventAi;

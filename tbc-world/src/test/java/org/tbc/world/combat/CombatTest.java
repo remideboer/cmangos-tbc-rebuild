@@ -1231,6 +1231,102 @@ class CombatTest {
     }
 
     @Test
+    void canAggroOnSightWhenTargetIsCritterShouldBeFalse() {
+        Creature wolf = hostileNpc(10, 12);
+        Creature rabbit = hostileNpc(11, 7);
+        rabbit.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        rabbit.relocate(10, 0, 0, 0);
+        assertFalse(Combat.canAggroOnSight(wolf, rabbit, Factions.seeded()));
+    }
+
+    @Test
+    void canAggroOnSightWhenAttackerIsCritterShouldBeFalse() {
+        Creature rabbit = hostileNpc(10, 7);
+        rabbit.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        Player gnome = new Player();
+        gnome.guid = 3;
+        gnome.level = 1;
+        gnome.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        gnome.setHealth(50);
+        gnome.faction = 1;
+        gnome.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 1);
+        gnome.relocate(2, 0, 0, 0);
+        assertFalse(Combat.canAggroOnSight(rabbit, gnome, Factions.seeded()));
+    }
+
+    @Test
+    void startAttackWhenDefenderAlreadyFightingShouldKeepThreatTarget() {
+        Creature wolf = livingCreature(10);
+        wolf.inCombat = true;
+        wolf.victim = 42;
+        wolf.setGuid(UpdateFields.UNIT_FIELD_TARGET, 42);
+        wolf.motion.moveIdle();
+        Creature passer = livingCreature(11);
+        combat.startAttack(passer, wolf, 10);
+        assertEquals(42L, wolf.victim);
+        assertEquals(42L, wolf.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+        assertEquals(org.tbc.world.ai.MotionMaster.IDLE, wolf.motion.type());
+        assertEquals(wolf.guid, passer.victim);
+        assertTrue(passer.inCombat);
+    }
+
+    @Test
+    void startAttackWhenDefenderAlreadyTargetsAttackerShouldLatchMutualChase() {
+        Creature wolf = livingCreature(10);
+        Creature passer = livingCreature(11);
+        wolf.inCombat = true;
+        wolf.victim = passer.guid;
+        combat.startAttack(passer, wolf, 10);
+        assertEquals(passer.guid, wolf.victim);
+        assertEquals(wolf.guid, passer.victim);
+        assertEquals(org.tbc.world.ai.MotionMaster.CHASE, wolf.motion.type());
+    }
+
+    @Test
+    void startAttackWhenAttackerIsCritterShouldNotEngage() {
+        Creature rabbit = livingCreature(10);
+        rabbit.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        Creature wolf = livingCreature(11);
+        wolf.inCombat = true;
+        wolf.victim = 42;
+        assertNull(combat.startAttack(rabbit, wolf, 10));
+        assertEquals(42L, wolf.victim);
+        assertFalse(rabbit.inCombat);
+        assertEquals(0L, rabbit.victim);
+    }
+
+    @Test
+    void startAttackWhenDefenderIsCritterShouldNotEngage() {
+        Creature wolf = livingCreature(10);
+        wolf.inCombat = true;
+        wolf.victim = 42;
+        Creature rabbit = livingCreature(11);
+        rabbit.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        assertNull(combat.startAttack(wolf, rabbit, 10));
+        assertEquals(42L, wolf.victim);
+        assertTrue(wolf.inCombat);
+        assertEquals(0L, rabbit.victim);
+        assertFalse(rabbit.inCombat);
+    }
+
+    private static Creature hostileNpc(long guid, int faction) {
+        Creature c = livingCreature(guid);
+        c.faction = faction;
+        c.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, faction);
+        org.tbc.world.ai.FactorySelector.selectAI(c, null);
+        return c;
+    }
+
+    private static Creature livingCreature(long guid) {
+        Creature c = new Creature();
+        c.guid = guid;
+        c.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        c.setHealth(100);
+        c.relocate(0, 0, 0, 0);
+        return c;
+    }
+
+    @Test
     void startAttackWhenCreatureHomeShouldStopSpline() {
         Creature guard = new Creature();
         guard.guid = 10;

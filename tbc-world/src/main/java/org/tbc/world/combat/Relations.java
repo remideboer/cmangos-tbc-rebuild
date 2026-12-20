@@ -16,9 +16,9 @@ public final class Relations {
     private Relations() {
     }
 
-    /** CMaNGOS Creature::CanInitiateAttack (stun/feign omitted). */
+    /** CMaNGOS Creature::CanInitiateAttack (stun/feign omitted). Critters never pull. */
     public static boolean canInitiateAttack(Creature c) {
-        if (c == null || !c.alive()) {
+        if (c == null || !c.alive() || c.isCritter()) {
             return false;
         }
         int flags = c.getInt(UpdateFields.UNIT_FIELD_FLAGS);
@@ -30,6 +30,12 @@ public final class Relations {
      */
     public static boolean canAttack(Unit attacker, Unit target, Factions factions) {
         if (attacker == null || target == null || factions == null) {
+            return false;
+        }
+        if (attacker instanceof Creature self && self.isCritter()) {
+            return false;
+        }
+        if (target instanceof Creature foe && foe.isCritter() && !(attacker instanceof Player)) {
             return false;
         }
         if (attacker instanceof Creature && target instanceof Player pl

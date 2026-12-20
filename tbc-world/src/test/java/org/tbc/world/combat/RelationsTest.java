@@ -99,6 +99,30 @@ class RelationsTest {
     }
 
     @Test
+    void canAttackWhenPlayerTargetsCritterShouldBeTrue() {
+        c.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        assertTrue(Relations.canAttack(p, c, factions));
+    }
+
+    @Test
+    void canAttackWhenNpcTargetsCritterShouldBeFalse() {
+        Creature wolf = new Creature();
+        wolf.guid = 9;
+        wolf.applyTemplate(299, "Young Wolf", 1, 12, 40, 1);
+        wolf.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 40);
+        wolf.setHealth(40);
+        setFaction(wolf, 12);
+        c.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        assertFalse(Relations.canAttack(wolf, c, factions));
+    }
+
+    @Test
+    void canInitiateAttackWhenCritterShouldBeFalse() {
+        c.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        assertFalse(Relations.canInitiateAttack(c));
+    }
+
+    @Test
     void canAttackWhenNeutralTimberWolfShouldBeTrue() {
         setFaction(p, 115);
         setFaction(c, 32);
