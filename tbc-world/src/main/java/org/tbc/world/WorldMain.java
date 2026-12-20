@@ -39,6 +39,7 @@ public final class WorldMain {
         DbPool worldDb = new DbPool(conf.db("WorldDatabaseInfo"), "world-mangos");
         DbPool chars = new DbPool(conf.db("CharacterDatabaseInfo"), "world-chars");
         DbPool logs = new DbPool(conf.db("LogsDatabaseInfo"), "world-logs");
+        log.info("{}", BuildInfo.current().line());
         World world = new World(conf, login, worldDb, chars);
         org.tbc.world.HunterBeastControl.watchConf(confFile);
         DebugMcpHost.attach(world, confFile);

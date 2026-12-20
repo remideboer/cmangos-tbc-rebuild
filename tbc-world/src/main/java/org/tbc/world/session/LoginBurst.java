@@ -28,6 +28,7 @@ public final class LoginBurst {
             Opcodes.SMSG_FEATURE_SYSTEM_STATUS,
             Opcodes.SMSG_EXPECTED_SPAM_RECORDS,
             Opcodes.SMSG_MOTD,
+            Opcodes.SMSG_MESSAGECHAT,
             Opcodes.SMSG_SET_REST_START,
             Opcodes.SMSG_BINDPOINTUPDATE,
             Opcodes.SMSG_TUTORIAL_FLAGS,
@@ -79,6 +80,9 @@ public final class LoginBurst {
         }
         s.send(Opcodes.SMSG_MOTD, motd.array());
         sent.add(Opcodes.SMSG_MOTD);
+        s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0,
+                org.tbc.world.BuildInfo.current().line(), 0));
+        sent.add(Opcodes.SMSG_MESSAGECHAT);
         s.send(Opcodes.SMSG_SET_REST_START, u32(0));
         sent.add(Opcodes.SMSG_SET_REST_START);
         WowBuffer bind = new WowBuffer(20);
