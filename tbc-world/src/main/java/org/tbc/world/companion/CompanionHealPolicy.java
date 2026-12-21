@@ -1,5 +1,6 @@
 package org.tbc.world.companion;
 
+import org.tbc.world.companion.role.CompanionAbilityTags;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -28,6 +29,11 @@ public final class CompanionHealPolicy {
     /** Nearby hostiles at or above this count as high threat (mana reserve). */
     public static final int HIGH_THREAT_HOSTILES = 2;
     public static final float HOSTILE_SCAN_YARDS = 20f;
+    /**
+     * Long-cooldown heals ({@link CompanionAbilityTags#isEmergencyHeal}, e.g. Gift of the Naaru):
+     * only on a target below this health fraction. Role YAML {@code emergencyHealPct} overrides.
+     */
+    public static final float EMERGENCY_HEAL_BELOW_PCT = 0.50f;
 
     private CompanionHealPolicy() {}
 
@@ -46,7 +52,7 @@ public final class CompanionHealPolicy {
             return null;
         }
         int expected = expectedHeal(sp);
-        if (expected <= 0) {
+        if (expected <= 0 || CompanionAbilityTags.isEmergencyHeal(sp)) {
             return null;
         }
         boolean reactive = inCombat || nearbyHostileCount > 0;
@@ -56,13 +62,13 @@ public final class CompanionHealPolicy {
         int cost = Math.max(0, sp.mana());
 
         if (healthPct(body) <= SELF_CRITICAL_PCT) {
-            return eligible(body, body, range, expected, reactive, highThreat, currentMana, cost, true)
+            return eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true)
                     ? body : null;
         }
-        if (eligible(body, body, range, expected, reactive, highThreat, currentMana, cost, true)) {
+        if (eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true)) {
             return body;
         }
-        if (eligible(body, owner, range, expected, reactive, highThreat, currentMana, cost, false)) {
+        if (eligible(sp, body, owner, range, expected, reactive, highThreat, currentMana, cost, false)) {
             return owner;
         }
         Unit best = null;
@@ -72,7 +78,7 @@ public final class CompanionHealPolicy {
                 if (m == null || m == owner) {
                     continue;
                 }
-                float pct = consider(body, m, range, expected, reactive, highThreat, currentMana, cost);
+                float pct = consider(sp, body, m, range, expected, reactive, highThreat, currentMana, cost);
                 if (pct < bestPct) {
                     best = m;
                     bestPct = pct;
@@ -84,7 +90,7 @@ public final class CompanionHealPolicy {
                 continue;
             }
             Creature mate = c.worldBody();
-            float pct = consider(body, mate, range, expected, reactive, highThreat, currentMana, cost);
+            float pct = consider(sp, body, mate, range, expected, reactive, highThreat, currentMana, cost);
             if (pct < bestPct) {
                 best = mate;
                 bestPct = pct;
@@ -94,12 +100,73 @@ public final class CompanionHealPolicy {
     }
 
     /** Health fraction when the candidate should be healed, or a value above any real fraction. */
-    private static float consider(Creature body, Unit candidate, float range, int expected,
+    private static float consider(SpellEngine.SpellInfo sp, Creature body, Unit candidate, float range,
+                                  int expected,
                                   boolean reactive, boolean highThreat, int currentMana, int cost) {
-        if (!eligible(body, candidate, range, expected, reactive, highThreat, currentMana, cost, false)) {
+        if (!eligible(sp, body, candidate, range, expected, reactive, highThreat, currentMana, cost, false)) {
             return 2f;
         }
         return healthPct(candidate);
+    }
+
+    /**
+     * Emergency heal target: self, then owner, then the lowest other party member or companion,
+     * each alive, in range, below {@code belowPct} health and without this spell's HoT.
+     * Cost must be payable; cooldown is checked before (enabled bar spells are ready).
+     */
+    public static Unit decideEmergency(SpellEngine.SpellInfo sp, Creature body, Player owner,
+                                       int currentMana, List<Player> groupMembers, float belowPct) {
+        if (sp == null || body == null || owner == null) {
+            return null;
+        }
+        float below = belowPct > 0f ? belowPct : EMERGENCY_HEAL_BELOW_PCT;
+        float range = Math.max(5f, sp.maxRange());
+        int cost = Math.max(0, sp.mana());
+        if (cost > 0 && currentMana < cost) {
+            return null;
+        }
+        if (emergencyTarget(body, body, sp, range, below)) {
+            return body;
+        }
+        if (emergencyTarget(body, owner, sp, range, below)) {
+            return owner;
+        }
+        Unit best = null;
+        float bestPct = 2f;
+        if (groupMembers != null) {
+            for (Player m : groupMembers) {
+                if (m != null && m != owner && emergencyTarget(body, m, sp, range, below)
+                        && healthPct(m) < bestPct) {
+                    best = m;
+                    bestPct = healthPct(m);
+                }
+            }
+        }
+        for (Companion c : owner.companions) {
+            Creature mate = c == null ? null : c.worldBody();
+            if (mate != null && mate != body && emergencyTarget(body, mate, sp, range, below)
+                    && healthPct(mate) < bestPct) {
+                best = mate;
+                bestPct = healthPct(mate);
+            }
+        }
+        return best;
+    }
+
+    private static boolean emergencyTarget(Creature body, Unit candidate, SpellEngine.SpellInfo sp,
+                                           float range, float below) {
+        if (candidate == null || !candidate.alive() || candidate.mapId != body.mapId
+                || candidate.maxHealth() <= 0 || healthPct(candidate) >= below || hotRunning(candidate, sp)) {
+            return false;
+        }
+        float dx = candidate.x - body.x;
+        float dy = candidate.y - body.y;
+        return dx * dx + dy * dy <= range * range;
+    }
+
+    /** A HoT already ticking from this spell: the cast would only refresh it. */
+    private static boolean hotRunning(Unit candidate, SpellEngine.SpellInfo sp) {
+        return sp.aura() == org.tbc.world.spell.AuraEngine.SPELL_AURA_PERIODIC_HEAL && candidate.hasAura(sp.id());
     }
 
     public static int expectedHeal(SpellEngine.SpellInfo sp) {
@@ -127,7 +194,8 @@ public final class CompanionHealPolicy {
         return n;
     }
 
-    private static boolean eligible(Creature body, Unit candidate, float range, int expected,
+    private static boolean eligible(SpellEngine.SpellInfo sp, Creature body, Unit candidate, float range,
+                                    int expected,
                                     boolean reactive, boolean highThreat, int currentMana, int cost,
                                     boolean targetIsSelf) {
         if (candidate == null || !candidate.alive() || candidate.mapId != body.mapId) {
@@ -138,7 +206,7 @@ public final class CompanionHealPolicy {
             return false;
         }
         int missing = max - candidate.health();
-        if (missing <= 0) {
+        if (missing <= 0 || hotRunning(candidate, sp)) {
             return false;
         }
         float dx = candidate.x - body.x;

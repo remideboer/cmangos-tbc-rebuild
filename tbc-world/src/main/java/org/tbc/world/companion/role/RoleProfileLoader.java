@@ -89,7 +89,8 @@ public final class RoleProfileLoader {
             boolean idle = map.get("dpsWhenIdle") instanceof Boolean b ? b : base.dpsWhenIdle();
             List<AbilityTag> dmg = tags(map.get("damagePriority"), base.damagePriority());
             List<AbilityTag> heal = tags(map.get("healPriority"), base.healPriority());
-            return new RoleProfile(role, combat, eff, crit, idle, dmg, heal);
+            float emergency = floatOr(map.get("emergencyHealPct"), base.emergencyHealPct());
+            return new RoleProfile(role, combat, eff, crit, idle, dmg, heal, emergency);
         } catch (Exception e) {
             log.debug("read {}: {}", file, e.getMessage());
             return null;

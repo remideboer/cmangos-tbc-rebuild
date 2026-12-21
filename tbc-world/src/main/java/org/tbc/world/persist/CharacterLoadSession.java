@@ -16,6 +16,22 @@ final class CharacterLoadSession {
 
     private CharacterLoadSession() {}
 
+    /** In-memory snapshot load (no SQL): copy, then the same post-load fixes as the SQL path. */
+    static Player fromSnapshot(CharacterStore store, Player snap, ObjectMgr mgr) {
+        Player copy = PlayerPersist.copy(snap);
+        // Player::_LoadSkills: MONO -> 1/1, LEVEL max from current level, not the stored max.
+        copy.applySkillRangesOnLoad();
+        CharacterStore.applyOfflineRest(copy);
+        if (mgr != null) {
+            mgr.grantCreateSecondaries(copy);
+            mgr.applyEquippedMelee(copy);
+        }
+        CharacterStore.relocateIfInvalidPosition(copy);
+        store.attachSocial(copy);
+        store.attachDeclined(copy);
+        return copy;
+    }
+
     static Player fill(CharacterStore store, Connection c, int accountId, int g, ObjectMgr mgr) throws Exception {
         Player p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
         if (p == null) {
@@ -79,6 +95,8 @@ final class CharacterLoadSession {
             }
             log.warn("load skills {}", e.getMessage());
         }
+        // Player::_LoadSkills: MONO -> 1/1, LEVEL max = GetSkillMaxForLevel(); stale character_skills.max is ignored.
+        p.applySkillRangesOnLoad();
         if (mgr != null) {
             ProfessionSpells.grantKnown(p, mgr.skillLineAbilities, null);
         }

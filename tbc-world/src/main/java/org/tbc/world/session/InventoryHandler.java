@@ -1146,6 +1146,12 @@ public final class InventoryHandler {
                 continue;
             }
             final int spellSlot = i;
+            // WorldObject::IsSpellReady(spell, itemProto): the item slot's category replaces the spell's.
+            if (!p.cooldowns.isSpellReady(spellId, world.spells.categories.categoryForItem(proto, spellId),
+                    world.nowMs())) {
+                world.spells.sendFail(s::send, spellId, SpellEngine.SPELL_FAILED_NOT_READY, castCount);
+                return;
+            }
             WowBuffer targets = new WowBuffer(in.remainingBytes());
             world.spells.castFromItem(p, world.map(p.mapId, p.instanceId), world.nowMs(), spellId, castCount,
                     targets, s::send, () -> {
@@ -1153,6 +1159,10 @@ public final class InventoryHandler {
                             // NearTeleportTo homebind — MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD (World.teleport).
                             world.teleport(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
                         }
+                        // Player::AddCooldown(spell, itemProto): item_template cooldown columns override Spell.dbc.
+                        SpellEngine.SpellInfo used = world.spells.info(spellId);
+                        p.cooldowns.add(world.spells.categories.forItem(proto, spellId,
+                                used == null ? 0 : used.recoveryMs()), world.nowMs());
                         takeCastItem(s, world, it, proto, spellSlot);
                     });
             return;

@@ -527,6 +527,8 @@ public final class SpellEngine {
 
     private final Map<Integer, List<SpellInfo>> extraEffects = new HashMap<>();
     final ComboPoints combo = new ComboPoints();
+    /** Spell.dbc Category / CategoryRecoveryTime (spell_template) for shared cooldowns. */
+    public final SpellCategories categories = new SpellCategories();
     private final Map<Integer, Integer> procFlags = new HashMap<>();
     private final Map<Integer, Integer> triggerSpells = new HashMap<>();
 
@@ -824,7 +826,7 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_NOT_KNOWN, castCount);
             return false;
         }
-        if (!caster.cooldowns.isSpellReady(spellId, nowMs)) {
+        if (!caster.cooldowns.isSpellReady(spellId, categories.category(spellId), nowMs)) {
             sendFail(send, spellId, SPELL_FAILED_NOT_READY, castCount);
             return false;
         }
@@ -2378,6 +2380,8 @@ public final class SpellEngine {
         if (!p.spells.contains(spellId)) {
             p.spells.add(spellId);
         }
+        // Player::addSpell -> UpdateSpellTrainedSkills(spell_id, true): weapon / armor line for the spell.
+        org.tbc.world.content.SpellTrainedSkills.applyAndSend(p, wiring.skillLineAbilities(), spellId);
     }
 
     /**

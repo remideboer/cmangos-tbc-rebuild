@@ -25,6 +25,7 @@ final class ItemLoader {
         ItemLoader l = new ItemLoader(m);
         l.loadItems(c);
         l.loadItemSpells(c);
+        l.loadItemSpellCooldowns(c);
         l.loadItemSheath(c);
         l.loadItemTotemCategory(c);
         l.loadItemStartQuest(c);
@@ -51,11 +52,11 @@ final class ItemLoader {
     }
 
     private void loadItemSpells(Connection c) {
-        String sql = "SELECT entry, spellid_1, spelltrigger_1, spellcharges_1, "
-                + "spellid_2, spelltrigger_2, spellcharges_2, "
-                + "spellid_3, spelltrigger_3, spellcharges_3, "
-                + "spellid_4, spelltrigger_4, spellcharges_4, "
-                + "spellid_5, spelltrigger_5, spellcharges_5 FROM item_template";
+        StringBuilder cols = new StringBuilder("SELECT entry");
+        for (int i = 1; i <= 5; i++) {
+            cols.append(", spellid_").append(i).append(", spelltrigger_").append(i).append(", spellcharges_").append(i);
+        }
+        String sql = cols.append(" FROM item_template").toString();
         try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ItemTemplate t = m.items.get(rs.getInt(1));
@@ -71,6 +72,35 @@ final class ItemLoader {
             }
         } catch (Exception e) {
             log.warn("item_template spell columns load failed: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * item_template spellcooldown_N / spellcategory_N / spellcategorycooldown_N (pickCooldowns
+     * override; -1 keeps Spell.dbc). Own query so a table without them keeps the spell columns.
+     */
+    private void loadItemSpellCooldowns(Connection c) {
+        StringBuilder cols = new StringBuilder("SELECT entry");
+        for (int i = 1; i <= 5; i++) {
+            cols.append(", spellcooldown_").append(i).append(", spellcategory_").append(i)
+                    .append(", spellcategorycooldown_").append(i);
+        }
+        String sql = cols.append(" FROM item_template").toString();
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                if (t == null) {
+                    continue;
+                }
+                for (int i = 0; i < 5; i++) {
+                    int base = 2 + i * 3;
+                    t.spellCooldown[i] = rs.getInt(base);
+                    t.spellCategory[i] = rs.getInt(base + 1);
+                    t.spellCategoryCooldown[i] = rs.getInt(base + 2);
+                }
+            }
+        } catch (Exception e) {
+            log.debug("item_template spell cooldown columns skipped: {}", e.getMessage());
         }
     }
 

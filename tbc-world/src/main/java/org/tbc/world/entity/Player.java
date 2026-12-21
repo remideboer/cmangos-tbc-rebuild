@@ -7,6 +7,7 @@ import org.tbc.world.combat.ThreatManager;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.LevelStats;
 import org.tbc.world.content.SkillLineAbility;
+import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -967,6 +968,7 @@ public final class Player extends Unit {
             session.send(Opcodes.SMSG_LEVELUP_INFO, b.array());
         }
         int fromLevel = level;
+        int[] skillWordsBefore = skillInfoWords();
         level = newLevel;
         setInt(UpdateFields.UNIT_FIELD_LEVEL, level);
         if (hero) {
@@ -978,6 +980,9 @@ public final class Player extends Unit {
         } else {
             initStatsForLevel(levelStats);
         }
+        // GiveLevel → SetLevel → UpdateSkillsForLevel (Player.cpp). Hero refresh above may also add lines.
+        updateSkillsForLevel();
+        addChangedSkillFields(skillWordsBefore, changed);
         if (level >= TALENT_START_LEVEL) {
             setInt(UpdateFields.PLAYER_CHARACTER_POINTS1, getInt(UpdateFields.PLAYER_CHARACTER_POINTS1) + 1);
         }
@@ -2672,6 +2677,73 @@ public final class Player extends Unit {
             return true;
         }
         return false;
+    }
+
+    /**
+     * CMaNGOS Player::UpdateSkillsForLevel (SKILL_RANGE_LEVEL lines): max ← min(level×5, 375);
+     * current value unchanged; a line with max 1 is skipped. SKILL_FLAG_MAXIMIZED needs
+     * SkillRaceClassInfo.dbc, which is not loaded yet, so no line is maximized.
+     * Also run after load: _LoadSkills recomputes the same max from the character's level.
+     * @return PLAYER_SKILL_INFO value-word fields whose max changed
+     */
+    public List<Integer> updateSkillsForLevel() {
+        int maxNew = SkillRange.maxForLevel(level);
+        List<Integer> out = new ArrayList<>();
+        for (int slot = 0; slot < 127; slot++) {
+            int base = UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
+            int skillId = getInt(base) & 0xFFFF;
+            if (skillId == 0 || !SkillRange.isLevelRange(skillId)) {
+                continue;
+            }
+            int packed = getInt(base + 1);
+            int value = packed & 0xFFFF;
+            int max = (packed >>> 16) & 0xFFFF;
+            if (max == 1 || max == maxNew) {
+                continue;
+            }
+            setInt(base + 1, (value & 0xFFFF) | ((maxNew & 0xFFFF) << 16));
+            out.add(base + 1);
+        }
+        return out;
+    }
+
+    /**
+     * CMaNGOS Player::_LoadSkills fixed ranges: SKILL_RANGE_MONO -> 1/1, SKILL_RANGE_LEVEL -> max from
+     * the current level (stored max ignored). Value is kept for LEVEL lines.
+     */
+    public void applySkillRangesOnLoad() {
+        int maxNew = SkillRange.maxForLevel(level);
+        for (int slot = 0; slot < 127; slot++) {
+            int base = UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
+            int skillId = getInt(base) & 0xFFFF;
+            if (skillId == 0) {
+                continue;
+            }
+            int value = getInt(base + 1) & 0xFFFF;
+            if (SkillRange.isMonoRange(skillId)) {
+                setInt(base + 1, 1 | (1 << 16));
+            } else if (SkillRange.isLevelRange(skillId)) {
+                setInt(base + 1, (value & 0xFFFF) | ((maxNew & 0xFFFF) << 16));
+            }
+        }
+    }
+
+    private int[] skillInfoWords() {
+        int[] words = new int[127 * 3];
+        for (int i = 0; i < words.length; i++) {
+            words[i] = getInt(UpdateFields.PLAYER_SKILL_INFO_1_1 + i);
+        }
+        return words;
+    }
+
+    /** Level-up VALUES must carry every PLAYER_SKILL_INFO word that changed (new max, new line). */
+    private void addChangedSkillFields(int[] before, List<Integer> changed) {
+        for (int i = 0; i < before.length; i++) {
+            int field = UpdateFields.PLAYER_SKILL_INFO_1_1 + i;
+            if (getInt(field) != before[i] && !changed.contains(field)) {
+                changed.add(field);
+            }
+        }
     }
 
     /** Fields to push in SMSG_UPDATE_OBJECT VALUES after skill gain; cleared on take. */

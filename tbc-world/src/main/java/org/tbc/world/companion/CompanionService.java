@@ -1088,7 +1088,11 @@ public final class CompanionService {
 
     static Pet buildPet(Player snap, ObjectMgr objectMgr) {
         Pet pet = new Pet();
-        pet.guid = Guid.HIGH_PET | (Guid.low(snap.guid) & 0xFFFFFFFFL);
+        // Pet::Create -> Object::_Create(guidlow, guidlow, pet_number, HIGHGUID_PET): the pet number sits in
+        // GUID bits 24-47 and equals UNIT_FIELD_PETNUMBER. With 0 there the 8606 combat log cannot resolve
+        // the companion and stops releasing events (context pack combatlog-companion-block).
+        int petNumber = Guid.low(snap.guid);
+        pet.guid = Guid.pet(petNumber, petNumber);
         pet.name = snap.name == null ? "Companion" : snap.name;
         pet.level = snap.level;
         pet.petType = Pet.SUMMON_PET;

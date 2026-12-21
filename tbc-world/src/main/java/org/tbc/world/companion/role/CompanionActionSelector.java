@@ -29,7 +29,8 @@ public final class CompanionActionSelector {
         if (ctx == null) {
             return Optional.empty();
         }
-        return RoleStrategies.forRole(ctx.role()).decideHeal(ctx);
+        Optional<CompanionAction> roleHeal = RoleStrategies.forRole(ctx.role()).decideHeal(ctx);
+        return roleHeal.isPresent() ? roleHeal : RoleStrategies.emergencyHeal(ctx);
     }
 
     /** One missing beneficial buff, or empty when none is worth casting. */
@@ -40,7 +41,11 @@ public final class CompanionActionSelector {
         }
         List<SpellEngine.SpellInfo> spells = new ArrayList<>();
         for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
-            spells.add(bs.spell());
+            // Effects 2-3 and CategoryRecoveryTime: Gift of the Naaru / Renew / racials are not buffs.
+            if (CompanionAbilityTags.isBuff(bs.spell(), world.spells.extraEffectsOf(bs.spellId()),
+                    world.spells.categories.categoryRecoveryMs(bs.spellId()))) {
+                spells.add(bs.spell());
+            }
         }
         CompanionBuffPolicy.Choice choice = CompanionBuffPolicy.decide(
                 body, owner, owner.companion.snapshot(), ctx.inCombat(), ctx.nearbyHostiles(), spells,
@@ -80,6 +85,7 @@ public final class CompanionActionSelector {
     private static List<CompanionCombatContext.BarSpell> enabledSpells(World world, Player owner) {
         List<CompanionCombatContext.BarSpell> out = new ArrayList<>();
         Player snap = owner.companion.snapshot();
+        long nowMs = world.nowMs();
         for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
             int packed = owner.pet.actionBar[i];
             int act = (packed >>> 24) & 0xFF;
@@ -93,6 +99,12 @@ public final class CompanionActionSelector {
             }
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
             if (sp == null || !SpellEngine.hasPower(snap, sp)) {
+                continue;
+            }
+            // Spell::CheckCast SPELL_FAILED_NOT_READY: RecoveryTime + category of the represented character, the same
+            // SpellCooldowns map SpellEngine.cast checks for players. GCD stays Companion.castCooldownMs.
+            int category = world.spells.categories.category(spellId);
+            if (snap != null && !snap.cooldowns.isSpellReady(spellId, category, nowMs)) {
                 continue;
             }
             out.add(new CompanionCombatContext.BarSpell(spellId, sp));

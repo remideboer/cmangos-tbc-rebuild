@@ -369,16 +369,7 @@ public final class CharacterStore {
             if (snap.accountId != accountId) {
                 return null;
             }
-            Player copy = PlayerPersist.copy(snap);
-            applyOfflineRest(copy);
-            if (mgr != null) {
-                mgr.grantCreateSecondaries(copy);
-                mgr.applyEquippedMelee(copy);
-            }
-            relocateIfInvalidPosition(copy);
-            attachSocial(copy);
-            attachDeclined(copy);
-            return copy;
+            return CharacterLoadSession.fromSnapshot(this, snap, mgr);
         }
         if (chars == null) {
             return null;

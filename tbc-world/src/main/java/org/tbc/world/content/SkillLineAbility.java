@@ -124,6 +124,12 @@ public final class SkillLineAbility {
         return spells;
     }
 
+    /** All rows for a spell (CMaNGOS GetSkillLineAbilityMapBoundsBySpellId). */
+    public List<Entry> entriesBySpell(int spellId) {
+        List<Entry> list = bySpellId.get(spellId);
+        return list == null ? List.of() : List.copyOf(list);
+    }
+
     public Entry bySpell(int spellId) {
         List<Entry> list = bySpellId.get(spellId);
         return list == null || list.isEmpty() ? null : list.get(0);

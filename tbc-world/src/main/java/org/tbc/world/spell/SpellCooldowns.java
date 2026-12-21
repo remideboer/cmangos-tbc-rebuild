@@ -4,8 +4,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
-/** CMaNGOS WorldObject::m_GCDCatMap — global cooldown per Spell.dbc StartRecoveryCategory. */
+/**
+ * CMaNGOS WorldObject::m_GCDCatMap (global cooldown per StartRecoveryCategory) and m_cooldownMap
+ * (RecoveryTime per spell id, CategoryRecoveryTime per Spell.dbc / item_template category).
+ */
 public final class SpellCooldowns {
     /** Spell.dbc StartRecoveryCategory shared by almost every player spell. */
     public static final int GCD_CATEGORY_NORMAL = 133;
@@ -15,6 +19,11 @@ public final class SpellCooldowns {
     private final Map<Integer, Long> gcdUntilMs = new HashMap<>();
     /** WorldObject::m_cooldownMap by spell id — expire time of RecoveryTime. */
     private final Map<Integer, Long> spellUntilMs = new HashMap<>();
+    /** m_cooldownMap by category — expire time of CategoryRecoveryTime, with the spell / item that set it. */
+    private final Map<Integer, CategoryCooldown> categoryUntil = new HashMap<>();
+
+    /** One category cooldown: expire time plus the spell and item that started it (client keys it by spell). */
+    public record CategoryCooldown(long untilMs, int spellId, int itemId) {}
 
     /** WorldObject::AddGCD: a zero duration adds nothing. */
     public void addGcd(int category, int durationMs, long nowMs) {
@@ -43,10 +52,38 @@ public final class SpellCooldowns {
         spellUntilMs.put(spellId, nowMs + recoveryMs);
     }
 
-    /** WorldObject::IsSpellReady for RecoveryTime (category CDs are a later increment). */
+    /**
+     * Player::AddCooldown with category: RecoveryTime on the spell id and CategoryRecoveryTime on
+     * the category (shared by every spell / item of that category). Zero durations add nothing.
+     */
+    public void addSpell(int spellId, int recoveryMs, int category, int categoryRecoveryMs, int itemId, long nowMs) {
+        addSpell(spellId, recoveryMs, nowMs);
+        if (category != 0 && categoryRecoveryMs > 0) {
+            categoryUntil.put(category, new CategoryCooldown(nowMs + categoryRecoveryMs, spellId, itemId));
+        }
+    }
+
+    /** Player::AddCooldown for a resolved {@link SpellCategories.Cooldown}. */
+    public void add(SpellCategories.Cooldown cd, long nowMs) {
+        addSpell(cd.spellId(), cd.recoveryMs(), cd.category(), cd.categoryRecoveryMs(), cd.itemId(), nowMs);
+    }
+
+    /** WorldObject::IsSpellReady for RecoveryTime only (no category). */
     public boolean isSpellReady(int spellId, long nowMs) {
         Long until = spellUntilMs.get(spellId);
         return until == null || until <= nowMs;
+    }
+
+    /** WorldObject::IsSpellReady: RecoveryTime of the spell and CategoryRecoveryTime of its category. */
+    public boolean isSpellReady(int spellId, int category, long nowMs) {
+        if (!isSpellReady(spellId, nowMs)) {
+            return false;
+        }
+        if (category == 0) {
+            return true;
+        }
+        CategoryCooldown cd = categoryUntil.get(category);
+        return cd == null || cd.untilMs() <= nowMs;
     }
 
     /**
@@ -55,12 +92,21 @@ public final class SpellCooldowns {
     public void copyFrom(SpellCooldowns src) {
         spellUntilMs.clear();
         spellUntilMs.putAll(src.spellUntilMs);
+        categoryUntil.clear();
+        categoryUntil.putAll(src.categoryUntil);
     }
 
     /** Player::_LoadSpellCooldowns: skip rows whose SpellExpireTime is already past. */
     public void restoreSpell(int spellId, long expireMs, long nowMs) {
         if (expireMs > nowMs) {
             spellUntilMs.put(spellId, expireMs);
+        }
+    }
+
+    /** Player::_LoadSpellCooldowns: Category / CategoryExpireTime of the same row. */
+    public void restoreCategory(int category, long expireMs, int spellId, int itemId, long nowMs) {
+        if (category != 0 && expireMs > nowMs) {
+            categoryUntil.put(category, new CategoryCooldown(expireMs, spellId, itemId));
         }
     }
 
@@ -75,11 +121,34 @@ public final class SpellCooldowns {
         return out;
     }
 
-    /** Player::SendInitialSpells cooldown block — leftover ms, item/category 0 until those maps exist. */
+    /** One character_spell_cooldown row (expire values epoch-ms, 0 = none). */
+    public record Row(int spellId, long spellExpireMs, int category, long categoryExpireMs, int itemId) {}
+
+    /** Player::_SaveSpellCooldowns rows: one per spell id, carrying its unexpired category cooldown. */
+    public List<Row> unexpiredRows(long nowMs) {
+        Map<Integer, Row> bySpell = new TreeMap<>();
+        for (Map.Entry<Integer, Long> e : unexpiredSpellExpireMs(nowMs).entrySet()) {
+            bySpell.put(e.getKey(), new Row(e.getKey(), e.getValue(), 0, 0, 0));
+        }
+        for (Map.Entry<Integer, CategoryCooldown> e : categoryUntil.entrySet()) {
+            CategoryCooldown cd = e.getValue();
+            if (cd.untilMs() <= nowMs) {
+                continue;
+            }
+            Row prev = bySpell.get(cd.spellId());
+            long spellExpire = prev == null ? 0 : prev.spellExpireMs();
+            bySpell.put(cd.spellId(), new Row(cd.spellId(), spellExpire, e.getKey(), cd.untilMs(), cd.itemId()));
+        }
+        return new ArrayList<>(bySpell.values());
+    }
+
+    /** Player::SendInitialSpells cooldown block — leftover ms per spell and per category. */
     public List<RemainingSpell> remainingSpells(long nowMs) {
         List<RemainingSpell> out = new ArrayList<>();
-        for (Map.Entry<Integer, Long> e : unexpiredSpellExpireMs(nowMs).entrySet()) {
-            out.add(new RemainingSpell(e.getKey(), 0, 0, (int) (e.getValue() - nowMs), 0));
+        for (Row r : unexpiredRows(nowMs)) {
+            int remain = r.spellExpireMs() > 0 ? (int) (r.spellExpireMs() - nowMs) : 0;
+            int catRemain = r.categoryExpireMs() > 0 ? (int) (r.categoryExpireMs() - nowMs) : 0;
+            out.add(new RemainingSpell(r.spellId(), r.itemId(), r.category(), remain, catRemain));
         }
         return out;
     }

@@ -88,7 +88,9 @@ public final class RoleStrategies {
         if ((float) body.health() / (float) body.maxHealth() > crit) {
             return Optional.empty();
         }
-        Optional<CompanionCombatContext.BarSpell> heal = firstTagged(ctx, ctx.profile().healPriority());
+        Optional<CompanionCombatContext.BarSpell> heal = taggedSpells(ctx, ctx.profile().healPriority()).stream()
+                .filter(bs -> !CompanionAbilityTags.isEmergencyHeal(bs.spell()))
+                .findFirst();
         if (heal.isEmpty()) {
             return Optional.empty();
         }
@@ -99,6 +101,28 @@ public final class RoleStrategies {
         }
         return Optional.of(new CompanionAction(CompanionAction.Kind.HEAL, heal.get().spellId(),
                 heal.get().spell(), body.guid));
+    }
+
+    /**
+     * Every role: a long-cooldown heal (Gift of the Naaru) on self → owner → lowest other when that
+     * unit is below the profile's {@code emergencyHealPct}. Runs after the role's own heal choice.
+     */
+    static Optional<CompanionAction> emergencyHeal(CompanionCombatContext ctx) {
+        float below = ctx.profile().emergencyHealPct() > 0
+                ? ctx.profile().emergencyHealPct()
+                : CompanionHealPolicy.EMERGENCY_HEAL_BELOW_PCT;
+        for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
+            if (!CompanionAbilityTags.isEmergencyHeal(bs.spell())) {
+                continue;
+            }
+            Unit ally = CompanionHealPolicy.decideEmergency(bs.spell(), ctx.body(), ctx.owner(), ctx.mana(),
+                    ctx.groupMembers(), below);
+            if (ally != null) {
+                return Optional.of(new CompanionAction(CompanionAction.Kind.HEAL, bs.spellId(), bs.spell(),
+                        ally.guid));
+            }
+        }
+        return Optional.empty();
     }
 
     static Optional<CompanionAction> bestHeal(CompanionCombatContext ctx) {

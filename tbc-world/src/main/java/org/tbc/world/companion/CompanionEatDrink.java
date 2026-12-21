@@ -78,11 +78,16 @@ public final class CompanionEatDrink {
         if (it == null) {
             return;
         }
-        SpellEngine.SpellInfo sp = mealSpell(world, world.objectMgr.item(it.entry), food, snap.level);
-        if (sp == null) {
+        ItemTemplate proto = world.objectMgr.item(it.entry);
+        SpellEngine.SpellInfo sp = mealSpell(world, proto, food, snap.level);
+        long now = world.nowMs();
+        // Same item-use cooldown gate and registration as InventoryHandler.useItem for players.
+        if (sp == null || !snap.cooldowns.isSpellReady(sp.id(), world.spells.categories.categoryForItem(proto, sp.id()),
+                now)) {
             return;
         }
-        world.spells.apply(body, body, sp, world.nowMs());
+        world.spells.apply(body, body, sp, now);
+        snap.cooldowns.add(world.spells.categories.forItem(proto, sp.id(), sp.recoveryMs()), now);
         consumeOne(snap, it);
         broadcastStance(world, owner, body);
     }

@@ -13,11 +13,19 @@ public record RoleProfile(
         float selfCriticalPct,
         boolean dpsWhenIdle,
         List<AbilityTag> damagePriority,
-        List<AbilityTag> healPriority
+        List<AbilityTag> healPriority,
+        float emergencyHealPct
 ) {
     public RoleProfile {
         damagePriority = damagePriority == null ? List.of() : List.copyOf(damagePriority);
         healPriority = healPriority == null ? List.of() : List.copyOf(healPriority);
+    }
+
+    /** Profile without {@code emergencyHealPct}: falls back to CompanionHealPolicy.EMERGENCY_HEAL_BELOW_PCT. */
+    public RoleProfile(CompanionRole role, float combatMinMissingPct, float healEfficiencyMin, float selfCriticalPct,
+                       boolean dpsWhenIdle, List<AbilityTag> damagePriority, List<AbilityTag> healPriority) {
+        this(role, combatMinMissingPct, healEfficiencyMin, selfCriticalPct, dpsWhenIdle, damagePriority,
+                healPriority, 0f);
     }
 
     public static RoleProfile defaults(CompanionRole role) {

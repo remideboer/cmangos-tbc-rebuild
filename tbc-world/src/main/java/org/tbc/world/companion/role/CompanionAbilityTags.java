@@ -4,10 +4,25 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 /** Classify companion bar spells from SpellInfo effects/auras. */
 public final class CompanionAbilityTags {
+    /** Recovery at or above this is a burst / emergency spell, never a buff (racials, Innervate, Ice Block). */
+    public static final int LONG_COOLDOWN_MS = 60_000;
+    /** Timed auras shorter than this are combat effects, not buffs. Duration 0 = permanent (auras, aspects). */
+    public static final int MIN_BUFF_DURATION_MS = 60_000;
+
+    /** What the companion AI may do with a bar spell outside the hostile damage path. */
+    public enum SpellClass {
+        /** Missing-aura upkeep on self → owner → companions → subgroup ({@code CompanionBuffPolicy}). */
+        BUFF,
+        /** Direct heal or HoT: only on an injured target ({@code CompanionHealPolicy}). */
+        HEAL,
+        OTHER
+    }
+
     private CompanionAbilityTags() {}
 
     public static Set<AbilityTag> tags(SpellEngine.SpellInfo sp) {
@@ -17,8 +32,7 @@ public final class CompanionAbilityTags {
         }
         int effect = sp.effect();
         int aura = sp.aura();
-        if (effect == SpellEngine.EFFECT_HEAL || effect == SpellEngine.EFFECT_HEAL_PCT
-                || effect == SpellEngine.EFFECT_HEAL_MAX_HEALTH) {
+        if (isHealEffect(effect)) {
             out.add(AbilityTag.HEAL);
         }
         if (aura == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
@@ -48,30 +62,89 @@ public final class CompanionAbilityTags {
         return out;
     }
 
-    /**
-     * Helpful aura the companion may cast on a friend. Debuffs, food, and drink are not buffs.
-     */
+    /** {@link #classify(SpellEngine.SpellInfo, List, int)} on the primary effect only. */
     public static boolean isBuff(SpellEngine.SpellInfo sp) {
-        if (sp == null) {
-            return false;
-        }
-        int effect = sp.effect();
-        if (effect != SpellEngine.EFFECT_APPLY_AURA
-                && effect != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY
-                && effect != SpellEngine.EFFECT_APPLY_AREA_AURA_FRIEND
-                && effect != SpellEngine.EFFECT_APPLY_AREA_AURA_PET) {
-            return false;
-        }
-        int aura = sp.aura();
-        if (aura == AuraEngine.SPELL_AURA_MOD_REGEN || aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN) {
-            return false;
-        }
-        return !DEBUFF_AURAS.contains(aura);
+        return classify(sp, List.of(), 0) == SpellClass.BUFF;
     }
 
-    private static final java.util.Set<Integer> DEBUFF_AURAS = java.util.Set.of(
+    public static boolean isBuff(SpellEngine.SpellInfo sp, List<SpellEngine.SpellInfo> extras,
+                                 int categoryRecoveryMs) {
+        return classify(sp, extras, categoryRecoveryMs) == SpellClass.BUFF;
+    }
+
+    /**
+     * Derived rule (see .context/features/companion-spell-classification.md):
+     * <ol>
+     *   <li>any heal effect or SPELL_AURA_PERIODIC_HEAL on effect 1-3 → HEAL;</li>
+     *   <li>a friendly aura effect whose aura is not a debuff, regen/energize, or state aura,
+     *       recovery and category recovery below {@link #LONG_COOLDOWN_MS}, and a duration of
+     *       0 (permanent) or at least {@link #MIN_BUFF_DURATION_MS} → BUFF;</li>
+     *   <li>everything else → OTHER.</li>
+     * </ol>
+     *
+     * @param extras             effects 2 and 3 ({@code SpellEngine.extraEffectsOf}); may be null
+     * @param categoryRecoveryMs Spell.dbc CategoryRecoveryTime
+     */
+    public static SpellClass classify(SpellEngine.SpellInfo sp, List<SpellEngine.SpellInfo> extras,
+                                      int categoryRecoveryMs) {
+        if (sp == null) {
+            return SpellClass.OTHER;
+        }
+        List<SpellEngine.SpellInfo> rest = extras == null ? List.of() : extras;
+        if (heals(sp)) {
+            return SpellClass.HEAL;
+        }
+        for (SpellEngine.SpellInfo e : rest) {
+            if (heals(e)) {
+                return SpellClass.HEAL;
+            }
+        }
+        if (!FRIENDLY_AURA_EFFECTS.contains(sp.effect()) || NOT_A_BUFF_AURAS.contains(sp.aura())) {
+            return SpellClass.OTHER;
+        }
+        for (SpellEngine.SpellInfo e : rest) {
+            if (NOT_A_BUFF_AURAS.contains(e.aura())) {
+                return SpellClass.OTHER;
+            }
+        }
+        if (sp.recoveryMs() >= LONG_COOLDOWN_MS || categoryRecoveryMs >= LONG_COOLDOWN_MS) {
+            return SpellClass.OTHER;
+        }
+        int duration = sp.durationMs();
+        if (duration > 0 && duration < MIN_BUFF_DURATION_MS) {
+            return SpellClass.OTHER;
+        }
+        return SpellClass.BUFF;
+    }
+
+    /** Heal or HoT with a long recovery (Gift of the Naaru): kept for a target below the emergency threshold. */
+    public static boolean isEmergencyHeal(SpellEngine.SpellInfo sp) {
+        return sp != null && heals(sp) && sp.recoveryMs() >= LONG_COOLDOWN_MS;
+    }
+
+    private static boolean heals(SpellEngine.SpellInfo sp) {
+        return isHealEffect(sp.effect()) || sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL;
+    }
+
+    private static boolean isHealEffect(int effect) {
+        return effect == SpellEngine.EFFECT_HEAL || effect == SpellEngine.EFFECT_HEAL_PCT
+                || effect == SpellEngine.EFFECT_HEAL_MAX_HEALTH;
+    }
+
+    private static final Set<Integer> FRIENDLY_AURA_EFFECTS = Set.of(
+            SpellEngine.EFFECT_APPLY_AURA,
+            SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY,
+            SpellEngine.EFFECT_APPLY_AREA_AURA_FRIEND,
+            SpellEngine.EFFECT_APPLY_AREA_AURA_PET);
+
+    /**
+     * Aura types that never make a spell a buff: hostile control/damage, food/drink and
+     * resource ticks, and state auras that change what the unit is (stealth, forms, tracking).
+     */
+    private static final Set<Integer> NOT_A_BUFF_AURAS = Set.of(
             SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
             AuraEngine.SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
+            AuraEngine.SPELL_AURA_PERIODIC_LEECH,
             AuraEngine.SPELL_AURA_MOD_STUN,
             AuraEngine.SPELL_AURA_MOD_ROOT,
             AuraEngine.SPELL_AURA_MOD_SILENCE,
@@ -82,7 +155,19 @@ public final class CompanionAbilityTags {
             AuraEngine.SPELL_AURA_MOD_POSSESS,
             AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED,
             AuraEngine.SPELL_AURA_MOD_TAUNT,
-            AuraEngine.SPELL_AURA_MOD_THREAT);
+            AuraEngine.SPELL_AURA_MOD_THREAT,
+            AuraEngine.SPELL_AURA_MOD_REGEN,
+            AuraEngine.SPELL_AURA_MOD_POWER_REGEN,
+            AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
+            AuraEngine.SPELL_AURA_OBS_MOD_MANA,
+            AuraEngine.SPELL_AURA_MOD_STEALTH,
+            AuraEngine.SPELL_AURA_MOD_INVISIBILITY,
+            AuraEngine.SPELL_AURA_MOD_SHAPESHIFT,
+            AuraEngine.SPELL_AURA_TRACK_CREATURES,
+            AuraEngine.SPELL_AURA_TRACK_RESOURCES,
+            AuraEngine.SPELL_AURA_TRACK_STEALTHED,
+            AuraEngine.SPELL_AURA_FEIGN_DEATH,
+            AuraEngine.SPELL_AURA_GHOST);
 
     public static boolean has(SpellEngine.SpellInfo sp, AbilityTag tag) {
         return tags(sp).contains(tag);

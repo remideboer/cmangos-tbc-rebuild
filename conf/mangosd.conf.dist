@@ -26,4 +26,6 @@ MaxHonorPoints = 75000
 # Lab: log inbound C2S opcodes (skip ping/movement) to world.log. 0 = off.
 # LogInboundOpcodes = 0
 # Lab: log every outbound S2C packet (opcode, size, recipient) to world.log. 0 = off.
+# With 1, also CLEU-REF lines (spell id, source/target GUID, hex) for combat packets of pets/companions.
+# A WARN "client-unknown spell" is always logged when DataDir/dbc/Spell.dbc lacks a sent spell id.
 # LogOutboundPackets = 0

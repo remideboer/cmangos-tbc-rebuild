@@ -20,7 +20,8 @@ final class SpellCastFinish {
 
     static void finish(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
-        caster.cooldowns.addSpell(sp.id(), sp.recoveryMs(), nowMs);
+        // Spell::SendSpellCooldown -> Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime.
+        caster.cooldowns.add(engine.categories.forSpell(sp.id(), sp.recoveryMs()), nowMs);
         engine.satFromStandingCancel = false;
         engine.lastAbsorb = 0;
         SpellEngine.takePower(caster, sp, send);

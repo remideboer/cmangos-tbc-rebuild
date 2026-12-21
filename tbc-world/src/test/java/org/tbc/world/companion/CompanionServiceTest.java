@@ -116,7 +116,8 @@ class CompanionServiceTest {
         assertNotNull(owner.companion);
         assertNotNull(owner.pet);
         assertEquals("Alt", owner.pet.name);
-        assertEquals(Guid.HIGH_PET | (Guid.low(alt.guid) & 0xFFFFFFFFL), owner.pet.guid);
+        // Pet::Create: ObjectGuid(HIGHGUID_PET, pet_number, counter) - pet number in bits 24-47.
+        assertEquals(Guid.pet(Guid.low(alt.guid), Guid.low(alt.guid)), owner.pet.guid);
         assertEquals(Guid.low(alt.guid),
                 owner.companion.worldBody().getInt(UpdateFields.UNIT_FIELD_PETNUMBER));
         assertTrue(sink.last.containsKey(Opcodes.SMSG_PET_SPELLS));

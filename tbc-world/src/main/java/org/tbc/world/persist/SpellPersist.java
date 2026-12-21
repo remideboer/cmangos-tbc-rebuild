@@ -96,6 +96,8 @@ final class SpellPersist {
             int spellId = rs.getInt("SpellId");
             long expireMs = rs.getLong("SpellExpireTime") * 1000L;
             p.cooldowns.restoreSpell(spellId, expireMs, nowMs);
+            p.cooldowns.restoreCategory(rs.getInt("Category"), rs.getLong("CategoryExpireTime") * 1000L,
+                    spellId, rs.getInt("ItemId"), nowMs);
         }
     }
 
@@ -107,13 +109,13 @@ final class SpellPersist {
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO character_spell_cooldown (guid, SpellId, SpellExpireTime, Category, CategoryExpireTime, ItemId) VALUES (?,?,?,?,?,?)");
         long nowMs = System.currentTimeMillis();
-        for (var e : p.cooldowns.unexpiredSpellExpireMs(nowMs).entrySet()) {
+        for (var row : p.cooldowns.unexpiredRows(nowMs)) {
             ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, e.getKey());
-            ins.setLong(3, e.getValue() / 1000L);
-            ins.setInt(4, 0);
-            ins.setLong(5, 0);
-            ins.setInt(6, 0);
+            ins.setInt(2, row.spellId());
+            ins.setLong(3, row.spellExpireMs() / 1000L);
+            ins.setInt(4, row.category());
+            ins.setLong(5, row.categoryExpireMs() / 1000L);
+            ins.setInt(6, row.itemId());
             ins.addBatch();
         }
         ins.executeBatch();

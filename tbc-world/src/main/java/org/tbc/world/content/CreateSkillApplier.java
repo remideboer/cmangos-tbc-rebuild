@@ -27,6 +27,9 @@ final class CreateSkillApplier {
                 }
                 if (ChrStatic.isLanguageSkill(cs.skill())) {
                     p.learnSkill(cs.skill(), 300, 300, cs.step());
+                } else if (SkillRange.isMonoRange(cs.skill())) {
+                    // LearnDefaultSkills / addSpell end state for SKILL_RANGE_MONO: grey 1/1 bar.
+                    p.learnSkill(cs.skill(), 1, 1, cs.step());
                 } else {
                     p.learnSkill(cs.skill(), 1, Math.max(1, p.level * 5), cs.step());
                 }

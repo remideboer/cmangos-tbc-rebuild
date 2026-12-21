@@ -84,8 +84,25 @@ public final class SpellTemplateLoader {
                 n++;
             }
             log.info("loaded {} spell_template rows", n);
+            loadCategories(c, spells.categories);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * Spell.dbc Category / CategoryRecoveryTime (shared cooldowns). Own query so an export
+     * without these columns still loads every spell.
+     */
+    static void loadCategories(Connection c, SpellCategories into) {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Id, Category, CategoryRecoveryTime FROM spell_template"
+                     + " WHERE Category <> 0")) {
+            while (rs.next()) {
+                into.put(sqlInt(rs, "Id"), sqlInt(rs, "Category"), sqlInt(rs, "CategoryRecoveryTime"));
+            }
+        } catch (Exception e) {
+            log.debug("spell_template category load skipped: {}", e.getMessage());
         }
     }
 

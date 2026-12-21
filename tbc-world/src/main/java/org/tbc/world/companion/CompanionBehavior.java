@@ -673,6 +673,8 @@ public final class CompanionBehavior {
         int hpOpcode = 0;
         long now = world.nowMs();
         Player snap = owner.companion.snapshot();
+        // Spell::cast -> AddCooldown (RecoveryTime + category), as SpellCastFinish does for players.
+        snap.cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()), now);
         if (sp.effect() == SpellEngine.EFFECT_POWER_DRAIN) {
             int amount = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
             world.spells.powerDrain(snap, prey, amount);
@@ -978,10 +980,16 @@ public final class CompanionBehavior {
         return effect == SpellEngine.EFFECT_HEAL;
     }
 
-    /** Heal or beneficial buff. Hostile casts stay on the prey path. */
+    /** Heal, HoT or beneficial buff. Hostile casts stay on the prey path. */
     private static boolean isFriendlyCast(SpellEngine.SpellInfo sp) {
-        return sp != null && (isHealEffect(sp.effect())
-                || org.tbc.world.companion.role.CompanionAbilityTags.isBuff(sp));
+        return sp != null && (isHealEffect(sp.effect()) || appliesFriendlyAura(sp));
+    }
+
+    /** Buff or HoT: the ally gets a visible aura slot after the cast. */
+    private static boolean appliesFriendlyAura(SpellEngine.SpellInfo sp) {
+        return org.tbc.world.companion.role.CompanionAbilityTags.isBuff(sp)
+                || org.tbc.world.companion.role.CompanionAbilityTags.has(sp,
+                        org.tbc.world.companion.role.AbilityTag.HOT);
     }
 
     /**
@@ -1108,6 +1116,8 @@ public final class CompanionBehavior {
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = ally.guid;
         byte[] go = world.spells.encodeGo(owner.pet.guid, ally.guid, spellId, world.nowMs(), targets);
+        owner.companion.snapshot().cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()),
+                world.nowMs());
         int before = ally.health();
         world.spells.apply(body, ally, sp, world.nowMs());
         int healed = Math.max(0, ally.health() - before);
@@ -1127,7 +1137,7 @@ public final class CompanionBehavior {
             send.accept(Opcodes.SMSG_SPELLHEALLOG, healLog);
         }
         send.accept(hp.opcode(), hp.payload());
-        if (org.tbc.world.companion.role.CompanionAbilityTags.isBuff(sp)) {
+        if (appliesFriendlyAura(sp)) {
             int dur = sp.durationMs() > 0 ? sp.durationMs() : 0;
             AuraSlots.sendApply(ally, body, spellId, dur, dur, send);
             SpellEngine.sendAuraStatValues(ally, sp, send);

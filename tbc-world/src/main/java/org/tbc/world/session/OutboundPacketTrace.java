@@ -39,6 +39,7 @@ public final class OutboundPacketTrace {
             String who = player == null ? null : player.name;
             log.info(format(who, opcode, data.length));
         }
+        CombatPacketAudit.onSend(player, opcode, data, enabled);
         return data;
     }
 }

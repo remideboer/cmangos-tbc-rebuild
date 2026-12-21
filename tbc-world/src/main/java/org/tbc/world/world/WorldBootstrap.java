@@ -74,6 +74,9 @@ public final class WorldBootstrap {
         org.tbc.world.CrossFaction.setEnabled(config.crossFactionNeutral());
         org.tbc.world.HunterBeastControl.setEnabled(config.hunterBeastControlSpells());
         org.tbc.world.session.OutboundPacketTrace.setEnabled(config.outboundOpcodeTrace());
+        if (dataDir != null) {
+            org.tbc.world.session.CombatPacketAudit.loadSpellDbc(dataDir.resolve("dbc").resolve("Spell.dbc"));
+        }
         return new Assets(terrain, surfaces, pathFinder, areas, graveyards, factions, gm, config);
     }
 
