@@ -52,7 +52,7 @@ final class CreatureSpawner {
         return spawn(entry, 0, map, x, y, z, o, scripts);
     }
 
-    Creature spawn(Spawn s, ScriptRegistry scripts) {
+    Creature spawn(Spawn s, ScriptRegistry scripts, org.tbc.world.ai.WaypointStore waypoints) {
         Creature c = spawn(s.entry(), s.guid(), s.map(), s.x(), s.y(), s.z(), s.o(), scripts);
         if (s.guid() > 0) {
             c.guid = Guid.HIGH_CREATURE | (s.guid() & 0xFFFFFFFFL);
@@ -60,6 +60,7 @@ final class CreatureSpawner {
         }
         c.spawnDist = s.spawnDist();
         c.movementType = s.movementType();
+        c.waypointPath = waypoints.pathFor(s.guid(), s.entry());
         c.respawnDelayMs = s.randomRespawnSecs() * 1000;
         c.corpseDelayMs = Math.min(c.respawnDelayMs * 9 / 10,
                 org.tbc.world.combat.Combat.corpseDelayForRank(c.rank));

@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.ScriptedCreatureAI;
@@ -44,8 +45,8 @@ public final class CreatureTickService {
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);
         }
-        boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME
-                || c.motion.type() == MotionMaster.RANDOM;
+        boolean roaming = c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.WAYPOINT;
+        boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME || roaming;
         if (!combatPulse) {
             if (c.nextUpdateMs > 0) {
                 c.nextUpdateMs -= diff;
@@ -55,7 +56,7 @@ public final class CreatureTickService {
             }
         }
         if (!c.inCombat && !c.evading && c.script == null && c.eventAi == null
-                && c.motion.type() != MotionMaster.RANDOM && c.motion.type() != MotionMaster.HOME
+                && !roaming && c.motion.type() != MotionMaster.HOME
                 && (c.ai == null || !c.ai.aggroOnSight())) {
             return;
         }
@@ -95,7 +96,7 @@ public final class CreatureTickService {
                 }
             });
         }
-        if (c.inCombat || c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.HOME) {
+        if (c.inCombat || roaming || c.motion.type() == MotionMaster.HOME) {
             float ox = c.x;
             float oy = c.y;
             c.motion.bindNavigation(world.pathFinder(), los);
@@ -103,6 +104,11 @@ public final class CreatureTickService {
             m.reindex(c, ox, oy);
             if (spline != null) {
                 Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, spline);
+            }
+            int movementScript = c.motion.takeArrivedScript();
+            if (movementScript != 0) {
+                m.dbScripts.start(world.objectMgr.dbScriptStore, DbScriptStore.CREATURE_MOVEMENT, movementScript, c, c,
+                        (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
             }
             if (c.motion.homeArrived(c)) {
                 world.combat.finishEvade(c, sink);
@@ -118,7 +124,7 @@ public final class CreatureTickService {
             }
         }
         if (!c.inCombat && !c.evading && c.motion.type() != MotionMaster.HOME) {
-            c.nextUpdateMs = c.motion.type() == MotionMaster.RANDOM
+            c.nextUpdateMs = roaming
                     ? Creature.RANDOM_UPDATE_MS
                     : Creature.IDLE_UPDATE_MS;
         }

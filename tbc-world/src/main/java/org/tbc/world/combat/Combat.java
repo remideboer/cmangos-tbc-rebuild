@@ -754,7 +754,7 @@ public final class Combat {
         c.combatStartMs = 0;
         c.evadeTimerMs = 0;
         c.setHealth(c.maxHealth());
-        double homeDist = Math.hypot(c.x - c.spawnX, c.y - c.spawnY);
+        double homeDist = Math.hypot(c.x - c.homeX(), c.y - c.homeY());
         if (homeDist < 0.5) {
             finishEvade(c, cast, true);
             return;
@@ -771,7 +771,7 @@ public final class Combat {
     }
 
     private void finishEvade(Creature c, EventAi.SpellCast cast, boolean fireEvadeEvent) {
-        c.relocate(c.spawnX, c.spawnY, c.spawnZ, c.spawnO);
+        c.relocate(c.homeX(), c.homeY(), c.homeZ(), c.homeO());
         c.motion.moveIdle();
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_EVADING_HOME);
         c.evading = false;
@@ -803,6 +803,7 @@ public final class Combat {
         c.evadeTimerMs = 0;
         c.relocate(c.spawnX, c.spawnY, c.spawnZ, c.spawnO);
         c.motion.moveIdle();
+        c.motion.resetWaypointProgress();
         c.startOocMotion();
     }
 

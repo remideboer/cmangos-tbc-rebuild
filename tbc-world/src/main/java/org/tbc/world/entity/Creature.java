@@ -89,6 +89,8 @@ public final class Creature extends Unit {
     public boolean combatMovement = true;
     public int movementType;
     public float spawnDist;
+    /** creature_movement / creature_movement_template path for MovementType 2; empty when none. */
+    public java.util.List<org.tbc.world.ai.WaypointNode> waypointPath = java.util.List.of();
     /** CMaNGOS Unit::UpdateNextUpdateTime idle 500ms / random 250ms (min of urand). */
     public static final int IDLE_UPDATE_MS = 500;
     public static final int RANDOM_UPDATE_MS = 250;
@@ -216,9 +218,28 @@ public final class Creature extends Unit {
     }
 
     public void startOocMotion() {
-        if (movementType == MotionMaster.RANDOM && spawnDist > 0) {
+        if (movementType == MotionMaster.WAYPOINT && !waypointPath.isEmpty()) {
+            motion.moveWaypoint(waypointPath);
+        } else if (movementType == MotionMaster.RANDOM && spawnDist > 0) {
             motion.moveRandom(spawnDist);
         }
+    }
+
+    /** Evade target: the waypoint reset point (CMaNGOS GetResetPosition) or the spawn. */
+    public float homeX() {
+        return motion.hasWaypointReset() ? motion.waypointResetX() : spawnX;
+    }
+
+    public float homeY() {
+        return motion.hasWaypointReset() ? motion.waypointResetY() : spawnY;
+    }
+
+    public float homeZ() {
+        return motion.hasWaypointReset() ? motion.waypointResetZ() : spawnZ;
+    }
+
+    public float homeO() {
+        return motion.hasWaypointReset() ? motion.waypointResetO() : spawnO;
     }
 
     /** CMaNGOS HandleModTaunt apply — record caster and TauntUpdate. */

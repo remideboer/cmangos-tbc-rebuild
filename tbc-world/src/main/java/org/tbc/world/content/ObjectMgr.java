@@ -59,6 +59,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Long, CreateInfo> createInfo = new HashMap<>();
     public final EventAiStore eventAiStore = new EventAiStore();
     public final DbScriptStore dbScriptStore = new DbScriptStore();
+    public final org.tbc.world.ai.WaypointStore waypoints = new org.tbc.world.ai.WaypointStore();
     /** Applies EventAI spawn casts (Permanent Feign Death, etc.) without a live World session. */
     private final SpellEngine eventAiSpells = new SpellEngine();
     /** creature_template MinLevelMana. Entry → mana pool before PowerMultiplier. */
@@ -439,7 +440,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     public Creature spawnCreature(Spawn s, ScriptRegistry scripts) {
-        return creatureSpawner.spawn(s, scripts);
+        return creatureSpawner.spawn(s, scripts, waypoints);
     }
 
     private final GameObjectSpawner goSpawner = new GameObjectSpawner(gameObjects);

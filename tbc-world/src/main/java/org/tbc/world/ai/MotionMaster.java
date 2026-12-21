@@ -27,7 +27,9 @@ public final class MotionMaster {
     public static final int IDLE = 0;
     /** DB `creature.MovementType` random. */
     public static final int RANDOM = 1;
-    /** Combat chase — not a DB spawn type (waypoint is 2). */
+    /** DB `creature.MovementType` waypoint (CMaNGOS WAYPOINT_MOTION_TYPE). */
+    public static final int WAYPOINT = 2;
+    /** Combat chase — not a DB spawn type. */
     public static final int CHASE = 3;
     /** CMaNGOS HOME_MOTION_TYPE / MoveTargetedHome. */
     public static final int HOME = 4;
@@ -37,6 +39,8 @@ public final class MotionMaster {
     private static final float TARGET_MOVE_YARDS = 1.0f;
     /** CMaNGOS HasInArc(0.01) on finalize. */
     private static final float FACE_RESEND_RAD = 0.01f;
+    /** CMaNGOS WaypointMovementGenerator::LoadPath: one point without delay waits 5 s. */
+    static final int SINGLE_POINT_WAIT_MS = 5_000;
 
     private int type = IDLE;
     private Unit target;
@@ -72,6 +76,16 @@ public final class MotionMaster {
     /** Polyline from the position at launch through each waypoint. Empty when idle. */
     private final List<Waypoint> route = new ArrayList<>();
     private float routeTravelled;
+    /** Waypoint path state. Kept through chase and home, so the walk resumes at the same node. */
+    private List<WaypointNode> wpPath = List.of();
+    private int wpIndex;
+    private int wpWaitMs;
+    private boolean wpHasReset;
+    private float wpResetX;
+    private float wpResetY;
+    private float wpResetZ;
+    private float wpResetO;
+    private int wpArrivedScript;
 
     public int type() {
         return type;
@@ -135,6 +149,73 @@ public final class MotionMaster {
         sentPacket = false;
         sincePacketMs = CHASE_REACTION_MS;
         clearSpline();
+    }
+
+    /**
+     * Walk {@code path} in a loop (CMaNGOS WaypointMovementGenerator). The same path object again
+     * (after evade) resumes at the node it was walking to; a new path starts at the first node.
+     */
+    public void moveWaypoint(List<WaypointNode> path) {
+        if (path == null || path != wpPath) {
+            resetWaypointProgress();
+            wpPath = path == null ? List.of() : path;
+        }
+        type = wpPath.isEmpty() ? IDLE : WAYPOINT;
+        target = null;
+        chaseDistance = -1f;
+        hasDest = false;
+        splineSent = false;
+        faceSent = false;
+        facingTargetBound = false;
+        sentPacket = false;
+        sincePacketMs = CHASE_REACTION_MS;
+        clearSpline();
+    }
+
+    /** Respawn: the next {@link #moveWaypoint} starts at the first node again. */
+    public void resetWaypointProgress() {
+        wpPath = List.of();
+        wpIndex = 0;
+        wpWaitMs = 0;
+        wpHasReset = false;
+        wpArrivedScript = 0;
+    }
+
+    /** Index of the node the creature walks to (or waits before). */
+    public int waypointIndex() {
+        return wpIndex;
+    }
+
+    public int waypointWaitMs() {
+        return wpWaitMs;
+    }
+
+    /** CMaNGOS GetResetPosition: last reached node or the point where the walk was interrupted. */
+    public boolean hasWaypointReset() {
+        return wpHasReset;
+    }
+
+    public float waypointResetX() {
+        return wpResetX;
+    }
+
+    public float waypointResetY() {
+        return wpResetY;
+    }
+
+    public float waypointResetZ() {
+        return wpResetZ;
+    }
+
+    public float waypointResetO() {
+        return wpResetO;
+    }
+
+    /** script_id of the node reached since the last call (dbscripts_on_creature_movement), else 0. */
+    public int takeArrivedScript() {
+        int id = wpArrivedScript;
+        wpArrivedScript = 0;
+        return id;
     }
 
     public void moveIdle() {
@@ -228,6 +309,9 @@ public final class MotionMaster {
         if (type == HOME) {
             return updateHome(c, diffMs, sq);
         }
+        if (type == WAYPOINT) {
+            return updateWaypoint(c, diffMs, sq);
+        }
         if (type != CHASE || target == null) {
             return null;
         }
@@ -305,7 +389,7 @@ public final class MotionMaster {
     private byte[] updateHome(Creature c, int diffMs, SurfaceQuery sq) {
         sincePacketMs += diffMs;
         if (!hasDest) {
-            if (!applyNavPath(c, c.spawnX, c.spawnY, c.spawnZ, true, false, sq)) {
+            if (!applyNavPath(c, c.homeX(), c.homeY(), c.homeZ(), true, false, sq)) {
                 return stop(c, sq);
             }
             hasDest = true;
@@ -328,10 +412,75 @@ public final class MotionMaster {
             return blocked;
         }
         if (arrived(c) && pathRest.isEmpty()) {
-            c.relocate(c.spawnX, c.spawnY, c.spawnZ, c.spawnO);
+            c.relocate(c.homeX(), c.homeY(), c.homeZ(), c.homeO());
             clearSpline();
         }
         return spline;
+    }
+
+    /**
+     * One walk spline per node (CMaNGOS SendNextWayPointPath without merging zero-delay nodes).
+     * DB routes are authored on the ground: no wall/hole stop, z follows the surface.
+     */
+    private byte[] updateWaypoint(Creature c, int diffMs, SurfaceQuery sq) {
+        if (wpPath.isEmpty()) {
+            return null;
+        }
+        if (wpWaitMs > 0) {
+            wpWaitMs -= diffMs;
+            if (wpWaitMs > 0) {
+                return null;
+            }
+            wpWaitMs = 0;
+        }
+        byte[] spline = null;
+        WaypointNode node = wpPath.get(wpIndex);
+        if (!hasDest) {
+            beginSpline(c, node.x(), node.y(), node.z(), UpdateBuilder.WALK);
+            hasDest = true;
+            spline = monsterMove(c, List.of(new Waypoint(node.x(), node.y(), node.z())), UpdateBuilder.WALK, 0,
+                    nextSplineId++);
+        }
+        splineElapsedMs += diffMs;
+        float length = horizontalLength(route);
+        float travel = Math.min(length, routeTravelled + UpdateBuilder.WALK * (diffMs / 1000f));
+        float[] at = pointAlongHorizontal(route, travel);
+        SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
+        c.relocate(at[0], at[1], SurfaceQuery.resolveOrHint(ground, at[2]), heading(route, travel));
+        routeTravelled = travel;
+        rememberWaypointReset(c);
+        if (travel < length) {
+            return spline;
+        }
+        byte[] face = arriveWaypoint(c, node);
+        return spline != null ? spline : face;
+    }
+
+    /** CMaNGOS OnArrived: reset point, script, wait, next node (last → first). */
+    private byte[] arriveWaypoint(Creature c, WaypointNode node) {
+        clearSpline();
+        hasDest = false;
+        c.relocate(node.x(), node.y(), node.z(), node.hasOrientation() ? node.o() : c.o);
+        rememberWaypointReset(c);
+        wpArrivedScript = node.scriptId();
+        int wait = node.waitMs();
+        if (wait == 0 && wpPath.size() == 1) {
+            wait = SINGLE_POINT_WAIT_MS;
+        }
+        wpWaitMs = wait;
+        wpIndex = (wpIndex + 1) % wpPath.size();
+        if (wait > 0 && node.hasOrientation()) {
+            return monsterMoveFacingAngle(c, node.o(), nextSplineId++);
+        }
+        return null;
+    }
+
+    private void rememberWaypointReset(Creature c) {
+        wpHasReset = true;
+        wpResetX = c.x;
+        wpResetY = c.y;
+        wpResetZ = c.z;
+        wpResetO = c.o;
     }
 
     public boolean homeArrived(Creature c) {
@@ -714,7 +863,8 @@ public final class MotionMaster {
         } else {
             b.putU8(TaxiHandler.MONSTER_MOVE_NORMAL);
         }
-        b.putU32(TaxiHandler.SPLINE_FLAG_RUNMODE);
+        // MoveSplineInit::SetWalk(true): no Runmode flag, the client plays the walk animation.
+        b.putU32(speed > UpdateBuilder.WALK ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
         b.putU32(duration);
         writeLinearPath(b, c.x, c.y, c.z, points);
         return b.array();

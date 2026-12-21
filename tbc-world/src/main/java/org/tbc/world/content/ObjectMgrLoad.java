@@ -36,6 +36,7 @@ final class ObjectMgrLoad {
             CreatureLoader.load(mgr, c);
             mgr.eventAiStore.load(c);
             mgr.dbScriptStore.load(c);
+            mgr.waypoints.load(c);
             SpawnLoader.load(mgr, c);
             QuestLoader.load(mgr, c);
             WorldTableLoader.areaTriggers(mgr, c);
