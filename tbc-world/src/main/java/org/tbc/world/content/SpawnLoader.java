@@ -103,12 +103,28 @@ final class SpawnLoader {
 
     /** creature rows with id = 0 get their entry from creature_spawn_entry / spawn_group_entry; unresolved rows drop. */
     private void resolveRandomEntries(Connection c) {
+        resolveIdZero(c, "creature", SPAWN_GROUP_CREATURE, m.spawns, m.eventCreatures, m.creatures::containsKey);
+    }
+
+    /** Same for gameobject rows (gameobject_spawn_entry); runs after the gameobject templates are loaded. */
+    static void resolveGameObjectEntries(ObjectMgr m, Connection c) {
+        resolveIdZero(c, "gameobject", SPAWN_GROUP_GAMEOBJECT, m.goSpawns, m.eventGameObjects, m.gameObjects::containsKey);
+    }
+
+    static final int SPAWN_GROUP_CREATURE = 0;
+    static final int SPAWN_GROUP_GAMEOBJECT = 1;
+
+    private static void resolveIdZero(Connection c, String kind, int groupType, java.util.List<Spawn> base,
+                                      java.util.Map<Integer, java.util.List<Spawn>> events,
+                                      java.util.function.IntPredicate hasTemplate) {
         java.util.Map<Integer, java.util.List<Integer>> spawnEntries = new java.util.HashMap<>();
         java.util.Map<Integer, Integer> groupOf = new java.util.HashMap<>();
         java.util.Map<Integer, java.util.List<Integer>> groupEntries = new java.util.HashMap<>();
-        readPairs(c, "SELECT guid, entry FROM creature_spawn_entry", (a, b) ->
+        readPairs(c, "SELECT guid, entry FROM " + kind + "_spawn_entry", (a, b) ->
                 spawnEntries.computeIfAbsent(a, k -> new ArrayList<>()).add(b));
-        readPairs(c, "SELECT Guid, Id FROM spawn_group_spawn", groupOf::put);
+        // spawn_group_spawn guids are creature or gameobject guids by spawn_group.Type
+        readPairs(c, "SELECT s.Guid, s.Id FROM spawn_group_spawn s INNER JOIN spawn_group g ON g.Id = s.Id "
+                + "WHERE g.Type = " + groupType, groupOf::put);
         readPairs(c, "SELECT Id, Entry FROM spawn_group_entry", (a, b) ->
                 groupEntries.computeIfAbsent(a, k -> new ArrayList<>()).add(b));
         int[] counts = new int[2];
@@ -117,34 +133,34 @@ final class SpawnLoader {
                 return s;
             }
             int e = SpawnEntryResolver.resolve(s.guid(), 0, spawnEntries, groupOf, groupEntries,
-                    m.creatures::containsKey, CreatureDisplayPicker.RANDOM);
+                    hasTemplate, CreatureDisplayPicker.RANDOM);
             if (e == 0) {
                 counts[1]++;
-                log.warn("creature guid {} has id 0 and no creature_spawn_entry / spawn_group_entry row, not spawned",
-                        s.guid());
+                log.warn("{} guid {} has id 0 and no {}_spawn_entry / spawn_group_entry row, not spawned",
+                        kind, s.guid(), kind);
                 return null;
             }
             counts[0]++;
             return s.withEntry(e);
         };
-        java.util.List<Spawn> resolved = new ArrayList<>(m.spawns.size());
-        for (Spawn s : m.spawns) {
+        java.util.List<Spawn> resolved = new ArrayList<>(base.size());
+        for (Spawn s : base) {
             Spawn r = fix.apply(s);
             if (r != null) {
                 resolved.add(r);
             }
         }
-        m.spawns.clear();
-        m.spawns.addAll(resolved);
-        for (java.util.List<Spawn> list : m.eventCreatures.values()) {
+        base.clear();
+        base.addAll(resolved);
+        for (java.util.List<Spawn> list : events.values()) {
             list.replaceAll(s -> {
                 Spawn r = fix.apply(s);
                 return r == null ? s : r;
             });
             list.removeIf(s -> s.entry() == 0);
         }
-        log.info("resolved {} creature spawns with id 0 ({} spawn_entry guids, {} unresolved)",
-                counts[0], spawnEntries.size(), counts[1]);
+        log.info("resolved {} {} spawns with id 0 ({} {}_spawn_entry guids, {} unresolved)",
+                counts[0], kind, spawnEntries.size(), kind, counts[1]);
     }
 
     private static void readPairs(Connection c, String sql, java.util.function.BiConsumer<Integer, Integer> sink) {

@@ -6,9 +6,9 @@ import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
 
 /**
- * Entry for a creature row with id = 0 (cMaNGOS ObjectMgr::LoadCreatures + GetRandomCreatureEntry):
- * a random entry from creature_spawn_entry for that guid, else from spawn_group_entry of the guid's
- * spawn group. 0 = no entry; the row is not spawned.
+ * Entry for a creature / gameobject row with id = 0 (cMaNGOS ObjectMgr::LoadCreatures / LoadGameObjects +
+ * GetRandomCreatureEntry / GetRandomGameObjectEntry): a random entry from {creature,gameobject}_spawn_entry
+ * for that guid, else from spawn_group_entry of the guid's spawn group. 0 = no entry; the row is not spawned.
  */
 final class SpawnEntryResolver {
     private SpawnEntryResolver() {

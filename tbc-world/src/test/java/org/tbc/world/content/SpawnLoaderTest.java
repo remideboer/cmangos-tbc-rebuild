@@ -81,6 +81,47 @@ class SpawnLoaderTest {
     }
 
     @Test
+    void resolveWhenGameObjectIdZeroShouldUseSpawnEntryOrItsOwnSpawnGroupType() throws Exception {
+        String url = "jdbc:h2:mem:spawn_loader_go_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spawn-loader-go-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE creature (guid INT, id INT, map INT, position_x FLOAT, position_y FLOAT, "
+                        + "position_z FLOAT, orientation FLOAT)");
+                st.execute("INSERT INTO creature VALUES (41, 0, 0, 1, 2, 3, 0)");
+                st.execute("CREATE TABLE gameobject (guid INT, id INT, map INT, position_x FLOAT, position_y FLOAT, "
+                        + "position_z FLOAT, orientation FLOAT)");
+                st.execute("INSERT INTO gameobject VALUES (41, 0, 0, 1, 2, 3, 0)");
+                st.execute("INSERT INTO gameobject VALUES (42, 0, 0, 4, 5, 6, 0)");
+                st.execute("INSERT INTO gameobject VALUES (43, 0, 0, 7, 8, 9, 0)");
+                st.execute("CREATE TABLE gameobject_spawn_entry (guid INT, entry INT)");
+                st.execute("INSERT INTO gameobject_spawn_entry VALUES (42, 1731)");
+                st.execute("CREATE TABLE spawn_group (Id INT, Type INT)");
+                st.execute("INSERT INTO spawn_group VALUES (7, 1)");
+                st.execute("INSERT INTO spawn_group VALUES (8, 0)");
+                st.execute("CREATE TABLE spawn_group_spawn (Id INT, Guid INT)");
+                st.execute("INSERT INTO spawn_group_spawn VALUES (7, 41)");
+                st.execute("INSERT INTO spawn_group_spawn VALUES (8, 41)");
+                st.execute("CREATE TABLE spawn_group_entry (Id INT, Entry INT)");
+                st.execute("INSERT INTO spawn_group_entry VALUES (7, 1732)");
+                st.execute("INSERT INTO spawn_group_entry VALUES (8, 97)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            m.creatures.put(97, new CreatureTemplate(97, "Riverpaw Runt", 10791, 38, 100, 2, 0, "", "", 0));
+            m.gameObjects.put(1731, new GameObjectTemplate(1731, 3, 310, "Copper Vein", "", "", "", new int[24], 1f));
+            m.gameObjects.put(1732, new GameObjectTemplate(1732, 3, 315, "Tin Vein", "", "", "", new int[24], 1f));
+            try (Connection c = worldDb.get()) {
+                SpawnLoader.load(m, c);
+                SpawnLoader.resolveGameObjectEntries(m, c);
+            }
+            assertEquals(97, m.spawns.get(0).entry(), "creature guid 41 uses the creature group, not the GO group");
+            assertEquals(2, m.goSpawns.size(), "GO 43 without a source is not spawned");
+            assertEquals(1732, m.goSpawns.get(0).entry(), "GO guid 41 uses the gameobject group");
+            assertEquals(1731, m.goSpawns.get(1).entry());
+        }
+    }
+
+    @Test
     void loadWhenRotationColumnsExistShouldKeepTheQuaternion() throws Exception {
         String url = "jdbc:h2:mem:spawn_loader_rot_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";

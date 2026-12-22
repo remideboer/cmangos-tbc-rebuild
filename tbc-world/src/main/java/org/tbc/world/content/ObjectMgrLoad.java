@@ -48,6 +48,7 @@ final class ObjectMgrLoad {
                 log.debug("gossip load skipped: {}", e.getMessage());
             }
             GameObjectLoader.load(mgr, c);
+            SpawnLoader.resolveGameObjectEntries(mgr, c);
             WorldTableLoader.weatherAndBattlemasters(mgr, c);
             TrainerLoader.load(mgr, c);
             CreatureDisplayCheck.run(mgr, dataDir);

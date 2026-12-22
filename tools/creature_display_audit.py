@@ -59,7 +59,8 @@ def main():
     ap.add_argument('dump'); ap.add_argument('--dbc'); ap.add_argument('--list', type=int, default=40)
     a = ap.parse_args()
     _, t = tables(a.dump, {'creature_template', 'creature_model_info', 'creature',
-                           'creature_spawn_entry', 'spawn_group_spawn', 'spawn_group_entry'})
+                           'creature_spawn_entry', 'spawn_group', 'spawn_group_spawn', 'spawn_group_entry',
+                           'gameobject', 'gameobject_template', 'gameobject_spawn_entry'})
     models = {int(r['modelid']): r for r in t['creature_model_info']}
     dbc = dbc_ids(a.dbc) if a.dbc else None
     bad = []
@@ -81,7 +82,9 @@ def main():
     templ = {r['Entry'] for r in t['creature_template']}
     spawn_entry = defaultdict(list)
     for r in t['creature_spawn_entry']: spawn_entry[r['guid']].append(r['entry'])
-    group_of = {r['Guid']: r['Id'] for r in t['spawn_group_spawn']}
+    group_type = {r['Id']: r['Type'] for r in t['spawn_group']}
+    group_of = {r['Guid']: r['Id'] for r in t['spawn_group_spawn'] if group_type.get(r['Id']) == '0'}
+    go_group_of = {r['Guid']: r['Id'] for r in t['spawn_group_spawn'] if group_type.get(r['Id']) == '1'}
     group_entries = defaultdict(list)
     for r in t['spawn_group_entry']: group_entries[r['Id']].append(r['Entry'])
     zero = [r for r in t['creature'] if r['id'] == '0']
@@ -92,6 +95,17 @@ def main():
           'via spawn_group_entry only:', len(zero) - len(unresolved) - sum(1 for r in zero if r['guid'] in spawn_entry),
           'unresolved:', len(unresolved))
     print('spawns with an id missing from creature_template:', len(missing))
+    gtempl = {r['entry'] for r in t['gameobject_template']}
+    go_entry = defaultdict(list)
+    for r in t['gameobject_spawn_entry']: go_entry[r['guid']].append(r['entry'])
+    gzero = [r for r in t['gameobject'] if r['id'] == '0']
+    via = sum(1 for r in gzero if any(e in gtempl for e in go_entry.get(r['guid'], [])))
+    via_group = sum(1 for r in gzero if not any(e in gtempl for e in go_entry.get(r['guid'], []))
+                    and any(e in gtempl for e in group_entries.get(go_group_of.get(r['guid']), [])))
+    gmissing = [r for r in t['gameobject'] if r['id'] != '0' and r['id'] not in gtempl]
+    print('gameobject spawns:', len(t['gameobject']), 'id=0:', len(gzero), 'via gameobject_spawn_entry:', via,
+          'via spawn_group_entry only:', via_group, 'unresolved:', len(gzero) - via - via_group)
+    print('gameobject spawns with an id missing from gameobject_template:', len(gmissing))
 
 if __name__ == '__main__':
     main()
