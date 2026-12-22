@@ -80,6 +80,8 @@ public final class WorldBootstrap {
         if (conf != null) {
             TickMetrics.configure(conf.getBool("TickMetrics", false), conf.getInt("TickMetrics.WarnMs", 100),
                     conf.getInt("TickMetrics.ReportSec", 60));
+            org.tbc.world.companion.CompanionCalloutConfig.set(
+                    org.tbc.world.companion.CompanionCalloutConfig.fromConf(conf));
         }
         if (dataDir != null) {
             org.tbc.world.session.CombatPacketAudit.loadSpellDbc(dataDir.resolve("dbc").resolve("Spell.dbc"));

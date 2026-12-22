@@ -85,7 +85,43 @@ public final class DebugInspect {
                 + ",\"summon\":" + p.getGuid(UpdateFields.UNIT_FIELD_SUMMON)
                 + ",\"controllingPet\":" + p.isControllingPet()
                 + ",\"pet\":" + petJson
+                + ",\"companions\":" + companionsJson(world, p)
                 + "}";
+    }
+
+    /** Active companions: identity, ammo and follow state (lab: stuck / callout checks). */
+    static String companionsJson(World world, Player owner) {
+        StringBuilder out = new StringBuilder("[");
+        if (owner.companions != null) {
+            for (org.tbc.world.companion.Companion c : owner.companions) {
+                Player snap = c == null ? null : c.snapshot();
+                if (snap == null) {
+                    continue;
+                }
+                org.tbc.world.entity.Creature body = c.worldBody();
+                if (out.length() > 1) {
+                    out.append(',');
+                }
+                out.append("{\"name\":").append(DebugJson.quote(snap.name))
+                        .append(",\"guid\":").append(snap.guid)
+                        .append(",\"clazz\":").append(snap.clazz)
+                        .append(",\"level\":").append(snap.level)
+                        .append(",\"ammoId\":").append(snap.getInt(UpdateFields.PLAYER_AMMO_ID))
+                        .append(",\"ammo\":").append(org.tbc.world.combat.AutoShot.ammoCount(world, snap))
+                        .append(",\"items\":").append(snap.items.size())
+                        .append(",\"followBlocked\":").append(c.followBlocked);
+                if (body != null) {
+                    out.append(",\"bodyGuid\":").append(body.guid)
+                            .append(",\"x\":").append(body.x)
+                            .append(",\"y\":").append(body.y)
+                            .append(",\"z\":").append(body.z)
+                            .append(",\"health\":").append(body.health())
+                            .append(",\"inCombat\":").append(body.inCombat);
+                }
+                out.append('}');
+            }
+        }
+        return out.append(']').toString();
     }
 
     public static String recentPackets(World world, String name, int limit) {

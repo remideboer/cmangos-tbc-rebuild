@@ -493,6 +493,47 @@ public final class AutoShot {
         return Math.max(1, avg);
     }
 
+    /**
+     * Ammo the character carries for its bow / gun / crossbow: all stacks of {@code PLAYER_AMMO_ID}.
+     * -1 = no such ranged weapon (not a ranged character); 0 = out of ammo.
+     */
+    public static int ammoCount(World world, Player gear) {
+        Item weapon = rangedWeapon(world, gear);
+        if (weapon == null) {
+            return -1;
+        }
+        // Every carried arrow / bullet that fits the weapon: PLAYER_AMMO_ID names one entry, but the
+        // quiver often holds several kinds, and a stale or unset id must not read as empty.
+        int wantSub = ammoSubclass(world, weapon);
+        int n = 0;
+        for (Item it : gear.items.values()) {
+            if (it == null || it.count <= 0 || (it.bag == 0 && it.slot == Player.EQUIPMENT_SLOT_RANGED)) {
+                continue;
+            }
+            if (isProjectile(world, it, wantSub)) {
+                n += it.count;
+            }
+        }
+        return n;
+    }
+
+    private static boolean isProjectile(World world, Item it, int wantSub) {
+        int sub = it.subClass;
+        int clazz = it.itemClass;
+        if (world != null && world.objectMgr != null) {
+            ItemTemplate t = world.objectMgr.item(it.entry);
+            if (t != null) {
+                if (clazz == 0) {
+                    clazz = t.itemClass;
+                }
+                if (sub == 0) {
+                    sub = t.subClass;
+                }
+            }
+        }
+        return clazz == ITEM_CLASS_PROJECTILE && sub == wantSub;
+    }
+
     private static Item rangedWeapon(World world, Player gear) {
         if (gear == null) {
             return null;

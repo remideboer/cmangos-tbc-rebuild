@@ -187,6 +187,7 @@ public final class CompanionBehavior {
         }
         regenerateCompanion(world, owner, companion, body, diff);
         equipHunterAmmo(world, companion);
+        CompanionCallouts.tick(world, owner, companion, world.nowMs());
         if (body.meleeCooldownMs > 0) {
             body.meleeCooldownMs -= Math.max(0, diff);
         }

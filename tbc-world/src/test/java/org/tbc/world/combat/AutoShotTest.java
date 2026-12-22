@@ -434,6 +434,30 @@ class AutoShotTest {
     }
 
     @Test
+    void ammoCountShouldSumEveryFittingStackWhateverTheAmmoId() {
+        World world = World.inMemory();
+        Player hunter = hunter(world);
+        Item more = new Item(13, ARROW + 1);
+        more.bag = 0;
+        more.slot = 24;
+        more.itemClass = AutoShot.ITEM_CLASS_PROJECTILE;
+        more.subClass = AutoShot.SUBCLASS_ARROW;
+        more.count = 200;
+        hunter.items.put(13, more);
+        Item bullets = new Item(14, ARROW + 2);
+        bullets.itemClass = AutoShot.ITEM_CLASS_PROJECTILE;
+        bullets.subClass = AutoShot.SUBCLASS_BULLET;
+        bullets.count = 1000;
+        hunter.items.put(14, bullets);
+
+        assertEquals(205, AutoShot.ammoCount(world, hunter));
+        hunter.setInt(UpdateFields.PLAYER_AMMO_ID, 0);
+        assertEquals(205, AutoShot.ammoCount(world, hunter), "unset ammo id is not 'empty'");
+        hunter.items.remove(11);
+        assertEquals(-1, AutoShot.ammoCount(world, hunter), "no ranged weapon");
+    }
+
+    @Test
     void equipCarriedAmmoWhenOnlyBulletsForABowShouldLeaveTheSlotEmpty() {
         World world = World.inMemory();
         Player hunter = hunter(world);

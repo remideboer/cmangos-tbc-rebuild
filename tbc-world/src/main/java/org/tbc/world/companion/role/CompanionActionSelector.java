@@ -98,7 +98,13 @@ public final class CompanionActionSelector {
                 continue;
             }
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
-            if (sp == null || !SpellEngine.hasPower(snap, sp)) {
+            if (sp == null) {
+                continue;
+            }
+            if (!SpellEngine.hasPower(snap, sp)) {
+                if (sp.powerType() == 0 && owner.companion != null) {
+                    owner.companion.manaShortAtMs = nowMs; // cannot pay a mana cost: CompanionCallouts
+                }
                 continue;
             }
             // Spell::CheckCast SPELL_FAILED_NOT_READY: RecoveryTime + category of the represented character, the same

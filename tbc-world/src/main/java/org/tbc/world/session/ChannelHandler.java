@@ -503,18 +503,23 @@ public final class ChannelHandler {
         sendList(s, name);
     }
 
+    /** SMSG_TEXT_EMOTE (ChatHandler::HandleTextEmoteOpcode): sender, text emote, emote num, empty target name. */
+    public static byte[] textEmotePacket(long senderGuid, int emote, int num) {
+        WowBuffer out = new WowBuffer(32);
+        out.putU64(senderGuid);
+        out.putU32(emote);
+        out.putU32(num);
+        out.putU32(1);
+        out.putU8(0);
+        return out.array();
+    }
+
     public static void textEmote(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         int emote = in.remaining() >= 4 ? in.getU32() : 0;
         int num = in.remaining() >= 4 ? in.getU32() : 0;
         long target = in.remaining() >= 8 ? in.getU64() : 0;
-        WowBuffer out = new WowBuffer(32);
-        out.putU64(p.guid);
-        out.putU32(emote);
-        out.putU32(num);
-        out.putU32(1);
-        out.putU8(0);
-        byte[] payload = out.array();
+        byte[] payload = textEmotePacket(p.guid, emote, num);
         s.send(Opcodes.SMSG_TEXT_EMOTE, payload);
         Player other = world.playerByGuid(target);
         if (other != null && other.session != null) {

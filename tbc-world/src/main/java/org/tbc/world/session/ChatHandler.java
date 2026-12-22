@@ -111,7 +111,52 @@ public final class ChatHandler {
         if (p == null && s.player() != null && s.player().guid == guid) {
             p = s.player();
         }
+        if (p == null) {
+            p = companionCharacter(s.player(), guid);
+        }
         s.send(Opcodes.SMSG_NAME_QUERY_RESPONSE, namePacket(guid, p));
+    }
+
+    /**
+     * Offline character behind a companion of the asker or a group mate: its own GUID (party
+     * chat sender) or its world body's GUID (text emote sender).
+     */
+    public static Player companionCharacter(Player asker, long guid) {
+        if (asker == null) {
+            return null;
+        }
+        Player hit = companionCharacterOf(asker, guid);
+        if (hit == null && asker.group != null) {
+            for (Player m : asker.group.members) {
+                if (m != null && m != asker && (hit = companionCharacterOf(m, guid)) != null) {
+                    break;
+                }
+            }
+        }
+        return hit;
+    }
+
+    private static Player companionCharacterOf(Player owner, long guid) {
+        if (owner.companions == null) {
+            return null;
+        }
+        for (org.tbc.world.companion.Companion c : owner.companions) {
+            Player snap = c == null ? null : c.snapshot();
+            if (snap == null) {
+                continue;
+            }
+            if (snap.guid == guid || (c.worldBody() != null && c.worldBody().guid == guid)) {
+                return snap;
+            }
+        }
+        return null;
+    }
+
+    /** Seed one name-cache entry: {@code guid} shows as {@code p}'s name. */
+    public static void publishName(WorldSession s, long guid, Player p) {
+        if (s != null && p != null) {
+            s.send(Opcodes.SMSG_NAME_QUERY_RESPONSE, namePacket(guid, p));
+        }
     }
 
     /** Seed the 8606 name cache so summon titles use this character, not "Unknown". */

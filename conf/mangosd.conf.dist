@@ -34,3 +34,15 @@ MaxHonorPoints = 75000
 #   warning for a tick over TickMetrics.WarnMs, summary (p50/p95/p99/max) every TickMetrics.ReportSec.
 # TickMetrics.WarnMs = 100
 # TickMetrics.ReportSec = 60
+# Companion callouts: party chat + /oom or /healme from a companion to its owner and the owner's group.
+#   Percentages of max; a warning fires again only after the value rose above threshold + margin,
+#   and at most once per CooldownMs per warning. CheckIntervalMs = how often a companion is checked.
+# Companion.Callouts.Enable = 1
+# Companion.Callouts.ManaLowPct = 20
+# Companion.Callouts.ManaMarginPct = 10
+# Companion.Callouts.HealthLowPct = 30
+# Companion.Callouts.HealthMarginPct = 10
+# Companion.Callouts.AmmoLow = 100
+# Companion.Callouts.AmmoMargin = 50
+# Companion.Callouts.CooldownMs = 30000
+# Companion.Callouts.CheckIntervalMs = 1000

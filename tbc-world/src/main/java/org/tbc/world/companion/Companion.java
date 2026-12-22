@@ -28,6 +28,10 @@ public final class Companion {
     public int castCooldownMs;
     /** Near-death escape: already launched flee motion. */
     public boolean fleeing;
+    /** Low mana / health / ammo warnings to the owner (CompanionCallouts). */
+    public final CompanionCallouts.State callouts = new CompanionCallouts.State();
+    /** World time the AI last skipped a bar spell for lack of mana (CompanionCallouts "Out of mana!"). */
+    public long manaShortAtMs;
     /** Pending non-instant cast (CMaNGOS PetAI SpellStart with real cast time). */
     private int pendingSpellId;
     private long pendingTargetGuid;
