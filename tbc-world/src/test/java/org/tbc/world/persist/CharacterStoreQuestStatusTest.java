@@ -81,6 +81,7 @@ class CharacterStoreQuestStatusTest {
             p.questLogState[2] = Content.QUEST_STATE_FAIL;
             p.rewardedQuests.add(Content.QUEST_A_THREAT_WITHIN);
             store.save(p);
+            store.flushSaves();
             CharacterStore again = new CharacterStore(chars);
             Player loaded = again.load(1, p.guid, mgr);
             assertEquals(Content.QUEST_KOBOLD_CAMP_CLEANUP, loaded.questLogId[0]);

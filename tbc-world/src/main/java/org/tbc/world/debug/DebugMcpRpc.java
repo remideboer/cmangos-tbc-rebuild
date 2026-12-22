@@ -20,7 +20,9 @@ final class DebugMcpRpc {
             return "";
         }
         if ("initialize".equals(method)) {
-            return result(id, "{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},"
+            String asked = DebugJson.field(request, "protocolVersion");
+            String version = asked == null || asked.isBlank() ? "2024-11-05" : asked;
+            return result(id, "{\"protocolVersion\":" + DebugJson.quote(version) + ",\"capabilities\":{\"tools\":{}},"
                     + "\"serverInfo\":{\"name\":\"tbc-world-debug\",\"version\":\"0.1.0\"}}");
         }
         if ("ping".equals(method)) {
@@ -43,6 +45,9 @@ final class DebugMcpRpc {
                 "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}")
                 + "," + tool("recent_packets", "Last C2S/S2C opcodes for a player",
                 "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\"}}}")
+                + "," + tool("tick_metrics", "World tick p50/p95/p99/max, per-section totals and recent slow ticks"
+                        + " (needs TickMetrics = 1)", "{}")
+                + "," + tool("jvm_status", "Heap, GC counts and pause time, threads, world-thread CPU", "{}")
                 + "]}";
     }
 
@@ -62,6 +67,8 @@ final class DebugMcpRpc {
             case "world_status" -> text = DebugInspect.worldStatus(world);
             case "list_online" -> text = DebugInspect.listOnline(world);
             case "inspect_player" -> text = DebugInspect.inspectPlayer(world, argumentName(request));
+            case "tick_metrics" -> text = org.tbc.world.world.TickMetrics.snapshotJson();
+            case "jvm_status" -> text = DebugJvm.status();
             case "recent_packets" -> {
                 Integer limit = DebugJson.intField(argumentsSlice(request), "limit");
                 text = DebugInspect.recentPackets(world, argumentName(request), limit == null ? 20 : limit);

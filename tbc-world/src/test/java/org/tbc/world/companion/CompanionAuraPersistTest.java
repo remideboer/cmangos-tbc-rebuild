@@ -51,6 +51,8 @@ class CompanionAuraPersistTest {
 
         assertEquals(apBefore + 20, body.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertEquals(staBefore + 3, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_STAMINA));
+        // aura changes mark the snapshot; the deferred save runs from the companion tick (CompanionSaves)
+        CompanionSaves.flush(world, owner, world.nowMs());
         Player stored = world.characters.load(ACC.id(), owner.companion.snapshot().guid, world.objectMgr);
         Unit.Aura might = aura(stored, BLESSING);
         Unit.Aura fort = aura(stored, FORTITUDE);
@@ -64,6 +66,7 @@ class CompanionAuraPersistTest {
 
         world.spells.cancelAura(body, BLESSING);
         world.spells.unapplyAura(body, BLESSING);
+        CompanionSaves.flush(world, owner, world.nowMs() + CompanionSaves.MIN_INTERVAL_MS);
         stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         assertTrue(stored.auras.stream().noneMatch(a -> a.spellId() == BLESSING));
         assertNotNull(aura(stored, FORTITUDE));

@@ -14,6 +14,15 @@ final class CharacterSavePersist {
     private CharacterSavePersist() {}
 
     static void writeAll(Connection c, Player p) throws Exception {
+        long metric = org.tbc.world.world.TickMetrics.begin();
+        try {
+            writeAllNow(c, p);
+        } finally {
+            org.tbc.world.world.TickMetrics.end(p.session == null ? "save.db.offline" : "save.db.online", metric);
+        }
+    }
+
+    private static void writeAllNow(Connection c, Player p) throws Exception {
         CharacterWritePersist.writeCharactersRow(c, p);
         try {
             CharacterWritePersist.writeActions(c, p);

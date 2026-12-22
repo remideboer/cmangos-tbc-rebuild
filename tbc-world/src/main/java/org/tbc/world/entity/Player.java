@@ -325,6 +325,11 @@ public final class Player extends Unit {
         selfSave = save;
     }
 
+    /** Companion snapshot changed (aura on its body, XP): saved by CompanionSaves.flush, not in the same call. */
+    public boolean companionSavePending;
+    /** Earliest world time of the next deferred companion save (CompanionSaves.MIN_INTERVAL_MS apart). */
+    public long nextCompanionSaveMs;
+
     public void saveSelf() {
         if (selfSave != null) {
             selfSave.accept(this);

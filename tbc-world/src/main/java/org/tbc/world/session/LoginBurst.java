@@ -48,6 +48,15 @@ public final class LoginBurst {
     private LoginBurst() {}
 
     public static List<Integer> send(WorldSession s, Player p, World world) {
+        long metric = org.tbc.world.world.TickMetrics.begin();
+        try {
+            return sendNow(s, p, world);
+        } finally {
+            org.tbc.world.world.TickMetrics.end("session.loginBurst", metric);
+        }
+    }
+
+    private static List<Integer> sendNow(WorldSession s, Player p, World world) {
         Judgement.replaceTrainerSpell(p);
         if (world != null) {
             org.tbc.world.persist.ReputationPersist.grantRewardedQuestReputation(p, world.objectMgr);

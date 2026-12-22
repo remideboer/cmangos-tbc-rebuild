@@ -34,11 +34,14 @@ public final class CharacterStore {
     private final AccountDataPersist accountData = new AccountDataPersist();
     private final TutorialPersist tutorials = new TutorialPersist();
     private final CharacterSocialMail socialMail;
+    private final CharacterSaveWriter saveWriter;
 
     public CharacterStore(DbPool chars) {
         this.chars = chars;
+        this.saveWriter = CharacterSaveWriter.forPool(chars);
         this.socialMail = new CharacterSocialMail(chars);
         if (chars != null) {
+            saveWriter.flush();
             try (Connection c = chars.get(); Statement s = c.createStatement()) {
                 ResultSet rs = s.executeQuery("SELECT IFNULL(MAX(guid),0)+1 FROM characters");
                 if (rs.next()) {
@@ -47,6 +50,7 @@ public final class CharacterStore {
             } catch (Exception e) {
                 log.warn("guid max: {}", e.getMessage());
             }
+            saveWriter.flush();
             try (Connection c = chars.get(); Statement s = c.createStatement()) {
                 ResultSet rs = s.executeQuery("SELECT IFNULL(MAX(guid),0)+1 FROM item_instance");
                 if (rs.next()) {
@@ -69,6 +73,7 @@ public final class CharacterStore {
     }
 
     private void deleteDangling(String sql, long next) {
+        saveWriter.flush();
         try (Connection c = chars.get(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, next);
             ps.executeUpdate();
@@ -84,6 +89,7 @@ public final class CharacterStore {
         if (chars == null) {
             return;
         }
+        saveWriter.flush();
         try (Connection c = chars.get(); Statement s = c.createStatement()) {
             s.executeUpdate("UPDATE characters SET online = 0 WHERE online <> 0");
         } catch (Exception e) {
@@ -126,6 +132,7 @@ public final class CharacterStore {
         if (chars == null) {
             return;
         }
+        saveWriter.flush();
         try (Connection c = chars.get();
              PreparedStatement ps = c.prepareStatement(
                      "DELETE FROM characters WHERE deleteDate IS NOT NULL AND deleteDate < ?")) {
@@ -180,15 +187,16 @@ public final class CharacterStore {
         }
         List<Player> out = new ArrayList<>();
         try {
-            CharacterEnumPersist.fill(this, chars, out, accountId, mgr);
+            CharacterEnumPersist.fill(this, chars, out, accountId, mgr, memory.keySet());
         } catch (Exception e) {
             try {
-                CharacterEnumPersist.fill(this, chars, out, accountId, mgr);
+                out.clear();
+                CharacterEnumPersist.fill(this, chars, out, accountId, mgr, memory.keySet());
             } catch (Exception e2) {
                 log.warn("enum {}", e2.getMessage());
             }
         }
-        return out;
+        return CharacterEnumPersist.withMemory(out, memory, accountId); // no flush: snapshots are newest
     }
 
     Player fromRow(ResultSet rs, int accountId, ObjectMgr mgr) throws Exception {
@@ -277,6 +285,7 @@ public final class CharacterStore {
         if (chars == null) {
             return false;
         }
+        saveWriter.flush(g);
         try (Connection c = chars.get()) {
             PreparedStatement ps = c.prepareStatement(
                     "SELECT guid FROM characters WHERE guid = ? AND account = ? AND (at_login & ?) = ?");
@@ -328,6 +337,7 @@ public final class CharacterStore {
             return false;
         }
         if (chars != null) {
+            saveWriter.flush(g);
             try (Connection c = chars.get()) {
                 PreparedStatement gl = c.prepareStatement("SELECT 1 FROM guild WHERE leaderGuid = ?");
                 gl.setInt(1, g);
@@ -336,6 +346,7 @@ public final class CharacterStore {
                 }
             } catch (Exception ignored) {
             }
+            saveWriter.flush(g);
             try (Connection c = chars.get()) {
                 PreparedStatement ps = c.prepareStatement("DELETE FROM characters WHERE guid = ? AND account = ?");
                 ps.setInt(1, g);
@@ -374,6 +385,7 @@ public final class CharacterStore {
         if (chars == null) {
             return null;
         }
+        saveWriter.flush(g);
         try (Connection c = chars.get()) {
             return CharacterLoadSession.fill(this, c, accountId, g, mgr);
         } catch (Exception e) {
@@ -395,6 +407,7 @@ public final class CharacterStore {
         }
         Player loaded = new Player();
         loaded.guid = player.guid;
+        saveWriter.flush(Guid.low(player.guid));
         try (Connection c = chars.get()) {
             SpellPersist.loadSpells(c, loaded);
             CharacterWritePersist.loadActions(c, loaded);
@@ -444,33 +457,16 @@ public final class CharacterStore {
         p.resting = logoutResting;
         p.logoutTimeSec = System.currentTimeMillis() / 1000;
         memory.put(g, PlayerPersist.copy(p));
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            boolean auto = c.getAutoCommit();
-            c.setAutoCommit(false);
-            try {
-                CharacterSavePersist.writeAll(c, p);
-            } catch (Exception e) {
-                try {
-                    c.rollback();
-                } catch (Exception ignored) {
-                }
-                log.warn("save {}", e.getMessage());
-            } finally {
-                try {
-                    c.setAutoCommit(auto);
-                } catch (Exception ignored) {
-                }
-            }
-        } catch (Exception e) {
-            log.warn("save {}", e.getMessage());
-        }
+        saveWriter.submit(g, PlayerPersist.copy(p)); // DB write off the world thread (own detached copy)
     }
 
     void persistNew(Player p) {
         save(p);
+    }
+
+    /** Blocks until every queued character save is written (shutdown, tests). */
+    public void flushSaves() {
+        saveWriter.flush();
     }
 
     public void setOnline(Player p, boolean on) {
@@ -488,6 +484,7 @@ public final class CharacterStore {
         if (chars == null) {
             return;
         }
+        saveWriter.flush(g);
         try (Connection c = chars.get()) {
             PreparedStatement ps = c.prepareStatement("UPDATE characters SET online = ? WHERE guid = ?");
             ps.setInt(1, on ? 1 : 0);

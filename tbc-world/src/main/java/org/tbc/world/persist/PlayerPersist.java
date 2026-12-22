@@ -12,6 +12,15 @@ public final class PlayerPersist {
     private PlayerPersist() {}
 
     public static Player copy(Player src) {
+        long metric = org.tbc.world.world.TickMetrics.begin();
+        try {
+            return copyNow(src);
+        } finally {
+            org.tbc.world.world.TickMetrics.end(src.session == null ? "save.copy.offline" : "save.copy.online", metric);
+        }
+    }
+
+    private static Player copyNow(Player src) {
         Player d = new Player();
         d.guid = src.guid;
         d.accountId = src.accountId;

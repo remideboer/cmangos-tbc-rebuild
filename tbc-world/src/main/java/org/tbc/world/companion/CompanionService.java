@@ -776,7 +776,7 @@ public final class CompanionService {
                 continue;
             }
             c.snapshot().giveXp(xp, null, 1f);
-            world.characters.save(c.snapshot());
+            c.snapshot().companionSavePending = true;
         }
     }
 
@@ -786,7 +786,7 @@ public final class CompanionService {
             return;
         }
         c.snapshot().giveXp(xp, null, 1f);
-        world.characters.save(c.snapshot());
+        c.snapshot().companionSavePending = true;
         if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
             CompanionPartyAddon.pushVitals(owner.session);
         }

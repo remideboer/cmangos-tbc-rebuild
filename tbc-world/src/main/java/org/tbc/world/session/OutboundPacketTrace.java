@@ -35,11 +35,13 @@ public final class OutboundPacketTrace {
     static byte[] take(List<Integer> sentOpcodes, Player player, int opcode, byte[] payload) {
         byte[] data = payload == null ? new byte[0] : payload;
         sentOpcodes.add(opcode);
+        long metric = org.tbc.world.world.TickMetrics.begin();
         if (enabled) {
             String who = player == null ? null : player.name;
             log.info(format(who, opcode, data.length));
         }
         CombatPacketAudit.onSend(player, opcode, data, enabled);
+        org.tbc.world.world.TickMetrics.end("packets.audit", metric);
         return data;
     }
 }

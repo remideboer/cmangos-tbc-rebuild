@@ -538,7 +538,9 @@ public final class World implements Runnable {
             s.tick(this, diff);
             Player pl = s.player();
             if (pl != null && pl.companion != null) {
+                long t = TickMetrics.begin();
                 org.tbc.world.companion.CompanionBehavior.tick(this, pl, diff);
+                TickMetrics.end("sessions.companionAi", t);
             }
         }
     }
@@ -712,10 +714,12 @@ public final class World implements Runnable {
         running = false;
         for (WorldSession s : sessions.values()) {
             if (s.player() != null) {
+                companions.desummonQuiet(this, s.player()); // saves companion snapshots (deferred saves too)
                 characters.save(s.player());
                 characters.setOnline(s.player(), false);
             }
         }
+        characters.flushSaves();
         setRealmOffline(true);
     }
 

@@ -29,3 +29,8 @@ MaxHonorPoints = 75000
 # With 1, also CLEU-REF lines (spell id, source/target GUID, hex) for combat packets of pets/companions.
 # A WARN "client-unknown spell" is always logged when DataDir/dbc/Spell.dbc lacks a sent spell id.
 # LogOutboundPackets = 0
+# TickMetrics = 0
+#   1 = per-tick duration and breakdown (steps, companion AI, saves, packet audit);
+#   warning for a tick over TickMetrics.WarnMs, summary (p50/p95/p99/max) every TickMetrics.ReportSec.
+# TickMetrics.WarnMs = 100
+# TickMetrics.ReportSec = 60

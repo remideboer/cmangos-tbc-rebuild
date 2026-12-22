@@ -12,6 +12,7 @@ final class MapSpawns {
     }
 
     static void place(ObjectMgr objectMgr, ScriptRegistry scripts, GameMap dest, int mapId) {
+        long metric = TickMetrics.begin();
         for (Spawn s : objectMgr.creatureSpawns()) {
             if (s.map() == mapId) {
                 dest.add(objectMgr.spawnCreature(s, scripts));
@@ -23,5 +24,6 @@ final class MapSpawns {
             }
         }
         SpawnGroupRotation.place(dest, objectMgr.spawnGroups, objectMgr::gameObject);
+        TickMetrics.end("mapSpawns", metric);
     }
 }

@@ -10,7 +10,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/** Cursor stdio MCP: Content-Length frames, proxies JSON-RPC to the world inspect HTTP. */
+/**
+ * Stdio MCP bridge: newline-delimited JSON (MCP stdio transport, Claude) or Content-Length frames (Cursor),
+ * detected per message; proxies JSON-RPC to the world inspect HTTP.
+ */
 public final class DebugMcpStdio {
     private DebugMcpStdio() {
     }
@@ -24,9 +27,17 @@ public final class DebugMcpStdio {
         pumpLoop(in, out, port);
     }
 
-    private static void pumpLoop(InputStream in, OutputStream out, int port) throws IOException {
+    private static void pumpLoop(InputStream raw, OutputStream out, int port) throws IOException {
+        java.io.PushbackInputStream in = new java.io.PushbackInputStream(raw, 1);
         while (true) {
-            String json = readFrame(in);
+            int first = skipBlank(in);
+            if (first < 0) {
+                return;
+            }
+            // MCP stdio transport: one JSON message per line (Claude). Cursor-style: Content-Length frames.
+            boolean lines = first == '{' || first == '[';
+            in.unread(first);
+            String json = lines ? readLine(in) : readFrame(in);
             if (json == null) {
                 return;
             }
@@ -34,8 +45,40 @@ public final class DebugMcpStdio {
             if (reply == null || reply.isEmpty()) {
                 continue;
             }
-            writeFrame(out, reply);
+            if (lines) {
+                writeLine(out, reply);
+            } else {
+                writeFrame(out, reply);
+            }
         }
+    }
+
+    private static int skipBlank(java.io.PushbackInputStream in) throws IOException {
+        int c;
+        do {
+            c = in.read();
+        } while (c == '\r' || c == '\n' || c == ' ' || c == '\t');
+        return c;
+    }
+
+    /** One newline-delimited JSON-RPC message (UTF-8). */
+    static String readLine(InputStream in) throws IOException {
+        java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+        int c;
+        while ((c = in.read()) >= 0 && c != '\n') {
+            buf.write(c);
+        }
+        if (c < 0 && buf.size() == 0) {
+            return null;
+        }
+        return buf.toString(StandardCharsets.UTF_8).trim();
+    }
+
+    static void writeLine(OutputStream out, String json) throws IOException {
+        // JSON-RPC messages must not contain raw newlines in line mode
+        out.write(json.replace("\r", "").replace("\n", "").getBytes(StandardCharsets.UTF_8));
+        out.write('\n');
+        out.flush();
     }
 
     static String proxy(String json, int port) {

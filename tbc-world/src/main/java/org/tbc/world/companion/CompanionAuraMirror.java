@@ -64,7 +64,7 @@ public final class CompanionAuraMirror {
             snap.auras.clear();
             snap.auras.addAll(incoming);
             if (persist) {
-                snap.saveSelf();
+                snap.companionSavePending = true;
             }
         } finally {
             syncing = false;

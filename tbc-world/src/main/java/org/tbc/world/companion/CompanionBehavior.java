@@ -67,6 +67,7 @@ public final class CompanionBehavior {
             return;
         }
         AreaLoot.tick(world, owner, diff);
+        CompanionSaves.flush(world, owner, world.nowMs());
         Pet stockPet = owner.pet;
         Companion stockAlias = owner.companion;
         try {

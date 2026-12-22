@@ -209,7 +209,9 @@ public final class CompanionPartyAddon {
         if (owner == null) {
             return;
         }
+        long metric = org.tbc.world.world.TickMetrics.begin();
         system(session, world.companions.summonParty(world, owner));
+        org.tbc.world.world.TickMetrics.end("companion.summonParty", metric);
         pushState(session);
         pushRoster(session, world);
     }

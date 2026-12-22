@@ -176,6 +176,7 @@ class CharacterStoreHeroStatsTest {
                     0, 1, 1, 1, 1, 0, mgr);
             p.giveXp(400, null);
             store.save(p);
+            store.flushSaves();
             try (Connection c = chars.get(); Statement st = c.createStatement()) {
                 st.execute("DELETE FROM character_hero_stats");
             }
