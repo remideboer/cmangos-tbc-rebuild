@@ -98,6 +98,9 @@ public final class AutoShot {
         world.spells.interruptAutoRepeat(gear.guid);
         gear.autoShotTarget = 0L;
         gear.rangedMeleeSwing = false;
+        if (from instanceof Creature shooter) {
+            shooter.rangedAutoShot = false;
+        }
         Unit body = from == null ? gear : from;
         int restore = body instanceof Creature ? SHEATH_MELEE : SHEATH_UNARMED;
         GameMap map = mapOf(world, gear, body);
@@ -224,6 +227,10 @@ public final class AutoShot {
         }
         if (!canShoot(world, gear) || !inBand(from, target) || !timerReady(gear, world.nowMs())) {
             return false;
+        }
+        if (from instanceof Creature shooter) {
+            // Before the pull: the creature's AttackStart must not put the shooter in melee.
+            shooter.rangedAutoShot = true;
         }
         Item weapon = rangedWeapon(world, gear);
         int damage = weaponDamage(world, weapon);

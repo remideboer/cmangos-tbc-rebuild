@@ -135,18 +135,42 @@ def write_fields(ends, fields):
     for k, v in ends.items():
         lines.append(f"    public static final int {k} = {v};")
     vis_by_offset = {}
+    # Units and players only: GAMEOBJECT / CORPSE / ITEM offsets reuse 6-63 and must not shadow
+    # UNIT fields (UNIT_VIRTUAL_ITEM_SLOT_DISPLAY+2 = CORPSE_FIELD_PAD 39, UNIT_FIELD_POWER3 = 25).
+    unit_vis_by_offset = {}
     for f in fields:
         name = f["name"]
         if not re.match(r"^[A-Z][A-Z0-9_]*$", name):
             continue
         lines.append(f"    public static final int {name} = {f['offset']};")
         vis_by_offset[f["offset"]] = vis_expr(f.get("flags", ""))
+        if f.get("object") in ("OBJECT", "UNIT", "PLAYER"):
+            unit_vis_by_offset.setdefault(f["offset"], vis_expr(f.get("flags", "")))
+    skill_range = [
+        "        if (offset >= PLAYER_SKILL_INFO_1_1 && offset < PLAYER_CHARACTER_POINTS1) {",
+        "            return PRIVATE;",
+        "        }",
+    ]
     lines += [
         "",
+        "    /** Mixed table over every object type (last field per offset wins). Prefer {@link #unitVisibility}. */",
         "    public static int visibility(int offset) {",
-        "        return switch (offset) {",
     ]
+    lines += skill_range
+    lines += ["        return switch (offset) {"]
     for off, expr in sorted(vis_by_offset.items()):
+        lines.append(f"            case {off} -> {expr};")
+    lines += [
+        "            default -> PUBLIC;",
+        "        };",
+        "    }",
+        "",
+        "    /** OBJECT + UNIT + PLAYER fields only: the flags a unit or player update must use. */",
+        "    public static int unitVisibility(int offset) {",
+    ]
+    lines += skill_range
+    lines += ["        return switch (offset) {"]
+    for off, expr in sorted(unit_vis_by_offset.items()):
         lines.append(f"            case {off} -> {expr};")
     lines += [
         "            default -> PUBLIC;",

@@ -74,7 +74,8 @@ public class Entity {
     }
 
     public boolean visibleToOwner(int field, boolean owner) {
-        int vis = UpdateFields.visibility(field);
+        // Units: own table, or a GAMEOBJECT/CORPSE/ITEM field on the same offset hides a unit field.
+        int vis = this instanceof Unit ? UpdateFields.unitVisibility(field) : UpdateFields.visibility(field);
         if ((vis & UpdateFields.PUBLIC) != 0 || (vis & UpdateFields.DYNAMIC) != 0) {
             return true;
         }

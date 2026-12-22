@@ -88,8 +88,11 @@ public final class EngageService {
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
         Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
                 Opcodes.SMSG_ATTACKSTART, atk, world::playerByGuid);
-        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKSTART, def, world::playerByGuid);
+        // Same rule as creatureVsPlayer hunterShot: a companion hunter in Auto Shot keeps its ranged pose.
+        if (!victim.rangedAutoShot) {
+            Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
+                    Opcodes.SMSG_ATTACKSTART, def, world::playerByGuid);
+        }
         Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
                 visAtk.opcode(), visAtk.payload(), world::playerByGuid);
         Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,

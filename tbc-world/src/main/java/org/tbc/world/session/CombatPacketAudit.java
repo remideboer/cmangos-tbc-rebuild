@@ -88,6 +88,9 @@ public final class CombatPacketAudit {
 
     /** Called for every S2C packet from {@link OutboundPacketTrace#take}. */
     static void onSend(Player recipient, int opcode, byte[] payload, boolean trace) {
+        if (trace) {
+            tracePetState(recipient, opcode, payload);
+        }
         Refs r = refs(opcode, payload);
         if (r == null) {
             return;
@@ -108,6 +111,58 @@ public final class CombatPacketAudit {
                     Opcodes.name(opcode), Integer.toHexString(opcode), r.spellId(), isClientSpell(r.spellId()),
                     hex16(r.source()), hex16(r.target()), who, hex(payload));
         }
+    }
+
+    /**
+     * Lab: PET-REF lines for melee start/stop and object updates of a pet/companion, so a capture
+     * shows its sheath (UNIT_FIELD_BYTES_2) and virtual ranged item next to the CLEU-REF shots.
+     */
+    private static void tracePetState(Player recipient, int opcode, byte[] payload) {
+        String who = recipient == null ? "-" : recipient.name;
+        try {
+            if (opcode == Opcodes.SMSG_ATTACKSTART || opcode == Opcodes.SMSG_ATTACKSTOP) {
+                int[] off = {0};
+                long attacker = opcode == Opcodes.SMSG_ATTACKSTART ? u64(payload, off) : packed(payload, off);
+                long victim = opcode == Opcodes.SMSG_ATTACKSTART ? u64(payload, off) : packed(payload, off);
+                if (isPet(attacker) || isPet(victim)) {
+                    log.info("PET-REF {} attacker={} victim={} to={}", Opcodes.name(opcode), hex16(attacker),
+                            hex16(victim), who);
+                }
+                return;
+            }
+            if (opcode != Opcodes.SMSG_UPDATE_OBJECT && opcode != Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT) {
+                return;
+            }
+            byte[] body = payload;
+            if (opcode == Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT && payload.length > 4) {
+                java.util.zip.Inflater inf = new java.util.zip.Inflater();
+                inf.setInput(payload, 4, payload.length - 4);
+                byte[] out = new byte[(payload[0] & 0xFF) | (payload[1] & 0xFF) << 8 | (payload[2] & 0xFF) << 16
+                        | (payload[3] & 0xFF) << 24];
+                inf.inflate(out);
+                inf.end();
+                body = out;
+            }
+            // Packed pet guid ends in 0x40 0xF1 (HIGHGUID_PET bytes 6-7).
+            for (int i = 0; i + 1 < body.length; i++) {
+                if ((body[i] & 0xFF) == 0x40 && (body[i + 1] & 0xFF) == 0xF1) {
+                    log.info("PET-REF {} size={} to={} hex={}", Opcodes.name(opcode), body.length, who,
+                            hexLong(body));
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            log.debug("PET-REF skipped {}: {}", Opcodes.name(opcode), e.getMessage());
+        }
+    }
+
+    private static String hexLong(byte[] p) {
+        StringBuilder sb = new StringBuilder();
+        int n = Math.min(p.length, 1024);
+        for (int i = 0; i < n; i++) {
+            sb.append(String.format("%02X", p[i] & 0xFF));
+        }
+        return p.length > n ? sb.append("..").toString() : sb.toString();
     }
 
     /** Spell/GUID references of a combat-log packet, or null for other opcodes / short payloads. */

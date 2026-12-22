@@ -275,7 +275,7 @@ public final class CompanionBehavior {
         }
         owner.pet.victim = target;
         CompanionEatDrink.breakForCombat(world, owner, body);
-        enterCombatIfNeeded(world, owner, body, prey);
+        enterCombatIfNeeded(world, owner, companion.snapshot(), body, prey);
         markCombatTarget(body, prey);
         if (companion.isCasting()) {
             updatePendingCast(world, owner, body, prey, diff);
@@ -294,8 +294,13 @@ public final class CompanionBehavior {
                     byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
                     broadcastMove(world, owner, body, face);
                 }
-                AutoShot.setSheath(world, body, AutoShot.SHEATH_MELEE,
-                        owner.session == null ? null : owner.session::send);
+                AutoShot.setSheath(world, body, AutoShot.SHEATH_MELEE, ownerSink(world, owner, body));
+                if (body.rangedAutoShot) {
+                    // AutoShot.switchRange for players: melee close → ATTACKSTART + melee sheath.
+                    body.rangedAutoShot = false;
+                    sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTART,
+                            world.combat.encodeAttackStart(body.guid, prey.guid));
+                }
                 world.companionAssistMelee(owner, body, prey);
                 world.pulseCompanionCombatAuras(owner);
                 return;
@@ -307,9 +312,14 @@ public final class CompanionBehavior {
             } else if (body.motion.type() == MotionMaster.CHASE) {
                 body.motion.moveIdle();
             }
+            if (!body.rangedAutoShot) {
+                // Leave melee (switchRange): ATTACKSTOP so the client drops the melee swing.
+                body.rangedAutoShot = true;
+                sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTOP,
+                        world.combat.encodeAttackStop(body.guid, prey.guid, false));
+            }
             if (AutoShot.inBand(body, prey)) {
-                AutoShot.fire(world, snap, body, prey, owner,
-                        owner.session == null ? null : owner.session::send);
+                AutoShot.fire(world, snap, body, prey, owner, ownerSink(world, owner, body));
             }
             return;
         }
@@ -369,17 +379,30 @@ public final class CompanionBehavior {
     }
 
     /** First acquisition / retarget: ATTACKSTART once; later ticks only refresh flags. */
-    private static void enterCombatIfNeeded(World world, Player owner, Creature body, Creature prey) {
+    private static void enterCombatIfNeeded(World world, Player owner, Player snap, Creature body,
+                                            Creature prey) {
         boolean alreadyFighting = body.inCombat && body.victim == prey.guid
                 && (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
         markCombatTarget(body, prey);
         if (alreadyFighting) {
             return;
         }
-        byte[] start = world.combat.encodeAttackStart(body.guid, prey.guid);
+        // Hunter with Auto Shot out of melee: no SMSG_ATTACKSTART (AutoShot.begin / EngageService
+        // hunterShot). The client would hold the melee pose and skip the ranged draw and shot anim.
+        body.rangedAutoShot = AutoShot.canShoot(world, snap)
+                && !Combat.canReachWithMeleeAttack(body, prey);
+        if (!body.rangedAutoShot) {
+            sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTART,
+                    world.combat.encodeAttackStart(body.guid, prey.guid));
+        }
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
                 UpdateFields.UNIT_FIELD_FLAGS));
+        sendToViewers(world, owner, body, vis.opcode(), vis.payload());
+    }
+
+    /** Owner plus players near the body, each once. */
+    private static void sendToViewers(World world, Player owner, Creature body, int opcode, byte[] payload) {
         LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
         if (owner.session != null) {
             viewers.put(owner.guid, owner);
@@ -389,12 +412,25 @@ public final class CompanionBehavior {
             viewers.putIfAbsent(pl.guid, pl);
         }
         for (Player pl : viewers.values()) {
-            if (pl.session == null) {
-                continue;
+            if (pl.session != null) {
+                pl.session.send(opcode, payload);
             }
-            pl.session.send(Opcodes.SMSG_ATTACKSTART, start);
-            pl.session.send(vis.opcode(), vis.payload());
         }
+    }
+
+    /**
+     * Owner sink for AutoShot: null when the body's broadcast already reaches the owner, so
+     * the owner gets each START / GO / sheath once (a player hunter gets them once too).
+     */
+    private static java.util.function.BiConsumer<Integer, byte[]> ownerSink(World world, Player owner,
+                                                                             Creature body) {
+        if (owner.session == null) {
+            return null;
+        }
+        GameMap bodyMap = world.map(body.mapId, 0);
+        boolean reached = bodyMap == world.map(owner.mapId, owner.instanceId)
+                && bodyMap.nearbyPlayers(body, GameMap.VISIBILITY).contains(owner);
+        return reached ? null : owner.session::send;
     }
 
     private static void markCombatTarget(Creature body, Creature prey) {

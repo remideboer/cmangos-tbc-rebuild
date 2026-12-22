@@ -89,6 +89,11 @@ public final class Creature extends Unit {
     public boolean combatMovement = true;
     public int movementType;
     public float spawnDist;
+    /**
+     * Companion hunter body in Auto Shot range (no melee swing). Player hunters use the auto-repeat
+     * state for the same rule: no SMSG_ATTACKSTART for the shooter (EngageService).
+     */
+    public boolean rangedAutoShot;
     /** creature_movement / creature_movement_template path for MovementType 2; empty when none. */
     public java.util.List<org.tbc.world.ai.WaypointNode> waypointPath = java.util.List.of();
     /** CMaNGOS Unit::UpdateNextUpdateTime idle 500ms / random 250ms (min of urand). */
