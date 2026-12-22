@@ -57,11 +57,17 @@ final class HeroClassSeed {
             }
         }
         if (!present) {
-            m.addSpawnIfMissing(p.spawnGuid(), p.entry(), p.map(), p.x(), p.y(), p.z(), p.o());
+            addSpawnIfMissing(p.spawnGuid(), p.entry(), p.map(), p.x(), p.y(), p.z(), p.o());
         }
         if (p.hasMap0Twin()) {
-            m.addSpawnIfMissing(org.tbc.world.classless.HeroClassUnlock.map0SpawnGuid(p.entry()),
+            addSpawnIfMissing(org.tbc.world.classless.HeroClassUnlock.map0SpawnGuid(p.entry()),
                     p.entry(), 0, p.map0X(), p.map0Y(), 80f, 0f);
+        }
+    }
+
+    private void addSpawnIfMissing(int guid, int entry, int map, float x, float y, float z, float o) {
+        if (m.spawns.stream().noneMatch(s -> s.guid() == guid)) {
+            m.spawns.add(new Spawn(guid, entry, map, x, y, z, o));
         }
     }
 

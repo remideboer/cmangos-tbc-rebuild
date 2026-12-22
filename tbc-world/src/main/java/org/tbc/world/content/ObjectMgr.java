@@ -118,6 +118,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     /** Creature guids that were loaded from the world `creature` table (not memory seeds). */
     final Set<Integer> dbCreatureGuids = new HashSet<>();
     public final List<Spawn> goSpawns = new ArrayList<>();
+    public final SpawnGroups spawnGroups = new SpawnGroups();
     public final Map<Integer, List<Spawn>> eventCreatures = new HashMap<>();
     public final Map<Integer, List<Spawn>> eventGameObjects = new HashMap<>();
     public final Map<Integer, AreaTrigger> areaTriggers = new HashMap<>();
@@ -280,12 +281,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
             }
         }
         list.add(new TrainerSpell(spell, org.tbc.world.classless.CasterArmorPolicy.TRAINER_COST_BATTLECASTER, reqLevel));
-    }
-
-    void addSpawnIfMissing(int guid, int entry, int map, float x, float y, float z, float o) {
-        if (spawns.stream().noneMatch(s -> s.guid() == guid)) {
-            spawns.add(new Spawn(guid, entry, map, x, y, z, o));
-        }
     }
 
     /** Editor pose edit: replace position/orientation of creature spawn {@code guid}, keep the rest. */

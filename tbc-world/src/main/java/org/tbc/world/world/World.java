@@ -14,7 +14,6 @@ import org.tbc.world.combat.Factions;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
-import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
@@ -194,16 +193,7 @@ public final class World implements Runnable {
             return;
         }
         dest.spawnsPlaced = true;
-        for (Spawn s : objectMgr.creatureSpawns()) {
-            if (s.map() == mapId) {
-                dest.add(objectMgr.spawnCreature(s, scripts));
-            }
-        }
-        for (Spawn s : objectMgr.gameObjectSpawns()) {
-            if (s.map() == mapId) {
-                dest.add(objectMgr.spawnGameObject(s));
-            }
-        }
+        MapSpawns.place(objectMgr, scripts, dest, mapId);
     }
 
     public GameMap map(int mapId, int instanceId) {

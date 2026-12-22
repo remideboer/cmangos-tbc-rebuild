@@ -103,20 +103,22 @@ final class SpawnLoader {
 
     /** creature rows with id = 0 get their entry from creature_spawn_entry / spawn_group_entry; unresolved rows drop. */
     private void resolveRandomEntries(Connection c) {
-        resolveIdZero(c, "creature", SPAWN_GROUP_CREATURE, m.spawns, m.eventCreatures, m.creatures::containsKey);
+        resolveIdZero(c, "creature", SPAWN_GROUP_CREATURE, m.spawns, m.eventCreatures, m.creatures::containsKey,
+                m.spawnGroups);
     }
 
     /** Same for gameobject rows (gameobject_spawn_entry); runs after the gameobject templates are loaded. */
     static void resolveGameObjectEntries(ObjectMgr m, Connection c) {
-        resolveIdZero(c, "gameobject", SPAWN_GROUP_GAMEOBJECT, m.goSpawns, m.eventGameObjects, m.gameObjects::containsKey);
+        resolveIdZero(c, "gameobject", SPAWN_GROUP_GAMEOBJECT, m.goSpawns, m.eventGameObjects, m.gameObjects::containsKey,
+                m.spawnGroups);
     }
 
-    static final int SPAWN_GROUP_CREATURE = 0;
-    static final int SPAWN_GROUP_GAMEOBJECT = 1;
+    static final int SPAWN_GROUP_CREATURE = SpawnGroups.TYPE_CREATURE;
+    static final int SPAWN_GROUP_GAMEOBJECT = SpawnGroups.TYPE_GAMEOBJECT;
 
     private static void resolveIdZero(Connection c, String kind, int groupType, java.util.List<Spawn> base,
                                       java.util.Map<Integer, java.util.List<Spawn>> events,
-                                      java.util.function.IntPredicate hasTemplate) {
+                                      java.util.function.IntPredicate hasTemplate, SpawnGroups groups) {
         java.util.Map<Integer, java.util.List<Integer>> spawnEntries = new java.util.HashMap<>();
         java.util.Map<Integer, Integer> groupOf = new java.util.HashMap<>();
         java.util.Map<Integer, java.util.List<Integer>> groupEntries = new java.util.HashMap<>();
@@ -127,6 +129,7 @@ final class SpawnLoader {
                 + "WHERE g.Type = " + groupType, groupOf::put);
         readPairs(c, "SELECT Id, Entry FROM spawn_group_entry", (a, b) ->
                 groupEntries.computeIfAbsent(a, k -> new ArrayList<>()).add(b));
+        loadGroups(c, groupType, base, groupOf, spawnEntries, hasTemplate, groups);
         int[] counts = new int[2];
         java.util.function.UnaryOperator<Spawn> fix = s -> {
             if (s.entry() != 0) {
@@ -161,6 +164,47 @@ final class SpawnLoader {
         }
         log.info("resolved {} {} spawns with id 0 ({} {}_spawn_entry guids, {} unresolved)",
                 counts[0], kind, spawnEntries.size(), kind, counts[1]);
+    }
+
+    /** spawn_group rows of {@code type} with their members (raw row entry, before id-0 resolution) and entries. */
+    private static void loadGroups(Connection c, int type, java.util.List<Spawn> base,
+                                   java.util.Map<Integer, Integer> groupOf,
+                                   java.util.Map<Integer, java.util.List<Integer>> spawnEntries,
+                                   java.util.function.IntPredicate hasTemplate, SpawnGroups groups) {
+        try (PreparedStatement ps = c.prepareStatement("SELECT Id, MaxCount FROM spawn_group WHERE Type = " + type);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                groups.add(rs.getInt(1), type, Math.max(0, rs.getInt(2)));
+            }
+        } catch (Exception e) {
+            log.debug("spawn_group skipped: {}", e.getMessage());
+            return;
+        }
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Id, Entry, MinCount, MaxCount, Chance FROM spawn_group_entry");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                SpawnGroups.Group g = groups.group(rs.getInt(1));
+                if (g != null && g.type == type && hasTemplate.test(rs.getInt(2))) {
+                    g.entries.add(new SpawnGroups.RandomEntry(rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5)));
+                }
+            }
+        } catch (Exception e) {
+            log.debug("spawn_group_entry counts skipped: {}", e.getMessage());
+        }
+        int members = 0;
+        for (Spawn s : base) {
+            Integer id = groupOf.get(s.guid());
+            SpawnGroups.Group g = id == null ? null : groups.group(id);
+            if (g != null && g.type == type) {
+                java.util.List<Integer> own = spawnEntries.get(s.guid());
+                groups.addMember(g, s.guid(), s.entry(),
+                        own == null ? null : own.stream().filter(hasTemplate::test).toList());
+                members++;
+            }
+        }
+        groups.finish(type);
+        log.info("loaded spawn groups type {}: {} members", type, members);
     }
 
     private static void readPairs(Connection c, String sql, java.util.function.BiConsumer<Integer, Integer> sink) {

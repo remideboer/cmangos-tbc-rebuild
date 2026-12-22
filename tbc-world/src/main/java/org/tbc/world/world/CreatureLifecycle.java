@@ -28,7 +28,8 @@ public final class CreatureLifecycle {
             combat.removeCorpse(c);
             destroyObject.accept(m, c);
         }
-        if (c.respawnAtMs > 0 && nowMs >= c.respawnAtMs) {
+        if (c.respawnAtMs > 0 && nowMs >= c.respawnAtMs
+                && org.tbc.world.content.SpawnGroupRotation.respawnHere(m, c, objectMgr.spawnGroups, nowMs)) {
             boolean wasRemoved = c.corpseRemoved;
             combat.respawn(c);
             objectMgr.fireEventAiSpawned(c);

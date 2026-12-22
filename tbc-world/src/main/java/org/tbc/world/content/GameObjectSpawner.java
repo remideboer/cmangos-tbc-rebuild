@@ -27,23 +27,25 @@ final class GameObjectSpawner {
         go.rot2 = s.rot2();
         go.rot3 = s.rot3();
         go.respawnDelayMs = Math.max(1, s.respawnMinSecs()) * 1000;
-        GameObjectTemplate t = templates.get(s.entry());
-        if (t != null) {
-            go.type = t.type;
-            go.displayId = t.displayId;
-            go.name = t.name;
-            go.flags = t.flags;
-            go.size = t.size > 0f ? t.size : 1f;
-            go.spellFocusId = t.data[0];
-            go.spellFocusDist = t.data[1];
-            if (t.type == GameObjectUse.TYPE_CHEST && t.data.length > 1) {
-                go.lootId = t.data[1];
-            }
-            if (t.type == GameObjectUse.TYPE_CHEST && t.data.length > 3) {
-                go.consumable = t.data[3] != 0;
-            }
-        }
+        applyTemplate(go, templates.get(s.entry()));
         return go;
+    }
+
+    /** gameobject_template fields onto {@code go}; null leaves them as they are. */
+    static void applyTemplate(GameObject go, GameObjectTemplate t) {
+        if (t == null) {
+            return;
+        }
+        go.entry = t.entry;
+        go.type = t.type;
+        go.displayId = t.displayId;
+        go.name = t.name;
+        go.flags = t.flags;
+        go.size = t.size > 0f ? t.size : 1f;
+        go.spellFocusId = t.data[0];
+        go.spellFocusDist = t.data[1];
+        go.lootId = t.type == GameObjectUse.TYPE_CHEST && t.data.length > 1 ? t.data[1] : 0;
+        go.consumable = t.type == GameObjectUse.TYPE_CHEST && t.data.length > 3 && t.data[3] != 0;
     }
 
 }

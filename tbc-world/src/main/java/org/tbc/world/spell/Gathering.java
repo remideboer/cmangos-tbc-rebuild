@@ -148,8 +148,8 @@ public final class Gathering {
             if (go.spawned || go.respawnAtMs <= 0 || now < go.respawnAtMs) {
                 continue;
             }
-            go.spawned = true;
-            go.respawnAtMs = 0;
+            go = org.tbc.world.content.SpawnGroupRotation.respawn(map, go, world.objectMgr.spawnGroups,
+                    world.objectMgr::gameObject);
             go.gatherSkilled.clear();
             for (Player pl : map.players.values()) {
                 if (pl.session != null && pl.distance2d(go) <= GameMap.VISIBILITY) {
