@@ -39,6 +39,7 @@ final class SpawnLoader {
         } catch (Exception e) {
             log.debug("game_event_creature load skipped: {}", e.getMessage());
         }
+        l.resolveRandomEntries(c);
         try {
             l.loadEventGameObjects(c);
         } catch (Exception e) {
@@ -97,6 +98,62 @@ final class SpawnLoader {
         }
         if (last != null) {
             throw last;
+        }
+    }
+
+    /** creature rows with id = 0 get their entry from creature_spawn_entry / spawn_group_entry; unresolved rows drop. */
+    private void resolveRandomEntries(Connection c) {
+        java.util.Map<Integer, java.util.List<Integer>> spawnEntries = new java.util.HashMap<>();
+        java.util.Map<Integer, Integer> groupOf = new java.util.HashMap<>();
+        java.util.Map<Integer, java.util.List<Integer>> groupEntries = new java.util.HashMap<>();
+        readPairs(c, "SELECT guid, entry FROM creature_spawn_entry", (a, b) ->
+                spawnEntries.computeIfAbsent(a, k -> new ArrayList<>()).add(b));
+        readPairs(c, "SELECT Guid, Id FROM spawn_group_spawn", groupOf::put);
+        readPairs(c, "SELECT Id, Entry FROM spawn_group_entry", (a, b) ->
+                groupEntries.computeIfAbsent(a, k -> new ArrayList<>()).add(b));
+        int[] counts = new int[2];
+        java.util.function.UnaryOperator<Spawn> fix = s -> {
+            if (s.entry() != 0) {
+                return s;
+            }
+            int e = SpawnEntryResolver.resolve(s.guid(), 0, spawnEntries, groupOf, groupEntries,
+                    m.creatures::containsKey, CreatureDisplayPicker.RANDOM);
+            if (e == 0) {
+                counts[1]++;
+                log.warn("creature guid {} has id 0 and no creature_spawn_entry / spawn_group_entry row, not spawned",
+                        s.guid());
+                return null;
+            }
+            counts[0]++;
+            return s.withEntry(e);
+        };
+        java.util.List<Spawn> resolved = new ArrayList<>(m.spawns.size());
+        for (Spawn s : m.spawns) {
+            Spawn r = fix.apply(s);
+            if (r != null) {
+                resolved.add(r);
+            }
+        }
+        m.spawns.clear();
+        m.spawns.addAll(resolved);
+        for (java.util.List<Spawn> list : m.eventCreatures.values()) {
+            list.replaceAll(s -> {
+                Spawn r = fix.apply(s);
+                return r == null ? s : r;
+            });
+            list.removeIf(s -> s.entry() == 0);
+        }
+        log.info("resolved {} creature spawns with id 0 ({} spawn_entry guids, {} unresolved)",
+                counts[0], spawnEntries.size(), counts[1]);
+    }
+
+    private static void readPairs(Connection c, String sql, java.util.function.BiConsumer<Integer, Integer> sink) {
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                sink.accept(rs.getInt(1), rs.getInt(2));
+            }
+        } catch (Exception e) {
+            log.debug("{} skipped: {}", sql, e.getMessage());
         }
     }
 

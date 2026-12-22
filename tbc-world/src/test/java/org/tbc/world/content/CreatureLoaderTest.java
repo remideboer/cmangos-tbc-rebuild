@@ -52,7 +52,7 @@ class CreatureLoaderTest {
             assertEquals(100f, loot.get(0).chance());
             assertEquals(2, loot.get(1).maxCount(), "maxcount below mincount is raised");
             assertTrue(m.gameObjectLoot.isEmpty());
-            assertTrue(m.modelCombatReach.isEmpty());
+            assertTrue(m.models.combatReach.isEmpty());
         }
     }
 

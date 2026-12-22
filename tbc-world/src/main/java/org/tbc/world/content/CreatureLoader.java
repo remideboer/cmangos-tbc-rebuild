@@ -25,6 +25,7 @@ final class CreatureLoader {
     static void load(ObjectMgr m, Connection c) {
         CreatureLoader l = new CreatureLoader(m);
         l.loadCreatures(c);
+        l.loadDisplayChances(c);
         l.loadEquipment(c);
         l.loadCreatureMana(c);
         l.loadModelInfo(c);
@@ -210,16 +211,41 @@ final class CreatureLoader {
         }
     }
 
+    /** DisplayIdProbability1-4 (schema s2479+). The old ModelId1-4 schema has none: even pick at spawn. */
+    private void loadDisplayChances(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Entry, DisplayIdProbability1, DisplayIdProbability2, DisplayIdProbability3, "
+                        + "DisplayIdProbability4 FROM creature_template");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.models.displayChances.put(rs.getInt(1),
+                        new int[] {rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5)});
+            }
+            log.info("loaded display probabilities for {} creature_template rows", m.models.displayChances.size());
+        } catch (Exception e) {
+            log.info("creature_template has no DisplayIdProbability columns, even display pick: {}", e.getMessage());
+        }
+    }
+
     private void loadModelInfo(Connection c) {
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT modelid, combat_reach FROM creature_model_info");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                m.modelCombatReach.put(rs.getInt(1), rs.getFloat(2));
+                m.models.combatReach.put(rs.getInt(1), rs.getFloat(2));
             }
-            log.info("loaded {} creature_model_info rows", m.modelCombatReach.size());
+            log.info("loaded {} creature_model_info rows", m.models.combatReach.size());
         } catch (Exception e) {
             log.debug("creature_model_info load skipped: {}", e.getMessage());
+        }
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT modelid, modelid_other_gender FROM creature_model_info WHERE modelid_other_gender <> 0");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.models.otherGender.put(rs.getInt(1), rs.getInt(2));
+            }
+        } catch (Exception e) {
+            log.debug("creature_model_info other gender skipped: {}", e.getMessage());
         }
     }
 

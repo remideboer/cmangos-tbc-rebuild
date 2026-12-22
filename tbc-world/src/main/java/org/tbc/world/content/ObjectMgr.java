@@ -81,7 +81,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, List<LootRow>> creatureLoot = new HashMap<>();
     /** gameobject_loot_template keyed by chest loot id (gameobject_template.data[1]). */
     public final Map<Integer, List<LootRow>> gameObjectLoot = new HashMap<>();
-    public final Map<Integer, Float> modelCombatReach = new HashMap<>();
+    public final CreatureModels models = new CreatureModels();
     public final Map<Integer, QuestTemplate> quests = new HashMap<>();
     public final Map<Integer, ItemTemplate> items = new HashMap<>();
 
@@ -433,7 +433,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
 
     private final CreatureSpawner creatureSpawner = new CreatureSpawner(
             creatures, nextCreatureLow, equipmentByEntry, equipmentItems, items,
-            () -> factions, eventAiStore, eventAiSpells, creatureMana, modelCombatReach);
+            () -> factions, eventAiStore, eventAiSpells, creatureMana, models);
 
     public Creature spawnCreature(int entry, int map, float x, float y, float z, float o, ScriptRegistry scripts) {
         return creatureSpawner.spawn(entry, map, x, y, z, o, scripts);

@@ -57,6 +57,30 @@ class SpawnLoaderTest {
     }
 
     @Test
+    void loadWhenIdZeroShouldTakeTheEntryFromCreatureSpawnEntryAndDropUnresolvedRows() throws Exception {
+        String url = "jdbc:h2:mem:spawn_loader_entry_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spawn-loader-entry-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE creature (guid INT, id INT, map INT, position_x FLOAT, position_y FLOAT, "
+                        + "position_z FLOAT, orientation FLOAT)");
+                st.execute("INSERT INTO creature VALUES (31, 0, 0, -9000, -300, 70, 0)");
+                st.execute("INSERT INTO creature VALUES (32, 0, 0, -9001, -301, 70, 0)");
+                st.execute("CREATE TABLE creature_spawn_entry (guid INT, entry INT)");
+                st.execute("INSERT INTO creature_spawn_entry VALUES (31, 97)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            m.creatures.put(97, new CreatureTemplate(97, "Riverpaw Runt", 10791, 38, 100, 2, 0, "", "", 0));
+            try (Connection c = worldDb.get()) {
+                SpawnLoader.load(m, c);
+            }
+            assertEquals(1, m.spawns.size(), "id 0 without a spawn entry is not spawned");
+            assertEquals(31, m.spawns.get(0).guid());
+            assertEquals(97, m.spawns.get(0).entry());
+        }
+    }
+
+    @Test
     void loadWhenRotationColumnsExistShouldKeepTheQuaternion() throws Exception {
         String url = "jdbc:h2:mem:spawn_loader_rot_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";

@@ -50,6 +50,7 @@ final class ObjectMgrLoad {
             GameObjectLoader.load(mgr, c);
             WorldTableLoader.weatherAndBattlemasters(mgr, c);
             TrainerLoader.load(mgr, c);
+            CreatureDisplayCheck.run(mgr, dataDir);
         } catch (Exception e) {
             log.warn("ObjectMgr SQL load failed, using defaults: {}", e.getMessage());
             WorldDefaultsSeed.defaults(mgr);

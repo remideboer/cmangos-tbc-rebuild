@@ -30,6 +30,12 @@ public record Spawn(int guid, int entry, int map, float x, float y, float z, flo
                 rot0, rot1, rot2, rot3);
     }
 
+    /** Same row with another entry (id = 0 rows resolved from creature_spawn_entry). */
+    public Spawn withEntry(int newEntry) {
+        return new Spawn(guid, newEntry, map, x, y, z, o, spawnDist, movementType, respawnMinSecs, respawnMaxSecs,
+                rot0, rot1, rot2, rot3);
+    }
+
     /** Same row at a new position/orientation. */
     public Spawn withPose(float x, float y, float z, float o) {
         return new Spawn(guid, entry, map, x, y, z, o, spawnDist, movementType, respawnMinSecs, respawnMaxSecs,

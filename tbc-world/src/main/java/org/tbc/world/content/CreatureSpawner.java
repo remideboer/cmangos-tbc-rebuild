@@ -24,7 +24,7 @@ final class CreatureSpawner {
     private final EventAiStore eventAiStore;
     private final SpellEngine eventAiSpells;
     private final Map<Integer, Integer> creatureMana;
-    private final Map<Integer, Float> modelCombatReach;
+    private final CreatureModels models;
 
     CreatureSpawner(Map<Integer, CreatureTemplate> creatures,
                     AtomicInteger nextCreatureLow,
@@ -35,7 +35,7 @@ final class CreatureSpawner {
                     EventAiStore eventAiStore,
                     SpellEngine eventAiSpells,
                     Map<Integer, Integer> creatureMana,
-                    Map<Integer, Float> modelCombatReach) {
+                    CreatureModels models) {
         this.creatures = creatures;
         this.nextCreatureLow = nextCreatureLow;
         this.equipmentByEntry = equipmentByEntry;
@@ -45,7 +45,7 @@ final class CreatureSpawner {
         this.eventAiStore = eventAiStore;
         this.eventAiSpells = eventAiSpells;
         this.creatureMana = creatureMana;
-        this.modelCombatReach = modelCombatReach;
+        this.models = models;
     }
 
     Creature spawn(int entry, int map, float x, float y, float z, float o, ScriptRegistry scripts) {
@@ -87,7 +87,9 @@ final class CreatureSpawner {
         c.aiName = t.aiName() == null ? "" : t.aiName();
         c.extraFlags = t.extraFlags();
         c.inhabitType = t.inhabitType() > 0 ? t.inhabitType() : org.tbc.world.map.CreatureGrounding.DEFAULT_INHABIT;
-        c.applyTemplate(entry, t.name(), t.display(), t.faction(), t.hp(), t.level());
+        int display = CreatureDisplayPicker.choose(CreatureDisplayPicker.displays(t), models.displayChances.get(entry),
+                models.otherGender, CreatureDisplayPicker.RANDOM);
+        c.applyTemplate(entry, t.name(), display != 0 ? display : t.display(), t.faction(), t.hp(), t.level());
         c.creatureType = t.type();
         applyEquipment(c, entry);
         applyHeroWarriorTrainerVirtualItems(c, entry);
@@ -202,7 +204,7 @@ final class CreatureSpawner {
         if (t.combatReach() > 0f) {
             return t.combatReach();
         }
-        Float fromModel = modelCombatReach.get(t.display());
+        Float fromModel = models.combatReach.get(t.display());
         if (fromModel != null && fromModel > 0f) {
             return fromModel;
         }
