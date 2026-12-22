@@ -41,6 +41,8 @@ class CompanionRangedVisualsTest {
 
         assertEquals(AutoShot.SHEATH_RANGED, r.body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
         assertTrue(r.body.rangedAutoShot);
+        assertEquals(AutoShot.EMOTE_STATE_READYBOW, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE),
+                "bow: ranged combat stance through the emote state");
         for (String to : List.of("owner", "obs")) {
             assertFalse(r.attackStartBy(to, BODY), to + ": no melee ATTACKSTART for the shooting companion");
             assertEquals(1, r.count(to, Opcodes.SMSG_SPELL_START), to + ": one START per shot");
@@ -74,6 +76,7 @@ class CompanionRangedVisualsTest {
         assertTrue(r.attackStartBy("obs", BODY));
         assertEquals(AutoShot.SHEATH_MELEE, r.body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
         assertFalse(r.body.rangedAutoShot);
+        assertEquals(0, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE), "melee: no ranged stance");
         r.packets.clear();
 
         r.prey.relocate(0f, 0f, 0f, 0f);
@@ -84,6 +87,40 @@ class CompanionRangedVisualsTest {
         assertTrue(r.body.rangedAutoShot);
         assertEquals(AutoShot.SHEATH_RANGED, r.body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
         assertEquals(1, r.count("owner", Opcodes.SMSG_SPELL_GO), "Auto Shot again");
+        assertEquals(AutoShot.EMOTE_STATE_READYBOW, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE));
+    }
+
+    @Test
+    void stanceWhenShootingAndCombatEndsShouldHoldBetweenShotsThenClear() {
+        Rig r = new Rig(0f);
+        CompanionBehavior.tick(r.world, r.owner, 50);
+        r.packets.clear();
+        for (int i = 0; i < 3; i++) {
+            r.world.advanceMs(2_100);
+            CompanionBehavior.tick(r.world, r.owner, 50);
+        }
+        assertTrue(r.count("owner", Opcodes.SMSG_SPELL_GO) >= 2, "Auto Shot repeats");
+        assertEquals(0, r.count("owner", Opcodes.SMSG_ATTACKSTOP), "no stop between shots");
+        assertFalse(r.attackStartBy("owner", BODY), "no melee attack state between shots");
+        assertEquals(AutoShot.EMOTE_STATE_READYBOW, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE));
+        assertEquals(AutoShot.SHEATH_RANGED, r.body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
+
+        CompanionBehavior.leaveCombat(r.world, r.owner, r.body, r.prey.guid);
+        assertEquals(0, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE), "combat end: stance cleared");
+        assertFalse(r.body.rangedAutoShot);
+    }
+
+    @Test
+    void readyStanceEmoteShouldFollowTheRangedWeapon() {
+        Rig r = new Rig(0f);
+        Player snap = r.owner.companion.snapshot();
+        assertEquals(AutoShot.EMOTE_STATE_READYBOW, AutoShot.readyStanceEmote(r.world, snap));
+        snap.itemAt(0, Player.EQUIPMENT_SLOT_RANGED).subClass = AutoShot.SUBCLASS_GUN;
+        assertEquals(AutoShot.EMOTE_STATE_READYRIFLE, AutoShot.readyStanceEmote(r.world, snap));
+        snap.itemAt(0, Player.EQUIPMENT_SLOT_RANGED).subClass = AutoShot.SUBCLASS_CROSSBOW;
+        assertEquals(AutoShot.EMOTE_STATE_READYRIFLE, AutoShot.readyStanceEmote(r.world, snap));
+        snap.items.clear();
+        assertEquals(0, AutoShot.readyStanceEmote(r.world, snap));
     }
 
     @Test

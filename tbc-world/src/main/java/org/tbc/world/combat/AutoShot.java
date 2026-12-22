@@ -46,6 +46,13 @@ public final class AutoShot {
     public static final int SHEATH_UNARMED = 0;
     public static final int SHEATH_MELEE = 1;
     public static final int SHEATH_RANGED = 2;
+    /**
+     * SharedDefines EMOTE_STATE_READYBOW / EMOTE_STATE_READYRIFLE. The 8606 client draws its ranged
+     * combat stance only for the local player (unit+0x102c flag 0x200, set by its own CMSG_CAST);
+     * a creature shooter holds the stance through UNIT_NPC_EMOTESTATE instead.
+     */
+    public static final int EMOTE_STATE_READYBOW = 376;
+    public static final int EMOTE_STATE_READYRIFLE = 214;
     /** {@link #switchRange} is not steering this swing. */
     public static final int RANGE_NONE = 0;
     /** Creature is in melee reach: swing, do not shoot. */
@@ -100,11 +107,48 @@ public final class AutoShot {
         gear.rangedMeleeSwing = false;
         if (from instanceof Creature shooter) {
             shooter.rangedAutoShot = false;
+            setReadyStance(mapOf(world, gear, shooter), shooter, 0, send);
         }
         Unit body = from == null ? gear : from;
         int restore = body instanceof Creature ? SHEATH_MELEE : SHEATH_UNARMED;
         GameMap map = mapOf(world, gear, body);
         setSheath(map, body, restore, send);
+    }
+
+    /** Ready-stance emote for the ranged weapon: bow → READYBOW, gun / crossbow → READYRIFLE, else 0. */
+    public static int readyStanceEmote(World world, Player gear) {
+        Item weapon = rangedWeapon(world, gear);
+        if (weapon == null) {
+            return 0;
+        }
+        int sub = weapon.subClass;
+        if (sub == 0 && world != null && world.objectMgr != null) {
+            ItemTemplate t = world.objectMgr.item(weapon.entry);
+            sub = t == null ? 0 : t.subClass;
+        }
+        return sub == SUBCLASS_BOW ? EMOTE_STATE_READYBOW : EMOTE_STATE_READYRIFLE;
+    }
+
+    /** Set UNIT_NPC_EMOTESTATE on a creature shooter and publish it; no packet when unchanged. */
+    public static void setReadyStance(World world, Creature unit, int emote, BiConsumer<Integer, byte[]> send) {
+        if (world == null || unit == null) {
+            return;
+        }
+        setReadyStance(world.map(unit.mapId, 0), unit, emote, send);
+    }
+
+    private static void setReadyStance(GameMap map, Creature unit, int emote, BiConsumer<Integer, byte[]> send) {
+        if (unit.getInt(UpdateFields.UNIT_NPC_EMOTESTATE) == emote) {
+            return;
+        }
+        unit.setInt(UpdateFields.UNIT_NPC_EMOTESTATE, emote);
+        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(unit, UpdateFields.UNIT_NPC_EMOTESTATE));
+        if (send != null) {
+            send.accept(upd.opcode(), upd.payload());
+        }
+        if (map != null) {
+            Broadcaster.nearby(map, unit, GameMap.VISIBILITY, upd.opcode(), upd.payload());
+        }
     }
 
     /** Draw or sheathe one unit and publish UNIT_FIELD_BYTES_2. */

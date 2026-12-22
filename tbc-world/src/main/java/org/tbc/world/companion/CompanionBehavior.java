@@ -298,6 +298,7 @@ public final class CompanionBehavior {
                 if (body.rangedAutoShot) {
                     // AutoShot.switchRange for players: melee close → ATTACKSTART + melee sheath.
                     body.rangedAutoShot = false;
+                    AutoShot.setReadyStance(world, body, 0, ownerSink(world, owner, body));
                     sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTART,
                             world.combat.encodeAttackStart(body.guid, prey.guid));
                 }
@@ -318,6 +319,8 @@ public final class CompanionBehavior {
                 sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTOP,
                         world.combat.encodeAttackStop(body.guid, prey.guid, false));
             }
+            AutoShot.setReadyStance(world, body, AutoShot.readyStanceEmote(world, snap),
+                    ownerSink(world, owner, body));
             if (AutoShot.inBand(body, prey)) {
                 AutoShot.fire(world, snap, body, prey, owner, ownerSink(world, owner, body));
             }
@@ -387,13 +390,17 @@ public final class CompanionBehavior {
         if (alreadyFighting) {
             return;
         }
-        // Hunter with Auto Shot out of melee: no SMSG_ATTACKSTART (AutoShot.begin / EngageService
-        // hunterShot). The client would hold the melee pose and skip the ranged draw and shot anim.
+        // Hunter with Auto Shot out of melee: no SMSG_ATTACKSTART (as AutoShot.begin / EngageService
+        // hunterShot). With an attack target the 8606 client picks its melee ready stance and melee
+        // weapons for a non-local unit (Unit_C 0061b0c0); the ranged stance comes from the emote state.
         body.rangedAutoShot = AutoShot.canShoot(world, snap)
                 && !Combat.canReachWithMeleeAttack(body, prey);
         if (!body.rangedAutoShot) {
             sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTART,
                     world.combat.encodeAttackStart(body.guid, prey.guid));
+        } else {
+            AutoShot.setReadyStance(world, body, AutoShot.readyStanceEmote(world, snap),
+                    ownerSink(world, owner, body));
         }
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
@@ -584,6 +591,8 @@ public final class CompanionBehavior {
             body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                     body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_FLEEING);
             clearCombatMotion(body);
+            body.rangedAutoShot = false;
+            AutoShot.setReadyStance(world, body, 0, ownerSink(world, owner, body));
         }
         sendLeaveCombat(world, owner, body, preyGuid);
     }
