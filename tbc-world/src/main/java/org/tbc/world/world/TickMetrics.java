@@ -68,9 +68,10 @@ public final class TickMetrics {
         }
         long ns = System.nanoTime() - start;
         if (Thread.currentThread() != worldThread) {
-            // count, total ns, max ns — e.g. CharacterSaveWriter's DB writes
+            // count, total ns, max ns — e.g. CharacterSaveWriter's DB writes; before the first tick: boot
+            String key = worldThread == null ? "boot." + name : name;
             java.util.concurrent.atomic.AtomicLongArray b =
-                    background.computeIfAbsent(name, k -> new java.util.concurrent.atomic.AtomicLongArray(3));
+                    background.computeIfAbsent(key, k -> new java.util.concurrent.atomic.AtomicLongArray(3));
             b.incrementAndGet(0);
             b.addAndGet(1, ns);
             b.accumulateAndGet(2, ns, Math::max);
@@ -225,6 +226,7 @@ public final class TickMetrics {
 
     static void reset() {
         tickStart = 0L;
+        worldThread = null;
         tickSections.clear();
         windowSections.clear();
         count = 0;
@@ -235,6 +237,11 @@ public final class TickMetrics {
         background.clear();
         published = "{\"enabled\":" + enabled + "}";
         lastWindow = "null";
+    }
+
+    /** Names recorded off the world thread (tests). */
+    static java.util.Set<String> backgroundNames() {
+        return java.util.Set.copyOf(background.keySet());
     }
 
     /** Section totals of the last tick (tests / benchmarks): name → {count, ns}. */

@@ -51,6 +51,14 @@ class TickMetricsTest {
         TickMetrics.tickEnd();
     }
 
+    /** Boot-time map placement runs on the main thread before the world thread exists: labelled boot, no race. */
+    @Test
+    void endBeforeTheFirstTickShouldBeBootTime() {
+        TickMetrics.configure(true, 100, 60);
+        TickMetrics.end("mapSpawns", TickMetrics.begin());
+        assertTrue(TickMetrics.backgroundNames().contains("boot.mapSpawns"), TickMetrics.backgroundNames().toString());
+    }
+
     @Test
     void offShouldRecordNothing() {
         TickMetrics.configure(false, 100, 60);
