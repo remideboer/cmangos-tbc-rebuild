@@ -100,6 +100,8 @@ final class CreatureSpawner {
         c.corpseDelayMs = Math.min(c.respawnDelayMs * 9 / 10,
                 org.tbc.world.combat.Combat.corpseDelayForRank(c.rank));
         c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_NPC_FLAGS, t.npcFlags());
+        CreatureTemplateFields.apply(c, t, models.unitFlags.getOrDefault(entry, 0),
+                models.dynamicFlags.getOrDefault(entry, 0));
         Factions fac = factions.get();
         if (fac != null) {
             org.tbc.world.combat.FactionTemplate ft = fac.template(c);

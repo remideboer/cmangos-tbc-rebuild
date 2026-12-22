@@ -32,6 +32,7 @@ public final class CreatureLifecycle {
                 && org.tbc.world.content.SpawnGroupRotation.respawnHere(m, c, objectMgr.spawnGroups, nowMs)) {
             boolean wasRemoved = c.corpseRemoved;
             combat.respawn(c);
+            org.tbc.world.content.CreatureTemplateFields.reapplyOnRespawn(objectMgr, c);
             objectMgr.fireEventAiSpawned(c);
             if (wasRemoved) {
                 createObject.accept(m, c);

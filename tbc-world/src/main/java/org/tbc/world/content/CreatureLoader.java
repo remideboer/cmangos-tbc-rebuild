@@ -26,6 +26,7 @@ final class CreatureLoader {
         CreatureLoader l = new CreatureLoader(m);
         l.loadCreatures(c);
         l.loadDisplayChances(c);
+        l.loadUnitFlags(c);
         l.loadEquipment(c);
         l.loadCreatureMana(c);
         l.loadModelInfo(c);
@@ -224,6 +225,27 @@ final class CreatureLoader {
             log.info("loaded display probabilities for {} creature_template rows", m.models.displayChances.size());
         } catch (Exception e) {
             log.info("creature_template has no DisplayIdProbability columns, even display pick: {}", e.getMessage());
+        }
+    }
+
+    /** UnitFlags / DynamicFlags (same names in the ModelId and DisplayId schema). */
+    private void loadUnitFlags(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Entry, UnitFlags, DynamicFlags FROM creature_template "
+                        + "WHERE UnitFlags <> 0 OR DynamicFlags <> 0");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                if (rs.getInt(2) != 0) {
+                    m.models.unitFlags.put(rs.getInt(1), rs.getInt(2));
+                }
+                if (rs.getInt(3) != 0) {
+                    m.models.dynamicFlags.put(rs.getInt(1), rs.getInt(3));
+                }
+            }
+            log.info("loaded UnitFlags for {} and DynamicFlags for {} creature_template rows",
+                    m.models.unitFlags.size(), m.models.dynamicFlags.size());
+        } catch (Exception e) {
+            log.warn("creature_template UnitFlags / DynamicFlags not loaded: {}", e.getMessage());
         }
     }
 

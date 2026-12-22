@@ -14,6 +14,10 @@ public final class Creature extends Unit {
     public static final int CREATURE_EXTRA_FLAG_GUARD = 0x00000400;
     /** C++ CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT */
     public static final int CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT = 0x00000002;
+    /** C++ CREATURE_EXTRA_FLAG_INVISIBLE: never shown to players (trigger creatures). */
+    public static final int CREATURE_EXTRA_FLAG_INVISIBLE = 0x00000080;
+    /** ExtraFlags INVISIBLE (Creature::m_isInvisible). */
+    public boolean invisible;
     public int spawnId;
     public int respawnDelayMs = 300_000;
     public long respawnAtMs;

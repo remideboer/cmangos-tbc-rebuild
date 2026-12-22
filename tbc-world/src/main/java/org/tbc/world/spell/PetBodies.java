@@ -99,6 +99,7 @@ public final class PetBodies {
         summoned.temporarySummon = true;
         applyEntry(engine.wiring().objectMgr(), summoned, summoned.entry, "Guardian", caster.faction,
                 Math.max(1, caster.level));
+        org.tbc.world.content.CreatureTemplateFields.applySummon(engine.wiring().objectMgr(), summoned, caster);
         summoned.mapId = caster.mapId;
         summoned.relocate(caster.x, caster.y, caster.z, caster.o);
         summoned.lastRefreshX = summoned.x;

@@ -67,6 +67,9 @@ public final class WorldBootstrap {
         Factions factions = Factions.seeded();
         factions.loadFromDataDir(dataDir);
         objectMgr.factions = factions;
+        boolean factionDbc = dataDir != null
+                && java.nio.file.Files.isRegularFile(dataDir.resolve("dbc").resolve("FactionTemplate.dbc"));
+        org.tbc.world.content.CreatureTemplateCheck.run(objectMgr, factionDbc ? factions : null);
         spells.auras().setFactions(factions);
         graveyards.load(worldDb);
         GmCommands gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
