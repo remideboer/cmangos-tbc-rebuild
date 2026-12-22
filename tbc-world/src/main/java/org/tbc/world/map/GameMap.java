@@ -21,6 +21,13 @@ public final class GameMap {
     public final Map<Long, Player> players = new ConcurrentHashMap<>();
     public final Map<Long, Creature> creatures = new ConcurrentHashMap<>();
     public final Map<Long, GameObject> gameObjects = new ConcurrentHashMap<>();
+    /** Creatures that were pets / player-controlled when added (PartyAreaAuraService, not a full scan). */
+    private final Map<Long, Creature> controlledPets = new ConcurrentHashMap<>();
+
+    /** Pet / player-controlled creatures on this map (a live view; check the flags when iterating). */
+    public java.util.Collection<Creature> controlledPets() {
+        return controlledPets.values();
+    }
     public final DbScriptEngine dbScripts = new DbScriptEngine();
     public static final double VISIBILITY = 90.0;
     private static final float CELL = 100f;
@@ -51,6 +58,9 @@ public final class GameMap {
 
     public void add(Creature c) {
         creatures.put(c.guid, c);
+        if (c.playerControlledPet || c.pet) {
+            controlledPets.put(c.guid, c);
+        }
         cells.computeIfAbsent(cellKey(c.x, c.y), k -> new ConcurrentHashMap<>()).put(c.guid, c);
         // Unit::SendMessageToSet for spline root/unroot when not player-controlled.
         c.messageToSet = (opcode, payload) -> {
@@ -130,6 +140,7 @@ public final class GameMap {
 
     public void remove(Creature c) {
         creatures.remove(c.guid);
+        controlledPets.remove(c.guid);
         Map<Long, Creature> cell = cells.get(cellKey(c.x, c.y));
         if (cell != null) {
             cell.remove(c.guid);
