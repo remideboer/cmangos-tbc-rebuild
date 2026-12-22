@@ -55,6 +55,38 @@ class CreatureLifecycleTest {
         assertTrue(c.alive());
     }
 
+    @Test
+    void tickDeadWhenIdZeroRowShouldRespawnWithARerolledEntryUnderTheSameGuid() {
+        ObjectMgr m = new ObjectMgr();
+        m.creatures.put(97, new org.tbc.world.content.CreatureTemplate(97, "Riverpaw Runt", 10791, 38, 100, 2, 0,
+                "", "", 0));
+        m.creatures.put(478, new org.tbc.world.content.CreatureTemplate(478, "Riverpaw Outrunner", 512, 38, 120, 3,
+                0, "", "", 0));
+        org.tbc.world.content.Spawn row = new org.tbc.world.content.Spawn(31, 97, 0, -9000, -300, 70, 0);
+        m.spawnGroups.addRandomCreature(row, List.of(97, 478));
+        GameMap map = new GameMap(0, 0);
+        Creature c = m.spawnCreature(row, null);
+        map.add(c);
+        java.util.Set<Integer> entries = new java.util.HashSet<>();
+        long now = 0;
+        for (int i = 0; i < 40; i++) {
+            Creature live = map.creatures.get(c.guid);
+            live.setHealth(0);
+            live.corpseRemoved = true;
+            live.respawnAtMs = ++now;
+            List<String> steps = new ArrayList<>();
+            assertTrue(CreatureLifecycle.tickDead(map, live, now, combat(), m, null,
+                    record(steps, "destroy"), record(steps, "create"), record(steps, "hp")));
+            Creature after = map.creatures.get(c.guid);
+            assertTrue(after.alive());
+            assertEquals(List.of("create"), steps);
+            assertEquals(1, map.creatures.size(), "replaced, not added");
+            entries.add(after.entry);
+            assertEquals(after.entry == 97 ? "Riverpaw Runt" : "Riverpaw Outrunner", after.name);
+        }
+        assertEquals(java.util.Set.of(97, 478), entries);
+    }
+
     private static Combat combat() {
         return new Combat(MeleeTable.alwaysHit(), () -> 0.0);
     }

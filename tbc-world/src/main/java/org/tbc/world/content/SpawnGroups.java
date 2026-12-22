@@ -122,6 +122,9 @@ public final class SpawnGroups {
     }
 
     private final Map<Integer, Group> groups = new HashMap<>();
+    /** creature rows with id = 0 (resolved row) and their creature_spawn_entry list, for the respawn re-roll. */
+    private final Map<Integer, Spawn> randomCreatureRows = new HashMap<>();
+    private final Map<Integer, List<Integer>> randomCreatureEntries = new HashMap<>();
     private final Map<Integer, Group> creatureByGuid = new HashMap<>();
     private final Map<Integer, Group> gameObjectByGuid = new HashMap<>();
 
@@ -155,6 +158,31 @@ public final class SpawnGroups {
             g.spawnEntries.put(guid, List.copyOf(spawnEntries));
         }
         (g.type == TYPE_CREATURE ? creatureByGuid : gameObjectByGuid).put(guid, g);
+    }
+
+    /** Creature row that had id = 0: its entry is rolled again on every respawn (Creature::ResetEntry). */
+    public void addRandomCreature(Spawn resolved, List<Integer> spawnEntries) {
+        randomCreatureRows.put(resolved.guid(), resolved);
+        if (spawnEntries != null && !spawnEntries.isEmpty()) {
+            randomCreatureEntries.put(resolved.guid(), List.copyOf(spawnEntries));
+        }
+    }
+
+    public Spawn randomCreatureRow(int dbGuid) {
+        return randomCreatureRows.get(dbGuid);
+    }
+
+    /**
+     * New entry for a respawning id-0 creature: the spawn group's member entry when it is in a group, else a
+     * random one from its creature_spawn_entry list. 0 = keep the current entry.
+     */
+    public int rollCreatureEntry(int dbGuid, Map<Integer, Integer> upEntries, IntUnaryOperator rnd) {
+        Group g = creatureByGuid.get(dbGuid);
+        if (g != null) {
+            return g.memberEntry(dbGuid, upEntries, rnd);
+        }
+        List<Integer> list = randomCreatureEntries.get(dbGuid);
+        return list == null || list.isEmpty() ? 0 : list.get(rnd.applyAsInt(list.size()));
     }
 
     /** Effective MaxCount for every group of {@code type}; call after all members and entries are in. */

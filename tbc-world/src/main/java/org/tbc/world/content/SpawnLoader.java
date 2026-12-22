@@ -144,7 +144,12 @@ final class SpawnLoader {
                 return null;
             }
             counts[0]++;
-            return s.withEntry(e);
+            Spawn r = s.withEntry(e);
+            if (groupType == SPAWN_GROUP_CREATURE) {
+                java.util.List<Integer> list = spawnEntries.get(s.guid());
+                groups.addRandomCreature(r, list == null ? null : list.stream().filter(hasTemplate::test).toList());
+            }
+            return r;
         };
         java.util.List<Spawn> resolved = new ArrayList<>(base.size());
         for (Spawn s : base) {

@@ -4,6 +4,7 @@ import org.tbc.world.combat.Combat;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.script.ScriptRegistry;
 
 import java.util.function.BiConsumer;
 
@@ -21,6 +22,15 @@ public final class CreatureLifecycle {
                                    BiConsumer<GameMap, Creature> destroyObject,
                                    BiConsumer<GameMap, Creature> createObject,
                                    BiConsumer<GameMap, Creature> broadcastHealth) {
+        return tickDead(m, c, nowMs, combat, objectMgr, null, destroyObject, createObject, broadcastHealth);
+    }
+
+    /** {@code scripts} feeds the AI of a creature rebuilt with a new entry on respawn (id-0 rows). */
+    public static boolean tickDead(GameMap m, Creature c, long nowMs, Combat combat, ObjectMgr objectMgr,
+                                   ScriptRegistry scripts,
+                                   BiConsumer<GameMap, Creature> destroyObject,
+                                   BiConsumer<GameMap, Creature> createObject,
+                                   BiConsumer<GameMap, Creature> broadcastHealth) {
         if (c.alive()) {
             return false;
         }
@@ -31,6 +41,13 @@ public final class CreatureLifecycle {
         if (c.respawnAtMs > 0 && nowMs >= c.respawnAtMs
                 && org.tbc.world.content.SpawnGroupRotation.respawnHere(m, c, objectMgr.spawnGroups, nowMs)) {
             boolean wasRemoved = c.corpseRemoved;
+            if (wasRemoved) {
+                Creature fresh = org.tbc.world.content.CreatureRespawnEntry.reroll(m, c, objectMgr, scripts);
+                if (fresh != c) {
+                    createObject.accept(m, fresh);
+                    return true;
+                }
+            }
             combat.respawn(c);
             org.tbc.world.content.CreatureTemplateFields.reapplyOnRespawn(objectMgr, c);
             objectMgr.fireEventAiSpawned(c);

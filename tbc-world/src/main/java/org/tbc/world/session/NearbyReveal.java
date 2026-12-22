@@ -23,7 +23,7 @@ final class NearbyReveal {
         GameMap map = world.map(player.mapId, player.instanceId);
         int t = (int) world.nowMs();
         for (Creature c : map.nearbyCreatures(player, GameMap.VISIBILITY)) {
-            if (!org.tbc.world.content.CreatureTemplateFields.visibleToPlayers(c)) {
+            if (!org.tbc.world.content.CreatureTemplateFields.visibleTo(c, player)) {
                 continue;
             }
             if (WorldSession.isSpiritService(c) && player.alive() && !player.ghost) {

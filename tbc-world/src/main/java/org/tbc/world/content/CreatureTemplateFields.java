@@ -34,7 +34,7 @@ public final class CreatureTemplateFields {
      * flag changes EventAI made during the previous life. No template: only SKINNABLE and dynamic flags reset.
      */
     public static void reapplyOnRespawn(ObjectMgr m, Creature c) {
-        CreatureTemplate t = m == null ? null : m.creature(c.entry);
+        CreatureTemplate t = m == null || c.pet || c.temporarySummon ? null : m.creature(c.entry);
         int flags = c.getInt(UpdateFields.UNIT_FIELD_FLAGS);
         if (t != null) {
             // combat bits do not survive death (CombatStop); control bits stay with the unit
@@ -43,6 +43,13 @@ public final class CreatureTemplateFields {
             c.npcFlags = t.npcFlags();
             c.setInt(UpdateFields.UNIT_NPC_FLAGS, t.npcFlags());
             c.invisible = (t.extraFlags() & Creature.CREATURE_EXTRA_FLAG_INVISIBLE) != 0;
+            // UpdateEntry → ChooseDisplayId: a new random variant on every respawn
+            int display = CreatureDisplayPicker.choose(CreatureDisplayPicker.displays(t),
+                    m.models.displayChances.get(c.entry), m.models.otherGender, CreatureDisplayPicker.RANDOM);
+            if (display != 0) {
+                c.setInt(UpdateFields.UNIT_FIELD_DISPLAYID, display);
+                c.setInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID, display);
+            }
         }
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags & ~Unit.UNIT_FLAG_SKINNABLE);
         c.setInt(UpdateFields.UNIT_DYNAMIC_FLAGS, 0);
@@ -71,5 +78,18 @@ public final class CreatureTemplateFields {
     /** False for ExtraFlags INVISIBLE and removed corpses: the client never gets a CREATE for them. */
     public static boolean visibleToPlayers(Creature c) {
         return c != null && !c.invisible && !c.corpseRemoved;
+    }
+
+    /** {@link #visibleTo} for creatures; other units are not affected. */
+    public static boolean visibleUnit(Unit u, org.tbc.world.entity.Player viewer) {
+        return !(u instanceof Creature c) || visibleTo(c, viewer);
+    }
+
+    /** Creature::IsVisibleInGridForPlayer: a GM in GM mode also sees INVISIBLE creatures (not removed corpses). */
+    public static boolean visibleTo(Creature c, org.tbc.world.entity.Player viewer) {
+        if (c == null || c.corpseRemoved) {
+            return false;
+        }
+        return !c.invisible || (viewer != null && viewer.gmMode);
     }
 }

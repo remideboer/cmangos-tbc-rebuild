@@ -137,6 +137,24 @@ class CreatureTemplateFieldsTest {
     }
 
     @Test
+    void visibleToWhenGmModeShouldShowInvisibleCreaturesButNotRemovedCorpses() {
+        Creature trigger = new Creature();
+        trigger.invisible = true;
+        Player gm = player();
+        assertFalse(CreatureTemplateFields.visibleTo(trigger, gm));
+        assertEquals("GM mode is ON.", org.tbc.world.gm.GmMode.handle(null, gm, new String[] {"gm", "on"}));
+        assertTrue(gm.gmMode);
+        assertTrue((gm.getInt(UpdateFields.PLAYER_FLAGS) & org.tbc.world.gm.GmMode.PLAYER_FLAGS_GM) != 0);
+        assertTrue(CreatureTemplateFields.visibleTo(trigger, gm));
+        assertTrue(CreatureTemplateFields.visibleUnit(trigger, gm));
+        trigger.corpseRemoved = true;
+        assertFalse(CreatureTemplateFields.visibleTo(trigger, gm));
+        org.tbc.world.gm.GmMode.handle(null, gm, new String[] {"gm", "off"});
+        assertFalse(gm.gmMode);
+        assertEquals(0, gm.getInt(UpdateFields.PLAYER_FLAGS) & org.tbc.world.gm.GmMode.PLAYER_FLAGS_GM);
+    }
+
+    @Test
     void findingsShouldReportUnknownExtraFlagsRuntimeUnitFlagsAndUnknownFactions() {
         CreatureTemplate odd = template(new Case("odd", 5, 9999, 0, 0x40000, "", true, true, true));
         CreatureTemplate ok = template(new Case("ok", 6, 7, 0, 0x80, "", true, true, true));

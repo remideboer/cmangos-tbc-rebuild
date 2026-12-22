@@ -229,6 +229,8 @@ public final class Player extends Unit {
     public int guildRankRights;
     public boolean guildLeader;
     public int gmLevel;
+    /** .gm on (Player::SetGameMaster): sees INVISIBLE creatures, PLAYER_FLAGS_GM set. */
+    public boolean gmMode;
     public int team; // 67 horde / 469 alliance
     public int bindMap, bindZone;
     public float bindX, bindY, bindZ;

@@ -107,7 +107,7 @@ public final class GmCommands {
         }
         return switch (cmd) {
             case "help", "commands" ->
-                    "Available: .help .dismount .die .revive .appear .additem .tele .companion .server info";
+                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .server info";
             case "companion", "companion summon", "companion dismiss", "companion trade",
                  "companion role" ->
                     world.companions.handleCommand(world, p, parts);
@@ -150,6 +150,7 @@ public final class GmCommands {
                 yield "Item added.";
             }
             case "server info" -> org.tbc.world.BuildInfo.current().line();
+            case "gm" -> GmMode.handle(world, p, parts);
             case "tele" -> {
                 if (parts.length < 4) {
                     yield "Usage: .tele x y z [map]";
