@@ -24,6 +24,8 @@ public final class Companion {
     public float followSplineSpeed;
     /** A wall or hole stopped the last follow step; the client was told to stop once. */
     public boolean followBlocked;
+    /** World time the current follow block started (stuck recovery). */
+    public long followBlockedSinceMs;
     /** Global GCD-style gate for companion auto-cast (ms remaining). */
     public int castCooldownMs;
     /** Near-death escape: already launched flee motion. */

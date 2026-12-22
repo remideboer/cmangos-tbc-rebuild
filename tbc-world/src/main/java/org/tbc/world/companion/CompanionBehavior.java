@@ -43,6 +43,10 @@ public final class CompanionBehavior {
     private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
     /** Stop stepping when this close to the commanded follow slot. */
     private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;
+    /** Continuous follow block before the body is placed at the owner. */
+    static final long FOLLOW_STUCK_MS = 3000;
+    /** Within this distance of the owner a blocked body stays put. */
+    static final float FOLLOW_STUCK_MIN_YARDS = 5f;
     /**
      * A follow chord this short steps straight when the vmap is clear.
      * Detour is reserved for a longer catch-up or a blocked chord.
@@ -1304,7 +1308,6 @@ public final class CompanionBehavior {
                 return;
             }
             org.tbc.world.ai.Waypoint stepTo = points.get(0);
-            float sentZ = points.get(points.size() - 1).z();
             if (needZ || toSlot > FOLLOW_ARRIVAL_RANGE) {
                 float speed = followSpeed(owner, toSlot);
                 c.followSplineSpeed = speed;
@@ -1315,7 +1318,9 @@ public final class CompanionBehavior {
                 broadcastMove(world, owner, body, spline);
                 c.lastBroadcastX = slotPos[0];
                 c.lastBroadcastY = slotPos[1];
-                c.lastBroadcastZ = sentZ;
+                // Track the slot, not the path end: an unreachable slot (beside a bridge) keeps
+                // its own Z, and comparing it to the floored path end re-pathed every tick.
+                c.lastBroadcastZ = slotPos[2];
             } else {
                 c.lastBroadcastX = slotPos[0];
                 c.lastBroadcastY = slotPos[1];
@@ -1429,12 +1434,41 @@ public final class CompanionBehavior {
                 || !surfaces.lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, x, y, z);
     }
 
-    private static void stopFollowAtGeometry(World world, Player owner, Creature body, Companion companion) {
+    static void stopFollowAtGeometry(World world, Player owner, Creature body, Companion companion) {
+        long now = world.nowMs();
         if (companion.followBlocked) {
+            if (now - companion.followBlockedSinceMs >= FOLLOW_STUCK_MS) {
+                unstickToOwner(world, owner, body, companion);
+            }
             return;
         }
         companion.followBlocked = true;
+        companion.followBlockedSinceMs = now;
         broadcastMove(world, owner, body, MotionMaster.monsterMoveStop(body, FACING_SPLINE_ID));
+    }
+
+    /**
+     * Blocked out of combat for {@link #FOLLOW_STUCK_MS} and not next to the owner: place the body on
+     * the owner's floor. The stop spline carries the new start position, so the client snaps there.
+     */
+    static boolean unstickToOwner(World world, Player owner, Creature body, Companion companion) {
+        if (body.inCombat || owner.inCombat || body.mapId != owner.mapId) {
+            return false;
+        }
+        float dx = owner.x - body.x;
+        float dy = owner.y - body.y;
+        float dz = owner.z - body.z;
+        if (dx * dx + dy * dy + dz * dz <= FOLLOW_STUCK_MIN_YARDS * FOLLOW_STUCK_MIN_YARDS) {
+            return false;
+        }
+        float oldX = body.x;
+        float oldY = body.y;
+        body.relocate(owner.x, owner.y, owner.z, owner.o);
+        world.map(owner.mapId, owner.instanceId).reindex(body, oldX, oldY);
+        companion.followBlocked = false;
+        companion.hasBroadcastPos = false;
+        broadcastMove(world, owner, body, MotionMaster.monsterMoveStop(body, FACING_SPLINE_ID));
+        return true;
     }
 
     /** Walk with walking owner / near slot; run when catching up or owner runs. */
