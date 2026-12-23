@@ -7,8 +7,11 @@ import java.util.List;
  *
  * @param npc creature entry every spawn must have
  * @param recoveryMs one creature of the habitat returns per this interval
+ * @param roamYards how far each wanders from its spawn point; 0 keeps the distance of the spawn row
+ * @param spacingYards how far apart they keep while wandering; 0 = they ignore each other
  */
-public record HabitatSpec(String id, String name, int map, int npc, long recoveryMs, List<Integer> spawns) {
+public record HabitatSpec(String id, String name, int map, int npc, long recoveryMs, float roamYards,
+                          float spacingYards, List<Integer> spawns) {
     /** The database column of the id. */
     static final int MAX_ID = 64;
 
@@ -21,6 +24,9 @@ public record HabitatSpec(String id, String name, int map, int npc, long recover
         }
         if (recoveryMs <= 0) {
             throw new IllegalArgumentException(id + ": recoveryMinutes must be above 0");
+        }
+        if (roamYards < 0 || spacingYards < 0) {
+            throw new IllegalArgumentException(id + ": roamYards and spacingYards cannot be negative");
         }
         if (spawns == null || spawns.isEmpty() || spawns.stream().distinct().count() != spawns.size()) {
             throw new IllegalArgumentException(id + ": spawns is empty or lists one twice");

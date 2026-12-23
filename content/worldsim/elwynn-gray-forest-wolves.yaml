@@ -4,5 +4,7 @@ name: Gray Forest Wolves near the Tower of Azora
 map: 0
 npc: 1922
 recoveryMinutes: 10
+roamYards: 25                                             # the spawn rows say 15; more room to keep apart
+spacingYards: 15                                          # no wolf wanders to a point this close to another one
 spawns: [80938, 80939, 80940, 80942, 80999, 81001, 81002, 81003, 81004, 81005, 81006, 81007, 81008,
          81009, 81010, 81011, 81012, 81013, 81014, 81015, 81016, 81017, 81021, 81022, 81024]

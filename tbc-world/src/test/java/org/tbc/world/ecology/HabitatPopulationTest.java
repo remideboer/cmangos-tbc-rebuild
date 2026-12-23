@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HabitatPopulationTest {
     private static final long INTERVAL = 600_000;
     private final HabitatPopulation wolves =
-            new HabitatPopulation(new HabitatSpec("wolves", "Wolves", 0, 1922, INTERVAL, List.of(3, 1, 2)));
+            new HabitatPopulation(new HabitatSpec("wolves", "Wolves", 0, 1922, INTERVAL, 0, 0, List.of(3, 1, 2)));
 
     @Test
     void advanceWhenAllDiedAtOnceShouldReturnOnePerInterval() {

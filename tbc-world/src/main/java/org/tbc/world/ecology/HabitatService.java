@@ -79,6 +79,7 @@ public final class HabitatService {
             for (int spawn : population.missing()) {
                 SpawnGroupRotation.makeDormant(creature(world, spec, spawn));
             }
+            HabitatSpacing.apply(members(world, spec), spec);
             started.add(new Live(population));
             log.info("worldsim {}: {} of {} alive", spec.id(), population.alive(), spec.spawns().size());
         }
@@ -220,6 +221,10 @@ public final class HabitatService {
 
     private static Creature creature(World world, HabitatSpec spec, int spawn) {
         return world.map(spec.map(), 0).creatures.get(Guid.HIGH_CREATURE | (spawn & 0xFFFFFFFFL));
+    }
+
+    private static List<Creature> members(World world, HabitatSpec spec) {
+        return spec.spawns().stream().map(spawn -> creature(world, spec, spawn)).toList();
     }
 
     /** {@code .habitat}, {@code .habitat recover} and {@code .habitat reset}. */

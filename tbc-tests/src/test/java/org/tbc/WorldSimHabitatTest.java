@@ -12,6 +12,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.EvadeService;
 import org.tbc.world.world.KillRewardService;
 import org.tbc.world.world.World;
 
@@ -168,12 +169,77 @@ class WorldSimHabitatTest {
         assertEquals(WOLVES, alive());
     }
 
+    /** Four wolves 5 yards apart: what the client is told about where they walk to. */
+    @Test
+    void wanderingWolvesShouldWalkToPointsAwayFromEachOther() throws Exception {
+        spacedWorld("roamYards: 30\nspacingYards: 15\n");
+        assertTrue(closestWhileWandering() >= 15, "with spacing");
+        assertTrue(client.saw(Opcodes.SMSG_MONSTER_MOVE), "they do walk");
+        spacedWorld("roamYards: 30\n");
+        assertTrue(closestWhileWandering() < 8, "without spacing they walk through each other");
+    }
+
+    @Test
+    void wolfWithoutRoomShouldStandStillInsteadOfLeavingItsTerritory() throws Exception {
+        spacedWorld("roamYards: 3\nspacingYards: 100\n");
+        client.clear();
+        for (int i = 0; i < 600; i++) {
+            pass(1000);
+            for (int w = 0; w < WOLVES; w++) {
+                assertTrue(wolf(w).spawnDistance2d(wolf(w).x, wolf(w).y) <= 3.5);
+            }
+        }
+    }
+
+    @Test
+    void spacedWolfShouldStillAttackAndGoHome() throws Exception {
+        spacedWorld("roamYards: 30\nspacingYards: 15\n");
+        Creature c = wolf(0);
+        moveTo(c.x + 3, c.y);
+        client.attackSwing(world, c.guid);
+        pass(3000);
+        assertTrue(c.inCombat);
+        EvadeService.enterEvadeMode(world, world.map(0, 0), c, null);
+        moveTo(X + 60, Y);
+        pass(120_000);
+        assertFalse(c.inCombat);
+        assertTrue(c.spawnDistance2d(c.x, c.y) <= 30.5);
+    }
+
+    private void spacedWorld(String extra) throws Exception {
+        Files.writeString(dir.resolve("wolves.yaml"), "id: wolves\nname: Test wolves\nmap: 0\nnpc: " + WOLF
+                + "\nrecoveryMinutes: 10\n" + extra + "spawns: [900001, 900002, 900003, 900004]\n");
+        world = world("WorldSim.Enable = 1\n");
+        client = login();
+        moveTo(X + 60, Y);
+    }
+
+    /** Smallest distance between two wolves at the end of their walks, after they had time to spread. */
+    private double closestWhileWandering() {
+        pass(120_000);
+        client.clear();
+        double closest = Double.MAX_VALUE;
+        for (int t = 0; t < 300; t++) {
+            pass(1000);
+            for (int a = 0; a < WOLVES; a++) {
+                for (int b = 0; b < a; b++) {
+                    var to = wolf(a).motion.roamDestination();
+                    var from = wolf(b).motion.roamDestination();
+                    if (to != null && from != null) {
+                        closest = Math.min(closest, Math.hypot(to.x() - from.x(), to.y() - from.y()));
+                    }
+                }
+            }
+        }
+        return closest;
+    }
+
     private World world(String conf) throws Exception {
         Path file = dir.resolve("world.conf");
         Files.writeString(file, conf + "WorldSim.HabitatDir = " + dir + "\n");
         World w = new World(Conf.load(file, null), null, null, chars);
         for (int i = 0; i < WOLVES; i++) {
-            w.map(0, 0).add(w.objectMgr.spawnCreature(new Spawn(FIRST + i, WOLF, 0, X + 5 * i, Y, 80f, 0f, 0f, 0,
+            w.map(0, 0).add(w.objectMgr.spawnCreature(new Spawn(FIRST + i, WOLF, 0, X + 5 * i, Y, 80f, 0f, 15f, 1,
                     OWN_RESPAWN_SECS, OWN_RESPAWN_SECS), w.scripts));
         }
         w.habitats.start(w);

@@ -55,7 +55,12 @@ public final class HabitatCatalog {
         List<Integer> spawns = m.get("spawns") instanceof List<?> l
                 ? l.stream().map(v -> ((Number) v).intValue()).toList() : List.of();
         return new HabitatSpec((String) m.get("id"), (String) m.get("name"), number(m, "map").intValue(),
-                number(m, "npc").intValue(), Math.round(number(m, "recoveryMinutes").doubleValue() * 60_000), spawns);
+                number(m, "npc").intValue(), Math.round(number(m, "recoveryMinutes").doubleValue() * 60_000),
+                optional(m, "roamYards"), optional(m, "spacingYards"), spawns);
+    }
+
+    private static float optional(Map<?, ?> m, String key) {
+        return m.containsKey(key) ? number(m, key).floatValue() : 0f;
     }
 
     private static Number number(Map<?, ?> m, String key) {

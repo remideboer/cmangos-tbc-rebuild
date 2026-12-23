@@ -50,6 +50,17 @@ public final class MotionMaster {
     /** Negative means normal melee reach; otherwise hold this range from chase target. */
     private float chaseDistance = -1f;
     private float wanderRadius;
+    /** May this creature wander to that point? Null: everywhere, as in CMaNGOS. */
+    @FunctionalInterface
+    public interface RoamRule {
+        boolean allows(Creature c, float x, float y);
+    }
+
+    private static final int ROAM_TRIES = 8;
+    /** No allowed point found: stand still this long, so a crowded spot does not cost a path search every tick. */
+    static final int ROAM_RETRY_MS = 3_000;
+    private RoamRule roamRule;
+    private int roamWaitMs;
     private float destX;
     private float destY;
     private float destZ;
@@ -169,6 +180,16 @@ public final class MotionMaster {
         sentPacket = false;
         sincePacketMs = CHASE_REACTION_MS;
         clearSpline();
+    }
+
+    /** Limits where {@link #moveRandom} goes; stays through combat and respawn. */
+    public void roamRule(RoamRule rule) {
+        roamRule = rule;
+    }
+
+    /** Where this creature wanders to, or null when it is not on its way. */
+    public Waypoint roamDestination() {
+        return type == RANDOM && hasDest ? new Waypoint(destX, destY, destZ) : null;
     }
 
     /** CMaNGOS MoveRandomAroundPoint. */
@@ -628,7 +649,7 @@ public final class MotionMaster {
                 beginSpline(c, destX, destY, destZ, UpdateBuilder.WALK);
                 spline = monsterMove(c, destX, destY, destZ, UpdateBuilder.WALK);
                 splineSent = true;
-            } else if (!pickDest(c, sq)) {
+            } else if (!pickAllowedDest(c, diffMs, sq)) {
                 return null;
             } else {
                 List<Waypoint> points = launchedPoints();
@@ -910,6 +931,31 @@ public final class MotionMaster {
     }
 
     /** @return false when no safe wander point (hole) */
+    private boolean pickAllowedDest(Creature c, int diffMs, SurfaceQuery sq) {
+        if (roamRule == null) {
+            return pickDest(c, sq);
+        }
+        roamWaitMs -= diffMs;
+        if (roamWaitMs > 0) {
+            return false;
+        }
+        for (int attempt = 0; attempt < ROAM_TRIES; attempt++) {
+            if (!pickDest(c, sq)) {
+                break;
+            }
+            float endX = pathRest.isEmpty() ? destX : pathRest.get(pathRest.size() - 1).x();
+            float endY = pathRest.isEmpty() ? destY : pathRest.get(pathRest.size() - 1).y();
+            if (roamRule.allows(c, endX, endY)) {
+                roamWaitMs = 0;
+                return true;
+            }
+            pathRest.clear();
+        }
+        hasDest = false;
+        roamWaitMs = ROAM_RETRY_MS;
+        return false;
+    }
+
     private boolean pickDest(Creature c, SurfaceQuery sq) {
         float aroundX = wanderAroundPoint ? wanderX : c.spawnX;
         float aroundY = wanderAroundPoint ? wanderY : c.spawnY;
