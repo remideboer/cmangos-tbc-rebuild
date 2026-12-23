@@ -180,6 +180,22 @@ class TestAccountTest {
     }
 
     @Test
+    void loginAsHeroShouldHaveXpInTheBarAndOnlyTheListedSpells() throws Exception {
+        Files.writeString(dir.resolve("hero.yaml"), """
+                characters:
+                  - {name: Learner, race: human, class: hero, level: 18, xp: 350, spells: [6673], questsRewarded: [90001]}
+                """);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Learner"));
+        Player p = client.session().player();
+        assertEquals(350, p.getInt(UpdateFields.PLAYER_XP));
+        assertTrue(p.spells.contains(Content.SPELL_BATTLE_SHOUT));
+        assertFalse(p.spells.contains(Content.SPELL_BATTLE_SHOUT_RANK2), "the Hero still has to buy this one");
+        assertTrue(p.heroStats.unspent() > 0);
+    }
+
+    @Test
     void rosterWhenAccountIsNotATestLoginShouldSkipTheFile() throws Exception {
         Files.writeString(dir.resolve("second.yaml"), """
                 account: player

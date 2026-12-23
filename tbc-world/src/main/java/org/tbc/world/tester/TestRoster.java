@@ -3,6 +3,7 @@ package org.tbc.world.tester;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.Codes;
+import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.PlayerNames;
 import org.yaml.snakeyaml.Yaml;
@@ -36,7 +37,8 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
     private static final Map<String, Integer> RACES = Map.of("human", 1, "orc", 2, "dwarf", 3, "nightelf", 4,
             "undead", 5, "tauren", 6, "gnome", 7, "troll", 8, "bloodelf", 10, "draenei", 11);
     private static final Map<String, Integer> CLASSES = Map.of("warrior", 1, "paladin", 2, "hunter", 3, "rogue", 4,
-            "priest", 5, "shaman", 7, "mage", 8, "warlock", 9, "druid", 11);
+            "priest", 5, "shaman", 7, "mage", 8, "warlock", 9, "druid", 11,
+            "hero", ClasslessConfig.CLASS_CLASSLESS);
 
     /** A character with a mistake is left out with a warning; the others stay usable. */
     public static TestRoster read(Path dir) {
@@ -138,6 +140,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
                 number(m.get("zone"), 0).intValue(),
                 ints(m.get("spells")), ints(m.get("bar")), List.copyOf(items),
                 number(m.get("ammo"), 0).intValue(), number(m.get("money"), 0).intValue(),
+                number(m.get("xp"), 0).intValue(),
                 ints(m.get("questsComplete")), ints(m.get("questsRewarded")));
     }
 

@@ -38,7 +38,8 @@ public final class TestAccountPersist {
             "DELETE FROM group_member WHERE memberGuid = ?");
     private static final List<String> TABLES_BY_GUID = List.of(
             "character_account_data", "character_action", "character_aura", "character_battleground_data",
-            "character_declinedname", "character_gifts", "character_hero_stats", "character_homebind",
+            "character_declinedname", "character_gifts", "character_hero_stats", "character_hero_trainer_tier",
+            "character_homebind",
             "character_instance", "character_inventory", "character_queststatus", "character_queststatus_daily",
             "character_queststatus_weekly", "character_queststatus_monthly", "character_reputation",
             "character_skills", "character_social", "character_spell", "character_spell_cooldown",

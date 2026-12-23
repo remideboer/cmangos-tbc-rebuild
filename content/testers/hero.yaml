@@ -1,0 +1,38 @@
+# Client tests of the Hero trainer rules (test list, step 4): needs Hero.TrainerXp.Enable = 1. See docs/test-account.md.
+account: tester2
+characters:
+  # XP bar of 1000: enough for levels 10-19 (100 XP) and all its spells, visible on the bar.
+  - name: Herotrain
+    tests: "4.6 - 4.8"
+    race: human
+    class: hero
+    level: 18
+    xp: 500
+    near: {npc: 5480, distance: 3}                        # Ilsa Corbin, warrior trainer in Stormwind
+    zone: 1519
+    spells: [6673, 100, 772]                              # Battle Shout, Charge, Rend
+    bar: [6603, 6673, 100, 772]
+    questsRewarded: [90001, 90002, 90003, 90004]          # Hero's First Lesson and its three follow-ups
+
+  - name: Heropoor
+    tests: "4.9"
+    race: human
+    class: hero
+    level: 18
+    xp: 60
+    near: {npc: 5480, distance: 4}
+    zone: 1519
+    spells: [6673]
+    questsRewarded: [90001, 90002, 90003, 90004]
+
+  # No XP at the level cap, so copper: 10 gold for levels 10-19, 20 gold for 20-29.
+  - name: Herocap
+    tests: "4.10"
+    race: human
+    class: hero
+    level: 70
+    money: 1000000
+    near: {npc: 5480, distance: 5}
+    zone: 1519
+    spells: [6673, 100, 772]
+    questsRewarded: [90001, 90002, 90003, 90004]

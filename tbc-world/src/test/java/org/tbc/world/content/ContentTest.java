@@ -1,6 +1,9 @@
 package org.tbc.world.content;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.classless.ClasslessConfig;
+import org.tbc.world.classless.HeroClassUnlock;
+import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
@@ -818,6 +821,30 @@ class ContentTest {
         WowBuffer b = new WowBuffer(last.get(Opcodes.SMSG_LIST_INVENTORY));
         assertEquals(vendor.guid, b.getU64());
         assertTrue((b.getU8() & 0xFF) >= 1);
+    }
+
+    @Test
+    void gossipSelectHeroTierOpensTheNextLevelsOfTheList() {
+        HeroTrainerXp.setEnabled(true);
+        try {
+            p.clazz = ClasslessConfig.CLASS_CLASSLESS;
+            p.level = 12;
+            p.xp = 150;
+            p.rewardedQuests.add(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
+            Creature trainer = spawn(Content.NPC_LLANE_BESHERE, 0, 0);
+            content.gossipHello(p, map, u64(trainer.guid), this::capture);
+            WowBuffer b = gossipBody();
+            b.skip(8);
+            int menuId = b.getU32();
+            b.skip(4);
+            int tierOption = b.getU32() - 1;
+            assertTrue(tierOption > 0, "Train comes first");
+            content.gossipSelect(p, map, select(trainer.guid, menuId, tierOption), this::capture);
+            assertTrue(ops.contains(Opcodes.SMSG_TRAINER_LIST));
+            assertEquals(50, p.getInt(UpdateFields.PLAYER_XP));
+        } finally {
+            HeroTrainerXp.setEnabled(false);
+        }
     }
 
     @Test

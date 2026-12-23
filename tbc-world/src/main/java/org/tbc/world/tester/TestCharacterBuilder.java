@@ -1,5 +1,6 @@
 package org.tbc.world.tester;
 
+import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestTemplate;
@@ -51,7 +52,7 @@ final class TestCharacterBuilder {
         p.level = spec.level();
         p.atLogin = 0;
         p.cinematic = 1;
-        p.initStatsForLevel(mgr.levelStats);
+        stats();
         learnSpells();
         maximizeSkills();
         items();
@@ -63,6 +64,17 @@ final class TestCharacterBuilder {
         mgr.applyEquippedMelee(p);
         p.setInt(UpdateFields.UNIT_FIELD_HEALTH, p.maxHealth());
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));
+    }
+
+    private void stats() {
+        if (ClasslessCharacterPolicy.isClassless(p)) {
+            p.heroStats.backfillUnspent(mgr.levelStats, p.race, p.level);
+            ClasslessCharacterPolicy.applyStartingStats(p, mgr.levelStats);
+        } else {
+            p.initStatsForLevel(mgr.levelStats);
+        }
+        p.xp = Math.min(spec.xp(), Math.max(0, mgr.levelStats.xpForLevel(p.level) - 1));
+        p.setInt(UpdateFields.PLAYER_XP, p.xp);
     }
 
     /** Quest and talent spells first: a trainer teaches the higher ranks only after rank 1. */

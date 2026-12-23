@@ -82,6 +82,7 @@ public final class WorldBootstrap {
                     conf.getInt("TickMetrics.ReportSec", 60));
             org.tbc.world.companion.CompanionCalloutConfig.set(
                     org.tbc.world.companion.CompanionCalloutConfig.fromConf(conf));
+            org.tbc.world.classless.HeroTrainerXp.configure(conf);
         }
         if (dataDir != null) {
             org.tbc.world.session.CombatPacketAudit.loadSpellDbc(dataDir.resolve("dbc").resolve("Spell.dbc"));

@@ -66,6 +66,8 @@ final class Gossip {
             send.accept(Opcodes.SMSG_LIST_INVENTORY, vendor.encodeVendorList(c));
         } else if (option == GOSSIP_OPTION_TRAINER) {
             TrainerHandler.sendList(p, c, mgr, send);
+        } else if (TrainerHandler.selectHeroTier(option, p, c, mgr, send)) {
+            return;
         } else if (option == GOSSIP_OPTION_BANKER) {
             Banker.sendShowBank(c, send);
         } else if (option == GOSSIP_OPTION_TAXIVENDOR) {
@@ -138,7 +140,7 @@ final class Gossip {
     }
 
     byte[] encodeGossip(Player p, Creature c, int menuId) {
-        List<GossipMenuItem> items = mgr.gossipOptionsFor(p, c, menuId);
+        List<GossipMenuItem> items = withHeroTier(p, c, menuId, mgr.gossipOptionsFor(p, c, menuId));
         int[] optionIds = new int[items.size()];
         int[] actionMenus = new int[items.size()];
         int[] actionPois = new int[items.size()];
@@ -173,6 +175,20 @@ final class Gossip {
             b.putCString(q == null ? "" : q.displayTitle());
         }
         return b.array();
+    }
+
+    /** Custom: the menu page with Train also offers a Hero the next trainer tier. */
+    private List<GossipMenuItem> withHeroTier(Player p, Creature c, int menuId, List<GossipMenuItem> items) {
+        if (items.stream().noneMatch(it -> it.optionId() == GOSSIP_OPTION_TRAINER)) {
+            return items;
+        }
+        GossipMenuItem tier = TrainerHandler.heroTierOption(p, c, mgr, menuId, items.size());
+        if (tier == null) {
+            return items;
+        }
+        List<GossipMenuItem> out = new ArrayList<>(items);
+        out.add(tier);
+        return out;
     }
 
     static byte[] encodeGossipPoi(PointOfInterest poi) {

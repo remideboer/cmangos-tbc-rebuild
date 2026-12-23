@@ -12562,3 +12562,18 @@ cases:
     expect:
       - "Ally UNIT_FIELD_AURA 465 and +55 armor in range; copy gone out of range or after leaving the group"
     automation: "SpellEngineApplyAreaAuraPartyTest.updatePartyAreaAurasWhenGroupedInRangeShouldApplyDevotionToAlly"
+
+  - id: TP-SL35-069
+    slice: 35
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/trainer.md]
+    preconditions: ["Hero.TrainerXp.Enable = 1", "Level 12 Hero with the warrior unlock and 130 XP"]
+    steps: ["CMSG_GOSSIP_HELLO", "Select 'Open training for levels 10-19 (100 XP)'", "CMSG_TRAINER_BUY_SPELL"]
+    expect:
+      - "PLAYER_XP drops by 100 and SMSG_TRAINER_LIST now has the level 12 spell at 0 copper"
+      - "The purchase takes 24 XP, no copper, and sends the list again with the new XP in the greeting"
+      - "Too little XP, a closed tier, an ordinary class or the setting at 0 never takes XP"
+    automation: "HeroTrainerXpTest"

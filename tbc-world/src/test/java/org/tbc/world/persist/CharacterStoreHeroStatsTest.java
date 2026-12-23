@@ -106,6 +106,7 @@ class CharacterStoreHeroStatsTest {
             assertTrue(p.spendHeroStat(HeroStatAllocation.STR, 1));
             int str = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
             int unspent = p.heroStats.unspent();
+            p.heroTrainerTiers.open(1, 3);
             store.save(p);
 
             CharacterStore again = new CharacterStore(chars);
@@ -113,6 +114,12 @@ class CharacterStoreHeroStatsTest {
             assertEquals(unspent, loaded.heroStats.unspent());
             assertEquals(1, loaded.heroStats.spent(HeroStatAllocation.STR));
             assertEquals(str, loaded.getInt(UpdateFields.UNIT_FIELD_STAT0));
+            assertEquals(3, loaded.heroTrainerTiers.bought(1));
+
+            // A new Hero with the guid of a deleted one starts without its tiers.
+            loaded.heroTrainerTiers.replaceWith(java.util.Map.of());
+            again.save(loaded);
+            assertEquals(0, new CharacterStore(chars).load(1, p.guid, mgr).heroTrainerTiers.bought(1));
         }
     }
 

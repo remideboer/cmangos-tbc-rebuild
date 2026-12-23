@@ -8,12 +8,13 @@ import java.util.List;
  * @param login account name in capitals; {@code TESTER} unless the file says otherwise
  * @param tests rows of the test list this character is for (shown in the log only)
  * @param npc   creature template entry to stand in front of; 0 = use {@code place}
+ * @param xp    XP already earned in the level
  * @param bar   spell ids for the main action bar, left to right
  */
 public record TestCharacter(String login, String name, String tests, int race, int clazz, int gender, int level,
                             int npc, float distance, Place place, int zone,
                             List<Integer> spells, List<Integer> bar,
-                            List<Stack> items, int ammo, int money,
+                            List<Stack> items, int ammo, int money, int xp,
                             List<Integer> questsComplete, List<Integer> questsRewarded) {
 
     public record Place(int map, float x, float y, float z, float o) {}

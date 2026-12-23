@@ -1,7 +1,9 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.GossipMenuItem;
 import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.TrainerSpell;
@@ -79,7 +81,12 @@ public final class TrainerHandler {
         }
         List<TrainerSpell> rows = rowsFor(p, c.entry, mgr);
         java.util.ArrayList<TrainerSpell> listed = new java.util.ArrayList<>();
+        boolean hero = HeroTrainer.active(p, c, mgr);
+        int openTier = hero ? HeroTrainer.openTier(p, c, mgr) : 0;
         for (TrainerSpell s : rows) {
+            if (hero && HeroTrainerXp.tierOf(HeroTrainer.requiredLevel(s, mgr)) > openTier) {
+                continue;
+            }
             if (!org.tbc.world.classless.ClasslessTrainerPolicy.listIncludes(p, s.spell())) {
                 continue;
             }
@@ -91,12 +98,17 @@ public final class TrainerHandler {
         }
         // CMaNGOS still sends TRAINER_LIST with count 0 + greeting (empty UI, not silent drop).
         int trainerType = mgr.trainerType(c.entry);
-        WowBuffer b = new WowBuffer(16 + listed.size() * 38 + DEFAULT_GREETING.length() + 1);
+        String greeting = hero ? HeroTrainer.greeting(p, c, mgr) : DEFAULT_GREETING;
+        boolean paysXp = hero && HeroTrainerXp.paysXp(p);
+        WowBuffer b = new WowBuffer(16 + listed.size() * 38 + greeting.length() + 1);
         b.putU64(c.guid);
         b.putU32(trainerType);
         b.putU32(listed.size());
         for (TrainerSpell s : listed) {
             int state = TrainerService.state(p, s, mgr);
+            if (paysXp && state == TRAINER_SPELL_GREEN && p.xp < HeroTrainer.spellPrice(s, mgr)) {
+                state = TRAINER_SPELL_RED;
+            }
             int reqAb0 = s.reqAbility0();
             int reqAb1 = s.reqAbility1();
             int reqAb2 = s.reqAbility2();
@@ -116,18 +128,41 @@ public final class TrainerHandler {
             }
             b.putU32(s.spell());
             b.putU8(state);
-            b.putU32(org.tbc.world.classless.ClasslessTrainerPolicy.effectiveCost(p, s.cost()));
+            b.putU32(copperCost(p, s, hero));
             b.putU32(0);
             b.putU32(s.primaryProfessionFirstRank() ? 1 : 0);
-            b.putU8(s.reqLevel());
+            b.putU8(hero ? HeroTrainer.requiredLevel(s, mgr) : s.reqLevel());
             b.putU32(s.reqSkill());
             b.putU32(s.reqSkillValue());
             b.putU32(reqAb0);
             b.putU32(reqAb1);
             b.putU32(reqAb2);
         }
-        b.putCString(DEFAULT_GREETING);
+        b.putCString(greeting);
         return b.array();
+    }
+
+    /** An XP price is sent as 0 copper: the client disables Train when the purse is too small. */
+    private static int copperCost(Player p, TrainerSpell row, boolean heroXpRules) {
+        if (!heroXpRules) {
+            return org.tbc.world.classless.ClasslessTrainerPolicy.effectiveCost(p, row.cost());
+        }
+        return HeroTrainerXp.paysXp(p) ? 0 : Math.max(0, row.cost());
+    }
+
+    /** Extra gossip row for a Hero, or null. */
+    public static GossipMenuItem heroTierOption(Player p, Creature c, ObjectMgr mgr, int menuId, int index) {
+        return HeroTrainer.tierOption(p, c, mgr, menuId, index);
+    }
+
+    /** @return false when the gossip option is not the Hero tier option */
+    public static boolean selectHeroTier(int option, Player p, Creature c, ObjectMgr mgr,
+                                         BiConsumer<Integer, byte[]> send) {
+        if (option != HeroTrainer.GOSSIP_OPTION_OPEN_TIER) {
+            return false;
+        }
+        HeroTrainer.openNextTier(p, c, mgr, send);
+        return true;
     }
 
     /**
@@ -223,8 +258,14 @@ public final class TrainerHandler {
         if (row == null) {
             return;
         }
-        int cost = org.tbc.world.classless.ClasslessTrainerPolicy.effectiveCost(p, row.cost());
-        if (p.money < cost) {
+        boolean hero = HeroTrainer.active(p, npc, world.objectMgr);
+        int cost = copperCost(p, row, hero);
+        int xpPrice = hero && HeroTrainerXp.paysXp(p) ? HeroTrainer.spellPrice(row, world.objectMgr) : 0;
+        if (p.money < cost || p.xp < xpPrice) {
+            return;
+        }
+        if (hero && HeroTrainerXp.tierOf(HeroTrainer.requiredLevel(row, world.objectMgr))
+                > HeroTrainer.openTier(p, npc, world.objectMgr)) {
             return;
         }
         if (!org.tbc.world.classless.ClasslessTrainerPolicy.listIncludes(p, spell)) {
@@ -240,6 +281,9 @@ public final class TrainerHandler {
         // ModifyMoney → client bag copper (vendor buy / bank slot same pattern).
         var coin = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_FIELD_COINAGE));
         s.send(coin.opcode(), coin.payload());
+        if (xpPrice > 0) {
+            HeroTrainer.payXp(p, xpPrice, s::send);
+        }
         // CMaNGOS HandleTrainerBuySpellOpcode — learn VFX before teach / SUCCEEDED.
         WowBuffer visual = new WowBuffer(12);
         visual.putU64(guid);
@@ -259,6 +303,10 @@ public final class TrainerHandler {
         s.send(Opcodes.SMSG_LEARNED_SPELL, learned.array());
         if (world != null) {
             ProfessionSpells.grantKnown(p, world.objectMgr.skillLineAbilities, s::send);
+        }
+        if (hero) {
+            // The client only knows copper: a new list shows the XP left and what is now too expensive.
+            sendList(p, npc, world.objectMgr, s::send);
         }
     }
 

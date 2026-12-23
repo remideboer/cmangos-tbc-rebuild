@@ -29,7 +29,7 @@ No build is needed.
 |---|---|
 | `name` | 2 to 12 letters. The client accepts no digits, so name the feature, not the test number. |
 | `tests` | Rows of the test list, for the reader. |
-| `race`, `class`, `gender`, `level`, `money` | Level defaults to 70, money is in copper. |
+| `race`, `class`, `gender`, `level`, `money`, `xp` | Level defaults to 70, money is in copper, `xp` is the start of the XP bar. Class `hero` gets no trainer spells by itself. |
 | `near: {npc, distance}` | In front of the first spawn of that npc, facing it. |
 | `at: {map, x, y, z, o}` | Exact place, when `near` does not fit. |
 | `zone` | Zone id shown at the character screen. |

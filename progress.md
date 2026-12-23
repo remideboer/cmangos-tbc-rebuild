@@ -67,6 +67,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Faction (custom):** the other side starts neutral, its city opens up and its quests are shared.
 - **Tools:** test accounts `tester` and `tester2` with ready-made characters (`TestAccount.Enable`, `.tester refresh`, `docs/test-account.md`), launcher status lights and fresh-build start, `.server info` with the build commit, `.threat` for the threat list of the selected enemy, tick metrics, debug MCP, gray-item sell add-on.
 - **Kill XP (custom):** rare x2, elite x3, skull 16 (`docs/features/kill-xp-by-rank.md`, `TP-SL06-034`).
+- **Hero trainer (custom, off by default):** `Hero.TrainerXp.Enable = 1` (with `Hero.TrainerXp.PerLevel = 2` and `Hero.TrainerXp.TierPrice = 100`) lets a Hero pay class trainers from the XP bar and open the list in tiers of ten levels (`HeroTrainerXpTest`, `TP-SL35-069`, JUnit only).
 - **Dungeons:** an own instance per player, and the Deadmines from Rhahk'Zor to VanCleef.
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.
 

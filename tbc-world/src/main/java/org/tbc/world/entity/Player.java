@@ -709,6 +709,9 @@ public final class Player extends Unit {
     /** Hero ability-point wallet; empty for ordinary classes. */
     public final org.tbc.world.classless.HeroStatAllocation heroStats =
             new org.tbc.world.classless.HeroStatAllocation();
+    /** Trainer tiers a Hero bought; empty for ordinary classes. */
+    public final org.tbc.world.classless.HeroTrainerTiers heroTrainerTiers =
+            new org.tbc.world.classless.HeroTrainerTiers();
 
     /** CMaNGOS m_createStats / GetCreateHealth — player_levelstats + player_classlevelstats for the level. */
     private final int[] createStats = new int[5];
@@ -1652,6 +1655,7 @@ public final class Player extends Unit {
         manaRegenInterruptPerSecond = src.manaRegenInterruptPerSecond;
         System.arraycopy(src.createStats, 0, createStats, 0, 5);
         heroStats.copyFrom(src.heroStats);
+        heroTrainerTiers.replaceWith(src.heroTrainerTiers.all());
     }
 
     public Player() {

@@ -120,6 +120,11 @@ final class CharacterLoadSession {
             log.warn("load hero stats {}", e.getMessage());
         }
         try {
+            HeroTrainerTierPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load hero trainer tiers {}", e.getMessage());
+        }
+        try {
             PetPersist.load(c, p);
         } catch (Exception e) {
             log.warn("load pet {}", e.getMessage());
