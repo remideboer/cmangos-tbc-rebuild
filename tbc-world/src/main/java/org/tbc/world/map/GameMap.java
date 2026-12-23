@@ -48,6 +48,11 @@ public final class GameMap {
     private double nearSnapshotRange = Double.NaN;
     private List<Creature> nearSnapshot;
 
+    /** Any map but the continents. */
+    public boolean dungeon() {
+        return mapId != 0 && mapId != 1 && mapId != 530;
+    }
+
     public GameMap(int mapId, int instanceId) {
         this.mapId = mapId;
         this.instanceId = instanceId;

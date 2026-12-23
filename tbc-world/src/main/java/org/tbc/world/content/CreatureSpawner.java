@@ -224,6 +224,12 @@ final class CreatureSpawner {
             }
 
             @Override
+            public boolean act(Creature cr, Unit t, EventAi.Action a) {
+                later.add(sink -> sink.act(cr, t, a));
+                return true;
+            }
+
+            @Override
             public void relay(Creature cr, Unit source, int relayId) {
                 later.add(sink -> sink.relay(cr, source, relayId));
             }

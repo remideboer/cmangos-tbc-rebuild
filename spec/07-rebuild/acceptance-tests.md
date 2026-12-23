@@ -1332,6 +1332,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-109` — healing raises threat for half of the real gain, shared by the enemies that hate the healed unit; an untouched enemy turns to the healer; companions likewise, unless `Companion.HealThreat = 0`. (**p0_junit** `HealThreatTest`; not client-tested)
 - [x] `TP-SL34-110` — stance, Righteous Fury, talents and `spell_threat` set the threat of damage; Sunder Armor raises threat without damage; with equal damage an enemy leaves a warrior in Battle Stance and stays with one in Defensive Stance; a companion keeps the stance and Righteous Fury its character logged out with. (**p0_junit** `DamageThreatTest`, `ThreatModifiersTest`; not client-tested)
 - [x] `TP-SL34-111` — a new stance ends the old one and its icon, does not run out after 30 s, and is back after login. (**p0_junit** `DamageThreatTest`; not client-tested)
+- [x] `TP-SL34-112–114` — an NPC gestures by its script; Marcus Jonathan answers `/salute` and `/wave` of a player who meets the condition, everyone within 25 yards sees the emote of a player with the name of its target; a dead player and an unknown emote do nothing. (**p0_junit** `NpcEmoteTest`, `NpcLookTest`; not client-tested)
+- [x] `TP-SL34-115` — Backstab only from behind and within reach, other rows only from the front. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-116` — Pummel, Kick and Shield Bash wait until the player casts. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-117` — a call for help at low health brings friends within the radius to the player, not those farther away or of another faction. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-118` — summoned enemies attack at once in a dungeon; ATTACK_START takes the summoner or whoever cast the spell. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-119` — casters buff friends in the fight that lack the buff and free a held friend. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-120` — abilities for a player at a distance or out of reach. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-121` — rows that follow the creature's own cast and its hit. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-122–123` — stand state, mount, sheath, sound and look by script, back to normal after respawn; a creature that becomes another entry fights on with the new rows. (**p0_junit** `NpcLookTest`; not client-tested)
+- [x] `TP-SL34-124–125` — a script ends auras, turns to the player and back, starts and stops a route. (**p0_junit** `NpcLookTest`; not client-tested)
+- [x] `TP-SL34-126–127` — a spell on an NPC gives kill credit for a quest; summons leave and a ritual stops when the script says so. (**p0_junit** `NpcLookTest`; not client-tested)
 
 ## Slice 35
 

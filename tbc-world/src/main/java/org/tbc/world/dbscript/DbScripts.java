@@ -89,7 +89,7 @@ public final class DbScripts {
                 : e instanceof GameObject && !map.gameObjects.containsKey(e.guid);
     }
 
-    static boolean met(World world, GameMap map, int condition, Entity target, Entity source) {
+    public static boolean met(World world, GameMap map, int condition, Entity target, Entity source) {
         return Conditions.met(world.objectMgr.dbScriptData, condition, target, map, source, world.events::isActive);
     }
 

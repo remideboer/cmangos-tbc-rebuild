@@ -31,7 +31,7 @@ final class ScriptSpace {
     }
 
     static boolean instanced(GameMap map) {
-        return map != null && map.mapId != 0 && map.mapId != 1 && map.mapId != 530;
+        return map != null && map.dungeon();
     }
 
     static int gender(Unit u) {

@@ -23,6 +23,18 @@ public final class SpellHits {
         c.eventAi.onSpellHit(c, caster, spellId, sp == null ? 0 : sp.school(), new CreatureCasts(world, map));
     }
 
+    /** UnitAI::OnSpellCast and SpellHitTarget: what the caster's own script does with its spell. */
+    static void sent(World world, GameMap map, Unit caster, Unit target, int spellId) {
+        if (caster instanceof Creature c && c.eventAi != null && c.alive()) {
+            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            CreatureCasts sink = new CreatureCasts(world, map);
+            c.eventAi.onSpellCast(c, target, spellId, sink);
+            if (!world.spells.rules.immunity.whole(world.spells, caster, target, sp)) {
+                c.eventAi.onSpellHitTarget(c, target, spellId, sp == null ? 0 : sp.school(), sink);
+            }
+        }
+    }
+
     /**
      * Unit::Suicide. Whoever hit the creature first gets the kill, as with a killing blow; {@code last} only closes the
      * fight of a creature nobody claimed.

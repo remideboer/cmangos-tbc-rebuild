@@ -2929,6 +2929,11 @@ public class Unit extends Entity {
                 b.array());
     }
 
+    /** Something makes it run slower. */
+    public boolean slowed() {
+        return decreaseSpeedPct != 0;
+    }
+
     /**
      * CMaNGOS UpdateSpeed(MOVE_RUN) after MOD_DECREASE_SPEED — rate *= (100+slow)/100,
      * then SetSpeedRate → SMSG_SPLINE_SET_RUN_SPEED (non-player) / FORCE (Player override).

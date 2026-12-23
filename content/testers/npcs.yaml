@@ -1,0 +1,41 @@
+# Client tests of what NPCs do by their scripts (test list, step 6). See docs/test-account.md.
+account: tester6
+characters:
+  # General Marcus Jonathan answers the emotes of an Alliance player (EventAI event 22).
+  - name: Salute
+    tests: "6.40"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -8957.8, y: 517.8, z: 97.5, o: 0.70}  # 5 yards in front of him, Valley of Heroes
+    zone: 1519
+
+  # A Defias Highwayman uses Backstab only from behind (EventAI event 33); this one (spawn 54441) stands alone.
+  - name: Backstab
+    tests: "6.41"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -11151.2, y: 1202.2, z: 78, o: 4.29}  # 12 yards in front of it, Westfall
+    zone: 40
+
+  # A Bloodscalp Warrior keeps Pummel for a caster (EventAI event 13); this one is spawn 2532.
+  - name: Pummeled
+    tests: "6.42"
+    race: human
+    class: mage
+    level: 40
+    at: {map: 0, x: -11870.7, y: 48.4, z: 25, o: 3.14}    # 12 yards from it, Stranglethorn Vale
+    zone: 33
+    items: [35]                                           # Bent Staff
+    bar: [133, 6603]                                      # Fireball, Attack
+
+  # A Sunscale Screecher calls the raptors within 30 yards when it is at 30% health (EventAI action 39).
+  - name: Screech
+    tests: "6.43"
+    race: orc
+    class: warrior
+    level: 5
+    at: {map: 1, x: -1138, y: -2840, z: 98, o: 3.8}       # The Barrens: two Screechers, 20 yards from each other
+    zone: 17
+    bar: [6603]                                           # Attack

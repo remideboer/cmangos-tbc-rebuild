@@ -149,33 +149,28 @@ Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 row
 
 | Action | Rows / creatures | Action | Rows / creatures |
 |--------|------------------|--------|------------------|
-| 5 EMOTE | 525 / 192 | 52 INTERRUPT_SPELL | 36 / 35 |
-| 36 UPDATE_TEMPLATE | 36 / 27 | | |
-| 28 REMOVEAURASFROMSPELL | 144 / 106 | 4 SOUND | 35 / 31 |
-| | | 59 SET_FACING | 25 / 16 |
-| 47 SET_STAND_STATE | 73 / 48 | 64 SET_FOLLOW_MOVEMENT | 25 / 14 |
-| 56 DESPAWN_GUARDIANS | 67 / 62 | 48 CHANGE_MOVEMENT | 24 / 20 |
-| 34 SET_INST_DATA | 62 / 29 | 3 MORPH_TO_ENTRY_OR_MODEL | 22 / 14 |
-| 39 CALL_FOR_HELP | 62 / 60 | 33 KILLED_MONSTER | 22 / 20 |
-| 10 RANDOM_EMOTE | 57 / 44 | 17 SET_UNIT_FIELD | 20 / 16 |
-| 55 ATTACK_START | 57 / 47 | 51 PAUSE_WAYPOINTS | 14 / 11 |
-| | | 35 SET_INST_DATA64 | 13 / 13 |
-| 38 ZONE_COMBAT_PULSE | 55 / 55 | 61 SET_IMMOBILIZED_STATE | 11 / 11 |
-| 32 SUMMON_ID | 45 / 15 | 15 QUEST_EVENT | 10 / 10 |
-| 43 MOUNT_TO_ENTRY_OR_MODEL | 39 / 27 | 40 SET_SHEATH | 9 / 7 |
+| 34 SET_INST_DATA | 62 / 29 | 35 SET_INST_DATA64 | 13 / 13 |
+| 32 SUMMON_ID | 45 / 15 | 61 SET_IMMOBILIZED_STATE | 11 / 11 |
 | 12 SPAWN | 37 / 15 | 60, 58, 62, 63, 29, 16 | 20 / 13 together |
+| 64 SET_FOLLOW_MOVEMENT | 25 / 14 | | |
 
 | Event | Rows / creatures | Event | Rows / creatures |
 |-------|------------------|-------|------------------|
-| 22 RECEIVE_EMOTE | 347 / 62 | 15 FRIENDLY_IS_CC | 11 / 11 |
-| 37 SPELL_CAST | 8 / 6 | | |
-| 33 FACING_TARGET | 121 / 108 | 25 SUMMONED_JUST_DIED | 5 / 4 |
-| 13 TARGET_CASTING | 74 / 74 | 17 SUMMONED_UNIT | 4 / 2 |
-| 16 FRIENDLY_MISSING_BUFF | 55 / 52 | 34 SPELLHIT_TARGET | 4 / 4 |
-| 36 TARGET_NOT_REACHABLE | 27 / 27 | 35 DEATH_PREVENTED | 0 |
-| 32 SELECT_ATTACKING_TARGET | 24 / 22 | | |
+| 25 SUMMONED_JUST_DIED | 5 / 4 | 17 SUMMONED_UNIT | 4 / 2 |
+| 35 DEATH_PREVENTED | 0 | | |
+
+The map and zone condition of SPAWNED (11) is not read either.
 
 Life of a row: aggro rows and in-combat timers start again with every fight, all other one-shot rows after the creature is home, and every row after a respawn (`CreatureEventAI::EnterCombat`, `Reset`, `JustRespawned`).
+
+### Getting help, facing and emotes
+
+- A target that does not exist makes the action fail; it never falls back to the creature itself. SPAWNER is the unit in `UNIT_FIELD_CREATEDBY`.
+- TARGET_CASTING waits param 1 to 2 before the next check; FACING_TARGET needs the target within 5 yards (reach excluded) and looks at the half circle in front of or behind the target.
+- FRIENDLY_HP, FRIENDLY_IS_CC, FRIENDLY_MISSING_BUFF and SELECT_ATTACKING_TARGET start with their repeat time at the pull. The radius for a missing buff is the range of the spell.
+- CALL_FOR_HELP reaches friends whose faction responds to calls (`FactionTemplate` flag 0x1, not 0x400). ZONE_COMBAT_PULSE pulls every player in a dungeon; elsewhere it does nothing for a creature without enemies.
+- RECEIVE_EMOTE takes the id of `EmotesText.dbc`, action EMOTE that of `Emotes.dbc`. A player's text emote is seen and answered within 25 yards.
+- UPDATE_TEMPLATE keeps the fight and the health percentage, and goes on with the rows of the new entry. Look, mount, stand state and emote state of the script end with the respawn.
 
 ### Ranged mode and creature casts
 

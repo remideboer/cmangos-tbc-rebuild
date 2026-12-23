@@ -3,6 +3,7 @@ package org.tbc.world.dbscript;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
 import java.util.HashMap;
@@ -56,6 +57,11 @@ public final class ScriptStage {
 
     public void summoned(Creature c, int lifeMs) {
         summons.put(c.guid, new Summon(c, lifeMs));
+    }
+
+    List<Creature> summonsOf(Creature summoner) {
+        return summons.values().stream().map(s -> s.creature)
+                .filter(c -> c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY) == summoner.guid).toList();
     }
 
     boolean isSummon(Creature c) {

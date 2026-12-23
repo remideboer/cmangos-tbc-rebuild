@@ -341,8 +341,12 @@ public final class Creature extends Unit {
     /** A script changed the faction; the respawn sets it back. */
     public boolean scriptedFaction;
 
-    /** Respawn: back to the motion of the spawn row and the faction of the template. */
+    /** Respawn: back to the motion of the spawn row, the faction of the template and its own look, on its feet. */
     public void restoreAfterScripts() {
+        setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
+        setInt(UpdateFields.UNIT_NPC_EMOTESTATE, 0);
+        applyStandState(0);
+        mount(0, false);
         if (scriptedFaction) {
             scriptedFaction = false;
             restoreOriginalFaction();

@@ -3,10 +3,12 @@ package org.tbc.world.world;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.combat.Combat;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.dbscript.DbScriptData;
 import org.tbc.world.dbscript.DbScripts;
+import org.tbc.world.dbscript.EventAiCommands;
 import org.tbc.world.dbscript.NpcChat;
 import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
@@ -41,8 +43,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
      */
     private static final Set<Integer> ENEMY_AURAS = Set.of(3, 5, 6, 7, 11, 12, 25, 26, 27, 33, 53, 60, 64, 67, 89);
 
-    /** Two combat reaches, generously. */
-    private static final double REACH_SEARCH = 20;
+    private static final int POWER_MANA = 0;
 
     private final World world;
     private final GameMap map;
@@ -92,12 +93,12 @@ public final class CreatureCasts implements EventAi.SpellCast {
     public Unit woundedFriend(Creature c, double radius, int missing, boolean percent, boolean butNotSelf) {
         Unit worst = null;
         float most = missing;
-        for (Creature friend : map.nearbyCreatures(c, radius + REACH_SEARCH)) {
+        for (Creature friend : map.nearbyCreatures(c, radius + CreatureSenses.REACH_SEARCH)) {
             float lost = friend.maxHealth() - friend.health();
             if (percent) {
                 lost = lost * 100f / friend.maxHealth();
             }
-            if (lost > most && friend.inCombat && !(friend == c && butNotSelf) && assists(c, friend)
+            if (lost > most && friend.inCombat && !(friend == c && butNotSelf) && CreatureSenses.assists(world, c, friend)
                     && c.distance2d(friend) <= radius + c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
                     + friend.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)) {
                 worst = friend;
@@ -119,10 +120,50 @@ public final class CreatureCasts implements EventAi.SpellCast {
         return world.spells.rules.npc.of(spell).excludesCaster();
     }
 
-    private boolean assists(Creature c, Creature friend) {
-        return friend == c || (friend.getInt(UpdateFields.UNIT_FIELD_FLAGS)
-                & (Unit.UNIT_FLAG_UNINTERACTIBLE | Unit.UNIT_FLAG_IMMUNE_TO_NPC)) == 0
-                && world.factions.isFriend(c, friend);
+    @Override
+    public boolean act(Creature c, Unit target, EventAi.Action a) {
+        return switch (a.type()) {
+            case EventAi.ACTION_ATTACK_START -> Reinforcements.attack(world, c, target);
+            case EventAi.ACTION_CALL_FOR_HELP -> Reinforcements.callForHelp(world, map, c, a.param1());
+            case EventAi.ACTION_ZONE_COMBAT_PULSE -> Reinforcements.zonePulse(world, map, c);
+            case EventAi.ACTION_DESPAWN_GUARDIANS -> SpawnCommands.dismissSummons(world, map, c, a.param1());
+            default -> EventAiCommands.run(world, map, c, target, a);
+        };
+    }
+
+    @Override
+    public boolean casting(Unit u) {
+        return CreatureSenses.casting(world, u);
+    }
+
+    @Override
+    public Unit heldFriend(Creature c, double radius) {
+        return CreatureSenses.heldFriend(world, map, c, radius);
+    }
+
+    @Override
+    public Unit friendWithout(Creature c, int spellId, boolean inCombat) {
+        return CreatureSenses.friendWithout(world, map, c, spellId, inCombat);
+    }
+
+    @Override
+    public Unit hatedWithin(Creature c, int min, int max) {
+        return CreatureSenses.hatedWithin(world, map, c, min, max);
+    }
+
+    @Override
+    public Unit related(Creature c, Unit invoker, int targetType) {
+        return CreatureSenses.related(world, map, c, invoker, targetType);
+    }
+
+    @Override
+    public boolean conditionMet(int id, Unit target, Creature c) {
+        return DbScripts.met(world, map, id, CreatureSenses.related(world, map, c, target, EventAi.TARGET_INVOKER_OWNER), c);
+    }
+
+    @Override
+    public boolean hostile(Creature c, Unit who) {
+        return world.factions.isHostile(c, who);
     }
 
     @Override
@@ -168,14 +209,15 @@ public final class CreatureCasts implements EventAi.SpellCast {
     /** Creature::SelectAttackingTarget on the threat list. */
     @Override
     public Unit pick(Creature c, Unit victim, int targetType) {
-        List<Unit> hated = new ArrayList<>();
-        for (long guid : c.threatManager.guids()) {
-            Unit u = world.unitByGuid(map, guid);
-            if (u != null && u.alive()) {
-                hated.add(u);
-            }
+        List<Unit> hated = new ArrayList<>(CreatureSenses.hated(world, map, c));
+        if (targetType == EventAi.TARGET_HOSTILE_RANDOM_MANA) {
+            hated.removeIf(u -> u.getInt(UpdateFields.UNIT_FIELD_BYTES_0) >>> 24 != POWER_MANA || u.maxPower() <= 0);
+            return hated.isEmpty() ? null : hated.get(ThreadLocalRandom.current().nextInt(hated.size()));
         }
-        hated.sort(Comparator.comparingDouble((Unit u) -> -c.threatManager.threatOf(u)));
+        if (targetType == EventAi.TARGET_HOSTILE_FARTHEST) {
+            return hated.stream().filter(u -> !Combat.canReachWithMeleeAttack(c, u))
+                    .max(Comparator.comparingDouble(c::distance2d)).orElse(null);
+        }
         if (targetType == EventAi.TARGET_HOSTILE_LAST_AGGRO) {
             return hated.isEmpty() ? victim : hated.getLast();
         }
@@ -272,6 +314,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         target = spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe);
         land(world, m, cr, target, foe, spell, info, showStart);
         SpellHits.landed(world, m, cr, target, spell);
+        SpellHits.sent(world, m, cr, target, spell);
     }
 
     private static void land(World world, GameMap m, Unit cr, Unit target, Unit foe, int spell,

@@ -1159,7 +1159,7 @@ public final class SpellEngine {
     }
 
     /** The spell behind the cast bar, or the one that is channeled; 0 = none. */
-    int castingSpell(Player p) {
+    public int castingSpell(Player p) {
         return castBar.spellOf(p);
     }
 

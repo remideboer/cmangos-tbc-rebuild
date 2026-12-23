@@ -109,6 +109,16 @@ public final class SpawnCommands {
         later(map, c, delayMs, () -> despawn(world, map, c));
     }
 
+    /** Unit::RemoveGuardians: what this creature summoned, or only those of one entry, is gone. */
+    public static boolean dismissSummons(World world, GameMap map, Creature summoner, int entry) {
+        for (Creature c : map.scriptStage.summonsOf(summoner)) {
+            if (entry == 0 || c.entry == entry) {
+                despawn(world, map, c);
+            }
+        }
+        return true;
+    }
+
     static void despawn(World world, GameMap map, Creature c) {
         if (map.scriptStage.isSummon(c)) {
             map.scriptStage.unsummon(map, c);

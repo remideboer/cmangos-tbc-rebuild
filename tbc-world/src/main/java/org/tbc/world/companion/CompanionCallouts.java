@@ -5,7 +5,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.ChannelHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
@@ -179,7 +178,7 @@ public final class CompanionCallouts {
         }
         byte[] chat = WorldSession.chatPacket(CHAT_MSG_PARTY, 0, snap.guid, snap.guid, t.text, 0);
         byte[] emote = t.textEmote == 0 || body == null ? null
-                : ChannelHandler.textEmotePacket(body.guid, t.textEmote, 0);
+                : org.tbc.world.world.TextEmotes.packet(body.guid, t.textEmote, 0, "");
         for (WorldSession s : recipients(owner).values()) {
             // Group mates (and a fresh client cache) do not know the offline alt: name both GUIDs.
             org.tbc.world.session.ChatHandler.publishName(s, snap.guid, snap);

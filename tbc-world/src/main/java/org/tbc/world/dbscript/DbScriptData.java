@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
 
 /**
@@ -45,6 +46,8 @@ public final class DbScriptData {
     private final Map<Integer, Integer> questStart = new HashMap<>();
     private final Map<Integer, Integer> questEnd = new HashMap<>();
     private Set<Integer> lastingEmotes = LASTING_EMOTES;
+    /** EmotesText.dbc: the gesture behind a text emote. Empty when the DBC file is absent. */
+    private final Map<Integer, Integer> gestures = new HashMap<>();
     /** Random int in [0, bound). Tests may fix it. */
     public IntUnaryOperator random = bound -> ThreadLocalRandom.current().nextInt(bound);
 
@@ -97,6 +100,15 @@ public final class DbScriptData {
         return lastingEmotes.contains(emote);
     }
 
+    public void gesture(int textEmote, int emote) {
+        gestures.put(textEmote, emote);
+    }
+
+    /** 0 = the text emote has no gesture; -1 = there is no such text emote. */
+    public int gesture(int textEmote) {
+        return gestures.getOrDefault(textEmote, gestures.isEmpty() ? 0 : -1);
+    }
+
     /** One target of the random template; rows with a chance first, the others share what is left. 0 = no row. */
     public int pickTemplate(int type, int id) {
         List<Choice> rows = templates.getOrDefault(templateKey(type, id), List.of());
@@ -144,20 +156,32 @@ public final class DbScriptData {
     }
 
     private void loadEmotes(Path dataDir) {
-        Path dbc = dataDir == null ? null : dataDir.resolve("dbc").resolve("Emotes.dbc");
+        Set<Integer> lasting = new HashSet<>();
+        if (dbc(dataDir, "Emotes.dbc", 5, row -> {
+            if (row[4] != 0) {
+                lasting.add(row[0]);
+            }
+        })) {
+            lastingEmotes = lasting;
+        }
+        dbc(dataDir, "EmotesText.dbc", 3, row -> gesture(row[0], row[2]));
+    }
+
+    private static boolean dbc(Path dataDir, String file, int columns, Consumer<int[]> row) {
+        Path dbc = dataDir == null ? null : dataDir.resolve("dbc").resolve(file);
         if (dbc == null || !Files.isRegularFile(dbc)) {
-            return;
+            return false;
         }
         try {
-            Set<Integer> lasting = new HashSet<>();
-            for (int[] row : DbcFile.load(dbc).records) {
-                if (row.length > 4 && row[4] != 0) {
-                    lasting.add(row[0]);
+            for (int[] r : DbcFile.load(dbc).records) {
+                if (r.length >= columns) {
+                    row.accept(r);
                 }
             }
-            lastingEmotes = lasting;
+            return true;
         } catch (Exception e) {
-            log.warn("Emotes.dbc skipped: {}", e.getMessage());
+            log.warn("{} skipped: {}", file, e.getMessage());
+            return false;
         }
     }
 

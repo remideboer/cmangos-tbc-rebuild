@@ -1,5 +1,6 @@
 package org.tbc.world.ai;
 
+import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -19,6 +20,8 @@ public final class EventAi {
     public static final int MAX_ACTIONS = 3;
     public static final int MAX_PHASE = 32;
     private static final int MAX_EVENT_DEPTH = 4;
+    private static final int BEHIND = 0;
+    private static final int FACING_RANGE = 5;
 
     public static final int EVENT_TIMER_IN_COMBAT = 0;
     public static final int EVENT_TIMER_OOC = 1;
@@ -33,9 +36,16 @@ public final class EventAi {
     public static final int EVENT_OOC_LOS = 10;
     public static final int EVENT_SPAWNED = 11;
     public static final int EVENT_TARGET_HP = 12;
+    /** The victim casts or channels a spell. */
+    public static final int EVENT_TARGET_CASTING = 13;
     public static final int EVENT_FRIENDLY_HP = 14;
+    /** A friend in the fight that is held, slowed or helpless. */
+    public static final int EVENT_FRIENDLY_IS_CC = 15;
+    public static final int EVENT_FRIENDLY_MISSING_BUFF = 16;
     public static final int EVENT_TARGET_MANA = 18;
     public static final int EVENT_REACHED_HOME = 21;
+    /** EVENT_T_RECEIVE_EMOTE: param1 = text emote of a player at this creature, param2 = condition. */
+    public static final int EVENT_RECEIVE_EMOTE = 22;
     public static final int EVENT_AURA = 23;
     public static final int EVENT_TARGET_AURA = 24;
     public static final int EVENT_MISSING_AURA = 27;
@@ -43,13 +53,31 @@ public final class EventAi {
     public static final int EVENT_TIMER_GENERIC = 29;
     /** EVENT_T_RECEIVE_AI_EVENT: param1 = AIEventType, param2 = entry of the sender or 0. */
     public static final int EVENT_RECEIVE_AI_EVENT = 30;
+    /** Anyone it hates between param1 and param2 yards away. */
+    public static final int EVENT_SELECT_ATTACKING_TARGET = 32;
+    /** In melee range behind (param1 0) or in front of (1) its victim. */
+    public static final int EVENT_FACING_TARGET = 33;
+    /** Its spell landed on somebody. */
+    public static final int EVENT_SPELLHIT_TARGET = 34;
+    public static final int EVENT_TARGET_NOT_REACHABLE = 36;
+    /** It cast this spell. */
+    public static final int EVENT_SPELL_CAST = 37;
 
     public static final int ACTION_NONE = 0;
     public static final int ACTION_TEXT = 1;
     public static final int ACTION_SET_FACTION = 2;
+    /** Param1 creature entry, or param2 display id; neither = its own look again. */
+    public static final int ACTION_MORPH = 3;
+    public static final int ACTION_SOUND = 4;
+    public static final int ACTION_EMOTE = 5;
+    public static final int ACTION_RANDOM_SOUND = 9;
+    public static final int ACTION_RANDOM_EMOTE = 10;
     public static final int ACTION_CAST = 11;
     public static final int ACTION_THREAT_SINGLE = 13;
     public static final int ACTION_THREAT_ALL_PCT = 14;
+    /** Param1 quest, param2 target. */
+    public static final int ACTION_QUEST_EVENT = 15;
+    public static final int ACTION_SET_UNIT_FIELD = 17;
     public static final int ACTION_SET_UNIT_FLAG = 18;
     public static final int ACTION_REMOVE_UNIT_FLAG = 19;
     /** ACTION_T_AUTO_ATTACK: param1 0 = no melee swings, anything else = swings again. */
@@ -61,18 +89,37 @@ public final class EventAi {
     public static final int ACTION_EVADE = 24;
     /** ACTION_T_FLEE_FOR_ASSIST. */
     public static final int ACTION_FLEE = 25;
+    /** Param1 target, param2 spell. */
+    public static final int ACTION_REMOVE_AURAS = 28;
     public static final int ACTION_RANDOM_PHASE = 30;
     public static final int ACTION_RANDOM_PHASE_RANGE = 31;
+    /** Quest credit for param1, as if that creature was killed. */
+    public static final int ACTION_KILLED_MONSTER = 33;
+    public static final int ACTION_UPDATE_TEMPLATE = 36;
     public static final int ACTION_DIE = 37;
+    public static final int ACTION_ZONE_COMBAT_PULSE = 38;
+    public static final int ACTION_CALL_FOR_HELP = 39;
+    public static final int ACTION_SET_SHEATH = 40;
     /** Param1 ms until the creature is gone. */
     public static final int ACTION_FORCE_DESPAWN = 41;
     /** Param1 0-off/1-on: damage leaves the creature at 1 health. */
     public static final int ACTION_SET_DEATH_PREVENTION = 42;
+    /** As ACTION_MORPH, for what it rides; neither = off its mount. */
+    public static final int ACTION_MOUNT = 43;
     public static final int ACTION_THROW_AI_EVENT = 45;
+    public static final int ACTION_SET_STAND_STATE = 47;
+    public static final int ACTION_CHANGE_MOVEMENT = 48;
+    public static final int ACTION_PAUSE_WAYPOINTS = 51;
+    public static final int ACTION_INTERRUPT_SPELL = 52;
     public static final int ACTION_START_RELAY_SCRIPT = 53;
     /** ACTION_T_TEXT_NEW: param1 = text, param2 = target, param3 = template of texts instead. */
     public static final int ACTION_TEXT_NEW = 54;
+    public static final int ACTION_ATTACK_START = 55;
+    /** Param1 entry, 0 = every creature it summoned. */
+    public static final int ACTION_DESPAWN_GUARDIANS = 56;
     public static final int ACTION_SET_RANGED_MODE = 57;
+    /** Param1 target, param2 1 = back to how it stood. */
+    public static final int ACTION_SET_FACING = 59;
 
     public static final int TARGET_SELF = 0;
     public static final int TARGET_HOSTILE = 1;
@@ -81,14 +128,25 @@ public final class EventAi {
     public static final int TARGET_HOSTILE_RANDOM = 4;
     public static final int TARGET_HOSTILE_RANDOM_NOT_TOP = 5;
     public static final int TARGET_INVOKER = 6;
+    /** The player behind a pet, else the invoker itself. */
+    public static final int TARGET_INVOKER_OWNER = 7;
     public static final int TARGET_HOSTILE_RANDOM_PLAYER = 8;
     public static final int TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER = 9;
     /** Who sent the AI event of EVENT_RECEIVE_AI_EVENT. */
     public static final int TARGET_EVENT_SENDER = 10;
-    /** No explicit target: the spell itself decides. */
+    /** Who summoned it. */
+    public static final int TARGET_SPAWNER = 11;
     /** Who the event is about: the friend of EVENT_FRIENDLY_HP. */
     public static final int TARGET_EVENT_SPECIFIC = 12;
+    /** The player who claimed it. */
+    public static final int TARGET_PLAYER_INVOKER = 13;
+    public static final int TARGET_PLAYER_TAPPED = 14;
+    /** No explicit target: the spell itself decides. */
     public static final int TARGET_NONE = 15;
+    public static final int TARGET_HOSTILE_RANDOM_MANA = 16;
+    /** Somebody must be there, but the spell itself decides whom it reaches. */
+    public static final int TARGET_NEAREST_AOE = 17;
+    public static final int TARGET_HOSTILE_FARTHEST = 18;
 
     /** CMaNGOS CAST_TRIGGERED: skips Spell::CheckCast, so no line-of-sight gate. */
     public static final int CAST_TRIGGERED = 2;
@@ -326,12 +384,25 @@ public final class EventAi {
         rememberFaction(c);
         inCombat = true;
         for (Holder h : holders) {
-            if (h.script.eventType() == EVENT_TIMER_IN_COMBAT || h.script.eventType() == EVENT_AGGRO
-                    || h.script.eventType() == EVENT_FRIENDLY_HP) {
+            if (h.script.eventType() == EVENT_TIMER_IN_COMBAT || h.script.eventType() == EVENT_AGGRO) {
                 rearm(h);
+            } else if (looksAround(h.script.eventType())) {
+                h.enabled = true;
+                h.timer = between(h.script.param3(), h.script.param4());
             }
         }
         processImmediate(EVENT_AGGRO, c, victim, victim, cast, null);
+    }
+
+    /** The events that search for a target of their own; their first turn comes one repeat time after the pull. */
+    private static boolean looksAround(int type) {
+        return type == EVENT_FRIENDLY_HP || type == EVENT_FRIENDLY_IS_CC || type == EVENT_FRIENDLY_MISSING_BUFF
+                || type == EVENT_SELECT_ATTACKING_TARGET;
+    }
+
+    /** These rows replace those of a creature in the middle of a fight. */
+    public void continueFight() {
+        inCombat = true;
     }
 
     /** CreatureEventAI::JustDied: the phase still decides which death lines run, and is over after them. */
@@ -393,6 +464,47 @@ public final class EventAi {
         eventDepth--;
     }
 
+    /** CreatureEventAI::ReceiveEmote. */
+    public void onEmote(Creature c, Unit victim, Player from, int textEmote, SpellCast cast) {
+        onSignal(EVENT_RECEIVE_EMOTE, textEmote, c, victim, from, cast);
+    }
+
+    /** CreatureEventAI::OnSpellCast. */
+    public void onSpellCast(Creature c, Unit target, int spellId, SpellCast cast) {
+        onSignal(EVENT_SPELL_CAST, spellId, c, target, target, cast);
+    }
+
+    /** Rows of one event type whose param1 is {@code id}. A row that causes its own event ends after a few rounds. */
+    private void onSignal(int type, int id, Creature c, Unit victim, Unit invoker, SpellCast cast) {
+        if (eventDepth >= MAX_EVENT_DEPTH) {
+            return;
+        }
+        eventDepth++;
+        rememberFaction(c);
+        for (Holder h : holders) {
+            if (h.enabled && h.script.eventType() == type && h.script.param1() == id) {
+                processEvent(h, c, victim, invoker, cast, null);
+            }
+        }
+        eventDepth--;
+    }
+
+    /** CreatureEventAI::SpellHitTarget. */
+    public void onSpellHitTarget(Creature c, Unit target, int spellId, int school, SpellCast cast) {
+        if (eventDepth >= MAX_EVENT_DEPTH) {
+            return;
+        }
+        eventDepth++;
+        for (Holder h : holders) {
+            Script s = h.script;
+            if (h.enabled && h.timer == 0 && s.eventType() == EVENT_SPELLHIT_TARGET
+                    && (s.param1() == 0 || s.param1() == spellId) && (s.param2() & school) != 0) {
+                processEvent(h, c, target, target, cast, null);
+            }
+        }
+        eventDepth--;
+    }
+
     /** CreatureEventAI::ReceiveAIEvent. An event that sends itself on ends after a few rounds. */
     public void onAiEvent(Creature c, int type, Unit sender, Unit invoker, SpellCast cast) {
         if (eventDepth >= MAX_EVENT_DEPTH) {
@@ -429,13 +541,13 @@ public final class EventAi {
             if (!h.enabled || h.script.eventType() != EVENT_OOC_LOS || h.timer > 0) {
                 continue;
             }
-            if (h.script.param6() != 0) {
+            if (!cast.conditionMet(h.script.param6(), who, c)) {
                 continue;
             }
             if (h.script.param5() != 0 && !(who instanceof Player)) {
                 continue;
             }
-            boolean hostile = c.faction != who.faction;
+            boolean hostile = cast.hostile(c, who);
             if (h.script.param1() == 0) {
                 if (!hostile) {
                     continue;
@@ -545,12 +657,12 @@ public final class EventAi {
         if ((h.script.flags() & (ranged.atRange() ? EFLAG_MELEE_MODE_ONLY : EFLAG_RANGED_MODE_ONLY)) != 0) {
             return;
         }
-        if (!checkEvent(h, c, victim)) {
+        if (!checkEvent(h, c, victim, invoker, cast)) {
             return;
         }
         Unit about = null;
-        if (h.script.eventType() == EVENT_FRIENDLY_HP) {
-            about = woundedFriend(h.script, c, cast);
+        if (looksAround(h.script.eventType())) {
+            about = search(h.script, c, cast);
             if (about == null) {
                 return;
             }
@@ -559,6 +671,15 @@ public final class EventAi {
         eventTarget = about;
         runActions(h, c, victim, invoker, cast, evadeAction);
         eventTarget = before;
+    }
+
+    private Unit search(Script s, Creature c, SpellCast cast) {
+        return switch (s.eventType()) {
+            case EVENT_FRIENDLY_HP -> woundedFriend(s, c, cast);
+            case EVENT_FRIENDLY_IS_CC -> cast.heldFriend(c, s.param2());
+            case EVENT_FRIENDLY_MISSING_BUFF -> cast.friendWithout(c, s.param1(), c.inCombat);
+            default -> cast.hatedWithin(c, s.param1(), s.param2());
+        };
     }
 
     private Unit woundedFriend(Script s, Creature c, SpellCast cast) {
@@ -594,13 +715,31 @@ public final class EventAi {
         }
     }
 
-    private boolean checkEvent(Holder h, Creature c, Unit victim) {
+    private boolean checkEvent(Holder h, Creature c, Unit victim, Unit invoker, SpellCast cast) {
         int type = h.script.eventType();
         if (type == EVENT_TIMER_IN_COMBAT) {
             return inCombat;
         }
-        if (type == EVENT_FRIENDLY_HP) {
+        if (type == EVENT_FRIENDLY_MISSING_BUFF) {
+            return c != null && buffsNow(h.script.param5());
+        }
+        if (looksAround(type)) {
             return inCombat && c != null;
+        }
+        if (type == EVENT_TARGET_CASTING) {
+            return inCombat && victim != null && cast.casting(victim);
+        }
+        if (type == EVENT_FACING_TARGET) {
+            return inCombat && c != null && victim != null && standsAt(c, victim, h.script.param1() == BEHIND);
+        }
+        if (type == EVENT_TARGET_NOT_REACHABLE) {
+            return inCombat && c != null && victim != null && c.combatMovement && c.chaseUnreachable;
+        }
+        if (type == EVENT_RECEIVE_EMOTE) {
+            return cast.conditionMet(h.script.param2(), invoker, c);
+        }
+        if (type == EVENT_DEATH) {
+            return cast.conditionMet(h.script.param1(), invoker, c);
         }
         if (type == EVENT_TIMER_OOC) {
             return !inCombat;
@@ -640,6 +779,18 @@ public final class EventAi {
             return d >= h.script.param1() && d <= h.script.param2();
         }
         return true;
+    }
+
+    /** EVENT_T_FRIENDLY_MISSING_BUFF flags: 1 = always, 2 = only outside a fight, else only in one. */
+    private boolean buffsNow(int flags) {
+        return (flags & 1) != 0 || ((flags & 2) != 0) != inCombat;
+    }
+
+    /** WorldObject::isInBack and isInFront, seen from the victim. */
+    private static boolean standsAt(Creature c, Unit victim, boolean behind) {
+        double gap = c.distance2d(victim) - c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
+                - victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
+        return gap <= FACING_RANGE && Combat.hasInArc(victim, c, (float) Math.PI) != behind;
     }
 
     private boolean processRandomAction(Holder h, Creature c, Unit victim, Unit invoker, SpellCast cast, Runnable evadeAction) {
@@ -811,7 +962,36 @@ public final class EventAi {
             }
             return true;
         }
-        return false;
+        return processWorldAction(a, c, victim, invoker, cast);
+    }
+
+    /** The actions that need nothing of this script but their target. */
+    private boolean processWorldAction(Action a, Creature c, Unit victim, Unit invoker, SpellCast cast) {
+        if (cast == null || c == null) {
+            return false;
+        }
+        int targetType = switch (a.type()) {
+            case ACTION_REMOVE_AURAS, ACTION_ATTACK_START, ACTION_SET_FACING -> a.param1();
+            case ACTION_KILLED_MONSTER, ACTION_QUEST_EVENT -> a.param2();
+            case ACTION_SET_UNIT_FIELD -> a.param3();
+            default -> TARGET_SELF;
+        };
+        boolean faceHome = a.type() == ACTION_SET_FACING && a.param2() != 0;
+        Unit t = faceHome ? c : resolveCastTarget(targetType, 0, c, victim, invoker, cast);
+        if (t == null && a.type() != ACTION_KILLED_MONSTER) {
+            return false;
+        }
+        return switch (a.type()) {
+            case ACTION_RANDOM_EMOTE -> cast.act(c, t, new Action(ACTION_EMOTE, oneOf(a), 0, 0));
+            case ACTION_RANDOM_SOUND -> cast.act(c, t, new Action(ACTION_SOUND, oneOf(a), 0, 0));
+            default -> cast.act(c, t, a);
+        };
+    }
+
+    /** GetRandActionParam. */
+    private int oneOf(Action a) {
+        int[] all = {a.param1(), a.param2(), a.param3()};
+        return all[(urand.getAsInt() >>> 1) % all.length];
     }
 
     /** UnitAI::SetMeleeEnabled. */
@@ -866,7 +1046,11 @@ public final class EventAi {
         if (a.param1() == 0 || cast == null) {
             return false;
         }
-        boolean spellPicks = a.param2() == TARGET_NONE && (a.param3() & CAST_FORCE_TARGET_SELF) == 0;
+        boolean around = a.param2() == TARGET_NEAREST_AOE;
+        boolean spellPicks = (a.param2() == TARGET_NONE || around) && (a.param3() & CAST_FORCE_TARGET_SELF) == 0;
+        if (spellPicks && around && victim == null) {
+            return false;
+        }
         Unit t = spellPicks ? c : resolveCastTarget(a.param2(), a.param3(), c, victim, invoker, cast);
         if (t == null) {
             return false;
@@ -904,8 +1088,13 @@ public final class EventAi {
             return victim;
         }
         if (targetType >= TARGET_HOSTILE_SECOND_AGGRO && targetType <= TARGET_HOSTILE_RANDOM_NOT_TOP
-                || targetType == TARGET_HOSTILE_RANDOM_PLAYER || targetType == TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER) {
+                || targetType == TARGET_HOSTILE_RANDOM_PLAYER || targetType == TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER
+                || targetType == TARGET_HOSTILE_RANDOM_MANA || targetType == TARGET_HOSTILE_FARTHEST) {
             return cast.pick(c, victim, targetType);
+        }
+        if (targetType == TARGET_INVOKER_OWNER || targetType == TARGET_SPAWNER || targetType == TARGET_PLAYER_INVOKER
+                || targetType == TARGET_PLAYER_TAPPED) {
+            return cast.related(c, invoker != null ? invoker : victim, targetType);
         }
         if (targetType == TARGET_EVENT_SENDER) {
             return eventSender;
@@ -967,7 +1156,8 @@ public final class EventAi {
 
     private void resetEvent(Holder h) {
         if (isTimerBased(h.script.eventType())) {
-            h.timer = h.script.eventType() == EVENT_KILL ? between(h.script.param1(), h.script.param2())
+            boolean first = h.script.eventType() == EVENT_KILL || h.script.eventType() == EVENT_TARGET_CASTING;
+            h.timer = first ? between(h.script.param1(), h.script.param2())
                     : between(h.script.param3(), h.script.param4());
         }
         if (isRepeatableType(h.script.eventType()) && (h.script.flags() & EFLAG_REPEATABLE) == 0) {
@@ -988,9 +1178,6 @@ public final class EventAi {
                 || s.eventType() == EVENT_TIMER_GENERIC) {
             return between(s.param1(), s.param2());
         }
-        if (s.eventType() == EVENT_FRIENDLY_HP) {
-            return between(s.param3(), s.param4());
-        }
         return 0;
     }
 
@@ -998,11 +1185,13 @@ public final class EventAi {
         return type == EVENT_TIMER_IN_COMBAT || type == EVENT_TIMER_OOC || type == EVENT_TIMER_GENERIC
                 || type == EVENT_HP || type == EVENT_MANA || type == EVENT_TARGET_HP || type == EVENT_TARGET_MANA
                 || type == EVENT_AURA || type == EVENT_TARGET_AURA || type == EVENT_MISSING_AURA
-                || type == EVENT_TARGET_MISSING_AURA || type == EVENT_RANGE || type == EVENT_FRIENDLY_HP;
+                || type == EVENT_TARGET_MISSING_AURA || type == EVENT_RANGE || type == EVENT_TARGET_CASTING
+                || type == EVENT_FACING_TARGET || type == EVENT_TARGET_NOT_REACHABLE || looksAround(type);
     }
 
     private static boolean isTimerBased(int type) {
-        return isTimerExecuted(type) || type == EVENT_SPELLHIT || type == EVENT_KILL || type == EVENT_OOC_LOS;
+        return isTimerExecuted(type) && type != EVENT_TARGET_NOT_REACHABLE || type == EVENT_SPELLHIT
+                || type == EVENT_SPELLHIT_TARGET || type == EVENT_KILL || type == EVENT_OOC_LOS;
     }
 
     private static boolean isRepeatableType(int type) {
@@ -1056,6 +1245,44 @@ public final class EventAi {
 
         default boolean excludesCaster(int spellId) {
             return false;
+        }
+
+        /** Carries out an action that only the world around the creature can; {@code target} as the row names it. */
+        default boolean act(Creature c, Unit target, Action a) {
+            return false;
+        }
+
+        /** The victim is behind a cast bar or channels. */
+        default boolean casting(Unit u) {
+            return false;
+        }
+
+        /** A friend in a fight that is held, slowed or helpless; or null. */
+        default Unit heldFriend(Creature c, double radius) {
+            return null;
+        }
+
+        /** A friend in reach of {@code spellId} that does not carry its aura; or null. */
+        default Unit friendWithout(Creature c, int spellId, boolean inCombat) {
+            return null;
+        }
+
+        /** Someone on the threat list between {@code min} and {@code max} yards away; or null. */
+        default Unit hatedWithin(Creature c, int min, int max) {
+            return null;
+        }
+
+        /** The TARGET_* types that name somebody by what they are to the creature or the invoker; or null. */
+        default Unit related(Creature c, Unit invoker, int targetType) {
+            return targetType == TARGET_INVOKER_OWNER ? invoker : null;
+        }
+
+        default boolean conditionMet(int id, Unit target, Creature c) {
+            return id == 0;
+        }
+
+        default boolean hostile(Creature c, Unit who) {
+            return c.faction != who.faction;
         }
 
         /** One broadcast_text line. */
