@@ -91,6 +91,8 @@ public final class Creature extends Unit {
     /** MOD_TAUNT caster guids oldest-first (CMaNGOS GetAurasByType order). */
     private final java.util.ArrayList<Long> tauntCasters = new java.util.ArrayList<>();
     public boolean combatMovement = true;
+    /** UnitAI::IsMeleeEnabled: off = it stays in the fight but never swings, and clients get no attack start. */
+    public boolean meleeEnabled = true;
     /** StaticFlags1 NO_LOOT: the corpse never opens. */
     public boolean noLoot;
     /**

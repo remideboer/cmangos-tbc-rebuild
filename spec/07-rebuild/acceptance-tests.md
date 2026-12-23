@@ -1311,6 +1311,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-088` — death and evade end stuns, roots, fear and confusion. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-089` — a sapped patrol stands still and attacks nobody until it wakes. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-090` — Sap is refused on a creature in combat, Polymorph on a creature type it is not for. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-091` — A practice dummy whose EventAI switches melee off at spawn (action 20) keeps the player as its target, never hits, sends no `SMSG_ATTACKSTART`, and is full again 10 s after the last hit. (**p0_junit** `MeleeOffTest`; not client-tested)
+- [x] `TP-SL34-092` — EventAI action 20 during a fight stops the hits with `SMSG_ATTACKSTOP` and starts them again with `SMSG_ATTACKSTART`. (**p0_junit** `MeleeOffTest`; not client-tested)
+- [x] `TP-SL34-093` — StaticFlags1 `NO_MELEE_FLEE` (or ExtraFlags `NO_MELEE`): the creature joins the fight and never hits. (**p0_junit** `MeleeOffTest`; not client-tested)
 
 ## Slice 35
 
@@ -1376,6 +1379,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL35-066` — Sunstrider Hero unlocks: native class trainers **15279/15280/15283/15284/15285/15513** plus warrior **91001** and Tauren shaman/druid guests **91008/91009** show yellow ! (`DIALOG_STATUS_AVAILABLE`). Duplicate custom paladin–warlock NPCs are not spawned. (**p0_junit**)
 - [x] `TP-SL35-067` — Hero unlocks `SMSG_QUEST_QUERY_RESPONSE` ZoneOrSort is class QuestSort (Warrior **−81**, Paladin **−141**, …) so the quest log shows headers. (**p0_junit**)
 - [x] `TP-SL35-068` — Devotion Aura **465** party radius 30 yd: grouped ally in range gets `UNIT_FIELD_AURA` **465** and +55 armor; leaving range or the group drops the copy. (**p0_junit**)
+- [x] `TP-SL35-073` — `SMSG_INITIAL_SPELLS` leaves out a rank with a known `forward_spellid` (SkillLineAbility.dbc: paladin auras, Heroic Strike, Stealth); heals and nukes keep every rank; a button with the old rank gets the new one. More than ten auras in the book broke the stance bar (`UIParent.lua:1571`). (**p0_junit** `SpellBookTest`; not client-tested)
+- [x] `TP-SL35-074` — A higher rank from the trainer sends `SMSG_SUPERCEDED_SPELL` (old `uint16`, new `uint16`) instead of `SMSG_LEARNED_SPELL`. (**p0_junit** `SpellBookTest`; not client-tested)
+- [x] `TP-SL35-075` — A first rank sends `SMSG_LEARNED_SPELL` only. (**p0_junit** `SpellBookTest`)
 - [x] Lab `p0_client` — 8606 creation UI shows Hero (warrior icon) and submits class byte 6. Overlay: ChrClasses id 6 + CharBaseInfo race×6 in `patch-enUS-3.MPQ` (**wowme.exe** create confirmed).
 
 ## Automation substitutes

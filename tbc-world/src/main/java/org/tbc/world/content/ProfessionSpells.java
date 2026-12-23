@@ -1,8 +1,6 @@
 package org.tbc.world.content;
 
-import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
-import org.tbc.world.net.wow8606.Opcodes;
 
 import java.util.function.BiConsumer;
 
@@ -30,24 +28,22 @@ public final class ProfessionSpells {
                 && skillId != Content.SKILL_SKINNING) {
             return;
         }
-        learn(p, catalog.baseGatherSpell(skillId), send);
+        learn(p, catalog, catalog.baseGatherSpell(skillId), send);
         for (int spellId : catalog.learnedOnProfessionGet(skillId)) {
-            learn(p, spellId, send);
+            learn(p, catalog, spellId, send);
         }
         if (p.skillMax(skillId) > 0 && p.skillMax(skillId) < APPRENTICE_MAX) {
             p.learnSkill(skillId, Math.max(1, p.skillValue(skillId)), APPRENTICE_MAX, p.skillStep(skillId));
         }
     }
 
-    private static void learn(Player p, int spellId, BiConsumer<Integer, byte[]> send) {
+    private static void learn(Player p, SkillLineAbility catalog, int spellId, BiConsumer<Integer, byte[]> send) {
         if (spellId <= 0 || p.spells.contains(spellId)) {
             return;
         }
         p.spells.add(spellId);
         if (send != null) {
-            WowBuffer learned = new WowBuffer(4);
-            learned.putU32(spellId);
-            send.accept(Opcodes.SMSG_LEARNED_SPELL, learned.array());
+            SpellBook.sendLearned(p, catalog, spellId, send);
         }
     }
 }

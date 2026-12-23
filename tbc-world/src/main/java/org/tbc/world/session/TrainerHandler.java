@@ -9,6 +9,7 @@ import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -298,9 +299,7 @@ public final class TrainerHandler {
         ok.putU64(guid);
         ok.putU32(spell);
         s.send(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED, ok.array());
-        WowBuffer learned = new WowBuffer(4);
-        learned.putU32(spell);
-        s.send(Opcodes.SMSG_LEARNED_SPELL, learned.array());
+        SpellBook.sendLearned(p, world.objectMgr.skillLineAbilities, spell, s::send);
         if (world != null) {
             ProfessionSpells.grantKnown(p, world.objectMgr.skillLineAbilities, s::send);
         }

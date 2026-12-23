@@ -10,6 +10,10 @@ public final class CreatureStaticFlags {
     public static final int NO_LOOT = 0x00000004;
     public static final int UNKILLABLE = 0x00000008;
     public static final int SESSILE = 0x00000100;
+    /** NO_MELEE_FLEE: used in the data for creatures that never swing. */
+    public static final int NO_MELEE = 0x00100000;
+    /** ExtraFlags CREATURE_EXTRA_FLAG_NO_MELEE. */
+    public static final int EXTRA_NO_MELEE = 0x00020000;
 
     /**
      * Practice dummies whose row in an older tbc-db lacks flags that the current tbc-db has.
@@ -29,6 +33,7 @@ public final class CreatureStaticFlags {
         int flags = fromTemplate | CORRECTIONS.getOrDefault(c.entry, 0);
         c.noLoot = (flags & NO_LOOT) != 0;
         c.unkillable = (flags & UNKILLABLE) != 0;
+        c.meleeEnabled = (flags & NO_MELEE) == 0 && (c.extraFlags & EXTRA_NO_MELEE) == 0;
         c.practiceTarget = PRACTICE_TARGETS.contains(c.entry);
         if ((flags & SESSILE) != 0) {
             c.combatMovement = false;

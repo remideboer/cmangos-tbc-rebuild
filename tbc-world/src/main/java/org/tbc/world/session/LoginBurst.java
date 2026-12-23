@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.ChrStatic;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
@@ -112,10 +113,12 @@ public final class LoginBurst {
         sent.add(Opcodes.SMSG_INSTANCE_DIFFICULTY);
         p.applyCreateFields();
         var remaining = p.cooldowns.remainingSpells(world.nowMs());
-        WowBuffer spells = new WowBuffer(8 + p.spells.size() * 4 + remaining.size() * 14);
+        var book = SpellBook.active(p, world.objectMgr.skillLineAbilities);
+        SpellBook.upgradeButtons(p, world.objectMgr.skillLineAbilities);
+        WowBuffer spells = new WowBuffer(8 + book.size() * 4 + remaining.size() * 14);
         spells.putU8(0);
-        spells.putU16(p.spells.size());
-        for (int id : p.spells) {
+        spells.putU16(book.size());
+        for (int id : book) {
             spells.putU16(id);
             spells.putU16(0);
         }

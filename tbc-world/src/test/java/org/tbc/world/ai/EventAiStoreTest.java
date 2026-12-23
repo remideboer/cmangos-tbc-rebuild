@@ -174,6 +174,26 @@ class EventAiStoreTest {
                 store.scriptsFor(476, 0).getFirst().a1());
     }
 
+    @Test
+    void loadShouldKeepTheMeleeSwitch() throws Exception {
+        EventAiStore store = new EventAiStore();
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            createTable(st);
+            st.execute("""
+                    INSERT INTO creature_ai_scripts (
+                      id, creature_id, event_type, event_inverse_phase_mask, event_chance, event_flags,
+                      event_param1, event_param2, event_param3, event_param4, event_param5, event_param6,
+                      action1_type, action1_param1, action1_param2, action1_param3,
+                      action2_type, action2_param1, action2_param2, action2_param3,
+                      action3_type, action3_param1, action3_param2, action3_param3)
+                    VALUES (1, 4952, 11, 0, 100, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+                    """);
+            store.load(c);
+        }
+        assertEquals(new EventAi.Action(EventAi.ACTION_AUTO_ATTACK, 0, 0, 0),
+                store.scriptsFor(4952, 0).getFirst().a1());
+    }
+
     private static Connection open() throws Exception {
         return DriverManager.getConnection("jdbc:h2:mem:eai_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1");

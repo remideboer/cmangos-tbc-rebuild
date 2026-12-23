@@ -60,7 +60,9 @@ public final class EngageService {
                 if (!hunterShot && keepTarget == null) {
                     pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
                 }
-                pl.session.send(Opcodes.SMSG_ATTACKSTART, them);
+                if (c.meleeEnabled) {
+                    pl.session.send(Opcodes.SMSG_ATTACKSTART, them);
+                }
                 pl.session.send(vis.opcode(), vis.payload());
             }
         }
@@ -100,10 +102,12 @@ public final class EngageService {
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
         var visVic = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
-        Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKSTART, atk, world::playerByGuid);
+        if (attacker.meleeEnabled) {
+            Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
+                    Opcodes.SMSG_ATTACKSTART, atk, world::playerByGuid);
+        }
         // Same rule as creatureVsPlayer hunterShot: a companion hunter in Auto Shot keeps its ranged pose.
-        if (!victim.rangedAutoShot) {
+        if (!victim.rangedAutoShot && victim.meleeEnabled) {
             Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
                     Opcodes.SMSG_ATTACKSTART, def, world::playerByGuid);
         }

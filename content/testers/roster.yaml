@@ -24,7 +24,7 @@ characters:
     zone: 15
     spells: [197, 12975]                                  # Two-Handed Axes, Last Stand
     items: [12784]                                        # Arcanite Reaper
-    bar: [6603, 11578, 2687, 5308, 25236, 12975]          # Attack, Charge, Bloodrage, Execute 1, Execute 7, Last Stand
+    bar: [6603, 11578, 2687, 5308, 25236, 12975]          # Attack, Charge, Bloodrage, Execute (both buttons become rank 7), Last Stand
 
   - name: Mornbrew
     tests: "2.2"

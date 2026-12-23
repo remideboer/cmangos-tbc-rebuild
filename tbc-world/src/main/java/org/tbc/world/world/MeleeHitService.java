@@ -258,7 +258,7 @@ public final class MeleeHitService {
     }
 
     public static void creatureMeleeIfReady(World world, Creature c, Unit victim, int diff) {
-        if (c.ai == null || !c.ai.meleeEnabled() || victim == null || !victim.alive() || !c.alive() || c.evading) {
+        if (c.ai == null || !c.ai.meleeEnabled() || !c.meleeEnabled || victim == null || !victim.alive() || !c.alive() || c.evading) {
             return;
         }
         c.meleeCooldownMs -= diff;

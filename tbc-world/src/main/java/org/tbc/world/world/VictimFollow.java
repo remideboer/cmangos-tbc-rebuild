@@ -34,8 +34,10 @@ final class VictimFollow {
             return;
         }
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, victim.guid);
-        Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
-                new Combat().encodeAttackStart(c.guid, victim.guid));
+        if (c.meleeEnabled) {
+            Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
+                    new Combat().encodeAttackStart(c.guid, victim.guid));
+        }
         var target = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1));
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, target.opcode(), target.payload());

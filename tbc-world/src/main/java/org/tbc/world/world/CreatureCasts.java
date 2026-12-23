@@ -100,6 +100,13 @@ public final class CreatureCasts implements EventAi.SpellCast {
     }
 
     @Override
+    public void melee(Creature c, Unit victim, boolean on) {
+        Broadcaster.nearby(map, c, GameMap.VISIBILITY, on ? Opcodes.SMSG_ATTACKSTART : Opcodes.SMSG_ATTACKSTOP,
+                on ? world.combat.encodeAttackStart(c.guid, victim.guid)
+                        : world.combat.encodeAttackStop(c.guid, victim.guid, false));
+    }
+
+    @Override
     public boolean excludesCaster(int spell) {
         return world.spells.rules.npc.of(spell).excludesCaster();
     }

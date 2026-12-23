@@ -52,6 +52,8 @@ public final class EventAi {
     public static final int ACTION_THREAT_ALL_PCT = 14;
     public static final int ACTION_SET_UNIT_FLAG = 18;
     public static final int ACTION_REMOVE_UNIT_FLAG = 19;
+    /** ACTION_T_AUTO_ATTACK: param1 0 = no melee swings, anything else = swings again. */
+    public static final int ACTION_AUTO_ATTACK = 20;
     public static final int ACTION_COMBAT_MOVEMENT = 21;
     public static final int ACTION_SET_PHASE = 22;
     public static final int ACTION_INC_PHASE = 23;
@@ -781,6 +783,9 @@ public final class EventAi {
         if (a.type() == ACTION_SET_RANGED_MODE) {
             return c != null && ranged.set(c, victim, a.param1(), a.param2());
         }
+        if (a.type() == ACTION_AUTO_ATTACK) {
+            return c != null && setMelee(c, victim, a.param1() != 0, cast);
+        }
         if (a.type() == ACTION_COMBAT_MOVEMENT) {
             if (c == null) {
                 return false;
@@ -792,6 +797,17 @@ public final class EventAi {
             return true;
         }
         return false;
+    }
+
+    /** UnitAI::SetMeleeEnabled. */
+    private static boolean setMelee(Creature c, Unit victim, boolean on, SpellCast cast) {
+        if (c.meleeEnabled != on) {
+            c.meleeEnabled = on;
+            if (c.inCombat && victim != null && cast != null) {
+                cast.melee(c, victim, on);
+            }
+        }
+        return true;
     }
 
     /** The actions that reach further than the creature: an AI event, a relay script, a line of text. */
@@ -1045,6 +1061,10 @@ public final class EventAi {
 
         /** Creature::ForcedDespawn after {@code delayMs}. */
         default void despawn(Creature c, int delayMs) {
+        }
+
+        /** The creature starts or stops its melee swings at {@code victim} in the middle of a fight. */
+        default void melee(Creature c, Unit victim, boolean on) {
         }
 
         /** UnitAI::DoFlee: run in fear for a while. @return false when the creature cannot */

@@ -91,6 +91,7 @@ public final class EventAiStore {
                     EventAi.ACTION_THREAT_ALL_PCT,
                     EventAi.ACTION_SET_UNIT_FLAG,
                     EventAi.ACTION_REMOVE_UNIT_FLAG,
+                    EventAi.ACTION_AUTO_ATTACK,
                     EventAi.ACTION_COMBAT_MOVEMENT,
                     EventAi.ACTION_SET_PHASE,
                     EventAi.ACTION_INC_PHASE,

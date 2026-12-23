@@ -85,8 +85,10 @@ public final class Fleeing {
         }
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, victim.guid);
         show(m, c, UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1);
-        Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
-                world.combat.encodeAttackStart(c.guid, victim.guid));
+        if (c.meleeEnabled) {
+            Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
+                    world.combat.encodeAttackStart(c.guid, victim.guid));
+        }
         if (c.combatMovement) {
             c.motion.moveChase(victim);
         }
