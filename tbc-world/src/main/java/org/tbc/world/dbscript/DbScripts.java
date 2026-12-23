@@ -35,6 +35,7 @@ public final class DbScripts {
     public static void process(World world, GameMap map, int diff) {
         map.dbScripts.process(diff, handler(world, map));
         map.scriptStage.tick(world, map, diff);
+        map.formations.values().forEach(f -> f.tick(map, diff));
     }
 
     /** MovementInform of a scripted walk: the relay of MOVE_TO, then back to the usual motion. */
@@ -108,7 +109,8 @@ public final class DbScripts {
                 boolean known = UnitCommands.run(world, map, step, source, target)
                         || MoveCommands.run(world, map, step, source, target)
                         || SpawnCommands.run(world, map, step, source, target)
-                        || PlayerCommands.run(world, map, step, source, target);
+                        || PlayerCommands.run(world, map, step, source, target)
+                        || WorldCommands.run(world, map, step, source, target);
                 if (!known && REPORTED.add(step.command())) {
                     log.warn("dbscript command {} is not supported (first seen in script {})", step.command(),
                             step.id());

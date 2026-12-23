@@ -23,7 +23,7 @@ public final class EngageService {
     }
 
     private static void creatureVsPlayer(World world, Creature c, Player p, Creature keepTarget) {
-        if (c == null || p == null || !c.alive() || !p.alive()) {
+        if (c == null || p == null || !c.alive() || !p.alive() || p.taxiRide != null) {
             return;
         }
         boolean fresh = !c.inCombat;

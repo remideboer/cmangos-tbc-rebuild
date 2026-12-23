@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -158,6 +159,10 @@ class SpellEngineTest {
         assertEquals(2, p.queuedNextMeleeBonus());
     }
 
+    private static MeleeTable.Result landed(int damage) {
+        return new MeleeTable.Result(MeleeTable.Outcome.HIT, damage, damage);
+    }
+
     @Test
     void finishNextMeleeSwingWhenHeroicStrikeShouldSendGoAndDamageLog() {
         p.powerType = Player.POWER_RAGE;
@@ -173,7 +178,7 @@ class SpellEngineTest {
         int damage = 5 + bonus;
         c.setHealth(c.health() - damage);
         p.consumeNextMeleeSwing();
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, damage, 100, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(damage), 100, this::capture);
         assertEquals(50, p.rage());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
@@ -185,21 +190,21 @@ class SpellEngineTest {
 
     @Test
     void finishNextMeleeSwingWhenInvalidOrZeroDamageShouldIgnoreOrSkipLog() {
-        engine.finishNextMeleeSwing(null, map, c, SpellEngine.HEROIC_STRIKE, 1, 5, 0, this::capture);
-        engine.finishNextMeleeSwing(p, map, null, SpellEngine.HEROIC_STRIKE, 1, 5, 0, this::capture);
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, 5, 0, null);
-        engine.finishNextMeleeSwing(p, map, c, 0, 1, 5, 0, this::capture);
-        engine.finishNextMeleeSwing(p, map, c, 999_999, 1, 5, 0, this::capture);
+        engine.finishNextMeleeSwing(null, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, this::capture);
+        engine.finishNextMeleeSwing(p, map, null, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, null);
+        engine.finishNextMeleeSwing(p, map, c, 0, 1, landed(5), 0, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, 999_999, 1, landed(5), 0, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELL_GO));
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.powerType = 1;
         p.setPower(200);
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, 0, 50, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(0), 50, this::capture);
         assertEquals(50, p.power());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         ops.clear();
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.LOGINEFFECT, 1, 0, 60, this::capture);
+        engine.finishNextMeleeSwing(p, map, c, SpellEngine.LOGINEFFECT, 1, landed(0), 60, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertEquals(50, p.power(), "mana 0 spell does not TakePower");
     }

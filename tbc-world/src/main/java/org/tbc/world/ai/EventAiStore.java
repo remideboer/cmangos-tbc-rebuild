@@ -22,9 +22,6 @@ public final class EventAiStore {
             + "action3_type, action3_param1, action3_param2, action3_param3 "
             + "FROM creature_ai_scripts ORDER BY id";
 
-    /** ACTION_T_FLEE_FOR_ASSIST. */
-    private static final int ACTION_FLEE = 25;
-
     private final Map<Integer, List<EventAi.Script>> byEntry = new HashMap<>();
     private final Map<Integer, List<EventAi.Script>> byGuid = new HashMap<>();
 
@@ -42,14 +39,11 @@ public final class EventAiStore {
                 if ((flags & EventAi.EFLAG_DEBUG_ONLY) != 0) {
                     continue;
                 }
-                // "%s attempts to run away in fear!" stays away as long as fleeing itself is not there.
-                boolean flees = rs.getInt(13) == ACTION_FLEE;
                 EventAi.Script script = new EventAi.Script(
                         rs.getInt(3), rs.getInt(4), rs.getInt(5), flags,
                         rs.getInt(7), rs.getInt(8), rs.getInt(9), rs.getInt(10), rs.getInt(11), rs.getInt(12),
                         mapAction(rs.getInt(13), rs.getInt(14), rs.getInt(15), rs.getInt(16)),
-                        flees && rs.getInt(17) == EventAi.ACTION_TEXT ? EventAi.Action.none()
-                                : mapAction(rs.getInt(17), rs.getInt(18), rs.getInt(19), rs.getInt(20)),
+                        mapAction(rs.getInt(17), rs.getInt(18), rs.getInt(19), rs.getInt(20)),
                         mapAction(rs.getInt(21), rs.getInt(22), rs.getInt(23), rs.getInt(24)));
                 int keyField = rs.getInt(2);
                 if (keyField > 0) {
@@ -101,8 +95,12 @@ public final class EventAiStore {
                     EventAi.ACTION_SET_PHASE,
                     EventAi.ACTION_INC_PHASE,
                     EventAi.ACTION_EVADE,
+                    EventAi.ACTION_FLEE,
                     EventAi.ACTION_RANDOM_PHASE,
                     EventAi.ACTION_RANDOM_PHASE_RANGE,
+                    EventAi.ACTION_THROW_AI_EVENT,
+                    EventAi.ACTION_START_RELAY_SCRIPT,
+                    EventAi.ACTION_TEXT_NEW,
                     EventAi.ACTION_DIE -> new EventAi.Action(type, p1, p2, p3);
             default -> EventAi.Action.none();
         };

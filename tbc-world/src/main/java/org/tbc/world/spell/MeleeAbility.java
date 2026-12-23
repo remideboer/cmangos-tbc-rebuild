@@ -1,0 +1,216 @@
+package org.tbc.world.spell;
+
+import org.tbc.world.combat.AbilityTable;
+import org.tbc.world.combat.Armor;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellEngine.SpellInfo;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/**
+ * An instant melee ability (DmgClass melee) of a player, companion or hunter pet. Control flow from CMaNGOS:
+ * MeleeSpellHitResult rolls once for the whole spell, EffectWeaponDmg adds every weapon effect into one hit,
+ * CalculateSpellDamage rolls the crit and takes armor off. Other creatures still use the plain effect handlers.
+ */
+public final class MeleeAbility {
+    private static final int ATTR_NO_ACTIVE_DEFENSE = 0x00200000;
+    private static final int ATTR_EX_DISCOUNT_POWER_ON_MISS = 0x08000000;
+    private static final int ATTR_EX2_CANT_CRIT = 0x20000000;
+    private static final int ATTR_EX3_COMPLETELY_BLOCKED = 0x00000008;
+    private static final int ATTR_EX3_ALWAYS_HIT = 0x00040000;
+    private static final int ATTR_EX3_REQUIRES_OFFHAND_WEAPON = 0x01000000;
+    private static final int RANGE_SELF = 1;
+    private static final int RANGE_COMBAT = 2;
+    private static final int SCHOOL_MASK_MAGIC = 0x7E;
+    private static final int FAMILY_WARRIOR = 4;
+    private static final int FAMILY_ROGUE = 8;
+    private static final long FLAG_BLOODTHIRST = 0x40000000000L;
+    private static final long FLAG_AMBUSH = 0x200L;
+    private static final int VICTORY_RUSH = 34428;
+    private static final float MISS_REFUND = 0.8f;
+
+    /** {@code missInfo} is 0 when the ability landed; {@code damage} is what the target lost. */
+    public record Hit(int missInfo, int damage, int absorbed, int blocked, boolean crit) {
+        public boolean landed() {
+            return missInfo == 0;
+        }
+    }
+
+    private MeleeAbility() {
+    }
+
+    /** False without a melee row for the spell, or when the spell does no damage of its own. */
+    public static boolean covers(SpellEngine e, SpellInfo sp) {
+        return sp != null && e.rules.ability(sp.id()).melee()
+                && effects(e, sp).stream().anyMatch(MeleeAbility::damages);
+    }
+
+    /** True for a spell that lands a weapon hit, directly or through its script. */
+    public static boolean strikes(SpellEngine e, int spellId) {
+        return DummySpells.strikes(spellId) || covers(e, e.info(spellId));
+    }
+
+    /** Hit roll, side effects when it lands, then the damage. */
+    public static Hit strike(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
+        SpellRules.Ability rules = e.rules.ability(sp.id());
+        boolean offhand = (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0;
+        int miss = AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses(rules, sp));
+        if (miss != 0) {
+            return new Hit(miss, 0, 0, 0, false);
+        }
+        List<SpellInfo> effects = effects(e, sp);
+        int amount = damage(e, caster, target, effects, offhand);
+        for (int i = 0; i < effects.size(); i++) {
+            if (!damages(effects.get(i))) {
+                e.apply(caster, HunterTame.effectUnit(e, sp.id(), i, caster, target), effects.get(i), nowMs);
+            }
+        }
+        boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0
+                && e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand);
+        int hit = Armor.reduce(caster, target, crit ? amount * 2 : amount, sp.school());
+        int blocked = 0;
+        if ((rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0
+                && e.missRoll.getAsDouble() < AbilityTable.partialBlockChance(caster, target)) {
+            blocked = Math.min(hit, target.getInt(UpdateFields.PLAYER_SHIELD_BLOCK));
+        }
+        int[] absorbed = {0};
+        int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked, a -> absorbed[0] = a);
+        return new Hit(0, dealt, absorbed[0], blocked, crit);
+    }
+
+    private static AbilityTable.Defenses defenses(SpellRules.Ability rules, SpellInfo sp) {
+        boolean active = (rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0;
+        boolean closeRange = rules.rangeIndex() == RANGE_SELF || rules.rangeIndex() == RANGE_COMBAT;
+        return new AbilityTable.Defenses((rules.attributesEx3() & ATTR_EX3_ALWAYS_HIT) == 0, active,
+                active && closeRange && (sp.school() & SCHOOL_MASK_MAGIC) == 0,
+                active && (rules.attributesEx3() & ATTR_EX3_COMPLETELY_BLOCKED) != 0);
+    }
+
+    /** Spell::EffectWeaponDmg and EffectSchoolDMG, before crit and armor. */
+    private static int damage(SpellEngine e, Unit caster, Unit target, List<SpellInfo> effects, boolean offhand) {
+        SpellRules.Row row = e.rules.of(effects.getFirst().id());
+        boolean ambush = row.family() == FAMILY_ROGUE && (row.familyFlags() & FLAG_AMBUSH) != 0;
+        int fixed = 0;
+        int direct = 0;
+        float percent = 1f;
+        boolean weapon = false;
+        for (int i = 0; i < effects.size(); i++) {
+            SpellInfo sp = effects.get(i);
+            int amount = i == 0 ? e.rules.amount(caster, sp) : (sp.minDmg() + sp.maxDmg()) / 2;
+            switch (sp.effect()) {
+                case SpellEngine.EFFECT_WEAPON_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL,
+                        SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG -> {
+                    fixed += amount;
+                    weapon = true;
+                }
+                case SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE -> {
+                    percent *= amount / 100f;
+                    fixed = (int) (fixed * (ambush ? 2.5f : percent));
+                    weapon = true;
+                }
+                case SpellEngine.EFFECT_SCHOOL_DAMAGE -> direct += ofAttackPower(row, sp.id())
+                        ? (int) (amount * caster.totalAttackPowerValue() / 100f)
+                        : amount + SpellBonusScaling.damageBonus(caster, sp) + e.combo.bonusDamage(caster, target, sp);
+                default -> {
+                }
+            }
+        }
+        int swing = weapon ? (int) (weaponRoll(e, caster, offhand) * percent) : 0;
+        return Math.max(1, direct + fixed + swing);
+    }
+
+    /** Bloodthirst and Victory Rush: the amount is a percentage of attack power. */
+    private static boolean ofAttackPower(SpellRules.Row row, int spellId) {
+        return spellId == VICTORY_RUSH
+                || row.family() == FAMILY_WARRIOR && (row.familyFlags() & FLAG_BLOODTHIRST) != 0;
+    }
+
+    private static float weaponRoll(SpellEngine e, Unit caster, boolean offhand) {
+        float min = caster.getFloat(offhand ? UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE
+                : UpdateFields.UNIT_FIELD_MINDAMAGE);
+        float max = caster.getFloat(offhand ? UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE
+                : UpdateFields.UNIT_FIELD_MAXDAMAGE);
+        return min + (float) (Math.max(0f, max - min) * e.missRoll.getAsDouble());
+    }
+
+    private static List<SpellInfo> effects(SpellEngine e, SpellInfo sp) {
+        List<SpellInfo> all = new ArrayList<>(3);
+        all.add(sp);
+        List<SpellInfo> extra = e.extraEffectsOf(sp.id());
+        if (extra != null) {
+            all.addAll(extra);
+        }
+        return all;
+    }
+
+    private static boolean damages(SpellInfo sp) {
+        return switch (sp.effect()) {
+            case SpellEngine.EFFECT_SCHOOL_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE,
+                    SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG,
+                    SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE -> true;
+            default -> false;
+        };
+    }
+
+    /** SMSG_SPELL_GO: the target is on the hit list, or on the miss list with the reason. */
+    public static byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, Hit hit) {
+        return SpellCastPackets.encodeGo(caster, target, spellId, nowMs, targets, hit.missInfo());
+    }
+
+    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage, boolean crit) {
+        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, 0, 0, 0, crit);
+    }
+
+    /** What follows SPELL_GO: the miss, or the damage and the target's health. */
+    public static void publish(long caster, Unit target, SpellInfo sp, Hit hit, BiConsumer<Integer, byte[]> toSet) {
+        if (!hit.landed()) {
+            toSet.accept(Opcodes.SMSG_SPELLLOGMISS,
+                    SpellCastPackets.encodeSpellLogMiss(sp.id(), caster, target.guid, hit.missInfo()));
+            return;
+        }
+        toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(target.guid, caster, sp,
+                hit.damage(), hit.absorbed(), 0, hit.blocked(), hit.crit()));
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+        toSet.accept(hp.opcode(), hp.payload());
+    }
+
+    /** Poison on the hand that struck, when the ability allows it. */
+    static void weaponProcs(SpellEngine e, Player caster, GameMap map, Unit target, SpellInfo sp, long nowMs,
+            BiConsumer<Integer, byte[]> send) {
+        SpellRules.Ability rules = e.rules.ability(sp.id());
+        if (rules.weaponProcs()) {
+            e.rules.enchants.hit(e, caster, map, target,
+                    (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0, nowMs, send);
+        }
+    }
+
+    /** Lights the player's reactive buttons: a dodge for Overpower, a crit for Kill Command and Rampage. */
+    static void react(Player caster, Unit target, Hit hit, long nowMs) {
+        if (hit.missInfo() == AbilityTable.DODGE) {
+            caster.reactives.targetDodged(target, nowMs);
+        } else if (hit.crit()) {
+            caster.reactives.landedCrit(nowMs);
+        }
+    }
+
+    /** One roll of an auto shot against the ranged crit chance of the sheet. */
+    public static boolean rangedCrit(SpellEngine e, Player gear, Unit target) {
+        double chance = gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (gear.level - target.level);
+        return e.missRoll.getAsDouble() * 100 < chance;
+    }
+
+    /** Spell::finish: 80% of the cost comes back when the target avoided the ability. */
+    static void refund(SpellEngine e, Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        int cost = SpellPowerCost.powerCost(caster, sp);
+        if (cost > 0 && (e.rules.ability(sp.id()).attributesEx() & ATTR_EX_DISCOUNT_POWER_ON_MISS) != 0) {
+            SpellPowerCost.givePower(caster, sp.powerType(), (int) (cost * MISS_REFUND), send);
+        }
+    }
+}

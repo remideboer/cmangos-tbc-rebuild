@@ -69,4 +69,27 @@ class CreatureLoaderTest {
             assertTrue(m.creatureLoot.isEmpty());
         }
     }
+
+    /** creature_template flags are unsigned; one row with the top bit set used to end the whole load. */
+    @Test
+    void loadWhenAFlagUsesTheTopBitShouldKeepItAndTheRowsAfterIt() throws Exception {
+        String url = "jdbc:h2:mem:creature_loader_flags_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "creature-loader-flags-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE creature_template (Entry INT PRIMARY KEY, UnitFlags BIGINT, "
+                        + "DynamicFlags BIGINT)");
+                st.execute("INSERT INTO creature_template VALUES (23061, 2147483648, 2147483649)");
+                st.execute("INSERT INTO creature_template VALUES (23062, 256, 32)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                CreatureLoader.load(m, c);
+            }
+            assertEquals(0x80000000, m.models.unitFlags.get(23061));
+            assertEquals(0x80000001, m.models.dynamicFlags.get(23061));
+            assertEquals(256, m.models.unitFlags.get(23062));
+            assertEquals(32, m.models.dynamicFlags.get(23062));
+        }
+    }
 }

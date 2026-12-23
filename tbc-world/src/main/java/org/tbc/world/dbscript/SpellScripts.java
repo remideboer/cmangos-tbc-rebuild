@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.PetCombat;
 import org.tbc.world.world.World;
 
 /** Spell::EffectDummy / EffectScriptEffect without a script of its own, and Spell::EffectSendEvent. */
@@ -23,6 +24,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     @Override
     public void event(Unit caster, Unit target, int eventId) {
         start(DbScriptStore.EVENT, caster, target, eventId);
+    }
+
+    @Override
+    public void petStrike(Player owner, int spellId) {
+        PetCombat.strikeVictim(world, owner, spellId);
     }
 
     private void start(int type, Unit caster, Unit target, int id) {

@@ -24,6 +24,7 @@ final class MapSpawns {
                 dest.add(objectMgr.spawnGameObject(s));
             }
         }
+        org.tbc.world.dbscript.WorldStates.closeGroups(objectMgr.dbScriptData, objectMgr.spawnGroups, dest);
         SpawnGroupRotation.place(dest, objectMgr.spawnGroups, objectMgr::gameObject);
         TickMetrics.end("mapSpawns", metric);
     }

@@ -245,7 +245,7 @@ public final class MovementHandler {
      * !IsValidMapCoord so a bad packet cannot strand the player in the void.
      */
     private static boolean acceptsMovement(Player player, MovementInfo m) {
-        return !player.teleportPending && MapCoords.valid(m.x, m.y, m.z, m.o);
+        return !player.teleportPending && player.taxiRide == null && MapCoords.valid(m.x, m.y, m.z, m.o);
     }
 
     /** Relocate on the map grid and keep the last MovementInfo. */

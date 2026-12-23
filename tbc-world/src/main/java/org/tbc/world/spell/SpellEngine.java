@@ -1067,7 +1067,7 @@ public final class SpellEngine {
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
-        return SchoolAbsorbs.deal(victim, sp.school, dmg, a -> lastAbsorb = a);
+        return SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, dmg, sp.school), a -> lastAbsorb = a);
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
         int heal = SpellBonusScaling.healingAmount(caster, target, sp);
@@ -1523,7 +1523,7 @@ public final class SpellEngine {
         float min = caster.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         float max = caster.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE);
         int weapon = Math.max(1, (int) ((min + max) / 2f));
-        int dmg = Math.max(1, weapon * pct / 100);
+        int dmg = org.tbc.world.combat.Armor.reduce(caster, target, Math.max(1, weapon * pct / 100));
         target.setHealth(target.health() - dmg);
         return dmg;
     }
@@ -2605,8 +2605,8 @@ public final class SpellEngine {
      * No white SMSG_ATTACKERSTATEUPDATE (CMaNGOS returns after the melee spell cast).
      */
     public void finishNextMeleeSwing(Player caster, GameMap map, Unit target, int spellId, int castCount,
-                                     int damage, long nowMs, BiConsumer<Integer, byte[]> send) {
-        SpellMeleeProcs.finishNextMeleeSwing(this, caster, map, target, spellId, castCount, damage, nowMs, send);
+                                     org.tbc.world.combat.MeleeTable.Result swing, long nowMs, BiConsumer<Integer, byte[]> send) {
+        SpellMeleeProcs.finishNextMeleeSwing(this, caster, map, target, spellId, castCount, swing, nowMs, send);
     }
 
     /** CMaNGOS Spell::CheckPower / TakePower — mana/rage/energy by powerType. */

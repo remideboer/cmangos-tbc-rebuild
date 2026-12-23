@@ -124,9 +124,12 @@ class RogueComboPointsTest {
     }
 
     @Test
-    void warriorFinisherShouldStillCastWithoutComboPoints() {
+    void warriorFinisherShouldNeedThePointOfADodge() {
         Fixture f = new Fixture();
         f.rogue.clazz = Player.CLASS_WARRIOR;
+        assertFalse(f.cast(0, EVISCERATE, f.mob.guid));
+        f.rogue.reactives.targetDodged(f.mob, 0);
+        assertEquals(1, f.rogue.comboPoints());
         assertTrue(f.cast(0, EVISCERATE, f.mob.guid));
         assertEquals(0, f.rogue.comboPoints());
     }

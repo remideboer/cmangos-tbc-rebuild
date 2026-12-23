@@ -62,8 +62,12 @@ public final class WorldBootstrap {
         AreaTable areas = AreaTable.seeded();
         areas.loadFromDataDir(dataDir);
         GraveyardManager graveyards = GraveyardManager.seeded();
+        if (conf != null) {
+            objectMgr.models.armorRate = org.tbc.world.content.CreatureModels.rate(conf.get("Rate.Creature.Armor", "1"));
+        }
         objectMgr.load(worldDb, scripts, dataDir);
         SpellTemplateLoader.load(worldDb, dataDir, spells);
+        spells.rules.enchants.load(dataDir);
         Factions factions = Factions.seeded();
         factions.loadFromDataDir(dataDir);
         objectMgr.factions = factions;

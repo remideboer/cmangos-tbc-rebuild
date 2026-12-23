@@ -1128,7 +1128,7 @@ public final class SocialHandler {
             row.putU32(m.money);
             row.putU32(m.checked);
             row.putFloat(Math.max(0f, (m.expireTime - now) / 86400f));
-            row.putU32(0);
+            row.putU32(m.templateId);
             row.putCString(m.subject);
             row.putU8(m.items.size());
             for (int k = 0; k < m.items.size(); k++) {
@@ -1186,7 +1186,15 @@ public final class SocialHandler {
         taken.ownerGuid = Guid.low(p.guid);
         taken.bag = 0;
         taken.slot = bagSlot;
+        if (taken.displayId == 0) {
+            int durability = taken.durability;
+            org.tbc.world.content.ItemStore.fill(taken, world.objectMgr.item(taken.entry));
+            taken.durability = durability > 0 ? durability : taken.durability;
+        }
         p.items.put(Guid.low(taken.guid), taken);
+        p.dirty = true;
+        p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2, UpdateBuilder.itemGuid(taken));
+        org.tbc.world.content.StoredItemAnnounce.send(p, taken, s::send);
         world.characters.storeMail(m);
         mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_OK, itemLow, taken.count);
     }

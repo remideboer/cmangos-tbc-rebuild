@@ -97,9 +97,9 @@ class SpawnLoaderTest {
                 st.execute("INSERT INTO gameobject VALUES (43, 0, 0, 7, 8, 9, 0)");
                 st.execute("CREATE TABLE gameobject_spawn_entry (guid INT, entry INT)");
                 st.execute("INSERT INTO gameobject_spawn_entry VALUES (42, 1731)");
-                st.execute("CREATE TABLE spawn_group (Id INT, Type INT, MaxCount INT)");
-                st.execute("INSERT INTO spawn_group VALUES (7, 1, 1)");
-                st.execute("INSERT INTO spawn_group VALUES (8, 0, 0)");
+                st.execute("CREATE TABLE spawn_group (Id INT, Type INT, MaxCount INT, WorldState INT, Flags INT)");
+                st.execute("INSERT INTO spawn_group VALUES (7, 1, 1, 0, 0)");
+                st.execute("INSERT INTO spawn_group VALUES (8, 0, 0, 20101, 8)");
                 st.execute("CREATE TABLE spawn_group_spawn (Id INT, Guid INT)");
                 st.execute("INSERT INTO spawn_group_spawn VALUES (7, 41)");
                 st.execute("INSERT INTO spawn_group_spawn VALUES (8, 41)");
@@ -124,6 +124,8 @@ class SpawnLoaderTest {
             assertEquals(1, goGroup.maxCount());
             assertEquals(List.of(41), goGroup.guids);
             assertEquals(8, m.spawnGroups.creatureGroup(41).id);
+            assertEquals(20101, m.spawnGroups.creatureGroup(41).condition);
+            assertEquals(8, m.spawnGroups.creatureGroup(41).flags);
             assertEquals(1, m.spawnGroups.creatureGroup(41).maxCount(), "MaxCount 0, one equal entry → members");
         }
     }

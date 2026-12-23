@@ -25,6 +25,10 @@ public final class SpawnGroups {
         public final int id;
         public final int type;
         int maxCount;
+        /** spawn_group.WorldState: a condition id, 0 = always. */
+        public int condition;
+        /** SpawnGroupFlags. */
+        public int flags;
         public final List<Integer> guids = new ArrayList<>();
         public final List<RandomEntry> entries = new ArrayList<>();
         /** Member guid → entry of its own row (creature.id / gameobject.id); absent or 0 = random. */

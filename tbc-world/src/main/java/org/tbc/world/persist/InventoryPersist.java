@@ -68,7 +68,7 @@ final class InventoryPersist {
         delInst.setInt(1, Guid.low(p.guid));
         delInst.executeUpdate();
         for (Item it : p.items.values()) {
-            if (!writeItemInstance(c, p, it)) {
+            if (!writeItemInstance(c, Guid.low(p.guid), it)) {
                 continue;
             }
             PreparedStatement inv = c.prepareStatement(
@@ -82,12 +82,12 @@ final class InventoryPersist {
         }
     }
 
-    static boolean writeItemInstance(Connection c, Player p, Item it) {
+    static boolean writeItemInstance(Connection c, int owner, Item it) {
         try (PreparedStatement ii = c.prepareStatement(
                 "INSERT INTO item_instance (guid,owner_guid,itemEntry,creatorGuid,giftCreatorGuid,count,duration,charges,flags,enchantments,randomPropertyId,durability,itemTextId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
             int i = 1;
             ii.setInt(i++, Guid.low(it.guid));
-            ii.setInt(i++, Guid.low(p.guid));
+            ii.setInt(i++, owner);
             ii.setInt(i++, it.entry);
             ii.setInt(i++, 0);
             ii.setInt(i++, 0);
@@ -105,7 +105,7 @@ final class InventoryPersist {
             try (PreparedStatement ii = c.prepareStatement(
                     "INSERT INTO item_instance (guid,owner_guid,data) VALUES (?,?,?)")) {
                 ii.setInt(1, Guid.low(it.guid));
-                ii.setInt(2, Guid.low(p.guid));
+                ii.setInt(2, owner);
                 ii.setString(3, it.entry + ":" + it.count);
                 ii.executeUpdate();
                 return true;

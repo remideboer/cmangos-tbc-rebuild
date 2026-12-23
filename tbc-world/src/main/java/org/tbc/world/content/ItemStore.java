@@ -59,13 +59,7 @@ public final class ItemStore {
             it.bag = dest.bag;
             it.slot = dest.slot;
             it.count = stack;
-            if (t != null) {
-                it.displayId = t.displayId;
-                it.quality = t.quality;
-                EquippedItemBonuses.applyWeaponProto(it, t);
-                ItemVisuals.applyDurability(it, t);
-                it.durability = t.maxDurability;
-            }
+            fill(it, t);
             p.items.put(Guid.low(it.guid), it);
             if (dest.bag == 0) {
                 p.setGuid(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dest.slot * 2,
@@ -78,6 +72,17 @@ public final class ItemStore {
             p.dirty = true;
         }
         return out;
+    }
+
+    /** What an item takes from its template, undamaged. */
+    public static void fill(Item it, ItemTemplate t) {
+        if (t != null) {
+            it.displayId = t.displayId;
+            it.quality = t.quality;
+            EquippedItemBonuses.applyWeaponProto(it, t);
+            ItemVisuals.applyDurability(it, t);
+            it.durability = t.maxDurability;
+        }
     }
 
     public static int carried(Player p, int itemId) {

@@ -162,6 +162,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, Integer> spellBaseLevel = new HashMap<>();
     public final Map<Integer, TaxiNode> taxiNodes = new HashMap<>();
     public final Map<Long, TaxiHop> taxiPaths = new HashMap<>();
+    public final TaxiRoutes taxiRoutes = new TaxiRoutes();
     public final Map<Integer, ZoneWeather> weather = new HashMap<>();
     public final AuctionRegistry auctions = new AuctionRegistry();
     public final GuildRegistry guilds = new GuildRegistry();
@@ -331,7 +332,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         if (c == null) {
             return List.of();
         }
-        return gossipOptionsFor(p, c, gossipMenuId(c.entry));
+        return gossipOptionsFor(p, c, c.gossipMenu(gossipMenuId(c.entry)));
     }
 
     public List<GossipMenuItem> gossipOptionsFor(Player p, Creature c, int menuId) {
@@ -435,6 +436,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         return creatureSpawner.spawn(entry, map, x, y, z, o, scripts);
     }
 
+    public void changeEntry(Creature c, int entry, ScriptRegistry s) { creatureSpawner.changeEntry(c, entry, s); }
     public void applyEquipment(Creature c) { creatureSpawner.applyEquipment(c, c.entry); }
 
     public Creature spawnCreature(Spawn s, ScriptRegistry scripts) {

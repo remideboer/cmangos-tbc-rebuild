@@ -13,6 +13,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.Broadcaster;
@@ -275,7 +276,9 @@ public final class AutoShot {
             shooter.rangedAutoShot = true;
         }
         Item weapon = rangedWeapon(world, gear);
-        int damage = weaponDamage(world, weapon);
+        int damage = Armor.reduce(from, target, weaponDamage(world, weapon));
+        boolean crit = MeleeAbility.rangedCrit(world.spells, gear, target);
+        damage = crit ? damage * 2 : damage;
         int before = target.health();
         int dealt = Math.min(before, damage);
         target.setHealth(before - dealt);
@@ -289,7 +292,10 @@ public final class AutoShot {
             }
         }
         setSheath(world, from, SHEATH_RANGED, send);
-        publishShot(world, gear, from, target, dealt, send);
+        publishShot(world, gear, from, target, dealt, crit, send);
+        if (crit) {
+            gear.reactives.landedCrit(world.nowMs());
+        }
         if (!canShoot(world, gear)) {
             stop(world, gear, from, send);
         }
@@ -354,7 +360,7 @@ public final class AutoShot {
     }
 
     /** Projectile GO, damage log, and health, to the shooter and anyone nearby. */
-    private static void publishShot(World world, Player gear, Unit from, Unit target, int dealt,
+    private static void publishShot(World world, Player gear, Unit from, Unit target, int dealt, boolean crit,
             BiConsumer<Integer, byte[]> send) {
         SpellEngine.SpellInfo shot = world.spells.info(SPELL_ID);
         if (shot == null) {
@@ -371,7 +377,7 @@ public final class AutoShot {
         fan.accept(Opcodes.SMSG_SPELL_GO, encodeShotGo(from.guid, target.guid, shot.id(), world.nowMs(), targets,
                 ammo[0], ammo[1]));
         fan.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                world.spells.encodeDamageLog(target.guid, from.guid, shot, dealt));
+                MeleeAbility.encodeDamageLog(target.guid, from.guid, shot, dealt, crit));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         fan.accept(hp.opcode(), hp.payload());
     }

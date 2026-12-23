@@ -18,6 +18,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SUMMON_CHANGE_ITEM;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.WeaponEnchants;
 
 /** Effects that act on an item target or on a corpse/pocket (lock, enchant, prospect, skin, durability). */
 final class ItemEffects {
@@ -63,6 +64,7 @@ final class ItemEffects {
         });
         t.register(EFFECT_ENCHANT_ITEM_TEMPORARY, (e, caster, target, sp, now) -> {
             e.enchantItemTemporary(caster, itemTarget(caster), sp.misc());
+            WeaponEnchants.started(caster, itemTarget(caster), sp, now, e.effectPackets());
             return 0;
         });
         t.register(EFFECT_PROSPECTING, (e, caster, target, sp, now) -> {

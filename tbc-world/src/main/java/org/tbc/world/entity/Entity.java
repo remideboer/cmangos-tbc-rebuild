@@ -12,6 +12,23 @@ public class Entity {
     public final int typeId;
     public int updateFlags;
 
+    /** string_id labels that scripts hang on an object to find it again. */
+    private java.util.Set<Integer> stringIds = java.util.Set.of();
+
+    public void stringId(int id, boolean apply) {
+        java.util.Set<Integer> next = new java.util.HashSet<>(stringIds);
+        if (apply) {
+            next.add(id);
+        } else {
+            next.remove(id);
+        }
+        stringIds = next;
+    }
+
+    public boolean hasStringId(int id) {
+        return stringIds.contains(id);
+    }
+
     public Entity(int valueCount, int typeId) {
         this.values = new int[valueCount];
         this.typeId = typeId;

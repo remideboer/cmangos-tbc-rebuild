@@ -61,6 +61,11 @@ final class CharacterLoadSession {
             log.warn("load social {}", e.getMessage());
         }
         try {
+            store.socialMail().loadMailSql(c, p, store::nextItemGuid);
+        } catch (Exception e) {
+            log.warn("load mail {}", e.getMessage());
+        }
+        try {
             store.socialMail().loadDeclinedSql(c, p);
         } catch (Exception e) {
             log.warn("load declined {}", e.getMessage());

@@ -418,6 +418,10 @@ public final class Player extends Unit {
     }
 
     public int comboPoints;
+    /** Buttons that react to combat: Revenge, Overpower, Kill Command, Victory Rush. */
+    public final org.tbc.world.combat.Reactives reactives = new org.tbc.world.combat.Reactives(this);
+    /** What {@link org.tbc.world.combat.SheetChances} last put in the crit, dodge, parry and block fields. */
+    public final float[] sheetBase = new float[6];
     private long comboTargetGuid;
     /** Unit currently holding this player in its combo-point holder list. */
     private Unit comboTarget;
@@ -579,6 +583,7 @@ public final class Player extends Unit {
         resurrectMana = mana;
     }
     public int taxiPath;
+    public TaxiRide taxiRide;
     private int lastPlayMusic;
     private int lastPlaySound;
     private Player recruitingFriend;

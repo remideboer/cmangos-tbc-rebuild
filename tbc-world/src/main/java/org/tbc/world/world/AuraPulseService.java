@@ -1,11 +1,13 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.SheetChances;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.WeaponEnchants;
 
 import java.util.Collection;
 import java.util.function.BiFunction;
@@ -28,6 +30,11 @@ public final class AuraPulseService {
         for (GameMap m : maps) {
             for (Player p : m.players()) {
                 pulseUnit(m, p, now, spells, world);
+                WeaponEnchants.expire(p, now);
+                p.reactives.update(now);
+                if (world != null) {
+                    SheetChances.refresh(p, world.objectMgr.levelStats, p.session == null ? null : p.session::send);
+                }
                 if (p.companions != null) {
                     pulseCompanions(p, now, spells, mapLookup, world);
                 }

@@ -31,6 +31,7 @@ final class CreatureLoader {
         l.loadEquipment(c);
         l.loadCreatureMana(c);
         l.loadModelInfo(c);
+        CreatureArmorLoader.load(c, m.models.armor);
         l.loadCreatureLoot(c);
         l.loadGameObjectLoot(c);
         l.loadSkinningLootIds(c);
@@ -236,11 +237,14 @@ final class CreatureLoader {
                         + "WHERE UnitFlags <> 0 OR DynamicFlags <> 0");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                if (rs.getInt(2) != 0) {
-                    m.models.unitFlags.put(rs.getInt(1), rs.getInt(2));
+                // Unsigned columns: getInt refuses a flag in the top bit.
+                int unitFlags = (int) rs.getLong(2);
+                int dynamicFlags = (int) rs.getLong(3);
+                if (unitFlags != 0) {
+                    m.models.unitFlags.put(rs.getInt(1), unitFlags);
                 }
-                if (rs.getInt(3) != 0) {
-                    m.models.dynamicFlags.put(rs.getInt(1), rs.getInt(3));
+                if (dynamicFlags != 0) {
+                    m.models.dynamicFlags.put(rs.getInt(1), dynamicFlags);
                 }
             }
             log.info("loaded UnitFlags for {} and DynamicFlags for {} creature_template rows",

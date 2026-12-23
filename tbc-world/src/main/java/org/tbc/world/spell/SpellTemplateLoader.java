@@ -79,6 +79,7 @@ public final class SpellTemplateLoader {
                 spells.combo.note(id, sqlInt(rs, "AttributesEx"), rs.getFloat("EffectPointsPerComboPoint1"),
                         sqlLow32(rs, "SpellFamilyFlags"),
                         durationMax.getOrDefault(sqlInt(rs, "DurationIndex"), 0));
+                spells.rules.noteChannel(id, sqlInt(rs, "AttributesEx"));
                 spells.combo.noteTargets(id, sqlInt(rs, "EffectImplicitTargetA1"),
                         sqlInt(rs, "EffectImplicitTargetA2"), sqlInt(rs, "EffectImplicitTargetA3"));
                 n++;

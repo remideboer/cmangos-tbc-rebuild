@@ -19,6 +19,9 @@ public final class Item {
     public int subClass;
     public int enchant;
     public int tempEnchant;
+    /** Full duration of the temporary enchant, and when it ends; 0 is no clock. */
+    public int tempEnchantMs;
+    public long tempEnchantUntilMs;
     public int quality;
     public int flags;
     public boolean soulbound;

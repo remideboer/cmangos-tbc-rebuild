@@ -18,6 +18,7 @@ public final class EventAi {
     public static final int EVENT_UPDATE_TIME = 500;
     public static final int MAX_ACTIONS = 3;
     public static final int MAX_PHASE = 32;
+    private static final int MAX_EVENT_DEPTH = 4;
 
     public static final int EVENT_TIMER_IN_COMBAT = 0;
     public static final int EVENT_TIMER_OOC = 1;
@@ -39,6 +40,8 @@ public final class EventAi {
     public static final int EVENT_MISSING_AURA = 27;
     public static final int EVENT_TARGET_MISSING_AURA = 28;
     public static final int EVENT_TIMER_GENERIC = 29;
+    /** EVENT_T_RECEIVE_AI_EVENT: param1 = AIEventType, param2 = entry of the sender or 0. */
+    public static final int EVENT_RECEIVE_AI_EVENT = 30;
 
     public static final int ACTION_NONE = 0;
     public static final int ACTION_TEXT = 1;
@@ -52,9 +55,15 @@ public final class EventAi {
     public static final int ACTION_SET_PHASE = 22;
     public static final int ACTION_INC_PHASE = 23;
     public static final int ACTION_EVADE = 24;
+    /** ACTION_T_FLEE_FOR_ASSIST. */
+    public static final int ACTION_FLEE = 25;
     public static final int ACTION_RANDOM_PHASE = 30;
     public static final int ACTION_RANDOM_PHASE_RANGE = 31;
     public static final int ACTION_DIE = 37;
+    public static final int ACTION_THROW_AI_EVENT = 45;
+    public static final int ACTION_START_RELAY_SCRIPT = 53;
+    /** ACTION_T_TEXT_NEW: param1 = text, param2 = target, param3 = template of texts instead. */
+    public static final int ACTION_TEXT_NEW = 54;
 
     public static final int TARGET_SELF = 0;
     public static final int TARGET_HOSTILE = 1;
@@ -65,6 +74,8 @@ public final class EventAi {
     public static final int TARGET_INVOKER = 6;
     public static final int TARGET_HOSTILE_RANDOM_PLAYER = 8;
     public static final int TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER = 9;
+    /** Who sent the AI event of EVENT_RECEIVE_AI_EVENT. */
+    public static final int TARGET_EVENT_SENDER = 10;
     /** No explicit target: the spell itself decides. */
     public static final int TARGET_NONE = 15;
 
@@ -217,6 +228,9 @@ public final class EventAi {
     private int eventUpdateTime = EVENT_UPDATE_TIME;
     private int eventDiff;
     private boolean hasOocLos;
+    /** Set while an AI event is handled. */
+    private Unit eventSender;
+    private int eventDepth;
     /** Caster→target sight for ACTION_T_CAST (Spell::CheckCast LINE_OF_SIGHT). Null = no vmaps. */
     private BiPredicate<Creature, Unit> castLos;
     /** ACTION_DIE: world sets the decay timer and broadcasts MonsterMoveStop. */
@@ -316,6 +330,26 @@ public final class EventAi {
             }
             processEvent(h, c, caster, caster, cast, null);
         }
+    }
+
+    /** CreatureEventAI::ReceiveAIEvent. An event that sends itself on ends after a few rounds. */
+    public void onAiEvent(Creature c, int type, Unit sender, Unit invoker, SpellCast cast) {
+        if (eventDepth >= MAX_EVENT_DEPTH) {
+            return;
+        }
+        rememberFaction(c);
+        Unit before = eventSender;
+        eventSender = sender;
+        eventDepth++;
+        for (Holder h : holders) {
+            Script s = h.script;
+            if (h.enabled && s.eventType() == EVENT_RECEIVE_AI_EVENT && s.param1() == type
+                    && (s.param2() == 0 || sender instanceof Creature from && from.entry == s.param2())) {
+                processEvent(h, c, invoker, invoker, cast, null);
+            }
+        }
+        eventDepth--;
+        eventSender = before;
     }
 
     public void onOocLos(Creature c, Unit who, SpellCast cast) {
@@ -625,6 +659,12 @@ public final class EventAi {
             phase = clampPhase(a.param1() + rnd % span);
             return true;
         }
+        if (a.type() == ACTION_THROW_AI_EVENT || a.type() == ACTION_START_RELAY_SCRIPT || a.type() == ACTION_TEXT_NEW) {
+            return processMessage(a, c, victim, invoker, cast);
+        }
+        if (a.type() == ACTION_FLEE) {
+            return cast.flee(c);
+        }
         if (a.type() == ACTION_DIE) {
             if (c == null || !c.alive()) {
                 return false;
@@ -646,6 +686,27 @@ public final class EventAi {
             return true;
         }
         return false;
+    }
+
+    /** The actions that reach further than the creature: an AI event, a relay script, a line of text. */
+    private boolean processMessage(Action a, Creature c, Unit victim, Unit invoker, SpellCast cast) {
+        int targetType = a.type() == ACTION_THROW_AI_EVENT ? a.param3() : a.param2();
+        Unit t = resolveCastTarget(targetType, 0, c, victim, invoker, cast);
+        if (t == null || cast == null) {
+            return false;
+        }
+        switch (a.type()) {
+            case ACTION_THROW_AI_EVENT -> cast.throwAiEvent(c, a.param1(), a.param2(), t);
+            case ACTION_START_RELAY_SCRIPT -> cast.relay(c, t, a.param1());
+            default -> {
+                if (a.param3() != 0) {
+                    cast.sayTemplate(c, t, a.param3());
+                } else {
+                    cast.say(c, t, a.param1());
+                }
+            }
+        }
+        return true;
     }
 
     /** ACTION_T_TEXT: one of the filled lines, to the player who caused it. */
@@ -691,7 +752,7 @@ public final class EventAi {
         return !SpellLosRules.ignoresLos(a.param1()) && !castLos.test(c, t);
     }
 
-    private static Unit resolveCastTarget(int targetType, int castFlags, Creature c, Unit victim, Unit invoker,
+    private Unit resolveCastTarget(int targetType, int castFlags, Creature c, Unit victim, Unit invoker,
             SpellCast cast) {
         if ((castFlags & CAST_FORCE_TARGET_SELF) != 0 || targetType == TARGET_SELF) {
             return c;
@@ -702,6 +763,9 @@ public final class EventAi {
         if (targetType >= TARGET_HOSTILE_SECOND_AGGRO && targetType <= TARGET_HOSTILE_RANDOM_NOT_TOP
                 || targetType == TARGET_HOSTILE_RANDOM_PLAYER || targetType == TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER) {
             return cast.pick(c, victim, targetType);
+        }
+        if (targetType == TARGET_EVENT_SENDER) {
+            return eventSender;
         }
         if (targetType == TARGET_INVOKER) {
             return invoker != null ? invoker : victim;
@@ -814,6 +878,23 @@ public final class EventAi {
 
         /** One broadcast_text line. */
         default void say(Creature c, Unit target, int textId) {
+        }
+
+        /** One line of a dbscript_random_templates text group. */
+        default void sayTemplate(Creature c, Unit target, int templateId) {
+        }
+
+        /** dbscripts_on_relay with {@code source} as the source and the creature as the target. */
+        default void relay(Creature c, Unit source, int relayId) {
+        }
+
+        /** UnitAI::SendAIEventAround. */
+        default void throwAiEvent(Creature c, int type, int radius, Unit invoker) {
+        }
+
+        /** UnitAI::DoFlee: run in fear for a while. @return false when the creature cannot */
+        default boolean flee(Creature c) {
+            return false;
         }
 
         /** Someone on the threat list for the TARGET_HOSTILE_* types, or null when nobody fits. */

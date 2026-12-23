@@ -34,6 +34,7 @@ public final class CreatureLifecycle {
         if (c.alive()) {
             return false;
         }
+        Fleeing.dead(m, c);
         if (!c.corpseRemoved && c.corpseExpireAtMs > 0 && nowMs >= c.corpseExpireAtMs) {
             combat.removeCorpse(c);
             destroyObject.accept(m, c);
@@ -49,6 +50,8 @@ public final class CreatureLifecycle {
                 }
             }
             combat.respawn(c);
+            objectMgr.changeEntry(c, c.spawnEntry, scripts);
+            c.gossipMenu = 0;
             org.tbc.world.content.CreatureTemplateFields.reapplyOnRespawn(objectMgr, c);
             objectMgr.fireEventAiSpawned(c);
             if (wasRemoved) {

@@ -136,7 +136,7 @@ final class Gossip {
     }
 
     byte[] encodeGossip(Player p, Creature c) {
-        return encodeGossip(p, c, mgr.gossipMenuId(c.entry));
+        return encodeGossip(p, c, c.gossipMenu(mgr.gossipMenuId(c.entry)));
     }
 
     byte[] encodeGossip(Player p, Creature c, int menuId) {

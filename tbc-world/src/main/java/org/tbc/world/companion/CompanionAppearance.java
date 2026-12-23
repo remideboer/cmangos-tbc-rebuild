@@ -95,6 +95,7 @@ public final class CompanionAppearance {
             atk = 2000;
         }
         body.applyCombatStats(min, max, atk, 1.5f);
+        body.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, snap.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
     }
 
     /** Eleven equipment display ids for SMSG_MIRRORIMAGE_DATA (CMaNGOS slot order). */

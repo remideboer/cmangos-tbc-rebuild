@@ -111,7 +111,7 @@ final class ScriptTargets {
         }
         Entity from = source == null || source instanceof Player && target != null && !(target instanceof Player)
                 ? target : source;
-        if (from == null || has(step, BUDDY_BY_POOL | BUDDY_BY_STRING_ID)) {
+        if (from == null || has(step, BUDDY_BY_POOL)) {
             return List.of();
         }
         List<Entity> near = new ArrayList<>();
@@ -133,6 +133,9 @@ final class ScriptTargets {
         if (has(step, BUDDY_BY_SPAWN_GROUP)) {
             SpawnGroups.Group group = world.objectMgr.spawnGroups.group(step.buddyEntry());
             return group != null && group.guids.contains(Guid.low(e.guid));
+        }
+        if (has(step, BUDDY_BY_STRING_ID)) {
+            return e.hasStringId(step.buddyEntry());
         }
         return e instanceof Creature c ? c.entry == step.buddyEntry() : ((GameObject) e).entry == step.buddyEntry();
     }

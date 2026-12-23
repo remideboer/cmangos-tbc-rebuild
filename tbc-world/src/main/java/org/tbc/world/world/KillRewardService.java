@@ -28,6 +28,7 @@ public final class KillRewardService {
         Player tapper = tagged != null ? tagged : p;
         sendPartyKillLog(p, c);
         rewardKill(world, p, c);
+        p.reactives.killed(c, world.nowMs());
         world.content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
         world.companions.afterCreatureKilled(world, c, tapper);
         org.tbc.world.session.LivingPresence.struck(world, tapper);

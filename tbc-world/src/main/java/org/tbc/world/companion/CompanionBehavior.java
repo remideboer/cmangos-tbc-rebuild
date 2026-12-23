@@ -22,6 +22,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellLosRules;
 import org.tbc.world.world.Broadcaster;
@@ -729,6 +730,9 @@ public final class CompanionBehavior {
         if (sp.effect() == SpellEngine.EFFECT_POWER_DRAIN) {
             int amount = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
             world.spells.powerDrain(snap, prey, amount);
+        } else if (body != null && MeleeAbility.covers(world.spells, sp)) {
+            finishStrike(world, owner, body, prey, sp, targets);
+            return;
         } else {
             dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
             if (dmg > 0) {
@@ -750,6 +754,26 @@ public final class CompanionBehavior {
             }
         }
         if (dmg > 0 && !prey.alive()) {
+            leaveCombat(world, owner, body, prey.guid);
+            world.onCreatureKilled(owner, prey);
+        }
+    }
+
+    /** A weapon ability of the body: SPELL_GO with a possible miss, then the hit, threat and the kill. */
+    private static void finishStrike(World world, Player owner, Creature body, Creature prey,
+            SpellEngine.SpellInfo sp, SpellCastTargets targets) {
+        MeleeAbility.Hit hit = MeleeAbility.strike(world.spells, body, prey, sp, world.nowMs());
+        sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_GO,
+                MeleeAbility.encodeGo(owner.pet.guid, prey.guid, sp.id(), world.nowMs(), targets, hit));
+        if (hit.landed()) {
+            publishCompanionAuras(world, owner, body, prey, sp.id(), sp);
+            prey.threatManager.add(body, hit.damage(), owner);
+            prey.threat += hit.damage();
+        }
+        MeleeAbility.publish(owner.pet.guid, prey, sp, hit,
+                (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
+        world.pullOrRetarget(body, prey, owner);
+        if (!prey.alive()) {
             leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
         }

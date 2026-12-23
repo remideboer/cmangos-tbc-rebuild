@@ -46,7 +46,7 @@ final class SpellReagents {
                 int spellId = rs.getInt("Id");
                 bySpell.remove(spellId);
                 for (int i = 1; i <= 8; i++) {
-                    put(spellId, rs.getInt("Reagent" + i), rs.getInt("ReagentCount" + i));
+                    put(spellId, rs.getInt("Reagent" + i), (int) rs.getLong("ReagentCount" + i));
                 }
             }
         } catch (SQLException e) {

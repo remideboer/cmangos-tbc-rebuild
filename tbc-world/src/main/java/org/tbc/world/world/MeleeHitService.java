@@ -83,6 +83,11 @@ public final class MeleeHitService {
         int castCount = nextMeleeSpell ? p.peekNextMeleeCastCount() : 0;
         MeleeTable.Result r = world.combat.swing(p, c, world.nowMs(),
                 new CreatureCasts(world, hitMap), offhand);
+        if (r.outcome() == MeleeTable.Outcome.DODGE) {
+            p.reactives.targetDodged(c, world.nowMs());
+        } else if (r.outcome() == MeleeTable.Outcome.CRIT) {
+            p.reactives.landedCrit(world.nowMs());
+        }
         if (c.alive() && !c.evading && r.outcome() != MeleeTable.Outcome.EVADE) {
             if (!c.inCombat) {
                 world.engage(c, p);
@@ -105,7 +110,7 @@ public final class MeleeHitService {
         if (p.session != null) {
             if (nextMeleeSpell && spellId != 0) {
                 // CURRENT_MELEE_SPELL cast() — SPELL_GO + damage log; no white ATTACKERSTATEUPDATE.
-                world.spells.finishNextMeleeSwing(p, hitMap, c, spellId, castCount, r.damage(), world.nowMs(),
+                world.spells.finishNextMeleeSwing(p, hitMap, c, spellId, castCount, r, world.nowMs(),
                         p.session::send);
             } else {
                 // CMaNGOS Unit::SendAttackStateUpdate → SendMessageToSet(data, true): self + nearby.
@@ -129,6 +134,9 @@ public final class MeleeHitService {
                     p.session.send(pwr.opcode(), pwr.payload());
                 }
             }
+            if (r.damage() > 0 && c.alive()) {
+                weaponEnchants(world, hitMap, p, c, offhand);
+            }
             if (!c.alive()) {
                 p.session.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(p.guid, c.guid, false));
             }
@@ -138,11 +146,23 @@ public final class MeleeHitService {
         }
     }
 
+    /** Poison of the hand that hit. Its damage counts as a spell: threat, or the death bookkeeping of a spell kill. */
+    private static void weaponEnchants(World world, GameMap map, Player p, Creature c, boolean offhand) {
+        int before = c.health();
+        world.spells.rules.enchants.hit(world.spells, p, map, c, offhand, world.nowMs(), p.session::send);
+        if (c.alive()) {
+            world.onCreatureAttackedBySpell(p, c, before - c.health());
+        } else {
+            world.combat.creatureDied(c, p, world.nowMs(), new CreatureCasts(world, map));
+        }
+    }
+
     public static void applyCreatureVsPlayer(World world, Creature c, Player p) {
         GameMap hitMap = world.map(p.mapId, p.instanceId);
         boolean wasAlive = p.alive();
         MeleeTable.Result r = world.combat.swing(c, p, world.nowMs(),
                 new CreatureCasts(world, hitMap));
+        p.reactives.defended(r.outcome(), world.nowMs());
         // CMaNGOS DealDamage → RemoveAurasWithInterruptFlags(DAMAGE) on the victim.
         if (r.damage() > 0) {
             BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);

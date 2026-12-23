@@ -31,19 +31,29 @@ final class ScriptCommand {
     static final int GO_LOCK_STATE = 27;
     static final int STAND_STATE = 28;
     static final int MODIFY_NPC_FLAGS = 29;
+    static final int SEND_TAXI_PATH = 30;
     static final int TERMINATE_SCRIPT = 31;
     static final int PAUSE_WAYPOINTS = 32;
     static final int TERMINATE_COND = 34;
+    static final int SEND_AI_EVENT = 35;
     static final int SET_FACING = 36;
     static final int MOVE_DYNAMIC = 37;
+    static final int SEND_MAIL = 38;
     static final int SET_HOVER = 39;
     static final int DESPAWN_GO = 40;
     static final int RESPAWN = 41;
     static final int SET_EQUIPMENT_SLOTS = 42;
     static final int RESET_GO = 43;
+    static final int UPDATE_TEMPLATE = 44;
     static final int START_RELAY_SCRIPT = 45;
+    static final int INTERRUPT_SPELL = 47;
     static final int MODIFY_UNIT_FLAGS = 48;
+    static final int SPAWN_GROUP = 51;
+    static final int SET_GOSSIP_MENU = 52;
+    static final int SET_WORLDSTATE = 53;
     static final int SET_SHEATHE = 54;
+    static final int SET_STRING_ID = 55;
+    static final int SPAWN_SPAWN_GROUP = 58;
 
     private ScriptCommand() {}
 }

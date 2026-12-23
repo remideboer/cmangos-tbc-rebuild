@@ -46,6 +46,12 @@ public final class CreatureTickService {
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);
         }
+        NpcChannel.tick(world, m, c);
+        if (!c.afterSpawn.isEmpty()) {
+            var first = c.afterSpawn;
+            c.afterSpawn = java.util.List.of();
+            first.forEach(todo -> todo.accept(new CreatureCasts(world, m)));
+        }
         boolean roaming = c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.WAYPOINT
                 || c.motion.type() == MotionMaster.POINT;
         boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME || roaming;
@@ -83,8 +89,16 @@ public final class CreatureTickService {
         }
         TrainingDummies.tick(world, m, c, sink);
         Unit victimUnit = world.unitByGuid(m, c.victim);
-        VictimFollow.tick(m, c, victimUnit);
-        if (c.ai != null) {
+        boolean fleeing = Fleeing.tick(world, m, c, victimUnit);
+        if (fleeing) {
+            victimUnit = null;
+        } else {
+            VictimFollow.tick(m, c, victimUnit);
+        }
+        if (fleeing) {
+            // No casts and no script steps until the fright is over.
+            c.meleeCooldownMs = Math.max(0, c.meleeCooldownMs - diff);
+        } else if (c.ai != null) {
             c.ai.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         } else if (c.eventAi != null) {
             Unit killedBy = victimUnit;

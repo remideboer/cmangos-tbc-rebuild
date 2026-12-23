@@ -3,11 +3,13 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -265,16 +267,49 @@ class Slice34P0Test {
     void tpSl34ShivHitsWithTheOffhandAndAddsAComboPoint() {
         Creature c = target(5_000, 5_000);
         script(5938, DUMMY, 1, 1, 0);
+        world.spells.putTemplate(5940, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 1, 0, 1, 1, 5f, 0, 0, 0, 0,
+                SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, 0, 1, 1, 0, 0, 0, 0, 0, 0);
+        world.spells.rules.putAbility(5940, new SpellRules.Ability(true, 0x240010, 0, 0, 0x1000200, 6, 0, false));
         learn(5938);
         client.castSpell(world, 5938, 1, c.guid);
         assertEquals(5_000, c.health());
-        p.setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, 40f);
-        p.setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, 60f);
+        p.setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, 50f);
+        p.setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, 50f);
         client.clear();
         client.castSpell(world, 5938, 2, c.guid);
-        assertEquals(50, damageLogged(5940));
-        assertEquals(4_950, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_HEALTH));
+        assertEquals(51, damageLogged(5940));
+        assertEquals(4_949, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_HEALTH));
         assertEquals(1, p.comboPoints);
+    }
+
+    /** TP-SL34-036: a white hit sets off the poison on that weapon, and a poison that kills pays out. */
+    @Test
+    void tpSl34PoisonGoesOffOnWhiteHitsAndCanKill() {
+        script(8680, SpellEngine.EFFECT_SCHOOL_DAMAGE, 8, 20, 0);
+        world.spells.rules.enchants.put(323, new WeaponEnchants.Proc(8680, 101));
+        Item sword = new Item(world.nextItemGuid(), 25);
+        sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
+        sword.tempEnchant = 323;
+        p.items.put((int) sword.guid, sword);
+        Creature c = target(5_000, 5_000);
+        swingAt(c);
+        assertEquals(20, damageLogged(8680));
+        assertTrue(c.health() < 4_980);
+        assertTrue(client.opcodes.indexOf(Opcodes.SMSG_ATTACKERSTATEUPDATE)
+                < client.opcodes.indexOf(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        int white = 4_980 - c.health();
+        c.setHealth(white + 10);
+        swingAt(c);
+        assertFalse(c.alive());
+        assertTrue(client.saw(Opcodes.SMSG_PARTYKILLLOG));
+        assertTrue(client.saw(Opcodes.SMSG_ATTACKSTOP));
+    }
+
+    private void swingAt(Creature c) {
+        client.clear();
+        p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 40f);
+        p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 40f);
+        world.meleeHit(p, c);
     }
 
     /** TP-SL34-015: Soulshatter halves the threat of creatures within 50 yards that fight the warlock. */

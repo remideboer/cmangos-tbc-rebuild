@@ -15,18 +15,22 @@ public final class Mail {
     public int stationery = 41;
     public int state;
     public int messageType;
+    /** MailTemplate.dbc id: the client shows the subject and the text of that row. 0 = own text. */
+    public int templateId;
     public long deliverTime;
     public long expireTime;
     public final List<Item> items = new ArrayList<>();
 
     public static final int MAIL_NORMAL = 0;
     public static final int MAIL_AUCTION = 2;
+    public static final int MAIL_CREATURE = 3;
     public static final int MAIL_ITEM = 5;
     public static final int MAIL_STATE_CHANGED = 2;
     public static final int MAIL_STATE_DELETED = 3;
     public static final int MAIL_CHECK_MASK_READ = 0x01;
     public static final int MAIL_CHECK_MASK_RETURNED = 0x02;
     public static final int MAIL_CHECK_MASK_COPIED = 0x04;
+    public static final int MAIL_CHECK_MASK_HAS_BODY = 0x10;
     public static final int MAIL_STATIONERY_AUCTION = 62;
     public static final int AUCTION_CANCELLED_TO_BIDDER = 4;
     public static final int AUCTION_CANCELED = 5;

@@ -41,6 +41,8 @@ public final class LevelStats {
     private final Map<Integer, Float> hpRegenBase = new HashMap<>();
     private final Map<Integer, Float> hpRegenMore = new HashMap<>();
     private final Map<Integer, Float> mpRegenPerSpirit = new HashMap<>();
+    private final Map<Integer, Float> meleeCrit = new HashMap<>();
+    private final Map<Integer, Float> meleeCritBase = new HashMap<>();
     private static final int GT_MAX_LEVEL = 100;
 
     private static final int[] GT_CLASSES = {1, 2, 3, 4, 5, 7, 8, 9, 11};
@@ -244,6 +246,8 @@ public final class LevelStats {
         loadGt(dataDir.resolve("dbc").resolve("gtOCTRegenHP.dbc"), hpRegenBase);
         loadGt(dataDir.resolve("dbc").resolve("gtRegenHPPerSpt.dbc"), hpRegenMore);
         loadGt(dataDir.resolve("dbc").resolve("gtRegenMPPerSpt.dbc"), mpRegenPerSpirit);
+        loadGt(dataDir.resolve("dbc").resolve("gtChanceToMeleeCrit.dbc"), meleeCrit);
+        loadCritBase(dataDir.resolve("dbc").resolve("gtChanceToMeleeCritBase.dbc"));
     }
 
     private static void loadGt(Path file, Map<Integer, Float> into) {
@@ -259,6 +263,36 @@ public final class LevelStats {
         } catch (Exception e) {
             log.warn("{} load failed: {}", file.getFileName(), e.getMessage());
         }
+    }
+
+    /** One float per class, row = class - 1. */
+    private void loadCritBase(Path file) {
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        try {
+            DbcFile dbc = DbcFile.load(file);
+            for (int row = 0; row < dbc.records.size(); row++) {
+                meleeCritBase.put(classKey(row + 1, 1), Float.intBitsToFloat(dbc.records.get(row)[0]));
+            }
+        } catch (Exception e) {
+            log.warn("{} load failed: {}", file.getFileName(), e.getMessage());
+        }
+    }
+
+    /** Player::GetMeleeCritFromAgility, as a fraction: base plus agility times this. 0 without the dbc. */
+    public float meleeCritPerAgility(int clazz, int level) {
+        return gt(meleeCrit, clazz, level);
+    }
+
+    public float meleeCritBase(int clazz) {
+        return gt(meleeCritBase, clazz, 1);
+    }
+
+    /** gtChanceToMeleeCrit and gtChanceToMeleeCritBase values of one class and level. */
+    public void putMeleeCrit(int clazz, int level, float base, float perAgility) {
+        meleeCritBase.put(classKey(clazz, 1), base);
+        meleeCrit.put(classKey(clazz, level), perAgility);
     }
 
     /** CMaNGOS Unit::OCTRegenHPPerSpirit: health per second out of combat from spirit (first 50 at base ratio). */

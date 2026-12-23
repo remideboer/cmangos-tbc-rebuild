@@ -2,6 +2,7 @@ package org.tbc.world.dbscript;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.content.LootRow;
 import org.tbc.world.net.wow8606.DbcFile;
 
 import java.nio.file.Files;
@@ -40,6 +41,7 @@ public final class DbScriptData {
     private final Map<Integer, BroadcastText> texts = new HashMap<>();
     private final Map<Integer, Condition> conditions = new HashMap<>();
     private final Map<Long, List<Choice>> templates = new HashMap<>();
+    private final Map<Integer, List<LootRow>> mailLoot = new HashMap<>();
     private final Map<Integer, Integer> questStart = new HashMap<>();
     private final Map<Integer, Integer> questEnd = new HashMap<>();
     private Set<Integer> lastingEmotes = LASTING_EMOTES;
@@ -56,6 +58,15 @@ public final class DbScriptData {
 
     public void addTemplate(int id, int type, int target, int chance) {
         templates.computeIfAbsent(templateKey(type, id), k -> new ArrayList<>()).add(new Choice(target, chance));
+    }
+
+    /** mail_loot_template: what is in the mails of a MailTemplate.dbc row. */
+    public void addMailLoot(int templateId, LootRow row) {
+        mailLoot.computeIfAbsent(templateId, k -> new ArrayList<>()).add(row);
+    }
+
+    public List<LootRow> mailLoot(int templateId) {
+        return mailLoot.getOrDefault(templateId, List.of());
     }
 
     public void questStartScript(int questId, int scriptId) {
@@ -122,6 +133,9 @@ public final class DbScriptData {
                         rs.getInt(6), rs.getInt(7))));
         read(conn, "dbscript_random_templates", "SELECT id, type, target_id, chance FROM dbscript_random_templates",
                 rs -> addTemplate(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4)));
+        read(conn, "mail_loot_template", "SELECT entry, item, ChanceOrQuestChance, mincountOrRef, maxcount "
+                + "FROM mail_loot_template WHERE mincountOrRef > 0", rs -> addMailLoot(rs.getInt(1),
+                new LootRow(rs.getInt(2), rs.getFloat(3), rs.getInt(4), rs.getInt(5), false, 0)));
         read(conn, "quest_template scripts", "SELECT entry, StartScript, CompleteScript FROM quest_template "
                 + "WHERE StartScript <> 0 OR CompleteScript <> 0", rs -> {
                     questStartScript(rs.getInt(1), rs.getInt(2));

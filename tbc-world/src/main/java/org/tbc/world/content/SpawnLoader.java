@@ -181,10 +181,12 @@ final class SpawnLoader {
                                    java.util.Map<Integer, Integer> groupOf,
                                    java.util.Map<Integer, java.util.List<Integer>> spawnEntries,
                                    java.util.function.IntPredicate hasTemplate, SpawnGroups groups) {
-        try (PreparedStatement ps = c.prepareStatement("SELECT Id, MaxCount FROM spawn_group WHERE Type = " + type);
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM spawn_group WHERE Type = " + type);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                groups.add(rs.getInt(1), type, Math.max(0, rs.getInt(2)));
+                SpawnGroups.Group g = groups.add(rs.getInt("Id"), type, Math.max(0, rs.getInt("MaxCount")));
+                g.condition = rs.getInt("WorldState");
+                g.flags = rs.getInt("Flags");
             }
         } catch (Exception e) {
             log.debug("spawn_group skipped: {}", e.getMessage());

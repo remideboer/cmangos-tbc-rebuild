@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.Reactives;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -24,7 +25,9 @@ import java.util.function.IntPredicate;
  * Creature and companion casters are not covered: the scripts read player rage, bags and cooldowns.
  */
 public final class DummySpells {
+    static final int SPELL_FAILED_CASTER_AURASTATE = 0x14;
     static final int SPELL_FAILED_FIZZLE = 0x1F;
+    static final int SPELL_FAILED_NO_PET = 0x4F;
     static final int SPELL_FAILED_TARGET_AFFECTING_COMBAT = 0x69;
     static final int SPELL_FAILED_TARGET_AURASTATE = 0x6A;
     static final int SPELL_FAILED_TOO_MANY_OF_ITEM = 0x7B;
@@ -67,6 +70,8 @@ public final class DummySpells {
     private static final int RIGHTEOUS_DEFENSE_TARGETS = 3;
     private static final int SHIV = 5938;
     private static final int SHIV_HIT = 5940;
+    private static final int KILL_COMMAND = 34026;
+    private static final int KILL_COMMAND_HIT = 34027;
     private static final int COLD_SNAP = 11958;
     private static final int READINESS = 23989;
     private static final int PREPARATION = 14185;
@@ -84,7 +89,7 @@ public final class DummySpells {
                 || ChargeMove.OTHER_CHARGES.contains(spellId)
                 || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId)
                 || switch (spellId) {
-                    case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, COLD_SNAP, READINESS,
+                    case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, KILL_COMMAND, COLD_SNAP, READINESS,
                             PREPARATION -> true;
                     default -> false;
                 };
@@ -95,6 +100,12 @@ public final class DummySpells {
         int id = sp.id();
         if (e.rules.targetStateMissing(p, target, id)) {
             return SPELL_FAILED_TARGET_AURASTATE;
+        }
+        if (e.rules.casterStateMissing(p, id)) {
+            return SPELL_FAILED_CASTER_AURASTATE;
+        }
+        if (id == KILL_COMMAND && p.pet == null) {
+            return SPELL_FAILED_NO_PET;
         }
         // CMaNGOS lets a cost equal to the current health through, which would leave a dead caster standing.
         if (LIFE_TAP.contains(id) && lifeTapCost(e, p, sp) >= p.health()) {
@@ -126,9 +137,17 @@ public final class DummySpells {
             return;
         }
         int id = sp.id();
+        if (id == KILL_COMMAND) {
+            // Effects 3 and 77 both come here; CMaNGOS acts on the second.
+            if (sp.effect() == SpellEngine.EFFECT_SCRIPT) {
+                p.reactives.spend(Reactives.HUNTER_CRIT);
+                e.rules.scripts.petStrike(p, KILL_COMMAND_HIT);
+            }
+            return;
+        }
         CastWire wire = e.scriptWire != null ? e.scriptWire : new CastWire();
         if (ClassScripts.isExecute(id)) {
-            execute(e, p, target, sp, wire);
+            execute(e, p, target, sp, nowMs, wire);
         } else if (LIFE_TAP.contains(id)) {
             lifeTap(e, p, sp, wire);
         } else if (CHARGE.contains(id)) {
@@ -154,7 +173,7 @@ public final class DummySpells {
             case CANNIBALIZE -> selfAura(e, p, e.info(CANNIBALIZE_AURA), nowMs, wire);
             case SOULSHATTER -> soulshatter(e, p);
             case RIGHTEOUS_DEFENSE -> righteousDefense(e, p, target, nowMs, wire);
-            case SHIV -> shiv(e, p, target, wire);
+            case SHIV -> shiv(e, p, target, nowMs, wire);
             case COLD_SNAP -> clearCooldowns(e, p, wire, s -> s != COLD_SNAP && family(e, s, FAMILY_MAGE)
                     && e.info(s) != null && (e.info(s).school() & SCHOOL_MASK_FROST) != 0);
             case READINESS -> clearCooldowns(e, p, wire, s -> s != READINESS && family(e, s, FAMILY_HUNTER));
@@ -165,13 +184,25 @@ public final class DummySpells {
         }
     }
 
-    /** WarriorExecute::OnCast, then WarriorExecuteDamage::OnHit empties the rage bar. */
-    private static void execute(SpellEngine e, Player p, Unit target, SpellInfo sp, CastWire wire) {
+    /** Scripts that strike with a weapon: they can miss, and a miss still angers the target. */
+    static boolean strikes(int spellId) {
+        return spellId == SHIV || ClassScripts.isExecute(spellId);
+    }
+
+    /** WarriorExecute::OnCast, then WarriorExecuteDamage::OnHit empties the rage bar. A miss keeps the rage. */
+    private static void execute(SpellEngine e, Player p, Unit target, SpellInfo sp, long nowMs, CastWire wire) {
         int damage = ClassScripts.executeDamage(e.rules.amount(p, sp), p.rage(), e.rules.of(sp.id()).multiplier());
-        hit(e, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0,
-                damage, damage, 0f), wire);
-        p.setRage(0);
-        SpellPowerCost.sendPower(p, UpdateFields.UNIT_FIELD_POWER2, wire::own);
+        MeleeAbility.Hit hit = strike(e, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE,
+                SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, damage, damage, 0f), nowMs, wire);
+        if (hit == null) {
+            return;
+        }
+        if (hit.landed()) {
+            p.setRage(0);
+            SpellPowerCost.sendPower(p, UpdateFields.UNIT_FIELD_POWER2, wire::own);
+        } else {
+            MeleeAbility.refund(e, p, sp, wire::own);
+        }
     }
 
     private static int lifeTapCost(SpellEngine e, Player p, SpellInfo sp) {
@@ -264,16 +295,27 @@ public final class DummySpells {
         }
     }
 
-    /** Offhand hit plus a combo point. Poisons on the weapon do not proc: temporary enchants have no effect yet. */
-    private static void shiv(SpellEngine e, Player p, Unit target, CastWire wire) {
-        float min = p.getFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE);
-        float max = p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE);
-        if (max <= 0f) {
+    /** The offhand poison always lands, also when the hit after it misses. That hit carries the combo point. */
+    private static void shiv(SpellEngine e, Player p, Unit target, long nowMs, CastWire wire) {
+        if (p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE) <= 0f) {
             return;
         }
-        int damage = Math.max(1, (int) ((min + max) / 2f));
-        hit(e, p, target, new SpellInfo(SHIV_HIT, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, damage, damage, 0f), wire);
-        e.addComboPoints(p, target, 1);
+        if (target != null) {
+            e.rules.enchants.shiv(e, p, null, target, nowMs, wire::toSet);
+        }
+        strike(e, p, target, e.info(SHIV_HIT), nowMs, wire);
+    }
+
+    /** A weapon hit cast by a script. Null when there was nothing to hit. */
+    private static MeleeAbility.Hit strike(SpellEngine e, Player p, Unit target, SpellInfo nested, long nowMs,
+            CastWire wire) {
+        if (nested == null || target == null || !target.alive()) {
+            return null;
+        }
+        MeleeAbility.Hit hit = MeleeAbility.strike(e, p, target, nested, nowMs);
+        MeleeAbility.publish(p.guid, target, nested, hit, wire::toSet);
+        MeleeAbility.react(p, target, hit, nowMs);
+        return hit;
     }
 
     private static boolean family(SpellEngine e, int spellId, int family) {

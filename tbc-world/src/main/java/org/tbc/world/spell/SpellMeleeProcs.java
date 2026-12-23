@@ -2,12 +2,13 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.MainhandWeaponStats;
+import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.ArrayList;
@@ -117,7 +118,8 @@ final class SpellMeleeProcs {
      * TakePower, weapon+bonus damage (already applied by Combat.swing), SPELL_GO + damage log.
      */
     static void finishNextMeleeSwing(SpellEngine eng, Player caster, GameMap map, Unit target, int spellId,
-                                     int castCount, int damage, long nowMs, BiConsumer<Integer, byte[]> send) {
+                                     int castCount, MeleeTable.Result swing, long nowMs,
+                                     BiConsumer<Integer, byte[]> send) {
         if (caster == null || target == null || send == null || spellId == 0) {
             return;
         }
@@ -131,14 +133,12 @@ final class SpellMeleeProcs {
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = target.guid;
         BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
-        toSet.accept(Opcodes.SMSG_SPELL_GO, eng.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets));
-        if (damage > 0) {
-            SpellEngine.SpellInfo logInfo = new SpellEngine.SpellInfo(
-                    sp.id(), SpellEngine.EFFECT_WEAPON_DAMAGE, 0, sp.school(), 0, damage, damage, 0f);
-            toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                    eng.encodeDamageLog(target.guid, caster.guid, logInfo, damage));
-            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-            toSet.accept(hp.opcode(), hp.payload());
+        MeleeAbility.Hit hit = new MeleeAbility.Hit(AbilityTable.missInfo(swing.outcome()), swing.damage(), 0,
+                swing.blocked(), swing.outcome() == MeleeTable.Outcome.CRIT);
+        toSet.accept(Opcodes.SMSG_SPELL_GO,
+                MeleeAbility.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, hit));
+        if (!hit.landed() || hit.damage() > 0) {
+            MeleeAbility.publish(caster.guid, target, sp, hit, toSet);
         }
     }
 

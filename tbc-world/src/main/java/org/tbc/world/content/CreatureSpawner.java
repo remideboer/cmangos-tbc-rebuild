@@ -5,9 +5,11 @@ import org.tbc.world.ai.EventAiStore;
 import org.tbc.world.combat.Factions;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -83,6 +85,31 @@ final class CreatureSpawner {
         c.spawnY = y;
         c.spawnZ = z;
         c.spawnO = o;
+        c.spawnEntry = entry;
+        dress(c, t, scripts);
+        fireEventAiSpawned(c);
+        return c;
+    }
+
+    /**
+     * Creature::UpdateEntry: the creature stays where it is, with the same share of its health, and becomes another
+     * creature_template: look, level, faction, flags, gossip and EventAI.
+     */
+    void changeEntry(Creature c, int entry, ScriptRegistry scripts) {
+        CreatureTemplate t = creatures.get(entry);
+        if (t == null || c.entry == entry) {
+            return;
+        }
+        double share = c.maxHealth() <= 0 ? 1 : (double) c.health() / c.maxHealth();
+        c.gossipMenu = 0;
+        c.eventAi = null;
+        dress(c, t, scripts);
+        c.setHealth(c.alive() && share > 0 ? Math.max(1, (int) Math.round(c.maxHealth() * share)) : 0);
+    }
+
+    /** Everything a creature takes from its creature_template row. */
+    private void dress(Creature c, CreatureTemplate t, ScriptRegistry scripts) {
+        int entry = t.entry();
         c.scriptName = t.scriptName();
         c.aiName = t.aiName() == null ? "" : t.aiName();
         c.extraFlags = t.extraFlags();
@@ -94,6 +121,7 @@ final class CreatureSpawner {
         applyEquipment(c, entry);
         applyHeroWarriorTrainerVirtualItems(c, entry);
         c.applyCombatStats(t.minMeleeDmg(), t.maxMeleeDmg(), t.meleeAttackTime(), combatReach(t));
+        c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES, models.armorOf(entry));
         applyCreatureMana(c, t);
         c.npcFlags = t.npcFlags();
         c.rank = t.rank();
@@ -130,8 +158,6 @@ final class CreatureSpawner {
                     EventAi.CAST_FORCE_TARGET_SELF
                             | EventAi.CAST_AURA_NOT_PRESENT)));
         }
-        fireEventAiSpawned(c);
-        return c;
     }
 
     /**
@@ -177,12 +203,37 @@ final class CreatureSpawner {
         if (c == null || c.eventAi == null) {
             return;
         }
-        c.eventAi.onSpawned(c, (cr, t, spellId) -> {
-            SpellEngine.SpellInfo info = eventAiSpells.info(spellId);
-            if (info != null) {
-                eventAiSpells.apply(cr, t == null ? cr : t, info, 0L);
+        List<java.util.function.Consumer<EventAi.SpellCast>> later = new ArrayList<>();
+        c.eventAi.onSpawned(c, new EventAi.SpellCast() {
+            @Override
+            public void cast(Creature cr, Unit t, int spellId) {
+                SpellEngine.SpellInfo info = eventAiSpells.info(spellId);
+                if (info != null) {
+                    eventAiSpells.apply(cr, t == null ? cr : t, info, 0L);
+                }
+            }
+
+            @Override
+            public void say(Creature cr, Unit t, int textId) {
+                later.add(sink -> sink.say(cr, t, textId));
+            }
+
+            @Override
+            public void sayTemplate(Creature cr, Unit t, int templateId) {
+                later.add(sink -> sink.sayTemplate(cr, t, templateId));
+            }
+
+            @Override
+            public void relay(Creature cr, Unit source, int relayId) {
+                later.add(sink -> sink.relay(cr, source, relayId));
+            }
+
+            @Override
+            public void throwAiEvent(Creature cr, int type, int radius, Unit invoker) {
+                later.add(sink -> sink.throwAiEvent(cr, type, radius, invoker));
             }
         });
+        c.afterSpawn = List.copyOf(later);
     }
 
     /**

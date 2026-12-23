@@ -117,6 +117,7 @@ final class PeriodicAuraTicks {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
                     cp, dmg, sp, eng.wiring().objectMgr());
         }
+        dmg *= WeaponEnchants.stacks(target, sp.id());
         int before = target.health();
         target.setHealth(before - dmg);
         int dealt = before - target.health();

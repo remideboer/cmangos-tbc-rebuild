@@ -29,6 +29,23 @@ final class CharacterSocialMail {
 
     CharacterSocialMail(DbPool chars) {
         this.chars = chars;
+        if (chars == null) {
+            return;
+        }
+        try (Connection c = chars.get()) {
+            nextMail.set(MailPersist.nextId(c));
+        } catch (Exception e) {
+            log.warn("mail id max: {}", e.getMessage());
+        }
+    }
+
+    /** The mailbox of a character that logs in for the first time since the server started. */
+    void loadMailSql(Connection c, Player p, java.util.function.LongSupplier newItemGuid) throws Exception {
+        for (Mail m : MailPersist.load(c, Guid.low(p.guid), newItemGuid)) {
+            if (mails.putIfAbsent(m.id, m) == null) {
+                inbox.computeIfAbsent(m.receiver, k -> new ArrayList<>()).add(m.id);
+            }
+        }
     }
 
     void attachSocial(Player p) {

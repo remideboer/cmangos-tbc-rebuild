@@ -26,6 +26,8 @@ public record Condition(int id, int type, int value1, int value2, int value3, in
     public static final int DEAD_OR_AWAY = 36;
     public static final int CREATURE_IN_RANGE = 37;
     public static final int SPAWN_COUNT = 39;
+    /** value1 = variable of the map, value2 = comparison, value3 = the number to compare with. */
+    public static final int WORLDSTATE = 42;
     public static final int IS_IN_COMBAT = 43;
 
     public static final int FLAG_REVERSE = 1;

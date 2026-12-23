@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Gathering;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
@@ -234,6 +235,13 @@ public final class CombatHandler {
         player.lastSwingError = Combat.SWING_ERROR_NONE;
     }
 
+    /** Unit::AttackedBy: an ability that misses still starts the fight. */
+    private static void avoided(World world, Player player, Creature target) {
+        if (target.alive() && !target.inCombat && !target.evading) {
+            world.engage(target, player);
+        }
+    }
+
     /** Runs when the effects land (instant now, timed casts from Spell::update): kill path, EventAI spell hit. */
     private static void afterSpellLanded(WorldSession s, World world, int spellId, Unit unit, int hpBefore,
                                          boolean wasAlive, float fromX, float fromY) {
@@ -251,6 +259,10 @@ public final class CombatHandler {
         if (unit instanceof Creature hit && wasAlive) {
             int dealt = Math.max(0, hpBefore - hit.health());
             world.onCreatureAttackedBySpell(player, hit, dealt);
+            if (dealt == 0 && MeleeAbility.strikes(world.spells, spellId)) {
+                avoided(world, player, hit);
+                return;
+            }
         }
         if (!(unit instanceof Creature cr) || cr.eventAi == null) {
             return;

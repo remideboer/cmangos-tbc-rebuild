@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.Armor;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -23,7 +24,7 @@ final class SpellCleu {
     static void landProc(SpellEngine eng, Player attacker, GameMap map, Unit victim, int spellId,
                          int school, int dmg, BiConsumer<Integer, byte[]> send) {
         int[] absorb = {0};
-        int dealt = SchoolAbsorbs.deal(victim, school, dmg, a -> absorb[0] = a);
+        int dealt = SchoolAbsorbs.deal(victim, school, Armor.reduce(attacker, victim, dmg, school), a -> absorb[0] = a);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
                 spellId, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, dealt, dealt, 0f);
         BiConsumer<Integer, byte[]> toSet = sink(map, attacker, victim, send);

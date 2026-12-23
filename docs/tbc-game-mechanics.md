@@ -192,6 +192,19 @@ Source pages:
 
 ---
 
+### Armor, crit and avoidance in this server
+
+- Every physical hit loses armor: `armor / (armor + 400 + 85 x level)`, or `467.5 x level - 22167.5` instead of
+  `400 + 85 x level` for attackers of level 60 and up, at most 75%.
+- Creature armor is `creature_template_classlevelstats.BaseArmor` for its level and class times `ArmorMultiplier`,
+  or the `Armor` column where that row is missing. `Rate.Creature.Armor` (default 1, 0 turns it off) scales it;
+  put it in `conf/local-mangosd.conf`.
+- A player's crit is `gtChanceToMeleeCritBase` plus agility times `gtChanceToMeleeCrit` of class and level; dodge
+  follows from the same ratio. Parry and block are 5% once learned, block only with a shield. Item ratings are not
+  counted, and the Hero uses the class that `LevelStats` maps it to.
+- Reactive buttons (Revenge, Overpower, Kill Command) stay lit for 4 seconds, Victory Rush for 20. A Hero gets
+  all of them, because it can learn all of these abilities.
+
 ## 4) Notes for implementation
 
 For this server rebuild, the most important formulas are the exact ones that map to the project’s logic:

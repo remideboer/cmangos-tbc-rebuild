@@ -60,7 +60,7 @@ public final class MeleeTable {
             return miss();
         }
         if (victim instanceof Player && !victim.isStanding()) {
-            return hit(Outcome.CRIT, weaponMin, weaponMax, 2);
+            return crit(weaponDamage(attacker, victim, weaponMin, weaponMax));
         }
         acc += dodgeChance(attacker, victim, offhand);
         if (r < acc) {
@@ -72,7 +72,7 @@ public final class MeleeTable {
         }
         acc += blockChance(attacker, victim);
         if (r < acc) {
-            int raw = damageRoll.applyAsInt(weaponMin, weaponMax);
+            int raw = weaponDamage(attacker, victim, weaponMin, weaponMax);
             int shield = victim instanceof Player p ? p.getInt(UpdateFields.PLAYER_SHIELD_BLOCK) : 0;
             int dmg = raw - shield;
             if (dmg < 0) {
@@ -82,27 +82,31 @@ public final class MeleeTable {
         }
         acc += glanceChance(attacker, victim);
         if (r < acc) {
-            int raw = damageRoll.applyAsInt(weaponMin, weaponMax);
+            int raw = weaponDamage(attacker, victim, weaponMin, weaponMax);
             int dmg = glanceDamage(raw, attacker, victim);
             return new Result(Outcome.GLANCE, dmg, dmg);
         }
         double crit = critChance(attacker, victim, offhand);
         acc += crit;
         if (r < acc) {
-            return hit(Outcome.CRIT, weaponMin, weaponMax, 2);
+            return crit(weaponDamage(attacker, victim, weaponMin, weaponMax));
         }
         acc += crushChance(attacker, victim);
         if (r < acc) {
-            int crush = damageRoll.applyAsInt(weaponMin, weaponMax) * 3 / 2;
+            int crush = weaponDamage(attacker, victim, weaponMin, weaponMax) * 3 / 2;
             return new Result(Outcome.CRUSH, crush, crush);
         }
-        int dmg = damageRoll.applyAsInt(weaponMin, weaponMax);
+        int dmg = weaponDamage(attacker, victim, weaponMin, weaponMax);
         return new Result(Outcome.HIT, dmg, dmg);
     }
 
-    private Result hit(Outcome outcome, int weaponMin, int weaponMax, int mul) {
-        int dmg = damageRoll.applyAsInt(weaponMin, weaponMax) * mul;
-        return new Result(outcome, dmg, dmg);
+    private static Result crit(int damage) {
+        return new Result(Outcome.CRIT, damage * 2, damage * 2);
+    }
+
+    /** Unit::CalculateMeleeDamage: armor comes off before the outcome doubles, glances or blocks. */
+    private int weaponDamage(Unit attacker, Unit victim, int weaponMin, int weaponMax) {
+        return Armor.reduce(attacker, victim, damageRoll.applyAsInt(weaponMin, weaponMax));
     }
 
     private static Result miss() {
@@ -116,11 +120,21 @@ public final class MeleeTable {
 
     /** CMaNGOS CalculateEffectiveMissChance — subtract GetHitChance(attType). */
     static double missChance(Unit attacker, Unit victim, boolean offhand) {
+        boolean dualWield = attacker instanceof Player p && p.hasOffhandWeapon() && !p.hasNextMeleeSwingQueued();
+        return missChance(attacker, victim, offhand, dualWield);
+    }
+
+    /** An ability never takes the dual-wield penalty. */
+    static double abilityMissChance(Unit attacker, Unit victim, boolean offhand) {
+        return missChance(attacker, victim, offhand, false);
+    }
+
+    private static double missChance(Unit attacker, Unit victim, boolean offhand, boolean dualWield) {
         double pct = 5.0;
         if (victim instanceof Creature creature && creature.totem) {
             pct = 0;
         }
-        if (attacker instanceof Player p && p.hasOffhandWeapon() && !p.hasNextMeleeSwingQueued()) {
+        if (dualWield) {
             pct += 19.0;
         }
         int difference = defenseSkill(victim, attacker) - weaponSkill(attacker, victim, offhand);

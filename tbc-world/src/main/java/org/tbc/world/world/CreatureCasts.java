@@ -1,9 +1,12 @@
 package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.dbscript.BroadcastText;
+import org.tbc.world.dbscript.DbScriptData;
+import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.dbscript.NpcChat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -57,6 +60,29 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     public void say(Creature c, Unit target, BroadcastText text) {
         NpcChat.speak(world, map, c, target, text);
+    }
+
+    @Override
+    public void sayTemplate(Creature c, Unit target, int templateId) {
+        say(c, target, world.objectMgr.dbScriptData.pickTemplate(DbScriptData.TEMPLATE_TEXT, templateId));
+    }
+
+    /** A negative id is a group of relays, one of which runs. */
+    @Override
+    public void relay(Creature c, Unit source, int relayId) {
+        int id = relayId >= 0 ? relayId
+                : world.objectMgr.dbScriptData.pickTemplate(DbScriptData.TEMPLATE_RELAY, -relayId);
+        DbScripts.start(world, map, DbScriptStore.RELAY, id, source, c);
+    }
+
+    @Override
+    public void throwAiEvent(Creature c, int type, int radius, Unit invoker) {
+        AiEvents.around(world, map, c, type, radius, invoker);
+    }
+
+    @Override
+    public boolean flee(Creature c) {
+        return Fleeing.panic(world, c);
     }
 
     /** Creature::SelectAttackingTarget on the threat list. */
@@ -157,6 +183,9 @@ public final class CreatureCasts implements EventAi.SpellCast {
         int dmg = 0;
         if (info != null) {
             dmg = NpcCast.apply(spells, m, cr, target, info, world.nowMs());
+        }
+        if (cr instanceof Creature npc && !npc.playerControlledPet && spells.rules.channeled(spell)) {
+            NpcChannel.start(world, m, npc, target, info);
         }
         byte[] go = spells.encodeGo(cr.guid, hit, spell, world.nowMs(), tgt);
         BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(

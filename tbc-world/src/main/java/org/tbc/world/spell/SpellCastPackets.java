@@ -51,14 +51,21 @@ final class SpellCastPackets {
         return b.array();
     }
 
+    /** SharedDefines.h SpellHitType: the client writes "crits" instead of "hits". */
+    static final int SPELL_HIT_TYPE_CRIT = 0x02;
+
     static byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
+        return encodeSpellLogMiss(spellId, caster, target, SpellEngine.SPELL_MISS_MISS);
+    }
+
+    static byte[] encodeSpellLogMiss(int spellId, long caster, long target, int missInfo) {
         WowBuffer b = new WowBuffer(32);
         b.putU32(spellId);
         b.putU64(caster);
         b.putU8(0);
         b.putU32(1);
         b.putU64(target);
-        b.putU8(SpellEngine.SPELL_MISS_MISS);
+        b.putU8(missInfo);
         return b.array();
     }
 
@@ -95,6 +102,11 @@ final class SpellCastPackets {
      */
     static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
                                   int absorb, int resist) {
+        return encodeDamageLog(target, attacker, sp, damage, absorb, resist, 0, false);
+    }
+
+    static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
+                                  int absorb, int resist, int blocked, boolean crit) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);
         b.putPackedGuid(attacker);
@@ -105,8 +117,8 @@ final class SpellCastPackets {
         b.putU32(resist);
         b.putU8(0);
         b.putU8(0);
-        b.putU32(0);
-        b.putU32(0);
+        b.putU32(blocked);
+        b.putU32(crit ? SPELL_HIT_TYPE_CRIT : 0);
         b.putU8(0);
         return b.array();
     }

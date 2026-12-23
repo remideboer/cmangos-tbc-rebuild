@@ -70,6 +70,14 @@ public final class AuraSlots {
         return out;
     }
 
+    /** The number the client draws on the icon. */
+    static void setApplications(Unit target, int spellId, int stacks) {
+        int slot = slotOf(target, spellId);
+        if (slot >= 0) {
+            setPackedByte(target, UpdateFields.UNIT_FIELD_AURAAPPLICATIONS, slot, Math.max(0, stacks - 1) & 0xFF);
+        }
+    }
+
     public static int slotOf(Unit target, int spellId) {
         for (int slot = 0; slot < MAX_AURAS; slot++) {
             if (target.getInt(UpdateFields.UNIT_FIELD_AURA + slot) == spellId) {

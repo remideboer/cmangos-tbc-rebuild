@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.Reactives;
+import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -14,6 +16,7 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /** Spell::cast after the cast bar: power, effects, SPELL_GO, logs, aura icons, channel start. */
 final class SpellCastFinish {
+    private static final int VICTORY_RUSH = 34428;
 
     private SpellCastFinish() {
     }
@@ -29,6 +32,7 @@ final class SpellCastFinish {
         Unit energizeUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
         int powerBefore = energizeUnit.power();
         int dmg = 0;
+        MeleeAbility.Hit melee = null;
         BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
         GameMap prevMap = engine.effectMap;
         CastWire prevWire = engine.scriptWire;
@@ -36,23 +40,43 @@ final class SpellCastFinish {
         engine.scriptWire = scripted;
         engine.effectSend = scripted != null ? scripted::own : send;
         engine.effectMap = map;
+        Item enchanted = WeaponEnchants.target(caster, sp, targets);
+        if (enchanted != null) {
+            caster.setSpellItemTarget(enchanted);
+        }
         try {
-            dmg = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), 0, caster, target), sp, nowMs);
+            if (MeleeAbility.covers(engine, sp)) {
+                melee = MeleeAbility.strike(engine, caster, target, sp, nowMs);
+                if (sp.id() == VICTORY_RUSH) {
+                    caster.reactives.spend(Reactives.VICTORY);
+                }
+            } else {
+                dmg = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), 0, caster, target), sp, nowMs);
+            }
             List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
-            if (extra != null) {
+            if (extra != null && melee == null) {
                 for (int i = 0; i < extra.size(); i++) {
                     engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target),
                             extra.get(i), nowMs);
                 }
             }
         } finally {
+            if (enchanted != null) {
+                caster.setSpellItemTarget(null);
+            }
             engine.effectSend = prevSend;
             engine.effectMap = prevMap;
             engine.scriptWire = prevWire;
         }
         BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
-        boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0;
-        if (schoolMiss) {
+        boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0
+                && melee == null;
+        if (melee != null && !melee.landed()) {
+            toSet.accept(Opcodes.SMSG_SPELL_GO,
+                    MeleeAbility.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, melee));
+            MeleeAbility.publish(caster.guid, target, sp, melee, toSet);
+            MeleeAbility.refund(engine, caster, sp, send);
+        } else if (schoolMiss) {
             toSet.accept(Opcodes.SMSG_SPELL_GO,
                     engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, SpellEngine.SPELL_MISS_MISS));
             toSet.accept(Opcodes.SMSG_SPELLLOGMISS, engine.encodeSpellLogMiss(sp.id(), caster.guid, target.guid));
@@ -61,7 +85,10 @@ final class SpellCastFinish {
             if (scripted != null) {
                 scripted.flush(send, toSet);
             }
-            if (dmg > 0 || engine.lastAbsorb > 0) {
+            if (melee != null) {
+                MeleeAbility.publish(caster.guid, target, sp, melee, toSet);
+                MeleeAbility.weaponProcs(engine, caster, map, target, sp, nowMs, send);
+            } else if (dmg > 0 || engine.lastAbsorb > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                         engine.encodeDamageLog(target.guid, caster.guid, sp, dmg, engine.lastAbsorb, 0));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
@@ -115,7 +142,10 @@ final class SpellCastFinish {
                     UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_AURASTATE));
             send.accept(state.opcode(), state.payload());
         }
-        engine.combo.consume(caster, sp, schoolMiss);
+        engine.combo.consume(caster, sp, schoolMiss || melee != null && !melee.landed());
+        if (melee != null) {
+            MeleeAbility.react(caster, target, melee, nowMs);
+        }
     }
 
     /** spell_template Slice and Dice: the haste aura is effect 2, aimed at the caster. */

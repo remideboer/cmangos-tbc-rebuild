@@ -36,6 +36,13 @@ public final class MotionMaster {
     public static final int HOME = 4;
     /** One scripted walk to a point (CMaNGOS POINT_MOTION_TYPE); idle again on arrival. */
     public static final int POINT = 5;
+    /** CMaNGOS FLEEING_MOTION_TYPE: runs to random points away from where the fright began. */
+    public static final int FLEE = 6;
+    /** MIN_QUIET_DISTANCE and MAX_QUIET_DISTANCE. */
+    private static final float QUIET_NEAR = 28f;
+    private static final float QUIET_FAR = 43f;
+    /** Pause at each point: 500 to 1500 ms; also the wait after a dead end. */
+    private static final int FLEE_PAUSE_MS = 500;
     /** Creature chase/face poll. CMaNGOS i_recheckDistance 250ms; animals ~150ms. */
     public static final int CHASE_REACTION_MS = 150;
     /** Any player move counts; CMaNGOS currentTargetPos != i_lastTargetPos. */
@@ -111,6 +118,8 @@ public final class MotionMaster {
     private boolean wpOnce;
     /** SetRun: waypoint and point movement run instead of walk. */
     private boolean running;
+    private int fleeWaitMs;
+    private float roamSpeed = UpdateBuilder.WALK;
     private boolean wanderAroundPoint;
     private float wanderX;
     private float wanderY;
@@ -202,6 +211,14 @@ public final class MotionMaster {
         wanderX = x;
         wanderY = y;
         wanderZ = z;
+    }
+
+    /** CMaNGOS MoveFleeing with the creature's own place as the thing to get away from. */
+    public void moveFlee(Creature c) {
+        moveRandom(QUIET_NEAR, c.x, c.y, c.z);
+        type = FLEE;
+        fleeWaitMs = 0;
+        c.chaseUnreachable = false;
     }
 
     /** CMaNGOS MovePoint. {@code o} NaN keeps the heading of the walk. */
@@ -418,6 +435,9 @@ public final class MotionMaster {
             return null;
         }
         SurfaceQuery sq = surfaces == null ? SurfaceQuery.fromHeight(Terrain.NONE) : surfaces;
+        if (type == FLEE) {
+            return updateFlee(c, diffMs, sq);
+        }
         if (type == RANDOM) {
             return updateRandom(c, diffMs, sq);
         }
@@ -642,6 +662,56 @@ public final class MotionMaster {
         return type == HOME && c != null && arrived(c);
     }
 
+    private byte[] updateFlee(Creature c, int diffMs, SurfaceQuery sq) {
+        if (c.stunAuraCount() > 0 || c.rooted()) {
+            boolean running = splineActive;
+            if (!running) {
+                return null;
+            }
+            byte[] halt = stop(c, sq);
+            type = FLEE;
+            return halt;
+        }
+        byte[] packet = updateRandom(c, diffMs, sq);
+        if (type != FLEE) {
+            type = FLEE;
+            fleeWaitMs = FLEE_PAUSE_MS;
+        }
+        return packet;
+    }
+
+    /** FleeingMovementGenerator::_setLocation. */
+    private boolean pickFleeDest(Creature c, int diffMs, SurfaceQuery sq) {
+        fleeWaitMs -= diffMs;
+        if (fleeWaitMs > 0) {
+            return false;
+        }
+        double gone = Math.hypot(c.x - wanderX, c.y - wanderY);
+        double roll = rng.getAsDouble();
+        if (gone < QUIET_NEAR) {
+            wanderRadius = (float) ((0.4 + 0.9 * roll) * (QUIET_NEAR - gone));
+        } else {
+            wanderRadius = (float) ((gone > QUIET_FAR ? 0.4 + 0.6 * roll : 0.6 + 0.6 * roll) * (QUIET_FAR - QUIET_NEAR));
+        }
+        fleeWaitMs = FLEE_PAUSE_MS;
+        if (!pickDest(c, sq)) {
+            return false;
+        }
+        Waypoint end = pathRest.isEmpty() ? new Waypoint(destX, destY, destZ) : pathRest.getLast();
+        if (!applyNavPath(c, end.x(), end.y(), end.z(), false, false, sq)) {
+            hasDest = false;
+            return false;
+        }
+        fleeWaitMs += (int) (rng.getAsDouble() * 1_000);
+        return true;
+    }
+
+    /** A creature below 30% health runs slower: MoveSplineInit::SetCombatSlowed. */
+    private static float fleeSpeed(Creature c) {
+        float health = c.maxHealth() <= 0 ? 100f : c.health() * 100f / c.maxHealth();
+        return UpdateBuilder.RUN * (1f - (30f - Math.min(health, 30f)) * 1.67f / 100f);
+    }
+
     private byte[] updateRandom(Creature c, int diffMs, SurfaceQuery sq) {
         if (wanderRadius <= 0) {
             return null;
@@ -649,15 +719,16 @@ public final class MotionMaster {
         byte[] spline = null;
         if (!hasDest || arrived(c)) {
             if (arrived(c) && nextPathPoint()) {
-                beginSpline(c, destX, destY, destZ, UpdateBuilder.WALK);
-                spline = monsterMove(c, destX, destY, destZ, UpdateBuilder.WALK);
+                beginSpline(c, destX, destY, destZ, roamSpeed);
+                spline = monsterMove(c, destX, destY, destZ, roamSpeed);
                 splineSent = true;
-            } else if (!pickAllowedDest(c, diffMs, sq)) {
+            } else if (!(type == FLEE ? pickFleeDest(c, diffMs, sq) : pickAllowedDest(c, diffMs, sq))) {
                 return null;
             } else {
+                roamSpeed = type == FLEE ? fleeSpeed(c) : UpdateBuilder.WALK;
                 List<Waypoint> points = launchedPoints();
-                beginRoute(c, points, UpdateBuilder.WALK);
-                spline = monsterMove(c, points, UpdateBuilder.WALK, 0, nextSplineId++);
+                beginRoute(c, points, roamSpeed);
+                spline = monsterMove(c, points, roamSpeed, 0, nextSplineId++);
                 splineSent = true;
                 pathRest.clear();
             }
@@ -665,7 +736,7 @@ public final class MotionMaster {
         if (splineActive) {
             splineElapsedMs += diffMs;
         }
-        byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.WALK, diffMs, sq, null);
+        byte[] blocked = advance(c, destX, destY, destZ, roamSpeed, diffMs, sq, null);
         return blocked != null ? blocked : spline;
     }
 

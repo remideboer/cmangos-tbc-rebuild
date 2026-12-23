@@ -65,6 +65,8 @@ public final class Conditions {
                 return deadOrAway(c, target, map, source);
             case Condition.LAST_WAYPOINT:
                 return source instanceof Creature walker ? compareWaypoint(c, walker.motion.lastReachedWaypoint()) : null;
+            case Condition.WORLDSTATE:
+                return map == null ? null : compareState(c, map.worldVariables.getOrDefault(c.value1(), 0));
             case Condition.SPAWN_COUNT:
                 return map == null ? null : map.creatures.values().stream()
                         .filter(cr -> cr.entry == c.value1() && !cr.corpseRemoved).count() >= c.value2();
@@ -152,6 +154,19 @@ public final class Conditions {
             case 0 -> c.value1() == last;
             case 1 -> c.value1() <= last;
             default -> c.value1() > last;
+        };
+    }
+
+    /** WorldStateConditionSign: ==, !=, <, <=, >, >=. */
+    private static Boolean compareState(Condition c, int state) {
+        return switch (c.value2()) {
+            case 1 -> state == c.value3();
+            case 2 -> state != c.value3();
+            case 3 -> state < c.value3();
+            case 4 -> state <= c.value3();
+            case 5 -> state > c.value3();
+            case 6 -> state >= c.value3();
+            default -> null;
         };
     }
 

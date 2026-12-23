@@ -8,8 +8,11 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.world.TaxiFlight;
 import org.tbc.world.world.World;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /** CMSG_TAXINODE_STATUS_QUERY / CMSG_TAXIQUERYAVAILABLENODES / CMSG_ACTIVATETAXI. Layout: spec/03-protocol/packets/taxi.md */
@@ -29,8 +32,7 @@ public final class TaxiHandler {
         t.register(Opcodes.CMSG_TAXINODE_STATUS_QUERY, TaxiHandler::sendStatus)
                 .register(Opcodes.CMSG_TAXIQUERYAVAILABLENODES, TaxiHandler::queryAvailable)
                 .register(Opcodes.CMSG_ACTIVATETAXI, TaxiHandler::activate)
-                // Accepted and ignored (multi-node express path not modeled).
-                .register(Opcodes.CMSG_ACTIVATETAXIEXPRESS, (s, w, in) -> { });
+                .register(Opcodes.CMSG_ACTIVATETAXIEXPRESS, TaxiHandler::express);
     }
 
     /** CMaNGOS TaxiHandler SendTaxiStatus — GetCreature, no range/flag check. */
@@ -135,6 +137,10 @@ public final class TaxiHandler {
             s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, reply.array());
             return;
         }
+        if (world.objectMgr.taxiRoutes.between(from, to) != null) {
+            TaxiFlight.byNodes(world, p, List.of(from, to));
+            return;
+        }
         TaxiHop hop = world.objectMgr.taxiPaths.get(ObjectMgr.taxiKey(from, to));
         if (hop == null) {
             return;
@@ -143,6 +149,32 @@ public final class TaxiHandler {
         ok.putU32(Content.ERR_TAXIOK);
         s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, ok.array());
         s.send(Opcodes.SMSG_MONSTER_MOVE, monsterMove(p, hop));
+    }
+
+    /** HandleActivateTaxiExpressOpcode: a flight over several nodes. The client's own total is not used. */
+    static void express(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        if (in.remaining() < 16) {
+            return;
+        }
+        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), in.getU64());
+        in.getU32();
+        int count = in.getU32();
+        if (npc == null || Content.outOfRange(p, npc) || (npc.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0
+                || count < 2 || in.remaining() < count * 4L) {
+            return;
+        }
+        List<Integer> nodes = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            nodes.add(in.getU32());
+        }
+        if (!nodes.stream().allMatch(p::taxiKnown)) {
+            WowBuffer reply = new WowBuffer(4);
+            reply.putU32(Content.ERR_TAXINOTVISITED);
+            s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, reply.array());
+            return;
+        }
+        TaxiFlight.byNodes(world, p, nodes);
     }
 
     static byte[] monsterMove(Player p, TaxiHop hop) {

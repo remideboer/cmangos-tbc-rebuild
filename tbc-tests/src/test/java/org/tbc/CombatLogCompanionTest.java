@@ -11,6 +11,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +28,8 @@ class CombatLogCompanionTest {
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final World.Account WATCH =
             new World.Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
+
+    private static final int WEAPON_ABILITY = 3009;
 
     @Test
     void companionMeleeWhenOwnerAndNearbyShouldSeeAttackerStateFromPetGuid() {
@@ -85,6 +88,72 @@ class CombatLogCompanionTest {
 
         assertDamageLog(hunterClient, petGuid, prey.guid, SpellEngine.FIREBALL, "owner");
         assertDamageLog(watch, petGuid, prey.guid, SpellEngine.FIREBALL, "nearby");
+    }
+
+    /** TP-SL34-035: a pet's weapon ability is one hit: weapon damage plus bonus, less the prey's armor. */
+    @Test
+    void petWeaponAbilityWhenItLandsShouldAddWeaponDamageLoseArmorAndTakeThreat() {
+        World world = World.inMemory();
+        WowClientDouble hunterClient = login(world, ACC, "PetClaw", 1, Player.CLASS_HUNTER);
+        Player hunter = hunterClient.session().player();
+        summonDummyPet(hunterClient, world);
+        weaponAbility(world);
+        hunter.pet.learnSpell(WEAPON_ABILITY);
+        Creature body = world.map(hunter.mapId, hunter.instanceId).creatures.get(hunter.pet.guid);
+        body.level = 10;
+        body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 100f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 100f);
+        Creature prey = prey(world, hunter);
+        prey.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
+        prey.setHealth(1_000);
+        prey.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 663);
+        hunterClient.clear();
+        hunterClient.handle(world, Opcodes.CMSG_PET_CAST_SPELL,
+                petCastPayload(body.guid, WEAPON_ABILITY, prey.guid));
+
+        assertDamageLog(hunterClient, body.guid, prey.guid, WEAPON_ABILITY, "owner");
+        // 100 + 50, less 34.66% for 663 armor at level 10.
+        assertEquals(1_000 - 98, prey.health());
+        assertEquals(98f, prey.threatManager.threatOf(body), 0.5f);
+        assertEquals(body.guid, prey.victim);
+
+        prey.setHealth(1);
+        hunterClient.clear();
+        hunterClient.handle(world, Opcodes.CMSG_PET_CAST_SPELL,
+                petCastPayload(body.guid, WEAPON_ABILITY, prey.guid));
+        assertTrue(hunterClient.saw(Opcodes.SMSG_PARTYKILLLOG), "the owner gets the kill");
+    }
+
+    @Test
+    void companionWeaponAbilityWhenItLandsShouldAddWeaponDamageAndLoseArmor() {
+        World world = World.inMemory();
+        WowClientDouble ownerClient = login(world, ACC, "Owner", 1, 1);
+        Player owner = ownerClient.session().player();
+        weaponAbility(world);
+        Player alt = world.characters.create(ACC.id(), "Fighter", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        alt.spells.add(WEAPON_ABILITY);
+        alt.actionButtons[0] = WEAPON_ABILITY;
+        world.characters.save(alt);
+        world.companions.summon(world, owner, "Fighter");
+        Creature body = owner.companion.worldBody();
+        Creature prey = prey(world, owner);
+        prey.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
+        prey.setHealth(1_000);
+        owner.victim = prey.guid;
+        ownerClient.clear();
+        CompanionBehavior.tick(world, owner, 50);
+        CompanionBehavior.tick(world, owner, 1_500);
+
+        assertDamageLog(ownerClient, body.guid, prey.guid, WEAPON_ABILITY, "owner");
+        assertTrue(prey.health() < 1_000 - 50, "bonus and weapon damage");
+        assertTrue(prey.threatManager.threatOf(body) > 50f);
+    }
+
+    /** Free, instant, weapon damage + 50. */
+    private static void weaponAbility(World world) {
+        world.spells.putTemplate(WEAPON_ABILITY, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 50, 50, 5f, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.rules.putAbility(WEAPON_ABILITY, SpellRules.Ability.plain());
     }
 
     @Test

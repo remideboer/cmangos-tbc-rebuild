@@ -99,6 +99,23 @@ public final class Creature extends Unit {
     public boolean deathPrevented;
     /** Victim whose GUID the clients last got as UNIT_FIELD_TARGET; 0 out of combat. */
     public long shownVictim;
+    /** World clock at which a panic of its own ends; 0 when not in panic. */
+    public long panicUntilMs;
+    /** Gossip menu a script gave it; 0 = the one of its template. */
+    public int gossipMenu;
+
+    public int gossipMenu(int ofTemplate) {
+        return gossipMenu != 0 ? gossipMenu : ofTemplate;
+    }
+
+    /** End of a channel, see NpcChannel; 0 = not channeling. */
+    public long channelUntilMs;
+    public boolean channelInCombat;
+    /** What its spawn event wants from the world, done in its first update: at spawn it has no map yet. */
+    public java.util.List<java.util.function.Consumer<org.tbc.world.ai.EventAi.SpellCast>> afterSpawn =
+            java.util.List.of();
+    /** Entry of the spawn row; a script may change {@link #entry} until the next respawn. */
+    public int spawnEntry;
     public int movementType;
     public float spawnDist;
     /**

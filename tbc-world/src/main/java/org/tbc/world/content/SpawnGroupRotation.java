@@ -35,11 +35,12 @@ public final class SpawnGroupRotation {
         for (SpawnGroups.Group g : groups.all()) {
             if (g.type == SpawnGroups.TYPE_CREATURE) {
                 List<Creature> members = creatures(map, g);
-                if (members.isEmpty() || g.unlimited()) {
+                int up = map.closedSpawnGroups.contains(g.id) ? 0 : g.maxCount();
+                if (members.isEmpty() || up >= members.size()) {
                     continue;
                 }
                 shuffle(members);
-                for (int i = g.maxCount(); i < members.size(); i++) {
+                for (int i = up; i < members.size(); i++) {
                     makeDormant(members.get(i));
                 }
             } else {
@@ -52,7 +53,7 @@ public final class SpawnGroupRotation {
                     go.spawned = false;
                     go.respawnAtMs = 0;
                 }
-                int up = Math.min(g.maxCount(), members.size());
+                int up = map.closedSpawnGroups.contains(g.id) ? 0 : Math.min(g.maxCount(), members.size());
                 for (int i = 0; i < up; i++) {
                     bringUp(map, g, members.get(i), templates);
                 }
@@ -66,6 +67,10 @@ public final class SpawnGroupRotation {
      */
     public static boolean respawnHere(GameMap map, Creature c, SpawnGroups groups, long nowMs) {
         SpawnGroups.Group g = groups == null || c == null ? null : groups.creatureGroup(c.spawnId);
+        if (g != null && map.closedSpawnGroups.contains(g.id)) {
+            c.respawnAtMs = 0;
+            return false;
+        }
         if (g == null || g.unlimited() || !c.corpseRemoved) {
             return true;
         }
@@ -97,6 +102,10 @@ public final class SpawnGroupRotation {
             go.respawnAtMs = 0;
             return go;
         }
+        if (map.closedSpawnGroups.contains(g.id)) {
+            go.respawnAtMs = 0;
+            return go;
+        }
         List<GameObject> pool = new ArrayList<>();
         pool.add(go);
         if (!g.unlimited()) {
@@ -112,6 +121,11 @@ public final class SpawnGroupRotation {
         return pick;
     }
 
+    /** Dead without a body, whether or not its respawn is on the way. */
+    public static boolean away(Creature c) {
+        return !c.alive() && c.corpseRemoved;
+    }
+
     static boolean dormant(Creature c) {
         return !c.alive() && c.corpseRemoved && c.respawnAtMs <= 0;
     }
@@ -125,7 +139,7 @@ public final class SpawnGroupRotation {
         c.lootable = false;
     }
 
-    private static void bringUp(GameMap map, SpawnGroups.Group g, GameObject go,
+    public static void bringUp(GameMap map, SpawnGroups.Group g, GameObject go,
                                 IntFunction<GameObjectTemplate> templates) {
         Map<Integer, Integer> up = new HashMap<>();
         for (GameObject o : gameObjects(map, g)) {
@@ -146,7 +160,7 @@ public final class SpawnGroupRotation {
         return (int) (go.guid & 0xFFFFFFFFL);
     }
 
-    private static List<Creature> creatures(GameMap map, SpawnGroups.Group g) {
+    public static List<Creature> creatures(GameMap map, SpawnGroups.Group g) {
         List<Creature> out = new ArrayList<>();
         for (int guid : g.guids) {
             Creature c = map.creatures.get(Guid.HIGH_CREATURE | (guid & 0xFFFFFFFFL));
@@ -157,7 +171,7 @@ public final class SpawnGroupRotation {
         return out;
     }
 
-    private static List<GameObject> gameObjects(GameMap map, SpawnGroups.Group g) {
+    public static List<GameObject> gameObjects(GameMap map, SpawnGroups.Group g) {
         List<GameObject> out = new ArrayList<>();
         for (int guid : g.guids) {
             GameObject go = map.gameObjects.get(Guid.HIGH_GAMEOBJECT | (guid & 0xFFFFFFFFL));

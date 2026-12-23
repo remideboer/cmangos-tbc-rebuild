@@ -10,8 +10,11 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+
+import java.util.function.BiConsumer;
 
 /**
  * Stock pet melee / spell combat log. CMaNGOS {@code SendMessageToSet}: owner + nearby,
@@ -86,6 +89,10 @@ public final class PetCombat {
         SpellCastTargets used = targets == null ? new SpellCastTargets() : targets;
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_START,
                 world.spells.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), used), world::playerByGuid);
+        if (body != null && hit instanceof Creature prey && prey != body && MeleeAbility.covers(world.spells, sp)) {
+            strike(world, owner, body, prey, sp, used);
+            return;
+        }
         int before = hit.health();
         int applied = world.spells.apply(caster, hit, sp, world.nowMs());
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
@@ -111,6 +118,42 @@ public final class PetCombat {
             AuraSlots.sendApply(finalHit, caster, spellId, dur, dur, (op, payload) ->
                     Broadcaster.messageToSet(map, source, finalHit, GameMap.VISIBILITY, op, payload,
                             world::playerByGuid));
+        }
+    }
+
+    /** Kill Command: the pet hits whatever it is fighting; nothing happens when it fights nothing. */
+    public static void strikeVictim(World world, Player owner, int spellId) {
+        Creature body = body(world, owner, owner.pet);
+        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        if (body == null || sp == null) {
+            return;
+        }
+        Creature prey = world.map(owner.mapId, owner.instanceId).creatures
+                .get(owner.pet.victim != 0 ? owner.pet.victim : body.victim);
+        if (prey == null || !prey.alive()) {
+            return;
+        }
+        SpellCastTargets targets = new SpellCastTargets();
+        targets.mask = SpellCastTargets.UNIT;
+        targets.unitGuid = prey.guid;
+        strike(world, owner, body, prey, sp, targets);
+    }
+
+    /** A weapon ability of the pet, with its own hit roll. The pet gets the threat, the owner the kill. */
+    static void strike(World world, Player owner, Creature body, Creature prey, SpellEngine.SpellInfo sp,
+            SpellCastTargets targets) {
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        BiConsumer<Integer, byte[]> toSet = (op, payload) ->
+                Broadcaster.messageToSet(map, body, prey, GameMap.VISIBILITY, op, payload, world::playerByGuid);
+        boolean wasAlive = prey.alive();
+        MeleeAbility.Hit hit = MeleeAbility.strike(world.spells, body, prey, sp, world.nowMs());
+        toSet.accept(Opcodes.SMSG_SPELL_GO,
+                MeleeAbility.encodeGo(body.guid, prey.guid, sp.id(), world.nowMs(), targets, hit));
+        MeleeAbility.publish(body.guid, prey, sp, hit, toSet);
+        prey.threatManager.add(body, hit.damage(), owner);
+        world.pullOrRetarget(body, prey, owner);
+        if (wasAlive && !prey.alive()) {
+            world.onCreatureKilledBySpell(owner, prey);
         }
     }
 

@@ -77,6 +77,9 @@ public final class UpdateBuilder {
         return wrap(block);
     }
 
+    /** TEMP_ENCHANTMENT_SLOT (1) of the enchantment fields: id, duration, charges. */
+    public static final int ITEM_TEMP_ENCHANT = UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 3;
+
     public static long itemGuid(Item it) {
         return Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL);
     }
@@ -116,6 +119,10 @@ public final class UpdateBuilder {
         }
         if (it.enchant != 0) {
             v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 5 * 3] = it.enchant;
+        }
+        if (it.tempEnchant != 0) {
+            v[ITEM_TEMP_ENCHANT] = it.tempEnchant;
+            v[ITEM_TEMP_ENCHANT + 1] = it.tempEnchantMs;
         }
         if (bag) {
             if (it.containerSlots > 0) {
@@ -265,6 +272,12 @@ public final class UpdateBuilder {
             }
             if (f == UpdateFields.ITEM_FIELD_FLAGS) {
                 return it.flags;
+            }
+            if (f == ITEM_TEMP_ENCHANT) {
+                return it.tempEnchant;
+            }
+            if (f == ITEM_TEMP_ENCHANT + 1) {
+                return it.tempEnchantMs;
             }
             return 0;
         }, fields);

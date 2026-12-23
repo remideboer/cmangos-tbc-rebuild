@@ -10,6 +10,9 @@ import java.util.function.BiConsumer;
  * CMaNGOS Spell::CheckPower / TakePower — cost after SPELLMOD_COST.
  */
 final class SpellPowerCost {
+    /** SPELL_ATTR_EX4_WEAPON_SPEED_COST_SCALING: 20 energy plus 10 per second of offhand speed. */
+    private static final int SHIV = 5938;
+
     private SpellPowerCost() {}
 
     static int powerCost(Player caster, SpellEngine.SpellInfo sp) {
@@ -18,9 +21,18 @@ final class SpellPowerCost {
         }
         int cost = sp.mana();
         if (caster != null && cost > 0) {
+            cost += sp.id() == SHIV ? caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1) / 100 : 0;
             cost = caster.spellMods().apply(sp.id(), SpellModifiers.SPELLMOD_COST, cost);
         }
         return Math.max(0, cost);
+    }
+
+    /** Power back to the caster, with the bar update. */
+    static void givePower(Player caster, int powerType, int amount, BiConsumer<Integer, byte[]> send) {
+        int field = UpdateFields.UNIT_FIELD_POWER1 + powerType;
+        int max = caster.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + powerType);
+        caster.setInt(field, Math.min(Math.max(max, caster.getInt(field)), caster.getInt(field) + amount));
+        sendPower(caster, field, send);
     }
 
     static boolean hasPower(Player caster, SpellEngine.SpellInfo sp) {

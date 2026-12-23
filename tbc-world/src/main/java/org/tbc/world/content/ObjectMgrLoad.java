@@ -22,6 +22,7 @@ final class ObjectMgrLoad {
             mgr.loadTalents(dataDir);
             mgr.levelStats.loadGt(dataDir);
             DurabilityCosts.load(dataDir);
+            mgr.taxiRoutes.load(dataDir, mgr.taxiNodes);
             mgr.skillLineAbilities.loadFromDataDir(dataDir);
             mgr.loadPublishedQuestOverlays();
             return;
@@ -72,6 +73,7 @@ final class ObjectMgrLoad {
         mgr.loadTalents(dataDir);
         mgr.levelStats.loadGt(dataDir);
         DurabilityCosts.load(dataDir);
+        mgr.taxiRoutes.load(dataDir, mgr.taxiNodes);
         mgr.skillLineAbilities.loadFromDataDir(dataDir);
         mgr.loadPublishedQuestOverlays();
     }

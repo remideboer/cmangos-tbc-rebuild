@@ -17,4 +17,22 @@ public final class CreatureModels {
     public final Map<Integer, Integer> staticFlags = new HashMap<>();
     /** creature_template DynamicFlags by entry (non-zero only). */
     public final Map<Integer, Integer> dynamicFlags = new HashMap<>();
+    /** Armor by entry, before {@link #armorRate} (non-zero only). */
+    public final Map<Integer, Integer> armor = new HashMap<>();
+    /** mangosd.conf Rate.Creature.Armor: 1 is the CMaNGOS value, 0 takes armor off every creature. */
+    public float armorRate = 1f;
+
+    /** A config rate; anything that is not a number of 0 or more counts as 1. */
+    public static float rate(String text) {
+        try {
+            float rate = Float.parseFloat(text.trim());
+            return rate >= 0f && Float.isFinite(rate) ? rate : 1f;
+        } catch (NumberFormatException e) {
+            return 1f;
+        }
+    }
+
+    int armorOf(int entry) {
+        return Math.round(armor.getOrDefault(entry, 0) * armorRate);
+    }
 }

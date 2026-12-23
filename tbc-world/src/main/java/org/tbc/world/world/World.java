@@ -530,6 +530,7 @@ public final class World implements Runnable {
                 .step("expireAuras", this::expirePlayerAuras)
                 .step("partyAreaAuras", this::updatePartyAreaAuras)
                 .every(timers::weatherPassed, timers::resetWeather, "weather", () -> WeatherHandler.onTimer(this))
+                .step("taxi", d -> maps.values().forEach(m -> TaxiFlight.tick(this, m, d)))
                 .step("creatures", this::tickCreatures)
                 .step("habitats", d -> habitats.tick(this, d))
                 .step("guardPosts", d -> guardPosts.tick(this, d))
@@ -702,12 +703,18 @@ public final class World implements Runnable {
         CreatureCasts.send(this, m, cr, t, spell);
     }
 
+    /** A flight ends at its destination, companions go home (saving their snapshots), and the character is saved. */
+    public void saveForExit(Player p) {
+        TaxiFlight.leaveWorld(this, p);
+        companions.desummonQuiet(this, p);
+        characters.save(p);
+    }
+
     public void stop() {
         running = false;
         for (WorldSession s : sessions.values()) {
             if (s.player() != null) {
-                companions.desummonQuiet(this, s.player()); // saves companion snapshots (deferred saves too)
-                characters.save(s.player());
+                saveForExit(s.player());
                 characters.setOnline(s.player(), false);
             }
         }

@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.World;
 
 import java.util.Arrays;
@@ -1070,7 +1071,7 @@ public final class InventoryHandler {
         if (it == null || it.tempEnchant == 0) {
             return;
         }
-        it.tempEnchant = 0;
+        WeaponEnchants.clear(p, it, s::send);
     }
 
     public static final int BUYBACK_SLOT_START = 74;

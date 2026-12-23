@@ -1,0 +1,93 @@
+# Client tests of combat repairs and script steps (test list, step 6). See docs/test-account.md.
+account: tester3
+characters:
+  # The dummy never hits back and dodges about 1 swing in 28; the dagger swings every 1.3 seconds.
+  - name: Overpower
+    tests: "6.3"
+    race: human
+    class: warrior
+    level: 8
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
+    zone: 15
+    spells: [1180, 7384]                                  # Daggers, Overpower
+    items: [14555]                                        # Alcor's Sunrazor
+    bar: [6603, 7384]
+
+  # Low and slow enemies: every fifth swing is dodged, parried or blocked.
+  - name: Revenge
+    tests: "6.4"
+    race: human
+    class: warrior
+    level: 8
+    near: {npc: 116, distance: 12}                        # Defias Bandit
+    zone: 12
+    spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
+    items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield
+    bar: [6603, 71, 6572]
+
+  # Level 4 enemies still give experience at level 8; the axe kills them in a few swings.
+  - name: Victory
+    tests: "6.5"
+    race: human
+    class: warrior
+    level: 8
+    near: {npc: 2385, distance: 15}                       # Feral Mountain Lion
+    zone: 267
+    spells: [197, 34428]                                  # Two-Handed Axes, Victory Rush
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603, 34428]
+
+  # Tame the beast in front first: Kill Command needs a pet.
+  - name: Killcommand
+    tests: "6.6"
+    race: dwarf
+    class: hunter
+    level: 10
+    near: {npc: 2354, distance: 20}                       # Vicious Gray Bear
+    zone: 267
+    spells: [1515, 883, 2641, 6991, 34026]                # Tame, Call, Dismiss and Feed Pet, Kill Command
+    items: [2507]                                         # Laminated Recurve Bow
+    ammo: 2512
+    bar: [75, 1515, 34026, 883]                           # Auto Shot, Tame Beast, Kill Command, Call Pet
+
+  # Goldtooth runs away once, at 20% health (EventAI action 25). The short sword keeps him alive long enough.
+  - name: Runaway
+    tests: "6.7"
+    race: human
+    class: warrior
+    level: 8
+    near: {npc: 327, distance: 12}                        # Goldtooth
+    zone: 12
+    items: [2131]                                         # Shortsword
+    bar: [6603]
+
+  # The Darkshore groupers are in the bag. The mail comes at once; the mailbox stands by the inn of Auberdine.
+  - name: Fisher
+    tests: "6.8"
+    race: nightelf
+    class: hunter
+    level: 20
+    near: {npc: 10216, distance: 3}                       # Gubber Blump
+    zone: 148
+    questsComplete: [1141]                                # The Family and the Fishing Pole
+
+  # The quest end tells the pit crew around the boss that there is a drink (AI event).
+  - name: Pitcrew
+    tests: "6.9"
+    race: gnome
+    class: mage
+    level: 30
+    near: {npc: 4495, distance: 3}                        # Gnome Pit Boss, Shimmering Flats
+    zone: 400
+    questsComplete: [1120]                                # Get the Gnomes Drunk
+
+  # The dragon takes a passenger who has the quest and the Phase Disruptor (scripted taxi path 627).
+  - name: Netherdrake
+    tests: "6.10"
+    race: human
+    class: paladin
+    level: 70
+    near: {npc: 20903, distance: 4}                       # Protectorate Nether Drake, Netherstorm
+    zone: 3523
+    questsComplete: [10438]                               # On Nethery Wings
+    items: [29778]                                        # Phase Disruptor

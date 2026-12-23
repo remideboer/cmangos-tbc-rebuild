@@ -34,6 +34,11 @@ public final class GameMap {
     }
     public final DbScriptEngine dbScripts = new DbScriptEngine();
     public final org.tbc.world.dbscript.ScriptStage scriptStage = new org.tbc.world.dbscript.ScriptStage();
+    /** WorldStateVariableManager: numbers that scripts set and conditions read. */
+    public final Map<Integer, Integer> worldVariables = new ConcurrentHashMap<>();
+    /** Spawn groups whose world state condition does not hold: their members stay away. */
+    public final java.util.Set<Integer> closedSpawnGroups = ConcurrentHashMap.newKeySet();
+    public final Map<Integer, org.tbc.world.dbscript.Formation> formations = new ConcurrentHashMap<>();
     public static final double VISIBILITY = 90.0;
     private static final float CELL = 100f;
     private final Map<Long, Map<Long, Creature>> cells = new ConcurrentHashMap<>();

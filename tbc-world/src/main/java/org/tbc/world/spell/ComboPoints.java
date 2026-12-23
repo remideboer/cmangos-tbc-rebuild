@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * Rogue combo points (CMaNGOS NeedsComboPoints, CalculateSpellEffectValue,
  * CalculateSpellDuration, Spell::cast clear). Warrior Overpower uses the same
- * attribute as a dodge mark; that proc is separate, so warriors are not refused here.
+ * attribute: the point comes from {@link org.tbc.world.combat.Reactives} when the target dodges.
  */
 final class ComboPoints {
     /** SpellDefines.h SPELL_ATTR_EX_FINISHING_MOVE_DAMAGE. */
@@ -44,6 +44,8 @@ final class ComboPoints {
         note(2098, 0x100200, 5f, 0x820000, 0);
         // Slice and Dice 5171: AttributesEx 4195328, Duration[2] 21000. Seed aura is effect 1 on the caster.
         note(5171, 0x400400, 0f, 0, 21_000);
+        // Overpower 7384: AttributesEx 0x48100200.
+        note(7384, 0x48100200, 0f, 0, 0);
         noteTargets(5171, TARGET_UNIT_CASTER, 0, 0);
     }
 
@@ -94,7 +96,7 @@ final class ComboPoints {
 
     /** Spell::CheckCast — unit target must be the combo target. Checked before the GCD. */
     int castError(Player caster, Unit target, SpellInfo sp) {
-        if (caster == null || sp == null || caster.clazz == Player.CLASS_WARRIOR) {
+        if (caster == null || sp == null) {
             return 0;
         }
         Row row = rows.get(sp.id());

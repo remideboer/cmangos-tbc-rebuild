@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.Factions;
+import org.tbc.world.combat.Reactives;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -24,9 +25,27 @@ public final class SpellRules {
                       int spellLevel, int maxLevel) {
     }
 
+    /**
+     * What the hit roll of a melee ability and the reactive buttons read. {@code weaponProcs}: a hit also rolls the
+     * enchants on the weapon.
+     */
+    public record Ability(boolean melee, int attributes, int attributesEx, int attributesEx2, int attributesEx3,
+                          int rangeIndex, int casterAuraState, boolean weaponProcs) {
+        /** A plain melee ability in combat range. */
+        public static Ability plain() {
+            return new Ability(true, 0, 0, 0, 0, 2, 0, true);
+        }
+    }
+
+    private static final int DMG_CLASS_MELEE = 2;
+    private static final int ATTR_EX4_SUPPRESS_WEAPON_PROCS = 0x00800000;
+    private static final Ability NO_ABILITY = new Ability(false, 0, 0, 0, 0, 0, 0, false);
     private static final Row NONE = new Row(0, 0L, 0, 1f, 0f, 0, 0);
 
     private final Map<Integer, Row> rows = new HashMap<>();
+    private final Map<Integer, Ability> abilities = new HashMap<>();
+    private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
+    public final WeaponEnchants enchants = new WeaponEnchants();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -35,6 +54,10 @@ public final class SpellRules {
         void spell(Unit caster, Unit target, int spellId);
 
         void event(Unit caster, Unit target, int eventId);
+
+        /** The hunter's pet strikes its own target with {@code spellId}. */
+        default void petStrike(Player owner, int spellId) {
+        }
     }
 
     public ScriptStart scripts = new ScriptStart() {
@@ -47,6 +70,17 @@ public final class SpellRules {
         }
     };
 
+    /** SPELL_ATTR_EX_IS_CHANNELED and SPELL_ATTR_EX_IS_SELF_CHANNELED. */
+    public void noteChannel(int spell, int attributesEx) {
+        if ((attributesEx & 0x44) != 0) {
+            channeled.add(spell);
+        }
+    }
+
+    public boolean channeled(int spell) {
+        return channeled.contains(spell);
+    }
+
     SpellRules() {
         // Execute Rank 1, for an engine without spell_template.
         put(5308, new Row(4, 0x20000000L, Unit.AURA_STATE_HEALTHLESS_20_PERCENT, 0.3f, 0f, 24, 0));
@@ -54,6 +88,14 @@ public final class SpellRules {
 
     public void put(int spellId, Row row) {
         rows.put(spellId, row);
+    }
+
+    public void putAbility(int spellId, Ability ability) {
+        abilities.put(spellId, ability);
+    }
+
+    Ability ability(int spellId) {
+        return abilities.getOrDefault(spellId, NO_ABILITY);
     }
 
     Row of(int spellId) {
@@ -81,6 +123,12 @@ public final class SpellRules {
         return !target.hasAuraState(state);
     }
 
+    /** CasterAuraState of a button that reacts to combat. Judgement checks its own seal state. */
+    boolean casterStateMissing(Player caster, int spellId) {
+        int state = ability(spellId).casterAuraState();
+        return Reactives.tracks(state) && !caster.hasAuraState(state);
+    }
+
     /** Unit::CanAssistSpell, reduced to what a targeted spell can meet. */
     boolean friendly(Player caster, Unit target) {
         if (target == caster) {
@@ -105,6 +153,33 @@ public final class SpellRules {
             }
         } catch (Exception e) {
             log.warn("spell_template script columns not loaded: {}", e.getMessage());
+        }
+        loadAbilities(c);
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Id, StackAmount FROM spell_template WHERE StackAmount > 1")) {
+            while (rs.next()) {
+                enchants.putStackLimit(rs.getInt("Id"), rs.getInt("StackAmount"));
+            }
+        } catch (Exception e) {
+            log.warn("spell_template StackAmount not loaded: {}", e.getMessage());
+        }
+    }
+
+    private void loadAbilities(Connection c) {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Id, DmgClass, Attributes, AttributesEx, AttributesEx2, "
+                     + "AttributesEx3, AttributesEx4, EquippedItemClass, RangeIndex, CasterAuraState FROM spell_template WHERE DmgClass = "
+                     + DMG_CLASS_MELEE + " OR CasterAuraState <> 0")) {
+            while (rs.next()) {
+                putAbility(rs.getInt("Id"), new Ability(rs.getInt("DmgClass") == DMG_CLASS_MELEE,
+                        SpellTemplateLoader.sqlInt(rs, "Attributes"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"),
+                        SpellTemplateLoader.sqlInt(rs, "AttributesEx2"),
+                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3"), rs.getInt("RangeIndex"),
+                        rs.getInt("CasterAuraState"), rs.getInt("EquippedItemClass") == Player.ITEM_CLASS_WEAPON
+                        && (SpellTemplateLoader.sqlInt(rs, "AttributesEx4") & ATTR_EX4_SUPPRESS_WEAPON_PROCS) == 0));
+            }
+        } catch (Exception e) {
+            log.warn("spell_template melee columns not loaded, abilities always hit: {}", e.getMessage());
         }
     }
 }
