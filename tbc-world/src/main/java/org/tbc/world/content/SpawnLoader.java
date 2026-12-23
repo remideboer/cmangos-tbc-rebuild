@@ -51,8 +51,10 @@ final class SpawnLoader {
         String cols = "c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, c.orientation";
         String motionCols = cols + ", c.spawndist, c.MovementType";
         String respawnCols = motionCols + ", c.spawntimesecsmin, c.spawntimesecsmax";
+        String maskCols = respawnCols + ", c.spawnMask";
         String join = " FROM creature c LEFT OUTER JOIN game_event_creature gec ON c.guid = gec.guid AND gec.`event` > 0";
         return java.util.List.of(
+                "SELECT " + maskCols + join + " WHERE gec.guid IS NULL",
                 "SELECT " + respawnCols + join + " WHERE gec.guid IS NULL",
                 "SELECT " + motionCols + join + " WHERE gec.guid IS NULL",
                 "SELECT " + cols + join + " WHERE gec.guid IS NULL",
@@ -65,6 +67,7 @@ final class SpawnLoader {
         String rot = cols + ", g.rotation0, g.rotation1, g.rotation2, g.rotation3";
         String join = " FROM gameobject g LEFT OUTER JOIN game_event_gameobject geg ON g.guid = geg.guid AND geg.`event` > 0";
         return java.util.List.of(
+                "SELECT " + rot + ", g.spawnMask" + join + " WHERE geg.guid IS NULL",
                 "SELECT " + rot + join + " WHERE geg.guid IS NULL",
                 "SELECT " + cols + join + " WHERE geg.guid IS NULL",
                 "SELECT guid, id, map, position_x, position_y, position_z, orientation, "
@@ -79,6 +82,7 @@ final class SpawnLoader {
             try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
                 boolean motion = sql.contains("spawndist");
                 boolean respawn = sql.contains("spawntimesecsmin");
+                boolean masked = sql.contains("spawnMask");
                 while (rs.next()) {
                     float spawnDist = motion ? rs.getFloat(8) : 0f;
                     int movementType = motion ? rs.getInt(9) : 0;
@@ -87,7 +91,8 @@ final class SpawnLoader {
                     int guid = rs.getInt(1);
                     m.spawns.add(new Spawn(guid, rs.getInt(2), rs.getInt(3),
                             rs.getFloat(4), rs.getFloat(5), rs.getFloat(6), rs.getFloat(7),
-                            spawnDist, movementType, respawnMin, respawnMax));
+                            spawnDist, movementType, respawnMin, respawnMax)
+                            .withMask(masked ? rs.getInt(12) : Spawn.MASK_NORMAL));
                     m.dbCreatureGuids.add(guid);
                 }
                 log.info("loaded {} creature spawns", m.spawns.size());
@@ -228,6 +233,7 @@ final class SpawnLoader {
         for (String sql : sqls) {
             try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
                 boolean rotation = sql.contains("rotation0");
+                boolean masked = sql.contains("spawnMask");
                 while (rs.next()) {
                     float rot0 = 0f;
                     float rot1 = 0f;
@@ -241,7 +247,7 @@ final class SpawnLoader {
                     }
                     m.goSpawns.add(new Spawn(rs.getInt(1), rs.getInt(2), rs.getInt(3),
                             rs.getFloat(4), rs.getFloat(5), rs.getFloat(6), rs.getFloat(7),
-                            rot0, rot1, rot2, rot3));
+                            rot0, rot1, rot2, rot3).withMask(masked ? rs.getInt(12) : Spawn.MASK_NORMAL));
                 }
                 log.info("loaded {} gameobject spawns", m.goSpawns.size());
                 return;

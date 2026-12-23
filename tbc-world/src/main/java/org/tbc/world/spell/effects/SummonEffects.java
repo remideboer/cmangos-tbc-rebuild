@@ -51,7 +51,7 @@ final class SummonEffects {
             return 0;
         });
         t.register(EFFECT_SUMMON, (e, caster, target, sp, now) -> {
-            e.summon(caster, sp.misc());
+            org.tbc.world.spell.PetBodies.summon(e, caster, sp);
             return 0;
         });
         t.register(EFFECT_PERSISTENT_AREA_AURA, (e, caster, target, sp, now) -> {

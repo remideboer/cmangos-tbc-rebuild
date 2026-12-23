@@ -54,7 +54,7 @@ public final class ScriptStage {
     /** By guid: a new timer for the same object replaces the old one. */
     private final Map<Long, Timer> timers = new HashMap<>();
 
-    void summoned(Creature c, int lifeMs) {
+    public void summoned(Creature c, int lifeMs) {
         summons.put(c.guid, new Summon(c, lifeMs));
     }
 
@@ -74,7 +74,7 @@ public final class ScriptStage {
         return arrivals.remove(c.guid);
     }
 
-    void after(long guid, int ms, Runnable then) {
+    public void after(long guid, int ms, Runnable then) {
         timers.put(guid, new Timer(ms, then));
     }
 

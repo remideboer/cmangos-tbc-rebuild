@@ -41,6 +41,7 @@ public final class EventAi {
     public static final int EVENT_TIMER_GENERIC = 29;
 
     public static final int ACTION_NONE = 0;
+    public static final int ACTION_TEXT = 1;
     public static final int ACTION_SET_FACTION = 2;
     public static final int ACTION_CAST = 11;
     public static final int ACTION_THREAT_SINGLE = 13;
@@ -57,7 +58,14 @@ public final class EventAi {
 
     public static final int TARGET_SELF = 0;
     public static final int TARGET_HOSTILE = 1;
+    public static final int TARGET_HOSTILE_SECOND_AGGRO = 2;
+    public static final int TARGET_HOSTILE_LAST_AGGRO = 3;
+    public static final int TARGET_HOSTILE_RANDOM = 4;
+    public static final int TARGET_HOSTILE_RANDOM_NOT_TOP = 5;
     public static final int TARGET_INVOKER = 6;
+    public static final int TARGET_HOSTILE_RANDOM_PLAYER = 8;
+    public static final int TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER = 9;
+    /** No explicit target: the spell itself decides. */
     public static final int TARGET_NONE = 15;
 
     /** CMaNGOS CAST_TRIGGERED: skips Spell::CheckCast, so no line-of-sight gate. */
@@ -270,7 +278,7 @@ public final class EventAi {
         inCombat = true;
         for (Holder h : holders) {
             if (h.script.eventType() == EVENT_TIMER_IN_COMBAT) {
-                h.timer = h.script.param1();
+                h.timer = initialTimer(h.script);
             }
         }
         processImmediate(EVENT_AGGRO, c, victim, victim, cast, null);
@@ -355,7 +363,7 @@ public final class EventAi {
         inCombat = false;
         for (Holder h : holders) {
             if (h.script.eventType() == EVENT_TIMER_OOC) {
-                h.timer = h.script.param1();
+                h.timer = initialTimer(h.script);
                 h.enabled = true;
             }
         }
@@ -540,6 +548,9 @@ public final class EventAi {
         if (a.type() == ACTION_CAST) {
             return processCast(a, c, victim, invoker, cast);
         }
+        if (a.type() == ACTION_TEXT) {
+            return processText(a, c, victim, invoker, cast);
+        }
         if (a.type() == ACTION_SET_PHASE) {
             phase = clampPhase(a.param1());
             return true;
@@ -637,11 +648,28 @@ public final class EventAi {
         return false;
     }
 
+    /** ACTION_T_TEXT: one of the filled lines, to the player who caused it. */
+    private boolean processText(Action a, Creature c, Unit victim, Unit invoker, SpellCast cast) {
+        if (a.param1() == 0 || cast == null) {
+            return false;
+        }
+        int line = a.param1();
+        if (a.param2() != 0) {
+            int roll = urand.getAsInt() >>> 1;
+            line = a.param3() != 0 ? new int[] {a.param1(), a.param2(), a.param3()}[roll % 3]
+                    : roll % 2 != 0 ? a.param2() : a.param1();
+        }
+        Unit to = invoker != null ? invoker : victim;
+        cast.say(c, to instanceof Player ? to : null, line);
+        return true;
+    }
+
     private boolean processCast(Action a, Creature c, Unit victim, Unit invoker, SpellCast cast) {
         if (a.param1() == 0 || cast == null) {
             return false;
         }
-        Unit t = resolveCastTarget(a.param2(), a.param3(), c, victim, invoker);
+        boolean spellPicks = a.param2() == TARGET_NONE && (a.param3() & CAST_FORCE_TARGET_SELF) == 0;
+        Unit t = spellPicks ? c : resolveCastTarget(a.param2(), a.param3(), c, victim, invoker, cast);
         if (t == null) {
             return false;
         }
@@ -651,7 +679,7 @@ public final class EventAi {
         if (castBlockedByWall(a, c, t)) {
             return false;
         }
-        cast.cast(c, t, a.param1());
+        cast.cast(c, spellPicks ? null : t, a.param1());
         return true;
     }
 
@@ -663,15 +691,17 @@ public final class EventAi {
         return !SpellLosRules.ignoresLos(a.param1()) && !castLos.test(c, t);
     }
 
-    private static Unit resolveCastTarget(int targetType, int castFlags, Creature c, Unit victim, Unit invoker) {
+    private static Unit resolveCastTarget(int targetType, int castFlags, Creature c, Unit victim, Unit invoker,
+            SpellCast cast) {
         if ((castFlags & CAST_FORCE_TARGET_SELF) != 0 || targetType == TARGET_SELF) {
             return c;
         }
-        if (targetType == TARGET_NONE) {
-            return null;
-        }
         if (targetType == TARGET_HOSTILE) {
             return victim;
+        }
+        if (targetType >= TARGET_HOSTILE_SECOND_AGGRO && targetType <= TARGET_HOSTILE_RANDOM_NOT_TOP
+                || targetType == TARGET_HOSTILE_RANDOM_PLAYER || targetType == TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER) {
+            return cast.pick(c, victim, targetType);
         }
         if (targetType == TARGET_INVOKER) {
             return invoker != null ? invoker : victim;
@@ -727,7 +757,8 @@ public final class EventAi {
 
     private void resetEvent(Holder h) {
         if (isTimerBased(h.script.eventType())) {
-            h.timer = h.script.eventType() == EVENT_KILL ? h.script.param1() : h.script.param3();
+            h.timer = h.script.eventType() == EVENT_KILL ? between(h.script.param1(), h.script.param2())
+                    : between(h.script.param3(), h.script.param4());
         }
         if (isRepeatableType(h.script.eventType()) && (h.script.flags() & EFLAG_REPEATABLE) == 0) {
             h.enabled = false;
@@ -737,10 +768,15 @@ public final class EventAi {
         }
     }
 
-    private static int initialTimer(Script s) {
+    /** urand(min, max). */
+    private int between(int min, int max) {
+        return max <= min ? min : min + (urand.getAsInt() >>> 1) % (max - min + 1);
+    }
+
+    private int initialTimer(Script s) {
         if (s.eventType() == EVENT_TIMER_IN_COMBAT || s.eventType() == EVENT_TIMER_OOC
                 || s.eventType() == EVENT_TIMER_GENERIC) {
-            return s.param1();
+            return between(s.param1(), s.param2());
         }
         return 0;
     }
@@ -773,6 +809,17 @@ public final class EventAi {
 
     @FunctionalInterface
     public interface SpellCast {
+        /** {@code target} null: the spell picks its own. */
         void cast(Creature c, Unit target, int spellId);
+
+        /** One broadcast_text line. */
+        default void say(Creature c, Unit target, int textId) {
+        }
+
+        /** Someone on the threat list for the TARGET_HOSTILE_* types, or null when nobody fits. */
+        default Unit pick(Creature c, Unit victim, int targetType) {
+            return targetType == TARGET_HOSTILE_LAST_AGGRO || targetType == TARGET_HOSTILE_RANDOM
+                    || targetType == TARGET_HOSTILE_RANDOM_PLAYER ? victim : null;
+        }
     }
 }

@@ -40,18 +40,6 @@ public final class GameObjectUse {
 
     private GameObjectUse() {}
 
-    /** Effect 33/86 / door click: READY → ACTIVE (open). */
-    public static boolean openDoor(GameObject go) {
-        if (go == null || go.type != TYPE_DOOR) {
-            return false;
-        }
-        if (go.state == STATE_ACTIVE) {
-            return false;
-        }
-        go.state = STATE_ACTIVE;
-        return true;
-    }
-
     public static boolean isChest(GameObject go) {
         return go != null && go.type == TYPE_CHEST;
     }

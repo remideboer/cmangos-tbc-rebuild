@@ -5,6 +5,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.World;
@@ -41,15 +42,15 @@ class Slice26P0Test {
         door.guid = 42;
         door.type = GameObjectUse.TYPE_DOOR;
         door.state = GameObjectUse.STATE_READY;
+        door.relocate(p.x + 1, p.y, p.z, 0);
         world.map(p.mapId, p.instanceId).gameObjects.put(door.guid, door);
         client.clear();
         WowBuffer use = new WowBuffer(8);
         use.putU64(door.guid);
         client.handle(world, Opcodes.CMSG_GAMEOBJ_USE, use.array());
         assertEquals(GameObjectUse.STATE_ACTIVE, door.state);
-        byte[] anim = lastPayload(client, Opcodes.SMSG_GAMEOBJECT_CUSTOM_ANIM);
-        assertEquals(42L, WowClientDouble.u64le(anim, 0));
-        assertEquals(0, WowClientDouble.u32le(anim, 8));
+        assertEquals(GameObjectUse.STATE_ACTIVE, client.valuesField(door.guid, UpdateFields.GAMEOBJECT_STATE));
+        assertEquals(GameObjectUse.GO_FLAG_IN_USE, client.valuesField(door.guid, UpdateFields.GAMEOBJECT_FLAGS));
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
     }
 

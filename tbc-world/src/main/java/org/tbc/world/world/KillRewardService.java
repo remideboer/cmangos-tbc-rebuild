@@ -61,17 +61,18 @@ public final class KillRewardService {
         }
         sendPartyKillLog(responsiblePlayer(world, killer), c);
         byte[] stop = world.combat.creatureDied(c, killer, world.nowMs(),
-                (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell));
+                new CreatureCasts(world, m));
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
         if (killer instanceof Player p) {
             Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);
         }
+        DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, c.entry, c, killer);
     }
 
     /** Non-melee kill: Combat death bookkeeping, then {@link #onCreatureKilled}. */
     public static void onCreatureKilledBySpell(World world, Player p, Creature c) {
         GameMap m = world.map(c.mapId, p.instanceId);
-        world.combat.creatureDied(c, p, world.nowMs(), (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell));
+        world.combat.creatureDied(c, p, world.nowMs(), new CreatureCasts(world, m));
         onCreatureKilled(world, p, c);
     }
 
@@ -86,7 +87,7 @@ public final class KillRewardService {
         Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, atkStop);
         sendCorpseValues(m, victim);
         DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null);
-        org.tbc.world.ai.EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
+        org.tbc.world.ai.EventAi.SpellCast sink = new CreatureCasts(world, m);
         EvadeService.enterEvadeMode(world, m, killer, sink);
         for (Creature other : m.creatures.values()) {
             if (other == killer || !other.alive()) {

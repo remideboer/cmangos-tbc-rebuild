@@ -20,25 +20,36 @@ public final class GoScripts {
 
     private GoScripts() {}
 
-    /** CMSG_GAMEOBJ_USE. Out of reach, despawned and no-interact objects start nothing. */
+    /** CMSG_GAMEOBJ_USE. Out of reach, despawned, locked and no-interact objects start nothing. */
     public static void clicked(World world, GameMap map, Player p, GameObject go) {
         if (go == null || !go.spawned || p.distance2d(go) > Content.INTERACT_RANGE
-                || (go.flags & (GameObjectUse.GO_FLAG_IN_USE | GameObjectUse.GO_FLAG_NO_INTERACT)) != 0) {
+                || (go.flags & (GameObjectUse.GO_FLAG_IN_USE | GameObjectUse.GO_FLAG_NO_INTERACT)) != 0
+                || Doors.opens(go) && (go.flags & GameObjectUse.GO_FLAG_LOCKED) != 0) {
             return;
         }
         used(world, map, p, go);
     }
 
-    /** An "Opening" spell finished on the object: the client sends that instead of a click for a locked one. */
+    /**
+     * An "Opening" spell, or the spell of a key item, finished on the object: the client sends that instead of a
+     * click for a locked one.
+     */
     public static void unlocked(World world, GameMap map, Player p, long guid, int spellId) {
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
-        if (guid != 0 && sp != null && sp.effect() == SpellEngine.EFFECT_OPEN_LOCK) {
+        if (guid != 0 && sp != null && (sp.effect() == SpellEngine.EFFECT_OPEN_LOCK
+                || sp.effect() == SpellEngine.EFFECT_OPEN_LOCK_ITEM)) {
             clicked(world, map, p, map.gameObjects.get(guid));
         }
     }
 
     static void used(World world, GameMap map, Unit user, GameObject go) {
+        if (map.instance != null) {
+            map.instance.onUse(user, go);
+        }
         DbScripts.start(world, map, DbScriptStore.GAMEOBJECT_TEMPLATE, go.entry, user, go);
+        if (Doors.opens(go)) {
+            Doors.use(world, map, go, false);
+        }
         switch (go.type) {
             case GameObjectUse.TYPE_DOOR, GameObjectUse.TYPE_BUTTON, GameObjectUse.TYPE_GOOBER ->
                     DbScripts.start(world, map, DbScriptStore.GAMEOBJECT, Guid.low(go.guid), user, go);

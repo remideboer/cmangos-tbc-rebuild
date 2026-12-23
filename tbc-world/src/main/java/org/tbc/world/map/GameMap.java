@@ -18,6 +18,10 @@ public final class GameMap {
     public final int instanceId;
     /** True after creature and gameobject rows for this instance have been copied in. */
     public boolean spawnsPlaced;
+    /** 0 normal, 1 heroic; picks the spawn rows. Set before they are placed. */
+    public int difficulty;
+    /** Encounters and doors of a dungeon; null without a script. */
+    public org.tbc.world.instance.InstanceScript instance;
     public final Map<Long, Player> players = new ConcurrentHashMap<>();
     public final Map<Long, Creature> creatures = new ConcurrentHashMap<>();
     public final Map<Long, GameObject> gameObjects = new ConcurrentHashMap<>();

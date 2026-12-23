@@ -440,8 +440,8 @@ public final class CompanionBehavior {
         if (owner.session == null) {
             return null;
         }
-        GameMap bodyMap = world.map(body.mapId, 0);
-        boolean reached = bodyMap == world.map(owner.mapId, owner.instanceId)
+        GameMap bodyMap = world.mapOf(body);
+        boolean reached = bodyMap == world.mapOf(owner)
                 && bodyMap.nearbyPlayers(body, GameMap.VISIBILITY).contains(owner);
         return reached ? null : owner.session::send;
     }

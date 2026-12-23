@@ -1,7 +1,7 @@
 package org.tbc.world.ai;
 
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.script.BossScript;
 
 /** ScriptName factory hit. Boss timers + melee. */
@@ -18,7 +18,7 @@ public final class ScriptedCreatureAI implements UnitAI {
     }
 
     @Override
-    public void update(Creature c, Player victim, int diffMs, EventAi.SpellCast cast, Runnable evade) {
+    public void update(Creature c, Unit victim, int diffMs, EventAi.SpellCast cast, Runnable evade) {
         if (script == null || !c.inCombat) {
             return;
         }

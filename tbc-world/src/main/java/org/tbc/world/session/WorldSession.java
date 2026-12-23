@@ -419,11 +419,9 @@ public final class WorldSession {
         if (org.tbc.world.CrossFaction.enabled()) {
             p.reputations.applyCrossFactionNeutral(p.team);
         }
+        p.instanceId = world.instances.enter(p, p.mapId);
         LoginBurst.send(this, p, world);
         org.tbc.world.CrossFaction.sendForcedReactions(this, p);
-        log.info("login {} race={} commonSkill={} gnomishSkill={} langSpell={}",
-                p.name, p.race, p.hasSkill(ChrStatic.SKILL_LANG_COMMON),
-                p.hasSkill(ChrStatic.SKILL_LANG_GNOMISH), p.spells.contains(ChrStatic.SPELL_LANG_COMMON));
         world.map(p.mapId, p.instanceId).add(p);
         seen.clear();
         seen.add(p.guid);
@@ -447,6 +445,7 @@ public final class WorldSession {
         p.nextTimeSyncMs = world.nowMs() + 5_000;
         WeatherHandler.sendSnapshot(this, world, p.zoneId);
         maybeExplore(world);
+        world.instances.arrived(p);
     }
 
     /**
@@ -497,6 +496,7 @@ public final class WorldSession {
                 UpdateFields.UNIT_FIELD_BASEATTACKTIME));
         send(atk.opcode(), atk.payload());
         revealNearby(world);
+        world.instances.arrived(player);
     }
 
     public void forgetSeen() {

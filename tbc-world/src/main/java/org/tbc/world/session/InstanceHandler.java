@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
+import org.tbc.world.instance.Instances;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
@@ -11,35 +12,21 @@ public final class InstanceHandler {
     private InstanceHandler() {}
 
     public static void register(OpcodeTable t) {
-        t.register(Opcodes.CMSG_RESET_INSTANCES, (s, w, in) -> resetInstances(s))
+        t.register(Opcodes.CMSG_RESET_INSTANCES, (s, w, in) -> resetInstances(s, w))
                 .register(Opcodes.MSG_SET_DUNGEON_DIFFICULTY, (s, w, in) -> setDungeonDifficulty(s, in));
     }
 
-    /** MiscHandler::HandleResetInstancesOpcode — fail while a member is inside the bound instance. */
-    public static void resetInstances(WorldSession s) {
-        Player p = s.player();
-        Group g = p.group;
-        int map = g != null ? g.bindMap : p.bindMap;
-        boolean inside = false;
-        if (g != null) {
-            for (Player m : g.members) {
-                if (m.mapId == g.bindMap && m.instanceId == g.instanceId && g.instanceId != 0) {
-                    inside = true;
-                }
-            }
-        }
-        if (inside) {
-            WowBuffer fail = new WowBuffer(8);
-            fail.putU32(0);
-            fail.putU32(map);
-            s.send(Opcodes.SMSG_INSTANCE_RESET_FAILED, fail.array());
-        } else {
-            WowBuffer ok = new WowBuffer(4);
-            ok.putU32(map == 0 ? 389 : map);
-            s.send(Opcodes.SMSG_INSTANCE_RESET, ok.array());
-            if (g != null) {
-                g.instanceId = 0;
-                g.bindMap = 0;
+    /** MiscHandler::HandleResetInstancesOpcode — one answer for each dungeon the player or the group is bound to. */
+    public static void resetInstances(WorldSession s, World world) {
+        for (Instances.Reset r : world.instances.reset(s.player())) {
+            WowBuffer out = new WowBuffer(8);
+            if (r.done()) {
+                out.putU32(r.mapId());
+                s.send(Opcodes.SMSG_INSTANCE_RESET, out.array());
+            } else {
+                out.putU32(0);
+                out.putU32(r.mapId());
+                s.send(Opcodes.SMSG_INSTANCE_RESET_FAILED, out.array());
             }
         }
     }

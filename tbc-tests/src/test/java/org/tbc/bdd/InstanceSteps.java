@@ -75,8 +75,6 @@ public class InstanceSteps {
     public void leaveElwynn() {
         world.gm.handle(world, alpha.session().player(), ".tele -8949 -132 83 0");
         world.gm.handle(world, bravo.session().player(), ".tele -8949 -132 83 0");
-        alpha.session().player().instanceId = 0;
-        bravo.session().player().instanceId = 0;
     }
 
     @When("Alpha resets instances")
@@ -168,7 +166,7 @@ public class InstanceSteps {
             alpha.worldportAck(world);
             assertEquals(389, p.mapId);
             world.teleport(p, 0, -8949f, -132f, 83f, 0f);
-            p.instanceId = 0;
+            alpha.resetInstances(world);
         }
         assertEquals(5, p.enteredInstances.size());
     }

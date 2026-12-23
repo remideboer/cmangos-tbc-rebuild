@@ -1152,9 +1152,12 @@ public final class InventoryHandler {
                 world.spells.sendFail(s::send, spellId, SpellEngine.SPELL_FAILED_NOT_READY, castCount);
                 return;
             }
-            WowBuffer targets = new WowBuffer(in.remainingBytes());
-            world.spells.castFromItem(p, world.map(p.mapId, p.instanceId), world.nowMs(), spellId, castCount,
-                    targets, s::send, () -> {
+            byte[] targets = in.remainingBytes();
+            org.tbc.world.map.GameMap map = world.map(p.mapId, p.instanceId);
+            long object = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets)).gameObjectGuid;
+            world.spells.castFromItem(p, map, world.nowMs(), spellId, castCount,
+                    new WowBuffer(targets), s::send, () -> {
+                        org.tbc.world.dbscript.GoScripts.unlocked(world, map, p, object, spellId);
                         if (spellId == SpellEngine.HEARTHSTONE) {
                             // NearTeleportTo homebind — MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD (World.teleport).
                             world.teleport(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);

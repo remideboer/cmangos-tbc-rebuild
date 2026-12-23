@@ -11,8 +11,18 @@ import org.tbc.world.net.wow8606.UpdateFields;
 public final class EngageService {
     private EngageService() {}
 
+    /** A creature that joins the fight by itself does not take over the target the player is already hitting. */
+    public static void creatureStarts(World world, Creature c, Player p) {
+        Creature current = p == null ? null : world.map(p.mapId, p.instanceId).creatures.get(p.victim);
+        creatureVsPlayer(world, c, p, current != null && current != c && current.alive() ? current : null);
+    }
+
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */
     public static void creatureVsPlayer(World world, Creature c, Player p) {
+        creatureVsPlayer(world, c, p, null);
+    }
+
+    private static void creatureVsPlayer(World world, Creature c, Player p, Creature keepTarget) {
         if (c == null || p == null || !c.alive() || !p.alive()) {
             return;
         }
@@ -21,6 +31,10 @@ public final class EngageService {
         float ox = c.x;
         float oy = c.y;
         byte[] stopMove = world.combat.startAttack(p, c, world.nowMs());
+        if (keepTarget != null) {
+            p.victim = keepTarget.guid;
+            p.setGuid(UpdateFields.UNIT_FIELD_TARGET, keepTarget.guid);
+        }
         if (c.x != ox || c.y != oy) {
             m.reindex(c, ox, oy);
         }
@@ -31,7 +45,7 @@ public final class EngageService {
             return;
         }
         if (c.eventAi != null) {
-            c.eventAi.onAggro(c, p, (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell));
+            c.eventAi.onAggro(c, p, new CreatureCasts(world, m));
         }
         if (c.script != null) {
             c.script.aggro();
@@ -43,7 +57,7 @@ public final class EngageService {
         boolean hunterShot = world.spells.hasAutoRepeat(p.guid);
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session != null) {
-                if (!hunterShot) {
+                if (!hunterShot && keepTarget == null) {
                     pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
                 }
                 pl.session.send(Opcodes.SMSG_ATTACKSTART, them);
@@ -78,7 +92,7 @@ public final class EngageService {
             return;
         }
         if (attacker.eventAi != null) {
-            attacker.eventAi.onAggro(attacker, victim, (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell));
+            attacker.eventAi.onAggro(attacker, victim, new CreatureCasts(world, m));
         }
         byte[] atk = world.combat.encodeAttackStart(attacker.guid, victim.guid);
         byte[] def = world.combat.encodeAttackStart(victim.guid, attacker.guid);

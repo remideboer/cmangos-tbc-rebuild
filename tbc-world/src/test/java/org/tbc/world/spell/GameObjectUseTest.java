@@ -9,16 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameObjectUseTest {
     @Test
-    void openDoorReadyToActive() {
-        GameObject door = new GameObject();
-        door.type = GameObjectUse.TYPE_DOOR;
-        door.state = GameObjectUse.STATE_READY;
-        assertTrue(GameObjectUse.openDoor(door));
-        assertEquals(GameObjectUse.STATE_ACTIVE, door.state);
-        assertFalse(GameObjectUse.openDoor(door));
-    }
-
-    @Test
     void openLockChestReadyToActive() {
         GameObject chest = new GameObject();
         chest.type = GameObjectUse.TYPE_CHEST;

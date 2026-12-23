@@ -39,7 +39,7 @@ public final class ThreatPullService {
         GameMap hitMap = world.map(owner.mapId, owner.instanceId);
         boolean wasAlive = prey.alive();
         MeleeTable.Result r = world.combat.swing(body, prey, world.nowMs(),
-                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell));
+                new CreatureCasts(world, hitMap));
         if (r.damage() > 0) {
             prey.threatManager.ensurePetOwner(owner, body);
         }

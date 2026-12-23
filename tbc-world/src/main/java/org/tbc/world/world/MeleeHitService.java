@@ -82,7 +82,7 @@ public final class MeleeHitService {
         int spellId = nextMeleeSpell ? p.peekNextMeleeSpellId() : 0;
         int castCount = nextMeleeSpell ? p.peekNextMeleeCastCount() : 0;
         MeleeTable.Result r = world.combat.swing(p, c, world.nowMs(),
-                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell), offhand);
+                new CreatureCasts(world, hitMap), offhand);
         if (c.alive() && !c.evading && r.outcome() != MeleeTable.Outcome.EVADE) {
             if (!c.inCombat) {
                 world.engage(c, p);
@@ -142,7 +142,7 @@ public final class MeleeHitService {
         GameMap hitMap = world.map(p.mapId, p.instanceId);
         boolean wasAlive = p.alive();
         MeleeTable.Result r = world.combat.swing(c, p, world.nowMs(),
-                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell));
+                new CreatureCasts(world, hitMap));
         // CMaNGOS DealDamage → RemoveAurasWithInterruptFlags(DAMAGE) on the victim.
         if (r.damage() > 0) {
             BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
@@ -167,17 +167,25 @@ public final class MeleeHitService {
         sendDirtySkillValues(p);
         // Unit::Kill → SetDeathState(JUST_DIED) → Player::Update KillPlayer.
         // Creatures that hated the victim EnterEvadeMode / MoveTargetedHome (not idle on the corpse).
-        if (wasAlive && !p.alive() && p.session != null) {
-            DeathHandler.killPlayer(p.session, world);
-            EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell);
-            world.retargetOrEvadeAfterLostUnit(hitMap, c, p, sink);
-            for (Creature other : hitMap.creatures.values()) {
-                if (other == c || !other.alive()) {
-                    continue;
-                }
-                if (other.victim == p.guid || other.threatManager.threatOf(p) > 0f) {
-                    world.retargetOrEvadeAfterLostUnit(hitMap, other, p, sink);
-                }
+        if (wasAlive && !p.alive()) {
+            playerDied(world, hitMap, c, p);
+        }
+    }
+
+    /** The player lies down; whoever hated the player turns to the next one or goes home. */
+    static void playerDied(World world, GameMap hitMap, Creature c, Player p) {
+        if (p.session == null) {
+            return;
+        }
+        DeathHandler.killPlayer(p.session, world);
+        EventAi.SpellCast sink = new CreatureCasts(world, hitMap);
+        world.retargetOrEvadeAfterLostUnit(hitMap, c, p, sink);
+        for (Creature other : hitMap.creatures.values()) {
+            if (other == c || !other.alive()) {
+                continue;
+            }
+            if (other.victim == p.guid || other.threatManager.threatOf(p) > 0f) {
+                world.retargetOrEvadeAfterLostUnit(hitMap, other, p, sink);
             }
         }
     }
@@ -187,7 +195,7 @@ public final class MeleeHitService {
         GameMap hitMap = world.mapContaining(c);
         boolean wasAlive = foe.alive();
         MeleeTable.Result r = world.combat.swing(c, foe, world.nowMs(),
-                (cr, t, spell) -> world.sendEventAiCast(hitMap, cr, t, spell));
+                new CreatureCasts(world, hitMap));
         byte[] log = world.combat.encodeAttack(c, foe, r);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(foe, UpdateFields.UNIT_FIELD_HEALTH));
         // Include companion owners so the player sees pet combat log even out of nearby range.

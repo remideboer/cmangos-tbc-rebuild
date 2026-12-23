@@ -24,6 +24,7 @@ import java.util.function.DoubleSupplier;
  * ChaseMovementGenerator GetNearPoint + SetInFront.
  */
 public final class MotionMaster {
+    private static final float CHASE_MARGIN = 0.005f;
     public static final int IDLE = 0;
     /** DB `creature.MovementType` random. */
     public static final int RANDOM = 1;
@@ -437,8 +438,10 @@ public final class MotionMaster {
         if (len < 1e-6) {
             return null;
         }
-        float mx = target.x - (float) (nx / len * stop);
-        float my = target.y - (float) (ny / len * stop);
+        // Aim just inside the range: a point exactly on it can round to just outside, where nobody can hit.
+        float inside = Math.max(0f, stop - CHASE_MARGIN);
+        float mx = target.x - (float) (nx / len * inside);
+        float my = target.y - (float) (ny / len * inside);
         SurfaceResult ground = sq.query(c.mapId, mx, my, target.z, c.inhabitType);
         if (ground.blocksGroundMove()) {
             c.chaseUnreachable = true;

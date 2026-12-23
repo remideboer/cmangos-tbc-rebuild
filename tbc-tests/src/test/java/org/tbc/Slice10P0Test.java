@@ -51,7 +51,7 @@ class Slice10P0Test {
             client.worldportAck(world);
             assertEquals(389, p.mapId);
             world.teleport(p, 0, -8949f, -132f, 83f, 0f);
-            p.instanceId = 0;
+            client.resetInstances(world);
         }
         assertEquals(5, p.enteredInstances.size());
         client.clear();

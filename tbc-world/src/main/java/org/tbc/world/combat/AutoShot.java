@@ -134,7 +134,7 @@ public final class AutoShot {
         if (world == null || unit == null) {
             return;
         }
-        setReadyStance(world.map(unit.mapId, 0), unit, emote, send);
+        setReadyStance(world.mapOf(unit), unit, emote, send);
     }
 
     private static void setReadyStance(GameMap map, Creature unit, int emote, BiConsumer<Integer, byte[]> send) {
@@ -156,9 +156,7 @@ public final class AutoShot {
         if (world == null || unit == null) {
             return;
         }
-        GameMap map = unit instanceof Player player
-                ? world.map(player.mapId, player.instanceId)
-                : world.map(unit.mapId, 0);
+        GameMap map = world.mapOf(unit);
         setSheath(map, unit, sheath, send);
     }
 
@@ -421,10 +419,7 @@ public final class AutoShot {
     }
 
     private static GameMap mapOf(World world, Player gear, Unit from) {
-        if (gear != null) {
-            return world.map(gear.mapId, gear.instanceId);
-        }
-        return world.map(from.mapId, 0);
+        return world.mapOf(gear != null ? gear : from);
     }
 
     private static void setSheath(GameMap map, Unit unit, int sheath, BiConsumer<Integer, byte[]> send) {

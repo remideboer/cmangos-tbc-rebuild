@@ -249,8 +249,7 @@ public final class InteractionHandler {
         if (go != null && !GameObjectUse.isChest(go)) {
             GoScripts.clicked(world, map, player, go);
         }
-        if (go != null && GameObjectUse.openDoor(go)) {
-            GameObjectUse.sendCustomAnim(s::send, guid, 0);
+        if (go != null && org.tbc.world.dbscript.Doors.opens(go)) {
             return;
         }
         if (go != null && GameObjectUse.isChest(go)) {

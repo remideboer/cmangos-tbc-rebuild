@@ -422,6 +422,44 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL10-006` â€” On WSG map **489**, `CMSG_LEAVE_BATTLEFIELD` (bgTypeId **2**) â†’ `SMSG_NEW_WORLD` to entry point saved on port; combat ignores leave. (**p0_junit**; not labbed)
 
+- [x] `TP-SL10-010` — Leave the Deadmines and walk in again: same instance, dead bosses stay dead, no new hourly slot. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-011` — CMSG_RESET_INSTANCES inside, then outside, then again: SMSG_INSTANCE_RESET_FAILED reason 0 map 36 inside; SMSG_INSTANCE_RESET 36 outside; nothing without a bind; next visit is a new dungeon. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-012` — Return after 29 and after 31 minutes: same dungeon, then a new one. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-013` — Log out inside and log in: same instance, its creatures are created for the client. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-014` — Die inside, release, query the corpse, walk in: MSG_CORPSE_QUERY points to the entrance with corpse map 36; alive with 50% health. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-015` — Enter on normal: rows with spawnMask 0 or 2 are not there. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-016` — CMSG_GAMEOBJ_USE on a lever with 3 s auto-close: door and lever get GAMEOBJECT_STATE 0; the lever returns after 3 s, the door stays open. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-017` — CMSG_GAMEOBJ_USE on the Iron Clad door: state unchanged. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-018` — Kill Rhahk'Zor: factory door state 0; 3600200 and 3600201 are created for the client. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-019` — CMSG_USE_ITEM 5397 on the cannon: item gone; after 500 ms door state 2, zone yell and sound 5775; second yell 15 s later; a second shot does nothing. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-020` — Bring Mr. Smite below 66% and 33%: stun, line, no swings, kneels at the chest, two axes, later the hammer and Smite Slam. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-021` — VanCleef casts 5200: two Blackguards with their own name, faction and health; his line. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-022` — Enter without and with quest 7938 complete: chest absent, then created. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-023` — Lethal creature spell: player dead and rooted, creature out of combat. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-024` — Smite Stomp with a companion: aura 6432 on player and companion. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-025` — EventAI target 2 with player and companion on the list: the second on the list takes the damage. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-026` — Kill with a DoT: death script summons 3.5 s later. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-027` — A second hostile creature joins while the player fights the first: no SMSG_ATTACKSTART for the player; the next swing still hits the first creature. (**p0_junit** `DeadminesInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-028` — A creature runs to its victim: it always ends within melee reach, also after rounding. (**p0_junit** `MotionMasterTest`; not client-tested)
+
 
 
 ## Slice 11

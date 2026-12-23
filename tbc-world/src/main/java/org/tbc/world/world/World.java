@@ -87,6 +87,7 @@ public final class World implements Runnable {
     public final AvBattlefield av = new AvBattlefield();
     public final EyBattlefield ey = new EyBattlefield();
     public final OutdoorPvp outdoorPvp = new OutdoorPvp();
+    public final org.tbc.world.instance.Instances instances = new org.tbc.world.instance.Instances(this);
     public final GameEventMgr events = new GameEventMgr();
     public final org.tbc.world.living.SituationBoard living = new org.tbc.world.living.SituationBoard();
     public final WorldTimers timers = new WorldTimers();
@@ -200,8 +201,21 @@ public final class World implements Runnable {
     }
 
     public GameMap map(int mapId, int instanceId) {
-        int key = mapId * 1_000_000 + instanceId;
-        return maps.computeIfAbsent(key, k -> new GameMap(mapId, instanceId));
+        return maps.computeIfAbsent(mapKey(mapId, instanceId), k -> new GameMap(mapId, instanceId));
+    }
+
+    private static int mapKey(int mapId, int instanceId) {
+        return mapId * 1_000_000 + instanceId;
+    }
+
+    /** A dungeon copy that nobody comes back to. */
+    public void dropMap(int mapId, int instanceId) {
+        maps.remove(mapKey(mapId, instanceId));
+    }
+
+    /** The map a unit stands on: a player's own copy, or the one that holds the creature. */
+    public GameMap mapOf(Unit u) {
+        return u instanceof Creature c ? mapContaining(c) : map(u.mapId, u instanceof Player p ? p.instanceId : 0);
     }
 
     public Collection<GameMap> maps() {
@@ -344,9 +358,7 @@ public final class World implements Runnable {
         GameMap old = map(p.mapId, p.instanceId);
         old.remove(p);
         p.mapId = mapId;
-        if (mapId == 0 || mapId == 1 || mapId == 530) {
-            p.instanceId = 0;
-        }
+        p.instanceId = instances.enter(p, mapId);
         p.relocate(x, y, z, o);
         map(mapId, p.instanceId).add(p);
     }
@@ -515,6 +527,7 @@ public final class World implements Runnable {
                 .step("partyAreaAuras", this::updatePartyAreaAuras)
                 .every(timers::weatherPassed, timers::resetWeather, "weather", () -> WeatherHandler.onTimer(this))
                 .step("creatures", this::tickCreatures)
+                .step("instances", d -> instances.tick())
                 .step("dropCombat", this::dropPlayerCombatWithoutHostiles)
                 .every(timers, WorldTimers.GROUPS, "groups", () -> GroupHandler.updateOfflineLeaders(this))
                 .every(timers, WorldTimers.DELETECHARS, "deleteChars", () -> characters.deleteOldCharacters(nowMs()))
@@ -614,7 +627,7 @@ public final class World implements Runnable {
         if (u == null) {
             return;
         }
-        GameMap m = map(u.mapId, u instanceof Player p ? p.instanceId : 0);
+        GameMap m = mapOf(u);
         VisibilityService.updateObject(u, m, (int) nowMs(), objectMgr);
     }
 
@@ -675,37 +688,12 @@ public final class World implements Runnable {
         if (caster == null || spellId == 0) {
             return;
         }
-        sendEventAiCast(map(caster.mapId, target instanceof Player p ? p.instanceId : 0), caster, target, spellId);
+        sendEventAiCast(mapOf(caster), caster, target, spellId);
     }
 
     /** A unit casts without cost, range or cast time: EventAI and database scripts. */
     public void sendEventAiCast(GameMap m, Unit cr, Unit t, int spell) {
-        SpellCastTargets tgt = new SpellCastTargets();
-        Unit target = t == null ? cr : t;
-        long hit = target.guid;
-        byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
-        SpellEngine.SpellInfo info = spells.info(spell);
-        int dmg = 0;
-        if (info != null) {
-            dmg = spells.apply(cr, target, info, nowMs());
-        }
-        byte[] go = spells.encodeGo(cr.guid, hit, spell, nowMs(), tgt);
-        BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
-                m, cr, target, GameMap.VISIBILITY, op, payload, this::playerByGuid);
-        toSet.accept(Opcodes.SMSG_SPELL_START, start);
-        toSet.accept(Opcodes.SMSG_SPELL_GO, go);
-        if (dmg > 0) {
-            toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                    spells.encodeDamageLog(hit, cr.guid, info, dmg));
-            var hp = UpdateBuilder.maybeCompress(
-                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-            toSet.accept(hp.opcode(), hp.payload());
-        }
-        if (info != null && info.effect() == SpellEngine.EFFECT_APPLY_AURA) {
-            int dur = info.durationMs() > 0 ? info.durationMs() : 30_000;
-            AuraSlots.sendApply(target, cr, spell, dur, dur, toSet);
-            SpellEngine.sendAuraStatValues(target, info, toSet);
-        }
+        CreatureCasts.send(this, m, cr, t, spell);
     }
 
     public void stop() {

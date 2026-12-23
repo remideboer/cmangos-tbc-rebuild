@@ -37,6 +37,14 @@ Actors: players; A-SYSTEM for instance reset and BG queue.
 
 **RFC same instance:** first grouped player creates the save and `group_instance` (`BindToInstance` perm false). Second member’s `GetBoundInstanceSaveForSelfOrGroup` returns that save, so `CreateInstance` reuses the id. Solo: `character_instance.permanent = 0`. Leave and re-enter while the save exists → same id.
 
+**Solo in the rebuild** (`org.tbc.world.instance.Instances`): every player has one bind per dungeon map and difficulty. It survives leaving, logging out inside and dying. It ends with `CMSG_RESET_INSTANCES` from outside, or after 30 minutes without players. A reset answers with one packet per bound dungeon and with nothing when there is none. Companions are not group members; they follow their owner into the copy. Binds live in memory, so a server restart gives new dungeons. Raid and heroic lockouts are not modelled.
+
+**Corpse run** (`Player::TeleportTo`, `HandleMoveWorldportAckOpcode`, `HandleCorpseQueryOpcode`): a ghost released from a dungeon sees the corpse marker at the dungeon entrance (`Map.dbc` ghost entrance; the corpse map id stays the dungeon). Walking in resurrects with 50% health and mana.
+
+**`spawnMask`**: bit 0 normal, bit 1 heroic. A row without the bit of the map's difficulty is not placed; `0` belongs to a script.
+
+**Doors and levers** (`GameObject::UseDoorOrButton`): state and flags go to everyone nearby. A door closes by itself only when its template has an auto-close time (`data2 >> 16`, seconds). A locked door (`GO_FLAG_LOCKED`) ignores a click.
+
 **Hourly cap:** on normal non-raid dungeon enter, `AddNewInstanceId` records the id for 1 hour. `CanEnterNewInstance` false → `TRANSFER_ABORT_TOO_MANY_INSTANCES`. Re-entering an id already on the account does not consume a new slot. GMs skip the cap.
 
 **Bind on Add:** perm player bind must match this map. Else group: drop conflicting solo bind; create group bind if missing; if group bind is perm, send `SMSG_INSTANCE_SAVE_CREATED` and perm-bind the player. Solo with no bind: non-perm bind.

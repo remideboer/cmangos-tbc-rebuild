@@ -22,6 +22,8 @@ import java.util.function.Consumer;
 public final class PetBodies {
     /** Stay above typical spawn lows so a summon GUID does not replace a continent creature. */
     private static final AtomicInteger PET_IDS = new AtomicInteger(10_000);
+    private static final int MAX_SUMMONS = 10;
+    private static final float SUMMON_DISTANCE = 2f;
     private static final AtomicInteger CREATURE_LOWS = new AtomicInteger(0x00F00000);
 
     private PetBodies() {
@@ -88,6 +90,32 @@ public final class PetBodies {
         owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, pet.guid);
         if (visibility != null) {
             visibility.accept(body);
+        }
+    }
+
+    /**
+     * Effect 28. A player and a companion get a guardian; an NPC gets creatures of their own template and faction,
+     * as many as the effect says, for the duration of the spell.
+     */
+    public static void summon(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
+        GameMap map = engine.effectMap;
+        boolean npc = caster instanceof Creature c && !c.playerControlledPet && !c.pet;
+        if (!npc || map == null || sp.misc() <= 0) {
+            engine.summon(caster, sp.misc());
+            return;
+        }
+        int count = Math.min(MAX_SUMMONS, Math.max(1, sp.minDmg()));
+        for (int i = 0; i < count; i++) {
+            double angle = caster.o + Math.PI * (i + 0.5) * 2 / count;
+            Creature body = engine.wiring().objectMgr().spawnCreature(sp.misc(), map.mapId,
+                    caster.x + SUMMON_DISTANCE * (float) Math.cos(angle),
+                    caster.y + SUMMON_DISTANCE * (float) Math.sin(angle), caster.z, caster.o, null);
+            body.temporarySummon = true;
+            body.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, caster.guid);
+            map.add(body);
+            map.scriptStage.summoned(body, Math.max(0, sp.durationMs()));
+            caster.setLastSummon(body);
+            engine.wiring().visibilityUpdater().accept(body);
         }
     }
 

@@ -31,6 +31,12 @@ flowchart TB
   tick --> wipe
 ```
 
+## Instance files (Classic 5-mans)
+
+| File | Map | Instance |
+|------|----:|----------|
+| [deadmines.md](deadmines.md) | 36 | The Deadmines |
+
 ## Instance files (TBC raids — slice 31)
 
 | File | Map | Instance |

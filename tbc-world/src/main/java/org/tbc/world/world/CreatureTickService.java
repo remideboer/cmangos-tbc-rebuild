@@ -62,12 +62,12 @@ public final class CreatureTickService {
                 && (c.ai == null || !c.ai.aggroOnSight())) {
             return;
         }
-        EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
+        EventAi.SpellCast sink = new CreatureCasts(world, m);
         if (!c.inCombat && !c.evading && c.ai != null) {
             c.ai.updateOoc(c, m.nearbyPlayers(c, GameMap.VISIBILITY),
                     m.nearbyCreatures(c, GameMap.VISIBILITY), world.factions, los::canEngage, target -> {
                         if (target instanceof Player pl) {
-                            world.engage(c, pl);
+                            EngageService.creatureStarts(world, c, pl);
                         } else if (target instanceof Creature foe) {
                             world.engage(c, foe);
                         }
@@ -82,13 +82,12 @@ public final class CreatureTickService {
             }
         }
         Unit victimUnit = world.unitByGuid(m, c.victim);
-        Player victim = victimUnit instanceof Player pl ? pl : null;
         if (c.ai != null) {
-            c.ai.update(c, victim, diff, sink, () -> world.enterEvadeMode(m, c, sink));
+            c.ai.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         } else if (c.eventAi != null) {
             Unit killedBy = victimUnit;
             c.eventAi.whenKilled(dead -> KillRewardService.finishEffectDeath(world, m, dead, killedBy));
-            c.eventAi.update(c, victim, diff, sink, () -> world.enterEvadeMode(m, c, sink));
+            c.eventAi.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         }
         if (c.script != null && c.inCombat && !(c.ai instanceof ScriptedCreatureAI)) {
             Unit scriptVictim = m.players.values().stream().findFirst().orElse(null);
@@ -135,6 +134,9 @@ public final class CreatureTickService {
     }
 
     public static void processMapScripts(World world, GameMap m, int diff) {
+        if (m.instance != null) {
+            m.instance.tick(diff);
+        }
         DbScripts.process(world, m, diff);
         org.tbc.world.spell.Gathering.tickRespawn(world, m);
     }

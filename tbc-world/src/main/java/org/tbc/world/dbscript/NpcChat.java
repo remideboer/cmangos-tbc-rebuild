@@ -39,7 +39,7 @@ public final class NpcChat {
 
     private NpcChat() {}
 
-    static void speak(World world, GameMap map, Entity source, Entity target, BroadcastText text) {
+    public static void speak(World world, GameMap map, Entity source, Entity target, BroadcastText text) {
         if (text.sound() != 0) {
             byte[] sound = u32(text.sound());
             if (text.chatType() == TYPE_ZONE_YELL) {

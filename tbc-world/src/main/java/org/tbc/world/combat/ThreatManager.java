@@ -82,6 +82,11 @@ public final class ThreatManager {
         }
     }
 
+    /** Everyone on the list, in no particular order. */
+    public Set<Long> guids() {
+        return Set.copyOf(byGuid.keySet());
+    }
+
     public float threatOf(Unit attacker) {
         return attacker == null ? 0f : threatOf(attacker.guid);
     }

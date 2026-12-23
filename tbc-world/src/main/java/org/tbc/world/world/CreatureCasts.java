@@ -1,0 +1,190 @@
+package org.tbc.world.world;
+
+import org.tbc.world.ai.EventAi;
+import org.tbc.world.content.ItemTemplate;
+import org.tbc.world.dbscript.BroadcastText;
+import org.tbc.world.dbscript.NpcChat;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.NpcCast;
+import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellEngine;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+
+/** What a creature's AI does to the world around it: casts, speech and the choice of a target. */
+public final class CreatureCasts implements EventAi.SpellCast {
+    /** SharedDefines.h: school damage and the weapon damage effects. */
+    private static final Set<Integer> DAMAGE_EFFECTS = Set.of(2, 17, 31, 58, 121);
+    /**
+     * SpellAuraDefines.h auras that go to an enemy: periodic damage, confuse, charm, fear, taunt, stun, root,
+     * silence, slow, pacify, disarm, leech.
+     */
+    private static final Set<Integer> ENEMY_AURAS = Set.of(3, 5, 6, 7, 11, 12, 25, 26, 27, 33, 53, 60, 64, 67, 89);
+
+    private final World world;
+    private final GameMap map;
+
+    public CreatureCasts(World world, GameMap map) {
+        this.world = world;
+        this.map = map;
+    }
+
+    @Override
+    public void cast(Creature c, Unit target, int spell) {
+        world.sendEventAiCast(map, c, target, spell);
+    }
+
+    @Override
+    public void say(Creature c, Unit target, int textId) {
+        BroadcastText text = world.objectMgr.dbScriptData.text(textId);
+        if (text != null) {
+            say(c, target, text);
+        }
+    }
+
+    public void say(Creature c, Unit target, BroadcastText text) {
+        NpcChat.speak(world, map, c, target, text);
+    }
+
+    /** Creature::SelectAttackingTarget on the threat list. */
+    @Override
+    public Unit pick(Creature c, Unit victim, int targetType) {
+        List<Unit> hated = new ArrayList<>();
+        for (long guid : c.threatManager.guids()) {
+            Unit u = world.unitByGuid(map, guid);
+            if (u != null && u.alive()) {
+                hated.add(u);
+            }
+        }
+        hated.sort(Comparator.comparingDouble((Unit u) -> -c.threatManager.threatOf(u)));
+        if (targetType == EventAi.TARGET_HOSTILE_LAST_AGGRO) {
+            return hated.isEmpty() ? victim : hated.getLast();
+        }
+        if (targetType == EventAi.TARGET_HOSTILE_RANDOM_PLAYER || targetType == EventAi.TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER) {
+            hated.removeIf(u -> !(u instanceof Player));
+        }
+        if (targetType == EventAi.TARGET_HOSTILE_RANDOM || targetType == EventAi.TARGET_HOSTILE_RANDOM_PLAYER) {
+            return hated.isEmpty() ? victim : hated.get(ThreadLocalRandom.current().nextInt(hated.size()));
+        }
+        hated.remove(victim);
+        if (hated.isEmpty()) {
+            return null;
+        }
+        return targetType == EventAi.TARGET_HOSTILE_SECOND_AGGRO ? hated.getFirst()
+                : hated.get(ThreadLocalRandom.current().nextInt(hated.size()));
+    }
+
+    /** A cast that hits every player and companion around the creature. */
+    public void castAround(Creature c, double range, int spell) {
+        for (Player p : map.nearbyPlayers(c, range)) {
+            if (p.alive() && !p.ghost) {
+                cast(c, p, spell);
+            }
+        }
+        for (Creature pet : map.controlledPets()) {
+            if (pet.alive() && pet.playerControlledPet && pet.distance2d(c) <= range) {
+                cast(c, pet, spell);
+            }
+        }
+    }
+
+    public void removeAura(Creature c, int spell) {
+        org.tbc.world.dbscript.UnitCommands.removeAura(world, map, c, spell);
+    }
+
+    /** ScriptedAI::SetEquipmentSlots: item ids for main hand and off hand; 0 leaves the hand empty. */
+    public void equip(Creature c, int mainHand, int offHand) {
+        int[] hands = {mainHand, offHand};
+        for (int i = 0; i < hands.length; i++) {
+            ItemTemplate item = world.objectMgr.item(hands[i]);
+            if (item == null) {
+                c.clearVirtualItem(i);
+            } else {
+                c.setVirtualItem(i, item.displayId, item.itemClass, item.subClass, item.unk, item.material,
+                        item.inventoryType, item.sheath);
+            }
+        }
+        show(c, UpdateFields.UNIT_VIRTUAL_ITEM_SLOT_DISPLAY, UpdateFields.UNIT_VIRTUAL_ITEM_SLOT_DISPLAY + 1,
+                UpdateFields.UNIT_VIRTUAL_ITEM_INFO, UpdateFields.UNIT_VIRTUAL_ITEM_INFO + 1,
+                UpdateFields.UNIT_VIRTUAL_ITEM_INFO + 2, UpdateFields.UNIT_VIRTUAL_ITEM_INFO + 3);
+    }
+
+    /** The weapons of the creature's template again. */
+    public void equipDefault(Creature c) {
+        int[] set = world.objectMgr.equipmentItems.get(world.objectMgr.equipmentByEntry.getOrDefault(c.entry, 0));
+        equip(c, set == null ? 0 : set[0], set == null ? 0 : set[1]);
+    }
+
+    public void show(Creature c, int... fields) {
+        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, fields));
+        Broadcaster.nearby(map, c, GameMap.VISIBILITY, pkt.opcode(), pkt.payload());
+    }
+
+    public GameMap map() {
+        return map;
+    }
+
+    static void send(World world, GameMap m, Unit cr, Unit t, int spell) {
+        SpellEngine spells = world.spells;
+        SpellCastTargets tgt = new SpellCastTargets();
+        SpellEngine.SpellInfo info = spells.info(spell);
+        Unit target = t == null ? implicitTarget(world, m, cr, info) : t;
+        long hit = target.guid;
+        byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
+        boolean wasAlive = target.alive();
+        int hpBefore = target.health();
+        int dmg = 0;
+        if (info != null) {
+            dmg = NpcCast.apply(spells, m, cr, target, info, world.nowMs());
+        }
+        byte[] go = spells.encodeGo(cr.guid, hit, spell, world.nowMs(), tgt);
+        BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
+                m, cr, target, GameMap.VISIBILITY, op, payload, world::playerByGuid);
+        toSet.accept(Opcodes.SMSG_SPELL_START, start);
+        toSet.accept(Opcodes.SMSG_SPELL_GO, go);
+        if (info != null && info.effect() == SpellEngine.EFFECT_HEAL) {
+            toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
+                    spells.encodeHealLog(hit, cr.guid, spell, target.health() - hpBefore, false));
+        }
+        if (dmg > 0 || target.health() != hpBefore) {
+            if (dmg > 0) {
+                toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                        spells.encodeDamageLog(hit, cr.guid, info, dmg));
+            }
+            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
+            toSet.accept(hp.opcode(), hp.payload());
+        }
+        if (info != null && info.effect() == SpellEngine.EFFECT_APPLY_AURA) {
+            int dur = info.durationMs() > 0 ? info.durationMs() : 30_000;
+            AuraSlots.sendApply(target, cr, spell, dur, dur, toSet);
+            SpellEngine.sendAuraStatValues(target, info, toSet);
+        }
+        if (wasAlive && !target.alive() && cr instanceof Creature killer && target != cr) {
+            if (target instanceof Player p) {
+                MeleeHitService.playerDied(world, m, killer, p);
+            } else if (target instanceof Creature foe) {
+                world.onCreatureKilledByNpc(killer, foe, m);
+            }
+        }
+    }
+
+    /** No explicit target: what harms goes to the caster's victim, the rest to the caster (Spell::FillTargetMap). */
+    private static Unit implicitTarget(World world, GameMap m, Unit cr, SpellEngine.SpellInfo info) {
+        boolean harms = info != null && (DAMAGE_EFFECTS.contains(info.effect())
+                || info.effect() == SpellEngine.EFFECT_APPLY_AURA && ENEMY_AURAS.contains(info.aura()));
+        Unit victim = harms && cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
+        return victim == null ? cr : victim;
+    }
+}

@@ -249,7 +249,9 @@ class Slice11DbScriptCommandsTest {
     /** TP-SL11-015 */
     @Test
     void doorShouldOpenForTheClientAndCloseAfterItsResetTime() {
-        GameObject door = object(2_001, GameObjectUse.TYPE_DOOR, new int[24]);
+        int[] data = new int[24];
+        data[2] = 3 << 16;
+        GameObject door = object(2_001, GameObjectUse.TYPE_DOOR, data);
         add(step(11, 0).longs(Guid.low(door.guid), 20, 0));
         run(npc(NPC, 3), p);
         assertEquals(GameObjectUse.STATE_ACTIVE, client.valuesField(door.guid, UpdateFields.GAMEOBJECT_STATE));
@@ -257,6 +259,16 @@ class Slice11DbScriptCommandsTest {
         assertEquals(GameObjectUse.STATE_ACTIVE, door.state);
         ticks(1_500);
         assertEquals(GameObjectUse.STATE_READY, client.valuesField(door.guid, UpdateFields.GAMEOBJECT_STATE));
+    }
+
+    /** TP-SL11-015: GameObject::Update turns back only what has an auto-close time in its template. */
+    @Test
+    void doorWithoutAutoCloseTimeShouldStayOpen() {
+        GameObject door = object(2_001, GameObjectUse.TYPE_DOOR, new int[24]);
+        add(step(11, 0).longs(Guid.low(door.guid), 20, 0));
+        run(npc(NPC, 3), p);
+        ticks(21_000);
+        assertEquals(GameObjectUse.STATE_ACTIVE, client.valuesField(door.guid, UpdateFields.GAMEOBJECT_STATE));
     }
 
     /** TP-SL11-016 */

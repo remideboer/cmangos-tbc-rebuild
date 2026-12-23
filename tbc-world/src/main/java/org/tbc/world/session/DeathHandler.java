@@ -33,7 +33,7 @@ public final class DeathHandler {
 
     public static void register(OpcodeTable t) {
         t.register(Opcodes.CMSG_REPOP_REQUEST, (s, w, in) -> repop(s, w))
-                .register(Opcodes.MSG_CORPSE_QUERY, (s, w, in) -> query(s))
+                .register(Opcodes.MSG_CORPSE_QUERY, (s, w, in) -> query(s, w))
                 .register(Opcodes.CMSG_RECLAIM_CORPSE, DeathHandler::reclaim)
                 .register(Opcodes.CMSG_SELF_RES, (s, w, in) -> selfRes(s, w))
                 .register(Opcodes.CMSG_RESURRECT_RESPONSE, DeathHandler::resurrectResponse)
@@ -183,14 +183,7 @@ public final class DeathHandler {
         WowBuffer delay = new WowBuffer(4);
         delay.putU32(CORPSE_RECLAIM_DELAY_FIRST_MS);
         s.send(Opcodes.SMSG_CORPSE_RECLAIM_DELAY, delay.array());
-        WowBuffer q = new WowBuffer(32);
-        q.putU8(1);
-        q.putU32(corpse.mapId);
-        q.putFloat(corpse.x);
-        q.putFloat(corpse.y);
-        q.putFloat(corpse.z);
-        q.putU32(corpse.mapId);
-        s.send(Opcodes.MSG_CORPSE_QUERY, q.array());
+        query(s, world);
         s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
                 p.guid, p.guid, PvpObjectives.GHOST_AURA, world.nowMs(), new SpellCastTargets()));
     }
@@ -225,7 +218,8 @@ public final class DeathHandler {
         sendWaterWalk(s, true);
     }
 
-    public static void query(WorldSession s) {
+    /** HandleCorpseQueryOpcode: a ghost outside is pointed to the entrance of the dungeon its corpse lies in. */
+    public static void query(WorldSession s, World world) {
         Player p = s.player();
         if (p.corpse == null) {
             s.send(Opcodes.MSG_CORPSE_QUERY, new byte[]{0});
@@ -234,10 +228,14 @@ public final class DeathHandler {
         Corpse corpse = p.corpse;
         WowBuffer q = new WowBuffer(32);
         q.putU8(1);
-        q.putU32(corpse.mapId);
-        q.putFloat(corpse.x);
-        q.putFloat(corpse.y);
-        q.putFloat(corpse.z);
+        GraveyardManager.Loc at = p.mapId == corpse.mapId ? null : world.instances.entrance(corpse.mapId);
+        if (at == null) {
+            at = new GraveyardManager.Loc(0, corpse.mapId, corpse.x, corpse.y, corpse.z, 0f);
+        }
+        q.putU32(at.map());
+        q.putFloat(at.x());
+        q.putFloat(at.y());
+        q.putFloat(at.z());
         q.putU32(corpse.mapId);
         s.send(Opcodes.MSG_CORPSE_QUERY, q.array());
     }
@@ -279,21 +277,22 @@ public final class DeathHandler {
         p.setHealth(max / 2);
     }
 
+    /** A ghost that walks into the dungeon of its corpse gets up at the entrance, with half its health and mana. */
+    public static void reviveAtEntrance(WorldSession s, World world) {
+        Player p = s.player();
+        if (!p.ghost || p.corpse == null || p.corpse.mapId != p.mapId) {
+            return;
+        }
+        world.corpses.remove(p.guid);
+        p.corpse = null;
+        resurrect(s, world, p);
+        reviveHalf(s, p);
+    }
+
     public static void spiritHealer(WorldSession s, World world) {
         Player p = s.player();
         resurrect(s, world, p);
-        int max = p.maxHealth() == 0 ? 100 : p.maxHealth();
-        p.setHealth(max / 2);
-        p.setInt(UpdateFields.UNIT_FIELD_POWER1, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) / 2);
-        p.setInt(UpdateFields.UNIT_FIELD_POWER2, 0);
-        p.setInt(UpdateFields.UNIT_FIELD_POWER4, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4) / 2);
-        var stats = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,
-                UpdateFields.UNIT_FIELD_HEALTH,
-                UpdateFields.UNIT_FIELD_POWER1,
-                UpdateFields.UNIT_FIELD_POWER2,
-                UpdateFields.UNIT_FIELD_POWER4,
-                UpdateFields.PLAYER_FLAGS));
-        s.send(stats.opcode(), stats.payload());
+        reviveHalf(s, p);
         for (Item it : p.items.values()) {
             it.durability = (int) (it.durability * 0.75);
         }
@@ -396,6 +395,21 @@ public final class DeathHandler {
             p.setPower(p.resurrectMana);
         }
         clearResurrectRequest(p);
+    }
+
+    private static void reviveHalf(WorldSession s, Player p) {
+        int max = p.maxHealth() == 0 ? 100 : p.maxHealth();
+        p.setHealth(max / 2);
+        p.setInt(UpdateFields.UNIT_FIELD_POWER1, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) / 2);
+        p.setInt(UpdateFields.UNIT_FIELD_POWER2, 0);
+        p.setInt(UpdateFields.UNIT_FIELD_POWER4, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4) / 2);
+        var stats = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,
+                UpdateFields.UNIT_FIELD_HEALTH,
+                UpdateFields.UNIT_FIELD_POWER1,
+                UpdateFields.UNIT_FIELD_POWER2,
+                UpdateFields.UNIT_FIELD_POWER4,
+                UpdateFields.PLAYER_FLAGS));
+        s.send(stats.opcode(), stats.payload());
     }
 
     private static void clearResurrectRequest(Player p) {

@@ -36,27 +36,12 @@ final class AreaTriggerHandler {
         if (at == null) {
             return;
         }
-        int inst = 0;
-        if (at.map() != 0 && at.map() != 1 && at.map() != 530) {
-            boolean reuse = player.group != null && player.group.bindMap == at.map()
-                    && player.group.instanceId != 0;
-            inst = reuse ? player.group.instanceId : world.allocInstance();
-            if (!player.canEnterNewInstance(inst)) {
-                WowBuffer abort = new WowBuffer(5);
-                abort.putU32(at.map());
-                abort.putU8(0x03);
-                s.send(Opcodes.SMSG_TRANSFER_ABORTED, abort.array());
-                return;
-            }
-            if (player.group != null) {
-                player.group.bindMap = at.map();
-                player.group.instanceId = inst;
-            }
-            player.instanceId = inst;
-            player.addNewInstanceId(inst);
-            world.ensureMapSpawns(at.map(), inst);
-        } else {
-            player.instanceId = 0;
+        if (world.instances.isDungeon(at.map()) && !player.canEnterNewInstance(world.instances.idFor(player, at.map()))) {
+            WowBuffer abort = new WowBuffer(5);
+            abort.putU32(at.map());
+            abort.putU8(0x03);
+            s.send(Opcodes.SMSG_TRANSFER_ABORTED, abort.array());
+            return;
         }
         world.teleport(player, at.map(), at.x(), at.y(), at.z(), at.o());
     }

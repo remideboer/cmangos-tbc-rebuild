@@ -2,6 +2,7 @@ package org.tbc.world.ai;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.CreatureGrounding;
@@ -36,6 +37,26 @@ class MotionMasterTest {
         c.motion.update(c, 1000);
         assertEquals(20f - UpdateBuilder.RUN, c.x, 0.01f);
         assertTrue(c.distance2d(p) > WorldSession.MELEE_RANGE);
+    }
+
+    /** TP-SL10-028: a creature that stopped a hair outside its reach stood there for good. */
+    @Test
+    void chaseWhenArrivedShouldAlwaysEndWithinMeleeReach() {
+        for (int i = 0; i < 60; i++) {
+            Player p = new Player();
+            p.guid = 1;
+            p.setHealth(100);
+            p.relocate(-20.84706f - i * 101.3f, -797.28284f + i * 57.7f, 20f, 0);
+            Creature c = new Creature();
+            c.guid = 2;
+            c.setFloat(UpdateFields.UNIT_FIELD_COMBATREACH, 3f + i * 0.01f);
+            c.relocate(p.x + 15 * (float) Math.cos(i * 0.37), p.y + 15 * (float) Math.sin(i * 0.37), 20f, 0);
+            c.motion.moveChase(p);
+            for (int t = 0; t < 4_000; t += 50) {
+                c.motion.update(c, 50);
+            }
+            assertTrue(Combat.canReachWithMeleeAttack(c, p), "round " + i + " stands at " + c.distance2d(p));
+        }
     }
 
     @Test

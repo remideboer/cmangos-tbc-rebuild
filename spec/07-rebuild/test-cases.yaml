@@ -2593,6 +2593,253 @@ cases:
   # ---------------------------------------------------------------------------
   # Slice 11 — EventAI
   # ---------------------------------------------------------------------------
+  - id: TP-SL10-010
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Leave the Deadmines and walk in again"]
+    expect:
+      - "same instance, dead bosses stay dead, no new hourly slot"
+    automation: "DeadminesInstanceTest.enterWhenLeavingAndReturningAloneShouldComeBackToTheSameDungeon"
+
+  - id: TP-SL10-011
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["CMSG_RESET_INSTANCES inside, then outside, then again"]
+    expect:
+      - "SMSG_INSTANCE_RESET_FAILED reason 0 map 36 inside; SMSG_INSTANCE_RESET 36 outside; nothing without a bind; next visit is a new dungeon"
+    automation: "DeadminesInstanceTest.resetWhenAloneShouldRefuseInsideAndGiveANewDungeonOutside"
+
+  - id: TP-SL10-012
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Return after 29 and after 31 minutes"]
+    expect:
+      - "same dungeon, then a new one"
+    automation: "DeadminesInstanceTest.dungeonWhenEmptyForHalfAnHourShouldBeNewOnTheNextVisit"
+
+  - id: TP-SL10-013
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Log out inside and log in"]
+    expect:
+      - "same instance, its creatures are created for the client"
+    automation: "DeadminesInstanceTest.loginWhenLoggedOutInsideShouldReturnToTheSameDungeon"
+
+  - id: TP-SL10-014
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Die inside, release, query the corpse, walk in"]
+    expect:
+      - "MSG_CORPSE_QUERY points to the entrance with corpse map 36; alive with 50% health"
+    automation: "DeadminesInstanceTest.ghostWhenWalkingIntoTheDungeonOfItsCorpseShouldRiseWithHalfHealth"
+
+  - id: TP-SL10-015
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Enter on normal"]
+    expect:
+      - "rows with spawnMask 0 or 2 are not there"
+    automation: "DeadminesInstanceTest.spawnsWhenMaskLeavesOutNormalShouldStayAway"
+
+  - id: TP-SL10-016
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["CMSG_GAMEOBJ_USE on a lever with 3 s auto-close"]
+    expect:
+      - "door and lever get GAMEOBJECT_STATE 0; the lever returns after 3 s, the door stays open"
+    automation: "DeadminesInstanceTest.leverWhenPulledShouldTurnAndOpenTheDoorForThePlayer"
+
+  - id: TP-SL10-017
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["CMSG_GAMEOBJ_USE on the Iron Clad door"]
+    expect:
+      - "state unchanged"
+    automation: "DeadminesInstanceTest.lockedDoorWhenClickedShouldStayShut"
+
+  - id: TP-SL10-018
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Kill Rhahk'Zor"]
+    expect:
+      - "factory door state 0; 3600200 and 3600201 are created for the client"
+    automation: "DeadminesInstanceTest.rhahkzorWhenKilledShouldOpenTheFactoryDoorAndBringThePatrol"
+
+  - id: TP-SL10-019
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["CMSG_USE_ITEM 5397 on the cannon"]
+    expect:
+      - "item gone; after 500 ms door state 2, zone yell and sound 5775; second yell 15 s later; a second shot does nothing"
+    automation: "DeadminesInstanceTest.cannonWhenFiredWithGunpowderShouldBlowTheDoorAndMakeSmiteYell"
+
+  - id: TP-SL10-020
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Bring Mr. Smite below 66% and 33%"]
+    expect:
+      - "stun, line, no swings, kneels at the chest, two axes, later the hammer and Smite Slam"
+    automation: "DeadminesInstanceTest.smiteWhenBelowTwoThirdsAndOneThirdShouldStunAndChangeWeapons"
+
+  - id: TP-SL10-021
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["VanCleef casts 5200"]
+    expect:
+      - "two Blackguards with their own name, faction and health; his line"
+    automation: "DeadminesInstanceTest.npcWhenSummoningShouldBringCreaturesOfTheirOwnTemplate"
+
+  - id: TP-SL10-022
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Enter without and with quest 7938 complete"]
+    expect:
+      - "chest absent, then created"
+    automation: "DeadminesInstanceTest.mysteriousChestShouldOnlyBeThereForTheFinishedQuest"
+
+  - id: TP-SL10-023
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Lethal creature spell"]
+    expect:
+      - "player dead and rooted, creature out of combat"
+    automation: "DeadminesInstanceTest.playerWhenKilledByACreatureSpellShouldLieDownAndLoseTheCreature"
+
+  - id: TP-SL10-024
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Smite Stomp with a companion"]
+    expect:
+      - "aura 6432 on player and companion"
+    automation: "DeadminesInstanceTest.smiteWhenStompingShouldStunTheCompanionToo"
+
+  - id: TP-SL10-025
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/eventai-catalog.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["EventAI target 2 with player and companion on the list"]
+    expect:
+      - "the second on the list takes the damage"
+    automation: "DeadminesInstanceTest.creatureWhenAimingAtTheSecondOnItsThreatListShouldHitThem"
+
+  - id: TP-SL10-026
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/deadmines.md]
+    preconditions: ["Solo player at the Deadmines entrance (trigger 78)"]
+    steps: ["Kill with a DoT"]
+    expect:
+      - "death script summons 3.5 s later"
+    automation: "DeadminesInstanceTest.creatureWhenKilledByADotShouldStillRunItsDeathScript"
+
+  - id: TP-SL10-027
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/combat-and-threat.md]
+    preconditions: ["Player in combat"]
+    steps: ["A second hostile creature joins while the player fights the first"]
+    expect:
+      - "no SMSG_ATTACKSTART for the player; the next swing still hits the first creature"
+    automation: "DeadminesInstanceTest.creatureWhenJoiningTheFightShouldNotTakeOverThePlayersTarget"
+
+  - id: TP-SL10-028
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/movement-and-pathfinding.md]
+    preconditions: ["Player in combat"]
+    steps: ["A creature runs to its victim"]
+    expect:
+      - "it always ends within melee reach, also after rounding"
+    automation: "MotionMasterTest.chaseWhenArrivedShouldAlwaysEndWithinMeleeReach"
+
   - id: TP-SL11-001
     slice: 11
     severity: P0

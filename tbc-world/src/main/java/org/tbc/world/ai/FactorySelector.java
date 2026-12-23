@@ -60,6 +60,10 @@ public final class FactorySelector {
         if (scripts == null || creature.scriptName == null || creature.scriptName.isEmpty()) {
             return null;
         }
+        UnitAI own = org.tbc.world.instance.InstanceBosses.create(creature.scriptName);
+        if (own != null) {
+            return own;
+        }
         BossScript script = scripts.create(creature.scriptName);
         if (script == null) {
             return null;

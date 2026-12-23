@@ -22,7 +22,7 @@ public interface UnitAI {
         return meleeEnabled();
     }
 
-    default void update(Creature c, Player victim, int diffMs, EventAi.SpellCast cast, Runnable evade) {
+    default void update(Creature c, Unit victim, int diffMs, EventAi.SpellCast cast, Runnable evade) {
     }
 
     /**

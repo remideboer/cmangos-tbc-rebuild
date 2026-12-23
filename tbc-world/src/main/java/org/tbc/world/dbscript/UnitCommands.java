@@ -18,7 +18,7 @@ import org.tbc.world.world.World;
 import java.util.stream.IntStream;
 
 /** Steps that change how a unit looks, speaks, stands or fights. */
-final class UnitCommands {
+public final class UnitCommands {
     private static final int UNIT_BYTE1_FLAG_FLY_ANIM = 0x02;
     private static final int FLAG_REMOVE = 0;
     private static final int FLAG_ADD = 1;
@@ -190,7 +190,7 @@ final class UnitCommands {
         return add ? flags | step.datalong() : flags & ~step.datalong();
     }
 
-    static void removeAura(World world, GameMap map, Unit u, int spellId) {
+    public static void removeAura(World world, GameMap map, Unit u, int spellId) {
         int slot = AuraSlots.slotOf(u, spellId);
         if (!u.hasAura(spellId)) {
             return;

@@ -2,7 +2,6 @@ package org.tbc.world.dbscript;
 
 import org.tbc.world.ai.DbScriptStore.Step;
 import org.tbc.world.content.CreatureTemplate;
-import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
@@ -41,7 +40,7 @@ final class SpawnCommands {
                 }
             }
             case ScriptCommand.RESPAWN_GAMEOBJECT -> respawn(world, map, named(map, step, source), step.datalong2());
-            case ScriptCommand.OPEN_DOOR, ScriptCommand.CLOSE_DOOR -> door(map, step, source, target);
+            case ScriptCommand.OPEN_DOOR, ScriptCommand.CLOSE_DOOR -> door(world, map, step, source, target);
             case ScriptCommand.ACTIVATE_OBJECT -> {
                 if (source instanceof Unit u && target instanceof GameObject go) {
                     activate(world, map, step, u, go);
@@ -58,7 +57,7 @@ final class SpawnCommands {
                 }
             }
             case ScriptCommand.RESET_GO -> {
-                if (target instanceof GameObject go && opens(go)) {
+                if (target instanceof GameObject go && Doors.opens(go)) {
                     reset(map, go);
                 }
             }
@@ -167,37 +166,22 @@ final class SpawnCommands {
         }
     }
 
-    private static boolean opens(GameObject go) {
-        return go.type == GameObjectUse.TYPE_DOOR || go.type == GameObjectUse.TYPE_BUTTON;
-    }
-
-    private static void door(GameMap map, Step step, Entity source, Entity target) {
+    private static void door(World world, GameMap map, Step step, Entity source, Entity target) {
         GameObject door = named(map, step, source);
         boolean open = step.command() == ScriptCommand.OPEN_DOOR;
-        if (door == null || !opens(door) || open != (door.state == GameObjectUse.STATE_READY)) {
+        if (door == null || !Doors.opens(door) || open != (door.state == GameObjectUse.STATE_READY)) {
             return;
         }
         int resetMs = Math.max(MIN_DOOR_RESET_SECS, step.datalong2()) * 1000;
-        swing(map, door, open, resetMs);
-        if (target instanceof GameObject lever && lever != door && lever.type == GameObjectUse.TYPE_BUTTON) {
-            swing(map, lever, open, resetMs);
+        Doors.swing(world, map, door, open, resetMs);
+        if (target instanceof GameObject lever && lever != door && lever.type == GameObjectUse.TYPE_BUTTON
+                && lever.state == GameObjectUse.STATE_READY) {
+            Doors.swing(world, map, lever, open, resetMs);
         }
     }
 
-    /** GameObject::UseOpenableObject, with the way back after the reset time. */
-    private static void swing(GameMap map, GameObject go, boolean open, int resetMs) {
-        set(map, go, open);
-        map.scriptStage.after(go.guid, resetMs, () -> set(map, go, !open));
-    }
-
-    private static void set(GameMap map, GameObject go, boolean open) {
-        go.state = open ? GameObjectUse.STATE_ACTIVE : GameObjectUse.STATE_READY;
-        go.flags = open ? go.flags | GameObjectUse.GO_FLAG_IN_USE : go.flags & ~GameObjectUse.GO_FLAG_IN_USE;
-        ScriptSpace.sendFields(map, go, UpdateFields.GAMEOBJECT_STATE, UpdateFields.GAMEOBJECT_FLAGS);
-    }
-
     static void reset(GameMap map, GameObject go) {
-        set(map, go, false);
+        Doors.set(map, go, GameObjectUse.STATE_READY);
     }
 
     private static void activate(World world, GameMap map, Step step, Unit user, GameObject go) {
@@ -206,22 +190,12 @@ final class SpawnCommands {
                     go.guid, step.datalong());
             return;
         }
-        if (opens(go)) {
-            if (go.state == GameObjectUse.STATE_READY) {
-                GameObjectTemplate t = world.objectMgr.gameObject(go.entry);
-                swing(map, go, true, autoCloseMs(t));
-            }
-        } else {
-            set(map, go, true);
-            map.scriptStage.after(go.guid, MIN_DOOR_RESET_SECS * 1000, () -> set(map, go, false));
+        if (!Doors.opens(go)) {
+            Doors.set(map, go, GameObjectUse.STATE_ACTIVE);
+            map.scriptStage.after(go.guid, MIN_DOOR_RESET_SECS * 1000,
+                    () -> Doors.set(map, go, GameObjectUse.STATE_READY));
         }
         GoScripts.used(world, map, user, go);
-    }
-
-    /** Door and button data2, autoCloseTime: seconds times 0x10000. */
-    private static int autoCloseMs(GameObjectTemplate t) {
-        int ms = t == null || t.data.length < 3 ? 0 : (t.data[2] >>> 16) * 1000;
-        return ms > 0 ? ms : MIN_DOOR_RESET_SECS * 1000;
     }
 
     private static void lockState(GameMap map, int change, GameObject go) {
