@@ -151,7 +151,7 @@ public final class MeleeHitService {
         int before = c.health();
         world.spells.rules.enchants.hit(world.spells, p, map, c, offhand, world.nowMs(), p.session::send);
         if (c.alive()) {
-            world.onCreatureAttackedBySpell(p, c, before - c.health());
+            world.onCreatureAttackedBySpell(p, c, before - c.health(), 0);
         } else {
             world.combat.creatureDied(c, p, world.nowMs(), new CreatureCasts(world, map));
         }

@@ -44,13 +44,19 @@ public final class SpellRules {
 
     private final Map<Integer, Row> rows = new HashMap<>();
     private final Map<Integer, Ability> abilities = new HashMap<>();
+    /** SpellDuration.dbc row with duration -1. */
+    private static final int UNTIL_CANCELLED = 21;
+    private final java.util.Set<Integer> lasting = new java.util.HashSet<>();
     private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
     public final SpellScriptTargets scriptTargets = new SpellScriptTargets();
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final AuraBreaks breaks = new AuraBreaks();
     public final SpellInterrupts interrupts = new SpellInterrupts();
-    public final HealThreat healThreat = new HealThreat();
+    public final SpellThreats threats = new SpellThreats();
+    public final ThreatModifiers threatModifiers = new ThreatModifiers(this);
+    public final HealThreat healThreat = new HealThreat(this);
+    public final DamageThreat damageThreat = new DamageThreat(this);
     public final AuraTargets auraTargets = new AuraTargets();
     public final TargetLimits targets = new TargetLimits();
     public final WeaponEnchants enchants = new WeaponEnchants();
@@ -87,6 +93,23 @@ public final class SpellRules {
 
     public boolean channeled(int spell) {
         return channeled.contains(spell);
+    }
+
+    /** Spell.dbc DurationIndex. */
+    public void noteDuration(int spell, int durationIndex) {
+        if (durationIndex == UNTIL_CANCELLED) {
+            lasting.add(spell);
+        }
+    }
+
+    /**
+     * A stance, form, aspect or paladin aura of a player or companion stays until it is cancelled or replaced. What
+     * creatures cast keeps its fallback duration, because nothing takes their auras away when they evade.
+     */
+    boolean permanent(Unit caster, SpellEngine.SpellInfo sp) {
+        return SpellEngine.areaAuraPermanent(sp)
+                || lasting.contains(sp.id()) && sp.durationMs() <= 0 && ThreatModifiers.characterOf(caster) != null
+                && auraTargets.positive(sp.id());
     }
 
     SpellRules() {

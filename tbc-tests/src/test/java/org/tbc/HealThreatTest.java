@@ -13,6 +13,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellThreats;
 import org.tbc.world.world.World;
 
 import java.nio.file.Files;
@@ -112,7 +113,7 @@ class HealThreatTest {
     @Test
     void theSpellAndTheHealerSetHowMuchThreatAHealIsWorth() {
         hates(near, tank, 5_000);
-        world.spells.rules.healThreat.putMultiplier(HEAL, 0.5f);
+        world.spells.rules.threats.put(HEAL, new SpellThreats.Row(0, 0.5f, 0f));
         tank.setHealth(500);
         heal(HEAL, tank);
         assertEquals(100f, near.threatManager.threatOf(healer), 0.01f, "spell_threat: paladin heals count half");
@@ -228,7 +229,7 @@ class HealThreatTest {
 
     private Player enter(WowClientDouble c, World.Account account, String name) {
         c.connect(account);
-        c.login(world, world.characters.create(account.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
+        c.login(world, world.characters.create(account.id(), name, 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         Player p = c.session().player();
         float x = p.x;
         p.relocate(x + 2_000, p.y, p.z, p.o);

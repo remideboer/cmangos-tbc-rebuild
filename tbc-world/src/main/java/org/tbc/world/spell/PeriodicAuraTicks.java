@@ -123,6 +123,7 @@ final class PeriodicAuraTicks {
         int dealt = before - target.health();
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt));
+        eng.rules.damageThreat.hit(caster, target, dealt, sp, false);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }

@@ -1330,6 +1330,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-107` — death ends every aura that is not passive or allowed on the dead. (**p0_junit** `EnemyDebuffTest`; not client-tested)
 - [x] `TP-SL34-108` — the heal log carries the full heal, overhealing included, and crit follows the roll; HoT ticks alike. (**p0_junit** `HealLogTest`; not client-tested)
 - [x] `TP-SL34-109` — healing raises threat for half of the real gain, shared by the enemies that hate the healed unit; an untouched enemy turns to the healer; companions likewise, unless `Companion.HealThreat = 0`. (**p0_junit** `HealThreatTest`; not client-tested)
+- [x] `TP-SL34-110` — stance, Righteous Fury, talents and `spell_threat` set the threat of damage; Sunder Armor raises threat without damage; with equal damage an enemy leaves a warrior in Battle Stance and stays with one in Defensive Stance; a companion keeps the stance and Righteous Fury its character logged out with. (**p0_junit** `DamageThreatTest`, `ThreatModifiersTest`; not client-tested)
+- [x] `TP-SL34-111` — a new stance ends the old one and its icon, does not run out after 30 s, and is back after login. (**p0_junit** `DamageThreatTest`; not client-tested)
 
 ## Slice 35
 

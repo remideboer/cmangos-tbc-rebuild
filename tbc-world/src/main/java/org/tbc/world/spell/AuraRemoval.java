@@ -60,21 +60,46 @@ final class AuraRemoval {
             }
         }
         for (int spellId : drop) {
-            int slot = AuraSlots.slotOf(target, spellId);
-            engine.cancelAura(target, spellId);
-            engine.unapplyAura(target, spellId);
-            if (send != null) {
-                engine.sendUnapplyAuraValues(target, spellId, send);
-                if (slot >= 0) {
-                    AuraSlots.clearVisible(target, slot);
-                    var upd = UpdateBuilder.maybeCompress(
-                            UpdateBuilder.values(target,
-                                    UpdateFields.UNIT_FIELD_AURA + slot,
-                                    UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
-                                    UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
-                                    UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
-                    send.accept(upd.opcode(), upd.payload());
-                }
+            drop(engine, target, spellId, send);
+        }
+    }
+
+    /**
+     * Aura::HandleAuraModShapeshift: a new stance or form ends the one before. Without this both icons stay, and
+     * ending the old one later would take the new form with it.
+     */
+    static void leaveOtherForms(SpellEngine engine, Unit target, int newForm, BiConsumer<Integer, byte[]> send) {
+        for (Unit.Aura a : List.copyOf(target.auras)) {
+            if (a.spellId() != newForm && isForm(engine, a.spellId())) {
+                drop(engine, target, a.spellId(), send);
+            }
+        }
+    }
+
+    static boolean isForm(SpellEngine engine, int spellId) {
+        SpellInfo sp = engine.info(spellId);
+        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        return sp != null && sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT
+                || extras != null && extras.stream().anyMatch(e -> e.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT);
+    }
+
+    private static void drop(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
+        int slot = AuraSlots.slotOf(target, spellId);
+        engine.cancelAura(target, spellId);
+        engine.unapplyAura(target, spellId);
+        if (slot >= 0) {
+            AuraSlots.clearVisible(target, slot);
+        }
+        if (send != null) {
+            engine.sendUnapplyAuraValues(target, spellId, send);
+            if (slot >= 0) {
+                var upd = UpdateBuilder.maybeCompress(
+                        UpdateBuilder.values(target,
+                                UpdateFields.UNIT_FIELD_AURA + slot,
+                                UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,
+                                UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
+                                UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
+                send.accept(upd.opcode(), upd.payload());
             }
         }
     }

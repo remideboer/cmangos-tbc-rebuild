@@ -42,7 +42,7 @@ class ThreatPullServiceTest {
         Player p = new Player();
         Creature c = new Creature();
         c.setHealth(10);
-        ThreatPullService.onCreatureAttackedBySpell(world, p, c, 0);
+        ThreatPullService.onCreatureAttackedBySpell(world, p, c, 0, 0);
         assertEquals(0, c.taggedBy);
     }
 }

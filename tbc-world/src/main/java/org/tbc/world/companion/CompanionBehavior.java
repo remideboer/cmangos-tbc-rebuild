@@ -743,10 +743,16 @@ public final class CompanionBehavior {
             return;
         } else {
             dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
-            if (dmg > 0) {
-                prey.threatManager.add(body, dmg, owner);
-                prey.threat += dmg;
+            float threat = world.combat.threat.of(body, dmg, spellId, sp.school())
+                    + world.combat.threat.bonus(body, spellId, sp.school());
+            if (threat > 0f) {
+                prey.threatManager.add(body, threat, owner);
+                prey.threat += threat;
+            }
+            if (dmg > 0 || threat > 0f) {
                 world.pullOrRetarget(body, prey, owner);
+            }
+            if (dmg > 0) {
                 damageLog = world.spells.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg);
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
                 hpOpcode = hp.opcode();
@@ -775,8 +781,9 @@ public final class CompanionBehavior {
                 MeleeAbility.encodeGo(owner.pet.guid, prey.guid, sp.id(), world.nowMs(), targets, hit));
         if (hit.landed()) {
             publishCompanionAuras(world, owner, body, prey, sp.id(), sp);
-            prey.threatManager.add(body, hit.damage(), owner);
-            prey.threat += hit.damage();
+            float threat = world.combat.threat.ability(body, hit, sp);
+            prey.threatManager.add(body, threat, owner);
+            prey.threat += threat;
         }
         MeleeAbility.publish(owner.pet.guid, prey, sp, hit,
                 (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));

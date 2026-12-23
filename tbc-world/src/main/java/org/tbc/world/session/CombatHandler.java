@@ -260,7 +260,7 @@ public final class CombatHandler {
         }
         if (unit instanceof Creature hit && wasAlive) {
             int dealt = Math.max(0, hpBefore - hit.health());
-            world.onCreatureAttackedBySpell(player, hit, dealt);
+            world.onCreatureAttackedBySpell(player, hit, dealt, spellId);
             if (dealt == 0 && MeleeAbility.strikes(world.spells, spellId)) {
                 avoided(world, player, hit);
                 return;

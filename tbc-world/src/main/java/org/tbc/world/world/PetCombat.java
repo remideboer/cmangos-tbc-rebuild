@@ -95,6 +95,8 @@ public final class PetCombat {
         }
         var healsBefore = hit.heals.mark();
         int applied = world.spells.apply(caster, hit, sp, world.nowMs());
+        world.combat.threat.hit(caster, hit, sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE ? applied : 0, sp, true);
+        world.combat.threat.landed(caster, hit, sp);
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
                 world.spells.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
@@ -151,7 +153,7 @@ public final class PetCombat {
         toSet.accept(Opcodes.SMSG_SPELL_GO,
                 MeleeAbility.encodeGo(body.guid, prey.guid, sp.id(), world.nowMs(), targets, hit));
         MeleeAbility.publish(body.guid, prey, sp, hit, toSet);
-        prey.threatManager.add(body, hit.damage(), owner);
+        prey.threatManager.add(body, world.combat.threat.ability(body, hit, sp), owner);
         world.pullOrRetarget(body, prey, owner);
         if (wasAlive && !prey.alive()) {
             world.onCreatureKilledBySpell(owner, prey);

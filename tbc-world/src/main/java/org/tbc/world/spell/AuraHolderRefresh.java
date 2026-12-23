@@ -14,7 +14,7 @@ final class AuraHolderRefresh {
     }
 
     static void addOrRefresh(SpellEngine engine, Unit target, Unit caster, SpellInfo sp, long nowMs) {
-        boolean permanent = SpellEngine.areaAuraPermanent(sp);
+        boolean permanent = engine.rules.permanent(caster, sp);
         int duration = permanent ? 0 : engine.combo.durationMs(engine, sp, caster);
         long expireAt = permanent || nowMs <= 0 ? 0 : nowMs + duration;
         int amp = sp.amplitudeMs();

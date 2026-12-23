@@ -114,7 +114,8 @@ class SpellTemplateLoaderTest {
         String url = "jdbc:h2:mem:spell_threat_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool worldDb = new DbPool(url, "sa", "", "spell-threat")) {
-            HealThreat threat = new HealThreat();
+            SpellRules rules = new SpellRules();
+            HealThreat threat = rules.healThreat;
             float[] raised = new float[1];
             threat.assist = (healer, healed, amount) -> raised[0] = amount;
             try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
@@ -124,6 +125,7 @@ class SpellTemplateLoaderTest {
                 st.execute("INSERT INTO spell_threat VALUES (635, 0, 0.5, 0), (647, 0, 0.25, 0)");
                 st.execute("CREATE TABLE spell_chain (spell_id INT, prev_spell INT, first_spell INT)");
                 st.execute("INSERT INTO spell_chain VALUES (635, 0, 635), (639, 635, 635), (647, 639, 635)");
+                rules.threats.load(c);
                 threat.load(c);
             }
             assertEquals(50f, raisedBy(threat, raised, 635));

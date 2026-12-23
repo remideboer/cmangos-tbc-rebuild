@@ -1043,6 +1043,9 @@ public final class SpellEngine {
         if (sp.effect == EFFECT_APPLY_AURA && sp.id == SEAL_OF_RIGHTEOUSNESS) {
             SpellMeleeProcs.dropSeal(target);
         }
+        if (sp.aura == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
+            AuraRemoval.leaveOtherForms(this, target, sp.id, effectSend);
+        }
         AuraHolderRefresh.addOrRefresh(this, target, caster, sp, nowMs);
         AuraModifiers.apply(this, caster, target, sp);
         HunterTame.onDummyApply(this, caster, target, sp, nowMs);
@@ -1348,7 +1351,7 @@ public final class SpellEngine {
     }
 
     /** Effect 63 — SPELL_EFFECT_THREAT. CMaNGOS: living creature threat list, AddThreat(caster, damage). */
-    public void addThreat(Unit caster, Unit target, int amount) {
+    public void addThreat(Unit caster, Unit target, float amount) {
         if (caster == null || !(target instanceof Creature c) || !caster.alive() || !c.alive() || amount <= 0) {
             return;
         }

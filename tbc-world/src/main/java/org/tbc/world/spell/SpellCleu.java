@@ -32,6 +32,7 @@ final class SpellCleu {
                 eng.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], 0));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
         toSet.accept(hp.opcode(), hp.payload());
+        eng.rules.damageThreat.hit(attacker, victim, dealt, sp, true);
     }
 
     /**

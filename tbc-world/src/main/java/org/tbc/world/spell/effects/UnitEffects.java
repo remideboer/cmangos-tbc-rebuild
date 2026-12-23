@@ -85,7 +85,7 @@ final class UnitEffects {
                 (e, caster, target, sp, now) -> e.environmentalDamage(caster, amount(sp)));
         t.register(EFFECT_POWER_BURN, (e, caster, target, sp, now) -> e.powerBurn(target, amount(sp), sp.misc()));
         t.register(EFFECT_THREAT, (e, caster, target, sp, now) -> {
-            e.addThreat(caster, target, amount(sp));
+            e.addThreat(caster, target, e.rules.threatModifiers.scale(caster, amount(sp), sp.school(), sp.id()));
             return 0;
         });
         t.register(EFFECT_HEAL_PCT, (e, caster, target, sp, now) -> {

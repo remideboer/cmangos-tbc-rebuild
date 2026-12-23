@@ -40,6 +40,11 @@ final class PersistedAuraRestore {
             }
             kept.add(a);
         }
+        // Characters saved before a new stance ended the old one can have two.
+        List<Unit.Aura> forms = kept.stream().filter(a -> AuraRemoval.isForm(eng, a.spellId())).toList();
+        if (forms.size() > 1) {
+            kept.removeAll(forms.subList(0, forms.size() - 1));
+        }
         target.auras.clear();
         for (Unit.Aura a : kept) {
             target.auras.add(a);

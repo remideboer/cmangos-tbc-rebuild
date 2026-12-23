@@ -6,9 +6,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -31,14 +29,14 @@ public final class HealThreat {
         void assist(Unit healer, Unit healed, float threat);
     }
 
-    private final Map<Integer, Float> multipliers = new HashMap<>();
+    private final SpellRules rules;
     private final Set<Integer> silent = new HashSet<>();
     /** Set by the world. */
     public Assist assist = (healer, healed, threat) -> {
     };
 
-    public void putMultiplier(int spellId, float multiplier) {
-        multipliers.put(spellId, multiplier);
+    HealThreat(SpellRules rules) {
+        this.rules = rules;
     }
 
     public void putSilent(int spellId) {
@@ -65,11 +63,8 @@ public final class HealThreat {
         if (healer == null || silent.contains(sp.id())) {
             return;
         }
-        float threat = gained * PER_HEALTH * multipliers.getOrDefault(sp.id(), 1f);
-        if (sp.school() != 0) {
-            threat *= healer.threatModifier(Integer.numberOfTrailingZeros(sp.school()));
-        }
-        assist.assist(healer, target, threat);
+        float threat = gained * PER_HEALTH * rules.threats.of(sp.id()).multiplier();
+        assist.assist(healer, target, rules.threatModifiers.scale(healer, threat, sp.school(), sp.id()));
     }
 
     void load(Connection c) {
@@ -84,19 +79,6 @@ public final class HealThreat {
             }
         } catch (Exception e) {
             log.warn("spells without threat not loaded: {}", e.getMessage());
-        }
-        // The row of rank 1 counts for the ranks without a row of their own, so the own rows come last.
-        load(c, "SELECT r.spell_id, t.multiplier FROM spell_threat t JOIN spell_chain r ON r.first_spell = t.entry");
-        load(c, "SELECT entry, multiplier FROM spell_threat");
-    }
-
-    private void load(Connection c, String sql) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                putMultiplier(rs.getInt(1), rs.getFloat(2));
-            }
-        } catch (Exception e) {
-            log.warn("spell_threat not loaded, heals use the default threat: {}", e.getMessage());
         }
     }
 }

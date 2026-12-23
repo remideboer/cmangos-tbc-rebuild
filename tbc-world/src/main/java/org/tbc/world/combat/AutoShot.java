@@ -343,11 +343,12 @@ public final class AutoShot {
     /** Shot or swing both put the attacker on the threat list so the creature fights back. */
     private static void pull(World world, Unit from, Creature creature, Player credit, int dealt) {
         if (from instanceof Player player) {
-            world.onCreatureAttackedBySpell(player, creature, dealt);
+            world.onCreatureAttackedBySpell(player, creature, dealt, 0);
             return;
         }
-        creature.threatManager.add(from, dealt, credit);
-        creature.threat += dealt;
+        float threat = world.combat.threat.swing(from, dealt, 0);
+        creature.threatManager.add(from, threat, credit);
+        creature.threat += threat;
         world.pullOrRetarget(from, creature, credit);
     }
 

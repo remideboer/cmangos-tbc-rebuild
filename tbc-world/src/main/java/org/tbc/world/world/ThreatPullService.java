@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellEngine;
 
 /**
  * Companion assist swing and loot-tag / AttackStart retarget after hostile damage
@@ -14,6 +15,34 @@ import org.tbc.world.net.wow8606.UpdateFields;
  */
 public final class ThreatPullService {
     private ThreatPullService() {}
+
+    /** Lets swings and spells of this world raise threat by the rules of its spells. */
+    static void wire(World world) {
+        world.combat.threat = world.spells.rules.damageThreat;
+        world.spells.rules.healThreat.assist = (healer, healed, threat) ->
+                HealAssist.assist(world, healer, healed, threat);
+        world.spells.rules.damageThreat.hate = (dealer, target, threat, fights) ->
+                hate(world, dealer, target, threat, fights);
+    }
+
+    private static void hate(World world, Unit dealer, Creature c, float threat, boolean fights) {
+        if (threat <= 0f || !c.alive() || c.evading || !fights && !c.inCombat) {
+            return;
+        }
+        if (fights && dealer instanceof Player p) {
+            attacked(world, p, c, threat);
+            return;
+        }
+        Player owner = dealer instanceof Creature body
+                ? world.playerByGuid(body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY)) : null;
+        c.threatManager.add(dealer, threat, owner);
+        c.threat += threat;
+        if (fights) {
+            pullOrRetarget(world, dealer, c, owner);
+        } else {
+            c.victim = c.threatManager.nextVictim(c, dealer);
+        }
+    }
 
     /**
      * Companion pet assist swing — gated by range/facing/timer; threat on the companion body
@@ -99,12 +128,17 @@ public final class ThreatPullService {
      * Unit::AttackedBy + HandleDamageDealt threat after a hostile spell lands.
      * Misses (no HP lost while still alive) do not pull; a killing blow still tags via spell kill path.
      */
-    public static void onCreatureAttackedBySpell(World world, Player p, Creature c, int damage) {
+    public static void onCreatureAttackedBySpell(World world, Player p, Creature c, int damage, int spellId) {
         if (p == null || c == null || !c.alive() || damage <= 0) {
             return;
         }
-        c.threatManager.add(p, damage);
-        c.threat += damage;
+        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        attacked(world, p, c, world.combat.threat.of(p, damage, spellId, sp == null ? 1 : sp.school()));
+    }
+
+    private static void attacked(World world, Player p, Creature c, float threat) {
+        c.threatManager.add(p, threat);
+        c.threat += threat;
         if (c.taggedBy == 0) {
             c.taggedBy = p.guid;
         }

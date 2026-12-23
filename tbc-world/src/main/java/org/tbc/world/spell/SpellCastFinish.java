@@ -102,6 +102,7 @@ final class SpellCastFinish {
             int healed = target.heals.since(healsBefore);
             boolean critical = target.heals.critSince(healsBefore);
             SpellTargetTriggers.proc(engine, caster, target, sp);
+            engine.rules.damageThreat.landed(caster, target, sp);
             if (scripted == null && healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
                         engine.encodeHealLog(target.guid, caster.guid, sp.id(), healed, critical));
@@ -119,7 +120,7 @@ final class SpellCastFinish {
             if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                     || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
                 Unit auraUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
-                int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
+                int dur = engine.rules.permanent(caster, sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
                 AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
                 SpellEngine.sendAuraStatValues(auraUnit, sp, send);
                 List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
@@ -167,7 +168,7 @@ final class SpellCastFinish {
                 continue;
             }
             Unit who = HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target);
-            int dur = SpellEngine.areaAuraPermanent(extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
+            int dur = engine.rules.permanent(caster, extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
             AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
             SpellEngine.sendAuraStatValues(who, extra, send);
         }

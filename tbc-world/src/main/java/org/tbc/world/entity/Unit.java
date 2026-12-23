@@ -86,7 +86,12 @@ public class Unit extends Entity {
     public static final int UNIT_BYTE1_FLAG_ALWAYS_STAND = 0x01;
     /** SpellDefines.h ShapeshiftForm — UNIT_FIELD_BYTES_2 byte 3. */
     public static final int FORM_NONE = 0;
+    public static final int FORM_CAT = 0x01;
+    public static final int FORM_BEAR = 0x05;
+    public static final int FORM_DIREBEAR = 0x08;
     public static final int FORM_BATTLESTANCE = 0x11;
+    public static final int FORM_DEFENSIVESTANCE = 0x12;
+    public static final int FORM_BERSERKERSTANCE = 0x13;
 
     /** Unit.cpp baseMoveSpeed[MOVE_RUN]. */
     public static final float BASE_RUN_SPEED = 7.0f;

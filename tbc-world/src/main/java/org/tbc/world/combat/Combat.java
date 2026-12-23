@@ -11,6 +11,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.DamageShields;
+import org.tbc.world.spell.DamageThreat;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -73,6 +74,8 @@ public final class Combat {
 
     private final MeleeTable table;
     private final DoubleSupplier skillChanceRoll;
+    /** The world replaces this with the rules of its own spells. */
+    public DamageThreat threat = new DamageThreat();
 
     public Combat() {
         this(MeleeTable.DEFAULT);
@@ -469,6 +472,7 @@ public final class Combat {
         int min = offhand ? offhandMin(p) : meleeMin(p);
         int max = offhand ? offhandMax(p) : meleeMax(p);
         int bonus = offhand ? 0 : p.queuedNextMeleeBonus();
+        int spell = offhand ? 0 : DamageThreat.nextSwing(p);
         MeleeTable.Result r = table.rollOne(p, c, min + bonus, max + bonus, offhand);
         if (!offhand) {
             p.consumeNextMeleeSwing();
@@ -477,14 +481,15 @@ public final class Combat {
         p.updateCombatSkills(false, offhand, skillChanceRoll);
         if (r.damage() > 0) {
             c.setHealth(c.health() - r.damage());
-            c.threat += r.threat();
-            c.threatManager.add(p, r.threat());
+            float hate = threat.swing(p, r.threat(), spell);
+            c.threat += hate;
+            c.threatManager.add(p, hate);
             c.victim = c.threatManager.nextVictim(c, p);
             refreshCombatTimer(c, nowMs);
             if (c.taggedBy == 0) {
                 c.taggedBy = p.guid;
             }
-            DamageShields.proc(c, p);
+            DamageShields.proc(c, p, threat);
         }
         if (!c.alive()) {
             creatureDied(c, p, nowMs, deathCast);
@@ -589,7 +594,7 @@ public final class Combat {
         if (r.damage() > 0) {
             victim.setHealth(victim.health() - r.damage());
             refreshCombatTimer(attacker, nowMs);
-            DamageShields.proc(victim, attacker);
+            DamageShields.proc(victim, attacker, threat);
         }
         if (!victim.alive()) {
             attacker.inCombat = false;
@@ -615,7 +620,7 @@ public final class Combat {
         MeleeTable.Result r = table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker));
         if (r.damage() > 0) {
             victim.setHealth(victim.health() - r.damage());
-            victim.threatManager.add(attacker, r.threat());
+            victim.threatManager.add(attacker, threat.swing(attacker, r.threat(), DamageThreat.nextSwing(attacker)));
             refreshCombatTimer(attacker, nowMs);
             refreshCombatTimer(victim, nowMs);
         }

@@ -64,6 +64,12 @@ public final class AuraTargets {
         return true;
     }
 
+    /** One of its effects is meant for an enemy. */
+    boolean harmful(int spell) {
+        Row row = rows.get(spell);
+        return row != null && java.util.stream.IntStream.range(0, row.a.length).anyMatch(row::harms);
+    }
+
     /** SetAuraFlag: a right click removes a buff, unless the spell forbids it. */
     boolean cancelable(int spell) {
         Row row = rows.get(spell);

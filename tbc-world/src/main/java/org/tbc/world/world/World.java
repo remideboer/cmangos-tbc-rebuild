@@ -141,7 +141,7 @@ public final class World implements Runnable {
         this.factions = boot.factions();
         spells.rules.factions = factions;
         spells.rules.scripts = new org.tbc.world.dbscript.SpellScripts(this);
-        spells.rules.healThreat.assist = (healer, healed, threat) -> HealAssist.assist(this, healer, healed, threat);
+        ThreatPullService.wire(this);
         this.gm = boot.gm();
         this.config = boot.config();
         WorldBootstrap.loadCommandOverlay(worldDb, gm);
@@ -461,8 +461,8 @@ public final class World implements Runnable {
      * Unit::AttackedBy + HandleDamageDealt threat after a hostile spell lands.
      * Misses (no HP lost while still alive) do not pull; a killing blow still tags via onCreatureKilledBySpell.
      */
-    public void onCreatureAttackedBySpell(Player p, Creature c, int damage) {
-        ThreatPullService.onCreatureAttackedBySpell(this, p, c, damage);
+    public void onCreatureAttackedBySpell(Player p, Creature c, int damage, int spellId) {
+        ThreatPullService.onCreatureAttackedBySpell(this, p, c, damage, spellId);
     }
 
     /** CMaNGOS UnitAI::EnterEvadeMode → CombatStop / SendMeleeAttackStop + full health VALUES. */

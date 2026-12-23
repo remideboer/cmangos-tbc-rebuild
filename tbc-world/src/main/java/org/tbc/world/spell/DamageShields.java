@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -17,12 +18,12 @@ public final class DamageShields {
     }
 
     /** Resolve send from the player in the hit (attacker first, else victim). */
-    public static void proc(Unit victim, Unit attacker) {
+    public static void proc(Unit victim, Unit attacker, DamageThreat threat) {
         BiConsumer<Integer, byte[]> send = playerSend(attacker);
         if (send == null) {
             send = playerSend(victim);
         }
-        proc(victim, attacker, send);
+        proc(victim, attacker, send, threat);
     }
 
     /**
@@ -30,6 +31,10 @@ public final class DamageShields {
      * Sends {@code SMSG_SPELLDAMAGESHIELD} (raw GUIDs) + attacker HEALTH when {@code send} is non-null.
      */
     public static void proc(Unit victim, Unit attacker, BiConsumer<Integer, byte[]> send) {
+        proc(victim, attacker, send, new DamageThreat());
+    }
+
+    private static void proc(Unit victim, Unit attacker, BiConsumer<Integer, byte[]> send, DamageThreat threat) {
         if (victim == null || attacker == null || !attacker.alive()) {
             return;
         }
@@ -40,6 +45,9 @@ public final class DamageShields {
             int before = attacker.health();
             attacker.setHealth(before - shield.amount());
             int dealt = before - attacker.health();
+            if (attacker instanceof Creature c) {
+                c.threatManager.add(victim, threat.of(victim, dealt, shield.spellId(), shield.schoolMask()));
+            }
             if (send == null) {
                 continue;
             }

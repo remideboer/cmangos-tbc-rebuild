@@ -80,6 +80,7 @@ public final class SpellTemplateLoader {
                         sqlLow32(rs, "SpellFamilyFlags"),
                         durationMax.getOrDefault(sqlInt(rs, "DurationIndex"), 0));
                 spells.rules.noteChannel(id, sqlInt(rs, "AttributesEx"));
+                spells.rules.noteDuration(id, sqlInt(rs, "DurationIndex"));
                 spells.rules.scriptTargets.noteTarget(id, sqlInt(rs, "EffectImplicitTargetA1"));
                 spells.combo.noteTargets(id, sqlInt(rs, "EffectImplicitTargetA1"),
                         sqlInt(rs, "EffectImplicitTargetA2"), sqlInt(rs, "EffectImplicitTargetA3"));
@@ -95,6 +96,8 @@ public final class SpellTemplateLoader {
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
             spells.rules.auraTargets.load(c);
+            spells.rules.threats.load(c);
+            spells.rules.threatModifiers.load(c);
             spells.rules.healThreat.load(c);
             spells.reagents.load(c);
         } catch (Exception e) {
@@ -170,7 +173,6 @@ public final class SpellTemplateLoader {
     private static Map<Integer, Integer> durations(Path dataDir) {
         Map<Integer, Integer> m = new HashMap<>();
         // SpellDuration.dbc Duration[0] (ms). Seeds when DataDir / DBC is absent.
-        m.put(21, 15_000);
         m.put(28, SpellEngine.DRAIN_LIFE_DURATION_MS);
         m.put(30, SpellEngine.FROST_ARMOR_DURATION_MS);
         m.put(18, 20_000);
