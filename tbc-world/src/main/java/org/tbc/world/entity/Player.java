@@ -584,6 +584,8 @@ public final class Player extends Unit {
     }
     public int taxiPath;
     public TaxiRide taxiRide;
+    /** UNIT_FLAG_IN_COMBAT as the clients last got it. */
+    public boolean combatShown;
     private int lastPlayMusic;
     private int lastPlaySound;
     private Player recruitingFriend;

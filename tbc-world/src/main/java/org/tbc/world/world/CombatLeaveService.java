@@ -1,7 +1,10 @@
 package org.tbc.world.world;
 
 import org.tbc.world.combat.Combat;
+import org.tbc.world.ai.EventAi;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -18,7 +21,11 @@ public final class CombatLeaveService {
     public static void dropWithoutHostiles(World world, Collection<GameMap> maps, Combat combat) {
         for (GameMap m : maps) {
             for (Player p : m.players()) {
-                if (p == null || !p.inCombat || p.duelOpponent != null) {
+                if (p == null) {
+                    continue;
+                }
+                showCombat(m, p);
+                if (!p.inCombat || p.duelOpponent != null) {
                     continue;
                 }
                 var nearby = m.nearbyCreatures(p, GameMap.VISIBILITY);
@@ -30,11 +37,41 @@ public final class CombatLeaveService {
                 long victim = p.victim;
                 combat.stopAttack(p);
                 byte[] stop = victim != 0 ? combat.encodeAttackStop(p.guid, victim, !p.alive()) : null;
-                var flags = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_FLAGS));
                 if (stop != null) {
                     Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, stop);
                 }
-                Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, flags.opcode(), flags.payload());
+                showCombat(m, p);
+            }
+        }
+    }
+
+    /**
+     * CMaNGOS SetFlag(UNIT_FLAG_IN_COMBAT) reaches the client with the next field update. Many places put a player
+     * in combat, so the change goes out from here, once.
+     */
+    private static void showCombat(GameMap m, Player p) {
+        boolean fighting = (p.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
+        if (fighting == p.combatShown) {
+            return;
+        }
+        p.combatShown = fighting;
+        var flags = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_FLAGS));
+        Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, flags.opcode(), flags.payload());
+    }
+
+    /**
+     * LogoutPlayer: CombatStopWithPets. Enemies far from every player do not tick, so without this they would go on
+     * with the same character when it comes back.
+     */
+    static void leaveWorld(World world, Player p) {
+        GameMap m = world.map(p.mapId, p.instanceId);
+        world.combat.stopAttack(p);
+        p.combatShown = false;
+        EventAi.SpellCast sink = new CreatureCasts(world, m);
+        for (Creature c : m.creatures.values()) {
+            if (c.alive() && c.inCombat && (c.victim == p.guid || c.threatManager.threatOf(p) > 0f
+                    || world.unitByGuid(m, c.victim) == null)) {
+                world.retargetOrEvadeAfterLostUnit(m, c, p, sink);
             }
         }
     }

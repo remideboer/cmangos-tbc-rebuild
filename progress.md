@@ -65,6 +65,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Weapon abilities:** miss, dodge, parry, block, crit and armor for every physical hit (`Rate.Creature.Armor`), poisons on weapons, player crit and avoidance from class and agility, and Overpower, Revenge, Kill Command and Victory Rush react to combat (`TP-SL34-029`..`042`, JUnit only).
 - **Fleeing:** enemies run away at low health (EventAI action 25) or under fear for as long as it lasts, then return to the fight (`TP-SL34-043`..`046`, JUnit only).
 - **DB scripts:** the last ten commands run: AI events, relays from EventAI, quest mail with items, taxi flights (flight masters fly for real too), map variables that open and close spawn groups, formations, NPC channels, changed templates and gossip menus (`TP-SL34-047`..`060`, JUnit only).
+- **Combat state:** the client gets its own in-combat flag at the start of a fight, and enemies forget a character that leaves the world (`TP-SL34-061`..`063`, JUnit only).
 - **Quests and death:** required items already in the bags count; ghosts release at the nearest spirit healer.
 - **Companions:** saved party and roles, trailing V, play as a companion, hunter ammo and stance, defend and stay-still rules, party-chat callouts (lab 2026-12-23).
 - **Faction (custom):** the other side starts neutral, its city opens up and its quests are shared.

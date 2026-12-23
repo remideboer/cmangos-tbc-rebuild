@@ -1281,6 +1281,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-058` — an NPC channel shows until the script stops it. (**p0_junit** `DbScriptWorldCommandsTest`; not client-tested)
 - [x] `TP-SL34-059` — a script replaces the gossip menu of an NPC. (**p0_junit** `DbScriptWorldCommandsTest`; not client-tested)
 - [x] `TP-SL34-060` — a formation walks behind its leader; a script finds a creature by its label and brings up its group. (**p0_junit** `DbScriptWorldCommandsTest`; not client-tested)
+- [x] `TP-SL34-061` — an attack sends the player's own `UNIT_FLAG_IN_COMBAT` once, to itself and to others nearby. (**p0_junit** `CombatStateWireTest`; not client-tested)
+- [x] `TP-SL34-062` — joining a fight that is already going on does the same. (**p0_junit** `CombatStateWireTest`; not client-tested)
+- [x] `TP-SL34-063` — leaving the world in a fight ends it for the enemy, also when the character comes back. (**p0_junit** `CombatStateWireTest`; not client-tested)
 
 ## Slice 35
 

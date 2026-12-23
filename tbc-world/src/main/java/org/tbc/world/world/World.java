@@ -707,6 +707,7 @@ public final class World implements Runnable {
     public void saveForExit(Player p) {
         TaxiFlight.leaveWorld(this, p);
         companions.desummonQuiet(this, p);
+        CombatLeaveService.leaveWorld(this, p);
         characters.save(p);
     }
 
