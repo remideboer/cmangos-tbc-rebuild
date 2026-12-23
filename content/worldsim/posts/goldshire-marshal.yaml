@@ -1,0 +1,9 @@
+# Guard post (WorldSim.Enable = 1): two guards take turns. The first one starts.
+id: goldshire-marshal
+name: Guard post of Marshal Dughan in Goldshire
+map: 0
+npc: 1423
+shiftMinutes: 10
+guards: [80335, 80330]
+post: {x: -9455.4, y: 73.7, z: 57.0, o: 3.14}             # spawn point of the first guard, beside the marshal
+rest: {x: -9458.7, y: 49.5, z: 56.8, o: 1.4}              # in front of the inn, looking at the square

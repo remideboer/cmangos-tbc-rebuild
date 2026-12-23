@@ -484,6 +484,7 @@ Leaf count in this dump: **519** (nested names like `reload all`).
 | `stable` | `SEC_ADMINISTRATOR` | no | `HandleStableCommand` | Stable (see `HandleStableCommand`). |
 | `start` | `SEC_PLAYER` | no | `HandleStartCommand` | Start (see `HandleStartCommand`). |
 | `summon` | `SEC_MODERATOR` | no | `HandleNamegoCommand` | Namego (see `HandleNamegoCommand`). |
+| `guardpost` / `guardpost relieve` | `SEC_PLAYER` | no | custom, no CMaNGOS handler | WorldSim guard posts: when the relief is due; `relieve` starts it now, for test accounts and administrators only (the service checks). |
 | `habitat` | `SEC_PLAYER` | no | custom, no CMaNGOS handler | WorldSim habitats: how many are alive and when the next one returns. |
 | `habitat recover` / `habitat reset` | `SEC_PLAYER` | no | custom, no CMaNGOS handler | One or all missing creatures return now. Test accounts and administrators only (the service checks). |
 | `threat` | `SEC_PLAYER` | no | custom, no CMaNGOS handler | Threat list of the selected enemy (or of the enemy of the selected companion): name, amount, percent of the highest, who has aggro. |

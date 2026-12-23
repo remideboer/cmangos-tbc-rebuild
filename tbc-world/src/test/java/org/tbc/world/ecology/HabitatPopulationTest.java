@@ -81,7 +81,7 @@ class HabitatPopulationTest {
     void shippedHabitatsShouldAllLoad() throws Exception {
         Path shipped = Path.of("..", "content", "worldsim");
         try (var files = Files.list(shipped)) {
-            assertEquals(files.count(), HabitatCatalog.read(shipped).size());
+            assertEquals(files.filter(f -> f.toString().endsWith(".yaml")).count(), HabitatCatalog.read(shipped).size());
         }
         assertEquals(25, HabitatCatalog.read(shipped).get(0).spawns().size());
     }

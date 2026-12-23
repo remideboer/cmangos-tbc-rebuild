@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.dbscript.BroadcastText;
@@ -130,6 +131,14 @@ public final class CreatureCasts implements EventAi.SpellCast {
     public void show(Creature c, int... fields) {
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, fields));
         Broadcaster.nearby(map, c, GameMap.VISIBILITY, pkt.opcode(), pkt.payload());
+    }
+
+    /** SMSG_EMOTE: a one-shot emote. */
+    public void emote(Creature c, int emote) {
+        WowBuffer b = new WowBuffer(12);
+        b.putU32(emote);
+        b.putU64(c.guid);
+        Broadcaster.nearby(map, c, GameMap.VISIBILITY, Opcodes.SMSG_EMOTE, b.array());
     }
 
     public GameMap map() {

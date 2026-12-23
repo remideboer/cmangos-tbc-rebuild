@@ -3,7 +3,7 @@ account: tester2
 characters:
   # Level 70, so the pack is hunted out in a few minutes. No XP: the wolves are gray.
   - name: Wolves
-    tests: "5.1 - 5.7"
+    tests: "5.1 - 5.9"
     race: human
     class: warrior
     level: 70
@@ -12,3 +12,13 @@ characters:
     spells: [197]                                         # Two-Handed Axes
     items: [12784]                                        # Arcanite Reaper
     bar: [6603, 11578, 1680]                              # Attack, Charge, Whirlwind
+
+  # On the square of Goldshire, with the post beside Marshal Dughan and the rest place at the inn both in view.
+  - name: Sentry
+    tests: "5.10 - 5.13"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -9470.0, y: 60.0, z: 56.8, o: 0.6}
+    zone: 12
+    bar: [6603]                                           # Attack

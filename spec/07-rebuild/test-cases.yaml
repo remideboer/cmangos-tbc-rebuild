@@ -12594,3 +12594,33 @@ cases:
       - "The stand survives a restart; time the world was off counts only with WorldSim.OfflineRecovery = 1"
       - "With the setting at 0, or for a habitat with a mistake, every creature keeps its own timer"
     automation: "WorldSimHabitatTest"
+
+  - id: TP-SL35-071
+    slice: 35
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/movement.md]
+    preconditions: ["WorldSim.Enable = 1", "A habitat of 4 spawns 5 yards apart with roamYards 30 and spacingYards 15"]
+    steps: ["Watch them wander"]
+    expect:
+      - "Two living members are never on their way to points less than 15 yards apart"
+      - "Without room a member stands still inside its territory; attack and return home are unchanged"
+    automation: "WorldSimHabitatTest"
+
+  - id: TP-SL35-072
+    slice: 35
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/movement.md]
+    preconditions: ["WorldSim.Enable = 1", "A guard post with two guards"]
+    steps: ["Wait one shift near the post", "Kill or fight a guard"]
+    expect:
+      - "The relief walks to the post (SMSG_MONSTER_MOVE), both salute (SMSG_EMOTE 66), then the first walks to the rest place and sits (UNIT_FIELD_BYTES_1)"
+      - "The guard on duty does not leave before the relief arrived; a dead or fighting relief leaves him there"
+      - "When the guard on duty dies the other takes over"
+      - "Without a player in sight the shift changes without a walk"
+    automation: "WorldSimGuardPostTest"

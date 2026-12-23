@@ -48,6 +48,9 @@ public final class GmCommands {
         add("companion role", SEC_PLAYER, false);
         add("server info", SEC_PLAYER, true);
         add("threat", SEC_PLAYER, false);
+        // The service itself limits relieve to the test accounts and administrators.
+        add("guardpost", SEC_PLAYER, false);
+        add("guardpost relieve", SEC_PLAYER, false);
         // The service itself limits recover and reset to the test accounts and administrators.
         add("habitat", SEC_PLAYER, false);
         add("habitat recover", SEC_PLAYER, false);
@@ -114,7 +117,7 @@ public final class GmCommands {
         }
         return switch (cmd) {
             case "help", "commands" ->
-                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .threat .habitat .server info";
+                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .threat .habitat .guardpost .server info";
             case "companion", "companion summon", "companion dismiss", "companion trade",
                  "companion role" ->
                     world.companions.handleCommand(world, p, parts);
@@ -157,6 +160,8 @@ public final class GmCommands {
                 yield "Item added.";
             }
             case "tester refresh" -> world.testers.handleCommand(world, p);
+            case "guardpost" -> world.guardPosts.handleCommand(world, p, false);
+            case "guardpost relieve" -> world.guardPosts.handleCommand(world, p, true);
             case "habitat" -> world.habitats.handleCommand(world, p, null);
             case "habitat recover", "habitat reset" -> world.habitats.handleCommand(world, p, cmd.substring(8));
             case "threat" -> ThreatCommand.handle(world, p);

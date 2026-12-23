@@ -91,6 +91,7 @@ public final class World implements Runnable {
     public final GameEventMgr events = new GameEventMgr();
     public final org.tbc.world.living.SituationBoard living = new org.tbc.world.living.SituationBoard();
     public final org.tbc.world.ecology.HabitatService habitats = new org.tbc.world.ecology.HabitatService();
+    public final org.tbc.world.routine.GuardPostService guardPosts = new org.tbc.world.routine.GuardPostService();
     public final WorldTimers timers = new WorldTimers();
     private final WorldTicker ticker;
     public final Map<Long, Corpse> corpses = new ConcurrentHashMap<>();
@@ -529,6 +530,7 @@ public final class World implements Runnable {
                 .every(timers::weatherPassed, timers::resetWeather, "weather", () -> WeatherHandler.onTimer(this))
                 .step("creatures", this::tickCreatures)
                 .step("habitats", d -> habitats.tick(this, d))
+                .step("guardPosts", d -> guardPosts.tick(this, d))
                 .step("instances", d -> instances.tick())
                 .step("dropCombat", this::dropPlayerCombatWithoutHostiles)
                 .every(timers, WorldTimers.GROUPS, "groups", () -> GroupHandler.updateOfflineLeaders(this))

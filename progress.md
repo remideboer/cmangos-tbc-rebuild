@@ -69,6 +69,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Kill XP (custom):** rare x2, elite x3, skull 16 (`docs/features/kill-xp-by-rank.md`, `TP-SL06-034`).
 - **Hero trainer (custom, off by default):** `Hero.TrainerXp.Enable = 1` (with `Hero.TrainerXp.PerLevel = 2` and `Hero.TrainerXp.TierPrice = 100`) lets a Hero pay class trainers from the XP bar and open the list in tiers of ten levels (`HeroTrainerXpTest`, `TP-SL35-069`, JUnit only).
 - **WorldSim habitat (custom, off by default):** `WorldSim.Enable = 1`: 25 Gray Forest Wolves in Elwynn share one recovery clock, return one per 10 minutes, and the stand survives a restart (`.habitat`, `content/worldsim`, `WorldSimHabitatTest`, `TP-SL35-070`, JUnit only).
+- **WorldSim wolves and guards (custom, off by default):** the habitat wolves keep 15 yards apart while wandering; two guards beside Marshal Dughan relieve each other every 10 minutes (`.guardpost`, `content/worldsim/posts`, `WorldSimGuardPostTest`, `TP-SL35-071`, `TP-SL35-072`, JUnit only).
 - **Dungeons:** an own instance per player, and the Deadmines from Rhahk'Zor to VanCleef.
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.
 

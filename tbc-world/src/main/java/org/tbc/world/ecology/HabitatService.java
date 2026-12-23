@@ -53,16 +53,24 @@ public final class HabitatService {
     private int sinceCheckMs;
     private int sinceSaveMs;
 
+    public static boolean enabled(World world) {
+        return world.conf != null && world.conf.getBool(ENABLE, false);
+    }
+
+    public static Path directory(World world) {
+        return Path.of(world.conf.get(DIR, DEFAULT_DIR));
+    }
+
     /** After the spawns of the world are placed, before anybody can log in. */
     public void start(World world) {
-        if (world.conf == null || !world.conf.getBool(ENABLE, false)) {
+        if (!enabled(world)) {
             return;
         }
         store = new HabitatPersist(world.charsDb);
         Map<String, HabitatPersist.Row> rows = store.load();
         boolean offline = world.conf.getBool(OFFLINE_RECOVERY, false);
         List<Live> started = new ArrayList<>();
-        for (HabitatSpec spec : HabitatCatalog.read(Path.of(world.conf.get(DIR, DEFAULT_DIR)))) {
+        for (HabitatSpec spec : HabitatCatalog.read(directory(world))) {
             String problem = problem(world, spec);
             if (problem != null) {
                 log.warn("worldsim {} is off: {}", spec.id(), problem);
