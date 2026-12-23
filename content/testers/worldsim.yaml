@@ -1,0 +1,14 @@
+# Client tests of the WorldSim habitat (test list, step 5): needs WorldSim.Enable = 1. See docs/test-account.md.
+account: tester2
+characters:
+  # Level 70, so the pack is hunted out in a few minutes. No XP: the wolves are gray.
+  - name: Wolves
+    tests: "5.1 - 5.7"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -9462.5, y: -551.6, z: 68.3, o: 0.4}   # on a wolf spawn, in the middle of the pack
+    zone: 12
+    spells: [197]                                         # Two-Handed Axes
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603, 11578, 1680]                              # Attack, Charge, Whirlwind

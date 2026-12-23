@@ -51,3 +51,8 @@ MaxHonorPoints = 75000
 #   Weak password on purpose: local servers only.
 # TestAccount.Enable = 0
 # TestAccount.RosterDir = content/testers
+# WorldSim: animals of a habitat (content/worldsim) return one at a time instead of each on its own timer.
+#   OfflineRecovery = 1 also counts the time the world was off.
+# WorldSim.Enable = 0
+# WorldSim.OfflineRecovery = 0
+# WorldSim.HabitatDir = content/worldsim

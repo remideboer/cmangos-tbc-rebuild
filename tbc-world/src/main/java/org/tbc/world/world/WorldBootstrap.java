@@ -124,6 +124,7 @@ public final class WorldBootstrap {
         for (int mapId : mapIds) {
             world.ensureMapSpawns(mapId, 0);
         }
+        world.habitats.start(world);
         if (!world.objectMgr.creatureSpawns().isEmpty()) {
             log.info("instantiated {} creature spawns", world.objectMgr.creatureSpawns().size());
         }

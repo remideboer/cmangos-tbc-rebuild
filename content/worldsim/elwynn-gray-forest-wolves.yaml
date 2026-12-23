@@ -1,0 +1,8 @@
+# WorldSim habitat (WorldSim.Enable = 1). These spawns share one recovery clock instead of 60 minutes each.
+id: elwynn-gray-forest-wolves
+name: Gray Forest Wolves near the Tower of Azora
+map: 0
+npc: 1922
+recoveryMinutes: 10
+spawns: [80938, 80939, 80940, 80942, 80999, 81001, 81002, 81003, 81004, 81005, 81006, 81007, 81008,
+         81009, 81010, 81011, 81012, 81013, 81014, 81015, 81016, 81017, 81021, 81022, 81024]

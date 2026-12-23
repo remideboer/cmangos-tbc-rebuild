@@ -12577,3 +12577,20 @@ cases:
       - "The purchase takes 24 XP, no copper, and sends the list again with the new XP in the greeting"
       - "Too little XP, a closed tier, an ordinary class or the setting at 0 never takes XP"
     automation: "HeroTrainerXpTest"
+
+  - id: TP-SL35-070
+    slice: 35
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [03-protocol/packets/update-object.md]
+    preconditions: ["WorldSim.Enable = 1", "A habitat of 4 spawns with recoveryMinutes 10"]
+    steps: ["Kill all four", "Wait 10 minutes away from the habitat and return", "Restart the world"]
+    expect:
+      - "Exactly one creature returns per 10 minutes, with a create object for the player; the own respawn timer does not count"
+      - "A creature does not return within 40 yards of a player"
+      - "One chat line at half and one at none left; .habitat shows the stand"
+      - "The stand survives a restart; time the world was off counts only with WorldSim.OfflineRecovery = 1"
+      - "With the setting at 0, or for a habitat with a mistake, every creature keeps its own timer"
+    automation: "WorldSimHabitatTest"

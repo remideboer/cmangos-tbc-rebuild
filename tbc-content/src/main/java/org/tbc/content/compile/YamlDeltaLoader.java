@@ -32,6 +32,7 @@ public final class YamlDeltaLoader {
                     .filter(p -> !underQuests(contentRoot, p))
                     .filter(p -> !underCompanions(contentRoot, p))
                     .filter(p -> !underTesters(contentRoot, p))
+                    .filter(p -> !underWorldsim(contentRoot, p))
                     .sorted()
                     .toList();
             for (Path file : files) {
@@ -115,6 +116,11 @@ public final class YamlDeltaLoader {
     /** Test account rosters (docs/test-account.md) are runtime YAML, not ContentDelta. */
     static boolean underTesters(Path contentRoot, Path file) {
         return underTopLevel(contentRoot, file, "testers");
+    }
+
+    /** WorldSim habitats are runtime YAML, not ContentDelta. */
+    static boolean underWorldsim(Path contentRoot, Path file) {
+        return underTopLevel(contentRoot, file, "worldsim");
     }
 
     private static boolean underTopLevel(Path contentRoot, Path file, String top) {

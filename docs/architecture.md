@@ -43,6 +43,7 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | `persist` | `CharacterStore` (orchestrates `save`/`load`/`clearOnline`), `PlayerPersist` (snapshot copy), `InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` (one table family each) | SQL lives only here; `load` returns a new `Player`; null `DbPool` = in-memory |
 | `map`, `vmap`, `mmap` | `GameMap`, grids, visibility, graveyards, LoS / pathing | |
 | `instance` | `Instances` (binds, reset, entrances), `InstanceScript` + one class per dungeon, boss AIs with phases | a dungeon script reaches the client through `CreatureCasts` and `Doors`; rules in `spec/05-domain/scripts/` |
+| `ecology` | WorldSim habitats: shared recovery instead of a respawn timer per creature | rules in `HabitatPopulation` (no world), data in `content/worldsim`, SQL in `persist/HabitatPersist`; off by default |
 | `pvp`, `loot`, `ai`, `companion`, `classless`, `profession`, `gm`, `script`, `events` | feature domains | reached from handlers via `World` |
 
 ## Rules that tests enforce

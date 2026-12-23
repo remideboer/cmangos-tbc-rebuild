@@ -41,8 +41,7 @@ public final class TestAccountService {
             return "The test account is off (" + ENABLE + " in mangosd.conf).";
         }
         List<World.Account> accounts = accounts(world, roster(world));
-        boolean own = accounts.stream().anyMatch(account -> account.id() == p.accountId);
-        if (!own && p.gmLevel < GmCommands.SEC_ADMINISTRATOR) {
+        if (!mayTest(p, accounts)) {
             return "You do not have access to that command.";
         }
         if (inWorld(world, accounts)) {
@@ -50,6 +49,16 @@ public final class TestAccountService {
             return "Log out to the character screen: the test characters are reset there.";
         }
         return refresh(world);
+    }
+
+    /** Commands that shorten a client test: administrators, and the test accounts while they are on. */
+    public boolean mayTest(World world, Player p) {
+        return mayTest(p, enabled(world) ? accounts(world, roster(world)) : List.of());
+    }
+
+    private static boolean mayTest(Player p, List<World.Account> accounts) {
+        return p.gmLevel >= GmCommands.SEC_ADMINISTRATOR
+                || accounts.stream().anyMatch(account -> account.id() == p.accountId);
     }
 
     /** Before the character list is sent. */

@@ -116,7 +116,8 @@ public final class SpawnGroupRotation {
         return !c.alive() && c.corpseRemoved && c.respawnAtMs <= 0;
     }
 
-    static void makeDormant(Creature c) {
+    /** Dead with the corpse gone and no timer: hidden until somebody sets {@code respawnAtMs}. */
+    public static void makeDormant(Creature c) {
         c.setHealth(0);
         c.corpseRemoved = true;
         c.corpseExpireAtMs = 0;
