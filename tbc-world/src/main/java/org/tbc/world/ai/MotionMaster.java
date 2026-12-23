@@ -42,6 +42,9 @@ public final class MotionMaster {
     public static final int POINT = 5;
     /** CMaNGOS FLEEING_MOTION_TYPE: runs to random points away from where the fright began. */
     public static final int FLEE = 6;
+    /** CMaNGOS CONFUSED_MOTION_TYPE: strolls around the place where the confusion began. */
+    public static final int CONFUSED = 7;
+    private static final float CONFUSED_RADIUS = 2.5f;
     /** MIN_QUIET_DISTANCE and MAX_QUIET_DISTANCE. */
     private static final float QUIET_NEAR = 28f;
     private static final float QUIET_FAR = 43f;
@@ -257,6 +260,19 @@ public final class MotionMaster {
         type = FLEE;
         fleeWaitMs = 0;
         c.chaseUnreachable = false;
+    }
+
+    /** CMaNGOS MoveConfused. */
+    public void moveConfused(Creature c) {
+        moveRandom(CONFUSED_RADIUS, c.x, c.y, c.z);
+        type = CONFUSED;
+        fleeWaitMs = 0;
+        c.chaseUnreachable = false;
+    }
+
+    /** It goes to random points, and stands still only for a stun or a root. */
+    public boolean frightened() {
+        return type == FLEE || type == CONFUSED;
     }
 
     /** CMaNGOS MovePoint. {@code o} NaN keeps the heading of the walk. */
@@ -492,7 +508,7 @@ public final class MotionMaster {
             return null;
         }
         SurfaceQuery sq = surfaces == null ? SurfaceQuery.fromHeight(Terrain.NONE) : surfaces;
-        if (type == FLEE) {
+        if (frightened()) {
             return updateFlee(c, diffMs, sq);
         }
         if (type == RANDOM) {
@@ -772,18 +788,19 @@ public final class MotionMaster {
     }
 
     private byte[] updateFlee(Creature c, int diffMs, SurfaceQuery sq) {
+        int kind = type;
         if (c.stunAuraCount() > 0 || c.rooted()) {
             boolean running = splineActive;
             if (!running) {
                 return null;
             }
             byte[] halt = stop(c, sq);
-            type = FLEE;
+            type = kind;
             return halt;
         }
         byte[] packet = updateRandom(c, diffMs, sq);
-        if (type != FLEE) {
-            type = FLEE;
+        if (type != kind) {
+            type = kind;
             fleeWaitMs = FLEE_PAUSE_MS;
         }
         return packet;
@@ -795,12 +812,8 @@ public final class MotionMaster {
         if (fleeWaitMs > 0) {
             return false;
         }
-        double gone = Math.hypot(c.x - wanderX, c.y - wanderY);
-        double roll = rng.getAsDouble();
-        if (gone < QUIET_NEAR) {
-            wanderRadius = (float) ((0.4 + 0.9 * roll) * (QUIET_NEAR - gone));
-        } else {
-            wanderRadius = (float) ((gone > QUIET_FAR ? 0.4 + 0.6 * roll : 0.6 + 0.6 * roll) * (QUIET_FAR - QUIET_NEAR));
+        if (type == FLEE) {
+            fleeRadius(c);
         }
         fleeWaitMs = FLEE_PAUSE_MS;
         if (!pickDest(c, sq)) {
@@ -813,6 +826,16 @@ public final class MotionMaster {
         }
         fleeWaitMs += (int) (rng.getAsDouble() * 1_000);
         return true;
+    }
+
+    private void fleeRadius(Creature c) {
+        double gone = Math.hypot(c.x - wanderX, c.y - wanderY);
+        double roll = rng.getAsDouble();
+        if (gone < QUIET_NEAR) {
+            wanderRadius = (float) ((0.4 + 0.9 * roll) * (QUIET_NEAR - gone));
+        } else {
+            wanderRadius = (float) ((gone > QUIET_FAR ? 0.4 + 0.6 * roll : 0.6 + 0.6 * roll) * (QUIET_FAR - QUIET_NEAR));
+        }
     }
 
     /** A creature below 30% health runs slower: MoveSplineInit::SetCombatSlowed. */
@@ -831,7 +854,7 @@ public final class MotionMaster {
                 beginSpline(c, destX, destY, destZ, roamSpeed);
                 spline = monsterMove(c, destX, destY, destZ, roamSpeed);
                 splineSent = true;
-            } else if (!(type == FLEE ? pickFleeDest(c, diffMs, sq) : pickAllowedDest(c, diffMs, sq))) {
+            } else if (!(frightened() ? pickFleeDest(c, diffMs, sq) : pickAllowedDest(c, diffMs, sq))) {
                 return null;
             } else {
                 roamSpeed = type == FLEE ? fleeSpeed(c) : UpdateBuilder.WALK;

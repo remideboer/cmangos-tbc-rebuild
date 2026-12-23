@@ -1314,6 +1314,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-091` — A practice dummy whose EventAI switches melee off at spawn (action 20) keeps the player as its target, never hits, sends no `SMSG_ATTACKSTART`, and is full again 10 s after the last hit. (**p0_junit** `MeleeOffTest`; not client-tested)
 - [x] `TP-SL34-092` — EventAI action 20 during a fight stops the hits with `SMSG_ATTACKSTOP` and starts them again with `SMSG_ATTACKSTART`. (**p0_junit** `MeleeOffTest`; not client-tested)
 - [x] `TP-SL34-093` — StaticFlags1 `NO_MELEE_FLEE` (or ExtraFlags `NO_MELEE`): the creature joins the fight and never hits. (**p0_junit** `MeleeOffTest`; not client-tested)
+- [x] `TP-SL34-094` — an enemy whose spell has a cast time sends `SMSG_SPELL_START` with that time, stands still, does not hit, and lands the spell with `SMSG_SPELL_GO` at the end. (**p0_junit** `NpcCastBarTest`; not client-tested)
+- [x] `TP-SL34-095` — effect 68 (Kick) on a casting enemy: `SMSG_SPELL_FAILURE` and `SMSG_SPELL_FAILED_OTHER`, and no spell of that school for the duration of the kick; no lock when nothing was cast or the spell cannot be interrupted. (**p0_junit** `NpcCastBarTest`; not client-tested)
+- [x] `TP-SL34-096` — a kicked caster in ranged mode walks up to its enemy and casts again after the lock; a stun, a target out of range or death ends the cast. (**p0_junit** `NpcCastBarTest`; not client-tested)
+- [x] `TP-SL34-097` — a kicked player gets `SMSG_SPELL_COOLDOWN` with the spells of that school only; the server refuses them (0x3F) until the lock ends. Also with the interrupt as second effect. (**p0_junit** `NpcCastBarTest`; not client-tested)
+- [x] `TP-SL34-098` — a polymorphed creature drops its target, walks around within 2.5 yards, and afterwards goes back to the fight or to its round; a stun stops it. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-099` — EventAI action 50 passive: a hostile NPC attacks nobody, and when hit it does not turn, follow or hit. (**p0_junit** `ReactStateTest`; not client-tested)
+- [x] `TP-SL34-100` — EventAI action 50 defensive: no attack on sight, but it fights back. (**p0_junit** `ReactStateTest`; not client-tested)
+- [x] `TP-SL34-101` — EventAI action 50 aggressive during a fight starts the attack with `SMSG_ATTACKSTART`; timers outside a fight run at full speed; a passive NPC stays where the fight ended. (**p0_junit** `ReactStateTest`; not client-tested)
 
 ## Slice 35
 

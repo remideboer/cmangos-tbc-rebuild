@@ -610,6 +610,8 @@ public final class Player extends Unit {
     /** CMaNGOS LfgInfo.autojoin — CMSG_LFG_SET_AUTOJOIN / CLEAR_AUTOJOIN. */
     public boolean lfgAutoJoin;
     public boolean channeling;
+    /** The channeled spell while {@link #channeling}. */
+    public int channelSpell;
     /** CMaNGOS Unit::GetChannelObject — Tame Beast 13481 TARGET_UNIT_CHANNEL_TARGET. */
     public long channelGuid;
 

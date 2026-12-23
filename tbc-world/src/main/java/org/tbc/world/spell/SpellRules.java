@@ -49,6 +49,7 @@ public final class SpellRules {
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final AuraBreaks breaks = new AuraBreaks();
+    public final SpellInterrupts interrupts = new SpellInterrupts();
     public final TargetLimits targets = new TargetLimits();
     public final WeaponEnchants enchants = new WeaponEnchants();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */

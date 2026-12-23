@@ -1738,6 +1738,50 @@ class CombatTest {
     }
 
     @Test
+    void canAggroOnSightWhenNotAggressiveShouldBeFalse() {
+        setFaction(p, 1);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        p.setHealth(50);
+        p.relocate(2, 0, 0, 0);
+        setFaction(c, 14);
+        org.tbc.world.ai.FactorySelector.selectAI(c, null);
+        assertTrue(Combat.canAggroOnSight(c, p, Factions.seeded()));
+        c.react = 1;
+        assertFalse(Combat.canAggroOnSight(c, p, Factions.seeded()));
+    }
+
+    @Test
+    void startAttackWhenPassiveShouldFightWithoutATargetOrAChase() {
+        c.react = Creature.REACT_PASSIVE;
+        assertNull(combat.startAttack(p, c, 10));
+        combat.startAttack(p, c, 11);
+        assertTrue(c.inCombat);
+        assertEquals(10, c.combatStartMs);
+        assertEquals(0L, c.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+        assertEquals(org.tbc.world.ai.MotionMaster.IDLE, c.motion.type());
+
+        Creature guard = new Creature();
+        guard.guid = 77;
+        Creature egg = new Creature();
+        egg.guid = 78;
+        egg.react = Creature.REACT_PASSIVE;
+        combat.startAttack(guard, egg, 10);
+        assertTrue(egg.inCombat);
+        assertEquals(0L, egg.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+        assertEquals(org.tbc.world.ai.MotionMaster.IDLE, egg.motion.type());
+    }
+
+    /** The react state decides when an attack starts, not in the middle of the fight. */
+    @Test
+    void startAttackWhenItBecamePassiveLaterShouldGoOn() {
+        combat.startAttack(p, c, 10);
+        c.react = Creature.REACT_PASSIVE;
+        combat.startAttack(p, c, 11);
+        assertEquals(p.guid, c.getGuid(UpdateFields.UNIT_FIELD_TARGET));
+        assertEquals(org.tbc.world.ai.MotionMaster.CHASE, c.motion.type());
+    }
+
+    @Test
     void startAttackWhenVictimShouldSetTargetGuid() {
         combat.startAttack(p, c, 10);
         assertEquals(p.guid, c.getGuid(UpdateFields.UNIT_FIELD_TARGET));

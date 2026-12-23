@@ -86,3 +86,23 @@ characters:
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces
     bar: [6603, 853]                                      # Attack, Hammer of Justice
+
+  # An enemy shows a cast bar that Kick interrupts; the interrupt locks the school for both sides.
+  - name: Kicker
+    tests: "6.25"
+    race: human
+    class: rogue
+    level: 20
+    near: {npc: 474, distance: 10}                        # Defias Rogue Wizard
+    zone: 12
+    items: [2092]                                         # Worn Dagger
+    bar: [6603, 1766]                                     # Attack, Kick
+
+  - name: Kicked
+    tests: "6.26"
+    race: human
+    class: mage
+    level: 30
+    near: {npc: 449, distance: 12}                        # Defias Knuckleduster, Westfall: Pummel every 7 to 13 seconds
+    zone: 40
+    bar: [133, 116, 6603]                                 # Fireball and Frostbolt, both rank 1, Attack

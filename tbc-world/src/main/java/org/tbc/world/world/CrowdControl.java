@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * What a stun, a confusion or a root does to a creature. CMaNGOS Unit::SetStunned drops the target,
  * SetImmobilizedState stops the run and CanReactInCombat holds back blows and casts. A rooted creature still fights
- * whoever stands next to it.
+ * whoever stands next to it; a confused one, a sheep for example, wanders about where it was.
  */
 final class CrowdControl {
     private static final int HELPLESS = Unit.UNIT_FLAG_STUNNED | Unit.UNIT_FLAG_CONFUSED;
@@ -29,6 +29,11 @@ final class CrowdControl {
     /** It may not move, hit or cast. */
     static boolean helpless(Creature c) {
         return !goingHome(c) && c.stunnedOrConfused();
+    }
+
+    /** ConfusedMovementGenerator: it strolls around instead of standing still. */
+    private static boolean strolls(Creature c) {
+        return c.alive() && !goingHome(c) && (flags(c) & Unit.UNIT_FLAG_CONFUSED) != 0;
     }
 
     /** It stays where it is. A creature on its way home is out of the fight and walks on. */
@@ -46,9 +51,17 @@ final class CrowdControl {
             sink.show(c, UpdateFields.UNIT_FIELD_FLAGS);
             if (shown != 0) {
                 NpcChannel.stop(world, m, c);
-            } else if (c.inCombat && c.alive() && (flags(c) & Unit.UNIT_FLAG_FLEEING) == 0) {
+            } else if (c.inCombat && !c.holdsBack && c.alive() && (flags(c) & Unit.UNIT_FLAG_FLEEING) == 0) {
                 lookAt(sink, c, c.victim);
             }
+        }
+        int motion = c.motion.type();
+        if (strolls(c) && motion != MotionMaster.CONFUSED && motion != MotionMaster.FLEE) {
+            stand(world, m, c);
+            c.motion.moveConfused(c);
+            Fleeing.dropTarget(world, m, c);
+        } else if (!strolls(c) && motion == MotionMaster.CONFUSED && c.alive()) {
+            Fleeing.end(world, m, c, world.unitByGuid(m, c.victim));
         }
         if (!c.alive() || !held(c)) {
             return;
@@ -57,19 +70,25 @@ final class CrowdControl {
             // The client would keep turning it toward its target.
             lookAt(sink, c, 0L);
         }
-        if (c.motion.type() != MotionMaster.FLEE) {
-            float x = c.x;
-            float y = c.y;
-            byte[] stop = c.motion.hold(c, world.surfaces());
-            m.reindex(c, x, y);
-            if (stop != null) {
-                Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
-            }
+        if (!c.motion.frightened()) {
+            stand(world, m, c);
+        }
+    }
+
+    /** Unit::StopMoving: it stays here, and keeps what it was doing. */
+    static void stand(World world, GameMap m, Creature c) {
+        float x = c.x;
+        float y = c.y;
+        byte[] stop = c.motion.hold(c, world.surfaces());
+        m.reindex(c, x, y);
+        if (stop != null) {
+            Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
         }
     }
 
     /** CMaNGOS RemoveAllAurasOnEvade, for the auras that would keep it from fighting the next enemy. */
     static void release(World world, GameMap m, Creature c) {
+        NpcCastBar.stop(world, m, c);
         for (Unit.Aura aura : List.copyOf(c.auras)) {
             if (holds(world.spells, aura.spellId())) {
                 UnitCommands.removeAura(world, m, c, aura.spellId());

@@ -5,15 +5,19 @@ import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellImmunity;
+import org.tbc.world.spell.SpellLosRules;
 
 /** Spell::CheckCast for a creature that casts a spell of its own accord: silence, range and mana. */
 final class NpcCastCheck {
     private static final int POWER_MANA = 0;
+    /** MAX_SPELL_RANGE_TOLERANCE. */
+    private static final float MAX_RANGE_TOLERANCE = 3f;
     /** Unit::SetLastManaUse: no mana comes back this long after a spell. */
     private static final int MANA_PAUSE_MS = 5_000;
     /** REGEN_TIME_FULL_UNIT. */
@@ -23,18 +27,33 @@ final class NpcCastCheck {
     }
 
     static CastResult check(World world, Creature c, Unit target, int spell) {
-        if (c.motion.steppingBack() || c.stunnedOrConfused()) {
+        if (c.motion.steppingBack() || c.stunnedOrConfused() || c.busyCasting()) {
             return CastResult.OTHER;
         }
         if (prevented(world, c, spell)) {
             return CastResult.PREVENTED;
         }
+        return affords(world, c, target, spell, 0f);
+    }
+
+    /** Spell::CheckCast(false) at the end of the cast bar: the target may have moved a little out of range. */
+    static CastResult finish(World world, Creature c, Unit target, int spell) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        float slack = sp == null ? 0f : Math.min(MAX_RANGE_TOLERANCE, sp.maxRange() * 0.1f);
+        LineOfSight los = world.surfaces().lineOfSight();
+        if (target != c && !SpellLosRules.ignoresLos(spell) && !los.canEngage(c, target)) {
+            return CastResult.OTHER;
+        }
+        return affords(world, c, target, spell, slack);
+    }
+
+    private static CastResult affords(World world, Creature c, Unit target, int spell, float slack) {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
         if (sp == null) {
             return CastResult.OK;
         }
         if (target != c) {
-            CastResult range = range(c, target, sp, world.spells.rules.npc.of(spell));
+            CastResult range = range(c, target, sp, world.spells.rules.npc.of(spell), slack);
             if (range != CastResult.OK) {
                 return range;
             }
@@ -44,6 +63,10 @@ final class NpcCastCheck {
     }
 
     static boolean prevented(World world, Creature c, int spell) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        if (sp != null && world.spells.rules.interrupts.locked(c, sp, world.nowMs())) {
+            return true;
+        }
         int flags = c.getInt(UpdateFields.UNIT_FIELD_FLAGS);
         int by = world.spells.rules.npc.of(spell).prevention();
         return by == NpcSpellRules.PREVENTED_BY_SILENCE && (flags & Unit.UNIT_FLAG_SILENCED) != 0
@@ -52,7 +75,8 @@ final class NpcCastCheck {
     }
 
     /** Spell::GetMinMaxRange. */
-    private static CastResult range(Creature c, Unit target, SpellEngine.SpellInfo sp, NpcSpellRules.Row row) {
+    private static CastResult range(Creature c, Unit target, SpellEngine.SpellInfo sp, NpcSpellRules.Row row,
+                                    float slack) {
         if (sp.maxRange() <= 0f) {
             return CastResult.OK;
         }
@@ -62,7 +86,7 @@ final class NpcCastCheck {
         double dist = c.distance2d(target);
         float reach = c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
                 + target.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
-        if (dist > sp.maxRange() + reach) {
+        if (dist > sp.maxRange() + slack + reach) {
             return CastResult.TOO_FAR;
         }
         boolean ranged = (row.rangeFlags() & NpcSpellRules.RANGE_RANGED) != 0;

@@ -17,7 +17,10 @@ class SpellEngineInterruptCastTest {
         Player victim = new Player();
         victim.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         victim.setHealth(100);
+        eng.putTemplate(5143, SpellEngine.EFFECT_APPLY_AURA, 0, 64, 0, 0, 0, 30f, 0, 0, 0, 5_000,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         victim.channeling = true;
+        victim.channelSpell = 5143;
         SpellEngine.SpellInfo kick = new SpellEngine.SpellInfo(1766, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 0, 0, 0, 0, 5f);
         eng.apply(rogue, victim, kick);
         assertFalse(victim.channeling);

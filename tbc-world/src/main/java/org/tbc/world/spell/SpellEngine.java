@@ -834,7 +834,7 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_NOT_KNOWN, castCount);
             return false;
         }
-        if (!caster.cooldowns.isSpellReady(spellId, categories.category(spellId), nowMs)) {
+        if (!rules.interrupts.ready(caster, sp, categories.category(spellId), nowMs)) {
             sendFail(send, spellId, SPELL_FAILED_NOT_READY, castCount);
             return false;
         }
@@ -1154,12 +1154,9 @@ public final class SpellEngine {
         p.addComboPoints(target, count);
     }
 
-    /** Effect 68 — SPELL_EFFECT_INTERRUPT_CAST. CMaNGOS InterruptSpell on living target. */
-    public void interruptCast(Unit target) {
-        if (!(target instanceof Player p) || !p.alive()) {
-            return;
-        }
-        CastInterrupt.stop(this, p);
+    /** The spell behind the cast bar, or the one that is channeled; 0 = none. */
+    int castingSpell(Player p) {
+        return castBar.spellOf(p);
     }
 
     /** Effect 79 — SPELL_EFFECT_SANCTUARY. CMaNGOS CombatStop. */

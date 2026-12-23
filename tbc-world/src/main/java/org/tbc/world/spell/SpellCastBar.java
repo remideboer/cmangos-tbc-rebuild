@@ -25,6 +25,11 @@ final class SpellCastBar {
 
     private final Map<Long, PendingCast> pending = new HashMap<>();
 
+    int spellOf(Player caster) {
+        PendingCast cast = pending.get(caster.guid);
+        return cast != null ? cast.sp.id() : caster.channeling ? caster.channelSpell : 0;
+    }
+
     void arm(PendingCast cast) {
         pending.put(cast.caster.guid, cast);
     }

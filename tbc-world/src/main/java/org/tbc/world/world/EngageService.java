@@ -13,6 +13,9 @@ public final class EngageService {
 
     /** A creature that joins the fight by itself does not take over the target the player is already hitting. */
     public static void creatureStarts(World world, Creature c, Player p) {
+        if (c.react == Creature.REACT_PASSIVE) {
+            return;
+        }
         Creature current = p == null ? null : world.map(p.mapId, p.instanceId).creatures.get(p.victim);
         creatureVsPlayer(world, c, p, current != null && current != c && current.alive() ? current : null);
     }
@@ -60,7 +63,7 @@ public final class EngageService {
                 if (!hunterShot && keepTarget == null) {
                     pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
                 }
-                if (c.meleeEnabled) {
+                if (c.strikes()) {
                     pl.session.send(Opcodes.SMSG_ATTACKSTART, them);
                 }
                 pl.session.send(vis.opcode(), vis.payload());
@@ -70,7 +73,8 @@ public final class EngageService {
 
     /** Guard / faction NPC DetectOrAttack a hostile creature (CMaNGOS AttackStart). */
     public static void creatureVsCreature(World world, Creature attacker, Creature victim) {
-        if (attacker == null || victim == null || attacker == victim || !attacker.alive() || !victim.alive()) {
+        if (attacker == null || victim == null || attacker == victim || !attacker.alive() || !victim.alive()
+                || attacker.react == Creature.REACT_PASSIVE) {
             return;
         }
         if (attacker.isCritter() || victim.isCritter()) {
@@ -107,7 +111,7 @@ public final class EngageService {
                     Opcodes.SMSG_ATTACKSTART, atk, world::playerByGuid);
         }
         // Same rule as creatureVsPlayer hunterShot: a companion hunter in Auto Shot keeps its ranged pose.
-        if (!victim.rangedAutoShot && victim.meleeEnabled) {
+        if (!victim.rangedAutoShot && victim.strikes()) {
             Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
                     Opcodes.SMSG_ATTACKSTART, def, world::playerByGuid);
         }

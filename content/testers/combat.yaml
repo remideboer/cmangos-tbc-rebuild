@@ -104,3 +104,14 @@ characters:
     spells: [197]                                         # Two-Handed Axes
     items: [12784]                                        # Arcanite Reaper
     bar: [6603]
+
+  # This Runner is hostile but only fights back (EventAI action 50, react state).
+  - name: Defensive
+    tests: "6.27"
+    race: human
+    class: warrior
+    level: 60
+    near: {npc: 10916, distance: 3}                       # Winterfall Runner, Winterspring
+    zone: 618
+    items: [2131]                                         # Shortsword
+    bar: [6603]

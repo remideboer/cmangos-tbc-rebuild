@@ -68,6 +68,11 @@ public final class Fleeing {
 
     private static void start(World world, GameMap m, Creature c) {
         c.motion.moveFlee(c);
+        dropTarget(world, m, c);
+    }
+
+    /** AbstractRandomMovementGenerator::Initialize. */
+    static void dropTarget(World world, GameMap m, Creature c) {
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0L);
         show(m, c, UpdateFields.UNIT_FIELD_FLAGS, UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1);
         if (c.victim != 0) {
@@ -77,19 +82,20 @@ public final class Fleeing {
     }
 
     /** Back to the fight, from where it stands now. */
-    private static void end(World world, GameMap m, Creature c, Unit victim) {
+    static void end(World world, GameMap m, Creature c, Unit victim) {
         byte[] stop = c.motion.stop(c, world.surfaces());
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
-        if (!c.inCombat || victim == null || !victim.alive()) {
+        if (!c.inCombat || victim == null || !victim.alive() || c.holdsBack) {
+            c.startOocMotion();
             return;
         }
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, victim.guid);
         show(m, c, UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1);
-        if (c.meleeEnabled) {
+        if (c.strikes()) {
             Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
                     world.combat.encodeAttackStart(c.guid, victim.guid));
         }
-        if (c.combatMovement) {
+        if (c.chases()) {
             c.motion.moveChase(victim);
         }
     }

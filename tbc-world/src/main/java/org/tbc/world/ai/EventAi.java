@@ -54,6 +54,7 @@ public final class EventAi {
     public static final int ACTION_REMOVE_UNIT_FLAG = 19;
     /** ACTION_T_AUTO_ATTACK: param1 0 = no melee swings, anything else = swings again. */
     public static final int ACTION_AUTO_ATTACK = 20;
+    public static final int ACTION_SET_REACT_STATE = 50;
     public static final int ACTION_COMBAT_MOVEMENT = 21;
     public static final int ACTION_SET_PHASE = 22;
     public static final int ACTION_INC_PHASE = 23;
@@ -315,6 +316,9 @@ public final class EventAi {
             rearm(h);
         }
         ranged.reset(c);
+        if (c != null) {
+            c.react = Creature.REACT_AGGRESSIVE;
+        }
         processImmediate(EVENT_SPAWNED, c, null, null, cast, null);
     }
 
@@ -465,6 +469,11 @@ public final class EventAi {
         rearmAfterFight();
     }
 
+    /** UnitAI::OnSpellInterrupt. */
+    public void onCastInterrupted(Creature c, Unit victim, int spell, SpellCast cast) {
+        ranged.interrupted(c, victim, spell, cast);
+    }
+
     public void update(Creature c, Unit victim, int diffMs, SpellCast cast) {
         update(c, victim, diffMs, cast, null);
     }
@@ -530,7 +539,7 @@ public final class EventAi {
         if ((h.script.inversePhaseMask() & (1 << phase)) != 0) {
             return;
         }
-        if ((h.script.flags() & EFLAG_COMBAT_ACTION) != 0 && (!inCombat || c.stunnedOrConfused())) {
+        if ((h.script.flags() & EFLAG_COMBAT_ACTION) != 0 && (!inCombat || c.stunnedOrConfused() || c.busyCasting())) {
             return;
         }
         if ((h.script.flags() & (ranged.atRange() ? EFLAG_MELEE_MODE_ONLY : EFLAG_RANGED_MODE_ONLY)) != 0) {
@@ -782,6 +791,12 @@ public final class EventAi {
         }
         if (a.type() == ACTION_SET_RANGED_MODE) {
             return c != null && ranged.set(c, victim, a.param1(), a.param2());
+        }
+        if (a.type() == ACTION_SET_REACT_STATE) {
+            if (c != null) {
+                c.react = a.param1();
+            }
+            return c != null;
         }
         if (a.type() == ACTION_AUTO_ATTACK) {
             return c != null && setMelee(c, victim, a.param1() != 0, cast);

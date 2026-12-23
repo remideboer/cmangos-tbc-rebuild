@@ -58,8 +58,13 @@ public final class CreatureCasts implements EventAi.SpellCast {
     public EventAi.CastResult tryCast(Creature c, Unit target, int spell) {
         EventAi.CastResult result = NpcCastCheck.check(world, c, target == null ? c : target, spell);
         if (result == EventAi.CastResult.OK) {
-            NpcCastCheck.pay(world, map, c, spell);
-            cast(c, target, spell);
+            SpellEngine.SpellInfo sp = world.spells.info(spell);
+            if (sp != null && sp.castTimeMs() > 0) {
+                NpcCastBar.start(world, map, c, target, spell, sp.castTimeMs());
+            } else {
+                NpcCastCheck.pay(world, map, c, spell);
+                cast(c, target, spell);
+            }
         }
         return result;
     }
@@ -244,6 +249,15 @@ public final class CreatureCasts implements EventAi.SpellCast {
     }
 
     static void send(World world, GameMap m, Unit cr, Unit t, int spell) {
+        send(world, m, cr, t, spell, true);
+    }
+
+    /** The end of a cast bar: SMSG_SPELL_START went out at its beginning. */
+    static void finish(World world, GameMap m, Unit cr, Unit t, int spell) {
+        send(world, m, cr, t, spell, false);
+    }
+
+    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, boolean showStart) {
         SpellEngine spells = world.spells;
         SpellEngine.SpellInfo info = spells.info(spell);
         Unit target = t == null ? implicitTarget(world, m, cr, info) : t;
@@ -251,11 +265,12 @@ public final class CreatureCasts implements EventAi.SpellCast {
         if (target == null) {
             return;
         }
-        land(world, m, cr, target, spell, info);
+        land(world, m, cr, target, spell, info, showStart);
         SpellHits.landed(world, m, cr, target, spell);
     }
 
-    private static void land(World world, GameMap m, Unit cr, Unit target, int spell, SpellEngine.SpellInfo info) {
+    private static void land(World world, GameMap m, Unit cr, Unit target, int spell, SpellEngine.SpellInfo info,
+                             boolean showStart) {
         SpellEngine spells = world.spells;
         SpellCastTargets tgt = new SpellCastTargets();
         long hit = target.guid;
@@ -272,7 +287,9 @@ public final class CreatureCasts implements EventAi.SpellCast {
         byte[] go = spells.encodeGo(cr.guid, hit, spell, world.nowMs(), tgt);
         BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
                 m, cr, target, GameMap.VISIBILITY, op, payload, world::playerByGuid);
-        toSet.accept(Opcodes.SMSG_SPELL_START, start);
+        if (showStart) {
+            toSet.accept(Opcodes.SMSG_SPELL_START, start);
+        }
         toSet.accept(Opcodes.SMSG_SPELL_GO, go);
         if (info != null && info.effect() == SpellEngine.EFFECT_HEAL) {
             toSet.accept(Opcodes.SMSG_SPELLHEALLOG,

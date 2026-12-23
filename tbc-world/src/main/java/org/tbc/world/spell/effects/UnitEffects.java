@@ -54,7 +54,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_INTERRUPT_CAST, (e, caster, target, sp, now) -> {
-            e.interruptCast(target);
+            e.rules.interrupts.interrupt(e, target, sp, now);
             return 0;
         });
         t.register(EFFECT_SANCTUARY, (e, caster, target, sp, now) -> {

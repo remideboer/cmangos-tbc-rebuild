@@ -229,6 +229,12 @@ class Slice11EventAiTest {
         p.relocate(c.x, c.y, c.z, c.o);
         client.clear();
         client.attackSwing(world, c.guid);
+        assertEquals(SpellEngine.FIREBALL, spellId(client.payload(Opcodes.SMSG_SPELL_START)));
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_GO), "behind a cast bar");
+        for (int i = 0; i < 40 && !client.saw(Opcodes.SMSG_SPELL_GO); i++) {
+            world.advanceMs(100);
+            world.tick(100);
+        }
         assertTrue(p.health() < 100);
         assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
         assertEquals(SpellEngine.FIREBALL, spellId(client.payload(Opcodes.SMSG_SPELL_GO)));

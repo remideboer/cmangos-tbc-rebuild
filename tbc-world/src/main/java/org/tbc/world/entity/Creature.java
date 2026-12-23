@@ -123,6 +123,62 @@ public final class Creature extends Unit {
         return gossipMenu != 0 ? gossipMenu : ofTemplate;
     }
 
+    /** A spell behind a cast bar: {@code target} 0 = the spell finds its own. */
+    public record Casting(int spell, long target, long untilMs) {}
+
+    /** See NpcCastBar; null = no cast bar. */
+    public Casting casting;
+    /** Something ended the cast or the channel; the next update tells the clients. */
+    public boolean castInterrupted;
+
+    /** The spell it casts or, in a fight, channels for a limited time; 0 = none. */
+    public int castingSpell() {
+        if (casting != null) {
+            return casting.spell();
+        }
+        return channelUntilMs != 0 && channelUntilMs != Long.MAX_VALUE ? getInt(UpdateFields.UNIT_CHANNEL_SPELL) : 0;
+    }
+
+    /** Unit::IsNonMeleeSpellCasted: no second spell and no melee swing. */
+    public boolean busyCasting() {
+        return castingSpell() != 0;
+    }
+
+    /** ReactStates. Passive: it never answers an attack. Defensive: it does not start one. */
+    public static final int REACT_PASSIVE = 0;
+    public static final int REACT_AGGRESSIVE = 2;
+    public int react = REACT_AGGRESSIVE;
+    /** In combat without a victim: it was passive when the fight began, and a passive creature keeps to that. */
+    public boolean holdsBack;
+
+    /** UnitAI::AttackStart at the start of a fight or on a next blow; a passive creature that fights already goes on. */
+    public boolean refusesAttack() {
+        holdsBack = react == REACT_PASSIVE && (holdsBack || !inCombat);
+        return holdsBack;
+    }
+
+    /** It walks up to its victim. */
+    public boolean chases() {
+        return combatMovement && !holdsBack;
+    }
+
+    /** It swings at its victim. */
+    public boolean strikes() {
+        return meleeEnabled && !holdsBack;
+    }
+
+    /** UnitAI::EnterEvadeMode sends only a creature home that is not passive. */
+    public void arriveHome() {
+        if (react != REACT_PASSIVE) {
+            relocate(homeX(), homeY(), homeZ(), homeO());
+        }
+    }
+
+    /** How far it has to walk after the fight. */
+    public double awayFromHome() {
+        return react == REACT_PASSIVE ? 0 : Math.hypot(x - homeX(), y - homeY());
+    }
+
     /** End of a channel, see NpcChannel; 0 = not channeling. */
     public long channelUntilMs;
     public boolean channelInCombat;
@@ -144,6 +200,8 @@ public final class Creature extends Unit {
     public static final int IDLE_UPDATE_MS = 500;
     public static final int RANDOM_UPDATE_MS = 250;
     public int nextUpdateMs;
+    /** Time its AI did not get yet, because an idle creature skips updates. */
+    public int skippedMs;
     /** Caster guid when SPELL_AURA_MIRROR_IMAGE is active (spell.md CMSG_GET_MIRRORIMAGE_DATA). */
     public long mirrorImageCasterGuid;
     /** creature_template.Faction — RestoreOriginalFaction after FACTION_OVERRIDE. */

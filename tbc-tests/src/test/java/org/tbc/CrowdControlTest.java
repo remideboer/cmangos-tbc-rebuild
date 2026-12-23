@@ -8,6 +8,7 @@ import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.EventAi.Action;
 import org.tbc.world.ai.EventAi.Script;
 import org.tbc.world.ai.EventCreatureAI;
+import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-080..090: stuns, roots and Polymorph hold a creature, unless its template is immune. */
+/** TP-SL34-080..090, 098: stuns, roots and Polymorph hold a creature, unless its template is immune. */
 class CrowdControlTest {
     private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int STUN = 99_021;
@@ -171,6 +172,67 @@ class CrowdControlTest {
         blast(c);
         run(500);
         assertTrue(c.hasAura(STUN));
+    }
+
+    /** TP-SL34-098: it strolls within a few yards, turns to nobody, and comes back to the fight afterwards. */
+    @Test
+    void aSheepWandersAroundWhereItWas() {
+        aura(SHEEP, AuraEngine.SPELL_AURA_MOD_CONFUSE, 12_000);
+        Creature c = creature(20);
+        engage(c);
+        run(1_000);
+        client.clear();
+        client.castSpell(world, SHEEP, 1, c.guid);
+        run(100);
+        float x = c.x;
+        float y = c.y;
+        assertEquals(0, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_TARGET));
+        assertEquals(1, from(c, Opcodes.SMSG_ATTACKSTOP, 0));
+        double farthest = 0;
+        for (int i = 0; i < 110; i++) {
+            run(100);
+            farthest = Math.max(farthest, Math.hypot(c.x - x, c.y - y));
+        }
+        assertTrue(farthest > 0.3 && farthest < 3.5, "it walked " + farthest);
+        assertTrue(from(c, Opcodes.SMSG_MONSTER_MOVE, 0) >= 3, "the client sees it go");
+        assertFalse(hitBy(c));
+        run(8_000);
+        assertEquals((int) p.guid, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_TARGET));
+        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(hitBy(c));
+    }
+
+    /** TP-SL34-098 */
+    @Test
+    void aStunnedSheepStandsStill() {
+        Creature c = creature(20);
+        engage(c);
+        client.castSpell(world, SHEEP, 1, c.guid);
+        run(1_000);
+        client.castSpell(world, STUN, 1, c.guid);
+        run(100);
+        float x = c.x;
+        float y = c.y;
+        run(HOLD_MS - 1_500);
+        assertEquals(x, c.x);
+        assertEquals(y, c.y);
+    }
+
+    /** TP-SL34-098: outside a fight too, and then it picks up its round again. */
+    @Test
+    void aPeacefulSheepWandersAndGoesBackToItsRound() {
+        walkTo(p.x + 2_000);
+        Creature c = creature(35);
+        c.ai = null;
+        c.eventAi = null;
+        c.movementType = MotionMaster.RANDOM;
+        c.spawnDist = 5;
+        client.heartbeat(world, p.x, p.y, p.z, p.o);
+        world.spells.apply(p, c, world.spells.info(SHEEP), world.nowMs());
+        run(3_000);
+        assertEquals(MotionMaster.CONFUSED, c.motion.type());
+        run(HOLD_MS);
+        assertEquals(MotionMaster.RANDOM, c.motion.type());
     }
 
     /** TP-SL34-083: the damage of the spell itself leaves its own hold alone. */

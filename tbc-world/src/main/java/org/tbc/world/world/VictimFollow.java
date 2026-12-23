@@ -14,6 +14,9 @@ import org.tbc.world.net.wow8606.UpdateFields;
  * victim, and clients get its new target.
  */
 final class VictimFollow {
+    /** Shown to have no target although it is in combat. */
+    private static final long NOBODY = -1L;
+
     private VictimFollow() {
     }
 
@@ -21,6 +24,17 @@ final class VictimFollow {
         if (!c.inCombat || victim == null || !victim.alive()) {
             c.shownVictim = 0L;
             return;
+        }
+        if (c.holdsBack) {
+            if (c.react == Creature.REACT_PASSIVE) {
+                return;
+            }
+            // ACTION_T_SET_REACT_STATE in the middle of a fight: SelectHostileTarget now does get an AttackStart.
+            c.holdsBack = false;
+            c.shownVictim = NOBODY;
+            if (c.combatMovement) {
+                c.motion.moveChase(victim);
+            }
         }
         if (c.motion.type() == MotionMaster.CHASE && c.motion.target() != victim) {
             c.motion.moveChase(victim);
@@ -34,7 +48,7 @@ final class VictimFollow {
             return;
         }
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, victim.guid);
-        if (c.meleeEnabled) {
+        if (c.strikes()) {
             Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
                     new Combat().encodeAttackStart(c.guid, victim.guid));
         }

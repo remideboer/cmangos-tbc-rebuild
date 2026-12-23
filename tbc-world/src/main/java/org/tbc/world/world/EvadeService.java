@@ -53,10 +53,10 @@ public final class EvadeService {
             c.inCombat = true;
             c.evading = false;
             c.victim = living.guid;
-            c.setGuid(UpdateFields.UNIT_FIELD_TARGET, living.guid);
+            c.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.holdsBack ? 0L : living.guid);
             c.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                     c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
-            if (c.combatMovement) {
+            if (c.chases()) {
                 c.motion.moveChase(living);
             }
             return;

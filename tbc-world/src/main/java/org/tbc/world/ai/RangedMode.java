@@ -108,6 +108,14 @@ final class RangedMode {
         }
     }
 
+    /** OnSpellInterrupt: without any main spell left it comes over to hit. */
+    void interrupted(Creature c, Unit victim, int spell, EventAi.SpellCast cast) {
+        if (on && atRange && mainSpells.contains(spell)
+                && mainSpells.stream().allMatch(main -> cast.prevented(c, main))) {
+            fightAtRange(c, victim, false);
+        }
+    }
+
     private int mainSpell() {
         return mainSpells.iterator().next();
     }

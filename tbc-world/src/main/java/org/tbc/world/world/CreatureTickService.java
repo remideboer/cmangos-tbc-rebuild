@@ -47,6 +47,7 @@ public final class CreatureTickService {
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);
         }
+        NpcCastBar.tick(world, m, c);
         NpcChannel.tick(world, m, c);
         if (!c.afterSpawn.isEmpty()) {
             var first = c.afterSpawn;
@@ -54,16 +55,20 @@ public final class CreatureTickService {
             first.forEach(todo -> todo.accept(new CreatureCasts(world, m)));
         }
         boolean roaming = c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.WAYPOINT
-                || c.motion.type() == MotionMaster.POINT;
-        boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME || roaming;
+                || c.motion.type() == MotionMaster.POINT || c.motion.type() == MotionMaster.CONFUSED;
+        boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME || roaming
+                || c.casting != null;
         if (!combatPulse) {
             if (c.nextUpdateMs > 0) {
                 c.nextUpdateMs -= diff;
             }
             if (c.nextUpdateMs > 0) {
+                c.skippedMs += diff;
                 return;
             }
         }
+        int aiDiff = diff + c.skippedMs;
+        c.skippedMs = 0;
         if (!c.inCombat && !c.evading && c.script == null && c.eventAi == null
                 && !roaming && c.motion.type() != MotionMaster.HOME
                 && (c.ai == null || !c.ai.aggroOnSight())) {
@@ -84,7 +89,7 @@ public final class CreatureTickService {
             Unit leashVictim = world.unitByGuid(m, c.victim);
             if (world.combat.shouldEvade(c, leashVictim, world.nowMs())) {
                 world.enterEvadeMode(m, c, sink);
-            } else if (!c.rooted() && world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
+            } else if (!c.rooted() && !c.busyCasting() && world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
                 world.enterEvadeMode(m, c, sink);
             }
         }
@@ -100,15 +105,19 @@ public final class CreatureTickService {
         } else if (!helpless) {
             VictimFollow.tick(m, c, victimUnit);
         }
+        if (c.holdsBack) {
+            // UnitAI::AttackStart did nothing, so there is no victim to cast at or to hit.
+            victimUnit = null;
+        }
         if (fleeing || helpless && c.eventAi == null) {
             // No casts and no script steps until it can fight again. EventAI keeps its own timers running.
             c.meleeCooldownMs = Math.max(0, c.meleeCooldownMs - diff);
         } else if (c.ai != null) {
-            c.ai.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
+            c.ai.update(c, victimUnit, aiDiff, sink, () -> world.enterEvadeMode(m, c, sink));
         } else if (c.eventAi != null) {
             Unit killedBy = victimUnit;
             c.eventAi.whenKilled(dead -> SpellHits.diedByScript(world, m, dead, killedBy));
-            c.eventAi.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
+            c.eventAi.update(c, victimUnit, aiDiff, sink, () -> world.enterEvadeMode(m, c, sink));
         }
         if (c.script != null && c.inCombat && !helpless && !(c.ai instanceof ScriptedCreatureAI)) {
             Unit scriptVictim = m.players.values().stream().findFirst().orElse(null);
@@ -119,7 +128,7 @@ public final class CreatureTickService {
             });
         }
         if ((c.inCombat || roaming || c.motion.type() == MotionMaster.HOME)
-                && (c.motion.type() == MotionMaster.FLEE || !CrowdControl.held(c))) {
+                && (c.motion.frightened() || !CrowdControl.held(c) && !NpcCastBar.rooted(world, c))) {
             float ox = c.x;
             float oy = c.y;
             c.motion.bindNavigation(world.pathFinder(), los);
@@ -140,7 +149,7 @@ public final class CreatureTickService {
                 c.startOocMotion();
             }
         }
-        if (helpless) {
+        if (helpless || c.busyCasting()) {
             c.meleeCooldownMs = Math.max(0, c.meleeCooldownMs - diff);
         } else if (c.inCombat) {
             world.creatureMeleeIfReady(c, victimUnit, diff);

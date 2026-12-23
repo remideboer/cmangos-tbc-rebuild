@@ -215,7 +215,8 @@ public final class Combat {
         if (c.ai == null || !c.ai.aggroOnSight()) {
             return false;
         }
-        if ((c.extraFlags & Creature.CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT) != 0) {
+        if (c.react != Creature.REACT_AGGRESSIVE
+                || (c.extraFlags & Creature.CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT) != 0) {
             return false;
         }
         if (target instanceof Player pl
@@ -246,11 +247,12 @@ public final class Combat {
     public byte[] startAttack(Player p, Creature c, long nowMs) {
         // Unit::Attack on the same victim does not restart the creature swing timer.
         boolean alreadyFightingVictim = c.inCombat && c.victim == p.guid;
+        boolean refuses = c.refusesAttack();
         p.inCombat = true;
         p.victim = c.guid;
         c.inCombat = true;
         c.victim = p.guid;
-        c.setGuid(UpdateFields.UNIT_FIELD_TARGET, p.guid);
+        c.setGuid(UpdateFields.UNIT_FIELD_TARGET, refuses ? 0L : p.guid);
         p.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.guid);
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
         p.setInt(UpdateFields.UNIT_FIELD_FLAGS, p.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
@@ -261,17 +263,17 @@ public final class Combat {
             int swing = c.getInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME);
             c.meleeCooldownMs = swing > 0 ? swing : 2000;
         }
+        if (refuses) {
+            markCombatStart(c, nowMs);
+            return null;
+        }
         byte[] stopMove = null;
         int motion = c.motion.type();
         if (motion == org.tbc.world.ai.MotionMaster.RANDOM || motion == org.tbc.world.ai.MotionMaster.HOME) {
             stopMove = c.motion.stop(c);
         }
-        if (c.combatStartMs == 0) {
-            c.combatStartMs = nowMs;
-            c.combatStartX = c.x;
-            c.combatStartY = c.y;
-        }
-        if (c.combatMovement) {
+        markCombatStart(c, nowMs);
+        if (c.chases()) {
             c.motion.moveChase(p);
         } else {
             c.motion.moveIdle();
@@ -303,30 +305,31 @@ public final class Combat {
         if (motion == org.tbc.world.ai.MotionMaster.RANDOM || motion == org.tbc.world.ai.MotionMaster.HOME) {
             stopMove = attacker.motion.stop(attacker);
         }
-        if (attacker.combatStartMs == 0) {
-            attacker.combatStartMs = nowMs;
-            attacker.combatStartX = attacker.x;
-            attacker.combatStartY = attacker.y;
-        }
+        markCombatStart(attacker, nowMs);
         attacker.motion.moveChase(victim);
         if (keepsThreatTarget(victim, attacker)) {
             return stopMove;
         }
+        boolean refuses = victim.refusesAttack();
         victim.inCombat = true;
         victim.victim = attacker.guid;
-        victim.setGuid(UpdateFields.UNIT_FIELD_TARGET, attacker.guid);
+        victim.setGuid(UpdateFields.UNIT_FIELD_TARGET, refuses ? 0L : attacker.guid);
         victim.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 victim.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
         refreshCombatTimer(victim, nowMs);
-        if (victim.combatStartMs == 0) {
-            victim.combatStartMs = nowMs;
-            victim.combatStartX = victim.x;
-            victim.combatStartY = victim.y;
-        }
-        if (victim.combatMovement) {
+        markCombatStart(victim, nowMs);
+        if (victim.chases()) {
             victim.motion.moveChase(attacker);
         }
         return stopMove;
+    }
+
+    private static void markCombatStart(Creature c, long nowMs) {
+        if (c.combatStartMs == 0) {
+            c.combatStartMs = nowMs;
+            c.combatStartX = c.x;
+            c.combatStartY = c.y;
+        }
     }
 
     /**
@@ -704,7 +707,7 @@ public final class Combat {
             }
             c.evadeTimerMs -= diff;
         }
-        if (victim == null || !c.combatMovement) {
+        if (victim == null || !c.chases()) {
             return false;
         }
         if (canReachVictim(c, victim)) {
@@ -758,8 +761,7 @@ public final class Combat {
         c.evadeTimerMs = 0;
         c.setHealth(c.maxHealth());
         c.setPower(c.maxPower());
-        double homeDist = Math.hypot(c.x - c.homeX(), c.y - c.homeY());
-        if (homeDist < 0.5) {
+        if (c.awayFromHome() < 0.5) {
             finishEvade(c, cast, true);
             return;
         }
@@ -775,7 +777,7 @@ public final class Combat {
     }
 
     private void finishEvade(Creature c, EventAi.SpellCast cast, boolean fireEvadeEvent) {
-        c.relocate(c.homeX(), c.homeY(), c.homeZ(), c.homeO());
+        c.arriveHome();
         c.motion.moveIdle();
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_EVADING_HOME);
         c.evading = false;

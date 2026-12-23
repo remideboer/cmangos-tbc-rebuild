@@ -106,7 +106,7 @@ final class MoveCommands {
         ScriptStage.Arrival arrival = map.scriptStage.takeArrival(c);
         Unit victim = c.inCombat ? world.unitByGuid(map, c.victim) : null;
         if (victim != null) {
-            if (c.combatMovement) {
+            if (c.chases()) {
                 c.motion.moveChase(victim);
             }
         } else {

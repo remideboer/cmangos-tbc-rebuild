@@ -176,6 +176,7 @@ final class SpellCastFinish {
     /** Spell::SendChannelStart — MSG_CHANNEL_START packed caster, spell u32, duration u32. */
     private static void sendChannelStart(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         caster.channeling = true;
+        caster.channelSpell = sp.id();
         WowBuffer ch = new WowBuffer(16);
         ch.putPackedGuid(caster.guid);
         ch.putU32(sp.id());

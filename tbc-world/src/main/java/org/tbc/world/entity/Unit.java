@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public class Unit extends Entity {
+    /** Spell schools closed by an interrupt. */
+    public final org.tbc.world.spell.SchoolLockout lockout = new org.tbc.world.spell.SchoolLockout();
     public static final int TYPEID_UNIT = 3;
     public static final int TYPEID_PLAYER = 4;
     public static final int UNIT_FLAG_SPAWNING = 0x00000002;
