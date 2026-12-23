@@ -1,88 +1,243 @@
--- Lua 5.1, from this folder: lua5.1 check.lua (or texluajit). Exercises the observer against a small fake client.
-local now, rage, health, color, combat, logouts, shots, name, range, macro
-local onEvent, onUpdate, bound
+-- Lua 5.1, from this folder: lua5.1 check.lua [generated plans] (texluajit works too).
+-- Exercises the observer against a small fake client.
+local now, unit, color, combat, logouts, shots, final, format, range, macros, items, cooldown, position, bartext
+local onEvent, onUpdate, bound, started
+local function blank() return { health = 100, max = 100, power = 60, dead = false } end
 function GetTime() return now end
-function UnitName(unit) if unit == "player" then return "Execute" end return name end
+function UnitName(u) return unit[u] and unit[u].name end
 function UnitGUID() return "P" end
-function UnitMana() return rage end
-function UnitHealth() return health end
-function UnitHealthMax() return 100 end
-function UnitExists() return name ~= nil end
+function UnitMana(u) return unit[u].power end
+function UnitHealth(u) return unit[u] and unit[u].health or 0 end
+function UnitHealthMax(u) return unit[u] and unit[u].max or 0 end
+function UnitExists(u) return unit[u] ~= nil end
+function UnitIsDead(u) return unit[u] and unit[u].dead end
+function UnitIsDeadOrGhost(u) return unit[u].dead end
 function UnitAffectingCombat() return combat end
-function IsActionInRange(slot) assert(slot == 4) return range end
-function Screenshot() shots = shots + 1 end
+function InCombatLockdown() return combat end
+function IsActionInRange(slot) return range[slot] end
+function GetActionCooldown() return cooldown, 0, 1 end
+function GetItemCount(id) return items[id] or 0 end
+function GetPlayerMapPosition() return position[1], position[2] end
+function SetMapToCurrentZone() end
+local forms, shown, handler
+function GetNumShapeshiftForms() return #forms end
+function GetShapeshiftFormInfo(i) return "icon", forms[i], nil, 1 end
+function geterrorhandler() return handler end
+function seterrorhandler(f) handler = f end
+local choosing
+function SpellIsTargeting() return choosing end
+function SetCVar(name, value) assert(name == "screenshotFormat"); format = value end
+function Screenshot() if format == "tga" then final = final + 1 else shots = shots + 1 end end
 function Logout() logouts = logouts + 1 end
-function SetOverrideBindingClick(_, _, key, button) bound[key] = button end
+function SetOverrideBindingClick(_, _, key, button) assert(not started, "too late for a binding"); bound[key] = button end
+CastingBarFrame = { IsVisible = function() return bartext ~= nil end }
 function getglobal(frame)
-    assert(frame == "ActionButton4Icon")
+    if frame == "CastingBarFrameText" then return { GetText = function() return bartext end } end
+    assert(frame == "ActionButton4Icon", frame)
     return { GetVertexColor = function() return color, color, color end }
 end
-function CreateFrame()
+function CreateFrame(_, name)
     return { RegisterEvent = function() end,
-        SetAttribute = function(_, key, value) if key == "macrotext" then macro = value end end,
+        SetAttribute = function(_, key, value) if key == "macrotext" then macros[name] = value end end,
         SetScript = function(_, s, fn) if s == "OnEvent" then onEvent = fn else onUpdate = fn end end }
 end
 local function tick(n) for _ = 1, n or 1 do now = now + 0.1; onUpdate(nil, 0.1) end end
-local function log(kind, amount) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, kind, "P", "Execute", 0, "T", "Dummy", 0, 20647, "Execute", 1, amount) end
-local function hit(amount) log("SPELL_DAMAGE", amount) end
+local function log(kind, from, to, ...)
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, kind, from == unit.player.name and "P" or "E", from, 0,
+        to == unit.player.name and "P" or "E", to, 0, ...)
+end
 local function has(text)
     for _, l in ipairs(ClientE2EResult.lines) do if l:find(text, 1, true) then return true end end
 end
-local function load(plan)
-    now, rage, health, color, combat, logouts, shots, name, range, macro = 100, 60, 100, 0.4, true, 0, 0, nil, 0, nil
-    onEvent, onUpdate, bound = nil, nil, {}
-    ClientE2EPlan = plan and { run = "r1", character = "Execute", target = "Dummy", button = 4, spell = "Execute",
-        hits = 2, seconds = 60, full = 90, chooseSeconds = 30, swingSeconds = 15, startKey = "F9" }
-    ClientE2EResult = nil
+local function run(plan)
+    now, color, combat, logouts, shots, final, format = 100, 0.4, true, 0, 0, 0, "jpg"
+    unit = { player = blank() }
+    range, macros, items, cooldown, position, bartext = {}, {}, {}, 0, { 0.5, 0.5 }, nil
+    onEvent, onUpdate, bound, ClientE2EResult = nil, nil, {}, nil
+    ClientE2EPlan, started = plan, false
+    forms, shown = {}, {}
+    handler = function(message) table.insert(shown, message); return message end
     dofile("ClientE2E/ClientE2E.lua")
-    if plan then onEvent(nil, "PLAYER_ENTERING_WORLD") end
+    started = true
+    if plan then
+        unit.player.name = plan.character
+        onEvent(nil, "PLAYER_ENTERING_WORLD")
+    end
 end
-local function choose() name, range = "Dummy", 1; tick() end
+local function plan(steps, watch, spell)
+    return { run = "r1", character = "Execute", seconds = 400, spell = spell, watch = watch or {},
+        helpers = { F9 = "/targetenemy", F7 = "/startattack" }, steps = steps }
+end
+local function target(name, health) unit.target = blank(); unit.target.name, unit.target.health = name, health or 100 end
 
-load(false)
+run(nil)
 assert(not onEvent and not ClientE2EResult, "idle without a plan")
 
--- A whole fight.
-load(true)
-ClientE2EResult = { run = "old", lines = {} }
-load(true)
-assert(ClientE2EResult.run == "r1" and bound.F9 == "ClientE2EStart" and macro == "/targetenemy")
-name, range = "Guard", 1; tick(3)
-assert(macro == "/targetenemy", "another enemy")
-name, range = "Dummy", 0; tick(3)
-assert(macro == "/targetenemy", "a dummy out of range")
-range, health = 1, 40; tick(3)
-assert(macro == "/targetenemy" and not has("target|"), "a damaged dummy")
-health = 100; choose()
-assert(macro == "/startattack" and has("target|health=100"))
-tick()
-assert(has("health=100;rage=60;lit=0") and shots == 0)
-log("SPELL_CAST_FAILED", "You can't do that yet")
+-- 2.1: a whole fight.
+local fight = {
+    { name = "select", cond = "target", unit = "Dummy", full = 90, range = 4, seconds = 30, clear = "F9", setup = "no whole dummy" },
+    { name = "swing", cond = "damaged", seconds = 15, setup = "no swing landed" },
+    { name = "button lit", cond = "lit", button = 4, seconds = 300 }, { name = "hits", cond = "hits", count = 2, seconds = 60 } }
+local function start() run(plan(fight, { lit = 4, stayDamaged = true }, "Execute")) end
+local function execute(kind, ...) log(kind, "Execute", "Dummy", 20647, "Execute", 1, ...) end
+start(); combat = false
+assert(ClientE2EResult.run == "r1" and bound.F9 == "ClientE2EF9" and bound.F7 == "ClientE2EF7")
+target("Guard"); range[4] = 1; tick(3)
+target("Dummy"); range[4] = 0; tick(3)
+target("Dummy", 40); range[4] = 1; tick(3)
+assert(macros.ClientE2EF9 == "/targetenemy" and not has("target|"), "another enemy, out of range, damaged")
+target("Dummy"); tick(20)
+assert(macros.ClientE2EF9 == "" and macros.ClientE2EF7 == "/startattack" and has("target|health=100") and shots == 1)
+combat = true
+execute("SPELL_CAST_FAILED", "You can't do that yet")
 assert(has("combat|SPELL_CAST_FAILED You can't do that yet"))
-health = 60; tick()
-health, color = 19, 1; tick(12)
-assert(has("health=19;rage=60;lit=1") and shots == 1)
-rage = 0; hit(260); tick(8)
-assert(has("hit|health=19;rage=60;damage=260;after=0"))
-rage = 20; tick(12); rage = 0; hit(140); tick(8)
-assert(has("hit|health=19;rage=20;damage=140;after=0"), "rage before the second hit")
-assert(has("done|hits=2") and shots == 2)
-health = 100; tick(130)
-assert(logouts == 0 and shots == 2 and not has("setup|"), "no logout in combat; a reset after the end is normal")
+unit.target.health = 60; tick(20)
+assert(has("met|swing") and has("health=60;rage=60;lit=0") and shots == 2)
+unit.target.health, color = 19, 1; tick(20)
+assert(has("met|button lit") and shots == 3)
+unit.player.power = 0; execute("SPELL_DAMAGE", 260, 1, 0, 0, 0, nil); tick(8)
+assert(has("hit|health=19;rage=60;damage=260;after=0;crit=0"))
+unit.player.power = 20; tick(12); unit.player.power = 0; execute("SPELL_DAMAGE", 280, 1, 0, 0, 0, 1); tick(20)
+assert(has("hit|health=19;rage=20;damage=280;after=0;crit=1"), "rage before the second hit, and the critical flag")
+assert(has("done|hits=2") and shots == 4)
+unit.target.health = 100; tick(130)
+assert(logouts == 0 and shots == 4 and final == 1 and not has("setup|"), "no logout in combat; a reset after the end is normal")
 combat = false; tick(2)
 assert(logouts == 1)
-tick(250); assert(logouts == 1, "the countdown is left alone")
+tick(150); assert(logouts == 1, "the countdown is left alone")
 
--- Setup problems end the run quickly, with a reason and two pictures as the signal for the runner.
-load(true); tick(310)
-assert(has("setup|no whole dummy in melee range") and has("done|hits=0"))
-tick(20); assert(shots == 2)
+-- Setup problems end the run, with a reason. The pictures of steps that were not reached stay away.
+local function ends(reason, reached)
+    assert(has("setup|" .. reason), reason)
+    tick(40)
+    assert(shots == reached and final == 1 and has("done|"), "pictures " .. shots)
+end
+local function selected() target("Dummy"); range[4] = 1; tick(3) end
+start(); tick(310); ends("no whole dummy", 0)
+start(); selected(); tick(160); ends("no swing landed", 1)
+start(); selected(); unit.target.health = 60; tick(5); unit.target.health = 100; tick(2)
+ends("dummy back at full health during the fight", 2)
+start(); unit.player.dead = true; tick(2); ends("the character died", 0)
 
-load(true); choose(); tick(160)
-assert(has("setup|no swing landed on the dummy"))
-tick(20); assert(shots == 2)
+-- A step of the test itself that never comes is no setup problem: the evaluation judges the record.
+run(plan({ { name = "charge", cond = "cast", spell = "Charge", seconds = 5 } }, { cast = true })); tick(60)
+assert(has("timeout|charge") and has("done|") and not has("setup|"))
 
-load(true); choose(); health = 60; tick(5); health = 100; tick(2)
-assert(has("setup|dummy back at full health during the fight"))
-tick(20); assert(shots == 2)
-print("ok")
+-- 2.4: position, melee range, the lethal blow and the quiet time.
+run(plan({ { name = "charge", cond = "log", kind = "SWING_", by = "by=Execute", seconds = 15 },
+    { name = "lethal", cond = "full", low = 15, seconds = 200 }, { name = "hurt", cond = "damaged", seconds = 20, setup = "x" },
+    { name = "quiet", cond = "full", low = 98, seconds = 25 } },
+    { position = true, melee = 4, enemy = "Dummy", log = true, cast = true }))
+target("Dummy"); tick()
+onEvent(nil, "UNIT_SPELLCAST_SUCCEEDED", "player", "Charge", "Rank 3")
+onEvent(nil, "UNIT_SPELLCAST_SUCCEEDED", "target", "Bite")
+for i = 1, 4 do position[2] = 0.5 - i * 0.001; tick() end
+range[4] = 1; tick()
+assert(has("cast|succeeded;spell=Charge") and not has("Bite") and has("position|x=500000;y=498000") and has("melee|near=1"))
+log("SWING_MISSED", "Guard", "Rat", "MISS"); tick()
+assert(not has("met|charge"), "somebody else")
+log("SWING_DAMAGE", "Execute", "Dummy", 700, 1, 0, 0, 0, 1); tick()
+assert(has("log|SWING_DAMAGE;spell=Attack;by=Execute;to=Dummy;amount=700;crit=1") and has("met|charge"))
+unit.target.health = 50; tick(2); unit.target.health = 100; tick(2)
+assert(not has("met|lethal"), "was never low")
+unit.target.health = 5; tick(2); unit.target.health = 100; tick(2)
+assert(has("met|lethal"))
+tick(5); assert(not has("met|hurt"))
+unit.target.health = 93; tick(2); assert(has("met|hurt") and not has("met|quiet"))
+tick(100); unit.target.health = 100; tick(); assert(has("met|quiet") and has("enemy|health=93;dead=0"))
+
+-- 2.5: items and chat.
+run(plan({ { name = "bags", cond = "bags", none = 2, item = 1, atLeast = 3, seconds = 3, setup = "bags" },
+    { name = "stone", cond = "made", item = 2, seconds = 9 }, { name = "before", cond = "chat", text = "1. You ", seconds = 9 },
+    { name = "after", cond = "chat", text = "1. You ", seconds = 9 }, { name = "still", cond = "wait", wait = 2, seconds = 5 } },
+    { items = { used = 1, made = 2 }, chat = true }))
+items[1] = 10; tick(2); assert(has("met|bags") and has("items|used=10;made=0"))
+items[1], items[2] = 9, 1; tick(2); assert(has("met|stone") and has("items|used=9;made=1"))
+onEvent(nil, "CHAT_MSG_SYSTEM", '1. You "1201" (100%)'); tick(2)
+assert(has("chat|1. You 1201 (100%)") and has("met|before") and not has("met|after"), "one answer counts once; quotes are dropped")
+onEvent(nil, "CHAT_MSG_SYSTEM", "1. You 601 (100%)"); tick(2); assert(has("met|after") and not has("met|still"))
+tick(25); assert(has("met|still"))
+run(plan({ { name = "bags", cond = "bags", none = 2, item = 1, atLeast = 3, seconds = 3, setup = "bags" } }))
+items[1], items[2] = 9, 1; tick(40); assert(has("setup|bags"), "items of an earlier run")
+
+-- An enemy that cannot die: 1 health of 3300 is not dead, and not "no target".
+local servant = { { name = "select", cond = "target", unit = "Servant", full = 0, seconds = 9, setup = "no enemy" } }
+run(plan(servant, { enemy = "Servant" }))
+target("Servant", 1); unit.target.max = 3300; tick(2)
+assert(has("met|select") and has("enemy|health=1;dead=0"), "1 health")
+run(plan(servant, { enemy = "Servant" }))
+target("Servant", 0); unit.target.dead = true; tick(2)
+assert(not has("met|select"), "a corpse is no enemy")
+run(plan({ { name = "hurt", cond = "hurt", who = "player", button = 2, seconds = 9 } }))
+unit.player.health, unit.player.max = 1, 9000; tick(2); assert(has("met|hurt"))
+
+-- A dummy that should have died is whole at once; that is no reset. After a smaller blow it is.
+for _, blow in ipairs({ { 2710, true }, { 1200, false } }) do
+    run(plan(fight, { lit = 4, stayDamaged = true, health = 10000 }, "Execute"))
+    selected(); unit.target.health = 60; tick(5); unit.target.health, color = 19, 1; tick(20)
+    unit.player.power = 0; execute("SPELL_DAMAGE", blow[1], 1, 0, 0, 0, nil); unit.target.health = 100; tick(10)
+    assert(has("damage=" .. blow[1]) == blow[2] or not blow[2])
+    assert((has("setup|dummy back at full health during the fight") or false) ~= blow[2], blow[1])
+end
+
+-- Lua errors: recorded once, and still shown to the player. Also one from before the character is in the world.
+run(plan(servant, {}))
+handler("Interface\\FrameXML\\UIParent.lua:1571: attempt to index a nil value"); handler("Interface\\FrameXML\\UIParent.lua:1571: attempt to index a nil value")
+assert(#shown == 2 and has("lua|Interface/FrameXML/UIParent.lua:1571: attempt to index a nil value"))
+local errors = 0
+for _, l in ipairs(ClientE2EResult.lines) do if l:find("|lua|", 1, true) then errors = errors + 1 end end
+assert(errors == 1, "once")
+
+-- Auras and stances on the bar.
+run(plan(servant, { forms = true }))
+forms = { "Devotion Aura", "Devotion Aura", "Retribution Aura" }; tick()
+assert(has("forms|count=3;names=Devotion Aura/Devotion Aura/Retribution Aura"))
+run(plan({ { name = "recover", cond = "healthy", who = "player", full = 90, seconds = 9 } }))
+unit.player.health = 40; tick(2); assert(not has("met|recover")); unit.player.health = 95; tick(2); assert(has("met|recover"))
+
+-- 2.6: refusal, heal, cooldown and who the enemy hits.
+run(plan({ { name = "refused", cond = "error", text = "Invalid target", seconds = 9 },
+    { name = "hurt", cond = "hurt", who = "player", button = 2, seconds = 9 },
+    { name = "heal", cond = "log", kind = "SPELL_HEAL", spell = "Holy Shock", by = "to=Execute", seconds = 9 },
+    { name = "turn", cond = "unit", who = "targettargettarget", unit = "Execute", seconds = 9 } }, { own = true, log = true, aggro = true }))
+onEvent(nil, "UI_ERROR_MESSAGE", "Out of range."); tick(2); assert(not has("met|refused") and has("choose|0"))
+choosing = 1; tick(); choosing = nil; assert(has("choose|1"), "the hand")
+onEvent(nil, "UI_ERROR_MESSAGE", "Invalid target"); tick(2); assert(has("met|refused"))
+unit.player.health, cooldown = 90, 95; tick(2); assert(not has("met|hurt"), "still on cooldown")
+cooldown = 0; tick(2); assert(has("met|hurt") and has("own|health=90") and has("aggro|on=nil"))
+log("SPELL_HEAL", "Execute", "Execute", 33074, "Holy Shock", 2, 950, 1); tick()
+assert(has("log|SPELL_HEAL;spell=Holy Shock;by=Execute;to=Execute;amount=950;crit=1") and has("met|heal"))
+unit.targettargettarget = blank(); unit.targettargettarget.name = "Execute"; tick()
+assert(has("aggro|on=Execute") and has("met|turn"))
+
+-- 2.11: a kick counts only during a cast.
+local function healer()
+    run(plan({ { name = "cast", cond = "kicked", seconds = 100 }, { name = "watch", cond = "wait", wait = 3.5, seconds = 6 } },
+        { bar = true, log = true, cast = true, kick = "Snap Kick" }))
+end
+local function kick() log("SPELL_AURA_APPLIED", "Bandit", "Execute", 8646, "Snap Kick", 1, "DEBUFF") end
+local function cast(event) onEvent(nil, "UNIT_SPELLCAST_" .. event, "player", "Holy Light", "Rank 1") end
+healer()
+kick(); tick(); assert(has("kick|casting=0") and not has("met|cast"), "not casting")
+cast("START"); bartext = "Holy Light"; tick(25); cast("SUCCEEDED"); cast("STOP"); bartext = nil; tick(10)
+kick(); tick(); assert(not has("met|cast"), "between two casts")
+cast("START"); bartext = "Holy Light"; tick(5); cast("FAILED"); kick(); cast("INTERRUPTED"); bartext = "Interrupted"; tick(2)
+assert(has("kick|casting=1") and has("bar|Interrupted") and has("met|cast"), "a refused second press does not end the cast")
+healer()
+cast("START"); tick(5); cast("INTERRUPTED"); kick(); tick()
+assert(has("met|cast"), "the bar may stop just before the kick is logged")
+
+-- The generated plans load, bind their keys and end by themselves when nothing happens.
+local plans = 0
+for _, file in ipairs(arg or {}) do
+    dofile(file)
+    local p = ClientE2EPlan
+    run(p)
+    for key in pairs(p.helpers) do
+        assert(bound[key] == "ClientE2E" .. key and macros["ClientE2E" .. key] ~= "", file)
+    end
+    tick(p.seconds * 10 + 300)
+    assert(has("ready|" .. p.character) and has("done|") and shots < #p.steps and final == 1, file)
+    plans = plans + 1
+end
+print("ok, " .. plans .. " plans")

@@ -1,18 +1,58 @@
-# Runs test 2.1 (Execute) in the real client. Windows PowerShell 5.1 or later, on the desktop of the lab machine.
+# Runs one test of tests\ in the real client. Windows PowerShell 5.1 or later, on the desktop of the lab machine.
 # Keys go to the client window as messages; the client does not need the focus. See README.md.
 param(
+    [string] $Test = '2.1',
     [int] $Runs = 1,
+    [switch] $DryRun, # shows login, character, keys and plan; starts nothing
     [string] $Client = (Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client'),
     [string] $Out = (Join-Path $PSScriptRoot '..\..\logs\client-e2e'),
-    [string] $Account = 'tester',
-    [string] $Secret = '1234', # local test account, see docs/test-account.md
+    [string] $Secret = '1234', # local test accounts, see docs/test-account.md
     [int] $LoginScreenSeconds = 20,
-    [int] $FightSeconds = 300,
-    [string] $NeedsCommit = '6409fd70', # practice dummies that stay whole
+    [string] $NeedsCommit = '', # default: the commit in the test definition
     [string] $Mcp = 'http://127.0.0.1:18765/mcp'
 )
 $ErrorActionPreference = 'Stop'
-$CHARACTER = 'Execute'; $SLOT = 1 # first character of the account
+$definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
+$CHARACTER = $definition.Character; $Account = $definition.Account; $Steps = @($definition.Steps)
+if (!$NeedsCommit) { $NeedsCommit = $definition.NeedsCommit }
+
+# First folder at or above this one that has the path.
+function Above([string] $path) {
+    $folder = $PSScriptRoot
+    while ($folder -and !(Test-Path -LiteralPath (Join-Path $folder $path))) { $folder = Split-Path $folder }
+    if (!$folder) { throw "$path not found above this folder." }
+    Join-Path $folder $path
+}
+# The server makes the characters file by file, so that is their place on the selection screen.
+function Slot([string] $account, [string] $character) {
+    $names = foreach ($file in Get-ChildItem -LiteralPath (Above 'content\testers') -Filter '*.yaml' | Sort-Object Name) {
+        $yaml = Get-Content -LiteralPath $file.FullName -Raw
+        $owner = if ($yaml -match '(?m)^account:\s*(\w+)') { $Matches[1] } else { 'tester' }
+        if ($owner -eq $account) { [regex]::Matches($yaml, '(?m)^\s+- name:\s*(\w+)') | ForEach-Object { $_.Groups[1].Value } }
+    }
+    $slot = [array]::IndexOf(@($names), $character)
+    if ($slot -lt 0) { throw "$character is not a character of login $account." }
+    $slot
+}
+# '4' and 'F9' are keys; 'W:400' holds W for 400 ms.
+function KeyCode([string] $key) {
+    switch -Regex ($key) {
+        '^\d$' { return 0x30 + [int] $key }
+        '^F(\d+)$' { return 0x6F + [int] $Matches[1] }
+        '^([WS]):\d+$' { return [int] [char] $Matches[1] }
+    }
+    throw "Unknown key $key."
+}
+$SLOT = Slot $Account $CHARACTER
+$Steps | ForEach-Object { $_.Keys } | ForEach-Object { [void] (KeyCode $_) }
+
+if ($DryRun) {
+    "Test $Test : login $Account, character $CHARACTER at place $SLOT, needs commit $NeedsCommit"
+    $Steps | ForEach-Object { '  {0,-15} keys {1} every {2} ms, at most {3} s' -f $_.Observe.name, "[$($_.Keys -join ' ')]", [int] $_.Every, $_.Observe.seconds }
+    & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $Test -RunId 'dry-run'
+    return
+}
+
 $Client = (Resolve-Path -LiteralPath $Client).Path
 $exe = Join-Path $Client 'wowme.exe'
 $config = Join-Path $Client 'WTF\Config.wtf'
@@ -30,13 +70,11 @@ Add-Type -Namespace E2E -Name Win -MemberDefinition @'
 
 # The build line of the last world start. A run is worthless on a server without $NeedsCommit.
 function RunningBuild {
-    $server = $PSScriptRoot
-    while ($server -and !(Test-Path -LiteralPath (Join-Path $server 'logs\world.log'))) { $server = Split-Path $server }
-    if (!$server) { throw 'logs\world.log not found above this folder.' }
-    $line = Select-String -LiteralPath (Join-Path $server 'logs\world.log') -Pattern 'Build: ([0-9a-f]{7,40})\b.*$' | Select-Object -Last 1
+    $log = Above 'logs\world.log'
+    $line = Select-String -LiteralPath $log -Pattern 'Build: ([0-9a-f]{7,40})\b.*$' | Select-Object -Last 1
     if (!$line) { throw 'No "Build:" line in logs\world.log.' }
     $commit = $line.Matches[0].Groups[1].Value
-    & git -C $server merge-base --is-ancestor $NeedsCommit $commit
+    & git -C (Split-Path $log) merge-base --is-ancestor $NeedsCommit $commit
     [pscustomobject]@{ Text = $line.Line; Commit = $commit; Ok = $LASTEXITCODE -eq 0 }
 }
 
@@ -45,12 +83,12 @@ function Tool([string] $name, [string] $arguments = '{}') {
     (Invoke-RestMethod -Uri $Mcp -Method Post -Body $body -ContentType 'application/json' -TimeoutSec 10).result.content[0].text
 }
 function Online { (Tool 'list_online') -match "`"name`":`"$CHARACTER`"" }
-function Key([IntPtr] $window, [int] $vk) {
+function Key([IntPtr] $window, [int] $vk, [int] $hold = 60) {
     $script:keys++
     if ([E2E.Win]::GetForegroundWindow() -eq $window) { $script:focused++ }
     $scan = [int64] ([E2E.Win]::MapVirtualKey($vk, 0)) -shl 16
     [void] [E2E.Win]::PostMessage($window, 0x100, [IntPtr] $vk, [IntPtr] ($scan -bor 1))
-    Start-Sleep -Milliseconds 60
+    Start-Sleep -Milliseconds $hold
     [void] [E2E.Win]::PostMessage($window, 0x101, [IntPtr] $vk, [IntPtr] ($scan -bor 0xC0000001L))
     Start-Sleep -Milliseconds 60
 }
@@ -68,31 +106,60 @@ function WaitUntil([int] $seconds, [scriptblock] $condition) {
     while ((Get-Date) -lt $end) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 500 }
     return $false
 }
+function Place { Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom-Json }
 
 $build = RunningBuild
 if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Rebuild and restart it first. Running: $($build.Text)" }
 if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running. Close it first; this script never touches it.' }
-if ((Tool 'world_status') -notmatch '"online":0\b') { throw 'Somebody is online. Try again when the world is empty.' }
+# A character stays for a minute after its client was closed in a fight.
+if (!(WaitUntil 90 { (Tool 'world_status') -match '"online":0\b' })) { throw 'Somebody is online. Try again when the world is empty.' }
 if (Test-Path -LiteralPath $addon) { throw "$addon already exists. Remove it first." }
 
+# Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
+function PressSteps([IntPtr] $window, $process, [datetime] $began) {
+    $current = -1; $next = 0; $due = $null; $deadline = $null; $asked = Get-Date
+    while ($true) {
+        if ($process.HasExited) { throw 'The client stopped during the test.' }
+        $files = NewFiles $shots $began
+        if (@($files | Where-Object Extension -eq '.tga').Count) { return '' }
+        if ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) { return '' }
+        $reached = @($files | Where-Object Extension -eq '.jpg').Count
+        $now = Get-Date
+        if ($reached -ne $current) {
+            $current = $reached; $next = 0; $due = $now
+            $limit = if ($current -lt $Steps.Count) { $Steps[$current].Observe.seconds } else { 0 }
+            $deadline = $now.AddSeconds($limit + 10)
+        }
+        # Normally the observer is first, with a reason in the record.
+        if ($now -gt $deadline) { return "no sign of the observer after step $current" }
+        $keys = @(if ($current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
+        if ($keys.Count -and $now -ge $due) {
+            $key = $keys[$next % $keys.Count]; $next++
+            if ($key -match ':(\d+)$') { Key $window (KeyCode $key) ([int] $Matches[1]) } else { Key $window (KeyCode $key) }
+            $due = (Get-Date).AddMilliseconds($Steps[$current].Every)
+        }
+        # Only the last 200 packets are kept by the server, so look now and then.
+        if (((Get-Date) - $asked).TotalSeconds -ge 1.5 -and $script:packets -notmatch 'CMSG_CAST_SPELL') {
+            $script:packets = Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":200}"; $asked = Get-Date
+        }
+        Start-Sleep -Milliseconds 100
+    }
+}
+
 function OneRun([string] $id, [string] $dir) {
-    $script:keys = 0; $script:focused = 0
+    $script:keys = 0; $script:focused = 0; $script:packets = ''
     $began = Get-Date
     $before = [E2E.Win]::GetForegroundWindow()
-    $process = $null; $problem = ''; $note = ''; $setup = ''; $packets = ''
+    $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
     $savedConfig = [IO.File]::ReadAllBytes($config)
     try {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ClientE2E') -Destination $addon -Recurse
-        $plan = "ClientE2EPlan = { run = `"$id`", character = `"$CHARACTER`", target = `"Theramore Combat Dummy`", button = 4,`n" +
-            "    spell = `"Execute`", hits = 2, seconds = $FightSeconds,`n" +
-            "    full = 90, chooseSeconds = 45, swingSeconds = 15, startKey = `"F9`" }`n"
-        [IO.File]::WriteAllText((Join-Path $addon 'Plan.lua'), $plan)
+        [IO.File]::WriteAllText((Join-Path $addon 'Plan.lua'), (& (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $Test -RunId $id))
         $text = [Text.Encoding]::UTF8.GetString($savedConfig) -replace '(?m)^SET lastCharacterIndex .*?(\r?)$', "SET lastCharacterIndex `"$SLOT`"`$1"
         [IO.File]::WriteAllText($config, $text)
 
         $process = Start-Process -FilePath $exe -WorkingDirectory $Client -PassThru
         if (!(WaitUntil 60 { $process.Refresh(); $process.MainWindowHandle -ne [IntPtr]::Zero })) { throw 'No client window.' }
-        $window = $process.MainWindowHandle
         Start-Sleep -Seconds 2
         [void] [E2E.Win]::SetForegroundWindow($before)
         Start-Sleep -Seconds $LoginScreenSeconds
@@ -100,48 +167,27 @@ function OneRun([string] $id, [string] $dir) {
         Text $window $Account; Key $window 0x09; Text $window $Secret; Key $window 0x0D
         Start-Sleep -Seconds 10
         Key $window 0x0D
-        if (!(WaitUntil 40 { Online })) { throw 'Login or character selection did not reach the world.' }
-        Start-Sleep -Seconds 12 # loading screen
-        $at = Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom-Json
-        if ($at.map -ne 1 -or [math]::Abs($at.x + 3689.5) -gt 5 -or [math]::Abs($at.y + 4506) -gt 5) {
-            $setup = "wrong place: map $($at.map), $($at.x), $($at.y). Run place-execute.ps1."
+        # Another character in the world means a wrong place on the selection screen; then this fails too.
+        if (!(WaitUntil 40 { Online })) { throw "Login or character selection did not bring $CHARACTER into the world." }
+        Start-Sleep -Seconds $(if ($definition.Loading) { $definition.Loading } else { 12 }) # loading screen
+        $at = Place; $want = $definition.Place
+        if ($want -and ($at.map -ne $want.map -or [math]::Abs($at.x - $want.x) -gt $want.radius -or [math]::Abs($at.y - $want.y) -gt $want.radius)) {
+            $setup = "wrong place: map $($at.map), $($at.x), $($at.y). $($want.fix)"
             throw 'setup'
         }
-        # Setup only: step forward with W until the dummy in front is in melee range.
-        for ($step = 0; $step -lt 12 -and $at.x -lt -3688.0; $step++) {
-            $scan = [int64] ([E2E.Win]::MapVirtualKey(0x57, 0)) -shl 16
-            [void] [E2E.Win]::PostMessage($window, 0x100, [IntPtr] 0x57, [IntPtr] ($scan -bor 1))
-            Start-Sleep -Milliseconds 80
-            [void] [E2E.Win]::PostMessage($window, 0x101, [IntPtr] 0x57, [IntPtr] ($scan -bor 0xC0000001L))
+        # Setup only: W towards a higher x, S away from it.
+        $walk = $definition.Walk
+        for ($i = 0; $walk -and $i -lt 12; $i++) {
+            $far = if ($walk.key -eq 0x57) { $at.x -ge $walk.x } else { $at.x -le $walk.x }
+            if ($far) { break }
+            Key $window $walk.key $walk.hold
             Start-Sleep -Milliseconds 700
-            $at = Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom-Json
+            $at = Place
         }
-        "position $($at.x), $($at.y) after $step steps" | Write-Host
-        # The observer ends every fight and every setup problem with its second picture, or with the record after a logout.
-        $ended = { $process.HasExited -or @(NewFiles $shots $began).Count -ge 2 -or
-            ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) }
-        # F9 goes to the next enemy until the observer accepts a whole dummy in melee range, then starts the swing.
-        $end = (Get-Date).AddSeconds(75); $swung = $false
-        while (!$swung -and (Get-Date) -lt $end -and !(& $ended)) {
-            Key $window 0x78
-            Start-Sleep -Milliseconds 700
-            $swung = (Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":40}") -match 'SMSG_ATTACKERSTATEUPDATE'
-        }
-        if (!$swung) { $setup = 'no dummy could be attacked' }
-        $end = (Get-Date).AddSeconds($FightSeconds + 15); $presses = 0
-        while ($swung -and (Get-Date) -lt $end -and !(& $ended)) {
-            Key $window 0x34 # 4: Execute on the normal action bar
-            # A dummy is whole again after 10 seconds without damage, so the swing must not stop.
-            if (++$presses % 3 -eq 0) { Key $window 0x78 }
-            Start-Sleep -Milliseconds 1800
-            $recent = Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":200}"
-            if ($recent -match 'CMSG_CAST_SPELL' -or !$packets) { $packets = $recent }
-        }
-        if ($process.HasExited) { throw 'The client stopped during the fight.' }
-        # The swing goes on until the dummy resets: that ends the combat, so that logging out is allowed.
-        $patience = if ($swung) { 75 } else { 40 }
-        if (!(WaitUntil $patience { (Test-Path -LiteralPath $record) -and (Get-Content -LiteralPath $record -Raw) -match $id })) {
-            $note = 'No logout after the fight; the client was closed to save the record.' # reported, but the record is complete
+        "position $($at.x), $($at.y)" | Write-Host
+        $problem = PressSteps $window $process $began
+        if (!(WaitUntil $definition.Patience { (Test-Path -LiteralPath $record) -and (Get-Content -LiteralPath $record -Raw) -match [regex]::Escape($id) })) {
+            $note = "$note No logout after the test; the client was closed to save the record.".Trim()
         }
     } catch {
         if ($_.Exception.Message -ne 'setup') { $problem = $_.Exception.Message }
@@ -149,40 +195,39 @@ function OneRun([string] $id, [string] $dir) {
         # Only the client started above.
         if ($process -and !$process.HasExited) {
             [void] $process.CloseMainWindow()
-            if (!$process.WaitForExit(30000)) { $process.Kill(); $problem = "$problem Client had to be killed.".Trim() }
+            if (!$process.WaitForExit(30000)) { $process.Kill(); [void] $process.WaitForExit(5000); $problem = "$problem Client had to be killed.".Trim() }
         }
         [IO.File]::WriteAllBytes($config, $savedConfig)
         if (Test-Path -LiteralPath $addon) { Remove-Item -LiteralPath $addon -Recurse -Force }
     }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $packets)
+    [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $script:packets)
     foreach ($f in @(NewFiles $shots $began) + @(NewFiles $errorsDir $began)) { Copy-Item -LiteralPath $f.FullName -Destination $dir }
     $crashed = @(NewFiles $errorsDir $began).Count -gt 0
     $kept = Join-Path $dir 'record.lua'
-    $verdict = if ($setup) { 'INCONCLUSIVE' } else { 'NO RECORD' }; $checks = @()
+    $verdict = if ($setup) { 'INCONCLUSIVE' } else { 'NO RECORD' }; $checks = @(); $lua = @()
     if ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) {
         Copy-Item -LiteralPath $record -Destination $kept
-        $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Record $kept -RunId $id -Packets $packets
-        # The observer knows the reason better than the runner.
-        if ($setup -and !$result.Setup) {
-            $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Record $kept -RunId $id -Packets $packets -Setup $setup
-        }
-        $verdict = $result.Verdict; $checks = $result.Checks
-        if ($setup -notlike 'wrong place*') { $setup = $result.Setup }
+        # A wrong place comes from the runner; for all else the observer knows the reason.
+        $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $Test -Record $kept -RunId $id -Packets $script:packets -Setup $setup
+        $verdict = $result.Verdict; $checks = $result.Checks; $setup = $result.Setup; $lua = $result.LuaErrors
     }
     if ($crashed) { $verdict = 'FAIL' }
-    [pscustomobject]@{ Run = $id; Verdict = $verdict; Setup = $setup; Build = $build.Text; Problem = $problem; Note = $note; Crashed = $crashed; Keys = $script:keys
-        KeysWithFocus = $script:focused; Seconds = [int] ((Get-Date) - $began).TotalSeconds; Checks = $checks }
+    [pscustomobject]@{ Test = $Test; Run = $id; Verdict = $verdict; Setup = $setup; Build = $build.Text; Problem = $problem; Note = $note; Crashed = $crashed
+        Keys = $script:keys; KeysWithFocus = $script:focused; Seconds = [int] ((Get-Date) - $began).TotalSeconds; Checks = $checks
+        LuaErrors = @($lua); NotProven = @($definition.NotProven) }
 }
 
 $batch = Get-Date -Format 'yyyyMMdd-HHmmss'
 for ($i = 1; $i -le $Runs; $i++) {
     if (!(WaitUntil 90 { (Tool 'world_status') -match '"online":0\b' })) { throw 'The world is not empty between runs.' }
-    $id = "$batch-$i"
+    $id = "$batch-$Test-$i"
     $dir = Join-Path $Out $id
     $r = OneRun $id $dir
     $r | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $dir 'result.json') -Encoding UTF8
     "Run $id : $($r.Verdict)  keys $($r.Keys), with focus $($r.KeysWithFocus), $($r.Seconds) s  $($r.Setup) $($r.Problem) $($r.Note)"
     $r.Checks | Format-Table -AutoSize | Out-String
+    if ($r.LuaErrors) { "Lua errors: $($r.LuaErrors -join '; ')" }
+    "Not proven: $($r.NotProven -join '; ')"
     if ($r.Problem -or $r.Setup -or $r.Verdict -eq 'NO RECORD') { break }
 }

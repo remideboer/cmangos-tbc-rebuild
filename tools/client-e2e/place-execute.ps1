@@ -3,6 +3,7 @@
 # the server then saves Execute at that place. Needed when Execute was summoned somewhere else before.
 param(
     [string] $Client = (Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client'),
+    [string] $Who = 'Execute', # any living character of the same login
     [string] $Helper = 'Readiness',
     [int] $Slot = 8,
     [string] $Account = 'tester',
@@ -31,7 +32,8 @@ function Text([string] $value) {
 function Say([string] $line) { Key 0x0D; Start-Sleep -Milliseconds 400; Text $line; Key 0x0D; Start-Sleep -Seconds 3 }
 
 if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running.' }
-if ((Tool 'world_status') -notmatch '"online":0\b') { throw 'Somebody is online.' }
+$end = (Get-Date).AddSeconds(90)
+while ((Tool 'world_status') -notmatch '"online":0\b') { if ((Get-Date) -gt $end) { throw 'Somebody is online.' }; Start-Sleep 1 }
 $saved = [IO.File]::ReadAllBytes($config); $process = $null
 try {
     $text = [Text.Encoding]::UTF8.GetString($saved) -replace '(?m)^SET lastCharacterIndex .*?(\r?)$', "SET lastCharacterIndex `"$Slot`"`$1"
@@ -49,7 +51,7 @@ try {
     if ($me.error) { throw "Not $Helper." }
     "helper at map $($me.map): $($me.x), $($me.y), $($me.z)"
     if ($me.map -ne 1 -or [math]::Abs($me.x + 3689.5) -gt 3 -or [math]::Abs($me.y + 4506) -gt 3) { throw "$Helper is not at the dummies." }
-    Say '.companion summon Execute'
+    Say ".companion summon $Who"
     'companions: ' + ((Tool 'inspect_player' "{`"name`":`"$Helper`"}" | ConvertFrom-Json).companions | ConvertTo-Json -Compress)
     Say '.companion dismiss'
     'after dismiss: ' + ((Tool 'inspect_player' "{`"name`":`"$Helper`"}" | ConvertFrom-Json).companions | ConvertTo-Json -Compress)
