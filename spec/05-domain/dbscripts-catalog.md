@@ -77,6 +77,14 @@ C++ enum `ScriptCommand`. **39:** txt name `SET_FLY` = C++ `SET_HOVER`. Gap **56
 | 28 | STAND_STATE | | |
 | 29 | MODIFY_NPC_FLAGS | | |
 
+## Rebuild status
+
+`tbc-world` package `org.tbc.world.dbscript`. In the 2026-12 `tbc-db` 15,450 of 15,902 rows use a command that runs. An unsupported command logs once and is skipped; the rest of its script goes on.
+
+- Not supported: 30, 35, 38, 44, 47, 51, 52, 53, 55, 58 (452 rows; 251 of them are 35 SEND_AI_EVENT). 21 is a no-op on purpose: every loaded map ticks.
+- Not supported buddies: by pool or string id.
+- A `conditions` row of a type the rebuild cannot evaluate counts as not met: 5, 13, 18, 19, 26, 30, 31, 38, 40, 42.
+
 ## `data_flags` (bits)
 
 | Value | Name |

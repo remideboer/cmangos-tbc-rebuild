@@ -13,6 +13,7 @@ import java.util.function.BiConsumer;
  */
 public final class GameObjectUse {
     public static final int TYPE_DOOR = 0;
+    public static final int TYPE_BUTTON = 1;
     public static final int TYPE_CHEST = 3;
     /** SharedDefines.h GAMEOBJECT_TYPE_GENERIC. */
     public static final int TYPE_GENERIC = 5;
@@ -30,6 +31,9 @@ public final class GameObjectUse {
     public static final int GO_FLAG_IN_USE = 0x00000001;
     /** SharedDefines.h GO_FLAG_INTERACT_COND — usable only while the player still needs it. */
     public static final int GO_FLAG_INTERACT_COND = 0x00000004;
+    /** SharedDefines.h GO_FLAG_LOCKED and GO_FLAG_NO_INTERACT. */
+    public static final int GO_FLAG_LOCKED = 0x00000002;
+    public static final int GO_FLAG_NO_INTERACT = 0x00000010;
     /** GameObject.h GameObjectActions::OPEN / DESTROY. */
     public static final int ACTION_OPEN = 8;
     public static final int ACTION_DESTROY = 12;

@@ -804,6 +804,7 @@ public final class Combat {
         c.relocate(c.spawnX, c.spawnY, c.spawnZ, c.spawnO);
         c.motion.moveIdle();
         c.motion.resetWaypointProgress();
+        c.restoreAfterScripts();
         c.startOocMotion();
     }
 

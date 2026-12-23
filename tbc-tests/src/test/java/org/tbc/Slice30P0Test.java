@@ -27,7 +27,6 @@ class Slice30P0Test {
         List<Integer> casts = new ArrayList<>();
         gruul.update(new Creature(), new Player(), 30_000, (c, t, id) -> casts.add(id));
         assertTrue(casts.contains(36300));
-        assertEquals(ClassScripts.SPELL_EXECUTE_DAMAGE, ClassScripts.warriorExecute(1).damageSpell());
         assertEquals("spell_warrior_execute", ClassScripts.key(5308));
         assertEquals("spell_unstable_affliction", ClassScripts.key(30108));
     }

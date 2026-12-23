@@ -54,11 +54,16 @@ final class SpellPowerCost {
             field = UpdateFields.UNIT_FIELD_POWER1;
         }
         if (send != null) {
-            var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, field));
-            send.accept(pwr.opcode(), pwr.payload());
-            if (org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(caster) && caster.session != null) {
-                org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(caster.session, new int[]{field});
-            }
+            sendPower(caster, field, send);
+        }
+    }
+
+    /** One power bar to its owner, and to the Hero addon when that class shows it. */
+    static void sendPower(Player caster, int field, BiConsumer<Integer, byte[]> send) {
+        var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, field));
+        send.accept(pwr.opcode(), pwr.payload());
+        if (org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(caster) && caster.session != null) {
+            org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(caster.session, new int[]{field});
         }
     }
 

@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
+import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.entity.Creature;
@@ -41,8 +42,7 @@ public final class KillRewardService {
             }
         }
         sendCorpseValues(m, c);
-        m.dbScripts.start(world.objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, c.entry, c, p,
-                (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+        DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, c.entry, c, p);
         if (p.mapId == 30 && world.av.onGeneralKilled(c.entry)) {
             byte[] log = world.av.endedPvpLogPayload();
             for (Player pl : m.players()) {
@@ -85,8 +85,7 @@ public final class KillRewardService {
         byte[] atkStop = world.combat.encodeAttackStop(killer.guid, victim.guid, false);
         Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, atkStop);
         sendCorpseValues(m, victim);
-        m.dbScripts.start(world.objectMgr.dbScriptStore, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null,
-                (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+        DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null);
         org.tbc.world.ai.EventAi.SpellCast sink = (cr, t, spell) -> world.sendEventAiCast(m, cr, t, spell);
         EvadeService.enterEvadeMode(world, m, killer, sink);
         for (Creature other : m.creatures.values()) {

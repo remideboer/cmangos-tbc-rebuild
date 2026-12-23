@@ -62,6 +62,7 @@ final class SummonEffects {
         });
         t.register(EFFECT_SEND_EVENT, (e, caster, target, sp, now) -> {
             e.sendEvent(caster, sp.misc());
+            e.rules.scripts.event(caster, target, sp.misc());
             return 0;
         });
     }

@@ -31,7 +31,10 @@ final class SpellCastFinish {
         int dmg = 0;
         BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
         GameMap prevMap = engine.effectMap;
-        engine.effectSend = send;
+        CastWire prevWire = engine.scriptWire;
+        CastWire scripted = DummySpells.isScripted(sp.id()) ? new CastWire() : null;
+        engine.scriptWire = scripted;
+        engine.effectSend = scripted != null ? scripted::own : send;
         engine.effectMap = map;
         try {
             dmg = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), 0, caster, target), sp, nowMs);
@@ -45,6 +48,7 @@ final class SpellCastFinish {
         } finally {
             engine.effectSend = prevSend;
             engine.effectMap = prevMap;
+            engine.scriptWire = prevWire;
         }
         BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
         boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0;
@@ -54,6 +58,9 @@ final class SpellCastFinish {
             toSet.accept(Opcodes.SMSG_SPELLLOGMISS, engine.encodeSpellLogMiss(sp.id(), caster.guid, target.guid));
         } else {
             toSet.accept(Opcodes.SMSG_SPELL_GO, engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets));
+            if (scripted != null) {
+                scripted.flush(send, toSet);
+            }
             if (dmg > 0 || engine.lastAbsorb > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                         engine.encodeDamageLog(target.guid, caster.guid, sp, dmg, engine.lastAbsorb, 0));

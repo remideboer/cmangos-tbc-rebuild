@@ -4,6 +4,7 @@ import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.ScriptedCreatureAI;
+import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -45,7 +46,8 @@ public final class CreatureTickService {
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);
         }
-        boolean roaming = c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.WAYPOINT;
+        boolean roaming = c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.WAYPOINT
+                || c.motion.type() == MotionMaster.POINT;
         boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME || roaming;
         if (!combatPulse) {
             if (c.nextUpdateMs > 0) {
@@ -107,8 +109,10 @@ public final class CreatureTickService {
             }
             int movementScript = c.motion.takeArrivedScript();
             if (movementScript != 0) {
-                m.dbScripts.start(world.objectMgr.dbScriptStore, DbScriptStore.CREATURE_MOVEMENT, movementScript, c, c,
-                        (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+                DbScripts.start(world, m, DbScriptStore.CREATURE_MOVEMENT, movementScript, c, c);
+            }
+            if (c.motion.takePointArrived()) {
+                DbScripts.pointReached(world, m, c);
             }
             if (c.motion.homeArrived(c)) {
                 world.combat.finishEvade(c, sink);
@@ -131,7 +135,7 @@ public final class CreatureTickService {
     }
 
     public static void processMapScripts(World world, GameMap m, int diff) {
-        m.dbScripts.process(diff, (src, tgt, spell) -> world.sendDbScriptCast(m, src, tgt, spell));
+        DbScripts.process(world, m, diff);
         org.tbc.world.spell.Gathering.tickRespawn(world, m);
     }
 }

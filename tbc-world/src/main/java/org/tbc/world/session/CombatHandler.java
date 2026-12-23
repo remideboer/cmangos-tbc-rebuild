@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.dbscript.GoScripts;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -207,7 +208,10 @@ public final class CombatHandler {
         int hpBefore = unit == null ? 0 : unit.health();
         boolean wasAlive = unit != null && unit.alive();
         world.spells.cast(player, map, world.nowMs(), spellId, castCount, new WowBuffer(rest), s::send,
-                () -> afterSpellLanded(s, world, spellId, unit, hpBefore, wasAlive));
+                () -> {
+                    GoScripts.unlocked(world, map, player, targets.gameObjectGuid, spellId);
+                    afterSpellLanded(s, world, spellId, unit, hpBefore, wasAlive);
+                });
     }
 
     /** Runs when the effects land (instant now, timed casts from Spell::update): kill path, EventAI spell hit. */

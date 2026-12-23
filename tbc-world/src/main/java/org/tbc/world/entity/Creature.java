@@ -226,6 +226,37 @@ public final class Creature extends Unit {
         return Math.sqrt(dx * dx + dy * dy);
     }
 
+    /** Out-of-combat motion a script gave this creature until it respawns; the spawn row's own is kept. */
+    public void scriptedMotion(int type, float dist, java.util.List<org.tbc.world.ai.WaypointNode> path) {
+        if (spawnMotion == null) {
+            spawnMotion = new SpawnMotion(movementType, spawnDist, waypointPath);
+        }
+        movementType = type;
+        spawnDist = dist;
+        waypointPath = path;
+    }
+
+    /** A script changed the faction; the respawn sets it back. */
+    public boolean scriptedFaction;
+
+    /** Respawn: back to the motion of the spawn row and the faction of the template. */
+    public void restoreAfterScripts() {
+        if (scriptedFaction) {
+            scriptedFaction = false;
+            restoreOriginalFaction();
+        }
+        if (spawnMotion != null) {
+            movementType = spawnMotion.type();
+            spawnDist = spawnMotion.dist();
+            waypointPath = spawnMotion.path();
+            spawnMotion = null;
+        }
+    }
+
+    private record SpawnMotion(int type, float dist, java.util.List<org.tbc.world.ai.WaypointNode> path) {}
+
+    private SpawnMotion spawnMotion;
+
     public void startOocMotion() {
         if (movementType == MotionMaster.WAYPOINT && !waypointPath.isEmpty()) {
             motion.moveWaypoint(waypointPath);

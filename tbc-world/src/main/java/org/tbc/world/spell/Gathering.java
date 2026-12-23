@@ -64,6 +64,7 @@ public final class Gathering {
         send.accept(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(p.guid, spellId, castCount, 0, targets));
         send.accept(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(p.guid, go.guid, spellId, world.nowMs(), targets));
         send.accept(Opcodes.SMSG_LOOT_RESPONSE, openChest(world, p, go));
+        org.tbc.world.dbscript.GoScripts.clicked(world, map, p, go);
         if (gather && go.gatherSkilled.add(p.guid)) {
             p.updateGatherSkill(skill, p.skillValue(skill), 1, 1, Gathering::roll);
         }

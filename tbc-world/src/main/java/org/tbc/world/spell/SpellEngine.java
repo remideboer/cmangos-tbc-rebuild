@@ -462,6 +462,7 @@ public final class SpellEngine {
     BiConsumer<Integer, byte[]> effectSend;
     /** Map for the active cast finish — TRANS_DOOR / summons place GOs here. */
     GameMap effectMap;
+    CastWire scriptWire; // packets of DummySpells, sent after SPELL_GO
     /** Last school/weapon absorb (CalculateAbsorbAndResist); reset in finishCast. */
     int lastAbsorb;
     /** True when this cast's STANDING_CANCELS aura moved the target from stand to sit. */
@@ -529,6 +530,7 @@ public final class SpellEngine {
     final ComboPoints combo = new ComboPoints();
     /** Spell.dbc Category / CategoryRecoveryTime (spell_template) for shared cooldowns. */
     public final SpellCategories categories = new SpellCategories();
+    public final SpellRules rules = new SpellRules();
     private final Map<Integer, Integer> procFlags = new HashMap<>();
     private final Map<Integer, Integer> triggerSpells = new HashMap<>();
 
@@ -851,6 +853,7 @@ public final class SpellEngine {
             return false;
         }
         int gate = sp.mana > 0 && !hasPower(caster, sp) ? SPELL_FAILED_NO_POWER : combo.castError(caster, target, sp);
+        gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
         }

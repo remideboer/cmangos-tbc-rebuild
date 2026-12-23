@@ -78,6 +78,12 @@ final class GossipLoader {
     private void loadGossipOptions(Connection c) {
         if (loadGossipOptionQuery(c,
                 "SELECT menu_id, id, option_icon, option_text, option_id, npc_option_npcflag, "
+                        + "action_menu_id, action_poi_id, box_coded, box_money, box_text, condition_id, "
+                        + "action_script_id FROM gossip_menu_option ORDER BY menu_id, id")) {
+            return;
+        }
+        if (loadGossipOptionQuery(c,
+                "SELECT menu_id, id, option_icon, option_text, option_id, npc_option_npcflag, "
                         + "action_menu_id, action_poi_id, box_coded, box_money, box_text, condition_id "
                         + "FROM gossip_menu_option ORDER BY menu_id, id")) {
             return;
@@ -110,6 +116,7 @@ final class GossipLoader {
             boolean poiCol = sql.contains("action_poi_id");
             boolean boxed = sql.contains("box_coded");
             boolean condCol = sql.contains("condition_id");
+            boolean scriptCol = sql.contains("action_script_id");
             int n = 0;
             while (rs.next()) {
                 int menuId = rs.getInt(1);
@@ -119,6 +126,7 @@ final class GossipLoader {
                 int boxMoney = 0;
                 String boxText = "";
                 int conditionId = 0;
+                int script = 0;
                 if (action) {
                     actionMenu = rs.getInt(7);
                     int col = 8;
@@ -131,7 +139,10 @@ final class GossipLoader {
                         boxText = SqlText.nz(rs.getString(col++));
                     }
                     if (condCol) {
-                        conditionId = rs.getInt(col);
+                        conditionId = rs.getInt(col++);
+                    }
+                    if (scriptCol) {
+                        script = rs.getInt(col);
                     }
                 } else if (boxed) {
                     coded = rs.getInt(7);
@@ -143,7 +154,7 @@ final class GossipLoader {
                 }
                 m.gossipOptions.computeIfAbsent(menuId, k -> new ArrayList<>()).add(new GossipMenuItem(
                         menuId, rs.getInt(2), rs.getInt(3), SqlText.nz(rs.getString(4)), rs.getInt(5), rs.getInt(6),
-                        coded, boxMoney, boxText, actionMenu, actionPoi, conditionId));
+                        coded, boxMoney, boxText, actionMenu, actionPoi, conditionId, script));
                 n++;
             }
             log.info("loaded {} gossip_menu_option rows", n);

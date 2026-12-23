@@ -1,0 +1,109 @@
+package org.tbc.world.dbscript;
+
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.world.World;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+/** What scripts left running on one map: summoned creatures, pending despawns, open doors and walks with a relay. */
+public final class ScriptStage {
+    record Arrival(int relay, Entity target) {
+    }
+
+    /** Life of a summoned creature that is left, counted while it is alive and out of combat. 0 = until it dies. */
+    private static final class Summon {
+        final Creature creature;
+        final int lifeMs;
+        int leftMs;
+
+        Summon(Creature creature, int lifeMs) {
+            this.creature = creature;
+            this.lifeMs = lifeMs;
+            this.leftMs = lifeMs;
+        }
+
+        boolean over(int diff) {
+            if (!creature.alive()) {
+                return creature.corpseRemoved;
+            }
+            if (lifeMs == 0) {
+                return false;
+            }
+            leftMs = creature.inCombat ? lifeMs : leftMs - diff;
+            return leftMs <= 0;
+        }
+    }
+
+    private static final class Timer {
+        int leftMs;
+        final Runnable then;
+
+        Timer(int leftMs, Runnable then) {
+            this.leftMs = leftMs;
+            this.then = then;
+        }
+    }
+
+    private final Map<Long, Summon> summons = new HashMap<>();
+    private final Map<Long, Arrival> arrivals = new HashMap<>();
+    /** By guid: a new timer for the same object replaces the old one. */
+    private final Map<Long, Timer> timers = new HashMap<>();
+
+    void summoned(Creature c, int lifeMs) {
+        summons.put(c.guid, new Summon(c, lifeMs));
+    }
+
+    boolean isSummon(Creature c) {
+        return summons.containsKey(c.guid);
+    }
+
+    void onArrival(Creature c, int relay, Entity target) {
+        if (relay == 0) {
+            arrivals.remove(c.guid);
+        } else {
+            arrivals.put(c.guid, new Arrival(relay, target));
+        }
+    }
+
+    Arrival takeArrival(Creature c) {
+        return arrivals.remove(c.guid);
+    }
+
+    void after(long guid, int ms, Runnable then) {
+        timers.put(guid, new Timer(ms, then));
+    }
+
+    void tick(World world, GameMap map, int diff) {
+        for (Iterator<Summon> it = summons.values().iterator(); it.hasNext();) {
+            Summon s = it.next();
+            if (s.over(diff)) {
+                it.remove();
+                remove(map, s.creature);
+            }
+        }
+        for (Map.Entry<Long, Timer> e : List.copyOf(timers.entrySet())) {
+            Timer t = e.getValue();
+            t.leftMs -= diff;
+            if (t.leftMs <= 0) {
+                timers.remove(e.getKey(), t);
+                t.then.run();
+            }
+        }
+    }
+
+    void unsummon(GameMap map, Creature c) {
+        summons.remove(c.guid);
+        remove(map, c);
+    }
+
+    private void remove(GameMap map, Creature c) {
+        arrivals.remove(c.guid);
+        ScriptSpace.destroy(map, c);
+        map.remove(c);
+    }
+}

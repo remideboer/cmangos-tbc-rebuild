@@ -22,7 +22,7 @@ final class AuraRemoval {
         SpellInfo sp = engine.info(spellId);
         boolean vis = false;
         if (sp != null) {
-            engine.auras().unapply(target, sp);
+            engine.auras().unapply(target, DummySpells.appliedRow(target, sp));
             vis = SpellEngine.affectsVisibility(sp);
         }
         List<SpellInfo> extras = engine.extraEffectsOf(spellId);

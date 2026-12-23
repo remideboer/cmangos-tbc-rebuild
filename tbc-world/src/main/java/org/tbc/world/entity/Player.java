@@ -114,6 +114,7 @@ public final class Player extends Unit {
     private int[] gossipOptionIds;
     private int[] gossipActionMenus;
     private int[] gossipActionPois;
+    private int[] gossipActionScripts = new int[0];
     public int race;
     public int clazz;
     public int gender;
@@ -3307,6 +3308,15 @@ public final class Player extends Unit {
 
     public int gossipActionMenu(int listId) {
         return gossipActionMenus[listId];
+    }
+
+    /** action_script_id per option of the menu that {@link #prepareGossipMenu} set. */
+    public void gossipActionScripts(int[] scripts) {
+        gossipActionScripts = scripts;
+    }
+
+    public int gossipActionScript(int listId) {
+        return listId < gossipActionScripts.length ? gossipActionScripts[listId] : 0;
     }
 
     public int gossipActionPoi(int listId) {

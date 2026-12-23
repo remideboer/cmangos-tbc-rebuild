@@ -429,6 +429,26 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 
 - [x] `TP-SL11-001` â€” Northshire: aggro **Garrick Padfoot** (`creature_id` **103**, ACID row `10301`): `EVENT_T_AGGRO` + `ACTION_T_CAST` spell **7164** â€” `SMSG_SPELL_START` / `SMSG_SPELL_GO`. Missing `ScriptName` logs and does not crash. (**p0_junit** Gherkin; not labbed)
+- [x] `TP-SL11-004` — TALK: SMSG_MESSAGECHAT monster say with speaker, language, target and text, plus the line's sound and emote. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-005` — TALK: say stops at 25 yards; yell (0x0E) carries further. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-006` — EMOTE: a lasting emote stays in UNIT_NPC_EMOTESTATE until a step with 0 ends it. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-007` — buddy_entry: the nearest buddy acts instead of the source; a missing buddy skips the step. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-008` — condition_id decides whether the step runs, also through NOT. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-009` — TERMINATE_SCRIPT stops the script when the searched creature is missing. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-010` — MOVE_TO walks the creature with SMSG_MONSTER_MOVE and starts its relay on arrival. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-011` — PAUSE_WAYPOINTS holds a scripted path until it is released. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-012` — TEMP_SPAWN_CREATURE appears for the client and is destroyed after its time. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-013` — DESPAWN_SELF destroys the spawn for the client; it comes back at its respawn time. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-014` — MODIFY_NPC_FLAGS, SET_FACTION and STAND_STATE reach the client as VALUES; respawn restores the faction. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-015` — OPEN_DOOR opens for the client and closes after its reset time. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-016` — RESPAWN_GAMEOBJECT shows a hidden object for its time and removes it again. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-017` — QUEST_EXPLORED, KILL_CREDIT and CREATE_ITEM complete quests and push the item. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-018` — QUEST_EXPLORED by a dead quest creature fails the quest (SMSG_QUESTUPDATE_FAILED). (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-019` — The quest giver runs its start script on accept and its end script on the reward, once each. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-020` — A gossip option starts its script; an option whose condition fails is not offered. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-021` — Using an object starts its template, spawn and event scripts; out of range starts nothing. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-022` — A dummy spell and SPELL_EFFECT_SEND_EVENT start their scripts. (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
+- [x] `TP-SL11-023` — START_RELAY_SCRIPT picks from the random template and runs with the same pair (PLAY_SOUND, SET_FACING). (**p0_junit** `Slice11DbScriptCommandsTest`; not client-tested)
 
 
 
@@ -1164,6 +1184,23 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 
 
 - [x] `TP-SL34-001` — `spell_warrior_execute` / `spell_unstable_affliction` hooks match [class-spell-scripts.md](../05-domain/class-spell-scripts.md). (**spec** + `ClassScripts` keys)
+- [ ] `TP-SL34-002` — 125 + 0.3 per tenth of rage left after the 15 rage cost; the hit empties the bar. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-003` — higher ranks run the same script with their own base and DmgMultiplier. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-004` — the server refuses Execute above 20% health and takes no rage. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-005` — the client lights Execute from UNIT_FIELD_AURASTATE, so it must travel with health. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-006` — Execute that kills runs the normal kill path. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-007` — Life Tap trades health for the same amount of mana. at too little health the cast fizzles instead of killing the caster. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-008` — Holy Shock hurts an enemy and heals a friend. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-009` — Charge rank 1 generates 9 rage. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-010` — Last Stand adds 30% health and takes it back when the aura ends. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-011` — Create Healthstone puts the stone in the bag; a second cast is refused. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-012` — Cold Snap clears frost cooldowns only, and tells the client per spell. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-013` — Righteous Defense pulls the friend's attacker onto the paladin. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-014` — Shiv strikes with the offhand weapon and gives a combo point. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-015` — Soulshatter halves the threat of creatures within 50 yards that fight the warlock. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-016` — Cannibalize needs a humanoid or undead corpse, then puts its healing aura on the caster. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-017` — Readiness clears every other hunter cooldown. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-018` — Preparation clears its own rogue list by family flags and leaves other cooldowns alone. (**p0_junit** `Slice34P0Test`; not client-tested)
 
 ## Slice 35
 

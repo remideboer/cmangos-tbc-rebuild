@@ -6,7 +6,9 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 public class Unit extends Entity {
@@ -3726,9 +3728,32 @@ public class Unit extends Entity {
         int before = health();
         int next = Math.max(0, Math.min(h, maxHealth() == 0 ? h : maxHealth()));
         setInt(UpdateFields.UNIT_FIELD_HEALTH, next);
+        refreshHealthAuraStates();
         if (before > 0 && next == 0) {
             dropComboHolders();
         }
+    }
+
+    /** SpellAuraDefines.h AuraState. State n is bit n-1 of UNIT_FIELD_AURASTATE; the client greys spells by it. */
+    public static final int AURA_STATE_HEALTHLESS_20_PERCENT = 2;
+    public static final int AURA_STATE_HEALTHLESS_35_PERCENT = 13;
+
+    /** Aura amount a script chose at cast time, by spell id. The catalog row does not hold it. */
+    public final Map<Integer, Integer> scriptedAuraAmounts = new HashMap<>();
+
+    public boolean hasAuraState(int state) {
+        return (getInt(UpdateFields.UNIT_FIELD_AURASTATE) & (1 << (state - 1))) != 0;
+    }
+
+    /** Unit::Update: under 20% (Execute, Hammer of Wrath) and under 35%. A corpse has neither. */
+    private void refreshHealthAuraStates() {
+        int hp = health();
+        int bits = getInt(UpdateFields.UNIT_FIELD_AURASTATE);
+        int low20 = 1 << (AURA_STATE_HEALTHLESS_20_PERCENT - 1);
+        int low35 = 1 << (AURA_STATE_HEALTHLESS_35_PERCENT - 1);
+        bits = hp > 0 && hp < maxHealth() * 0.20f ? bits | low20 : bits & ~low20;
+        bits = hp > 0 && hp < maxHealth() * 0.35f ? bits | low35 : bits & ~low35;
+        setInt(UpdateFields.UNIT_FIELD_AURASTATE, bits);
     }
 
     private final List<Player> comboHolders = new ArrayList<>();

@@ -33,6 +33,8 @@ public final class MotionMaster {
     public static final int CHASE = 3;
     /** CMaNGOS HOME_MOTION_TYPE / MoveTargetedHome. */
     public static final int HOME = 4;
+    /** One scripted walk to a point (CMaNGOS POINT_MOTION_TYPE); idle again on arrival. */
+    public static final int POINT = 5;
     /** Creature chase/face poll. CMaNGOS i_recheckDistance 250ms; animals ~150ms. */
     public static final int CHASE_REACTION_MS = 150;
     /** Any player move counts; CMaNGOS currentTargetPos != i_lastTargetPos. */
@@ -86,6 +88,22 @@ public final class MotionMaster {
     private float wpResetZ;
     private float wpResetO;
     private int wpArrivedScript;
+    /** Last node reached, counted from 1; 0 before the first (CMaNGOS getLastReachedWaypoint). */
+    private int wpLastReached;
+    private boolean wpPaused;
+    /** Speed of the spline under way: a later SetRun counts from the next node. */
+    private float wpSpeed = UpdateBuilder.WALK;
+    private boolean wpOnce;
+    /** SetRun: waypoint and point movement run instead of walk. */
+    private boolean running;
+    private boolean wanderAroundPoint;
+    private float wanderX;
+    private float wanderY;
+    private float wanderZ;
+    private Waypoint pointDest;
+    private float pointO = Float.NaN;
+    private float pointSpeed;
+    private boolean pointArrived;
 
     public int type() {
         return type;
@@ -142,6 +160,7 @@ public final class MotionMaster {
         target = null;
         chaseDistance = -1f;
         wanderRadius = spawnDist;
+        wanderAroundPoint = false;
         hasDest = false;
         splineSent = false;
         faceSent = false;
@@ -151,13 +170,76 @@ public final class MotionMaster {
         clearSpline();
     }
 
+    /** CMaNGOS MoveRandomAroundPoint. */
+    public void moveRandom(float radius, float x, float y, float z) {
+        moveRandom(radius);
+        wanderAroundPoint = true;
+        wanderX = x;
+        wanderY = y;
+        wanderZ = z;
+    }
+
+    /** CMaNGOS MovePoint. {@code o} NaN keeps the heading of the walk. */
+    public void movePoint(float x, float y, float z, float o, float speed) {
+        moveIdle();
+        type = POINT;
+        pointDest = new Waypoint(x, y, z);
+        pointO = o;
+        pointSpeed = speed;
+        pointArrived = false;
+    }
+
+    /** True once after the walk of {@link #movePoint} ended. */
+    public boolean takePointArrived() {
+        boolean done = pointArrived;
+        pointArrived = false;
+        return done;
+    }
+
+    /** CMaNGOS SetWalk(!run) for the waypoint and point walks that start from now on. */
+    public void running(boolean run) {
+        running = run;
+    }
+
+    public float scriptSpeed() {
+        return running ? UpdateBuilder.RUN : UpdateBuilder.WALK;
+    }
+
+    /** CMaNGOS PauseWaypoints / UnpauseWaypoints. @return the stop packet when the creature was walking */
+    public byte[] pauseWaypoints(Creature c, boolean pause) {
+        boolean walking = pause && !wpPaused && type == WAYPOINT && splineActive;
+        wpPaused = pause;
+        if (!walking) {
+            return null;
+        }
+        clearSpline();
+        hasDest = false;
+        return monsterMoveStop(c, nextSplineId++);
+    }
+
+    /** CMaNGOS AddToWaypointPauseTime. */
+    public void addWaypointWait(int ms) {
+        wpWaitMs = Math.max(0, wpWaitMs + ms);
+    }
+
+    public int lastReachedWaypoint() {
+        return wpLastReached;
+    }
+
+    /** CMaNGOS MovePath: walk the path one time and stand still at the end. */
+    public void moveWaypointOnce(List<WaypointNode> path) {
+        restartPath();
+        moveWaypoint(path);
+        wpOnce = true;
+    }
+
     /**
      * Walk {@code path} in a loop (CMaNGOS WaypointMovementGenerator). The same path object again
      * (after evade) resumes at the node it was walking to; a new path starts at the first node.
      */
     public void moveWaypoint(List<WaypointNode> path) {
         if (path == null || path != wpPath) {
-            resetWaypointProgress();
+            restartPath();
             wpPath = path == null ? List.of() : path;
         }
         type = wpPath.isEmpty() ? IDLE : WAYPOINT;
@@ -174,11 +256,19 @@ public final class MotionMaster {
 
     /** Respawn: the next {@link #moveWaypoint} starts at the first node again. */
     public void resetWaypointProgress() {
+        restartPath();
+        running = false;
+    }
+
+    private void restartPath() {
         wpPath = List.of();
         wpIndex = 0;
         wpWaitMs = 0;
         wpHasReset = false;
         wpArrivedScript = 0;
+        wpLastReached = 0;
+        wpPaused = false;
+        wpOnce = false;
     }
 
     /** Index of the node the creature walks to (or waits before). */
@@ -312,6 +402,9 @@ public final class MotionMaster {
         if (type == WAYPOINT) {
             return updateWaypoint(c, diffMs, sq);
         }
+        if (type == POINT) {
+            return updatePoint(c, diffMs, sq);
+        }
         if (type != CHASE || target == null) {
             return null;
         }
@@ -423,7 +516,7 @@ public final class MotionMaster {
      * DB routes are authored on the ground: no wall/hole stop, z follows the surface.
      */
     private byte[] updateWaypoint(Creature c, int diffMs, SurfaceQuery sq) {
-        if (wpPath.isEmpty()) {
+        if (wpPath.isEmpty() || wpPaused) {
             return null;
         }
         if (wpWaitMs > 0) {
@@ -436,14 +529,15 @@ public final class MotionMaster {
         byte[] spline = null;
         WaypointNode node = wpPath.get(wpIndex);
         if (!hasDest) {
-            beginSpline(c, node.x(), node.y(), node.z(), UpdateBuilder.WALK);
+            wpSpeed = scriptSpeed();
+            beginSpline(c, node.x(), node.y(), node.z(), wpSpeed);
             hasDest = true;
-            spline = monsterMove(c, List.of(new Waypoint(node.x(), node.y(), node.z())), UpdateBuilder.WALK, 0,
+            spline = monsterMove(c, List.of(new Waypoint(node.x(), node.y(), node.z())), wpSpeed, 0,
                     nextSplineId++);
         }
         splineElapsedMs += diffMs;
         float length = horizontalLength(route);
-        float travel = Math.min(length, routeTravelled + UpdateBuilder.WALK * (diffMs / 1000f));
+        float travel = Math.min(length, routeTravelled + wpSpeed * (diffMs / 1000f));
         float[] at = pointAlongHorizontal(route, travel);
         SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
         c.relocate(at[0], at[1], SurfaceQuery.resolveOrHint(ground, at[2]), heading(route, travel));
@@ -468,11 +562,45 @@ public final class MotionMaster {
             wait = SINGLE_POINT_WAIT_MS;
         }
         wpWaitMs = wait;
+        wpLastReached = wpIndex + 1;
         wpIndex = (wpIndex + 1) % wpPath.size();
+        if (wpOnce && wpIndex == 0) {
+            type = IDLE;
+        }
         if (wait > 0 && node.hasOrientation()) {
             return monsterMoveFacingAngle(c, node.o(), nextSplineId++);
         }
         return null;
+    }
+
+    /** Position follows the clock of the client spline; a scripted walk ignores walls, as in CMaNGOS. */
+    private byte[] updatePoint(Creature c, int diffMs, SurfaceQuery sq) {
+        byte[] spline = null;
+        if (!hasDest) {
+            List<Waypoint> points = new ArrayList<>();
+            if (applyNavPath(c, pointDest.x(), pointDest.y(), pointDest.z(), true, false, sq)) {
+                points.addAll(launchedPoints());
+                points.remove(points.size() - 1);
+            }
+            points.add(pointDest);
+            pathRest.clear();
+            beginRoute(c, points, pointSpeed);
+            hasDest = true;
+            spline = monsterMove(c, points, pointSpeed, 0, nextSplineId++);
+        }
+        splineElapsedMs += diffMs;
+        float share = Math.min(1f, splineElapsedMs / (float) splineDurationMs);
+        float travel = horizontalLength(route) * share;
+        float[] at = pointAlongHorizontal(route, travel);
+        SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
+        c.relocate(at[0], at[1], SurfaceQuery.resolveOrHint(ground, at[2]), heading(route, travel));
+        if (share < 1f) {
+            return spline;
+        }
+        c.relocate(pointDest.x(), pointDest.y(), pointDest.z(), Float.isNaN(pointO) ? c.o : pointO);
+        moveIdle();
+        pointArrived = true;
+        return spline != null || Float.isNaN(pointO) ? spline : monsterMoveFacingAngle(c, pointO, nextSplineId++);
     }
 
     private void rememberWaypointReset(Creature c) {
@@ -665,6 +793,11 @@ public final class MotionMaster {
         return points;
     }
 
+    /** Turn in place; the id follows the last spline. */
+    public byte[] turnPacket(Creature c, float o) {
+        return monsterMoveFacingAngle(c, o, nextSplineId++);
+    }
+
     private static float angleDelta(float a, float b) {
         float d = Math.abs(a - b);
         if (d > Math.PI) {
@@ -775,8 +908,11 @@ public final class MotionMaster {
 
     /** @return false when no safe wander point (hole) */
     private boolean pickDest(Creature c, SurfaceQuery sq) {
+        float aroundX = wanderAroundPoint ? wanderX : c.spawnX;
+        float aroundY = wanderAroundPoint ? wanderY : c.spawnY;
+        float aroundZ = wanderAroundPoint ? wanderZ : c.spawnZ;
         if (!CreatureGrounding.canFly(c.inhabitType)) {
-            PathFinder.Result r = pathFinder.randomPoint(c.mapId, c.spawnX, c.spawnY, c.spawnZ, wanderRadius, rng);
+            PathFinder.Result r = pathFinder.randomPoint(c.mapId, aroundX, aroundY, aroundZ, wanderRadius, rng);
             if (r.nopath()) {
                 hasDest = false;
                 return false;
@@ -802,15 +938,15 @@ public final class MotionMaster {
         for (int attempt = 0; attempt < 8; attempt++) {
             double angle = rng.getAsDouble() * Math.PI * 2;
             double radius = rng.getAsDouble() * wanderRadius;
-            float x = c.spawnX + (float) (Math.cos(angle) * radius);
-            float y = c.spawnY + (float) (Math.sin(angle) * radius);
-            SurfaceResult ground = sq.query(c.mapId, x, y, c.spawnZ, c.inhabitType);
+            float x = aroundX + (float) (Math.cos(angle) * radius);
+            float y = aroundY + (float) (Math.sin(angle) * radius);
+            SurfaceResult ground = sq.query(c.mapId, x, y, aroundZ, c.inhabitType);
             if (ground.blocksGroundMove()) {
                 continue;
             }
             destX = x;
             destY = y;
-            destZ = SurfaceQuery.resolveOrHint(ground, c.spawnZ);
+            destZ = SurfaceQuery.resolveOrHint(ground, aroundZ);
             hasDest = true;
             return true;
         }

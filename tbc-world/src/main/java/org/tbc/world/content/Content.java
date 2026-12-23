@@ -427,6 +427,10 @@ public final class Content {
         return false;
     }
 
+    public void questEvent(Player p, GameMap m, int quest, boolean ok, BiConsumer<Integer, byte[]> send) {
+        QuestEvents.decided(quests, mgr, p, m, quest, ok, send);
+    }
+
     public void killedMonsterCredit(Player p, GameMap map, Creature victim, BiConsumer<Integer, byte[]> send) {
         quests.killedMonsterCredit(p, map, victim, send);
     }

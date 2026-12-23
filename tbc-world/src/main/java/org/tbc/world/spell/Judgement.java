@@ -5,6 +5,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * CMaNGOS spell_judgement (20271). The seal's third effect names the judgement spell.
@@ -36,6 +37,13 @@ public final class Judgement {
             Map.entry(20293, 20286),
             Map.entry(27155, 27157),
             Map.entry(21082, 21183),
+            // Seal of Command: spell_template goes through a dummy (20425 ...) to these damage spells.
+            Map.entry(20375, 20467),
+            Map.entry(20915, 20963),
+            Map.entry(20918, 20964),
+            Map.entry(20919, 20965),
+            Map.entry(20920, 20966),
+            Map.entry(27170, 27171),
             Map.entry(20162, 20188),
             Map.entry(20305, 20300),
             Map.entry(20306, 20301),
@@ -43,7 +51,16 @@ public final class Judgement {
             Map.entry(20308, 20303),
             Map.entry(27158, 27159));
 
+    private static final Set<Integer> JUDGEMENT_OF_COMMAND = Set.of(20467, 20963, 20964, 20965, 20966, 27171);
+
     private Judgement() {}
+
+    /** JudgementOfCommand::OnEffectExecute: half the base damage unless the target is stunned. */
+    private static SpellEngine.SpellInfo halved(SpellEngine.SpellInfo sp) {
+        return new SpellEngine.SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(),
+                sp.minDmg() / 2, sp.maxDmg() / 2, sp.maxRange(), sp.misc(), sp.equippedItemClass())
+                .withBonusScaling(sp.bonusCoefficient(), sp.attackPowerCoefficient(), sp.maxLevel(), sp.spellLevel());
+    }
 
     public static boolean isJudgement(int spellId) {
         return spellId == SPELL || spellId == TRAINER_SPELL;
@@ -123,6 +140,10 @@ public final class Judgement {
             return 0;
         }
         if (judgement.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
+            if (JUDGEMENT_OF_COMMAND.contains(judged)
+                    && (target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) == 0) {
+                judgement = halved(judgement);
+            }
             return engine.applySchoolOrWeaponDamage(caster, target, judgement);
         }
         if (judgement.effect() == SpellEngine.EFFECT_APPLY_AURA) {

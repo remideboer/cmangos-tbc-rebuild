@@ -1,5 +1,6 @@
 package org.tbc.world.content;
 
+import org.tbc.world.dbscript.Conditions;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 
@@ -28,7 +29,7 @@ final class GossipMenuFilter {
             // Hero (classless): waive SQL classmask/level gates on Train only; isTrainerOf still applies.
             boolean classlessTrainer = it.optionId() == ObjectMgr.GOSSIP_OPTION_TRAINER
                     && org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p);
-            if (!classlessTrainer) {
+            if (!classlessTrainer && !Conditions.met(mgr.dbScriptData, it.conditionId(), p, c)) {
                 return false;
             }
         }

@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.dbscript.GoScripts;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -245,6 +246,9 @@ public final class InteractionHandler {
             player.boardMoTransport(go);
             return;
         }
+        if (go != null && !GameObjectUse.isChest(go)) {
+            GoScripts.clicked(world, map, player, go);
+        }
         if (go != null && GameObjectUse.openDoor(go)) {
             GameObjectUse.sendCustomAnim(s::send, guid, 0);
             return;
@@ -256,6 +260,7 @@ public final class InteractionHandler {
             }
             GameObjectUse.openLock(go);
             s.send(Opcodes.SMSG_LOOT_RESPONSE, Gathering.openChest(world, player, go));
+            GoScripts.clicked(world, map, player, go);
             return;
         }
         if (go != null && world.content.useGameObject(player, map, go, s::send)) {

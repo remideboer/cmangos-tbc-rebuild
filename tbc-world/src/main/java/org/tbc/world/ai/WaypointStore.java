@@ -26,6 +26,10 @@ public final class WaypointStore {
 
     private final Map<Integer, List<WaypointNode>> byGuid = new HashMap<>();
     private final Map<Integer, List<WaypointNode>> byEntry = new HashMap<>();
+    /** creature_movement_template with PathId > 0: entry, then path. Only scripts start these. */
+    private final Map<Integer, Map<Integer, List<WaypointNode>>> scripted = new HashMap<>();
+    /** waypoint_path: not tied to a creature. */
+    private final Map<Integer, List<WaypointNode>> shared = new HashMap<>();
 
     /** Path for a spawn; empty when neither table has one. */
     public List<WaypointNode> pathFor(int spawnGuid, int entry) {
@@ -44,6 +48,24 @@ public final class WaypointStore {
         byEntry.put(entry, List.copyOf(path));
     }
 
+    /** creature_movement_template path of a script; empty when it does not exist. */
+    public List<WaypointNode> scriptedPath(int entry, int pathId) {
+        return scripted.getOrDefault(entry, Map.of()).getOrDefault(pathId, List.of());
+    }
+
+    public void putScriptedPath(int entry, int pathId, List<WaypointNode> path) {
+        scripted.computeIfAbsent(entry, k -> new HashMap<>()).put(pathId, List.copyOf(path));
+    }
+
+    /** waypoint_path row set; empty when it does not exist. */
+    public List<WaypointNode> sharedPath(int pathId) {
+        return shared.getOrDefault(pathId, List.of());
+    }
+
+    public void putSharedPath(int pathId, List<WaypointNode> path) {
+        shared.put(pathId, List.copyOf(path));
+    }
+
     public int guidPaths() {
         return byGuid.size();
     }
@@ -55,6 +77,8 @@ public final class WaypointStore {
     public void load(Connection conn) {
         byGuid.clear();
         byEntry.clear();
+        scripted.clear();
+        shared.clear();
         if (conn == null) {
             return;
         }
@@ -62,8 +86,30 @@ public final class WaypointStore {
                 + "ScriptId FROM creature_movement", byGuid);
         int entryPoints = read(conn, "SELECT Entry, Point, PositionX, PositionY, PositionZ, Orientation, WaitTime, "
                 + "ScriptId FROM creature_movement_template WHERE PathId = 0", byEntry);
+        Map<Integer, List<WaypointNode>> numbered = new HashMap<>();
+        for (int pathId : pathIds(conn)) {
+            numbered.clear();
+            read(conn, "SELECT Entry, Point, PositionX, PositionY, PositionZ, Orientation, WaitTime, "
+                    + "ScriptId FROM creature_movement_template WHERE PathId = " + pathId, numbered);
+            numbered.forEach((entry, path) -> putScriptedPath(entry, pathId, path));
+        }
+        read(conn, "SELECT PathId, Point, PositionX, PositionY, PositionZ, Orientation, WaitTime, "
+                + "ScriptId FROM waypoint_path", shared);
         log.info("loaded {} creature_movement paths ({} points), {} creature_movement_template paths ({} points)",
                 byGuid.size(), guidPoints, byEntry.size(), entryPoints);
+    }
+
+    private static List<Integer> pathIds(Connection conn) {
+        List<Integer> ids = new ArrayList<>();
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT DISTINCT PathId FROM creature_movement_template WHERE PathId > 0")) {
+            while (rs.next()) {
+                ids.add(rs.getInt(1));
+            }
+        } catch (SQLException e) {
+            log.warn("scripted waypoint paths skipped: {}", e.getMessage());
+        }
+        return ids;
     }
 
     private static int read(Connection conn, String sql, Map<Integer, List<WaypointNode>> into) {

@@ -4,11 +4,11 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_DUMMY;
 import static org.tbc.world.spell.SpellEngine.EFFECT_SCRIPT;
 
 import org.tbc.world.entity.Unit;
-import org.tbc.world.script.ClassScripts;
+import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
 
-/** Effects 3 and 77 — dummy and script. Execute is the one scripted dummy. */
+/** Effects 3 and 77 — dummy and script. The spells that do something live in {@link DummySpells}. */
 final class DummyEffects {
 
     private DummyEffects() {
@@ -24,9 +24,7 @@ final class DummyEffects {
         if (Judgement.isJudgement(sp.id())) {
             return Judgement.apply(engine, caster, target, nowMs);
         }
-        if (sp.id() == ClassScripts.SPELL_EXECUTE) {
-            ClassScripts.warriorExecute(100);
-        }
+        DummySpells.run(engine, caster, target, sp, nowMs);
         return 0;
     }
 }

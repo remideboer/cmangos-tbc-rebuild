@@ -736,9 +736,6 @@ class SliceTests {
         s.handle(w, Opcodes.CMSG_CAST_SPELL, cast.array());
         assertFalse(sink.opcodes.contains(0x1B4));
 
-        var exec = ClassScripts.warriorExecute(50);
-        assertEquals(ClassScripts.SPELL_EXECUTE_DAMAGE, exec.damageSpell());
-        assertEquals(0, exec.rageAfter());
         assertEquals(31117, ClassScripts.unstableAfflictionDispel());
 
         ScriptRegistry reg = w.scripts;

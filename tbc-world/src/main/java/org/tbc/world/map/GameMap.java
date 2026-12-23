@@ -29,6 +29,7 @@ public final class GameMap {
         return controlledPets.values();
     }
     public final DbScriptEngine dbScripts = new DbScriptEngine();
+    public final org.tbc.world.dbscript.ScriptStage scriptStage = new org.tbc.world.dbscript.ScriptStage();
     public static final double VISIBILITY = 90.0;
     private static final float CELL = 100f;
     private final Map<Long, Map<Long, Creature>> cells = new ConcurrentHashMap<>();

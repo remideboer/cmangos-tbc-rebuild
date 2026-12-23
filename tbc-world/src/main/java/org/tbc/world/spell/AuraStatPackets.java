@@ -59,6 +59,14 @@ final class AuraStatPackets {
             send.accept(upd.opcode(), upd.payload());
             return;
         }
+        if (aura == AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH
+                || aura == AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT
+                || aura == AuraEngine.SPELL_AURA_MOD_INCREASE_MAX_HEALTH) {
+            var upd = UpdateBuilder.maybeCompress(
+                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_HEALTH));
+            send.accept(upd.opcode(), upd.payload());
+            return;
+        }
         if (aura == AuraEngine.SPELL_AURA_MOD_STAT) {
             sendModStat(target, sp, send);
             return;

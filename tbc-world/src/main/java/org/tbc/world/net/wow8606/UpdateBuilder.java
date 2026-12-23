@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.GameObjectUse;
 
+import java.util.Arrays;
 import java.util.function.IntUnaryOperator;
 import java.util.zip.Deflater;
 import java.io.ByteArrayOutputStream;
@@ -226,7 +227,14 @@ public final class UpdateBuilder {
 
     /** VALUES block where {@code viewerValue} may replace a field per viewer (Object::BuildValuesUpdate). */
     public static byte[] values(Unit u, IntUnaryOperator viewerValue, int... fields) {
-        return values(u.guid, u.values.length, viewerValue, fields);
+        return values(u.guid, u.values.length, viewerValue, withAuraState(fields));
+    }
+
+    /** VALUES block of a game object; state and flags come from its fields, as in the create packet. */
+    public static byte[] valuesGameObject(GameObject go, int... fields) {
+        go.setInt(UpdateFields.GAMEOBJECT_STATE, go.state);
+        go.setInt(UpdateFields.GAMEOBJECT_FLAGS, go.flags);
+        return values(go.guid, go.values.length, i -> go.values[i], fields);
     }
 
     /** One GUID field on an item or bag (slot clear writes 0). CMaNGOS SetGuidValue. */
@@ -260,6 +268,18 @@ public final class UpdateBuilder {
             }
             return 0;
         }, fields);
+    }
+
+    /** Health decides the under-20% and under-35% aura states, so the two fields travel together. */
+    private static int[] withAuraState(int[] fields) {
+        for (int f : fields) {
+            if (f == UpdateFields.UNIT_FIELD_HEALTH) {
+                int[] both = Arrays.copyOf(fields, fields.length + 1);
+                both[fields.length] = UpdateFields.UNIT_FIELD_AURASTATE;
+                return both;
+            }
+        }
+        return fields;
     }
 
     static byte[] values(long guid, int count, IntUnaryOperator viewerValue, int... fields) {

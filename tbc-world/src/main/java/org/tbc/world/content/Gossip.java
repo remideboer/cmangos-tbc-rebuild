@@ -148,6 +148,7 @@ final class Gossip {
             actionPois[i] = items.get(i).actionPoi();
         }
         p.prepareGossipMenu(menuId, optionIds, actionMenus, actionPois);
+        p.gossipActionScripts(items.stream().mapToInt(GossipMenuItem::actionScript).toArray());
         List<Integer> quests = gossipQuests(p, c);
         WowBuffer b = new WowBuffer(64);
         b.putU64(c.guid);

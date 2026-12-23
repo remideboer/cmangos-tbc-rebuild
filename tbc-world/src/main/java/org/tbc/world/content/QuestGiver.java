@@ -1212,7 +1212,7 @@ final class QuestGiver {
         return credited;
     }
 
-    private void finishObjective(Player p, GameMap map, int slot, QuestTemplate q, int objectiveId,
+    void finishObjective(Player p, GameMap map, int slot, QuestTemplate q, int objectiveId,
                                  BiConsumer<Integer, byte[]> send) {
         WowBuffer add = new WowBuffer(24);
         add.putU32(q.id());
@@ -1230,6 +1230,12 @@ final class QuestGiver {
             send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(q.id()));
             questGiverStatusMultiple(p, map, send);
         }
+    }
+
+    /** Log slot fields after a change of state. */
+    void sendLogSlot(Player p, int slot, BiConsumer<Integer, byte[]> send) {
+        writeLogField(p, slot);
+        sendLogUpdate(p, slot, send);
     }
 
     boolean gives(int entry, int questId) {

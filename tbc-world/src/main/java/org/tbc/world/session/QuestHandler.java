@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.dbscript.TalkScripts;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
@@ -33,7 +34,8 @@ public final class QuestHandler {
 
     public static void gossipSelect(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.gossipSelect(p, world.map(p.mapId, p.instanceId), in, s::send);
+        TalkScripts.gossip(world, p, in,
+                () -> world.content.gossipSelect(p, world.map(p.mapId, p.instanceId), in, s::send));
     }
 
     public static void questQuery(WorldSession s, World world, WowBuffer in) {
@@ -53,8 +55,8 @@ public final class QuestHandler {
 
     public static void questAccept(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send,
-                world.characters::save);
+        TalkScripts.quest(world, p, in, true, () -> world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in,
+                world::nextItemGuid, s::send, world.characters::save));
     }
 
     public static void questRequestReward(WorldSession s, World world, WowBuffer in) {
@@ -68,8 +70,8 @@ public final class QuestHandler {
 
     public static void questComplete(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.completeQuest(p, world.map(p.mapId, p.instanceId), in, world::nextItemGuid, s::send,
-                world.characters::save);
+        TalkScripts.quest(world, p, in, false, () -> world.content.completeQuest(p, world.map(p.mapId, p.instanceId),
+                in, world::nextItemGuid, s::send, world.characters::save));
         // Hero 90001 teaches Battle Stance into the spellbook; apply the form same-session.
         world.spells.applyDefaultWarriorStance(p);
     }

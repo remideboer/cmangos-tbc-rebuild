@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.IntPredicate;
 
 /**
  * CMaNGOS WorldObject::m_GCDCatMap (global cooldown per StartRecoveryCategory) and m_cooldownMap
@@ -42,6 +44,16 @@ public final class SpellCooldowns {
     /** Spell::cancel → ResetGCD: a cancelled cast gives the GCD back. */
     public void resetGcd(int category) {
         gcdUntilMs.remove(category);
+    }
+
+    /** Player::RemoveSomeCooldown: forget every cooldown whose spell matches; returns those spells. */
+    public List<Integer> clearIf(IntPredicate which) {
+        TreeSet<Integer> gone = new TreeSet<>();
+        spellUntilMs.keySet().stream().filter(which::test).forEach(gone::add);
+        categoryUntil.values().stream().map(CategoryCooldown::spellId).filter(which::test).forEach(gone::add);
+        spellUntilMs.keySet().removeAll(gone);
+        categoryUntil.values().removeIf(cd -> gone.contains(cd.spellId()));
+        return new ArrayList<>(gone);
     }
 
     /** Player::AddCooldown RecoveryTime for this spell id. Zero duration adds nothing. */

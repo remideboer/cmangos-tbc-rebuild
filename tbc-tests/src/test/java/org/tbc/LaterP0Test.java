@@ -422,7 +422,6 @@ class LaterP0Test {
         gruul.update(new org.tbc.world.entity.Creature(), new Player(), 30_000, (c, t, id) -> casts.add(id));
         assertTrue(casts.contains(36300));
         assertNull(reg.create("missing_script_name_not_in_spec"));
-        assertEquals(ClassScripts.SPELL_EXECUTE_DAMAGE, ClassScripts.warriorExecute(1).damageSpell());
         assertEquals("spell_warrior_execute", ClassScripts.key(5308));
         assertEquals("spell_unstable_affliction", ClassScripts.key(30108));
     }

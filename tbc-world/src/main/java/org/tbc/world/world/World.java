@@ -134,6 +134,8 @@ public final class World implements Runnable {
         this.areas = boot.areas();
         this.graveyards = boot.graveyards();
         this.factions = boot.factions();
+        spells.rules.factions = factions;
+        spells.rules.scripts = new org.tbc.world.dbscript.SpellScripts(this);
         this.gm = boot.gm();
         this.config = boot.config();
         WorldBootstrap.loadCommandOverlay(worldDb, gm);
@@ -477,7 +479,7 @@ public final class World implements Runnable {
         EvadeService.retargetOrEvadeAfterLostUnit(this, m, c, lost, sink);
     }
 
-    Unit unitByGuid(GameMap m, long guid) {
+    public Unit unitByGuid(GameMap m, long guid) {
         if (guid == 0 || m == null) {
             return null;
         }
@@ -639,12 +641,6 @@ public final class World implements Runnable {
         }
     }
 
-    void sendDbScriptCast(GameMap m, Unit src, Unit t, int spell) {
-        if (src instanceof Creature cr) {
-            sendEventAiCast(m, cr, t, spell);
-        }
-    }
-
     private void broadcastCreatureHealth(GameMap m, Creature c) {
         var hp = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
@@ -681,7 +677,8 @@ public final class World implements Runnable {
         sendEventAiCast(map(caster.mapId, target instanceof Player p ? p.instanceId : 0), caster, target, spellId);
     }
 
-    void sendEventAiCast(GameMap m, Creature cr, Unit t, int spell) {
+    /** A unit casts without cost, range or cast time: EventAI and database scripts. */
+    public void sendEventAiCast(GameMap m, Unit cr, Unit t, int spell) {
         SpellCastTargets tgt = new SpellCastTargets();
         Unit target = t == null ? cr : t;
         long hit = target.guid;

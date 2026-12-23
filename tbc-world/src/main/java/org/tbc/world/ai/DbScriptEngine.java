@@ -1,31 +1,39 @@
 package org.tbc.world.ai;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Entity;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
+import java.util.PriorityQueue;
 
 /** Map::ScriptsStart / ScriptsProcess. spec/05-domain/scripting-plugin-contract.md */
 public final class DbScriptEngine {
-    private static final Logger log = LoggerFactory.getLogger(DbScriptEngine.class);
-
+    /** Runs one step (ScriptAction::ExecuteDbscriptCommand). */
     @FunctionalInterface
-    public interface CastSink {
-        void cast(Unit source, Unit target, int spellId);
+    public interface StepHandler {
+        /** @return true when the rest of this script must not run */
+        boolean run(DbScriptStore.Step step, Entity source, Entity target);
     }
 
-    private record Scheduled(long dueMs, int type, int id, long sourceGuid, long targetGuid,
-                             DbScriptStore.Step step, Unit source, Unit target) {
+    /** Map::ScriptExecutionParam: which guids make a second start of the same script a no-op while it runs. */
+    public enum Unique {
+        NONE, SOURCE, TARGET, BOTH
+    }
+
+    private record Scheduled(long dueMs, long seq, long run, int type, int id,
+                             DbScriptStore.Step step, Entity source, Entity target) {
     }
 
     private long clock;
-    private final List<Scheduled> queue = new ArrayList<>();
+    private long nextSeq;
+    private long nextRun;
+    private final PriorityQueue<Scheduled> queue = new PriorityQueue<>(
+            Comparator.comparingLong(Scheduled::dueMs).thenComparingLong(Scheduled::seq));
 
-    public boolean start(DbScriptStore store, int type, int id, Unit source, Unit target, CastSink sink) {
+    /** @return false when no script has this id */
+    public boolean start(DbScriptStore store, int type, int id, Entity source, Entity target, Unique unique,
+                         StepHandler handler) {
         if (store == null) {
             return false;
         }
@@ -33,81 +41,46 @@ public final class DbScriptEngine {
         if (rows.isEmpty()) {
             return false;
         }
-        long sourceGuid = guid(source);
-        long targetGuid = guid(target);
-        if (queued(type, id, sourceGuid, targetGuid)) {
+        if (unique != Unique.NONE && queued(type, id, guid(source), guid(target), unique)) {
             return true;
         }
         rows.sort(Comparator.comparingInt(DbScriptStore.Step::delay));
+        long run = nextRun++;
         int i = 0;
-        for (; i < rows.size(); i++) {
-            DbScriptStore.Step step = rows.get(i);
-            if (step.delay() > 0) {
-                break;
-            }
-            if (handle(step, source, target, sink)) {
+        for (; i < rows.size() && rows.get(i).delay() <= 0; i++) {
+            if (handler.run(rows.get(i), source, target)) {
                 return true;
             }
         }
         for (; i < rows.size(); i++) {
             DbScriptStore.Step step = rows.get(i);
-            queue.add(new Scheduled(clock + step.delay(), type, id, sourceGuid, targetGuid, step, source, target));
+            queue.add(new Scheduled(clock + step.delay(), nextSeq++, run, type, id, step, source, target));
         }
         return true;
     }
 
-    public void process(int diff, CastSink sink) {
+    public void process(int diff, StepHandler handler) {
         clock += Math.max(0, diff);
-        queue.sort(Comparator.comparingLong(Scheduled::dueMs));
-        while (!queue.isEmpty() && queue.get(0).dueMs() <= clock) {
-            Scheduled scheduled = queue.remove(0);
-            if (handle(scheduled.step(), scheduled.source(), scheduled.target(), sink)) {
-                dropRemaining(scheduled.type(), scheduled.id(), scheduled.sourceGuid(), scheduled.targetGuid());
+        while (!queue.isEmpty() && queue.peek().dueMs() <= clock) {
+            Scheduled next = queue.poll();
+            if (handler.run(next.step(), next.source(), next.target())) {
+                queue.removeIf(s -> s.run() == next.run());
             }
         }
     }
 
-    private boolean queued(int type, int id, long sourceGuid, long targetGuid) {
-        for (Scheduled scheduled : queue) {
-            if (sameScript(scheduled, type, id, sourceGuid, targetGuid)) {
+    private boolean queued(int type, int id, long source, long target, Unique unique) {
+        for (Scheduled s : queue) {
+            if (s.type() == type && s.id() == id
+                    && (unique == Unique.TARGET || guid(s.source()) == source)
+                    && (unique == Unique.SOURCE || guid(s.target()) == target)) {
                 return true;
             }
         }
         return false;
     }
 
-    private void dropRemaining(int type, int id, long sourceGuid, long targetGuid) {
-        Iterator<Scheduled> it = queue.iterator();
-        while (it.hasNext()) {
-            if (sameScript(it.next(), type, id, sourceGuid, targetGuid)) {
-                it.remove();
-            }
-        }
-    }
-
-    private static boolean sameScript(Scheduled scheduled, int type, int id, long sourceGuid, long targetGuid) {
-        return scheduled.type() == type && scheduled.id() == id
-                && scheduled.sourceGuid() == sourceGuid && scheduled.targetGuid() == targetGuid;
-    }
-
-    private static boolean handle(DbScriptStore.Step step, Unit source, Unit target, CastSink sink) {
-        if (step.conditionId() != 0) {
-            return false;
-        }
-        if (step.command() == DbScriptStore.COMMAND_CAST_SPELL) {
-            if (sink != null) {
-                sink.cast(source, target, step.datalong());
-            }
-            return false;
-        }
-        if (step.command() == DbScriptStore.COMMAND_TERMINATE_SCRIPT) {
-            return true;
-        }
-        log.warn("unknown dbscript command {} id {}", step.command(), step.id());
-        return false;
-    }
-
-    private static long guid(Unit unit) {
-        return unit == null ? 0 : unit.guid;
+    private static long guid(Entity e) {
+        return e == null ? 0 : e.guid;
     }
 }

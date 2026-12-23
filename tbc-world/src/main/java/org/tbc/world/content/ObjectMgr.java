@@ -59,6 +59,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Long, CreateInfo> createInfo = new HashMap<>();
     public final EventAiStore eventAiStore = new EventAiStore();
     public final DbScriptStore dbScriptStore = new DbScriptStore();
+    public final org.tbc.world.dbscript.DbScriptData dbScriptData = new org.tbc.world.dbscript.DbScriptData();
     public final org.tbc.world.ai.WaypointStore waypoints = new org.tbc.world.ai.WaypointStore();
     /** Applies EventAI spawn casts (Permanent Feign Death, etc.) without a live World session. */
     private final SpellEngine eventAiSpells = new SpellEngine();
@@ -433,6 +434,8 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public Creature spawnCreature(int entry, int map, float x, float y, float z, float o, ScriptRegistry scripts) {
         return creatureSpawner.spawn(entry, map, x, y, z, o, scripts);
     }
+
+    public void applyEquipment(Creature c) { creatureSpawner.applyEquipment(c, c.entry); }
 
     public Creature spawnCreature(Spawn s, ScriptRegistry scripts) {
         return creatureSpawner.spawn(s, scripts, waypoints);

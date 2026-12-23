@@ -2633,6 +2633,266 @@ cases:
       - "Victim UNIT_FIELD_AURA[0] == 25602"
     automation: "Slice11EventAiTest.tpSl11WyrmFaerieFireWhenCombatTimerShouldPutAuraOnVictim"
 
+  - id: TP-SL11-004
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "TALK: SMSG_MESSAGECHAT monster say with speaker, language, target and text, plus the line's sound and emote."
+    automation: "Slice11DbScriptCommandsTest.login"
+
+  - id: TP-SL11-005
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "TALK: say stops at 25 yards; yell (0x0E) carries further."
+    automation: "Slice11DbScriptCommandsTest.sayShouldStopAt25YardsAndYellShouldCarryFurther"
+
+  - id: TP-SL11-006
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "EMOTE: a lasting emote stays in UNIT_NPC_EMOTESTATE until a step with 0 ends it."
+    automation: "Slice11DbScriptCommandsTest.lastingEmoteShouldStayInTheFieldAndZeroShouldEndIt"
+
+  - id: TP-SL11-007
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "buddy_entry: the nearest buddy acts instead of the source; a missing buddy skips the step."
+    automation: "Slice11DbScriptCommandsTest.buddyShouldActInsteadOfTheSourceAndAMissingBuddyShouldSkipTheStep"
+
+  - id: TP-SL11-008
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "condition_id decides whether the step runs, also through NOT."
+    automation: "Slice11DbScriptCommandsTest.conditionShouldDecideWhetherTheStepRuns"
+
+  - id: TP-SL11-009
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "TERMINATE_SCRIPT stops the script when the searched creature is missing."
+    automation: "Slice11DbScriptCommandsTest.terminateShouldStopWhenTheSearchedCreatureIsMissing"
+
+  - id: TP-SL11-010
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "MOVE_TO walks the creature with SMSG_MONSTER_MOVE and starts its relay on arrival."
+    automation: "Slice11DbScriptCommandsTest.moveToShouldWalkTheCreatureAndStartTheRelayOnArrival"
+
+  - id: TP-SL11-011
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "PAUSE_WAYPOINTS holds a scripted path until it is released."
+    automation: "Slice11DbScriptCommandsTest.waypointPauseShouldHoldTheCreatureUntilItIsReleased"
+
+  - id: TP-SL11-012
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "TEMP_SPAWN_CREATURE appears for the client and is destroyed after its time."
+    automation: "Slice11DbScriptCommandsTest.temporarySpawnShouldAppearAndLeaveAfterItsTime"
+
+  - id: TP-SL11-013
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "DESPAWN_SELF destroys the spawn for the client; it comes back at its respawn time."
+    automation: "Slice11DbScriptCommandsTest.despawnedSpawnShouldLeaveTheClientAndComeBackAtItsRespawnTime"
+
+  - id: TP-SL11-014
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "MODIFY_NPC_FLAGS, SET_FACTION and STAND_STATE reach the client as VALUES; respawn restores the faction."
+    automation: "Slice11DbScriptCommandsTest.npcFlagsFactionAndStandStateShouldReachTheClient"
+
+  - id: TP-SL11-015
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "OPEN_DOOR opens for the client and closes after its reset time."
+    automation: "Slice11DbScriptCommandsTest.doorShouldOpenForTheClientAndCloseAfterItsResetTime"
+
+  - id: TP-SL11-016
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "RESPAWN_GAMEOBJECT shows a hidden object for its time and removes it again."
+    automation: "Slice11DbScriptCommandsTest.hiddenObjectShouldAppearForItsTimeAndDisappearAgain"
+
+  - id: TP-SL11-017
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "QUEST_EXPLORED, KILL_CREDIT and CREATE_ITEM complete quests and push the item."
+    automation: "Slice11DbScriptCommandsTest.scriptShouldGiveQuestCreditAndAnItem"
+
+  - id: TP-SL11-018
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "QUEST_EXPLORED by a dead quest creature fails the quest (SMSG_QUESTUPDATE_FAILED)."
+    automation: "Slice11DbScriptCommandsTest.questEventShouldFailTheQuestWhenItsCreatureIsDead"
+
+  - id: TP-SL11-019
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "The quest giver runs its start script on accept and its end script on the reward, once each."
+    automation: "Slice11DbScriptCommandsTest.questGiverShouldSpeakWhenItsQuestIsAcceptedAndRewarded"
+
+  - id: TP-SL11-020
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "A gossip option starts its script; an option whose condition fails is not offered."
+    automation: "Slice11DbScriptCommandsTest.gossipOptionShouldStartItsScript"
+
+  - id: TP-SL11-021
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "Using an object starts its template, spawn and event scripts; out of range starts nothing."
+    automation: "Slice11DbScriptCommandsTest.usingAnObjectShouldStartItsTemplateSpawnAndEventScripts"
+
+  - id: TP-SL11-022
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "A dummy spell and SPELL_EFFECT_SEND_EVENT start their scripts."
+    automation: "Slice11DbScriptCommandsTest.dummySpellAndSendEventShouldStartTheirScripts"
+
+  - id: TP-SL11-023
+    slice: 11
+    severity: P0
+    method: [packet]
+    fr: [FR-SCR-001]
+    us: []
+    spec: [05-domain/dbscripts-catalog.md]
+    preconditions: ["Script rows as in the test"]
+    steps: ["Start the script"]
+    expect:
+      - "START_RELAY_SCRIPT picks from the random template and runs with the same pair (PLAY_SOUND, SET_FACING)."
+    automation: "Slice11DbScriptCommandsTest.relayShouldRunItsStepsWithTheSamePair"
+
   # ---------------------------------------------------------------------------
   # Slice 12 — Combat math
   # ---------------------------------------------------------------------------
@@ -10858,7 +11118,216 @@ cases:
     preconditions: ["Warrior with Execute", "target in execute range"]
     steps: ["Cast Execute"]
     expect: ["Hooks match class-spell-scripts.md (OnCast 5308 / OnHit 20647)"]
-    automation: "Cast/hit vs hook table once world exists"
+    automation: "Slice34P0Test (server side); client check still open"
+
+  - id: TP-SL34-003
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "higher ranks run the same script with their own base and DmgMultiplier."
+    automation: "Slice34P0Test.tpSl34ExecuteHighestRankUsesItsOwnMultiplier"
+
+  - id: TP-SL34-004
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "the server refuses Execute above 20% health and takes no rage."
+    automation: "Slice34P0Test.tpSl34ExecuteAboveTwentyPercentShouldFailWithTargetAuraState"
+
+  - id: TP-SL34-005
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "the client lights Execute from UNIT_FIELD_AURASTATE, so it must travel with health."
+    automation: "Slice34P0Test.tpSl34TargetDroppingBelowTwentyPercentShouldSendAuraState"
+
+  - id: TP-SL34-006
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Execute that kills runs the normal kill path."
+    automation: "Slice34P0Test.tpSl34ExecuteKillShouldGiveKillCredit"
+
+  - id: TP-SL34-007
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Life Tap trades health for the same amount of mana."
+      - "at too little health the cast fizzles instead of killing the caster."
+    automation: "Slice34P0Test.tpSl34LifeTapTradesHealthForMana, Slice34P0Test.tpSl34LifeTapWithoutHealthShouldFizzle"
+
+  - id: TP-SL34-008
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Holy Shock hurts an enemy and heals a friend."
+    automation: "Slice34P0Test.tpSl34HolyShockHurtsEnemyAndHealsFriend"
+
+  - id: TP-SL34-009
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Charge rank 1 generates 9 rage."
+    automation: "Slice34P0Test.tpSl34ChargeGeneratesRage"
+
+  - id: TP-SL34-010
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Last Stand adds 30% health and takes it back when the aura ends."
+    automation: "Slice34P0Test.tpSl34LastStandAddsThirtyPercentUntilItExpires"
+
+  - id: TP-SL34-011
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Create Healthstone puts the stone in the bag; a second cast is refused."
+    automation: "Slice34P0Test.tpSl34CreateHealthstoneGivesOneStone"
+
+  - id: TP-SL34-012
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Cold Snap clears frost cooldowns only, and tells the client per spell."
+    automation: "Slice34P0Test.tpSl34ColdSnapClearsFrostCooldowns"
+
+  - id: TP-SL34-013
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned", "Pools and target set as in the test"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Righteous Defense pulls the friend's attacker onto the paladin."
+    automation: "Slice34P0Test.tpSl34RighteousDefenseTauntsAttackersOfTheFriend"
+
+  - id: TP-SL34-014
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Shiv strikes with the offhand weapon and gives a combo point."
+    automation: "Slice34P0Test.tpSl34ShivHitsWithTheOffhandAndAddsAComboPoint"
+
+  - id: TP-SL34-015
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Soulshatter halves the threat of creatures within 50 yards that fight the warlock."
+    automation: "Slice34P0Test.tpSl34SoulshatterHalvesThreat"
+
+  - id: TP-SL34-016
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Cannibalize needs a humanoid or undead corpse, then puts its healing aura on the caster."
+    automation: "Slice34P0Test.tpSl34CannibalizeNeedsACorpse"
+
+  - id: TP-SL34-017
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Readiness clears every other hunter cooldown."
+    automation: "Slice34P0Test.tpSl34ReadinessClearsHunterCooldowns"
+
+  - id: TP-SL34-018
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Preparation clears its own rogue list by family flags and leaves other cooldowns alone."
+    automation: "Slice34P0Test.tpSl34PreparationClearsOnlyItsOwnList"
 
   # ---------------------------------------------------------------------------
   # Slice 35 — Classless character mode

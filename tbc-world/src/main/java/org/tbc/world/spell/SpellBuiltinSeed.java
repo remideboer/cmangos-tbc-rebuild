@@ -170,8 +170,8 @@ final class SpellBuiltinSeed {
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withDuration(FROST_ARMOR_DURATION_MS));
         spells.put(2050, new SpellInfo(2050, EFFECT_HEAL, 0, 1, 20, 10, 14, 0f)
                 .withCastTime(CAST_TIME_INDEX_16_MS).withGcd(SpellCooldowns.GCD_NORMAL_MS));
-        spells.put(ClassScripts.SPELL_EXECUTE, new SpellInfo(ClassScripts.SPELL_EXECUTE, EFFECT_DUMMY, 0, 0, 0, 0, 0, 5f)
-                .withGcd(SpellCooldowns.GCD_NORMAL_MS));
+        spells.put(ClassScripts.SPELL_EXECUTE, new SpellInfo(ClassScripts.SPELL_EXECUTE, EFFECT_DUMMY, 0, 1, 150, 125, 125, 5f)
+                .withGcd(SpellCooldowns.GCD_NORMAL_MS).withPowerType(org.tbc.world.entity.Player.POWER_RAGE));
         spells.put(30108, new SpellInfo(30108, EFFECT_APPLY_AURA, 3, 5, 0, 0, 0, 30f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withAmplitude(UA_AMPLITUDE_MS));
         spells.put(DRAIN_LIFE, new SpellInfo(DRAIN_LIFE, EFFECT_APPLY_AURA, 53, 32, 55, 0, 0, 30f)

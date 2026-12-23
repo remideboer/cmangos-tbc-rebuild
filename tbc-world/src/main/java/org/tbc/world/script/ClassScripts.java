@@ -1,5 +1,7 @@
 package org.tbc.world.script;
 
+import java.util.Set;
+
 /**
  * Slice 34 — class spell scripts from spec/05-domain/class-spell-scripts.md.
  * Warrior Execute 5308 → 20647 rage-scaled then zero rage.
@@ -11,11 +13,15 @@ public final class ClassScripts {
     public static final int SPELL_UNSTABLE_AFFLICTION = 30108;
     public static final int SPELL_UA_SILENCE = 31117;
 
-    public record ExecuteResult(int damageSpell, int bonus, int rageAfter) {}
+    private static final Set<Integer> EXECUTE_RANKS = Set.of(5308, 20658, 20660, 20661, 20662, 25234, 25236);
 
-    public static ExecuteResult warriorExecute(int rage) {
-        int bonus = Math.max(0, rage) * 4;
-        return new ExecuteResult(SPELL_EXECUTE_DAMAGE, bonus, 0);
+    public static boolean isExecute(int spellId) {
+        return EXECUTE_RANKS.contains(spellId);
+    }
+
+    /** {@code rage} is the bar after the cost, in tenths; {@code multiplier} is the rank's DmgMultiplier1. */
+    public static int executeDamage(int base, int rage, float multiplier) {
+        return base + (int) (Math.max(0, rage) * multiplier);
     }
 
     public static int unstableAfflictionDispel() {

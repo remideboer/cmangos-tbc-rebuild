@@ -3,7 +3,12 @@ package org.tbc.world.content;
 /** One gossip_menu_option row. */
 public record GossipMenuItem(int menuId, int id, int icon, String text, int optionId, int npcFlag,
                              int coded, int boxMoney, String boxText, int actionMenu, int actionPoi,
-                             int conditionId) {
+                             int conditionId, int actionScript) {
+    public GossipMenuItem(int menuId, int id, int icon, String text, int optionId, int npcFlag,
+                          int coded, int boxMoney, String boxText, int actionMenu, int actionPoi, int conditionId) {
+        this(menuId, id, icon, text, optionId, npcFlag, coded, boxMoney, boxText, actionMenu, actionPoi, conditionId, 0);
+    }
+
     public GossipMenuItem(int menuId, int id, int icon, String text, int optionId, int npcFlag,
                           int coded, int boxMoney, String boxText, int actionMenu) {
         this(menuId, id, icon, text, optionId, npcFlag, coded, boxMoney, boxText, actionMenu, 0, 0);
