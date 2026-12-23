@@ -1,0 +1,44 @@
+# Test account with ready-made characters
+
+Custom, local only, off by default. No packet or standard rule changes.
+
+## Why
+
+Open client tests need a level 70 warrior with Execute, a character with a finished quest, and so on.
+Levelling one by hand takes longer than the test.
+
+## Behaviour
+
+- `TestAccount.Enable = 1` in `mangosd.conf`: at every world start the login `tester` / `1234` exists and its
+  characters from `content/testers/*.yaml` are deleted and built again in their start state.
+- `.tester refresh` does the same without a restart. With a test character in the world it waits until the
+  tester is back at the character screen. Only the test account itself and administrators may use it.
+- A new account is an ordinary player (`gmlevel` 0), because the password is weak and the world listens on all
+  interfaces. A `gmlevel` set by hand stays.
+- Only characters of this account whose name is in the roster (or under `retired`) are replaced. A name that
+  another account already has is skipped with a warning in `world.log`.
+- Refreshing runs inside the world process: the world caches characters and hands out guids, so a script that
+  writes the database beside it would be overwritten.
+
+## Adding a character for a new test
+
+Add an entry to `content/testers/roster.yaml`, or put a new `.yaml` file beside it, then restart or refresh.
+No build is needed.
+
+| Key | Meaning |
+|---|---|
+| `name` | 2 to 12 letters. The client accepts no digits, so name the feature, not the test number. |
+| `tests` | Rows of the test list, for the reader. |
+| `race`, `class`, `gender`, `level`, `money` | Level defaults to 70, money is in copper. |
+| `near: {npc, distance}` | In front of the first spawn of that npc, facing it. |
+| `at: {map, x, y, z, o}` | Exact place, when `near` does not fit. |
+| `zone` | Zone id shown at the character screen. |
+| `spells` | Talents and weapon skills. Class trainer spells and quest spells (`classSpells`) come by themselves. |
+| `bar` | Spell ids for the main bar; also on the stance and stealth bars. |
+| `items`, `ammo` | Item ids or `{id, count}`. Weapons are equipped. |
+| `questsComplete`, `questsRewarded` | In the log ready to turn in, with the required items; or already done. |
+
+The 8606 character screen shows ten characters, so the roster stops at ten. Put a name you drop under `retired:`
+and the next refresh deletes it.
+
+Talent points are not spent: a talent spell is simply known, so the talent window does not add up.

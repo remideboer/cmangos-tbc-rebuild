@@ -47,6 +47,8 @@ public final class GmCommands {
         add("companion trade", SEC_PLAYER, false);
         add("companion role", SEC_PLAYER, false);
         add("server info", SEC_PLAYER, true);
+        // The service itself limits this to the test account and administrators.
+        add("tester refresh", SEC_PLAYER, false);
     }
 
     private void add(String name, int sec, boolean console) {
@@ -149,6 +151,7 @@ public final class GmCommands {
                 p.dirty = true;
                 yield "Item added.";
             }
+            case "tester refresh" -> world.testers.handleCommand(world, p);
             case "server info" -> org.tbc.world.BuildInfo.current().line();
             case "gm" -> GmMode.handle(world, p, parts);
             case "tele" -> {

@@ -46,3 +46,8 @@ MaxHonorPoints = 75000
 # Companion.Callouts.AmmoMargin = 50
 # Companion.Callouts.CooldownMs = 30000
 # Companion.Callouts.CheckIntervalMs = 1000
+# Test account for client tests (docs/test-account.md). 1 = at every world start, and after
+#   .tester refresh, login tester / 1234 gets its characters from content/testers in their start state.
+#   Weak password on purpose: local servers only.
+# TestAccount.Enable = 0
+# TestAccount.RosterDir = content/testers

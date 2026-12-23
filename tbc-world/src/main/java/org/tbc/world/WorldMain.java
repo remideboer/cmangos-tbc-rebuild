@@ -42,6 +42,7 @@ public final class WorldMain {
         log.info("{}", BuildInfo.current().line());
         World world = new World(conf, login, worldDb, chars);
         org.tbc.world.HunterBeastControl.watchConf(confFile);
+        world.testers.refreshAtStart(world);
         DebugMcpHost.attach(world, confFile);
         Thread tick = new Thread(world, "WorldRunnable");
         tick.setDaemon(false);

@@ -82,6 +82,7 @@ public final class World implements Runnable {
     public final GmCommands gm;
     public final org.tbc.world.companion.CompanionService companions =
             new org.tbc.world.companion.CompanionService();
+    public final org.tbc.world.tester.TestAccountService testers = new org.tbc.world.tester.TestAccountService();
     public final AbBattlefield ab = new AbBattlefield();
     public final AvBattlefield av = new AvBattlefield();
     public final EyBattlefield ey = new EyBattlefield();

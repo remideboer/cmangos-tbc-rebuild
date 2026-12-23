@@ -26,6 +26,7 @@ public final class CharacterHandler {
     }
 
     public static void charEnum(WorldSession s, World world) {
+        world.testers.refreshIfPending(world, s.account().id());
         List<Player> list = world.characters.enumAccount(s.account().id(), world.objectMgr);
         WowBuffer out = new WowBuffer(64);
         out.putU8(list.size());

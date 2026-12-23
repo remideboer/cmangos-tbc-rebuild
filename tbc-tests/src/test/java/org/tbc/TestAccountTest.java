@@ -1,0 +1,240 @@
+package org.tbc;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.tbc.bdd.WowClientDouble;
+import org.tbc.common.Conf;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Content;
+import org.tbc.world.content.SpellTrainedSkills;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.gm.GmCommands;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.tester.TestRoster;
+import org.tbc.world.world.World;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** docs/test-account.md: what the tester sees on the character screen and in the world. */
+class TestAccountTest {
+    private static final World.Account TESTER = new World.Account(7, "TESTER", new byte[40], 0, 1, "Win", "x86");
+    private static final World.Account OTHER = new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final int HEROIC_STRIKE = 78;
+    private static final int SKILL_SWORDS = 43;
+    private static final String ROSTER = """
+            retired: [Oldname]
+            characters:
+              - {name: Execute, tests: "2.1", race: human, class: warrior, level: 70, money: 5000, zone: 12,
+                 at: {map: 0, x: -8900, y: -110, z: 82, o: 1}, spells: [78], bar: [78]}
+              - {name: Turnin, tests: "2.2", race: human, class: warrior, level: 5,
+                 near: {npc: 197, distance: 3}, questsComplete: [783]}
+            """;
+
+    @TempDir
+    Path dir;
+    private World world;
+
+    @BeforeEach
+    void enabledWorld() throws Exception {
+        world = world(true, ROSTER);
+    }
+
+    @Test
+    void worldStartWhenEnabledShouldListCharactersAtTheirLevel() {
+        world.testers.refreshAtStart(world);
+        assertEquals(Map.of("Execute", 70, "Turnin", 5), characterScreen(client(TESTER)));
+    }
+
+    @Test
+    void worldStartWhenNotEnabledShouldCreateNothing() throws Exception {
+        World off = world(false, ROSTER);
+        off.testers.refreshAtStart(off);
+        world = off;
+        assertEquals(Map.of(), characterScreen(client(TESTER)));
+        WowClientDouble admin = login(new World.Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1,
+                "Win", "x86"), "Boss");
+        assertTrue(say(admin, ".tester refresh").contains("off"));
+    }
+
+    @Test
+    void loginWhenRefreshedShouldHaveSpellOnTheBarAndMaxedWeaponSkill() {
+        world.objectMgr.skillLineAbilities.put(HEROIC_STRIKE, SKILL_SWORDS, 0, 0, 0, 0,
+                SpellTrainedSkills.LEARN_ON_GET_RACE_OR_CLASS);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Execute"));
+        assertTrue(client.saw(Opcodes.SMSG_INITIAL_SPELLS));
+        byte[] bar = client.payload(Opcodes.SMSG_ACTION_BUTTONS);
+        assertEquals(HEROIC_STRIKE, WowClientDouble.u32le(bar, 0));
+        assertEquals(HEROIC_STRIKE, WowClientDouble.u32le(bar, 72 * 4), "battle stance bar");
+        assertEquals(HEROIC_STRIKE, WowClientDouble.u32le(bar, 84 * 4), "defensive stance bar");
+        Player p = client.session().player();
+        assertEquals(350, p.skillValue(SKILL_SWORDS));
+        assertEquals(5000, p.getInt(UpdateFields.PLAYER_FIELD_COINAGE));
+        assertEquals(p.maxHealth(), p.health());
+        assertEquals(-8900f, p.x, 0.01f);
+    }
+
+    @Test
+    void turnInWhenQuestIsPreparedShouldCompleteAtTheNpcInFront() {
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Turnin"));
+        Player p = client.session().player();
+        Creature mcbride = world.map(p.mapId, p.instanceId).creatures.values().stream()
+                .filter(c -> c.entry == Content.NPC_MARSHAL_MCBRIDE).findFirst().orElseThrow();
+        assertEquals(3.0, p.distance2d(mcbride), 0.1);
+        client.clear();
+        WowBuffer choose = new WowBuffer(16);
+        choose.putU64(mcbride.guid);
+        choose.putU32(Content.QUEST_A_THREAT_WITHIN);
+        choose.putU32(0);
+        client.handle(world, Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, choose.array());
+        assertTrue(client.saw(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE));
+    }
+
+    @Test
+    void refreshWhileInWorldShouldResetAtTheCharacterScreenAndLeaveOthersAlone() {
+        world.testers.refreshAtStart(world);
+        create(TESTER, "Mine", 3000);
+        create(TESTER, "Oldname", 1);
+        create(OTHER, "Someone", 4000);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Execute"));
+        long before = client.session().player().guid;
+        client.session().player().setMoney(1);
+
+        assertTrue(say(client, ".tester refresh").contains("character screen"));
+        assertEquals(before, guid("Execute"), "nothing changes under a player who is in the world");
+        client.logout(world);
+        world.advanceMs(30_000);
+        world.map(0, 0).players.clear();
+        characterScreen(client(OTHER));
+        assertEquals(before, guid("Execute"), "only the tester's own character screen resets");
+
+        assertEquals(Map.of("Execute", 70, "Turnin", 5, "Mine", 1), characterScreen(client(TESTER)));
+        client = client(TESTER);
+        client.login(world, guid("Execute"));
+        assertEquals(5000, client.session().player().money);
+        assertEquals(3000, stored(TESTER, "Mine").money);
+        assertEquals(4000, stored(OTHER, "Someone").money);
+    }
+
+    @Test
+    void refreshWhenNameBelongsToAnotherAccountShouldLeaveThatCharacter() {
+        create(OTHER, "Execute", 4000);
+        world.testers.refreshAtStart(world);
+        assertEquals(Map.of("Turnin", 5), characterScreen(client(TESTER)));
+        assertEquals(4000, stored(OTHER, "Execute").money);
+    }
+
+    @Test
+    void refreshCommandWhenOrdinaryPlayerShouldBeRefused() {
+        assertTrue(say(login(OTHER, "Someone"), ".tester refresh").contains("do not have access"));
+        assertEquals(Map.of(), characterScreen(client(TESTER)));
+    }
+
+    @Test
+    void rosterWhenEntryIsWrongShouldKeepTheOthers() throws Exception {
+        Files.writeString(dir.resolve("roster.yaml"), """
+                characters:
+                  - {name: "Test2", race: human, class: warrior}
+                  - {name: Aaab, race: human, class: warrior}
+                  - {name: Panda, race: pandaren, class: mage}
+                  - {name: Toohigh, race: human, class: mage, level: 71}
+                  - {name: Good, race: human, class: mage}
+                """);
+        assertEquals(List.of("Good"), TestRoster.read(dir).characters().stream().map(c -> c.name()).toList());
+    }
+
+    /** A mistake in the shipped roster is only a warning at run time, so it has to fail here. */
+    @Test
+    void shippedRosterShouldHaveNoRejectedCharacter() throws Exception {
+        Path shipped = Path.of("..", "content", "testers");
+        int listed = 0;
+        try (var files = Files.list(shipped)) {
+            for (Path file : files.toList()) {
+                listed += (int) Pattern.compile("^ {2}- name:", Pattern.MULTILINE)
+                        .matcher(Files.readString(file)).results().count();
+            }
+        }
+        assertTrue(listed > 0);
+        assertEquals(listed, TestRoster.read(shipped).characters().size());
+    }
+
+    private World world(boolean enabled, String roster) throws Exception {
+        Files.writeString(dir.resolve("roster.yaml"), roster);
+        Path conf = dir.resolve("world.conf");
+        Files.writeString(conf, "TestAccount.Enable = " + (enabled ? 1 : 0) + "\nTestAccount.RosterDir = " + dir + "\n");
+        World w = new World(Conf.load(conf, null), null, null, null);
+        w.testAccounts.put("TESTER", TESTER);
+        return w;
+    }
+
+    private WowClientDouble client(World.Account account) {
+        WowClientDouble client = new WowClientDouble();
+        client.connect(account);
+        return client;
+    }
+
+    private WowClientDouble login(World.Account account, String name) {
+        WowClientDouble client = client(account);
+        client.login(world, create(account, name, 0).guid);
+        return client;
+    }
+
+    private Player create(World.Account account, String name, int money) {
+        Player p = world.characters.create(account.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        p.setMoney(money);
+        world.characters.save(p);
+        return p;
+    }
+
+    private Player stored(World.Account account, String name) {
+        Player p = world.characters.enumAccount(account.id(), world.objectMgr).stream()
+                .filter(c -> c.name.equals(name)).findFirst().orElse(null);
+        assertNotNull(p, name);
+        return p;
+    }
+
+    private long guid(String name) {
+        return stored(TESTER, name).guid;
+    }
+
+    private String say(WowClientDouble client, String line) {
+        client.clear();
+        client.say(world, line);
+        return new String(client.payload(Opcodes.SMSG_MESSAGECHAT), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** Name and level from SMSG_CHAR_ENUM. */
+    private Map<String, Integer> characterScreen(WowClientDouble client) {
+        client.clear();
+        client.handle(world, Opcodes.CMSG_CHAR_ENUM, new byte[0]);
+        WowBuffer in = new WowBuffer(client.payload(Opcodes.SMSG_CHAR_ENUM));
+        Map<String, Integer> out = new LinkedHashMap<>();
+        int count = in.getU8();
+        for (int i = 0; i < count; i++) {
+            in.getU64();
+            String name = in.getCString();
+            in.skip(8);
+            assertFalse(out.containsKey(name));
+            out.put(name, in.getU8());
+            in.skip(4 + 4 + 12 + 4 + 4 + 1 + 12 + 20 * 9);
+        }
+        return out;
+    }
+}

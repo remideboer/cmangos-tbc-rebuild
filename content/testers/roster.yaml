@@ -1,0 +1,114 @@
+# Characters of the local test account (login tester / 1234). See docs/test-account.md.
+# At most ten characters in all files together. A name has letters only (2 to 12): "2.1" is not a valid name.
+# Every character knows all spells of its class trainer up to its level; "spells" adds talents and weapon skills.
+# "bar" fills the main action bar from left to right. "near" stands in front of the first spawn of an npc.
+
+# Spells that a class gets from a quest instead of a trainer. Learned when the character has the level for it.
+classSpells:
+  warrior: [71, 2458, 355, 7386, 20252]        # Defensive and Berserker Stance, Taunt, Sunder Armor, Intercept
+  paladin: [20271, 7328, 5502, 23214]          # Judgement, Redemption, Sense Undead, Summon Charger
+  hunter: [982]                                # Revive Pet
+  rogue: [2842]                                # Poisons
+  shaman: [8071, 3599, 5394]                   # Stoneskin, Searing and Healing Stream Totem
+  warlock: [697, 712, 691, 1122, 18540, 23161] # Voidwalker, Succubus, Felhunter, Inferno, Ritual of Doom, Dreadsteed
+  druid: [5487, 1066]                          # Bear and Aquatic Form
+
+characters:
+  - name: Execute
+    tests: "2.1, 2.4"
+    race: human
+    class: warrior
+    level: 70
+    money: 1000000
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies (10,000 health)
+    zone: 15
+    spells: [197, 12975]                                  # Two-Handed Axes, Last Stand
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603, 11578, 2687, 5308, 25236, 12975]          # Attack, Charge, Bloodrage, Execute 1, Execute 7, Last Stand
+
+  - name: Mornbrew
+    tests: "2.2"
+    race: dwarf
+    class: hunter
+    level: 5
+    near: {npc: 836, distance: 3}                         # Durnan Furcutter
+    zone: 1
+    questsComplete: [3364]                                # Scalding Mornbrew Delivery
+
+  - name: Defias
+    tests: "2.3"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 234, distance: 3}                         # Gryan Stoutmantle
+    zone: 40
+    questsRewarded: [65, 132, 135, 141, 142, 155]
+    questsComplete: [166]                                 # The Defias Brotherhood, last part
+
+  - name: Lifetap
+    tests: "2.5"
+    race: human
+    class: warlock
+    level: 70
+    money: 1000000
+    near: {npc: 7670, distance: 15}                       # Servant of Allistarj, alone and hostile
+    zone: 4
+    items: [{id: 6265, count: 10}]                        # Soul Shard
+    bar: [27222, 27230, 29858, 27209, 697, 688]           # Life Tap, Healthstone, Soulshatter, Shadow Bolt, Voidwalker, Imp
+
+  - name: Holyshock
+    tests: "2.6"
+    race: human
+    class: paladin
+    level: 70
+    money: 1000000
+    near: {npc: 7670, distance: 15}
+    zone: 4
+    spells: [20473]                                       # Holy Shock
+    items: [18832]
+    bar: [6603, 33072, 31789]                             # Attack, Holy Shock 5, Righteous Defense
+
+  - name: Shiv
+    tests: "2.7"
+    race: human
+    class: rogue
+    level: 70
+    money: 1000000
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}
+    zone: 15
+    spells: [14185]                                       # Preparation
+    items: [14555, 28310, {id: 5140, count: 20}]          # Alcor's Sunrazor, Gladiator's Shiv (off hand), Flash Powder
+    bar: [6603, 5938, 26862, 14185, 11305, 26669, 26889]  # Attack, Shiv, Sinister Strike, Preparation, Sprint, Evasion, Vanish
+
+  - name: Coldsnap
+    tests: "2.8, 2.9"
+    race: undead
+    class: mage
+    level: 70
+    money: 1000000
+    near: {npc: 1535, distance: 12}                       # Scarlet Warrior, leaves a humanoid corpse
+    zone: 85
+    spells: [11958, 12472]                                # Cold Snap, Icy Veins
+    bar: [27072, 27088, 45438, 12472, 11958, 20577]       # Frostbolt, Frost Nova, Ice Block, Icy Veins, Cold Snap, Cannibalize
+
+  - name: Readiness
+    tests: "2.8"
+    race: nightelf
+    class: hunter
+    level: 70
+    money: 1000000
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}
+    zone: 15
+    spells: [23989]                                       # Readiness
+    items: [18680, {id: 28053, count: 800}]               # Ancient Bone Bow, Wicked Arrow
+    ammo: 28053
+    bar: [75, 27021, 27019, 3045, 5384, 23989]            # Auto Shot, Multi-Shot, Arcane Shot, Rapid Fire, Feign Death, Readiness
+
+  - name: Gossip
+    tests: "2.10"
+    race: human
+    class: mage
+    level: 40
+    near: {npc: 2708, distance: 3}                        # Archmage Malin
+    zone: 1519
+    questsComplete: [11223]                               # Return to Jaina: the option shows while this quest is complete

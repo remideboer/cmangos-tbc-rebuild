@@ -217,5 +217,6 @@ That run is the wire and domain proof. It does not launch the official client. F
 
 - [progress.md](progress.md) — slice status
 - [docs/architecture.md](docs/architecture.md) — modules and packages
+- [docs/test-account.md](docs/test-account.md) — login `tester` with ready-made characters for client tests
 - [spec/](spec/) — the spec that gates the rebuild
 - [spec/07-rebuild/test-plan.md](spec/07-rebuild/test-plan.md) — what `p0_junit` and `p0_client` mean

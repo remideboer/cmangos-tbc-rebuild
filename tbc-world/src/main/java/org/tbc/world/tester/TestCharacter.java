@@ -1,0 +1,21 @@
+package org.tbc.world.tester;
+
+import java.util.List;
+
+/**
+ * One ready-made character of the test account, as written in {@code content/testers/*.yaml}.
+ *
+ * @param tests rows of the test list this character is for (shown in the log only)
+ * @param npc   creature template entry to stand in front of; 0 = use {@code place}
+ * @param bar   spell ids for the main action bar, left to right
+ */
+public record TestCharacter(String name, String tests, int race, int clazz, int gender, int level,
+                            int npc, float distance, Place place, int zone,
+                            List<Integer> spells, List<Integer> bar,
+                            List<Stack> items, int ammo, int money,
+                            List<Integer> questsComplete, List<Integer> questsRewarded) {
+
+    public record Place(int map, float x, float y, float z, float o) {}
+
+    public record Stack(int id, int count) {}
+}
