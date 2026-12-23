@@ -648,7 +648,7 @@ public final class SpellEngine {
 
     /** Package hook for {@link PersistedAuraRestore} — re-apply AuraEngine modifiers. */
     void applyPersistedAuraModifiers(Unit target, SpellInfo sp) {
-        auras.apply(target, sp);
+        AuraModifiers.apply(this, null, target, sp);
     }
 
     /** Effects 2 and 3 from the spell template. Companion casts apply these after the hit. */
@@ -1044,7 +1044,7 @@ public final class SpellEngine {
             SpellMeleeProcs.dropSeal(target);
         }
         AuraHolderRefresh.addOrRefresh(this, target, caster, sp, nowMs);
-        auras.apply(caster, target, sp);
+        AuraModifiers.apply(this, caster, target, sp);
         HunterTame.onDummyApply(this, caster, target, sp, nowMs);
         if (Judgement.isSeal(sp.id())) {
             Judgement.refreshSealAuraState(target);
@@ -1697,7 +1697,7 @@ public final class SpellEngine {
             return;
         }
         AuraHolderRefresh.addOrRefresh(this, target, null, sp, 0);
-        auras.apply(target, sp);
+        AuraModifiers.apply(this, null, target, sp);
     }
 
     /**

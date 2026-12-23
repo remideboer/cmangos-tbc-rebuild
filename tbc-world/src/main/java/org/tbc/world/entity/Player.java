@@ -753,6 +753,7 @@ public final class Player extends Unit {
     private int baseMainhandAttackTimeMs = 2000;
     private float mainhandAttackTimeMultiplier = 1.0f;
     private float mainhandDamageMultiplier = 1.0f;
+    private int mainhandDamageFlat;
     private int equippedAttackPowerBonus;
     private int attackPowerAuraBonus;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
@@ -1311,12 +1312,12 @@ public final class Player extends Unit {
      * ({@code $SPH} = holy = school 1). Combat SoR reads {@link #holySpellPower()}.
      */
     public void updateSpellDamageBonusDone(int holy, int fire, int nature, int frost, int shadow, int arcane) {
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1, holy);
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2, fire);
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 3, nature);
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 4, frost);
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 5, shadow);
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 6, arcane);
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1, holy + spellDamageBuffs(2));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2, fire + spellDamageBuffs(4));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 3, nature + spellDamageBuffs(8));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 4, frost + spellDamageBuffs(16));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 5, shadow + spellDamageBuffs(32));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 6, arcane + spellDamageBuffs(64));
     }
 
     /**
@@ -1346,6 +1347,12 @@ public final class Player extends Unit {
         updateMainhandDamage();
     }
 
+    /** UNIT_MOD_DAMAGE_MAINHAND TOTAL_VALUE. */
+    public void modifyMainhandDamageFlat(int delta) {
+        mainhandDamageFlat += delta;
+        updateMainhandDamage();
+    }
+
     /** Keep ON_EQUIP AP separate so an equipment refresh cannot erase active AP auras. */
     public void setEquippedAttackPowerBonus(int amount) {
         equippedAttackPowerBonus = amount;
@@ -1363,9 +1370,9 @@ public final class Player extends Unit {
         float attackTimeSeconds = baseMainhandAttackTimeMs / 1000.0f;
         float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds;
         setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE,
-                (baseMainhandMinDamage + attackPowerDamage) * mainhandDamageMultiplier);
+                Math.max(0f, baseMainhandMinDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
         setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                (baseMainhandMaxDamage + attackPowerDamage) * mainhandDamageMultiplier);
+                Math.max(0f, baseMainhandMaxDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
     }
 
     private void updateMainhandAttackTime() {
@@ -1445,7 +1452,7 @@ public final class Player extends Unit {
     /** Holy school advertised bonus ({@code $SPH} / SoR coeff). */
     public int holySpellPower() {
         return getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1)
-                - getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + 1);
+                + getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + 1);
     }
 
     /**

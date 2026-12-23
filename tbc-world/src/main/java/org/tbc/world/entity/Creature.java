@@ -209,10 +209,14 @@ public final class Creature extends Unit {
     /** creature_template.UnitClass — RestoreOriginalFaction / MIRROR_IMAGE unapply BYTES_0. */
     public int unitClass;
 
+    /** UNIT_BYTE2_CREATURE_DEBUFF_LIMIT: the first aura slot of a creature that holds debuffs. */
+    public static final int CREATURE_DEBUFF_LIMIT = 16;
+
     public Creature() {
         super(UpdateFields.UNIT_END, TYPEID_UNIT);
         setInt(UpdateFields.OBJECT_FIELD_TYPE, TYPEMASK_UNIT);
         setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, 1.0f);
+        setInt(UpdateFields.UNIT_FIELD_BYTES_2, CREATURE_DEBUFF_LIMIT << 8);
     }
 
     public void applyTemplate(int entry, String name, int display, int faction, int hp, int level) {

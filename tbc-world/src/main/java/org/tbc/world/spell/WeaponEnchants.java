@@ -227,7 +227,7 @@ public final class WeaponEnchants {
             if (a.spellId() == sp.id()) {
                 // Only a tick reads the count back. A stat debuff would need its modifier once per application.
                 int limit = sp.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
-                        ? stackLimits.getOrDefault(sp.id(), 1) : 1;
+                        ? stackLimit(sp.id()) : 1;
                 int stacks = Math.min(limit, a.stacks() + 1);
                 victim.auras.set(i, new Unit.Aura(a.spellId(), a.durationMs(), stacks, a.mechanic(),
                         nowMs + sp.durationMs(), a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
@@ -236,6 +236,11 @@ public final class WeaponEnchants {
             }
         }
         return false;
+    }
+
+    /** StackAmount: how often a spell can lie on one unit at a time. */
+    int stackLimit(int spellId) {
+        return stackLimits.getOrDefault(spellId, 1);
     }
 
     /** Applications of a stacking damage debuff; 1 without the aura. */

@@ -93,7 +93,7 @@ public final class AuraPulseService {
             var extras = spells.extraEffectsOf(a.spellId());
             if (extras != null) {
                 for (SpellEngine.SpellInfo extra : extras) {
-                    if (extra.amplitudeMs() > 0) {
+                    if (extra.amplitudeMs() > 0 && u.applied.ticks(extra)) {
                         spells.tickPeriodic(caster, u, extra, sink);
                     }
                 }

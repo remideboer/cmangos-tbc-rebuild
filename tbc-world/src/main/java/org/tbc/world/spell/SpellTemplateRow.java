@@ -12,5 +12,5 @@ record SpellTemplateRow(
         int amp1, int amp2, int amp3, int powerType,
         float coefficient1, float coefficient2, float coefficient3,
         float apCoefficient1, float apCoefficient2, float apCoefficient3,
-        int maxLevel, int spellLevel) {
+        int maxLevel, int spellLevel, int equippedItemClass) {
 }

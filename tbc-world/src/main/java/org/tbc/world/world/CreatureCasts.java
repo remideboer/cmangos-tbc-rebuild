@@ -24,9 +24,12 @@ import org.tbc.world.spell.SpellEngine;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 /** What a creature's AI does to the world around it: casts, speech and the choice of a target. */
 public final class CreatureCasts implements EventAi.SpellCast {
@@ -265,22 +268,23 @@ public final class CreatureCasts implements EventAi.SpellCast {
         if (target == null) {
             return;
         }
-        land(world, m, cr, target, spell, info, showStart);
+        Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
+        target = spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe);
+        land(world, m, cr, target, foe, spell, info, showStart);
         SpellHits.landed(world, m, cr, target, spell);
     }
 
-    private static void land(World world, GameMap m, Unit cr, Unit target, int spell, SpellEngine.SpellInfo info,
-                             boolean showStart) {
+    private static void land(World world, GameMap m, Unit cr, Unit target, Unit foe, int spell,
+                             SpellEngine.SpellInfo info, boolean showStart) {
         SpellEngine spells = world.spells;
         SpellCastTargets tgt = new SpellCastTargets();
         long hit = target.guid;
         byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
-        boolean wasAlive = target.alive();
         int hpBefore = target.health();
-        int dmg = 0;
-        if (info != null) {
-            dmg = NpcCast.apply(spells, m, cr, target, info, world.nowMs());
-        }
+        List<Unit> living = Stream.of(target, cr, foe).filter(Objects::nonNull).distinct().filter(Unit::alive).toList();
+        List<SheetDiff> sheets = Stream.concat(Stream.of(target), living.stream()).distinct().map(SheetDiff::of).toList();
+        Map<Unit, Integer> reached = info == null ? Map.of()
+                : NpcCast.apply(spells, m, cr, target, foe, info, world.nowMs());
         if (cr instanceof Creature npc && !npc.playerControlledPet && spells.rules.channeled(spell)) {
             NpcChannel.start(world, m, npc, target, info);
         }
@@ -295,24 +299,25 @@ public final class CreatureCasts implements EventAi.SpellCast {
             toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
                     spells.encodeHealLog(hit, cr.guid, spell, target.health() - hpBefore, false));
         }
-        if (dmg > 0 || target.health() != hpBefore) {
-            if (dmg > 0) {
+        reached.forEach((unit, damage) -> {
+            if (damage > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        spells.encodeDamageLog(hit, cr.guid, info, dmg));
+                        spells.encodeDamageLog(unit.guid, cr.guid, info, damage));
             }
-            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-            toSet.accept(hp.opcode(), hp.payload());
+        });
+        // The slot is new, so the icon goes out before the duration that names the slot.
+        for (Unit unit : reached.keySet()) {
+            unit.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(a ->
+                    AuraSlots.sendApply(unit, cr, spell, a.durationMs(), a.durationMs(), toSet));
         }
-        if (info != null && info.effect() == SpellEngine.EFFECT_APPLY_AURA) {
-            int dur = info.durationMs() > 0 ? info.durationMs() : 30_000;
-            AuraSlots.sendApply(target, cr, spell, dur, dur, toSet);
-            SpellEngine.sendAuraStatValues(target, info, toSet);
-        }
-        if (wasAlive && !target.alive() && cr instanceof Creature killer && target != cr) {
-            if (target instanceof Player p) {
-                MeleeHitService.playerDied(world, m, killer, p);
-            } else if (target instanceof Creature foe) {
-                world.onCreatureKilledByNpc(killer, foe, m);
+        sheets.forEach(s -> s.send(m));
+        for (Unit unit : living) {
+            if (!unit.alive() && cr instanceof Creature killer && unit != cr) {
+                if (unit instanceof Player p) {
+                    MeleeHitService.playerDied(world, m, killer, p);
+                } else if (unit instanceof Creature dead) {
+                    world.onCreatureKilledByNpc(killer, dead, m);
+                }
             }
         }
     }

@@ -1322,6 +1322,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-099` — EventAI action 50 passive: a hostile NPC attacks nobody, and when hit it does not turn, follow or hit. (**p0_junit** `ReactStateTest`; not client-tested)
 - [x] `TP-SL34-100` — EventAI action 50 defensive: no attack on sight, but it fights back. (**p0_junit** `ReactStateTest`; not client-tested)
 - [x] `TP-SL34-101` — EventAI action 50 aggressive during a fight starts the attack with `SMSG_ATTACKSTART`; timers outside a fight run at full speed; a passive NPC stays where the fight ended. (**p0_junit** `ReactStateTest`; not client-tested)
+- [x] `TP-SL34-102` — an enemy Frostbolt hurts and slows: `SMSG_FORCE_RUN_SPEED_CHANGE` for the whole duration, a new bolt starts it again, the strongest slow counts. (**p0_junit** `EnemyDebuffTest`; not client-tested)
+- [x] `TP-SL34-103` — debuffs take the aura slots from the debuff limit on (40 on a player, 16 on a creature) and are flagged not cancelable; buffs stay below it. (**p0_junit** `EnemyDebuffTest`; not client-tested)
+- [x] `TP-SL34-104` — a renewed aura counts once and leaves nothing behind (stun, own buff); Sunder Armor adds up to `StackAmount` and comes off whole; flat and percentage armor debuffs end in any order. (**p0_junit** `EnemyDebuffTest`; not client-tested)
+- [x] `TP-SL34-105` — a debuff on stats or damage done reaches the character sheet, lowers melee damage, and both come back at the end. (**p0_junit** `EnemyDebuffTest`; not client-tested)
+- [x] `TP-SL34-106` — the effect of an enemy spell that is meant for the caster stays with the caster; the harmful half of a spell on itself hits whom it fights, with its own damage log. (**p0_junit** `EnemyDebuffTest`; not client-tested)
+- [x] `TP-SL34-107` — death ends every aura that is not passive or allowed on the dead. (**p0_junit** `EnemyDebuffTest`; not client-tested)
 
 ## Slice 35
 

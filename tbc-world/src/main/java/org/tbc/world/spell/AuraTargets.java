@@ -1,0 +1,124 @@
+package org.tbc.world.spell;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.world.entity.Unit;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+/** Who each effect of a spell is meant for, and from that whether its aura is a buff or a debuff. */
+public final class AuraTargets {
+    private static final Logger log = LoggerFactory.getLogger(AuraTargets.class);
+
+    private static final int EFFECTS = 3;
+    private static final int TARGET_UNIT_CASTER = 1;
+    /** SpellTargetDefines.h entries that SpellTargets.cpp marks TARGET_HARMFUL. */
+    private static final Set<Integer> HARMFUL = Set.of(2, 6, 13, 15, 16, 24, 28, 36, 54, 93);
+    /** SharedDefines.h SpellAttributes, AttributesEx3 and AttributesEx4. */
+    private static final int ATTR_PASSIVE = 0x00000040;
+    private static final int ATTR_DEBUFF = 0x04000000;
+    private static final int ATTR_NO_CANCEL = 0x80000000;
+    private static final int ATTR_EX3_ALLOW_WHILE_DEAD = 0x00100000;
+    private static final int ATTR_EX4_BUFF = 0x00001000;
+
+    /** One spell. {@code a} and {@code b} are EffectImplicitTargetA1-3 and B1-3. */
+    public record Row(int attributes, int attributesEx3, int attributesEx4, int[] effects, int[] a, int[] b) {
+        private boolean harms(int i) {
+            return HARMFUL.contains(a[i]) || HARMFUL.contains(b[i])
+                    || effects[i] == SpellEngine.EFFECT_APPLY_AREA_AURA_ENEMY;
+        }
+
+        private boolean isAura(int i) {
+            return effects[i] == SpellEngine.EFFECT_APPLY_AURA
+                    || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(effects[i]);
+        }
+
+        /** IsPositiveAuraEffect. */
+        private boolean buff(int i) {
+            return (attributesEx4 & ATTR_EX4_BUFF) != 0 || (attributes & ATTR_DEBUFF) == 0 && !harms(i);
+        }
+    }
+
+    private final Map<Integer, Row> rows = new HashMap<>();
+
+    public void put(int spell, Row row) {
+        rows.put(spell, row);
+    }
+
+    /** SpellAuraHolder::IsPositive: one harmful aura makes the whole icon a debuff. A spell without a row is a buff. */
+    boolean positive(int spell) {
+        Row row = rows.get(spell);
+        if (row == null) {
+            return true;
+        }
+        for (int i = 0; i < row.effects.length; i++) {
+            if (row.isAura(i) && !row.buff(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** SetAuraFlag: a right click removes a buff, unless the spell forbids it. */
+    boolean cancelable(int spell) {
+        Row row = rows.get(spell);
+        return positive(spell) && (row == null || (row.attributes & ATTR_NO_CANCEL) == 0);
+    }
+
+    /**
+     * The unit that effect {@code index} (0 to 2) of an NPC's spell lands on: the NPC itself, or {@code chosen}. A
+     * harmful effect of a spell the NPC casts on itself goes to {@code foe}, the unit it fights.
+     */
+    public Unit unitFor(int spell, int index, Unit caster, Unit chosen, Unit foe) {
+        Row row = rows.get(spell);
+        if (row == null || index >= row.a.length) {
+            return chosen;
+        }
+        if (row.a[index] == TARGET_UNIT_CASTER) {
+            return caster;
+        }
+        return chosen == caster && foe != null && row.harms(index) ? foe : chosen;
+    }
+
+    /** Neither passive nor allowed on the dead. A spell without a row stays. */
+    public boolean endsOnDeath(int spell) {
+        Row row = rows.get(spell);
+        return row != null && (row.attributes & ATTR_PASSIVE) == 0
+                && (row.attributesEx3 & ATTR_EX3_ALLOW_WHILE_DEAD) == 0;
+    }
+
+    /** False when effect {@code index} stays on the caster and the holder is somebody else. */
+    boolean reaches(int spell, int index, boolean onCaster) {
+        Row row = rows.get(spell);
+        return onCaster || row == null || index >= row.a.length || row.a[index] != TARGET_UNIT_CASTER;
+    }
+
+    void load(Connection c) {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Id, Attributes, AttributesEx3, AttributesEx4, Effect1, Effect2, Effect3, "
+                     + "EffectImplicitTargetA1, EffectImplicitTargetA2, EffectImplicitTargetA3, "
+                     + "EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3 FROM spell_template")) {
+            while (rs.next()) {
+                put(rs.getInt("Id"), new Row(SpellTemplateLoader.sqlInt(rs, "Attributes"),
+                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3"), SpellTemplateLoader.sqlInt(rs, "AttributesEx4"),
+                        three(rs, "Effect"),
+                        three(rs, "EffectImplicitTargetA"), three(rs, "EffectImplicitTargetB")));
+            }
+        } catch (Exception e) {
+            log.warn("targets of spell effects not loaded, every aura is shown as a buff: {}", e.getMessage());
+        }
+    }
+
+    private static int[] three(ResultSet rs, String column) throws java.sql.SQLException {
+        int[] out = new int[EFFECTS];
+        for (int i = 0; i < EFFECTS; i++) {
+            out[i] = SpellTemplateLoader.sqlInt(rs, column + (i + 1));
+        }
+        return out;
+    }
+}

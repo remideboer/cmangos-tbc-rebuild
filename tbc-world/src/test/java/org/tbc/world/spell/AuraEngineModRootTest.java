@@ -58,7 +58,8 @@ class AuraEngineModRootTest {
 
         WowBuffer root = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_MOVE_ROOT));
         root.getPackedGuid();
-        assertEquals(1, root.getU32());
+        // The recast replaces the root: root 0, unroot 1, root 2.
+        assertEquals(2, root.getU32());
     }
 
     @Test

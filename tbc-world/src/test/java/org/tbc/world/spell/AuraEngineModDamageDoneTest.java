@@ -65,7 +65,7 @@ class AuraEngineModDamageDoneTest {
                 999015, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE,
                 0, 0, -20, -20, 0f, 1, -1));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS));
-        assertEquals(20, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG));
+        assertEquals(-20, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG));
     }
 
     @Test
@@ -102,5 +102,54 @@ class AuraEngineModDamageDoneTest {
     void applyWhenTargetMissingShouldNoOp() {
         new AuraEngine().apply(null, FLAT_MAGIC);
         new AuraEngine().unapply(null, FLAT_MAGIC);
+    }
+
+    /** Hex of Weakness: less damage per blow, and all of it back afterwards. */
+    @Test
+    void aWeakeningDebuffShouldLowerTheMeleeDamageAndGiveItBack() {
+        SpellEngine eng = new SpellEngine();
+        Player player = new Player();
+        player.setBaseMainhandWeapon(20f, 30f, 2_000);
+        float min = player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
+        SpellEngine.SpellInfo flat = new SpellEngine.SpellInfo(9035, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 0, 0, -4, -4, 0f, 1, -1);
+        SpellEngine.SpellInfo half = new SpellEngine.SpellInfo(9036, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 0, 0, -50, -50, 0f, 1, -1);
+        eng.apply(player, player, flat);
+        assertEquals(min - 4, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
+        eng.apply(player, player, half);
+        assertEquals((min - 4) / 2, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
+        eng.unapplyAura(player, 9035);
+        eng.unapplyAura(player, 9036);
+        assertEquals(min, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
+    }
+
+    /** New gear while a spell damage buff runs: the buff stays on the sheet. */
+    @Test
+    void gearRefreshShouldKeepTheSpellDamageBuff() {
+        SpellEngine eng = new SpellEngine();
+        Player player = new Player();
+        eng.apply(player, player, FLAT_MAGIC);
+        player.updateSpellDamageBonusDone(10, 10, 10, 10, 10, 10);
+        assertEquals(45, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2));
+        eng.unapplyAura(player, FLAT_MAGIC.id());
+        assertEquals(10, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2));
+    }
+
+    /** A debuff that ends on a corpse still gives its modifier back. */
+    @Test
+    void unapplyOnACorpseShouldRestoreDamageTaken() {
+        SpellEngine eng = new SpellEngine();
+        Player player = new Player();
+        player.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        player.setHealth(100);
+        SpellEngine.SpellInfo curse = new SpellEngine.SpellInfo(9037, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 0, 0, 10, 10, 0f, 1, -1);
+        int taken = player.damageTakenBonus(1);
+        eng.apply(player, player, curse);
+        assertEquals(taken + 10, player.damageTakenBonus(1));
+        player.setHealth(0);
+        eng.unapplyAura(player, 9037);
+        assertEquals(taken, player.damageTakenBonus(1));
     }
 }

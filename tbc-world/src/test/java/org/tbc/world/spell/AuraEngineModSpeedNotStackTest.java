@@ -48,7 +48,7 @@ class AuraEngineModSpeedNotStackTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, SPEED_NOT_STACK);
         victim.last.clear();
-        eng.auras().unapply(target, SPEED_NOT_STACK);
+        eng.unapplyAura(target, SPEED_NOT_STACK.id());
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());

@@ -28,7 +28,7 @@ final class SpellTemplatePut {
                 castMs, gcdMs, recoveryMs, durationMs,
                 effect2, aura2, min2, max2, effect3, aura3, min3, max3,
                 procFlag, triggerSpell, misc1, misc2, misc3, amp1, amp2, amp3, powerType,
-                0f, 0f, 0f, 0f, 0f, 0f, 0, 0);
+                0f, 0f, 0f, 0f, 0f, 0f, 0, 0, 0);
     }
 
     static void apply(Map<Integer, SpellInfo> spells,
@@ -46,7 +46,7 @@ final class SpellTemplatePut {
                 row.amp1(), row.amp2(), row.amp3(), row.powerType(),
                 row.coefficient1(), row.coefficient2(), row.coefficient3(),
                 row.apCoefficient1(), row.apCoefficient2(), row.apCoefficient3(),
-                row.maxLevel(), row.spellLevel());
+                row.maxLevel(), row.spellLevel(), row.equippedItemClass());
     }
 
     static void apply(Map<Integer, SpellInfo> spells,
@@ -62,7 +62,7 @@ final class SpellTemplatePut {
                       int amp1, int amp2, int amp3, int powerType,
                       float coefficient1, float coefficient2, float coefficient3,
                       float apCoefficient1, float apCoefficient2, float apCoefficient3,
-                      int maxLevel, int spellLevel) {
+                      int maxLevel, int spellLevel, int itemClass) {
         int dur = durationMs;
         if (dur <= 0) {
             SpellInfo prev = spells.get(id);
@@ -107,18 +107,18 @@ final class SpellTemplatePut {
                 amp = prev.amplitudeMs();
             }
         }
-        spells.put(id, new SpellInfo(id, effect, aura, school, mana, amountMin, amountMax, range, misc)
+        spells.put(id, new SpellInfo(id, effect, aura, school, mana, amountMin, amountMax, range, misc, itemClass)
                 .withCastTime(castMs).withGcd(gcdMs).withRecovery(recoveryMs).withDuration(dur)
                 .withAmplitude(amp).withPowerType(engine.powerTypeForTemplate(id, powerType))
                 .withBonusScaling(coefficient1, apCoefficient1, maxLevel, spellLevel));
         List<SpellInfo> extra = new ArrayList<>();
         if (effect2 != 0) {
-            extra.add(new SpellInfo(id, effect2, aura2, school, 0, min2, max2, range, misc2)
+            extra.add(new SpellInfo(id, effect2, aura2, school, 0, min2, max2, range, misc2, itemClass)
                     .withAmplitude(amp2)
                     .withBonusScaling(coefficient2, apCoefficient2, maxLevel, spellLevel));
         }
         if (effect3 != 0) {
-            extra.add(new SpellInfo(id, effect3, aura3, school, 0, min3, max3, range, misc3)
+            extra.add(new SpellInfo(id, effect3, aura3, school, 0, min3, max3, range, misc3, itemClass)
                     .withAmplitude(amp3)
                     .withBonusScaling(coefficient3, apCoefficient3, maxLevel, spellLevel));
         }

@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AppliedAuras;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1786,6 +1787,12 @@ public class Unit extends Entity {
                 return;
             }
         }
+    }
+
+    /** The auras that raise spell damage of a school; gear is not in here. */
+    protected int spellDamageBuffs(int schoolMask) {
+        return flatSpellDamageDoneMods.stream().filter(m -> (m[0] & schoolMask) != 0 && m[1] > 0)
+                .mapToInt(m -> m[1]).sum();
     }
 
     /**
@@ -3742,6 +3749,9 @@ public class Unit extends Entity {
 
     /** Aura amount a script chose at cast time, by spell id. The catalog row does not hold it. */
     public final Map<Integer, Integer> scriptedAuraAmounts = new HashMap<>();
+
+    /** The aura modifiers that hold now, so that a recast or an expiry takes off exactly what was put on. */
+    public final AppliedAuras applied = new AppliedAuras();
 
     public boolean hasAuraState(int state) {
         return (getInt(UpdateFields.UNIT_FIELD_AURASTATE) & (1 << (state - 1))) != 0;

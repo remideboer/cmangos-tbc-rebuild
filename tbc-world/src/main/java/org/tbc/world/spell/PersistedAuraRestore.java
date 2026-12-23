@@ -43,18 +43,22 @@ final class PersistedAuraRestore {
         target.auras.clear();
         for (Unit.Aura a : kept) {
             target.auras.add(a);
+            target.applied.begin(a.spellId());
             SpellEngine.SpellInfo sp = eng.info(a.spellId());
             if (sp != null) {
                 eng.applyPersistedAuraModifiers(target, sp);
                 List<SpellEngine.SpellInfo> extras = eng.extraEffectsOf(a.spellId());
                 if (extras != null) {
-                    for (SpellEngine.SpellInfo e : extras) {
-                        eng.applyPersistedAuraModifiers(target, e);
+                    for (int i = 0; i < extras.size(); i++) {
+                        if (eng.rules.auraTargets.reaches(a.spellId(), i + 1, a.casterGuid() == target.guid)) {
+                            eng.applyPersistedAuraModifiers(target, extras.get(i));
+                        }
                     }
                 }
             }
             if (AuraSlots.slotOf(target, a.spellId()) < 0) {
-                AuraSlots.applyVisible(target, a.spellId(), Math.max(1, target.level), a.stacks());
+                AuraSlots.applyVisible(target, a.spellId(), Math.max(1, target.level), a.stacks(),
+                        eng.rules.auraTargets);
             }
         }
         Judgement.refreshSealAuraState(target);

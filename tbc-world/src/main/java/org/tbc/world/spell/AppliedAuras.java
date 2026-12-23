@@ -1,0 +1,85 @@
+package org.tbc.world.spell;
+
+import org.tbc.world.spell.SpellEngine.SpellInfo;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+
+/**
+ * The aura effects whose modifiers hold on one unit, per spell. A holder can carry fewer effects than the spell has
+ * (another effect went to the caster, or the unit is immune to it), and a stacking spell carries one more per
+ * application. Whatever was put on is what comes off again.
+ */
+public final class AppliedAuras {
+    /** {@code index} is the place of the effect in the spell: 0, 1 or 2. */
+    private record Held(int index, SpellInfo effect) {
+    }
+
+    private final Map<Integer, List<Held>> bySpell = new HashMap<>();
+    /** Armor and resistances under a percentage aura. */
+    final ScaledFields scaled = new ScaledFields();
+
+    /** A new holder: nothing of an earlier one counts. */
+    void begin(int spell) {
+        bySpell.put(spell, new ArrayList<>());
+    }
+
+    void add(int index, SpellInfo effect) {
+        bySpell.computeIfAbsent(effect.id(), k -> new ArrayList<>()).add(new Held(index, effect));
+    }
+
+    /** Takes one application of the effect off and returns it, or null when it does not hold. */
+    SpellInfo removeOne(int spell, int index) {
+        List<Held> held = bySpell.getOrDefault(spell, List.of());
+        for (int i = 0; i < held.size(); i++) {
+            if (held.get(i).index() == index) {
+                return held.remove(i).effect();
+            }
+        }
+        return null;
+    }
+
+    int applications(int spell, int index) {
+        return (int) bySpell.getOrDefault(spell, List.of()).stream().filter(h -> h.index() == index).count();
+    }
+
+    /** Every effect that holds, or null for a spell that was never put on here (a restored or scripted holder). */
+    List<SpellInfo> of(int spell) {
+        List<Held> held = bySpell.get(spell);
+        return held == null ? null : held.stream().map(Held::effect).toList();
+    }
+
+    void end(int spell) {
+        bySpell.remove(spell);
+    }
+
+    /** False only when the spell holds here without this effect. */
+    public boolean ticks(SpellInfo effect) {
+        List<SpellInfo> held = of(effect.id());
+        return held == null || held.contains(effect);
+    }
+
+    boolean has(int aura) {
+        return bySpell.values().stream().flatMap(List::stream).anyMatch(h -> h.effect().aura() == aura);
+    }
+
+    /** GetMaxNegativeAuraModifier: the strongest slow, 0 without one. */
+    int lowest(int... auras) {
+        return amounts(auras).min().orElse(0);
+    }
+
+    /** GetMaxPositiveAuraModifier. */
+    int highest(int... auras) {
+        return amounts(auras).max().orElse(0);
+    }
+
+    private IntStream amounts(int[] auras) {
+        return bySpell.values().stream().flatMap(List::stream).map(Held::effect)
+                .filter(e -> Arrays.stream(auras).anyMatch(a -> a == e.aura()))
+                .mapToInt(e -> (e.minDmg() + e.maxDmg()) / 2);
+    }
+}

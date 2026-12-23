@@ -1105,7 +1105,7 @@ class SpellEngineTest {
         mh.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         mh.applyWeaponLine(13, 1000, 0f, 0f);
         p.items.put(6, mh);
-        p.setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + 1, 100);
+        p.setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + 1, -100);
         assertEquals(0, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 

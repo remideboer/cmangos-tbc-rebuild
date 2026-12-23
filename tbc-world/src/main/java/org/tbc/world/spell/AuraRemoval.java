@@ -19,6 +19,16 @@ final class AuraRemoval {
         if (target == null) {
             return;
         }
+        List<SpellInfo> held = target.applied.of(spellId);
+        if (held != null) {
+            target.applied.end(spellId);
+            target.scriptedAuraAmounts.remove(spellId);
+            held.forEach(e -> engine.auras().unapply(target, e));
+            if (held.stream().anyMatch(SpellEngine::affectsVisibility)) {
+                engine.wiring().visibilityUpdater().accept(target);
+            }
+            return;
+        }
         SpellInfo sp = engine.info(spellId);
         boolean vis = false;
         if (sp != null) {

@@ -20,20 +20,33 @@ public final class AuraSlots {
     public static final int MAX_AURAS = 56;
     public static final int AFLAG_EFFECT_0 = 0x01;
     public static final int AFLAG_CANCELABLE = 0x10;
+    public static final int AFLAG_NOT_CANCELABLE = 0x20;
 
     private AuraSlots() {}
 
     /** SpellAuraHolder::_AddAura — first free slot &lt; MAX_AURAS, or -1. */
     public static int applyVisible(Unit target, int spellId, int casterLevel, int stacks) {
-        int slot = 0;
-        while (slot < MAX_AURAS && target.getInt(UpdateFields.UNIT_FIELD_AURA + slot) != 0) {
+        return applyVisible(target, spellId, casterLevel, stacks, new AuraTargets());
+    }
+
+    /**
+     * Buffs take the slots below the debuff limit of the unit, debuffs the slots from there on: the client reads the
+     * kind of an aura from its slot.
+     */
+    static int applyVisible(Unit target, int spellId, int casterLevel, int stacks, AuraTargets kinds) {
+        int limit = (target.getInt(UpdateFields.UNIT_FIELD_BYTES_2) >>> 8) & 0xFF;
+        boolean buff = kinds.positive(spellId);
+        int slot = buff ? 0 : limit;
+        int end = buff && limit > 0 ? limit : MAX_AURAS;
+        while (slot < end && target.getInt(UpdateFields.UNIT_FIELD_AURA + slot) != 0) {
             slot++;
         }
-        if (slot >= MAX_AURAS) {
+        if (slot >= end) {
             return -1;
         }
         target.setInt(UpdateFields.UNIT_FIELD_AURA + slot, spellId);
-        setPackedByte(target, UpdateFields.UNIT_FIELD_AURAFLAGS, slot, AFLAG_EFFECT_0 | AFLAG_CANCELABLE);
+        setPackedByte(target, UpdateFields.UNIT_FIELD_AURAFLAGS, slot, 
+                AFLAG_EFFECT_0 | (kinds.cancelable(spellId) ? AFLAG_CANCELABLE : AFLAG_NOT_CANCELABLE));
         setPackedByte(target, UpdateFields.UNIT_FIELD_AURALEVELS, slot, casterLevel & 0xFF);
         setPackedByte(target, UpdateFields.UNIT_FIELD_AURAAPPLICATIONS, slot, Math.max(0, stacks - 1) & 0xFF);
         return slot;

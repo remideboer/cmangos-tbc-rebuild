@@ -183,7 +183,7 @@ Life of a row: aggro rows and in-combat timers start again with every fight, all
 
 An untriggered EventAI cast checks silence, range and mana (`NpcCastCheck`). A creature without a mana bar casts for free: the database has 38 casters without `MinLevelMana`. Mana returns at 1% per second in a fight, 5 seconds after the last spell, and in full once the creature goes home.
 
-Still different from CMaNGOS: of a spell only the first effect lands, plus an interrupt as second effect (so no slow from an enemy Frostbolt); `ManaCostPerlevel` is ignored (2 spells); cast flag 1024 (step back when the spell roots its victim) works through the check for a rooted victim, so only in types 2 and 4.
+Still different from CMaNGOS: an area spell lands on one target; `ManaCostPerlevel` is ignored (2 spells); cast flag 1024 (step back when the spell roots its victim) works through the check for a rooted victim, so only in types 2 and 4.
 
 ## Targets (action CAST param2)
 

@@ -91,6 +91,7 @@ class SpellEngineVisibilityTest {
                 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Player p = new Player();
         eng.apply(p, p, eng.info(900_200));
+        eng.extraEffectsOf(900_200).forEach(e -> eng.apply(p, p, e));
         calls.set(0);
         eng.unapplyAura(p, 900_200);
         assertEquals(1, calls.get());

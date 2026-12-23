@@ -108,11 +108,7 @@ class SpellEngineModResistanceTest {
                 SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 5, 5,
                 0, 0, 0, 0, 0, 0, 1, 1 << 1, 0);
         engine.apply(p, p, engine.info(900_169));
-        for (SpellEngine.SpellInfo e : List.of(
-                new SpellEngine.SpellInfo(900_169, SpellEngine.EFFECT_APPLY_AURA,
-                        SpellEngine.SPELL_AURA_MOD_RESISTANCE, 16, 0, 5, 5, 0f, 1 << 1))) {
-            engine.auras().apply(p, e);
-        }
+        engine.extraEffectsOf(900_169).forEach(e -> engine.apply(p, p, e));
         assertEquals(50, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(5, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1));
         engine.unapplyAura(p, 900_169);

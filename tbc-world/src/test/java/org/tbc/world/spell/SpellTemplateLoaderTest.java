@@ -168,7 +168,7 @@ class SpellTemplateLoaderTest {
     }
 
     private static String tableColumns(boolean unsignedAttributesEx2) {
-        String columns = COLUMNS.replace(", ", " INT, ") + " INT";
+        String columns = COLUMNS.replace(", ", " INT, ") + " INT, EquippedItemClass INT DEFAULT -1";
         columns = columns
                 .replace("EffectBonusCoefficient1 INT", "EffectBonusCoefficient1 FLOAT")
                 .replace("EffectBonusCoefficient2 INT", "EffectBonusCoefficient2 FLOAT")

@@ -243,7 +243,8 @@ public final class PetHandler {
         Unit u = new Unit(UpdateFields.UNIT_END, Unit.TYPEID_UNIT);
         u.guid = pet.guid;
         u.setInt(UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, pet.nameTimestamp);
-        u.setInt(UpdateFields.UNIT_FIELD_BYTES_2, pet.unitBytes2());
+        u.setInt(UpdateFields.UNIT_FIELD_BYTES_2,
+                u.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF00FFFF | pet.unitBytes2());
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(
                 u, UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, UpdateFields.UNIT_FIELD_BYTES_2));
         s.send(pkt.opcode(), pkt.payload());

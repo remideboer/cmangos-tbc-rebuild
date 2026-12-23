@@ -29,10 +29,12 @@ public final class AuraExpireService {
     static void expireUnit(GameMap m, Unit u, long now, SpellEngine spells) {
         var broadcast = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
         AuraSlots.expireTimed(u, now, broadcast, spellId -> {
+            SheetDiff sheet = SheetDiff.of(u);
             spells.unapplyAura(u, spellId);
             if (u instanceof Player p && p.session != null) {
                 spells.sendUnapplyAuraValues(p, spellId, p.session::send);
             }
+            sheet.send(m);
         }, (casterGuid, spellId) -> {
             Player caster = m.players.get(casterGuid);
             if (caster != null && caster.session != null) {

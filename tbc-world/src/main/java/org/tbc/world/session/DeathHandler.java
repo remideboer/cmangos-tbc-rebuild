@@ -15,6 +15,7 @@ import org.tbc.world.pvp.AvBattlefield;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.world.DeathAuras;
 import org.tbc.world.world.World;
 
 /** Repop, reclaim, spirit healer. Layout: spec/03-protocol/packets/death.md */
@@ -74,6 +75,7 @@ public final class DeathHandler {
         if (lostDurability) {
             s.send(Opcodes.SMSG_DURABILITY_DAMAGE_DEATH, new byte[0]);
         }
+        DeathAuras.clear(world, p);
         p.sendMoveRoot(true);
         // Non-instance maps only (death.md); continents 0/1/530.
         if (p.mapId == 0 || p.mapId == 1 || p.mapId == 530) {

@@ -39,7 +39,7 @@ public final class SpellTemplateLoader {
                              + "EffectAmplitude1, EffectAmplitude2, EffectAmplitude3, "
                              + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, "
                              + "ProcFlags, EffectTriggerSpell1, EffectTriggerSpell2, EffectTriggerSpell3, "
-                             + "SchoolMask, AttributesEx2, MaxLevel, SpellLevel, "
+                             + "SchoolMask, EquippedItemClass, AttributesEx2, MaxLevel, SpellLevel, "
                              + "EffectBonusCoefficient1, EffectBonusCoefficient2, EffectBonusCoefficient3, "
                              + "EffectBonusCoefficientFromAP1, EffectBonusCoefficientFromAP2, "
                              + "EffectBonusCoefficientFromAP3, AttributesEx, EffectPointsPerComboPoint1, "
@@ -75,7 +75,7 @@ public final class SpellTemplateLoader {
                         rs.getFloat("EffectBonusCoefficientFromAP1"),
                         rs.getFloat("EffectBonusCoefficientFromAP2"),
                         rs.getFloat("EffectBonusCoefficientFromAP3"),
-                        sqlInt(rs, "MaxLevel"), sqlInt(rs, "SpellLevel")));
+                        sqlInt(rs, "MaxLevel"), sqlInt(rs, "SpellLevel"), rs.getInt("EquippedItemClass")));
                 spells.combo.note(id, sqlInt(rs, "AttributesEx"), rs.getFloat("EffectPointsPerComboPoint1"),
                         sqlLow32(rs, "SpellFamilyFlags"),
                         durationMax.getOrDefault(sqlInt(rs, "DurationIndex"), 0));
@@ -94,6 +94,7 @@ public final class SpellTemplateLoader {
             spells.rules.breaks.load(c);
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
+            spells.rules.auraTargets.load(c);
             spells.reagents.load(c);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());
