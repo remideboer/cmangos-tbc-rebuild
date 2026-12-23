@@ -10,6 +10,7 @@ import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.SurfaceResult;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.TaxiHandler;
 
 import java.util.ArrayList;
@@ -25,6 +26,9 @@ import java.util.function.DoubleSupplier;
  */
 public final class MotionMaster {
     private static final float CHASE_MARGIN = 0.005f;
+    /** CHASE_MOVE_CLOSER_FACTOR and CHASE_DEFAULT_RANGE_FACTOR. */
+    private static final float CHASE_MOVE_CLOSER = 0.875f;
+    private static final float CHASE_DEFAULT_RANGE = 0.5f;
     public static final int IDLE = 0;
     /** DB `creature.MovementType` random. */
     public static final int RANDOM = 1;
@@ -59,6 +63,10 @@ public final class MotionMaster {
     private Unit target;
     /** Negative means normal melee reach; otherwise hold this range from chase target. */
     private float chaseDistance = -1f;
+    /** UnitAI m_attackDistance: a caster shoots from here instead of closing in. Stays between fights. */
+    private float shootDistance;
+    /** ChaseMovementGenerator::DistanceYourself: how far from the victim it runs back to; 0 = not. */
+    private float backOff;
     private float wanderRadius;
     /** May this creature wander to that point? Null: everywhere, as in CMaNGOS. */
     @FunctionalInterface
@@ -161,6 +169,7 @@ public final class MotionMaster {
         }
         type = CHASE;
         target = victim;
+        backOff = 0f;
         chaseDistance = distance;
         hasDest = false;
         splineSent = false;
@@ -169,6 +178,35 @@ public final class MotionMaster {
         sentPacket = false;
         sincePacketMs = CHASE_REACTION_MS;
         clearSpline();
+    }
+
+    /** 0 = up to the victim. Counts from the next {@link #moveChase(Unit)}. */
+    public void keepDistance(float yards) {
+        shootDistance = yards;
+    }
+
+    /** Runs straight away from the victim it chases, until it is {@code yards} from it. */
+    public void stepBack(float yards) {
+        if (type == CHASE) {
+            backOff = yards;
+        }
+    }
+
+    public boolean steppingBack() {
+        return type == CHASE && backOff > 0f;
+    }
+
+    /** It stands within its shooting distance and sees the victim. */
+    public boolean shootsFrom(Creature c, Unit victim) {
+        return shootDistance > 0f && c.distance2d(victim) <= shootDistance + reaches(c, victim) && sees(c, victim);
+    }
+
+    private boolean sees(Creature c, Unit victim) {
+        return lineOfSight == null || lineOfSight.canEngage(c, victim);
+    }
+
+    private static float reaches(Creature c, Unit victim) {
+        return c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH) + victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
     }
 
     public Unit target() {
@@ -458,8 +496,12 @@ public final class MotionMaster {
 
     private byte[] updateChase(Creature c, int diffMs, SurfaceQuery sq) {
         sincePacketMs += diffMs;
+        if (backOff > 0f) {
+            return updateStepBack(c, diffMs, sq);
+        }
         double dist = c.distance2d(target);
-        float stop = chaseDistance >= 0f ? chaseDistance : Combat.meleeRange(c, target);
+        float stop = chaseDistance >= 0f ? chaseDistance
+                : shootDistance > 0f ? shootingStop(c, dist) : Combat.meleeRange(c, target);
         if (dist <= stop) {
             // StopMoving when the run spline finalizes (CMaNGOS HandleFinalizedMovement).
             // Never leave FACING_TARGET bound — 8606 keeps turning the corpse toward the looter.
@@ -524,6 +566,54 @@ public final class MotionMaster {
         }
         byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, target);
         return blocked != null ? blocked : spline;
+    }
+
+    /**
+     * ChaseMovementGenerator::RequiresNewPosition and CutPath: it stays where it can shoot from, and once it has to
+     * move it comes somewhat closer than needed. Without sight it walks on towards the victim.
+     */
+    private float shootingStop(Creature c, double dist) {
+        if (!sees(c, target)) {
+            if (hasDest && arrived(c)) {
+                hasDest = false;
+            }
+            return Combat.meleeRange(c, target);
+        }
+        float closer = Math.max(shootDistance * CHASE_MOVE_CLOSER + reaches(c, target) * CHASE_DEFAULT_RANGE,
+                Combat.meleeRange(c, target));
+        boolean stands = !splineActive && dist <= shootDistance + reaches(c, target);
+        return stands ? (float) dist + CHASE_MARGIN : closer;
+    }
+
+    private byte[] updateStepBack(Creature c, int diffMs, SurfaceQuery sq) {
+        byte[] spline = null;
+        if (!hasDest) {
+            double away = Math.atan2(c.y - target.y, c.x - target.x);
+            float x = target.x + (float) Math.cos(away) * backOff;
+            float y = target.y + (float) Math.sin(away) * backOff;
+            float z = SurfaceQuery.resolveOrHint(sq.query(c.mapId, x, y, c.z, c.inhabitType), c.z);
+            if (!applyNavPath(c, x, y, z, false, false, sq)) {
+                moveChase(target);
+                return null;
+            }
+            hasDest = true;
+            List<Waypoint> points = launchedPoints();
+            beginRoute(c, points, UpdateBuilder.RUN);
+            spline = emitPoints(c, points, UpdateBuilder.RUN, 0);
+            pathRest.clear();
+        }
+        splineElapsedMs += diffMs;
+        Unit victim = target;
+        byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, null);
+        if (blocked != null) {
+            c.chaseUnreachable = false;
+            moveChase(victim);
+            return blocked;
+        }
+        if (arrived(c)) {
+            moveChase(victim);
+        }
+        return spline;
     }
 
     private byte[] updateHome(Creature c, int diffMs, SurfaceQuery sq) {

@@ -33,6 +33,7 @@ public final class EventAi {
     public static final int EVENT_OOC_LOS = 10;
     public static final int EVENT_SPAWNED = 11;
     public static final int EVENT_TARGET_HP = 12;
+    public static final int EVENT_FRIENDLY_HP = 14;
     public static final int EVENT_TARGET_MANA = 18;
     public static final int EVENT_REACHED_HOME = 21;
     public static final int EVENT_AURA = 23;
@@ -68,6 +69,7 @@ public final class EventAi {
     public static final int ACTION_START_RELAY_SCRIPT = 53;
     /** ACTION_T_TEXT_NEW: param1 = text, param2 = target, param3 = template of texts instead. */
     public static final int ACTION_TEXT_NEW = 54;
+    public static final int ACTION_SET_RANGED_MODE = 57;
 
     public static final int TARGET_SELF = 0;
     public static final int TARGET_HOSTILE = 1;
@@ -81,16 +83,22 @@ public final class EventAi {
     /** Who sent the AI event of EVENT_RECEIVE_AI_EVENT. */
     public static final int TARGET_EVENT_SENDER = 10;
     /** No explicit target: the spell itself decides. */
+    /** Who the event is about: the friend of EVENT_FRIENDLY_HP. */
+    public static final int TARGET_EVENT_SPECIFIC = 12;
     public static final int TARGET_NONE = 15;
 
     /** CMaNGOS CAST_TRIGGERED: skips Spell::CheckCast, so no line-of-sight gate. */
     public static final int CAST_TRIGGERED = 2;
+    public static final int CAST_FORCE_CAST = 4;
     public static final int CAST_FORCE_TARGET_SELF = 16;
     public static final int CAST_AURA_NOT_PRESENT = 32;
+    public static final int CAST_MAIN_SPELL = 256;
 
     public static final int EFLAG_REPEATABLE = 1;
     public static final int EFLAG_RANDOM_ACTION = 32;
     public static final int EFLAG_DEBUG_ONLY = 128;
+    public static final int EFLAG_RANGED_MODE_ONLY = 256;
+    public static final int EFLAG_MELEE_MODE_ONLY = 512;
     public static final int EFLAG_COMBAT_ACTION = 1024;
 
     public static final SpellCast NOOP = (c, t, id) -> {};
@@ -234,6 +242,9 @@ public final class EventAi {
     private boolean hasOocLos;
     /** Set while an AI event is handled. */
     private Unit eventSender;
+    /** Set while an event with a target of its own is handled. */
+    private Unit eventTarget;
+    private final RangedMode ranged = new RangedMode();
     private int eventDepth;
     /** Caster→target sight for ACTION_T_CAST (Spell::CheckCast LINE_OF_SIGHT). Null = no vmaps. */
     private BiPredicate<Creature, Unit> castLos;
@@ -265,6 +276,7 @@ public final class EventAi {
 
     public void load(List<Script> scripts) {
         holders.clear();
+        ranged.clear();
         hasOocLos = false;
         if (scripts == null) {
             return;
@@ -276,6 +288,12 @@ public final class EventAi {
             Holder h = new Holder(s);
             h.timer = initialTimer(s);
             holders.add(h);
+            for (int i = 0; i < MAX_ACTIONS; i++) {
+                Action a = s.action(i);
+                if (a.type() == ACTION_CAST && (a.param3() & CAST_MAIN_SPELL) != 0) {
+                    ranged.addMainSpell(a.param1());
+                }
+            }
             if (s.eventType() == EVENT_OOC_LOS) {
                 hasOocLos = true;
             }
@@ -294,6 +312,7 @@ public final class EventAi {
         for (Holder h : holders) {
             rearm(h);
         }
+        ranged.reset(c);
         processImmediate(EVENT_SPAWNED, c, null, null, cast, null);
     }
 
@@ -301,7 +320,8 @@ public final class EventAi {
         rememberFaction(c);
         inCombat = true;
         for (Holder h : holders) {
-            if (h.script.eventType() == EVENT_TIMER_IN_COMBAT || h.script.eventType() == EVENT_AGGRO) {
+            if (h.script.eventType() == EVENT_TIMER_IN_COMBAT || h.script.eventType() == EVENT_AGGRO
+                    || h.script.eventType() == EVENT_FRIENDLY_HP) {
                 rearm(h);
             }
         }
@@ -438,6 +458,7 @@ public final class EventAi {
     }
 
     public void onReachedHome(Creature c, SpellCast cast) {
+        ranged.reset(c);
         processImmediate(EVENT_REACHED_HOME, c, null, null, cast, null);
         rearmAfterFight();
     }
@@ -451,6 +472,7 @@ public final class EventAi {
         if (diffMs <= 0) {
             return;
         }
+        ranged.update(c, victim, cast);
         if (eventUpdateTime < diffMs) {
             eventDiff += diffMs;
             for (Holder h : holders) {
@@ -509,9 +531,35 @@ public final class EventAi {
         if ((h.script.flags() & EFLAG_COMBAT_ACTION) != 0 && !inCombat) {
             return;
         }
+        if ((h.script.flags() & (ranged.atRange() ? EFLAG_MELEE_MODE_ONLY : EFLAG_RANGED_MODE_ONLY)) != 0) {
+            return;
+        }
         if (!checkEvent(h, c, victim)) {
             return;
         }
+        Unit about = null;
+        if (h.script.eventType() == EVENT_FRIENDLY_HP) {
+            about = woundedFriend(h.script, c, cast);
+            if (about == null) {
+                return;
+            }
+        }
+        Unit before = eventTarget;
+        eventTarget = about;
+        runActions(h, c, victim, invoker, cast, evadeAction);
+        eventTarget = before;
+    }
+
+    private Unit woundedFriend(Script s, Creature c, SpellCast cast) {
+        boolean butNotSelf = false;
+        for (int i = 0; i < MAX_ACTIONS; i++) {
+            Action a = s.action(i);
+            butNotSelf |= a.type() == ACTION_CAST && a.param2() == TARGET_EVENT_SPECIFIC && cast.excludesCaster(a.param1());
+        }
+        return cast.woundedFriend(c, s.param2(), s.param1(), s.param5() != 0, butNotSelf);
+    }
+
+    private void runActions(Holder h, Creature c, Unit victim, Unit invoker, SpellCast cast, Runnable evadeAction) {
         int chanceRoll = urand.getAsInt();
         if (chanceRoll < 0) {
             chanceRoll = -chanceRoll;
@@ -539,6 +587,9 @@ public final class EventAi {
         int type = h.script.eventType();
         if (type == EVENT_TIMER_IN_COMBAT) {
             return inCombat;
+        }
+        if (type == EVENT_FRIENDLY_HP) {
+            return inCombat && c != null;
         }
         if (type == EVENT_TIMER_OOC) {
             return !inCombat;
@@ -727,6 +778,9 @@ public final class EventAi {
             cast.despawn(c, a.param1());
             return true;
         }
+        if (a.type() == ACTION_SET_RANGED_MODE) {
+            return c != null && ranged.set(c, victim, a.param1(), a.param2());
+        }
         if (a.type() == ACTION_COMBAT_MOVEMENT) {
             if (c == null) {
                 return false;
@@ -792,8 +846,14 @@ public final class EventAi {
         if (castBlockedByWall(a, c, t)) {
             return false;
         }
-        cast.cast(c, spellPicks ? null : t, a.param1());
-        return true;
+        Unit on = spellPicks ? null : t;
+        if ((a.param3() & (CAST_TRIGGERED | CAST_FORCE_CAST)) != 0) {
+            cast.cast(c, on, a.param1());
+            return true;
+        }
+        CastResult result = cast.tryCast(c, on, a.param1());
+        ranged.casted(c, victim, a.param1(), result);
+        return result == CastResult.OK;
     }
 
     /** Spell::CheckCast SPELL_FAILED_LINE_OF_SIGHT: untriggered, non-self, spell not IGNORE_LOS. */
@@ -818,6 +878,9 @@ public final class EventAi {
         }
         if (targetType == TARGET_EVENT_SENDER) {
             return eventSender;
+        }
+        if (targetType == TARGET_EVENT_SPECIFIC) {
+            return eventTarget;
         }
         if (targetType == TARGET_INVOKER) {
             return invoker != null ? invoker : victim;
@@ -894,6 +957,9 @@ public final class EventAi {
                 || s.eventType() == EVENT_TIMER_GENERIC) {
             return between(s.param1(), s.param2());
         }
+        if (s.eventType() == EVENT_FRIENDLY_HP) {
+            return between(s.param3(), s.param4());
+        }
         return 0;
     }
 
@@ -901,7 +967,7 @@ public final class EventAi {
         return type == EVENT_TIMER_IN_COMBAT || type == EVENT_TIMER_OOC || type == EVENT_TIMER_GENERIC
                 || type == EVENT_HP || type == EVENT_MANA || type == EVENT_TARGET_HP || type == EVENT_TARGET_MANA
                 || type == EVENT_AURA || type == EVENT_TARGET_AURA || type == EVENT_MISSING_AURA
-                || type == EVENT_TARGET_MISSING_AURA || type == EVENT_RANGE;
+                || type == EVENT_TARGET_MISSING_AURA || type == EVENT_RANGE || type == EVENT_FRIENDLY_HP;
     }
 
     private static boolean isTimerBased(int type) {
@@ -923,10 +989,43 @@ public final class EventAi {
         return p;
     }
 
+    /** CanCastResult, as far as the script cares. */
+    public enum CastResult {
+        OK, NO_POWER, TOO_FAR, TOO_CLOSE, PREVENTED, OTHER
+    }
+
     @FunctionalInterface
     public interface SpellCast {
         /** {@code target} null: the spell picks its own. */
         void cast(Creature c, Unit target, int spellId);
+
+        /** A spell the creature casts of its own accord: only within range, not silenced, and paid with its mana. */
+        default CastResult tryCast(Creature c, Unit target, int spellId) {
+            cast(c, target, spellId);
+            return CastResult.OK;
+        }
+
+        /** Silenced or pacified for this spell. */
+        default boolean prevented(Creature c, int spellId) {
+            return false;
+        }
+
+        default int manaCost(Creature c, int spellId) {
+            return 0;
+        }
+
+        default float minRange(int spellId) {
+            return 0f;
+        }
+
+        /** The friend within {@code radius} that misses the most health, and more than {@code missing}; or null. */
+        default Unit woundedFriend(Creature c, double radius, int missing, boolean percent, boolean butNotSelf) {
+            return null;
+        }
+
+        default boolean excludesCaster(int spellId) {
+            return false;
+        }
 
         /** One broadcast_text line. */
         default void say(Creature c, Unit target, int textId) {

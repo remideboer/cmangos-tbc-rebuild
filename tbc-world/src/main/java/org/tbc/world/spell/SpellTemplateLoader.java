@@ -89,6 +89,7 @@ public final class SpellTemplateLoader {
             loadCategories(c, spells.categories);
             spells.rules.load(c);
             spells.rules.scriptTargets.load(c);
+            spells.rules.npc.load(c, dataDir);
             spells.reagents.load(c);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());

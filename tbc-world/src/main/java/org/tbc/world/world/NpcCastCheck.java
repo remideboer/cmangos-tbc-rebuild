@@ -1,0 +1,114 @@
+package org.tbc.world.world;
+
+import org.tbc.world.ai.EventAi.CastResult;
+import org.tbc.world.combat.Combat;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.NpcSpellRules;
+import org.tbc.world.spell.SpellEngine;
+
+/** Spell::CheckCast for a creature that casts a spell of its own accord: silence, range and mana. */
+final class NpcCastCheck {
+    private static final int POWER_MANA = 0;
+    /** Unit::SetLastManaUse: no mana comes back this long after a spell. */
+    private static final int MANA_PAUSE_MS = 5_000;
+    /** REGEN_TIME_FULL_UNIT. */
+    private static final int REGEN_MS = 2_000;
+
+    private NpcCastCheck() {
+    }
+
+    static CastResult check(World world, Creature c, Unit target, int spell) {
+        if (c.motion.steppingBack()) {
+            return CastResult.OTHER;
+        }
+        if (prevented(world, c, spell)) {
+            return CastResult.PREVENTED;
+        }
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        if (sp == null) {
+            return CastResult.OK;
+        }
+        if (target != c) {
+            CastResult range = range(c, target, sp, world.spells.rules.npc.of(spell));
+            if (range != CastResult.OK) {
+                return range;
+            }
+        }
+        int cost = cost(world, c, sp);
+        return cost > 0 && cost > c.power() ? CastResult.NO_POWER : CastResult.OK;
+    }
+
+    static boolean prevented(World world, Creature c, int spell) {
+        int flags = c.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        int by = world.spells.rules.npc.of(spell).prevention();
+        return by == NpcSpellRules.PREVENTED_BY_SILENCE && (flags & Unit.UNIT_FLAG_SILENCED) != 0
+                && !world.spells.rules.npc.silenceImmune(c.entry)
+                || by == NpcSpellRules.PREVENTED_BY_PACIFY && (flags & Unit.UNIT_FLAG_PACIFIED) != 0;
+    }
+
+    /** Spell::GetMinMaxRange. */
+    private static CastResult range(Creature c, Unit target, SpellEngine.SpellInfo sp, NpcSpellRules.Row row) {
+        if (sp.maxRange() <= 0f) {
+            return CastResult.OK;
+        }
+        if ((row.rangeFlags() & NpcSpellRules.RANGE_MELEE) != 0) {
+            return Combat.canReachWithMeleeAttack(c, target) ? CastResult.OK : CastResult.TOO_FAR;
+        }
+        double dist = c.distance2d(target);
+        float reach = c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
+                + target.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
+        if (dist > sp.maxRange() + reach) {
+            return CastResult.TOO_FAR;
+        }
+        boolean ranged = (row.rangeFlags() & NpcSpellRules.RANGE_RANGED) != 0;
+        float min = ranged ? row.minRange() + Combat.meleeRange(c, target) : row.minRange() > 0f ? row.minRange() + reach : 0f;
+        return dist < min ? CastResult.TOO_CLOSE : CastResult.OK;
+    }
+
+    /**
+     * What casting costs in mana. Free for a creature without a mana bar: 38 casters of the database have no
+     * MinLevelMana, and rage or energy of creatures is not tracked.
+     */
+    static int cost(World world, Creature c, SpellEngine.SpellInfo sp) {
+        return sp == null || sp.powerType() != POWER_MANA || c.maxPower() <= 0 ? 0
+                : world.spells.rules.npc.manaCost(sp, c.level, c.maxPower());
+    }
+
+    /** Only in a fight: outside it the mana is back before anybody sees it. */
+    static void pay(World world, GameMap m, Creature c, int spell) {
+        int cost = cost(world, c, world.spells.info(spell));
+        if (cost <= 0 || !c.inCombat) {
+            return;
+        }
+        c.setPower(c.power() - cost);
+        c.manaPauseMs = MANA_PAUSE_MS;
+        show(m, c);
+    }
+
+    /** Creature::RegeneratePower in a fight: one percent of all mana per second. */
+    static void regenerate(GameMap m, Creature c, int diff) {
+        c.manaPauseMs = Math.max(0, c.manaPauseMs - diff);
+        c.manaRegenMs += diff;
+        if (c.manaRegenMs < REGEN_MS) {
+            return;
+        }
+        c.manaRegenMs -= REGEN_MS;
+        if (c.manaPauseMs > 0 || c.power() >= c.maxPower()) {
+            return;
+        }
+        int gain = (int) (c.maxPower() / 20 / 5f * (REGEN_MS / 1_000));
+        if (gain > 0) {
+            c.setPower(c.power() + gain);
+            show(m, c);
+        }
+    }
+
+    private static void show(GameMap m, Creature c) {
+        var update = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_POWER1));
+        Broadcaster.nearby(m, c, GameMap.VISIBILITY, update.opcode(), update.payload());
+    }
+}

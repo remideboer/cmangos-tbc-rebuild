@@ -87,6 +87,9 @@ public final class CreatureTickService {
                 world.enterEvadeMode(m, c, sink);
             }
         }
+        if (c.inCombat) {
+            NpcCastCheck.regenerate(m, c, diff);
+        }
         TrainingDummies.tick(world, m, c, sink);
         Unit victimUnit = world.unitByGuid(m, c.victim);
         boolean fleeing = Fleeing.tick(world, m, c, victimUnit);

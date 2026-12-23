@@ -1,0 +1,36 @@
+# Client tests of enemy casters (test list, step 6). See docs/test-account.md.
+account: tester4
+characters:
+  # The wizard stands alone. It shoots Frostbolts from where it is until its mana is gone (EventAI action 57).
+  - name: Keepaway
+    tests: "6.15"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 474, distance: 28}                        # Defias Rogue Wizard, Elwynn Forest
+    zone: 12
+    items: [2131]                                         # Shortsword
+    bar: [6603, 78]                                       # Attack, Heroic Strike
+
+  # A silenced caster has nothing to do at a distance and walks up.
+  - name: Hush
+    tests: "6.16"
+    race: human
+    class: priest
+    level: 20
+    near: {npc: 474, distance: 18}                        # Defias Rogue Wizard
+    zone: 12
+    spells: [15487]                                       # Silence, a talent
+    bar: [15487, 6603]
+
+  # The Mystic heals the ogre that misses 149 health or more, itself included (EventAI event 14), one time per fight.
+  - name: Ogreheal
+    tests: "6.17"
+    race: dwarf
+    class: warrior
+    level: 30
+    at: {map: 0, x: -4780, y: -4114, z: 309, o: 0}        # Loch Modan; the Mystic stands 30 yards ahead, an Enforcer next to it
+    zone: 38
+    spells: [197]                                         # Two-Handed Axes
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603, 78]

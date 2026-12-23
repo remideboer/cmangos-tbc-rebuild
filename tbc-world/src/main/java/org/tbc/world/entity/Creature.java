@@ -106,6 +106,9 @@ public final class Creature extends Unit {
     public long shownVictim;
     /** World clock at which a panic of its own ends; 0 when not in panic. */
     public long panicUntilMs;
+    /** No mana comes back while this runs; set by every spell that costs mana. */
+    public int manaPauseMs;
+    public int manaRegenMs;
     /** Gossip menu a script gave it; 0 = the one of its template. */
     public int gossipMenu;
 

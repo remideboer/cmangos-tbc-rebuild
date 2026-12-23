@@ -1290,6 +1290,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-067` — a script that lets its own creature die is not stopped by death prevention. (**p0_junit** `DeathPreventionTest`; not client-tested)
 - [x] `TP-SL34-068` — EventAI action 41 takes a creature off the screen after its delay. (**p0_junit** `DeathPreventionTest`; not client-tested)
 - [x] `TP-SL34-069` — rows that run once per fight run again in the next fight and after a respawn. (**p0_junit** `DeathPreventionTest`; not client-tested)
+- [x] `TP-SL34-070` — a caster in ranged mode stays at its distance, shoots from there without blows, and its mana bar goes down. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-071` — too far away it comes closer, but no closer than its distance. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-072` — with the player next to it, it fights hand to hand; once the player is away it shoots again. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-073` — out of mana it walks up and hits; a creature with type 3 stays away. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-074` — silenced it walks up; a creature immune to silence keeps casting. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-075` — from a rooted player it steps back and shoots. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-076` — back home it has its mana again, and the next fight starts at a distance. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-077` — a creature does not cast beyond the range of its spell. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-078` — a healer heals the friend in the fight that misses the most health; the client gets the heal log. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-079` — a healer heals nobody that misses too little health or is out of combat; it counts itself. (**p0_junit** `RangedCreatureTest`; not client-tested)
 
 ## Slice 35
 

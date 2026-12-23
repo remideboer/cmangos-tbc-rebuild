@@ -572,6 +572,48 @@ class MotionMasterTest {
         assertTrue(Math.abs(c.x) < 0.2f, "close chase must not take the straight chord");
     }
 
+    /** Out of sight a caster keeps walking; once it sees its victim it stops within its distance. */
+    @Test
+    void casterWithoutSightShouldWalkOnUntilItSees() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(20, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        c.motion.lineOfSight(LineOfSight.probe((map, x1, y1, z1, x2, y2, z2, ignoreM2) -> Math.min(x1, x2) > 1 || Math.max(x1, x2) < 12, null));
+        c.motion.keepDistance(25);
+        c.motion.moveChase(p);
+        assertFalse(c.motion.shootsFrom(c, p));
+        for (int i = 0; i < 100; i++) {
+            c.motion.update(c, 100);
+        }
+        assertEquals(11.5, c.x, 0.8);
+        assertTrue(c.motion.shootsFrom(c, p));
+    }
+
+    /** A wall behind the caster: it stays where it is and goes on with the fight. */
+    @Test
+    void stepBackWithoutRoomShouldFightOn() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(1, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(0, 0, 0, 0);
+        c.motion.stepBack(9);
+        assertFalse(c.motion.steppingBack(), "not in a fight");
+        c.motion.moveChase(p);
+        c.motion.pathFinder(PathFinder.requiring(new GridNavQuery(-2, 2, -2, 2, (x, y) -> true)));
+        c.motion.stepBack(9);
+        assertTrue(c.motion.steppingBack());
+        c.motion.update(c, 100);
+        assertFalse(c.motion.steppingBack());
+        assertEquals(MotionMaster.CHASE, c.motion.type());
+        assertFalse(c.chaseUnreachable);
+        assertEquals(1, c.x, 0.01);
+    }
+
     @Test
     void chaseWhenNopathShouldIdleUnreachable() {
         Creature c = new Creature();

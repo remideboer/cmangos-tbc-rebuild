@@ -540,6 +540,16 @@ class CombatTest {
         assertFalse(Combat.inEvadeMode(c));
     }
 
+    /** A caster that still sees the player on a ledge shoots instead of going home. */
+    @Test
+    void tickUnreachableEvadeWhenCasterShootsUpwardsShouldNotStartTimer() {
+        c.motion.keepDistance(25);
+        combat.startAttack(p, c, 0);
+        p.relocate(0, 0, 20, 0);
+        assertFalse(combat.tickUnreachableEvade(c, p, 50));
+        assertEquals(0, c.evadeTimerMs);
+    }
+
     @Test
     void tickUnreachableEvadeWhenNoCombatOrNoMovementShouldNotStartTimer() {
         assertFalse(combat.tickUnreachableEvade(c, p, 50));

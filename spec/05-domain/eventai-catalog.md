@@ -149,8 +149,8 @@ Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 row
 
 | Action | Rows / creatures | Action | Rows / creatures |
 |--------|------------------|--------|------------------|
-| 57 SET_RANGED_MODE | 1096 / 1067 | 36 UPDATE_TEMPLATE | 36 / 27 |
 | 5 EMOTE | 525 / 192 | 52 INTERRUPT_SPELL | 36 / 35 |
+| 36 UPDATE_TEMPLATE | 36 / 27 | | |
 | 28 REMOVEAURASFROMSPELL | 144 / 106 | 4 SOUND | 35 / 31 |
 | 50 SET_REACT_STATE | 105 / 77 | 59 SET_FACING | 25 / 16 |
 | 47 SET_STAND_STATE | 73 / 48 | 64 SET_FOLLOW_MOVEMENT | 25 / 14 |
@@ -168,7 +168,7 @@ Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 row
 | Event | Rows / creatures | Event | Rows / creatures |
 |-------|------------------|-------|------------------|
 | 22 RECEIVE_EMOTE | 347 / 62 | 15 FRIENDLY_IS_CC | 11 / 11 |
-| 14 FRIENDLY_HP | 302 / 242 | 37 SPELL_CAST | 8 / 6 |
+| 37 SPELL_CAST | 8 / 6 | | |
 | 33 FACING_TARGET | 121 / 108 | 25 SUMMONED_JUST_DIED | 5 / 4 |
 | 13 TARGET_CASTING | 74 / 74 | 17 SUMMONED_UNIT | 4 / 2 |
 | 16 FRIENDLY_MISSING_BUFF | 55 / 52 | 34 SPELLHIT_TARGET | 4 / 4 |
@@ -176,6 +176,14 @@ Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 row
 | 32 SELECT_ATTACKING_TARGET | 24 / 22 | | |
 
 Life of a row: aggro rows and in-combat timers start again with every fight, all other one-shot rows after the creature is home, and every row after a respawn (`CreatureEventAI::EnterCombat`, `Reset`, `JustRespawned`).
+
+### Ranged mode and creature casts
+
+`RangedMode` follows `UnitAI::SetRangedMode`. The main spells are the casts with flag 256. Type 1 (full caster) goes to melee when its main spell lacks mana or is silenced, and back after the next one that works. Type 2 (proximity) also goes to melee when the victim is in reach, and back when the victim is 3 yards out of reach or rooted and more than twice the cost is left; from a rooted victim it first steps back. Type 3 never goes to melee. Type 4 behaves like type 2, as in this CMaNGOS version.
+
+An untriggered EventAI cast checks silence, range and mana (`NpcCastCheck`). A creature without a mana bar casts for free: the database has 38 casters without `MinLevelMana`. Mana returns at 1% per second in a fight, 5 seconds after the last spell, and in full once the creature goes home.
+
+Still different from CMaNGOS: a creature casts at once, without cast bar, so nothing can interrupt it; `ManaCostPerlevel` is ignored (2 spells); cast flag 1024 (step back when the spell roots its victim) works through the check for a rooted victim, so only in types 2 and 4.
 
 ## Targets (action CAST param2)
 

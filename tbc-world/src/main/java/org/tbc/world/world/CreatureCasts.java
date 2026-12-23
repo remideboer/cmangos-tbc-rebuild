@@ -38,6 +38,9 @@ public final class CreatureCasts implements EventAi.SpellCast {
      */
     private static final Set<Integer> ENEMY_AURAS = Set.of(3, 5, 6, 7, 11, 12, 25, 26, 27, 33, 53, 60, 64, 67, 89);
 
+    /** Two combat reaches, generously. */
+    private static final double REACH_SEARCH = 20;
+
     private final World world;
     private final GameMap map;
 
@@ -49,6 +52,62 @@ public final class CreatureCasts implements EventAi.SpellCast {
     @Override
     public void cast(Creature c, Unit target, int spell) {
         world.sendEventAiCast(map, c, target, spell);
+    }
+
+    @Override
+    public EventAi.CastResult tryCast(Creature c, Unit target, int spell) {
+        EventAi.CastResult result = NpcCastCheck.check(world, c, target == null ? c : target, spell);
+        if (result == EventAi.CastResult.OK) {
+            NpcCastCheck.pay(world, map, c, spell);
+            cast(c, target, spell);
+        }
+        return result;
+    }
+
+    @Override
+    public boolean prevented(Creature c, int spell) {
+        return NpcCastCheck.prevented(world, c, spell);
+    }
+
+    @Override
+    public int manaCost(Creature c, int spell) {
+        return NpcCastCheck.cost(world, c, world.spells.info(spell));
+    }
+
+    @Override
+    public float minRange(int spell) {
+        return world.spells.rules.npc.of(spell).minRange();
+    }
+
+    /** UnitAI::DoSelectLowestHpFriendly: creatures only, in a fight, that miss more than {@code missing}. */
+    @Override
+    public Unit woundedFriend(Creature c, double radius, int missing, boolean percent, boolean butNotSelf) {
+        Unit worst = null;
+        float most = missing;
+        for (Creature friend : map.nearbyCreatures(c, radius + REACH_SEARCH)) {
+            float lost = friend.maxHealth() - friend.health();
+            if (percent) {
+                lost = lost * 100f / friend.maxHealth();
+            }
+            if (lost > most && friend.inCombat && !(friend == c && butNotSelf) && assists(c, friend)
+                    && c.distance2d(friend) <= radius + c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
+                    + friend.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)) {
+                worst = friend;
+                most = lost;
+            }
+        }
+        return worst;
+    }
+
+    @Override
+    public boolean excludesCaster(int spell) {
+        return world.spells.rules.npc.of(spell).excludesCaster();
+    }
+
+    private boolean assists(Creature c, Creature friend) {
+        return friend == c || (friend.getInt(UpdateFields.UNIT_FIELD_FLAGS)
+                & (Unit.UNIT_FLAG_UNINTERACTIBLE | Unit.UNIT_FLAG_IMMUNE_TO_NPC)) == 0
+                && world.factions.isFriend(c, friend);
     }
 
     @Override

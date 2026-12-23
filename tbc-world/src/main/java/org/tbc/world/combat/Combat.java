@@ -721,6 +721,9 @@ public final class Combat {
         if (c.chaseUnreachable) {
             return false;
         }
+        if (c.motion.shootsFrom(c, victim)) {
+            return true;
+        }
         float z = Math.abs(c.z - victim.z)
                 - c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
                 - victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
@@ -754,6 +757,7 @@ public final class Combat {
         c.combatStartMs = 0;
         c.evadeTimerMs = 0;
         c.setHealth(c.maxHealth());
+        c.setPower(c.maxPower());
         double homeDist = Math.hypot(c.x - c.homeX(), c.y - c.homeY());
         if (homeDist < 0.5) {
             finishEvade(c, cast, true);
@@ -790,6 +794,7 @@ public final class Combat {
             return;
         }
         c.setHealth(c.maxHealth());
+        c.setPower(c.maxPower());
         c.lootable = false;
         c.lootGold = 0;
         c.lootItems.clear();

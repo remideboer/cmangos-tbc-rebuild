@@ -103,6 +103,7 @@ public final class EventAiStore {
                     EventAi.ACTION_THROW_AI_EVENT,
                     EventAi.ACTION_START_RELAY_SCRIPT,
                     EventAi.ACTION_TEXT_NEW,
+                    EventAi.ACTION_SET_RANGED_MODE,
                     EventAi.ACTION_DIE -> new EventAi.Action(type, p1, p2, p3);
             default -> EventAi.Action.none();
         };

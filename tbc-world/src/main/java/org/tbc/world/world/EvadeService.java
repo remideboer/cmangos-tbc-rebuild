@@ -18,7 +18,8 @@ public final class EvadeService {
         long victimGuid = c.victim;
         world.combat.evade(c, sink);
         byte[] stop = victimGuid != 0 ? world.combat.encodeAttackStop(c.guid, victimGuid, false) : null;
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
+        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH,
+                UpdateFields.UNIT_FIELD_POWER1));
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session == null) {
                 continue;
