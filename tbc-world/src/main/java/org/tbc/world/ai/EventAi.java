@@ -60,6 +60,10 @@ public final class EventAi {
     public static final int ACTION_RANDOM_PHASE = 30;
     public static final int ACTION_RANDOM_PHASE_RANGE = 31;
     public static final int ACTION_DIE = 37;
+    /** Param1 ms until the creature is gone. */
+    public static final int ACTION_FORCE_DESPAWN = 41;
+    /** Param1 0-off/1-on: damage leaves the creature at 1 health. */
+    public static final int ACTION_SET_DEATH_PREVENTION = 42;
     public static final int ACTION_THROW_AI_EVENT = 45;
     public static final int ACTION_START_RELAY_SCRIPT = 53;
     /** ACTION_T_TEXT_NEW: param1 = text, param2 = target, param3 = template of texts instead. */
@@ -282,8 +286,14 @@ public final class EventAi {
         return hasOocLos;
     }
 
+    /** CreatureEventAI::JustRespawned: every script line counts again. */
     public void onSpawned(Creature c, SpellCast cast) {
         rememberFaction(c);
+        inCombat = false;
+        phase = 0;
+        for (Holder h : holders) {
+            rearm(h);
+        }
         processImmediate(EVENT_SPAWNED, c, null, null, cast, null);
     }
 
@@ -291,16 +301,35 @@ public final class EventAi {
         rememberFaction(c);
         inCombat = true;
         for (Holder h : holders) {
-            if (h.script.eventType() == EVENT_TIMER_IN_COMBAT) {
-                h.timer = initialTimer(h.script);
+            if (h.script.eventType() == EVENT_TIMER_IN_COMBAT || h.script.eventType() == EVENT_AGGRO) {
+                rearm(h);
             }
         }
         processImmediate(EVENT_AGGRO, c, victim, victim, cast, null);
     }
 
+    /** CreatureEventAI::JustDied: the phase still decides which death lines run, and is over after them. */
     public void onDeath(Creature c, Unit killer, SpellCast cast) {
+        rearmAfterFight();
         processImmediate(EVENT_DEATH, c, killer, killer, cast, null);
         inCombat = false;
+        phase = 0;
+    }
+
+    /** CreatureEventAI::Reset: what ran once in a fight may run in the next. Death counts once per life. */
+    private void rearmAfterFight() {
+        for (Holder h : holders) {
+            int type = h.script.eventType();
+            if (type != EVENT_TIMER_IN_COMBAT && type != EVENT_TIMER_GENERIC && type != EVENT_AGGRO
+                    && type != EVENT_DEATH) {
+                rearm(h);
+            }
+        }
+    }
+
+    private void rearm(Holder h) {
+        h.enabled = true;
+        h.timer = initialTimer(h.script);
     }
 
     public void onKill(Creature c, Unit victim, SpellCast cast) {
@@ -316,7 +345,12 @@ public final class EventAi {
         }
     }
 
+    /** CreatureEventAI::SpellHit. A script that answers with a spell on itself ends after a few rounds. */
     public void onSpellHit(Creature c, Unit caster, int spellId, int school, SpellCast cast) {
+        if (eventDepth >= MAX_EVENT_DEPTH) {
+            return;
+        }
+        eventDepth++;
         rememberFaction(c);
         for (Holder h : holders) {
             if (!h.enabled || h.script.eventType() != EVENT_SPELLHIT || h.timer > 0) {
@@ -330,6 +364,7 @@ public final class EventAi {
             }
             processEvent(h, c, caster, caster, cast, null);
         }
+        eventDepth--;
     }
 
     /** CreatureEventAI::ReceiveAIEvent. An event that sends itself on ends after a few rounds. */
@@ -397,14 +432,14 @@ public final class EventAi {
         inCombat = false;
         for (Holder h : holders) {
             if (h.script.eventType() == EVENT_TIMER_OOC) {
-                h.timer = initialTimer(h.script);
-                h.enabled = true;
+                rearm(h);
             }
         }
     }
 
     public void onReachedHome(Creature c, SpellCast cast) {
         processImmediate(EVENT_REACHED_HOME, c, null, null, cast, null);
+        rearmAfterFight();
     }
 
     public void update(Creature c, Unit victim, int diffMs, SpellCast cast) {
@@ -451,8 +486,7 @@ public final class EventAi {
         eventUpdateTime = EVENT_UPDATE_TIME;
         eventDiff = 0;
         for (Holder h : holders) {
-            h.enabled = true;
-            h.timer = initialTimer(h.script);
+            rearm(h);
         }
     }
 
@@ -669,10 +703,28 @@ public final class EventAi {
             if (c == null || !c.alive()) {
                 return false;
             }
+            // Unit::Suicide is INSTAKILL: death prevention does not stop it.
+            boolean prevented = c.unkillable;
+            c.unkillable = false;
             c.setHealth(0);
+            c.unkillable = prevented;
             if (killed != null) {
                 killed.accept(c);
             }
+            return true;
+        }
+        if (a.type() == ACTION_SET_DEATH_PREVENTION) {
+            if (c == null) {
+                return false;
+            }
+            c.unkillable = a.param1() != 0;
+            return true;
+        }
+        if (a.type() == ACTION_FORCE_DESPAWN) {
+            if (c == null || cast == null) {
+                return false;
+            }
+            cast.despawn(c, a.param1());
             return true;
         }
         if (a.type() == ACTION_COMBAT_MOVEMENT) {
@@ -890,6 +942,10 @@ public final class EventAi {
 
         /** UnitAI::SendAIEventAround. */
         default void throwAiEvent(Creature c, int type, int radius, Unit invoker) {
+        }
+
+        /** Creature::ForcedDespawn after {@code delayMs}. */
+        default void despawn(Creature c, int delayMs) {
         }
 
         /** UnitAI::DoFlee: run in fear for a while. @return false when the creature cannot */

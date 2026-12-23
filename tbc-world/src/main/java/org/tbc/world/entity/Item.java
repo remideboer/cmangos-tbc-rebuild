@@ -6,6 +6,8 @@ public final class Item {
     public int count = 1;
     public int bag;
     public int slot;
+    /** What is left of the charges of its first spell, negative when the item goes with the last one; 0 = untouched. */
+    public int charges;
     public int durability;
     public int maxDurability;
     public int ownerGuid;

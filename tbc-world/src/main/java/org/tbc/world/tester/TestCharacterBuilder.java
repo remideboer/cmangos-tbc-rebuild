@@ -161,6 +161,13 @@ final class TestCharacterBuilder {
                     questItem(q.reqItemId3(), q.reqItemCount3()), questItem(q.reqItemId4(), q.reqItemCount4())};
             slot++;
         }
+        for (int id : spec.questsActive()) {
+            if (mgr.quest(id) == null) {
+                problem("unknown quest " + id);
+                continue;
+            }
+            p.questLogId[slot++] = id;
+        }
         Content.syncQuestLogFields(p);
     }
 

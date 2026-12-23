@@ -93,9 +93,14 @@ public final class Creature extends Unit {
     public boolean combatMovement = true;
     /** StaticFlags1 NO_LOOT: the corpse never opens. */
     public boolean noLoot;
-    /** StaticFlags1 UNKILLABLE: a lethal hit leaves one health and sets {@link #deathPrevented}. */
+    /**
+     * StaticFlags1 UNKILLABLE, or switched by EventAI: a lethal hit leaves one health and sets
+     * {@link #deathPrevented}.
+     */
     public boolean unkillable;
-    /** Set by a lethal hit on an unkillable creature until the next tick resets it. */
+    /** A dummy to practise on: full health again after a lethal hit or when left alone. */
+    public boolean practiceTarget;
+    /** Set by a lethal hit on an unkillable creature; a practice target recovers on the next tick. */
     public boolean deathPrevented;
     /** Victim whose GUID the clients last got as UNIT_FIELD_TARGET; 0 out of combat. */
     public long shownVictim;

@@ -36,6 +36,7 @@ No build is needed.
 | `spells` | Talents and weapon skills. Class trainer spells and quest spells (`classSpells`) come by themselves. |
 | `bar` | Spell ids for the main bar; also on the stance and stealth bars. |
 | `items`, `ammo` | Item ids or `{id, count}`. Weapons are equipped. |
+| `questsActive` | In the log with nothing done yet. |
 | `questsComplete`, `questsRewarded` | In the log ready to turn in, with the required items; or already done. |
 
 The 8606 character screen shows ten characters, so an account stops at ten. When it is full, start a new file with

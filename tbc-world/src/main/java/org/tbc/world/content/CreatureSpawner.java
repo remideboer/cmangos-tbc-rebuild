@@ -229,6 +229,11 @@ final class CreatureSpawner {
             }
 
             @Override
+            public void despawn(Creature cr, int delayMs) {
+                later.add(sink -> sink.despawn(cr, delayMs));
+            }
+
+            @Override
             public void throwAiEvent(Creature cr, int type, int radius, Unit invoker) {
                 later.add(sink -> sink.throwAiEvent(cr, type, radius, invoker));
             }

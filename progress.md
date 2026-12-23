@@ -66,6 +66,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Fleeing:** enemies run away at low health (EventAI action 25) or under fear for as long as it lasts, then return to the fight (`TP-SL34-043`..`046`, JUnit only).
 - **DB scripts:** the last ten commands run: AI events, relays from EventAI, quest mail with items, taxi flights (flight masters fly for real too), map variables that open and close spawn groups, formations, NPC channels, changed templates and gossip menus (`TP-SL34-047`..`060`, JUnit only).
 - **Combat state:** the client gets its own in-combat flag at the start of a fight, and enemies forget a character that leaves the world (`TP-SL34-061`..`063`, JUnit only).
+- **Enemy scripts (EventAI):** some enemies stay at 1 health until a stone, salve or script ends them (action 42), scripts can send their creature away (41), spells find their own target through `spell_script_target`, items keep their remaining charges, and one-shot script rows come back after a fight and a respawn (`TP-SL34-064`..`069`, JUnit only). What is still missing: `spec/05-domain/eventai-catalog.md`.
 - **Quests and death:** required items already in the bags count; ghosts release at the nearest spirit healer.
 - **Companions:** saved party and roles, trailing V, play as a companion, hunter ammo and stance, defend and stay-still rules, party-chat callouts (lab 2026-12-23).
 - **Faction (custom):** the other side starts neutral, its city opens up and its quests are shared.

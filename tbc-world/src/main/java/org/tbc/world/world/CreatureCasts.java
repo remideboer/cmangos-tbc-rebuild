@@ -8,6 +8,7 @@ import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.dbscript.DbScriptData;
 import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.dbscript.NpcChat;
+import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -83,6 +84,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
     @Override
     public boolean flee(Creature c) {
         return Fleeing.panic(world, c);
+    }
+
+    @Override
+    public void despawn(Creature c, int delayMs) {
+        SpawnCommands.forcedDespawn(world, map, c, delayMs);
     }
 
     /** Creature::SelectAttackingTarget on the threat list. */
@@ -173,9 +179,19 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     static void send(World world, GameMap m, Unit cr, Unit t, int spell) {
         SpellEngine spells = world.spells;
-        SpellCastTargets tgt = new SpellCastTargets();
         SpellEngine.SpellInfo info = spells.info(spell);
         Unit target = t == null ? implicitTarget(world, m, cr, info) : t;
+        target = spells.rules.scriptTargets.aim(m, cr, info, target);
+        if (target == null) {
+            return;
+        }
+        land(world, m, cr, target, spell, info);
+        SpellHits.landed(world, m, cr, target, spell);
+    }
+
+    private static void land(World world, GameMap m, Unit cr, Unit target, int spell, SpellEngine.SpellInfo info) {
+        SpellEngine spells = world.spells;
+        SpellCastTargets tgt = new SpellCastTargets();
         long hit = target.guid;
         byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
         boolean wasAlive = target.alive();

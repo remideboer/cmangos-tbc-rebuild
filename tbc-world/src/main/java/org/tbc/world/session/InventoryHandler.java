@@ -10,12 +10,14 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.WeaponEnchants;
+import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
 import java.util.Arrays;
@@ -1155,7 +1157,10 @@ public final class InventoryHandler {
             }
             byte[] targets = in.remainingBytes();
             org.tbc.world.map.GameMap map = world.map(p.mapId, p.instanceId);
-            long object = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets)).gameObjectGuid;
+            var aimedAt = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets));
+            long object = aimedAt.gameObjectGuid;
+            Unit target = world.spells.rules.scriptTargets.aim(map, p, world.spells.info(spellId),
+                    SpellEngine.resolve(p, map, aimedAt.unitGuid));
             p.castItemGuid = itemGuid;
             world.spells.castFromItem(p, map, world.nowMs(), spellId, castCount,
                     new WowBuffer(targets), s::send, () -> {
@@ -1169,6 +1174,7 @@ public final class InventoryHandler {
                         p.cooldowns.add(world.spells.categories.forItem(proto, spellId,
                                 used == null ? 0 : used.recoveryMs()), world.nowMs());
                         takeCastItem(s, world, it, proto, spellSlot);
+                        SpellHits.landed(world, map, p, target, spellId);
                     });
             p.castItemGuid = 0L;
             return;
@@ -1180,6 +1186,7 @@ public final class InventoryHandler {
 
     /**
      * Spell::TakeCastItem — negative SpellCharges means expendable; after use, DestroyItemCount 1.
+     * An unstackable item with more charges loses one of them.
      * Hearthstone charges 0 → no destroy. Food/drink charges −1 → consume one from the stack.
      */
     static void takeCastItem(WorldSession s, World world, Item it, ItemTemplate proto, int spellIndex) {
@@ -1191,6 +1198,12 @@ public final class InventoryHandler {
             return;
         }
         Player p = s.player();
+        int left = (it.charges == 0 ? proto.spellCharges[spellIndex] : it.charges) + 1;
+        if (spellIndex == 0 && proto.stackable == 1 && left < 0) {
+            it.charges = left;
+            sendItem(s, UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_SPELL_CHARGES));
+            return;
+        }
         if (it.count > 1) {
             it.count--;
             var pkt = UpdateBuilder.maybeCompress(

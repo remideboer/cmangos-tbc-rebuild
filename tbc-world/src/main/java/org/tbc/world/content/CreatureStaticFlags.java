@@ -3,6 +3,7 @@ package org.tbc.world.content;
 import org.tbc.world.entity.Creature;
 
 import java.util.Map;
+import java.util.Set;
 
 /** creature_template StaticFlags1 that change what the player sees (CreatureStaticFlags in CMaNGOS). */
 public final class CreatureStaticFlags {
@@ -18,6 +19,9 @@ public final class CreatureStaticFlags {
             4952, NO_LOOT | UNKILLABLE | SESSILE,
             5652, SESSILE);
 
+    /** Theramore Combat Dummy, Training Dummy and Advanced Training Dummy. */
+    private static final Set<Integer> PRACTICE_TARGETS = Set.of(4952, 17578, 24792);
+
     private CreatureStaticFlags() {
     }
 
@@ -25,6 +29,7 @@ public final class CreatureStaticFlags {
         int flags = fromTemplate | CORRECTIONS.getOrDefault(c.entry, 0);
         c.noLoot = (flags & NO_LOOT) != 0;
         c.unkillable = (flags & UNKILLABLE) != 0;
+        c.practiceTarget = PRACTICE_TARGETS.contains(c.entry);
         if ((flags & SESSILE) != 0) {
             c.combatMovement = false;
         }

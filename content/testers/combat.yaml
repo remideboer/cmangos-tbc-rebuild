@@ -91,3 +91,16 @@ characters:
     zone: 3523
     questsComplete: [10438]                               # On Nethery Wings
     items: [29778]                                        # Phase Disruptor
+
+  # A Servant stops at 1 health; only the Stone of Binding a few yards away ends it (EventAI action 42).
+  - name: Shackle
+    tests: "6.13"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 7670, distance: 15}                       # Servant of Allistarj
+    zone: 4
+    questsActive: [2681]                                  # The Stones That Bind Us
+    spells: [197]                                         # Two-Handed Axes
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603]

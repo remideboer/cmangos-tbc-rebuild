@@ -33,6 +33,7 @@ class InventoryPersistTest {
             it.slot = 23;
             it.count = 3;
             it.durability = 17;
+            it.charges = -4;
             p.items.put(501, it);
 
             InventoryPersist.write(c, p);
@@ -45,6 +46,7 @@ class InventoryPersistTest {
             assertEquals(23, back.slot);
             assertEquals(3, back.count);
             assertEquals(17, back.durability);
+            assertEquals(-4, back.charges, "a half-used Fel Salve");
             assertEquals(11, back.ownerGuid);
         }
     }
@@ -57,5 +59,13 @@ class InventoryPersistTest {
 
         assertEquals(2362, it.entry);
         assertEquals(4, it.count);
+    }
+
+    @Test
+    void firstChargeWhenColumnIsEmptyOrBrokenShouldBeZero() {
+        assertEquals(0, InventoryPersist.firstCharge(null));
+        assertEquals(0, InventoryPersist.firstCharge(" "));
+        assertEquals(0, InventoryPersist.firstCharge("x 0 0 0 0"));
+        assertEquals(-3, InventoryPersist.firstCharge("-3 0 0 0 0 "));
     }
 }

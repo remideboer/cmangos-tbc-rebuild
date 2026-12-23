@@ -98,6 +98,8 @@ public final class EventAiStore {
                     EventAi.ACTION_FLEE,
                     EventAi.ACTION_RANDOM_PHASE,
                     EventAi.ACTION_RANDOM_PHASE_RANGE,
+                    EventAi.ACTION_FORCE_DESPAWN,
+                    EventAi.ACTION_SET_DEATH_PREVENTION,
                     EventAi.ACTION_THROW_AI_EVENT,
                     EventAi.ACTION_START_RELAY_SCRIPT,
                     EventAi.ACTION_TEXT_NEW,

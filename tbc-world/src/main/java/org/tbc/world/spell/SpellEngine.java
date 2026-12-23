@@ -842,7 +842,7 @@ public final class SpellEngine {
             return false;
         }
         SpellCastTargets targets = SpellCastTargets.read(rest, fromItem ? caster.castItemGuid : 0L);
-        Unit target = resolve(caster, map, targets.unitGuid);
+        Unit target = rules.scriptTargets.aim(map, caster, sp, resolve(caster, map, targets.unitGuid));
         if (target == null) {
             sendFail(send, spellId, SPELL_FAILED_BAD_TARGETS, castCount);
             return false;

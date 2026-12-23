@@ -15,7 +15,7 @@ import org.tbc.world.world.World;
 
 
 /** Steps that bring creatures and game objects into the world, take them out, or work a door or lever. */
-final class SpawnCommands {
+public final class SpawnCommands {
     private static final int GAMEOBJECT_TYPE_FISHINGNODE = 17;
     private static final int MIN_DOOR_RESET_SECS = 15;
 
@@ -31,7 +31,7 @@ final class SpawnCommands {
             case ScriptCommand.DESPAWN_SELF -> {
                 Entity who = target instanceof Creature ? target : source;
                 if (who instanceof Creature c) {
-                    later(map, c, step.datalong(), () -> despawn(world, map, c));
+                    forcedDespawn(world, map, c, step.datalong());
                 }
             }
             case ScriptCommand.RESPAWN -> {
@@ -104,6 +104,11 @@ final class SpawnCommands {
     }
 
     /** Creature::ForcedDespawn: gone at once, back after its respawn time; a summoned creature stays away. */
+    /** Creature::ForcedDespawn. */
+    public static void forcedDespawn(World world, GameMap map, Creature c, int delayMs) {
+        later(map, c, delayMs, () -> despawn(world, map, c));
+    }
+
     static void despawn(World world, GameMap map, Creature c) {
         if (map.scriptStage.isSummon(c)) {
             map.scriptStage.unsummon(map, c);

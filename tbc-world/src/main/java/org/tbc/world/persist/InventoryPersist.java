@@ -22,7 +22,7 @@ final class InventoryPersist {
 
     static void loadInventoryJoin(Connection c, Player p, boolean itemEntry) throws Exception {
         String sql = itemEntry
-                ? "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.count, ii.durability FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot"
+                ? "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.count, ii.charges, ii.durability FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot"
                 : "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.data FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot";
         PreparedStatement ps = c.prepareStatement(sql);
         ps.setInt(1, Guid.low(p.guid));
@@ -36,12 +36,25 @@ final class InventoryPersist {
             it.ownerGuid = Guid.low(p.guid);
             if (itemEntry) {
                 it.count = Math.max(1, rs.getInt("count"));
+                it.charges = firstCharge(rs.getString("charges"));
                 it.durability = rs.getInt("durability");
             } else {
                 String data = rs.getString("data");
                 parseItemData(it, data);
             }
             p.items.put(itemGuid, it);
+        }
+    }
+
+    /** item_instance.charges: five numbers, one per item spell. */
+    static int firstCharge(String charges) {
+        if (charges == null || charges.isBlank()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(charges.trim().split(" ")[0]);
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 
@@ -93,7 +106,7 @@ final class InventoryPersist {
             ii.setInt(i++, 0);
             ii.setInt(i++, Math.max(1, it.count));
             ii.setInt(i++, 0);
-            ii.setString(i++, "0 0 0 0 0");
+            ii.setString(i++, it.charges + " 0 0 0 0");
             ii.setInt(i++, 0);
             ii.setString(i++, "0");
             ii.setInt(i++, 0);

@@ -41,7 +41,7 @@ class TestAccountTest {
               - {name: Execute, tests: "2.1", race: human, class: warrior, level: 70, money: 5000, zone: 12,
                  at: {map: 0, x: -8900, y: -110, z: 82, o: 1}, spells: [78], bar: [78]}
               - {name: Turnin, tests: "2.2", race: human, class: warrior, level: 5,
-                 near: {npc: 197, distance: 3}, questsComplete: [783]}
+                 near: {npc: 197, distance: 3}, questsActive: [7], questsComplete: [783]}
             """;
 
     @TempDir
@@ -57,6 +57,21 @@ class TestAccountTest {
     void worldStartWhenEnabledShouldListCharactersAtTheirLevel() {
         world.testers.refreshAtStart(world);
         assertEquals(Map.of("Execute", 70, "Turnin", 5), characterScreen(client(TESTER)));
+    }
+
+    @Test
+    void anActiveQuestIsInTheLogAndStillCountsKills() {
+        world.testers.refreshAtStart(world);
+        WowClientDouble c = client(TESTER);
+        long turnin = world.characters.enumAccount(c.session().account().id(), world.objectMgr).stream()
+                .filter(p -> p.name.equals("Turnin")).findFirst().orElseThrow().guid;
+        c.login(world, turnin);
+        Player p = c.session().player();
+        assertEquals(7, p.questLogId[1]);
+        Creature kobold = world.objectMgr.spawnCreature(6, p.mapId, p.x, p.y, p.z, 0f, world.scripts);
+        world.map(p.mapId, p.instanceId).add(kobold);
+        world.onCreatureKilled(p, kobold);
+        assertTrue(c.saw(org.tbc.world.net.wow8606.Opcodes.SMSG_QUESTUPDATE_ADD_KILL));
     }
 
     @Test

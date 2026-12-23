@@ -80,6 +80,7 @@ public final class SpellTemplateLoader {
                         sqlLow32(rs, "SpellFamilyFlags"),
                         durationMax.getOrDefault(sqlInt(rs, "DurationIndex"), 0));
                 spells.rules.noteChannel(id, sqlInt(rs, "AttributesEx"));
+                spells.rules.scriptTargets.noteTarget(id, sqlInt(rs, "EffectImplicitTargetA1"));
                 spells.combo.noteTargets(id, sqlInt(rs, "EffectImplicitTargetA1"),
                         sqlInt(rs, "EffectImplicitTargetA2"), sqlInt(rs, "EffectImplicitTargetA3"));
                 n++;
@@ -87,6 +88,7 @@ public final class SpellTemplateLoader {
             log.info("loaded {} spell_template rows", n);
             loadCategories(c, spells.categories);
             spells.rules.load(c);
+            spells.rules.scriptTargets.load(c);
             spells.reagents.load(c);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());

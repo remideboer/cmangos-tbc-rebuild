@@ -160,6 +160,7 @@ public final class PlayerPersist {
         d.count = src.count;
         d.bag = src.bag;
         d.slot = src.slot;
+        d.charges = src.charges;
         d.durability = src.durability;
         d.maxDurability = src.maxDurability;
         d.ownerGuid = src.ownerGuid;

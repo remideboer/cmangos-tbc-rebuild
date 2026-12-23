@@ -16,6 +16,7 @@ import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
 /**
@@ -206,7 +207,8 @@ public final class CombatHandler {
         if (Gathering.cast(world, player, map, spellId, castCount, targets, s::send)) {
             return;
         }
-        Unit unit = SpellEngine.resolve(player, map, targets.unitGuid);
+        Unit unit = world.spells.rules.scriptTargets.aim(map, player, world.spells.info(spellId),
+                SpellEngine.resolve(player, map, targets.unitGuid));
         int hpBefore = unit == null ? 0 : unit.health();
         boolean wasAlive = unit != null && unit.alive();
         float fromX = player.x;
@@ -272,12 +274,6 @@ public final class CombatHandler {
                 && unit.health() == hpBefore) {
             return;
         }
-        int school = sp == null ? 0 : sp.school();
-        cr.eventAi.onSpellHit(cr, player, spellId, school, (caster, t, id) -> {
-            SpellCastTargets tgt = new SpellCastTargets();
-            s.send(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(caster.guid, id, 1, tgt));
-            s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
-                    caster.guid, t == null ? caster.guid : t.guid, id, world.nowMs(), tgt));
-        });
+        SpellHits.landed(world, world.map(player.mapId, player.instanceId), player, cr, spellId);
     }
 }

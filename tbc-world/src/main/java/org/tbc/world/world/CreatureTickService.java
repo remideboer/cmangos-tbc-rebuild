@@ -102,7 +102,7 @@ public final class CreatureTickService {
             c.ai.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         } else if (c.eventAi != null) {
             Unit killedBy = victimUnit;
-            c.eventAi.whenKilled(dead -> KillRewardService.finishEffectDeath(world, m, dead, killedBy));
+            c.eventAi.whenKilled(dead -> SpellHits.diedByScript(world, m, dead, killedBy));
             c.eventAi.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         }
         if (c.script != null && c.inCombat && !(c.ai instanceof ScriptedCreatureAI)) {

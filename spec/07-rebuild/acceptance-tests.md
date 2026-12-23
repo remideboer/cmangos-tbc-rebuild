@@ -1284,6 +1284,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-061` — an attack sends the player's own `UNIT_FLAG_IN_COMBAT` once, to itself and to others nearby. (**p0_junit** `CombatStateWireTest`; not client-tested)
 - [x] `TP-SL34-062` — joining a fight that is already going on does the same. (**p0_junit** `CombatStateWireTest`; not client-tested)
 - [x] `TP-SL34-063` — leaving the world in a fight ends it for the enemy, also when the character comes back. (**p0_junit** `CombatStateWireTest`; not client-tested)
+- [x] `TP-SL34-064` — an enemy with EventAI action 42 stays at 1 health, keeps fighting and does not heal. (**p0_junit** `DeathPreventionTest`; not client-tested)
+- [x] `TP-SL34-065` — the Stone of Binding casts on the Servant of its stone: a weakened one dies and counts for the quest, a healthy one lives, without one nothing happens. (**p0_junit** `DeathPreventionTest`; not client-tested)
+- [x] `TP-SL34-066` — Fel Salve makes the demon next to the player mortal, loses one of five charges and refuses without a demon. (**p0_junit** `DeathPreventionTest`; not client-tested)
+- [x] `TP-SL34-067` — a script that lets its own creature die is not stopped by death prevention. (**p0_junit** `DeathPreventionTest`; not client-tested)
+- [x] `TP-SL34-068` — EventAI action 41 takes a creature off the screen after its delay. (**p0_junit** `DeathPreventionTest`; not client-tested)
+- [x] `TP-SL34-069` — rows that run once per fight run again in the next fight and after a respawn. (**p0_junit** `DeathPreventionTest`; not client-tested)
 
 ## Slice 35
 
