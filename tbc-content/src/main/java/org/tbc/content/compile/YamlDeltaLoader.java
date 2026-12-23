@@ -31,6 +31,7 @@ public final class YamlDeltaLoader {
                     .filter(p -> !p.toString().replace('\\', '/').contains("/bindings/"))
                     .filter(p -> !underQuests(contentRoot, p))
                     .filter(p -> !underCompanions(contentRoot, p))
+                    .filter(p -> !underTesters(contentRoot, p))
                     .sorted()
                     .toList();
             for (Path file : files) {
@@ -109,6 +110,11 @@ public final class YamlDeltaLoader {
     /** Companion role profiles (Tank/Healer/DPS) are runtime YAML, not ContentDelta. */
     static boolean underCompanions(Path contentRoot, Path file) {
         return underTopLevel(contentRoot, file, "companions");
+    }
+
+    /** Test account rosters (docs/test-account.md) are runtime YAML, not ContentDelta. */
+    static boolean underTesters(Path contentRoot, Path file) {
+        return underTopLevel(contentRoot, file, "testers");
     }
 
     private static boolean underTopLevel(Path contentRoot, Path file, String top) {
