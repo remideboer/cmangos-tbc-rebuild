@@ -384,11 +384,11 @@ public final class DummySpells {
         if (nested == null) {
             return;
         }
-        int before = target.health();
+        var before = target.heals.mark();
         e.applyHeal(p, target, nested);
-        int healed = target.health() - before;
         wire.toSet(Opcodes.SMSG_SPELLHEALLOG,
-                e.encodeHealLog(target.guid, p.guid, nested.id(), healed, false));
+                e.encodeHealLog(target.guid, p.guid, nested.id(), target.heals.since(before),
+                        target.heals.critSince(before)));
         health(target, wire);
     }
 

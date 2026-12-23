@@ -278,10 +278,9 @@ final class PeriodicAuraTicks {
         }
         int before = target.health();
         target.setHealth(before + amount);
-        int gained = target.health() - before;
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
-                        AuraEngine.SPELL_AURA_PERIODIC_HEAL, gained));
+                        AuraEngine.SPELL_AURA_PERIODIC_HEAL, amount));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }
@@ -302,10 +301,9 @@ final class PeriodicAuraTicks {
         int amount = target.maxHealth() * percent / 100;
         int before = target.health();
         target.setHealth(before + amount);
-        int gained = target.health() - before;
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
-                        AuraEngine.SPELL_AURA_OBS_MOD_HEALTH, gained));
+                        AuraEngine.SPELL_AURA_OBS_MOD_HEALTH, amount));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }

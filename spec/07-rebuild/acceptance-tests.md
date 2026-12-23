@@ -1328,6 +1328,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-105` — a debuff on stats or damage done reaches the character sheet, lowers melee damage, and both come back at the end. (**p0_junit** `EnemyDebuffTest`; not client-tested)
 - [x] `TP-SL34-106` — the effect of an enemy spell that is meant for the caster stays with the caster; the harmful half of a spell on itself hits whom it fights, with its own damage log. (**p0_junit** `EnemyDebuffTest`; not client-tested)
 - [x] `TP-SL34-107` — death ends every aura that is not passive or allowed on the dead. (**p0_junit** `EnemyDebuffTest`; not client-tested)
+- [x] `TP-SL34-108` — the heal log carries the full heal, overhealing included, and crit follows the roll; HoT ticks alike. (**p0_junit** `HealLogTest`; not client-tested)
 
 ## Slice 35
 

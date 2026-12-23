@@ -135,7 +135,9 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_HEAL_MAX_HEALTH, (e, caster, target, sp, now) -> {
-            target.setHealth(target.maxHealth());
+            // CMaNGOS EffectHealMaxHealth: Lay on Hands is worth the caster's own maximum health.
+            target.setHealth(target.health() + caster.maxHealth());
+            target.heals.add(caster.maxHealth(), false);
             return 0;
         });
         t.register(EFFECT_ENERGIZE, (e, caster, target, sp, now) -> {

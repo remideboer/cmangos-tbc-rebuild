@@ -1070,14 +1070,16 @@ public final class SpellEngine {
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
         int heal = SpellBonusScaling.healingAmount(caster, target, sp);
-        if (caster instanceof Player player
-                && missRoll.getAsDouble() < player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1) / 100.0) {
+        boolean critical = caster instanceof Player player
+                && missRoll.getAsDouble() < player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1) / 100.0;
+        if (critical) {
             heal += heal / 2;
         }
         if (caster instanceof Player cp) {
             heal = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, heal, sp, wiring.objectMgr());
         }
         target.setHealth(target.health() + heal);
+        target.heals.add(heal, critical);
         return 0;
     }
     /** Effect 1 — SPELL_EFFECT_INSTAKILL. CMaNGOS EffectInstaKill: skip if dead, DealDamage INSTAKILL. */
@@ -1361,6 +1363,7 @@ public final class SpellEngine {
         }
         int add = target.maxHealth() * pct / 100;
         target.setHealth(target.health() + add);
+        target.heals.add(add, false);
     }
 
     /** Effect 137 — SPELL_EFFECT_ENERGIZE_PCT. CMaNGOS: matching power, gain = damage * max / 100. */
@@ -1404,6 +1407,7 @@ public final class SpellEngine {
             return;
         }
         target.setHealth(target.health() + amount);
+        target.heals.add(amount, false);
     }
 
     /**

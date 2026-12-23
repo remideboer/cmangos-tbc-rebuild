@@ -93,18 +93,19 @@ public final class PetCombat {
             strike(world, owner, body, prey, sp, used);
             return;
         }
-        int before = hit.health();
+        var healsBefore = hit.heals.mark();
         int applied = world.spells.apply(caster, hit, sp, world.nowMs());
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
                 world.spells.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                     world.spells.encodeDamageLog(hitGuid, pet.guid, sp, applied), world::playerByGuid);
-        } else if (sp.effect() == SpellEngine.EFFECT_HEAL) {
-            int healed = Math.max(0, hit.health() - before);
+        } else {
+            int healed = hit.heals.since(healsBefore);
             if (healed > 0) {
                 Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLHEALLOG,
-                        world.spells.encodeHealLog(hitGuid, pet.guid, spellId, healed, false), world::playerByGuid);
+                        world.spells.encodeHealLog(hitGuid, pet.guid, spellId, healed, hit.heals.critSince(healsBefore)),
+                        world::playerByGuid);
             }
         }
         if (hit.alive()) {

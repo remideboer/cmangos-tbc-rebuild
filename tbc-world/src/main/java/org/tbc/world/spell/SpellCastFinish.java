@@ -28,7 +28,7 @@ final class SpellCastFinish {
         engine.satFromStandingCancel = false;
         engine.lastAbsorb = 0;
         SpellEngine.takePower(caster, sp, send);
-        int hpBefore = target.health();
+        var healsBefore = target.heals.mark();
         Unit energizeUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
         int powerBefore = energizeUnit.power();
         int dmg = 0;
@@ -99,12 +99,12 @@ final class SpellCastFinish {
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 toSet.accept(hp.opcode(), hp.payload());
             }
+            int healed = target.heals.since(healsBefore);
+            boolean critical = target.heals.critSince(healsBefore);
             SpellTargetTriggers.proc(engine, caster, target, sp);
-            if (sp.effect() == SpellEngine.EFFECT_HEAL) {
-                int healed = target.health() - hpBefore;
-                int base = (sp.minDmg() + sp.maxDmg()) / 2;
+            if (scripted == null && healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                        engine.encodeHealLog(target.guid, caster.guid, sp.id(), healed, healed > base));
+                        engine.encodeHealLog(target.guid, caster.guid, sp.id(), healed, critical));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 toSet.accept(hp.opcode(), hp.payload());
             }

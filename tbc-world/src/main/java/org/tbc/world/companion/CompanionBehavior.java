@@ -1201,9 +1201,9 @@ public final class CompanionBehavior {
         byte[] go = world.spells.encodeGo(owner.pet.guid, ally.guid, spellId, world.nowMs(), targets);
         owner.companion.snapshot().cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()),
                 world.nowMs());
-        int before = ally.health();
+        var healsBefore = ally.heals.mark();
         world.spells.apply(body, ally, sp, world.nowMs());
-        int healed = Math.max(0, ally.health() - before);
+        int healed = ally.heals.since(healsBefore);
         byte[] healLog = healed > 0
                 ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed, false) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(ally, UpdateFields.UNIT_FIELD_HEALTH));

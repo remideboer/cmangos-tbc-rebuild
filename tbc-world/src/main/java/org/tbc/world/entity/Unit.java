@@ -3753,6 +3753,9 @@ public class Unit extends Entity {
     /** The aura modifiers that hold now, so that a recast or an expiry takes off exactly what was put on. */
     public final AppliedAuras applied = new AppliedAuras();
 
+    /** What heals were worth, so that the combat log can show overhealing. */
+    public final HealsTaken heals = new HealsTaken();
+
     public boolean hasAuraState(int state) {
         return (getInt(UpdateFields.UNIT_FIELD_AURASTATE) & (1 << (state - 1))) != 0;
     }

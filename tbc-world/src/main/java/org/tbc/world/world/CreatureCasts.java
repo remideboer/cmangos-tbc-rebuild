@@ -280,7 +280,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         SpellCastTargets tgt = new SpellCastTargets();
         long hit = target.guid;
         byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
-        int hpBefore = target.health();
+        var healsBefore = target.heals.mark();
         List<Unit> living = Stream.of(target, cr, foe).filter(Objects::nonNull).distinct().filter(Unit::alive).toList();
         List<SheetDiff> sheets = Stream.concat(Stream.of(target), living.stream()).distinct().map(SheetDiff::of).toList();
         Map<Unit, Integer> reached = info == null ? Map.of()
@@ -295,9 +295,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
             toSet.accept(Opcodes.SMSG_SPELL_START, start);
         }
         toSet.accept(Opcodes.SMSG_SPELL_GO, go);
-        if (info != null && info.effect() == SpellEngine.EFFECT_HEAL) {
+        int healed = target.heals.since(healsBefore);
+        if (healed > 0) {
             toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                    spells.encodeHealLog(hit, cr.guid, spell, target.health() - hpBefore, false));
+                    spells.encodeHealLog(hit, cr.guid, spell, healed, false));
         }
         reached.forEach((unit, damage) -> {
             if (damage > 0) {
