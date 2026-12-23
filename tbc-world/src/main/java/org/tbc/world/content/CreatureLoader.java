@@ -27,6 +27,7 @@ final class CreatureLoader {
         l.loadCreatures(c);
         l.loadDisplayChances(c);
         l.loadUnitFlags(c);
+        l.loadStaticFlags(c);
         l.loadEquipment(c);
         l.loadCreatureMana(c);
         l.loadModelInfo(c);
@@ -246,6 +247,19 @@ final class CreatureLoader {
                     m.models.unitFlags.size(), m.models.dynamicFlags.size());
         } catch (Exception e) {
             log.warn("creature_template UnitFlags / DynamicFlags not loaded: {}", e.getMessage());
+        }
+    }
+
+    private void loadStaticFlags(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Entry, StaticFlags1 FROM creature_template WHERE StaticFlags1 <> 0");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.models.staticFlags.put(rs.getInt(1), (int) rs.getLong(2));
+            }
+            log.info("loaded StaticFlags1 for {} creature_template rows", m.models.staticFlags.size());
+        } catch (Exception e) {
+            log.warn("creature_template StaticFlags1 not loaded: {}", e.getMessage());
         }
     }
 

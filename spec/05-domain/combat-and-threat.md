@@ -97,7 +97,7 @@ Auras/ratings (hit taken, expertise, resilience) stack on top; do not invent ext
 
 ## Threat
 
-Only units that `CanHaveThreatList` (creatures) keep a list. `HandleDamageDealt`: `threat = damage × GetSpellThreatMultiplier(spell)` (white melee: multiplier 1). `AddThreat` → `ThreatCalcHelper::CalcThreat` (mods, crit-threat auras, school modifier). Healing threat is a separate path (typically 0.5× gain in aura code). **Taunt** retargets via `ThreatManager::TauntUpdate` (highest-threat unless taunt/fixate). Reset on evade. Players generate no threat list.
+Only units that `CanHaveThreatList` (creatures) keep a list. `HandleDamageDealt`: `threat = damage × GetSpellThreatMultiplier(spell)` (white melee: multiplier 1). `AddThreat` → `ThreatCalcHelper::CalcThreat` (mods, crit-threat auras, school modifier). Healing threat is a separate path (typically 0.5× gain in aura code). **Taunt** retargets via `ThreatManager::TauntUpdate` (highest-threat unless taunt/fixate). The current victim keeps the creature until another unit has 110% of its threat, or 130% out of melee reach (`ThreatManager.nextVictim`); on a switch the creature chases the new victim and clients get `SMSG_ATTACKSTART` plus `UNIT_FIELD_TARGET` (`VictimFollow`). Reset on evade. Players generate no threat list.
 
 ## Death
 

@@ -81,6 +81,7 @@ public final class DummySpells {
 
     static boolean isScripted(int spellId) {
         return ClassScripts.isExecute(spellId) || LIFE_TAP.contains(spellId) || CHARGE.contains(spellId)
+                || ChargeMove.OTHER_CHARGES.contains(spellId)
                 || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId)
                 || switch (spellId) {
                     case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, COLD_SNAP, READINESS,
@@ -106,10 +107,13 @@ public final class DummySpells {
         if (id == CANNIBALIZE && !corpseNearby(e, map, p)) {
             return SPELL_FAILED_NO_EDIBLE_CORPSES;
         }
+        if (id == RIGHTEOUS_DEFENSE && !e.rules.friendly(p, target)) {
+            return SpellEngine.SPELL_FAILED_BAD_TARGETS;
+        }
         if (id == RIGHTEOUS_DEFENSE && attackersOf(map, target).isEmpty()) {
             return SPELL_FAILED_TARGET_AFFECTING_COMBAT;
         }
-        return 0;
+        return ChargeMove.castError(p, sp);
     }
 
     /** The scripted effect of {@code sp}. Damage and packets are reported under the spell the script casts. */
@@ -149,7 +153,7 @@ public final class DummySpells {
             case LAST_STAND -> lastStand(e, p, nowMs, wire);
             case CANNIBALIZE -> selfAura(e, p, e.info(CANNIBALIZE_AURA), nowMs, wire);
             case SOULSHATTER -> soulshatter(e, p);
-            case RIGHTEOUS_DEFENSE -> righteousDefense(e, p, target, nowMs);
+            case RIGHTEOUS_DEFENSE -> righteousDefense(e, p, target, nowMs, wire);
             case SHIV -> shiv(e, p, target, wire);
             case COLD_SNAP -> clearCooldowns(e, p, wire, s -> s != COLD_SNAP && family(e, s, FAMILY_MAGE)
                     && e.info(s) != null && (e.info(s).school() & SCHOOL_MASK_FROST) != 0);
@@ -245,12 +249,14 @@ public final class DummySpells {
         return out;
     }
 
-    private static void righteousDefense(SpellEngine e, Player p, Unit friend, long nowMs) {
+    private static void righteousDefense(SpellEngine e, Player p, Unit friend, long nowMs, CastWire wire) {
         List<Creature> attackers = attackersOf(e.effectMap, friend);
         Collections.shuffle(attackers);
         SpellInfo taunt = e.info(RIGHTEOUS_DEFENSE_TAUNT);
         for (Creature c : attackers.subList(0, Math.min(RIGHTEOUS_DEFENSE_TARGETS, attackers.size()))) {
             e.apply(p, c, taunt, nowMs);
+            wire.toSet(Opcodes.SMSG_SPELL_GO,
+                    e.encodeGo(p.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid)));
             List<SpellInfo> extras = e.extraEffectsOf(RIGHTEOUS_DEFENSE_TAUNT);
             if (extras != null) {
                 extras.forEach(x -> e.apply(p, c, x, nowMs));

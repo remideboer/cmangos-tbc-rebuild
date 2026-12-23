@@ -86,6 +86,7 @@ public final class SpellTemplateLoader {
             log.info("loaded {} spell_template rows", n);
             loadCategories(c, spells.categories);
             spells.rules.load(c);
+            spells.reagents.load(c);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());
         }

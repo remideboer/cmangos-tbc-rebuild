@@ -1239,6 +1239,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-016` — Cannibalize needs a humanoid or undead corpse, then puts its healing aura on the caster. (**p0_junit** `Slice34P0Test`; not client-tested)
 - [x] `TP-SL34-017` — Readiness clears every other hunter cooldown. (**p0_junit** `Slice34P0Test`; not client-tested)
 - [x] `TP-SL34-018` — Preparation clears its own rogue list by family flags and leaves other cooldowns alone. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-019` — Charge sends SMSG_MONSTER_MOVE for the caster (27 yd/s, facing the target, stops in melee reach) after SMSG_SPELL_GO and starts the auto-attack. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-020` — A rooted caster gets SPELL_FAILED_ROOTED (0x62) for Charge and does not move. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-021` — Theramore Combat Dummy 4952 does not move, survives a lethal hit, leaves no loot and is at full health on the next tick. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-022` — An unkillable creature is at full health after ten seconds without a hit. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-023` — SMSG_SPELL_START / GO of an item spell start with the item GUID, GO has flag 0x40, and the item query carries category and cooldown. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-024` — A spell with a reagent takes it from the backpack or a carried bag and fails with SPELL_FAILED_REAGENTS without it. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-025` — A stun ends the cast bar: SMSG_SPELL_FAILURE, SMSG_CAST_RESULT interrupted, no SMSG_SPELL_GO. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-026` — SPELL_EFFECT_INTERRUPT_CAST (Kick, Shield Bash) ends the cast bar in the same way. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-027` — Righteous Defense on a companion makes its attacker target and run to the paladin; the companion needs 110% threat to take it back. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
+- [x] `TP-SL34-028` — Righteous Defense on an enemy answers SPELL_FAILED_BAD_TARGETS. (**p0_junit** `Slice34ClientFindingsTest`; not client-tested)
 
 ## Slice 35
 

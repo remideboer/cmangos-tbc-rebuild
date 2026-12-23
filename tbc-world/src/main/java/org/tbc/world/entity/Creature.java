@@ -91,6 +91,14 @@ public final class Creature extends Unit {
     /** MOD_TAUNT caster guids oldest-first (CMaNGOS GetAurasByType order). */
     private final java.util.ArrayList<Long> tauntCasters = new java.util.ArrayList<>();
     public boolean combatMovement = true;
+    /** StaticFlags1 NO_LOOT: the corpse never opens. */
+    public boolean noLoot;
+    /** StaticFlags1 UNKILLABLE: a lethal hit leaves one health and sets {@link #deathPrevented}. */
+    public boolean unkillable;
+    /** Set by a lethal hit on an unkillable creature until the next tick resets it. */
+    public boolean deathPrevented;
+    /** Victim whose GUID the clients last got as UNIT_FIELD_TARGET; 0 out of combat. */
+    public long shownVictim;
     public int movementType;
     public float spawnDist;
     /**
@@ -304,6 +312,21 @@ public final class Creature extends Unit {
     public void removeDetauntTarget(long targetGuid) {
         detauntTargets.remove(targetGuid);
         refreshTauntUpdate();
+    }
+
+    @Override
+    public void setHealth(int h) {
+        if (unkillable && h <= 0 && alive()) {
+            deathPrevented = true;
+            super.setHealth(1);
+            return;
+        }
+        super.setHealth(h);
+    }
+
+    /** Whether the corpse opens for loot. A pet leaves none. */
+    public boolean leavesLoot(boolean petVictim) {
+        return !petVictim && !noLoot;
     }
 
     /** CMaNGOS ThreatManager::TauntUpdate with MOD_TAUNT + DETAUNT. */

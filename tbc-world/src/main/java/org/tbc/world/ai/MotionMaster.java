@@ -46,6 +46,9 @@ public final class MotionMaster {
     static final int SINGLE_POINT_WAIT_MS = 5_000;
 
     private int type = IDLE;
+    /** Charge spline ids. The client drops a spline whose id it already ran. */
+    private static final java.util.concurrent.atomic.AtomicInteger CHARGE_SPLINES =
+            new java.util.concurrent.atomic.AtomicInteger();
     private Unit target;
     /** Negative means normal melee reach; otherwise hold this range from chase target. */
     private float chaseDistance = -1f;
@@ -1033,7 +1036,7 @@ public final class MotionMaster {
      * CMaNGOS WriteLinearPath: {@code last_idx}, absolute destination, then packed offsets
      * for the points between the start and the destination. One point stays count 1 plus XYZ.
      */
-    static byte[] monsterMove(Creature c, List<Waypoint> points, float speed, long faceGuid, int splineId) {
+    static byte[] monsterMove(Unit c, List<Waypoint> points, float speed, long faceGuid, int splineId) {
         float dist = pathLength(c.x, c.y, c.z, points);
         int duration = Math.max(1, (int) (dist / Math.max(1e-3f, speed) * 1000f));
         WowBuffer b = new WowBuffer(64 + points.size() * 4);
@@ -1053,6 +1056,11 @@ public final class MotionMaster {
         b.putU32(duration);
         writeLinearPath(b, c.x, c.y, c.z, points);
         return b.array();
+    }
+
+    /** MotionMaster::MoveCharge: a run along {@code points} that ends facing the target. */
+    public static byte[] chargeMove(Unit c, List<Waypoint> points, float speed, long faceGuid) {
+        return monsterMove(c, points, speed, faceGuid, CHARGE_SPLINES.incrementAndGet());
     }
 
     static void writeLinearPath(WowBuffer b, float sx, float sy, float sz, List<Waypoint> points) {

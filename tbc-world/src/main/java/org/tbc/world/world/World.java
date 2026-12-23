@@ -135,6 +135,7 @@ public final class World implements Runnable {
         this.terrain = boot.terrain();
         this.surfaces = boot.surfaces();
         this.pathFinder = boot.pathFinder();
+        this.spells.chargePaths = this::pathFinder;
         this.areas = boot.areas();
         this.graveyards = boot.graveyards();
         this.factions = boot.factions();
@@ -523,6 +524,7 @@ public final class World implements Runnable {
         return new WorldTicker()
                 .every(timers, WorldTimers.AUCTIONS, "auctions", () -> AuctionHandler.expire(this))
                 .step("sessions", this::tickSessions)
+                .step("interrupts", d -> CastInterrupts.tick(this))
                 .step("spells", d -> spells.update(d, nowMs()))
                 .step("periodicAuras", this::tickPeriodicAuras)
                 .step("expireAuras", this::expirePlayerAuras)

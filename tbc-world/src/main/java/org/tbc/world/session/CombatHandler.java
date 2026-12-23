@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
@@ -207,19 +208,41 @@ public final class CombatHandler {
         Unit unit = SpellEngine.resolve(player, map, targets.unitGuid);
         int hpBefore = unit == null ? 0 : unit.health();
         boolean wasAlive = unit != null && unit.alive();
+        float fromX = player.x;
+        float fromY = player.y;
         world.spells.cast(player, map, world.nowMs(), spellId, castCount, new WowBuffer(rest), s::send,
                 () -> {
                     GoScripts.unlocked(world, map, player, targets.gameObjectGuid, spellId);
-                    afterSpellLanded(s, world, spellId, unit, hpBefore, wasAlive);
+                    afterSpellLanded(s, world, spellId, unit, hpBefore, wasAlive, fromX, fromY);
                 });
+    }
+
+    /** Spell::EffectCharge: a charge at an enemy starts the auto-attack. The first swing waits for the arrival. */
+    private static void chargeAttack(WorldSession s, World world, Creature foe, int travelMs) {
+        Player player = s.player();
+        if (!foe.alive() || !Relations.canAttackNow(player, foe, world.factions)) {
+            return;
+        }
+        if (foe.inCombat) {
+            world.combat.setInCombatWith(player, foe);
+            beginPlayerAutoAttack(s, world, foe);
+        } else {
+            world.engage(foe, player);
+        }
+        player.lastMeleeMs = world.nowMs() + travelMs - s.swingDelayMs(false);
+        player.lastOffhandMeleeMs = world.nowMs() + travelMs - s.swingDelayMs(true) / 2;
+        player.lastSwingError = Combat.SWING_ERROR_NONE;
     }
 
     /** Runs when the effects land (instant now, timed casts from Spell::update): kill path, EventAI spell hit. */
     private static void afterSpellLanded(WorldSession s, World world, int spellId, Unit unit, int hpBefore,
-                                         boolean wasAlive) {
+                                         boolean wasAlive, float fromX, float fromY) {
         Player player = s.player();
         if (player == null) {
             return;
+        }
+        if (unit instanceof Creature foe && ChargeMove.isCharge(world.spells.info(spellId))) {
+            chargeAttack(s, world, foe, ChargeMove.travelMs(Math.hypot(player.x - fromX, player.y - fromY)));
         }
         world.content.spellCastCredit(player, world.map(player.mapId, player.instanceId), spellId, s::send);
         if (unit instanceof Creature dead && wasAlive && !dead.alive()) {

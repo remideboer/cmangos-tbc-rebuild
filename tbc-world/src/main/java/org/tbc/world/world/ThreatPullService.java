@@ -82,7 +82,7 @@ public final class ThreatPullService {
             prey.lastRefreshY = prey.y;
             return;
         }
-        long top = prey.threatManager.highestGuid();
+        long top = prey.threatManager.nextVictim(prey, attacker);
         if (top != 0) {
             prey.victim = top;
             prey.setGuid(UpdateFields.UNIT_FIELD_TARGET, top);
@@ -113,7 +113,7 @@ public final class ThreatPullService {
             return;
         }
         world.combat.setInCombatWith(p, c);
-        c.victim = c.threatManager.highestGuid();
+        c.victim = c.threatManager.nextVictim(c, p);
         c.lastHitMs = world.nowMs();
         c.lastRefreshX = c.x;
         c.lastRefreshY = c.y;

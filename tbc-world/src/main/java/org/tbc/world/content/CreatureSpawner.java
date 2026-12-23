@@ -102,6 +102,7 @@ final class CreatureSpawner {
         c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_NPC_FLAGS, t.npcFlags());
         CreatureTemplateFields.apply(c, t, models.unitFlags.getOrDefault(entry, 0),
                 models.dynamicFlags.getOrDefault(entry, 0));
+        CreatureStaticFlags.apply(c, models.staticFlags.getOrDefault(entry, 0));
         Factions fac = factions.get();
         if (fac != null) {
             org.tbc.world.combat.FactionTemplate ft = fac.template(c);

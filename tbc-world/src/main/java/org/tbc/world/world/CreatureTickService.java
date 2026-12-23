@@ -81,7 +81,9 @@ public final class CreatureTickService {
                 world.enterEvadeMode(m, c, sink);
             }
         }
+        TrainingDummies.tick(world, m, c, sink);
         Unit victimUnit = world.unitByGuid(m, c.victim);
+        VictimFollow.tick(m, c, victimUnit);
         if (c.ai != null) {
             c.ai.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         } else if (c.eventAi != null) {

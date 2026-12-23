@@ -18,6 +18,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.SpellCategories;
+import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
 import java.sql.Connection;
@@ -132,20 +134,25 @@ public final class QueryHandler {
             session.send(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, fail(itemId));
             return;
         }
-        session.send(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, encodeItemQuery(t));
+        session.send(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, encodeItemQuery(t, world.spells));
     }
 
     /** Login/inventory refresh — push proto so client SoR $MW/$mw match item_template. */
-    public static void sendItemQuery(WorldSession session, ItemTemplate t) {
+    public static void sendItemQuery(WorldSession session, World world, ItemTemplate t) {
         if (session == null || t == null) {
             return;
         }
-        session.send(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, encodeItemQuery(t));
+        session.send(Opcodes.SMSG_ITEM_QUERY_SINGLE_RESPONSE, encodeItemQuery(t, world.spells));
     }
 
     /** Wire bytes for {@link Opcodes#SMSG_ITEM_QUERY_SINGLE_RESPONSE} (queries.md). */
     public static byte[] encodeItemQuery(ItemTemplate t) {
-        return writeItem(t);
+        return writeItem(t, null);
+    }
+
+    /** With the cooldowns of the item's spells, which the client shows on the icon after use. */
+    public static byte[] encodeItemQuery(ItemTemplate t, SpellEngine spells) {
+        return writeItem(t, spells);
     }
 
     public static void quest(WorldSession session, World world, WowBuffer in) {
@@ -407,7 +414,7 @@ public final class QueryHandler {
         return new String[]{username, email, ip};
     }
 
-    private static byte[] writeItem(ItemTemplate t) {
+    private static byte[] writeItem(ItemTemplate t, SpellEngine spells) {
         WowBuffer out = new WowBuffer(700);
         out.putU32(t.entry);
         out.putU32(t.itemClass);
@@ -464,9 +471,12 @@ public final class QueryHandler {
                 out.putU32(spellId);
                 out.putU32(t.spellTrigger[i]);
                 out.putU32(t.spellCharges[i]);
-                out.putU32(-1);
-                out.putU32(0);
-                out.putU32(-1);
+                // item_template when it sets a cooldown, else the values of the spell itself.
+                boolean own = t.spellCooldown[i] >= 0 || t.spellCategoryCooldown[i] >= 0 || spells == null;
+                SpellCategories.Cooldown cd = own ? null : spells.categories.forSpell(spellId, recoveryMs(spells, spellId));
+                out.putU32(own ? t.spellCooldown[i] : cd.recoveryMs());
+                out.putU32(own ? t.spellCategory[i] : cd.category());
+                out.putU32(own ? t.spellCategoryCooldown[i] : cd.categoryRecoveryMs());
             } else {
                 out.putU32(0);
                 out.putU32(0);
@@ -504,6 +514,11 @@ public final class QueryHandler {
         out.putFloat(t.armorDamageModifier);
         out.putU32(t.duration);
         return out.array();
+    }
+
+    private static int recoveryMs(SpellEngine spells, int spellId) {
+        SpellEngine.SpellInfo sp = spells.info(spellId);
+        return sp == null ? 0 : sp.recoveryMs();
     }
 
     private static byte[] fail(int entry) {

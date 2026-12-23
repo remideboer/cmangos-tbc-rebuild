@@ -1155,6 +1155,7 @@ public final class InventoryHandler {
             byte[] targets = in.remainingBytes();
             org.tbc.world.map.GameMap map = world.map(p.mapId, p.instanceId);
             long object = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets)).gameObjectGuid;
+            p.castItemGuid = itemGuid;
             world.spells.castFromItem(p, map, world.nowMs(), spellId, castCount,
                     new WowBuffer(targets), s::send, () -> {
                         org.tbc.world.dbscript.GoScripts.unlocked(world, map, p, object, spellId);
@@ -1168,6 +1169,7 @@ public final class InventoryHandler {
                                 used == null ? 0 : used.recoveryMs()), world.nowMs());
                         takeCastItem(s, world, it, proto, spellSlot);
                     });
+            p.castItemGuid = 0L;
             return;
         }
         if (world.coinFromOre.isAssayOre(it.entry)) {

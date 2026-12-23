@@ -4,16 +4,19 @@ import org.tbc.common.WowBuffer;
 
 /** SMSG_SPELL_START / GO / miss / heal / non-melee damage wire codecs. */
 final class SpellCastPackets {
+    /** SpellDefines.h CAST_FLAG_UNKNOWN7: the first guid is the cast item, which starts its cooldown in the client. */
+    static final int CAST_FLAG_CAST_ITEM = 0x40;
+
     private SpellCastPackets() {}
 
     static byte[] encodeStart(long caster, int spellId, int castCount, SpellCastTargets targets) {
         return encodeStart(caster, spellId, castCount, 0, targets);
     }
 
-    /** spell.md SMSG_SPELL_START: caster ×2 packed, spellId, castCount, castFlags, timer (ms), targets. */
+    /** spell.md SMSG_SPELL_START: cast item or caster packed, caster packed, spellId, castCount, castFlags, timer (ms), targets. */
     static byte[] encodeStart(long caster, int spellId, int castCount, int timerMs, SpellCastTargets targets) {
         WowBuffer b = new WowBuffer(64);
-        b.putPackedGuid(caster);
+        b.putPackedGuid(targets.castItemGuid != 0 ? targets.castItemGuid : caster);
         b.putPackedGuid(caster);
         b.putU32(spellId);
         b.putU8(castCount);
@@ -29,10 +32,10 @@ final class SpellCastPackets {
 
     static byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
         WowBuffer b = new WowBuffer(80);
-        b.putPackedGuid(caster);
+        b.putPackedGuid(targets.castItemGuid != 0 ? targets.castItemGuid : caster);
         b.putPackedGuid(caster);
         b.putU32(spellId);
-        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN9);
+        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN9 | (targets.castItemGuid != 0 ? CAST_FLAG_CAST_ITEM : 0));
         b.putU32((int) nowMs);
         if (missInfo == 0) {
             b.putU8(1);

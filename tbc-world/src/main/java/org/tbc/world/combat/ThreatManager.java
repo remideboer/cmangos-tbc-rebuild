@@ -1,5 +1,6 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
@@ -10,6 +11,8 @@ import java.util.Set;
 
 /** Per-creature float threat per attacker. spec/05-domain/combat-and-threat.md */
 public final class ThreatManager {
+    private static final float MELEE_SWITCH = 1.1f;
+    private static final float RANGED_SWITCH = 1.3f;
     private final Map<Long, Float> byGuid = new HashMap<>();
     /** CMaNGOS HostileReference taunt state — higher beats lower; 0 = none. */
     private final Map<Long, Integer> tauntPriority = new HashMap<>();
@@ -131,6 +134,22 @@ public final class ThreatManager {
                 tauntPriority.put(guid, state++);
             }
         }
+    }
+
+    /**
+     * CMaNGOS ThreatContainer::selectNextVictim: the current victim keeps the creature's attention until
+     * another unit has 110% of its threat, or 130% when that unit is out of melee reach. A taunt decides at once.
+     * {@code actor} is the unit whose action caused the check.
+     */
+    public long nextVictim(Creature self, Unit actor) {
+        long top = highestGuid();
+        long current = self.victim;
+        if (top == current || !byGuid.containsKey(current)
+                || tauntPriority.getOrDefault(top, 0) != tauntPriority.getOrDefault(current, 0).intValue()) {
+            return top;
+        }
+        boolean far = actor != null && actor.guid == top && !Combat.canReachWithMeleeAttack(self, actor);
+        return threatOf(top) > threatOf(current) * (far ? RANGED_SWITCH : MELEE_SWITCH) ? top : current;
     }
 
     public long highestGuid() {

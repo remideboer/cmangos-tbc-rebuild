@@ -29,6 +29,14 @@ public final class SpellCastTargets {
     public float destY;
     public float destZ;
     public String targetString = "";
+    /** Spell::m_CastItem as the client knows it; 0 when no item was used. Not part of the target block. */
+    public long castItemGuid;
+
+    public static SpellCastTargets read(WowBuffer in, long castItemGuid) {
+        SpellCastTargets t = read(in);
+        t.castItemGuid = castItemGuid;
+        return t;
+    }
 
     public static SpellCastTargets read(WowBuffer in) {
         SpellCastTargets t = new SpellCastTargets();
@@ -61,6 +69,14 @@ public final class SpellCastTargets {
         if ((t.mask & STRING) != 0 && in.remaining() > 0) {
             t.targetString = in.getCString();
         }
+        return t;
+    }
+
+    /** The block of a cast at one unit. */
+    public static SpellCastTargets unit(long guid) {
+        SpellCastTargets t = new SpellCastTargets();
+        t.mask = UNIT;
+        t.unitGuid = guid;
         return t;
     }
 

@@ -1,5 +1,7 @@
 package org.tbc.world.spell;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -8,14 +10,20 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-/** Spell.dbc Reagent / ReagentCount — CheckItems + TakeReagents for crafts. */
+/** Spell.dbc Reagent / ReagentCount — CheckItems + TakeReagents for every spell of a player. */
 final class SpellReagents {
+
+    private static final Logger log = LoggerFactory.getLogger(SpellReagents.class);
 
     record Need(int itemId, int count) {}
 
@@ -26,6 +34,24 @@ final class SpellReagents {
             return;
         }
         bySpell.computeIfAbsent(spellId, id -> new ArrayList<>()).add(new Need(itemId, count));
+    }
+
+    /** spell_template Reagent1-8. Own query, so an export without these columns still loads every spell. */
+    void load(Connection c) {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE Reagent1 > 0 OR Reagent2 > 0"
+                     + " OR Reagent3 > 0 OR Reagent4 > 0 OR Reagent5 > 0 OR Reagent6 > 0 OR Reagent7 > 0"
+                     + " OR Reagent8 > 0")) {
+            while (rs.next()) {
+                int spellId = rs.getInt("Id");
+                bySpell.remove(spellId);
+                for (int i = 1; i <= 8; i++) {
+                    put(spellId, rs.getInt("Reagent" + i), rs.getInt("ReagentCount" + i));
+                }
+            }
+        } catch (SQLException e) {
+            log.warn("spell_template reagents not loaded: {}", e.getMessage());
+        }
     }
 
     List<Need> of(int spellId) {
@@ -48,10 +74,11 @@ final class SpellReagents {
             SpellCastFail.send(send, spellId, SpellEngine.SPELL_FAILED_REAGENTS, castCount, missing);
             return true;
         }
-        if (of(spellId).isEmpty() || p == null) {
+        // Only a spell that makes an item needs a free slot; Shadowburn or a blessing does not.
+        if (of(spellId).isEmpty() || p == null || productId <= 0) {
             return false;
         }
-        boolean noRoom = productId > 0 && mgr != null
+        boolean noRoom = mgr != null
                 ? !org.tbc.world.content.ItemStore.hasRoomForNewItem(p, mgr.items, productId, 1)
                 : p.firstFreeBagSlot() < 0;
         if (noRoom) {
@@ -91,7 +118,7 @@ final class SpellReagents {
         int left = count;
         List<Item> stacks = new ArrayList<>();
         for (Item it : p.items.values()) {
-            if (it.entry == itemId && it.bag == 0) {
+            if (it.entry == itemId && carried(it)) {
                 stacks.add(it);
             }
         }
@@ -102,16 +129,8 @@ final class SpellReagents {
             if (it.count <= left) {
                 left -= it.count;
                 p.items.remove(Guid.low(it.guid));
-                int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
-                p.setGuid(field, 0);
                 p.dirty = true;
-                if (send != null) {
-                    var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
-                    send.accept(inv.opcode(), inv.payload());
-                    WowBuffer destroy = new WowBuffer(8);
-                    destroy.putU64(UpdateBuilder.itemGuid(it));
-                    send.accept(Opcodes.SMSG_DESTROY_OBJECT, destroy.array());
-                }
+                clearSlot(p, it, send);
             } else {
                 it.count -= left;
                 left = 0;
@@ -125,10 +144,38 @@ final class SpellReagents {
         }
     }
 
+    private static void clearSlot(Player p, Item it, BiConsumer<Integer, byte[]> send) {
+        Item holder = it.bag == 0 ? null : p.itemAt(0, it.bag);
+        int field = it.bag == 0 ? UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2
+                : UpdateFields.CONTAINER_FIELD_SLOT_1 + it.slot * 2;
+        if (it.bag == 0) {
+            p.setGuid(field, 0);
+        }
+        if (send == null) {
+            return;
+        }
+        if (it.bag == 0) {
+            var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
+            send.accept(inv.opcode(), inv.payload());
+        } else if (holder != null) {
+            var bag = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItemGuid(holder, field, 0L));
+            send.accept(bag.opcode(), bag.payload());
+        }
+        WowBuffer destroy = new WowBuffer(8);
+        destroy.putU64(UpdateBuilder.itemGuid(it));
+        send.accept(Opcodes.SMSG_DESTROY_OBJECT, destroy.array());
+    }
+
+    /** Player::HasItemCount without the bank: backpack and the four carried bags. */
+    private static boolean carried(Item it) {
+        return it.bag == 0 ? it.slot < Player.BANK_SLOT_ITEM_START
+                : it.bag < Player.BANK_SLOT_BAG_START;
+    }
+
     static int count(Player p, int itemId) {
         int n = 0;
         for (Item it : p.items.values()) {
-            if (it.entry == itemId && it.bag == 0) {
+            if (it.entry == itemId && carried(it)) {
                 n += it.count;
             }
         }

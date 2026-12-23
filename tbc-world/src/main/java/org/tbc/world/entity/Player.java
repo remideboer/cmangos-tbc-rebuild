@@ -606,6 +606,9 @@ public final class Player extends Unit {
     /** CMaNGOS Unit::GetChannelObject — Tame Beast 13481 TARGET_UNIT_CHANNEL_TARGET. */
     public long channelGuid;
 
+    /** Client guid of the item whose spell is being cast (CMSG_USE_ITEM); 0 otherwise. */
+    public long castItemGuid;
+
     /** CMaNGOS Unit::InterruptSpell — stop current channeled/generic cast. */
     public void interruptCast() {
         channeling = false;

@@ -453,7 +453,9 @@ public final class SpellEngine {
     private final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
     /** Spell.dbc RequiresSpellFocus (SpellFocusObject.dbc); 0 = none. */
     private final Map<Integer, Integer> requiresSpellFocus = new HashMap<>();
-    private final SpellReagents reagents = new SpellReagents();
+    final SpellReagents reagents = new SpellReagents();
+    /** Navmesh for {@link ChargeMove}; the world sets it. */
+    public java.util.function.Supplier<org.tbc.world.ai.PathFinder> chargePaths = () -> null;
     final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
     private final AuraEngine auras = new AuraEngine();
     /** Effect families moved out of {@link #apply}; effects it does not list stay inline below. */
@@ -498,6 +500,9 @@ public final class SpellEngine {
     public void takeReagents(Player player, int spellId) {
         takeReagents(player, spellId, null);
     }
+
+    /** Spell.dbc Reagent / ReagentCount of a spell that is not in the loaded spell_template. */
+    public void putReagent(int spellId, int itemId, int count) { reagents.put(spellId, itemId, count); }
 
     public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
         reagents.take(player, spellId, send);
@@ -836,7 +841,7 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_NOT_READY, castCount);
             return false;
         }
-        SpellCastTargets targets = SpellCastTargets.read(rest);
+        SpellCastTargets targets = SpellCastTargets.read(rest, fromItem ? caster.castItemGuid : 0L);
         Unit target = resolve(caster, map, targets.unitGuid);
         if (target == null) {
             sendFail(send, spellId, SPELL_FAILED_BAD_TARGETS, castCount);
@@ -916,6 +921,7 @@ public final class SpellEngine {
     /** Spell::cast: TakePower, effects, SMSG_SPELL_GO (+ miss / damage log via SendMessageToSet). */
     void finishCast(Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
+        reagents.take(caster, sp.id(), send);
         SpellCastFinish.finish(this, caster, map, target, sp, castCount, targets, nowMs, send);
     }
 
@@ -1154,7 +1160,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p) || !p.alive()) {
             return;
         }
-        p.interruptCast();
+        CastInterrupt.stop(this, p);
     }
 
     /** Effect 79 — SPELL_EFFECT_SANCTUARY. CMaNGOS CombatStop. */
@@ -1565,14 +1571,9 @@ public final class SpellEngine {
 
     /**
      * Effect 96 — SPELL_EFFECT_CHARGE. CMaNGOS MoveCharge to unitTarget.
-     * Charge 100 Rank 1 relocates the caster to the target (no spline in v1).
      */
     public void charge(Unit caster, Unit target) {
-        if (caster == null || target == null) {
-            return;
-        }
-        float o = (float) Math.atan2(target.y - caster.y, target.x - caster.x);
-        caster.relocate(target.x, target.y, target.z, o);
+        ChargeMove.run(this, caster, target);
     }
 
     /**

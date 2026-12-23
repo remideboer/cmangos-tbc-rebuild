@@ -476,7 +476,7 @@ public final class Combat {
             c.setHealth(c.health() - r.damage());
             c.threat += r.threat();
             c.threatManager.add(p, r.threat());
-            c.victim = c.threatManager.highestGuid();
+            c.victim = c.threatManager.nextVictim(c, p);
             refreshCombatTimer(c, nowMs);
             if (c.taggedBy == 0) {
                 c.taggedBy = p.guid;
@@ -501,7 +501,7 @@ public final class Combat {
         c.inCombat = false;
         // CMaNGOS Unit::Kill: pets skip PrepareBodyLootState and return before world respawn.
         boolean petVictim = c.pet || c.playerControlledPet;
-        c.lootable = !petVictim;
+        c.lootable = c.leavesLoot(petVictim);
         c.victim = 0;
         c.corpseRemoved = false;
         if (petVictim) {

@@ -11589,6 +11589,136 @@ cases:
       - "Preparation clears its own rogue list by family flags and leaves other cooldowns alone."
     automation: "Slice34P0Test.tpSl34PreparationClearsOnlyItsOwnList"
 
+  - id: TP-SL34-019
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Charge sends SMSG_MONSTER_MOVE for the caster (27 yd/s, facing the target, stops in melee reach) after SMSG_SPELL_GO and starts the auto-attack."
+    automation: "Slice34ClientFindingsTest.tpSl34ChargeSendsTheRunToTheTargetAndStartsTheAttack"
+
+  - id: TP-SL34-020
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "A rooted caster gets SPELL_FAILED_ROOTED (0x62) for Charge and does not move."
+    automation: "Slice34ClientFindingsTest.tpSl34ChargeWhileRootedFails"
+
+  - id: TP-SL34-021
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Theramore Combat Dummy 4952 does not move, survives a lethal hit, leaves no loot and is at full health on the next tick."
+    automation: "Slice34ClientFindingsTest.tpSl34CombatDummyStaysAndIsFullAgainAfterALethalHit"
+
+  - id: TP-SL34-022
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "An unkillable creature is at full health after ten seconds without a hit."
+    automation: "Slice34ClientFindingsTest.tpSl34CombatDummyRecoversWhenLeftAlone"
+
+  - id: TP-SL34-023
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "SMSG_SPELL_START / GO of an item spell start with the item GUID, GO has flag 0x40, and the item query carries category and cooldown."
+    automation: "Slice34ClientFindingsTest.tpSl34ItemCastNamesTheItemAndTheQueryCarriesItsCooldown"
+
+  - id: TP-SL34-024
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "A spell with a reagent takes it from the backpack or a carried bag and fails with SPELL_FAILED_REAGENTS without it."
+    automation: "Slice34ClientFindingsTest.tpSl34ReagentSpellTakesOneShardAlsoFromABag"
+
+  - id: TP-SL34-025
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "A stun ends the cast bar: SMSG_SPELL_FAILURE, SMSG_CAST_RESULT interrupted, no SMSG_SPELL_GO."
+    automation: "Slice34ClientFindingsTest.tpSl34StunStopsTheCastBar"
+
+  - id: TP-SL34-026
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "SPELL_EFFECT_INTERRUPT_CAST (Kick, Shield Bash) ends the cast bar in the same way."
+    automation: "Slice34ClientFindingsTest.tpSl34InterruptEffectStopsTheCastBar"
+
+  - id: TP-SL34-027
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Righteous Defense on a companion makes its attacker target and run to the paladin; the companion needs 110% threat to take it back."
+    automation: "Slice34ClientFindingsTest.tpSl34RighteousDefensePullsTheAttackerOffACompanion"
+
+  - id: TP-SL34-028
+    slice: 34
+    severity: P0
+    method: [packet]
+    fr: [FR-SPL-002]
+    us: [US-031]
+    spec: [05-domain/class-spell-scripts.md]
+    preconditions: ["Spell learned"]
+    steps: ["CMSG_CAST_SPELL"]
+    expect:
+      - "Righteous Defense on an enemy answers SPELL_FAILED_BAD_TARGETS."
+    automation: "Slice34ClientFindingsTest.tpSl34RighteousDefenseOnAnEnemyIsAnInvalidTarget"
+
   # ---------------------------------------------------------------------------
   # Slice 35 — Classless character mode
   # ---------------------------------------------------------------------------

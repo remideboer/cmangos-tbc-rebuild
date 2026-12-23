@@ -34,10 +34,6 @@ final class ItemEffects {
         t.register(EFFECT_CREATE_ITEM, (e, caster, target, sp, now) -> {
             int count = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
             var send = e.effectPackets();
-            // CMaNGOS TakeReagents before DoCreateItem so a freed slot can hold the product.
-            if (caster instanceof Player crafter) {
-                e.takeReagents(crafter, sp.id(), send);
-            }
             // Guid from nextItemGuid / StoreNewItem — never items.size()+1 (overwrites prior crafts).
             Item created = e.createItem(target, sp.misc(), count, 0L, send);
             if (created != null && caster instanceof Player crafter) {

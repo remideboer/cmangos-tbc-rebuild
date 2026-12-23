@@ -1,0 +1,12 @@
+# Client test of interrupted casts (test list, step 2). See docs/test-account.md.
+account: tester2
+characters:
+  # A healer: Holy Light on yourself keeps the bandit alive long enough to see its Snap Kick (every 5 to 9 seconds).
+  - name: Knocked
+    tests: "2.11"
+    race: human
+    class: paladin
+    level: 6
+    near: {npc: 116, distance: 12}                        # Defias Bandit, Snap Kick stuns for 2 seconds
+    zone: 12
+    bar: [635, 6603]                                      # Holy Light, Attack

@@ -20,8 +20,7 @@ class SpellEngineChargeTest {
         SpellEngine.SpellInfo charge = new SpellEngine.SpellInfo(
                 100, SpellEngine.EFFECT_CHARGE, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, target, charge);
-        assertEquals(10f, caster.x, 0.01f);
-        assertEquals(4f, caster.y, 0.01f);
+        assertEquals(0.5, Math.hypot(10f - caster.x, 4f - caster.y), 0.01, "contact point in front of the target");
         assertEquals(1f, caster.z, 0.01f);
         assertEquals(10f, target.x, 0.01f);
         assertEquals(4f, target.y, 0.01f);
