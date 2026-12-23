@@ -1300,6 +1300,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-077` — a creature does not cast beyond the range of its spell. (**p0_junit** `RangedCreatureTest`; not client-tested)
 - [x] `TP-SL34-078` — a healer heals the friend in the fight that misses the most health; the client gets the heal log. (**p0_junit** `RangedCreatureTest`; not client-tested)
 - [x] `TP-SL34-079` — a healer heals nobody that misses too little health or is out of combat; it counts itself. (**p0_junit** `RangedCreatureTest`; not client-tested)
+- [x] `TP-SL34-080` — a stunned creature neither hits nor casts, the client sees the stun flag and no target; afterwards it fights on. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-081` — a stun stops a running creature with `SMSG_SPLINE_MOVE_ROOT` and one `SMSG_MONSTER_MOVE` stop; after `UNROOT` it comes on. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-082` — a rooted creature stays, does not go home, still casts, and hits whoever stands next to it. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-083` — damage ends Polymorph and Gouge, but not a plain stun, and not a hold from the same spell. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-084` — damage ends a root with a chance of damage / (25 x level - 150), 50 below level 9. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-085` — `MechanicImmuneMask` against the mechanic of the spell: no effect, `SMSG_SPELLLOGMISS` with IMMUNE 7. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-086` — `MechanicImmuneMask` against the mechanic of one effect: the rest of the spell lands. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-087` — `SchoolImmuneMask`: no damage from that school, unless the spell has SPELL_ATTR_NO_IMMUNITIES. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-088` — death and evade end stuns, roots, fear and confusion. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-089` — a sapped patrol stands still and attacks nobody until it wakes. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-090` — Sap is refused on a creature in combat, Polymorph on a creature type it is not for. (**p0_junit** `CrowdControlTest`; not client-tested)
 
 ## Slice 35
 

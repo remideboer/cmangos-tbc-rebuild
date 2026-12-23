@@ -9,6 +9,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellImmunity;
 
 /** Spell::CheckCast for a creature that casts a spell of its own accord: silence, range and mana. */
 final class NpcCastCheck {
@@ -22,7 +23,7 @@ final class NpcCastCheck {
     }
 
     static CastResult check(World world, Creature c, Unit target, int spell) {
-        if (c.motion.steppingBack()) {
+        if (c.motion.steppingBack() || c.stunnedOrConfused()) {
             return CastResult.OTHER;
         }
         if (prevented(world, c, spell)) {
@@ -46,7 +47,7 @@ final class NpcCastCheck {
         int flags = c.getInt(UpdateFields.UNIT_FIELD_FLAGS);
         int by = world.spells.rules.npc.of(spell).prevention();
         return by == NpcSpellRules.PREVENTED_BY_SILENCE && (flags & Unit.UNIT_FLAG_SILENCED) != 0
-                && !world.spells.rules.npc.silenceImmune(c.entry)
+                && !world.spells.rules.immunity.mechanic(c.entry, SpellImmunity.MECHANIC_SILENCE)
                 || by == NpcSpellRules.PREVENTED_BY_PACIFY && (flags & Unit.UNIT_FLAG_PACIFIED) != 0;
     }
 

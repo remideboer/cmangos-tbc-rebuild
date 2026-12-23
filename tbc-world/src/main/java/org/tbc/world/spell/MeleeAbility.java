@@ -38,6 +38,8 @@ public final class MeleeAbility {
 
     /** {@code missInfo} is 0 when the ability landed; {@code damage} is what the target lost. */
     public record Hit(int missInfo, int damage, int absorbed, int blocked, boolean crit) {
+        public static final Hit IMMUNE = new Hit(SpellEngine.SPELL_MISS_IMMUNE, 0, 0, 0, false);
+
         public boolean landed() {
             return missInfo == 0;
         }
@@ -59,6 +61,9 @@ public final class MeleeAbility {
 
     /** Hit roll, side effects when it lands, then the damage. */
     public static Hit strike(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
+        if (e.rules.immunity.whole(e, caster, target, sp)) {
+            return Hit.IMMUNE;
+        }
         SpellRules.Ability rules = e.rules.ability(sp.id());
         boolean offhand = (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0;
         int miss = AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses(rules, sp));

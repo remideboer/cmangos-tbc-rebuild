@@ -16,6 +16,9 @@ public final class SpellHits {
             return;
         }
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        if (world.spells.rules.immunity.whole(world.spells, caster, target, sp)) {
+            return;
+        }
         c.eventAi.whenKilled(dead -> diedByScript(world, map, dead, null));
         c.eventAi.onSpellHit(c, caster, spellId, sp == null ? 0 : sp.school(), new CreatureCasts(world, map));
     }

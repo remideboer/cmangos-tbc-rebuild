@@ -16,6 +16,7 @@ public final class EvadeService {
     /** CombatStop / SendMeleeAttackStop + full health VALUES. */
     public static void enterEvadeMode(World world, GameMap m, Creature c, EventAi.SpellCast sink) {
         long victimGuid = c.victim;
+        CrowdControl.release(world, m, c);
         world.combat.evade(c, sink);
         byte[] stop = victimGuid != 0 ? world.combat.encodeAttackStop(c.guid, victimGuid, false) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH,

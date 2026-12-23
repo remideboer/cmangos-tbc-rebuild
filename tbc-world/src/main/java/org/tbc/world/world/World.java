@@ -572,6 +572,9 @@ public final class World implements Runnable {
         for (GameMap m : maps.values()) {
             // CMaNGOS Map::Update → VisitNearbyCellsOf(player), not every continent spawn.
             for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, nowMs())) {
+                if (!c.alive()) {
+                    CrowdControl.release(this, m, c);
+                }
                 if (CreatureLifecycle.tickDead(m, c, nowMs(), combat, objectMgr, scripts,
                         this::destroyCreatureObject, this::createCreatureObject, this::broadcastCreatureHealth)) {
                     continue;

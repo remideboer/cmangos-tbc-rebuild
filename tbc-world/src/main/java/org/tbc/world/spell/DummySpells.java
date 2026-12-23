@@ -98,6 +98,10 @@ public final class DummySpells {
     /** SpellScript::OnCheckCast. 0 when the cast may go on. */
     static int castError(SpellEngine e, Player p, org.tbc.world.map.GameMap map, Unit target, SpellInfo sp) {
         int id = sp.id();
+        int notThisTarget = e.rules.targets.castError(target, id);
+        if (notThisTarget != 0) {
+            return notThisTarget;
+        }
         if (e.rules.targetStateMissing(p, target, id)) {
             return SPELL_FAILED_TARGET_AURASTATE;
         }

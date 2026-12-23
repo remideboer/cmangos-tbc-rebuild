@@ -106,6 +106,11 @@ public final class Creature extends Unit {
     public long shownVictim;
     /** World clock at which a panic of its own ends; 0 when not in panic. */
     public long panicUntilMs;
+    /** The stun and confusion flags the clients last got. */
+    public int shownHold;
+    /** World clock of the last look at {@link #takeDamageSinceTick}. */
+    public long damageCheckedMs;
+    private int damageSinceTick;
     /** No mana comes back while this runs; set by every spell that costs mana. */
     public int manaPauseMs;
     public int manaRegenMs;
@@ -341,12 +346,25 @@ public final class Creature extends Unit {
 
     @Override
     public void setHealth(int h) {
+        damageSinceTick += Math.max(0, health() - Math.max(0, h));
         if (unkillable && h <= 0 && alive()) {
             deathPrevented = true;
             super.setHealth(1);
             return;
         }
         super.setHealth(h);
+    }
+
+    /** CMaNGOS CanReactInCombat, without the fear that Fleeing handles. */
+    public boolean stunnedOrConfused() {
+        return (getInt(UpdateFields.UNIT_FIELD_FLAGS) & (UNIT_FLAG_STUNNED | UNIT_FLAG_CONFUSED)) != 0;
+    }
+
+    /** Health lost since the last call. */
+    public int takeDamageSinceTick() {
+        int damage = damageSinceTick;
+        damageSinceTick = 0;
+        return damage;
     }
 
     /** Whether the corpse opens for loot. A pet leaves none. */

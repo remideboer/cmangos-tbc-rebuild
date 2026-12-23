@@ -9,9 +9,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 /** What decides if a creature can cast a spell, and at which cost. A spell without a row is held back by nothing. */
 public final class NpcSpellRules {
@@ -24,8 +22,6 @@ public final class NpcSpellRules {
     public static final int PREVENTED_BY_PACIFY = 2;
     private static final int ATTR_SCALES_WITH_LEVEL = 0x00080000;
     private static final int ATTR_EX_EXCLUDE_CASTER = 0x00080000;
-    /** 1 << (MECHANIC_SILENCE - 1). */
-    private static final int MECHANIC_SILENCE_MASK = 1 << 8;
     private static final Row NONE = new Row(0f, 0, 0, 0, false, 0, false);
 
     /** {@code rangeFlags} and {@code minRange} come from SpellRange.dbc. */
@@ -34,7 +30,6 @@ public final class NpcSpellRules {
     }
 
     private final Map<Integer, Row> rows = new HashMap<>();
-    private final Set<Integer> silenceImmune = new HashSet<>();
     /** gtNPCManaCostScaler.dbc, by level - 1. */
     private float[] costScale = {};
 
@@ -44,14 +39,6 @@ public final class NpcSpellRules {
 
     public Row of(int spell) {
         return rows.getOrDefault(spell, NONE);
-    }
-
-    public void putSilenceImmune(int creatureEntry) {
-        silenceImmune.add(creatureEntry);
-    }
-
-    public boolean silenceImmune(int creatureEntry) {
-        return silenceImmune.contains(creatureEntry);
     }
 
     public void costScale(float... byLevel) {
@@ -94,14 +81,8 @@ public final class NpcSpellRules {
                             (SpellTemplateLoader.sqlInt(rs, "AttributesEx") & ATTR_EX_EXCLUDE_CASTER) != 0));
                 }
             }
-            try (ResultSet rs = st.executeQuery("SELECT Entry FROM creature_template WHERE MechanicImmuneMask & "
-                    + MECHANIC_SILENCE_MASK)) {
-                while (rs.next()) {
-                    putSilenceImmune(rs.getInt(1));
-                }
-            }
         } catch (Exception e) {
-            log.warn("minimum range, silence and scaled mana cost of creature spells not loaded: {}", e.getMessage());
+            log.warn("minimum range and scaled mana cost of creature spells not loaded: {}", e.getMessage());
         }
     }
 

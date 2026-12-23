@@ -528,7 +528,7 @@ public final class EventAi {
         if ((h.script.inversePhaseMask() & (1 << phase)) != 0) {
             return;
         }
-        if ((h.script.flags() & EFLAG_COMBAT_ACTION) != 0 && !inCombat) {
+        if ((h.script.flags() & EFLAG_COMBAT_ACTION) != 0 && (!inCombat || c.stunnedOrConfused())) {
             return;
         }
         if ((h.script.flags() & (ranged.atRange() ? EFLAG_MELEE_MODE_ONLY : EFLAG_RANGED_MODE_ONLY)) != 0) {

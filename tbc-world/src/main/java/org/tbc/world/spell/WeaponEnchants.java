@@ -184,11 +184,13 @@ public final class WeaponEnchants {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = victim.guid;
-        boolean resisted = e.missRoll.getAsDouble() < e.magicMissChance(attacker);
+        int miss = e.missRoll.getAsDouble() < e.magicMissChance(attacker) ? SpellEngine.SPELL_MISS_MISS
+                : e.rules.immunity.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_IMMUNE : 0;
         toSet.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(attacker.guid, victim.guid, sp.id(), nowMs,
-                targets, resisted ? SpellEngine.SPELL_MISS_MISS : 0));
-        if (resisted) {
-            toSet.accept(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(sp.id(), attacker.guid, victim.guid));
+                targets, miss));
+        if (miss != 0) {
+            toSet.accept(Opcodes.SMSG_SPELLLOGMISS,
+                    SpellCastPackets.encodeSpellLogMiss(sp.id(), attacker.guid, victim.guid, miss));
             return;
         }
         effect(e, attacker, victim, sp, nowMs, toSet);

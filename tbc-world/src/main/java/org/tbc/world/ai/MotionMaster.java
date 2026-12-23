@@ -436,6 +436,25 @@ public final class MotionMaster {
         return monsterMoveStop(c, nextSplineId++);
     }
 
+    /**
+     * Unit::StopMoving for a root or a stun: stands still from here, but keeps its movement to go on with later.
+     *
+     * @return MonsterMoveStop, or null when it stood still already
+     */
+    public byte[] hold(Creature c, SurfaceQuery surfaces) {
+        boolean moving = splineActive || facingTargetBound;
+        if (splineActive) {
+            syncSplinePosition(c, surfaces);
+        }
+        clearSpline();
+        backOff = 0f;
+        hasDest = false;
+        splineSent = false;
+        faceSent = false;
+        facingTargetBound = false;
+        return moving ? emitStopPacket(c) : null;
+    }
+
     /** Real corpse (death set the decay timer). Health 0 alone is a motion-test dummy. */
     private static boolean isCorpse(Creature c) {
         return c != null && !c.alive() && (c.corpseExpireAtMs > 0 || c.corpseRemoved);

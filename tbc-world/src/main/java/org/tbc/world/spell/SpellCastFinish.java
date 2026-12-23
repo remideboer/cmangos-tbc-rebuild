@@ -44,8 +44,11 @@ final class SpellCastFinish {
         if (enchanted != null) {
             caster.setSpellItemTarget(enchanted);
         }
+        boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
         try {
-            if (MeleeAbility.covers(engine, sp)) {
+            if (immune) {
+                melee = MeleeAbility.Hit.IMMUNE;
+            } else if (MeleeAbility.covers(engine, sp)) {
                 melee = MeleeAbility.strike(engine, caster, target, sp, nowMs);
                 if (sp.id() == VICTORY_RUSH) {
                     caster.reactives.spend(Reactives.VICTORY);
@@ -75,7 +78,9 @@ final class SpellCastFinish {
             toSet.accept(Opcodes.SMSG_SPELL_GO,
                     MeleeAbility.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, melee));
             MeleeAbility.publish(caster.guid, target, sp, melee, toSet);
-            MeleeAbility.refund(engine, caster, sp, send);
+            if (!immune) {
+                MeleeAbility.refund(engine, caster, sp, send);
+            }
         } else if (schoolMiss) {
             toSet.accept(Opcodes.SMSG_SPELL_GO,
                     engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, SpellEngine.SPELL_MISS_MISS));
@@ -133,7 +138,7 @@ final class SpellCastFinish {
                 sendExtraAura(engine, caster, target, sp, send);
             }
         }
-        if (SpellEngine.isChanneled(sp)) {
+        if (SpellEngine.isChanneled(sp) && !immune) {
             HunterTame.noteChannel(caster, target);
             sendChannelStart(caster, sp, send);
         }

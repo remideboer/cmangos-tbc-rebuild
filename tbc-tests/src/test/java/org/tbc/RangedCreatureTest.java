@@ -141,7 +141,7 @@ class RangedCreatureTest {
         assertEquals(0, bolts());
         assertTrue(Combat.canReachWithMeleeAttack(c, p));
 
-        world.spells.rules.npc.putSilenceImmune(nextEntry);
+        world.spells.rules.immunity.putCreature(nextEntry, 1 << 8, 0);
         Creature boss = caster(25, 1_000, mode(PROXIMITY, 25));
         boss.setSilenced(true);
         engage(boss);

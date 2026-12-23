@@ -47,6 +47,9 @@ public final class SpellRules {
     private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
     public final SpellScriptTargets scriptTargets = new SpellScriptTargets();
     public final NpcSpellRules npc = new NpcSpellRules();
+    public final SpellImmunity immunity = new SpellImmunity();
+    public final AuraBreaks breaks = new AuraBreaks();
+    public final TargetLimits targets = new TargetLimits();
     public final WeaponEnchants enchants = new WeaponEnchants();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;

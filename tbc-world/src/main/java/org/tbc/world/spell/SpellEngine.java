@@ -329,6 +329,7 @@ public final class SpellEngine {
     public static final int DRAIN_LIFE_DURATION_MS = 5000;
     public static final int LOGINEFFECT = 836;
     public static final int SPELL_MISS_MISS = 1;
+    public static final int SPELL_MISS_IMMUNE = 7;
     /** Same-level magic school miss before hit auras (CMaNGOS CalculateSpellMissChance base). */
     private static final double MAGIC_MISS = 0.04;
 
@@ -456,7 +457,7 @@ public final class SpellEngine {
     final SpellReagents reagents = new SpellReagents();
     /** Navmesh for {@link ChargeMove}; the world sets it. */
     public java.util.function.Supplier<org.tbc.world.ai.PathFinder> chargePaths = () -> null;
-    final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
+    public final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
     private final AuraEngine auras = new AuraEngine();
     /** Effect families moved out of {@link #apply}; effects it does not list stay inline below. */
     private static final EffectTable EFFECTS = EffectTable.standard();
@@ -1020,10 +1021,8 @@ public final class SpellEngine {
     }
 
     public int apply(Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        if (sp == null || target == null) {
-            return 0;
-        }
-        if (NO_OP_EFFECTS.contains(sp.effect)) {
+        if (sp == null || target == null || NO_OP_EFFECTS.contains(sp.effect)
+                || rules.immunity.stops(caster, target, sp)) {
             return 0;
         }
         EffectHandler handler = EFFECTS.get(sp.effect);

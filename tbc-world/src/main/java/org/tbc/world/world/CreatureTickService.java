@@ -42,6 +42,7 @@ public final class CreatureTickService {
             }
             return;
         }
+        CrowdControl.tick(world, m, c);
         LineOfSight los = world.surfaces().lineOfSight();
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);
@@ -69,7 +70,7 @@ public final class CreatureTickService {
             return;
         }
         EventAi.SpellCast sink = new CreatureCasts(world, m);
-        if (!c.inCombat && !c.evading && c.ai != null) {
+        if (!c.inCombat && !c.evading && c.ai != null && !CrowdControl.helpless(c)) {
             c.ai.updateOoc(c, m.nearbyPlayers(c, GameMap.VISIBILITY),
                     m.nearbyCreatures(c, GameMap.VISIBILITY), world.factions, los::canEngage, target -> {
                         if (target instanceof Player pl) {
@@ -79,11 +80,11 @@ public final class CreatureTickService {
                         }
                     });
         }
-        if (c.inCombat) {
+        if (c.inCombat && !CrowdControl.helpless(c)) {
             Unit leashVictim = world.unitByGuid(m, c.victim);
             if (world.combat.shouldEvade(c, leashVictim, world.nowMs())) {
                 world.enterEvadeMode(m, c, sink);
-            } else if (world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
+            } else if (!c.rooted() && world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
                 world.enterEvadeMode(m, c, sink);
             }
         }
@@ -93,13 +94,14 @@ public final class CreatureTickService {
         TrainingDummies.tick(world, m, c, sink);
         Unit victimUnit = world.unitByGuid(m, c.victim);
         boolean fleeing = Fleeing.tick(world, m, c, victimUnit);
+        boolean helpless = !fleeing && CrowdControl.helpless(c);
         if (fleeing) {
             victimUnit = null;
-        } else {
+        } else if (!helpless) {
             VictimFollow.tick(m, c, victimUnit);
         }
-        if (fleeing) {
-            // No casts and no script steps until the fright is over.
+        if (fleeing || helpless && c.eventAi == null) {
+            // No casts and no script steps until it can fight again. EventAI keeps its own timers running.
             c.meleeCooldownMs = Math.max(0, c.meleeCooldownMs - diff);
         } else if (c.ai != null) {
             c.ai.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
@@ -108,7 +110,7 @@ public final class CreatureTickService {
             c.eventAi.whenKilled(dead -> SpellHits.diedByScript(world, m, dead, killedBy));
             c.eventAi.update(c, victimUnit, diff, sink, () -> world.enterEvadeMode(m, c, sink));
         }
-        if (c.script != null && c.inCombat && !(c.ai instanceof ScriptedCreatureAI)) {
+        if (c.script != null && c.inCombat && !helpless && !(c.ai instanceof ScriptedCreatureAI)) {
             Unit scriptVictim = m.players.values().stream().findFirst().orElse(null);
             c.script.update(c, scriptVictim, diff, (cr, t, spell) -> {
                 if (t != null && spell == 36300) {
@@ -116,7 +118,8 @@ public final class CreatureTickService {
                 }
             });
         }
-        if (c.inCombat || roaming || c.motion.type() == MotionMaster.HOME) {
+        if ((c.inCombat || roaming || c.motion.type() == MotionMaster.HOME)
+                && (c.motion.type() == MotionMaster.FLEE || !CrowdControl.held(c))) {
             float ox = c.x;
             float oy = c.y;
             c.motion.bindNavigation(world.pathFinder(), los);
@@ -137,10 +140,12 @@ public final class CreatureTickService {
                 c.startOocMotion();
             }
         }
-        if (c.inCombat) {
+        if (helpless) {
+            c.meleeCooldownMs = Math.max(0, c.meleeCooldownMs - diff);
+        } else if (c.inCombat) {
             world.creatureMeleeIfReady(c, victimUnit, diff);
         }
-        if (!c.inCombat && c.eventAi != null && c.eventAi.hasOocLos()) {
+        if (!helpless && !c.inCombat && c.eventAi != null && c.eventAi.hasOocLos()) {
             for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
                 c.eventAi.onOocLos(c, pl, sink, los::canEngage);
             }
