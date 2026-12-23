@@ -17,9 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * The characters of the test account: every {@code *.yaml} under {@code content/testers}, in file order.
+ * The characters of the test accounts: every {@code *.yaml} under {@code content/testers}, in file order.
+ * {@code account} puts the characters of a file on another login, because one character screen shows ten.
  * {@code retired} lists former names, so a renamed test character does not stay behind.
  * {@code classSpells} holds, per class id, the spells a player gets from a quest instead of a trainer.
  */
@@ -27,6 +29,8 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
                          Map<Integer, List<Integer>> classSpells) {
     /** The 8606 character screen shows ten characters. */
     public static final int MAX_CHARACTERS = 10;
+    /** A refresh resets the password of the login, so a typing error must not name an ordinary account. */
+    private static final String LOGIN = TestAccountService.USERNAME + "[2-9]?";
     private static final Logger log = LoggerFactory.getLogger(TestRoster.class);
 
     private static final Map<String, Integer> RACES = Map.of("human", 1, "orc", 2, "dwarf", 3, "nightelf", 4,
@@ -59,6 +63,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
             if (!(doc instanceof Map<?, ?> map)) {
                 throw new IllegalArgumentException("expected a mapping");
             }
+            String login = login(map.get("account"));
             for (Object name : list(map.get("retired"))) {
                 retired.add(PlayerNames.normalize(String.valueOf(name)));
             }
@@ -67,7 +72,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
             }
             for (Object row : list(map.get("characters"))) {
                 try {
-                    add(characters, character((Map<?, ?>) row));
+                    add(characters, character(login, (Map<?, ?>) row));
                 } catch (RuntimeException e) {
                     log.warn("test roster {}: {}", file.getFileName(), e.getMessage());
                 }
@@ -77,17 +82,37 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
         }
     }
 
+    /** The logins in use. {@code TESTER} is always there, so a character that moved away is removed from it. */
+    public List<String> logins() {
+        return Stream.concat(Stream.of(TestAccountService.USERNAME), characters.stream().map(TestCharacter::login))
+                .distinct().toList();
+    }
+
+    private static String login(Object raw) {
+        String login = raw == null ? TestAccountService.USERNAME : String.valueOf(raw).toUpperCase(Locale.ROOT);
+        if (!isTestLogin(login)) {
+            throw new IllegalArgumentException("account '" + raw + "' is not tester or tester2 to tester9");
+        }
+        return login;
+    }
+
+    private static boolean isTestLogin(String login) {
+        return login.matches(LOGIN);
+    }
+
     private static void add(Map<String, TestCharacter> characters, TestCharacter c) {
         if (characters.containsKey(c.name())) {
             throw new IllegalArgumentException(c.name() + " is listed twice");
         }
-        if (characters.size() >= MAX_CHARACTERS) {
-            throw new IllegalArgumentException(c.name() + " does not fit, the client shows " + MAX_CHARACTERS);
+        long onLogin = characters.values().stream().filter(o -> o.login().equals(c.login())).count();
+        if (onLogin >= MAX_CHARACTERS) {
+            throw new IllegalArgumentException(c.name() + " does not fit on " + c.login()
+                    + ", the client shows " + MAX_CHARACTERS);
         }
         characters.put(c.name(), c);
     }
 
-    static TestCharacter character(Map<?, ?> m) {
+    static TestCharacter character(String login, Map<?, ?> m) {
         String name = name(String.valueOf(m.get("name")));
         int race = id(RACES, m, "race", name);
         int clazz = id(CLASSES, m, "class", name);
@@ -107,7 +132,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
                     ? new TestCharacter.Stack(number(stack.get("id"), 0).intValue(), number(stack.get("count"), 1).intValue())
                     : new TestCharacter.Stack(((Number) row).intValue(), 1));
         }
-        return new TestCharacter(name, String.valueOf(m.get("tests")), race, clazz,
+        return new TestCharacter(login, name, String.valueOf(m.get("tests")), race, clazz,
                 "female".equals(m.get("gender")) ? 1 : 0, level,
                 number(near.get("npc"), 0).intValue(), number(near.get("distance"), 3).floatValue(), place,
                 number(m.get("zone"), 0).intValue(),

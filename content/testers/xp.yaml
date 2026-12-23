@@ -1,0 +1,33 @@
+# Client tests of the custom XP rules (test list, step 4). See docs/test-account.md.
+# Second login, because the first one is full: tester2 / 1234.
+account: tester2
+characters:
+  # Level 4, because every open-world creature is far below 70 in the low-level database: level 2 is still yellow.
+  - name: Rare
+    tests: "4.1"
+    race: nightelf
+    class: hunter
+    level: 4
+    near: {npc: 3535, distance: 22}                       # Blackmoss the Fetid, rare, nothing else close by
+    zone: 141
+    bar: [75, 2973, 6603]                                 # Auto Shot, Raptor Strike, Attack
+
+  - name: Elite
+    tests: "4.2, 4.3"
+    race: human
+    class: mage
+    level: 4
+    near: {npc: 448, distance: 22}                        # Hogger, elite, with ordinary gnolls around him
+    zone: 12
+    bar: [133, 168, 6603]                                 # Fireball, Frost Armor, Attack
+
+  - name: Helper
+    tests: "4.1 - 4.3, as companion"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 448, distance: 25}
+    zone: 12
+    spells: [197]                                         # Two-Handed Axes
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603, 11578]                                    # Attack, Charge

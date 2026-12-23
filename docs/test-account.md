@@ -1,4 +1,4 @@
-# Test account with ready-made characters
+# Test accounts with ready-made characters
 
 Custom, local only, off by default. No packet or standard rule changes.
 
@@ -15,7 +15,7 @@ Levelling one by hand takes longer than the test.
   tester is back at the character screen. Only the test account itself and administrators may use it.
 - A new account is an ordinary player (`gmlevel` 0), because the password is weak and the world listens on all
   interfaces. A `gmlevel` set by hand stays.
-- Only characters of this account whose name is in the roster (or under `retired`) are replaced. A name that
+- Only characters of these accounts whose name is in the roster (or under `retired`) are replaced. A name that
   another account already has is skipped with a warning in `world.log`.
 - Refreshing runs inside the world process: the world caches characters and hands out guids, so a script that
   writes the database beside it would be overwritten.
@@ -38,7 +38,10 @@ No build is needed.
 | `items`, `ammo` | Item ids or `{id, count}`. Weapons are equipped. |
 | `questsComplete`, `questsRewarded` | In the log ready to turn in, with the required items; or already done. |
 
-The 8606 character screen shows ten characters, so the roster stops at ten. Put a name you drop under `retired:`
+The 8606 character screen shows ten characters, so an account stops at ten. When it is full, start a new file with
+`account: tester2` at the top (up to `tester9`, same password): its characters go on that login. Any other account
+name is refused, because a refresh resets the password. Characters can summon companions of their own account only.
+Put a name you drop under `retired:`
 and the next refresh deletes it.
 
 Talent points are not spent: a talent spell is simply known, so the talent window does not add up.

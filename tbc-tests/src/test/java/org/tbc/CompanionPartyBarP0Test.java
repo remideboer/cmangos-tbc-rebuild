@@ -132,6 +132,28 @@ class CompanionPartyBarP0Test {
         assertEquals(c.snapshot().getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
     }
 
+    /** Custom kill XP by rank: a companion earns the elite amount at its own level, like its owner. */
+    @Test
+    void killWhenEliteShouldTripleTheXpOfOwnerAndCompanion() {
+        Fixture f = fixture();
+        assertEquals(CompanionService.OK_SUMMON,
+                f.world.companions.summon(f.world, f.owner, "Acantha"));
+        Player companion = CompanionService.companionAt(f.owner, 0).snapshot();
+        Creature elite = f.world.objectMgr.spawnCreature(6, f.owner.mapId, f.owner.x, f.owner.y, f.owner.z, 0,
+                f.world.scripts);
+        elite.rank = 1;
+        elite.level = f.owner.level;
+        f.world.map(f.owner.mapId, f.owner.instanceId).add(elite);
+        int ownerBefore = f.owner.xp;
+        int companionBefore = companion.xp;
+        companion.level = f.owner.level;
+
+        f.world.onCreatureKilledBySpell(f.owner, elite);
+
+        assertEquals(ownerBefore + 9, f.owner.xp);
+        assertEquals(companionBefore + 9, companion.xp);
+    }
+
     /**
      * TP-COMP-UI-008 — after companion tanks a mob, push Threat;slot;pct;status (3 = has aggro).
      * When owner overtakes threat, status drops and pct reflects body/highest ratio.

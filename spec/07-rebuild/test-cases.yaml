@@ -1496,6 +1496,19 @@ cases:
       - "PLAYER_REST_STATE_EXPERIENCE published"
     automation: "CharacterStoreOfflineRestTest / PlayerRestBonusTest"
 
+  - id: TP-SL06-034
+    slice: 6
+    severity: P1
+    method: [packet]
+    fr: [FR-CMB-001]
+    us: [US-014]
+    spec: [03-protocol/opcodes.yaml]
+    preconditions: ["Custom rule docs/features/kill-xp-by-rank.md", "Level-1 player, level-1 creature with rank 4 (rare) and rank 1 (elite)"]
+    steps: ["Kill the creature"]
+    expect:
+      - "SMSG_LOG_XPGAIN xp 6 for the rare and 9 for the elite; PLAYER_XP VALUES moves by the same amount"
+    automation: "Slice06P0Test.tpSl06RareAndEliteKillsGrantMoreXp / XpFormulasTest"
+
   - id: TP-SL06-012
     slice: 6
     severity: P0

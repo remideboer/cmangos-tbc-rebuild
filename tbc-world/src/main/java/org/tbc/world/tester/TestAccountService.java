@@ -10,12 +10,13 @@ import org.tbc.world.world.World;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * The local test account: a fixed login with one ready-made character per open client test.
+ * The local test accounts: {@code tester}, and {@code tester2} and up when the roster asks for them, with one ready-made character per open client test.
  * A refresh runs inside the world process, because the world caches characters and hands out guids itself.
- * It only touches characters of this account whose name is in the roster (docs/test-account.md).
+ * It only touches characters of these accounts whose name is in the roster (docs/test-account.md).
  */
 public final class TestAccountService {
     public static final String USERNAME = "TESTER";
@@ -39,12 +40,12 @@ public final class TestAccountService {
         if (!enabled(world)) {
             return "The test account is off (" + ENABLE + " in mangosd.conf).";
         }
-        World.Account account = world.lookupAccount(USERNAME);
-        boolean own = account != null && account.id() == p.accountId;
+        List<World.Account> accounts = accounts(world, roster(world));
+        boolean own = accounts.stream().anyMatch(account -> account.id() == p.accountId);
         if (!own && p.gmLevel < GmCommands.SEC_ADMINISTRATOR) {
             return "You do not have access to that command.";
         }
-        if (account != null && inWorld(world, account.id())) {
+        if (inWorld(world, accounts)) {
             pending = true;
             return "Log out to the character screen: the test characters are reset there.";
         }
@@ -56,8 +57,8 @@ public final class TestAccountService {
         if (!pending) {
             return;
         }
-        World.Account account = world.lookupAccount(USERNAME);
-        if (account != null && account.id() == accountId && !inWorld(world, accountId)) {
+        List<World.Account> accounts = accounts(world, roster(world));
+        if (accounts.stream().anyMatch(account -> account.id() == accountId) && !inWorld(world, accounts)) {
             refresh(world);
         }
     }
@@ -65,17 +66,27 @@ public final class TestAccountService {
     /** @return one line for chat; the details are in world.log */
     String refresh(World world) {
         pending = false;
-        TestAccountPersist.ensureAccount(world.login, USERNAME, PASSWORD);
-        World.Account account = world.lookupAccount(USERNAME);
-        if (account == null) {
+        TestRoster roster = roster(world);
+        for (String login : roster.logins()) {
+            TestAccountPersist.ensureAccount(world.login, login, PASSWORD);
+        }
+        List<World.Account> accounts = accounts(world, roster);
+        if (accounts.isEmpty()) {
             log.warn("test account {} is not available", USERNAME);
             return "The test account is not available, see world.log.";
         }
-        TestRoster roster = TestRoster.read(Path.of(world.conf.get(ROSTER_DIR, DEFAULT_ROSTER_DIR)));
         List<String> problems = new ArrayList<>();
-        removeOld(world, account.id(), roster, problems);
+        // All accounts first: a character that moved to another login must free its name.
+        for (World.Account account : accounts) {
+            removeOld(world, account.id(), roster, problems);
+        }
         int ready = 0;
         for (TestCharacter spec : roster.characters()) {
+            World.Account account = world.lookupAccount(spec.login());
+            if (account == null) {
+                problems.add(spec.name() + ": no account " + spec.login());
+                continue;
+            }
             List<Integer> questSpells = roster.classSpells().getOrDefault(spec.clazz(), List.of());
             if (create(world, account.id(), spec, questSpells, problems)) {
                 ready++;
@@ -83,9 +94,18 @@ public final class TestAccountService {
         }
         world.characters.flushSaves();
         problems.forEach(problem -> log.warn("test account: {}", problem));
-        log.info("test account {}: {} of {} characters ready", USERNAME, ready, roster.characters().size());
+        log.info("test accounts {}: {} of {} characters ready", roster.logins(), ready, roster.characters().size());
         return ready + " of " + roster.characters().size() + " test characters are ready"
                 + (problems.isEmpty() ? "." : ", " + problems.size() + " problems in world.log.");
+    }
+
+    private static TestRoster roster(World world) {
+        return TestRoster.read(Path.of(world.conf.get(ROSTER_DIR, DEFAULT_ROSTER_DIR)));
+    }
+
+    /** The accounts that exist; before the first refresh there may be none. */
+    private static List<World.Account> accounts(World world, TestRoster roster) {
+        return roster.logins().stream().map(world::lookupAccount).filter(Objects::nonNull).toList();
     }
 
     private static void removeOld(World world, int accountId, TestRoster roster, List<String> problems) {
@@ -123,8 +143,9 @@ public final class TestAccountService {
         return true;
     }
 
-    private static boolean inWorld(World world, int accountId) {
-        return world.playersOnline().stream().anyMatch(p -> p.accountId == accountId);
+    private static boolean inWorld(World world, List<World.Account> accounts) {
+        return world.playersOnline().stream()
+                .anyMatch(p -> accounts.stream().anyMatch(account -> account.id() == p.accountId));
     }
 
     private static boolean enabled(World world) {

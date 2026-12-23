@@ -3,13 +3,28 @@ package org.tbc.world.combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 
-/** Kill experience from the nameplate color (CMaNGOS GetColorCode / GetGrayLevel). */
+/**
+ * Kill experience from the nameplate color (CMaNGOS GetColorCode / GetGrayLevel), more for a skull,
+ * a rare and an elite. Custom rule: docs/features/kill-xp-by-rank.md.
+ */
 public final class XpFormulas {
     private static final int GRAY = 0;
     private static final int GREEN = 1;
     private static final int YELLOW = 3;
     private static final int ORANGE = 5;
     private static final int RED = 8;
+    private static final int SKULL = 2 * RED;
+
+    /** From this many levels above the player the client draws a skull instead of the level. */
+    private static final int SKULL_LEVELS = 10;
+
+    // creature_template.Rank (SharedDefines.h CreatureEliteType).
+    private static final int RANK_ELITE = 1;
+    private static final int RANK_RARE_ELITE = 2;
+    private static final int RANK_WORLD_BOSS = 3;
+    private static final int RANK_RARE = 4;
+    private static final int RARE_FACTOR = 2;
+    private static final int ELITE_FACTOR = 3;
 
     private XpFormulas() {}
 
@@ -58,11 +73,32 @@ public final class XpFormulas {
         };
     }
 
-    /** Color amount for this player. Pets and totems give nothing. Party size does not change it. */
+    /** Rare double, elite triple, rare elite both. */
+    static int rankFactor(int rank) {
+        return switch (rank) {
+            case RANK_ELITE, RANK_WORLD_BOSS -> ELITE_FACTOR;
+            case RANK_RARE_ELITE -> RARE_FACTOR * ELITE_FACTOR;
+            case RANK_RARE -> RARE_FACTOR;
+            default -> 1;
+        };
+    }
+
+    private static boolean showsSkull(int playerLevel, Creature target) {
+        return target.rank == RANK_WORLD_BOSS || target.level >= playerLevel + SKULL_LEVELS;
+    }
+
+    /**
+     * Color amount for this player times the rank factor. Gray stays 0 for every rank.
+     * Pets and totems give nothing. Party size does not change it.
+     */
     public static int gain(Player player, Creature target) {
         if (target.totem || target.pet) {
             return 0;
         }
-        return xpForLevels(player.level, target.level);
+        int amount = xpForLevels(player.level, target.level);
+        if (amount > GRAY && showsSkull(player.level, target)) {
+            amount = SKULL;
+        }
+        return amount * rankFactor(target.rank);
     }
 }

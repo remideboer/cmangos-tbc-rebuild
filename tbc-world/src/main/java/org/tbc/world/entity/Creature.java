@@ -38,7 +38,7 @@ public final class Creature extends Unit {
     public static final int CREATURE_TYPE_CRITTER = 8;
     /** creature_template.CreatureType. 0 until the spawner copies the template. */
     public int creatureType;
-    /** creature_template.Rank (CreatureEliteType). Kill XP ignores rank. */
+    /** creature_template.Rank (CreatureEliteType). Rares and elites give more kill XP. */
     public int rank;
 
     public boolean isCritter() {

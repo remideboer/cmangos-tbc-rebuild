@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** docs/test-account.md: what the tester sees on the character screen and in the world. */
 class TestAccountTest {
     private static final World.Account TESTER = new World.Account(7, "TESTER", new byte[40], 0, 1, "Win", "x86");
+    private static final World.Account TESTER2 = new World.Account(8, "TESTER2", new byte[40], 0, 1, "Win", "x86");
     private static final World.Account OTHER = new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int HEROIC_STRIKE = 78;
     private static final int SKILL_SWORDS = 43;
@@ -158,6 +159,36 @@ class TestAccountTest {
                   - {name: Good, race: human, class: mage}
                 """);
         assertEquals(List.of("Good"), TestRoster.read(dir).characters().stream().map(c -> c.name()).toList());
+    }
+
+    /** The client shows ten characters per account, so a file can put its characters on another login. */
+    @Test
+    void worldStartWhenFileNamesSecondAccountShouldListItsCharactersThere() throws Exception {
+        world.testAccounts.put("TESTER2", TESTER2);
+        Files.writeString(dir.resolve("second.yaml"), """
+                account: tester2
+                characters:
+                  - {name: Overflow, race: human, class: mage, level: 4}
+                """);
+        world.testers.refreshAtStart(world);
+        world.testers.refreshAtStart(world);
+        assertEquals(Map.of("Execute", 70, "Turnin", 5), characterScreen(client(TESTER)));
+        assertEquals(Map.of("Overflow", 4), characterScreen(client(TESTER2)));
+        WowClientDouble second = client(TESTER2);
+        second.login(world, stored(TESTER2, "Overflow").guid);
+        assertTrue(say(second, ".tester refresh").contains("character screen"), "the second login may refresh too");
+    }
+
+    @Test
+    void rosterWhenAccountIsNotATestLoginShouldSkipTheFile() throws Exception {
+        Files.writeString(dir.resolve("second.yaml"), """
+                account: player
+                characters:
+                  - {name: Overflow, race: human, class: mage}
+                """);
+        TestRoster roster = TestRoster.read(dir);
+        assertEquals(List.of("TESTER"), roster.logins());
+        assertEquals(List.of("Execute", "Turnin"), roster.characters().stream().map(c -> c.name()).toList());
     }
 
     /** A mistake in the shipped roster is only a warning at run time, so it has to fail here. */

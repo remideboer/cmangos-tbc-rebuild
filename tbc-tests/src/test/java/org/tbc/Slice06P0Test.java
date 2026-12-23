@@ -679,6 +679,32 @@ class Slice06P0Test {
     }
 
     /**
+     * TP-SL06-034 — custom kill XP by rank (docs/features/kill-xp-by-rank.md): the client's XP line shows
+     * 3 for a yellow normal mob, 6 for a rare and 9 for an elite, and the bar moves by the same amount.
+     */
+    @Test
+    void tpSl06RareAndEliteKillsGrantMoreXp() {
+        assertEquals(6, xpShownForKill("Rarekill", RANK_RARE));
+        assertEquals(9, xpShownForKill("Elitekill", RANK_ELITE));
+    }
+
+    private static final int RANK_ELITE = 1;
+    private static final int RANK_RARE = 4;
+
+    private static int xpShownForKill(String name, int rank) {
+        World world = World.inMemory();
+        WowClientDouble client = new WowClientDouble();
+        client.connect(ACC);
+        Player created = world.characters.create(ACC.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        client.login(world, created.guid);
+        Player p = client.session().player();
+        killKobold(world, client, p, rank);
+        int shown = (int) WowClientDouble.u32le(client.payload(Opcodes.SMSG_LOG_XPGAIN), 8);
+        assertEquals(shown, client.valuesField(p.guid, UpdateFields.PLAYER_XP));
+        return shown;
+    }
+
+    /**
      * TP-SL06-030 — Group::RewardGroupAtKill: two level-1 members in MaxGroupXPDistance 74 yd
      * each get the full yellow amount (3). Party size does not split it. Group rate stays 1.0.
      */
@@ -1016,7 +1042,12 @@ class Slice06P0Test {
     private static final int UNIT_DYNFLAG_LOOTABLE = 0x0001;
 
     private static Creature killKobold(World world, WowClientDouble client, Player p) {
+        return killKobold(world, client, p, 0);
+    }
+
+    private static Creature killKobold(World world, WowClientDouble client, Player p, int rank) {
         Creature c = world.objectMgr.spawnCreature(6, 0, p.x, p.y, p.z, p.o, world.scripts);
+        c.rank = rank;
         world.map(p.mapId, p.instanceId).add(c);
         float ox = p.x;
         float oy = p.y;
