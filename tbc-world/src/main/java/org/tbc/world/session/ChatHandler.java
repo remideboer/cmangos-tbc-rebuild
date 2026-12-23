@@ -40,7 +40,10 @@ public final class ChatHandler {
         }
         if (msg.startsWith(".") || msg.startsWith("!")) {
             String r = world.gm.handle(world, player, msg);
-            s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0, r, 0));
+            // CMaNGOS ChatHandler::SendSysMessage: one packet per line.
+            for (String reply : r.split("\n", -1)) {
+                s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0, reply, 0));
+            }
             return;
         }
         if (type == 0x07 && lang != 0xFFFFFFFF) {

@@ -65,7 +65,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Quests and death:** required items already in the bags count; ghosts release at the nearest spirit healer.
 - **Companions:** saved party and roles, trailing V, play as a companion, hunter ammo and stance, defend and stay-still rules, party-chat callouts (lab 2026-12-23).
 - **Faction (custom):** the other side starts neutral, its city opens up and its quests are shared.
-- **Tools:** test accounts `tester` and `tester2` with ready-made characters (`TestAccount.Enable`, `.tester refresh`, `docs/test-account.md`), launcher status lights and fresh-build start, `.server info` with the build commit, tick metrics, debug MCP, gray-item sell add-on.
+- **Tools:** test accounts `tester` and `tester2` with ready-made characters (`TestAccount.Enable`, `.tester refresh`, `docs/test-account.md`), launcher status lights and fresh-build start, `.server info` with the build commit, `.threat` for the threat list of the selected enemy, tick metrics, debug MCP, gray-item sell add-on.
 - **Kill XP (custom):** rare x2, elite x3, skull 16 (`docs/features/kill-xp-by-rank.md`, `TP-SL06-034`).
 - **Dungeons:** an own instance per player, and the Deadmines from Rhahk'Zor to VanCleef.
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

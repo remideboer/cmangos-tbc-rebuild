@@ -484,6 +484,7 @@ Leaf count in this dump: **519** (nested names like `reload all`).
 | `stable` | `SEC_ADMINISTRATOR` | no | `HandleStableCommand` | Stable (see `HandleStableCommand`). |
 | `start` | `SEC_PLAYER` | no | `HandleStartCommand` | Start (see `HandleStartCommand`). |
 | `summon` | `SEC_MODERATOR` | no | `HandleNamegoCommand` | Namego (see `HandleNamegoCommand`). |
+| `threat` | `SEC_PLAYER` | no | custom, no CMaNGOS handler | Threat list of the selected enemy (or of the enemy of the selected companion): name, amount, percent of the highest, who has aggro. |
 | `taxicheat` | `SEC_MODERATOR` | no | `HandleTaxiCheatCommand` | Taxi Cheat (see `HandleTaxiCheatCommand`). |
 | `tele add` | `SEC_ADMINISTRATOR` | no | `HandleTeleAddCommand` | Tele Add (see `HandleTeleAddCommand`). |
 | `tele del` | `SEC_ADMINISTRATOR` | yes | `HandleTeleDelCommand` | Tele Del (see `HandleTeleDelCommand`). |

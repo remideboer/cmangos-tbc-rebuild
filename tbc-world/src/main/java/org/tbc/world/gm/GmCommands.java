@@ -47,6 +47,7 @@ public final class GmCommands {
         add("companion trade", SEC_PLAYER, false);
         add("companion role", SEC_PLAYER, false);
         add("server info", SEC_PLAYER, true);
+        add("threat", SEC_PLAYER, false);
         // The service itself limits this to the test account and administrators.
         add("tester refresh", SEC_PLAYER, false);
     }
@@ -109,7 +110,7 @@ public final class GmCommands {
         }
         return switch (cmd) {
             case "help", "commands" ->
-                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .server info";
+                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .threat .server info";
             case "companion", "companion summon", "companion dismiss", "companion trade",
                  "companion role" ->
                     world.companions.handleCommand(world, p, parts);
@@ -152,6 +153,7 @@ public final class GmCommands {
                 yield "Item added.";
             }
             case "tester refresh" -> world.testers.handleCommand(world, p);
+            case "threat" -> ThreatCommand.handle(world, p);
             case "server info" -> org.tbc.world.BuildInfo.current().line();
             case "gm" -> GmMode.handle(world, p, parts);
             case "tele" -> {

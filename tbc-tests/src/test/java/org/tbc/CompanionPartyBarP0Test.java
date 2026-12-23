@@ -132,6 +132,42 @@ class CompanionPartyBarP0Test {
         assertEquals(c.snapshot().getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
     }
 
+    /** {@code .threat}: one chat line per attacker of the selected enemy, highest first. */
+    @Test
+    void threatCommandWhenEnemySelectedShouldListOwnerAndCompanionWithAmounts() {
+        Fixture f = fixture();
+        assertEquals(CompanionService.OK_SUMMON,
+                f.world.companions.summon(f.world, f.owner, "Acantha"));
+        Creature body = CompanionService.companionAt(f.owner, 0).worldBody();
+        Creature mob = f.world.objectMgr.spawnCreature(6, f.owner.mapId, f.owner.x, f.owner.y, f.owner.z, 0,
+                f.world.scripts);
+        f.world.map(f.owner.mapId, f.owner.instanceId).add(mob);
+        assertEquals(List.of("Select an enemy first."), chat(f, ".threat"));
+        WowBuffer select = new WowBuffer(8);
+        select.putU64(mob.guid);
+        f.client.handle(f.world, Opcodes.CMSG_SET_SELECTION, select.array());
+        assertEquals(List.of(mob.name + " has no threat list: it is not in combat."), chat(f, ".threat"));
+
+        mob.threatManager.add(body, 200f);
+        mob.threatManager.add(f.owner, 50f);
+        mob.victim = body.guid;
+        body.victim = mob.guid;
+
+        List<String> expected = List.of("Threat on " + mob.name + ":",
+                "1. Acantha 200 (100%) - has aggro", "2. You 50 (25%)");
+        assertEquals(expected, chat(f, ".threat"));
+        select = new WowBuffer(8);
+        select.putU64(body.guid);
+        f.client.handle(f.world, Opcodes.CMSG_SET_SELECTION, select.array());
+        assertEquals(expected, chat(f, ".threat"), "a selected companion shows the enemy it fights");
+    }
+
+    private static List<String> chat(Fixture f, String command) {
+        f.client.clear();
+        f.client.say(f.world, command);
+        return chatBodies(f.client);
+    }
+
     /** Custom kill XP by rank: a companion earns the elite amount at its own level, like its owner. */
     @Test
     void killWhenEliteShouldTripleTheXpOfOwnerAndCompanion() {
