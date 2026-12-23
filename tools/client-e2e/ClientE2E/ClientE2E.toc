@@ -1,0 +1,7 @@
+## Interface: 20400
+## Title: Client E2E (lab)
+## Notes: Observer for automated client tests. Installed only during a run.
+## SavedVariables: ClientE2EResult
+
+Plan.lua
+ClientE2E.lua
