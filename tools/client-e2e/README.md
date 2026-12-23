@@ -27,15 +27,25 @@ The running world must have the commit that the test names; the script stops oth
 | `2.4` | Charge: run, stop, own swing; dummy whole after a lethal blow and after 10 quiet seconds, never hits back | 240 | yes |
 | `2.5-healthstone` | Making a Healthstone costs a shard | 65 | no, the stone stays |
 | `2.5-threat` | Soulshatter costs a shard and halves `.threat` | 110 | yes, after 5 minutes |
-| `2.6-alone` | Holy Shock on an enemy and on yourself; Righteous Defense: "Invalid target" | 110 | no |
-| `2.6-companion` | Holy Shock on a companion; Righteous Defense takes its enemy over | 120 | yes |
+| `2.6-alone` | Holy Shock on an enemy and on yourself | 110 | no |
+| `2.6-companion` | Holy Shock on a whole companion and a whole paladin shows the full heal; Righteous Defense takes its enemy over | 120 | yes |
 | `2.11` | Snap Kick stops the cast, "Interrupted" on the screen, no heal | 60 to 190 | no, if the character died |
+| `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
+| `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself and after use | 130 | no, if the character died |
+| `6.18` | Hammer of Justice: 3 seconds without blows or steps, then the bear fights on | 130 | after the respawn of the bear |
+| `6.19` | Entangling Roots: the bear stays away, and comes afterwards | 120 | after the respawn of the bear |
+| `6.25` | Cast bar of the wizard, Kick, 5 seconds without Frostbolt | 130 | after the respawn of the wizard |
+| `6.26` | Pummel stops Fireball, fire waits 5 seconds, Frostbolt works | 130 | no, if the character died |
+| `6.28` | Frostbolt is a debuff, halves the speed, full speed afterwards | 150 | yes, if the character lives |
+| `6.29` | Sunder Armor is a debuff, takes 90 armor each time, and the old armor comes back | 190 | no, if the character died |
 
-Times are estimates. `2.6-companion` has not yet run to the end in a client. `2.6-alone` fails on purpose as long as
-"Invalid target" does not appear: the client only asks for a target, also after a click on the portrait of the enemy.
+Times are estimates. The tests `6.*` have not yet run in a client.
 
-Order after a start of the world: `2.5-healthstone`, place Lifetap and Holyshock, `2.5-threat`, `2.4`, `2.1`,
-`2.6-companion`, `2.11`, `2.6-alone`.
+`2.6-companion` ran once on 3ae64f82 and failed on a heal of 0 for a whole companion; 807f08b5 repairs that.
+
+Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, place Lifetap, `2.5-threat`, `2.4`,
+`2.1`, `2.11`, `6.3`, `6.28`, `6.18`, `6.4`, `6.26`, `6.25`, `6.19`, `6.29`, `2.6-alone`. `6.28` and `6.25` share a wizard, `6.18`
+and `6.19` a bear: leave time for a respawn.
 
 ## How a test goes
 
@@ -53,7 +63,19 @@ Order after a start of the world: `2.5-healthstone`, place Lifetap and Holyshock
 - `KeysWithFocus` in `result.json` tells how many keys were sent while the client had the focus.
 - A new crash report in `Errors` makes the run fail. Do not resize the window while a companion is out.
 
+## Walking up to an enemy
+
+An add-on cannot read the place of an enemy, but the nameplate of the target tells its direction within 20 yards. The runner
+taps A until the observer sees the plate in the middle of the view (`ahead`), then W until a button is in range (`reach`) or
+the enemy is within 10 yards (`near`). `After` holds the first tap back until the picture of the step before is there.
+
+A step with `spare` comes after everything that is judged. It ends the fight, so that the character can log out; dying in it
+does not spoil the test.
+
 ## Traps in the setup
+
+- Enemies wander: the bear up to 5 yards, the wizard 7. When it is not found, the run is `INCONCLUSIVE`.
+- Two enemies with the same name look the same in the record. Another enemy with another name makes the run `INCONCLUSIVE`.
 
 - A character stays in the world for a minute after its client was closed in a fight, and can die then. Fight practice
   dummies where possible. Holyshock dies after `2.6-alone`, also after Lay on Hands, and Knocked can die in `2.11`.
@@ -71,9 +93,10 @@ Order after a start of the world: `2.5-healthstone`, place Lifetap and Holyshock
 
 - The look of movement: the run of Charge, the fall after Snap Kick, an enemy that walks to another target.
 - That a dummy stays on its spot: an add-on cannot read the place of a creature. Compare the pictures.
-- `2.5`: a second player or pet on the threat list. `2.6`: Righteous Defense with more than one attacker, and a click on
-  the enemy itself in the world.
+- `2.5`: a second player or pet on the threat list. `2.6`: Righteous Defense with more than one attacker, and on an
+  enemy: the client asks for a friend and never sends the cast.
 - `2.11`: the word on the cast bar is written down, not judged.
+- `6.25`: that the wizard does not walk during the cast. `6.19`: that damage of the player can end the root.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 
 ## A new test

@@ -41,7 +41,8 @@ characters:
     race: human
     class: paladin
     level: 10
-    near: {npc: 822, distance: 12}                        # Young Forest Bear, Elwynn Forest
+    # 12 yards in front of a Young Forest Bear (spawn 99906) that stays within 5 yards; the first one roams 30.
+    at: {map: 0, x: -9688.7, y: -565.9, z: 48.9, o: 4.46}
     zone: 12
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces
@@ -52,7 +53,7 @@ characters:
     race: nightelf
     class: druid
     level: 10
-    near: {npc: 822, distance: 25}                        # Young Forest Bear
+    at: {map: 0, x: -9685.5, y: -553.3, z: 49.1, o: 4.46}  # 25 yards in front of the bear of Hammer
     zone: 12
     items: [35]                                           # Bent Staff
     bar: [339, 5176, 6603]                                # Entangling Roots, Wrath, Attack

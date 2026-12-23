@@ -33,8 +33,27 @@ function SetOverrideBindingClick(_, _, key, button) assert(not started, "too lat
 CastingBarFrame = { IsVisible = function() return bartext ~= nil end }
 function getglobal(frame)
     if frame == "CastingBarFrameText" then return { GetText = function() return bartext end } end
-    assert(frame == "ActionButton4Icon", frame)
+    assert(string.find(frame, "^ActionButton%dIcon$"), frame)
     return { GetVertexColor = function() return color, color, color end }
+end
+local worn, usable, plates, enemycast, close, form, book, named
+function UnitDebuff(u, i) if worn.debuff[u] and worn.debuff[u][i] then return worn.debuff[u][i], "", "", worn.count end end
+function UnitArmor() return 60, worn.armor, worn.armor, 0, 0 end
+function UnitBuff(u, i) return worn.buff[u] and worn.buff[u][i] end
+function IsUsableAction() return usable[1], usable[2] end
+function CheckInteractDistance(_, kind) assert(kind == 3); return close end
+function GetShapeshiftForm() return form end
+function UnitCastingInfo(u) if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
+function GetSpellName(i) return book[i] and book[i][1] end
+function GetSpellCooldown(i) return book[i][2] > 0 and now or 0, book[i][2] end
+function ShowNameplates() named = true end
+TargetFrameSpellBar = { IsVisible = function() return enemycast ~= nil end }
+WorldFrame = { GetWidth = function() return 1000 end, GetChildren = function() return unpack(plates) end }
+local function plate(name, x, alpha)
+    return { GetName = function() end, IsShown = function() return true end, GetAlpha = function() return alpha end,
+        GetCenter = function() return x, 300 end,
+        GetRegions = function() return { GetObjectType = function() return "Texture" end },
+            { GetObjectType = function() return "FontString" end, GetText = function() return name end } end }
 end
 function CreateFrame(_, name)
     return { RegisterEvent = function() end,
@@ -56,6 +75,7 @@ local function run(plan)
     onEvent, onUpdate, bound, ClientE2EResult = nil, nil, {}, nil
     ClientE2EPlan, started = plan, false
     forms, shown = {}, {}
+    worn, usable, plates, enemycast, close, form, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, 1, {}, false
     handler = function(message) table.insert(shown, message); return message end
     dofile("ClientE2E/ClientE2E.lua")
     started = true
@@ -226,6 +246,68 @@ assert(has("kick|casting=1") and has("bar|Interrupted") and has("met|cast"), "a 
 healer()
 cast("START"); tick(5); cast("INTERRUPTED"); kick(); tick()
 assert(has("met|cast"), "the bar may stop just before the kick is logged")
+
+-- Step 6: steering by the nameplate of the target. Others of the same name are dimmed; no plate means not in view.
+run(plan({ { name = "view", cond = "view", seconds = 9 }, { name = "turn", cond = "ahead", seconds = 9 },
+    { name = "near", cond = "near", seconds = 9 }, { name = "melee", cond = "reach", range = 2, seconds = 9 } }, { plates = true, near = true }))
+target("Bear"); tick(2); assert(named and not has("met|view"))
+plates = { plate("Bear", 500, 0.5), plate("Boar", 500, 1) }; tick(2); assert(not has("met|view"), "another bear, another name")
+plates[3] = plate("Bear", 900, 1); tick(2); assert(has("met|view") and not has("met|turn"), "at the edge of the view")
+plates[3] = plate("Bear", 450, 1); tick(2); assert(has("met|turn") and not has("met|near") and has("near|ten=0"))
+close = 1; tick(2); assert(has("met|near") and has("near|ten=1") and not has("met|melee")); range[2] = 1; tick(2); assert(has("met|melee"))
+
+-- 6.3 and 6.4: a dodge of the enemy, a dodge or partial block of the player, and the button.
+run(plan({ { name = "dodge", cond = "log", kind = "SWING_MISSED", by = "by=Execute", how = "how=DODGE", seconds = 9 },
+    { name = "avoid", cond = "avoided", seconds = 9 }, { name = "block", cond = "avoided", seconds = 9 },
+    { name = "dark", cond = "dark", button = 3, seconds = 9 }, { name = "stance", cond = "stance", form = 2, seconds = 9 } }, { log = true, button = 3 }))
+target("Bandit"); usable = { nil, 1 }; tick(2); assert(has("button|usable=0;power=1;lit=0"))
+log("SWING_MISSED", "Execute", "Bandit", "MISS"); tick(2); assert(not has("met|dodge"))
+log("SWING_MISSED", "Execute", "Bandit", "DODGE"); tick(2); assert(has("to=Bandit;how=DODGE") and has("met|dodge") and not has("met|avoid"), "not the player")
+log("SWING_DAMAGE", "Bandit", "Execute", 9, 1, 0, 0, 0, nil); log("SWING_MISSED", "Bandit", "Execute", "MISS"); tick(2); assert(not has("met|avoid"))
+usable, color = { 1, nil }, 1
+log("SWING_MISSED", "Bandit", "Execute", "PARRY"); tick(2); assert(has("met|avoid") and not has("met|block") and has("button|usable=1;power=0;lit=1"))
+log("SWING_DAMAGE", "Bandit", "Execute", 5, 1, 0, 4, 0, nil); tick(2); assert(has("amount=5;crit=0;blocked=4") and has("met|block") and not has("met|dark"))
+color = 0.4; tick(2); assert(has("met|dark") and not has("met|stance")); form = 2; tick(2); assert(has("met|stance"))
+
+-- 6.18, 6.19 and 6.28: a debuff comes and goes, on the target and on the player.
+run(plan({ { name = "stun", cond = "debuff", who = "target", spell = "Hammer of Justice", seconds = 9 },
+    { name = "free", cond = "clean", who = "target", spell = "Hammer of Justice", seconds = 9 },
+    { name = "frost", cond = "debuff", who = "player", spell = "Frostbolt", seconds = 9 } }, { marks = true, auras = true }))
+target("Bear"); worn.debuff.target = { "Judgement" }; worn.buff.player = { "Devotion Aura" }; tick(2)
+assert(has("marks|names=Judgement") and has("buffs|names=Devotion Aura") and has("debuffs|names=") and not has("met|stun"))
+worn.debuff.target = { "Judgement", "Hammer of Justice" }; tick(2); assert(has("met|stun") and has("marks|names=Judgement/Hammer of Justice") and not has("met|free"))
+worn.debuff.target = {}; tick(2); assert(has("met|free")); worn.debuff.player = { "Frostbolt" }; tick(2); assert(has("met|frost") and has("debuffs|names=Frostbolt"))
+
+-- 6.29: armor per application.
+run(plan({ { name = "aura", cond = "buff", who = "player", spell = "Devotion Aura", seconds = 9 } }, { armor = "Sunder Armor" }))
+worn.armor = 220; tick(2); assert(has("armor|now=220;stacks=0") and not has("met|aura"))
+worn.buff.player = { "Devotion Aura" }; worn.debuff.player, worn.count, worn.armor = { "Sunder Armor" }, 0, 130; tick(2)
+assert(has("met|aura") and has("armor|now=130;stacks=1")); worn.count, worn.armor = 2, 40; tick(2); assert(has("armor|now=40;stacks=2"))
+
+-- 6.25: a cast bar of the target, with enough time left to press a key.
+run(plan({ { name = "cast", cond = "casting", spell = "Frostbolt", left = 1.6, seconds = 9 } }, { enemyCast = true }))
+target("Wizard"); tick(2); assert(has("enemycast|spell=none;bar=0"))
+enemycast = { "Frostbolt", now + 1 }; tick(2); assert(has("enemycast|spell=Frostbolt;bar=1") and not has("met|cast"), "almost done")
+enemycast = { "Frostbolt", now + 3 }; tick(2); assert(has("met|cast"))
+
+-- 6.26: Pummel has no aura, only damage. A refusal in the global cooldown does not count.
+run(plan({ { name = "kicked", cond = "kicked", seconds = 9 }, { name = "refused", cond = "refused", text = "not ready yet", later = 1.6, seconds = 9 },
+    { name = "frost", cond = "started", spell = "Frostbolt", seconds = 9 } },
+    { log = true, cast = true, kick = "Pummel", kickBy = "SPELL_DAMAGE", cooldowns = { 1, 2 }, school = { "Fireball", "Scorch" } }))
+target("Knuckleduster"); book = { { "Fireball", 0 }, { "Frostbolt", 0 }, { "Scorch", 1.5 } }; tick(2)
+assert(has("cooldown1|tenths=0") and has("school|waiting=;idle=Fireball/Scorch"), "the global cooldown is no waiting")
+onEvent(nil, "UNIT_SPELLCAST_START", "player", "Fireball", "Rank 1"); tick(5)
+log("SPELL_DAMAGE", "Knuckleduster", "Execute", 12555, "Pummel", 1, 15, 1, 0, 0, 0, nil); book[1][2], book[3][2] = 5, 5; tick(2)
+assert(has("kick|casting=1") and has("met|kicked") and has("school|waiting=Fireball/Scorch;idle="))
+onEvent(nil, "UI_ERROR_MESSAGE", "Spell is not ready yet."); tick(10); assert(not has("met|refused"), "too early")
+tick(8); onEvent(nil, "UI_ERROR_MESSAGE", "Spell is not ready yet."); tick(2); assert(has("met|refused") and not has("met|frost"))
+onEvent(nil, "UNIT_SPELLCAST_START", "player", "Frostbolt", "Rank 1"); tick(2); assert(has("met|frost"))
+
+-- Dying in a spare step, after everything was measured, does not spoil the test.
+run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))
+target("Bear"); tick(5); assert(not has("met|finish")); unit.player.dead = true; tick(2); assert(has("done|") and not has("setup|"))
+run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))
+target("Bear"); tick(5); unit.target.dead = true; tick(2); assert(has("met|finish"))
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

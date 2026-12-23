@@ -3,7 +3,7 @@
 # A practice dummy does no harm and nothing else joins.
 $enemy = 'Theramore Combat Dummy'
 @{
-    Account = 'tester'; Character = 'Holyshock'; NeedsCommit = '3e931184' # a relog does not go on with the old fight
+    Account = 'tester'; Character = 'Holyshock'; NeedsCommit = '807f08b5' # the heal log shows the full heal
     Place = @{ map = 1; x = -3689.5; y = -4506.0; radius = 6; fix = 'Run place-execute.ps1 -Who Holyshock.' }
     Seconds = 200
     Patience = 5 # the enemy goes on fighting: no logout, the client is closed
@@ -21,9 +21,12 @@ $enemy = 'Theramore Combat Dummy'
         @{ Keys = @('3'); Every = 600; Observe = @{ name = 'taunt'; cond = 'unit'; who = 'targettargettarget'; unit = 'Holyshock'; seconds = 9 } }
         @{ Keys = @('2'); Every = 2000; Observe = @{ name = 'heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Shock'; by = 'to=Execute'; seconds = 20 } }
         @{ Keys = @('F11'); Every = 4000; Observe = @{ name = 'dismiss'; cond = 'chat'; text = 'dismissed'; seconds = 10 } }
+        # Holy Shock is ready again after 15 seconds.
+        @{ Keys = @('F1'); Every = 1000; Observe = @{ name = 'myself'; cond = 'unit'; who = 'target'; unit = 'Holyshock'; seconds = 10 } }
+        @{ Keys = @('2'); Every = 2000; Observe = @{ name = 'own heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Shock'; by = 'to=Holyshock'; seconds = 25 } }
     )
     NotProven = 'That the enemy walks to the paladin: only its target is seen; compare the pictures',
-        'Righteous Defense with more than one attacker (it takes three at most)', 'That the health bar of the companion rises: the dummy does not hurt it; the heal is read from the combat log'
+        'Righteous Defense with more than one attacker (it takes three at most)', 'That the health bar of the companion rises: the dummy does not hurt it. 2.6-alone shows that for the paladin'
     Problem = {
         $taunted = First (Lines 'step' 'taunt' | Where-Object Text -eq 'taunt')
         $cast = First (Lines 'cast' 'succeeded;spell=Righteous Defense')
@@ -42,6 +45,9 @@ $enemy = 'Theramore Combat Dummy'
         $inTime = $turned -and $cast -and $turned.At - $cast.At -le 2
         Check 'The enemy turns to the paladin' $(if ($inTime) { $true } elseif ($timeouts -contains 'taunt') { $false }) (((Lines 'aggro') | ForEach-Object { $_.F.on }) -join ' -> ')
         $heal = First (Lines 'log' 'SPELL_HEAL', 'spell=Holy Shock', 'to=Execute')
-        Check 'Holy Shock heals the companion' $(if ($heal) { $heal.F.amount -gt 0 } elseif ($timeouts -contains 'heal') { $false }) $(if ($heal) { "$($heal.F.amount)$(if ($heal.F.crit) { ' critical' })" })
+        # Rank 5 (33074) heals for 913 or more, and CMaNGOS Unit::DealHeal logs all of it, also at full health.
+        Check 'Holy Shock heals the companion' $(if ($heal) { $heal.F.amount -ge 913 } elseif ($timeouts -contains 'heal') { $false }) $(if ($heal) { "$($heal.F.amount)$(if ($heal.F.crit) { ' critical' })" })
+        $own = First (Lines 'log' 'SPELL_HEAL', 'spell=Holy Shock', 'to=Holyshock')
+        Check 'Holy Shock on yourself shows the full heal' $(if ($own) { $own.F.amount -ge 913 } elseif ($timeouts -contains 'own heal') { $false }) $(if ($own) { "$($own.F.amount)$(if ($own.F.crit) { ' critical' })" })
     }
 }

@@ -34,12 +34,12 @@ function Slot([string] $account, [string] $character) {
     if ($slot -lt 0) { throw "$character is not a character of login $account." }
     $slot
 }
-# '4' and 'F9' are keys; 'W:400' holds W for 400 ms.
+# '4' and 'F9' are keys; 'W:400' holds W for 400 ms; A and D turn.
 function KeyCode([string] $key) {
     switch -Regex ($key) {
         '^\d$' { return 0x30 + [int] $key }
         '^F(\d+)$' { return 0x6F + [int] $Matches[1] }
-        '^([WS]):\d+$' { return [int] [char] $Matches[1] }
+        '^([WASD]):\d+$' { return [int] [char] $Matches[1] }
     }
     throw "Unknown key $key."
 }
@@ -127,6 +127,8 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $now = Get-Date
         if ($reached -ne $current) {
             $current = $reached; $next = 0; $due = $now
+            # Steering waits for a picture that is already on its way: one tap too many turns away again.
+            if ($current -lt $Steps.Count -and $Steps[$current].After) { $due = $now.AddMilliseconds($Steps[$current].After) }
             $limit = if ($current -lt $Steps.Count) { $Steps[$current].Observe.seconds } else { 0 }
             $deadline = $now.AddSeconds($limit + 10)
         }

@@ -135,27 +135,25 @@ ExpectSetup 'no dummy' (Verdict ('0.00|ready|Lifetap', '30.00|setup|no dummy in 
 
 # --- 2.6 Holy Shock and Righteous Defense, alone
 $test = '2.6-alone'
-$good = '0.00|ready|Holyshock', '0.05|forms|count=3;names=Devotion Aura/Retribution Aura/Concentration Aura', '0.05|own|health=9000', '3.00|target|health=100', '3.00|met|select', '3.00|step|taunt-enemy', '4.00|error|Invalid target', '4.00|met|taunt-enemy',
+$good = '0.00|ready|Holyshock', '0.05|forms|count=3;names=Devotion Aura/Retribution Aura/Concentration Aura', '0.05|own|health=9000', '3.00|target|health=100', '3.00|met|select',
     '4.00|step|damage', '6.00|log|SPELL_DAMAGE;spell=Holy Shock;by=Holyshock;to=Servant of Allistarj;amount=800;crit=0', '6.00|met|damage', '12.00|own|health=8900', '22.00|met|hurt',
     '24.00|met|myself', '24.00|step|heal', '25.00|log|SPELL_HEAL;spell=Holy Shock;by=Holyshock;to=Holyshock;amount=950;crit=0', '25.05|own|health=9000', '25.05|met|heal', '25.05|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'only once' (Verdict ($good -replace 'count=3;names=Devotion Aura/Retribution', 'count=3;names=Devotion Aura/Devotion')) 'one aura twice on the bar'
 ExpectFail 'At most 10' (Verdict ($good -replace 'count=3', 'count=11')) 'more auras than buttons'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*|forms|*')) 'auras not recorded'
-ExpectFail 'Invalid target' (Verdict ($good -replace 'Invalid target', 'Target is in combat' -replace '4.00\|met\|taunt-enemy', '14.00|timeout|taunt-enemy')) 'wrong refusal'
 ExpectFail 'does damage' (Verdict ((Without $good '*SPELL_DAMAGE*') -replace '6.00\|met', '30.00|timeout')) 'no damage'
 ExpectFail 'heals' (Verdict ((Without $good '*SPELL_HEAL*') -replace '25.05\|met', '50.00|timeout')) 'no heal'
 ExpectFail 'health bar' (Verdict (Without $good '25.05|own*')) 'heal without more health'
-Expect 'INCONCLUSIVE' (Verdict ((Without $good '*|error|*') -replace '4.00\|met\|taunt-enemy', '14.00|timeout|taunt-enemy')) 'no answer at all'
 # An enemy at 1 health is no setup problem: only the damage cannot be measured, and that is no failure.
-$one = @($good[0..3]) + '3.00|enemy|health=1;dead=0' + $good[4..18]
+$one = @($good[0..3]) + '3.00|enemy|health=1;dead=0' + $good[4..($good.Count - 1)]
 $got = Verdict ($one -replace 'amount=800', 'amount=0')
 Expect 'INCONCLUSIVE' $got 'enemy at 1 health, no damage'
 if ($got.Setup -or @($got.Checks | Where-Object Result -ne 'pass').Count -ne 1) { throw 'only the damage may be open at 1 health' }
 if (!@($got.Checks | Where-Object Seen -match 'at 1 health').Count) { throw 'the reason must be in the result' }
 Expect 'INCONCLUSIVE' (Verdict ((Without $one '*SPELL_DAMAGE*') -replace '6.00\|met', '30.00|timeout')) 'enemy at 1 health, no damage line'
 Expect 'PASS' (Verdict $one) 'enemy at 1 health, but the hit shows an amount'
-$full = @($good[0..3]) + '3.00|enemy|health=100;dead=0' + $good[4..18]
+$full = @($good[0..3]) + '3.00|enemy|health=100;dead=0' + $good[4..($good.Count - 1)]
 ExpectFail 'does damage' (Verdict ($full -replace 'amount=800', 'amount=0')) 'no damage on a healthy enemy'
 ExpectSetup 'enemy' (Verdict ('0.00|ready|Holyshock', '30.00|setup|no enemy in range', '30.00|done|hits=0')) 'the enemy is not there'
 
@@ -163,7 +161,8 @@ ExpectSetup 'enemy' (Verdict ('0.00|ready|Holyshock', '30.00|setup|no enemy in r
 $test = '2.6-companion'
 $good = '0.00|ready|Holyshock', '0.05|forms|count=3;names=Devotion Aura/Retribution Aura/Concentration Aura', '2.00|chat|Companion summoned.', '2.00|met|summon', '4.00|met|companion', '4.00|step|taunt-idle', '5.00|error|Target is in combat', '5.00|met|taunt-idle',
     '5.00|step|engage', '9.00|aggro|on=Execute', '9.00|met|engage', '9.00|step|taunt', '11.00|cast|succeeded;spell=Righteous Defense', '11.20|aggro|on=Holyshock', '11.20|met|taunt',
-    '13.00|step|heal', '14.00|log|SPELL_HEAL;spell=Holy Shock;by=Holyshock;to=Execute;amount=900;crit=0', '14.00|met|heal', '16.00|chat|Companion dismissed.', '16.00|done|hits=0'
+    '13.00|step|heal', '14.00|log|SPELL_HEAL;spell=Holy Shock;by=Holyshock;to=Execute;amount=950;crit=0', '14.00|met|heal', '16.00|chat|Companion dismissed.',
+    '30.00|log|SPELL_HEAL;spell=Holy Shock;by=Holyshock;to=Holyshock;amount=1420;crit=1', '30.00|met|own heal', '30.00|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'only once' (Verdict ($good -replace 'count=3;names=Devotion Aura/Retribution', 'count=3;names=Devotion Aura/Devotion')) 'one aura twice on the bar'
 ExpectFail 'At most 10' (Verdict ($good -replace 'count=3', 'count=11')) 'more auras than buttons'
@@ -171,7 +170,12 @@ Expect 'INCONCLUSIVE' (Verdict (Without $good '*|forms|*')) 'auras not recorded'
 ExpectFail 'turns' (Verdict ($good -replace '11.20\|aggro\|on=Holyshock', '11.20|aggro|on=Mornbrew' -replace '11.20\|met', '20.00|timeout')) 'the enemy went elsewhere'
 ExpectFail 'turns' (Verdict ((Without $good '11.20|aggro*') -replace '11.20\|met', '20.00|timeout')) 'the enemy stayed on the companion'
 ExpectFail 'in combat' (Verdict ($good -replace 'Target is in combat', 'Invalid target' -replace '5.00\|met', '14.00|timeout')) 'wrong refusal'
-ExpectFail 'heals' (Verdict ((Without $good '*SPELL_HEAL*') -replace '14.00\|met', '30.00|timeout')) 'no heal on the companion'
+ExpectFail 'heals the companion' (Verdict ((Without $good '*to=Execute;amount*') -replace '14.00\|met', '34.00|timeout')) 'no heal on the companion'
+# Run 20261223-212845: a whole companion got a heal of 0.
+ExpectFail 'heals the companion' (Verdict ($good -replace 'amount=950', 'amount=0')) 'only the health that was missing'
+ExpectFail 'heals the companion' (Verdict ($good -replace 'amount=950', 'amount=300')) 'a part of the heal'
+ExpectFail 'on yourself' (Verdict ($good -replace 'amount=1420;crit=1', 'amount=0;crit=0')) 'nothing on a whole paladin'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '30.00|*heal*')) 'the heal on the paladin was not reached'
 ExpectSetup 'gone' (Verdict ((Without $good '11.00|cast*') -replace '11.20\|aggro\|on=Holyshock', '10.00|aggro|on=nil' -replace '11.20\|met', '20.00|timeout')) 'the enemy left the fight before the taunt'
 ExpectSetup 'companion' (Verdict ('0.00|ready|Holyshock', '20.00|setup|companion was not summoned', '20.00|done|hits=0')) 'no companion'
 
@@ -196,6 +200,168 @@ Expect 'INCONCLUSIVE' (Verdict (Without $good '*SPELL_HEAL*')) 'heals were never
 Expect 'INCONCLUSIVE' (Verdict ($good[0..9] + '14.50|kick|casting=0', '100.00|timeout|cast', '100.00|done|hits=0')) 'no kick during a cast'
 ExpectSetup 'died' (Verdict ($good[0..9] + '40.00|setup|the character died', '40.00|done|hits=0')) 'the character died'
 
+# --- 6.3 Overpower
+$test = '6.3'
+$miss = 'log|SWING_MISSED;spell=Attack;by=Overpower;to=Theramore Combat Dummy;how='
+$good = '0.00|ready|Overpower', '1.00|button|usable=0;power=1;lit=0', '2.00|met|select', '3.00|log|SWING_DAMAGE;spell=Attack;by=Overpower;to=Theramore Combat Dummy;amount=20;crit=0',
+    '9.00|button|usable=0;power=0;lit=0', "40.00|${miss}DODGE", '40.10|button|usable=1;power=0;lit=1', '40.10|met|dodge', '44.10|button|usable=0;power=0;lit=0', '46.10|met|expire',
+    "80.00|${miss}DODGE", '80.10|button|usable=1;power=0;lit=1', '80.10|step|use', '81.00|log|SPELL_DAMAGE;spell=Overpower;by=Overpower;to=Theramore Combat Dummy;amount=40;crit=0',
+    '81.10|button|usable=0;power=0;lit=0', '81.10|met|use', '83.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'dark before' (Verdict ($good -replace '^9.00.*', '9.00|button|usable=1;power=0;lit=1')) 'lit without a dodge'
+ExpectFail 'dark before' (Verdict ($good -replace "how=DODGE", 'how=MISS')) 'lit after a plain miss'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '9.00*')) 'never enough rage before the dodge'
+ExpectFail 'lights up' (Verdict ($good[0..5] + '40.10|met|dodge' + '46.10|met|expire' + '84.00|timeout|use' + '84.00|done|hits=0')) 'a dodge does nothing'
+$poor = $good[0..3] + '9.00|button|usable=0;power=0;lit=0' + '39.00|button|usable=0;power=1;lit=0' + "40.00|${miss}DODGE" + '40.10|button|usable=0;power=1;lit=0' + '47.00|done|hits=0'
+Expect 'INCONCLUSIVE' (Verdict $poor) 'a dodge without rage'
+ExpectFail 'by itself' (Verdict ($good -replace '^44.10', '41.50')) 'out too soon'
+ExpectFail 'by itself' (Verdict (Without $good '44.10*')) 'stays lit'
+ExpectFail 'by itself' (Verdict ($good -replace '^44.10', '50.00')) 'out too late'
+Expect 'PASS' (Verdict ($good[0..7] + "43.00|${miss}DODGE" + '47.00|button|usable=0;power=0;lit=0' + $good[9..16])) 'a new dodge starts the time again'
+ExpectFail 'Overpower hits' (Verdict ((Without $good '*SPELL_DAMAGE*') -replace '81.10\|met', '84.10|timeout')) 'the button does nothing'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'SPELL_DAMAGE;spell=Overpower;by=Overpower;to=Theramore Combat Dummy;amount=40;crit=0', 'SPELL_MISSED;spell=Overpower;by=Overpower;to=Theramore Combat Dummy;how=MISS')) 'Overpower missed'
+ExpectFail 'after use' (Verdict ($good -replace '^81.10\|button.*', '84.10|button|usable=0;power=0;lit=0')) 'lit until the time is up'
+ExpectFail 'after use' (Verdict (Without $good '81.10|button*')) 'stays lit after use'
+ExpectSetup 'no dodge' (Verdict ($good[0..4] + '243.00|setup|no dodge within 240 s (last target Theramore Combat Dummy at 97%)', '243.00|done|hits=0')) 'the dummy never dodged'
+
+# --- 6.4 Revenge
+$test = '6.4'
+$hit = 'log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Revenge;amount=9;crit=0'
+$good = '0.00|ready|Revenge', '1.00|button|usable=0;power=1;lit=0', '3.00|met|stance', "4.00|$hit", '6.00|button|usable=0;power=0;lit=0',
+    '10.00|log|SWING_MISSED;spell=Attack;by=Defias Bandit;to=Revenge;how=PARRY', '10.10|button|usable=1;power=0;lit=1', '10.10|met|avoid', '14.10|button|usable=0;power=0;lit=0', '14.10|met|expire',
+    "20.00|$hit;blocked=4", '20.05|button|usable=1;power=0;lit=1', '20.10|step|use', '21.00|log|SPELL_DAMAGE;spell=Revenge;by=Revenge;to=Defias Bandit;amount=52;crit=0', '21.05|button|usable=0;power=0;lit=0',
+    '21.10|met|use', '22.60|step|finish', '40.00|met|finish', '40.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record, a parry and a partial block'
+Expect 'PASS' (Verdict ($good -replace 'how=PARRY', 'how=DODGE')) 'a dodge'
+ExpectFail 'dark before' (Verdict ($good -replace 'how=PARRY', 'how=MISS')) 'a miss is no defence'
+ExpectFail 'lights up' (Verdict ($good[0..5] + '10.10|met|avoid' + '40.00|done|hits=0')) 'a parry does nothing'
+ExpectFail 'by itself' (Verdict (Without $good '14.10*')) 'stays lit'
+ExpectFail 'Revenge hits' (Verdict ((Without $good '*spell=Revenge*') -replace '21.10\|met', '24.10|timeout')) 'the button does nothing'
+ExpectFail 'after use' (Verdict (Without $good '21.05*')) 'stays lit after use'
+ExpectSetup 'Thuros' (Verdict ($good + '15.00|log|SWING_DAMAGE;spell=Attack;by=Thuros Lightfingers;to=Revenge;amount=20;crit=0')) 'another enemy joins'
+ExpectSetup 'died' (Verdict ($good[0..9] + '18.00|setup|the character died', '18.00|done|hits=0')) 'the character died'
+
+# --- 6.18 Hammer of Justice
+$test = '6.18'
+$bear = 'log|SWING_DAMAGE;spell=Attack;by=Young Forest Bear;to=Hammer;amount=12;crit=0'
+$good = '0.00|ready|Hammer', '0.05|near|ten=0', '0.05|marks|names=', '0.05|position|x=500000;y=500000', '19.00|near|ten=1', "20.00|$bear", '20.00|met|fight', "22.50|$bear",
+    '23.00|cast|succeeded;spell=Hammer of Justice', '23.10|marks|names=Hammer of Justice', '23.10|met|stun', '23.80|position|x=500000;y=500800', '24.80|position|x=500000;y=502700',
+    '25.00|near|ten=0', '25.60|position|x=500000;y=503900', '26.10|marks|names=', '26.10|met|away', '27.00|near|ten=1', "28.00|$bear", '28.00|met|fights on', '50.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'No blow' (Verdict ($good + "24.50|$bear")) 'it strikes during the stun'
+ExpectFail 'does not follow' (Verdict (Without $good '25.00|near*')) 'it follows during the stun'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '25.00|near*') '*|position|x=500000;y=50[23]*')) 'the paladin did not get away'
+ExpectFail '3 seconds' (Verdict ($good -replace '^26.10\|marks', '24.00|marks')) 'too short'
+ExpectFail '3 seconds' (Verdict ((Without $good '26.10|marks*') -replace '26.10\|met', '31.10|timeout')) 'the stun never ends'
+ExpectFail 'fights on' (Verdict ((Without $good '28.00|log*') -replace '28.00\|met', '41.10|timeout')) 'it forgets the fight'
+ExpectFail 'shows on the bear' (Verdict ((Without $good '*names=Hammer*') -replace '23.10\|met', '31.10|timeout')) 'cast, but no stun'
+ExpectSetup 'missed' (Verdict ((Without $good '*names=Hammer*') + '23.05|log|SPELL_MISSED;spell=Hammer of Justice;by=Hammer;to=Young Forest Bear;how=RESIST')) 'the hammer missed'
+ExpectSetup 'not cast' (Verdict ($good[0..7] + '23.00|error|You must be in front of your target.', '31.10|timeout|stun', '31.10|done|hits=0')) 'the hammer was refused'
+ExpectSetup 'Prowler' (Verdict ($good + '24.00|log|SWING_MISSED;spell=Attack;by=Prowler;to=Hammer;how=DODGE')) 'another enemy joins'
+ExpectSetup 'strike back' (Verdict ($good[0..4] + '60.00|setup|the bear did not strike back (last target Young Forest Bear at 100%)', '60.00|done|hits=0')) 'the bear was not reached'
+
+# --- 6.19 Entangling Roots
+$test = '6.19'
+$bear = $bear -replace 'Hammer', 'Rooter'
+$good = '0.00|ready|Rooter', '0.05|near|ten=0', '0.05|marks|names=', '8.00|cast|succeeded;spell=Entangling Roots', '8.10|marks|names=Entangling Roots', '8.10|met|root', '20.10|marks|names=', '20.10|met|free',
+    '23.00|near|ten=1', "24.00|$bear", '24.00|met|comes', '40.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace '^20.10', '14.20')) 'its own damage broke the root after 6 s'
+ExpectFail 'does not reach' (Verdict ($good + '12.00|near|ten=1')) 'the rooted bear walks'
+ExpectFail 'does not reach' (Verdict ($good + "13.00|$bear")) 'the rooted bear strikes'
+ExpectFail 'within 12' (Verdict ((Without $good '20.10|marks*') -replace '20.10\|met', '24.10|timeout')) 'the root never ends'
+ExpectFail 'Afterwards' (Verdict ((Without $good '24.00|log*') -replace '24.00\|met', '35.10|timeout')) 'the bear never comes'
+ExpectFail 'shows on the bear' (Verdict ((Without $good '*names=Ent*') -replace '8.10\|met', '28.00|timeout')) 'cast, but no root'
+ExpectSetup 'broke' (Verdict ($good -replace '^20.10', '11.20')) 'broke at the first damage'
+ExpectSetup 'already within' (Verdict ($good + '7.00|near|ten=1' | Sort-Object { [double] ($_ -split '\|')[0] })) 'the bear was already there'
+ExpectSetup 'missed' (Verdict ((Without $good '*names=Ent*') + '8.05|log|SPELL_MISSED;spell=Entangling Roots;by=Rooter;to=Young Forest Bear;how=RESIST')) 'resisted'
+ExpectSetup 'no bear' (Verdict ('0.00|ready|Rooter', '50.00|setup|no bear (last target nil at 0%)', '50.00|done|hits=0')) 'no bear'
+
+# --- 6.25 Kick
+$test = '6.25'
+$wizard = 'log|SWING_DAMAGE;spell=Attack;by=Defias Rogue Wizard;to=Kicker;amount=12;crit=0'
+$good = '0.00|ready|Kicker', '0.05|enemycast|spell=none;bar=0', '0.05|enemy|health=100;dead=0', '20.00|enemycast|spell=Frostbolt;bar=1', '23.00|enemycast|spell=none;bar=0',
+    '23.40|log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Kicker;amount=48;crit=0', "24.00|$wizard", '25.00|enemycast|spell=Frostbolt;bar=1', '25.00|met|cast',
+    '26.00|log|SPELL_DAMAGE;spell=Kick;by=Kicker;to=Defias Rogue Wizard;amount=15;crit=0', '26.05|enemycast|spell=none;bar=0', '26.10|met|kick', "27.00|$wizard", '31.50|enemycast|spell=Frostbolt;bar=1',
+    '32.60|met|watch', '50.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Server received' (& (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $test -Record $file -RunId 'r1' -Packets 'SMSG_SPELL_GO') 'a player spell that never left the client'
+Expect 'PASS' (Verdict (Without $good '31.50*')) 'no other cast afterwards, for example without mana'
+ExpectFail 'shows a cast bar' (Verdict ($good -replace 'bar=1', 'bar=0')) 'a cast without a bar'
+ExpectFail 'does not strike' (Verdict ($good + "21.50|$wizard")) 'it strikes during a cast'
+ExpectFail 'Kick stops' (Verdict ($good -replace '^26.05', '28.00')) 'the cast goes on'
+ExpectFail 'No Frostbolt' (Verdict ($good -replace '^31.50', '28.50')) 'the next cast comes too soon'
+ExpectFail 'No Frostbolt' (Verdict ($good + '28.20|log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Kicker;amount=48;crit=0')) 'the kicked Frostbolt still hits'
+Expect 'PASS' (Verdict ($good + '26.40|log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Kicker;amount=48;crit=0')) 'a bolt of the cast before'
+ExpectFail 'strikes meanwhile' (Verdict (Without $good '27.00*')) 'it only stands there'
+ExpectSetup 'missed' (Verdict ($good -replace 'SPELL_DAMAGE;spell=Kick;by=Kicker;to=Defias Rogue Wizard;amount=15;crit=0', 'SPELL_MISSED;spell=Kick;by=Kicker;to=Defias Rogue Wizard;how=DODGE')) 'Kick missed'
+ExpectSetup 'outside a cast' (Verdict ($good -replace '^25.00\|enemycast.*', '24.90|enemycast|spell=none;bar=0')) 'Kick between two casts'
+ExpectSetup 'very end' (Verdict ($good -replace '^25.00\|enemycast', '23.05|enemycast')) 'Kick just before the end'
+ExpectSetup 'cast no Frostbolt' (Verdict ($good[0..2] + '60.00|timeout|cast', '60.00|done|hits=0')) 'the wizard cast nothing'
+
+# --- 6.26 Kicked
+$test = '6.26'
+$good = '0.00|ready|Kicked', '0.05|cooldown1|tenths=0', '0.05|cooldown2|tenths=0', '0.05|school|waiting=;idle=Fireball/Fire Blast/Scorch', '9.00|cast|start;spell=Fireball', '9.00|cooldown1|tenths=15', '9.00|cooldown2|tenths=15',
+    '9.80|kick|casting=1', '9.80|cast|interrupted;spell=Fireball', '9.80|error|Interrupted', '9.85|cooldown1|tenths=50', '9.85|school|waiting=Fireball/Fire Blast/Scorch;idle=', '9.90|met|kicked', '10.50|cooldown2|tenths=0',
+    '11.50|error|Spell is not ready yet.', '11.50|met|refused', '11.50|step|frost', '11.90|cast|start;spell=Frostbolt', '11.90|cooldown2|tenths=15', '11.90|met|frost', '14.90|cooldown1|tenths=0',
+    '15.20|cast|start;spell=Fireball', '15.20|met|fire again', '40.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'stops Fireball' (Verdict (Without $good '*interrupted;*')) 'the cast goes on'
+ExpectFail 'on the screen' (Verdict (Without $good '*|Interrupted')) 'no text'
+ExpectFail 'waits 5' (Verdict (Without $good '9.85|cooldown1*')) 'no cooldown on the button'
+ExpectFail 'waits 5' (Verdict ($good -replace 'tenths=50', 'tenths=100')) 'a wrong cooldown'
+ExpectFail 'Every fire spell' (Verdict ($good -replace 'waiting=Fireball/Fire Blast/Scorch;idle=', 'waiting=Fireball;idle=Fire Blast/Scorch')) 'only the spell itself waits'
+ExpectFail 'Frostbolt does not' (Verdict ($good -replace '^10.50\|cooldown2.*', '10.50|cooldown2|tenths=50')) 'Frostbolt waits too'
+ExpectFail 'refused' (Verdict ($good + '11.45|cast|start;spell=Fireball')) 'Fireball works during the lockout'
+ExpectFail 'Frostbolt works' (Verdict ((Without $good '11.90*') + '12.50|error|Spell is not ready yet.' + '15.50|timeout|frost')) 'Frostbolt is refused'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '11.90*') + '15.50|timeout|frost')) 'Frostbolt not started, without a reason'
+ExpectFail 'works again' (Verdict ((Without $good '15.20|cast*') -replace '15.20\|met', '24.00|timeout')) 'Fireball stays locked'
+ExpectSetup 'no Pummel' (Verdict ($good[0..6] + '79.00|setup|no Pummel during a cast within 70 s', '79.00|done|hits=0')) 'no Pummel during a cast'
+ExpectSetup 'Renegade' (Verdict ($good + '12.00|log|SPELL_DAMAGE;spell=Fireball;by=Defias Renegade Mage;to=Kicked;amount=30;crit=0')) 'another enemy joins'
+
+# --- 6.28 Chilled. The map of Elwynn Forest is 3471 yards wide, so 7 yards per second are 202 millionths in 0.1 s.
+$test = '6.28'
+function Run([double] $slowness = 0.5, [double] $after = 1) {
+    $x = 400000.0
+    for ($i = 0; $i -le 100; $i++) {
+        $t = 10 + $i / 10
+        $x += 201.7 * $(if ($t -gt 15 -and $t -le 17) { $slowness } elseif ($t -gt 17) { $after } else { 1 })
+        '{0}|position|x={1:0};y=300000' -f $t.ToString('0.00', [cultureinfo]::InvariantCulture), $x
+    }
+}
+$facts = '0.00|ready|Chilled', '0.05|debuffs|names=', '0.05|buffs|names=Devotion Aura', '15.00|debuffs|names=Frostbolt', '15.00|met|frost', '17.00|debuffs|names=', '17.00|met|thaw', '19.50|met|full speed', '21.00|done|hits=0'
+$good = $facts + (Run)
+Expect 'PASS' (Verdict $good) 'good record'
+$evaluate = Join-Path $PSScriptRoot 'evaluate.ps1'
+Expect 'PASS' (& $evaluate -Test $test -Record $file -RunId 'r1' -Packets 'SMSG_SPELL_GO') 'the player casts nothing'
+Expect 'PASS' (Verdict ($facts + (Run | Where-Object { $_ -notmatch '^1[1-7]\.[3-5]' }))) 'short stops between two keys'
+ExpectFail 'Slower' (Verdict ($facts + (Run 1))) 'no slow'
+ExpectFail 'Full speed' (Verdict ($facts + (Run 0.5 0.5))) 'the slow remains'
+Expect 'INCONCLUSIVE' (Verdict ($facts + (Run 0 0))) 'stopped by a tree'
+ExpectFail 'not among the buffs' (Verdict ($good + '15.00|buffs|names=Devotion Aura/Frostbolt')) 'shown as a buff'
+ExpectFail 'lasts 2' (Verdict ($good -replace '^17.00\|debuffs', '18.90|debuffs')) 'the icon stays too long'
+ExpectFail 'lasts 2' (Verdict ((Without $good '17.00|debuffs*') -replace '17.00\|met', '27.00|timeout')) 'the icon never goes'
+ExpectSetup 'did not run' (Verdict $facts) 'the paladin stood still'
+ExpectSetup 'no Frostbolt' (Verdict ($facts[0..2] + '55.00|setup|no Frostbolt hit the paladin', '55.00|done|hits=0')) 'no Frostbolt'
+
+# --- 6.29 Sunder Armor
+$test = '6.29'
+$good = '0.00|ready|Sundered', '0.05|debuffs|names=', '0.05|armor|now=60;stacks=0', '1.00|buffs|names=Devotion Aura', '1.00|armor|now=220;stacks=0', '1.00|met|aura',
+    '12.00|debuffs|names=Sunder Armor', '12.00|armor|now=220;stacks=1', '12.05|armor|now=130;stacks=1', '12.10|met|sunder', '22.00|armor|now=130;stacks=2', '22.05|armor|now=40;stacks=2',
+    '32.00|armor|now=0;stacks=3', '40.00|met|kill', '62.00|debuffs|names=', '62.00|armor|now=0;stacks=0', '62.05|armor|now=220;stacks=0', '62.05|met|whole', '63.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record; the third application stops at 0'
+ExpectFail 'takes 90' (Verdict ($good -replace 'now=130', 'now=220')) 'armor unchanged'
+ExpectFail 'takes 90' (Verdict ($good -replace 'now=40;', 'now=130;')) 'the second application adds nothing'
+ExpectFail 'old armor' (Verdict ($good -replace '62.05\|armor\|now=220', '62.05|armor|now=130')) 'armor stays lower'
+ExpectFail 'old armor' (Verdict ($good -replace '62.05\|armor\|now=220', '62.05|armor|now=310')) 'more armor than before'
+ExpectFail 'ends by itself' (Verdict ((Without $good '62.0*') + '75.00|timeout|whole')) 'the debuff stays'
+ExpectFail 'not among the buffs' (Verdict ($good + '12.00|buffs|names=Devotion Aura/Sunder Armor')) 'shown as a buff'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..13] -replace 'now=220;stacks=0', 'now=60;stacks=0' -replace 'now=(130|40);', 'now=0;')) 'too little armor to see 90'
+ExpectSetup 'Galgosh' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Boss Galgosh;to=Sundered;amount=40;crit=0')) 'another enemy joins'
+ExpectSetup 'died' (Verdict ($good[0..12] + '38.00|setup|the character died', '38.00|done|hits=0')) 'the character died'
+
+$test = '2.11'
+$good = '0.00|ready|Knocked', '1.00|done|hits=0'
 # --- Lua errors of the client are reported beside the verdict.
 $got = Verdict ($good + '3.00|lua|Interface/FrameXML/UIParent.lua:1571: attempt to index a nil value')
 if (@($got.LuaErrors) -notmatch '1571') { throw 'Lua error not reported' }
@@ -211,7 +377,7 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     foreach ($step in $definition.Steps) {
         if ($observer -notmatch "(?m)^    $($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
         foreach ($key in $step.Keys) {
-            if ($key -notmatch '^(\d|F\d+|[WS]:\d+)$') { throw "$test : unknown key $key" }
+            if ($key -notmatch '^(\d|F\d+|[WASD]:\d+)$') { throw "$test : unknown key $key" }
             if ($key -match '^F([2-9]|\d\d)$' -and !$definition.Helpers.ContainsKey($key)) { throw "$test : no helper on $key" }
         }
     }

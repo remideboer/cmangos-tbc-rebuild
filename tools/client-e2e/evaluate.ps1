@@ -32,6 +32,63 @@ function CheckForms {
     Check 'At most 10 auras' $(if ($forms) { $forms.F.count -le 10 }) "$($forms.F.count)"
 }
 
+# The first moment that a list of auras holds the name, and the first later one without it.
+function Carried([string] $kind, [string] $aura) {
+    $states = @(Lines $kind)
+    $on = First @($states | Where-Object { ($_.F.names -split '/') -contains $aura })
+    if ($on) {
+        $off = First @($states | Where-Object { $_.At -gt $on.At -and ($_.F.names -split '/') -notcontains $aura })
+        [pscustomobject]@{ From = $on.At; To = $(if ($off) { $off.At }) }
+    }
+}
+# Another attacker spoils what is measured on the one enemy.
+function OtherAttacker([string] $enemy) {
+    $me = $definition.Character
+    $other = First @(Lines 'log' | Where-Object { $_.F.to -eq $me -and $_.F.by -ne $me -and $_.F.by -ne $enemy -and $_.Text -match '^(SWING|SPELL)_(DAMAGE|MISSED)' })
+    if ($other) { "$($other.F.by) attacked too" }
+}
+# A button that lights up after a dodge (causes), goes out by itself, and goes out after use.
+function CheckReactive([object[]] $causes, [string] $spell) {
+    $states = @(Lines 'button')
+    $cause = First $causes
+    $before = @($states | Where-Object { !$cause -or $_.At -lt $cause.At - 0.2 })
+    # Without rage a button is dark as well, and that proves nothing.
+    $grey = @($before | Where-Object { $_.F.lit -eq 0 -and $_.F.power -eq 0 })
+    Check 'Button dark before' $(if (@($before | Where-Object { $_.F.lit -eq 1 }).Count) { $false } elseif ($grey.Count) { $true }) (($before | ForEach-Object Text | Select-Object -Unique) -join ' -> ')
+    $lit = First @($states | Where-Object { $cause -and $_.F.lit -eq 1 -and $_.At -ge $cause.At - 0.2 })
+    $poor = $cause -and @($states | Where-Object { $_.F.power -eq 1 -and $_.At -ge $cause.At - 0.2 -and (!$lit -or $_.At -lt $lit.At) }).Count
+    Check 'Button lights up' $(if ($lit -and $lit.At - $cause.At -le 1) { $true } elseif ($cause -and !$poor) { $false }) $(if ($poor) { 'not enough rage' } elseif ($lit) { '{0:0.0} s after "{1}"' -f ($lit.At - $cause.At), $cause.Text } else { 'never' })
+    $used = First (Lines 'log' 'SPELL_', "spell=$spell", "by=$($definition.Character)")
+    # Reactives.java WINDOW_MS = 4 s, like CMaNGOS; each new dodge starts it again.
+    $out = @(foreach ($state in $states) {
+        $last = Last @($causes | Where-Object At -le $state.At)
+        if ($state.F.lit -eq 0 -and $state.F.power -eq 0 -and $last -and $lit -and $state.At -gt $lit.At -and (!$used -or $state.At -lt $used.At - 0.3)) { $state.At - $last.At }
+    })
+    # Lit for more than 6 seconds without a new dodge.
+    $moments = @(@($causes | Where-Object { !$used -or $_.At -le $used.At } | ForEach-Object At) + $(if ($used) { $used.At } elseif ($finished) { $finished.At }))
+    $stuck = $lit -and !$out.Count -and @(for ($i = 1; $i -lt $moments.Count; $i++) { if ($moments[$i] - $moments[$i - 1] -gt 6) { 1 } }).Count
+    Check 'Button goes out by itself after 4 to 5 s' $(if ($out.Count) { $out[0] -ge 3.3 -and $out[0] -le 5.6 } elseif ($stuck) { $false }) $(if ($out.Count) { '{0:0.0} s after the last one' -f $out[0] } else { 'not seen' })
+    $hit = $used -and $used.Text -like 'SPELL_DAMAGE*'
+    Check "$spell hits" $(if ($hit) { $true } elseif (!$used -and $timeouts -contains 'use') { $false }) $(if ($used) { $used.Text } else { 'not used' })
+    $last = Last @($causes | Where-Object { $used -and $_.At -le $used.At })
+    $dark = First @($states | Where-Object { $hit -and $_.At -ge $used.At - 0.3 -and $_.F.lit -eq 0 -and $_.F.power -eq 0 })
+    $again = @($causes | Where-Object { $hit -and $_.At -gt $used.At -and (!$dark -or $_.At -le $dark.At) }).Count
+    # Only when it is dark before the time that would have put it out anyway.
+    Check 'Button goes out after use' $(if ($again -or !$hit -or !$last) { $null } elseif ($dark) { $dark.At - $used.At -le 1 -and $dark.At - $last.At -lt 3.8 } else { $false }) $(if ($dark) { '{0:0.0} s after use' -f ($dark.At - $used.At) } elseif ($hit) { 'still lit' })
+}
+# Highest speed in yards per second between two moments; stops between two key presses do not count.
+function PeakSpeed([double] $from, [double] $to, [double] $wide, [double] $high) {
+    $path = @(Lines 'position' | Where-Object { $_.At -ge $from -and $_.At -le $to })
+    $peak = 0.0; $j = 0
+    for ($i = 0; $i -lt $path.Count; $i++) {
+        while ($j -lt $path.Count -and $path[$j].At - $path[$i].At -lt 0.35) { $j++ }
+        if ($j -ge $path.Count) { break }
+        $yards = [math]::Sqrt([math]::Pow(($path[$j].F.x - $path[$i].F.x) * $wide / 1e6, 2) + [math]::Pow(($path[$j].F.y - $path[$i].F.y) * $high / 1e6, 2))
+        $peak = [math]::Max($peak, $yards / ($path[$j].At - $path[$i].At))
+    }
+    $peak
+}
+
 $lines = @()
 if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     Check 'Record belongs to this run' $false 'other run id'
@@ -52,7 +109,8 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     if (!$Setup -and $said) { $Setup = $said.Text }
     if (!$Setup -and $definition.Problem) { $Setup = [string] (. $definition.Problem) }
     . $definition.Judge
-    if ($Packets) { Check 'Server received the cast' ($Packets -match 'CMSG_CAST_SPELL') 'recent_packets' }
+    # A test about the spell of an enemy casts nothing itself.
+    if ($Packets -and $definition.Casts -ne $false) { Check 'Server received the cast' ($Packets -match 'CMSG_CAST_SPELL') 'recent_packets' }
 }
 $verdict = if ($Setup) { 'INCONCLUSIVE' } elseif ($checks.Result -contains 'fail') { 'FAIL' } elseif ($checks.Result -contains 'inconclusive') { 'INCONCLUSIVE' } else { 'PASS' }
 [pscustomobject]@{ Verdict = $verdict; Setup = $Setup; Checks = $checks; NotProven = $definition.NotProven

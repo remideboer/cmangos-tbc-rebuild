@@ -17,7 +17,9 @@ characters:
     race: human
     class: paladin
     level: 20
-    near: {npc: 1167, distance: 12}                       # Stonesplinter Digger, Loch Modan: Sunder Armor every 8 to 10 seconds
+    # 12 yards in front of a Stonesplinter Digger, Loch Modan (spawn 8888): Sunder Armor every 8 to 16 seconds.
+    # The next enemy is 28 yards away; the first Digger has Boss Galgosh and a Berserk Trogg beside it.
+    at: {map: 0, x: -5599.7, y: -3933.3, z: 324.9, o: 5.55}
     zone: 38
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces

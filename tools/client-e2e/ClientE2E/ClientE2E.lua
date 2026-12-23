@@ -14,7 +14,7 @@ local started, ending, index, step, since
 local owed, pictured, closed = 0, 0, false
 local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
-local casting, kicked = nil, false
+local casting, kicked, avoided = nil, false, false
 
 local function note(kind, text)
     -- A quote or backslash in a game text would make the record harder to read back.
@@ -73,6 +73,40 @@ local function ready(button)
     return start == 0
 end
 
+-- Whether the unit carries the aura; the names of all for the record.
+local function auras(read, unit, wanted)
+    local names, found = {}, false
+    for i = 1, 40 do
+        local name = read(unit, i)
+        if not name then break end
+        names[i] = name
+        found = found or name == wanted
+    end
+    return found, table.concat(names, "/")
+end
+
+-- Where the target stands: from -0.5 (left edge of the view) to 0.5, nil when its nameplate is not in view.
+-- The plate of the target is the only opaque one of that name.
+local function bearing()
+    local name = UnitName("target")
+    if not name then return end
+    for _, plate in ipairs({ WorldFrame:GetChildren() }) do
+        if not plate:GetName() and plate:IsShown() and plate:GetAlpha() > 0.99 then
+            for _, region in ipairs({ plate:GetRegions() }) do
+                if region:GetObjectType() == "FontString" and region:GetText() == name then
+                    return plate:GetCenter() / WorldFrame:GetWidth() - 0.5
+                end
+            end
+        end
+    end
+end
+
+-- What the target casts and the seconds until it is done.
+local function enemyCast()
+    local spell, _, _, _, _, ends = UnitCastingInfo("target")
+    return spell, spell and ends / 1000 - GetTime() or 0
+end
+
 -- True when a line of this kind with all these texts was written since the step began.
 local function happened(kind, ...)
     for _, entry in ipairs(seen) do
@@ -90,7 +124,7 @@ end
 
 local function event(kind, text)
     note(kind, text)
-    table.insert(seen, { kind = kind, text = text })
+    table.insert(seen, { kind = kind, text = text, at = GetTime() })
 end
 
 local conditions = {
@@ -107,7 +141,7 @@ local conditions = {
     hits = function(s) return hits >= s.count end,
     -- Whole again after having been damaged.
     full = function(s) return lowest <= s.low and percent("target") >= 99 end,
-    log = function(s) return happened("log", s.kind, s.spell, s.by, s.to) end,
+    log = function(s) return happened("log", s.kind, s.spell, s.by, s.to, s.how) end,
     cast = function(s) return happened("cast", "succeeded;spell=" .. s.spell) end,
     chat = function(s) return happened("chat", s.text) end,
     error = function(s) return happened("error", s.text) end,
@@ -120,12 +154,37 @@ local conditions = {
     end,
     kicked = function() return kicked end,
     healthy = function(s) return percent(s.who) >= s.full end,
+    -- Steering, for the setup only: the target is in view, in front, or within the range of a button.
+    view = function() return bearing() ~= nil end,
+    ahead = function() local at = bearing(); return at and math.abs(at) < 0.12 end,
+    reach = function(s) return IsActionInRange(s.range) == 1 end,
+    near = function() return CheckInteractDistance("target", 3) ~= nil end,
+    dark = function(s) return not lit(s.button) end,
+    avoided = function() return avoided end,
+    stance = function(s) return GetShapeshiftForm() == s.form end,
+    casting = function(s)
+        local spell, left = enemyCast()
+        return spell == s.spell and left >= s.left
+    end,
+    started = function(s) return happened("cast", "start;spell=" .. s.spell) end,
+    -- Not a refusal in the global cooldown of the spell before.
+    refused = function(s)
+        for _, entry in ipairs(seen) do
+            if entry.kind == "error" and entry.at - since >= s.later and string.find(entry.text, s.text, 1, true) then
+                return true
+            end
+        end
+    end,
+    debuff = function(s) return (auras(UnitDebuff, s.who, s.spell)) end,
+    buff = function(s) return (auras(UnitBuff, s.who, s.spell)) end,
+    clean = function(s) return not auras(UnitDebuff, s.who, s.spell) end,
+    over = function() return not UnitExists("target") or UnitIsDead("target") or not UnitAffectingCombat("player") end,
     wait = function(s, now) return now - since >= s.wait end,
 }
 
 local function begin(now)
     index = index + 1
-    step, since, seen, kicked = plan.steps[index], now, {}, false
+    step, since, seen, kicked, avoided = plan.steps[index], now, {}, false, false
     lowest = percent("target") > 0 and percent("target") or 100
     if step then note("step", step.name) end
 end
@@ -203,13 +262,57 @@ local function sample(now)
         end
         fact("forms", string.format("count=%d;names=%s", #names, table.concat(names, "/")))
     end
+    if watch.button then
+        local usable, power = IsUsableAction(watch.button)
+        fact("button", string.format("usable=%d;power=%d;lit=%d", flag(usable), flag(power), flag(lit(watch.button))))
+    end
+    if watch.auras then
+        fact("debuffs", "names=" .. select(2, auras(UnitDebuff, "player")))
+        fact("buffs", "names=" .. select(2, auras(UnitBuff, "player")))
+    end
+    if watch.armor then
+        local stacks = 0
+        for i = 1, 40 do
+            local name, _, _, count = UnitDebuff("player", i)
+            if not name then break end
+            if name == watch.armor then stacks = math.max(count or 1, 1) end
+        end
+        fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks))
+    end
+    if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
+    if watch.near then fact("near", "ten=" .. flag(CheckInteractDistance("target", 3))) end
+    if watch.enemyCast then
+        fact("enemycast", string.format("spell=%s;bar=%d", (enemyCast()) or "none", flag(TargetFrameSpellBar:IsVisible())))
+    end
+    for _, button in ipairs(watch.cooldowns or {}) do
+        local start, duration = GetActionCooldown(button)
+        fact("cooldown" .. button, string.format("tenths=%.0f", start > 0 and duration * 10 or 0))
+    end
+    if watch.school then
+        -- Longer than the global cooldown.
+        local waiting, idle = {}, {}
+        for i = 1, 500 do
+            local name = GetSpellName(i, "spell")
+            if not name then break end
+            for _, wanted in ipairs(watch.school) do
+                if name == wanted then
+                    local start, duration = GetSpellCooldown(i, "spell")
+                    table.insert(start > 0 and duration > 1.6 and waiting or idle, name)
+                end
+            end
+        end
+        fact("school", string.format("waiting=%s;idle=%s", table.concat(waiting, "/"), table.concat(idle, "/")))
+    end
     -- The hand that asks for a target.
     if watch.log then fact("choose", tostring(flag(SpellIsTargeting()))) end
     if watch.aggro then fact("aggro", "on=" .. tostring(UnitName("targettargettarget"))) end
     if watch.bar then
         fact("bar", CastingBarFrame:IsVisible() and tostring(getglobal("CastingBarFrameText"):GetText()) or "hidden")
     end
-    if UnitIsDeadOrGhost("player") and not ending then setupProblem(now, "the character died") end
+    if UnitIsDeadOrGhost("player") and not ending then
+        -- A spare step only serves to end the fight; what the test is about is already in the record.
+        if step and step.spare then finish(now) else setupProblem(now, "the character died") end
+    end
 end
 
 -- Position of the critical flag after the amount, in the 2.4 combat log.
@@ -236,16 +339,22 @@ local function combat(kind, source, sourceName, target, targetName, ...)
     end
     if not plan.watch.log or (source ~= me and target ~= me) then return end
     if CRITICAL[kind] then
-        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d", kind, tostring(spell), tostring(sourceName),
-            tostring(targetName), select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...)))))
+        local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0
+        avoided = avoided or target == me and swing and blocked > 0
+        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s", kind, tostring(spell), tostring(sourceName),
+            tostring(targetName), select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...))),
+            blocked > 0 and ";blocked=" .. blocked or ""))
     elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "SPELL_AURA_APPLIED" then
-        event("log", string.format("%s;spell=%s;by=%s;to=%s", kind, tostring(spell), tostring(sourceName), tostring(targetName)))
-        if kind == "SPELL_AURA_APPLIED" and spell == plan.watch.kick and target == me then
-            -- The client may already have ended the cast bar, in the same moment.
-            local during = casting and (not casting.ended or GetTime() - casting.ended < 0.3)
-            event("kick", "casting=" .. flag(during))
-            kicked = kicked or during
-        end
+        local how = kind ~= "SPELL_AURA_APPLIED" and select(from, ...)
+        avoided = avoided or target == me and swing and (how == "DODGE" or how == "PARRY" or how == "BLOCK")
+        event("log", string.format("%s;spell=%s;by=%s;to=%s%s", kind, tostring(spell), tostring(sourceName),
+            tostring(targetName), how and ";how=" .. tostring(how) or ""))
+    end
+    if kind == (plan.watch.kickBy or "SPELL_AURA_APPLIED") and spell == plan.watch.kick and target == me then
+        -- The client may already have ended the cast bar, in the same moment.
+        local during = casting and (not casting.ended or GetTime() - casting.ended < 0.3)
+        event("kick", "casting=" .. flag(during))
+        kicked = kicked or during
     end
 end
 
@@ -266,6 +375,7 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines }
         started, index = GetTime(), 0
         if plan.watch.position then SetMapToCurrentZone() end
+        if plan.watch.plates then ShowNameplates() end
         note("ready", UnitName("player"))
         begin(started)
     elseif not started then

@@ -19,7 +19,8 @@ characters:
     race: human
     class: warrior
     level: 8
-    near: {npc: 116, distance: 12}                        # Defias Bandit
+    # 12 yards in front of a Defias Bandit (spawn 80690) with no other enemy near; the first one has Thuros beside it.
+    at: {map: 0, x: -9663.0, y: -9.6, z: 45.6, o: 2.71}
     zone: 12
     spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
     items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield
