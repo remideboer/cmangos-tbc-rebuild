@@ -95,6 +95,7 @@ public final class SpellTemplateLoader {
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
             spells.rules.auraTargets.load(c);
+            spells.rules.healThreat.load(c);
             spells.reagents.load(c);
         } catch (Exception e) {
             log.warn("spell_template load failed: {}", e.getMessage());

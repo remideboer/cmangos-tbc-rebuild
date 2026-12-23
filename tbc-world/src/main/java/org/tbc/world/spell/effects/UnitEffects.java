@@ -89,7 +89,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_HEAL_PCT, (e, caster, target, sp, now) -> {
-            e.healPct(target, amount(sp));
+            e.healPct(caster, target, sp, amount(sp));
             return 0;
         });
         t.register(EFFECT_ENERGIZE_PCT, (e, caster, target, sp, now) -> {
@@ -101,7 +101,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_HEAL_MECHANICAL, (e, caster, target, sp, now) -> {
-            e.healMechanical(target, amount(sp));
+            e.healMechanical(caster, target, sp, amount(sp));
             return 0;
         });
         t.register(EFFECT_WEAPON_PERCENT_DAMAGE,
@@ -136,8 +136,7 @@ final class UnitEffects {
         });
         t.register(EFFECT_HEAL_MAX_HEALTH, (e, caster, target, sp, now) -> {
             // CMaNGOS EffectHealMaxHealth: Lay on Hands is worth the caster's own maximum health.
-            target.setHealth(target.health() + caster.maxHealth());
-            target.heals.add(caster.maxHealth(), false);
+            e.healMechanical(caster, target, sp, caster.maxHealth());
             return 0;
         });
         t.register(EFFECT_ENERGIZE, (e, caster, target, sp, now) -> {

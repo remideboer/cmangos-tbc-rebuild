@@ -108,6 +108,42 @@ class SpellTemplateLoaderTest {
         }
     }
 
+    /** The own row of a spell beats the row of rank 1; ranks without a row take that of rank 1. */
+    @Test
+    void healThreatWhenRanksShareARowShouldFollowSpellChain() throws Exception {
+        String url = "jdbc:h2:mem:spell_threat_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spell-threat")) {
+            HealThreat threat = new HealThreat();
+            float[] raised = new float[1];
+            threat.assist = (healer, healed, amount) -> raised[0] = amount;
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE spell_template (Id INT, AttributesEx BIGINT, AttributesEx2 BIGINT, AttributesEx4 BIGINT)");
+                st.execute("INSERT INTO spell_template VALUES (635, 0, 0, 0), (639, 0, 0, 0), (28880, 1024, 0, 0)");
+                st.execute("CREATE TABLE spell_threat (entry INT, Threat INT, multiplier FLOAT, ap_bonus FLOAT)");
+                st.execute("INSERT INTO spell_threat VALUES (635, 0, 0.5, 0), (647, 0, 0.25, 0)");
+                st.execute("CREATE TABLE spell_chain (spell_id INT, prev_spell INT, first_spell INT)");
+                st.execute("INSERT INTO spell_chain VALUES (635, 0, 635), (639, 635, 635), (647, 639, 635)");
+                threat.load(c);
+            }
+            assertEquals(50f, raisedBy(threat, raised, 635));
+            assertEquals(50f, raisedBy(threat, raised, 639));
+            assertEquals(25f, raisedBy(threat, raised, 647));
+            assertEquals(100f, raisedBy(threat, raised, 2050));
+            assertEquals(-1f, raisedBy(threat, raised, 28880), "SPELL_ATTR_EX_NO_THREAT");
+        }
+    }
+
+    private static float raisedBy(HealThreat threat, float[] raised, int spell) {
+        Player hurt = new Player();
+        hurt.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
+        hurt.setHealth(100);
+        raised[0] = -1f;
+        threat.land(hurt, hurt, 200, false,
+                new SpellEngine.SpellInfo(spell, SpellEngine.EFFECT_HEAL, 0, 2, 0, 200, 200, 0f));
+        return raised[0];
+    }
+
     /**
      * A spell_template finisher (not the built-in seed shape) must require points,
      * add EffectPointsPerComboPoint, and put a duration finisher's caster aura on the rogue.

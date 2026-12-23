@@ -27,11 +27,11 @@ final class PeriodicAuraTicks {
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL) {
-            tickPeriodicHeal(caster, target, sp, send);
+            tickPeriodicHeal(eng, caster, target, sp, send);
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_OBS_MOD_HEALTH) {
-            tickObsModHealth(caster, target, sp, send);
+            tickObsModHealth(eng, caster, target, sp, send);
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_OBS_MOD_MANA) {
@@ -267,7 +267,7 @@ final class PeriodicAuraTicks {
     /**
      * SPELL_AURA_PERIODIC_HEAL — skip dead/full; ModifyHealth; SMSG_PERIODICAURALOG (amount only).
      */
-    static void tickPeriodicHeal(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicHeal(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                  BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
@@ -281,6 +281,7 @@ final class PeriodicAuraTicks {
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
                         AuraEngine.SPELL_AURA_PERIODIC_HEAL, amount));
+        eng.rules.healThreat.tick(caster, target, target.health() - before, sp);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }
@@ -289,7 +290,7 @@ final class PeriodicAuraTicks {
      * SPELL_AURA_OBS_MOD_HEALTH — skip dead/full; heal = maxHealth * amount / 100;
      * SMSG_PERIODICAURALOG auraId 20 + amount.
      */
-    static void tickObsModHealth(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickObsModHealth(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                  BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
@@ -304,6 +305,7 @@ final class PeriodicAuraTicks {
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
                         AuraEngine.SPELL_AURA_OBS_MOD_HEALTH, amount));
+        eng.rules.healThreat.tick(caster, target, target.health() - before, sp);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }

@@ -1,0 +1,23 @@
+# Client tests of the threat of heals (test list, step 6). See docs/test-account.md.
+account: tester6
+characters:
+  - name: Mender
+    tests: "6.33 - 6.35"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 7670, distance: 15}                       # Servant of Allistarj: alone, and stays at 1 health
+    zone: 4
+    items: [2361]                                         # Battleworn Hammer
+    spells: [199]                                         # Two-Handed Maces
+    bar: [6603, 25235, 25222]                             # Attack, Flash Heal, Renew
+
+  - name: Bulwark
+    tests: "6.34, 6.35"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 7670, distance: 15}                       # Servant of Allistarj
+    zone: 4
+    items: [2361]                                         # Battleworn Hammer
+    bar: [6603, 25225, 30324]                             # Attack, Sunder Armor, Heroic Strike

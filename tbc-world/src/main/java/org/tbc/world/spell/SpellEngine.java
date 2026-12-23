@@ -1078,8 +1078,7 @@ public final class SpellEngine {
         if (caster instanceof Player cp) {
             heal = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, heal, sp, wiring.objectMgr());
         }
-        target.setHealth(target.health() + heal);
-        target.heals.add(heal, critical);
+        rules.healThreat.land(caster, target, heal, critical, sp);
         return 0;
     }
     /** Effect 1 — SPELL_EFFECT_INSTAKILL. CMaNGOS EffectInstaKill: skip if dead, DealDamage INSTAKILL. */
@@ -1357,13 +1356,11 @@ public final class SpellEngine {
     }
 
     /** Effect 136 — SPELL_EFFECT_HEAL_PCT. CMaNGOS: living target, maxHealth * damage / 100. */
-    public void healPct(Unit target, int pct) {
+    public void healPct(Unit caster, Unit target, SpellInfo sp, int pct) {
         if (target == null || !target.alive() || pct <= 0) {
             return;
         }
-        int add = target.maxHealth() * pct / 100;
-        target.setHealth(target.health() + add);
-        target.heals.add(add, false);
+        rules.healThreat.land(caster, target, target.maxHealth() * pct / 100, false, sp);
     }
 
     /** Effect 137 — SPELL_EFFECT_ENERGIZE_PCT. CMaNGOS: matching power, gain = damage * max / 100. */
@@ -1402,12 +1399,11 @@ public final class SpellEngine {
      * Effect 75 — SPELL_EFFECT_HEAL_MECHANICAL. CMaNGOS EffectHealMechanical: living
      * unitTarget, heal by damage (creature type is targeting). Mechanical Patch Kit 15057.
      */
-    public void healMechanical(Unit target, int amount) {
+    public void healMechanical(Unit caster, Unit target, SpellInfo sp, int amount) {
         if (target == null || !target.alive() || amount <= 0) {
             return;
         }
-        target.setHealth(target.health() + amount);
-        target.heals.add(amount, false);
+        rules.healThreat.land(caster, target, amount, false, sp);
     }
 
     /**

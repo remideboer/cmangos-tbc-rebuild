@@ -141,6 +141,7 @@ public final class World implements Runnable {
         this.factions = boot.factions();
         spells.rules.factions = factions;
         spells.rules.scripts = new org.tbc.world.dbscript.SpellScripts(this);
+        spells.rules.healThreat.assist = (healer, healed, threat) -> HealAssist.assist(this, healer, healed, threat);
         this.gm = boot.gm();
         this.config = boot.config();
         WorldBootstrap.loadCommandOverlay(worldDb, gm);

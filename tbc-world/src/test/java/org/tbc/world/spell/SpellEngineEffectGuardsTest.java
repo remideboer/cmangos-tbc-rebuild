@@ -158,9 +158,9 @@ class SpellEngineEffectGuardsTest {
     @Test
     void healPctEnergizePctAndMechanicalWhenNullShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.healPct(null, 50);
+        eng.healPct(null, null, null, 50);
         eng.energizePct(null, 50, 0);
-        eng.healMechanical(null, 10);
+        eng.healMechanical(null, null, null, 10);
         Creature mob = livingCreature();
         mob.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         mob.setPower(10);
