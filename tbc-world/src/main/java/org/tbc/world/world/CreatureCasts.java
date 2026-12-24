@@ -128,6 +128,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
             case EventAi.ACTION_ATTACK_START -> Reinforcements.attack(world, c, target);
             case EventAi.ACTION_CALL_FOR_HELP -> Reinforcements.callForHelp(world, map, c, a.param1());
             case EventAi.ACTION_ZONE_COMBAT_PULSE -> Reinforcements.zonePulse(world, map, c);
+            case EventAi.ACTION_SPAWN, EventAi.ACTION_SUMMON_ID -> ScriptedSummons.call(world, map, c, target, a);
             case EventAi.ACTION_DESPAWN_GUARDIANS -> SpawnCommands.dismissSummons(world, map, c, a.param1());
             default -> EventAiCommands.run(world, map, c, target, a);
         };

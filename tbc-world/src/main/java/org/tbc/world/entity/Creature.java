@@ -54,6 +54,8 @@ public final class Creature extends Unit {
     public Player representedCharacter;
     public boolean charmer;
     public boolean temporarySummon;
+    /** TemporarySpawn::GetSpawnerGuid: the creature whose script called this one. The client is not told. */
+    public long spawner;
     public boolean totem;
     /** Spell the totem pulses (CMaNGOS Totem::GetSpell). 0 = no pulse. */
     public int totemSpell;

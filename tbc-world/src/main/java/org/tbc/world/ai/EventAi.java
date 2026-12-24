@@ -42,12 +42,16 @@ public final class EventAi {
     /** A friend in the fight that is held, slowed or helpless. */
     public static final int EVENT_FRIENDLY_IS_CC = 15;
     public static final int EVENT_FRIENDLY_MISSING_BUFF = 16;
+    /** Param1 entry, param2 and 3 repeat time: a creature it summoned is there. */
+    public static final int EVENT_SUMMONED_UNIT = 17;
     public static final int EVENT_TARGET_MANA = 18;
     public static final int EVENT_REACHED_HOME = 21;
     /** EVENT_T_RECEIVE_EMOTE: param1 = text emote of a player at this creature, param2 = condition. */
     public static final int EVENT_RECEIVE_EMOTE = 22;
     public static final int EVENT_AURA = 23;
     public static final int EVENT_TARGET_AURA = 24;
+    /** Param1 entry, param2 and 3 repeat time: a creature it summoned died. */
+    public static final int EVENT_SUMMONED_JUST_DIED = 25;
     public static final int EVENT_MISSING_AURA = 27;
     public static final int EVENT_TARGET_MISSING_AURA = 28;
     public static final int EVENT_TIMER_GENERIC = 29;
@@ -73,6 +77,8 @@ public final class EventAi {
     public static final int ACTION_RANDOM_SOUND = 9;
     public static final int ACTION_RANDOM_EMOTE = 10;
     public static final int ACTION_CAST = 11;
+    /** Param1 entry, param2 whom it attacks (0 = nobody), param3 lifetime in ms outside a fight. */
+    public static final int ACTION_SPAWN = 12;
     public static final int ACTION_THREAT_SINGLE = 13;
     public static final int ACTION_THREAT_ALL_PCT = 14;
     /** Param1 quest, param2 target. */
@@ -95,6 +101,8 @@ public final class EventAi {
     public static final int ACTION_RANDOM_PHASE_RANGE = 31;
     /** Quest credit for param1, as if that creature was killed. */
     public static final int ACTION_KILLED_MONSTER = 33;
+    /** As {@link #ACTION_SPAWN}, at the place and for the lifetime of row param3 of creature_ai_summons. */
+    public static final int ACTION_SUMMON_ID = 32;
     public static final int ACTION_UPDATE_TEMPLATE = 36;
     public static final int ACTION_DIE = 37;
     public static final int ACTION_ZONE_COMBAT_PULSE = 38;
@@ -462,6 +470,17 @@ public final class EventAi {
             processEvent(h, c, caster, caster, cast, null);
         }
         eventDepth--;
+    }
+
+    /** CreatureEventAI::JustSummoned and SummonedCreatureJustDied. */
+    public void onSummon(boolean died, Creature c, Unit victim, Creature summoned, SpellCast cast) {
+        rememberFaction(c);
+        int type = died ? EVENT_SUMMONED_JUST_DIED : EVENT_SUMMONED_UNIT;
+        for (Holder h : holders) {
+            if (h.enabled && h.timer == 0 && h.script.eventType() == type && h.script.param1() == summoned.entry) {
+                processEvent(h, c, victim, summoned, cast, null);
+            }
+        }
     }
 
     /** CreatureEventAI::ReceiveEmote. */
@@ -972,13 +991,15 @@ public final class EventAi {
         }
         int targetType = switch (a.type()) {
             case ACTION_REMOVE_AURAS, ACTION_ATTACK_START, ACTION_SET_FACING -> a.param1();
-            case ACTION_KILLED_MONSTER, ACTION_QUEST_EVENT -> a.param2();
+            case ACTION_KILLED_MONSTER, ACTION_QUEST_EVENT, ACTION_SPAWN, ACTION_SUMMON_ID -> a.param2();
             case ACTION_SET_UNIT_FIELD -> a.param3();
             default -> TARGET_SELF;
         };
         boolean faceHome = a.type() == ACTION_SET_FACING && a.param2() != 0;
         Unit t = faceHome ? c : resolveCastTarget(targetType, 0, c, victim, invoker, cast);
-        if (t == null && a.type() != ACTION_KILLED_MONSTER) {
+        boolean withoutTarget = a.type() == ACTION_KILLED_MONSTER || a.type() == ACTION_SPAWN
+                || a.type() == ACTION_SUMMON_ID;
+        if (t == null && !withoutTarget) {
             return false;
         }
         return switch (a.type()) {
@@ -1158,6 +1179,7 @@ public final class EventAi {
         if (isTimerBased(h.script.eventType())) {
             boolean first = h.script.eventType() == EVENT_KILL || h.script.eventType() == EVENT_TARGET_CASTING;
             h.timer = first ? between(h.script.param1(), h.script.param2())
+                    : aboutSummons(h.script.eventType()) ? between(h.script.param2(), h.script.param3())
                     : between(h.script.param3(), h.script.param4());
         }
         if (isRepeatableType(h.script.eventType()) && (h.script.flags() & EFLAG_REPEATABLE) == 0) {
@@ -1189,9 +1211,13 @@ public final class EventAi {
                 || type == EVENT_FACING_TARGET || type == EVENT_TARGET_NOT_REACHABLE || looksAround(type);
     }
 
+    private static boolean aboutSummons(int type) {
+        return type == EVENT_SUMMONED_UNIT || type == EVENT_SUMMONED_JUST_DIED;
+    }
+
     private static boolean isTimerBased(int type) {
         return isTimerExecuted(type) && type != EVENT_TARGET_NOT_REACHABLE || type == EVENT_SPELLHIT
-                || type == EVENT_SPELLHIT_TARGET || type == EVENT_KILL || type == EVENT_OOC_LOS;
+                || type == EVENT_SPELLHIT_TARGET || type == EVENT_KILL || type == EVENT_OOC_LOS || aboutSummons(type);
     }
 
     private static boolean isRepeatableType(int type) {

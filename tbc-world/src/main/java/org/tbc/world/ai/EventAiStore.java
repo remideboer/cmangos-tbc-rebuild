@@ -22,6 +22,11 @@ public final class EventAiStore {
             + "action3_type, action3_param1, action3_param2, action3_param3 "
             + "FROM creature_ai_scripts ORDER BY id";
 
+    /** creature_ai_summons: where the creature of ACTION_T_SUMMON_ID appears; it leaves after this time without a fight. */
+    public record SummonSpot(float x, float y, float z, float o, int lifeMs) {
+    }
+
+    private final Map<Integer, SummonSpot> summonSpots = new HashMap<>();
     private final Map<Integer, List<EventAi.Script>> byEntry = new HashMap<>();
     private final Map<Integer, List<EventAi.Script>> byGuid = new HashMap<>();
 
@@ -60,6 +65,28 @@ public final class EventAiStore {
             log.warn("creature_ai_scripts load failed: {}", e.getMessage());
         }
         log.info("loaded {} CreatureEventAI scripts", n);
+        loadSummonSpots(conn);
+    }
+
+    private void loadSummonSpots(Connection conn) {
+        summonSpots.clear();
+        try (PreparedStatement ps = conn.prepareStatement("SELECT id, position_x, position_y, position_z, orientation, "
+                + "spawntimesecs FROM creature_ai_summons"); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                put(rs.getInt(1), new SummonSpot(rs.getFloat(2), rs.getFloat(3), rs.getFloat(4), rs.getFloat(5),
+                        rs.getInt(6)));
+            }
+        } catch (SQLException e) {
+            log.warn("creature_ai_summons load failed: {}", e.getMessage());
+        }
+    }
+
+    public SummonSpot summonSpot(int id) {
+        return summonSpots.get(id);
+    }
+
+    public void put(int id, SummonSpot spot) {
+        summonSpots.put(id, spot);
     }
 
     public List<EventAi.Script> scriptsFor(int entry, int spawnGuid) {
@@ -108,6 +135,8 @@ public final class EventAiStore {
                     EventAi.ACTION_TEXT,
                     EventAi.ACTION_SET_FACTION,
                     EventAi.ACTION_CAST,
+                    EventAi.ACTION_SPAWN,
+                    EventAi.ACTION_SUMMON_ID,
                     EventAi.ACTION_THREAT_SINGLE,
                     EventAi.ACTION_THREAT_ALL_PCT,
                     EventAi.ACTION_SET_UNIT_FLAG,

@@ -150,14 +150,12 @@ Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 row
 | Action | Rows / creatures | Action | Rows / creatures |
 |--------|------------------|--------|------------------|
 | 34 SET_INST_DATA | 62 / 29 | 35 SET_INST_DATA64 | 13 / 13 |
-| 32 SUMMON_ID | 45 / 15 | 61 SET_IMMOBILIZED_STATE | 11 / 11 |
-| 12 SPAWN | 37 / 15 | 60, 58, 62, 63, 29, 16 | 20 / 13 together |
-| 64 SET_FOLLOW_MOVEMENT | 25 / 14 | | |
+| 64 SET_FOLLOW_MOVEMENT | 25 / 14 | 61 SET_IMMOBILIZED_STATE | 11 / 11 |
+| 60, 58, 62, 63, 29, 16 | 20 / 13 together | | |
 
 | Event | Rows / creatures | Event | Rows / creatures |
 |-------|------------------|-------|------------------|
-| 25 SUMMONED_JUST_DIED | 5 / 4 | 17 SUMMONED_UNIT | 4 / 2 |
-| 35 DEATH_PREVENTED | 0 | | |
+| 26 SUMMONED_JUST_DESPAWN | 0 | 35 DEATH_PREVENTED | 0 |
 
 The map and zone condition of SPAWNED (11) is not read either.
 
@@ -165,7 +163,8 @@ Life of a row: aggro rows and in-combat timers start again with every fight, all
 
 ### Getting help, facing and emotes
 
-- A target that does not exist makes the action fail; it never falls back to the creature itself. SPAWNER is the unit in `UNIT_FIELD_CREATEDBY`.
+- A target that does not exist makes the action fail; it never falls back to the creature itself. SPAWNER is the creature whose script called it, else the unit in `UNIT_FIELD_SUMMONEDBY` or `CREATEDBY`.
+- SPAWN and SUMMON_ID: the lifetime runs in milliseconds (`spawntimesecs` too) and only outside a fight; the summoned creature attacks the target of the row at once, unless that is SELF. The client is not told who called it. SUMMONED_UNIT and SUMMONED_JUST_DIED reach a living summoner one map tick later, also for creatures of a summon spell.
 - TARGET_CASTING waits param 1 to 2 before the next check; FACING_TARGET needs the target within 5 yards (reach excluded) and looks at the half circle in front of or behind the target.
 - FRIENDLY_HP, FRIENDLY_IS_CC, FRIENDLY_MISSING_BUFF and SELECT_ATTACKING_TARGET start with their repeat time at the pull. The radius for a missing buff is the range of the spell.
 - CALL_FOR_HELP reaches friends whose faction responds to calls (`FactionTemplate` flag 0x1, not 0x400). ZONE_COMBAT_PULSE pulls every player in a dungeon; elsewhere it does nothing for a creature without enemies.

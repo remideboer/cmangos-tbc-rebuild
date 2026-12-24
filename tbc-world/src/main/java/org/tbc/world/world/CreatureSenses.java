@@ -86,7 +86,7 @@ final class CreatureSenses {
     }
 
     static Unit summoner(World world, GameMap map, Creature c) {
-        long guid = c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        long guid = c.spawner != 0L ? c.spawner : c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
         return world.unitByGuid(map, guid != 0L ? guid : c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
     }
 }

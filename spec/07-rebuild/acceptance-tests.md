@@ -1374,6 +1374,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-128` — a hostile spell without direct damage (root, curse, stun, a miss) starts the fight, without starting the auto-attack; Mind Soothe and Hunter's Mark go unnoticed. (**p0_junit** `HostileSpellTest`; found with client test 6.19, fix not client-tested)
 - [x] `TP-SL34-129` — Seal of Righteousness, new gear, a loading screen and a level leave the armor, stats, ratings and pools of buffs and debuffs alone; the sheet comes back exactly when they end. (**p0_junit** `AurasAndGearTest`; found with client test 6.29, fix not client-tested)
 - [x] `TP-SL34-130` — Shadow Word: Death hurts the priest a second later when the target survives; shields absorb damage-over-time ticks. (**p0_junit** `AurasAndGearTest`; not client-tested)
+- [x] `TP-SL34-131–133` — EventAI SPAWN and SUMMON_ID: helpers come at the pull, each on its own place, and attack; one with a fixed spot appears there and leaves in time; the summoner answers to their arrival and death. (**p0_junit** `NpcSummonTest`; not client-tested)
 
 ## Slice 35
 

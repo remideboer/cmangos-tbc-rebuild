@@ -1,9 +1,11 @@
 package org.tbc.world.dbscript;
 
+import org.tbc.world.ai.EventAi;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
 
 import java.util.HashMap;
@@ -21,6 +23,8 @@ public final class ScriptStage {
         final Creature creature;
         final int lifeMs;
         int leftMs;
+        boolean announced;
+        boolean mourned;
 
         Summon(Creature creature, int lifeMs) {
             this.creature = creature;
@@ -85,6 +89,9 @@ public final class ScriptStage {
     }
 
     void tick(World world, GameMap map, int diff) {
+        for (Summon s : List.copyOf(summons.values())) {
+            tellSummoner(world, map, s);
+        }
         for (Iterator<Summon> it = summons.values().iterator(); it.hasNext();) {
             Summon s = it.next();
             if (s.over(diff)) {
@@ -99,6 +106,21 @@ public final class ScriptStage {
                 timers.remove(e.getKey(), t);
                 t.then.run();
             }
+        }
+    }
+
+    /** UnitAI::JustSummoned and SummonedCreatureJustDied. */
+    private static void tellSummoner(World world, GameMap map, Summon s) {
+        boolean died = !s.creature.alive();
+        if (died ? s.mourned : s.announced) {
+            return;
+        }
+        s.announced = true;
+        s.mourned = died;
+        CreatureCasts casts = new CreatureCasts(world, map);
+        if (casts.related(s.creature, null, EventAi.TARGET_SPAWNER) instanceof Creature by && by.alive()
+                && by.eventAi != null) {
+            by.eventAi.onSummon(died, by, world.unitByGuid(map, by.victim), s.creature, casts);
         }
     }
 
