@@ -6,6 +6,7 @@ import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.combat.RangedGear;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
@@ -46,7 +47,15 @@ public final class Shots {
     int castError(SpellEngine e, Player caster, SpellInfo sp) {
         boolean plain = sp.effect() == SpellEngine.EFFECT_WEAPON_DAMAGE
                 || sp.effect() == SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL;
-        return plain && fromRangedSlot(e, sp) ? RangedGear.castError(e.objectMgr(), caster) : 0;
+        return plain && (fromRangedSlot(e, sp) || sp.id() == WandShot.SPELL_ID) ? RangedGear.castError(e.objectMgr(), caster, sp.id() == WandShot.SPELL_ID) : 0;
+    }
+
+    /** Unit::SetCurrentCastedSpell: a cast ends the wand, but Auto Shot goes on after it. */
+    void interruptWand(SpellEngine e, Player caster, BiConsumer<Integer, byte[]> send) {
+        if (e.hasAutoRepeat(caster.guid) && caster.repeat.spell() == WandShot.SPELL_ID) {
+            e.interruptAutoRepeat(caster.guid);
+            send.accept(Opcodes.SMSG_CANCEL_AUTO_REPEAT, new byte[0]);
+        }
     }
 
     /** The projectile the client has to draw. */

@@ -18,12 +18,15 @@ import java.util.function.BiConsumer;
 public final class RangedGear {
     /** ItemSubclass.h ITEM_SUBCLASS_WEAPON_THROWN. */
     public static final int SUBCLASS_THROWN = 16;
+    /** ItemSubclass.h ITEM_SUBCLASS_WEAPON_WAND. */
+    public static final int SUBCLASS_WAND = 19;
     /** SpellDefines.h. */
     static final int SPELL_FAILED_EQUIPPED_ITEM = 0x1A;
     static final int SPELL_FAILED_NO_AMMO = 0x46;
     /** ItemPrototype.h INVTYPE_AMMO and INVTYPE_THROWN: the projectile the client draws. */
     private static final int INVTYPE_AMMO = 24;
     private static final int INVTYPE_THROWN = 25;
+    private static final int INVTYPE_RANGEDRIGHT = 26;
     /** CMaNGOS WriteAmmoToPacket fallbacks when the ammo template has no display. */
     private static final int AMMO_DISPLAY_ARROW = 5996;
     private static final int AMMO_DISPLAY_BULLET = 5998;
@@ -35,6 +38,11 @@ public final class RangedGear {
     static Item shooter(ItemCatalog mgr, Player gear) {
         Item weapon = weapon(mgr, gear);
         return weapon != null && shoots(subClass(mgr, weapon)) ? weapon : null;
+    }
+
+    static boolean holdsWand(ItemCatalog mgr, Player gear) {
+        Item weapon = weapon(mgr, gear);
+        return weapon != null && subClass(mgr, weapon) == SUBCLASS_WAND;
     }
 
     private static boolean shoots(int subClass) {
@@ -87,8 +95,8 @@ public final class RangedGear {
     }
 
     /** Spell::CheckCast for a weapon shot: something to shoot with, and something to shoot. 0 when it can go. */
-    public static int castError(ItemCatalog mgr, Player gear) {
-        if (weapon(mgr, gear) == null) {
+    public static int castError(ItemCatalog mgr, Player gear, boolean wand) {
+        if (weapon(mgr, gear) == null || holdsWand(mgr, gear) != wand) {
             return SPELL_FAILED_EQUIPPED_ITEM;
         }
         return shooter(mgr, gear) != null && ammoStack(mgr, gear) == null ? SPELL_FAILED_NO_AMMO : 0;
@@ -162,6 +170,10 @@ public final class RangedGear {
     /** Spell::WriteAmmoToPacket: display id and inventory type of what flies. */
     public static int[] ammoVisual(ItemCatalog mgr, Player gear) {
         Item weapon = weapon(mgr, gear);
+        if (holdsWand(mgr, gear)) {
+            // The client draws the bolt of the wand itself.
+            return new int[] {0, INVTYPE_RANGEDRIGHT};
+        }
         boolean thrown = weapon != null && subClass(mgr, weapon) == SUBCLASS_THROWN;
         Item flying = thrown ? weapon : ammoStack(mgr, gear);
         ItemTemplate t = flying == null || mgr == null ? null : mgr.item(flying.entry);

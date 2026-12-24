@@ -101,7 +101,7 @@ public final class Channels {
     }
 
     /** Spell::cancel: the caster moved, cast something else or lost the target. */
-    void interrupt(SpellEngine e, Player caster) {
+    public void interrupt(SpellEngine e, Player caster) {
         Running channel = running.get(caster);
         if (channel == null) {
             return;

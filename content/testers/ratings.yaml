@@ -34,7 +34,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Marksman
-    tests: "6.99"
+    tests: "6.99, 6.102"
     race: nightelf
     class: hunter
     level: 70
@@ -42,7 +42,7 @@ characters:
     zone: 15
     spells: [27065]                                       # Aimed Shot
     items: [28772, {id: 28056, count: 400}]               # Sunfury Bow of the Phoenix, arrows
-    bar: [27065, 34120, 27019]                            # Aimed Shot, Steady Shot, Arcane Shot
+    bar: [27065, 34120, 27019, 75]                        # Aimed Shot, Steady Shot, Arcane Shot, Auto Shot
 
   - name: Thrower
     tests: "6.100"
@@ -53,3 +53,13 @@ characters:
     zone: 15
     items: [28258]                                        # Nethershrike
     bar: [2764]                                           # Throw
+
+  - name: Wandshot
+    tests: "6.101"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    items: [25295]                                        # Flawless Wand (arcane, 1.7)
+    bar: [5019, 27079]                                    # Shoot, Fire Blast

@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 18 | 3 | 0 | 0 | 0 | 15 |
-| **Totaal** | 188 | 65 | 2 | 0 | 10 | 111 |
+| Overig werk zonder eigen testpersonage | 20 | 3 | 0 | 0 | 0 | 17 |
+| **Totaal** | 190 | 65 | 2 | 0 | 10 | 113 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -623,6 +623,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.99 | Schoten doen de schade van de boog | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.100 | Een werpwapen slijt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.101 | Een toverstok blijft schieten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.102 | Auto Shot wacht op lopen en casten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Het venster van een gedood doelwit sluit**
 

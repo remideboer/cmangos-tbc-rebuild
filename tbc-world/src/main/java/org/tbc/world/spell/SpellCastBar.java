@@ -33,6 +33,10 @@ final class SpellCastBar {
         return cast != null ? cast.sp.id() : caster.channeling ? caster.channelSpell : 0;
     }
 
+    boolean busy(Player caster) {
+        return spellOf(caster) != 0;
+    }
+
     /** Spell::Delayed: the bar goes back, but never past its start. SMSG_SPELL_DELAYED packed caster, delay u32. */
     void struck(SpellEngine eng, Player caster) {
         PendingCast pc = pending.get(caster.guid);

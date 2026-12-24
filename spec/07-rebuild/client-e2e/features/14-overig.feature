@@ -134,6 +134,24 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En vliegt het werpwapen naar de dummy
       En daalt de durability van Nethershrike per worp met een
 
+    @TC-6.101 @handmatig @mage
+    Scenario: Een toverstok blijft schieten
+      Gegeven ik ben ingelogd als "Wandshot" op tester9 met Flawless Wand
+      Als ik Shoot op de dummy gebruik
+      Dan volgt na een halve seconde een schot en daarna elke 1,7 seconde een nieuw schot
+      En doet elk schot zonder critical hit ongeveer 140 tot 259 Arcane-schade
+      Als ik Fire Blast gebruik of ga lopen
+      Dan stopt de toverstok en dooft de knop Shoot
+
+    @TC-6.102 @handmatig @hunter
+    Scenario: Auto Shot wacht op lopen en casten
+      Gegeven ik ben ingelogd als "Marksman" op tester9 en Auto Shot staat aan op de dummy
+      Als ik opzij loop
+      Dan vliegt er geen pijl zolang ik loop
+      En schiet mijn personage een halve seconde na het stilstaan weer verder
+      Als ik Auto Shot uit en meteen weer aan zet
+      Dan komt het volgende schot niet eerder dan normaal
+
   Regel: Het venster van een gedood doelwit sluit
 
     @TC-6.77 @auto @companion

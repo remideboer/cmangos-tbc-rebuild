@@ -352,6 +352,9 @@ class AutoShotTest {
         int before = prey.health();
 
         session.tick(world, 50);
+        assertEquals(before, prey.health(), "the bow is not up yet");
+        world.advanceMs(500);
+        session.tick(world, 500);
 
         assertTrue(prey.health() < before, "played hunter Auto Shot must damage from 20 yards");
         assertEquals(4, hunter.items.get(12).count);

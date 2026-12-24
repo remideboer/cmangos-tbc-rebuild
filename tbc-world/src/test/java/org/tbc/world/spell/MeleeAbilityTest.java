@@ -178,7 +178,7 @@ class MeleeAbilityTest {
         engine.putTemplate(new SpellTemplateRow(ARCANE_SHOT, SpellEngine.EFFECT_DISPEL, 0, 64, 0, 1, 1, 40f,
                 0, 0, 0, 0, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 273, 273, 0, 0, 0, 0, 0, 0, 1, 0, 0,
                 0, 0, 0, Player.POWER_ENERGY, 0f, 0f, 0f, 0.15f, 0f, 0f, 0, 0, 0));
-        engine.rules.traits.put(ARCANE_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 2, 0, 0));
+        engine.rules.traits.put(ARCANE_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 0, 0, 0));
         rogue.clazz = Player.CLASS_HUNTER;
         rogue.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER, 1_000);
         rolls.addAll(List.of(LAND, NO_CRIT));
@@ -188,7 +188,7 @@ class MeleeAbilityTest {
     /** Weapon damage 100, bonus 870. */
     private void aimedShot() {
         put(AIMED_SHOT, SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, 870, 0, Player.POWER_ENERGY);
-        engine.rules.traits.put(AIMED_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 2, 0, 0));
+        engine.rules.traits.put(AIMED_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 0, 0, 0));
         rogue.spells.add(AIMED_SHOT);
         rogue.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER, 0);
         rogue.ranged.arm(100f, 100f, 1, 0f, 0f);

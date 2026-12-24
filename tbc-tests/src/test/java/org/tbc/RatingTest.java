@@ -67,7 +67,7 @@ class RatingTest extends NpcScriptFixture {
     void aShotCritsWithTheRangedChanceForDouble() {
         Creature foe = npc(MONSTER, 3);
         foe.level = 70;
-        world.spells.rules.traits.put(BLAST, new SpellTraits.Trait(SpellTraits.RANGED, 2, 0, 0));
+        world.spells.rules.traits.put(BLAST, new SpellTraits.Trait(SpellTraits.RANGED, 0, 0, 0));
         wear(RING, FINGER, SPELL_CRIT, 2_300);
         assertEquals(100, cast(foe, BLAST));
         wear(RING, FINGER, CRIT, 2_300);

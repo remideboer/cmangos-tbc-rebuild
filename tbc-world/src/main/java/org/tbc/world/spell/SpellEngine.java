@@ -842,6 +842,7 @@ public final class SpellEngine {
             return true;
         }
         rules.channels.interrupt(this, caster);
+        rules.shots.interruptWand(this, caster, send);
         rules.shots.aim(this, caster, sp, targets);
         int castMs = rules.traits.castMs(caster, sp);
         startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, castMs, targets));
@@ -858,6 +859,11 @@ public final class SpellEngine {
     /** Spell::update while SPELL_STATE_PREPARING: count the timer down, then cast(). */
     public void update(int diff, long nowMs) {
         castBar.update(this, diff, nowMs);
+    }
+
+    /** Unit::IsNonMeleeSpellCasted. */
+    public boolean busy(Player caster) {
+        return castBar.busy(caster);
     }
 
     /**

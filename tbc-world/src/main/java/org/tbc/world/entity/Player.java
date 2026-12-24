@@ -106,6 +106,7 @@ public final class Player extends Unit {
     public long selection;
     /** Unit guid Auto Shot keeps firing at. Updated from the cast and from {@link #selection}. */
     public long autoShotTarget;
+    public final RangedRepeat repeat = new RangedRepeat();
     /** True while Auto Shot has swapped this hunter into a melee swing. */
     public boolean rangedMeleeSwing;
     public long lootGuid;

@@ -25,9 +25,12 @@ public final class SpellTraits {
     private static final int ATTR_IS_ABILITY = 0x10;
     private static final int ATTR_IS_TRADESKILL = 0x20;
     private static final int ATTR_EX2_CANT_CRIT = 0x20000000;
+    private static final int ATTR_EX2_KEEPS_SWING_TIMERS = 0x20000;
     private static final int ATTR_EX3_IGNORE_CASTER_MODIFIERS = 0x20000000;
     /** Base crit chance of a creature that fights for a player. */
     static final float CREATURE_CRIT = 5f;
+    /** Hunter Ranged spells need cast time + 0.5s to reflect tooltips. */
+    private static final int AIM_MS = 500;
     private static final int SCHOOLS = 7;
     private static final int GCD_MS = 1500;
     private static final int MIN_GCD_MS = 1000;
@@ -126,17 +129,25 @@ public final class SpellTraits {
         return best;
     }
 
+    /** Player::AddCooldown: a shot or throw also waits for the weapon, unless it leaves the swing timers alone. */
+    int weaponWaitMs(Player caster, SpellEngine.SpellInfo sp) {
+        Trait trait = of(sp.id());
+        return trait.has(ATTR_USES_RANGED_SLOT) && (trait.attributesEx2() & ATTR_EX2_KEEPS_SWING_TIMERS) == 0
+                ? caster.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME) : 0;
+    }
+
     /** GetSpellCastTime: haste and slows change the time of a spell; a shot goes with the speed of the bow. */
     public int castMs(Unit caster, SpellEngine.SpellInfo sp) {
         Trait trait = of(sp.id());
+        int base = sp.castTimeMs() + (trait.has(ATTR_USES_RANGED_SLOT) ? AIM_MS : 0);
         if (!trait.has(ATTR_IS_ABILITY | ATTR_IS_TRADESKILL)
                 && (trait.attributesEx3() & ATTR_EX3_IGNORE_CASTER_MODIFIERS) == 0) {
-            return Math.max(0, (int) (sp.castTimeMs() * caster.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED)));
+            return Math.max(0, (int) (base * caster.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED)));
         }
         if (trait.has(ATTR_USES_RANGED_SLOT) && caster instanceof Player player) {
-            return Math.max(0, (int) (sp.castTimeMs() * player.attackTimes.factor(Unit.RANGED_ATTACK)));
+            return Math.max(0, (int) (base * player.attackTimes.factor(Unit.RANGED_ATTACK)));
         }
-        return Math.max(0, sp.castTimeMs());
+        return Math.max(0, base);
     }
 
     /** Player::AddGCD: haste shortens the wait after a spell to one second at least. */

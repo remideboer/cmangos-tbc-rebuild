@@ -18,6 +18,7 @@ final class PlayerCombatTick {
         }
         // CMaNGOS Unit::UpdateMeleeAttackingState / IsNonMeleeSpellCasted: channel skips melee and Auto Shot.
         if (player.channeling) {
+            player.repeat.lower();
             return;
         }
         int range = AutoShot.switchRange(world, player, s::send);
@@ -61,7 +62,7 @@ final class PlayerCombatTick {
             }
         }
         if (range != AutoShot.RANGE_MELEE) {
-            AutoShot.tick(world, player, player, null, player, s::send);
+            AutoShot.repeat(world, player, s::send);
         }
     }
 }

@@ -11,12 +11,14 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.WandShot;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.MeleeHitService;
 import org.tbc.world.world.World;
@@ -39,12 +41,12 @@ public final class AutoShot {
     /** ItemSubclass.h ITEM_SUBCLASS_ARROW / BULLET. */
     public static final int SUBCLASS_ARROW = 2;
     public static final int SUBCLASS_BULLET = 3;
-    /** ItemPrototype.h INVTYPE_AMMO. Spell GO projectile visual. */
-    private static final int INVTYPE_AMMO = 24;
-    /** CMaNGOS WriteAmmoToPacket fallbacks when the ammo template has no display. */
-    private static final int AMMO_DISPLAY_ARROW = 5996;
-    private static final int AMMO_DISPLAY_BULLET = 5998;
     private static final int CAST_FLAG_AMMO = 0x20;
+    /** SpellRange.dbc 4, the range of Shoot. */
+    private static final float WAND_RANGE = 30f;
+    /** Object.h movementFlagsIgnoreFlyingMask. */
+    private static final int NO_SHOT_WHILE = MovementInfo.MOVEFLAG_MASK_MOVING_OR_TURN
+            & ~(MovementInfo.MOVEFLAG_TURN_LEFT | MovementInfo.MOVEFLAG_TURN_RIGHT);
     /** Unit.h SHEATH_STATE_* — UNIT_FIELD_BYTES_2 byte 0. */
     public static final int SHEATH_UNARMED = 0;
     public static final int SHEATH_MELEE = 1;
@@ -70,20 +72,33 @@ public final class AutoShot {
         return spellId == SPELL_ID;
     }
 
+    /** SPELL_ATTR_USES_RANGED_SLOT with SPELL_ATTR_EX2_AUTO_REPEAT. */
+    private static boolean repeats(int spellId) {
+        return isAutoShot(spellId) || spellId == WandShot.SPELL_ID;
+    }
+
     /**
      * Arm the repeat and tell the client the toggle landed. The seeded 1-point school hit is not applied.
-     * @return true when this cast was Auto Shot
+     * @return true when this cast was Auto Shot or the Shoot of a wand
      */
     public static boolean begin(SpellEngine engine, Player caster, GameMap map, SpellEngine.SpellInfo sp,
             int castCount, SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished) {
-        if (engine == null || caster == null || sp == null || !isAutoShot(sp.id())) {
+        if (engine == null || caster == null || sp == null || !repeats(sp.id())) {
             return false;
         }
+        if (engine.hasAutoRepeat(caster.guid) && caster.repeat.spell() == sp.id()) {
+            return true;
+        }
+        boolean wand = !isAutoShot(sp.id());
+        if (wand) {
+            engine.cancelCast(caster, 0);
+            engine.rules.channels.interrupt(engine, caster);
+        }
+        caster.repeat.begin(sp.id());
         engine.armAutoRepeat(caster.guid);
         long guid = targets == null ? 0L : targets.unitGuid;
         caster.autoShotTarget = guid;
-        caster.lastRangedMs = 0L;
-        if (guid != 0L) {
+        if (guid != 0L && !wand) {
             caster.victim = guid;
             caster.setGuid(UpdateFields.UNIT_FIELD_TARGET, guid);
         }
@@ -248,6 +263,52 @@ public final class AutoShot {
     }
 
     /**
+     * Unit::_UpdateAutoRepeatSpell for a player: no shot while walking or casting, half a second to raise the weapon
+     * again, and the end of it without somebody to shoot at.
+     */
+    public static void repeat(World world, Player shooter, BiConsumer<Integer, byte[]> send) {
+        if (!world.spells.hasAutoRepeat(shooter.guid)) {
+            return;
+        }
+        boolean wand = !isAutoShot(shooter.repeat.spell()) && shooter.repeat.spell() != 0;
+        boolean walking = (shooter.movement.moveFlags & NO_SHOT_WHILE) != 0;
+        if (walking || world.spells.busy(shooter)) {
+            shooter.repeat.lower();
+            if (wand) {
+                cancel(world, shooter, send);
+            }
+            return;
+        }
+        if (!shooter.repeat.raised(world.nowMs()) || !timerReady(shooter, world.nowMs())) {
+            return;
+        }
+        Unit target = resolveTarget(world, shooter);
+        if (!shooter.alive() || target == null
+                || target != shooter.duelOpponent && !Relations.canAttack(shooter, target, world.factions)) {
+            cancel(world, shooter, send);
+            return;
+        }
+        if (!wand) {
+            tick(world, shooter, shooter, target, shooter, send);
+            return;
+        }
+        int error = !RangedGear.holdsWand(items(world), shooter) ? RangedGear.SPELL_FAILED_EQUIPPED_ITEM
+                : shooter.distance2d(target) > WAND_RANGE ? SpellEngine.SPELL_FAILED_OUT_OF_RANGE : 0;
+        if (error != 0) {
+            world.spells.sendFail(send, WandShot.SPELL_ID, error, 0);
+            cancel(world, shooter, send);
+            return;
+        }
+        shoot(world, shooter, shooter, target, shooter, send, true);
+    }
+
+    /** Unit::InterruptSpell(CURRENT_AUTOREPEAT_SPELL) by the server: the button on the bar stops flashing. */
+    private static void cancel(World world, Player shooter, BiConsumer<Integer, byte[]> send) {
+        stop(world, shooter, shooter, send);
+        send.accept(Opcodes.SMSG_CANCEL_AUTO_REPEAT, new byte[0]);
+    }
+
+    /**
      * One ranged swing when auto-repeat is armed. No weapon or no ammo clears the repeat.
      * Outside 5–35 yards the repeat stays and nothing is spent.
      */
@@ -257,7 +318,8 @@ public final class AutoShot {
             return false;
         }
         if (!canShoot(world, gear)) {
-            stop(world, gear, from, send);
+            world.spells.sendFail(send, SPELL_ID, RangedGear.castError(items(world), gear, false), 0);
+            cancel(world, gear, send);
             return false;
         }
         if (target == null) {
@@ -278,6 +340,15 @@ public final class AutoShot {
         if (!canShoot(world, gear) || !inBand(from, target) || !timerReady(gear, world.nowMs())) {
             return false;
         }
+        shoot(world, gear, from, target, credit, send, false);
+        if (!canShoot(world, gear) && from instanceof Creature) {
+            stop(world, gear, from, send);
+        }
+        return true;
+    }
+
+    private static void shoot(World world, Player gear, Unit from, Unit target, Player credit,
+            BiConsumer<Integer, byte[]> send, boolean wand) {
         if (from instanceof Creature shooter) {
             // Before the pull: the creature's AttackStart must not put the shooter in melee.
             shooter.rangedAutoShot = true;
@@ -285,9 +356,16 @@ public final class AutoShot {
         if (world.objectMgr != null) {
             world.objectMgr.syncEquippedWeaponAttack(gear);
         }
-        MeleeAbility.Hit hit = MeleeAbility.autoShot(world.spells, gear, from, target);
+        SpellEngine.SpellInfo shot = world.spells.info(wand ? WandShot.SPELL_ID : SPELL_ID);
+        MeleeAbility.Hit hit;
+        if (wand) {
+            shot = WandShot.of(shot, gear);
+            hit = WandShot.strike(world.spells, gear, target, shot);
+        } else {
+            hit = MeleeAbility.autoShot(world.spells, gear, from, target);
+            RangedGear.spend(items(world), gear, send);
+        }
         gear.lastRangedMs = world.nowMs();
-        RangedGear.spend(items(world), gear, send);
         if (target instanceof Creature creature && credit != null) {
             if (!creature.alive()) {
                 world.onCreatureKilled(credit, creature);
@@ -302,14 +380,10 @@ public final class AutoShot {
             MeleeHitService.sendDirtySkillValues(gear);
         }
         setSheath(world, from, SHEATH_RANGED, send);
-        publishShot(world, gear, from, target, hit, send);
+        publishShot(world, gear, from, target, shot, hit, send);
         if (hit.crit()) {
             gear.reactives.landedCrit(world.nowMs());
         }
-        if (!canShoot(world, gear)) {
-            stop(world, gear, from, send);
-        }
-        return true;
     }
 
     /**
@@ -371,9 +445,8 @@ public final class AutoShot {
     }
 
     /** Projectile GO, damage log, and health, to the shooter and anyone nearby. */
-    private static void publishShot(World world, Player gear, Unit from, Unit target, MeleeAbility.Hit hit,
-            BiConsumer<Integer, byte[]> send) {
-        SpellEngine.SpellInfo shot = world.spells.info(SPELL_ID);
+    private static void publishShot(World world, Player gear, Unit from, Unit target,
+            SpellEngine.SpellInfo shot, MeleeAbility.Hit hit, BiConsumer<Integer, byte[]> send) {
         if (shot == null) {
             return;
         }

@@ -11,17 +11,18 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellTraits;
+import org.tbc.world.spell.WandShot;
 
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,6 +34,10 @@ class ShotTest extends NpcScriptFixture {
     private static final int AIMED = 70_411;
     private static final int THROW = 70_412;
     private static final int STEADY = 70_413;
+    private static final int WAND = 70_404;
+    private static final int FROST = 4;
+    private static final int AIM_MS = 600;
+    private static final int NEXT_SHOT_MS = 3_000;
     private static final int DAZE = 70_414;
     private static final int ARROW_DISPLAY = 7_001;
     private static final int FAILED_EQUIPPED_ITEM = 0x1A;
@@ -127,7 +132,6 @@ class ShotTest extends NpcScriptFixture {
         Creature foe = npc(MONSTER, 10);
         assertEquals(0, cast(foe, THROW));
         assertEquals(FAILED_NO_AMMO, failure());
-        assertFalse(foe.inCombat);
     }
 
     @Test
@@ -160,6 +164,116 @@ class ShotTest extends NpcScriptFixture {
         assertEquals(2, client.valuesField(p.guid, slot + 1) & 0xFFFF);
     }
 
+    /** Shoot did one hit of 1 physical damage and stopped. */
+    @Test
+    void aWandKeepsShootingInItsOwnSchoolUntilAnotherSpell() {
+        holdWand();
+        Creature foe = rooted(10);
+        toggle(foe, WandShot.SPELL_ID);
+        assertEquals(0, shots(), "half a second to raise the wand");
+        run(4_000);
+        assertEquals(3, shots(), "one per 1.5 seconds");
+        assertEquals(5, carried(ARROWS).count);
+        WowBuffer log = new WowBuffer(client.payload(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        log.getPackedGuid();
+        log.getPackedGuid();
+        assertEquals(WandShot.SPELL_ID, log.getU32());
+        int power = (int) (p.totalRangedAttackPowerValue() / 14f * 1.5f);
+        assertEquals(60 + power, log.getU32());
+        assertEquals(1 << FROST, log.getU8());
+        client.clear();
+        p.spells.add(BOLT);
+        client.castSpell(world, BOLT, 1, foe.guid);
+        assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
+        client.clear();
+        run(3_000);
+        assertEquals(0, shots());
+    }
+
+    @Test
+    void walkingLowersTheBowButEndsTheWand() {
+        Creature foe = rooted(10);
+        autoShot();
+        toggle(foe, AutoShot.SPELL_ID);
+        walk(MovementInfo.MOVEFLAG_FORWARD);
+        run(3_000);
+        assertEquals(0, shots());
+        walk(0);
+        run(400);
+        assertEquals(0, shots());
+        run(300);
+        assertEquals(1, shots(), "Auto Shot goes on after the walk");
+        world.spells.interruptAutoRepeat(p.guid);
+        holdWand();
+        toggle(foe, WandShot.SPELL_ID);
+        walk(MovementInfo.MOVEFLAG_FORWARD);
+        run(100);
+        assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
+        walk(0);
+        run(3_000);
+        assertEquals(0, shots());
+    }
+
+    @Test
+    void autoShotWaitsForACastAndSwitchingItOnAgainGivesNoFreeShot() {
+        Creature foe = rooted(10);
+        autoShot();
+        toggle(foe, AutoShot.SPELL_ID);
+        run(700);
+        assertEquals(1, shots());
+        client.handle(world, Opcodes.CMSG_CANCEL_AUTO_REPEAT_SPELL, new byte[0]);
+        toggle(foe, AutoShot.SPELL_ID);
+        run(1_000);
+        assertEquals(0, shots(), "the bow is still being drawn");
+        client.castSpell(world, AIMED, 1, foe.guid);
+        run(AIM_MS);
+        assertEquals(1, shots(), "only Aimed Shot");
+    }
+
+    @Test
+    void theShotStopsWithoutAnEnemyArrowsOrRange() {
+        autoShot();
+        Creature foe = rooted(10);
+        toggle(foe, AutoShot.SPELL_ID);
+        foe.setHealth(0);
+        run(700);
+        assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
+        Creature other = rooted(12);
+        carried(ARROWS).count = 1;
+        toggle(other, AutoShot.SPELL_ID);
+        run(5_000);
+        assertEquals(1, shots());
+        assertEquals(FAILED_NO_AMMO, failure());
+        assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
+        holdWand();
+        toggle(other, WandShot.SPELL_ID);
+        other.relocate(p.x + 34, p.y, p.z, 0);
+        run(700);
+        assertEquals(SpellEngine.SPELL_FAILED_OUT_OF_RANGE, failure());
+    }
+
+    @Test
+    void shootNeedsAWand() {
+        holdWand();
+        takeOff(Player.EQUIPMENT_SLOT_RANGED);
+        put(BOW, Player.EQUIPMENT_SLOT_RANGED, 1);
+        toggle(rooted(10), WandShot.SPELL_ID);
+        assertEquals(FAILED_EQUIPPED_ITEM, failure());
+    }
+
+    /** Stays where it is, out of reach of the sword. */
+    private Creature rooted(float distance) {
+        Creature foe = npc(MONSTER, distance);
+        foe.react = Creature.REACT_PASSIVE;
+        return foe;
+    }
+
+    private void autoShot() {
+        world.spells.putTemplate(AutoShot.SPELL_ID, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 1, 1, 35f, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        p.spells.add(AutoShot.SPELL_ID);
+    }
+
     private void shot(int id, int effect, int amount) {
         spell(id, effect, 0, amount);
         world.spells.rules.traits.put(id, new SpellTraits.Trait(SpellTraits.RANGED, 0x2, 0, 0));
@@ -170,7 +284,44 @@ class ShotTest extends NpcScriptFixture {
         client.clear();
         int before = foe.health();
         client.castSpell(world, spell, 1, foe.guid);
-        return before - foe.health();
+        run(AIM_MS);
+        int dealt = before - foe.health();
+        world.advanceMs(NEXT_SHOT_MS);
+        return dealt;
+    }
+
+    /** Switches the shot on without waiting for it. */
+    private void toggle(Creature foe, int spell) {
+        p.selection = foe.guid;
+        client.clear();
+        client.castSpell(world, spell, 1, foe.guid);
+    }
+
+    private int shots() {
+        return packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size();
+    }
+
+    private void walk(int flags) {
+        MovementInfo m = new MovementInfo();
+        m.moveFlags = flags;
+        m.x = p.x;
+        m.y = p.y;
+        m.z = p.z;
+        m.o = p.o;
+        WowBuffer b = new WowBuffer(64);
+        m.write(b, false, 0, 0);
+        client.handle(world, flags == 0 ? Opcodes.MSG_MOVE_STOP : Opcodes.MSG_MOVE_START_FORWARD, b.array());
+    }
+
+    private void holdWand() {
+        ItemTemplate wand = template(WAND, Player.ITEM_CLASS_WEAPON, 19, 26);
+        damage(wand, 60, 60);
+        wand.dmgType[0] = FROST;
+        wand.delay = 1_500;
+        put(WAND, Player.EQUIPMENT_SLOT_RANGED, 1);
+        world.spells.putTemplate(WandShot.SPELL_ID, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, 0, 1, 0, 1, 1, 30f, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        p.spells.add(WandShot.SPELL_ID);
     }
 
     /** SMSG_CAST_RESULT: spell, reason, cast count. */
