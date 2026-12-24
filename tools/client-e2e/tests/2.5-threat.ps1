@@ -5,7 +5,7 @@ $enemy = 'Theramore Combat Dummy'
 $threat = '1. You '
 @{
     Account = 'tester'; Character = 'Lifetap'; NeedsCommit = '3e931184' # a relog does not go on with the old fight
-    Place = @{ map = 1; x = -3689.5; y = -4506.0; radius = 6; fix = 'Run place-execute.ps1 -Who Lifetap.' }
+    Place = @{ map = 1; x = -3689.5; y = -4506.0; radius = 6; fix = 'The start place in content/testers must be the one between the dummies.' }
     Seconds = 180
     Patience = 5 # the enemy goes on fighting: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy'; F8 = '/say .threat' }

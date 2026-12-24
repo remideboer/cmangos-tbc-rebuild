@@ -21,4 +21,4 @@ D-19;TC-6.20;Een vijand stopt op circa 6,5 yard als het punt op slagafstand in e
 D-20;TC-6.53;Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is;a4bda20;7bdd38d4
 D-21;TC-2.5b;Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md);a4bda20;
 D-22;TC-6.30;Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren;a4bda20;d19462ae
-D-23;TC-6.61;Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier);c5d0cfc;
+D-23;TC-6.61;Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier);c5d0cfc;0129fda4

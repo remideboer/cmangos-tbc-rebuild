@@ -18,24 +18,25 @@ characters:
     tests: "6.4"
     race: human
     class: warrior
-    level: 20                                             # a level 8 died in 40 seconds
+    level: 24                                             # a level 8 died in 40 seconds, a level 20 can get below 20%
     # 12 yards in front of a Defias Bandit (spawn 80690) with no other enemy near; the first one has Thuros beside it.
     at: {map: 0, x: -9663.0, y: -9.6, z: 45.6, o: 2.71}
     zone: 12
     spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
-    items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield
+    items: [2131, 2362, 2392, 2394, 2395, 2397]           # Shortsword, Worn Wooden Shield, Light Mail Armor, Leggings, Boots and Gloves
     bar: [6603, 71, 6572]
 
-  # Garrick Padfoot and a Defias Thug stand together: one to kill, one to use Victory Rush on. The axe is light: a swing beside Victory Rush must not kill the Thug.
+  # Garrick Padfoot and a Defias Thug stand together: one to kill, one to use Victory Rush on. The axe is light: a swing beside Victory Rush must not kill
+  # the Thug. With the mail he keeps about half of his health in this fight.
   - name: Victory
     tests: "6.5"
     race: human
     class: warrior
-    level: 5 # the Thug is of level 1, and from level 6 on that gives no experience and no Victory Rush
+    level: 7 # the Thug is of level 3, and from level 8 on that gives no experience and no Victory Rush
     at: {map: 0, x: -9058.8, y: -449.1, z: 72.3, o: 4.90}  # 12 yards in front of Garrick Padfoot, Northshire
     zone: 12
     spells: [197, 34428]                                  # Two-Handed Axes, Victory Rush
-    items: [2491]                                         # Large Axe
+    items: [2491, 2392, 2394, 2395, 2397]                 # Large Axe, Light Mail Armor, Leggings, Boots and Gloves
     bar: [6603, 34428]
 
   # Tame the beast in front first: Kill Command needs a pet.
@@ -99,11 +100,11 @@ characters:
     race: human
     class: warrior
     level: 70
-    near: {npc: 7670, distance: 15}                       # Servant of Allistarj
+    at: {map: 0, x: -11465, y: -3366.7, z: 7.3, o: 2.88}   # 14 yards from Servant of Allistarj 3701; in front of it a Shadowsworn Thug joins
     zone: 4
     questsActive: [2681]                                  # The Stones That Bind Us
     spells: [197]                                         # Two-Handed Axes
-    items: [12784]                                        # Arcanite Reaper
+    items: [12784, 12422, 12429, 12426, 12427, 12428]   # Arcanite Reaper, Imperial Plate
     bar: [6603]
 
   # This Runner is hostile but only fights back (EventAI action 50, react state).
@@ -112,7 +113,7 @@ characters:
     race: human
     class: warrior
     level: 60
-    at: {map: 1, x: 6901.4, y: -2295.3, z: 588.7, o: 2.68} # 3 yards from Winterfall Runner 42252: only other Runners near, so nobody else attacks
+    at: {map: 1, x: 6824, y: -2308, z: 581.0, o: 0}        # on the route of Winterfall Runners 42250 to 42252, which come from 76 yards away; nobody else is near
     zone: 618
-    items: [2131]                                         # Shortsword
+    items: [2131, 12422, 12429, 12426, 12427, 12428]    # Shortsword, Imperial Plate
     bar: [6603]

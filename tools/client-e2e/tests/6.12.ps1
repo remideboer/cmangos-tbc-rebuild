@@ -1,8 +1,8 @@
 # 6.12 An attack puts the character in combat: the swords in the portrait, no logout, and both over after the fight.
 $enemy = 'Venture Co. Logger'
 @{
-    Account = 'tester6'; Character = 'Mender'; NeedsCommit = 'f9afd9f6'
-    Place = @{ map = 1; x = 1270.4; y = -190.3; radius = 5; fix = 'The start place in content/testers must be the one 10 yards from Logger 29476.' }
+    Account = 'tester5'; Character = 'Brawler'; NeedsCommit = 'f9afd9f6'
+    Place = @{ map = 1; x = 1158; y = -314; radius = 5; fix = 'The start place in content/testers must be the one 10 yards from a Logger that stands alone.' }
     Seconds = 220
     Patience = 30
     Casts = $false

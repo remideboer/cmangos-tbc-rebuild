@@ -11,13 +11,13 @@ characters:
     zone: 15
     bar: [6603, 2458, 25275, 2687]                        # Attack, Berserker Stance, Intercept, Bloodrage
 
-  # Same place as Scorcher: a Searing Ghoul with no other enemy near.
+  # Behind the place of Scorcher: a Searing Ghoul with no other enemy near.
   - name: Vanisher
     tests: "6.58, 6.59"
     race: human
     class: rogue
-    level: 24
-    at: {map: 0, x: 1463.7, y: -1233.5, z: 60.4, o: 3.93}
+    level: 60                                             # the Ghoul of level 55 still sees it from nearby, and it survives
+    at: {map: 0, x: 1469.4, y: -1227.9, z: 66, o: 3.93}   # 28 yards from Ghoul 45456
     zone: 28
     items: [{id: 5140, count: 20}]                        # Flash Powder
     bar: [6603, 1785, 1856]                               # Attack, Stealth, Vanish

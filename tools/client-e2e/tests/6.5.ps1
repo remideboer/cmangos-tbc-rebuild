@@ -14,7 +14,8 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
         @{ Keys = @('F9'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 75; setup = 'Garrick Padfoot did not die' } }
         @{ Keys = @('F8', 'F6'); Every = 300; Observe = @{ name = 'next'; cond = 'target'; unit = $two; full = 0; seconds = 20; setup = 'the second enemy was not there' } }
         @{ Keys = @('A:120', 'F6'); Every = 250; After = 800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 14; setup = 'could not turn to the second enemy' } }
-        @{ Keys = @('2', 'F6'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }
+        # Again after a dodge or a miss: that does not use it up.
+        @{ Keys = @('2', 'F6'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_DAMAGE'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }
         # Row 6.50: the second one keeps striking, and nobody strikes back.
         @{ Keys = @('F6'); Every = 700; Observe = @{ name = 'stay'; cond = 'wait'; wait = 7; seconds = 10 } }
         # It may have walked on, or be another one of that name further away.
@@ -33,7 +34,7 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
         if ($other) { "$($other.F.by) attacked too" }
         elseif (!$first) { 'Garrick Padfoot did not die' }
         elseif ($second -and !$rush -and !($timeouts -contains 'use')) { 'the second enemy died before Victory Rush' }
-        elseif ($rush -and $rush.Text -like 'SPELL_MISSED*') { "Victory Rush missed ($($rush.F.how))" }
+        elseif ($rush -and !@(Lines 'log' 'SPELL_DAMAGE;spell=Victory Rush', "by=$me").Count) { "Victory Rush missed ($($rush.F.how))" }
         elseif ($second -and @(Lines 'xp').Count) {
             # A kill without experience lights nothing, and that is right.
             $had = Last @(Lines 'xp' | Where-Object At -lt ($second.At - 0.5))

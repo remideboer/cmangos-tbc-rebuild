@@ -552,6 +552,10 @@ ExpectFail 'Victory Rush hits' (Verdict ($good[0..7] + '25.00|timeout|use', '25.
 ExpectFail 'after use' (Verdict (Without $good '15.65*')) 'still lit after use'
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '15.65*') -replace '19.00\|death', '15.60|death')) 'Victory Rush was the killing blow'
 ExpectFail 'by itself' (Verdict (Without $good '39.10*')) 'stays lit'
+# Run 20261224-164650: a dodge does not use it up, so the script presses it again.
+$dodge = '15.40|log|SPELL_MISSED;spell=Victory Rush;by=Victory;to=Defias Thug;how=DODGE'
+Expect 'PASS' (Verdict ($good + $dodge)) 'dodged once, and then it hits'
+ExpectSetup 'missed .DODGE' (Verdict ($good[0..7] + $dodge + '30.00|timeout|use' + '30.00|done|hits=0')) 'dodged every time'
 ExpectFail 'by itself' (Verdict ($good -replace '39.10\|button', '23.10|button')) 'out after 4 seconds'
 ExpectSetup 'before Victory Rush' (Verdict ($good[0..6] + '15.00|death|Defias Thug', '25.00|timeout|next', '25.00|done|hits=0')) 'the second enemy died too early'
 ExpectSetup 'attacked too' (Verdict ($good + '16.00|log|SWING_DAMAGE;spell=Attack;by=Kobold Vermin;to=Victory;amount=3;crit=0')) 'somebody else joins'
@@ -757,14 +761,14 @@ ExpectSetup 'nothing died' (Verdict (Without $good '*|death|*')) 'it did not die
 ExpectSetup 'character died' (Verdict ($good[0..8] + '20.00|setup|the character died' + '20.00|done|hits=0')) 'the character died'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'now=6;max=2100;level=4', 'now=2;max=2800;level=5')) 'a new level'
 $test = '4.2'
-$good = $good -replace 'Rare', 'Elite' -replace 'Blackmoss the Fetid', 'Hogger' -replace 'RANGE_DAMAGE;spell=Auto Shot', 'SPELL_DAMAGE;spell=Fireball' -replace 'now=6', 'now=9'
+$good = $good -replace 'Rare', 'Elite' -replace 'Blackmoss the Fetid', 'Old Icebeard' -replace 'RANGE_DAMAGE;spell=Auto Shot', 'SPELL_DAMAGE;spell=Fireball' -replace 'now=6', 'now=9'
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good + '24.00|death|Riverpaw Runt' + '24.10|xp|now=12;max=2100;level=4')) 'a gnoll dies later'
 ExpectFail 'gives 9' (Verdict ($good -replace 'now=9', 'now=3')) 'as much as an ordinary enemy'
 ExpectSetup 'Runt died first' (Verdict ($good + '21.00|death|Riverpaw Runt' + '21.10|xp|now=3;max=2100;level=4')) 'a gnoll dies first'
 ExpectSetup 'at the same time' (Verdict ($good + '22.50|death|Riverpaw Runt')) 'two at once'
 $test = '4.3'
-$good = $good -replace 'Hogger', 'Riverpaw Outrunner' -replace 'now=9', 'now=3'
+$good = $good -replace 'Elite', 'Ordinary' -replace 'Old Icebeard', 'Riverpaw Runt' -replace 'now=9', 'now=3'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'gives 3' (Verdict ($good -replace 'now=3', 'now=9')) 'as much as an elite'
 
@@ -780,19 +784,19 @@ ExpectSetup 'died before' (Verdict ($good[0..8] + '61.00|enemy|health=0;dead=1' 
 
 # --- 6.12 In combat
 $test = '6.12'
-$swing = 'log|SWING_DAMAGE;spell=Attack;by=Venture Co. Logger;to=Mender;amount=32;crit=0'
-$good = '0.00|ready|Mender', '0.05|combat|on=0', '0.05|icon|on=0', '14.00|target|health=100', '14.00|met|select', '18.00|combat|on=1', '18.00|icon|on=1', "18.20|$swing", '18.20|met|fight',
+$swing = 'log|SWING_DAMAGE;spell=Attack;by=Venture Co. Logger;to=Brawler;amount=32;crit=0'
+$good = '0.00|ready|Brawler', '0.05|combat|on=0', '0.05|icon|on=0', '14.00|target|health=100', '14.00|met|select', '18.00|combat|on=1', '18.00|icon|on=1', "18.20|$swing", '18.20|met|fight',
     '20.00|error|You can''t logout now', '20.00|met|refused', '36.00|enemy|health=0;dead=1', '36.20|combat|on=0', '36.20|icon|on=0', '36.20|met|kill', '43.20|met|calm', '43.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'swords appear' (Verdict (Without $good '*icon|on=1')) 'no swords'
 ExpectFail 'swords appear' (Verdict ($good -replace '^18.00.icon', '20.00|icon')) 'the swords come late'
-$asked = '{"packets":[{"who":"Mender","dir":"C2S","opcode":75,"name":"CMSG_LOGOUT_REQUEST","len":0}]}'
+$asked = '{"packets":[{"who":"Brawler","dir":"C2S","opcode":75,"name":"CMSG_LOGOUT_REQUEST","len":0}]}'
 ExpectFail 'logout is refused' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0') -packets $asked) 'the logout is allowed'
 Expect 'INCONCLUSIVE' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0')) 'the server never got the question'
 Expect 'PASS' (Verdict ($good -replace 'error.You can.t logout', 'chat|You can''t logout')) 'the words come in the chat'
 ExpectFail 'go away' (Verdict (Without $good '36.20|icon*')) 'the swords stay'
 ExpectFail 'go away' (Verdict ($good -replace '^36.20.icon', '43.00|icon')) 'the swords go late'
-ExpectSetup 'attacked too' (Verdict ($good + '19.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Mender;amount=3;crit=0')) 'a second enemy'
+ExpectSetup 'attacked too' (Verdict ($good + '19.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Brawler;amount=3;crit=0')) 'a second enemy'
 ExpectSetup 'before the test' (Verdict ($good + '10.00|combat|on=1')) 'already in combat'
 ExpectSetup 'did not attack' (Verdict ($good[0..4] + '54.00|setup|the Logger did not attack' + '54.00|done|hits=0')) 'no attack'
 
@@ -980,13 +984,29 @@ $got = Verdict ($good + '3.00|lua|Interface/FrameXML/UIParent.lua:1571: attempt 
 if (@($got.LuaErrors) -notmatch '1571') { throw 'Lua error not reported' }
 
 # --- The definitions themselves: the observer knows every condition and the runner every key.
+$scenarios = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'scenarios.csv') -Delimiter ';'
+foreach ($row in $scenarios) { if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot "tests\$($row.test).ps1"))) { throw "scenarios.csv: no test $($row.test)" } }
 $observer = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'ClientE2E\ClientE2E.lua') -Raw
+$refused = ''
+try { [void] (& (Join-Path $PSScriptRoot 'scenario.ps1') -Test '6.2') } catch { $refused = "$_" }
+if ($refused -notmatch '6.2 may not run') { throw 'a test that failed the check before a round is not refused' }
+if ((& (Join-Path $PSScriptRoot 'scenario.ps1') -Test '6.5').character -ne 'Victory') { throw 'a good test is refused' }
 foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -Filter '*.ps1') {
     $test = $path.BaseName
     $definition = & $path.FullName
     $plan = & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $test -RunId 'r1'
     if ($plan -notmatch 'run = "r1"' -or $plan -notmatch 'steps = \{') { throw "$test : unusable plan" }
     if (!$definition.NotProven.Count) { throw "$test : say what it does not prove" }
+    # ClientScenarioTest reads that table; it must be about the same script.
+    $row = @($scenarios | Where-Object test -eq $test)
+    if ($row.Count -ne 1) { throw "$test : needs one row in scenarios.csv" }
+    if ($row[0].character -ne $definition.Character) { throw "$test : scenarios.csv names $($row[0].character)" }
+    $target = $definition.Watch.enemy
+    if ($target -and $target -ne 'none' -and ($row[0].enemies -split '[/|]') -notcontains $target) { throw "$test : scenarios.csv does not name $target" }
+    if ($definition.Place) {
+        $x, $y = ($row[0].start -replace '^placed ' -split ' ')[1, 2]
+        if ($row[0].start -ne 'any' -and ([math]::Abs([double] $x - $definition.Place.x) -gt 1 -or [math]::Abs([double] $y - $definition.Place.y) -gt 1)) { throw "$test : scenarios.csv has another start place" }
+    }
     # Run 20261224-140056 of 6.46: a first step that only waits was over before the first key, and with it the walk of the second.
     $first = $definition.Steps[0].Observe; $loading = if ($definition.Loading) { $definition.Loading } else { 12 }
     if ($definition.Steps[0].Keys.Count -and $first.cond -eq 'wait' -and $first.wait -lt $loading + 4) { throw "$test : the first step ends during the loading screen, before its keys" }

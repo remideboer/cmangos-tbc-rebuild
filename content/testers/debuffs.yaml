@@ -5,7 +5,7 @@ characters:
     tests: "6.28"
     race: human
     class: paladin
-    level: 20
+    level: 32                                             # a level 20 died after 45 seconds of Frostbolts
     # 20 yards in front of Defias Rogue Wizard 81159: Frostbolt hurts and slows. The first wizard stands under a hill.
     at: {map: 0, x: -8993.8, y: -990.1, z: 67.6, o: 2.79}
     zone: 12
@@ -25,3 +25,15 @@ characters:
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces
     bar: [635, 6603]                                      # Holy Light, Attack
+
+  # The first blow puts the swords in the portrait and refuses the logout.
+  - name: Brawler
+    tests: "6.12"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 1, x: 1158, y: -314, z: 1, o: 4.71}         # 10 yards from a Venture Co. Logger that stands alone, Stonetalon Mountains
+    zone: 406
+    items: [2361]                                         # Battleworn Hammer
+    spells: [199]                                         # Two-Handed Maces
+    bar: [6603, 25235]                                    # Attack, Flash Heal

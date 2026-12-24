@@ -1,0 +1,479 @@
+package org.tbc.e2e;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.io.TempDir;
+import org.opentest4j.TestAbortedException;
+import org.tbc.bdd.WowClientDouble;
+import org.tbc.common.Conf;
+import org.tbc.common.DbPool;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.AutoShot;
+import org.tbc.world.content.Spawn;
+import org.tbc.world.content.SpawnGroups;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Player;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellPowerCost;
+import org.tbc.world.tester.TestCharacter;
+import org.tbc.world.tester.TestRoster;
+import org.tbc.world.world.World;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Before a round in the real client: does every script find what it needs? The world of the lab runs here without a client, and
+ * the character of each row in {@code tools/client-e2e/scenarios.csv} stands in it for as long as its test takes. It has to find
+ * its enemy, live, and carry what it uses. Spells and keys of the script are not played, so this proves nothing about the test
+ * itself. The data is not in the repository: without it every row is skipped and says why.
+ */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class ClientScenarioTest {
+    private static final int TICK_MS = 100;
+    /** Blows differ, so a character that is struck has to live twice, and never fall below this part. */
+    private static final int ATTEMPTS = 2;
+    private static final int LOWEST_PERCENT = 10;
+    /** Longer than a slow heal with the delay of some blows. */
+    private static final int HEAL_SECONDS = 5;
+    private static final int LONGEST_ROUND_SECONDS = 3600;
+    private static final float SAME_PLACE = 3f;
+
+    private List<ClientScenario> rows;
+    private Map<String, TestCharacter> roster;
+    private String missing;
+    private DbPool db;
+    private World world;
+
+    @BeforeAll
+    void bootTheLabWorld(@TempDir Path dir) throws Exception {
+        rows = ClientScenario.read(above("tools/client-e2e/scenarios.csv"));
+        Path testers = above("content/testers");
+        roster = new HashMap<>();
+        TestRoster.read(testers).characters().forEach(c -> roster.put(c.name(), c));
+        DumpDatabase.Dumps dumps = DumpDatabase.find();
+        Path data = dataDir();
+        missing = dumps == null ? "database_backup or tbc-db/Full_DB is not here" : data == null ? "DataDir has no maps" : null;
+        if (missing != null) {
+            return;
+        }
+        db = DumpDatabase.open(dumps);
+        Path conf = dir.resolve("world.conf");
+        Files.writeString(conf, "TestAccount.Enable = 1\nTestAccount.RosterDir = " + testers + "\nDataDir = " + data
+                + "\nmmap.enabled = 0\n");
+        world = new World(Conf.load(conf, null), null, db, null);
+        int id = 7;
+        for (String login : TestRoster.read(testers).logins()) {
+            world.testAccounts.put(login, new World.Account(id++, login, new byte[40], 0, 1, "Win", "x86"));
+        }
+        // No script uses a chest, a herb or a door of the two continents, and a tick looks at every one of them.
+        for (int continent = 0; continent < 2; continent++) {
+            GameMap map = world.map(continent, 0);
+            List.copyOf(map.gameObjects.values()).forEach(map::remove);
+        }
+    }
+
+    @AfterAll
+    void closeDatabase() {
+        if (db != null) {
+            db.close();
+        }
+    }
+
+    @TestFactory
+    Stream<DynamicTest> theCharacterFindsWhatItsTestNeeds() {
+        // The rows without blows first: they leave the world as it is.
+        return rows.stream().sorted(Comparator.comparing(ClientScenario::contact))
+                .map(row -> DynamicTest.dynamicTest(row.test() + " " + row.character(), () -> {
+                    if (row.refused()) {
+                        throw new TestAbortedException(row.test() + " may not enter a round: " + row.remark());
+                    }
+                    if (missing != null) {
+                        throw new TestAbortedException("not checked, " + missing);
+                    }
+                    List<String> problems = rehearse(row);
+                    assertTrue(problems.isEmpty(), row.test() + " " + row.character() + ": " + String.join("; ", problems));
+                }));
+    }
+
+    /** The check itself: what went wrong in earlier rounds has to be found. */
+    @TestFactory
+    Stream<DynamicTest> aScriptThatCannotWorkIsRefused() {
+        return Stream.of(
+                refused("an enemy that is not there", "x;;Rare;;Hogger;40;12;leave;20;60;;;;;;", "Hogger is not there"),
+                refused("a character that dies", "x;;Runaway;;Razormane Water Seeker;16;6;meet;400;400;;;;;;", "dies after"),
+                refused("a second enemy", "x;;Ogreheal;;Mo'grosh Mystic;35;6;leave;60;60;;;;;;", "attacked by [Mo'grosh Enforcer] too"),
+                refused("another start place", "x;;Runaway;1 0 0;;;;none;1;60;;;;;;", "content/testers starts it at"),
+                refused("an empty bag", "x;;Shiv;;;;;none;1;60;;5140*21;;;;", "carries 20 of item 5140, needs 21"),
+                refused("too little mana", "x;;Zealous;;;;;none;1;60;33072*90;;;;;", "mana and has"),
+                refused("an unknown spell", "x;;Zealous;;;;;none;1;60;133*1;;;;;", "does not know spell 133"));
+    }
+
+    private DynamicTest refused(String name, String row, String why) {
+        return DynamicTest.dynamicTest(name, () -> {
+            if (missing != null) {
+                throw new TestAbortedException("not checked, " + missing);
+            }
+            String problems = String.join("; ", rehearse(ClientScenario.parse(row)));
+            assertTrue(problems.contains(why), problems);
+        });
+    }
+
+    @Test
+    void aCharacterThatWalkedOffIsNotAtItsStart() {
+        ClientScenario first = ClientScenario.parse("a;1;Mender;;;;;none;1;60;;;;;yes;");
+        ClientScenario second = ClientScenario.parse("b;2;Mender;;;;;none;1;60;;;;;;");
+        assertEquals(List.of("b: Mender is no longer at its start after a"), movedAway(List.of(first, second)));
+        assertEquals(List.of(), movedAway(List.of(second, first)));
+    }
+
+    /** Two tests of one round may not want the same enemy, and a character that walked off is not at its start any more. */
+    @TestFactory
+    Stream<DynamicTest> theRound() {
+        List<ClientScenario> round = rows.stream().filter(ClientScenario::inRound)
+                .sorted(Comparator.comparingInt(r -> Integer.parseInt(r.round()))).toList();
+        return Stream.of(
+                DynamicTest.dynamicTest("takes at most an hour", () -> assertTrue(
+                        round.stream().mapToInt(ClientScenario::seconds).sum() <= LONGEST_ROUND_SECONDS, "too long")),
+                DynamicTest.dynamicTest("starts every character at its place", () -> assertEquals(List.of(), movedAway(round))),
+                DynamicTest.dynamicTest("has an enemy left for every test", () -> {
+                    if (missing != null) {
+                        throw new TestAbortedException("not checked, " + missing);
+                    }
+                    assertEquals(List.of(), usedUp(round));
+                }));
+    }
+
+    private static List<String> movedAway(List<ClientScenario> round) {
+        List<String> problems = new ArrayList<>();
+        Map<String, String> moved = new HashMap<>();
+        for (ClientScenario row : round) {
+            String by = moved.get(row.character());
+            if (by != null && !row.start().equals("any")) {
+                problems.add(row.test() + ": " + row.character() + " is no longer at its start after " + by);
+            }
+            if (row.moves()) {
+                moved.put(row.character(), row.test());
+            }
+        }
+        return problems;
+    }
+
+    private List<String> usedUp(List<ClientScenario> round) {
+        List<String> problems = new ArrayList<>();
+        Map<Integer, Integer> backAt = new HashMap<>();
+        Map<Integer, String> killer = new HashMap<>();
+        int now = 0;
+        for (ClientScenario row : round) {
+            Spawn target = nearestSpawn(row);
+            if (target != null) {
+                if (backAt.getOrDefault(target.guid(), 0) > now) {
+                    problems.add(row.test() + ": " + String.join(" or ", row.target()) + " is dead since " + killer.get(target.guid()));
+                }
+                if (row.kills()) {
+                    backAt.put(target.guid(), now + row.seconds() + target.respawnMaxSecs());
+                    killer.put(target.guid(), row.test());
+                }
+            }
+            now += row.seconds();
+        }
+        return problems;
+    }
+
+    private Spawn nearestSpawn(ClientScenario row) {
+        Placed at = placed(row);
+        return at == null || row.enemies().isEmpty() ? null : world.objectMgr.creatureSpawns().stream()
+                .filter(s -> s.map() == at.map() && row.target().contains(nameOf(s)))
+                .min(Comparator.comparingDouble(s -> Math.hypot(s.x() - at.x(), s.y() - at.y()))).orElse(null);
+    }
+
+    private String nameOf(Spawn s) {
+        var template = world.objectMgr.creatures.get(s.entry());
+        return template == null ? "" : template.name();
+    }
+
+    private record Placed(int map, float x, float y) {}
+
+    private Placed placed(ClientScenario row) {
+        float[] at = row.place();
+        if (at.length > 0) {
+            return new Placed((int) at[0], at[1], at[2]);
+        }
+        Player p = character(row.character());
+        return p == null ? null : new Placed(p.mapId, p.x, p.y);
+    }
+
+    private List<String> rehearse(ClientScenario row) {
+        List<String> problems = new ArrayList<>();
+        Rehearsal last = null;
+        // A walker passes once per start of the world, so there is one attempt.
+        int attempts = row.contact() == ClientScenario.Contact.NONE || row.by() > ClientScenario.FIRST_KEY_SECONDS ? 1 : ATTEMPTS;
+        for (int i = 0; i < attempts && problems.isEmpty(); i++) {
+            last = new Rehearsal(row);
+            problems.addAll(last.play());
+        }
+        System.out.println("SCENARIO " + row.test() + " " + row.character() + ": " + (last == null ? "" : last.seen()));
+        return problems;
+    }
+
+    private Player character(String name) {
+        for (World.Account account : world.testAccounts.values()) {
+            for (Player p : world.characters.enumAccount(account.id(), world.objectMgr)) {
+                if (p.name.equals(name)) {
+                    return p;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** One stay of a character in the world. */
+    private final class Rehearsal {
+        private final ClientScenario row;
+        private final List<String> problems = new ArrayList<>();
+        private final Set<String> attackers = new TreeSet<>();
+        private WowClientDouble client;
+        private Player p;
+        private GameMap map;
+        private Creature target;
+        private double distance = Double.NaN;
+        private int lowest = 100;
+
+        Rehearsal(ClientScenario row) {
+            this.row = row;
+        }
+
+        String seen() {
+            return String.format("%s at %.0f yards, lowest health %d%%, attacked by %s",
+                    target == null ? "no enemy" : target.name + " (" + target.level + ")", distance, lowest, attackers);
+        }
+
+        List<String> play() {
+            world.testers.refreshAtStart(world);
+            if (!enter()) {
+                problems.add("no such character in content/testers");
+                return problems;
+            }
+            checkStart();
+            checkBags();
+            checkSpells();
+            for (int second = 0; second < Math.max(row.alive(), row.by()) && p.alive(); second++) {
+                if (target == null && !row.enemies().isEmpty() && second >= Math.min(row.by(), ClientScenario.FIRST_KEY_SECONDS)) {
+                    findEnemy(second);
+                }
+                if (second >= row.contactAt() && target != null) {
+                    approach(second);
+                }
+                for (int ms = 0; ms < 1000; ms += TICK_MS) {
+                    world.advanceMs(TICK_MS);
+                    world.tick(TICK_MS);
+                }
+                watch(second);
+                heal(second);
+            }
+            if (target == null && !row.enemies().isEmpty() && p.alive()) {
+                String name = String.join(" or ", row.target());
+                problems.add(Double.isNaN(distance) ? name + " is not there"
+                        : String.format("%s did not come within %d yards, nearest %.0f", name, row.within(), distance));
+            }
+            leave();
+            Set<String> strangers = new TreeSet<>(attackers);
+            strangers.removeAll(row.names());
+            if (!strangers.isEmpty()) {
+                problems.add("attacked by " + strangers + " too");
+            }
+            if (lowest > 0 && lowest < LOWEST_PERCENT) {
+                problems.add("only " + lowest + "% health left");
+            }
+            return problems;
+        }
+
+        private boolean enter() {
+            Player listed = character(row.character());
+            if (listed == null) {
+                return false;
+            }
+            if (row.start().startsWith("placed")) {
+                listed.mapId = (int) row.place()[0];
+                listed.relocate(row.place()[1], row.place()[2], row.place()[3], listed.o);
+            }
+            World.Account account = world.testAccounts.values().stream().filter(a -> a.id() == listed.accountId).findFirst().orElseThrow();
+            client = new WowClientDouble();
+            client.connect(account);
+            world.addSession(client.session());
+            client.login(world, listed.guid);
+            p = client.session().player();
+            map = world.map(p.mapId, p.instanceId);
+            return true;
+        }
+
+        private void checkStart() {
+            float[] want = row.place();
+            if (want.length > 0 && (p.mapId != (int) want[0] || Math.hypot(p.x - want[1], p.y - want[2]) > SAME_PLACE)) {
+                problems.add(String.format("content/testers starts it at %d %.1f %.1f, the script wants %s", p.mapId, p.x, p.y, row.start()));
+            }
+        }
+
+        private void checkBags() {
+            if (AutoShot.shootsAmmo(world, p) && !AutoShot.canShoot(world, p)) {
+                problems.add("no ammunition in the ammo slot");
+            }
+            row.carries().forEach((item, count) -> {
+                int has = p.items.values().stream().filter(it -> it.entry == item).mapToInt((Item it) -> it.count).sum();
+                if (has < count) {
+                    problems.add("carries " + has + " of item " + item + ", needs " + count);
+                }
+            });
+        }
+
+        private void checkSpells() {
+            Set<Integer> used = new TreeSet<>(roster.get(row.character()).bar());
+            used.addAll(row.casts().keySet());
+            if (row.heals() > 0) {
+                used.add(row.heals());
+            }
+            int mana = 0;
+            for (int id : used) {
+                SpellEngine.SpellInfo spell = world.spells.info(id);
+                if (spell == null || !p.spells.contains(id)) {
+                    problems.add("does not know spell " + id);
+                    continue;
+                }
+                int cost = SpellPowerCost.powerCost(p, spell);
+                boolean health = spell.powerType() < 0;
+                int most = health ? p.maxHealth() : p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + spell.powerType());
+                if (cost > most) {
+                    problems.add("spell " + id + " costs " + cost + " of " + most);
+                }
+                mana += spell.powerType() == Player.POWER_MANA ? cost * row.casts().getOrDefault(id, 0) : 0;
+            }
+            int full = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+            if (mana > full) {
+                problems.add("needs " + mana + " mana and has " + full);
+            }
+        }
+
+        private void findEnemy(int second) {
+            Creature found = map.creatures.values().stream().filter(Creature::alive).filter(c -> row.target().contains(c.name))
+                    .min(Comparator.comparingDouble(p::distance2d)).orElse(null);
+            if (found == null || second > row.by()) {
+                return;
+            }
+            distance = Double.isNaN(distance) ? p.distance2d(found) : Math.min(distance, p.distance2d(found));
+            if (distance > row.within()) {
+                return;
+            }
+            target = found;
+            SpawnGroups.Group group = world.objectMgr.spawnGroups.creatureGroup(found.spawnId);
+            if (group != null && !group.unlimited() && group.guids.size() > group.maxCount()) {
+                problems.add(found.name + " is at one of " + group.guids.size() + " places, chosen at the start of the world");
+            }
+        }
+
+        /** Stands beside the enemy from here on; strikes once to be struck, or every second. */
+        private void approach(int second) {
+            if (row.contact() != ClientScenario.Contact.MEET && row.contact() != ClientScenario.Contact.STRIKE) {
+                return;
+            }
+            if (!target.alive()) {
+                target = row.contact() == ClientScenario.Contact.STRIKE ? nextEnemy() : target;
+                if (!target.alive()) {
+                    return;
+                }
+            }
+            if (p.distance2d(target) > 4) {
+                p.relocate(target.x + 2, target.y, target.z, (float) Math.PI);
+            }
+            p.o = (float) Math.atan2(target.y - p.y, target.x - p.x);
+            boolean strike = row.contact() == ClientScenario.Contact.STRIKE || target.victim != p.guid;
+            WowBuffer swing = new WowBuffer(8);
+            swing.putU64(target.guid);
+            client.handle(world, strike ? Opcodes.CMSG_ATTACKSWING : Opcodes.CMSG_ATTACKSTOP, strike ? swing.array() : new byte[0]);
+        }
+
+        private Creature nextEnemy() {
+            return map.creatures.values().stream().filter(Creature::alive).filter(c -> row.names().contains(c.name))
+                    .filter(c -> p.distance2d(c) < 40).min(Comparator.comparingDouble(p::distance2d)).orElse(target);
+        }
+
+        private void watch(int second) {
+            lowest = Math.min(lowest, p.health() * 100 / Math.max(1, p.maxHealth()));
+            if (!p.alive()) {
+                lowest = 0;
+                problems.add("dies after " + second + " seconds, the test needs " + row.alive());
+            }
+            for (Creature c : map.creatures.values()) {
+                if (c.alive() && c.victim == p.guid) {
+                    attackers.add(c.name);
+                }
+            }
+        }
+
+        /** Not during a cast: the client does not ask for another one then, and the server would begin again. */
+        private void heal(int second) {
+            if (row.heals() > 0 && second >= row.contactAt() && second % HEAL_SECONDS == 0 && p.alive() && p.health() < p.maxHealth() * 2 / 3) {
+                WowBuffer cast = new WowBuffer(9);
+                cast.putU32(row.heals());
+                cast.putU8(1);
+                cast.putU32(0);
+                client.handle(world, Opcodes.CMSG_CAST_SPELL, cast.array());
+            }
+        }
+
+        /** Out of the world, with everything that died alive again for the next one. */
+        private void leave() {
+            client.session().logout(world, true);
+            map.players.remove(p.guid);
+            for (Creature c : map.creatures.values()) {
+                if (!c.alive() && c.respawnAtMs > 0) {
+                    c.respawnAtMs = world.nowMs();
+                }
+            }
+            for (int ms = 0; ms < 10_000; ms += TICK_MS) {
+                world.advanceMs(TICK_MS);
+                world.tick(TICK_MS);
+            }
+        }
+    }
+
+    /** The DataDir of the lab, or null when its maps are not on this computer. Nothing else is taken from that file. */
+    private static Path dataDir() throws Exception {
+        Path lab = above("conf/local-mangosd.conf");
+        for (String line : lab == null ? List.<String>of() : Files.readAllLines(lab)) {
+            if (line.matches("\\s*DataDir\\s*=.*")) {
+                Path data = Path.of(line.substring(line.indexOf('=') + 1).trim().replace("\"", ""));
+                return Files.isDirectory(data.resolve("maps")) ? data : null;
+            }
+        }
+        return null;
+    }
+
+    /** The first folder at or above this one that has the path, or null. */
+    private static Path above(String path) {
+        for (Path at = Path.of("").toAbsolutePath(); at != null; at = at.getParent()) {
+            if (Files.exists(at.resolve(path))) {
+                return at.resolve(path);
+            }
+        }
+        return null;
+    }
+}

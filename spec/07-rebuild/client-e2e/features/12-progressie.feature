@@ -12,13 +12,13 @@ Functionaliteit: XP-progressie en de Hero-trainer
 
     @TC-4.2 @auto
     Scenario: XP van een elite
-      Gegeven personage "Elite" en companion "Helper" staan bij Hogger
+      Gegeven personage "Elite" en companion "Helper" staan bij Old Icebeard
       Als wij hem doden nadat ik de eerste klap gaf
       Dan krijg ik 9 XP
 
     @TC-4.3 @auto
     Scenario: XP van een gewone vijand
-      Gegeven personage "Elite" staat bij een gele gnoll
+      Gegeven personage "Ordinary" staat bij een gele gnoll
       Als wij de gnoll doden nadat ik de eerste klap gaf
       Dan krijg ik 3 XP
 

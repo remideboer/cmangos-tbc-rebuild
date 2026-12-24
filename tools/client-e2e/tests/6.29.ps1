@@ -16,7 +16,7 @@
         # It sees a level 40 only from 5 yards.
         @{ Keys = @('W:300', 'F10'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Stonesplinter Digger'; seconds = 40; setup = 'the Digger did not attack' } }
         @{ Keys = @('F10', 'F5'); Every = 1500; Observe = @{ name = 'sunder'; cond = 'debuff'; who = 'player'; spell = 'Sunder Armor'; seconds = 60; setup = 'no Sunder Armor within 60 s' } }
-        # Every 8 to 16 seconds one more. The character strikes back by itself, so stop that each time.
+        # Every 8 to 16 seconds one more. The character may not strike: a dead enemy sunders nothing.
         @{ Keys = @('F10', 'F8', 'F10', 'F5'); Every = 1500; Observe = @{ name = 'five'; cond = 'stacks'; spell = 'Sunder Armor'; count = 5; seconds = 110 } }
         @{ Keys = @('F7', 'F5', 'F3', 'F7', 'F4'); Every = 1500; Observe = @{ name = 'kill'; cond = 'over'; seconds = 100 } }
         # It lasts 30 seconds after the last application.

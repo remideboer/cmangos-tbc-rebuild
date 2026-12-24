@@ -51,7 +51,7 @@ Functionaliteit: Spells van de priest en de warlock
 
     @TC-2.5c @auto @warlock
     Scenario: Soulshatter op een vijand met dreiging
-      Gegeven personage "Lifetap" heeft dreiging opgebouwd bij een Servant of Allistarj
+      Gegeven personage "Lifetap" heeft dreiging opgebouwd bij een oefendummy
       Als ik Soulshatter gebruik
       Dan toont ".threat" de helft van het eerdere getal
 

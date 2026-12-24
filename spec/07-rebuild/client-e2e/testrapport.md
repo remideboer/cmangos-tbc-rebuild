@@ -259,7 +259,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.61 | Munitie van een nieuwe hunter | handmatig | ⬜ niet uitgevoerd |  |  | D-23: open |
+| TC-6.61 | Munitie van een nieuwe hunter | handmatig | ⬜ niet uitgevoerd |  |  | D-23: hersteld in `0129fda4` |
 
 **Een spell met een prijs in procenten kost mana**
 
@@ -603,7 +603,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-20 | TC-6.53 | Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is | a4bda20 | 7bdd38d4 | bevestigd in de client |
 | D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md) | a4bda20 |  | open |
 | D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 | d19462ae | bevestigd in de client |
-| D-23 | TC-6.61 | Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier) | c5d0cfc |  | open |
+| D-23 | TC-6.61 | Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier) | c5d0cfc | 0129fda4 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 

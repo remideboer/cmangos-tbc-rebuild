@@ -54,6 +54,7 @@ if ($DryRun) {
     return
 }
 
+[void] (& (Join-Path $PSScriptRoot 'scenario.ps1') -Test $Test)
 $Client = (Resolve-Path -LiteralPath $Client).Path
 $exe = Join-Path $Client 'wowme.exe'
 $config = Join-Path $Client 'WTF\Config.wtf'
@@ -229,9 +230,10 @@ function OneRun([string] $id, [string] $dir) {
 }
 
 $batch = Get-Date -Format 'yyyyMMdd-HHmmss'
+$again = '' # a login that failed says nothing about the test (6.42, 24 December), so the client starts once more
 for ($i = 1; $i -le $Runs; $i++) {
     if (!(WaitUntil 90 { (Tool 'world_status') -match '"online":0\b' })) { throw 'The world is not empty between runs.' }
-    $id = "$batch-$Test-$i"
+    $id = "$batch-$Test-$i$again"
     $dir = Join-Path $Out $id
     $r = OneRun $id $dir
     $r | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $dir 'result.json') -Encoding UTF8
@@ -239,5 +241,6 @@ for ($i = 1; $i -le $Runs; $i++) {
     $r.Checks | Format-Table -AutoSize | Out-String
     if ($r.LuaErrors) { "Lua errors: $($r.LuaErrors -join '; ')" }
     "Not proven: $($r.NotProven -join '; ')"
+    if (!$again -and $r.Problem -like 'Login or character selection did not bring*' -and !$r.Crashed) { $again = 'b'; $i--; continue }
     if ($r.Problem -or $r.Setup -or $r.Verdict -eq 'NO RECORD') { break }
 }

@@ -27,11 +27,11 @@ characters:
     tests: "6.17"
     race: dwarf
     class: warrior
-    level: 30
+    level: 60                                             # two at once; a level 30 died in 32 seconds
     at: {map: 0, x: -4746.3, y: -4112.7, z: 311.9, o: 5.99} # Loch Modan, between Mystic 9218 and Enforcer 160679; from further away a wall is in between
     zone: 38
-    spells: [197]                                         # Two-Handed Axes
-    items: [12784]                                        # Arcanite Reaper
+    spells: [199]                                         # Two-Handed Maces
+    items: [2361, 12422, 12429, 12426, 12427, 12428]                                         # Battleworn Hammer: the Enforcer must live through more than one blow
     bar: [6603, 78]
 
   # Stuns, roots, Polymorph and Sap hold an enemy; damage ends some of them; a golem is immune to stuns.
@@ -70,8 +70,8 @@ characters:
     tests: "6.21"
     race: human
     class: rogue
-    level: 10
-    at: {map: 0, x: -9255.1, y: -1035.3, z: 68.5, o: 0.14} # 28 yards in front of Defias Rogue Wizard 81176
+    level: 20
+    at: {map: 0, x: -9210.5, y: -1029, z: 72, o: 3.28}    # 17 yards behind Defias Rogue Wizard 81176, which stands alone and wanders 7 yards
     zone: 12
     items: [2092]                                         # Worn Dagger
     bar: [6603, 1784, 6770, 1776]                         # Attack, Stealth, Sap, Gouge
@@ -80,7 +80,7 @@ characters:
     tests: "6.22"
     race: human
     class: paladin
-    level: 14
+    level: 18                                             # a level 14 can lose this fight
     # 10 yards in front of a Harvest Golem (spawn 89900), Westfall: immune to stuns, by its template. Only other golems
     # are near, 30 yards or more; at golem 90153 a Defias Pillager joined.
     at: {map: 0, x: -10464.7, y: 1807.9, z: 37.1, o: 2.88}
@@ -94,7 +94,7 @@ characters:
     tests: "6.25"
     race: human
     class: rogue
-    level: 20
+    level: 28                                             # a level 20 can get below 10%
     near: {npc: 474, distance: 10}                        # Defias Rogue Wizard
     zone: 12
     items: [2092]                                         # Worn Dagger

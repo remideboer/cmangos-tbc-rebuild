@@ -1,11 +1,11 @@
 # 4.1 to 4.3: experience for one kill. The character strikes first, its companion kills. The amounts are a custom rule of this server.
 param([Parameter(Mandatory)] [hashtable] $Who, [Parameter(Mandatory)] [int] $Xp, [string] $Enemy = 'none', [string] $Starts, [int] $Every = 3600, [switch] $Walk)
-$select = @{ name = 'select'; cond = 'target'; unit = $Enemy; full = 100; range = 1; seconds = 40; clear = 'F9'; setup = 'no whole enemy within range' }
+$select = @{ name = 'select'; cond = 'target'; unit = $Enemy; full = 100; range = 1; seconds = 60; clear = 'F9'; setup = 'no whole enemy within range' }
 $watch = @{ xp = $true; log = $true; deaths = $true; chat = $true; enemy = $Enemy }
 if ($Starts) { $select.starts = $Starts; $watch.starts = $Starts }
 $Who + @{
     Account = 'tester2'; NeedsCommit = 'f9afd9f6'
-    Seconds = 200
+    Seconds = 230
     Patience = 40
     Casts = $false
     Xp = $Xp

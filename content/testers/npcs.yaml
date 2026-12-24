@@ -26,7 +26,7 @@ characters:
     tests: "6.42"
     race: human
     class: mage
-    level: 40
+    level: 60                                             # a level 40 died in 24 seconds
     at: {map: 0, x: -11870.7, y: 48.4, z: 25, o: 3.14}    # 12 yards from it, Stranglethorn Vale
     zone: 33
     items: [35]                                           # Bent Staff

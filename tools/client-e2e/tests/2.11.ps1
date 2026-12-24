@@ -9,9 +9,9 @@
     Steps = @(
         # The bandits at 12 yards attack by themselves.
         @{ Keys = @('F1'); Every = 1000; Observe = @{ name = 'myself'; cond = 'unit'; who = 'target'; unit = 'Knocked'; seconds = 25; setup = 'F1 did not select the paladin' } }
-        # Slower than the cast of 2.5 seconds: a second press during a cast can put "Failed" on the bar (CastingBarFrame.lua).
-        @{ Keys = @('1'); Every = 3600; Observe = @{ name = 'heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Light'; by = 'by=Knocked'; seconds = 40; setup = 'no heal landed at all' } }
-        @{ Keys = @('1'); Every = 3600; Observe = @{ name = 'cast'; cond = 'kicked'; seconds = 100 } }
+        # Slower than the cast of 2.5 seconds with the delay of the blows: a second press during a cast can put "Failed" on the bar (CastingBarFrame.lua).
+        @{ Keys = @('1'); Every = 5000; Observe = @{ name = 'heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Light'; by = 'by=Knocked'; seconds = 40; setup = 'no heal landed at all' } }
+        @{ Keys = @('1'); Every = 5000; Observe = @{ name = 'cast'; cond = 'kicked'; seconds = 100 } }
         # Long enough for the heal that must not come.
         @{ Keys = @(); Observe = @{ name = 'watch'; cond = 'wait'; wait = 3.5; seconds = 6 } }
     )

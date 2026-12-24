@@ -24,6 +24,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `evaluate.ps1` | Compares the record with the test: `PASS`, `FAIL` or `INCONCLUSIVE` |
 | `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1` | Parts that several tests share |
+| `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |
 
@@ -105,38 +106,53 @@ Script faults, repaired since but not yet run in a client:
 | `6.27` | The Runner had walked off | The character walks up to it |
 | `6.42` | The mage died before the step with the cast | The quiet part is now the loading screen |
 
+After the round of 24 December on c5d0cfce, every place and level below was tried outside the client first:
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `4.1` | The hunter of level 4 died of Blackmoss (13), and had no arrows in the slot | Level 13; the slot is filled |
+| `4.2` | Hogger is at one of six places, chosen at the start of the world | Old Icebeard in Dun Morogh, who walks past |
+| `4.3` | Shared the mage and the place of `4.2` | A character of its own, Ordinary, at a gnoll that stands alone |
+| `6.5` | Victory Rush was dodged once | It is pressed again; level 7 with mail |
+| `6.12` | The Logger was still fighting after `6.7-logger` | A character of its own, Brawler, at another Logger |
+| `6.14` | `6.7` left the character with its back to the enemy | It walks up first |
+| `6.17`, `6.55` | Two ogres killed a level 30, the Ghoul a level 40 | Level 60 with plate; level 70 |
+| `6.21` | The wizard saw the rogue of level 10 | Level 20, behind it |
+| `6.27` | The Runners walk a route and were gone | The character waits on the route; plate |
+| `6.42` | The login failed once | The runner starts the client a second time |
+| `2.5`, `2.6-alone`, `6.53` | Another enemy can join | Lifetap at the dummies; Holyshock and Hotplate at a quieter place |
+| `2.11`, `6.4`, `6.22`, `6.25`, `6.28`, `6.42` | The character could come close to death | Higher level or mail |
+
+An attacked character no longer strikes back by itself (fe786336). Every script that needs a blow presses `/startattack`; `2.4` uses
+that Charge starts the attack. Blows push a cast back (bbce5674), so `2.11` asks for its heal every 5 seconds.
+
 `2.6-companion` ran once on 3ae64f82 and failed on a heal of 0 for a whole companion; 807f08b5 repairs that.
 
-Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, place Lifetap, `2.5-threat`, `2.4`,
+Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, `2.5-threat`, `2.4`,
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
-### The next round
+### The check before a round
 
-After a rebuild from eccabfa4 or later and a new start of the world, which also gives Victory, Rare, Ogreheal and Scorcher their new
-level or place. Seconds are estimates for the whole run, with the start of the client and, where the client is closed in a fight,
-the minute that the character stays behind.
+`scenarios.csv` has one row per script: its character, start place and enemies, the distance within which the first enemy must be,
+how long the character has to live, what it casts and carries, if it kills the enemy or walks off, and its place in the next round.
+`ClientScenarioTest` (in `tbc-tests`, part of the ordinary tests) starts the world of the lab in memory, with the classes of the
+server, the spawns of `database_backup` and the levels of `tbc-db`, and lets every character stand there for that time. It fails when
 
-| # | Test | Seconds | # | Test | Seconds |
-|---|---|---|---|---|---|
-| 1 | `6.53` | 215 | 8 | `4.2` | 120 |
-| 2 | `6.7-logger` | 210 | 9 | `4.3` | 120 |
-| 3 | `6.55` | 220 | 10 | `4.1` | 110 |
-| 4 | `6.5` | 150 | 11 | `6.17` | 180 |
-| 5 | `6.2` | 145 | 12 | `6.30` | 225 |
-| 6 | `6.42` | 110 | 13 | `6.21` | 200 |
-| 7 | `6.27` | 165 | 14 | `6.12` | 130 |
+- the start place is another one than in `content/testers`, or the enemy does not come near enough;
+- the character dies or falls below 10% health, twice out of two, or an enemy that is not in the row attacks it;
+- a bow or gun has no ammunition in its slot, an item is missing, a spell is unknown or costs more than the character has;
+- two tests of the round need the same enemy or a character that has walked off, or the round takes more than an hour.
 
-Together 38 minutes. In reserve: `6.13` (210), and `2.5-cooldown` (120), which will fail again but now records what the server
-answers to the stone.
+A row with `no` in the column `round` may not run; `run-client-test.ps1` refuses it with the reason. Without the two database
+files or the maps the check is skipped with the reason: that is not a pass. Such a test must not enter a round either.
 
-`6.7` (200) and `6.14` (180) only when `world.log` says `loaded 19262 CreatureEventAI scripts` after the start, 189 more than before:
-then the row of the Water Seeker is there. Run `6.7` after number 5 and `6.14` after number 9, because the enemy needs 5 minutes to
-come back and no other test of tester3 may lie in between; so `6.27` then moves to after `6.14`.
-With both the round takes 45 minutes.
+The check plays no keys and no script: a wrong key, a turn that goes wrong or bad luck with a dodge shows only in the client. The
+database file is a snapshot, so a spawn that changed later is not in it.
 
-`6.7-logger` and `6.12` share one Logger, which needs an hour to come back. Only `6.12` kills it, so it is the last. It also needs a
-Logger that is no longer fighting; the half hour in between is for that.
+`contact` says what the character does at the enemy: `none`, `leave` (it stays where it is), `meet` (it stands beside the enemy and
+is struck, with the second at which that begins) or `strike`. `heals` is the spell with which the script heals it. `|` stands
+between two names when the world chooses one of them at its start.
 
 In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
 bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the
@@ -183,8 +199,8 @@ does not spoil the test.
 - A character stays in the world for a minute after its client was closed in a fight, and can die then. Fight practice
   dummies where possible. Holyshock dies after `2.6-alone`, also after Lay on Hands, and Knocked can die in `2.11`.
   Only a new start of the world brings them back.
-- `2.5-threat` and `2.6-companion` need their character at the practice dummies: run `place-execute.ps1 -Who Lifetap` and
-  `-Who Holyshock` once per start of the world. It needs Readiness there and a living character, and resets nobody.
+- `2.6-companion` needs its character at the practice dummies: run `place-execute.ps1 -Who Holyshock` once per start of the
+  world. It needs Readiness there and a living character, and resets nobody.
 - The practicing guards hit dummies too. Such a dummy resets on its own clock and that ends the attack of the player, so
   `2.4` only takes a dummy at 100%.
 - Execute rank 7 at full rage is lethal below 20%, and the dummy is whole again at once. `2.1` therefore goes on for a
@@ -212,6 +228,8 @@ does not spoil the test.
 - `6.51` and `6.52` sleeping lionesses, and `7.15` the look of a sheep: the client tells an add-on nothing of a pose or a model.
 
 ## A new test
+
+It needs a row in `scenarios.csv`; run `ClientScenarioTest` before the first run in the client.
 
 The time of the first step runs from the login; the runner presses its first key about 12 seconds later (`Loading`).
 

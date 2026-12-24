@@ -2,16 +2,20 @@
 $enemy = 'Winterfall Runner'
 @{
     Account = 'tester3'; Character = 'Defensive'; NeedsCommit = 'f9afd9f6'
-    Place = @{ map = 1; x = 6901.4; y = -2295.3; radius = 4; fix = 'The start place in content/testers must be the one 3 yards from Runner 42252.' }
+    Place = @{ map = 1; x = 6824; y = -2308; radius = 4; fix = 'The start place in content/testers must be the one on the route of the Runners.' }
     Seconds = 300
     Patience = 5 # the Runners go on fighting: no logout, the client is closed
     Casts = $false
     Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack'; F7 = '/startattack' }
     Watch = @{ log = $true; plates = $true; near = $true; combat = $true; enemy = $enemy }
-    # They walk around, so the character has to go to one.
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
-        @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'calm'; cond = 'wait'; wait = 10; seconds = 13 } }
-        @{ Keys = @('F7', 'W:200'); Every = 600; Observe = @{ name = 'strike'; cond = 'log'; kind = 'SWING_'; by = 'by=Defensive'; seconds = 40; setup = 'no blow on the Runner' } }
+    # Three of them walk a route together, from the moment that a player comes near. The character stands on that route: they
+    # reach it about 35 seconds after the first login, walk on, and the character follows them.
+    Steps = @(
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = 'no Runner came' } }
+        @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'face'; cond = 'near'; seconds = 60; setup = 'the Runner did not pass' } }
+        @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'calm'; cond = 'wait'; wait = 6; seconds = 8 } }
+        @{ Keys = @('A:200'); Every = 700; After = 1200; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = 30; setup = 'could not turn after the Runner' } }
+        @{ Keys = @('W:900', 'F7'); Every = 150; Observe = @{ name = 'strike'; cond = 'log'; kind = 'SWING_'; by = 'by=Defensive'; seconds = 40; setup = 'no blow on the Runner' } }
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'answer'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 12 } }
     )
     NotProven = 'That the Runners around it help: they share a name'

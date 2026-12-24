@@ -2,23 +2,33 @@
 # Second login, because the first one is full: tester2 / 1234.
 account: tester2
 characters:
-  # Level 4, because every open-world creature is far below 70 in the low-level database: level 2 is still yellow.
+  # An enemy is yellow from two levels below the character. The world has the original levels: Blackmoss 13, Icebeard 11, the gnolls 8 or 9.
   - name: Rare
     tests: "4.1"
     race: nightelf
     class: hunter
-    level: 4
+    level: 13
     at: {map: 1, x: 10779.7, y: 1590.8, z: 1278.0, o: 5.76} # 30 yards from Blackmoss the Fetid, rare, on the side away from the Elder Timberling
     zone: 141
     items: [2504, {id: 2512, count: 200}]                 # Worn Shortbow, Rough Arrow: the start kit has only one (D-23)
     bar: [75, 2973, 6603]                                 # Auto Shot, Raptor Strike, Attack
 
   - name: Elite
-    tests: "4.2, 4.3"
+    tests: "4.2"
     race: human
     class: mage
-    level: 4
-    near: {npc: 448, distance: 22}                        # Hogger, elite, with ordinary gnolls around him
+    level: 13
+    # Beside the walk of Old Icebeard, elite, from his cave in Dun Morogh; nobody else there attacks. Hogger is at one of six places.
+    at: {map: 0, x: -5577, y: -55, z: 419.8, o: 2.4}
+    zone: 1
+    bar: [133, 168, 6603]                                 # Fireball, Frost Armor, Attack
+
+  - name: Ordinary
+    tests: "4.3"
+    race: human
+    class: mage
+    level: 10
+    at: {map: 0, x: -10002.6, y: 432.5, z: 34.9, o: 1.57} # 32 yards from a Riverpaw Runt (spawn 80541) that stands alone, Elwynn Forest
     zone: 12
     bar: [133, 168, 6603]                                 # Fireball, Frost Armor, Attack
 

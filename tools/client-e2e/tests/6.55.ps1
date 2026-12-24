@@ -7,7 +7,7 @@ $test.Place = @{ map = 0; x = 1463.7; y = -1233.5; radius = 5; fix = 'The start 
 $test.Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack' }
 $test.Watch.enemy = $enemy
 $test.Steps = @(
-    # The spawn can be the login. A level 40 is left alone at 20 yards.
+    # The spawn can be the login. A level 70 is left alone at 20 yards.
     @{ Keys = @(); Observe = @{ name = 'long ago'; cond = 'wait'; wait = 45; seconds = 48 } }
 ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
     @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = ''; by = "by=$enemy"; seconds = 30; setup = 'the Ghoul did not attack' } }

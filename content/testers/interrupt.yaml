@@ -6,7 +6,7 @@ characters:
     tests: "2.11"
     race: human
     class: paladin
-    level: 6
+    level: 14                                             # two bandits at once; a level 6 died in 12 seconds
     near: {npc: 116, distance: 12}                        # Defias Bandit, Snap Kick stuns for 2 seconds
     zone: 12
     bar: [635, 6603]                                      # Holy Light, Attack

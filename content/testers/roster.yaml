@@ -51,8 +51,8 @@ characters:
     class: warlock
     level: 70
     money: 1000000
-    near: {npc: 7670, distance: 15}                       # Servant of Allistarj, alone and hostile
-    zone: 4
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
+    zone: 15
     items: [{id: 6265, count: 10}]                        # Soul Shard
     bar: [27222, 27230, 29858, 27209, 697, 688]           # Life Tap, Healthstone, Soulshatter, Shadow Bolt, Voidwalker, Imp
 
@@ -62,7 +62,7 @@ characters:
     class: paladin
     level: 70
     money: 1000000
-    near: {npc: 7670, distance: 15}
+    at: {map: 0, x: -11465, y: -3366.7, z: 7.3, o: 2.88}   # 14 yards from Servant of Allistarj 3701; in front of it a Shadowsworn Thug joins
     zone: 4
     spells: [20473]                                       # Holy Shock
     items: [18832]
