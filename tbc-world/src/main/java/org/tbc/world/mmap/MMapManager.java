@@ -1,5 +1,7 @@
 package org.tbc.world.mmap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.Waypoint;
 
@@ -17,6 +19,8 @@ import java.util.List;
 public final class MMapManager implements NavQuery {
     public static final int MMAP_MAGIC = 0x4d4d4150;
     public static final int MMAP_VERSION = 8;
+
+    private static final Logger log = LoggerFactory.getLogger(MMapManager.class);
 
     private final Path mmapsDir;
     private final boolean enabled;
@@ -40,6 +44,25 @@ public final class MMapManager implements NavQuery {
         this.mmapsDir = mmapsDir;
         this.enabled = enabled;
         this.nativeReady = nativeReady;
+    }
+
+    /** Tells in world.log at the start whether creatures walk around obstacles. */
+    public void logState() {
+        String problem = problem(DetourNative.failure());
+        if (problem.isEmpty()) {
+            log.info("Navigation: loaded, creatures walk around obstacles ({})", mmapsDir);
+        } else {
+            log.warn("Navigation: NOT loaded, creatures walk in straight lines: {}", problem);
+        }
+    }
+
+    /** What keeps it from finding routes; empty when nothing does. */
+    String problem(String libraryFailure) {
+        if (!enabled) {
+            return mmapsDir == null || !Files.isDirectory(mmapsDir) ? "no mmaps folder in DataDir (" + mmapsDir + ")"
+                    : "mmap.enabled = 0";
+        }
+        return nativeReady ? "" : "library tbcnav did not load: " + libraryFailure;
     }
 
     public boolean enabled() {

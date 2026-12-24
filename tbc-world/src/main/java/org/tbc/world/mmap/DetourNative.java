@@ -6,16 +6,19 @@ package org.tbc.world.mmap;
  */
 public final class DetourNative {
     private static final boolean LOADED;
+    private static final String FAILURE;
 
     static {
         boolean ok = false;
+        String failure = "";
         try {
             System.loadLibrary("tbcnav");
             ok = true;
-        } catch (UnsatisfiedLinkError ignored) {
-            ok = false;
+        } catch (UnsatisfiedLinkError e) {
+            failure = e.getMessage();
         }
         LOADED = ok;
+        FAILURE = failure;
     }
 
     private DetourNative() {
@@ -23,6 +26,11 @@ public final class DetourNative {
 
     public static boolean isLoaded() {
         return LOADED;
+    }
+
+    /** Why the library did not load; empty when it did. */
+    static String failure() {
+        return FAILURE;
     }
 
     public static native boolean setDataDir(String path);

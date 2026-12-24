@@ -162,6 +162,7 @@ public final class WorldBootstrap {
         boolean mmapsPresent = dataDir != null && Files.isDirectory(dataDir.resolve("mmaps"));
         boolean enabled = conf.getBool("mmap.enabled", mmapsPresent);
         MMapManager mmap = MMapManager.fromDataDir(dataDir, enabled);
+        mmap.logState();
         boolean require = enabled && mmap.nativeReady();
         return new PathFinder(mmap, require);
     }

@@ -1,6 +1,7 @@
 package org.tbc.world.mmap;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.PathType;
 
@@ -57,5 +58,16 @@ class MMapManagerTest {
     void decodeWhenTripletsShouldBuildWaypoints() {
         assertEquals(2, MMapManager.decode(new float[]{1, 2, 3, 4, 5, 6}).size());
         assertTrue(MMapManager.decode(new float[]{1, 2}).isEmpty());
+    }
+
+    /** The world log names the reason when creatures cannot walk around obstacles. */
+    @Test
+    void problemWhenSomethingIsMissingShouldNameIt(@TempDir Path mmaps) {
+        assertEquals("", new MMapManager(mmaps, true, true).problem(""));
+        assertEquals("library tbcnav did not load: no tbcnav in java.library.path",
+                new MMapManager(mmaps, true, false).problem("no tbcnav in java.library.path"));
+        assertEquals("mmap.enabled = 0", new MMapManager(mmaps, false, true).problem(""));
+        assertTrue(new MMapManager(mmaps.resolve("gone"), false, true).problem("").startsWith("no mmaps folder"));
+        assertTrue(new MMapManager(null, false, true).problem("").startsWith("no mmaps folder"));
     }
 }
