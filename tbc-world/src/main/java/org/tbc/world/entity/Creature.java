@@ -56,6 +56,15 @@ public final class Creature extends Unit {
     public boolean temporarySummon;
     /** TemporarySpawn::GetSpawnerGuid: the creature whose script called this one. The client is not told. */
     public long spawner;
+    /** Where it walked in its formation when the fight began: it goes back there and not to its spawn. */
+    public Post post;
+    /** UNIT_STAT_NO_FOLLOW_MOVEMENT: its script lets the formation walk on without it. */
+    public boolean staysBehind;
+    /** UNIT_STAT_AI_ROOT: its script nails it to the ground. */
+    public boolean immobilized;
+
+    public record Post(float x, float y, float z, float o) {
+    }
     public boolean totem;
     /** Spell the totem pulses (CMaNGOS Totem::GetSpell). 0 = no pulse. */
     public int totemSpell;
@@ -373,21 +382,26 @@ public final class Creature extends Unit {
         }
     }
 
-    /** Evade target: the waypoint reset point (CMaNGOS GetResetPosition) or the spawn. */
+    @Override
+    public boolean rooted() {
+        return immobilized || super.rooted();
+    }
+
+    /** Evade target: the place in the formation, the waypoint reset point (CMaNGOS GetResetPosition) or the spawn. */
     public float homeX() {
-        return motion.hasWaypointReset() ? motion.waypointResetX() : spawnX;
+        return post != null ? post.x() : motion.hasWaypointReset() ? motion.waypointResetX() : spawnX;
     }
 
     public float homeY() {
-        return motion.hasWaypointReset() ? motion.waypointResetY() : spawnY;
+        return post != null ? post.y() : motion.hasWaypointReset() ? motion.waypointResetY() : spawnY;
     }
 
     public float homeZ() {
-        return motion.hasWaypointReset() ? motion.waypointResetZ() : spawnZ;
+        return post != null ? post.z() : motion.hasWaypointReset() ? motion.waypointResetZ() : spawnZ;
     }
 
     public float homeO() {
-        return motion.hasWaypointReset() ? motion.waypointResetO() : spawnO;
+        return post != null ? post.o() : motion.hasWaypointReset() ? motion.waypointResetO() : spawnO;
     }
 
     /** CMaNGOS HandleModTaunt apply — record caster and TauntUpdate. */

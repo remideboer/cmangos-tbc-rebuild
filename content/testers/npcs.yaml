@@ -59,3 +59,12 @@ characters:
     at: {map: 0, x: -9967.2, y: -136.5, z: 25, o: 0.25}   # 15 yards in front of him, Jerod's Landing in Elwynn Forest
     zone: 12
     bar: [6603]                                           # Attack
+
+  # Miss Danna leads seven children through Stormwind (spawn_group_formation 10).
+  - name: Schooltrip
+    tests: "6.47"
+    race: human
+    class: warrior
+    level: 5
+    near: {npc: 3513, distance: 8}                        # Miss Danna, Stormwind
+    zone: 1519

@@ -85,7 +85,7 @@ C++ enum `ScriptCommand`. **39:** txt name `SET_FLY` = C++ `SET_HOVER`. Gap **56
 - 30 SEND_TAXI_PATH flies the `TaxiPathNode.dbc` route at 32 yd/s; without the DBC files it answers "no route". Logging out in the air lands at the destination.
 - 38 SEND_MAIL fills the mail from `mail_loot_template`; the text comes from the client's own mail template.
 - 53 SET_WORLDSTATE and 58 SPAWN_SPAWN_GROUP work per map. Only spawn groups with one single condition of type 42 (WORLDSTATE) stay closed until it is met.
-- Formations: single file and side by side are exact; the four wedge shapes share one wedge.
+- Formations: the seven shapes follow `FormationData::FixSlotsPositions`, without its random variation.
 - 35 SEND_AI_EVENT reaches EventAI event 30; an EventAI action the rebuild does not know is skipped there as elsewhere.
 - Not supported buddies: by pool.
 - A `conditions` row of a type the rebuild cannot evaluate counts as not met: 5, 13, 18, 19, 26, 30, 31, 38, 40.

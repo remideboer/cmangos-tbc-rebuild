@@ -147,11 +147,12 @@ C++ names: txt `QUEST_CASTCREATUREGO` / `CASTCREATUREGO_ALL` = `CAST_EVENT` / `C
 
 Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 rows of 7,113 creatures) as rows / creatures. An unsupported action is skipped and the other actions of its row still run; a row with an unsupported event never runs. Everything else in this file that occurs in the database is handled by `EventAi`.
 
-| Action | Rows / creatures | Action | Rows / creatures |
-|--------|------------------|--------|------------------|
-| 34 SET_INST_DATA | 62 / 29 | 35 SET_INST_DATA64 | 13 / 13 |
-| 64 SET_FOLLOW_MOVEMENT | 25 / 14 | 61 SET_IMMOBILIZED_STATE | 11 / 11 |
-| 60, 58, 62, 63, 29, 16 | 20 / 13 together | | |
+| Action | Rows / creatures | Why |
+|--------|------------------|-----|
+| 34 SET_INST_DATA, 35 SET_INST_DATA64 | 75 / 41 | needs the instance script of that dungeon; Shadowfang Keep watches its bosses itself |
+| 60 SET_SPELL_SET | 8 / 2 | needs `creature_spell_list` |
+| 62 SET_DESPAWN_AGGREGATION, 63 SET_IMMUNITY_SET | 6 / 5 | raids |
+| 29 RANGED_MOVEMENT, 16 CAST_EVENT | 2 / 2 | |
 
 | Event | Rows / creatures | Event | Rows / creatures |
 |-------|------------------|-------|------------------|
@@ -170,6 +171,12 @@ Life of a row: aggro rows and in-combat timers start again with every fight, all
 - CALL_FOR_HELP reaches friends whose faction responds to calls (`FactionTemplate` flag 0x1, not 0x400). ZONE_COMBAT_PULSE pulls every player in a dungeon; elsewhere it does nothing for a creature without enemies.
 - RECEIVE_EMOTE takes the id of `EmotesText.dbc`, action EMOTE that of `Emotes.dbc`. A player's text emote is seen and answered within 25 yards.
 - UPDATE_TEMPLATE keeps the fight and the health percentage, and goes on with the rows of the new entry. Look, mount, stand state and emote state of the script end with the respawn.
+
+### Movement
+
+- SET_WALK (0 = run, 1 = walk) counts for paths; the values for the chase (2, 3) do not occur. SET_IMMOBILIZED_STATE holds the creature in place while it fights on; the client gets no root packet for it.
+- SET_FOLLOW_MOVEMENT 0 lets the formation of the creature walk on without it. All three end with a respawn.
+- `spawn_group_formation` (`dbscript/Formation`): the member with the lowest slot alive leads along `waypoint_path` (MovementType 2 = loop, 4 = there and back) and the others keep their place. After a fight a member goes back to where it walked.
 
 ### Ranged mode and creature casts
 

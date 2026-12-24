@@ -204,6 +204,20 @@ final class SpawnLoader {
         } catch (Exception e) {
             log.debug("spawn_group_entry counts skipped: {}", e.getMessage());
         }
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Id, FormationType, FormationSpread, PathId, MovementType FROM spawn_group_formation");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                SpawnGroups.Group g = groups.group(rs.getInt(1));
+                if (g != null && g.type == type) {
+                    g.formation = new SpawnGroups.Shape(rs.getInt(2), rs.getFloat(3), rs.getInt(4), rs.getInt(5));
+                }
+            }
+        } catch (Exception e) {
+            log.debug("spawn_group_formation skipped: {}", e.getMessage());
+        }
+        java.util.Map<Integer, Integer> slots = new java.util.HashMap<>();
+        readPairs(c, "SELECT Guid, SlotId FROM spawn_group_spawn", slots::put);
         int members = 0;
         for (Spawn s : base) {
             Integer id = groupOf.get(s.guid());
@@ -212,6 +226,7 @@ final class SpawnLoader {
                 java.util.List<Integer> own = spawnEntries.get(s.guid());
                 groups.addMember(g, s.guid(), s.entry(),
                         own == null ? null : own.stream().filter(hasTemplate::test).toList());
+                g.slots.put(s.guid(), slots.getOrDefault(s.guid(), 0));
                 members++;
             }
         }

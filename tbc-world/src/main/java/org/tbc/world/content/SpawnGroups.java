@@ -9,7 +9,7 @@ import java.util.function.IntUnaryOperator;
 
 /**
  * spawn_group / spawn_group_spawn / spawn_group_entry (cMaNGOS SpawnGroupEntry): at most {@code maxCount}
- * members of a group are up at the same time. Not modelled: WorldState conditions, formations, squads,
+ * members of a group are up at the same time. Not modelled: WorldState conditions, squads,
  * linked groups, group flags (aggro / respawn together), member Chance.
  */
 public final class SpawnGroups {
@@ -18,6 +18,10 @@ public final class SpawnGroups {
 
     /** spawn_group_entry row. maxCount 0 = no limit; chance 0 = equally chanced. */
     public record RandomEntry(int entry, int minCount, int maxCount, int chance) {
+    }
+
+    /** spawn_group_formation: SpawnGroupFormationType, yards, waypoint_path of the leader (0 = its own), MovementType. */
+    public record Shape(int type, float spread, int pathId, int movementType) {
     }
 
     /** One spawn_group with its members (db guids) and random entries. */
@@ -29,6 +33,10 @@ public final class SpawnGroups {
         public int condition;
         /** SpawnGroupFlags. */
         public int flags;
+        /** Null when the members do not walk together. */
+        public Shape formation;
+        /** SlotId of each member; the lowest one alive leads. */
+        final Map<Integer, Integer> slots = new HashMap<>();
         public final List<Integer> guids = new ArrayList<>();
         public final List<RandomEntry> entries = new ArrayList<>();
         /** Member guid → entry of its own row (creature.id / gameobject.id); absent or 0 = random. */
@@ -48,6 +56,7 @@ public final class SpawnGroups {
 
         /** ObjectMgr::LoadSpawnGroups: MaxCount 0 → member count, or the sum of entry MaxCounts. */
         void finish() {
+            guids.sort(java.util.Comparator.comparingInt(g -> slots.getOrDefault(g, 0)));
             if (maxCount > 0) {
                 return;
             }

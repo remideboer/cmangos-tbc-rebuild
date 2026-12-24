@@ -77,6 +77,12 @@ public final class EventAi {
     public static final int ACTION_RANDOM_SOUND = 9;
     public static final int ACTION_RANDOM_EMOTE = 10;
     public static final int ACTION_CAST = 11;
+    /** 0 = runs along its path from now on, 1 = walks. The settings for the chase do not occur in the database. */
+    public static final int ACTION_SET_WALK = 58;
+    /** 1 = nailed to the ground, 0 = free again. */
+    public static final int ACTION_SET_IMMOBILIZED = 61;
+    /** 0 = its formation walks on without it, 1 = it joins again. */
+    public static final int ACTION_SET_FOLLOW = 64;
     /** Param1 entry, param2 whom it attacks (0 = nobody), param3 lifetime in ms outside a fight. */
     public static final int ACTION_SPAWN = 12;
     public static final int ACTION_THREAT_SINGLE = 13;
@@ -384,6 +390,8 @@ public final class EventAi {
         ranged.reset(c);
         if (c != null) {
             c.react = Creature.REACT_AGGRESSIVE;
+            c.immobilized = false;
+            c.staysBehind = false;
         }
         processImmediate(EVENT_SPAWNED, c, null, null, cast, null);
     }
@@ -962,6 +970,9 @@ public final class EventAi {
         if (a.type() == ACTION_SET_RANGED_MODE) {
             return c != null && ranged.set(c, victim, a.param1(), a.param2());
         }
+        if (a.type() == ACTION_SET_WALK || a.type() == ACTION_SET_IMMOBILIZED || a.type() == ACTION_SET_FOLLOW) {
+            return setGait(a, c);
+        }
         if (a.type() == ACTION_SET_REACT_STATE) {
             if (c != null) {
                 c.react = a.param1();
@@ -982,6 +993,19 @@ public final class EventAi {
             return true;
         }
         return processWorldAction(a, c, victim, invoker, cast);
+    }
+
+    private static boolean setGait(Action a, Creature c) {
+        if (c == null) {
+            return false;
+        }
+        boolean on = a.param1() != 0;
+        switch (a.type()) {
+            case ACTION_SET_WALK -> c.motion.running(!on);
+            case ACTION_SET_IMMOBILIZED -> c.immobilized = on;
+            default -> c.staysBehind = !on;
+        }
+        return true;
     }
 
     /** The actions that need nothing of this script but their target. */

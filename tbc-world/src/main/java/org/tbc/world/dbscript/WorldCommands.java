@@ -167,7 +167,8 @@ final class WorldCommands {
             return;
         }
         if (step.datalong() == CREATE_FORMATION) {
-            map.formations.putIfAbsent(g.id, new Formation(c, g, step.dataint(), step.x()));
+            map.formations.put(g.id, new Formation(c, g, new SpawnGroups.Shape(step.dataint(), step.x(), 0, 0),
+                    List.of()));
         } else if (step.datalong() == REMOVE_FORMATION) {
             Formation gone = map.formations.remove(g.id);
             if (gone != null) {

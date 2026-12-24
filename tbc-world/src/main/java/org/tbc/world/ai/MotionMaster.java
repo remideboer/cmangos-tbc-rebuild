@@ -127,6 +127,7 @@ public final class MotionMaster {
     /** Speed of the spline under way: a later SetRun counts from the next node. */
     private float wpSpeed = UpdateBuilder.WALK;
     private boolean wpOnce;
+    private boolean strolling;
     /** SetRun: waypoint and point movement run instead of walk. */
     private boolean running;
     private int fleeWaitMs;
@@ -283,6 +284,47 @@ public final class MotionMaster {
         pointO = o;
         pointSpeed = speed;
         pointArrived = false;
+        strolling = false;
+    }
+
+    /** {@link #movePoint} beside someone who walks: faster than a walk when needed, and still walking to look at. */
+    public void strollPoint(float x, float y, float z, float o, float speed) {
+        movePoint(x, y, z, o, speed);
+        strolling = true;
+    }
+
+    /** The waypoint path a formation gives its leader, from {@code index} on; {@link #moveWaypoint} starts it. */
+    public void continuePath(List<WaypointNode> path, int index) {
+        restartPath();
+        wpPath = path;
+        wpIndex = index < path.size() ? index : 0;
+    }
+
+    /** Speed of the walk it is on now, 0 when it stands still. */
+    public float walkingSpeed() {
+        if (route.size() < 2 || !hasDest || type != WAYPOINT && type != RANDOM) {
+            return 0f;
+        }
+        return type == WAYPOINT ? wpSpeed : roamSpeed;
+    }
+
+    /** Place (x, y, z) and heading {@code seconds} from now on the walk it is on, past a point where it does not wait. */
+    public float[] ahead(float seconds) {
+        float length = horizontalLength(route);
+        float travel = routeTravelled + walkingSpeed() * seconds;
+        float[] at = pointAlongHorizontal(route, Math.min(length, travel));
+        float o = heading(route, Math.min(length, travel));
+        if (travel > length && type == WAYPOINT && !wpOnce && wpPath.get(wpIndex).waitMs() == 0) {
+            WaypointNode next = wpPath.get((wpIndex + 1) % wpPath.size());
+            double left = Math.hypot(next.x() - at[0], next.y() - at[1]);
+            if (left > travel - length) {
+                float share = (float) ((travel - length) / left);
+                o = (float) Math.atan2(next.y() - at[1], next.x() - at[0]);
+                at = new float[] {at[0] + (next.x() - at[0]) * share, at[1] + (next.y() - at[1]) * share,
+                        at[2] + (next.z() - at[2]) * share};
+            }
+        }
+        return new float[] {at[0], at[1], at[2], o};
     }
 
     /** True once after the walk of {@link #movePoint} ended. */
@@ -1255,7 +1297,8 @@ public final class MotionMaster {
             b.putU8(TaxiHandler.MONSTER_MOVE_NORMAL);
         }
         // MoveSplineInit::SetWalk(true): no Runmode flag, the client plays the walk animation.
-        b.putU32(speed > UpdateBuilder.WALK ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
+        boolean strolls = c instanceof Creature walker && walker.motion.type == POINT && walker.motion.strolling;
+        b.putU32(speed > UpdateBuilder.WALK && !strolls ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
         b.putU32(duration);
         writeLinearPath(b, c.x, c.y, c.z, points);
         return b.array();
