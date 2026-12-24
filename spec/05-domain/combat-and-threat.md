@@ -116,6 +116,8 @@ Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `Hosti
 - Creature: generate loot if tagged, start corpse decay (`CorpseDecay` / type), grant XP/rep/kill credit, `dbscripts_on_creature_death` / EventAI death.
 - Player: `KillPlayer` (6 min release timer on continents) → `CMSG_REPOP_REQUEST` → ghost + corpse → graveyard. Reclaim at corpse (50% HP, 39 yd) or spirit healer (50% HP, 25% durability all bags, sickness **15007**). Packets: [packets/death.md](../03-protocol/packets/death.md).
 
+A kill does not take the killer out of combat (`Unit::Kill` only stops the victim and those who attack it). `CombatManager` does, once no hostile is left; until then there is no regeneration as out of combat.
+
 ## Persistence
 
 Creature respawn timestamps. Player health/power on save. No threat persistence.

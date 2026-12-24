@@ -526,7 +526,10 @@ public final class Combat {
         byte[] stop = c.motion.stop(c);
         clearCombatVisual(c);
         if (killer instanceof Player p) {
-            stopAttack(p);
+            // Unit::Kill stops the attack on the dead one only; CombatManager ends the fight without hostiles.
+            if (p.victim == c.guid) {
+                attackStop(p);
+            }
         } else if (killer instanceof Creature k && k.victim == c.guid) {
             k.inCombat = false;
             k.victim = 0;

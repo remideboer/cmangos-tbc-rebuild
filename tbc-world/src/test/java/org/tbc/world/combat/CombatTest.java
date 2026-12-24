@@ -120,7 +120,8 @@ class CombatTest {
         assertFalse(c.alive());
         assertTrue(c.lootable);
         assertEquals(p.guid, c.taggedBy);
-        assertFalse(p.inCombat);
+        assertEquals(0, p.victim);
+        assertTrue(combat.shouldLeaveCombat(p, List.of(c)));
         assertEquals(org.tbc.world.ai.MotionMaster.IDLE, c.motion.type());
         byte[] loot = combat.lootResponse(p, c);
         assertNotNull(loot);
@@ -1396,10 +1397,21 @@ class CombatTest {
         p.setHealth(50);
         p.inCombat = true;
         c.setHealth(0);
+        p.victim = c.guid;
         c.taggedBy = 0;
         combat.creatureDied(c, p, 1000, null);
         assertEquals(p.guid, c.taggedBy);
-        assertFalse(p.inCombat);
+        assertEquals(0, p.victim);
+        assertTrue(p.inCombat, "leaving combat waits for the last hostile");
+    }
+
+    @Test
+    void creatureDiedWhenPlayerFightsAnotherShouldKeepTheAttack() {
+        p.inCombat = true;
+        p.victim = 77;
+        c.setHealth(0);
+        combat.creatureDied(c, p, 1000, null);
+        assertEquals(77, p.victim);
     }
 
     @Test
