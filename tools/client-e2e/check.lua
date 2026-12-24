@@ -2,6 +2,7 @@
 -- Exercises the observer against a small fake client.
 local now, unit, color, combat, logouts, shots, final, format, range, macros, items, cooldown, position, bartext
 local onEvent, onUpdate, bound, started
+local frames
 local function blank() return { health = 100, max = 100, power = 60, dead = false } end
 function GetTime() return now end
 function UnitName(u) return unit[u] and unit[u].name end
@@ -51,6 +52,7 @@ function SetOverrideBindingClick(_, _, key, button) assert(not started, "too lat
 CastingBarFrame = { IsVisible = function() return bartext ~= nil end }
 function getglobal(frame)
     if frame == "CastingBarFrameText" then return { GetText = function() return bartext end } end
+    if frames[frame] then return frames[frame] end
     assert(string.find(frame, "^ActionButton%dIcon$"), frame)
     return { GetVertexColor = function() return color, color, color end }
 end
@@ -61,7 +63,12 @@ function UnitBuff(u, i) return worn.buff[u] and worn.buff[u][i] end
 function IsUsableAction() return usable[1], usable[2] end
 function CheckInteractDistance(_, kind) assert(kind == 3); return close end
 function GetShapeshiftForm() return form.number end
-function UnitCastingInfo(u) if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
+local mine
+function UnitChannelInfo(u) if u == "player" and mine and mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end end
+function GetItemCooldown(id) return items["wait" .. id] and now or 0, items["wait" .. id] or 0, 1 end
+function GetInventoryItemLink(u, slot) assert(u == "player" and slot == 0); return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
+function GetInventoryItemCount(u, slot) assert(u == "player" and slot == 0); return items.ammo and items[items.ammo] or 1 end
+function UnitCastingInfo(u) if u == "player" and mine and not mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
 function GetSpellName(i) return book[i] and book[i][1] end
 function GetSpellCooldown(i) return book[i][2] > 0 and now or 0, book[i][2] end
 function ShowNameplates() named = true end
@@ -73,7 +80,12 @@ local function plate(name, x, alpha)
         GetRegions = function() return { GetObjectType = function() return "Texture" end },
             { GetObjectType = function() return "FontString" end, GetText = function() return name end } end }
 end
-function CreateFrame(_, name)
+ITEM_SOULBOUND = "Soulbound"
+function CreateFrame(kind, name)
+    if kind == "GameTooltip" then
+        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and slot == 17) end,
+            NumLines = function() return #frames.tip end }
+    end
     return { RegisterEvent = function() end,
         SetAttribute = function(_, key, value) if key == "macrotext" then macros[name] = value end end,
         SetScript = function(_, s, fn) if s == "OnEvent" then onEvent = fn else onUpdate = fn end end }
@@ -95,8 +107,13 @@ local function run(plan, previous)
     forms, shown = {}, {}
     worn, usable, plates, enemycast, close, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, {}, false
     form, poison = { number = 1, shown = 1 }, nil
-    buttons, bags = {}, {}
+    buttons, bags, mine = {}, {}, nil
     dungeon, clock = nil, 7200
+    local window = { bar = 0 }
+    frames = { window = window, tip = {}, ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end },
+        ClientE2ETipTextLeft2 = { GetText = function() return frames.tip[2] end }, TargetFrame = { IsVisible = function() return window.shown end }, TargetName = { GetText = function() return window.name end },
+        TargetFrameHealthBar = { GetValue = function() return window.bar end, GetMinMaxValues = function() return 0, 200 end },
+        TargetDeadText = { IsVisible = function() return window.dead end } }
     handler = function(message) table.insert(shown, message); return message end
     dofile("ClientE2E/ClientE2E.lua")
     started = true
@@ -401,6 +418,7 @@ run(plan({ { name = "both", cond = "cooling", buttons = { 5, 6 }, seconds = 9 },
 buttons[5], buttons[6] = 180, 1.5; items[22103] = 1; tick(2); assert(not has("met|both") and has("stone|seconds=-1"))
 bags[11] = { 22103, 0 }; buttons[6] = 210; tick(2); assert(has("met|both") and not has("met|free") and has("stone|seconds=0"))
 bags[11] = { 22103, 120 }; buttons[5] = nil; tick(2); assert(not has("met|free") and has("stone|seconds=120"))
+assert(has("stonelist|seconds=0")); items.wait22103 = 120; tick(2); assert(has("stonelist|seconds=120"))
 buttons[6] = 1.5; tick(2); assert(has("met|free") and not has("met|eaten")); items[22103] = 0; tick(2); assert(has("met|eaten"))
 
 -- 6.15, 6.30 and 4.2: mana of the enemy, attack power and experience. A buff that ends.
@@ -424,6 +442,47 @@ swords = nil; target("Hogger"); tick(2); assert(has("icon|on=0") and not has("en
 swords = 1; target("Riverpaw Runt"); tick(2); assert(has("icon|on=1") and has("enemy|health=100") and not has("met|shot"))
 log("RANGE_DAMAGE", unit.player.name, "Riverpaw Runt", 75, "Auto Shot", 1, 9, 1, 0, 0, 0, nil); tick(2)
 assert(has("log|RANGE_DAMAGE;spell=Auto Shot;by=Execute;to=Riverpaw Runt;amount=9;crit=0") and has("met|shot"))
+
+-- 6.61: what is in the ammo slot. An arrow that misses.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { ammo = true, log = true }))
+tick(2); assert(has("ammo|item=none;count=0")); items.ammo, items["2512"] = "2512", 200; tick(2); assert(has("ammo|item=2512;count=200"))
+log("RANGE_MISSED", unit.player.name, "Boar", 75, "Auto Shot", 1, "MISS"); assert(has("log|RANGE_MISSED;spell=Auto Shot;by=Execute;to=Boar;how=MISS"))
+
+-- 6.62 to 6.68: which of six enemies with one name was hit, and damage over time. Not in the record of other tests.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { log = true }))
+log("SPELL_PERIODIC_DAMAGE", unit.player.name, "Dummy", 1, "Consecration", 2, 64, 2, 0, 0, 0, nil); assert(not has("PERIODIC"))
+log("SPELL_DAMAGE", unit.player.name, "Dummy", 1, "Frost Nova", 16, 100, 16, 0, 0, 0, nil); assert(not has("unit="))
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { log = true, units = true, periodic = true }))
+log("SPELL_PERIODIC_DAMAGE", unit.player.name, "Dummy", 1, "Consecration", 2, 64, 2, 0, 0, 0, nil)
+assert(has("log|SPELL_PERIODIC_DAMAGE;spell=Consecration;by=Execute;to=Dummy;amount=64;crit=0;unit=E"))
+log("SPELL_MISSED", unit.player.name, "Dummy", 1, "Frost Nova", 16, "RESIST"); assert(has("how=RESIST;unit=E"))
+
+-- 6.66 and 6.69: the end of the own cast bar in hundredths, which a blow moves; a channel; and nothing any more.
+run(plan({ { name = "struck", cond = "delayed", count = 2, seconds = 9 }, { name = "channel", cond = "channeling", seconds = 9 }, { name = "over", cond = "still", seconds = 9 } }, { bars = true }))
+tick(2); assert(has("bars|spell=none"))
+mine = { "Fireball", 103.5 }; tick(2); assert(has("bars|spell=Fireball;channel=0;ends=350")); mine[2] = 104.5; tick(2); assert(has("ends=450") and not has("met|struck"))
+mine[2] = 108; tick(2); mine[2] = 109; tick(2); assert(not has("met|struck"), "the blow of an earlier cast")
+mine[2] = 109.8; tick(2); assert(has("met|struck") and not has("met|channel"))
+mine = { "Arcane Missiles", 113, true }; tick(2); assert(has("bars|spell=Arcane Missiles;channel=1;ends=1300") and has("met|channel") and not has("met|over"))
+mine = nil; tick(2); assert(has("met|over"))
+
+-- 6.77: the window of the target as the player sees it, apart from what the client knows of the target; and what it refuses an add-on.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { frame = true }))
+tick(2); assert(has("frame|shown=0;unit=none;name=nil;bar=0;dead=0"))
+target("Dockworker", 40); frames.window.shown, frames.window.name, frames.window.bar = 1, "Dockworker", 80; tick(2)
+assert(has("frame|shown=1;unit=Dockworker;name=Dockworker;bar=40;dead=0"))
+unit.target = nil; tick(2); assert(has("frame|shown=1;unit=none;name=Dockworker;bar=40;dead=0"))
+target("Dockworker", 0); frames.window.bar, frames.window.dead = 0, 1; tick(2); assert(has("frame|shown=1;unit=Dockworker;name=Dockworker;bar=0;dead=1"))
+onEvent(nil, "ADDON_ACTION_BLOCKED", "CompanionPartyBar", "TargetFrame:Hide()"); assert(has("blocked|by=CompanionPartyBar;call=TargetFrame:Hide()"))
+
+-- 6.76: the tooltip of a worn weapon, and the question of the client that comes when it is not bound.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { bound = 17 }))
+tick(2); assert(has("bound|lines=0;soulbound=0")); frames.tip = { "Shiv", "Soulbound" }; tick(2); assert(has("bound|lines=2;soulbound=1"))
+onEvent(nil, "BIND_ENCHANT"); assert(has("asked|BIND_ENCHANT")); onEvent(nil, "REPLACE_ENCHANT", "a", "b"); assert(has("asked|REPLACE_ENCHANT"))
+
+-- 6.71: in another city.
+run(plan({ { name = "there", cond = "zone", zone = "Ironforge", seconds = 9 } }))
+tick(2); assert(not has("met|there")); dungeon = "Ironforge"; tick(2); assert(has("met|there"))
 
 -- Dying in a spare step, after everything was measured, does not spoil the test.
 run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))

@@ -23,7 +23,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `ClientE2E/` | Observer add-on: records facts, takes the pictures. Presses nothing, judges nothing |
 | `evaluate.ps1` | Compares the record with the test: `PASS`, `FAIL` or `INCONCLUSIVE` |
 | `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
-| `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1` | Parts that several tests share |
+| `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
 | `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |
@@ -40,7 +40,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness` | Preparation, Cold Snap and Readiness make other spells ready again | 25 | after 10 minutes |
 | `2.11` | Snap Kick stops the cast, "Interrupted" on the screen, no heal | 60 to 190 | no, if the character died |
 | `4.1`, `4.2`, `4.3` | Experience for a rare (6), an elite (9) and an ordinary (3) yellow enemy; the companion Helper kills it | 50 | after the respawn; the rare after a new start of the world |
-| `6.2` | Rows 6.2 and 2.7a: Shiv puts Crippling Poison on the target at once | 75 | yes |
+| `6.2` | Rows 6.2 and 2.7a: Shiv puts Crippling Poison on the target at once. Row 6.76: the worn weapon is soulbound and the poison asks nothing | 100 | yes |
 | `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
 | `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself after 4 seconds, and using it does not change that | 130 | after the respawn of the bandit |
 | `6.5` | Victory Rush lights up after a kill, goes out after use and by itself after 20 seconds. Row 6.50: a kill does not end the fight with the second enemy | 130 | after the respawn of both |
@@ -75,6 +75,17 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.49` | A small Power Word: Shield takes blows, the log says absorbed, the icon goes when it is used up | 45 | yes |
 | `6.53` | Fire Shield of a Blazing Elemental burns its enemy every 3 seconds, not itself | 100 | yes |
 | `6.55` | The same of a Searing Ghoul, which casts it at its spawn: it still burns after 45 seconds | 140 | yes |
+| `6.56`, `6.57` | Intercept stuns for 3 seconds; Bloodrage costs 711 health and gives 10 rage and then 10 more | 80, 60 | `6.57` first; `6.56` moves the character |
+| `6.58` | Rows 6.58 and 6.59: Stealth past a Searing Ghoul, and Vanish out of the fight | 130 | no, it moves the character |
+| `6.60` | Blink costs 470 mana and moves the mage | 55 | no, it moves the character |
+| `6.61` | A new hunter has 200 Rough Arrows in the slot and shoots at once | 80 | no, it moves the character |
+| `6.62` to `6.65`, `6.68` | The number of targets of Frost Nova, Arcane Explosion, Cone of Cold, Whirlwind, Cleave, Chain Lightning, Prayer of Healing, Holy Nova and Consecration between six dummies | 65 to 90 | yes; `6.62` moves the character |
+| `6.66` | Arcane Missiles: 5 seconds, five missiles, a step stops it | 75 | no, it moves the character |
+| `6.69` | Blows move the bar of Fireball back, shorten Arcane Missiles and end the cast of the Hearthstone | 100 | yes |
+| `6.70` | Who is attacked strikes back only after an order to attack | 80 | no, it moves the character |
+| `6.71` | Teleport: Ironforge: a cast of 10 seconds, one rune, Ironforge | 70 | no, it moves the character |
+| `6.74` | Shadowstep ends behind the target with the face to it: Backstab works at once | 60 | no, it moves the character |
+| `6.77` | The window of the target closes after a kill, also in a fight (D-25). Needs the add-on CompanionPartyBar | 150 | after the respawn of the Dockworkers, 5 minutes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -88,14 +99,14 @@ The round of 24 December on a4bda200 gave no pass on the others. Server faults, 
 | Test | Fault of the server |
 |---|---|
 | `6.53` | Fire Shield goes out after 30 seconds (D-20), repaired in 7bdd38d4 |
-| `2.5-cooldown` | A new Healthstone shows no cooldown (D-21), cause unknown |
+| `2.5-cooldown` | A new Healthstone shows no cooldown (D-21), repaired in aec49411 |
 | `6.30` | Bloodrage does not send the new rage (D-22), repaired in d19462ae; the script checks it and gets the rage for the shouts from blows |
 
 Script faults, repaired since but not yet run in a client:
 
 | Test | Why | Changed |
 |---|---|---|
-| `6.2` | `/use 17` does not reach the weapon | The key picks up slot 17, like a click |
+| `6.2` | The client asked whether the poison may bind the weapon (D-24, repaired in aec49411) | The key also answers a question |
 | `6.5` | The second enemy was of level 1 and gave a level 8 no experience, or stood too far away | Victory is of level 5; the script walks up to the second enemy; a kill without experience gives no verdict |
 | `6.7-logger` | It fled within 10 yards, and only the distance was measured | The emote is recorded; no blows without distance gives no verdict |
 | `6.12` | The fight began in the loading screen, before the first key | More time for the logout, also a refusal in the chat; a fail needs the request on the server |
@@ -131,6 +142,20 @@ that Charge starts the attack. Blows push a cast back (bbce5674), so `2.11` asks
 Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, `2.5-threat`, `2.4`,
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
+
+### The next round
+
+32 tests, about 56 minutes, after a new start of the world with the commit that holds `content/testers/newcomer.yaml`. The column
+`round` of `scenarios.csv` is the order:
+
+1. `4.2`, `6.27`: their enemies walk past once.
+2. `2.5-cooldown` and `6.2`: repaired in the server.
+3. `4.1`, `4.3`, `6.5`, `6.42`, `6.55`, `6.17`, `6.21`, `6.12`, `6.14`: repaired scripts that gave no verdict.
+4. `6.57`, `6.56`, `6.58`, `6.60` to `6.66`, `6.68` to `6.71`, `6.74`: new.
+5. `6.77`: confirmed by hand; from here on a repeat.
+6. `2.4`, `6.53`, `2.8-coldsnap`: passed before, and touched by the changes to attacks, fire damage and area spells.
+
+When time runs short, leave out from the end. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
 
 ### The check before a round
 
@@ -219,6 +244,8 @@ does not spoil the test.
 - `6.25`: that the wizard does not walk during the cast. `6.19`: that damage of the player can end the root.
 - `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
 - `7.10`: to which place he jumps, as the client logs nothing of a jump, and the second jump from the stairs after 48 to 55 seconds.
+- `6.67`: Blizzard and Flamestrike need a click on the ground. `6.72` and `6.73`: a click on the portal and on the innkeeper.
+- `6.75`: it needs a restart of the server in the middle. `6.90` to `6.93`: no script yet.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 
 - `2.9` Cannibalize: the humanoid near the undead character hardly hurts a level 70, and at a low level the ordinary recovery is

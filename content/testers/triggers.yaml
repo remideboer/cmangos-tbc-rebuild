@@ -89,12 +89,12 @@ characters:
     zone: 15
     bar: [6603, 27173]                                    # Attack, Consecration
 
-  # Blows delay the bar of a cast, shorten a channel and end Hearthstone. The Servant hits a mage for little.
+  # Blows delay the bar of a cast, shorten a channel and end Hearthstone. A lone Runt, because the Servant of Allistarj gets help.
   - name: Distracted
-    tests: "6.69, 6.70"
+    tests: "6.69"
     race: human
     class: mage
     level: 70
-    near: {npc: 7670, distance: 10}                       # Servant of Allistarj
-    zone: 4
-    bar: [27070, 38699, 8690]                             # Fireball, Arcane Missiles, Hearthstone
+    at: {map: 0, x: 2511.4, y: -2528.6, z: 100.6, o: 3.14}   # 21 yards from Plaguehound Runt 69699
+    zone: 139
+    bar: [27070, 38699]                                   # Fireball, Arcane Missiles; the Hearthstone is in the bag

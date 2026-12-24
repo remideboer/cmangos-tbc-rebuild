@@ -115,14 +115,14 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Wie zich verbergt, wordt niet vanzelf aangevallen
 
-    @TC-6.58 @handmatig @rogue
+    @TC-6.58 @auto @rogue
     Scenario: Stealth langs een vijand
       Gegeven personage "Vanisher" staat in Stealth
       Als ik vlak langs de Searing Ghoul loop en blijf staan
       Dan valt hij mij niet aan
       En valt hij mij wel aan zodra ik Stealth uitzet
 
-    @TC-6.59 @handmatig @rogue
+    @TC-6.59 @auto @rogue
     Scenario: Vanish beëindigt het gevecht
       Gegeven personage "Vanisher" vecht met de Searing Ghoul
       Als ik Vanish gebruik
@@ -132,7 +132,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Een nieuwe hunter kan meteen schieten
 
-    @TC-6.61 @handmatig @hunter
+    @TC-6.61 @auto @hunter
     Scenario: Munitie van een nieuwe hunter
       Gegeven ik maak een nieuwe night elf hunter
       Als ik voor het eerst inlog
@@ -141,7 +141,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Een spell met een prijs in procenten kost mana
 
-    @TC-6.60 @handmatig @mage
+    @TC-6.60 @auto @mage
     Scenario: Blink kost mana
       Gegeven personage "Blinker" heeft volle mana
       Als ik Blink gebruik
@@ -149,7 +149,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf
 
-    @TC-6.62 @handmatig @mage
+    @TC-6.62 @auto @mage
     Scenario: Frost Nova en Arcane Explosion tussen zes dummies
       Gegeven personage "Frostring" staat tussen de zes Theramore Combat Dummies
       Als ik Frost Nova gebruik
@@ -162,7 +162,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Een kanaalspell duurt zolang de balk loopt en stopt als de speler loopt
 
-    @TC-6.66 @handmatig @mage
+    @TC-6.66 @auto @mage
     Scenario: Arcane Missiles
       Gegeven personage "Stormcaller" heeft een Theramore Combat Dummy als doelwit
       Als ik Arcane Missiles gebruik en stil blijf staan
@@ -180,9 +180,9 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Als ik Flamestrike op de dummies richt
       Dan krijgen ze meteen schade en daarna elke twee seconden zolang de grond brandt
 
-    @TC-6.69 @handmatig @mage
+    @TC-6.69 @auto @mage
     Scenario: Klappen vertragen een cast
-      Gegeven personage "Distracted" wordt geslagen door de Servant of Allistarj
+      Gegeven personage "Distracted" wordt geslagen door een Plaguehound Runt
       Als ik Fireball gebruik
       Dan springt de castbalk bij elke klap een stukje terug
       En is die sprong bij de eerste klap een seconde en daarna steeds kleiner

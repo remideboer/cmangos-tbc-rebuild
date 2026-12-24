@@ -37,7 +37,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een kettingspell springt over
 
-    @TC-6.64 @handmatig @shaman
+    @TC-6.64 @auto @shaman
     Scenario: Chain Lightning springt naar drie dummies
       Gegeven personage "Chainbolt" heeft een Theramore Combat Dummy als doelwit
       Als ik Chain Lightning gebruik
@@ -46,7 +46,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een gedragen item is van zijn drager
 
-    @TC-6.76 @handmatig
+    @TC-6.76 @auto
     Scenario: Soulbound na het aantrekken
       Gegeven ik heb een wapen met "Binds when equipped" in mijn tas
       Als ik het aantrek
@@ -85,7 +85,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Het venster van een gedood doelwit sluit
 
-    @TC-6.77 @handmatig @companion
+    @TC-6.77 @auto @companion
     Scenario: Een vijand doden met een companion erbij
       Gegeven ik vecht met een companion en heb de vijand als doelwit
       Als de vijand sterft

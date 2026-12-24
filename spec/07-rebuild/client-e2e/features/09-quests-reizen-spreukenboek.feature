@@ -71,7 +71,7 @@ Functionaliteit: Quests, gesprekken, reizen en het spreukenboek
 
   Regel: Een teleport en een portaal brengen de speler weg
 
-    @TC-6.71 @handmatig @mage
+    @TC-6.71 @auto @mage
     Scenario: Teleport naar een hoofdstad
       Gegeven personage "Traveller" heeft Runes of Teleportation
       Als ik Teleport: Ironforge gebruik
@@ -93,7 +93,7 @@ Functionaliteit: Quests, gesprekken, reizen en het spreukenboek
       Als ik Astral Recall gebruik
       Dan sta ik bij Innkeeper Janene
 
-    @TC-6.74 @handmatig @rogue
+    @TC-6.74 @auto @rogue
     Scenario: Shadowstep eindigt achter het doelwit
       Gegeven personage "Shadowstep" heeft een Theramore Combat Dummy als doelwit
       Als ik Shadowstep gebruik

@@ -65,7 +65,7 @@ Functionaliteit: Spells van de priest en de warlock
 
   Regel: Groepsheals bereiken de hele groep
 
-    @TC-6.65 @handmatig @priest @companion
+    @TC-6.65 @auto @priest @companion
     Scenario: Prayer of Healing en Holy Nova met een companion
       Gegeven personage "Massprayer" heeft "Frostring" als companion opgeroepen
       Als ik Prayer of Healing zonder doelwit gebruik

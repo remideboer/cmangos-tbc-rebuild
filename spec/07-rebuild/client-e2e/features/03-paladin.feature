@@ -82,7 +82,7 @@ Functionaliteit: Spells en aura's van de paladin
 
   Regel: Consecration verbrandt wie op de gewijde grond staat
 
-    @TC-6.68 @handmatig
+    @TC-6.68 @auto
     Scenario: Consecration tussen de dummies
       Gegeven personage "Hallowed" staat tussen de zes Theramore Combat Dummies
       Als ik Consecration gebruik

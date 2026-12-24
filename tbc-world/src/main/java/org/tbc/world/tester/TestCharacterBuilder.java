@@ -140,8 +140,11 @@ final class TestCharacterBuilder {
                 mgr.storeNewItem(p, stack.id(), stack.count(), world::nextItemGuid);
             }
         }
-        p.setInt(UpdateFields.PLAYER_AMMO_ID, spec.ammo());
-        AutoShot.equipCarriedAmmo(world, p);
+        // With nothing listed the character keeps what its creation put in the slot.
+        if (!spec.items().isEmpty() || spec.ammo() != 0) {
+            p.setInt(UpdateFields.PLAYER_AMMO_ID, spec.ammo());
+            AutoShot.equipCarriedAmmo(world, p);
+        }
         if (AutoShot.shootsAmmo(world, p) && !AutoShot.canShoot(world, p)) {
             problem("no ammunition for its bow or gun");
         }

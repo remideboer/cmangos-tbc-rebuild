@@ -1,0 +1,39 @@
+# Characters for the hunter that shoots at once, the fight without a key and the window of the target. See docs/test-account.md.
+account: tester8
+characters:
+  # Exactly what the server makes of a new one: nothing listed, so it keeps its own start items, ammunition, bar and place.
+  - name: Firstbow
+    tests: "6.61"
+    race: nightelf
+    class: hunter
+    level: 1
+
+  # Beside the same Logger as Mender, who hardly hurts and lives on.
+  - name: Idler
+    tests: "6.70"
+    race: human
+    class: mage
+    level: 70
+    at: {map: 1, x: 1270.4, y: -190.3, z: 1.6, o: 0.79}   # 10 yards from a Venture Co. Logger (spawn 29476)
+    zone: 406
+    bar: [6603]                                           # Attack
+
+  # The place of Bodyguard: three Defias Dockworkers pass 17 yards in front of it, so one can die in the fight with the others.
+  - name: Targeter
+    tests: "6.77"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -9908, y: -129, z: 32.0, o: 3.23}
+    zone: 12
+    items: [7956]                                         # Bronze Warhammer
+    spells: [199]                                         # Two-Handed Maces
+    bar: [6603]                                           # Attack
+
+  - name: Tagalong
+    tests: "companion of 6.77"
+    race: human
+    class: priest
+    level: 1
+    at: {map: 0, x: -9908, y: -129, z: 32.0, o: 3.23}
+    zone: 12

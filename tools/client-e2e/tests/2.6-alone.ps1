@@ -1,16 +1,16 @@
 # 2.6 without a companion: Holy Shock hurts an enemy and heals yourself.
-# At the Servant, where the character starts: a practice dummy does not hit back, and only a hurt paladin can show a heal.
-# Two enemies hit there and go on for a minute after the client was closed. Lay on Hands was not enough to survive that, so
+# At a lone Plaguehound Runt, where the character starts: a practice dummy does not hit back, and only a hurt paladin can show a heal.
+# It goes on for a minute after the client was closed, so
 # run place-execute.ps1 -Who Holyshock and 2.6-companion first, and place this test last.
-$enemy = 'Servant of Allistarj'
+$enemy = 'Plaguehound Runt'
 @{
-    Account = 'tester'; Character = 'Holyshock'; NeedsCommit = 'b3573361' # the Servant stays at 1 health
+    Account = 'tester'; Character = 'Holyshock'; NeedsCommit = '42d9ab7d'
     Seconds = 200
     Patience = 5 # the enemy goes on fighting: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy'; F6 = '/cast [target=player] Lay on Hands' }
     Watch = @{ forms = $true; own = $true; enemy = $enemy; log = $true; cast = $true }
     Steps = @(
-        # Holy Shock (button 2) reaches 20 yards; the paladin stands at 15.
+        # Holy Shock (button 2) reaches 20 yards; the paladin stands at 14.
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 2; seconds = 30; clear = 'F9'; setup = 'no enemy in range' } }
         @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'damage'; cond = 'log'; kind = 'SPELL_DAMAGE'; spell = 'Holy Shock'; by = 'by=Holyshock'; seconds = 40 } }
         @{ Keys = @(); Observe = @{ name = 'hurt'; cond = 'hurt'; who = 'player'; button = 2; seconds = 60; setup = 'the enemy did not hurt the paladin' } }
@@ -22,7 +22,7 @@ $enemy = 'Servant of Allistarj'
     NotProven = 'Righteous Defense on an enemy: the client asks for a friend with a hand and never sends the cast', 'The light effect on the target', 'Other ranks of Holy Shock; the button is rank 5'
     Judge = {
         CheckForms
-        $damage = First (Lines 'log' 'SPELL_DAMAGE', 'spell=Holy Shock', 'by=Holyshock', 'to=Servant')
+        $damage = First (Lines 'log' 'SPELL_DAMAGE', 'spell=Holy Shock', 'by=Holyshock', 'to=Plaguehound')
         $missed = @(Lines 'log' 'SPELL_MISSED', 'spell=Holy Shock').Count
         # At 1 health a hit takes nothing away, so then there is nothing to measure.
         $until = First (@($damage) + @(Lines 'timeout' 'damage') + $finished | Where-Object { $_ })

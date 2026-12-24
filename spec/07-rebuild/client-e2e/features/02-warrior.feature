@@ -84,7 +84,7 @@ Functionaliteit: Abilities en houdingen van de warrior
 
   Regel: Een spell die een tweede spell start, geeft ook het gevolg daarvan
 
-    @TC-6.56 @handmatig
+    @TC-6.56 @auto
     Scenario: Intercept verdooft het doelwit
       Gegeven personage "Interceptor" staat in Berserker Stance en heeft minstens 10 rage
       En een Theramore Combat Dummy staat op 8 tot 25 yards
@@ -92,7 +92,7 @@ Functionaliteit: Abilities en houdingen van de warrior
       Dan sta ik bij de dummy en krijgt die schade
       En staat de verdoving van Intercept 3 seconden op de dummy
 
-    @TC-6.57 @handmatig
+    @TC-6.57 @auto
     Scenario: Bloodrage kost health en blijft rage geven
       Gegeven personage "Interceptor" heeft volle health en geen rage
       Als ik Bloodrage gebruik
@@ -102,7 +102,7 @@ Functionaliteit: Abilities en houdingen van de warrior
 
   Regel: Whirlwind en Cleave raken meer dan één vijand
 
-    @TC-6.63 @handmatig
+    @TC-6.63 @auto
     Scenario: Whirlwind raakt vier vijanden en Cleave twee
       Gegeven personage "Whirler" staat in Berserker Stance tussen de zes Theramore Combat Dummies
       En heeft minstens 25 rage

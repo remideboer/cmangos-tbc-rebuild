@@ -1,6 +1,6 @@
 # 2.5b Using a Healthstone heals and starts a cooldown of 2 minutes, which a new stone in the bags shows too.
 @{
-    Account = 'tester'; Character = 'Lifetap'; NeedsCommit = '6409fd70'
+    Account = 'tester'; Character = 'Lifetap'; NeedsCommit = 'aec49411'
     Seconds = 150
     Patience = 5 # an enemy may attack: no logout, the client is closed
     PacketsUntil = '(?s)CMSG_USE_ITEM.*SMSG_SPELL_GO' # what the server answers to the stone, for D-21
@@ -31,6 +31,8 @@
         Check 'The stone heals' $(if ($low -and $high) { $high.F.health - $low.F.health -ge 500 }) "$($low.F.health) -> $($high.F.health)"
         $made = First (Lines 'met' 'another')
         $new = Last @(Lines 'stone' | Where-Object { $made -and $_.At -ge $made.At - 0.5 -and $_.F.seconds -ge 0 })
-        Check 'The next stone shows a cooldown of 2 minutes' $(if ($new) { $new.F.seconds -ge 118 -and $new.F.seconds -le 122 }) $(if ($new) { "$($new.F.seconds) s" })
+        # Two values: what the client keeps for the kind of item, and what the one in the bag shows (D-21).
+        $kept = Last @(Lines 'stonelist' | Where-Object { $new -and $_.At -le $new.At + 0.1 })
+        Check 'The next stone shows a cooldown of 2 minutes' $(if ($new) { $new.F.seconds -ge 118 -and $new.F.seconds -le 122 }) $(if ($new) { "$($new.F.seconds) s on the icon, the client keeps $($kept.F.seconds) s" })
     }
 }

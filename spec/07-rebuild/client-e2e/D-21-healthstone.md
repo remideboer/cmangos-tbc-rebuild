@@ -1,6 +1,7 @@
 # D-21: een nieuwe Healthstone toont geen cooldown
 
-Testcase TC-2.5b, run `20261224-151111-2.5-cooldown-1` op build a4bda20. Vermoedelijke oorzaak, hersteld in `aec49411` en nog niet in de client bevestigd: de Healthstone heeft zijn spell op de tweede plaats, en de server stuurde alleen de ladingen van de eerste plaats en daar altijd 0. CMaNGOS stuurt de ladingen van alle vijf plaatsen.
+Testcase TC-2.5b, run `20261224-151111-2.5-cooldown-1` op build a4bda20. De oorzaak is gevonden in de code van de client en van de
+server. De server is hersteld in `aec49411`; in de client is dat nog niet bevestigd.
 
 ## Wat de speler ziet
 
@@ -10,31 +11,38 @@ Testcase TC-2.5b, run `20261224-151111-2.5-cooldown-1` op build a4bda20. Vermoed
 | 21,70 s | De steen is weg uit de tas |
 | 44,90 s | Een nieuwe steen is gemaakt. `GetContainerItemCooldown` geeft 0, ook 1,5 s later. Verwacht: 120 s |
 
-## Vergelijking met CMaNGOS
+## Oorzaak
+
+De server stuurt voor een nieuw item 0 ladingen in `ITEM_FIELD_SPELL_CHARGES`. De itemgegevens zeggen -1. De client ziet het item
+daardoor als opgebruikt en geeft voor de tas altijd cooldown 0, zonder in zijn lijst met cooldowns te kijken.
 
 | Onderdeel | CMaNGOS | Deze server | Gelijk |
 |---|---|---|---|
-| `SMSG_SPELL_START` | Eerste guid is het item, flags 0x0002 | `SpellCastPackets.encodeStart` | ja |
-| `SMSG_SPELL_GO` | Eerste guid is het item, flags 0x0140 (0x100 en 0x40) | `SpellCastPackets.encodeGo` | ja |
+| Ladingen van een nieuw item | `Item::Create` zet de ladingen van alle vijf spells uit de itemgegevens (`Item.cpp:238`) | `UpdateBuilder.createItem` stuurt `it.charges` en dat is 0, alleen voor de eerste spell | **nee** |
+| `SMSG_SPELL_START` en `SMSG_SPELL_GO` | Eerste guid is het item | `SpellCastPackets` | ja |
 | Volgorde | `SendSpellGo` komt voor `TakeCastItem` | `InventoryHandler.useItem` haalt de steen weg na `SMSG_SPELL_GO` | ja |
-| Cooldown op de server | `Player::AddCooldown` met de waarden van het item | `p.cooldowns.add(categories.forItem(...))` | ja |
-| Apart cooldownpakket | Geen. `SMSG_ITEM_COOLDOWN` komt alleen bij uitrusten, `SMSG_COOLDOWN_EVENT` alleen na een cooldown die op een gebeurtenis wacht | Geen | ja |
-| Itemgegevens | Cooldown -1, categorie 1153, categoriecooldown 120000 | `QueryHandler.encodeItemQuery` stuurt dezelfde waarden; de itemcache van de client bevat ze | ja |
+| Itemgegevens | Cooldown -1, categorie 1153, categoriecooldown 120000 | `QueryHandler.encodeItemQuery` stuurt dezelfde waarden | ja |
 
-De client moet de cooldown dus zelf starten uit `SMSG_SPELL_GO` en de itemgegevens. In de code is geen verschil gevonden dat het
-ontbreken verklaart. TP-SL34-023 controleert de inhoud van beide pakketten, maar niet wat de client ermee doet.
+## Antwoorden uit Ghidra
 
-## Wat de opgenomen pakketten zeggen
+Adressen en gedrag staan in `client-re/notes/p5-item-cooldown.md`.
 
-Niets over deze stap. Het script stopte met opnemen na de eerste `CMSG_CAST_SPELL`, dus voor het gebruik van de steen. Vanaf nu
-neemt `2.5-cooldown` op tot en met de `SMSG_SPELL_GO` na `CMSG_USE_ITEM`. De opname geeft naam, volgorde en lengte, niet de inhoud.
+1. **Wanneer start de cooldown?** Bij `SMSG_SPELL_GO`, als de eerste guid niet de speler is en het item dan nog bestaat. De cast flags
+   0x40 en 0x100 doen hierbij niet mee.
+2. **Wat bewaart de client?** Spell, itemnummer en de categorie van het item (1153). Alleen als het item geen categorie heeft, telt
+   die van Spell.dbc.
+3. **Waarmee vergelijkt hij een nieuw item?** Met spell plus itemnummer, of met de categorie. Een nieuwe steen past dus bij de oude.
 
-## Wat overblijft voor Ghidra
+## Herstel
 
-1. `006fca70` (`SMSG_SPELL_GO`): onder welke voorwaarde start de client een cooldown als flag 0x40 aan staat, en zoekt hij het item
-   dan op in de objecten of in de itemcache?
-2. Welke waarden bewaart hij: spell, item, categorie, en de categorie van het item (1153) of die van Spell.dbc (30)?
-3. `GetContainerItemCooldown`: waarmee vergelijkt hij een nieuw item met dezelfde spell en categorie?
+- Stuur bij een item de ladingen van alle vijf spells uit de itemgegevens. Bij item 22103 staat de spell op de **tweede** plaats
+  (`spellid_2` 27235, `spellcharges_2` -1). Alleen het eerste veld vullen is dus niet genoeg.
+- `takeCastItem` leest 0 als "gebruik de itemgegevens" en `item_instance.charges` bewaart alleen het eerste getal. Beide moeten mee
+  veranderen, en bestaande items met 0 moeten bij het laden de waarden van de itemgegevens krijgen.
+- Het geldt voor elk item met ladingen, ook voor drankjes in de tas.
 
-Zonder Ghidra kan een proef helpen: gebruik een drankje uit een stapel. Toont de rest van de stapel wel een cooldown, dan ligt het
-aan het verdwijnen van het item. Toont hij die ook niet, dan start geen enkele itemcooldown.
+## Bewijs dat nog nodig is
+
+Het script `2.5-cooldown` legt twee waarden vast: `GetItemCooldown(22103)`, de cooldown die de client zelf bewaart, en
+`GetContainerItemCooldown`, wat het icoon in de tas toont. Na het herstel moeten beide twee minuten zijn en slaagt TC-2.5b. Is
+alleen de tweede 0, dan ligt het nog steeds aan de gegevens van het item; zijn beide 0, dan aan de start van de cooldown.

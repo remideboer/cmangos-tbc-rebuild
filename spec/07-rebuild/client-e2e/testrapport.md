@@ -51,7 +51,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 |---|---|---|---|---|---|---|
 | TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | c5d0cfc | Zwaarden naast het portret in gevecht | Het personage stond nog op de plek van TC-6.7b |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | c5d0cfc | 9 klappen in gevecht zonder herstel, daarna health van 63 naar 72 | Beoordeeld binnen de run van TC-6.5 |
-| TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Abilities en houdingen van de warrior
@@ -97,14 +97,14 @@ Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.56 | Intercept verdooft het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.57 | Bloodrage kost health en blijft rage geven | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.56 | Intercept verdooft het doelwit | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.57 | Bloodrage kost health en blijft rage geven | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Whirlwind en Cleave raken meer dan één vijand**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.63 | Whirlwind raakt vier vijanden en Cleave twee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.63 | Whirlwind raakt vier vijanden en Cleave twee | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Spells en aura's van de paladin
 
@@ -149,7 +149,7 @@ Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.68 | Consecration tussen de dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.68 | Consecration tussen de dummies | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Spells van de priest en de warlock
 
@@ -192,7 +192,7 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.65 | Prayer of Healing en Holy Nova met een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.65 | Prayer of Healing en Holy Nova met een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Prayer of Mending geneest bij de volgende klap en springt verder**
 
@@ -258,34 +258,34 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.58 | Stealth langs een vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.59 | Vanish beëindigt het gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.58 | Stealth langs een vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.59 | Vanish beëindigt het gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een nieuwe hunter kan meteen schieten**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.61 | Munitie van een nieuwe hunter | handmatig | ⬜ niet uitgevoerd |  |  | D-23: hersteld in `0129fda4` |
+| TC-6.61 | Munitie van een nieuwe hunter | automatisch | ⬜ niet uitgevoerd |  |  | D-23: hersteld in `0129fda4` |
 
 **Een spell met een prijs in procenten kost mana**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.60 | Blink kost mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.60 | Blink kost mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.62 | Frost Nova en Arcane Explosion tussen zes dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.62 | Frost Nova en Arcane Explosion tussen zes dummies | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een kanaalspell duurt zolang de balk loopt en stopt als de speler loopt**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.66 | Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.66 | Arcane Missiles | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.67 | Blizzard en Flamestrike op een gekozen plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.69 | Klappen vertragen een cast | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.69 | Klappen vertragen een cast | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Casts onderbreken, buffs en debuffs
 
@@ -433,10 +433,10 @@ Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.71 | Teleport naar een hoofdstad | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.71 | Teleport naar een hoofdstad | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.72 | Een portaal openen en gebruiken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.73 | Astral Recall gaat naar de herberg | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.74 | Shadowstep eindigt achter het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.74 | Shadowstep eindigt achter het doelwit | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.75 | De gekozen herberg blijft na een herstart van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### De Deadmines als eigen dungeon
@@ -591,13 +591,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.64 | Chain Lightning springt naar drie dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.64 | Chain Lightning springt naar drie dummies | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een gedragen item is van zijn drager**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.76 | Soulbound na het aantrekken | handmatig | ⬜ niet uitgevoerd |  |  | D-24: hersteld in `aec49411` |
+| TC-6.76 | Soulbound na het aantrekken | automatisch | ⬜ niet uitgevoerd |  |  | D-24: hersteld in `aec49411` |
 
 **Bonussen en enchants van gedragen items tellen mee**
 
@@ -611,7 +611,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.77 | Een vijand doden met een companion erbij | handmatig | ✅ pass | c874311 |  | Bevestigd door Rémi: opgelost in de client |
+| TC-6.77 | Een vijand doden met een companion erbij | automatisch | ✅ pass | c874311 |  | Bevestigd door Rémi: opgelost in de client |
 
 ## Defecten
 

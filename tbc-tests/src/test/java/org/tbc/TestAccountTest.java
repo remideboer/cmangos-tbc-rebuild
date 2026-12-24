@@ -290,6 +290,24 @@ class TestAccountTest {
         assertTrue(answer.contains(", 2 problems"), "a bow without ammunition is a mistake in the roster: " + answer);
     }
 
+    /** TC-6.61: a character with nothing listed shows what the creation of a character does, not what this roster repairs. */
+    @Test
+    void loginWhenNothingIsListedShouldKeepTheAmmunitionOfTheCreation() throws Exception {
+        item(2504, 2, 2, 15, 1);
+        item(2512, 6, 2, 24, 200);
+        item(2515, 6, 2, 24, 200);
+        // The creation puts the last arrows in the slot; the repair for listed items would take the first.
+        world.objectMgr.startOutfit.put(4 | (3 << 8), List.of(2504, 2515, 2512));
+        Files.writeString(dir.resolve("newcomer.yaml"), """
+                characters:
+                  - {name: Firstbow, race: nightelf, class: hunter}
+                """);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Firstbow"));
+        assertEquals(2512, client.session().player().getInt(UpdateFields.PLAYER_AMMO_ID));
+    }
+
     private void item(int entry, int itemClass, int subClass, int inventoryType, int stackable) {
         ItemTemplate t = new ItemTemplate();
         t.entry = entry;

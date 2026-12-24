@@ -16,6 +16,8 @@ local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
 local casting, kicked, avoided = nil, false, false
 local foes, found = {}, 0
+local bar, delays = {}, 0
+local tip
 
 local function note(kind, text)
     -- A quote or backslash in a game text would make the record harder to read back.
@@ -142,6 +144,14 @@ local function enemyCast()
     return spell, spell and ends / 1000 - GetTime() or 0
 end
 
+-- What the character itself casts or channels, and when that ends.
+local function ownCast()
+    local spell, _, _, _, _, ends = UnitCastingInfo("player")
+    if spell then return spell, 0, ends / 1000 end
+    spell, _, _, _, _, ends = UnitChannelInfo("player")
+    if spell then return spell, 1, ends / 1000 end
+end
+
 -- True when a line of this kind with all these texts was written since the step began.
 local function happened(kind, ...)
     for _, entry in ipairs(seen) do
@@ -213,6 +223,10 @@ local conditions = {
         end
         return dead >= (s.count or 1)
     end,
+    -- So many blows have moved the end of the running cast.
+    delayed = function(s) return delays >= s.count end,
+    channeling = function() return select(2, ownCast()) == 1 end,
+    still = function() return not ownCast() end,
     casting = function(s, now)
         local spell, left = enemyCast()
         -- The next key waits for the picture, so that must be able to come at once.
@@ -244,6 +258,7 @@ local conditions = {
     clean = function(s) return not auras(UnitDebuff, s.who, s.spell) end,
     -- In a dungeon, after the loading screen.
     inside = function() return (IsInInstance()) ~= nil end,
+    zone = function(s) return GetRealZoneText() == s.zone end,
     said = function(s) return happened("said", s.text) end,
     gone = function() return not UnitExists("target") end,
     -- So many different enemies of the watched name have struck at the player.
@@ -319,6 +334,22 @@ local function sample(now)
     end
     if watch.melee then fact("melee", "near=" .. flag(IsActionInRange(watch.melee) == 1)) end
     if watch.own then fact("own", "health=" .. UnitHealth("player")) end
+    if watch.frame then
+        -- What stands on the screen; the client can have no target while its window is still there (D-25).
+        local bar = getglobal("TargetFrameHealthBar")
+        local _, most = bar:GetMinMaxValues()
+        fact("frame", string.format("shown=%d;unit=%s;name=%s;bar=%.0f;dead=%d", flag(getglobal("TargetFrame"):IsVisible()), UnitName("target") or "none",
+            tostring(getglobal("TargetName"):GetText()), most > 0 and bar:GetValue() * 100 / most or 0, flag(getglobal("TargetDeadText"):IsVisible())))
+    end
+    if watch.bound then
+        tip = tip or CreateFrame("GameTooltip", "ClientE2ETip", nil, "GameTooltipTemplate")
+        tip:SetOwner(WorldFrame, "ANCHOR_NONE")
+        tip:ClearLines()
+        tip:SetInventoryItem("player", watch.bound)
+        local soulbound = false
+        for i = 1, tip:NumLines() do soulbound = soulbound or getglobal("ClientE2ETipTextLeft" .. i):GetText() == ITEM_SOULBOUND end
+        fact("bound", string.format("lines=%d;soulbound=%d", tip:NumLines(), flag(soulbound)))
+    end
     if watch.combat then fact("combat", "on=" .. flag(UnitAffectingCombat("player"))) end
     -- The crossed swords beside the own portrait.
     if watch.icon then fact("icon", "on=" .. flag(PlayerAttackIcon:IsVisible())) end
@@ -374,7 +405,28 @@ local function sample(now)
         fact("mana", string.format("percent=%.0f", UnitMana("target") * 100 / UnitManaMax("target")))
     end
     if watch.xp then fact("xp", string.format("now=%d;max=%d;level=%d", UnitXP("player"), UnitXPMax("player"), UnitLevel("player"))) end
-    if watch.stone then fact("stone", string.format("seconds=%.0f", bagCooldown(watch.stone) or -1)) end
+    if watch.stone then
+        fact("stone", string.format("seconds=%.0f", bagCooldown(watch.stone) or -1))
+        -- The client keeps the cooldown apart from the item in the bag (D-21).
+        local start, duration = GetItemCooldown(watch.stone)
+        fact("stonelist", string.format("seconds=%.0f", start > 0 and duration > 1.6 and duration or 0))
+    end
+    if watch.ammo then
+        -- Of an empty slot the client says that there is one.
+        local link = GetInventoryItemLink("player", 0)
+        fact("ammo", string.format("item=%s;count=%d", link and string.match(link, "item:(%d+)") or "none", link and GetInventoryItemCount("player", 0) or 0))
+    end
+    if watch.bars then
+        local spell, channel, ends = ownCast()
+        -- A blow costs at most a second; more is the next cast of the same spell.
+        if spell ~= bar.spell or spell and ends > bar.ends + 1.5 then
+            delays = 0
+        elseif spell and ends > bar.ends + 0.1 then
+            delays = delays + 1
+        end
+        bar.spell, bar.ends = spell, ends
+        fact("bars", spell and string.format("spell=%s;channel=%d;ends=%.0f", spell, channel, (ends - started) * 100) or "spell=none")
+    end
     if watch.near then fact("near", "ten=" .. flag(CheckInteractDistance("target", 3))) end
     if watch.enemyCast then
         fact("enemycast", string.format("spell=%s;bar=%d", (enemyCast()) or "none", flag(TargetFrameSpellBar:IsVisible())))
@@ -458,18 +510,19 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         event("heal", string.format("spell=%s;to=%s;amount=%d", tostring(spell), tostring(targetName), select(from, ...)))
     end
     if not plan.watch.log or (source ~= me and target ~= me) then return end
-    if CRITICAL[kind] then
+    local where = plan.watch.units and ";unit=" .. tostring(target) or ""
+    if CRITICAL[kind] or plan.watch.periodic and kind == "SPELL_PERIODIC_DAMAGE" then
         local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0
         avoided = avoided or target == me and swing and blocked > 0
         local absorbed = kind ~= "SPELL_HEAL" and select(from + 4, ...) or 0
-        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s%s", kind, tostring(spell), tostring(sourceName),
-            tostring(targetName), select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...))),
-            blocked > 0 and ";blocked=" .. blocked or "", absorbed > 0 and ";absorbed=" .. absorbed or ""))
-    elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "SPELL_AURA_APPLIED" then
+        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s%s%s", kind, tostring(spell), tostring(sourceName),
+            tostring(targetName), select(from, ...), flag((select(from + (CRITICAL[kind] or 6) - 1, ...))),
+            blocked > 0 and ";blocked=" .. blocked or "", absorbed > 0 and ";absorbed=" .. absorbed or "", where))
+    elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "RANGE_MISSED" or kind == "SPELL_AURA_APPLIED" then
         local how = kind ~= "SPELL_AURA_APPLIED" and select(from, ...)
         avoided = avoided or target == me and swing and (how == "DODGE" or how == "PARRY" or how == "BLOCK")
-        event("log", string.format("%s;spell=%s;by=%s;to=%s%s", kind, tostring(spell), tostring(sourceName),
-            tostring(targetName), how and ";how=" .. tostring(how) or ""))
+        event("log", string.format("%s;spell=%s;by=%s;to=%s%s%s", kind, tostring(spell), tostring(sourceName),
+            tostring(targetName), how and ";how=" .. tostring(how) or "", where))
     end
     if kind == (plan.watch.kickBy or "SPELL_AURA_APPLIED") and spell == plan.watch.kick and target == me then
         -- The client may already have ended the cast bar, in the same moment.
@@ -488,6 +541,9 @@ events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 events:RegisterEvent("UI_ERROR_MESSAGE")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+events:RegisterEvent("ADDON_ACTION_BLOCKED")
+events:RegisterEvent("BIND_ENCHANT")
+events:RegisterEvent("REPLACE_ENCHANT")
 events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
@@ -511,6 +567,10 @@ events:SetScript("OnEvent", function(_, name, ...)
         return
     elseif name == "UI_ERROR_MESSAGE" then
         event("error", tostring((...)))
+    elseif name == "ADDON_ACTION_BLOCKED" then
+        event("blocked", string.format("by=%s;call=%s", tostring((...)), tostring(select(2, ...))))
+    elseif name == "BIND_ENCHANT" or name == "REPLACE_ENCHANT" then
+        event("asked", name)
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
     elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then

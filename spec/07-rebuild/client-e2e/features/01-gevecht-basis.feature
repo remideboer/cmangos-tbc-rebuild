@@ -54,14 +54,14 @@ Functionaliteit: Basisregels van gevechten
       En ga ik pas na de dood van de tweede vijand uit gevecht
       En stijgt mijn health daarna weer
 
-    @TC-6.70 @handmatig
+    @TC-6.70 @auto
     Scenario: Wie aangevallen wordt, slaat niet vanzelf terug
-      Gegeven personage "Distracted" wordt geslagen door de Servant of Allistarj
+      Gegeven personage "Idler" wordt geslagen door een Venture Co. Logger
       Als ik niets doe
       Dan sta ik in gevecht maar slaat mijn personage niet
       Als ik Fireball gebruik
       Dan slaat mijn personage na de cast nog steeds niet
-      Als ik met rechts op de Servant klik
+      Als ik met rechts op de Logger klik
       Dan begint mijn personage te slaan
 
     @TC-3.3 @handmatig
