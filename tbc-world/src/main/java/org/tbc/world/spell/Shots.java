@@ -12,8 +12,10 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
@@ -24,6 +26,21 @@ public final class Shots {
     private static final long FLAG_STEADY_SHOT = 0x100000000L;
 
     private final Set<Integer> dazes = new HashSet<>();
+
+    /** What one shot of an enemy does, from creature_template. */
+    public record Bow(float min, float max) {
+    }
+
+    private final Map<Integer, Bow> bows = new HashMap<>();
+
+    public void putBow(int creatureEntry, Bow bow) {
+        bows.put(creatureEntry, bow);
+    }
+
+    /** Null for a creature without ranged damage of its own. */
+    Bow bowOf(int creatureEntry) {
+        return bows.get(creatureEntry);
+    }
 
     /** A slow that Steady Shot counts as Dazed. */
     public void putDaze(int spellId) {
@@ -40,6 +57,15 @@ public final class Shots {
             }
         } catch (Exception e) {
             log.warn("spell_template daze effects not loaded, Steady Shot never gets its bonus: {}", e.getMessage());
+        }
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Entry, MinRangedDmg, MaxRangedDmg FROM creature_template "
+                     + "WHERE MaxRangedDmg > 0")) {
+            while (rs.next()) {
+                putBow(rs.getInt(1), new Bow(rs.getFloat(2), Math.max(rs.getFloat(2), rs.getFloat(3))));
+            }
+        } catch (Exception e) {
+            log.warn("creature_template ranged damage not loaded, enemies shoot as hard as they hit: {}", e.getMessage());
         }
     }
 

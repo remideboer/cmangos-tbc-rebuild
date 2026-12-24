@@ -3,6 +3,8 @@ package org.tbc.world.spell;
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.Armor;
 import org.tbc.world.combat.CritRules;
+import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -92,7 +94,7 @@ public final class MeleeAbility {
                 e.apply(caster, shot.unit(e, sp.id(), i, caster), effects.get(i), nowMs);
             }
         }
-        boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0
+        boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0 && !enemy(caster)
                 && (shoots ? shotCrits(e, caster, target)
                 : e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand));
         int hit = Armor.reduce(caster, target, crit
@@ -107,6 +109,11 @@ public final class MeleeAbility {
         int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked, a -> absorbed[0] = a);
         Pushback.hit(e, caster, target, dealt);
         return new Hit(0, dealt, absorbed[0], blocked, crit);
+    }
+
+    /** Unit::CanCrit: an enemy never does a critical hit with an ability, only with a swing. */
+    private static boolean enemy(Unit caster) {
+        return caster instanceof Creature c && !c.playerControlledPet && !c.playerControlled();
     }
 
     private static AbilityTable.Defenses defenses(SpellRules.Ability rules, SpellInfo sp) {
@@ -170,6 +177,9 @@ public final class MeleeAbility {
                 : UpdateFields.UNIT_FIELD_MINDAMAGE);
         float max = caster.getFloat(offhand ? UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE
                 : UpdateFields.UNIT_FIELD_MAXDAMAGE);
+        if (offhand && max <= 0f && enemy(caster)) {
+            return weaponRoll(e, caster, false) / 2;
+        }
         return min + (float) (Math.max(0f, max - min) * e.missRoll.getAsDouble());
     }
 
@@ -178,6 +188,10 @@ public final class MeleeAbility {
         double roll = e.missRoll.getAsDouble();
         if (caster instanceof Player player) {
             return player.ranged.damage(normalized, roll);
+        }
+        if (enemy(caster)) {
+            Shots.Bow bow = e.rules.shots.bowOf(((Creature) caster).entry);
+            return bow == null ? weaponRoll(e, caster, false) : bow.min() + (float) ((bow.max() - bow.min()) * roll);
         }
         float min = caster.getFloat(UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE);
         return min + (float) ((caster.getFloat(UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE) - min) * roll);
@@ -247,6 +261,14 @@ public final class MeleeAbility {
             e.rules.enchants.hit(e, caster, map, target,
                     (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0, nowMs, send);
         }
+    }
+
+    /** What the player who was the target of an enemy's ability can answer with, such as Revenge. */
+    public static void defended(Player target, Hit hit, long nowMs) {
+        target.reactives.defended(hit.missInfo() == AbilityTable.DODGE ? MeleeTable.Outcome.DODGE
+                : hit.missInfo() == AbilityTable.PARRY ? MeleeTable.Outcome.PARRY
+                : hit.missInfo() == AbilityTable.BLOCK || hit.blocked() > 0 ? MeleeTable.Outcome.BLOCK
+                : MeleeTable.Outcome.HIT, nowMs);
     }
 
     /** Lights the player's reactive buttons: a dodge for Overpower, a crit for Kill Command and Rampage. */

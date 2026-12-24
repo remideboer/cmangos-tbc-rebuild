@@ -21,6 +21,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellDestinations;
@@ -373,13 +374,13 @@ public final class CreatureCasts implements EventAi.SpellCast {
         List<Unit> living = Stream.concat(units.stream(), Stream.of(target, cr, foe)).filter(Objects::nonNull)
                .distinct().filter(Unit::alive).toList();
         List<SheetDiff> sheets = Stream.concat(Stream.of(target), living.stream()).distinct().map(SheetDiff::of).toList();
-        Map<Unit, Integer> reached = info == null ? Map.of()
+        Map<Unit, NpcCast.Landed> reached = info == null ? Map.of()
                 : NpcCast.apply(spells, m, cr, target, foe, info, hits, world.nowMs());
         if (cr instanceof Creature npc && !npc.playerControlledPet && spells.rules.channeled(spell)) {
             NpcChannel.start(world, m, npc, target, info);
         }
         teleport(world, m, target, info);
-        byte[] go = spells.encodeGo(cr.guid, units, spell, world.nowMs(), tgt);
+        byte[] go = NpcCast.encodeGo(cr.guid, units, reached, spell, world.nowMs(), tgt);
         BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
                 m, cr, target, GameMap.VISIBILITY, op, payload, world::playerByGuid);
         if (showStart) {
@@ -393,10 +394,15 @@ public final class CreatureCasts implements EventAi.SpellCast {
                         spells.encodeHealLog(units.get(i).guid, cr.guid, spell, healed, false));
             }
         }
-        reached.forEach((unit, damage) -> {
-            if (damage > 0) {
+        reached.forEach((unit, landed) -> {
+            if (landed.blow() != null) {
+                MeleeAbility.publish(cr.guid, unit, info, landed.blow(), toSet);
+                if (unit instanceof Player defender) {
+                    MeleeAbility.defended(defender, landed.blow(), world.nowMs());
+                }
+            } else if (landed.damage() > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        spells.encodeDamageLog(unit.guid, cr.guid, info, damage));
+                        spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage()));
             }
         });
         // The slot is new, so the icon goes out before the duration that names the slot.

@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
@@ -13,6 +14,26 @@ import java.util.Objects;
 public final class NpcCast {
     private NpcCast() {}
 
+    /** The damage at one unit; {@code blow} is null for anything but a weapon ability. */
+    public record Landed(int damage, MeleeAbility.Hit blow) {
+        private static Landed of(int damage) {
+            return new Landed(damage, null);
+        }
+
+        private static Landed of(MeleeAbility.Hit hit) {
+            return new Landed(hit.damage(), hit);
+        }
+
+        private Landed plus(Landed more) {
+            return new Landed(damage + more.damage, blow == null ? more.blow : blow);
+        }
+
+        /** SpellMissInfo; 0 when it landed. */
+        public int missInfo() {
+            return blow == null ? 0 : blow.missInfo();
+        }
+    }
+
     /**
      * Every effect lands on its own unit: {@code target} (which takes the first), the caster, or {@code foe} (whom the
      * caster fights) for the harmful half of a spell the caster casts on itself.
@@ -21,28 +42,33 @@ public final class NpcCast {
      *
      * @return everyone an effect was aimed at, with the damage it did there
      */
-    public static Map<Unit, Integer> apply(SpellEngine engine, GameMap map, Unit caster, Unit target, Unit foe,
+    public static Map<Unit, Landed> apply(SpellEngine engine, GameMap map, Unit caster, Unit target, Unit foe,
                                SpellEngine.SpellInfo sp, List<AreaTargets.Hit> hits, long nowMs) {
         GameMap before = engine.effectMap;
         engine.effectMap = map;
         AreaTargets.Point aim = engine.rules.ground.aim(engine.rules.ground.atCaster(sp.id()) ? null
                 : AreaTargets.Point.of(target == caster && foe != null ? foe : target));
         try {
-            Map<Unit, Integer> reached = new LinkedHashMap<>();
+            Map<Unit, Landed> reached = new LinkedHashMap<>();
             if (engine.rules.area.covers(sp.id())) {
                 for (AreaTargets.Hit hit : hits) {
                     engine.rules.area.land(hit, () -> reached.merge(hit.unit(),
-                            one(engine, caster, hit, sp, nowMs), Integer::sum));
+                            one(engine, caster, hit, sp, nowMs), Landed::plus));
                 }
                 return reached;
             }
-            reached.put(target, engine.apply(caster, target, sp, nowMs));
+            if (caster instanceof Creature && caster != target && MeleeAbility.covers(engine, sp)) {
+                reached.put(target, Landed.of(MeleeAbility.strike(engine, caster, target, sp, nowMs)));
+                return reached;
+            }
+            reached.put(target, Landed.of(engine.apply(caster, target, sp, nowMs)));
             List<SpellEngine.SpellInfo> extras = engine.extraEffectsOf(sp.id());
             for (int i = 0; extras != null && i < extras.size(); i++) {
                 Unit unit = engine.rules.auraTargets.unitFor(sp.id(), i + 1, caster, target, foe);
                 // A corpse takes no slow or stun from the blow that killed it.
                 if (unit.alive()) {
-                    reached.merge(unit, engine.apply(caster, unit, extras.get(i), nowMs), Integer::sum);
+                    reached.merge(unit, Landed.of(engine.apply(caster, unit, extras.get(i), nowMs)),
+                            Landed::plus);
                 }
             }
             return reached;
@@ -52,7 +78,27 @@ public final class NpcCast {
         }
     }
 
-    private static int one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellEngine.SpellInfo sp, long nowMs) {
+    /** SMSG_SPELL_GO: who dodged, parried or was missed stands on the miss list. */
+    public static byte[] encodeGo(long caster, List<Unit> units, Map<Unit, Landed> reached, int spell, long nowMs,
+                                  SpellCastTargets targets) {
+        List<Long> hits = new ArrayList<>();
+        Map<Long, Integer> misses = new LinkedHashMap<>();
+        for (Unit unit : units) {
+            Landed landed = reached.get(unit);
+            if (landed == null || landed.missInfo() == 0) {
+                hits.add(unit.guid);
+            } else {
+                misses.put(unit.guid, landed.missInfo());
+            }
+        }
+        return SpellCastPackets.encodeGo(caster, hits, misses, spell, nowMs, targets);
+    }
+
+    private static Landed one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellEngine.SpellInfo sp, long nowMs) {
+        AreaTargets.Shot shot = new AreaTargets.Shot(hit.unit(), hit.mask(), true);
+        if (caster instanceof Creature && MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
+            return Landed.of(MeleeAbility.strike(engine, caster, shot, sp, nowMs));
+        }
         List<SpellEngine.SpellInfo> all = new ArrayList<>(List.of(sp));
         all.addAll(Objects.requireNonNullElse(engine.extraEffectsOf(sp.id()), List.of()));
         int damage = 0;
@@ -61,6 +107,6 @@ public final class NpcCast {
                 damage += engine.apply(caster, hit.unit(), all.get(i), nowMs);
             }
         }
-        return damage;
+        return Landed.of(damage);
     }
 }

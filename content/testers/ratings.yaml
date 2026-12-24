@@ -63,3 +63,15 @@ characters:
     zone: 15
     items: [25295]                                        # Flawless Wand (arcane, 1.7)
     bar: [5019, 27079]                                    # Shoot, Fire Blast
+
+  # The Defender is of level 12 and uses Heroic Strike every 5 to 15 seconds; a second one may join.
+  - name: Struck
+    tests: "6.103"
+    race: orc
+    class: warrior
+    level: 22
+    near: {npc: 3266, distance: 12}                       # Razormane Defender, the Barrens
+    zone: 17
+    spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
+    items: [2131, 2362, 2392, 2394, 2395, 2397]           # Shortsword, Worn Wooden Shield, Light Mail Armor, Leggings, Boots and Gloves
+    bar: [6603, 71, 6572]

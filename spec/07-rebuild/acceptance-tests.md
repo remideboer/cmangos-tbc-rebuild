@@ -1429,6 +1429,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-185` — a shot costs an arrow or bullet and the packet names it; a throw costs a knife of a stack or a point of durability; without either the cast is refused. (**p0_junit** `ShotTest`; not client-tested)
 - [x] `TP-SL34-186` — Shoot repeats at the speed of the wand, with its damage and school, and ends with `SMSG_CANCEL_AUTO_REPEAT` on another cast, on walking, out of 30 yards or without a target. (**p0_junit** `ShotTest`; not client-tested)
 - [x] `TP-SL34-187` — Auto Shot needs half a second to raise the bow, waits while the player walks or casts, gives no early shot when it is switched off and on, and stops with a reason without arrows; Multi-Shot, Aimed Shot, Steady Shot and Throw take the 0.5 s of their tooltip longer. (**p0_junit** `ShotTest`, `AutoShotTest`; not client-tested)
+- [x] `TP-SL34-188` — a Strike, Cleave or Shoot of an enemy adds the damage of its weapon, a shot that of its bow, and never crits. (**p0_junit** `EnemyAbilityTest`, `MeleeAbilityTest`; not client-tested)
+- [x] `TP-SL34-189` — the player can dodge, parry or block a melee ability of an enemy, sees it in the log, and can answer with Revenge. (**p0_junit** `EnemyAbilityTest`; not client-tested)
 
 ## Slice 35
 

@@ -152,6 +152,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Auto Shot uit en meteen weer aan zet
       Dan komt het volgende schot niet eerder dan normaal
 
+  Regel: Wapenspells van vijanden tellen hun wapen mee
+
+    @TC-6.103 @handmatig @warrior
+    Scenario: Heroic Strike van een Razormane Defender
+      Gegeven ik ben ingelogd als "Struck" op tester9 en vecht met een Razormane Defender
+      Dan doet zijn Heroic Strike ongeveer 20 tot 28 schade, meer dan zijn gewone slag
+      En ontwijk, pareer of blok ik zo'n Heroic Strike af en toe
+      En licht Revenge daarna op
+
   Regel: Het venster van een gedood doelwit sluit
 
     @TC-6.77 @auto @companion

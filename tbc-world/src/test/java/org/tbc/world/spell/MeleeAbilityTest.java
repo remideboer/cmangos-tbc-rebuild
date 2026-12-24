@@ -163,6 +163,7 @@ class MeleeAbilityTest {
         aimedShot();
         Creature body = new Creature();
         body.guid = 3;
+        body.playerControlledPet = true;
         body.level = 70;
         body.setFloat(UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, 50f);
         body.setFloat(UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE, 150f);
@@ -170,6 +171,19 @@ class MeleeAbilityTest {
         assertEquals(970, MeleeAbility.strike(engine, body, target, engine.info(AIMED_SHOT), 0).damage());
         rolls.addAll(List.of(LAND, 0.5, 0.04));
         assertEquals(1_940, MeleeAbility.strike(engine, body, target, engine.info(AIMED_SHOT), 0).damage());
+    }
+
+    /** Unit::CanCrit: only players and what fights for them. */
+    @Test
+    void anEnemyNeverCritsWithAnAbility() {
+        aimedShot();
+        engine.rules.shots.putBow(7, new Shots.Bow(50, 150));
+        Creature archer = new Creature();
+        archer.guid = 4;
+        archer.entry = 7;
+        archer.level = 70;
+        rolls.addAll(List.of(LAND, 0.5, 0.0));
+        assertEquals(970, MeleeAbility.strike(engine, archer, target, engine.info(AIMED_SHOT), 0).damage());
     }
 
     /** From rank 6 on Arcane Shot dispels first, and tbc-db gives the attack power to that first effect. */
