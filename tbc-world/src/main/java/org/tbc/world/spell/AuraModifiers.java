@@ -59,6 +59,9 @@ final class AuraModifiers {
             held--;
         }
         target.applied.add(index, sp);
+        if (caster != null) {
+            target.applied.tickBonus(sp, SpellBonusScaling.tickBonus(caster, sp, target.applied.amount(sp)));
+        }
         if (held > 0) {
             setStacks(target, sp.id(), held + 1);
         }

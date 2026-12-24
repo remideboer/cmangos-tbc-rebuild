@@ -1,12 +1,15 @@
 package org.tbc.world.content;
 
+import org.tbc.world.classless.ArmorPenaltyPolicy;
+import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.combat.MainhandWeaponStats;
 import org.tbc.world.combat.SheetAttackPower;
+import org.tbc.world.entity.GearPower;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -14,7 +17,8 @@ import java.util.Set;
 /** Equipped-item melee/stat/aura sync (CMaNGOS _ApplyItemBonuses / ApplyItemEquipSpell). */
 final class EquippedItemBonuses {
     private final Map<Integer, ItemTemplate> templates;
-    private final Map<Integer, int[]> onEquipSpellDamageDone = new HashMap<>();
+    /** Null in a catalog without a world: "Equip:" spells and enchants then add nothing. */
+    SpellEngine spells;
 
     EquippedItemBonuses(Map<Integer, ItemTemplate> templates) {
         this.templates = templates;
@@ -22,7 +26,7 @@ final class EquippedItemBonuses {
 
     /** ItemPrototype.h ITEM_SPELLTRIGGER_ON_EQUIP. */
     private static final int ITEM_SPELLTRIGGER_ON_EQUIP = 1;
-    /** ItemPrototype.h ITEM_MOD_MANA / HEALTH / AGILITY / STRENGTH / INTELLECT / SPIRIT / STAMINA / HIT_RATING. */
+    /** ItemPrototype.h ItemModType. */
     private static final int ITEM_MOD_MANA = 0;
     private static final int ITEM_MOD_HEALTH = 1;
     private static final int ITEM_MOD_AGILITY = 3;
@@ -30,48 +34,25 @@ final class EquippedItemBonuses {
     private static final int ITEM_MOD_INTELLECT = 5;
     private static final int ITEM_MOD_SPIRIT = 6;
     private static final int ITEM_MOD_STAMINA = 7;
-    private static final int ITEM_MOD_DEFENSE_SKILL_RATING = 12;
-    private static final int ITEM_MOD_DODGE_RATING = 13;
-    private static final int ITEM_MOD_PARRY_RATING = 14;
-    private static final int ITEM_MOD_BLOCK_RATING = 15;
-    private static final int ITEM_MOD_HIT_MELEE_RATING = 16;
-    private static final int ITEM_MOD_HIT_RANGED_RATING = 17;
-    private static final int ITEM_MOD_HIT_SPELL_RATING = 18;
-    private static final int ITEM_MOD_CRIT_MELEE_RATING = 19;
-    private static final int ITEM_MOD_CRIT_RANGED_RATING = 20;
-    private static final int ITEM_MOD_CRIT_SPELL_RATING = 21;
-    private static final int ITEM_MOD_HASTE_SPELL_RATING = 30;
-    private static final int ITEM_MOD_HIT_RATING = 31;
-    private static final int ITEM_MOD_CRIT_RATING = 32;
-    private static final int ITEM_MOD_RESILIENCE_RATING = 35;
-    private static final int ITEM_MOD_HASTE_RATING = 36;
-    private static final int ITEM_MOD_EXPERTISE_RATING = 37;
-    /** Unit.h CombatRating â€” ITEM_MOD_HIT_RATING / ITEM_MOD_CRIT_RATING / ITEM_MOD_HASTE_RATING write melee and ranged, not spell. */
-    private static final int CR_DEFENSE_SKILL = 1;
-    private static final int CR_DODGE = 2;
-    private static final int CR_PARRY = 3;
-    private static final int CR_BLOCK = 4;
-    private static final int CR_HIT_MELEE = 5;
-    private static final int CR_HIT_RANGED = 6;
-    private static final int CR_HIT_SPELL = 7;
-    private static final int CR_CRIT_MELEE = 8;
-    private static final int CR_CRIT_RANGED = 9;
-    private static final int CR_CRIT_SPELL = 10;
-    private static final int CR_CRIT_TAKEN_MELEE = 14;
-    private static final int CR_CRIT_TAKEN_RANGED = 15;
-    private static final int CR_CRIT_TAKEN_SPELL = 16;
-    private static final int CR_HASTE_MELEE = 17;
-    private static final int CR_HASTE_RANGED = 18;
-    private static final int CR_HASTE_SPELL = 19;
-    private static final int CR_EXPERTISE = 23;
+    private static final int ITEM_MOD_COUNT = 48;
+    /** {@code {ITEM_MOD, CombatRating...}}: hit, crit and haste rating count for melee and ranged, not for spells. */
+    private static final int[][] RATINGS = {{12, 1}, {13, 2}, {14, 3}, {15, 4}, {16, 5}, {17, 6}, {18, 7}, {19, 8},
+        {20, 9}, {21, 10}, {22, 11}, {23, 12}, {24, 13}, {25, 14}, {26, 15}, {27, 16}, {28, 17}, {29, 18}, {30, 19},
+        {31, 5, 6}, {32, 8, 9}, {33, 11, 12, 13}, {34, 14, 15, 16}, {35, 14, 15, 16}, {36, 17, 18}, {37, 23}};
+    /** Unit stats 0..4 are strength, agility, stamina, intellect and spirit. */
+    private static final int STRENGTH = 0;
+    private static final int AGILITY = 1;
+    private static final int STAMINA = 2;
+    private static final int INTELLECT = 3;
+    private static final int SPIRIT = 4;
 
     /** UNIT_FIELD_MIN/MAXDAMAGE + BASEATTACKTIME from weapons; STAT2 / RESISTANCES from _ApplyItemBonuses. */
     void apply(Player p) {
         if (p == null) {
             return;
         }
-        if (p.getFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_COMBATREACH) <= 0f) {
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_COMBATREACH, 1.5f);
+        if (p.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH) <= 0f) {
+            p.setFloat(UpdateFields.UNIT_FIELD_COMBATREACH, 1.5f);
         }
         syncWeaponAttack(p);
         Item offItem = p.itemAt(0, Player.EQUIPMENT_SLOT_OFFHAND);
@@ -79,265 +60,120 @@ final class EquippedItemBonuses {
         if (offItem != null && off != null) {
             offItem.itemClass = off.itemClass;
         }
-        // GetWeaponForAttack: Class == ITEM_CLASS_WEAPON only â€” shields must not keep OH swing fields.
+        // GetWeaponForAttack: Class == ITEM_CLASS_WEAPON only — shields must not keep OH swing fields.
         if (off != null && off.itemClass == Player.ITEM_CLASS_WEAPON && off.dmgMax[0] > 0f) {
             p.setBaseOffhandWeapon(off.dmgMin[0], off.dmgMax[0], off.delay > 0 ? off.delay : 2000);
-            p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, off.delay > 0 ? off.delay : 2000);
+            p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, off.delay > 0 ? off.delay : 2000);
         } else {
             p.setBaseOffhandWeapon(0f, 0f, 2000);
         }
-        int stamina = 0;
-        int itemHealth = 0;
-        int itemMana = 0;
-        int agility = 0;
-        int strength = 0;
-        int intellect = 0;
-        int spirit = 0;
-        int armor = 0;
-        int holy = 0;
-        int fire = 0;
-        int nature = 0;
-        int frost = 0;
-        int shadow = 0;
-        int arcane = 0;
-        int hitRating = 0;
-        int hitMeleeRating = 0;
-        int hitRangedRating = 0;
-        int spellHitRating = 0;
-        int defenseRating = 0;
-        int dodgeRating = 0;
-        int parryRating = 0;
-        int blockRating = 0;
-        int critRating = 0;
-        int critMeleeRating = 0;
-        int critRangedRating = 0;
-        int spellCritRating = 0;
-        int resilienceRating = 0;
-        int hasteRating = 0;
-        int spellHasteRating = 0;
-        int expertiseRating = 0;
-        int shieldBlock = 0;
+        GearPower gear = new GearPower();
+        int[] mods = new int[ITEM_MOD_COUNT];
         float classlessSpeedPenalty = 0f;
-        boolean classless = org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p);
+        boolean classless = ClasslessCharacterPolicy.isClassless(p);
         for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {
             ItemTemplate t = equippedTemplate(p, slot);
             if (t == null) {
                 continue;
             }
+            add(t, mods, gear);
             if (classless && t.itemClass == Player.ITEM_CLASS_ARMOR) {
-                var mods = org.tbc.world.classless.ArmorPenaltyPolicy.forPiece(p, t);
-                armor += mods.armor();
-                strength += mods.strength();
-                agility += mods.agility();
-                classlessSpeedPenalty -= mods.speedPenaltyPct() * 100f;
-                shieldBlock += t.block;
-                holy += t.holyRes;
-                fire += t.fireRes;
-                nature += t.natureRes;
-                frost += t.frostRes;
-                shadow += t.shadowRes;
-                arcane += t.arcaneRes;
-                for (int i = 0; i < t.statType.length; i++) {
-                    if (t.statType[i] == ITEM_MOD_STAMINA) {
-                        stamina += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HEALTH) {
-                        itemHealth += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_MANA) {
-                        itemMana += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_INTELLECT) {
-                        intellect += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_SPIRIT) {
-                        spirit += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HIT_RATING) {
-                        hitRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HIT_MELEE_RATING) {
-                        hitMeleeRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HIT_RANGED_RATING) {
-                        hitRangedRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HIT_SPELL_RATING) {
-                        spellHitRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_CRIT_SPELL_RATING) {
-                        spellCritRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HASTE_SPELL_RATING) {
-                        spellHasteRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_DEFENSE_SKILL_RATING) {
-                        defenseRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_DODGE_RATING) {
-                        dodgeRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_PARRY_RATING) {
-                        parryRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_BLOCK_RATING) {
-                        blockRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_CRIT_RATING) {
-                        critRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_CRIT_MELEE_RATING) {
-                        critMeleeRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_CRIT_RANGED_RATING) {
-                        critRangedRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_RESILIENCE_RATING) {
-                        resilienceRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_HASTE_RATING) {
-                        hasteRating += t.statValue[i];
-                    } else if (t.statType[i] == ITEM_MOD_EXPERTISE_RATING) {
-                        expertiseRating += t.statValue[i];
-                    }
-                }
-                continue;
+                var allowed = ArmorPenaltyPolicy.forPiece(p, t);
+                gear.resistances[0] += allowed.armor() - t.armor;
+                mods[ITEM_MOD_STRENGTH] += allowed.strength() - sum(t, ITEM_MOD_STRENGTH);
+                mods[ITEM_MOD_AGILITY] += allowed.agility() - sum(t, ITEM_MOD_AGILITY);
+                classlessSpeedPenalty -= allowed.speedPenaltyPct() * 100f;
             }
-            armor += t.armor;
-            shieldBlock += t.block;
-            holy += t.holyRes;
-            fire += t.fireRes;
-            nature += t.natureRes;
-            frost += t.frostRes;
-            shadow += t.shadowRes;
-            arcane += t.arcaneRes;
-            for (int i = 0; i < t.statType.length; i++) {
-                if (t.statType[i] == ITEM_MOD_STAMINA) {
-                    stamina += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HEALTH) {
-                    itemHealth += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_MANA) {
-                    itemMana += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_AGILITY) {
-                    agility += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_STRENGTH) {
-                    strength += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_INTELLECT) {
-                    intellect += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_SPIRIT) {
-                    spirit += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HIT_RATING) {
-                    hitRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HIT_MELEE_RATING) {
-                    hitMeleeRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HIT_RANGED_RATING) {
-                    hitRangedRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HIT_SPELL_RATING) {
-                    spellHitRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_CRIT_SPELL_RATING) {
-                    spellCritRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HASTE_SPELL_RATING) {
-                    spellHasteRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_DEFENSE_SKILL_RATING) {
-                    defenseRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_DODGE_RATING) {
-                    dodgeRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_PARRY_RATING) {
-                    parryRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_BLOCK_RATING) {
-                    blockRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_CRIT_RATING) {
-                    critRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_CRIT_MELEE_RATING) {
-                    critMeleeRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_CRIT_RANGED_RATING) {
-                    critRangedRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_RESILIENCE_RATING) {
-                    resilienceRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_HASTE_RATING) {
-                    hasteRating += t.statValue[i];
-                } else if (t.statType[i] == ITEM_MOD_EXPERTISE_RATING) {
-                    expertiseRating += t.statValue[i];
-                }
-            }
+            addEnchants(p.itemAt(0, slot), slot, mods, gear);
         }
-        p.applyGearBonuses(stamina, armor, agility, strength, intellect, spirit, itemHealth, itemMana);
+        publish(p, mods, gear);
         p.setEquipmentSpeedPenaltyPct(classless ? classlessSpeedPenalty : 0f);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES + 1, holy);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES + 2, fire);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES + 3, nature);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES + 4, frost);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES + 5, shadow);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES + 6, arcane);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HIT_MELEE, hitRating + hitMeleeRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HIT_RANGED, hitRating + hitRangedRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HIT_SPELL, spellHitRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_DEFENSE_SKILL, defenseRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_DODGE, dodgeRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_PARRY, parryRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_BLOCK, blockRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_CRIT_MELEE, critRating + critMeleeRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_CRIT_RANGED, critRating + critRangedRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_CRIT_SPELL, spellCritRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_CRIT_TAKEN_MELEE, resilienceRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_CRIT_TAKEN_RANGED, resilienceRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_CRIT_TAKEN_SPELL, resilienceRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HASTE_MELEE, hasteRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HASTE_RANGED, hasteRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HASTE_SPELL, spellHasteRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_EXPERTISE, expertiseRating);
-        p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_SHIELD_BLOCK, shieldBlock);
-        p.setEquippedAttackPowerBonus(onEquipAttackPower(p));
-        SheetAttackPower.refresh(p, null);
         applyEquippedItemSpells(p);
-        applySpellDamageDoneFields(p);
         p.updateExpertise();
     }
 
-    /**
-     * CMaNGOS UpdateSpellDamageBonus (flat ON_EQUIP contributions). Registers known
-     * {@code SPELL_AURA_MOD_DAMAGE_DONE} item spells; unknown ids contribute 0 so POS stays cleared.
-     */
-    private void applySpellDamageDoneFields(Player p) {
-        int holy = 0;
-        int fire = 0;
-        int nature = 0;
-        int frost = 0;
-        int shadow = 0;
-        int arcane = 0;
-        for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {
-            ItemTemplate t = equippedTemplate(p, slot);
-            if (t == null) {
-                continue;
-            }
-            for (int i = 0; i < t.spellId.length; i++) {
-                if (t.spellTrigger[i] != ITEM_SPELLTRIGGER_ON_EQUIP || t.spellId[i] == 0) {
-                    continue;
-                }
-                int[] bySchool = onEquipSpellDamageDone.get(t.spellId[i]);
-                if (bySchool == null) {
-                    continue;
-                }
-                holy += bySchool[1];
-                fire += bySchool[2];
-                nature += bySchool[3];
-                frost += bySchool[4];
-                shadow += bySchool[5];
-                arcane += bySchool[6];
+    /** The stats, resistances and "Equip:" lines of one item. */
+    private void add(ItemTemplate t, int[] mods, GearPower gear) {
+        gear.block += t.block;
+        int[] schools = {t.armor, t.holyRes, t.fireRes, t.natureRes, t.frostRes, t.shadowRes, t.arcaneRes};
+        for (int i = 0; i < schools.length; i++) {
+            gear.resistances[i] += schools[i];
+        }
+        for (int i = 0; i < t.statType.length; i++) {
+            if (t.statType[i] >= 0 && t.statType[i] < ITEM_MOD_COUNT) {
+                mods[t.statType[i]] += t.statValue[i];
             }
         }
-        p.updateSpellDamageBonusDone(holy, fire, nature, frost, shadow, arcane);
+        for (int i = 0; i < t.spellId.length; i++) {
+            if (t.spellTrigger[i] == ITEM_SPELLTRIGGER_ON_EQUIP && t.spellId[i] != 0) {
+                addSpell(t.spellId[i], gear);
+            }
+        }
     }
 
-    /** Test / content hook — register flat school bonus for an ON_EQUIP spell. */
-    void registerOnEquipSpellDamageDone(int spellId, int school, int amount) {
-        if (spellId == 0 || school < 1 || school > 6) {
+    private void addSpell(int spellId, GearPower gear) {
+        if (spells != null && spells.info(spellId) != null) {
+            spells.rules.equip.add(spells, spellId, gear);
+        } else if (spellId == Content.SPELL_ATTACK_POWER_60) {
+            gear.addAttackPower(0, Content.SPELL_ATTACK_POWER_60_AMOUNT);
+        }
+    }
+
+    /** Player::ApplyEnchantment for the permanent and the temporary enchant. */
+    private void addEnchants(Item item, int slot, int[] mods, GearPower gear) {
+        if (spells == null) {
             return;
         }
-        int[] row = onEquipSpellDamageDone.computeIfAbsent(spellId, id -> new int[7]);
-        row[school] = amount;
-    }
-
-    /** Aura 99 on ON_EQUIP spell 14052 â€” positive half of UNIT_FIELD_ATTACK_POWER_MODS. */
-    private int onEquipAttackPower(Player p) {
-        int pos = 0;
-        for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {
-            ItemTemplate t = equippedTemplate(p, slot);
-            if (t == null) {
-                continue;
-            }
-            for (int i = 0; i < t.spellId.length; i++) {
-                if (t.spellTrigger[i] == ITEM_SPELLTRIGGER_ON_EQUIP
-                        && t.spellId[i] == Content.SPELL_ATTACK_POWER_60) {
-                    pos += Content.SPELL_ATTACK_POWER_60_AMOUNT;
-                }
+        for (int id : new int[] {item.enchant, item.tempEnchant}) {
+            ItemTemplate gives = spells.rules.enchants.gear(id);
+            if (gives != null) {
+                add(gives, mods, gear);
+                gear.addWeaponDamage(slot, (int) gives.dmgMin[0]);
             }
         }
-        return pos;
     }
 
-    /** Player::ApplyItemEquipSpell â€” ITEM_SPELLTRIGGER_ON_EQUIP writes UNIT_FIELD_AURA. */
+    private static int sum(ItemTemplate t, int mod) {
+        int sum = 0;
+        for (int i = 0; i < t.statType.length; i++) {
+            sum += t.statType[i] == mod ? t.statValue[i] : 0;
+        }
+        return sum;
+    }
+
+    /** UpdateAllStats: every total goes to its field; what auras added to that field stays. */
+    private static void publish(Player p, int[] mods, GearPower gear) {
+        for (int[] rating : RATINGS) {
+            for (int i = 1; i < rating.length; i++) {
+                gear.ratings[rating[i]] += mods[rating[0]];
+            }
+        }
+        p.gear = gear;
+        p.applyGearBonuses(mods[ITEM_MOD_STAMINA] + gear.stats[STAMINA], gear.resistances[0],
+                mods[ITEM_MOD_AGILITY] + gear.stats[AGILITY], mods[ITEM_MOD_STRENGTH] + gear.stats[STRENGTH],
+                mods[ITEM_MOD_INTELLECT] + gear.stats[INTELLECT], mods[ITEM_MOD_SPIRIT] + gear.stats[SPIRIT],
+                mods[ITEM_MOD_HEALTH], mods[ITEM_MOD_MANA]);
+        for (int school = 1; school < gear.resistances.length; school++) {
+            p.base(UpdateFields.UNIT_FIELD_RESISTANCES + school, gear.resistances[school]);
+        }
+        for (int rating = 1; rating < GearPower.RATINGS; rating++) {
+            p.base(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + rating, gear.ratings[rating]);
+        }
+        p.base(UpdateFields.PLAYER_SHIELD_BLOCK, gear.block);
+        p.base(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS, gear.healing);
+        p.base(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS, p.isWandUser() ? 0 : gear.rangedAttackPower);
+        p.base(UpdateFields.PLAYER_FIELD_MOD_TARGET_PHYSICAL_RESISTANCE, gear.targetArmor);
+        p.base(UpdateFields.PLAYER_FIELD_MOD_TARGET_RESISTANCE, gear.targetResistance);
+        p.base(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS, gear.physical());
+        p.updateSpellDamageBonusDone(gear.spellDamage(2), gear.spellDamage(4), gear.spellDamage(8),
+                gear.spellDamage(16), gear.spellDamage(32), gear.spellDamage(64));
+        p.updateManaRegen();
+        p.setEquippedAttackPowerBonus(gear.attackPower(p.shapeshiftForm()));
+        p.gearStale = false;
+        SheetAttackPower.refresh(p, null);
+    }
+
+    /** Player::ApplyItemEquipSpell — ITEM_SPELLTRIGGER_ON_EQUIP writes UNIT_FIELD_AURA. */
     private void applyEquippedItemSpells(Player p) {
         Set<Integer> wanted = new LinkedHashSet<>();
         for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {

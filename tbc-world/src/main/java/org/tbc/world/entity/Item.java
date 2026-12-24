@@ -19,7 +19,10 @@ public final class Item {
     public int inventoryType;
     /** ItemPrototype SubClass — 2H axe/mace/sword/polearm/staff/spear for SoR handedness. */
     public int subClass;
+    /** The lasting enchant; on a charter the petition. */
     public int enchant;
+    /** Gems are not built yet: this only shows that something was put in a socket. */
+    public int socketBonus;
     public int tempEnchant;
     /** Full duration of the temporary enchant, and when it ends; 0 is no clock. */
     public int tempEnchantMs;

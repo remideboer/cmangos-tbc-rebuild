@@ -489,9 +489,9 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         equippedBonuses.apply(p);
     }
 
-    /** Test / content hook — register flat school bonus for an ON_EQUIP spell. */
-    public void registerOnEquipSpellDamageDone(int spellId, int school, int amount) {
-        equippedBonuses.registerOnEquipSpellDamageDone(spellId, school, amount);
+    /** Lets the "Equip:" spells and enchants of worn items count. */
+    public void readEquipSpellsWith(SpellEngine spells) {
+        equippedBonuses.spells = spells;
     }
 
     /**

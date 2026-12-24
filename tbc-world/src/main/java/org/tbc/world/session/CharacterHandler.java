@@ -69,7 +69,7 @@ public final class CharacterHandler {
                 } else {
                     out.putU32(it.displayId);
                     out.putU8(it.inventoryType);
-                    out.putU32(it.enchant);
+                    out.putU32(world.spells.rules.enchants.visual(it.enchant));
                 }
             }
         }

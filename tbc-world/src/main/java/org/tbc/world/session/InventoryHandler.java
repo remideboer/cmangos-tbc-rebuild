@@ -8,6 +8,7 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemBinding;
 import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.ItemTemplate;
+import org.tbc.world.combat.GearFields;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -23,6 +24,8 @@ import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
 import java.util.Arrays;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 /** Bag 0 swap. Layout: spec/03-protocol/packets/inventory.md */
 public final class InventoryHandler {
     private InventoryHandler() {}
@@ -78,18 +81,8 @@ public final class InventoryHandler {
 
     /** Slot 0 is Battle Stance on warriors; ON_EQUIP / unequip must push later slots and attack-power mods. */
     private static int[] withAuras(Player p, int... fields) {
-        int[] extra = AuraSlots.paperDollAuraFields(p);
-        // POS/NEG schools 1..6 (holy..arcane) — createUnit omits zeros; VALUES must clear $SPH after unequip.
-        int spellDone = 12;
-        int[] all = Arrays.copyOf(fields, fields.length + extra.length + 1 + spellDone);
-        System.arraycopy(extra, 0, all, fields.length, extra.length);
-        int i = fields.length + extra.length;
-        all[i++] = UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS;
-        for (int school = 1; school <= 6; school++) {
-            all[i++] = UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + school;
-            all[i++] = UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + school;
-        }
-        return all;
+        return Stream.of(fields, AuraSlots.paperDollAuraFields(p), GearFields.all()).flatMapToInt(IntStream::of)
+                .distinct().toArray();
     }
 
     /** After bag0 slot moves: refresh paper-doll visuals for any equipment slots touched. */
@@ -150,36 +143,6 @@ public final class InventoryHandler {
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, src, dst,
                         srcField, srcField + 1, dstField, dstField + 1,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME,
-                        UpdateFields.UNIT_FIELD_STAT0, UpdateFields.UNIT_FIELD_STAT1,
-                        UpdateFields.UNIT_FIELD_STAT2, UpdateFields.UNIT_FIELD_STAT3,
-                        UpdateFields.UNIT_FIELD_STAT4, UpdateFields.UNIT_FIELD_RESISTANCES,
-                        UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 2,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 3,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 4,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 5,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 5,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 7,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 1,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 2,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 3,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 4,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 8,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 9,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 10,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 14,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 15,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 16,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 17,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 18,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 19,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 23,
-                        UpdateFields.PLAYER_SHIELD_BLOCK,
                         UpdateFields.UNIT_FIELD_AURA))));
         s.send(pkt.opcode(), pkt.payload());
     }
@@ -270,36 +233,6 @@ public final class InventoryHandler {
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dstSlot,
                         srcField, srcField + 1, dstField, dstField + 1,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME,
-                        UpdateFields.UNIT_FIELD_STAT0, UpdateFields.UNIT_FIELD_STAT1,
-                        UpdateFields.UNIT_FIELD_STAT2, UpdateFields.UNIT_FIELD_STAT3,
-                        UpdateFields.UNIT_FIELD_STAT4, UpdateFields.UNIT_FIELD_RESISTANCES,
-                        UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 2,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 3,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 4,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 5,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 5,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 7,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 1,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 2,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 3,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 4,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 8,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 9,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 10,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 14,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 15,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 16,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 17,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 18,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 19,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 23,
-                        UpdateFields.PLAYER_SHIELD_BLOCK,
                         UpdateFields.UNIT_FIELD_AURA))));
         s.send(pkt.opcode(), pkt.payload());
     }
@@ -466,36 +399,6 @@ public final class InventoryHandler {
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, destroyedSlot, -1,
                         field, field + 1,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME,
-                        UpdateFields.UNIT_FIELD_STAT0, UpdateFields.UNIT_FIELD_STAT1,
-                        UpdateFields.UNIT_FIELD_STAT2, UpdateFields.UNIT_FIELD_STAT3,
-                        UpdateFields.UNIT_FIELD_STAT4, UpdateFields.UNIT_FIELD_RESISTANCES,
-                        UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 2,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 3,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 4,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 5,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 5,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 7,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 1,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 2,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 3,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 4,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 8,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 9,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 10,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 14,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 15,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 16,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 17,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 18,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 19,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 23,
-                        UpdateFields.PLAYER_SHIELD_BLOCK,
                         UpdateFields.UNIT_FIELD_AURA))));
         s.send(pkt.opcode(), pkt.payload());
     }
@@ -731,36 +634,6 @@ public final class InventoryHandler {
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dest,
                         srcField, srcField + 1, dstField, dstField + 1,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME,
-                        UpdateFields.UNIT_FIELD_STAT0, UpdateFields.UNIT_FIELD_STAT1,
-                        UpdateFields.UNIT_FIELD_STAT2, UpdateFields.UNIT_FIELD_STAT3,
-                        UpdateFields.UNIT_FIELD_STAT4, UpdateFields.UNIT_FIELD_RESISTANCES,
-                        UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 2,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 3,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 4,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 5,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 5,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 7,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 1,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 2,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 3,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 4,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 8,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 9,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 10,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 14,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 15,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 16,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 17,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 18,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 19,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 23,
-                        UpdateFields.PLAYER_SHIELD_BLOCK,
                         UpdateFields.UNIT_FIELD_AURA))));
         s.send(pkt.opcode(), pkt.payload());
         if (dest >= Player.INVENTORY_SLOT_BAG_START && dest < Player.INVENTORY_SLOT_BAG_END) {
@@ -875,36 +748,6 @@ public final class InventoryHandler {
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dest,
                         srcField, srcField + 1, dstField, dstField + 1,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME,
-                        UpdateFields.UNIT_FIELD_STAT0, UpdateFields.UNIT_FIELD_STAT1,
-                        UpdateFields.UNIT_FIELD_STAT2, UpdateFields.UNIT_FIELD_STAT3,
-                        UpdateFields.UNIT_FIELD_STAT4, UpdateFields.UNIT_FIELD_RESISTANCES,
-                        UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 1,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 2,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 3,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 4,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 5,
-                        UpdateFields.UNIT_FIELD_RESISTANCES + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 5,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 6,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 7,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 1,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 2,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 3,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 4,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 8,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 9,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 10,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 14,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 15,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 16,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 17,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 18,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 19,
-                        UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + 23,
-                        UpdateFields.PLAYER_SHIELD_BLOCK,
                         UpdateFields.UNIT_FIELD_AURA))));
         s.send(pkt.opcode(), pkt.payload());
     }
@@ -1470,7 +1313,7 @@ public final class InventoryHandler {
         if (gem != null) {
             p.items.remove((int) gem.guid);
         }
-        it.enchant = 1;
+        it.socketBonus = 1;
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid));
         s.send(pkt.opcode(), pkt.payload());
     }

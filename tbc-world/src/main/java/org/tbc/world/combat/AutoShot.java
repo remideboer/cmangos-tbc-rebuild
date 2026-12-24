@@ -504,7 +504,8 @@ public final class AutoShot {
         if (ammo != null) {
             perSecond += (ammo.dmgMin[0] + ammo.dmgMax[0]) / 2f;
         }
-        int avg = Math.round((min + Math.max(min, max)) / 2f + perSecond * seconds);
+        int avg = Math.round((min + Math.max(min, max)) / 2f + perSecond * seconds)
+                + gear.gear.weaponDamage(Player.EQUIPMENT_SLOT_RANGED);
         return Math.max(1, avg);
     }
 

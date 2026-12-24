@@ -1,4 +1,4 @@
-# Client tests of teleports, portals, the inn and soulbound items, and Prayer of Mending (test list, step 6). See docs/test-account.md.
+# Client tests of teleports, portals, the inn and soulbound items, Prayer of Mending, and gear with enchants (test list, step 6). See docs/test-account.md.
 account: tester8
 characters:
   - name: Traveller
@@ -40,3 +40,25 @@ characters:
     level: 70
     near: {npc: 7670, distance: 25}                       # Servant of Allistarj, alone and hostile
     bar: [33076, 6603]                                    # Prayer of Mending, Attack
+
+  # Wears two rings with spell damage; both are visible on the character sheet (Spell, Bonus Damage).
+  - name: Spellpower
+    tests: "6.91"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    items: [24358, 19147]                                 # QATest +1000 Spell Dmg Ring, Ring of Spell Power (+33)
+    bar: [27079, 27070]                                   # Fire Blast, Fireball
+
+  - name: Crusader
+    tests: "6.92, 6.93"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [20034]                                       # Enchant Weapon - Crusader
+    items: [12584, 16207, {id: 14344, count: 8}, {id: 12811, count: 4}, {id: 23529, count: 5}]   # Grand Marshal's Longsword, rod, shards, orbs, Adamantite Sharpening Stone
+    bar: [6603, 20034]                                    # Attack, Enchant Weapon - Crusader

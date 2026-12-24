@@ -1,0 +1,97 @@
+package org.tbc.world.spell;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.world.entity.GearPower;
+import org.tbc.world.spell.SpellEngine.SpellInfo;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Reads the amounts out of the spells behind "Equip:" lines (CMaNGOS Player::ApplyEquipSpell). Only effects that are a
+ * plain sum are read here.
+ */
+public final class EquipSpells {
+    private static final Logger log = LoggerFactory.getLogger(EquipSpells.class);
+    private static final int NORMAL = 1;
+    private static final int STATS = 5;
+
+    /** Spell id to the shapeshift mask it is limited to (spell_template Stances). */
+    private final Map<Integer, Integer> forms = new HashMap<>();
+
+    public void putForms(int spellId, int mask) {
+        forms.put(spellId, mask);
+    }
+
+    void load(Connection c) {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Id, Stances FROM spell_template WHERE Stances <> 0")) {
+            while (rs.next()) {
+                putForms(SpellTemplateLoader.sqlInt(rs, "Id"), SpellTemplateLoader.sqlInt(rs, "Stances"));
+            }
+        } catch (Exception e) {
+            log.warn("spell_template Stances load failed: {}", e.getMessage());
+        }
+    }
+
+    /** Adds every effect of {@code spellId} that is a plain sum to {@code into}. */
+    public void add(SpellEngine engine, int spellId, GearPower into) {
+        SpellInfo first = engine.info(spellId);
+        if (first == null) {
+            return;
+        }
+        add(first, into);
+        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        if (extras != null) {
+            extras.forEach(x -> add(x, into));
+        }
+    }
+
+    private void add(SpellInfo sp, GearPower into) {
+        if (sp.effect() != SpellEngine.EFFECT_APPLY_AURA) {
+            return;
+        }
+        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int misc = sp.misc();
+        switch (sp.aura()) {
+            case AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE -> into.addDamage(misc, amount);
+            case AuraEngine.SPELL_AURA_MOD_HEALING_DONE -> into.healing += amount;
+            case AuraEngine.SPELL_AURA_MOD_ATTACK_POWER ->
+                    into.addAttackPower(forms.getOrDefault(sp.id(), 0), amount);
+            case AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER -> into.rangedAttackPower += amount;
+            case AuraEngine.SPELL_AURA_MOD_POWER_REGEN -> into.mp5 += misc == 0 ? amount : 0;
+            case AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE -> into.block += amount;
+            case AuraEngine.SPELL_AURA_MOD_RATING -> addToBits(into.ratings, misc, amount);
+            case SpellEngine.SPELL_AURA_MOD_RESISTANCE -> addToBits(into.resistances, misc, amount);
+            case AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE -> {
+                into.targetArmor += (misc & NORMAL) != 0 ? amount : 0;
+                into.targetResistance += (misc & AuraEngine.SPELL_SCHOOL_MASK_SPELL) == AuraEngine.SPELL_SCHOOL_MASK_SPELL
+                        ? amount : 0;
+            }
+            case AuraEngine.SPELL_AURA_MOD_STAT -> addStat(into.stats, misc, amount);
+            default -> { }
+        }
+    }
+
+    private static void addToBits(int[] sums, int mask, int amount) {
+        for (int i = 0; i < sums.length; i++) {
+            if ((mask & 1 << i) != 0) {
+                sums[i] += amount;
+            }
+        }
+    }
+
+    /** Misc -1 is every stat. */
+    private static void addStat(int[] sums, int stat, int amount) {
+        for (int i = 0; i < STATS; i++) {
+            if (stat == i || stat == -1) {
+                sums[i] += amount;
+            }
+        }
+    }
+}

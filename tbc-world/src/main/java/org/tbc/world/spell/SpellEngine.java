@@ -492,6 +492,9 @@ public final class SpellEngine {
         this.wiring = wiring;
         SpellBuiltinSeed.catalog(spells, auraInterruptFlags, requiresSpellFocus, reagents, combo, extraEffects);
         HunterTame.seed(this);
+        if (wiring.objectMgr() != null) {
+            wiring.objectMgr().readEquipSpellsWith(this);
+        }
     }
 
     /** SpellFocusObject.dbc id required to cast, or 0. */
@@ -506,6 +509,7 @@ public final class SpellEngine {
 
     /** Spell.dbc Reagent / ReagentCount of a spell that is not in the loaded spell_template. */
     public void putReagent(int spellId, int itemId, int count) { reagents.put(spellId, itemId, count); }
+    public void putCoefficient(int spell, float share) { spells.computeIfPresent(spell, (id, sp) -> sp.withBonusScaling(share, 0f, 0, 0)); }
     public void putCostPercent(int spell, int pct) { spells.computeIfPresent(spell, (id, sp) -> sp.withCostPercent(pct)); }
 
     public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
@@ -520,6 +524,8 @@ public final class SpellEngine {
     public static SpellEngine alwaysHit(SpellWiring wiring) {
         return new SpellEngine(() -> 1.0, wiring.alwaysSucceedSkillRolls());
     }
+
+    org.tbc.world.content.ObjectMgr objectMgr() { return wiring.objectMgr(); }
 
     public SpellInfo info(int id) {
         return spells.get(id);
@@ -814,6 +820,7 @@ public final class SpellEngine {
         int gate = SpellPowerCost.castError(caster, sp);
         gate = gate != 0 ? gate : combo.castError(caster, target, sp);
         gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
+        gate = gate != 0 ? gate : rules.enchants.castError(this, caster, sp, targets);
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
         }

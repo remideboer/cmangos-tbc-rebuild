@@ -121,7 +121,10 @@ public final class UpdateBuilder {
             v[UpdateFields.ITEM_FIELD_MAXDURABILITY] = it.maxDurability;
         }
         if (it.enchant != 0) {
-            v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 5 * 3] = it.enchant;
+            v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1] = it.enchant;
+        }
+        if (it.socketBonus != 0) {
+            v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 5 * 3] = it.socketBonus;
         }
         if (it.tempEnchant != 0) {
             v[ITEM_TEMP_ENCHANT] = it.tempEnchant;
@@ -298,6 +301,9 @@ public final class UpdateBuilder {
             }
             if (f == UpdateFields.ITEM_FIELD_FLAGS) {
                 return it.dynamicFlags();
+            }
+            if (f == UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1) {
+                return it.enchant;
             }
             if (f == ITEM_TEMP_ENCHANT) {
                 return it.tempEnchant;

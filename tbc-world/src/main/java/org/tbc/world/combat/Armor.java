@@ -1,5 +1,6 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
@@ -16,7 +17,9 @@ public final class Armor {
         if (attacker == null || victim == null || damage <= 0) {
             return damage;
         }
-        float armor = Math.max(0, victim.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
+        // Armor penetration is a negative number on the attacker.
+        int ignored = attacker instanceof Player p ? p.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_PHYSICAL_RESISTANCE) : 0;
+        float armor = Math.max(0, victim.getInt(UpdateFields.UNIT_FIELD_RESISTANCES) + ignored);
         float level = attacker.level;
         if (level > 59) {
             level += 4.5f * (level - 59);

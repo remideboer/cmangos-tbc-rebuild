@@ -21,6 +21,8 @@ public final class AppliedAuras {
 
     private final Map<Integer, List<Held>> bySpell = new HashMap<>();
     private final Map<Integer, Integer> given = new HashMap<>();
+    /** What the spell damage or healing of the caster added to a tick, fixed when the aura landed. */
+    private final Map<SpellInfo, Integer> tickBonus = new HashMap<>();
     /** Fields that level, gear, flat and percentage auras all write: stats, armor, resistances, pools, block. */
     public final ScaledFields scaled = new ScaledFields();
 
@@ -33,9 +35,25 @@ public final class AppliedAuras {
         return given.getOrDefault(effect.id(), (effect.minDmg() + effect.maxDmg()) / 2);
     }
 
+    void tickBonus(SpellInfo effect, int bonus) {
+        if (bonus != 0) {
+            tickBonus.put(effect, bonus);
+        }
+    }
+
+    /** One tick of a damage or healing aura. */
+    int tick(SpellInfo effect) {
+        return amount(effect) + tickBonus.getOrDefault(effect, 0);
+    }
+
+    private void forget(int spell) {
+        given.remove(spell);
+        tickBonus.keySet().removeIf(effect -> effect.id() == spell);
+    }
+
     /** A new holder: nothing of an earlier one counts. */
     void begin(int spell) {
-        given.remove(spell);
+        forget(spell);
         bySpell.put(spell, new ArrayList<>());
     }
 
@@ -65,7 +83,7 @@ public final class AppliedAuras {
     }
 
     void end(int spell) {
-        given.remove(spell);
+        forget(spell);
         bySpell.remove(spell);
     }
 

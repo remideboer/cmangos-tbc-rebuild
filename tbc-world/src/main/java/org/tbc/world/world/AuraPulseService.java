@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.GearFields;
 import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.combat.SheetChances;
 import org.tbc.world.entity.Creature;
@@ -43,6 +44,10 @@ public final class AuraPulseService {
                 p.reactives.update(now);
                 if (world != null) {
                     BiConsumer<Integer, byte[]> own = p.session == null ? null : p.session::send;
+                    if (p.gearStale) {
+                        world.objectMgr.applyEquippedMelee(p);
+                        GearFields.send(p, own);
+                    }
                     SheetChances.refresh(p, world.objectMgr.levelStats, own);
                     SheetAttackPower.refresh(p, own);
                 }

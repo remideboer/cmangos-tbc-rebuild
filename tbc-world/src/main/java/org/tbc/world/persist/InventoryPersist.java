@@ -3,6 +3,8 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -10,8 +12,14 @@ import org.tbc.world.entity.Player;
 /** character_inventory and item_instance rows (CMaNGOS Player::_SaveInventory / _LoadInventory), with the legacy data-blob fallback. Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
 final class InventoryPersist {
 
+    private static final int ENCHANT_SLOTS = 11;
+    private static final int ENCHANT_FIELDS = 3;
+    /** Place of the temporary enchant, slot 1. */
+    private static final int TEMP_ENCHANT = ENCHANT_FIELDS;
+
     private InventoryPersist() {
     }
+
     static void load(Connection c, Player p) throws Exception {
         try {
             loadInventoryJoin(c, p, true);
@@ -22,7 +30,7 @@ final class InventoryPersist {
 
     static void loadInventoryJoin(Connection c, Player p, boolean itemEntry) throws Exception {
         String sql = itemEntry
-                ? "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.count, ii.charges, ii.flags, ii.durability FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot"
+                ? "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.count, ii.charges, ii.flags, ii.enchantments, ii.durability FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot"
                 : "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.data FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot";
         PreparedStatement ps = c.prepareStatement(sql);
         ps.setInt(1, Guid.low(p.guid));
@@ -38,6 +46,7 @@ final class InventoryPersist {
                 it.count = Math.max(1, rs.getInt("count"));
                 readCharges(rs.getString("charges"), it.charges);
                 it.soulbound = (rs.getInt("flags") & 1) != 0;
+                readEnchants(rs.getString("enchantments"), it, System.currentTimeMillis());
                 it.durability = rs.getInt("durability");
             } else {
                 String data = rs.getString("data");
@@ -47,17 +56,42 @@ final class InventoryPersist {
         }
     }
 
+    /** item_instance.enchantments: id, milliseconds left and charges for each of the eleven enchantment slots. */
+    static String enchants(Item it, long nowMs) {
+        int[] slots = new int[ENCHANT_SLOTS * ENCHANT_FIELDS];
+        slots[0] = it.enchant;
+        long left = it.tempEnchantUntilMs == 0 ? 0 : it.tempEnchantUntilMs - nowMs;
+        if (it.tempEnchantUntilMs == 0 || left > 0) {
+            slots[TEMP_ENCHANT] = it.tempEnchant;
+            slots[TEMP_ENCHANT + 1] = (int) left;
+        }
+        return Arrays.stream(slots).mapToObj(String::valueOf).collect(Collectors.joining(" "));
+    }
+
+    static void readEnchants(String stored, Item it, long nowMs) {
+        int[] slots = new int[ENCHANT_SLOTS * ENCHANT_FIELDS];
+        readNumbers(stored, slots);
+        it.enchant = slots[0];
+        it.tempEnchant = slots[TEMP_ENCHANT];
+        it.tempEnchantMs = slots[TEMP_ENCHANT + 1];
+        it.tempEnchantUntilMs = it.tempEnchantMs == 0 ? 0 : nowMs + it.tempEnchantMs;
+    }
+
     /** item_instance.charges: five numbers, one per item spell. */
     static void readCharges(String stored, int[] charges) {
+        readNumbers(stored, charges);
+    }
+
+    private static void readNumbers(String stored, int[] into) {
         if (stored == null || stored.isBlank()) {
             return;
         }
         String[] parts = stored.trim().split(" +");
-        for (int i = 0; i < charges.length && i < parts.length; i++) {
+        for (int i = 0; i < into.length && i < parts.length; i++) {
             try {
-                charges[i] = Integer.parseInt(parts[i]);
+                into[i] = Integer.parseInt(parts[i]);
             } catch (NumberFormatException e) {
-                charges[i] = 0;
+                into[i] = 0;
             }
         }
     }
@@ -110,10 +144,10 @@ final class InventoryPersist {
             ii.setInt(i++, 0);
             ii.setInt(i++, Math.max(1, it.count));
             ii.setInt(i++, 0);
-            ii.setString(i++, java.util.Arrays.stream(it.charges).mapToObj(String::valueOf)
-                    .collect(java.util.stream.Collectors.joining(" ")));
+            ii.setString(i++, Arrays.stream(it.charges).mapToObj(String::valueOf)
+                    .collect(Collectors.joining(" ")));
             ii.setInt(i++, it.soulbound ? 1 : 0);
-            ii.setString(i++, "0");
+            ii.setString(i++, enchants(it, System.currentTimeMillis()));
             ii.setInt(i++, 0);
             ii.setInt(i++, it.durability);
             ii.setInt(i++, 0);

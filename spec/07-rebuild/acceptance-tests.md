@@ -1414,6 +1414,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-170` — the add-on never replaces a function of the stock unit frames, so the target frame can close in combat. (**p0_junit** `CompanionPartyBarLuaTest`; confirmed in the client, TC-6.77)
 - [x] `TP-SL34-171` — Prayer of Mending heals its holder on the next hit for what it was worth when cast, and jumps with one charge less to the member of the group with the least health, companions included; a new cast takes it from the former holder. (**p0_junit** `PrayerOfMendingTest`; not client-tested)
 - [x] `TP-SL34-172` — effects 32, 140, 141 and 142 start their second spell; a forced spell is cast by the target, and can kill it. (**p0_junit** `ForcedSpellTest`; not client-tested)
+- [x] `TP-SL34-173` — spell damage and healing of "Equip:" lines count in direct spells and in every tick, once per item that has the line; an aura keeps the bonus it started with. (**p0_junit** `EquipBonusTest`; not client-tested)
+- [x] `TP-SL34-174` — attack power, ranged attack power, ratings, resistances, block value, penetration, stats and mana per 5 seconds of "Equip:" lines reach the sheet and leave it with the item; armor penetration lowers the armor of the target. (**p0_junit** `EquipBonusTest`; not client-tested)
+- [x] `TP-SL34-175` — attack power "in Cat, Bear, Dire Bear and Moonkin forms only" follows the form. (**p0_junit** `EquipBonusTest`)
+- [x] `TP-SL34-176` — a lasting enchant is refused on the wrong item, sits in enchantment slot 0, counts at once, and is saved with the temporary one in `item_instance.enchantments` (11 slots of 3 numbers). (**p0_junit** `EquipBonusTest`, `InventoryPersistTest`; not client-tested)
+- [x] `TP-SL34-177` — an enchant proc follows `spell_proc_item_enchant`, then its own chance, then the weapon speed; a helpful one lands on the one who strikes. (**p0_junit** `EquipBonusTest`; not client-tested)
 
 ## Slice 35
 

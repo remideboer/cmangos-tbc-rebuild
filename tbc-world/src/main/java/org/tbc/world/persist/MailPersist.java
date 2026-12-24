@@ -101,7 +101,7 @@ final class MailPersist {
 
     private static void loadItems(Connection c, Mail m, LongSupplier newItemGuid) throws Exception {
         try (PreparedStatement ps = c.prepareStatement("SELECT mi.item_guid, mi.item_template, ii.guid, ii.count, "
-                + "ii.durability FROM mail_items mi LEFT JOIN item_instance ii ON ii.guid = mi.item_guid "
+                + "ii.durability, ii.enchantments FROM mail_items mi LEFT JOIN item_instance ii ON ii.guid = mi.item_guid "
                 + "WHERE mi.mail_id = ? ORDER BY mi.item_guid")) {
             ps.setInt(1, m.id);
             ResultSet rs = ps.executeQuery();
@@ -111,6 +111,7 @@ final class MailPersist {
                 Item it = new Item(kept ? rs.getInt(1) : newItemGuid.getAsLong(), rs.getInt(2));
                 it.count = Math.max(1, rs.getInt(4));
                 it.durability = rs.getInt(5);
+                InventoryPersist.readEnchants(rs.getString(6), it, System.currentTimeMillis());
                 m.items.add(it);
             }
         }

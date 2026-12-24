@@ -53,6 +53,36 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat er "Soulbound" in de tooltip
       En vraagt gif op dat wapen niet of het item gebonden mag worden
 
+  Regel: Bonussen en enchants van gedragen items tellen mee
+
+    @TC-6.91 @handmatig @mage
+    Scenario: Spell damage van een ring
+      Gegeven personage "Spellpower" draagt een ring met 1000 en een ring met 33 spell damage
+      En heeft een Theramore Combat Dummy als doelwit
+      Dan toont het karaktervenster 1033 Bonus Damage bij Spell
+      Als ik Fire Blast gebruik
+      Dan doet die ongeveer 1100 tot 1230 schade, of anderhalf keer zoveel bij een crit
+      Als ik de ring met 1000 uittrek en Fire Blast opnieuw gebruik
+      Dan toont het karaktervenster 33 Bonus Damage
+      En doet Fire Blast ongeveer 680 tot 800 schade
+
+    @TC-6.92 @handmatig @warrior
+    Scenario: Crusader op een zwaard
+      Gegeven personage "Crusader" draagt Grand Marshal's Longsword
+      Als ik Enchant Weapon - Crusader op het zwaard gebruik
+      Dan staat "Crusader" in groen in de tooltip van het zwaard
+      Als ik een paar minuten op een dummy sla
+      Dan krijg ik af en toe 15 seconden de buff Holy Strength met 100 strength
+
+    @TC-6.93 @handmatig @warrior
+    Scenario: Een slijpsteen en een enchant na uitloggen
+      Gegeven het zwaard van "Crusader" heeft de enchant Crusader
+      Als ik Adamantite Sharpening Stone op het zwaard gebruik
+      Dan stijgt de schade in het karaktervenster met 12
+      Als ik uitlog en weer inlog zonder de server te herstarten
+      Dan heeft het zwaard beide enchants nog
+      En loopt de tijd van de slijpsteen door waar die was gebleven
+
   Regel: Het venster van een gedood doelwit sluit
 
     @TC-6.77 @handmatig @companion

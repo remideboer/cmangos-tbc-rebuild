@@ -112,7 +112,7 @@ final class PeriodicAuraTicks {
     /** SPELL_AURA_PERIODIC_DAMAGE — DoT tick; SMSG_PERIODICAURALOG. */
     static void tickPeriodicDamage(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                    BiConsumer<Integer, byte[]> send) {
-        int dmg = target.applied.amount(sp);
+        int dmg = target.applied.tick(sp);
         if (caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
                     cp, dmg, sp, eng.wiring().objectMgr());
@@ -194,7 +194,7 @@ final class PeriodicAuraTicks {
         if (!target.alive() || !caster.alive()) {
             return;
         }
-        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int amount = target.applied.tick(sp);
         if (amount <= 0) {
             return;
         }
@@ -276,7 +276,7 @@ final class PeriodicAuraTicks {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
         }
-        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int amount = target.applied.tick(sp);
         if (amount <= 0) {
             return;
         }

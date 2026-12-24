@@ -59,7 +59,12 @@ final class ItemEffects {
             return 0;
         });
         t.register(EFFECT_ENCHANT_ITEM, (e, caster, target, sp, now) -> {
-            e.enchantItem(caster, itemTarget(caster), sp.misc());
+            Item item = itemTarget(caster);
+            e.enchantItem(caster, item, sp.misc());
+            if (item != null) {
+                ((Player) caster).updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
+                WeaponEnchants.lasting(caster, item, e.effectPackets());
+            }
             return 0;
         });
         t.register(EFFECT_ENCHANT_ITEM_TEMPORARY, (e, caster, target, sp, now) -> {

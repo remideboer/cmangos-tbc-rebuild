@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 /** CMaNGOS SpellBonusWithCoeffs for catalog-authored spell and AP scaling. */
@@ -15,6 +16,16 @@ final class SpellBonusScaling {
     static int healingDone(Unit caster, SpellEngine.SpellInfo spell, int base) {
         int bonus = coefficientBonus(caster, spell, caster.spellBaseHealingBonusDone(spell.school()), true);
         return Math.max(0, (int) ((base + bonus) * caster.healingDonePctMultiplier()));
+    }
+
+    /** Aura::Aura: the caster's part of each tick of a damage or healing aura. */
+    static int tickBonus(Unit caster, SpellEngine.SpellInfo spell, int base) {
+        return switch (spell.aura()) {
+            case SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, AuraEngine.SPELL_AURA_PERIODIC_LEECH ->
+                    damageBonus(caster, spell);
+            case AuraEngine.SPELL_AURA_PERIODIC_HEAL -> healingDone(caster, spell, base) - base;
+            default -> 0;
+        };
     }
 
     static int healingAmount(Unit caster, Unit target, SpellEngine.SpellInfo spell) {
@@ -34,9 +45,15 @@ final class SpellBonusScaling {
         }
         int bonus = (int) (benefit * spell.bonusCoefficient() * levelPenalty(caster, spell));
         if (includeAp && spell.attackPowerCoefficient() > 0f) {
-            bonus += (int) (caster.totalAttackPowerValue() * spell.attackPowerCoefficient());
+            bonus += (int) (attackPower(caster) * spell.attackPowerCoefficient());
         }
         return bonus;
+    }
+
+    /** IsSpellRequiresRangedAP: stings, shots and traps of a hunter. */
+    private static float attackPower(Unit caster) {
+        return caster instanceof Player p && p.clazz == Player.CLASS_HUNTER
+                ? p.totalRangedAttackPowerValue() : caster.totalAttackPowerValue();
     }
 
     static float levelPenalty(Unit caster, SpellEngine.SpellInfo spell) {

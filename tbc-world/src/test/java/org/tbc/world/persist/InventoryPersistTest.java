@@ -24,7 +24,7 @@ class InventoryPersistTest {
                 st.execute("""
                         CREATE TABLE item_instance (
                           guid INT PRIMARY KEY, owner_guid INT, itemEntry INT, creatorGuid INT, giftCreatorGuid INT,
-                          count INT, duration INT, charges VARCHAR(32), flags INT, enchantments VARCHAR(64),
+                          count INT, duration INT, charges VARCHAR(32), flags INT, enchantments LONGTEXT,
                           randomPropertyId INT, durability INT, itemTextId INT)
                         """);
             }
@@ -38,6 +38,9 @@ class InventoryPersistTest {
             it.charges[0] = -4;
             it.charges[1] = -1;
             it.soulbound = true;
+            it.enchant = 1900;
+            it.tempEnchant = 323;
+            it.tempEnchantUntilMs = System.currentTimeMillis() + 600_000;
             p.items.put(501, it);
 
             InventoryPersist.write(c, p);
@@ -53,6 +56,10 @@ class InventoryPersistTest {
             assertEquals(-4, back.charges[0], "a half-used Fel Salve");
             assertEquals(-1, back.charges[1]);
             assertTrue(back.soulbound);
+            assertEquals(1900, back.enchant);
+            assertEquals(323, back.tempEnchant);
+            assertEquals(600_000, back.tempEnchantMs, 5_000, "the poison goes on where it stopped");
+            assertTrue(back.tempEnchantUntilMs > System.currentTimeMillis() + 590_000);
             assertEquals(11, back.ownerGuid);
         }
     }
@@ -65,6 +72,21 @@ class InventoryPersistTest {
 
         assertEquals(2362, it.entry);
         assertEquals(4, it.count);
+    }
+
+    /** 33 numbers, as CMaNGOS wants them: id, time left and charges per enchantment slot. */
+    @Test
+    void enchantsShouldFillElevenSlotsAndDropWhatRanOut() {
+        Item it = new Item(1, 2);
+        it.enchant = 1900;
+        it.tempEnchant = 323;
+        it.tempEnchantUntilMs = 5_000;
+        assertEquals("1900 0 0 323 2000 0" + " 0".repeat(27), InventoryPersist.enchants(it, 3_000));
+        assertEquals("1900 0 0 0 0 0" + " 0".repeat(27), InventoryPersist.enchants(it, 5_000));
+        it.tempEnchantUntilMs = 0;
+        assertEquals("1900 0 0 323 0 0" + " 0".repeat(27), InventoryPersist.enchants(it, 5_000), "without a clock");
+        InventoryPersist.readEnchants("0", it, 5_000);
+        assertEquals(0, it.enchant + it.tempEnchant + it.tempEnchantUntilMs);
     }
 
     @Test

@@ -771,6 +771,10 @@ public final class Player extends Unit {
     private float offhandDamageMultiplier = 0.5f;
     private int mainhandDamageFlat;
     private int equippedAttackPowerBonus;
+    /** What worn items and their enchants add. Replaced at every gear change. */
+    public GearPower gear = new GearPower();
+    /** An enchant on a worn item came or went: the next tick adds everything up again. */
+    public boolean gearStale;
     private int attackPowerAuraBonus;
     /** CMaNGOS Unit::m_regenTimer / m_lastManaUseTimer (five-second rule). */
     private int regenTimerMs;
@@ -1310,9 +1314,9 @@ public final class Player extends Unit {
         updateManaRegen();
     }
 
-    /** Sum of {@code GetStat * amount / 500} from MOD_MANA_REGEN_FROM_STAT auras. */
+    /** Mana per second of gear, plus {@code GetStat * amount / 500} from MOD_MANA_REGEN_FROM_STAT auras. */
     public float manaRegenFromStatPerSecond() {
-        float sum = 0f;
+        float sum = gear.mp5 / 5.0f;
         for (int[] m : manaRegenFromStatMods) {
             sum += getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 500.0f;
         }
@@ -1323,7 +1327,7 @@ public final class Player extends Unit {
      * CMaNGOS Player::UpdateManaRegen — spirit base + from-stat mp5 into
      * {@code PLAYER_FIELD_MOD_MANA_REGEN}; interrupt = mp5 + spirit×Meditation%.
      */
-    private void updateManaRegen() {
+    public void updateManaRegen() {
         float fromStat = manaRegenFromStatPerSecond();
         float spirit = manaRegenPerSecond;
         setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, spirit + fromStat);
@@ -1388,7 +1392,8 @@ public final class Player extends Unit {
     }
 
     private void updateOffhandDamage() {
-        float power = baseOffhandMaxDamage <= 0f ? 0f : totalAttackPowerValue() / 14.0f * baseOffhandAttackTimeMs / 1000.0f;
+        float power = baseOffhandMaxDamage <= 0f ? 0f : totalAttackPowerValue() / 14.0f * baseOffhandAttackTimeMs / 1000.0f
+                + gear.weaponDamage(EQUIPMENT_SLOT_OFFHAND);
         setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, (baseOffhandMinDamage + power) * offhandDamageMultiplier);
         setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, (baseOffhandMaxDamage + power) * offhandDamageMultiplier);
     }
@@ -1420,6 +1425,10 @@ public final class Player extends Unit {
         updateAttackPowerMods();
     }
 
+    public int equippedAttackPowerBonus() {
+        return equippedAttackPowerBonus;
+    }
+
     /** CMaNGOS HandleAuraModAttackPower → TOTAL_VALUE followed by physical damage refresh. */
     public void modifyAttackPowerAuraBonus(int delta) {
         attackPowerAuraBonus += delta;
@@ -1429,7 +1438,8 @@ public final class Player extends Unit {
     /** Rebuild the published main-hand range consumed by white melee and the 8606 character sheet. */
     public void updateMainhandDamage() {
         float attackTimeSeconds = baseMainhandAttackTimeMs / 1000.0f;
-        float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds;
+        float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds
+                + gear.weaponDamage(EQUIPMENT_SLOT_MAINHAND);
         setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE,
                 Math.max(0f, baseMainhandMinDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
         setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE,
@@ -1508,6 +1518,16 @@ public final class Player extends Unit {
     public void restoreOriginalFaction() {
         int race = getInt(UpdateFields.UNIT_FIELD_BYTES_0) & 0xFF;
         setFaction(org.tbc.world.content.ChrStatic.race(race).faction());
+    }
+
+    @Override
+    public int spellBaseDamageBonusDone(int schoolMask) {
+        return super.spellBaseDamageBonusDone(schoolMask) + gear.spellDamage(schoolMask);
+    }
+
+    @Override
+    public int spellBaseHealingBonusDone(int schoolMask) {
+        return super.spellBaseHealingBonusDone(schoolMask) + gear.healing;
     }
 
     /** Holy school advertised bonus ({@code $SPH} / SoR coeff). */
@@ -1990,9 +2010,8 @@ public final class Player extends Unit {
         }
         if (item != null) {
             setInt(base, item.entry);
-            if (item.enchant != 0) {
-                setInt(base + 1, item.enchant);
-            }
+            setInt(base + 1, item.enchant);
+            setInt(base + 2, item.tempEnchant);
         }
         int props = UpdateFields.PLAYER_VISIBLE_ITEM_1_PROPERTIES + slot * MAX_VISIBLE_ITEM_OFFSET;
         setInt(props, 0);

@@ -224,6 +224,14 @@ public final class CharacterStore {
         p.setRestBonus(p.restBonus + p.computeRest(timeDiff, true, p.resting));
     }
 
+    /** The clock of a temporary enchant stands still while its owner is offline. For a character kept in memory. */
+    static void pauseEnchants(Player p) {
+        long offlineMs = p.logoutTimeSec <= 0 ? 0 : Math.max(0, System.currentTimeMillis() - p.logoutTimeSec * 1000);
+        for (Item item : p.items.values()) {
+            item.tempEnchantUntilMs += item.tempEnchantUntilMs == 0 ? 0 : offlineMs;
+        }
+    }
+
     public Player create(int accountId, String name, int race, int clazz, int gender,
                          int skin, int face, int hair, int hairColor, int facial, ObjectMgr mgr) {
         return CharacterCreate.create(this, accountId, name, race, clazz, gender,

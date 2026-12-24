@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -15,6 +16,9 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,27 +26,77 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * Temporary weapon enchants: rogue poisons, oils. SpellItemEnchantment.dbc says which spell an enchant casts and how
- * often. Control flow from CMaNGOS Spell::EffectEnchantItemTmp, Player::CastItemCombatSpell and UpdateEnchantTime.
+ * Enchants on items: poisons, oils and stones that wear off, and the lasting ones of enchanters. SpellItemEnchantment.dbc
+ * says what an enchant adds, which spell it casts and how often. Control flow from CMaNGOS Spell::EffectEnchantItemPerm,
+ * EffectEnchantItemTmp, Player::ApplyEnchantment, CastItemCombatSpell and UpdateEnchantTime.
  */
 public final class WeaponEnchants {
     private static final Logger log = LoggerFactory.getLogger(WeaponEnchants.class);
+    private static final int PERM_ENCHANTMENT_SLOT = 0;
     private static final int TEMP_ENCHANTMENT_SLOT = 1;
     private static final int TYPE_COMBAT_SPELL = 1;
+    private static final int TYPE_DAMAGE = 2;
+    private static final int TYPE_EQUIP_SPELL = 3;
+    private static final int TYPE_RESISTANCE = 4;
+    private static final int TYPE_STAT = 5;
+    private static final int TRIGGER_ON_EQUIP = 1;
+    private static final int COLUMN_VISUAL = 30;
+    static final int SPELL_FAILED_EQUIPPED_ITEM_CLASS = 0x1B;
+    static final int SPELL_FAILED_ITEM_NOT_FOUND = 0x29;
+    static final int SPELL_FAILED_LOWLEVEL = 0x2D;
     private static final int DEFAULT_SECONDS = 3600;
     private static final int VISIBLE_ITEM_SIZE = 16;
     /** Columns of one enchant effect: type at 1..3, amount at 4..6, spell at 10..12. */
     private static final int EFFECTS = 3;
+    /** Id, duration and charges per enchantment slot of an item. */
+    private static final int SLOT_FIELDS = 3;
+    private static final float WEAPON_PROC_PER_SECOND = 1.8f;
 
-    /** {@code chance} in percent per landed hit. */
+    /** {@code chance} in percent per landed hit; 0 leaves it to the speed of the weapon. */
     public record Proc(int spellId, int chance) {
+    }
+
+    /** What an item must be to take the enchant of a spell. Masks of 0 allow everything. */
+    public record Fits(int itemClass, int subClasses, int inventoryTypes, int itemLevel) {
+        private boolean covers(ItemTemplate t) {
+            return (itemClass < 0 || t.itemClass == itemClass)
+                    && (subClasses == 0 || (subClasses & 1 << t.subClass) != 0)
+                    && (inventoryTypes == 0 || (inventoryTypes & 1 << t.inventoryType) != 0);
+        }
     }
 
     private final Map<Integer, List<Proc>> procs = new HashMap<>();
     private final Map<Integer, Integer> stackLimits = new HashMap<>();
+    private final Map<Integer, ItemTemplate> gear = new HashMap<>();
+    private final Map<Integer, Integer> visuals = new HashMap<>();
+    private final Map<Integer, Fits> fits = new HashMap<>();
+    /** spell_proc_item_enchant: procs per minute of an enchant spell. */
+    private final Map<Integer, Float> perMinute = new HashMap<>();
 
     public void put(int enchantId, Proc... casts) {
         procs.put(enchantId, List.of(casts));
+    }
+
+    public void putFits(int spellId, Fits item) {
+        fits.put(spellId, item);
+    }
+
+    public void putPerMinute(int spellId, float rate) {
+        perMinute.put(spellId, rate);
+    }
+
+    /** What an enchant adds, in the shape of an item; its flat weapon damage is {@code dmgMin[0]}. Null: nothing. */
+    public ItemTemplate gear(int enchantId) {
+        return gear.get(enchantId);
+    }
+
+    public void putGear(int enchantId, ItemTemplate adds) {
+        gear.put(enchantId, adds);
+    }
+
+    /** ItemVisuals.dbc id: the glow on the character screen. */
+    public int visual(int enchantId) {
+        return visuals.getOrDefault(enchantId, 0);
     }
 
     /** spell_template StackAmount. */
@@ -73,28 +127,133 @@ public final class WeaponEnchants {
     void read(DbcFile dbc) {
         for (int[] row : dbc.records) {
             List<Proc> casts = new ArrayList<>();
+            ItemTemplate adds = new ItemTemplate();
+            boolean counts = false;
             for (int i = 0; i < EFFECTS; i++) {
-                if (row[1 + i] == TYPE_COMBAT_SPELL && row[10 + i] != 0) {
-                    casts.add(new Proc(row[10 + i], row[4 + i]));
+                int amount = row[4 + i];
+                int spell = row[10 + i];
+                if (row[1 + i] == TYPE_COMBAT_SPELL && spell != 0) {
+                    casts.add(new Proc(spell, amount));
+                } else {
+                    counts |= read(adds, i, row[1 + i], amount, spell);
                 }
             }
             if (!casts.isEmpty()) {
                 procs.put(row[0], casts);
             }
+            if (counts) {
+                gear.put(row[0], adds);
+            }
+            if (row.length > COLUMN_VISUAL) {
+                visuals.put(row[0], row[COLUMN_VISUAL]);
+            }
         }
+    }
+
+    /** The third column is a spell, a school or an ItemModType, depending on the type. */
+    private static boolean read(ItemTemplate adds, int effect, int type, int amount, int what) {
+        switch (type) {
+            case TYPE_DAMAGE -> adds.dmgMin[0] += amount;
+            case TYPE_EQUIP_SPELL -> {
+                adds.spellId[effect] = what;
+                adds.spellTrigger[effect] = TRIGGER_ON_EQUIP;
+            }
+            case TYPE_RESISTANCE -> resistance(adds, what, amount);
+            case TYPE_STAT -> {
+                adds.statType[effect] = what;
+                adds.statValue[effect] = amount;
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void resistance(ItemTemplate adds, int school, int amount) {
+        switch (school) {
+            case 0 -> adds.armor += amount;
+            case 1 -> adds.holyRes += amount;
+            case 2 -> adds.fireRes += amount;
+            case 3 -> adds.natureRes += amount;
+            case 4 -> adds.frostRes += amount;
+            case 5 -> adds.shadowRes += amount;
+            case 6 -> adds.arcaneRes += amount;
+            default -> { }
+        }
+    }
+
+    /** What the spells of enchanters ask of the item, and the procs per minute. */
+    void load(Connection c) {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Id, EquippedItemClass, EquippedItemSubClassMask, "
+                     + "EquippedItemInventoryTypeMask, BaseLevel FROM spell_template WHERE Effect1 IN (53, 54)")) {
+            while (rs.next()) {
+                putFits(rs.getInt("Id"), new Fits(rs.getInt("EquippedItemClass"),
+                        SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
+                        SpellTemplateLoader.sqlInt(rs, "EquippedItemInventoryTypeMask"), rs.getInt("BaseLevel")));
+            }
+        } catch (Exception e) {
+            log.warn("enchant requirements not loaded, every item takes every enchant: {}", e.getMessage());
+        }
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT entry, ppmRate FROM spell_proc_item_enchant")) {
+            while (rs.next()) {
+                putPerMinute(rs.getInt("entry"), rs.getFloat("ppmRate"));
+            }
+        } catch (Exception e) {
+            log.warn("spell_proc_item_enchant not loaded: {}", e.getMessage());
+        }
+    }
+
+    /** Spell::CheckCast and CheckItems for an enchant: 0 when the item takes it. */
+    int castError(SpellEngine e, Player caster, SpellInfo sp, SpellCastTargets targets) {
+        if (sp.effect() != SpellEngine.EFFECT_ENCHANT_ITEM && sp.effect() != SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY) {
+            return 0;
+        }
+        Fits needed = fits.get(sp.id());
+        if (needed == null) {
+            return 0;
+        }
+        Item item = carried(caster, targets.itemGuid);
+        ItemTemplate t = item == null || e.objectMgr() == null ? null : e.objectMgr().item(item.entry);
+        if (t == null) {
+            return SPELL_FAILED_ITEM_NOT_FOUND;
+        }
+        if (!needed.covers(t)) {
+            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        }
+        return sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM && t.itemLevel < needed.itemLevel()
+                ? SPELL_FAILED_LOWLEVEL : 0;
     }
 
     /** The item a player aimed this enchant at; null for every other spell. */
     static Item target(Player caster, SpellInfo sp, SpellCastTargets targets) {
-        if (sp.effect() != SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY || targets.itemGuid == 0) {
+        if (sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM) {
+            return carried(caster, targets.itemGuid);
+        }
+        Item item = sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY ? carried(caster, targets.itemGuid) : null;
+        return item != null && item.itemClass == Player.ITEM_CLASS_WEAPON ? item : null;
+    }
+
+    private static Item carried(Player owner, long itemGuid) {
+        if (itemGuid == 0) {
             return null;
         }
-        for (Item item : caster.items.values()) {
-            if (UpdateBuilder.itemGuid(item) == targets.itemGuid) {
-                return item.itemClass == Player.ITEM_CLASS_WEAPON ? item : null;
+        for (Item item : owner.items.values()) {
+            if (UpdateBuilder.itemGuid(item) == itemGuid) {
+                return item;
             }
         }
         return null;
+    }
+
+    /** A lasting enchant is on the item: show it, and let it count when the item is worn. */
+    public static void lasting(Unit caster, Item item, BiConsumer<Integer, byte[]> send) {
+        if (caster instanceof Player owner && item != null) {
+            publish(owner, item, PERM_ENCHANTMENT_SLOT, item.enchant, send);
+            owner.dirty = true;
+        }
     }
 
     /** The enchant of {@code sp} is on the item: start its clock and show it. Base points are the seconds. */
@@ -106,22 +265,35 @@ public final class WeaponEnchants {
         int seconds = sp.maxDmg() > 1 ? sp.maxDmg() : DEFAULT_SECONDS;
         item.tempEnchantMs = seconds * 1000;
         item.tempEnchantUntilMs = nowMs + item.tempEnchantMs;
-        publish(owner, item, send);
+        publish(owner, item, TEMP_ENCHANTMENT_SLOT, item.tempEnchant, send);
         if (send != null) {
-            WowBuffer b = new WowBuffer(24);
-            b.putU64(UpdateBuilder.itemGuid(item));
-            b.putU32(TEMP_ENCHANTMENT_SLOT);
-            b.putU32(seconds);
-            b.putU64(owner.guid);
-            send.accept(Opcodes.SMSG_ITEM_ENCHANT_TIME_UPDATE, b.array());
+            sendDuration(owner, item, seconds, send);
         }
+    }
+
+    /** SendEnchantmentDurations at login. */
+    public static void sendDurations(Player owner, long nowMs, BiConsumer<Integer, byte[]> send) {
+        for (Item item : owner.items.values()) {
+            if (item.tempEnchantUntilMs > nowMs) {
+                sendDuration(owner, item, (int) ((item.tempEnchantUntilMs - nowMs) / 1000), send);
+            }
+        }
+    }
+
+    private static void sendDuration(Player owner, Item item, int seconds, BiConsumer<Integer, byte[]> send) {
+        WowBuffer b = new WowBuffer(24);
+        b.putU64(UpdateBuilder.itemGuid(item));
+        b.putU32(TEMP_ENCHANTMENT_SLOT);
+        b.putU32(seconds);
+        b.putU64(owner.guid);
+        send.accept(Opcodes.SMSG_ITEM_ENCHANT_TIME_UPDATE, b.array());
     }
 
     public static void clear(Player owner, Item item, BiConsumer<Integer, byte[]> send) {
         item.tempEnchant = 0;
         item.tempEnchantMs = 0;
         item.tempEnchantUntilMs = 0;
-        publish(owner, item, send);
+        publish(owner, item, TEMP_ENCHANTMENT_SLOT, item.tempEnchant, send);
     }
 
     /** Player::UpdateEnchantTime. */
@@ -134,17 +306,18 @@ public final class WeaponEnchants {
     }
 
     /** Item fields for the tooltip and the buff timer; the worn item's visible enchant for the glow. */
-    private static void publish(Player owner, Item item, BiConsumer<Integer, byte[]> send) {
+    private static void publish(Player owner, Item item, int slot, int enchant, BiConsumer<Integer, byte[]> send) {
         boolean worn = item.bag == 0 && item.slot < Player.EQUIPMENT_SLOT_END;
-        int visible = UpdateFields.PLAYER_VISIBLE_ITEM_1_0 + item.slot * VISIBLE_ITEM_SIZE + 1 + TEMP_ENCHANTMENT_SLOT;
+        int visible = UpdateFields.PLAYER_VISIBLE_ITEM_1_0 + item.slot * VISIBLE_ITEM_SIZE + 1 + slot;
         if (worn) {
-            owner.setInt(visible, item.tempEnchant);
+            owner.setInt(visible, enchant);
+            owner.gearStale = true;
         }
         if (send == null) {
             return;
         }
-        var fields = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItem(item, UpdateBuilder.ITEM_TEMP_ENCHANT,
-                UpdateBuilder.ITEM_TEMP_ENCHANT + 1));
+        int field = UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + slot * SLOT_FIELDS;
+        var fields = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItem(item, field, field + 1));
         send.accept(fields.opcode(), fields.payload());
         if (worn) {
             var glow = UpdateBuilder.maybeCompress(UpdateBuilder.values(owner, visible));
@@ -169,12 +342,31 @@ public final class WeaponEnchants {
         if (weapon == null) {
             return;
         }
-        for (Proc proc : of(weapon.tempEnchant)) {
-            if (victim.alive() && e.info(proc.spellId()) != null
-                    && (always || e.missRoll.getAsDouble() * 100 < proc.chance())) {
-                land(e, attacker, map, victim, e.info(proc.spellId()), nowMs, send);
+        // Shiv lets the poison go off, not the enchant of the enchanter.
+        for (int enchant : always ? new int[] {weapon.tempEnchant} : new int[] {weapon.enchant, weapon.tempEnchant}) {
+            for (Proc proc : of(enchant)) {
+                if (victim.alive() && e.info(proc.spellId()) != null
+                        && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
+                    Unit gets = helps(e, proc.spellId()) ? attacker : victim;
+                    land(e, attacker, map, gets, e.info(proc.spellId()), nowMs, send);
+                }
             }
         }
+    }
+
+    /** Procs per minute, else the fixed chance, else what the speed of the weapon gives. */
+    private float chance(Proc proc, Item weapon) {
+        Float rate = perMinute.get(proc.spellId());
+        if (rate != null) {
+            return weapon.delay * rate / 600f;
+        }
+        return proc.chance() != 0 ? proc.chance() : weapon.delay * WEAPON_PROC_PER_SECOND / 1000f;
+    }
+
+    /** IsPositiveSpell: Crusader strengthens the one who strikes. Known spells only; the rest is meant for the victim. */
+    private static boolean helps(SpellEngine e, int spellId) {
+        return e.rules.auraTargets.known(spellId) && !e.rules.auraTargets.harmful(spellId)
+                && e.rules.auraTargets.positive(spellId);
     }
 
     /** The triggered cast: SPELL_GO, then damage or the debuff, or a resist. */
@@ -184,7 +376,7 @@ public final class WeaponEnchants {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = victim.guid;
-        int miss = e.missRoll.getAsDouble() < e.magicMissChance(attacker) ? SpellEngine.SPELL_MISS_MISS
+        int miss = victim == attacker ? 0 : e.missRoll.getAsDouble() < e.magicMissChance(attacker) ? SpellEngine.SPELL_MISS_MISS
                 : e.rules.immunity.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_IMMUNE : 0;
         toSet.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(attacker.guid, victim.guid, sp.id(), nowMs,
                 targets, miss));

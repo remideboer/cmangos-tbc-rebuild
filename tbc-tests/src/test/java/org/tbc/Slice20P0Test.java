@@ -71,7 +71,7 @@ class Slice20P0Test {
         sock.putU64(0);
         sock.putU64(0);
         client.handle(world, Opcodes.CMSG_SOCKET_GEMS, sock.array());
-        assertEquals(1, gear.enchant);
+        assertEquals(1, gear.socketBonus);
         Item metaGear = new Item(world.nextItemGuid(), 25);
         metaGear.slot = 34;
         p.items.put((int) metaGear.guid, metaGear);
@@ -84,7 +84,7 @@ class Slice20P0Test {
         bad.putU64(0);
         bad.putU64(0);
         client.handle(world, Opcodes.CMSG_SOCKET_GEMS, bad.array());
-        assertEquals(0, metaGear.enchant);
+        assertEquals(0, metaGear.socketBonus);
     }
 
     @Test

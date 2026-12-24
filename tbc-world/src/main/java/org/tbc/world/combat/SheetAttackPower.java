@@ -24,6 +24,7 @@ public final class SheetAttackPower {
     public static void refresh(Player p, BiConsumer<Integer, byte[]> send) {
         int strength = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
         int agility = p.getInt(UpdateFields.UNIT_FIELD_STAT1);
+        formBonus(p, send);
         int melee = Math.max(0, melee(p.clazz, p.level, strength, agility, p.shapeshiftForm()));
         int ranged = Math.max(0, ranged(p.clazz, p.level, agility, p.shapeshiftForm()));
         if (melee == p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER)
@@ -35,6 +36,20 @@ public final class SheetAttackPower {
         p.updateWeaponDamage();
         if (send != null) {
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, FIELDS));
+            send.accept(upd.opcode(), upd.payload());
+        }
+    }
+
+    /** "Increases attack power in Cat, Bear and Moonkin forms only": changes with the form, not with the gear. */
+    private static void formBonus(Player p, BiConsumer<Integer, byte[]> send) {
+        int gear = p.gear.attackPower(p.shapeshiftForm());
+        if (gear == p.equippedAttackPowerBonus()) {
+            return;
+        }
+        p.setEquippedAttackPowerBonus(gear);
+        if (send != null) {
+            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
+                    UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE));
             send.accept(upd.opcode(), upd.payload());
         }
     }

@@ -93,6 +93,8 @@ public final class SpellTemplateLoader {
             spells.rules.scriptTargets.load(c);
             spells.rules.destinations.load(c);
             spells.rules.npc.load(c, dataDir);
+            spells.rules.equip.load(c);
+            spells.rules.enchants.load(c);
             spells.rules.npc.eachCostPercent(spells::putCostPercent);
             spells.rules.immunity.load(c);
             spells.rules.breaks.load(c);

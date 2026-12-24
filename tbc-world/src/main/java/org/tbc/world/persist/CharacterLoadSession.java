@@ -22,6 +22,7 @@ final class CharacterLoadSession {
         // Player::_LoadSkills: MONO -> 1/1, LEVEL max from current level, not the stored max.
         copy.applySkillRangesOnLoad();
         CharacterStore.applyOfflineRest(copy);
+        CharacterStore.pauseEnchants(copy);
         if (mgr != null) {
             mgr.grantCreateSecondaries(copy);
             mgr.applyEquippedMelee(copy);

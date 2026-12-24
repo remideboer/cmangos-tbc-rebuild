@@ -184,7 +184,10 @@ class ObjectMgrEquippedMeleeTest {
         t.spellId[0] = spellId;
         t.spellTrigger[0] = 1; // ON_EQUIP
         mgr.items.put(entry, t);
-        mgr.registerOnEquipSpellDamageDone(spellId, 1, 14);
+        SpellEngine spells = SpellEngine.alwaysHit();
+        spells.putTemplate(spellId, SpellEngine.EFFECT_APPLY_AURA, 13, 1, 0, 14, 14, 0f, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0);
+        mgr.readEquipSpellsWith(spells);
 
         Player p = new Player();
         p.guid = 1;
@@ -205,17 +208,6 @@ class ObjectMgrEquippedMeleeTest {
         Player p = new Player();
         p.guid = 1;
         p.updateSpellDamageBonusDone(14, 0, 0, 0, 0, 0);
-        mgr.applyEquippedMelee(p);
-        assertEquals(0, p.holySpellPower());
-    }
-
-    @Test
-    void registerOnEquipSpellDamageDoneWhenSchoolOutOfRangeShouldIgnore() {
-        ObjectMgr mgr = new ObjectMgr();
-        mgr.registerOnEquipSpellDamageDone(1, 0, 10);
-        mgr.registerOnEquipSpellDamageDone(0, 1, 10);
-        mgr.registerOnEquipSpellDamageDone(1, 7, 10);
-        Player p = new Player();
         mgr.applyEquippedMelee(p);
         assertEquals(0, p.holySpellPower());
     }

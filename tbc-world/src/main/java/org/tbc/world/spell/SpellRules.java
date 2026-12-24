@@ -67,6 +67,7 @@ public final class SpellRules {
     public final AreaTargets area = new AreaTargets();
     public final TargetLimits targets = new TargetLimits();
     public final TriggeredSpells triggered = new TriggeredSpells();
+    public final EquipSpells equip = new EquipSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;

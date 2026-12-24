@@ -170,6 +170,10 @@ public final class PlayerPersist {
         d.containerSlots = src.containerSlots;
         d.subClass = src.subClass;
         d.enchant = src.enchant;
+        d.socketBonus = src.socketBonus;
+        d.tempEnchant = src.tempEnchant;
+        d.tempEnchantMs = src.tempEnchantMs;
+        d.tempEnchantUntilMs = src.tempEnchantUntilMs;
         d.quality = src.quality;
         d.soulbound = src.soulbound;
         return d;
