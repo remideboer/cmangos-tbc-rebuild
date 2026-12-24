@@ -11,10 +11,10 @@ import java.util.Set;
  * UnitAI ranged mode (ACTION_T_SET_RANGED_MODE): a caster or shooter keeps its distance as long as its main spell
  * works, and otherwise walks up to its victim to fight there.
  */
-final class RangedMode {
+public final class RangedMode {
     /** RangeModeType. */
     static final int NONE = 0;
-    static final int FULL_CASTER = 1;
+    public static final int FULL_CASTER = 1;
     static final int PROXIMITY = 2;
     static final int NO_MELEE = 3;
     static final int DISTANCER = 4;
@@ -28,13 +28,13 @@ final class RangedMode {
     private float distance;
     private int type;
 
-    void clear() {
+    public void clear() {
         mainSpells.clear();
         on = false;
         atRange = false;
     }
 
-    void addMainSpell(int spell) {
+    public void addMainSpell(int spell) {
         mainSpells.add(spell);
     }
 
@@ -44,7 +44,7 @@ final class RangedMode {
     }
 
     /** @return false when it has no main spell to keep a distance for */
-    boolean set(Creature c, Unit victim, int newType, int newDistance) {
+    public boolean set(Creature c, Unit victim, int newType, int newDistance) {
         if (mainSpells.isEmpty()) {
             return false;
         }
@@ -64,13 +64,13 @@ final class RangedMode {
     }
 
     /** CreatureEventAI::Reset. */
-    void reset(Creature c) {
+    public void reset(Creature c) {
         atRange = on;
         c.motion.keepDistance(on ? distance : 0f);
     }
 
     /** UnitAI::UpdateAI, before the events. */
-    void update(Creature c, Unit victim, EventAi.SpellCast cast) {
+    public void update(Creature c, Unit victim, EventAi.SpellCast cast) {
         if (!on || victim == null || !c.inCombat || type != PROXIMITY && type != DISTANCER) {
             return;
         }
@@ -96,7 +96,7 @@ final class RangedMode {
     }
 
     /** UnitAI::HandleSpellCastResult and OnSpellCooldownAdded. */
-    void casted(Creature c, Unit victim, int spell, EventAi.CastResult result) {
+    public void casted(Creature c, Unit victim, int spell, EventAi.CastResult result) {
         if (!on || !mainSpells.contains(spell)) {
             return;
         }

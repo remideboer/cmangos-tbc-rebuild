@@ -10,6 +10,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_TAME_CREATURE;
 
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.PetBodies;
 
 /** Hunter / warlock pet effects (tame, summon, dismiss, feed, revive, pet spells). */
 final class PetEffects {
@@ -31,7 +32,7 @@ final class PetEffects {
             return 0;
         });
         t.register(EFFECT_SUMMON_PET, (e, caster, target, sp, now) -> {
-            e.summonPet(caster, sp.misc());
+            PetBodies.summonPet(e, caster, sp);
             return 0;
         });
         t.register(EFFECT_FEED_PET, (e, caster, target, sp, now) -> {

@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Steps that walk, turn or stop a creature. */
-final class MoveCommands {
+public final class MoveCommands {
     /** ForcedMovement. */
     private static final int FORCED_WALK = 1;
     private static final int FORCED_NONE = 0;
@@ -104,16 +104,18 @@ final class MoveCommands {
 
     static void arrived(World world, GameMap map, Creature c) {
         ScriptStage.Arrival arrival = map.scriptStage.takeArrival(c);
-        Unit victim = c.inCombat ? world.unitByGuid(map, c.victim) : null;
-        if (victim != null) {
-            if (c.chases()) {
-                c.motion.moveChase(victim);
-            }
-        } else {
-            c.startOocMotion();
-        }
+        goOn(world, map, c);
         if (arrival != null) {
             DbScripts.start(world, map, DbScriptStore.RELAY, arrival.relay(), c, arrival.target());
+        }
+    }
+
+    private static void goOn(World world, GameMap map, Creature c) {
+        Unit victim = c.inCombat ? world.unitByGuid(map, c.victim) : null;
+        if (victim == null) {
+            c.startOocMotion();
+        } else if (c.chases()) {
+            c.motion.moveChase(victim);
         }
     }
 
@@ -213,13 +215,13 @@ final class MoveCommands {
     }
 
     /** Unit::SetFacingTo. */
-    static void face(GameMap map, Creature c, float o) {
+    public static void face(GameMap map, Creature c, float o) {
         c.relocate(c.x, c.y, c.z, o);
         sendMove(map, c, c.motion.turnPacket(c, o));
     }
 
-    /** Unit::NearTeleportTo. */
-    private static void teleport(World world, GameMap map, Creature c, float x, float y, float z, float o) {
+    /** Unit::NearTeleportTo. In a fight it goes on chasing its victim from the new place. */
+    public static void teleport(World world, GameMap map, Creature c, float x, float y, float z, float o) {
         float ox = c.x;
         float oy = c.y;
         c.motion.moveIdle();
@@ -233,7 +235,7 @@ final class MoveCommands {
         at.o = o;
         at.write(b, true, c.guid, (int) world.nowMs());
         ScriptSpace.send(map, c, GameMap.VISIBILITY, Opcodes.MSG_MOVE_TELEPORT, b.array());
-        c.startOocMotion();
+        goOn(world, map, c);
     }
 
     private static void sendMove(GameMap map, Creature c, byte[] packet) {

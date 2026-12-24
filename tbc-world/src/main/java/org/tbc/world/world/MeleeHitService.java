@@ -199,6 +199,9 @@ public final class MeleeHitService {
         }
         DeathHandler.killPlayer(p.session, world);
         EventAi.SpellCast sink = new CreatureCasts(world, hitMap);
+        if (c != null && c.ai != null) {
+            c.ai.killed(c, p, sink);
+        }
         world.retargetOrEvadeAfterLostUnit(hitMap, c, p, sink);
         for (Creature other : hitMap.creatures.values()) {
             if (other == c || !other.alive()) {

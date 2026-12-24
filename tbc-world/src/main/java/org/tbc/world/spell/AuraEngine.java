@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntUnaryOperator;
 
 /**
  * SPELL_AURA_* modifier catalog (CMaNGOS Aura::ApplyModifier → AuraHandler[auraName]).
@@ -551,6 +552,13 @@ public final class AuraEngine {
 
     public void setFactions(Factions factions) {
         this.factions = factions != null ? factions : Factions.seeded();
+    }
+
+    /** creature_template entry to its model, for auras that name a creature; 0 = unknown. */
+    private IntUnaryOperator displayOfEntry = entry -> 0;
+
+    public void displays(IntUnaryOperator ofEntry) {
+        displayOfEntry = ofEntry;
     }
 
     public boolean knownAura(int aura) {
@@ -2647,8 +2655,9 @@ public final class AuraEngine {
      * HandleAuraTransform — amount is resolved display id (after ChooseDisplayId in CMaNGOS);
      * apply SetDisplayId; unapply RestoreDisplayId → UNIT_FIELD_NATIVEDISPLAYID.
      */
-    private static void modTransform(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        int displayId = (sp.minDmg() + sp.maxDmg()) / 2;
+    private void modTransform(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        int ofCreature = sp.misc() > 0 ? displayOfEntry.applyAsInt(sp.misc()) : 0;
+        int displayId = ofCreature > 0 ? ofCreature : (sp.minDmg() + sp.maxDmg()) / 2;
         target.applyTransform(displayId, apply);
     }
 
@@ -3378,13 +3387,18 @@ public final class AuraEngine {
 
     /**
      * Aura 6 — CMaNGOS HandleModCharm → TakeCharmOf / Uncharm.
-     * Not self; player caster only (NPC charmers later).
+     * Not self. A creature as charmer: {@link CreatureCharm}.
      */
     private static void modCharm(Unit caster, Unit target, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
         if (!(caster instanceof Player player)) {
+            if (!apply) {
+                CreatureCharm.release(target);
+            } else if (caster instanceof Creature charmer) {
+                CreatureCharm.take(charmer, target);
+            }
             return;
         }
         if (apply) {

@@ -466,7 +466,7 @@ public final class World implements Runnable {
     }
 
     /** CMaNGOS UnitAI::EnterEvadeMode → CombatStop / SendMeleeAttackStop + full health VALUES. */
-    void enterEvadeMode(GameMap m, Creature c, EventAi.SpellCast sink) {
+    public void enterEvadeMode(GameMap m, Creature c, EventAi.SpellCast sink) {
         EvadeService.enterEvadeMode(this, m, c, sink);
     }
 

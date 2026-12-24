@@ -75,6 +75,10 @@ public final class WorldBootstrap {
                 && java.nio.file.Files.isRegularFile(dataDir.resolve("dbc").resolve("FactionTemplate.dbc"));
         org.tbc.world.content.CreatureTemplateCheck.run(objectMgr, factionDbc ? factions : null);
         spells.auras().setFactions(factions);
+        spells.auras().displays(entry -> {
+            var template = objectMgr.creature(entry);
+            return template == null ? 0 : template.display();
+        });
         graveyards.load(worldDb);
         GmCommands gm = new GmCommands(conf == null || conf.getBool("GM.LowerSecurity", true));
         WorldConfig config = conf == null ? WorldConfig.inMemory() : WorldConfig.fromConf(conf);

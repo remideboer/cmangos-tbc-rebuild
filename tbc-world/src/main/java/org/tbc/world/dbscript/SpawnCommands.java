@@ -103,8 +103,20 @@ public final class SpawnCommands {
         ScriptSpace.reveal(map, c, world.nowMs());
     }
 
+    /** Creature::SetVisibility: off takes it away from every client that has it. */
+    public static void setVisible(World world, GameMap map, Creature c, boolean visible) {
+        if (c.invisible != visible) {
+            return;
+        }
+        c.invisible = !visible;
+        if (visible) {
+            world.updateObjectVisibility(c);
+        } else {
+            ScriptSpace.destroy(map, c);
+        }
+    }
+
     /** Creature::ForcedDespawn: gone at once, back after its respawn time; a summoned creature stays away. */
-    /** Creature::ForcedDespawn. */
     public static void forcedDespawn(World world, GameMap map, Creature c, int delayMs) {
         later(map, c, delayMs, () -> despawn(world, map, c));
     }

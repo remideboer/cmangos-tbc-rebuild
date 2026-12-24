@@ -1,0 +1,26 @@
+# Client tests of Shadowfang Keep (test list, step 7). See docs/test-account.md.
+account: tester5
+characters:
+  # Level 70 with a level 35 weapon: strong enough to do it alone, slow enough to see the scenes.
+  - name: Shadowfang
+    tests: "7.1 - 7.14"
+    race: human
+    class: paladin
+    level: 70
+    money: 1000000
+    at: {map: 0, x: -233.0, y: 1567.5, z: 76.9, o: 1.13}     # in front of the portal, facing it
+    zone: 130
+    spells: [199]                                            # Two-Handed Maces
+    items: [13045]                                           # Viscous Hammer
+    bar: [6603, 20154, 20271, 10329, 10308, 1020, 10310]     # Attack, Seal of Righteousness, Judgement, Holy Light, Hammer of Justice, Divine Shield, Lay on Hands
+
+  # Comes as a companion (.companion Packmate): Arugal's Curse needs a second enemy.
+  - name: Packmate
+    tests: "7.12"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -234.5, y: 1565.0, z: 76.9, o: 1.13}
+    zone: 130
+    spells: [199]                                            # Two-Handed Maces
+    items: [13045]                                           # Viscous Hammer

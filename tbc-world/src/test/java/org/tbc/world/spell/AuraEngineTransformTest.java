@@ -32,6 +32,19 @@ class AuraEngineTransformTest {
         assertEquals(856, player.getInt(UpdateFields.UNIT_FIELD_DISPLAYID));
     }
 
+    /** Polymorph in spell_template: points say nothing, EffectMiscValue is the creature. */
+    @Test
+    void applyWhenTheCreatureIsKnownShouldShowItsModel() {
+        SpellEngine eng = new SpellEngine();
+        eng.auras().displays(entry -> entry == 16_372 ? 856 : 0);
+        Player player = new Player();
+        player.setHealth(100);
+        player.setInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID, 49);
+        eng.apply(player, player, new SpellEngine.SpellInfo(118, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_TRANSFORM, 0, 0, 1, 1, 0f, 16_372));
+        assertEquals(856, player.getInt(UpdateFields.UNIT_FIELD_DISPLAYID));
+    }
+
     @Test
     void unapplyWhenTransformShouldRestoreNativeDisplayId() {
         SpellEngine eng = new SpellEngine();

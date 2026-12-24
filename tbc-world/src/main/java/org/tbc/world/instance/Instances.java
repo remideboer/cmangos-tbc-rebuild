@@ -32,7 +32,8 @@ public final class Instances {
     private static final Set<Integer> RAIDS = Set.of(249, 309, 409, 469, 509, 531, 532, 533, 534, 544, 548, 550, 564,
             565, 568, 580);
     private static final Map<Integer, BiFunction<World, GameMap, InstanceScript>> SCRIPTS =
-            Map.of(DeadminesInstance.MAP, DeadminesInstance::new);
+            Map.of(DeadminesInstance.MAP, DeadminesInstance::new,
+                    ShadowfangKeepInstance.MAP, ShadowfangKeepInstance::new);
     /** NORMAL_INSTANCE_RESET_TIME. */
     static final long EMPTY_RESET_MS = 30 * 60 * 1000L;
     /** Map.dbc m_corpseMapID, m_corpseX, m_corpseY. */

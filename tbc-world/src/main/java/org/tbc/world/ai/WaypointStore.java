@@ -30,6 +30,8 @@ public final class WaypointStore {
     private final Map<Integer, Map<Integer, List<WaypointNode>>> scripted = new HashMap<>();
     /** waypoint_path: not tied to a creature. */
     private final Map<Integer, List<WaypointNode>> shared = new HashMap<>();
+    /** script_waypoint with PathId 0: the way of an escorted NPC, by entry. */
+    private final Map<Integer, List<WaypointNode>> escorts = new HashMap<>();
 
     /** Path for a spawn; empty when neither table has one. */
     public List<WaypointNode> pathFor(int spawnGuid, int entry) {
@@ -66,6 +68,15 @@ public final class WaypointStore {
         shared.put(pathId, List.copyOf(path));
     }
 
+    /** script_waypoint of an escorted NPC; empty when it does not exist. */
+    public List<WaypointNode> escortPath(int entry) {
+        return escorts.getOrDefault(entry, List.of());
+    }
+
+    public void putEscortPath(int entry, List<WaypointNode> path) {
+        escorts.put(entry, List.copyOf(path));
+    }
+
     public int guidPaths() {
         return byGuid.size();
     }
@@ -79,6 +90,7 @@ public final class WaypointStore {
         byEntry.clear();
         scripted.clear();
         shared.clear();
+        escorts.clear();
         if (conn == null) {
             return;
         }
@@ -95,6 +107,10 @@ public final class WaypointStore {
         }
         read(conn, "SELECT PathId, Point, PositionX, PositionY, PositionZ, Orientation, WaitTime, "
                 + "ScriptId FROM waypoint_path", shared);
+        // This table holds 0 where the others hold 100 for no facing.
+        read(conn, "SELECT Entry, Point, PositionX, PositionY, PositionZ, "
+                + "CASE WHEN Orientation = 0 THEN 100 ELSE Orientation END, WaitTime, 0 "
+                + "FROM script_waypoint WHERE PathId = 0", escorts);
         log.info("loaded {} creature_movement paths ({} points), {} creature_movement_template paths ({} points)",
                 byGuid.size(), guidPoints, byEntry.size(), entryPoints);
     }

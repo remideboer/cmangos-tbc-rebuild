@@ -199,6 +199,12 @@ public final class CompanionBehavior {
         if (companion.castCooldownMs > 0) {
             companion.castCooldownMs -= Math.max(0, diff);
         }
+        if (org.tbc.world.spell.CreatureCharm.charmed(body)) {
+            if (body.inCombat || companion.isCasting()) {
+                leaveCombat(world, owner, body, owner.pet.victim != 0 ? owner.pet.victim : body.victim);
+            }
+            return;
+        }
         if (owner.pet.retreating) {
             long preyGuid = owner.pet.victim != 0 ? owner.pet.victim : body.victim;
             leaveCombat(world, owner, body, preyGuid);

@@ -182,8 +182,11 @@ class WaypointMovementTest {
         assertTrue(store.pathFor(101, 6).isEmpty());
         assertEquals(1, store.guidPaths());
         assertEquals(1, store.entryPaths());
+        store.putEscortPath(7, byGuid);
+        assertEquals(byGuid, store.escortPath(7));
         store.load(null);
         assertTrue(store.pathFor(100, 5).isEmpty());
+        assertTrue(store.escortPath(7).isEmpty());
     }
 
     private static Creature patrol(List<WaypointNode> path) {

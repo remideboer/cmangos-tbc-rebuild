@@ -9,6 +9,7 @@ import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.dbscript.DbScriptData;
 import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.dbscript.EventAiCommands;
+import org.tbc.world.dbscript.MoveCommands;
 import org.tbc.world.dbscript.NpcChat;
 import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
@@ -21,6 +22,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.ArrayList;
@@ -249,6 +251,21 @@ public final class CreatureCasts implements EventAi.SpellCast {
         }
     }
 
+    /** {@link #castAround} of its own accord: not silenced, and paid with its mana. */
+    public boolean tryCastAround(Creature c, double range, int spell) {
+        if (NpcCastCheck.check(world, c, c, spell) != EventAi.CastResult.OK) {
+            return false;
+        }
+        NpcCastCheck.pay(world, map, c, spell);
+        castAround(c, range, spell);
+        return true;
+    }
+
+    /** InterruptNonMeleeSpells. */
+    public void stopCasting(Creature c) {
+        NpcCastBar.stop(world, map, c);
+    }
+
     public void removeAura(Creature c, int spell) {
         org.tbc.world.dbscript.UnitCommands.removeAura(world, map, c, spell);
     }
@@ -331,6 +348,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         if (cr instanceof Creature npc && !npc.playerControlledPet && spells.rules.channeled(spell)) {
             NpcChannel.start(world, m, npc, target, info);
         }
+        teleport(world, m, target, info);
         byte[] go = spells.encodeGo(cr.guid, hit, spell, world.nowMs(), tgt);
         BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
                 m, cr, target, GameMap.VISIBILITY, op, payload, world::playerByGuid);
@@ -363,6 +381,15 @@ public final class CreatureCasts implements EventAi.SpellCast {
                     world.onCreatureKilledByNpc(killer, dead, m);
                 }
             }
+        }
+    }
+
+    /** Effect 5 of a creature that moves itself, such as a boss that changes place. */
+    private static void teleport(World world, GameMap m, Unit unit, SpellEngine.SpellInfo info) {
+        SpellDestinations.Place to = info == null || info.effect() != SpellEngine.EFFECT_TELEPORT_UNITS ? null
+                : world.spells.rules.destinations.of(info.id());
+        if (to != null && to.map() == m.mapId && unit instanceof Creature c && !c.playerControlledPet) {
+            MoveCommands.teleport(world, m, c, to.x(), to.y(), to.z(), to.o());
         }
     }
 

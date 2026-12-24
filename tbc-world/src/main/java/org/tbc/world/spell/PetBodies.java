@@ -119,6 +119,15 @@ public final class PetBodies {
         }
     }
 
+    /** Effect 56. The pet of an NPC is a creature of its own that fights beside it; count and lifetime as in effect 28. */
+    public static void summonPet(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
+        if (caster instanceof Creature c && !c.playerControlledPet && !c.pet) {
+            summon(engine, caster, sp);
+        } else {
+            engine.summonPet(caster, sp.misc());
+        }
+    }
+
     static void placeGuardian(SpellEngine engine, Unit caster, Creature summoned) {
         GameMap map = engine.effectMap;
         if (map == null || caster == null || summoned == null) {

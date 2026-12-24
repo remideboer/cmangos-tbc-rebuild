@@ -90,6 +90,7 @@ public final class SpellTemplateLoader {
             loadCategories(c, spells.categories);
             spells.rules.load(c);
             spells.rules.scriptTargets.load(c);
+            spells.rules.destinations.load(c);
             spells.rules.npc.load(c, dataDir);
             spells.rules.immunity.load(c);
             spells.rules.breaks.load(c);

@@ -25,6 +25,10 @@ public interface UnitAI {
     default void update(Creature c, Unit victim, int diffMs, EventAi.SpellCast cast, Runnable evade) {
     }
 
+    /** CMaNGOS UnitAI::KilledUnit, for a player that this creature killed. */
+    default void killed(Creature c, Player victim, EventAi.SpellCast cast) {
+    }
+
     /**
      * CMaNGOS UnitAI::MoveInLineOfSight. Players first, then hostile creatures
      * (guards / faction NPCs DetectOrAttack — GuardAI.cpp else branch).

@@ -48,6 +48,9 @@ public final class TalkScripts {
         int script = chosen ? p.gossipActionScript(option) : 0;
         handle.run();
         DbScripts.start(world, map, DbScriptStore.GOSSIP, script, npc, p);
+        if (chosen && map.instance != null) {
+            map.instance.onGossipSelect(p, npc, menu);
+        }
     }
 
     private static boolean inLog(Player p, int quest) {

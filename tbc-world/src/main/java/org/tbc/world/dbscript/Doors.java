@@ -34,6 +34,12 @@ public final class Doors {
         return true;
     }
 
+    /** GameObject::Use by a creature on a goober: it plays its animation and goes back. */
+    public static void flash(GameMap map, GameObject go, int ms) {
+        set(map, go, GameObjectUse.STATE_ACTIVE);
+        map.scriptStage.after(go.guid, ms, () -> set(map, go, GameObjectUse.STATE_READY));
+    }
+
     /** A script works it for its own time. GameObject::Update only turns back what has an auto-close time at all. */
     static void swing(World world, GameMap map, GameObject go, boolean open, int resetMs) {
         int now = open ? GameObjectUse.STATE_ACTIVE : GameObjectUse.STATE_READY;

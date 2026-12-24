@@ -49,6 +49,7 @@ public final class SpellRules {
     private final java.util.Set<Integer> lasting = new java.util.HashSet<>();
     private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
     public final SpellScriptTargets scriptTargets = new SpellScriptTargets();
+    public final SpellDestinations destinations = new SpellDestinations();
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final AuraBreaks breaks = new AuraBreaks();

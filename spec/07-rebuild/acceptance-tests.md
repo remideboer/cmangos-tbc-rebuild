@@ -460,6 +460,34 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL10-028` — A creature runs to its victim: it always ends within melee reach, also after rounding. (**p0_junit** `MotionMasterTest`; not client-tested)
 
+- [x] `TP-SL10-029` — Player walks in at trigger 145 for the first time: Vincent falls, Arugal appears, speaks four lines and is gone; not again on a second visit. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-030` — Ask Ashcrombe for the courtyard door: he walks there, casts, the door opens, he vanishes; Adamant no longer offers it. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-031` — Ask Adamant for the courtyard door: he unlocks it after 6 s and runs out of the keep. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-032` — Kill Rethilgore: both prisoners say their line. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-033` — Kill Fenrus and then the four voidwalkers: Arugal yells and leaves, the voidwalkers walk as a group, the fourth death opens the sorcerer's door. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-034` — Hurt one of two voidwalkers: the other gives it 180 of its own health. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-035` — Kill the wolves of Nandos, then Nandos: he yells and comes down after the last wolf; his death opens Arugal's door. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-036` — Fight Arugal from 20 yards: he casts Void Bolt without walking and changes place in his room. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-037` — Stand next to Arugal: Thundershock stuns the player. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-038` — Fight Arugal with a companion as his victim: the player becomes a worgen without control for 10 s, then all is as before. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-039` — Beat Vincent: he gives in, turns friendly and lies down. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-040` — Enter a new dungeon: either the Deathsworn Captain or the ordinary guard is there. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-041` — Fight Arugal with the player as his victim and a companion: the companion becomes a worgen and stops fighting for 10 s. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-042` — A creature casts a spell with effect 56: a hostile creature appears, no pet. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
 
 
 ## Slice 11

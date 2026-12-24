@@ -36,6 +36,7 @@ flowchart TB
 | File | Map | Instance |
 |------|----:|----------|
 | [deadmines.md](deadmines.md) | 36 | The Deadmines |
+| [shadowfang-keep.md](shadowfang-keep.md) | 33 | Shadowfang Keep |
 
 ## Instance files (TBC raids — slice 31)
 

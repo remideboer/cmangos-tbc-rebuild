@@ -10,7 +10,9 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.world.World;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** What one copy of a dungeon remembers and does (CMaNGOS ScriptedInstance). One object per {@link GameMap}. */
@@ -18,6 +20,7 @@ public abstract class InstanceScript {
     protected final World world;
     protected final GameMap map;
     private final Set<Long> dead = new HashSet<>();
+    private final List<Later> planned = new ArrayList<>();
 
     protected InstanceScript(World world, GameMap map) {
         this.world = world;
@@ -36,17 +39,47 @@ public abstract class InstanceScript {
     public void onUse(Unit user, GameObject go) {
     }
 
+    /** A player chose an option of a gossip menu that this script gave the creature. */
+    public void onGossipSelect(Player p, Creature c, int menu) {
+    }
+
     protected void update(int diffMs) {
     }
 
+    private static final class Later {
+        int leftMs;
+        final Runnable then;
+
+        Later(int leftMs, Runnable then) {
+            this.leftMs = leftMs;
+            this.then = then;
+        }
+    }
+
+    /** One step of a scene. The step itself can plan the next one. */
+    protected final void later(int ms, Runnable then) {
+        planned.add(new Later(ms, then));
+    }
+
+    private void runPlanned(int diffMs) {
+        for (Later step : List.copyOf(planned)) {
+            step.leftMs -= diffMs;
+            if (step.leftMs <= 0) {
+                planned.remove(step);
+                step.then.run();
+            }
+        }
+    }
+
     public final void tick(int diffMs) {
-        for (Creature c : map.creatures.values()) {
+        for (Creature c : List.copyOf(map.creatures.values())) {
             if (c.alive()) {
                 dead.remove(c.guid);
             } else if (!c.corpseRemoved && dead.add(c.guid)) {
                 onCreatureDeath(c);
             }
         }
+        runPlanned(diffMs);
         update(diffMs);
     }
 
