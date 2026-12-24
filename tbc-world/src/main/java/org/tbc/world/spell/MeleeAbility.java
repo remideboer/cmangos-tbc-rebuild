@@ -98,6 +98,7 @@ public final class MeleeAbility {
         }
         int[] absorbed = {0};
         int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked, a -> absorbed[0] = a);
+        Pushback.hit(e, caster, target, dealt);
         return new Hit(0, dealt, absorbed[0], blocked, crit);
     }
 

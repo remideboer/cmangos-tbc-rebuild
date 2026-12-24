@@ -120,6 +120,11 @@ public final class SpellRules {
         ground.update(engine, nowMs);
     }
 
+    /** A blow of a weapon reached {@code victim}: see {@link Pushback}. Spells report theirs themselves. */
+    public void struck(SpellEngine engine, Unit from, Unit victim, int damage) {
+        Pushback.hit(engine, from, victim, damage);
+    }
+
     public boolean channeled(int spell) {
         return channeled.contains(spell);
     }

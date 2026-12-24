@@ -251,6 +251,14 @@ Interrupt also sends [combat-log.md](combat-log.md) `SMSG_SPELL_FAILURE` + `SMSG
 
 uint32 spellId (skipped). Interrupt `CURRENT_CHANNELED_SPELL`. Ignore if mover is another player.
 
+### `MSG_CHANNEL_START` (`0x139`) / `MSG_CHANNEL_UPDATE` (`0x13A`)
+
+START: packed caster, `uint32` spellId, `uint32` duration (ms). UPDATE: packed caster, `uint32` time left (ms); **0** ends the bar. Both to caster + nearby (`Spell::SendChannelStart`, `Spell::SendChannelUpdate`). The beam or pose comes from `UNIT_FIELD_CHANNEL_OBJECT` and `UNIT_CHANNEL_SPELL`.
+
+### `SMSG_SPELL_DELAYED` (`0x1E2`)
+
+Packed caster, `uint32` delay (ms). A direct hit moves the cast bar back: 1000 ms, then 200 ms less each time, at least 200 ms, never past the start (`Spell::Delayed`). To caster + nearby.
+
 ### `CMSG_GAMEOBJ_USE` (`0x0B1`)
 
 | Field | Type |

@@ -445,7 +445,7 @@ public final class SpellEngine {
 
     public static final int SPELL_FAILED_INTERRUPTED = 0x25;
 
-    private final SpellCastBar castBar = new SpellCastBar();
+    final SpellCastBar castBar = new SpellCastBar();
     /** Unit::m_currentSpells[CURRENT_AUTOREPEAT_SPELL] — guid of a caster with an armed auto-repeat. */
     private final Set<Long> autoRepeat = new HashSet<>();
     /** Fireball 133 / Lesser Heal 2050 rank 1: CastingTimeIndex 16 = 1500 ms. */
@@ -887,7 +887,7 @@ public final class SpellEngine {
         startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, sp.castTimeMs, targets));
         if (sp.castTimeMs > 0) {
             castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
-                    onFinished, new int[]{sp.castTimeMs}, caster.x, caster.y, caster.z));
+                    onFinished, new int[]{sp.castTimeMs, 0}, caster.x, caster.y, caster.z));
             return true;
         }
         finishCast(caster, map, target, sp, castCount, targets, nowMs, send);
@@ -1075,7 +1075,9 @@ public final class SpellEngine {
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
-        return SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school), a -> lastAbsorb = a);
+        int dealt = SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school), a -> lastAbsorb = a);
+        Pushback.hit(this, caster, victim, dealt);
+        return dealt;
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
         int heal = SpellBonusScaling.healingAmount(caster, target, sp);

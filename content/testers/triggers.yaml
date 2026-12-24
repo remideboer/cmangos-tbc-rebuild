@@ -88,3 +88,13 @@ characters:
     at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
     zone: 15
     bar: [6603, 27173]                                    # Attack, Consecration
+
+  # Blows delay the bar of a cast, shorten a channel and end Hearthstone. The Servant hits a mage for little.
+  - name: Distracted
+    tests: "6.69"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 7670, distance: 10}                       # Servant of Allistarj
+    zone: 4
+    bar: [27070, 38699, 8690]                             # Fireball, Arcane Missiles, Hearthstone

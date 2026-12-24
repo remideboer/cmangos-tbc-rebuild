@@ -14,8 +14,10 @@ import org.tbc.world.spell.Channels;
 import org.tbc.world.spell.GroundAreas;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInterrupts;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -188,6 +190,137 @@ class ChannelSpellTest extends NpcScriptFixture {
         assertTrue(wears(p, PATCH));
         assertFalse(wears(foe, PATCH));
         assertEquals(p.x, foe.lastDynObject().x, 0.01f);
+    }
+
+    /** Every blow takes less than the one before: 1000, 800, 600 ms. */
+    @Test
+    void blowsShortenAChannel() {
+        Creature foe = npc(MONSTER, 10f);
+        missiles();
+        world.spells.rules.channels.put(CHANNEL, Channels.SHORTENED_BY_DAMAGE, ENEMY);
+        client.castSpell(world, CHANNEL, 1, foe.guid);
+        run(500);
+        client.clear();
+
+        blow(foe);
+        blow(foe);
+        List<Integer> left = packets(Opcodes.MSG_CHANNEL_UPDATE).stream().map(ChannelSpellTest::time).toList();
+        assertEquals(3_500, left.get(0), 100);
+        assertEquals(left.get(0) - 800, left.get(1));
+        run(6_000);
+
+        assertEquals(3, hits(), "3.2 seconds, three missiles");
+        assertOver(foe);
+    }
+
+    @Test
+    void someChannelsEndAtTheFirstBlow() {
+        Creature foe = npc(MONSTER, 10f);
+        missiles();
+        world.spells.rules.channels.put(CHANNEL, Channels.BY_DAMAGE, ENEMY);
+        client.castSpell(world, CHANNEL, 1, foe.guid);
+        run(500);
+
+        blow(foe);
+
+        assertOver(foe);
+    }
+
+    @Test
+    void blowsMoveTheCastBarBackButNotPastItsStart() {
+        Creature foe = npc(MONSTER, 10f);
+        spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 3_000);
+        p.spells.add(MISSILE);
+        client.castSpell(world, MISSILE, 1, foe.guid);
+        run(1_500);
+
+        blow(foe);
+        blow(foe);
+        assertEquals(List.of(1_000, 500), packets(Opcodes.SMSG_SPELL_DELAYED).stream()
+                .map(ChannelSpellTest::time).toList());
+        run(2_800);
+        assertEquals(0, hits());
+        run(400);
+        assertEquals(1, hits());
+    }
+
+    @Test
+    void damageOverTimeDoesNotDelayACast() {
+        Creature foe = npc(MONSTER, 10f);
+        foe.meleeEnabled = false;
+        spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 5_000);
+        world.spells.putTemplate(CHANNEL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0,
+                30, 30, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
+        world.spells.apply(foe, p, world.spells.info(CHANNEL), world.nowMs());
+        p.spells.add(MISSILE);
+        int before = p.health();
+        client.castSpell(world, MISSILE, 1, foe.guid);
+
+        run(4_500);
+
+        assertTrue(p.health() < before);
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_DELAYED));
+    }
+
+    @Test
+    void theSwingOfAnEnemyMovesTheCastBarBackToo() {
+        Creature foe = npc(MONSTER, 2f);
+        hit(foe);
+        spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 30_000);
+        p.spells.add(MISSILE);
+        client.castSpell(world, MISSILE, 1, foe.guid);
+
+        run(29_000);
+
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_DELAYED));
+    }
+
+    /** Concentration Aura and Burning Soul. */
+    @Test
+    void whoResistsAllPushbackLosesNoTime() {
+        Creature foe = npc(MONSTER, 10f);
+        spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 3_000);
+        p.spells.add(MISSILE);
+        p.applyResistPushbackMod(100, true);
+        client.castSpell(world, MISSILE, 1, foe.guid);
+        run(1_500);
+
+        blow(foe);
+
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_DELAYED));
+    }
+
+    /** Hearthstone and bandages. */
+    @Test
+    void someCastsEndAtTheFirstBlow() {
+        Creature foe = npc(MONSTER, 10f);
+        spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 3_000);
+        world.spells.rules.interrupts.put(MISSILE, new SpellInterrupts.Row(SpellInterrupts.BY_DAMAGE, 0, false));
+        p.spells.add(MISSILE);
+        client.castSpell(world, MISSILE, 1, foe.guid);
+        run(500);
+
+        blow(foe);
+        run(4_000);
+
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_FAILURE));
+        assertEquals(0, hits());
+    }
+
+    /** A direct spell hit of {@code foe}, without the swings of a fight. */
+    private void blow(Creature foe) {
+        foe.meleeEnabled = false;
+        world.spells.apply(foe, p, world.spells.info(BOLT), world.nowMs());
+    }
+
+    private int hits() {
+        return packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size();
+    }
+
+    private static int time(byte[] packet) {
+        WowBuffer b = new WowBuffer(packet);
+        b.getPackedGuid();
+        return b.getU32();
     }
 
     private void missiles() {

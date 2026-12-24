@@ -52,6 +52,7 @@ public final class MeleeHitService {
                 dealt = before;
             }
             victim.setHealth(before - dealt);
+            world.spells.rules.struck(world.spells, p, victim, dealt);
             if (dealt != r.damage()) {
                 r = r.after(dealt, absorbed);
             }
@@ -170,6 +171,7 @@ public final class MeleeHitService {
         if (r.damage() > 0) {
             BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
             world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, send);
+            world.spells.rules.struck(world.spells, c, p, r.damage());
         }
         // SendAttackStateUpdate + the victim's public UNIT_FIELD_HEALTH go SendMessageToSet (victim included).
         byte[] log = world.combat.encodeAttack(c, p, r);

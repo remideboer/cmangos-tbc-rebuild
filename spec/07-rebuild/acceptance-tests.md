@@ -1402,6 +1402,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-158` — a channel of a player (Arcane Missiles) shows its bar and beam, strikes the target with each tick and never the caster, and ends after its time, on a step, with another spell or with the death of the target; nothing of it stays behind. (**p0_junit** `ChannelSpellTest`; not client-tested)
 - [x] `TP-SL34-159` — a patch of ground (Consecration, Flamestrike) gives its aura to who steps on it, takes it from who leaves, and goes out after its time; an enemy puts it under the player it fights. (**p0_junit** `ChannelSpellTest`; not client-tested)
 - [x] `TP-SL34-160` — a channeled patch (Blizzard, Rain of Fire, Hurricane, Volley) strikes at the chosen spot and goes out when the channel stops. (**p0_junit** `ChannelSpellTest`; not client-tested)
+- [x] `TP-SL34-161` — a direct hit, of a weapon or a spell, moves the cast bar of a player back by 1 second, then 0.2 seconds less each time, never past its start; it shortens a channel by the same amounts, and ends Hearthstone and First Aid. Damage over time does not count, and resistance to pushback prevents it. (**p0_junit** `ChannelSpellTest`; not client-tested)
 
 ## Slice 35
 

@@ -19,7 +19,9 @@ public final class SpellInterrupts {
     private static final Logger log = LoggerFactory.getLogger(SpellInterrupts.class);
     /** SpellInterruptFlags. */
     public static final int BY_MOVEMENT = 0x01;
+    public static final int DELAYED_BY_DAMAGE = 0x02;
     public static final int BY_COMBAT = 0x08;
+    public static final int BY_DAMAGE = 0x10;
     private static final int ATTR_COOLDOWN_ON_EVENT = 0x02000000;
     /** An ordinary spell with a cast bar, for an engine without spell_template. */
     private static final Row SPELL = new Row(0x0F, NpcSpellRules.PREVENTED_BY_SILENCE, false);
@@ -35,6 +37,10 @@ public final class SpellInterrupts {
 
     private Row of(int spell) {
         return rows.getOrDefault(spell, SPELL);
+    }
+
+    boolean has(int spell, int flag) {
+        return (of(spell).flags() & flag) != 0;
     }
 
     /** Spell::IsInterruptible. */

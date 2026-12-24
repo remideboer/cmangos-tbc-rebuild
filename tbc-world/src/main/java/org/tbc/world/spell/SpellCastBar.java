@@ -13,7 +13,10 @@ import java.util.function.BiConsumer;
 
 /** SPELL_STATE_PREPARING cast bar: timer, move-interrupt, and cancel. */
 final class SpellCastBar {
-    /** Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. */
+    /**
+     * Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. {@code timerMs} holds the time left
+     * and the number of blows so far.
+     */
     record PendingCast(Player caster, GameMap map, org.tbc.world.entity.Unit target, SpellEngine.SpellInfo sp,
                        int castCount, SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished,
                        int[] timerMs, float castX, float castY, float castZ) {
@@ -28,6 +31,31 @@ final class SpellCastBar {
     int spellOf(Player caster) {
         PendingCast cast = pending.get(caster.guid);
         return cast != null ? cast.sp.id() : caster.channeling ? caster.channelSpell : 0;
+    }
+
+    /** Spell::Delayed: the bar goes back, but never past its start. SMSG_SPELL_DELAYED packed caster, delay u32. */
+    void struck(SpellEngine eng, Player caster) {
+        PendingCast pc = pending.get(caster.guid);
+        if (pc == null) {
+            return;
+        }
+        int spell = pc.sp.id();
+        if (eng.rules.interrupts.has(spell, SpellInterrupts.BY_DAMAGE)) {
+            cancelCast(eng, caster, spell);
+            return;
+        }
+        if (!eng.rules.interrupts.has(spell, SpellInterrupts.DELAYED_BY_DAMAGE) || Pushback.resisted(eng, caster, spell)) {
+            return;
+        }
+        int delay = Math.min(Pushback.delayMs(pc.timerMs[1]++), pc.sp.castTimeMs() - pc.timerMs[0]);
+        if (delay <= 0) {
+            return;
+        }
+        pc.timerMs[0] += delay;
+        WowBuffer b = new WowBuffer(16);
+        b.putPackedGuid(caster.guid);
+        b.putU32(delay);
+        GroundAreas.broadcast(pc.map, caster, Opcodes.SMSG_SPELL_DELAYED, b.array());
     }
 
     void arm(PendingCast cast) {

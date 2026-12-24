@@ -179,3 +179,14 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       En verlies ik zelf geen health
       Als ik Flamestrike op de dummies richt
       Dan krijgen ze meteen schade en daarna elke twee seconden zolang de grond brandt
+
+    @TC-6.69 @handmatig @mage
+    Scenario: Klappen vertragen een cast
+      Gegeven personage "Distracted" wordt geslagen door de Servant of Allistarj
+      Als ik Fireball gebruik
+      Dan springt de castbalk bij elke klap een stukje terug
+      En is die sprong bij de eerste klap een seconde en daarna steeds kleiner
+      Als ik Arcane Missiles gebruik
+      Dan wordt de balk bij elke klap korter en komen er minder dan vijf projectielen
+      Als ik Hearthstone gebruik
+      Dan breekt de eerste klap de cast af

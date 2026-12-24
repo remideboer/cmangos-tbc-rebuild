@@ -31,6 +31,8 @@ public final class Channels {
     private static final Logger log = LoggerFactory.getLogger(Channels.class);
     /** AURA_INTERRUPT_FLAG_MOVING, which ChannelInterruptFlags share. */
     public static final int BY_MOVEMENT = 0x8;
+    public static final int BY_DAMAGE = 0x2;
+    public static final int SHORTENED_BY_DAMAGE = 0x4000;
     /** Spell::update leaves a channel half as much range again as its cast. */
     private static final double RANGE_LEEWAY = 1.5;
     /** SpellTargetDefines.h: an enemy, any unit, the unit of the channel. A second spell with one of them strikes that. */
@@ -40,7 +42,8 @@ public final class Channels {
         private final GameMap map;
         private final SpellInfo spell;
         private final Unit target;
-        private final long untilMs;
+        private long untilMs;
+        private int blows;
         private final Point from;
         private long nowMs;
 
@@ -92,11 +95,9 @@ public final class Channels {
         }
         e.rules.ground.remove(e, caster, spell);
         pose(channel.map, caster, 0L, 0);
-        WowBuffer over = new WowBuffer(16);
-        over.putPackedGuid(caster.guid);
-        over.putU32(0);
+        byte[] over = bar(caster, 0);
         channel.map.nearbyPlayers(caster, GameMap.VISIBILITY).stream().filter(p -> p != caster && p.session != null)
-                .forEach(p -> p.session.send(Opcodes.MSG_CHANNEL_UPDATE, over.array()));
+                .forEach(p -> p.session.send(Opcodes.MSG_CHANNEL_UPDATE, over));
     }
 
     /** Spell::cancel: the caster moved, cast something else or lost the target. */
@@ -114,6 +115,35 @@ public final class Channels {
         failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
         GroundAreas.broadcast(channel.map, caster, Opcodes.SMSG_SPELL_FAILURE, failure.array());
         GroundAreas.broadcast(channel.map, caster, Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
+    }
+
+    /** Spell::DelayedChannel: a blow takes time off the channel. */
+    void struck(SpellEngine e, Player caster) {
+        Running channel = running.get(caster);
+        int flags = channel == null ? 0 : interrupts.getOrDefault(channel.spell.id(), 0);
+        if ((flags & SHORTENED_BY_DAMAGE) == 0) {
+            if ((flags & BY_DAMAGE) != 0) {
+                interrupt(e, caster);
+            }
+            return;
+        }
+        if (Pushback.resisted(e, caster, channel.spell.id())) {
+            return;
+        }
+        channel.untilMs -= Pushback.delayMs(channel.blows++);
+        // At zero the next update ends it, which tells the client so.
+        long left = channel.untilMs - channel.nowMs;
+        if (left > 0) {
+            GroundAreas.broadcast(channel.map, caster, Opcodes.MSG_CHANNEL_UPDATE, bar(caster, (int) left));
+        }
+    }
+
+    /** MSG_CHANNEL_UPDATE packed caster, time left u32; 0 = over. */
+    private static byte[] bar(Player caster, int leftMs) {
+        WowBuffer b = new WowBuffer(16);
+        b.putPackedGuid(caster.guid);
+        b.putU32(leftMs);
+        return b.array();
     }
 
     /** Runs after the auras ticked, so that a channel of five seconds strikes a fifth time. */
