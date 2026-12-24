@@ -67,6 +67,12 @@ public final class CombatLeaveService {
         GameMap m = world.map(p.mapId, p.instanceId);
         world.combat.stopAttack(p);
         p.combatShown = false;
+        forget(world, p);
+    }
+
+    /** HostileRefManager::deleteReferences: every enemy of {@code p} turns to somebody else or goes home. */
+    public static void forget(World world, Player p) {
+        GameMap m = world.map(p.mapId, p.instanceId);
         EventAi.SpellCast sink = new CreatureCasts(world, m);
         for (Creature c : m.creatures.values()) {
             if (c.alive() && c.inCombat && (c.victim == p.guid || c.threatManager.threatOf(p) > 0f

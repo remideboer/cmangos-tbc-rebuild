@@ -29,6 +29,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF;
 import static org.tbc.world.spell.SpellEngine.EFFECT_THREAT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /** Effects on a unit's life, power, threat and combat state (no school/weapon damage rolls, no auras). */
@@ -59,6 +60,9 @@ final class UnitEffects {
         });
         t.register(EFFECT_SANCTUARY, (e, caster, target, sp, now) -> {
             e.sanctuary(target);
+            if (target instanceof Player p) {
+                e.rules.scripts.leaveFight(p);
+            }
             return 0;
         });
         t.register(EFFECT_ADD_EXTRA_ATTACKS, (e, caster, target, sp, now) -> {

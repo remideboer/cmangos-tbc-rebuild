@@ -213,4 +213,18 @@ class RelationsTest {
         assertTrue(factions.isHostile(c, p));
         assertTrue(Combat.canAggroOnSight(c, p, factions));
     }
+
+    /** An enemy that would attack on sight does not see who hides from it. */
+    @Test
+    void canAggroOnSightWhenTargetHidesShouldBeFalse() {
+        setFaction(c, 14);
+        assertTrue(Combat.canAggroOnSight(c, p, factions));
+        p.setVisibility(Unit.Visibility.GROUP_INVISIBILITY);
+        assertFalse(Combat.canAggroOnSight(c, p, factions));
+        p.setVisibility(Unit.Visibility.GROUP_STEALTH);
+        p.addStealthStrength(0, 100);
+        assertFalse(Combat.canAggroOnSight(c, p, factions));
+        c.applyDetectStealth(true);
+        assertTrue(Combat.canAggroOnSight(c, p, factions));
+    }
 }

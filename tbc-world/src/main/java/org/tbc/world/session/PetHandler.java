@@ -14,6 +14,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
 /** Pet bar, stable, totem. Layout: spec/03-protocol/packets/pet.md */
@@ -418,13 +419,10 @@ public final class PetHandler {
         }
         if (p.companion != null) {
             Player snap = p.companion.snapshot();
-            if (sp.mana() > 0) {
-                int power = snap.getInt(UpdateFields.UNIT_FIELD_POWER1);
-                if (power < sp.mana()) {
-                    return;
-                }
-                snap.setInt(UpdateFields.UNIT_FIELD_POWER1, power - sp.mana());
+            if (!SpellEngine.hasPower(snap, sp)) {
+                return;
             }
+            SpellEngine.takePower(snap, sp, null);
         }
         org.tbc.world.world.PetCombat.cast(world, p, pet, spellId, targets);
     }

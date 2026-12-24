@@ -3162,7 +3162,7 @@ public class Unit extends Entity {
         int f2 = getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
         int dyn = getInt(UpdateFields.UNIT_DYNAMIC_FLAGS);
         if (apply) {
-            boolean playerControlled = (getInt(UpdateFields.UNIT_FIELD_FLAGS) & UNIT_FLAG_PLAYER_CONTROLLED) != 0;
+            boolean playerControlled = playerControlled();
             if (playerControlled && success) {
                 combatStop();
             }
@@ -3175,6 +3175,11 @@ public class Unit extends Entity {
             setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 & ~UNIT_FLAG2_FEIGN_DEATH);
             setInt(UpdateFields.UNIT_DYNAMIC_FLAGS, dyn & ~UNIT_DYNFLAG_DEAD);
         }
+    }
+
+    /** A pet or a charmed creature carries the flag. A player does not send it, but always is one. */
+    public boolean playerControlled() {
+        return (getInt(UpdateFields.UNIT_FIELD_FLAGS) & UNIT_FLAG_PLAYER_CONTROLLED) != 0;
     }
 
     public boolean isFeigningDeath() {

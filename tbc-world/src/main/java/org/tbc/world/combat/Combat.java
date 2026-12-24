@@ -212,7 +212,7 @@ public final class Combat {
         return dist;
     }
 
-    /** CMaNGOS UnitAI::MoveInLineOfSight + DetectOrAttack (no stealth alert). */
+    /** CMaNGOS UnitAI::MoveInLineOfSight + DetectOrAttack (without the stealth alert). */
     public static boolean canAggroOnSight(Creature c, Unit target, Factions factions) {
         if (c == null || target == null || !c.alive() || !target.alive() || c.inCombat) {
             return false;
@@ -242,7 +242,7 @@ public final class Combat {
         if (!redBar && !Relations.canAttackOnSight(c, target, factions)) {
             return false;
         }
-        return c.distance3d(target) <= attackDistance(c, target);
+        return c.distance3d(target) <= attackDistance(c, target) && StealthSight.notices(c, target);
     }
 
     /**

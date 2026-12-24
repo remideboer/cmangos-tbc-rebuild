@@ -53,8 +53,9 @@ final class SpellCastBar {
             }
         }
         for (PendingCast pc : due) {
-            if (!SpellEngine.hasPower(pc.caster, pc.sp)) {
-                eng.sendFail(pc.send, pc.sp.id(), SpellEngine.SPELL_FAILED_NO_POWER, pc.castCount);
+            int unpaid = SpellPowerCost.castError(pc.caster, pc.sp);
+            if (unpaid != 0) {
+                eng.sendFail(pc.send, pc.sp.id(), unpaid, pc.castCount);
                 continue;
             }
             eng.finishCast(pc.caster, pc.map, pc.target, pc.sp, pc.castCount, pc.targets, nowMs, pc.send);

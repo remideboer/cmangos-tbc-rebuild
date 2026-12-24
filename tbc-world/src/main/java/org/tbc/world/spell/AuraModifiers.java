@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
@@ -7,6 +8,8 @@ import java.util.List;
 
 /** Puts the modifiers of one aura effect on a unit, once per application and never twice for a recast. */
 final class AuraModifiers {
+    private static final int STEALTH_PER_LEVEL = 5;
+
     private AuraModifiers() {
     }
 
@@ -47,8 +50,9 @@ final class AuraModifiers {
      * A recast replaces the modifier (CMaNGOS removes the old holder first). With room left in StackAmount it adds an
      * application instead.
      */
-    static void apply(SpellEngine engine, Unit caster, Unit target, SpellInfo sp) {
-        int index = index(engine, sp);
+    static void apply(SpellEngine engine, Unit caster, Unit target, SpellInfo template) {
+        int index = index(engine, template);
+        SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template) : template;
         int held = target.applied.applications(sp.id(), index);
         if (held > 0 && held >= engine.rules.enchants.stackLimit(sp.id())) {
             engine.auras().unapply(target, target.applied.removeOne(sp.id(), index));
@@ -58,7 +62,22 @@ final class AuraModifiers {
         if (held > 0) {
             setStacks(target, sp.id(), held + 1);
         }
+        boolean fighting = target instanceof Player p && p.inCombat;
         engine.auras().apply(caster, target, sp);
+        // Feign Death that is not resisted.
+        if (fighting && sp.aura() == AuraEngine.SPELL_AURA_FEIGN_DEATH && !((Player) target).inCombat) {
+            engine.rules.scripts.leaveFight((Player) target);
+        }
+        engine.rules.immunity.purge.landed(engine, target, sp);
+    }
+
+    /** EffectRealPointsPerLevel is 5 for every rank of Stealth, Prowl and Vanish. */
+    private static SpellInfo stealth(SpellEngine engine, Unit target, SpellInfo sp) {
+        SpellRules.Row row = engine.rules.of(sp.id());
+        int level = row.maxLevel() > 0 ? Math.min(target.level, row.maxLevel()) : target.level;
+        int extra = STEALTH_PER_LEVEL * Math.max(0, level - Math.max(1, row.spellLevel()));
+        return new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(), sp.minDmg() + extra,
+                sp.maxDmg() + extra, sp.maxRange(), sp.misc(), sp.equippedItemClass());
     }
 
     private static void setStacks(Unit target, int spell, int stacks) {

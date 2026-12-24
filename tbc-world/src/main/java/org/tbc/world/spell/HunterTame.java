@@ -102,7 +102,9 @@ final class HunterTame {
         if (spellId == TAME_BEAST && index > 0 && caster != null) {
             return caster;
         }
-        return engine.combo.effectUnit(spellId, index, caster, packetTarget);
+        Unit unit = engine.combo.effectUnit(spellId, index, caster, packetTarget);
+        // The speed of Shadowstep is for the rogue, not for the enemy it steps to.
+        return index > 0 && caster != null ? engine.rules.auraTargets.unitFor(spellId, index, caster, unit, null) : unit;
     }
 
     static void noteChannel(Player caster, Unit target) {

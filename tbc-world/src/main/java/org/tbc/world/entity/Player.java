@@ -1040,6 +1040,11 @@ public final class Player extends Unit {
         UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, UpdateFields.PLAYER_CHARACTER_POINTS1,
     };
 
+    @Override
+    public boolean playerControlled() {
+        return true;
+    }
+
     /** Spell::TakePower → SetLastManaUse: spirit-based mana regen pauses for 5 s (MOD_MANA_REGEN_INTERRUPT). */
     public void noteManaUse() {
         lastManaUseTimerMs = LAST_MANA_USE_MS;

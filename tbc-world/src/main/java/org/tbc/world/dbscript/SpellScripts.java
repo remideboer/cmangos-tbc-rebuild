@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.PetCombat;
 import org.tbc.world.world.World;
 
@@ -29,6 +30,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     @Override
     public void petStrike(Player owner, int spellId) {
         PetCombat.strikeVictim(world, owner, spellId);
+    }
+
+    @Override
+    public void leaveFight(Player unit) {
+        CombatLeaveService.forget(world, unit);
     }
 
     private void start(int type, Unit caster, Unit target, int id) {

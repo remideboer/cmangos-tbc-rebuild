@@ -390,12 +390,12 @@ public final class SpellEngine {
 
     public record SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
                             int misc, int equippedItemClass, int castTimeMs, int gcdMs, int recoveryMs, int durationMs,
-                            int amplitudeMs, int powerType, int miscB,
+                            int amplitudeMs, int powerType, int miscB, int costPercent,
                             float bonusCoefficient, float attackPowerCoefficient, int maxLevel, int spellLevel) {
         public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
                          int misc, int equippedItemClass) {
             this(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    0, 0, 0, 0, 0, 0, 0, 0f, 0f, 0, 0);
+                    0, 0, 0, 0, 0, 0, 0, 0, 0f, 0f, 0, 0);
         }
 
         public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange, int misc) {
@@ -430,14 +430,19 @@ public final class SpellEngine {
         /** CMaNGOS spell_template effect coefficients and down-ranking levels. */
         public SpellInfo withBonusScaling(float coefficient, float apCoefficient, int maximumLevel, int requiredSpellLevel) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB,
+                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB, costPercent,
                     coefficient, apCoefficient, maximumLevel, requiredSpellLevel);
+        }
+
+        /** Spell.dbc ManaCostPercentage: a part of the base mana or health, on top of {@code mana}. */
+        public SpellInfo withCostPercent(int percent) {
+            return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
+                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB, percent, bonusCoefficient, attackPowerCoefficient, maxLevel, spellLevel);
         }
 
         private SpellInfo copy(int cast, int gcd, int recovery, int duration, int amplitude, int power, int otherMisc) {
             return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    cast, gcd, recovery, duration, amplitude, power, otherMisc,
-                    bonusCoefficient, attackPowerCoefficient, maxLevel, spellLevel);
+                    cast, gcd, recovery, duration, amplitude, power, otherMisc, costPercent, bonusCoefficient, attackPowerCoefficient, maxLevel, spellLevel);
         }
     }
 
@@ -504,6 +509,7 @@ public final class SpellEngine {
 
     /** Spell.dbc Reagent / ReagentCount of a spell that is not in the loaded spell_template. */
     public void putReagent(int spellId, int itemId, int count) { reagents.put(spellId, itemId, count); }
+    public void putCostPercent(int spell, int pct) { spells.computeIfPresent(spell, (id, sp) -> sp.withCostPercent(pct)); }
 
     public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
         reagents.take(player, spellId, send);
@@ -597,7 +603,7 @@ public final class SpellEngine {
 
     /** Prefer SQL powerType when provided (≥0); else keep a prior seed's powerType. */
     int powerTypeForTemplate(int spellId, int powerTypeFromSql) {
-        if (powerTypeFromSql >= 0) {
+        if (powerTypeFromSql >= 0 || powerTypeFromSql == SpellPowerCost.POWER_HEALTH) {
             return powerTypeFromSql;
         }
         SpellInfo prev = spells.get(spellId);
@@ -858,7 +864,8 @@ public final class SpellEngine {
                 sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())) {
             return false;
         }
-        int gate = sp.mana > 0 && !hasPower(caster, sp) ? SPELL_FAILED_NO_POWER : combo.castError(caster, target, sp);
+        int gate = SpellPowerCost.castError(caster, sp);
+        gate = gate != 0 ? gate : combo.castError(caster, target, sp);
         gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
@@ -2605,9 +2612,7 @@ public final class SpellEngine {
     }
 
     /** CMaNGOS Spell::CheckPower / TakePower — mana/rage/energy by powerType. */
-    public static boolean hasPower(Player caster, SpellInfo sp) {
-        return SpellPowerCost.hasPower(caster, sp);
-    }
+    public static boolean hasPower(Player caster, SpellInfo sp) { return SpellPowerCost.hasPower(caster, sp); }
     public static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         SpellPowerCost.takePower(caster, sp, send);
     }

@@ -772,6 +772,7 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH) {
             modStealth(target, true);
+            target.addStealthStrength(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2);
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, true);
@@ -1616,6 +1617,7 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH) {
             modStealth(target, false);
+            target.addStealthStrength(sp.misc(), -(sp.minDmg() + sp.maxDmg()) / 2);
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, false);
@@ -4112,7 +4114,7 @@ public final class AuraEngine {
 
     /** CMaNGOS HandleFeignDeath roll_chance_f(max CalculateSpellMissChance vs NPC attackers). */
     private static boolean feignDeathSucceeds(Unit target) {
-        if ((target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_PLAYER_CONTROLLED) == 0) {
+        if (!target.playerControlled()) {
             return true;
         }
         float resist = 0f;

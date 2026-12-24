@@ -26,8 +26,15 @@ final class SpellCastFinish {
         // Spell::SendSpellCooldown -> Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime.
         caster.cooldowns.add(engine.categories.forSpell(sp.id(), sp.recoveryMs()), nowMs);
         engine.satFromStandingCancel = false;
-        engine.lastAbsorb = 0;
         SpellEngine.takePower(caster, sp, send);
+        land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
+    }
+
+    /** The effects and their packets. {@code toSet} reaches everyone in range, {@code send} only the caster. */
+    private static void land(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp,
+            SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
+            BiConsumer<Integer, byte[]> toSet) {
+        engine.lastAbsorb = 0;
         var healsBefore = target.heals.mark();
         Unit energizeUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
         PowerBars bars = PowerBars.of(energizeUnit);
@@ -40,6 +47,15 @@ final class SpellCastFinish {
         engine.scriptWire = scripted;
         engine.effectSend = scripted != null ? scripted::own : send;
         engine.effectMap = map;
+        // The client gets the packets of a triggered spell after those of the spell that triggered it.
+        CastWire followUp = new CastWire();
+        TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((who, spell) -> {
+            int absorbed = engine.lastAbsorb;
+            land(engine, caster, map, who, spell, SpellCastTargets.unit(who.guid), nowMs,
+                    followUp::own, followUp::toSet);
+            engine.lastAbsorb = absorbed;
+            return 0;
+        });
         Item enchanted = WeaponEnchants.target(caster, sp, targets);
         if (enchanted != null) {
             caster.setSpellItemTarget(enchanted);
@@ -59,19 +75,24 @@ final class SpellCastFinish {
             List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
             if (extra != null && melee == null) {
                 for (int i = 0; i < extra.size(); i++) {
-                    engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target),
+                    int done = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target),
                             extra.get(i), nowMs);
+                    // Shadowburn and the stun of Intercept do their damage in effect 2.
+                    if (sp.effect() != SpellEngine.EFFECT_SCHOOL_DAMAGE
+                            && extra.get(i).effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
+                        dmg += done;
+                    }
                 }
             }
         } finally {
             if (enchanted != null) {
                 caster.setSpellItemTarget(null);
             }
+            engine.rules.triggered.castBy(prevCaster);
             engine.effectSend = prevSend;
             engine.effectMap = prevMap;
             engine.scriptWire = prevWire;
         }
-        BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
         boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0
                 && melee == null;
         if (melee != null && !melee.landed()) {
@@ -140,6 +161,7 @@ final class SpellCastFinish {
                 sendExtraAura(engine, caster, target, sp, send);
             }
         }
+        followUp.flush(send, toSet);
         if (SpellEngine.isChanneled(sp) && !immune) {
             HunterTame.noteChannel(caster, target);
             sendChannelStart(caster, sp, send);

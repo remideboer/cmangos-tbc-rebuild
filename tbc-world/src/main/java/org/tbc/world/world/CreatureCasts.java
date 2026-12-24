@@ -24,6 +24,7 @@ import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.TriggeredSpells;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -330,9 +331,16 @@ public final class CreatureCasts implements EventAi.SpellCast {
         }
         Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
         target = spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe);
-        land(world, m, cr, target, foe, spell, info, showStart);
-        SpellHits.landed(world, m, cr, target, spell);
-        SpellHits.sent(world, m, cr, target, spell);
+        Unit hit = target;
+        List<TriggeredSpells.Later> more = spells.rules.triggered.collect(
+                () -> land(world, m, cr, hit, foe, spell, info, showStart));
+        SpellHits.landed(world, m, cr, hit, spell);
+        SpellHits.sent(world, m, cr, hit, spell);
+        for (TriggeredSpells.Later next : more) {
+            if (cr.alive() && next.target().alive()) {
+                finish(world, m, cr, next.target(), next.spell().id());
+            }
+        }
     }
 
     private static void land(World world, GameMap m, Unit cr, Unit target, Unit foe, int spell,

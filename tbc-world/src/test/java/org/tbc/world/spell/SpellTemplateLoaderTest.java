@@ -198,6 +198,27 @@ class SpellTemplateLoaderTest {
         }
     }
 
+    /** Bloodrage: effect 64 names its spell in EffectTriggerSpell, and the cost is a part of the base health. */
+    @Test
+    void loadWhenASpellTriggersAnotherShouldKeepItsIdAndCostPercentage() throws Exception {
+        String url = "jdbc:h2:mem:spell_template_trigger_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spell-template-trigger")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE spell_template (" + tableColumns(false)
+                        + ", ManaCostPercentage INT, PreventionType INT, Attributes INT)");
+                st.execute("INSERT INTO spell_template (Id, Effect1, EffectMiscValue1, Effect2, EffectMiscValue2, "
+                        + "EffectTriggerSpell2, ManaCostPercentage, powerType) VALUES (2687, 30, 1, 64, 0, 29131, 16, -2)");
+            }
+            SpellEngine spells = SpellEngine.alwaysHit();
+            SpellTemplateLoader.load(worldDb, null, spells);
+            assertEquals(1, spells.info(2687).misc());
+            assertEquals(29131, spells.extraEffectsOf(2687).getFirst().misc());
+            assertEquals(16, spells.info(2687).costPercent());
+            assertEquals(-2, spells.info(2687).powerType());
+        }
+    }
+
     private static WowBuffer unitTarget(long guid) {
         WowBuffer b = new WowBuffer(16);
         b.putU32(SpellCastTargets.UNIT);

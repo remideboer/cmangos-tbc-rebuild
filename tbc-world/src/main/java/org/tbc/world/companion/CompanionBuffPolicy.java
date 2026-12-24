@@ -94,7 +94,7 @@ public final class CompanionBuffPolicy {
      * Self is decided before this check.
      */
     private static boolean reservesLastCast(Player snap, SpellEngine.SpellInfo sp, int nearbyHostiles) {
-        int cost = Math.max(0, sp.mana());
+        int cost = org.tbc.world.spell.SpellPowerCost.powerCost(snap, sp);
         if (nearbyHostiles < CompanionHealPolicy.HIGH_THREAT_HOSTILES || cost <= 0) {
             return false;
         }

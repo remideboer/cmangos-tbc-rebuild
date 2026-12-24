@@ -41,6 +41,15 @@ public final class NpcSpellRules {
         return rows.getOrDefault(spell, NONE);
     }
 
+    /** ManaCostPercentage by spell; players pay it too. */
+    void eachCostPercent(java.util.function.BiConsumer<Integer, Integer> use) {
+        rows.forEach((spell, row) -> {
+            if (row.costPercent() != 0) {
+                use.accept(spell, row.costPercent());
+            }
+        });
+    }
+
     public void costScale(float... byLevel) {
         costScale = byLevel.clone();
     }

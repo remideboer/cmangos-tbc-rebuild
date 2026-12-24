@@ -38,6 +38,7 @@ public final class SpellImmunity {
 
     private final Map<Integer, Template> creatures = new HashMap<>();
     private final Map<Integer, Row> spells = new HashMap<>();
+    final ImmunityPurge purge = new ImmunityPurge();
 
     /** Both masks have bit n-1 for mechanic n, and the school mask as in spell_template. */
     public void putCreature(int entry, int mechanicMask, int schoolMask) {
@@ -50,6 +51,26 @@ public final class SpellImmunity {
 
     public boolean mechanic(int creatureEntry, int mechanic) {
         return mechanic > 0 && (creatures.getOrDefault(creatureEntry, NOTHING).mechanics() & 1 << mechanic - 1) != 0;
+    }
+
+    /** No immunity stops this spell. */
+    boolean ignored(int spell) {
+        return spells.getOrDefault(spell, PLAIN).ignored();
+    }
+
+    /** SpellAuraHolder::HasMechanicMask: the spell or one of its effects has a mechanic of {@code mask}. */
+    boolean has(int spell, int mask) {
+        Row row = spells.getOrDefault(spell, PLAIN);
+        return in(row.mechanic(), mask) || row.effects().stream().anyMatch(x -> in(x.mechanic(), mask));
+    }
+
+    private static boolean in(int mechanic, int mask) {
+        return mechanic > 0 && (mask & 1 << mechanic - 1) != 0;
+    }
+
+    /** Immunity {@code spell} ends the auras it protects against. */
+    public void putPurge(int spell) {
+        purge.note(spell, ImmunityPurge.ATTR_EX_PURGES);
     }
 
     /** The spell does nothing to this target, and the client shows "Immune". */
@@ -71,7 +92,7 @@ public final class SpellImmunity {
 
     private boolean applies(Unit caster, Unit target, SpellInfo sp) {
         return sp != null && target instanceof Creature c && caster != target && creatures.containsKey(c.entry)
-                && !spells.getOrDefault(sp.id(), PLAIN).ignored();
+                && !ignored(sp.id());
     }
 
     private boolean toSpell(Creature c, SpellInfo sp) {
@@ -109,6 +130,12 @@ public final class SpellImmunity {
                     putSpell(rs.getInt("Id"),
                             (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_NO_IMMUNITIES) != 0,
                             rs.getInt("Mechanic"), effects.toArray(new Effect[0]));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT Id, AttributesEx FROM spell_template WHERE AttributesEx & "
+                    + ImmunityPurge.ATTR_EX_PURGES)) {
+                while (rs.next()) {
+                    purge.note(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"));
                 }
             }
             log.info("loaded immunities of {} creature templates", creatures.size());

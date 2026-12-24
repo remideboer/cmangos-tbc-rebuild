@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
  * Sends the fields that an aura changed on a unit: stats, damage, attack speed, flags, size, model. Fields of the unit
  * go to everyone near, the player part of the sheet only to the player.
  */
-final class SheetDiff {
+public final class SheetDiff {
     private final Unit unit;
     private final int[] before;
 
@@ -21,11 +21,11 @@ final class SheetDiff {
         this.before = unit.values.clone();
     }
 
-    static SheetDiff of(Unit unit) {
+    public static SheetDiff of(Unit unit) {
         return new SheetDiff(unit);
     }
 
-    void send(GameMap map) {
+    public void send(GameMap map) {
         int[] shared = changed(0, Math.min(UpdateFields.UNIT_END, before.length));
         if (shared.length > 0) {
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(unit, shared));

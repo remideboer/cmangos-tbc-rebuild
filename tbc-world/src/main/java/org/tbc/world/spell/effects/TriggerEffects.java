@@ -21,13 +21,8 @@ final class TriggerEffects {
     }
 
     static void register(EffectTable t) {
-        t.register(EFFECT_TRIGGER_SPELL, (e, caster, target, sp, now) -> {
-            SpellInfo nested = e.info(sp.misc());
-            if (nested == null) {
-                return 0;
-            }
-            return e.apply(caster, target, nested);
-        });
+        t.register(EFFECT_TRIGGER_SPELL,
+                (e, caster, target, sp, now) -> e.rules.triggered.trigger(e, caster, target, sp, now));
         t.register(EFFECT_TRIGGER_MISSILE, (e, caster, target, sp, now) -> e.triggerMissile(caster, target, sp.misc()));
         t.register(EFFECT_TRIGGER_SPELL_2,
                 (e, caster, target, sp, now) -> e.triggerRitualOfSummoning(caster, target, sp.misc()));

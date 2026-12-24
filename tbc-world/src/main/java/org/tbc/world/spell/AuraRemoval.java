@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -19,6 +20,7 @@ final class AuraRemoval {
         if (target == null) {
             return;
         }
+        endCompanions(engine, target, spellId);
         List<SpellInfo> held = target.applied.of(spellId);
         if (held != null) {
             target.applied.end(spellId);
@@ -44,6 +46,19 @@ final class AuraRemoval {
         }
         if (vis) {
             engine.wiring().visibilityUpdater().accept(target);
+        }
+    }
+
+    /** The lasting aura a form triggered ends with that form, such as the crit of Moonkin Form. */
+    private static void endCompanions(SpellEngine engine, Unit target, int spellId) {
+        List<SpellInfo> extras = isForm(engine, spellId) ? engine.extraEffectsOf(spellId) : null;
+        if (extras == null) {
+            return;
+        }
+        for (SpellInfo e : extras) {
+            if (e.effect() == SpellEngine.EFFECT_TRIGGER_SPELL && target.hasAura(e.misc())) {
+                drop(engine, target, e.misc(), target instanceof Player p && p.session != null ? p.session::send : null);
+            }
         }
     }
 
@@ -83,7 +98,7 @@ final class AuraRemoval {
                 || extras != null && extras.stream().anyMatch(e -> e.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT);
     }
 
-    private static void drop(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
+    static void drop(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
         int slot = AuraSlots.slotOf(target, spellId);
         engine.cancelAura(target, spellId);
         engine.unapplyAura(target, spellId);

@@ -9,22 +9,49 @@ import java.util.function.BiConsumer;
 /**
  * CMaNGOS Spell::CheckPower / TakePower — cost after SPELLMOD_COST.
  */
-final class SpellPowerCost {
+public final class SpellPowerCost {
+    /** SharedDefines.h Powers: the spell is paid with health. */
+    static final int POWER_HEALTH = -2;
+    private static final int SCHOOLS = 7;
     /** SPELL_ATTR_EX4_WEAPON_SPEED_COST_SCALING: 20 energy plus 10 per second of offhand speed. */
     private static final int SHIV = 5938;
+    private static final int SPELL_FAILED_CASTER_AURASTATE = 0x14;
 
     private SpellPowerCost() {}
 
-    static int powerCost(Player caster, SpellEngine.SpellInfo sp) {
-        if (sp == null) {
+    /** Spell::CalculatePowerCost: flat, a part of the base, auras on the school, then the talents. */
+    public static int powerCost(Player caster, SpellEngine.SpellInfo sp) {
+        if (sp == null || caster == null) {
+            return sp == null ? 0 : Math.max(0, sp.mana());
+        }
+        int cost = sp.mana() + sp.costPercent() * base(caster, sp.powerType()) / 100;
+        if (cost <= 0) {
             return 0;
         }
-        int cost = sp.mana();
-        if (caster != null && cost > 0) {
-            cost += sp.id() == SHIV ? caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1) / 100 : 0;
-            cost = caster.spellMods().apply(sp.id(), SpellModifiers.SPELLMOD_COST, cost);
+        int school = Integer.numberOfTrailingZeros(sp.school());
+        boolean known = school < SCHOOLS;
+        cost += known ? caster.getInt(UpdateFields.UNIT_FIELD_POWER_COST_MODIFIER + school) : 0;
+        cost += sp.id() == SHIV ? caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1) / 100 : 0;
+        cost = caster.spellMods().apply(sp.id(), SpellModifiers.SPELLMOD_COST, cost);
+        float part = known ? caster.getFloat(UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + school) : 0f;
+        return Math.max(0, (int) (cost * (1f + part)));
+    }
+
+    /** What a percentage of the cost is taken from: base mana or health without gear, and otherwise the whole bar. */
+    private static int base(Player caster, int powerType) {
+        return switch (powerType) {
+            case POWER_HEALTH -> caster.getInt(UpdateFields.UNIT_FIELD_BASE_HEALTH);
+            case Player.POWER_MANA -> caster.getInt(UpdateFields.UNIT_FIELD_BASE_MANA);
+            default -> caster.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + powerType);
+        };
+    }
+
+    /** Spell::CheckPower. 0 when the caster can pay. */
+    static int castError(Player caster, SpellEngine.SpellInfo sp) {
+        if (hasPower(caster, sp)) {
+            return 0;
         }
-        return Math.max(0, cost);
+        return sp.powerType() == POWER_HEALTH ? SPELL_FAILED_CASTER_AURASTATE : SpellEngine.SPELL_FAILED_NO_POWER;
     }
 
     /** Power back to the caster, with the bar update. */
@@ -36,14 +63,15 @@ final class SpellPowerCost {
     }
 
     static boolean hasPower(Player caster, SpellEngine.SpellInfo sp) {
-        if (caster == null || sp == null || sp.mana() <= 0) {
+        int cost = caster == null ? 0 : powerCost(caster, sp);
+        if (cost <= 0) {
             return true;
         }
-        return currentPower(caster, sp.powerType()) >= powerCost(caster, sp);
+        return sp.powerType() == POWER_HEALTH ? caster.health() > cost : currentPower(caster, sp.powerType()) >= cost;
     }
 
     static void takePower(Player caster, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        if (caster == null || sp == null || sp.mana() <= 0) {
+        if (caster == null) {
             return;
         }
         int cost = powerCost(caster, sp);
@@ -59,6 +87,9 @@ final class SpellPowerCost {
             int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER4);
             caster.setInt(UpdateFields.UNIT_FIELD_POWER4, Math.max(0, cur - cost));
             field = UpdateFields.UNIT_FIELD_POWER4;
+        } else if (pt == POWER_HEALTH) {
+            caster.setHealth(Math.max(1, caster.health() - cost));
+            field = UpdateFields.UNIT_FIELD_HEALTH;
         } else {
             int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER1);
             caster.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.max(0, cur - cost));

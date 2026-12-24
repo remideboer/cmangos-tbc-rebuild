@@ -66,7 +66,7 @@ public final class SpellTemplateLoader {
                         points(sqlInt(rs, "EffectBasePoints3"), sqlInt(rs, "EffectDieSides3"), true),
                         points(sqlInt(rs, "EffectBasePoints3"), sqlInt(rs, "EffectDieSides3"), false),
                         sqlInt(rs, "ProcFlags"), triggerSpell(rs),
-                        sqlInt(rs, "EffectMiscValue1"), sqlInt(rs, "EffectMiscValue2"), sqlInt(rs, "EffectMiscValue3"),
+                        misc(rs, 1), misc(rs, 2), misc(rs, 3),
                         sqlInt(rs, "EffectAmplitude1"), sqlInt(rs, "EffectAmplitude2"), sqlInt(rs, "EffectAmplitude3"),
                         sqlInt(rs, "powerType"),
                         rs.getFloat("EffectBonusCoefficient1"),
@@ -92,6 +92,7 @@ public final class SpellTemplateLoader {
             spells.rules.scriptTargets.load(c);
             spells.rules.destinations.load(c);
             spells.rules.npc.load(c, dataDir);
+            spells.rules.npc.eachCostPercent(spells::putCostPercent);
             spells.rules.immunity.load(c);
             spells.rules.breaks.load(c);
             spells.rules.interrupts.load(c);
@@ -129,6 +130,12 @@ public final class SpellTemplateLoader {
      */
     static int sqlInt(ResultSet rs, String column) throws SQLException {
         return (int) rs.getLong(column);
+    }
+
+    /** EffectMiscValue. An effect that casts another spell keeps the id of that spell there. */
+    static int misc(ResultSet rs, int effect) throws SQLException {
+        return sqlInt(rs, (sqlInt(rs, "Effect" + effect) == SpellEngine.EFFECT_TRIGGER_SPELL
+                ? "EffectTriggerSpell" : "EffectMiscValue") + effect);
     }
 
     /** First non-zero EffectTriggerSpell — Tame Beast 1515 stores 13481 on effect 2. */

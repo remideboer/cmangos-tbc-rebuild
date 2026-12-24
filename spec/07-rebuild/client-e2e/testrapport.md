@@ -8,10 +8,10 @@ Laatste resultaat: 2026-12-24.
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
 | Basisregels van gevechten | 7 | 1 | 0 | 0 | 1 | 5 |
-| Abilities en houdingen van de warrior | 10 | 9 | 0 | 0 | 1 | 0 |
+| Abilities en houdingen van de warrior | 12 | 9 | 0 | 0 | 1 | 2 |
 | Spells en aura's van de paladin | 10 | 8 | 0 | 0 | 0 | 2 |
 | Spells van de priest en de warlock | 8 | 6 | 1 | 0 | 0 | 1 |
-| Spells van rogue, mage, hunter en druid | 15 | 5 | 0 | 0 | 3 | 7 |
+| Spells van rogue, mage, hunter en druid | 18 | 5 | 0 | 0 | 3 | 10 |
 | Casts onderbreken, buffs en debuffs | 10 | 6 | 0 | 0 | 1 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 3 | 1 | 1 | 5 | 14 |
@@ -21,7 +21,7 @@ Laatste resultaat: 2026-12-24.
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
-| **Totaal** | 154 | 46 | 2 | 1 | 14 | 91 |
+| **Totaal** | 159 | 46 | 2 | 1 | 14 | 96 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -91,6 +91,13 @@ Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
 |---|---|---|---|---|---|---|
 | TC-6.39a | Van Battle Stance naar Defensive Stance | automatisch | ✅ pass | 4b68f28 | Alleen Defensive Stance actief, 65 s lang |  |
 | TC-6.39b | De houding blijft na opnieuw inloggen | automatisch | ✅ pass | 4b68f28 | Defensive Stance aan na inloggen |  |
+
+**Een spell die een tweede spell start, geeft ook het gevolg daarvan**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.56 | Intercept verdooft het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.57 | Bloodrage kost health en blijft rage geven | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Spells en aura's van de paladin
 
@@ -221,6 +228,19 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 |---|---|---|---|---|---|---|
 | TC-2.9 | Cannibalize | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.6 | Een companion gebruikt Gift of the Naaru | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Wie zich verbergt, wordt niet vanzelf aangevallen**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.58 | Stealth langs een vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.59 | Vanish beëindigt het gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een spell met een prijs in procenten kost mana**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.60 | Blink kost mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Casts onderbreken, buffs en debuffs
 

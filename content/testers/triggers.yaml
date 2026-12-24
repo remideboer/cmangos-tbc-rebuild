@@ -1,0 +1,32 @@
+# Client tests of spells that start a second spell, of percentage costs and of hiding (test list, step 6). See docs/test-account.md.
+account: tester7
+characters:
+  # Intercept 5 stuns with a second spell; Bloodrage costs 16% of the base health and gives 10 more rage over 10 seconds.
+  - name: Interceptor
+    tests: "6.56, 6.57"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    bar: [6603, 2458, 25275, 2687]                        # Attack, Berserker Stance, Intercept, Bloodrage
+
+  # Same place as Scorcher: a Searing Ghoul with no other enemy near.
+  - name: Vanisher
+    tests: "6.58, 6.59"
+    race: human
+    class: rogue
+    level: 24
+    at: {map: 0, x: 1463.7, y: -1233.5, z: 60.4, o: 3.93}
+    zone: 28
+    items: [{id: 5140, count: 20}]                        # Flash Powder
+    bar: [6603, 1785, 1856]                               # Attack, Stealth, Vanish
+
+  - name: Blinker
+    tests: "6.60"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    bar: [1953, 2139]                                     # Blink, Counterspell

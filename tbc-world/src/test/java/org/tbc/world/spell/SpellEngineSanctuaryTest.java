@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
 
@@ -32,5 +33,13 @@ class SpellEngineSanctuaryTest {
         assertEquals(0, eng.apply(p, null, vanish));
         assertTrue(p.inCombat);
         assertEquals(7L, p.victim);
+    }
+
+    @Test
+    void applySanctuaryOnACreatureShouldStopItsCombat() {
+        Creature c = new Creature();
+        c.inCombat = true;
+        new SpellEngine().apply(c, c, new SpellEngine.SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f));
+        assertFalse(c.inCombat);
     }
 }

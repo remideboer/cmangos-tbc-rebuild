@@ -60,6 +60,7 @@ public final class SpellRules {
     public final DamageThreat damageThreat = new DamageThreat(this);
     public final AuraTargets auraTargets = new AuraTargets();
     public final TargetLimits targets = new TargetLimits();
+    public final TriggeredSpells triggered = new TriggeredSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
@@ -72,6 +73,10 @@ public final class SpellRules {
 
         /** The hunter's pet strikes its own target with {@code spellId}. */
         default void petStrike(Player owner, int spellId) {
+        }
+
+        /** Unit::CombatStop: whoever fights {@code unit} forgets it, and goes home when nobody else is left. */
+        default void leaveFight(Player unit) {
         }
     }
 

@@ -24,7 +24,9 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.TriggeredSpells;
 import org.tbc.world.spell.SpellLosRules;
+import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -719,7 +721,18 @@ public final class CompanionBehavior {
         companion.castCooldownMs = AUTO_CAST_GCD_MS;
     }
 
+    /** The spell, then the ones it triggers, such as the stun of Intercept. */
     private static void finishCast(World world, Player owner, Creature body, Creature prey,
+            int spellId, SpellEngine.SpellInfo sp) {
+        for (TriggeredSpells.Later next : world.spells.rules.triggered.collect(
+                () -> finishOne(world, owner, body, prey, spellId, sp))) {
+            if (next.target() == prey && prey.alive() && owner.companion != null) {
+                finishCast(world, owner, body, prey, next.spell().id(), next.spell());
+            }
+        }
+    }
+
+    private static void finishOne(World world, Player owner, Creature body, Creature prey,
             int spellId, SpellEngine.SpellInfo sp) {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
@@ -1706,7 +1719,7 @@ public final class CompanionBehavior {
     /** After SpellPowerCost.TakePower on the snap, mirror the spent pool onto the pet body + addon. */
     private static void mirrorSpentPowerToBody(World world, Player owner, Creature body, Player snap,
                                                SpellEngine.SpellInfo sp) {
-        if (body == null || snap == null || sp == null || sp.mana() <= 0) {
+        if (body == null || snap == null || sp == null || SpellPowerCost.powerCost(snap, sp) <= 0) {
             return;
         }
         int pt = sp.powerType();

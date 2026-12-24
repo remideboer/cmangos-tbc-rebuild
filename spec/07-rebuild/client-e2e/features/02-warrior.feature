@@ -81,3 +81,21 @@ Functionaliteit: Abilities en houdingen van de warrior
       Gegeven personage "Bulwark" is uitgelogd in Defensive Stance
       Als ik opnieuw inlog
       Dan staat alleen Defensive Stance aan
+
+  Regel: Een spell die een tweede spell start, geeft ook het gevolg daarvan
+
+    @TC-6.56 @handmatig
+    Scenario: Intercept verdooft het doelwit
+      Gegeven personage "Interceptor" staat in Berserker Stance en heeft minstens 10 rage
+      En een Theramore Combat Dummy staat op 8 tot 25 yards
+      Als ik Intercept op de dummy gebruik
+      Dan sta ik bij de dummy en krijgt die schade
+      En staat de verdoving van Intercept 3 seconden op de dummy
+
+    @TC-6.57 @handmatig
+    Scenario: Bloodrage kost health en blijft rage geven
+      Gegeven personage "Interceptor" heeft volle health en geen rage
+      Als ik Bloodrage gebruik
+      Dan verlies ik meteen ongeveer 711 health
+      En heb ik meteen 10 rage
+      En komt er in de volgende 10 seconden 10 rage bij

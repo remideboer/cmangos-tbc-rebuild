@@ -112,3 +112,28 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Gegeven een draenei companion verliest health in een gevecht
       Als het gevecht enkele minuten duurt
       Dan gebruikt de companion Gift of the Naaru hoogstens eens per 3 minuten
+
+  Regel: Wie zich verbergt, wordt niet vanzelf aangevallen
+
+    @TC-6.58 @handmatig @rogue
+    Scenario: Stealth langs een vijand
+      Gegeven personage "Vanisher" staat in Stealth
+      Als ik vlak langs de Searing Ghoul loop en blijf staan
+      Dan valt hij mij niet aan
+      En valt hij mij wel aan zodra ik Stealth uitzet
+
+    @TC-6.59 @handmatig @rogue
+    Scenario: Vanish beëindigt het gevecht
+      Gegeven personage "Vanisher" vecht met de Searing Ghoul
+      Als ik Vanish gebruik
+      Dan ben ik uit gevecht en sta ik in Stealth
+      En loopt de Searing Ghoul terug naar zijn plek
+      En valt hij mij niet opnieuw aan zolang ik in Stealth blijf
+
+  Regel: Een spell met een prijs in procenten kost mana
+
+    @TC-6.60 @handmatig @mage
+    Scenario: Blink kost mana
+      Gegeven personage "Blinker" heeft volle mana
+      Als ik Blink gebruik
+      Dan daalt mijn mana meteen met ongeveer 470
