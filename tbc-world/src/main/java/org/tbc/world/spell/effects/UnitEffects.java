@@ -140,7 +140,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_ENERGIZE, (e, caster, target, sp, now) -> {
-            e.energize(target, Math.max(1, (sp.minDmg() + sp.maxDmg()) / 2));
+            e.energize(target, Math.max(1, (sp.minDmg() + sp.maxDmg()) / 2), sp.misc());
             return 0;
         });
     }

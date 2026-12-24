@@ -25,7 +25,7 @@ class SpellEngineEnergizePctTest {
     }
 
     @Test
-    void applyEnergizePctWhenDeadWrongPowerOrZeroMaxShouldNoOp() {
+    void applyEnergizePctWhenDeadOrZeroMaxShouldNoOpAndFillThePowerOfTheSpell() {
         SpellEngine eng = new SpellEngine();
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
@@ -44,7 +44,7 @@ class SpellEngineEnergizePctTest {
         rage.powerType = Player.POWER_RAGE;
         eng.apply(new Player(), rage, sp);
         rage.powerType = 0;
-        assertEquals(10, rage.power());
+        assertEquals(60, rage.power(), "CMaNGOS EffectEnergisePct: the power of the spell, not the bar that shows");
         Player empty = new Player();
         empty.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         empty.setHealth(50);

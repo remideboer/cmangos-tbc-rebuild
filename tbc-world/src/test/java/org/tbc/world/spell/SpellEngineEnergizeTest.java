@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,9 +11,9 @@ class SpellEngineEnergizeTest {
     @Test
     void energizeWhenPositiveShouldIncreasePower() {
         SpellEngine eng = new SpellEngine();
-        Player p = new Player();
+        Player p = drinker();
         p.setPower(10);
-        eng.energize(p, 25);
+        eng.energize(p, 25, Player.POWER_MANA);
         assertEquals(35, p.power());
         assertTrue(eng.knownEffect(SpellEngine.EFFECT_ENERGIZE));
     }
@@ -20,23 +21,37 @@ class SpellEngineEnergizeTest {
     @Test
     void energizeWhenNullOrNonPositiveShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.energize(null, 10);
-        Player p = new Player();
+        eng.energize(null, 10, Player.POWER_MANA);
+        Player p = drinker();
         p.setPower(7);
-        eng.energize(p, 0);
-        eng.energize(p, -1);
+        eng.energize(p, 0, Player.POWER_MANA);
+        eng.energize(p, -1, Player.POWER_MANA);
+        for (int noPower : new int[] {-2, AuraEngine.MAX_POWERS}) {
+            eng.energize(p, 10, noPower);
+            eng.energizePct(p, 10, noPower);
+        }
+        p.setHealth(0);
+        eng.energize(p, 10, Player.POWER_MANA);
         assertEquals(7, p.power());
     }
 
     @Test
     void applyEnergizeEffectShouldRestorePower() {
         SpellEngine eng = new SpellEngine();
-        Player p = new Player();
+        Player p = drinker();
         p.setPower(5);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(9999, SpellEngine.EFFECT_ENERGIZE, 0, 0, 0, 20, 20, 0f);
         eng.apply(p, p, sp);
         assertEquals(25, p.power());
         assertEquals(0, eng.apply(p, null, sp));
         assertEquals(0, eng.apply(p, p, null));
+    }
+
+    private static Player drinker() {
+        Player p = new Player();
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        p.setHealth(100);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
+        return p;
     }
 }

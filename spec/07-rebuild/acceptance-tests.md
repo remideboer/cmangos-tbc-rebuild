@@ -1390,6 +1390,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-146` — the ticks of a creature's own fire shield or disease cloud hit the enemy it fights, not the creature. (**p0_junit** `NpcAddonTest`; not client-tested)
 - [x] `TP-SL34-147` — a spawn with its own `creature_ai_scripts` rows (negative `creature_id`) also runs the rows of its entry. (**p0_junit** `NpcTacticsTest`, `EventAiStoreTest`; not client-tested)
 - [x] `TP-SL34-148` — auras without a duration from `creature_addon` and from EventAI at the spawn (SPAWNED, CAST on itself) stay as long as the creature lives, and come back with its respawn. (**p0_junit** `NpcAddonTest`; the client showed that they ended after 30 s, the fix is not client-tested)
+- [x] `TP-SL34-149` — effect 30 and 137 fill the power that the spell names, and the client gets the new value next to the log line. (**p0_junit** `PowerGainTest`; the fault was seen in the client, the fix is not client-tested)
 
 ## Slice 35
 

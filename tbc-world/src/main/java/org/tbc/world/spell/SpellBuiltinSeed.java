@@ -280,7 +280,7 @@ final class SpellBuiltinSeed {
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS));
         spells.put(28730, new SpellInfo(28730, EFFECT_ENERGIZE, 0, 6, 0, 10, 10, 0f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(120_000));
-        spells.put(25046, new SpellInfo(25046, EFFECT_ENERGIZE, 0, 0, 0, 15, 15, 0f)
+        spells.put(25046, new SpellInfo(25046, EFFECT_ENERGIZE, 0, 0, 0, 15, 15, 0f, org.tbc.world.entity.Player.POWER_ENERGY)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(120_000));
         spells.put(28880, new SpellInfo(28880, EFFECT_HEAL, 0, 2, 0, 50, 50, 40f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(180_000));

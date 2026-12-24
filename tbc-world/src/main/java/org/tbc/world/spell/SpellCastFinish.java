@@ -30,7 +30,7 @@ final class SpellCastFinish {
         SpellEngine.takePower(caster, sp, send);
         var healsBefore = target.heals.mark();
         Unit energizeUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
-        int powerBefore = energizeUnit.power();
+        PowerBars bars = PowerBars.of(energizeUnit);
         int dmg = 0;
         MeleeAbility.Hit melee = null;
         BiConsumer<Integer, byte[]> prevSend = engine.effectSend;
@@ -111,13 +111,13 @@ final class SpellCastFinish {
                 toSet.accept(hp.opcode(), hp.payload());
             }
             if (sp.effect() == SpellEngine.EFFECT_ENERGIZE || sp.effect() == SpellEngine.EFFECT_ENERGIZE_PCT) {
-                int gained = energizeUnit.power() - powerBefore;
+                int gained = bars.gained(sp.misc());
                 if (gained > 0) {
-                    int type = energizeUnit instanceof Player p ? p.powerType : 0;
                     toSet.accept(Opcodes.SMSG_SPELLENERGIZELOG,
-                            engine.encodeEnergizeLog(energizeUnit.guid, caster.guid, sp.id(), type, gained));
+                            engine.encodeEnergizeLog(energizeUnit.guid, caster.guid, sp.id(), sp.misc(), gained));
                 }
             }
+            bars.send(toSet);
             if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                     || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
                 Unit auraUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);

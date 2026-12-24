@@ -1371,15 +1371,9 @@ public final class SpellEngine {
         if (target == null || !target.alive() || pct <= 0) {
             return;
         }
-        int type = target instanceof Player p ? p.powerType : 0;
-        if (type != powerType) {
-            return;
+        if (powerType >= 0 && powerType < AuraEngine.MAX_POWERS) {
+            energize(target, target.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + powerType) * pct / 100, powerType);
         }
-        int max = target.maxPower();
-        if (max == 0) {
-            return;
-        }
-        energize(target, max * pct / 100);
     }
 
     /** Effect 100 — SPELL_EFFECT_INEBRIATE. CMaNGOS: player target, drunk += damage * 256, cap 0xFFFF. */
@@ -2329,12 +2323,14 @@ public final class SpellEngine {
         p.setHealth(p.maxHealth() * pct / 100);
     }
 
-    /** Effect 30 — restore power (spell-algorithms.md). */
-    public void energize(Unit target, int amount) {
-        if (target == null || amount <= 0) {
+    /** Effect 30: Unit::ModifyPower of the power that the spell names, whatever bar the target shows. */
+    public void energize(Unit target, int amount, int powerType) {
+        if (target == null || !target.alive() || amount <= 0 || powerType < 0 || powerType >= AuraEngine.MAX_POWERS) {
             return;
         }
-        target.setPower(target.power() + amount);
+        int field = UpdateFields.UNIT_FIELD_POWER1 + powerType;
+        int max = target.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + powerType);
+        target.setInt(field, Math.max(target.getInt(field), Math.min(max, target.getInt(field) + amount)));
     }
 
     /**
