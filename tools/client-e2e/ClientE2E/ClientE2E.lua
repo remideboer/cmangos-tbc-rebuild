@@ -15,6 +15,7 @@ local owed, pictured, closed = 0, 0, false
 local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
 local casting, kicked, avoided = nil, false, false
+local foes, found = {}, 0
 
 local function note(kind, text)
     -- A quote or backslash in a game text would make the record harder to read back.
@@ -178,7 +179,14 @@ local conditions = {
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
     stacks = function(s) return stacks("player", s.spell) >= s.count end,
     poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
-    death = function(s) return happened("death", s.unit) end,
+    -- One death, or as many as the step asks for.
+    death = function(s)
+        local dead = 0
+        for _, entry in ipairs(seen) do
+            if entry.kind == "death" and entry.text == s.unit then dead = dead + 1 end
+        end
+        return dead >= (s.count or 1)
+    end,
     casting = function(s)
         local spell, left = enemyCast()
         return spell == s.spell and left >= s.left
@@ -195,6 +203,18 @@ local conditions = {
     debuff = function(s) return (auras(UnitDebuff, s.who, s.spell)) end,
     buff = function(s) return (auras(UnitBuff, s.who, s.spell)) end,
     clean = function(s) return not auras(UnitDebuff, s.who, s.spell) end,
+    -- In a dungeon, after the loading screen.
+    inside = function() return (IsInInstance()) ~= nil end,
+    said = function(s) return happened("said", s.text) end,
+    gone = function() return not UnitExists("target") end,
+    -- So many different enemies of the watched name have struck at the player.
+    foes = function(s) return found >= s.count end,
+    -- The watched caster finished one of these spells.
+    spelled = function(s)
+        for _, id in ipairs(s.ids) do
+            if happened("caster", "success;", "id=" .. id) then return true end
+        end
+    end,
     over = function() return not UnitExists("target") or UnitIsDead("target") or not UnitAffectingCombat("player") end,
     wait = function(s, now) return now - since >= s.wait end,
 }
@@ -264,6 +284,13 @@ local function sample(now)
     end
     if watch.melee then fact("melee", "near=" .. flag(IsActionInRange(watch.melee) == 1)) end
     if watch.own then fact("own", "health=" .. UnitHealth("player")) end
+    if watch.combat then fact("combat", "on=" .. flag(UnitAffectingCombat("player"))) end
+    if watch.who then fact("who", "name=" .. (UnitName("target") or "none")) end
+    if watch.inside then fact("inside", string.format("on=%d;zone=%s", flag((IsInInstance())), tostring(GetRealZoneText()))) end
+    if watch.bearing then
+        local at = bearing()
+        fact("bearing", at and string.format("at=%.1f", at) or "at=none")
+    end
     if watch.position then
         local x, y = GetPlayerMapPosition("player")
         fact("position", string.format("x=%.0f;y=%.0f", x * 1000000, y * 1000000))
@@ -363,6 +390,15 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         event("death", tostring(targetName))
         ClientE2EResult.killed = targetName
     end
+    local spells = kind == "SPELL_CAST_START" and "start" or kind == "SPELL_CAST_SUCCESS" and "success"
+    if spells and sourceName and plan.watch.caster == sourceName then
+        event("caster", string.format("%s;spell=%s;id=%s", spells, tostring(spell), tostring((...))))
+    end
+    if sourceName and plan.watch.foes == sourceName and target == me and source and not foes[source] then
+        found = found + 1
+        foes[source] = true
+        event("foe", string.format("n=%d;guid=%s", found, source))
+    end
     if not plan.watch.log or (source ~= me and target ~= me) then return end
     if CRITICAL[kind] then
         local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0
@@ -393,17 +429,19 @@ events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 events:RegisterEvent("UI_ERROR_MESSAGE")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
+events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 for name in pairs(CASTS) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...)
     if name == "PLAYER_ENTERING_WORLD" then
         if started or UnitName("player") ~= plan.character then return end
         -- Not earlier: the client loads the previous record after this file has run.
         local previous = ClientE2EResult
-        ClientE2EResult = { run = plan.run, lines = lines, character = plan.character }
+        ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s", tostring(previous.character), tostring(previous.stance),
-                tostring(previous.killed)))
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d", tostring(previous.character), tostring(previous.stance),
+                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
@@ -415,6 +453,14 @@ events:SetScript("OnEvent", function(_, name, ...)
         event("error", tostring((...)))
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
+    elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then
+        local text, by = ...
+        if plan.watch.said then
+            event("said", string.format("by=%s;text=%s", tostring(by), tostring(text)))
+            if by == plan.watch.said then
+                ClientE2EResult.said, ClientE2EResult.time = (ClientE2EResult.said or 0) + 1, time()
+            end
+        end
     elseif CASTS[name] then
         local unit, spell = ...
         if unit ~= "player" or not plan.watch.cast then return end

@@ -571,6 +571,107 @@ ExpectFail 'takes 90' (Verdict ($good -replace 'now=330;stacks=3', 'now=240;stac
 ExpectFail 'takes 90' (Verdict ($good -replace 'now=330;stacks=3', 'now=0;stacks=3')) 'no armor at the third application'
 Expect 'INCONCLUSIVE' (Verdict ($good[0..7] + '80.00|met|kill', '92.00|debuffs|names=', '92.00|armor|now=600;stacks=0', '93.60|done|hits=0')) 'the third application was not measured'
 
+# --- 6.46 An enemy that calls others
+$test = '6.46'
+$before = '0.00|ready|Bodyguard', '0.05|combat|on=0', '0.05|who|name=none', '3.00|met|alone', '7.00|met|walk', '8.00|combat|on=1', '8.50|log|SWING_DAMAGE;spell=Attack;by=Defias Dockworker;to=Bodyguard;amount=9;crit=0',
+    '9.00|death|Defias Dockworker', '10.00|death|Defias Dockworker', '11.00|death|Defias Dockworker', '11.00|met|workers', '12.00|combat|on=0', '13.50|met|rest'
+$n = $before.Count
+$good = $before + '16.00|who|name=Defias Dockmaster', '16.00|met|select', '19.00|combat|on=1',
+    '19.10|log|SWING_MISSED;spell=Attack;by=Bodyguard;to=Defias Dockmaster;how=MISS', '19.10|met|pull', '22.50|foe|n=1;guid=0xF130001AD2000001', '22.90|foe|n=2;guid=0xF130001AD2000002',
+    '23.60|foe|n=3;guid=0xF130001AD2000003', '23.60|met|come', '27.70|met|stay', '27.70|done|hits=0'
+$ends = '39.10|timeout|come', '39.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Three' (Verdict ($good[0..($n + 4)] + $ends)) 'nobody comes'
+ExpectFail 'Three' (Verdict ($good[0..($n + 6)] + $ends)) 'only two come'
+ExpectFail 'No more' (Verdict ($good + '25.00|foe|n=4;guid=0xF130001AD2000004')) 'a fourth one'
+ExpectFail 'after the pull' (Verdict ($good -replace '^22.50\|', '19.60|')) 'one was there at once'
+ExpectFail 'after the pull' (Verdict ($good -replace '^22.50\|', '33.00|' -replace '^22.90\|', '33.10|' -replace '^23.60\|', '33.20|' -replace '^27.70\|', '37.00|')) 'they come much too late'
+ExpectSetup 'earlier fight' (Verdict ($good + '12.00|who|name=Defias Bodyguard')) 'bodyguards of the last run'
+ExpectSetup 'still in the fight' (Verdict (Without (Without $good '12.00|combat*') '19.00|combat*')) 'the Dockworkers go on when the Dockmaster comes'
+ExpectSetup 'attacked before' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Defias Dockworker;to=Bodyguard;amount=9;crit=0')) 'a fourth Dockworker'
+ExpectSetup 'did not come' (Verdict ($before[0..4] + '50.00|setup|the three Dockworkers did not come', '50.00|done|hits=0')) 'killed less than five minutes ago'
+ExpectSetup 'died' (Verdict ($good[0..($n + 4)] + '20.10|death|Defias Dockmaster' + $ends)) 'the Dockmaster died before his call'
+ExpectSetup 'did not fight' (Verdict (Without $good '*|log|*')) 'the fight began with somebody else'
+ExpectSetup 'no Dockmaster' (Verdict ($before + '54.00|setup|no Dockmaster', '54.00|done|hits=0')) 'he is not there'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..($n + 5)] + '24.00|setup|the character died', '24.00|done|hits=0')) 'dead before all had struck'
+
+# --- 7.1 Shadowfang Keep: the scene at the entrance
+$test = '7.1'
+$one = 'I have changed my mind loyal servants, you do not need to bring the prisoner all the way to my study, I will deal with him here and now.'
+$two = 'Vincent!  You and your pathetic ilk will find no more success in routing my sons and I than those beggardly remnants of the Kirin Tor.'
+$three = 'If you will not serve my Master with your sword and knowledge of his enemies...'
+$four = 'Your moldering remains will serve ME as a testament to what happens when one is foolish enough to trespass in my domain!'
+$start = '0.00|ready|Shadowfang', '0.05|inside|on=0;zone=Silverpine Forest', '0.05|who|name=none', '18.00|inside|on=1;zone=Shadowfang Keep', '18.00|met|enter', '24.00|met|closer', '25.00|who|name=Deathstalker Vincent', '25.00|met|vincent'
+$comes = '29.30|who|name=Arugal', '29.30|met|appears'
+$speech = "32.40|said|by=Arugal;text=$one", "37.90|said|by=Arugal;text=$two", "42.40|said|by=Arugal;text=$three", "47.90|said|by=Arugal;text=$four"
+$goes = '47.90|met|speech', '52.40|who|name=none', '52.40|met|leaves', '53.50|met|after', '53.50|done|hits=0'
+$good = $start + $comes + $speech + $goes
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'four lines' (Verdict (Without $good '*If you will not*')) 'one line is missing'
+ExpectFail 'four lines' (Verdict ($good + "40.00|said|by=Arugal;text=$two")) 'one line twice'
+ExpectFail 'four lines' (Verdict ($start + $comes + $speech[0] + "37.90|said|by=Arugal;text=$three" + "42.40|said|by=Arugal;text=$two" + $speech[3] + $goes)) 'wrong order'
+ExpectFail 'time between' (Verdict ($good -replace '^37.90\|', '33.00|')) 'the second line comes at once'
+ExpectFail 'before he speaks' (Verdict ($good -replace '^29.30\|', '33.40|')) 'he appears after his first line'
+ExpectFail 'leaves' (Verdict ($start + $comes + $speech + $goes[0] + '62.90|timeout|leaves' + '62.90|done|hits=0')) 'he stays'
+ExpectFail 'leaves' (Verdict ($good -replace '^52.40\|', '48.30|')) 'he is gone at once'
+ExpectFail 'before he speaks' (Verdict ($start + '55.00|timeout|appears' + '55.00|done|hits=0')) 'no scene at all'
+ExpectSetup 'no line' (Verdict ($start + $comes + '69.30|timeout|speech' + '69.30|done|hits=0')) 'he is there, but nothing was heard: perhaps too far'
+ExpectSetup 'portal' (Verdict ($start[0..2] + '40.00|setup|the portal did not work', '40.00|done|hits=0')) 'did not get in'
+ExpectSetup 'not close' (Verdict ($start[0..5] + '39.00|setup|not close enough to the scene', '39.00|done|hits=0')) 'the walk went wrong'
+if (@((Verdict $good).Checks | Where-Object Check -match 'received the cast').Count) { throw '7.1 casts nothing' }
+
+$test = '7.1-again'
+$good = '0.00|previous|character=Shadowfang;active=nil;killed=nil;said=4;minutes=2', '0.00|ready|Shadowfang', '0.05|inside|on=1;zone=Shadowfang Keep', '0.05|who|name=none', '13.00|who|name=Deathstalker Vincent', '13.00|met|vincent', '43.10|met|quiet', '43.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'says nothing' (Verdict ($good + "14.40|said|by=Arugal;text=$one")) 'the speech again'
+ExpectFail 'does not appear' (Verdict ($good + '14.00|who|name=Arugal')) 'he appears again'
+Expect 'PASS' (Verdict ($good + '20.00|said|by=Landen Stilwell;text=Hello')) 'somebody else speaks'
+ExpectSetup 'run 7.1 first' (Verdict ($good -replace 'said=4', 'said=2')) 'the first visit was cut short'
+ExpectSetup 'run 7.1 first' (Verdict (Without $good '*previous*')) 'no first visit'
+ExpectSetup 'run 7.1 first' (Verdict ($good -replace 'said=4', 'said=nil')) 'another test came between'
+ExpectSetup 'half an hour' (Verdict ($good -replace 'minutes=2', 'minutes=31')) 'the dungeon starts over after half an hour'
+ExpectSetup 'not in the dungeon' (Verdict ($good -replace 'on=1;zone=Shadowfang Keep', 'on=0;zone=Silverpine Forest')) 'outside'
+ExpectSetup 'not in sight' (Verdict ($good[0..3] + '20.00|setup|Vincent is not in sight', '20.00|done|hits=0')) 'too far to notice a scene'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..5] + '20.00|done|hits=0')) 'the wait was cut short'
+
+# --- 7.10 Archmage Arugal from a distance
+$test = '7.10'
+function Bolts([double[]] $starts, [double] $cast = 3) {
+    foreach ($at in $starts) { [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|start;spell=Void Bolt;id=7588', $at); [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|success;spell=Void Bolt;id=7588', $at + $cast) }
+}
+function Port([double] $at, [int] $id) {
+    [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|start;spell=Shadow Port;id={1}', $at - 0.25, $id); [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|success;spell=Shadow Port;id={1}', $at, $id)
+}
+$begin = '0.00|ready|Shadowport', '0.05|combat|on=0', '14.00|target|health=100', '14.00|melee|near=1', '14.00|met|select', '16.00|combat|on=1', '16.00|met|pull'
+$bolts = @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2)
+$away = '40.05|melee|near=0', '40.05|met|port'
+$end = '48.10|met|after', '48.10|done|hits=0'
+$stairs = @(Port 40 7136) + $away + @(Bolts 40.6, 44.5) + $end
+$good = $begin + $bolts + $stairs
+$ledge = $begin + $bolts + @(Port 40 7587) + $away + @(Port 42.2 7136) + @(Bolts 42.8, 46.5) + $end
+Expect 'PASS' (Verdict $good) 'good record, to the stairs'
+Expect 'PASS' (Verdict $ledge) 'good record, by the upper ledge'
+Expect 'PASS' (Verdict (@($ledge -replace '7136', '7586') + '42.25|melee|near=1')) 'from the upper ledge back to his first place'
+Expect 'PASS' (Verdict ($begin + $bolts + @(Port 40 7587) + $away + @(Port 42.2 7587) + @(Port 44.4 7136) + @(Bolts 45) + $end)) 'he stays on the upper ledge once'
+Expect 'PASS' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2, 39.0, 43.0, 47.0) + @(Port 52 7136) + '52.05|melee|near=0' + '52.05|met|port' + @(Bolts 52.6, 56.5) + '60.10|met|after' + '60.10|done|hits=0')) 'the first roll was his own place'
+ExpectFail 'not before' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0) + @(Port 35.5 7136) + '35.55|melee|near=0' + @(Bolts 36.1, 40.0) + '43.60|done|hits=0')) 'after 19 seconds'
+ExpectFail 'another place' (Verdict ($good -replace '7136', '7586')) 'to the place where he stands'
+ExpectFail 'stands far away' (Verdict (Without $good '40.05|melee*')) 'the spell without the jump'
+ExpectFail 'How long' (Verdict ($good + @(Port 42.2 7587))) 'he leaves the stairs after 2 seconds'
+ExpectFail 'How long' (Verdict ($good -replace 'id=7136', 'id=7587')) 'he stays on the upper ledge'
+ExpectFail 'every 3 to 5' (Verdict ($begin + @(Bolts 16.1, 20.0, 29.0, 33.0, 36.2) + $stairs)) 'nine seconds without a bolt'
+ExpectFail 'takes 3 seconds' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2 1.5) + $stairs)) 'cast in half the time'
+$cut = $begin + $bolts + '38.60|caster|start;spell=Void Bolt;id=7588' + @(Port 40 7136) + $away + @(Bolts 43) + $end
+Expect 'PASS' (Verdict $cut) 'a running bolt is cut off'
+ExpectFail 'stops the running' (Verdict ($cut + '41.60|caster|success;spell=Void Bolt;id=7588')) 'the running bolt goes on'
+ExpectFail 'goes on from' (Verdict ($begin + $bolts + @(Port 40 7136) + $away + $end)) 'no bolt from the new place'
+ExpectSetup 'chance' (Verdict ($begin + $bolts + '106.00|setup|no teleport within 90 seconds: that can be chance' + '106.00|done|hits=0')) 'no teleport is no failure'
+ExpectSetup 'no Arugal' (Verdict ($begin[0..1] + '44.00|setup|no Arugal in sight', '44.00|done|hits=0')) 'he is not there'
+ExpectSetup 'died' (Verdict ($begin + $bolts + '38.00|setup|the character died' + '38.00|done|hits=0')) 'the priest died'
+ExpectSetup 'attacked too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attack;by=Son of Arugal;to=Shadowport;amount=20;crit=0')) 'somebody from the hall below'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*start;spell=Void*')) 'the client logs no start of a cast'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*|melee|*')) 'the range is unknown'
+
 # A login that failed says nothing about the ability.
 $test = '6.4'
 [IO.File]::WriteAllText($file, "ClientE2EResult = {`r`n`t[`"run`"] = `"r0`",`r`n}")

@@ -24,3 +24,14 @@ characters:
     zone: 130
     spells: [199]                                            # Two-Handed Maces
     items: [13045]                                           # Viscous Hammer
+
+  # In Arugal's room from the start, 11 yards from him and in sight of the three places between which he jumps. The
+  # doors on the way stay shut. At level 70 nobody notices her: the next enemy is 21 yards away, in the hall below.
+  - name: Shadowport
+    tests: "7.10"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 33, x: -75.0, y: 2142.0, z: 155.6, o: 1.74}
+    zone: 209
+    bar: [585, 605]                                          # Smite rank 1, Mind Control

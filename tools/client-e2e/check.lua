@@ -19,6 +19,10 @@ function GetActionCooldown() return cooldown, 0, 1 end
 function GetItemCount(id) return items[id] or 0 end
 function GetPlayerMapPosition() return position[1], position[2] end
 function SetMapToCurrentZone() end
+local dungeon, clock
+function IsInInstance() if dungeon then return 1, "party" end end
+function GetRealZoneText() return dungeon or "Silverpine Forest" end
+function time() return clock end
 local forms, shown, handler
 function GetNumShapeshiftForms() return #forms end
 local form, poison
@@ -79,6 +83,7 @@ local function run(plan, previous)
     forms, shown = {}, {}
     worn, usable, plates, enemycast, close, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, {}, false
     form, poison = { number = 1, shown = 1 }, nil
+    dungeon, clock = nil, 7200
     handler = function(message) table.insert(shown, message); return message end
     dofile("ClientE2E/ClientE2E.lua")
     started = true
@@ -329,6 +334,38 @@ assert(has("kick|casting=1") and has("met|kicked") and has("school|waiting=Fireb
 onEvent(nil, "UI_ERROR_MESSAGE", "Spell is not ready yet."); tick(10); assert(not has("met|refused"), "too early")
 tick(8); onEvent(nil, "UI_ERROR_MESSAGE", "Spell is not ready yet."); tick(2); assert(has("met|refused") and not has("met|frost"))
 onEvent(nil, "UNIT_SPELLCAST_START", "player", "Frostbolt", "Rank 1"); tick(2); assert(has("met|frost"))
+
+-- 6.46: every enemy of that name counts once, and only when it strikes at the player.
+run(plan({ { name = "come", cond = "foes", count = 2, seconds = 9 } }, { foes = "Defias Bodyguard", combat = true, who = true }))
+local function strike(guid, name, to) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SWING_MISSED", guid, name, 0, to, "x", 0, "MISS") end
+combat = false; tick(); assert(has("combat|on=0") and has("who|name=none")); combat = true; target("Defias Dockmaster"); tick()
+assert(has("combat|on=1") and has("who|name=Defias Dockmaster"))
+strike("A", "Defias Bodyguard", "P"); strike("A", "Defias Bodyguard", "P"); strike("B", "Defias Bodyguard", "Q"); strike("C", "Defias Dockmaster", "P"); tick(2)
+assert(has("foe|n=1;guid=A") and not has("foe|n=2") and not has("met|come")); strike("B", "Defias Bodyguard", "P"); tick(2); assert(has("foe|n=2;guid=B") and has("met|come"))
+
+run(plan({ { name = "workers", cond = "death", unit = "Defias Dockworker", count = 2, seconds = 9 } }, { deaths = true }))
+local function dies(name) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", name, 0); tick(2) end
+dies("Defias Dockworker"); dies("Rabbit"); assert(not has("met|workers")); dies("Defias Dockworker"); assert(has("met|workers"))
+
+-- 7.1: into the dungeon, speech, an enemy that leaves; and what the next login knows of it.
+run(plan({ { name = "enter", cond = "inside", seconds = 9 }, { name = "speech", cond = "said", text = "Your moldering", seconds = 9 }, { name = "leaves", cond = "gone", seconds = 9 } },
+    { inside = true, who = true, said = "Arugal" }))
+tick(2); assert(has("inside|on=0;zone=Silverpine Forest") and not has("met|enter")); dungeon = "Shadowfang Keep"
+onEvent(nil, "PLAYER_ENTERING_WORLD"); tick(2); assert(has("inside|on=1;zone=Shadowfang Keep") and has("met|enter"), "the same record goes on")
+target("Arugal"); onEvent(nil, "CHAT_MSG_MONSTER_SAY", 'If you will "not"', "Arugal"); onEvent(nil, "CHAT_MSG_MONSTER_SAY", "Hello", "Landen"); tick(2)
+assert(has("said|by=Arugal;text=If you will not") and has("said|by=Landen;text=Hello") and not has("met|speech"))
+clock = 7500; onEvent(nil, "CHAT_MSG_MONSTER_YELL", "Your moldering remains", "Arugal"); tick(2); assert(has("met|speech") and not has("met|leaves"))
+unit.target = nil; tick(2); assert(has("met|leaves") and has("who|name=none") and ClientE2EResult.said == 2 and ClientE2EResult.time == 7500)
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { previous = true }), { character = "Shadowfang", said = 4, time = 7200 - 150 })
+assert(has("previous|character=Shadowfang;active=nil;killed=nil;said=4;minutes=2"))
+
+-- 7.10: the spells of the enemy by number, also those on itself, and where its plate is.
+run(plan({ { name = "port", cond = "spelled", ids = { 7586, 7587 }, seconds = 9 } }, { caster = "Archmage Arugal", bearing = true }))
+local function spell(kind, name, id, text) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, kind, "E", name, 0, nil, nil, 0, id, text, 32) end
+target("Archmage Arugal"); plates = { plate("Archmage Arugal", 540, 1) }; tick(2); assert(has("bearing|at=0.0"))
+spell("SPELL_CAST_START", "Archmage Arugal", 7588, "Void Bolt"); spell("SPELL_CAST_SUCCESS", "Son of Arugal", 7587, "Shadow Port"); spell("SPELL_CAST_START", "Archmage Arugal", 7587, "Shadow Port"); tick(2)
+assert(has("caster|start;spell=Void Bolt;id=7588") and has("caster|start;spell=Shadow Port;id=7587") and not has("met|port"), "started is not done, and somebody else")
+plates = {}; spell("SPELL_CAST_SUCCESS", "Archmage Arugal", 7587, "Shadow Port"); tick(2); assert(has("met|port") and has("bearing|at=none"))
 
 -- Dying in a spare step, after everything was measured, does not spoil the test.
 run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))

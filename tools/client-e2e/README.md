@@ -51,6 +51,10 @@ The running world must have the commit that the test names; the script stops oth
 | `6.37` | Righteous Fury: 1.6 times the threat for holy damage, once for a swing | 160 | when Righteous Fury is gone |
 | `6.39` | A stance stays highlighted for a minute | 150 | yes |
 | `6.39-relog` | and is still there after a new login | 60 | only right after `6.39` |
+| `6.46` | A Defias Dockmaster calls three bodyguards after the pull, and they attack | 210 | after 5 minutes |
+| `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
+| `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
+| `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, 2 seconds on the upper ledge | 130 | after a new start of the world |
 
 Times are estimates. In a client `6.3`, `6.18`, `6.19`, `6.25` and `6.26` ran and passed. `6.4`, `6.28`, `6.29` and `2.6-alone`
 were inconclusive; the first three have changed since. `6.19` passed, but the bear only came 41 seconds after the
@@ -64,6 +68,11 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 The next round: `2.6-alone`, `6.28`, `6.29`, `6.4`, `6.39`, `6.39-relog`, `6.36`, `6.37`, `6.44`, `6.19`, `6.33`, `6.5`, `6.7`, `6.22`,
 `6.16`, `6.20`, `6.2`, `6.14`. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login.
+
+After that round: `7.1`, `7.1-again`, `7.10`, `6.46`. None of them has run in a client yet. `7.10` needs the character Shadowport,
+which the server makes at its next start with the new content. In `6.46` the character first waits beside
+the route of three Defias Dockworkers and kills them, so that they do not mix with the bodyguards; they are back after 5 minutes. In `7.10` no teleport
+within 90 seconds is `INCONCLUSIVE` too: one roll in three is the place where he already stands.
 
 `-PlaceOnScreen` gives the place on the character screen when it differs from the order in `content/testers`.
 
@@ -120,6 +129,8 @@ does not spoil the test.
 - `2.11`: the word on the cast bar is written down, not judged.
 - `6.14`: a second fight with an enemy that lived on. `6.34` and `6.35`: they need a second player.
 - `6.25`: that the wizard does not walk during the cast. `6.19`: that damage of the player can end the root.
+- `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
+- `7.10`: to which exact place he jumps, and the second jump from the stairs after 48 to 55 seconds.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 
 ## A new test
