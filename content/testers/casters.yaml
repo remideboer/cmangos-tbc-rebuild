@@ -5,12 +5,11 @@ characters:
   - name: Keepaway
     tests: "6.15"
     race: human
-    class: warrior
+    class: priest                                         # begins the fight from a distance and stands still
     level: 20
     at: {map: 0, x: -8986.3, y: -992.9, z: 66.2, o: 2.79}  # 28 yards in front of Defias Rogue Wizard 81159, Elwynn Forest
     zone: 12
-    items: [2131]                                         # Shortsword
-    bar: [6603, 78]                                       # Attack, Heroic Strike
+    bar: [585, 6603]                                      # Smite, Attack
 
   # A silenced caster has nothing to do at a distance and walks up.
   - name: Hush

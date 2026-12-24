@@ -37,7 +37,7 @@ Functionaliteit: Basisregels van gevechten
 
   Regel: De gevechtsstatus volgt de vijanden die nog vechten
 
-    @TC-6.12 @handmatig
+    @TC-6.12 @auto
     Scenario: Een aanval zet de speler zichtbaar in gevecht
       Gegeven een vijand valt mijn personage aan
       Als ik naar mijn portret kijk en probeer uit te loggen

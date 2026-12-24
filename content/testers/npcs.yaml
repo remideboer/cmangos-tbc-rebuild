@@ -15,9 +15,11 @@ characters:
     tests: "6.41"
     race: human
     class: warrior
-    level: 20
+    level: 30                                             # survives, and kills it afterwards
     at: {map: 0, x: -11151.2, y: 1202.2, z: 78, o: 4.29}  # 12 yards in front of it, Westfall
     zone: 40
+    items: [7956]                                         # Bronze Warhammer
+    spells: [199]                                         # Two-Handed Maces
 
   # A Bloodscalp Warrior keeps Pummel for a caster (EventAI event 13); this one is spawn 2532.
   - name: Pummeled

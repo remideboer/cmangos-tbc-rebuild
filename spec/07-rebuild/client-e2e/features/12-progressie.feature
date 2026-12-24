@@ -4,19 +4,19 @@ Functionaliteit: XP-progressie en de Hero-trainer
 
   Regel: Rares en elites geven meer XP
 
-    @TC-4.1 @handmatig
+    @TC-4.1 @auto
     Scenario: XP van een rare
       Gegeven personage "Rare" en companion "Helper" staan bij Blackmoss the Fetid
       Als wij hem doden nadat ik de eerste klap gaf
       Dan krijg ik 6 XP
 
-    @TC-4.2 @handmatig
+    @TC-4.2 @auto
     Scenario: XP van een elite
       Gegeven personage "Elite" en companion "Helper" staan bij Hogger
       Als wij hem doden nadat ik de eerste klap gaf
       Dan krijg ik 9 XP
 
-    @TC-4.3 @handmatig
+    @TC-4.3 @auto
     Scenario: XP van een gewone vijand
       Gegeven personage "Elite" staat bij een gele gnoll
       Als wij de gnoll doden nadat ik de eerste klap gaf

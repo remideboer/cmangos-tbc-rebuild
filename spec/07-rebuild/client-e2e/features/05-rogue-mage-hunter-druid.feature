@@ -4,7 +4,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Gif op een wapen werkt bij een rake klap
 
-    @TC-2.7a @handmatig @rogue
+    @TC-2.7a @auto @rogue
     Scenario: Shiv met gif op de offhand
       Gegeven personage "Shiv" heeft een poison op de offhand gesmeerd
       Als Shiv een oefendummy raakt
@@ -19,19 +19,19 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Resetspells maken cooldowns weer vrij
 
-    @TC-2.7b @handmatig @rogue
+    @TC-2.7b @auto @rogue
     Scenario: Preparation
       Gegeven personage "Shiv" heeft Vanish of Sprint gebruikt
       Als ik Preparation gebruik
       Dan zijn die cooldowns weer vrij
 
-    @TC-2.8a @handmatig @mage
+    @TC-2.8a @auto @mage
     Scenario: Cold Snap
       Gegeven personage "Coldsnap" heeft een vorstspell met een lopende cooldown
       Als ik Cold Snap gebruik
       Dan is die cooldown weer vrij
 
-    @TC-2.8b @handmatig @hunter
+    @TC-2.8b @auto @hunter
     Scenario: Readiness
       Gegeven personage "Readiness" heeft een ability met een lopende cooldown
       Als ik Readiness gebruik
@@ -39,19 +39,19 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Sap en Gouge houden een vijand stil tot de volgende klap
 
-    @TC-6.21a @handmatig @rogue
+    @TC-6.21a @auto @rogue
     Scenario: Sap vanuit Stealth
       Gegeven personage "Sapper" is in Stealth bij een Defias Rogue Wizard die niet vecht
       Als ik Sap gebruik
       Dan staat de wizard stil tot ik hem sla
 
-    @TC-6.21b @handmatig @rogue
+    @TC-6.21b @auto @rogue
     Scenario: Sap tijdens een gevecht
       Gegeven personage "Sapper" vecht met een Defias Rogue Wizard
       Als ik Sap gebruik
       Dan wordt Sap geweigerd
 
-    @TC-6.21c @handmatig @rogue
+    @TC-6.21c @auto @rogue
     Scenario: Gouge
       Gegeven personage "Sapper" vecht en de automatische aanval staat uit
       Als ik Gouge gebruik

@@ -25,7 +25,7 @@ Functionaliteit: Spells van de priest en de warlock
       Dan vangt het schild de terugslag op
       En meldt het gevechtslog de schade als geabsorbeerd
 
-    @TC-6.49 @handmatig @priest
+    @TC-6.49 @auto @priest
     Scenario: Het schild vangt gewone klappen op
       Gegeven personage "Mender" heeft Power Word: Shield op zichzelf
       Als een vijand mij slaat
@@ -41,7 +41,7 @@ Functionaliteit: Spells van de priest en de warlock
       Als ik een Healthstone maak en daarna Soulshatter gebruik
       Dan heb ik na elke spell een soul shard minder
 
-    @TC-2.5b @handmatig @warlock
+    @TC-2.5b @auto @warlock
     Scenario: De cooldown van de Healthstone staat op het icoon
       Gegeven personage "Lifetap" heeft een Healthstone en is gewond
       Als ik de Healthstone gebruik

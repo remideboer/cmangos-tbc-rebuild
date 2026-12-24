@@ -111,7 +111,10 @@ function Place { Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom
 
 $build = RunningBuild
 if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Rebuild and restart it first. Running: $($build.Text)" }
-# Without it enemies stop at the first obstacle, and the world does not say so (the round of 24 December).
+# Without it enemies stop at the first obstacle (the round of 24 December). The log says so from 32a2c66c on; the library must be there as well.
+. (Join-Path $PSScriptRoot 'navigation.ps1')
+$navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
+if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 $world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
 if (!$world -or !((Get-Process -Id $world.OwningProcess).Modules | Where-Object ModuleName -eq 'tbcnav.dll')) { throw 'The running world has no tbcnav.dll, so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running. Close it first; this script never touches it.' }

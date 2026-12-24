@@ -113,7 +113,7 @@ characters:
     race: human
     class: warrior
     level: 60
-    near: {npc: 10916, distance: 3}                       # Winterfall Runner, Winterspring
+    at: {map: 1, x: 6901.4, y: -2295.3, z: 588.7, o: 2.68} # 3 yards from Winterfall Runner 42252: only other Runners near, so nobody else attacks
     zone: 618
     items: [2131]                                         # Shortsword
     bar: [6603]

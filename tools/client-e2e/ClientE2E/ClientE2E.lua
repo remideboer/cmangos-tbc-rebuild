@@ -69,9 +69,33 @@ end
 
 local function flag(value) return value and 1 or 0 end
 
+-- Some spawns have more than one kind of enemy: then only the start of the name is known.
+local function named(name, unit, starts)
+    return name ~= nil and (name == unit or starts ~= nil and string.sub(name, 1, string.len(starts)) == starts)
+end
+
 local function ready(button)
     local start = GetActionCooldown(button)
     return start == 0
+end
+
+-- Seconds on the icon of an action button; 0 when it only waits for the global cooldown.
+local function waiting(button)
+    local start, duration = GetActionCooldown(button)
+    return start > 0 and duration > 1.6 and duration or 0
+end
+
+-- Seconds on the icon of an item in the bags; nil when it is not there.
+local function bagCooldown(item)
+    for bag = 0, 4 do
+        for slot = 1, GetContainerNumSlots(bag) do
+            local link = GetContainerItemLink(bag, slot)
+            if link and string.find(link, "item:" .. item .. ":", 1, true) then
+                local start, duration = GetContainerItemCooldown(bag, slot)
+                return start > 0 and duration > 1.6 and duration or 0
+            end
+        end
+    end
 end
 
 -- Whether the unit carries the aura; the names of all for the record.
@@ -140,7 +164,7 @@ end
 
 local conditions = {
     target = function(s)
-        if UnitName("target") == s.unit and percent("target") > 0 and percent("target") >= s.full
+        if named(UnitName("target"), s.unit, s.starts) and percent("target") > 0 and percent("target") >= s.full
             and (not s.range or IsActionInRange(s.range) == 1) then
             first, lowest = percent("target"), percent("target")
             note("target", "health=" .. first)
@@ -203,6 +227,18 @@ local conditions = {
     end,
     debuff = function(s) return (auras(UnitDebuff, s.who, s.spell)) end,
     buff = function(s) return (auras(UnitBuff, s.who, s.spell)) end,
+    faded = function(s) return not auras(UnitBuff, s.who, s.spell) end,
+    -- All these buttons have a cooldown, or none of them.
+    cooling = function(s)
+        for _, button in ipairs(s.buttons) do if waiting(button) == 0 then return false end end
+        return true
+    end,
+    idle = function(s)
+        for _, button in ipairs(s.buttons) do if waiting(button) > 0 then return false end end
+        return true
+    end,
+    consumed = function(s) return GetItemCount(s.item) == 0 end,
+    heal = function(s) return happened("heal", s.to) end,
     clean = function(s) return not auras(UnitDebuff, s.who, s.spell) end,
     -- In a dungeon, after the loading screen.
     inside = function() return (IsInInstance()) ~= nil end,
@@ -276,12 +312,14 @@ local function sample(now)
             if lethal then lowest = health else return setupProblem(now, "dummy back at full health during the fight") end
         end
     end
-    if watch.enemy and UnitName("target") == watch.enemy then
+    if (watch.enemy or watch.starts) and named(UnitName("target"), watch.enemy, watch.starts) then
         fact("enemy", string.format("health=%d;dead=%d", health, flag(UnitIsDead("target"))))
     end
     if watch.melee then fact("melee", "near=" .. flag(IsActionInRange(watch.melee) == 1)) end
     if watch.own then fact("own", "health=" .. UnitHealth("player")) end
     if watch.combat then fact("combat", "on=" .. flag(UnitAffectingCombat("player"))) end
+    -- The crossed swords beside the own portrait.
+    if watch.icon then fact("icon", "on=" .. flag(PlayerAttackIcon:IsVisible())) end
     if watch.who then fact("who", "name=" .. (UnitName("target") or "none")) end
     if watch.inside then fact("inside", string.format("on=%d;zone=%s", flag((IsInInstance())), tostring(GetRealZoneText()))) end
     if watch.bearing then
@@ -325,6 +363,15 @@ local function sample(now)
         fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks("player", watch.armor)))
     end
     if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
+    if watch.power then
+        local base, plus, minus = UnitAttackPower("player")
+        fact("power", string.format("attack=%d", base + plus + minus))
+    end
+    if watch.mana and UnitName("target") == watch.enemy and UnitManaMax("target") > 0 then
+        fact("mana", string.format("percent=%.0f", UnitMana("target") * 100 / UnitManaMax("target")))
+    end
+    if watch.xp then fact("xp", string.format("now=%d;max=%d;level=%d", UnitXP("player"), UnitXPMax("player"), UnitLevel("player"))) end
+    if watch.stone then fact("stone", string.format("seconds=%.0f", bagCooldown(watch.stone) or -1)) end
     if watch.near then fact("near", "ten=" .. flag(CheckInteractDistance("target", 3))) end
     if watch.enemyCast then
         fact("enemycast", string.format("spell=%s;bar=%d", (enemyCast()) or "none", flag(TargetFrameSpellBar:IsVisible())))
@@ -361,7 +408,7 @@ local function sample(now)
 end
 
 -- Position of the critical flag after the amount, in the 2.4 combat log.
-local CRITICAL = { SWING_DAMAGE = 6, SPELL_DAMAGE = 6, SPELL_HEAL = 2 }
+local CRITICAL = { SWING_DAMAGE = 6, SPELL_DAMAGE = 6, RANGE_DAMAGE = 6, SPELL_HEAL = 2 }
 
 local function combat(kind, source, sourceName, target, targetName, ...)
     local me = UnitGUID("player")
@@ -403,13 +450,18 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         foes[source] = true
         event("foe", string.format("n=%d;guid=%s", found, source))
     end
+    -- What the watched enemy heals, also somebody else.
+    if kind == "SPELL_HEAL" and sourceName and plan.watch.healer == sourceName then
+        event("heal", string.format("spell=%s;to=%s;amount=%d", tostring(spell), tostring(targetName), select(from, ...)))
+    end
     if not plan.watch.log or (source ~= me and target ~= me) then return end
     if CRITICAL[kind] then
         local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0
         avoided = avoided or target == me and swing and blocked > 0
-        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s", kind, tostring(spell), tostring(sourceName),
+        local absorbed = kind ~= "SPELL_HEAL" and select(from + 4, ...) or 0
+        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s%s", kind, tostring(spell), tostring(sourceName),
             tostring(targetName), select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...))),
-            blocked > 0 and ";blocked=" .. blocked or ""))
+            blocked > 0 and ";blocked=" .. blocked or "", absorbed > 0 and ";absorbed=" .. absorbed or ""))
     elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "SPELL_AURA_APPLIED" then
         local how = kind ~= "SPELL_AURA_APPLIED" and select(from, ...)
         avoided = avoided or target == me and swing and (how == "DODGE" or how == "PARRY" or how == "BLOCK")

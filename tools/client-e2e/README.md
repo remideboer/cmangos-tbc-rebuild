@@ -11,9 +11,9 @@ powershell -ExecutionPolicy Bypass -File tools\client-e2e\run-client-test.ps1 -T
 
 Needs: auth and world running, `TestAccount.Enable = 1`, `DebugMcp.Enable = 1`, no client open and nobody online.
 The running world must have the commit that the test names; the script stops otherwise. It also stops when the world runs
-without `tbcnav.dll`: then enemies do not walk around obstacles, and the log does not say so. `start-world.ps1` starts the
-world with it and checks that. A later version of the world will write `Navigation: loaded` or `Navigation: NOT loaded` to
-`world.log`; the runner can check that line then. Do not start the world from Git Bash yourself: its own libraries keep `tbcnav.dll` out.
+without `tbcnav.dll`, or when `world.log` says `Navigation: NOT loaded` after its last start: then enemies do not walk around
+obstacles. A world from before 32a2c66c writes no such line; for that one only the library counts. `start-world.ps1` starts the
+world with it and checks that. Do not start the world from Git Bash yourself: its own libraries keep `tbcnav.dll` out.
 
 | Part | Does |
 |---|---|
@@ -23,6 +23,8 @@ world with it and checks that. A later version of the world will write `Navigati
 | `ClientE2E/` | Observer add-on: records facts, takes the pictures. Presses nothing, judges nothing |
 | `evaluate.ps1` | Compares the record with the test: `PASS`, `FAIL` or `INCONCLUSIVE` |
 | `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
+| `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1` | Parts that several tests share |
+| `navigation.ps1` | Reads the `Navigation:` line of the last start |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |
 
 | Test | Checks | Seconds | Again without a world restart |
@@ -30,32 +32,47 @@ world with it and checks that. A later version of the world will write `Navigati
 | `2.1` | Execute below 20%, rage to 0, more rage is more damage | 300 (estimate) | yes |
 | `2.4` | Charge: run, stop, own swing; dummy whole after a lethal blow and after 10 quiet seconds, never hits back | 240 | yes |
 | `2.5-healthstone` | Making a Healthstone costs a shard | 65 | no, the stone stays |
+| `2.5-cooldown` | A used Healthstone heals; the next one shows a cooldown of 2 minutes | 60 | yes, after 2 minutes |
 | `2.5-threat` | Soulshatter costs a shard and halves `.threat` | 110 | yes, after 5 minutes |
 | `2.6-alone` | Holy Shock on an enemy and on yourself | 110 | no |
 | `2.6-companion` | Holy Shock on a whole companion and a whole paladin shows the full heal; Righteous Defense takes its enemy over | 120 | yes |
+| `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness` | Preparation, Cold Snap and Readiness make other spells ready again | 25 | after 10 minutes |
 | `2.11` | Snap Kick stops the cast, "Interrupted" on the screen, no heal | 60 to 190 | no, if the character died |
-| `6.2` | Shiv puts Crippling Poison on the target at once | 75 | yes |
+| `4.1`, `4.2`, `4.3` | Experience for a rare (6), an elite (9) and an ordinary (3) yellow enemy; the companion Helper kills it | 50 | after the respawn; the rare after a new start of the world |
+| `6.2` | Rows 6.2 and 2.7a: Shiv puts Crippling Poison on the target at once | 75 | yes |
 | `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
 | `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself after 4 seconds, and using it does not change that | 130 | after the respawn of the bandit |
 | `6.5` | Victory Rush lights up after a kill, goes out after use and by itself after 20 seconds. Row 6.50: a kill does not end the fight with the second enemy | 130 | after the respawn of both |
 | `6.7` | An enemy runs away at 15% health, strikes nobody meanwhile and comes back | 140 | after 5 minutes |
+| `6.7-logger` | Row 6.7b: the same with the Venture Co. Logger, whose rule is in the database snapshot of November | 100 | yes, it stays alive |
+| `6.12` | Swords in the portrait with the first blow, no logout, and gone after the fight | 60 | after the respawn of the Logger |
+| `6.13` | Row 6.13a: the Servant of Allistarj stays at 1 health and strikes on | 100 | yes |
 | `6.14` | The same enemy runs away again in the next fight | 140 | only after `6.7` |
+| `6.15` | The wizard keeps its distance until its mana is gone, then walks up and strikes | 115 | after the respawn of the wizard |
 | `6.16` | Silence stops a cast, 5 seconds without a spell, the wizard walks up | 110 | after the respawn of the wizard |
+| `6.17` | A Mystic heals the wounded Enforcer for 129 or more | 120 | yes, if the Enforcer lives |
 | `6.18` | Hammer of Justice: 3 seconds without blows or steps, then the bear fights on | 130 | after the respawn of the bear |
 | `6.19` | Entangling Roots: the bear stays away, and comes afterwards | 120 | after the respawn of the bear |
 | `6.20` | Polymorph: no blows as a sheep, damage ends it, the bear fights on | 110 | after the respawn of the bear |
+| `6.21` | Rows 6.21a to c: Sap from Stealth, Sap refused in the fight, Gouge | 140 | after the respawn of the wizard |
 | `6.22` | Hammer of Justice shows "Immune" on a golem, which strikes on | 110 | after the respawn of the golem |
 | `6.25` | Cast bar of the wizard, Kick, 5 seconds without Frostbolt | 130 | after the respawn of the wizard |
 | `6.26` | Pummel stops Fireball, fire waits 5 seconds, Frostbolt works | 130 | no, if the character died |
+| `6.27` | A Winterfall Runner attacks only after it is struck | 35 | no, the character can die |
 | `6.28` | Frostbolt is a debuff, halves the speed, full speed afterwards | 150 | after the respawn of the wizard |
 | `6.29` | Sunder Armor is a debuff, takes 90 armor each time, up to five times, with Seal of Righteousness on, and the old armor comes back | 240 | after the respawn of the enemy |
+| `6.30` | Battle Shout twice counts once, and the attack power is the old one afterwards | 155 | yes |
 | `6.33` | A heal raises threat for half of the health gained, at full health for nothing | 150 | after the respawn of the enemy |
 | `6.36` | Threat of Sunder Armor: 240 in Battle Stance and 390 in Defensive Stance | 190 | yes |
+| `6.41` | The Highwayman uses Backstab only from behind | 75 | after the respawn |
+| `6.42` | The Bloodscalp Warrior keeps Shield Bash until a cast, and stops it | 80 | after the respawn |
 | `6.44` | Rows 6.44 and 6.45: Shadow Word: Death costs the priest as much a second later; Power Word: Shield takes that | 90 | yes, after 30 seconds |
 | `6.37` | Righteous Fury: 1.6 times the threat for holy damage, once for a swing | 160 | when Righteous Fury is gone |
 | `6.39` | A stance stays highlighted for a minute | 150 | yes |
 | `6.39-relog` | and is still there after a new login | 60 | only right after `6.39` |
 | `6.46` | A Defias Dockmaster calls three bodyguards after the pull, and they attack | 210 | after 5 minutes |
+| `6.49` | A small Power Word: Shield takes blows, the log says absorbed, the icon goes when it is used up | 45 | yes |
+| `6.53` | Fire Shield of a Blazing Elemental burns its enemy every 3 seconds, not itself | 100 | yes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -82,9 +99,30 @@ Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healths
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
-The next round, after a new start of the world: `6.4`, `6.5`, `6.2`, `6.16`, `7.10`, `6.46`, `2.1`, and `6.7` with `6.14` once the database has the
-row. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login. A run takes about a minute more than its own
-time, for the start of the client.
+### The next round
+
+After a rebuild and a new start of the world, about 53 minutes. Seconds are for the whole run, with the start of the client and,
+where the client is closed in a fight, the minute that the character stays behind. Measured for the existing scripts, estimated
+for the others: none of the new ones has run in a client yet.
+
+| # | Test | Seconds | # | Test | Seconds |
+|---|---|---|---|---|---|
+| 1 | `6.5` | 130 | 12 | `4.2` | 100 |
+| 2 | `6.2` | 145 | 13 | `4.3` | 100 |
+| 3 | `6.16` | 165 | 14 | `4.1` | 100 |
+| 4 | `7.10` | 200 | 15 | `6.21` | 190 |
+| 5 | `6.46` | 250 | 16 | `6.42` | 130 |
+| 6 | `2.5-cooldown` | 120 | 17 | `6.41` | 120 |
+| 7 | `6.49` | 155 | 18 | `6.27` | 145 |
+| 8 | `6.7-logger` | 210 | 19 | `2.7-preparation` | 75 |
+| 9 | `6.12` | 110 | 20 | `2.8-coldsnap` | 75 |
+| 10 | `6.53` | 205 | 21 | `2.8-readiness` | 75 |
+| 11 | `6.15` | 165 | 22 | `6.30` | 205 |
+
+Tests 1 to 7 had no verdict or wait for a repeat, the others go by what a player notices most. `6.17` (230) and `6.13` (210) are
+the reserve: only when 4 minutes of the hour are left. `6.7` and `6.14` wait until the database has the row of the Water Seeker.
+
+`6.49`, `6.7-logger` and `6.12` share one Logger, which needs an hour to come back. Only `6.12` kills it, so it is the last.
 
 In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
 bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the
@@ -124,6 +162,7 @@ does not spoil the test.
 
 - A practice dummy that nobody hits for 10 seconds starts over, with an empty threat list.
 - A test with `previous` reads the record of the last login on that account, so it must come right after its first part.
+- Many enemies come back only after an hour (the wizards after 72 minutes, by the snapshot of November), so a round can kill them once.
 - Enemies wander: the bear up to 5 yards, the wizard 7. When it is not found, the run is `INCONCLUSIVE`.
 - Two enemies with the same name look the same in the record. Another enemy with another name makes the run `INCONCLUSIVE`.
 
@@ -151,6 +190,12 @@ does not spoil the test.
 - `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
 - `7.10`: to which place he jumps, as the client logs nothing of a jump, and the second jump from the stairs after 48 to 55 seconds.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
+
+- `2.9` Cannibalize: the humanoid near the undead character hardly hurts a level 70, and at a low level the ordinary recovery is
+  about as large as the heal. It needs a stronger enemy and a character for it.
+- `6.6` Kill Command: the bear strikes for 32 to 41 every 2 seconds and taming takes 20; the hunter of level 10 does not live that long.
+- `6.31` Debuffs at death: to rise again the character has to talk to the spirit healer or walk to its corpse.
+- `6.51` and `6.52` sleeping lionesses, and `7.15` the look of a sheep: the client tells an add-on nothing of a pose or a model.
 
 ## A new test
 

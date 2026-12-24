@@ -7,6 +7,15 @@ function GetTime() return now end
 function UnitName(u) return unit[u] and unit[u].name end
 function UnitGUID() return "P" end
 function UnitMana(u) return unit[u].power end
+function UnitManaMax(u) return unit[u].manaMax or 0 end
+function UnitAttackPower() return 100, unit.player.attack or 0, 0 end
+function UnitXP() return unit.player.xp or 0 end
+function UnitXPMax() return 1000 end
+function UnitLevel() return 4 end
+local bags
+function GetContainerNumSlots() return 2 end
+function GetContainerItemLink(bag, slot) return bags[bag * 10 + slot] and "|Hitem:" .. bags[bag * 10 + slot][1] .. ":0:0|h[It]|h" end
+function GetContainerItemCooldown(bag, slot) return bags[bag * 10 + slot][2] > 0 and now or 0, bags[bag * 10 + slot][2], 1 end
 function UnitHealth(u) return unit[u] and unit[u].health or 0 end
 function UnitHealthMax(u) return unit[u] and unit[u].max or 0 end
 function UnitExists(u) return unit[u] ~= nil end
@@ -15,10 +24,13 @@ function UnitIsDeadOrGhost(u) return unit[u].dead end
 function UnitAffectingCombat() return combat end
 function InCombatLockdown() return combat end
 function IsActionInRange(slot) return range[slot] end
-function GetActionCooldown() return cooldown, 0, 1 end
+local buttons
+function GetActionCooldown(slot) if buttons[slot] then return now, buttons[slot], 1 end return cooldown, 0, 1 end
 function GetItemCount(id) return items[id] or 0 end
 function GetPlayerMapPosition() return position[1], position[2] end
 function SetMapToCurrentZone() end
+local swords
+PlayerAttackIcon = { IsVisible = function() return swords end }
 local dungeon, clock
 function IsInInstance() if dungeon then return 1, "party" end end
 function GetRealZoneText() return dungeon or "Silverpine Forest" end
@@ -83,6 +95,7 @@ local function run(plan, previous)
     forms, shown = {}, {}
     worn, usable, plates, enemycast, close, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, {}, false
     form, poison = { number = 1, shown = 1 }, nil
+    buttons, bags = {}, {}
     dungeon, clock = nil, 7200
     handler = function(message) table.insert(shown, message); return message end
     dofile("ClientE2E/ClientE2E.lua")
@@ -381,6 +394,36 @@ spell("SPELL_CAST_START", "Son of Arugal", 7588, "Void Bolt"); tick(2); assert(n
 spell("SPELL_CAST_START", "Archmage Arugal", 7588, "Void Bolt"); tick(2); assert(has("caster|start;spell=Void Bolt;id=7588"))
 assert(not has("met|port"), "the range is unknown"); range[2] = 1; tick(2); assert(not has("met|port"), "near")
 plates = {}; range[2] = 0; tick(2); assert(has("met|port") and has("bearing|at=none"))
+
+-- 2.5, 2.7 and 2.8: cooldowns on buttons and in the bags. The global cooldown is none.
+run(plan({ { name = "both", cond = "cooling", buttons = { 5, 6 }, seconds = 9 }, { name = "free", cond = "idle", buttons = { 5, 6 }, seconds = 9 },
+    { name = "eaten", cond = "consumed", item = 22103, seconds = 9 } }, { stone = 22103 }))
+buttons[5], buttons[6] = 180, 1.5; items[22103] = 1; tick(2); assert(not has("met|both") and has("stone|seconds=-1"))
+bags[11] = { 22103, 0 }; buttons[6] = 210; tick(2); assert(has("met|both") and not has("met|free") and has("stone|seconds=0"))
+bags[11] = { 22103, 120 }; buttons[5] = nil; tick(2); assert(not has("met|free") and has("stone|seconds=120"))
+buttons[6] = 1.5; tick(2); assert(has("met|free") and not has("met|eaten")); items[22103] = 0; tick(2); assert(has("met|eaten"))
+
+-- 6.15, 6.30 and 4.2: mana of the enemy, attack power and experience. A buff that ends.
+run(plan({ { name = "gnoll", cond = "target", unit = "Riverpaw", starts = "Riverpaw", full = 90, seconds = 9 },
+    { name = "gone", cond = "faded", who = "player", spell = "Battle Shout", seconds = 9 } }, { power = true, xp = true, mana = true, enemy = "Riverpaw Runt" }))
+unit.player.xp = 12; target("Hogger"); tick(2); assert(not has("met|gnoll") and not has("mana|") and has("power|attack=100") and has("xp|now=12;max=1000;level=4"))
+worn.buff.player = { "Battle Shout" }; unit.player.attack = 305; target("Riverpaw Runt"); unit.target.manaMax, unit.target.power = 200, 50; tick(2)
+assert(has("met|gnoll") and has("mana|percent=25") and has("power|attack=405") and not has("met|gone"))
+worn.buff.player = {}; tick(2); assert(has("met|gone"))
+
+-- 6.17: an enemy heals another enemy. 6.49: what a shield takes.
+run(plan({ { name = "heal", cond = "heal", to = "to=Enforcer", seconds = 9 } }, { healer = "Mystic", log = true }))
+log("SPELL_HEAL", "Shaman", "Enforcer", 547, "Healing Wave", 8, 130, nil); log("SPELL_HEAL", "Mystic", "Mystic", 547, "Healing Wave", 8, 131, nil); tick(2)
+assert(has("heal|spell=Healing Wave;to=Mystic;amount=131") and not has("to=Enforcer") and not has("met|heal"))
+log("SPELL_HEAL", "Mystic", "Enforcer", 547, "Healing Wave", 8, 132, nil); tick(2); assert(has("met|heal") and not has("log|SPELL_HEAL"))
+log("SWING_DAMAGE", "Logger", unit.player.name, 22, 1, 0, 0, 10, nil); assert(has("to=Execute;amount=22;crit=0;absorbed=10"))
+
+-- 6.12: the icon in the portrait. 4.1: an arrow. 4.3: the health of an enemy of which only the start of the name is known.
+run(plan({ { name = "shot", cond = "log", kind = "RANGE_DAMAGE", by = "by=Execute", seconds = 9 } }, { icon = true, log = true, starts = "Riverpaw" }))
+swords = nil; target("Hogger"); tick(2); assert(has("icon|on=0") and not has("enemy|"))
+swords = 1; target("Riverpaw Runt"); tick(2); assert(has("icon|on=1") and has("enemy|health=100") and not has("met|shot"))
+log("RANGE_DAMAGE", unit.player.name, "Riverpaw Runt", 75, "Auto Shot", 1, 9, 1, 0, 0, 0, nil); tick(2)
+assert(has("log|RANGE_DAMAGE;spell=Auto Shot;by=Execute;to=Riverpaw Runt;amount=9;crit=0") and has("met|shot"))
 
 -- Dying in a spare step, after everything was measured, does not spoil the test.
 run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))

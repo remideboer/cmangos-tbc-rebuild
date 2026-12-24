@@ -23,21 +23,22 @@ $enemy = 'Razormane Water Seeker'
     )
     NotProven = 'The words "attempts to run away in fear"', 'The way that it runs: only whether it is within 10 yards'
     Problem = {
-        $other = OtherAttacker 'Razormane Water Seeker'
+        $other = OtherAttacker $definition.Watch.enemy
         $away = First @(Lines 'near' 'ten=0' | Where-Object { $low = First (Lines 'met' 'low'); $low -and $_.At -ge $low.At - 0.5 })
         $dead = First (Lines 'enemy' 'dead=1')
-        if ($other) { $other } elseif ($dead -and (!$away -or $dead.At -lt $away.At)) { 'the Water Seeker died before it could run' }
+        if ($other) { $other } elseif ($dead -and (!$away -or $dead.At -lt $away.At)) { "$($definition.Watch.enemy) died before it could run" }
     }
     Judge = {
         $low = First (Lines 'met' 'low')
         if (!$low) { return }
         # A dead character is taken to the graveyard, and that is far away too. The run itself takes the enemy 10 yards off within a few seconds.
-        $died = First @(Lines 'death' 'Runaway' | Where-Object At -ge $low.At)
+        $died = First @(Lines 'death' $definition.Character | Where-Object At -ge $low.At)
         $away = First @(Lines 'near' 'ten=0' | Where-Object { $_.At -ge $low.At - 0.5 -and (!$died -or $_.At -lt $died.At) })
         Check 'It runs away at 15% health' $(if ($away) { $true } elseif (!$died -or $died.At - $low.At -ge 10) { $false }) $(if ($away) { 'more than 10 yards away after {0:0.0} s' -f ($away.At - $low.At) }
             elseif ($died) { 'it stays, and kills the character {0:0.0} s later' -f ($died.At - $low.At) } else { 'it stays' })
         if (!$away) { return }
-        $blows = @(Lines 'log' 'SWING_', 'by=Razormane Water Seeker')
+        # The Logger also throws; that is a blow too.
+        $blows = @(Lines 'log' "by=$($definition.Watch.enemy)" | Where-Object { $_.Text -match '_(DAMAGE|MISSED)' })
         $next = First @($blows | Where-Object At -gt $away.At)
         # EventAI action 25 lasts 10 seconds, and it was already under way before it was 10 yards off.
         $seen = $finished -and $finished.At - $away.At -ge 7

@@ -698,6 +698,236 @@ ExpectSetup 'attacked too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attac
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*start;spell=Void*')) 'the client logs no start of a cast'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*|melee|*')) 'the range is unknown'
 
+# --- 2.5b The cooldown of a Healthstone
+$test = '2.5-cooldown'
+$good = '0.00|ready|Lifetap', '0.05|stone|seconds=-1', '0.05|own|health=6000', '15.00|stone|seconds=0', '15.00|met|stone', '17.00|own|health=5400', '19.00|own|health=4800', '19.00|met|hurt',
+    '21.00|own|health=6000', '21.05|stone|seconds=-1', '21.05|met|eaten', '27.00|stone|seconds=120', '27.00|met|another', '28.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'cooldown of 2 minutes' (Verdict ($good -replace 'seconds=120', 'seconds=0')) 'the next stone has no cooldown'
+ExpectFail 'cooldown of 2 minutes' (Verdict ($good -replace 'seconds=120', 'seconds=30')) 'half a minute'
+ExpectFail 'heals' (Verdict ($good -replace '^21.00.own.health=6000', '21.00|own|health=4810')) 'the stone does nothing'
+ExpectSetup 'earlier run' (Verdict ($good -replace '^15.00.stone.seconds=0', '15.00|stone|seconds=120')) 'a cooldown was going already'
+ExpectSetup 'not used: You' (Verdict ($good[0..7] + '20.00|error|You cannot do that yet' + '31.00|timeout|eaten' + '31.00|done|hits=0')) 'the stone was refused'
+ExpectSetup 'no second' (Verdict ($good[0..10] + '46.00|setup|no second Healthstone' + '46.00|done|hits=0')) 'no shards left'
+
+# --- 2.7b, 2.8a and 2.8b Spells that make others ready
+$test = '2.7-preparation'
+$good = '0.00|ready|Shiv', '0.05|cooldown4|tenths=0', '0.05|cooldown5|tenths=0', '0.05|cooldown6|tenths=0', '0.10|met|free', '14.00|cooldown5|tenths=3000', '16.00|cooldown6|tenths=3000', '16.00|met|used',
+    '18.00|cast|succeeded;spell=Preparation', '18.05|cooldown4|tenths=6000', '18.05|cooldown5|tenths=10', '18.05|cooldown6|tenths=10', '18.05|met|reset', '19.00|cooldown5|tenths=0', '19.00|cooldown6|tenths=0', '19.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Button 6 is ready' (Verdict (Without $good '1[89]*cooldown6*')) 'Evasion still waits'
+ExpectFail 'Button 5 is ready' (Verdict (Without $good '1[89]*cooldown5*')) 'Sprint still waits'
+ExpectFail 'itself has' (Verdict (Without $good '18*cooldown4*')) 'Preparation has no cooldown'
+ExpectSetup 'earlier run' (Verdict ('0.00|ready|Shiv', '0.05|cooldown4|tenths=6000', '8.00|setup|a cooldown of an earlier run is still going', '8.00|done|hits=0')) 'second run too soon'
+ExpectSetup 'not cast' (Verdict ($good[0..7] + '26.00|setup|Preparation was not cast' + '26.00|done|hits=0')) 'refused'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '14.00|cooldown5*')) 'the clock of Sprint was not seen'
+$test = '2.8-coldsnap'
+$good = $good -replace 'Shiv', 'Coldsnap' -replace 'Preparation', 'Cold Snap' -replace 'cooldown4', 'cooldownX' -replace 'cooldown5', 'cooldown2' -replace 'cooldown6', 'cooldown4' -replace 'cooldownX', 'cooldown5'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Button 4 is ready' (Verdict (Without $good '1[89]*cooldown4*')) 'Icy Veins still waits'
+$test = '2.8-readiness'
+$good = (Without $good '*cooldown2*') -replace 'Coldsnap', 'Readiness' -replace 'Cold Snap', 'Readiness' -replace 'cooldown5', 'cooldown6'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Button 4 is ready' (Verdict (Without $good '1[89]*cooldown4*')) 'Rapid Fire still waits'
+
+# --- 4.1 to 4.3 Experience
+$test = '4.1'
+$good = '0.00|ready|Rare', '0.05|xp|now=0;max=2100;level=4', '14.00|met|summon', '16.00|target|health=100', '16.00|enemy|health=100;dead=0', '16.00|met|select',
+    '18.00|log|RANGE_DAMAGE;spell=Auto Shot;by=Rare;to=Blackmoss the Fetid;amount=9;crit=0', '18.05|enemy|health=97;dead=0', '18.05|met|first blow', '22.00|enemy|health=0;dead=1', '22.00|death|Blackmoss the Fetid', '22.10|xp|now=6;max=2100;level=4', '22.10|met|kill', '24.60|met|after', '24.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gives 6' (Verdict ($good -replace 'now=6', 'now=3')) 'as much as an ordinary enemy'
+ExpectFail 'gives 6' (Verdict (Without $good '*now=6*')) 'nothing'
+ExpectSetup 'struck first' (Verdict ($good + '17.00|enemy|health=60;dead=0')) 'the companion was first'
+ExpectSetup 'did not hurt' (Verdict (Without $good '*RANGE_DAMAGE*')) 'only the companion struck'
+ExpectSetup 'nothing died' (Verdict (Without $good '*|death|*')) 'it did not die'
+ExpectSetup 'character died' (Verdict ($good[0..8] + '20.00|setup|the character died' + '20.00|done|hits=0')) 'the character died'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'now=6;max=2100;level=4', 'now=2;max=2800;level=5')) 'a new level'
+$test = '4.2'
+$good = $good -replace 'Rare', 'Elite' -replace 'Blackmoss the Fetid', 'Hogger' -replace 'RANGE_DAMAGE;spell=Auto Shot', 'SPELL_DAMAGE;spell=Fireball' -replace 'now=6', 'now=9'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good + '24.00|death|Riverpaw Runt' + '24.10|xp|now=12;max=2100;level=4')) 'a gnoll dies later'
+ExpectFail 'gives 9' (Verdict ($good -replace 'now=9', 'now=3')) 'as much as an ordinary enemy'
+ExpectSetup 'Runt died first' (Verdict ($good + '21.00|death|Riverpaw Runt' + '21.10|xp|now=3;max=2100;level=4')) 'a gnoll dies first'
+ExpectSetup 'at the same time' (Verdict ($good + '22.50|death|Riverpaw Runt')) 'two at once'
+$test = '4.3'
+$good = $good -replace 'Hogger', 'Riverpaw Outrunner' -replace 'now=9', 'now=3'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gives 3' (Verdict ($good -replace 'now=3', 'now=9')) 'as much as an elite'
+
+# --- 6.7b The Logger runs away
+$test = '6.7-logger'
+$good = '0.00|ready|Mender', '1.00|enemy|health=100;dead=0', '14.00|target|health=100', '14.00|met|select', '18.00|near|ten=1', '18.00|log|SWING_DAMAGE;spell=Attack;by=Venture Co. Logger;to=Mender;amount=32;crit=0', '18.00|met|fight',
+    '60.00|enemy|health=14;dead=0', '60.00|met|low', '62.00|near|ten=0', '62.00|met|runs', '72.00|log|SPELL_DAMAGE;spell=Throw;by=Venture Co. Logger;to=Mender;amount=20;crit=0', '72.00|met|returns', '90.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record, it comes back with a throw'
+ExpectFail 'runs away' (Verdict ($good[0..8] + '72.00|timeout|runs' + '72.00|done|hits=0')) 'it stays'
+ExpectFail 'No blow' (Verdict ($good + '64.00|log|SWING_DAMAGE;spell=Attack;by=Venture Co. Logger;to=Mender;amount=32;crit=0')) 'it strikes while it runs'
+ExpectFail 'comes back' (Verdict ($good[0..10] + '92.00|timeout|returns' + '92.00|done|hits=0')) 'it stays away'
+ExpectSetup 'died before' (Verdict ($good[0..8] + '61.00|enemy|health=0;dead=1' + '72.00|timeout|runs' + '72.00|done|hits=0')) 'it died too soon'
+
+# --- 6.12 In combat
+$test = '6.12'
+$swing = 'log|SWING_DAMAGE;spell=Attack;by=Venture Co. Logger;to=Mender;amount=32;crit=0'
+$good = '0.00|ready|Mender', '0.05|combat|on=0', '0.05|icon|on=0', '14.00|target|health=100', '14.00|met|select', '18.00|combat|on=1', '18.00|icon|on=1', "18.20|$swing", '18.20|met|fight',
+    '20.00|error|You can''t logout now', '20.00|met|refused', '36.00|enemy|health=0;dead=1', '36.20|combat|on=0', '36.20|icon|on=0', '36.20|met|kill', '43.20|met|calm', '43.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'swords appear' (Verdict (Without $good '*icon|on=1')) 'no swords'
+ExpectFail 'swords appear' (Verdict ($good -replace '^18.00.icon', '20.00|icon')) 'the swords come late'
+ExpectFail 'logout is refused' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0')) 'the logout is allowed'
+ExpectFail 'go away' (Verdict (Without $good '36.20|icon*')) 'the swords stay'
+ExpectFail 'go away' (Verdict ($good -replace '^36.20.icon', '43.00|icon')) 'the swords go late'
+ExpectSetup 'attacked too' (Verdict ($good + '19.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Mender;amount=3;crit=0')) 'a second enemy'
+ExpectSetup 'before the test' (Verdict ($good + '10.00|combat|on=1')) 'already in combat'
+ExpectSetup 'did not attack' (Verdict ($good[0..4] + '54.00|setup|the Logger did not attack' + '54.00|done|hits=0')) 'no attack'
+
+# --- 6.13a The Servant stays at 1 health
+$test = '6.13'
+$mine = 'log|SWING_DAMAGE;spell=Attack;by=Shackle;to=Servant of Allistarj;amount=400;crit=0'; $his = 'log|SWING_DAMAGE;spell=Attack;by=Servant of Allistarj;to=Shackle;amount=120;crit=0'
+$good = '0.00|ready|Shackle', '30.00|enemy|health=100;dead=0', "31.00|$mine", '31.00|met|fight', "62.00|$mine", '62.05|enemy|health=1;dead=0', '62.05|met|floor', "65.80|$mine", "66.00|$his", "69.60|$mine", "72.00|$his", '76.10|met|beyond', '76.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'do not kill' (Verdict ($good[0..4] + '62.05|enemy|health=0;dead=1' + '151.00|timeout|floor' + '151.00|done|hits=0')) 'dies at once'
+ExpectFail 'do not kill' (Verdict ($good + '66.00|enemy|health=0;dead=1')) 'dies of a later blow'
+ExpectFail 'stays at 1' (Verdict ($good + '66.00|enemy|health=100;dead=0')) 'whole again'
+ExpectFail 'goes on striking' (Verdict (Without $good '*by=Servant*')) 'it stands still'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..4] + '151.00|timeout|floor' + '151.00|done|hits=0')) 'not low in time'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^6[59]\.\d+.log.SWING_DAMAGE', '65.00|log|SWING_MISSED')) 'no blow landed at 1 health'
+
+# --- 6.15 A caster keeps its distance
+$test = '6.15'
+$bolt = 'log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=20;crit=0'; $staff = 'log|SWING_DAMAGE;spell=Attack;by=Defias Rogue Wizard;to=Keepaway;amount=9;crit=0'
+$good = '0.00|ready|Keepaway', '14.00|near|ten=0', '14.00|mana|percent=100', '14.00|met|select', '18.00|met|pull', "21.00|$bolt", '21.00|mana|percent=88', "25.00|$bolt", '25.00|mana|percent=76', "29.00|$bolt", '45.00|mana|percent=4',
+    '49.00|near|ten=1', "50.00|$staff", '50.00|met|drained', '60.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'keeps its distance' (Verdict ($good -replace '^49.00', '23.00')) 'it walks up at once'
+ExpectFail 'shoots Frostbolts' (Verdict (Without $good '*spell=Frostbolt*')) 'it never shoots'
+ExpectFail 'then walks|Then it walks' (Verdict ($good[0..10] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it stands there without mana'
+ExpectFail 'cost mana' (Verdict ((Without $good '*|mana|*') + '14.00|mana|percent=100')) 'the mana stays'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..9] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it had mana left at the end'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^14.00.near.ten=0', '14.00|near|ten=1')) 'it stood close by'
+ExpectSetup 'attacked too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Keepaway;amount=9;crit=0')) 'a second enemy'
+
+# --- 6.17 The Mystic heals the Enforcer
+$test = '6.17'
+$good = '0.00|ready|Ogreheal', '14.00|met|select', "20.00|log|SPELL_DAMAGE;spell=Lightning Bolt;by=Mo'grosh Mystic;to=Ogreheal;amount=20;crit=0", '20.00|met|mystic', '40.00|enemy|health=100;dead=0', '45.00|enemy|health=44;dead=0', '45.00|met|strike',
+    "47.50|heal|spell=Healing Wave;to=Mo'grosh Enforcer;amount=140", '47.60|enemy|health=80;dead=0', '47.60|met|heal', '53.60|met|after', '53.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+$none = $good[0..6] + '65.00|timeout|heal' + '65.00|done|hits=0'
+ExpectFail 'heals the wounded' (Verdict $none) 'no heal'
+ExpectFail 'heals the wounded' (Verdict ($none + "50.00|heal|spell=Healing Wave;to=Mo'grosh Mystic;amount=140")) 'it heals only itself'
+ExpectFail '129 or more' (Verdict ($good -replace 'amount=140', 'amount=60')) 'a small heal'
+ExpectFail 'health rises' (Verdict (Without $good '*health=80*')) 'the bar does not move'
+ExpectFail 'Once' (Verdict ($good + "50.50|heal|spell=Healing Wave;to=Mo'grosh Enforcer;amount=140")) 'a second heal'
+ExpectSetup 'before it could be healed' (Verdict ($none + '46.00|enemy|health=0;dead=1')) 'the Enforcer died'
+ExpectSetup 'died of one blow' (Verdict ($good[0..4] + '75.00|setup|the Enforcer was not wounded, or died of one blow' + '75.00|done|hits=0')) 'one blow was enough'
+
+# --- 6.21 Sap and Gouge
+$test = '6.21'
+$dagger = 'log|SWING_DAMAGE;spell=Attack;by=Sapper;to=Defias Rogue Wizard;amount=11;crit=0'; $staff = 'log|SWING_DAMAGE;spell=Attack;by=Defias Rogue Wizard;to=Sapper;amount=9;crit=0'
+$good = '0.00|ready|Sapper', '0.05|combat|on=0', '0.05|marks|names=', '16.00|met|stealth', '40.00|met|reach', '40.00|step|sap', '41.00|cast|succeeded;spell=Sap', '41.10|marks|names=Sap', '41.10|met|sap', '46.10|met|still',
+    "48.00|$dagger", '48.10|marks|names=', '48.10|met|wake', '48.10|combat|on=1', "50.00|$staff", '50.00|met|fights', '50.00|step|again', '52.00|error|You must be in stealth mode', '52.00|met|again',
+    '55.00|cast|succeeded;spell=Gouge', '55.10|marks|names=Gouge', '55.10|met|gouge', '57.00|met|quiet', "58.00|$dagger", '58.10|marks|names=', '58.10|met|slap', "60.00|$staff", '80.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Sap shows' (Verdict (Without $good '41.10|marks*')) 'Sap does nothing'
+ExpectFail 'nothing during Sap' (Verdict ($good + "44.00|$staff")) 'it strikes under Sap'
+ExpectFail 'blow ends Sap' (Verdict ($good -replace '^48.10.marks', '51.00|marks')) 'Sap stays after the blow'
+ExpectFail 'blow ends Sap' (Verdict ($good -replace '^48.10.marks', '45.00|marks')) 'Sap ends by itself'
+ExpectFail 'fights after' (Verdict ((Without (Without $good "*$staff") '*met|fights') + '60.10|timeout|fights')) 'it stands there after the blow'
+ExpectFail 'refused in the fight' (Verdict ($good + '51.50|marks|names=Sap')) 'Sap lands in the fight'
+ExpectFail 'nothing during Gouge' (Verdict ($good + "56.50|$staff")) 'it strikes under Gouge'
+ExpectFail 'blow ends Gouge' (Verdict ($good -replace '^58.10.marks', '59.50|marks')) 'Gouge stays after the blow'
+Expect 'PASS' (Verdict ($good + '55.80|log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Sapper;amount=20;crit=0')) 'a Frostbolt was in the air'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^58.10.marks', '57.20|marks')) 'Gouge was over before the blow'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'You must be in stealth mode', 'Not enough energy')) 'refused for another reason'
+ExpectSetup 'saw the rogue' (Verdict ($good + '38.00|combat|on=1')) 'the wizard attacked first'
+ExpectSetup 'Sap missed' (Verdict ((Without $good '41.10|marks*') + '41.10|log|SPELL_MISSED;spell=Sap;by=Sapper;to=Defias Rogue Wizard;how=RESIST')) 'resisted'
+ExpectSetup 'attacked too' (Verdict ($good + '52.00|log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Sapper;amount=9;crit=0')) 'a second enemy'
+
+# --- 6.27 A defensive enemy
+$test = '6.27'
+$mine = 'log|SWING_DAMAGE;spell=Attack;by=Defensive;to=Winterfall Runner;amount=20;crit=0'; $his = 'log|SWING_DAMAGE;spell=Attack;by=Winterfall Runner;to=Defensive;amount=180;crit=0'
+$good = '0.00|ready|Defensive', '14.00|near|ten=1', '14.00|met|select', '24.00|met|calm', "26.00|$mine", '26.00|met|strike', "28.00|$his", '28.00|met|answer', '28.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'not attack first' (Verdict ($good + "18.00|$his")) 'it attacks first'
+ExpectFail 'not attack first' (Verdict ('0.00|ready|Defensive', '14.00|met|select', "15.00|$his", '15.00|setup|the character died', '15.00|done|hits=0' | Where-Object { $_ -notlike '*setup*' })) 'it attacks and the test ends'
+ExpectFail 'strikes back' (Verdict ($good[0..5] + '38.00|timeout|answer' + '38.00|done|hits=0')) 'it lets itself be struck'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'ten=1', 'ten=0')) 'the Runner was far away'
+ExpectSetup 'Shaman attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Deadwood Shaman;to=Defensive;amount=20;crit=0')) 'a second enemy'
+
+# --- 6.30 The same buff twice
+$test = '6.30'
+$good = '0.00|ready|Execute', '0.05|power|attack=400', '3.00|met|before', '16.00|cast|succeeded;spell=Battle Shout', '16.10|power|attack=705', '16.10|met|shout', '18.10|met|once', '26.00|cast|succeeded;spell=Battle Shout', '26.00|met|again',
+    '28.00|met|twice', '146.00|power|attack=400', '146.00|met|gone', '147.50|met|after', '147.50|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'adds nothing' (Verdict ($good + '26.10|power|attack=1010')) 'counted twice'
+ExpectFail 'as before' (Verdict ($good -replace '^146.00.power.attack=400', '146.00|power|attack=95')) 'too much is taken away'
+ExpectFail 'as before' (Verdict (Without $good '146.00|power*')) 'the attack power stays'
+ExpectFail 'raises' (Verdict (Without $good '*|power|attack=705')) 'the buff does nothing'
+ExpectFail '2 minutes' (Verdict ($good -replace '^14[67]\.\d+', '136.00')) 'the second does not start the time again'
+ExpectFail '2 minutes' (Verdict ($good[0..9] + '158.00|timeout|gone' + '158.00|done|hits=0')) 'the buff stays'
+ExpectSetup 'no second' (Verdict ($good[0..6] + '98.00|setup|no second Battle Shout' + '98.00|done|hits=0')) 'not enough rage'
+
+# --- 6.41 Backstab
+$test = '6.41'
+$blow = 'log|SWING_DAMAGE;spell=Attack;by=Defias Highwayman;to=Backstab;amount=20;crit=0'; $stab = 'log|SPELL_DAMAGE;spell=Backstab;by=Defias Highwayman;to=Backstab;amount=40;crit=0'
+$good = '0.00|ready|Backstab', '14.00|bearing|at=0.0', '14.00|met|select', "18.00|$blow", '18.00|met|fight', "20.00|$blow", "22.00|$blow", "24.00|$blow", '28.00|met|front', '29.50|bearing|at=none', "31.00|$stab", '31.00|met|back', '60.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'from the front' (Verdict ($good + "21.00|$stab")) 'Backstab from the front'
+ExpectFail 'from behind' (Verdict ($good[0..9] + '43.00|timeout|back' + '43.00|done|hits=0')) 'no Backstab at all'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '29.50*') + '60.00|bearing|at=0.1')) 'the turn did not work'
+Expect 'INCONCLUSIVE' (Verdict ($good + '16.00|bearing|at=none')) 'the enemy was never in front'
+Expect 'PASS' (Verdict ($good -replace 'SPELL_DAMAGE;spell=Backstab;by=Defias Highwayman;to=Backstab;amount=40;crit=0', 'SPELL_MISSED;spell=Backstab;by=Defias Highwayman;to=Backstab;how=MISS')) 'a miss is a Backstab too'
+ExpectSetup 'Pathstalker attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Defias Pathstalker;to=Backstab;amount=20;crit=0')) 'a second enemy'
+
+# --- 6.42 An interrupt that waits for a cast
+$test = '6.42'
+$blow = 'log|SWING_DAMAGE;spell=Attack;by=Bloodscalp Warrior;to=Pummeled;amount=40;crit=0'; $bash = 'log|SPELL_DAMAGE;spell=Shield Bash;by=Bloodscalp Warrior;to=Pummeled;amount=9;crit=0'
+$good = '0.00|ready|Pummeled', '14.00|met|select', '15.00|cast|start;spell=Fireball', '17.00|met|pull', "19.00|$blow", '19.00|met|comes', "21.00|$blow", "23.00|$blow", '29.00|met|calm', '30.00|cast|start;spell=Fireball', "30.60|$bash", '30.60|kick|casting=1',
+    '30.60|cast|interrupted;spell=Fireball', '30.60|met|cast', '31.60|met|after', '50.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'does not cast' (Verdict ($good + "24.00|$bash" + '24.00|kick|casting=0')) 'Shield Bash too soon'
+ExpectFail 'stops the Fireball' (Verdict (Without $good '*interrupted*')) 'the cast goes on'
+$never = $good[0..9] + '32.00|cast|succeeded;spell=Fireball' + '34.00|cast|succeeded;spell=Fireball' + '36.00|cast|succeeded;spell=Fireball' + '59.00|timeout|cast' + '59.00|done|hits=0'
+ExpectFail 'during the cast' (Verdict $never) 'it never uses it'
+ExpectSetup 'missed' (Verdict ($never + '31.00|log|SPELL_MISSED;spell=Shield Bash;by=Bloodscalp Warrior;to=Pummeled;how=MISS')) 'it missed'
+ExpectSetup 'did not come' (Verdict ($good[0..3] + '42.00|setup|the Warrior did not come' + '42.00|done|hits=0')) 'it stays away'
+ExpectSetup 'attacked too' (Verdict ($good + '25.00|log|SWING_DAMAGE;spell=Attack;by=Bloodscalp Axe Thrower;to=Pummeled;amount=20;crit=0')) 'a second enemy'
+
+# --- 6.49 The shield takes blows
+$test = '6.49'
+$blow = 'SWING_DAMAGE;spell=Attack;by=Venture Co. Logger;to=Mender;amount={0};crit=0'
+$good = '0.00|ready|Mender', '0.05|buffs|names=', '0.05|own|health=4000', ('18.00|log|' + ($blow -f 32)), '18.00|own|health=3968', '18.00|met|fight', '20.00|buffs|names=Power Word: Shield', '20.00|met|shield',
+    '22.00|log|SWING_MISSED;spell=Attack;by=Venture Co. Logger;to=Mender;how=ABSORB', ('24.00|log|' + ($blow -f 20) + ';absorbed=12'), '24.05|own|health=3948', '24.10|buffs|names=', '24.10|met|used up', '25.10|met|after', '40.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'No health lost' (Verdict ((Without $good '*how=ABSORB*') + ('22.00|log|' + ($blow -f 32)) + '22.00|own|health=3936')) 'the blow goes through'
+ExpectFail 'says absorbed' (Verdict ((Without $good '*how=ABSORB*') -replace ';absorbed=12', '')) 'the log says nothing'
+ExpectFail 'icon goes' (Verdict ($good -replace '^24.10.buffs', '27.00|buffs')) 'the icon stays for a while'
+$stays = (Without (Without $good '24.10*') '25.10*') -replace '^40.00', '55.00'
+ExpectFail 'icon goes' (Verdict ($stays + ('26.00|log|' + ($blow -f 32)) + ('28.00|log|' + ($blow -f 32)) + '55.00|timeout|used up')) 'the icon stays'
+ExpectSetup 'no blow landed' (Verdict ($good[0..7] + '50.00|buffs|names=' + '50.00|met|used up' + '51.00|done|hits=0')) 'the Logger only missed'
+ExpectSetup 'attacked too' (Verdict ($good + '23.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Mender;amount=3;crit=0')) 'a second enemy'
+
+# --- 6.53 Fire Shield
+$test = '6.53'
+$fire = 'log|SPELL_DAMAGE;spell=Fire Shield;by=Blazing Elemental;to=Hotplate;amount=12;crit=0'
+$good = '0.00|ready|Hotplate', '40.00|enemy|health=100;dead=0', '45.00|log|SWING_DAMAGE;spell=Attack;by=Blazing Elemental;to=Hotplate;amount=80;crit=0', '45.00|met|fight', "46.00|$fire", "49.00|$fire", "52.10|$fire", "55.00|$fire", "58.00|$fire", '65.00|met|burns', '65.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'every 3 seconds' (Verdict (Without $good '*Fire Shield*')) 'no fire'
+ExpectFail 'every 3 seconds' (Verdict (Without $good '52.10*')) 'six seconds between two'
+ExpectFail 'loses no health' (Verdict ($good + '50.00|enemy|health=99;dead=0')) 'it burns itself'
+ExpectFail 'A little' (Verdict ($good -replace 'amount=12', 'amount=400')) 'far too much'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..5] + '50.00|done|hits=0')) 'cut short'
+ExpectSetup 'did not attack' (Verdict ($good[0..1] + '75.00|setup|the elemental did not attack' + '75.00|done|hits=0')) 'no fight'
+ExpectSetup 'attacked too' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Lava Crab;to=Hotplate;amount=3;crit=0')) 'a second enemy'
+
+# --- The line of the world about its navigation library, from 32a2c66c on. Only the last start counts.
+. (Join-Path $PSScriptRoot 'navigation.ps1')
+$log = '10:00 Build: 4b68f28 (main)', '10:01 Navigation: NOT loaded, creatures walk in straight lines: no tbcnav', '11:00 Build: 32a2c66c (main)', '11:01 Navigation: loaded, creatures walk around obstacles (D:\mmaps)'
+foreach ($case in @($log, 'loaded', 'loaded'), @($log[0..1], 'missing', 'not loaded'), @(($log + '12:00 Build: 32a2c66c (main)' + '12:01 Navigation: NOT loaded, creatures walk in straight lines: x'), 'missing', 'the last start'),
+    @($log[0], 'unknown', 'a world from before the line'), @(($log + '12:00 Build: 4b68f28 (main)'), 'unknown', 'the line belongs to an earlier start')) {
+    $cases++
+    $got = NavigationState $case[0]
+    if ($got -ne $case[1]) { throw "navigation $($case[2]) : expected $($case[1]), got $got" }
+}
+
 # A login that failed says nothing about the ability.
 $test = '6.4'
 [IO.File]::WriteAllText($file, "ClientE2EResult = {`r`n`t[`"run`"] = `"r0`",`r`n}")

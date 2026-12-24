@@ -66,7 +66,7 @@ Functionaliteit: Casts onderbreken, buffs en debuffs
 
   Regel: Een buff vernieuwen telt niet dubbel
 
-    @TC-6.30 @handmatig
+    @TC-6.30 @auto
     Scenario: Dezelfde buff twee keer casten
       Gegeven ik heb mijn attack power of armor genoteerd
       Als ik Battle Shout of Frost Armor twee keer na elkaar cast en laat aflopen

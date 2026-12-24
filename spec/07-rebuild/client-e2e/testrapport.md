@@ -14,14 +14,14 @@ Laatste resultaat: 2026-12-24.
 | Spells van rogue, mage, hunter en druid | 15 | 3 | 0 | 0 | 2 | 10 |
 | Casts onderbreken, buffs en debuffs | 10 | 5 | 0 | 0 | 1 | 4 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 21 | 0 | 1 | 0 | 2 | 18 |
+| Gedrag van vijanden en NPC's | 22 | 0 | 1 | 0 | 2 | 19 |
 | Quests, gesprekken, reizen en het spreukenboek | 9 | 2 | 0 | 0 | 0 | 7 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
 | Shadowfang Keep als eigen dungeon | 15 | 2 | 0 | 0 | 1 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 0 | 8 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
-| **Totaal** | 151 | 38 | 1 | 2 | 7 | 103 |
+| **Totaal** | 152 | 38 | 1 | 2 | 7 | 104 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -49,7 +49,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 4b68f28 | Alle vier de controles goed | Beoordeeld binnen de run van TC-6.5 |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -147,14 +147,14 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.45 | Het schild vangt de terugslag op | automatisch | ✅ pass | 923ff86 | 0 health verloren bij 618 schade |  |
-| TC-6.49 | Het schild vangt gewone klappen op | handmatig | 🔁 fail, hersteld, hertest nodig | 923ff86 | Klappen van 31 tot 34 gaan van de health af | Gezien in de opname van TC-6.33. D-14: hersteld in `21ce588a` |
+| TC-6.49 | Het schild vangt gewone klappen op | automatisch | 🔁 fail, hersteld, hertest nodig | 923ff86 | Klappen van 31 tot 34 gaan van de health af | Gezien in de opname van TC-6.33. D-14: hersteld in `21ce588a` |
 
 **Stenen en rituelen verbruiken soul shards**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-2.5a | Een Healthstone en Soulshatter kosten elk een soul shard | automatisch | ✅ pass | b357336 | Shards 10 naar 9 en 9 naar 8 | Opname opnieuw beoordeeld na een te strenge scriptregel |
-| TC-2.5b | De cooldown van de Healthstone staat op het icoon | handmatig | 🔁 fail, hersteld, hertest nodig | onbekend | Geen cooldown op het icoon | D-04: hersteld in `6409fd70` |
+| TC-2.5b | De cooldown van de Healthstone staat op het icoon | automatisch | 🔁 fail, hersteld, hertest nodig | onbekend | Geen cooldown op het icoon | D-04: hersteld in `6409fd70` |
 
 **Soulshatter halveert de dreiging**
 
@@ -176,24 +176,24 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.7a | Shiv met gif op de offhand | handmatig | ⛔ geblokkeerd | onbekend |  | Het personage had toen nog geen poison. Die zit nu wel in de tas |
+| TC-2.7a | Shiv met gif op de offhand | automatisch | ⛔ geblokkeerd | onbekend |  | Het personage had toen nog geen poison. Die zit nu wel in de tas |
 | TC-6.2 | Instant Poison en Crippling Poison | automatisch | ❔ onbeslist | 4b68f28 |  | Het gif kwam niet op de offhand door een scriptfout |
 
 **Resetspells maken cooldowns weer vrij**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.7b | Preparation | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-2.8a | Cold Snap | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
-| TC-2.8b | Readiness | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.7b | Preparation | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.8a | Cold Snap | automatisch | ✅ pass | onbekend |  | Gemeld door Rémi |
+| TC-2.8b | Readiness | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Sap en Gouge houden een vijand stil tot de volgende klap**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.21a | Sap vanuit Stealth | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.21b | Sap tijdens een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.21c | Gouge | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.21a | Sap vanuit Stealth | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.21b | Sap tijdens een gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.21c | Gouge | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Polymorph verandert een vijand in een schaap tot hij schade krijgt**
 
@@ -248,7 +248,7 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.30 | Dezelfde buff twee keer casten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.30 | Dezelfde buff twee keer casten | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.7 | Een companion vernieuwt een weggehaalde buff | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Dreiging (threat)
@@ -287,17 +287,18 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.7 | Een Razormane Water Seeker vlucht | automatisch | ❌ fail | 4b68f28 | Geen vlucht: 9 klappen in 19 s terwijl hij op 5% health staat | Het script gaf eerst inconclusive en telde de weg naar het kerkhof als vlucht. Opname opnieuw beoordeeld. Vermoedelijk ontbreekt de vluchtregel in de database. D-18: open |
+| TC-6.7b | Een Venture Co. Logger vlucht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.14 | De Water Seeker vlucht ook in een later gevecht | automatisch | ❔ onbeslist | 4b68f28 |  | Het personage was al dood |
 
 **Vijanden kiezen hun aanval naar de situatie**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.15 | Een caster houdt afstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.17 | Een vijand geneest zijn bondgenoot | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.41 | Backstab komt alleen van achteren | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.42 | Pummel wordt bewaard tot de speler cast | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.53 | Fire Shield van een elementaal | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.15 | Een caster houdt afstand | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.41 | Backstab komt alleen van achteren | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.53 | Fire Shield van een elementaal | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Vijanden roepen of krijgen hulp**
 
@@ -311,8 +312,8 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.27 | Een defensieve vijand vecht alleen terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.13a | De Servant of Allistarj blijft op 1 health | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.13a | De Servant of Allistarj blijft op 1 health | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.13b | De Stone of Binding doodt de Servant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **NPC's leven zichtbaar in de wereld**
@@ -449,9 +450,9 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.1 | XP van een rare | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.2 | XP van een elite | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.3 | XP van een gewone vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.1 | XP van een rare | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.2 | XP van een elite | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.3 | XP van een gewone vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een Hero betaalt tiers en spells met XP**
 

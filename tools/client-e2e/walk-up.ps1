@@ -1,0 +1,10 @@
+# Steps that walk up to an enemy that wanders. The definition needs Watch.plates and a helper on F9 that selects the enemy.
+# Without -Range the character stops at about 10 yards; with it, within the range of that action button.
+param([Parameter(Mandatory)] [string] $Enemy, [int] $Range = 0, [int] $Full = 0)
+@{ Keys = @('F9', 'A:150'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $Enemy; full = $Full; seconds = 50; clear = 'F9'; setup = "no $Enemy" } }
+# A turns to the left until the enemy is in front.
+@{ Keys = @('W:400'); Every = 800; Observe = @{ name = 'closer'; cond = 'view'; seconds = 40; setup = "$Enemy did not come into view" } }
+@{ Keys = @('A:100'); Every = 900; After = 1800; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = 40; setup = "could not turn to $Enemy" } }
+@{ Keys = @('W:250'); Every = 500; Observe = @{ name = 'near'; cond = 'near'; seconds = 40; setup = "could not walk up to $Enemy" } }
+@{ Keys = @('A:100'); Every = 900; After = 1800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 40; setup = "could not turn to $Enemy from nearby" } }
+if ($Range) { @{ Keys = @('W:150'); Every = 500; Observe = @{ name = 'reach'; cond = 'reach'; range = $Range; seconds = 30; setup = "did not come within reach of $Enemy" } } }

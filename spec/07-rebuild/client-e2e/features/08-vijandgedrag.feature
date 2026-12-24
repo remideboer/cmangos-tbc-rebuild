@@ -12,6 +12,13 @@ Functionaliteit: Gedrag van vijanden en NPC's
       En rent hij ongeveer 10 seconden weg zonder te slaan
       En komt hij daarna terug
 
+    @TC-6.7b @auto
+    Scenario: Een Venture Co. Logger vlucht
+      Gegeven personage "Mender" vecht met een Venture Co. Logger
+      Als zijn health onder 15% komt
+      Dan rent hij ongeveer 10 seconden weg zonder aan te vallen
+      En komt hij daarna terug
+
     @TC-6.14 @auto
     Scenario: De Water Seeker vlucht ook in een later gevecht
       Gegeven de Water Seeker is in een eerder gevecht al gevlucht en daarna gedood
@@ -20,20 +27,20 @@ Functionaliteit: Gedrag van vijanden en NPC's
 
   Regel: Vijanden kiezen hun aanval naar de situatie
 
-    @TC-6.15 @handmatig
+    @TC-6.15 @auto
     Scenario: Een caster houdt afstand
       Gegeven een Defias Rogue Wizard valt personage "Keepaway" op afstand aan
       Als ik blijf staan
       Dan schiet hij Frostbolts tot zijn mana op is
       En loopt hij daarna naar mij toe om te slaan
 
-    @TC-6.17 @handmatig
+    @TC-6.17 @auto
     Scenario: Een vijand geneest zijn bondgenoot
       Gegeven personage "Ogreheal" vecht met een Mo'grosh Enforcer en een Mo'grosh Mystic
       Als de Enforcer minstens 150 health mist
       Dan geneest de Mystic hem een keer met minstens 129 health
 
-    @TC-6.41 @handmatig
+    @TC-6.41 @auto
     Scenario: Backstab komt alleen van achteren
       Gegeven een Defias Highwayman slaat personage "Backstab"
       Als ik hem aankijk
@@ -41,14 +48,14 @@ Functionaliteit: Gedrag van vijanden en NPC's
       Als ik mijn rug naar hem toe draai
       Dan staat Backstab wel in het gevechtslog
 
-    @TC-6.42 @handmatig
-    Scenario: Pummel wordt bewaard tot de speler cast
+    @TC-6.42 @auto
+    Scenario: Shield Bash wordt bewaard tot de speler cast
       Gegeven een Bloodscalp Warrior slaat personage "Pummeled"
       Als ik Fireball cast
-      Dan gebruikt hij pas dan Pummel
+      Dan gebruikt hij pas dan Shield Bash
       En wordt Fireball onderbroken
 
-    @TC-6.53 @handmatig
+    @TC-6.53 @auto
     Scenario: Fire Shield van een elementaal
       Gegeven een Blazing Elemental slaat personage "Hotplate" en ik sla niet terug
       Als het gevecht duurt
@@ -77,14 +84,14 @@ Functionaliteit: Gedrag van vijanden en NPC's
 
   Regel: Niet elke NPC valt uit zichzelf aan
 
-    @TC-6.27 @handmatig
+    @TC-6.27 @auto
     Scenario: Een defensieve vijand vecht alleen terug
       Gegeven personage "Defensive" staat enkele seconden voor een Winterfall Runner
       Dan valt hij mij niet aan
       Als ik hem sla
       Dan slaat hij terug
 
-    @TC-6.13a @handmatig
+    @TC-6.13a @auto
     Scenario: De Servant of Allistarj blijft op 1 health
       Gegeven personage "Shackle" vecht met een Servant of Allistarj
       Als ik hem tot 1 health sla en nog doorsla
