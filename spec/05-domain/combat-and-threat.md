@@ -118,6 +118,8 @@ Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `Hosti
 
 A kill does not take the killer out of combat (`Unit::Kill` only stops the victim and those who attack it). `CombatManager` does, once no hostile is left; until then there is no regeneration as out of combat.
 
+The dead creature loses its threat list (`Unit::Kill` ends with `CombatStop`), so a respawned one holds nobody in combat. Everyone who was swinging at it gets `SMSG_ATTACKSTOP`, whatever did the killing.
+
 ## Persistence
 
 Creature respawn timestamps. Player health/power on save. No threat persistence.

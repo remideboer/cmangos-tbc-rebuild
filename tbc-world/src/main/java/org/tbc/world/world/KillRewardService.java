@@ -26,6 +26,7 @@ public final class KillRewardService {
         GameMap m = world.map(c.mapId, p.instanceId);
         Player tagged = c.taggedBy != 0 ? world.playerByGuid(c.taggedBy) : null;
         Player tapper = tagged != null ? tagged : p;
+        stopAttackers(world, m, c);
         sendPartyKillLog(p, c);
         rewardKill(world, p, c);
         p.reactives.killed(c, world.nowMs());
@@ -60,6 +61,7 @@ public final class KillRewardService {
         if (c.corpseExpireAtMs > 0 || c.corpseRemoved) {
             return;
         }
+        stopAttackers(world, m, c);
         sendPartyKillLog(responsiblePlayer(world, killer), c);
         byte[] stop = world.combat.creatureDied(c, killer, world.nowMs(),
                 new CreatureCasts(world, m));
@@ -73,8 +75,20 @@ public final class KillRewardService {
     /** Non-melee kill: Combat death bookkeeping, then {@link #onCreatureKilled}. */
     public static void onCreatureKilledBySpell(World world, Player p, Creature c) {
         GameMap m = world.map(c.mapId, p.instanceId);
+        stopAttackers(world, m, c);
         world.combat.creatureDied(c, p, world.nowMs(), new CreatureCasts(world, m));
         onCreatureKilled(world, p, c);
+    }
+
+    /** Unit::RemoveAllAttackers: whoever swings at the dead one stops, and its client hears so whatever did the killing. */
+    private static void stopAttackers(World world, GameMap m, Creature dead) {
+        for (Player p : m.players()) {
+            if (p != null && p.victim == dead.guid) {
+                world.combat.attackStop(p);
+                Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP,
+                        world.combat.encodeAttackStop(p.guid, dead.guid, !p.alive()));
+            }
+        }
     }
 
     /** Creature::Kill without a player tapper — StopMoving + corpse VALUES, no XP. */

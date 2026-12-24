@@ -7,7 +7,7 @@ Laatste resultaat: 2026-12-24.
 
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
-| Basisregels van gevechten | 8 | 1 | 0 | 0 | 1 | 6 |
+| Basisregels van gevechten | 9 | 1 | 0 | 0 | 1 | 7 |
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 1 | 2 |
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
@@ -21,7 +21,7 @@ Laatste resultaat: 2026-12-24.
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 16 | 3 | 0 | 0 | 0 | 13 |
-| **Totaal** | 185 | 65 | 2 | 0 | 10 | 108 |
+| **Totaal** | 186 | 65 | 2 | 0 | 10 | 109 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -51,6 +51,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 |---|---|---|---|---|---|---|
 | TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | 024838b | Zwaarden in gevecht en logout geweigerd | De opname legde de dood van de Logger niet vast, dus het verdwijnen van de zwaarden is niet te beoordelen. Het script legt die nu wel vast |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 024838b | 8 klappen van de tweede vijand zonder herstel. Uit gevecht 0,1 s na zijn dood, daarna 97 naar 109 health |  |
+| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 

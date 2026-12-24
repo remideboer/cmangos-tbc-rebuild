@@ -54,6 +54,15 @@ Functionaliteit: Basisregels van gevechten
       En ga ik pas na de dood van de tweede vijand uit gevecht
       En stijgt mijn health daarna weer
 
+    @TC-6.98 @handmatig @paladin
+    Scenario: Een teruggekeerde vijand houdt de speler niet in gevecht
+      Gegeven personage "Hammer" staat bij een Young Forest Bear
+      Als ik de beer dood
+      Dan ga ik binnen een seconde uit gevecht
+      Als ik wacht tot de beer terug is en in zijn buurt een andere vijand dood
+      Dan ga ik weer binnen een seconde uit gevecht
+      En gebeurt hetzelfde als een companion meevecht en de laatste klap geeft
+
     @TC-6.70 @auto
     Scenario: Wie aangevallen wordt, slaat niet vanzelf terug
       Gegeven personage "Idler" wordt geslagen door een Venture Co. Logger

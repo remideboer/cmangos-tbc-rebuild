@@ -1423,6 +1423,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-179` — haste rating shortens the cast, the global cooldown (one second at least) and the time between swings and shots; taking the item off keeps the haste of a buff. (**p0_junit** `RatingTest`; not client-tested)
 - [x] `TP-SL34-180` — a ranged weapon shoots at its own speed, and a quiver quickens it. (**p0_junit** `RatingTest`; not client-tested)
 - [x] `TP-SL34-181` — hit, crit, dodge, parry, block, defense, weapon skill and resilience rating move the hit table and the sheet; defense does not stop crushing blows. (**p0_junit** `RatingTest`, `MeleeTableTest`; not client-tested)
+- [x] `TP-SL34-182` — a killed creature drops its threat list, so one that came back holds nobody in combat; a kill by a spell or a companion stops the player's swing with `SMSG_ATTACKSTOP`. (**p0_junit** `SecondEnemyTest`; not client-tested)
 
 ## Slice 35
 

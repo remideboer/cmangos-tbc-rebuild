@@ -543,6 +543,10 @@ public final class Combat {
             EventAi.SpellCast cast = deathCast != null ? deathCast : EventAi.NOOP;
             c.eventAi.onDeath(c, killer, cast);
         }
+        // Unit::Kill ends with CombatStop: a creature that comes back hates nobody, or it would hold its killers in combat.
+        c.threatManager.reset();
+        c.threat = 0;
+        c.combatStartMs = 0;
         return stop;
     }
 
