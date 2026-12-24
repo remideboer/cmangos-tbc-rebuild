@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -56,6 +57,66 @@ class ObjectMgrStartItemsTest {
         assertNotNull(mh);
         assertEquals(25, mh.entry);
         assertEquals(1542, mh.displayId);
+    }
+
+    /** TP-SL34-163 — Player::Create: 200 arrows in the quiver and in the ammo slot, 4 breads, 2 waters. */
+    @Test
+    void outfitShouldGiveAHunterAFullQuiverAndAMeal() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        item(mgr, 2512, 6, 2, 24, 200, 200).bagFamily = 1;
+        ItemTemplate quiver = item(mgr, 2101, 11, 2, 18, 1, 1);
+        quiver.bagFamily = 1;
+        quiver.containerSlots = 6;
+        item(mgr, 990_001, 0, 5, 0, 5, 20).spellCategory[0] = 11;
+        item(mgr, 990_002, 0, 5, 0, 5, 20).spellCategory[0] = 59;
+        item(mgr, 990_003, 0, 5, 0, 1, 1).spellCategory[0] = 11;
+        item(mgr, 990_004, 0, 5, 0, 1, 1).spellCategory[0] = 59;
+        item(mgr, 990_005, 0, 5, 0, 1, 1);
+        item(mgr, 990_006, 0, 0, 0, 5, 20);
+        mgr.startOutfit.put(4 | (3 << 8), List.of(2512, 2101, 990_001, 990_002, 990_003, 990_004, 990_005, 990_006,
+                999_999));
+        Player p = player(4, 3, 0);
+        AtomicLong next = new AtomicLong(10);
+        mgr.giveStartItems(p, next::getAndIncrement);
+        Item arrows = p.itemAt(19, 0);
+        assertNotNull(arrows);
+        assertEquals(2512, arrows.entry);
+        assertEquals(200, arrows.count);
+        assertEquals(2512, p.getInt(UpdateFields.PLAYER_AMMO_ID));
+        assertEquals(6, p.itemAt(0, 19).containerSlots);
+        assertEquals(List.of(4, 2, 1, 1, 1, 5), java.util.stream.IntStream.rangeClosed(990_001, 990_006)
+                .mapToObj(id -> ItemStore.carried(p, id)).toList());
+    }
+
+    /** Without a quiver, or with a pouch for bullets, the arrows stay in the backpack; they still are the ammunition. */
+    @Test
+    void outfitWithoutAFittingQuiverShouldKeepTheArrowsInTheBackpack() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.load(null, null);
+        item(mgr, 2512, 6, 2, 24, 200, 200).bagFamily = 1;
+        ItemTemplate pouch = item(mgr, 2102, 11, 3, 18, 1, 1);
+        pouch.bagFamily = 2;
+        pouch.containerSlots = 6;
+        mgr.startOutfit.put(4 | (3 << 8), List.of(2512, 2102));
+        Player p = player(4, 3, 0);
+        AtomicLong next = new AtomicLong(10);
+        mgr.giveStartItems(p, next::getAndIncrement);
+        assertEquals(200, p.itemAt(0, 23).count);
+        assertEquals(2512, p.getInt(UpdateFields.PLAYER_AMMO_ID));
+    }
+
+    private static ItemTemplate item(ObjectMgr mgr, int entry, int itemClass, int subClass, int inventoryType,
+                                     int buyCount, int stackable) {
+        ItemTemplate t = new ItemTemplate();
+        t.entry = entry;
+        t.itemClass = itemClass;
+        t.subClass = subClass;
+        t.inventoryType = inventoryType;
+        t.buyCount = buyCount;
+        t.stackable = stackable;
+        mgr.items.put(entry, t);
+        return t;
     }
 
     @Test

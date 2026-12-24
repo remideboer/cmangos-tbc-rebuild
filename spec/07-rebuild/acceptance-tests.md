@@ -1404,6 +1404,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-160` — a channeled patch (Blizzard, Rain of Fire, Hurricane, Volley) strikes at the chosen spot and goes out when the channel stops. (**p0_junit** `ChannelSpellTest`; not client-tested)
 - [x] `TP-SL34-161` — a direct hit, of a weapon or a spell, moves the cast bar of a player back by 1 second, then 0.2 seconds less each time, never past its start; it shortens a channel by the same amounts, and ends Hearthstone and First Aid. Damage over time does not count, and resistance to pushback prevents it. (**p0_junit** `ChannelSpellTest`; not client-tested)
 - [x] `TP-SL34-162` — a player who is attacked, or who hits an enemy with a spell such as Fireball, is in combat but does not start to swing; an attack order, Charge and abilities with `SPELL_ATTR_EX_INITIATES_COMBAT_ENABLES_AUTO_ATTACK` (0x200, such as Sinister Strike) start the auto-attack. Companions still help against whoever the player is in a fight with. (**p0_junit** `NoRetaliationTest`; not client-tested)
+- [x] `TP-SL34-163` — a new character starts with what a vendor sells at once of each item of its outfit (200 arrows or bullets), 4 of its food and 2 of its drink; the ammunition of a hunter lies in the quiver and in the ammo slot. (**p0_junit** `ObjectMgrStartItemsTest`; not client-tested)
 
 ## Slice 35
 

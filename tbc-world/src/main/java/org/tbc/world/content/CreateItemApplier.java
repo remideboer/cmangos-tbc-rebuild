@@ -3,6 +3,7 @@ package org.tbc.world.content;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,15 @@ import java.util.function.LongSupplier;
 
 /** Race/class start kits and equip-slot placement for create / named loadouts. */
 final class CreateItemApplier {
+    private static final int ITEM_CLASS_CONSUMABLE = 0;
+    private static final int ITEM_SUBCLASS_FOOD = 5;
+    private static final int ITEM_CLASS_QUIVER = 11;
+    private static final int INVTYPE_AMMO = 24;
+    private static final int CATEGORY_FOOD = 11;
+    private static final int CATEGORY_DRINK = 59;
+    private static final int FOODS = 4;
+    private static final int DRINKS = 2;
+
     private final Map<Integer, ItemTemplate> items;
     private final Map<Integer, List<Integer>> startOutfit;
     private final Map<Integer, List<CreateItem>> createItems;
@@ -37,7 +47,7 @@ final class CreateItemApplier {
         List<Integer> outfit = startOutfit.get(rcg);
         if (outfit != null) {
             for (int itemId : outfit) {
-                storeCreateItem(p, itemId, 1, nextGuid);
+                storeCreateItem(p, itemId, startAmount(items.get(itemId)), nextGuid);
             }
         }
         List<CreateItem> extra = createItems.get((int) ObjectMgr.key(p.race, p.clazz));
@@ -49,7 +59,47 @@ final class CreateItemApplier {
         if (p.clazz == 3) {
             storeCreateItem(p, Content.ITEM_SKINNING_KNIFE, 1, nextGuid);
         }
+        readyAmmo(p);
         applyEquippedMelee.accept(p);
+    }
+
+    /** Player::Create: as many as a vendor sells at once (200 arrows), but 4 of a food and 2 of a drink. */
+    private static int startAmount(ItemTemplate t) {
+        if (t == null) {
+            return 0;
+        }
+        if (t.itemClass == ITEM_CLASS_CONSUMABLE && t.subClass == ITEM_SUBCLASS_FOOD) {
+            if (t.spellCategory[0] == CATEGORY_FOOD && t.stackable > FOODS) {
+                return FOODS;
+            }
+            if (t.spellCategory[0] == CATEGORY_DRINK && t.stackable > DRINKS) {
+                return DRINKS;
+            }
+        }
+        return Math.max(1, t.buyCount);
+    }
+
+    /** Player::Create, second pass: ammunition goes into the quiver or pouch, and into the ammo slot. */
+    private void readyAmmo(Player p) {
+        for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
+            Item ammo = p.itemAt(0, slot);
+            ItemTemplate t = ammo == null ? null : items.get(ammo.entry);
+            if (t == null || t.inventoryType != INVTYPE_AMMO) {
+                continue;
+            }
+            p.setInt(UpdateFields.PLAYER_AMMO_ID, t.entry);
+            for (int bag = Player.INVENTORY_SLOT_BAG_START; bag < Player.INVENTORY_SLOT_BAG_END; bag++) {
+                Item quiver = p.itemAt(0, bag);
+                ItemTemplate holder = quiver == null ? null : items.get(quiver.entry);
+                if (holder != null && holder.itemClass == ITEM_CLASS_QUIVER && holder.bagFamily == t.bagFamily
+                        && p.itemAt(bag, 0) == null) {
+                    ammo.bag = bag;
+                    ammo.slot = 0;
+                    p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + slot * 2, 0L);
+                    break;
+                }
+            }
+        }
     }
 
     /** Classless / custom start kits — equip or backpack listed item ids then recalc melee. */

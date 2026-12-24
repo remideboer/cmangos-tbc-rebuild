@@ -7,11 +7,11 @@ Laatste resultaat: 2026-12-24.
 
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
-| Basisregels van gevechten | 7 | 1 | 0 | 0 | 1 | 5 |
-| Abilities en houdingen van de warrior | 12 | 9 | 0 | 0 | 1 | 2 |
-| Spells en aura's van de paladin | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van de priest en de warlock | 8 | 6 | 1 | 0 | 0 | 1 |
-| Spells van rogue, mage, hunter en druid | 19 | 5 | 0 | 0 | 3 | 11 |
+| Basisregels van gevechten | 8 | 1 | 0 | 0 | 1 | 6 |
+| Abilities en houdingen van de warrior | 13 | 9 | 0 | 0 | 1 | 3 |
+| Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 0 | 3 |
+| Spells van de priest en de warlock | 9 | 6 | 1 | 0 | 0 | 2 |
+| Spells van rogue, mage, hunter en druid | 23 | 5 | 0 | 0 | 3 | 15 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 6 | 0 | 0 | 5 | 13 |
@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
-| **Totaal** | 160 | 50 | 1 | 0 | 13 | 96 |
+| Overig werk zonder eigen testpersonage | 6 | 0 | 0 | 0 | 0 | 6 |
+| **Totaal** | 169 | 50 | 1 | 0 | 13 | 105 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -51,6 +51,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 |---|---|---|---|---|---|---|
 | TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | c5d0cfc | Zwaarden naast het portret in gevecht | Het personage stond nog op de plek van TC-6.7b |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | c5d0cfc | 9 klappen in gevecht zonder herstel, daarna health van 63 naar 72 | Beoordeeld binnen de run van TC-6.5 |
+| TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Abilities en houdingen van de warrior
@@ -99,6 +100,12 @@ Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
 | TC-6.56 | Intercept verdooft het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.57 | Bloodrage kost health en blijft rage geven | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
+**Whirlwind en Cleave raken meer dan één vijand**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.63 | Whirlwind raakt vier vijanden en Cleave twee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 ### Spells en aura's van de paladin
 
 Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
@@ -138,6 +145,12 @@ Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
 | TC-6.23a | Geen dubbele aura's bij het inloggen | automatisch | ✅ pass | 9c7e963 | 7 verschillende aura's, geen Lua-fout |  |
 | TC-6.23b | Rangen in het spreukenboek | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
+**Consecration verbrandt wie op de gewijde grond staat**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.68 | Consecration tussen de dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 ### Spells van de priest en de warlock
 
 Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
@@ -174,6 +187,12 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-2.5d | Life Tap | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
+
+**Groepsheals bereiken de hele groep**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.65 | Prayer of Healing en Holy Nova met een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Spells van rogue, mage, hunter en druid
 
@@ -247,6 +266,20 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.60 | Blink kost mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.62 | Frost Nova en Arcane Explosion tussen zes dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een kanaalspell duurt zolang de balk loopt en stopt als de speler loopt**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.66 | Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.67 | Blizzard en Flamestrike op een gekozen plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.69 | Klappen vertragen een cast | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Casts onderbreken, buffs en debuffs
 
@@ -537,6 +570,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-A.1 | Door de wereld vallen | handmatig | ⬜ niet uitgevoerd |  |  | D-12: hersteld in `198442f8` |
 | TC-A.2 | De volgorde op het karakterscherm | handmatig | ⬜ niet uitgevoerd |  |  | D-17: hersteld in `198442f8` |
+
+**Een kettingspell springt over**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.64 | Chain Lightning springt naar drie dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 
