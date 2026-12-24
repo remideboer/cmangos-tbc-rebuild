@@ -89,23 +89,21 @@ public final class EventAiStore {
         summonSpots.put(id, spot);
     }
 
+    /** The rows of its kind, then the rows of this one spawn: CreatureEventAI::InitAI takes both. */
     public List<EventAi.Script> scriptsFor(int entry, int spawnGuid) {
-        if (spawnGuid > 0) {
-            List<EventAi.Script> guidRows = byGuid.get(spawnGuid);
-            if (guidRows != null && !guidRows.isEmpty()) {
-                return List.copyOf(guidRows);
-            }
-        }
-        List<EventAi.Script> entryRows = byEntry.get(entry);
-        if (entryRows == null || entryRows.isEmpty()) {
-            return List.of();
-        }
-        return List.copyOf(entryRows);
+        List<EventAi.Script> rows = new ArrayList<>(byEntry.getOrDefault(entry, List.of()));
+        rows.addAll(byGuid.getOrDefault(spawnGuid, List.of()));
+        return List.copyOf(rows);
     }
 
     /** Test / in-memory seed when creature_ai_scripts is not loaded from MySQL. */
     public void put(int entry, EventAi.Script... scripts) {
         byEntry.put(entry, List.of(scripts));
+    }
+
+    /** The same for rows of one spawn (a negative creature_id in the table). */
+    public void putForSpawn(int spawnGuid, EventAi.Script... scripts) {
+        byGuid.put(spawnGuid, List.of(scripts));
     }
 
     private static EventAi.Action mapAction(int type, int p1, int p2, int p3) {

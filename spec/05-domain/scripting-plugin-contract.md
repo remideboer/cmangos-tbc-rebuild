@@ -56,7 +56,7 @@ Missing `ScriptName` factory: `CheckScriptNames` logs `"No script found for Scri
 
 Rebuild v1: registry **filled from** [scripts/](scripts/README.md) (Karazhan–Sunwell, TBC 5-mans, classic raids the 8606 client still runs). Trash with `AIName='EventAI'` still runs the interpreter. Missing ScriptName: log, fall through.
 
-**EventAI load:** world start `CreatureEventAIMgr::LoadCreatureEventAI_Scripts` from `creature_ai_scripts`. Positive `creature_id` → entry map; **negative** → guid override map. `InitAI` copies matching rows into holders (skip `EFLAG_DEBUG_ONLY` in non-debug).
+**EventAI load:** world start `CreatureEventAIMgr::LoadCreatureEventAI_Scripts` from `creature_ai_scripts`. Positive `creature_id` → entry map; **negative** → guid map; a spawn runs the rows of its entry and its own. `InitAI` copies matching rows into holders (skip `EFLAG_DEBUG_ONLY` in non-debug).
 
 **Spawn / `JustRespawned`:** TIMER_* start with initialMin/Max; fire `EVENT_T_SPAWNED` if conditions match; `ProcessEvents`.
 

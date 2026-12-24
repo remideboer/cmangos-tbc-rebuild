@@ -80,7 +80,7 @@ class EventAiStoreTest {
     }
 
     @Test
-    void loadWhenGuidOverrideShouldWinOverEntry() throws Exception {
+    void loadWhenOneSpawnHasItsOwnRowsShouldAddThemToTheRowsOfItsKind() throws Exception {
         EventAiStore store = new EventAiStore();
         try (Connection c = open(); Statement st = c.createStatement()) {
             createTable(st);
@@ -100,7 +100,9 @@ class EventAiStoreTest {
         guidAi.load(store.scriptsFor(103, 50));
         List<Integer> casts = new ArrayList<>();
         guidAi.onAggro(creature(), player(), (cr, t, id) -> casts.add(id));
-        assertEquals(List.of(133), casts);
+        assertEquals(List.of(7164, 133), casts);
+        assertEquals(1, store.scriptsFor(103, 51).size(), "another spawn of this kind");
+        assertEquals(1, store.scriptsFor(104, 50).size(), "a kind without rows");
     }
 
     @Test

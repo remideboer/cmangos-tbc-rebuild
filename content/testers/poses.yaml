@@ -21,3 +21,14 @@ characters:
     near: {npc: 5850, distance: 20}                       # Blazing Elemental, Searing Gorge
     zone: 51
     bar: [6603, 71]                                       # Attack, Defensive Stance
+
+  # Scarshield Sentry 3341 on the stairs to Blackrock Spire has a row of its own next to those of its kind. A Grunt stands beside it.
+  - name: Gatekeeper
+    tests: "6.54"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -7537.8, y: -1272.9, z: 250.6, o: 5.62}
+    zone: 25
+    items: [35]                                           # Bent Staff
+    bar: [6603]                                           # Attack

@@ -1388,6 +1388,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-143` — `creature_addon` (by spawn, as a whole before the row of the template) and `creature_template_addon`: pose, mount, sheath, emote and auras are there when the client first sees the NPC. (**p0_junit** `NpcAddonTest`; not client-tested)
 - [x] `TP-SL34-144–145` — the NPC gets up, dismounts and ends its emote to fight, and takes all of it back at home and after its respawn. (**p0_junit** `NpcAddonTest`; not client-tested)
 - [x] `TP-SL34-146` — the ticks of a creature's own fire shield or disease cloud hit the enemy it fights, not the creature. (**p0_junit** `NpcAddonTest`; not client-tested)
+- [x] `TP-SL34-147` — a spawn with its own `creature_ai_scripts` rows (negative `creature_id`) also runs the rows of its entry. (**p0_junit** `NpcTacticsTest`, `EventAiStoreTest`; not client-tested)
 
 ## Slice 35
 

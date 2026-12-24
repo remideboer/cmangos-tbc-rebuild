@@ -124,6 +124,13 @@ Functionaliteit: Gedrag van vijanden en NPC's
       Dan gaat zij daar weer slapen
       En slaapt zij na een respawn ook weer
 
+    @TC-6.54 @handmatig
+    Scenario: Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort
+      Gegeven personage "Gatekeeper" staat bij Scarshield Sentry op de trap naar Blackrock Spire
+      Als ik hem aanval
+      Dan gebruikt hij in het gevecht Shoot, Slowing Poison of Multi-Shot
+      En slaat hij niet alleen gewoon
+
     @TC-O.1 @handmatig
     Scenario: Namen en modellen van vijanden
       Als ik langs gnolls en murlocs in Elwynn en Defias in Westfall loop

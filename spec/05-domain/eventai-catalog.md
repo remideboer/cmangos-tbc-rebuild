@@ -9,7 +9,7 @@ Model: IF `event_type` THEN up to **3** actions. Times in **milliseconds**. `eve
 | Column | Meaning |
 |--------|---------|
 | `id` | row id |
-| `creature_id` | positive = `creature_template.entry`; negative = `creature.guid` override |
+| `creature_id` | positive = `creature_template.entry`; negative = `creature.guid`, on top of the rows of its entry |
 | `event_type` | see events |
 | `event_inverse_phase_mask` | skip in these phases |
 | `event_chance` | 0–100 |

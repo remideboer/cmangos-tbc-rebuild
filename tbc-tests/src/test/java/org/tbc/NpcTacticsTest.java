@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.EventAi.Script;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -220,5 +222,27 @@ class NpcTacticsTest extends NpcScriptFixture {
 
     private void turn(float o) {
         client.heartbeat(world, p.x, p.y, p.z, o);
+    }
+
+    /** TP-SL34-147: the guards of Blackrock Spire that say something still fight like the guards that do not. */
+    @Test
+    void oneSpawnWithItsOwnRowsShouldStillUseTheRowsOfItsKindInAFight() {
+        world.objectMgr.eventAiStore.put(60_900, row(EventAi.EVENT_TIMER_IN_COMBAT, TACTIC, 1_000, 1_000, 2_000, 2_000,
+                act(EventAi.ACTION_CAST, BOLT, 1, 0)));
+        world.objectMgr.eventAiStore.putForSpawn(700, row(EventAi.EVENT_TIMER_OOC, REPEAT, 0, 0, 2_000, 2_000,
+                act(EventAi.ACTION_EMOTE, 1)));
+        world.objectMgr.creatures.put(60_900, new CreatureTemplate(60_900, "Sentry", 1, MONSTER, HEALTH, 1, 0,
+                "EventAI", "", 0));
+        Creature guard = world.objectMgr.spawnCreature(
+                new Spawn(700, 60_900, p.mapId, p.x + 3, p.y, p.z, (float) Math.PI), world.scripts);
+        guard.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, HEALTH);
+        guard.setHealth(HEALTH);
+        map.add(guard);
+        client.heartbeat(world, p.x, p.y, p.z, p.o);
+
+        hit(guard);
+        run(5_000);
+
+        assertTrue(casts(guard, BOLT) > 0, "the client sees the guard cast what every guard casts");
     }
 }
