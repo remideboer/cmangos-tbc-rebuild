@@ -530,21 +530,29 @@ ExpectSetup 'no poison on' (Verdict ('0.00|ready|Shiv', '40.00|setup|no poison o
 
 # --- 6.5 Victory Rush
 $test = '6.5'
-$good = '0.00|ready|Victory', '0.05|button|usable=0;power=0;lit=0', '14.00|death|Garrick Padfoot', '14.10|button|usable=1;power=0;lit=1', '14.10|met|kill', '15.00|met|next',
+$good = '0.00|ready|Victory', '0.05|button|usable=0;power=0;lit=0', '0.05|combat|on=1', '0.05|own|health=300', '14.00|death|Garrick Padfoot', '14.10|button|usable=1;power=0;lit=1', '14.10|met|kill', '15.00|met|next',
     '15.60|log|SPELL_DAMAGE;spell=Victory Rush;by=Victory;to=Defias Thug;amount=27;crit=0', '15.65|button|usable=0;power=0;lit=0', '15.70|met|use',
-    '19.00|death|Defias Thug', '19.10|button|usable=1;power=0;lit=1', '19.20|met|kill again', '39.10|button|usable=0;power=0;lit=0', '43.00|met|expire', '43.00|done|hits=0'
+    '16.50|log|SWING_DAMAGE;spell=Attack;by=Defias Thug;to=Victory;amount=4;crit=0', '16.55|own|health=296', '18.50|log|SWING_DAMAGE;spell=Attack;by=Defias Thug;to=Victory;amount=3;crit=0', '18.55|own|health=293',
+    '19.00|death|Defias Thug', '19.60|combat|on=0', '21.00|own|health=305', '19.10|button|usable=1;power=0;lit=1', '19.20|met|kill again', '39.10|button|usable=0;power=0;lit=0', '43.00|met|expire', '43.00|done|hits=0'
 # Run 20261224-102910: the counterblow killed Garrick a second after the login, before the first key.
 Expect 'PASS' (Verdict (@($good -replace '^14.[01]0\|', '0.98|') -replace '^15.00\|', '9.00|')) 'dead before the first key'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'dark before' (Verdict ($good -replace '0.05\|button\|usable=0;power=0;lit=0', '0.05|button|usable=1;power=0;lit=1')) 'lit before the kill'
-ExpectFail 'lights up' (Verdict ($good[0..2] + '14.10|met|kill', '25.00|timeout|use', '25.00|done|hits=0')) 'a kill does nothing'
-ExpectFail 'Victory Rush hits' (Verdict ($good[0..5] + '25.00|timeout|use', '25.00|done|hits=0')) 'the button does nothing'
+ExpectFail 'lights up' (Verdict ($good[0..4] + '14.10|met|kill', '25.00|timeout|use', '25.00|done|hits=0')) 'a kill does nothing'
+ExpectFail 'Victory Rush hits' (Verdict ($good[0..7] + '25.00|timeout|use', '25.00|done|hits=0')) 'the button does nothing'
 ExpectFail 'after use' (Verdict (Without $good '15.65*')) 'still lit after use'
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '15.65*') -replace '19.00\|death', '15.60|death')) 'Victory Rush was the killing blow'
 ExpectFail 'by itself' (Verdict (Without $good '39.10*')) 'stays lit'
 ExpectFail 'by itself' (Verdict ($good -replace '39.10\|button', '23.10|button')) 'out after 4 seconds'
-ExpectSetup 'before Victory Rush' (Verdict ($good[0..4] + '15.00|death|Defias Thug', '25.00|timeout|next', '25.00|done|hits=0')) 'the second enemy died too early'
+ExpectSetup 'before Victory Rush' (Verdict ($good[0..6] + '15.00|death|Defias Thug', '25.00|timeout|next', '25.00|done|hits=0')) 'the second enemy died too early'
 ExpectSetup 'attacked too' (Verdict ($good + '16.00|log|SWING_DAMAGE;spell=Attack;by=Kobold Vermin;to=Victory;amount=3;crit=0')) 'somebody else joins'
+# Row 6.50, in the same fight.
+ExpectFail 'Stays in the fight' (Verdict ($good + '14.30|combat|on=0')) 'out of combat with an enemy that strikes'
+ExpectFail 'No health back' (Verdict ($good + '17.00|own|health=308')) 'health comes back while the second one strikes'
+ExpectFail 'Out of the fight' (Verdict (Without $good '19.60*')) 'combat goes on without enemies'
+ExpectFail 'Health comes back' (Verdict (Without $good '21.00*')) 'no recovery after the second kill'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '1[68].50*')) 'the second enemy did not strike'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '1[68].55*') '21.00*')) 'no health was missing'
 
 # --- 6.7 An enemy runs away, and 6.14 the same enemy runs again after its respawn
 $blow = 'log|SWING_DAMAGE;spell=Attack;by=Razormane Water Seeker;to=Runaway;amount=12;crit=0'

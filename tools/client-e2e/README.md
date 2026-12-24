@@ -33,7 +33,7 @@ The running world must have the commit that the test names; the script stops oth
 | `6.2` | Shiv puts Crippling Poison on the target at once | 75 | yes |
 | `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
 | `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself and after use | 130 | after the respawn of the bandit |
-| `6.5` | Victory Rush lights up after a kill, goes out after use and by itself after 20 seconds | 120 | after the respawn of both |
+| `6.5` | Victory Rush lights up after a kill, goes out after use and by itself after 20 seconds. Row 6.50: a kill does not end the fight with the second enemy | 130 | after the respawn of both |
 | `6.7` | An enemy runs away at 15% health, strikes nobody meanwhile and comes back | 140 | after 5 minutes |
 | `6.14` | The same enemy runs away again in the next fight | 140 | only after `6.7` |
 | `6.16` | Silence stops a cast, 5 seconds without a spell, the wizard walks up | 110 | after the respawn of the wizard |

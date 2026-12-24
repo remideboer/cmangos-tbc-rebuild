@@ -1,4 +1,4 @@
-# 6.5 Victory Rush: the button lights up after a kill, goes out after use, and by itself after 20 seconds.
+# 6.5 and 6.50 Victory Rush: the button lights up after a kill, goes out after use, and by itself after 20 seconds.
 # Two enemies that stand together: the second one is there to use it on, and its death lights the button again.
 $one = 'Garrick Padfoot'; $two = 'Defias Thug'
 @{
@@ -8,13 +8,15 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
     Seconds = 180
     Patience = 30
     Helpers = @{ F9 = "/target $one`n/startattack [nodead]"; F8 = "/target $two"; F7 = '/startattack'; F6 = '/stopattack' }
-    Watch = @{ plates = $true; button = 2; deaths = $true; log = $true; cast = $true; own = $true }
+    Watch = @{ plates = $true; button = 2; deaths = $true; log = $true; cast = $true; own = $true; combat = $true }
     Steps = @(
         # Both attack during the loading screen, and a counterblow can kill him before the first key. Then [nodead] keeps the axe off the second one.
         @{ Keys = @('F9'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 75; setup = 'Garrick Padfoot did not die' } }
         @{ Keys = @('F8', 'F6'); Every = 300; Observe = @{ name = 'next'; cond = 'target'; unit = $two; full = 0; seconds = 20; setup = 'the second enemy was not there' } }
         @{ Keys = @('A:120', 'F6'); Every = 250; After = 800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 14; setup = 'could not turn to the second enemy' } }
         @{ Keys = @('2'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }
+        # Row 6.50: the second one keeps striking, and nobody strikes back.
+        @{ Keys = @('F6'); Every = 700; Observe = @{ name = 'stay'; cond = 'wait'; wait = 7; seconds = 10 } }
         @{ Keys = @('F8', 'F7'); Every = 700; Observe = @{ name = 'kill again'; cond = 'death'; unit = $two; seconds = 40; setup = 'the second enemy did not die' } }
         @{ Keys = @(); Observe = @{ name = 'expire'; cond = 'wait'; wait = 24; seconds = 27 } }
     )
@@ -48,5 +50,26 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
         $out = First @($states | Where-Object { $second -and $_.At -gt $second.At + 1 -and $_.F.lit -eq 0 })
         $seen = $second -and $finished -and $finished.At - $second.At -ge 22
         Check 'Button goes out by itself after 20 s' $(if ($killed) { $null } elseif ($out) { $out.At - $second.At -ge 19 -and $out.At - $second.At -le 21.5 } elseif ($seen) { $false }) $(if ($out) { '{0:0.0} s after the second kill' -f ($out.At - $second.At) } else { 'still lit' })
+
+        # Row 6.50. The first kill may not end the fight with the other one.
+        $end = if ($second) { $second.At } elseif ($finished) { $finished.At } else { $first.At }
+        $blows = @(Lines 'log' 'SWING_', 'by=Defias Thug', 'to=Victory' | Where-Object { $_.At -gt $first.At -and $_.At -lt $end })
+        $combat = @(Lines 'combat'); $own = @(Lines 'own' | Sort-Object At)
+        $left = First @($combat | Where-Object { $_.At -gt $first.At -and $_.At -lt $end -and $_.F.on -eq 0 })
+        Check '6.50 Stays in the fight with the second enemy' $(if ($blows.Count -and $combat.Count) { !$left }) $(if ($left) { 'out of it {0:0.0} s after the first kill' -f ($left.At - $first.At) } else { "$($blows.Count) blows of the second enemy" })
+        $rise = $null
+        for ($i = 1; $i -lt $own.Count; $i++) {
+            if ($own[$i].At -gt $first.At + 0.5 -and $own[$i].At -lt $end -and [int] $own[$i].F.health -gt [int] $own[$i - 1].F.health) { $rise = "$($own[$i - 1].F.health) -> $($own[$i].F.health) at $($own[$i].At) s"; break }
+        }
+        Check '6.50 No health back in that fight' $(if ($blows.Count -and $own.Count) { !$rise }) $(if ($rise) { $rise } else { 'none' })
+        if ($second) {
+            $free = First @($combat | Where-Object { $_.At -ge $second.At -and $_.F.on -eq 0 })
+            $long = $finished -and $finished.At - $second.At -ge 6
+            Check '6.50 Out of the fight after the second kill' $(if ($free) { $free.At - $second.At -le 6 } elseif ($long) { $false }) $(if ($free) { '{0:0.0} s later' -f ($free.At - $second.At) } else { 'still in it' })
+            $low = Last @($own | Where-Object At -le $second.At)
+            $more = First @($own | Where-Object { $low -and $_.At -gt $second.At -and [int] $_.F.health -gt [int] $low.F.health })
+            $whole = $low -and !@($own | Where-Object { [int] $_.F.health -gt [int] $low.F.health }).Count
+            Check '6.50 Health comes back afterwards' $(if ($more) { $true } elseif ($low -and !$whole -and $long) { $false }) $(if ($more) { "$($low.F.health) -> $($more.F.health)" } else { 'no more health' })
+        }
     }
 }
