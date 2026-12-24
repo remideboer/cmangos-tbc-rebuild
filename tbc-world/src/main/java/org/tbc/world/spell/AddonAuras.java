@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** The auras of creature_addon and creature_template_addon, which a creature casts on itself. */
+/** The auras a creature casts on itself at its spawn: creature_addon, creature_template_addon and EventAI. */
 public final class AddonAuras {
     /**
      * Not given yet: a player always sees every creature, so stealth and invisibility would only show their icon, and
@@ -23,15 +23,24 @@ public final class AddonAuras {
         GameMap before = engine.effectMap;
         engine.effectMap = map;
         try {
-            for (int spell : c.addon.auras()) {
+            List<Integer> worn = new ArrayList<>(c.addon == null ? List.of() : c.addon.auras());
+            c.spawnCasts.stream().filter(engine.rules::lasts).forEach(worn::add);
+            for (int spell : worn) {
                 List<SpellEngine.SpellInfo> auras = c.hasAura(spell) ? List.of() : aurasOf(engine, spell);
-                if (auras.stream().noneMatch(sp -> HIDING.contains(sp.aura()))) {
+                if (auras.stream().noneMatch(sp -> hides(engine, sp))) {
                     auras.forEach(sp -> engine.apply(c, c, sp, nowMs));
                 }
             }
         } finally {
             engine.effectMap = before;
         }
+    }
+
+    /** Also an aura that casts stealth every few seconds (Phasing Stealth). */
+    private static boolean hides(SpellEngine engine, SpellEngine.SpellInfo sp) {
+        int trigger = sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL ? engine.triggerSpellId(sp.id()) : 0;
+        return HIDING.contains(sp.aura()) || trigger != 0 && aurasOf(engine, trigger).stream()
+                .anyMatch(cast -> HIDING.contains(cast.aura()));
     }
 
     private static List<SpellEngine.SpellInfo> aurasOf(SpellEngine engine, int spell) {

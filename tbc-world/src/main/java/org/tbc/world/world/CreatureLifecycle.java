@@ -54,7 +54,7 @@ public final class CreatureLifecycle {
             c.gossipMenu = 0;
             org.tbc.world.content.CreatureTemplateFields.reapplyOnRespawn(objectMgr, c);
             objectMgr.models.addons.pose(c);
-            c.addonRenew = c.addon != null;
+            c.addonRenew = c.addon != null || !c.spawnCasts.isEmpty();
             objectMgr.fireEventAiSpawned(c);
             if (wasRemoved) {
                 createObject.accept(m, c);

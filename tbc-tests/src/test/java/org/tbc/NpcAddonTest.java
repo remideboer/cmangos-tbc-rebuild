@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.ai.EventAi;
 import org.tbc.world.content.CreatureAddon;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.Spawn;
@@ -40,6 +41,8 @@ class NpcAddonTest extends NpcScriptFixture {
     private static final int GHOST = 5_555;
     private static final int FIRE_SHIELD = 99_304;
     private static final int BURN = 99_305;
+    /** SpellDuration.dbc row of -1. */
+    private static final int UNTIL_CANCELLED = 21;
 
     @BeforeEach
     void rows() {
@@ -160,6 +163,7 @@ class NpcAddonTest extends NpcScriptFixture {
     void aFireShieldBurnsTheEnemyAndNotItsOwner() {
         world.spells.putTemplate(FIRE_SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1,
                 0, 0, 0, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BURN, 0, 0, 0, 3_000, 0, 0);
+        world.spells.rules.noteDuration(FIRE_SHIELD, UNTIL_CANCELLED);
         spell(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20);
         world.spells.rules.auraTargets.put(BURN, new AuraTargets.Row(0, 0, 0, new int[] {2, 0, 0}, new int[] {22, 0, 0},
                 new int[] {15, 0, 0}));
@@ -174,10 +178,32 @@ class NpcAddonTest extends NpcScriptFixture {
         c.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 0);
         c.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 0);
         client.clear();
-        run(7_000);
+        run(45_000);
         assertEquals(HEALTH, c.health());
-        assertTrue(casts(c, BURN) >= 2, "the client sees the flames strike");
+        assertTrue(casts(c, BURN) >= 14, "the client sees the flames strike as long as the fight lasts");
         assertTrue(p.health() < health);
+    }
+
+    /** TP-SL34-148: a buff that EventAI casts at the spawn is there from the first sight, stays, and is back after a respawn. */
+    @Test
+    void aBuffFromTheSpawnStaysOn() {
+        world.spells.rules.noteDuration(GLOW, UNTIL_CANCELLED);
+        world.objectMgr.creatures.put(SMITH, new CreatureTemplate(SMITH, "Smith", 100, FRIENDLY, HEALTH, 1, 0, "EventAI",
+                "", 0));
+        world.objectMgr.eventAiStore.put(SMITH, row(EventAi.EVENT_SPAWNED, 0, 0, 0, 0, 0,
+                act(EventAi.ACTION_CAST, GLOW, EventAi.TARGET_SELF, EventAi.CAST_TRIGGERED | EventAi.CAST_AURA_NOT_PRESENT)));
+        Creature c = smith(20);
+        assertEquals(GLOW, seen(c, UpdateFields.UNIT_FIELD_AURA));
+        run(40_000);
+        assertEquals(GLOW, seen(c, UpdateFields.UNIT_FIELD_AURA));
+        c.respawnDelayMs = 5_000;
+        c.corpseDelayMs = 60_000;
+        c.setHealth(0);
+        world.onCreatureKilledBySpell(p, c);
+        run(7_000);
+        assertTrue(c.alive());
+        assertEquals(GLOW, seen(c, UpdateFields.UNIT_FIELD_AURA));
+        assertEquals(50, c.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
     }
 
     private void addon(CreatureAddon row) {

@@ -139,6 +139,14 @@ Functionaliteit: Gedrag van vijanden en NPC's
       Dan gebruikt hij in het gevecht Shoot, Slowing Poison of Multi-Shot
       En slaat hij niet alleen gewoon
 
+    @TC-6.55 @handmatig
+    Scenario: Een vijand houdt de buff die hij bij zijn verschijnen krijgt
+      Gegeven personage "Scorcher" ziet een Searing Ghoul
+      Als ik hem selecteer en een minuut wacht
+      Dan staat Fire Shield nog steeds bij zijn portret
+      En brandt het schild mij in een gevecht elke 3 seconden
+      En heeft hij het schild na zijn respawn weer
+
     @TC-O.1 @handmatig
     Scenario: Namen en modellen van vijanden
       Als ik langs gnolls en murlocs in Elwynn en Defias in Westfall loop

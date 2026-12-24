@@ -3,13 +3,14 @@ package org.tbc.world.world;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.dbscript.UnitCommands;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AddonAuras;
 
 /**
- * Creatures with a row in creature_addon or creature_template_addon: they get up to fight, and take their place, their
+ * Creatures that wear auras from their spawn, or with a row in creature_addon or creature_template_addon: they get up to fight, and take their place, their
  * mount and their auras back when they are home again (HomeMovementGenerator → LoadCreatureAddon).
  */
 public final class NpcBearing {
@@ -30,13 +31,13 @@ public final class NpcBearing {
     }
 
     static void tick(World world, GameMap m, Creature c) {
-        if (c.addon == null) {
-            return;
-        }
         if (c.addonRenew) {
             respawned(world, m, c);
         }
         settle(world, m, c);
+        if (c.addon == null) {
+            return;
+        }
         if (c.inCombat && !c.outOfPose) {
             c.outOfPose = true;
             SheetDiff look = SheetDiff.of(c);
@@ -57,12 +58,16 @@ public final class NpcBearing {
      */
     private static void respawned(World world, GameMap m, Creature c) {
         c.addonRenew = false;
-        c.addon.auras().forEach(spell -> UnitCommands.removeAura(world, m, c, spell));
+        c.auras.stream().map(Unit.Aura::spellId).filter(c::wears).toList()
+                .forEach(spell -> UnitCommands.removeAura(world, m, c, spell));
+        c.addonAurasDue = true;
+        if (c.addon == null) {
+            return;
+        }
         c.addon.pose(c);
         var look = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID,
                 UpdateFields.UNIT_FIELD_FLAGS, UpdateFields.UNIT_FIELD_BYTES_1, UpdateFields.UNIT_FIELD_BYTES_2,
                 UpdateFields.UNIT_NPC_EMOTESTATE));
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, look.opcode(), look.payload());
-        c.addonAurasDue = true;
     }
 }

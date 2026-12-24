@@ -14,14 +14,14 @@ Laatste resultaat: 2026-12-24.
 | Spells van rogue, mage, hunter en druid | 15 | 5 | 0 | 0 | 3 | 7 |
 | Casts onderbreken, buffs en debuffs | 10 | 6 | 0 | 0 | 1 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 22 | 3 | 2 | 0 | 5 | 12 |
+| Gedrag van vijanden en NPC's | 23 | 3 | 2 | 0 | 5 | 13 |
 | Quests, gesprekken, reizen en het spreukenboek | 9 | 2 | 0 | 0 | 0 | 7 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
-| **Totaal** | 152 | 46 | 3 | 0 | 14 | 89 |
+| **Totaal** | 153 | 46 | 3 | 0 | 14 | 90 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -325,6 +325,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.54 | Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.55 | Een vijand houdt de buff die hij bij zijn verschijnen krijgt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.1 | Namen en modellen van vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.2 | Triggers zijn onzichtbaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.3 | Een lopende NPC hervat zijn route | handmatig | ⬜ niet uitgevoerd |  |  |  |

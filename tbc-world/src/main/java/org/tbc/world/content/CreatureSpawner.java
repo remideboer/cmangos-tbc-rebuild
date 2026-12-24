@@ -211,6 +211,9 @@ final class CreatureSpawner {
                 SpellEngine.SpellInfo info = eventAiSpells.info(spellId);
                 if (info != null) {
                     eventAiSpells.apply(cr, t == null ? cr : t, info, 0L);
+                } else if (t == null || t == cr) {
+                    cr.spawnCasts.add(spellId);
+                    cr.addonAurasDue = true;
                 }
             }
 

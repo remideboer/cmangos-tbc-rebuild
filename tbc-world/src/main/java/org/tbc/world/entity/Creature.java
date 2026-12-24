@@ -192,8 +192,16 @@ public final class Creature extends Unit {
 
     /** Its row of creature_addon or creature_template_addon; null without one. */
     public org.tbc.world.content.CreatureAddon addon;
-    /** The auras of {@link #addon} have to be cast (again, where they are gone). */
+    /** Spells its EventAI rows cast on itself as it spawns; the lasting auras among them come with those of {@link #addon}. */
+    public final java.util.Set<Integer> spawnCasts = new java.util.LinkedHashSet<>();
+    /** The auras of {@link #addon} and {@link #spawnCasts} have to be cast (again, where they are gone). */
     public boolean addonAurasDue;
+
+    /** An aura without a duration that belongs to this creature: it stays as long as the creature lives. */
+    public boolean wears(int spell) {
+        return spawnCasts.contains(spell) || addon != null && addon.auras().contains(spell);
+    }
+
     /** It came back to life: its auras start again and the client hears how it stands. */
     public boolean addonRenew;
     /** It got up to fight and has not been home since. */

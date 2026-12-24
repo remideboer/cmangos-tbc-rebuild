@@ -158,7 +158,7 @@ Counted on 2026-12-23 in the project database (`creature_ai_scripts`, 19,075 row
 |-------|------------------|-------|------------------|
 | 26 SUMMONED_JUST_DESPAWN | 0 | 35 DEATH_PREVENTED | 0 |
 
-The map and zone condition of SPAWNED (11) is not read either.
+The map and zone condition of SPAWNED (11) is not read either. Of its casts only the lasting auras on the creature itself arrive (not stealth or invisibility); summons and auras with a duration do not.
 
 Life of a row: aggro rows and in-combat timers start again with every fight, all other one-shot rows after the creature is home, and every row after a respawn (`CreatureEventAI::EnterCombat`, `Reset`, `JustRespawned`).
 

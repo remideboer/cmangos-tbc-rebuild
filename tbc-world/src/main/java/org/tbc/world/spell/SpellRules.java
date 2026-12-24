@@ -108,14 +108,19 @@ public final class SpellRules {
         }
     }
 
+    boolean lasts(int spell) {
+        return lasting.contains(spell);
+    }
+
     /**
-     * A stance, form, aspect or paladin aura of a player or companion stays until it is cancelled or replaced. What
-     * creatures cast keeps its fallback duration, because nothing takes their auras away when they evade.
+     * A stance, form, aspect or paladin aura of a player or companion stays until it is cancelled or replaced, and so
+     * does what a creature wears from its spawn. What it casts in a fight keeps its fallback duration, because nothing
+     * takes its auras away when it evades.
      */
     boolean permanent(Unit caster, SpellEngine.SpellInfo sp) {
         return SpellEngine.areaAuraPermanent(sp)
-                || lasting.contains(sp.id()) && sp.durationMs() <= 0 && ThreatModifiers.characterOf(caster) != null
-                && auraTargets.positive(sp.id());
+                || lasting.contains(sp.id()) && sp.durationMs() <= 0 && (caster instanceof Creature c && c.wears(sp.id())
+                || ThreatModifiers.characterOf(caster) != null && auraTargets.positive(sp.id()));
     }
 
     SpellRules() {

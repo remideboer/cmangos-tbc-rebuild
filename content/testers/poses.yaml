@@ -32,3 +32,13 @@ characters:
     zone: 25
     items: [35]                                           # Bent Staff
     bar: [6603]                                           # Attack
+
+  # A Searing Ghoul gets its Fire Shield (13377) from EventAI as it spawns, not from creature_addon.
+  - name: Scorcher
+    tests: "6.55"
+    race: human
+    class: warrior
+    level: 40
+    near: {npc: 1795, distance: 20}                       # Searing Ghoul, Western Plaguelands
+    zone: 28
+    bar: [6603, 71]                                       # Attack, Defensive Stance
