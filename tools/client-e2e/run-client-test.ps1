@@ -148,7 +148,8 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
             $due = (Get-Date).AddMilliseconds($Steps[$current].Every)
         }
         # Only the last 200 packets are kept by the server, so look now and then.
-        if (((Get-Date) - $asked).TotalSeconds -ge 1.5 -and $script:packets -notmatch 'CMSG_CAST_SPELL') {
+        $until = if ($definition.PacketsUntil) { $definition.PacketsUntil } else { 'CMSG_CAST_SPELL' }
+        if (((Get-Date) - $asked).TotalSeconds -ge 1.5 -and $script:packets -notmatch $until) {
             $script:packets = Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":200}"; $asked = Get-Date
         }
         Start-Sleep -Milliseconds 100

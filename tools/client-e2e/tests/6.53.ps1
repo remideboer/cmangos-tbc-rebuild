@@ -1,7 +1,7 @@
 # 6.53 The Fire Shield of the elemental burns the one it fights every 3 seconds, and not the elemental itself.
 $enemy = 'Blazing Elemental'
 @{
-    Account = 'tester5'; Character = 'Hotplate'; NeedsCommit = '2e1be07a'
+    Account = 'tester5'; Character = 'Hotplate'; NeedsCommit = '7bdd38d4'
     Seconds = 330
     Patience = 5 # the elemental goes on fighting: no logout, the client is closed
     Casts = $false
@@ -13,11 +13,11 @@ $enemy = 'Blazing Elemental'
         @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'burns'; cond = 'wait'; wait = 30; seconds = 34 } }
     )
     NotProven = 'The flames around the elemental; see the pictures'
-    Problem = { OtherAttacker 'Blazing Elemental' }
+    Problem = { OtherAttacker $definition.Watch.enemy }
     Judge = {
-        $fight = First (Lines 'log' 'SWING_', 'by=Blazing Elemental')
+        $fight = First (Lines 'log' 'SWING_', "by=$($definition.Watch.enemy)")
         if (!$fight) { return }
-        $ticks = @(Lines 'log' 'spell=Fire Shield', 'by=Blazing Elemental', 'to=Hotplate' | Where-Object { $_.Text -match '^SPELL_(DAMAGE|MISSED)' })
+        $ticks = @(Lines 'log' 'spell=Fire Shield', "by=$($definition.Watch.enemy)", "to=$($definition.Character)" | Where-Object { $_.Text -match '^SPELL_(DAMAGE|MISSED)' })
         $gaps = @(for ($i = 1; $i -lt $ticks.Count; $i++) { $ticks[$i].At - $ticks[$i - 1].At })
         $wrong = @($gaps | Where-Object { $_ -lt 2.4 -or $_ -gt 3.6 })
         $seen = $finished.At - $fight.At
@@ -28,7 +28,7 @@ $enemy = 'Blazing Elemental'
         $last = Last $ticks
         Check 'It goes on burning after 30 s' $(if ($finished.At -lt 40) { $null } else { [bool] ($last -and $last.At -ge $finished.At - 4.5) }) $(if ($last) { 'last one at {0:0.0} s, the test ended at {1:0.0} s' -f $last.At, $finished.At } else { 'none' })
         # A blow of the character itself is no fire; its health after that blow is the new start.
-        $mine = @(Lines 'log' 'by=Hotplate', 'to=Blazing Elemental' | Where-Object { $_.Text -match '_DAMAGE' })
+        $mine = @(Lines 'log' "by=$($definition.Character)", "to=$($definition.Watch.enemy)" | Where-Object { $_.Text -match '_DAMAGE' })
         $hurt = $null; $whole = 100
         foreach ($state in Lines 'enemy') {
             $struck = @($mine | Where-Object { $_.At -ge $state.At - 0.6 -and $_.At -le $state.At + 0.3 }).Count

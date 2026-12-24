@@ -39,6 +39,6 @@ characters:
     race: human
     class: warrior
     level: 40
-    near: {npc: 1795, distance: 20}                       # Searing Ghoul, Western Plaguelands
+    at: {map: 0, x: 1463.7, y: -1233.5, z: 60.4, o: 3.93}  # 20 yards from Searing Ghoul 45456, Western Plaguelands: the only one with no other enemy near
     zone: 28
     bar: [6603, 71]                                       # Attack, Defensive Stance

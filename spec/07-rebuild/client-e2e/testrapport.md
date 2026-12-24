@@ -14,14 +14,14 @@ Laatste resultaat: 2026-12-24.
 | Spells van rogue, mage, hunter en druid | 15 | 5 | 0 | 0 | 3 | 7 |
 | Casts onderbreken, buffs en debuffs | 10 | 6 | 0 | 0 | 1 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 23 | 3 | 1 | 1 | 5 | 13 |
+| Gedrag van vijanden en NPC's | 24 | 3 | 1 | 1 | 5 | 14 |
 | Quests, gesprekken, reizen en het spreukenboek | 9 | 2 | 0 | 0 | 0 | 7 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
-| **Totaal** | 153 | 46 | 2 | 1 | 14 | 90 |
+| **Totaal** | 154 | 46 | 2 | 1 | 14 | 91 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -325,7 +325,8 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.54 | Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.55 | Een vijand houdt de buff die hij bij zijn verschijnen krijgt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.55 | Een vijand houdt de buff die hij bij zijn verschijnen krijgt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.55b | Een vijand krijgt zijn buff na een respawn terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.1 | Namen en modellen van vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.2 | Triggers zijn onzichtbaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.3 | Een lopende NPC hervat zijn route | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -535,7 +536,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-18 | TC-6.7 | Een Razormane Water Seeker vlucht niet onder 15% health, vermoedelijk ontbreekt AI-regel 326702 in de database | 4b68f28 |  | open |
 | D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
 | D-20 | TC-6.53 | Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is | a4bda20 | 7bdd38d4 | hersteld, nog niet bevestigd |
-| D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend | a4bda20 |  | open |
+| D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md) | a4bda20 |  | open |
 | D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 | d19462ae | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen

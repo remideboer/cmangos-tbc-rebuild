@@ -3,6 +3,7 @@
     Account = 'tester'; Character = 'Lifetap'; NeedsCommit = '6409fd70'
     Seconds = 150
     Patience = 5 # an enemy may attack: no logout, the client is closed
+    PacketsUntil = '(?s)CMSG_USE_ITEM.*SMSG_SPELL_GO' # what the server answers to the stone, for D-21
     Helpers = @{ F6 = '/use Master Healthstone' }
     Watch = @{ stone = 22103; own = $true; cast = $true; items = @{ used = 6265; made = 22103 } }
     Steps = @(

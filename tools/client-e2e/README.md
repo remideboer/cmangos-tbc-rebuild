@@ -61,7 +61,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.27` | A Winterfall Runner attacks only after it is struck | 35 | no, the character can die |
 | `6.28` | Frostbolt is a debuff, halves the speed, full speed afterwards | 150 | after the respawn of the wizard |
 | `6.29` | Sunder Armor is a debuff, takes 90 armor each time, up to five times, with Seal of Righteousness on, and the old armor comes back | 240 | after the respawn of the enemy |
-| `6.30` | Battle Shout twice counts once, and the attack power is the old one afterwards | 155 | yes |
+| `6.30` | Bloodrage puts 10 rage on the bar; Battle Shout twice counts once, and the attack power is the old one afterwards | 155 | yes |
 | `6.33` | A heal raises threat for half of the health gained, at full health for nothing | 150 | after the respawn of the enemy |
 | `6.36` | Threat of Sunder Armor: 240 in Battle Stance and 390 in Defensive Stance | 190 | yes |
 | `6.41` | The Highwayman uses Backstab only from behind | 75 | after the respawn |
@@ -73,6 +73,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.46` | A Defias Dockmaster calls three bodyguards after the pull, and they attack | 210 | after 5 minutes |
 | `6.49` | A small Power Word: Shield takes blows, the log says absorbed, the icon goes when it is used up | 45 | yes |
 | `6.53` | Fire Shield of a Blazing Elemental burns its enemy every 3 seconds, not itself | 100 | yes |
+| `6.55` | The same of a Searing Ghoul, which casts it at its spawn: it still burns after 45 seconds | 140 | yes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -85,9 +86,9 @@ The round of 24 December on a4bda200 gave no pass on the others. Server faults, 
 
 | Test | Fault of the server |
 |---|---|
-| `6.53` | Fire Shield goes out after 30 seconds (D-20) |
-| `2.5-cooldown` | A new Healthstone shows no cooldown (D-21) |
-| `6.30` | Bloodrage does not send the new rage (D-22); the script now gets its rage from blows |
+| `6.53` | Fire Shield goes out after 30 seconds (D-20), repaired in 7bdd38d4 |
+| `2.5-cooldown` | A new Healthstone shows no cooldown (D-21), cause unknown |
+| `6.30` | Bloodrage does not send the new rage (D-22), repaired in d19462ae; the script checks it and gets the rage for the shouts from blows |
 
 Script faults, repaired since but not yet run in a client:
 
@@ -96,7 +97,7 @@ Script faults, repaired since but not yet run in a client:
 | `6.2` | `/use 17` does not reach the weapon | The key picks up slot 17, like a click |
 | `6.5` | The second enemy was of level 1 and gave a level 8 no experience, or stood too far away | Victory is of level 5; the script walks up to the second enemy; a kill without experience gives no verdict |
 | `6.7-logger` | It fled within 10 yards, and only the distance was measured | The emote is recorded; no blows without distance gives no verdict |
-| `6.12` | The fight began in the loading screen, before the first key | More time for the logout, also a refusal in the chat; a fail needs the request on the server. Run it before `6.7-logger` |
+| `6.12` | The fight began in the loading screen, before the first key | More time for the logout, also a refusal in the chat; a fail needs the request on the server |
 | `4.2`, `4.3` | Nobody within range | The character walks up |
 | `4.1` | Two enemies killed the character in the loading screen | A start place on the other side of Blackmoss |
 | `6.17` | A wall stood between the character and the Mystic | A start place between the Mystic and an Enforcer |
@@ -112,24 +113,30 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-After a rebuild and a new start of the world, which also gives Victory, Rare and Ogreheal their new level or place; about 35 minutes.
-Seconds are for the whole run, with the start of the client and, where the client is closed in a fight, the minute that the
-character stays behind.
+After a rebuild from eccabfa4 or later and a new start of the world, which also gives Victory, Rare, Ogreheal and Scorcher their new
+level or place. Seconds are estimates for the whole run, with the start of the client and, where the client is closed in a fight,
+the minute that the character stays behind.
 
 | # | Test | Seconds | # | Test | Seconds |
 |---|---|---|---|---|---|
-| 1 | `6.53`, after the repair of D-20 | 215 | 8 | `4.2` | 120 |
-| 2 | `6.5` | 150 | 9 | `4.3` | 120 |
-| 3 | `6.12` | 130 | 10 | `4.1` | 110 |
-| 4 | `6.2` | 145 | 11 | `6.21` | 200 |
-| 5 | `6.42` | 110 | 12 | `6.30` | 215 |
-| 6 | `6.27` | 165 | 13 | `6.7-logger` | 210 |
-| 7 | `6.17` | 180 | 14 | `6.13` | 210 |
+| 1 | `6.53` | 215 | 8 | `4.2` | 120 |
+| 2 | `6.7-logger` | 210 | 9 | `4.3` | 120 |
+| 3 | `6.55` | 220 | 10 | `4.1` | 110 |
+| 4 | `6.5` | 150 | 11 | `6.17` | 180 |
+| 5 | `6.2` | 145 | 12 | `6.30` | 225 |
+| 6 | `6.42` | 110 | 13 | `6.21` | 200 |
+| 7 | `6.27` | 165 | 14 | `6.12` | 130 |
 
-`2.5-cooldown` waits for the repair of D-21. `6.7` and `6.14` wait until the database has the row of the Water Seeker.
+Together 38 minutes. In reserve: `6.13` (210), and `2.5-cooldown` (120), which will fail again but now records what the server
+answers to the stone.
 
-`6.49`, `6.7-logger` and `6.12` share one Logger, which needs an hour to come back. `6.12` kills it, and it cannot start in a fight
-that `6.7-logger` left behind, so an hour has to lie between the two.
+`6.7` (200) and `6.14` (180) only when `world.log` says `loaded 19262 CreatureEventAI scripts` after the start, 189 more than before:
+then the row of the Water Seeker is there. Run `6.7` after number 5 and `6.14` after number 9, because the enemy needs 5 minutes to
+come back and no other test of tester3 may lie in between; so `6.27` then moves to after `6.14`.
+With both the round takes 45 minutes.
+
+`6.7-logger` and `6.12` share one Logger, which needs an hour to come back. Only `6.12` kills it, so it is the last. It also needs a
+Logger that is no longer fighting; the half hour in between is for that.
 
 In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
 bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the

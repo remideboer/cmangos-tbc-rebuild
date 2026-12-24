@@ -8,6 +8,7 @@ De tests draaien tegen de echte client (`p0_client`) en horen niet bij `mvn test
 | `features/*.feature` | Scenario's in Gherkin (Nederlands, `# language: nl`) |
 | `testresultaten.csv` | Een regel per uitvoering van een testcase |
 | `defecten.csv` | Gevonden serverfouten en de commit die ze herstelt |
+| `D-21-healthstone.md` | Onderzoek naar een defect zonder bekende oorzaak |
 | `testrapport.md` | Gemaakt uit de drie bovenstaande bronnen; niet met de hand wijzigen |
 
 ## Opbouw

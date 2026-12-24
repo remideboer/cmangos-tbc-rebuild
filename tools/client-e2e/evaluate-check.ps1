@@ -871,7 +871,7 @@ ExpectSetup 'Shaman attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spel
 
 # --- 6.30 The same buff twice
 $test = '6.30'
-$good = '0.00|ready|Execute', '0.05|power|attack=400', '3.00|met|before', '16.00|cast|succeeded;spell=Battle Shout', '16.10|power|attack=705', '16.10|met|shout', '18.10|met|once', '26.00|cast|succeeded;spell=Battle Shout', '26.00|met|again',
+$good = '0.00|ready|Execute', '0.05|power|attack=400', '3.00|met|before', '12.40|cast|succeeded;spell=Bloodrage', '12.45|rage|now=10', '16.00|cast|succeeded;spell=Battle Shout', '16.10|power|attack=705', '16.10|met|shout', '18.10|met|once', '26.00|cast|succeeded;spell=Battle Shout', '26.00|met|again',
     '28.00|met|twice', '146.00|power|attack=400', '146.00|met|gone', '147.50|met|after', '147.50|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'adds nothing' (Verdict ($good + '26.10|power|attack=1010')) 'counted twice'
@@ -879,8 +879,12 @@ ExpectFail 'as before' (Verdict ($good -replace '^146.00.power.attack=400', '146
 ExpectFail 'as before' (Verdict (Without $good '146.00|power*')) 'the attack power stays'
 ExpectFail 'raises' (Verdict (Without $good '*|power|attack=705')) 'the buff does nothing'
 ExpectFail '2 minutes' (Verdict ($good -replace '^14[67]\.\d+', '136.00')) 'the second does not start the time again'
-ExpectFail '2 minutes' (Verdict ($good[0..9] + '158.00|timeout|gone' + '158.00|done|hits=0')) 'the buff stays'
-ExpectSetup 'no second' (Verdict ($good[0..6] + '98.00|setup|no second Battle Shout' + '98.00|done|hits=0')) 'not enough rage'
+ExpectFail '2 minutes' (Verdict ($good[0..11] + '158.00|timeout|gone' + '158.00|done|hits=0')) 'the buff stays'
+ExpectSetup 'no second' (Verdict ($good[0..8] + '98.00|setup|no second Battle Shout' + '98.00|done|hits=0')) 'not enough rage'
+# D-22, run 20261224-154641: the server kept the rage of Bloodrage to itself.
+ExpectFail 'Bloodrage' (Verdict (Without $good '*rage|now=10')) 'no rage on the bar'
+ExpectFail 'Bloodrage' (Verdict ($good -replace '^12.45', '15.00')) 'the rage comes late'
+ExpectSetup 'Bloodrage was not cast' (Verdict ($good[0..2] + '40.00|setup|Bloodrage was not cast' + '40.00|done|hits=0')) 'on cooldown'
 
 # --- 6.41 Backstab
 $test = '6.41'
@@ -943,6 +947,14 @@ Expect 'PASS' (Verdict ($good + $own + '50.00|enemy|health=98;dead=0')) 'the cha
 ExpectFail 'loses no health' (Verdict ($good + $own + '50.00|enemy|health=98;dead=0' + '53.00|enemy|health=97;dead=0')) 'struck, and burning itself'
 ExpectSetup 'did not attack' (Verdict ($good[0..1] + '75.00|setup|the elemental did not attack' + '75.00|done|hits=0')) 'no fight'
 ExpectSetup 'attacked too' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Lava Crab;to=Hotplate;amount=3;crit=0')) 'a second enemy'
+# --- 6.55 The same shield, but one that EventAI casts at the spawn. The fight starts when 30 seconds are long over.
+$test = '6.55'
+$good = @($good -replace 'Hotplate', 'Scorcher' -replace 'Blazing Elemental', 'Searing Ghoul' | ForEach-Object { $p = $_.Split('|', 2); '{0:0.00}|{1}' -f ([double]::Parse($p[0], [cultureinfo]::InvariantCulture) + $(if ($p[1] -like 'ready*') { 0 } else { 30 })), $p[1] })
+$good = $good -replace '^(\d+),', '$1.'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'every 3 seconds' (Verdict (Without $good '*Fire Shield*')) 'the shield is gone before the fight'
+ExpectFail 'goes on burning' (Verdict ($good | Where-Object { $_ -notmatch '^(8[2-9]|9\d).*Fire Shield' })) 'it goes out in the fight'
+ExpectSetup 'attacked too' (Verdict ($good + '80.00|log|SWING_DAMAGE;spell=Attack;by=Soulless Ghoul;to=Scorcher;amount=3;crit=0')) 'a second enemy'
 
 # --- The line of the world about its navigation library, from 32a2c66c on. Only the last start counts.
 . (Join-Path $PSScriptRoot 'navigation.ps1')

@@ -365,6 +365,7 @@ local function sample(now)
         fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks("player", watch.armor)))
     end
     if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
+    if watch.rage then fact("rage", "now=" .. UnitMana("player")) end
     if watch.power then
         local base, plus, minus = UnitAttackPower("player")
         fact("power", string.format("attack=%d", base + plus + minus))

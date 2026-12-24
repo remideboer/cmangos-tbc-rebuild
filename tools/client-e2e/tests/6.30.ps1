@@ -1,15 +1,17 @@
 # 6.30 The same buff twice counts once, and afterwards the attack power is what it was.
 @{
-    Account = 'tester'; Character = 'Execute'; NeedsCommit = 'f9afd9f6'
+    Account = 'tester'; Character = 'Execute'; NeedsCommit = 'd19462ae'
     Place = @{ map = 1; x = -3689.5; y = -4506.0; radius = 6; fix = 'The start place in content/testers must be between the practice dummies.' }
     Seconds = 320
     Patience = 30
-    # Rage comes from blows on a dummy; one Battle Shout costs 10. Bloodrage alone was not enough (run 20261224-154641).
+    # Bloodrage gives 10 rage, gone again within seconds without a fight; Battle Shout costs 10. So the rage for the shouts comes
+    # from blows on a dummy. Known, and not judged: Bloodrage lacks its health cost and the 10 rage over 10 seconds.
     Walk = @{ key = 0x57; x = -3688.0; hold = 80 }
     Helpers = @{ F5 = '/cast Battle Shout'; F9 = '/targetenemy'; F7 = '/startattack'; F8 = '/stopattack' }
-    Watch = @{ power = $true; auras = $true; cast = $true }
+    Watch = @{ rage = $true; power = $true; auras = $true; cast = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'before'; cond = 'wait'; wait = 3; seconds = 6 } }
+        @{ Keys = @('3'); Every = 1700; Observe = @{ name = 'bloodrage'; cond = 'cast'; spell = 'Bloodrage'; seconds = 40; setup = 'Bloodrage was not cast' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = 'Theramore Combat Dummy'; full = 0; range = 4; seconds = 45; clear = 'F9'; setup = 'no dummy in melee range' } }
         @{ Keys = @('F7', 'F5'); Every = 1700; Observe = @{ name = 'shout'; cond = 'buff'; who = 'player'; spell = 'Battle Shout'; seconds = 90; setup = 'no Battle Shout' } }
         @{ Keys = @(); Observe = @{ name = 'once'; cond = 'wait'; wait = 2; seconds = 5 } }
@@ -20,6 +22,12 @@
     )
     NotProven = 'Frost Armor and other buffs', 'The same buff from two players'
     Judge = {
+        $blood = First (Lines 'cast' 'succeeded;spell=Bloodrage')
+        if ($blood) {
+            $rage = @(Lines 'rage'); $was = Last @($rage | Where-Object At -lt ($blood.At - 0.3))
+            $now = First @($rage | Where-Object { $_.At -ge $blood.At - 0.3 -and $_.At -le $blood.At + 1 -and $_.F.now -ge 10 })
+            Check 'Bloodrage puts 10 rage on the bar' $(if ($was -and $was.F.now -ge 10) { $null } else { [bool] $now }) $(if ($now) { '{0} rage {1:0.0} s after it' -f $now.F.now, ($now.At - $blood.At) } else { 'no rage within a second' })
+        }
         $casts = @(Lines 'cast' 'succeeded;spell=Battle Shout')
         $power = { param($at) (Last @(Lines 'power' | Where-Object At -le $at)).F.attack }
         if ($casts.Count -lt 2) { return }
