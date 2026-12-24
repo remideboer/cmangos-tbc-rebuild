@@ -871,7 +871,7 @@ ExpectSetup 'Shaman attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spel
 
 # --- 6.30 The same buff twice
 $test = '6.30'
-$good = '0.00|ready|Execute', '0.05|power|attack=400', '3.00|met|before', '12.40|cast|succeeded;spell=Bloodrage', '12.45|rage|now=10', '16.00|cast|succeeded;spell=Battle Shout', '16.10|power|attack=705', '16.10|met|shout', '18.10|met|once', '26.00|cast|succeeded;spell=Battle Shout', '26.00|met|again',
+$good = '0.00|ready|Execute', '0.05|power|attack=400', '3.00|met|before', '0.05|own|health=9000', '12.40|cast|succeeded;spell=Bloodrage', '12.45|rage|now=10', '12.45|own|health=8289', '16.00|cast|succeeded;spell=Battle Shout', '16.10|power|attack=705', '16.10|met|shout', '18.10|met|once', '26.00|cast|succeeded;spell=Battle Shout', '26.00|met|again',
     '28.00|met|twice', '146.00|power|attack=400', '146.00|met|gone', '147.50|met|after', '147.50|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'adds nothing' (Verdict ($good + '26.10|power|attack=1010')) 'counted twice'
@@ -879,11 +879,13 @@ ExpectFail 'as before' (Verdict ($good -replace '^146.00.power.attack=400', '146
 ExpectFail 'as before' (Verdict (Without $good '146.00|power*')) 'the attack power stays'
 ExpectFail 'raises' (Verdict (Without $good '*|power|attack=705')) 'the buff does nothing'
 ExpectFail '2 minutes' (Verdict ($good -replace '^14[67]\.\d+', '136.00')) 'the second does not start the time again'
-ExpectFail '2 minutes' (Verdict ($good[0..11] + '158.00|timeout|gone' + '158.00|done|hits=0')) 'the buff stays'
-ExpectSetup 'no second' (Verdict ($good[0..8] + '98.00|setup|no second Battle Shout' + '98.00|done|hits=0')) 'not enough rage'
+ExpectFail '2 minutes' (Verdict ($good[0..13] + '158.00|timeout|gone' + '158.00|done|hits=0')) 'the buff stays'
+ExpectSetup 'no second' (Verdict ($good[0..10] + '98.00|setup|no second Battle Shout' + '98.00|done|hits=0')) 'not enough rage'
 # D-22, run 20261224-154641: the server kept the rage of Bloodrage to itself.
 ExpectFail 'Bloodrage' (Verdict (Without $good '*rage|now=10')) 'no rage on the bar'
 ExpectFail 'Bloodrage' (Verdict ($good -replace '^12.45', '15.00')) 'the rage comes late'
+ExpectFail 'costs health' (Verdict (Without $good '*own|health=8289')) 'Bloodrage is free'
+ExpectFail 'costs health' (Verdict ($good -replace 'health=8289', 'health=8960')) 'it costs far too little'
 ExpectSetup 'Bloodrage was not cast' (Verdict ($good[0..2] + '40.00|setup|Bloodrage was not cast' + '40.00|done|hits=0')) 'on cooldown'
 
 # --- 6.41 Backstab
