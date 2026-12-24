@@ -20,9 +20,7 @@ class MainhandWeaponStatsTest {
         mh.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         mh.applyWeaponLine(SpellEngine.INVTYPE_2HWEAPON, MainhandWeaponStats.SUBCLASS_SWORD2, 3500, 80f, 100f);
         p.items.put(1, mh);
-        p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2900);
-        p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 3f);
-        p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 5f);
+        p.setBaseMainhandWeapon(3f, 5f, 2900);
 
         MainhandWeaponStats s = MainhandWeaponStats.from(p);
         assertEquals(2.9f, s.speedSec());
@@ -68,9 +66,7 @@ class MainhandWeaponStatsTest {
         mh.inventoryType = 13;
         mh.delay = 0;
         p.items.put(2, mh);
-        p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2400);
-        p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 10f);
-        p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 14f);
+        p.setBaseMainhandWeapon(10f, 14f, 2400);
 
         MainhandWeaponStats s = MainhandWeaponStats.from(p);
         assertEquals(2.4f, s.speedSec());

@@ -17,9 +17,23 @@ import java.util.function.IntBinaryOperator;
 public final class MeleeTable {
     public enum Outcome { HIT, MISS, DODGE, PARRY, BLOCK, GLANCE, CRIT, CRUSH, EVADE }
 
-    public record Result(Outcome outcome, int damage, int threat, int blocked) {
+    public record Result(Outcome outcome, int damage, int threat, int blocked, int absorbed) {
         public Result(Outcome outcome, int damage, int threat) {
-            this(outcome, damage, threat, 0);
+            this(outcome, damage, threat, 0, 0);
+        }
+
+        public Result(Outcome outcome, int damage, int threat, int blocked) {
+            this(outcome, damage, threat, blocked, 0);
+        }
+
+        /** What is left once the shields of the victim took their part. */
+        public Result after(int dealt, int taken) {
+            return new Result(outcome, dealt, dealt, blocked, taken);
+        }
+
+        /** It touched the victim, even when a shield took all of it. */
+        public boolean struck() {
+            return damage > 0 || absorbed > 0;
         }
     }
 

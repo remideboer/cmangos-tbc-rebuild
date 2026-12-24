@@ -337,6 +337,12 @@ class CombatTest {
     }
 
     @Test
+    void encodeAttackWhenShieldTookPartShouldSetHitInfoAbsorb() {
+        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2, 0, 5));
+        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_ABSORB, u32le(pkt));
+    }
+
+    @Test
     void swingWhenNextMeleeBonusShouldAddToWeaponRange() {
         p.queueNextMeleeSwing(2);
         assertEquals(3, combat.swing(p, c, 1).damage());

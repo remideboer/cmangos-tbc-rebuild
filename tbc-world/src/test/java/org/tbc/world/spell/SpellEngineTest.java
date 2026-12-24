@@ -1051,9 +1051,7 @@ class SpellEngineTest {
         mh.inventoryType = 13;
         mh.delay = 0;
         p.items.put(9, mh);
-        p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 3500);
-        p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 80f);
-        p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 100f);
+        p.setBaseMainhandWeapon(80f, 100f, 3500);
         assertEquals(9, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 

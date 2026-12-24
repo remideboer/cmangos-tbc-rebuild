@@ -756,6 +756,11 @@ public final class Player extends Unit {
     private int baseMainhandAttackTimeMs = 2000;
     private float mainhandAttackTimeMultiplier = 1.0f;
     private float mainhandDamageMultiplier = 1.0f;
+    private float baseOffhandMinDamage;
+    private float baseOffhandMaxDamage;
+    private int baseOffhandAttackTimeMs = 2000;
+    /** Unit::Unit: UNIT_MOD_DAMAGE_OFFHAND starts at half. */
+    private float offhandDamageMultiplier = 0.5f;
     private int mainhandDamageFlat;
     private int equippedAttackPowerBonus;
     private int attackPowerAuraBonus;
@@ -1339,6 +1344,42 @@ public final class Player extends Unit {
         updateMainhandDamage();
     }
 
+    /** A shield or an empty hand is 0 to 0 and strikes for nothing. */
+    public void setBaseOffhandWeapon(float minDamage, float maxDamage, int attackTimeMs) {
+        baseOffhandMinDamage = minDamage;
+        baseOffhandMaxDamage = maxDamage;
+        baseOffhandAttackTimeMs = attackTimeMs;
+        updateOffhandDamage();
+    }
+
+    /** UNIT_MOD_DAMAGE_OFFHAND TOTAL_PCT. */
+    public void modifyOffhandDamagePercent(float amount, boolean apply) {
+        float factor = (100.0f + amount) / 100.0f;
+        offhandDamageMultiplier *= apply ? factor : 1.0f / factor;
+        updateOffhandDamage();
+    }
+
+    /** What the main-hand weapon itself does, without attack power and auras. */
+    public float baseMainhandMinDamage() {
+        return baseMainhandMinDamage;
+    }
+
+    public float baseMainhandMaxDamage() {
+        return baseMainhandMaxDamage;
+    }
+
+    /** Both hands, after attack power changed. */
+    public void updateWeaponDamage() {
+        updateMainhandDamage();
+        updateOffhandDamage();
+    }
+
+    private void updateOffhandDamage() {
+        float power = baseOffhandMaxDamage <= 0f ? 0f : totalAttackPowerValue() / 14.0f * baseOffhandAttackTimeMs / 1000.0f;
+        setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, (baseOffhandMinDamage + power) * offhandDamageMultiplier);
+        setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, (baseOffhandMaxDamage + power) * offhandDamageMultiplier);
+    }
+
     /** CMaNGOS ApplyAttackTimePercentMod(BASE_ATTACK), retained across equipment refreshes. */
     public void modifyMainhandAttackSpeed(int amount, boolean apply) {
         float factor = (100.0f + Math.abs(amount)) / 100.0f;
@@ -1390,7 +1431,7 @@ public final class Player extends Unit {
     private void updateAttackPowerMods() {
         setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
                 equippedAttackPowerBonus + attackPowerAuraBonus);
-        updateMainhandDamage();
+        updateWeaponDamage();
     }
 
     /**

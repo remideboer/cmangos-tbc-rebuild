@@ -80,6 +80,8 @@ class DamageThreatTest {
         cast(DEFENSIVE_STANCE, player);
         assertEquals(List.of(DEFENSIVE_STANCE), player.auras.stream().map(Unit.Aura::spellId).toList());
         assertEquals(DEFENSIVE_STANCE, client.valuesField(player.guid, UpdateFields.UNIT_FIELD_AURA), "one icon");
+        assertEquals(18, client.valuesField(player.guid, UpdateFields.UNIT_FIELD_BYTES_2) >>> 24,
+                "the client draws the stance and its action bar from this byte");
         run(35_000);
         assertEquals(18, player.shapeshiftForm(), "it does not run out");
         client.logout(world);

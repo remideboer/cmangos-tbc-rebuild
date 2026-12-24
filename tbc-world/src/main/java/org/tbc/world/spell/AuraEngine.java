@@ -4008,6 +4008,10 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
+        if (target instanceof Player player) {
+            player.modifyOffhandDamagePercent(amount, apply);
+            return;
+        }
         float factor = (100.0f + amount) / 100.0f;
         scaleFloatField(target, UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, factor, apply);
         scaleFloatField(target, UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, factor, apply);
@@ -4057,7 +4061,7 @@ public final class AuraEngine {
         target.setFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER,
                 target.getFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER) + delta);
         if (target instanceof Player player) {
-            player.updateMainhandDamage();
+            player.updateWeaponDamage();
         }
     }
 

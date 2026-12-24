@@ -32,6 +32,8 @@ Transports (boats/zeps): `HIGHGUID_MO_TRANSPORT`; passengers have transport-rela
 
 Server sends `SMSG_MONSTER_MOVE` with spline points and duration.
 
+Chase: the route goes to a point at arm's length. If the mesh ends out of reach of the victim (that point lies inside a tree or a rock), the route goes to the victim itself, as `ChaseMovementGenerator::_setLocation` does. When that too ends out of reach, the creature walks as far as it can and the victim counts as unreachable; at the end of the route it looks for a way again.
+
 ## Persistence
 
 Player xyz on save. Waypoints: `creature_movement` / `waypoint_path`.

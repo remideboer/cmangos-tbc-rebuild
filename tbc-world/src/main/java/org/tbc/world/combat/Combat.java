@@ -12,6 +12,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.DamageShields;
 import org.tbc.world.spell.DamageThreat;
+import org.tbc.world.spell.SchoolAbsorbs;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -49,6 +50,7 @@ public final class Combat {
     public static final int HITINFO_NORMALSWING2 = 0x00000002;
     public static final int HITINFO_LEFTSWING = 0x00000004;
     public static final int HITINFO_MISS = 0x00000010;
+    public static final int HITINFO_ABSORB = 0x00000020;
     public static final int HITINFO_CRITICALHIT = 0x00000080;
     public static final int HITINFO_BLOCK = 0x00000800;
     public static final int HITINFO_GLANCING = 0x00004000;
@@ -473,14 +475,13 @@ public final class Combat {
         int max = offhand ? offhandMax(p) : meleeMax(p);
         int bonus = offhand ? 0 : p.queuedNextMeleeBonus();
         int spell = offhand ? 0 : DamageThreat.nextSwing(p);
-        MeleeTable.Result r = table.rollOne(p, c, min + bonus, max + bonus, offhand);
+        MeleeTable.Result r = land(c, table.rollOne(p, c, min + bonus, max + bonus, offhand));
         if (!offhand) {
             p.consumeNextMeleeSwing();
         }
         // ProcSkillsAndReactives attacker path vs creature (not player/critter).
         p.updateCombatSkills(false, offhand, skillChanceRoll);
         if (r.damage() > 0) {
-            c.setHealth(c.health() - r.damage());
             float hate = threat.swing(p, r.threat(), spell);
             c.threat += hate;
             c.threatManager.add(p, hate);
@@ -588,11 +589,10 @@ public final class Combat {
         if (!victim.alive() || attacker.evading) {
             return new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0);
         }
-        MeleeTable.Result r = table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker));
+        MeleeTable.Result r = land(victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
         // ProcSkillsAndReactives victim defense path vs creature attacker.
         victim.updateCombatSkills(true, false, skillChanceRoll);
-        if (r.damage() > 0) {
-            victim.setHealth(victim.health() - r.damage());
+        if (r.struck()) {
             refreshCombatTimer(attacker, nowMs);
             DamageShields.proc(victim, attacker, threat);
         }
@@ -617,9 +617,8 @@ public final class Combat {
         if (attacker == null || victim == null || !victim.alive() || attacker.evading) {
             return new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0);
         }
-        MeleeTable.Result r = table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker));
+        MeleeTable.Result r = land(victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
         if (r.damage() > 0) {
-            victim.setHealth(victim.health() - r.damage());
             victim.threatManager.add(attacker, threat.swing(attacker, r.threat(), DamageThreat.nextSwing(attacker)));
             refreshCombatTimer(attacker, nowMs);
             refreshCombatTimer(victim, nowMs);
@@ -632,6 +631,16 @@ public final class Combat {
             }
         }
         return r;
+    }
+
+    /** Unit::CalculateAbsorbAndResist and DealDamage for a white swing: shields first, then health. */
+    static MeleeTable.Result land(Unit victim, MeleeTable.Result r) {
+        if (r.damage() <= 0) {
+            return r;
+        }
+        int[] absorbed = {0};
+        int dealt = SchoolAbsorbs.deal(victim, 0, r.damage(), a -> absorbed[0] = a);
+        return r.after(dealt, absorbed[0]);
     }
 
     private static void clearCombatVisual(Unit u) {
@@ -968,6 +977,9 @@ public final class Combat {
             default -> {
             }
         }
+        if (r.absorbed() > 0) {
+            hitInfo |= HITINFO_ABSORB;
+        }
         if (spellSwing) {
             hitInfo |= HITINFO_NOACTION;
         }
@@ -980,7 +992,7 @@ public final class Combat {
         b.putU32(1);
         b.putFloat(r.damage());
         b.putU32(r.damage());
-        b.putU32(0);
+        b.putU32(r.absorbed());
         b.putU32(0);
         b.putU32(victimState);
         b.putU32(0);

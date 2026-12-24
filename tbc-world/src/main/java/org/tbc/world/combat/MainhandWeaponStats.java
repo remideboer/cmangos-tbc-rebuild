@@ -6,8 +6,8 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 
 /**
- * Mainhand weapon speed / min-max for SoR — prefer synced {@code UNIT_FIELD_*} (8606 tip tokens
- * {@code $MW}/{@code $mw}/{@code $MWS} from stock Seal strings), else item proto.
+ * Mainhand weapon speed / min-max for SoR — the weapon itself, without attack power
+ * (CMaNGOS GetBaseWeaponDamage), as last equipped, else item proto.
  */
 public record MainhandWeaponStats(float speedSec, float avgDamage, int delayMs, boolean twoHand,
                                   float damageMin, float damageMax) {
@@ -33,9 +33,9 @@ public record MainhandWeaponStats(float speedSec, float avgDamage, int delayMs, 
         }
         Item mh = player.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND);
         int attackTime = player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        float min = player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
-        float max = player.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE);
-        // Stock SoR tip uses $MW/$mw/$MWS from the unit — prefer UNIT when not still fists.
+        float min = player.baseMainhandMinDamage();
+        float max = player.baseMainhandMaxDamage();
+        // UnitAuraProcHandler.cpp: GetBaseWeaponDamage, so attack power does not count.
         if (!isFistDefaultUnit(attackTime, min, max)) {
             int delayMs = attackTime > 0 ? attackTime : DEFAULT_DELAY_MS;
             return new MainhandWeaponStats(delayMs / 1000f, (min + max) / 2f, delayMs, isTwoHand(mh), min, max);

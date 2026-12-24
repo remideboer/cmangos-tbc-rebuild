@@ -11,6 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
+import org.tbc.world.spell.SchoolAbsorbs;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.ArrayList;
@@ -36,6 +37,8 @@ public final class MeleeHitService {
         int min = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
         int max = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
         MeleeTable.Result r = MeleeTable.roll(p, victim, min, max);
+        int absorbed = SchoolAbsorbs.consume(victim, SchoolAbsorbs.schoolMaskOrNormal(0), r.damage());
+        r = r.after(r.damage() - absorbed, absorbed);
         int before = victim.health();
         int dealt = r.damage();
         boolean duelEnded = false;
@@ -50,7 +53,7 @@ public final class MeleeHitService {
             }
             victim.setHealth(before - dealt);
             if (dealt != r.damage()) {
-                r = new MeleeTable.Result(r.outcome(), dealt, dealt, r.blocked());
+                r = r.after(dealt, absorbed);
             }
         }
         byte[] log = world.combat.encodeAttack(p, victim, r);
@@ -170,7 +173,10 @@ public final class MeleeHitService {
         }
         // SendAttackStateUpdate + the victim's public UNIT_FIELD_HEALTH go SendMessageToSet (victim included).
         byte[] log = world.combat.encodeAttack(c, p, r);
-        var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
+        // Mana Shield pays with mana.
+        var hp = UpdateBuilder.maybeCompress(r.absorbed() > 0
+                ? UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_POWER1)
+                : UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
         byte[] stop = p.alive() ? null : world.combat.encodeAttackStop(c.guid, p.guid, false);
         List<Player> set = new ArrayList<>(hitMap.nearbyPlayers(p, GameMap.VISIBILITY));
         set.add(p);

@@ -310,6 +310,7 @@ public class Unit extends Entity {
     private final java.util.ArrayList<SchoolAbsorb> schoolAbsorbs = new java.util.ArrayList<>();
     /** SPELL_AURA_MANA_SHIELD — absorb burns mana × multiplier. */
     private final java.util.ArrayList<ManaShield> manaShields = new java.util.ArrayList<>();
+    private final java.util.ArrayList<Aura> spentShields = new java.util.ArrayList<>();
     /** SPELL_AURA_SPLIT_DAMAGE_PCT stacks — CalculateAbsorbAndResist split loop. */
     private final java.util.ArrayList<SplitDamagePct> splitDamagePcts = new java.util.ArrayList<>();
     /** SPELL_AURA_SPLIT_DAMAGE_FLAT stacks — CalculateAbsorbAndResist flat split loop. */
@@ -1858,6 +1859,13 @@ public class Unit extends Entity {
         return ap * (1.0f + getFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER));
     }
 
+    /** The same for bow, gun and crossbow. */
+    public float totalRangedAttackPowerValue() {
+        int ap = getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER)
+                + getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS);
+        return Math.max(0, ap) * (1.0f + getFloat(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER));
+    }
+
     /** CMaNGOS SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT apply/unapply. */
     public void applySpellHealingOfStatPercentMod(int stat, int amount, boolean apply) {
         if (amount == 0 || stat < 0 || stat > 4) {
@@ -2581,7 +2589,7 @@ public class Unit extends Entity {
             }
             if (shield.amount() <= 0) {
                 manaShields.remove(i);
-                auras.removeIf(a -> a.spellId() == shield.spellId());
+                shieldSpent(shield.spellId());
                 continue;
             }
             int maxByMana = (int) (power() / shield.manaMultiplier());
@@ -2596,12 +2604,31 @@ public class Unit extends Entity {
             remaining -= took;
             if (shield.amount() <= 0) {
                 manaShields.remove(i);
-                auras.removeIf(a -> a.spellId() == shield.spellId());
+                shieldSpent(shield.spellId());
             } else {
                 i++;
             }
         }
         return absorbed;
+    }
+
+    private void shieldSpent(int spellId) {
+        for (Aura a : auras) {
+            if (a.spellId() == spellId) {
+                spentShields.add(a);
+            }
+        }
+        auras.removeIf(a -> a.spellId() == spellId);
+    }
+
+    /** Shields that took all they could since the last call. Their icon and other effects still have to go. */
+    public java.util.List<Aura> takeSpentShields() {
+        if (spentShields.isEmpty()) {
+            return java.util.List.of();
+        }
+        java.util.List<Aura> spent = spentShields.stream().filter(a -> !hasAura(a.spellId())).toList();
+        spentShields.clear();
+        return spent;
     }
 
     /** CMaNGOS GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT) — oldest first. */
@@ -2749,7 +2776,7 @@ public class Unit extends Entity {
             }
             if (shield.amount() <= 0) {
                 schoolAbsorbs.remove(i);
-                auras.removeIf(a -> a.spellId() == shield.spellId());
+                shieldSpent(shield.spellId());
                 continue;
             }
             int took = shield.take(remaining);
@@ -2757,7 +2784,7 @@ public class Unit extends Entity {
             remaining -= took;
             if (shield.amount() <= 0) {
                 schoolAbsorbs.remove(i);
-                auras.removeIf(a -> a.spellId() == shield.spellId());
+                shieldSpent(shield.spellId());
             } else {
                 i++;
             }

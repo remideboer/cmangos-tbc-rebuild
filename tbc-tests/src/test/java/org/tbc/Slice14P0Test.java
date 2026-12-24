@@ -97,8 +97,8 @@ class Slice14P0Test {
         }
         assertEquals(2900, q.getU32());
 
-        assertEquals(3f, p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
-        assertEquals(5f, p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
+        assertEquals(3f + fromAttackPower(p, 2900), p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
+        assertEquals(5f + fromAttackPower(p, 2900), p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE), 0.01f);
         assertEquals(2900, p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
     }
 
@@ -171,8 +171,8 @@ class Slice14P0Test {
             q.getU32();
         }
         assertEquals(2900, q.getU32());
-        assertEquals(3f, p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
-        assertEquals(5f, p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
+        assertEquals(3f + fromAttackPower(p, 2900), p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
+        assertEquals(5f + fromAttackPower(p, 2900), p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE), 0.01f);
         assertEquals(2900, p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
     }
 
@@ -696,9 +696,18 @@ class Slice14P0Test {
         equip.putU8(0);
         equip.putU8(src);
         client.handle(world, Opcodes.CMSG_AUTOEQUIP_ITEM, equip.array());
-        assertEquals(1f, Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MINDAMAGE)));
-        assertEquals(3f, Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MAXDAMAGE)));
+        assertEquals(1f + fromAttackPower(p, 1900),
+                Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MINDAMAGE)), 0.01f);
+        assertEquals(3f + fromAttackPower(p, 1900),
+                Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MAXDAMAGE)), 0.01f);
         assertEquals(1900, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BASEATTACKTIME));
+    }
+
+    /** Level 1 human: 3 + 2 x strength - 20, where a warrior has 23 strength and a paladin 22. */
+    private static float fromAttackPower(Player p, int attackTimeMs) {
+        float power = p.clazz == Player.CLASS_WARRIOR ? 29f : 27f;
+        assertEquals(power, p.totalAttackPowerValue());
+        return power / 14f * attackTimeMs / 1000f;
     }
 
     /**
@@ -731,8 +740,10 @@ class Slice14P0Test {
         store.putU8(mainhand);
         store.putU8(0);
         client.handle(world, Opcodes.CMSG_AUTOSTORE_BAG_ITEM, store.array());
-        assertEquals(1f, Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MINDAMAGE)));
-        assertEquals(3f, Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MAXDAMAGE)));
+        assertEquals(1f + fromAttackPower(p, 2000),
+                Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MINDAMAGE)), 0.01f);
+        assertEquals(3f + fromAttackPower(p, 2000),
+                Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MAXDAMAGE)), 0.01f);
         assertEquals(2000, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BASEATTACKTIME));
     }
 

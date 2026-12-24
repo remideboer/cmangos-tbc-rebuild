@@ -1380,6 +1380,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-130` — Shadow Word: Death hurts the priest a second later when the target survives; shields absorb damage-over-time ticks. (**p0_junit** `AurasAndGearTest`; not client-tested)
 - [x] `TP-SL34-131–133` — EventAI SPAWN and SUMMON_ID: helpers come at the pull, each on its own place, and attack; one with a fixed spot appears there and leaves in time; the summoner answers to their arrival and death. (**p0_junit** `NpcSummonTest`; not client-tested)
 - [x] `TP-SL34-134–137` — `spawn_group_formation`: members keep their place around a leader that walks its path in seven shapes; a fallen leader is succeeded and takes the lead again; after a fight a member returns to the formation; EventAI SET_WALK, SET_IMMOBILIZED_STATE and SET_FOLLOW_MOVEMENT. (**p0_junit** `PatrolTest`; not client-tested)
+- [x] `TP-SL34-138` — attack power from strength, agility, level and form is on the character sheet and in the swings, shots and off hand. (**p0_junit** `MeleeSheetTest`; found in the client round, fix not client-tested)
+- [x] `TP-SL34-139` — a change of stance sends `UNIT_FIELD_BYTES_2`, so the client changes stance and action bar. (**p0_junit** `DamageThreatTest`; found in the client round, fix not client-tested)
+- [x] `TP-SL34-140` — Power Word: Shield absorbs melee swings, with `HITINFO_ABSORB` and the amount in `SMSG_ATTACKERSTATEUPDATE`; a spent shield ends. (**p0_junit** `MeleeSheetTest`; found in the client round, fix not client-tested)
+- [x] `TP-SL34-141` — a creature whose point at arm's length lies inside an object walks to the victim itself instead of stopping out of reach. (**p0_junit** `MotionMasterTest`; found with client test 6.20, fix not client-tested)
 
 ## Slice 35
 

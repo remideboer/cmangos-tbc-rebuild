@@ -613,16 +613,21 @@ public final class MotionMaster {
         float mz = SurfaceQuery.resolveOrHint(ground, target.z);
         boolean targetMoved = hasDest && Math.hypot(target.x - lastTargetX, target.y - lastTargetY) > TARGET_MOVE_YARDS;
         if (!hasDest || targetMoved) {
-            if (!applyNavPath(c, mx, my, mz, false, false, sq)) {
+            if (!routeToReach(c, mx, my, mz, stop, sq)) {
                 c.chaseUnreachable = true;
                 return stop(c, sq);
             }
             lastTargetX = target.x;
             lastTargetY = target.y;
             hasDest = true;
-            splineSent = false;
-        } else if (arrived(c) && nextPathPoint()) {
-            splineSent = false;
+            // Already at the end of what it can walk: nothing to send.
+            splineSent = pathRest.isEmpty() && arrived(c);
+        } else if (arrived(c)) {
+            if (nextPathPoint()) {
+                splineSent = false;
+            } else if (readyToSend()) {
+                hasDest = false;
+            }
         }
         byte[] spline = null;
         if (!splineSent && readyToSend()) {
@@ -643,6 +648,31 @@ public final class MotionMaster {
         }
         byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, target);
         return blocked != null ? blocked : spline;
+    }
+
+    /**
+     * The point at arm's length can lie inside a tree or a rock, and the mesh then ends on the near side of it, too far
+     * away to hit. ChaseMovementGenerator::_setLocation goes for the victim itself, so that is the second try. A route
+     * that still ends out of reach is walked, but the victim counts as unreachable.
+     */
+    private boolean routeToReach(Creature c, float mx, float my, float mz, float stop, SurfaceQuery sq) {
+        boolean found = applyNavPath(c, mx, my, mz, false, false, sq);
+        if (found && endsWithin(stop)) {
+            c.chaseUnreachable = false;
+            return true;
+        }
+        if (applyNavPath(c, target.x, target.y, target.z, false, false, sq)) {
+            c.chaseUnreachable = !endsWithin(stop);
+            return true;
+        }
+        c.chaseUnreachable = true;
+        return found && applyNavPath(c, mx, my, mz, false, false, sq);
+    }
+
+    private boolean endsWithin(float reach) {
+        float x = pathRest.isEmpty() ? destX : pathRest.get(pathRest.size() - 1).x();
+        float y = pathRest.isEmpty() ? destY : pathRest.get(pathRest.size() - 1).y();
+        return Math.hypot(target.x - x, target.y - y) <= reach;
     }
 
     /**

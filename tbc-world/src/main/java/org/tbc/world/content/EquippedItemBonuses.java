@@ -1,6 +1,7 @@
 package org.tbc.world.content;
 
 import org.tbc.world.combat.MainhandWeaponStats;
+import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.spell.SpellEngine;
@@ -80,12 +81,10 @@ final class EquippedItemBonuses {
         }
         // GetWeaponForAttack: Class == ITEM_CLASS_WEAPON only â€” shields must not keep OH swing fields.
         if (off != null && off.itemClass == Player.ITEM_CLASS_WEAPON && off.dmgMax[0] > 0f) {
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, off.dmgMin[0]);
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, off.dmgMax[0]);
+            p.setBaseOffhandWeapon(off.dmgMin[0], off.dmgMax[0], off.delay > 0 ? off.delay : 2000);
             p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, off.delay > 0 ? off.delay : 2000);
         } else {
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, 0f);
-            p.setFloat(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, 0f);
+            p.setBaseOffhandWeapon(0f, 0f, 2000);
         }
         int stamina = 0;
         int itemHealth = 0;
@@ -270,6 +269,7 @@ final class EquippedItemBonuses {
         p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_EXPERTISE, expertiseRating);
         p.base(org.tbc.world.net.wow8606.UpdateFields.PLAYER_SHIELD_BLOCK, shieldBlock);
         p.setEquippedAttackPowerBonus(onEquipAttackPower(p));
+        SheetAttackPower.refresh(p, null);
         applyEquippedItemSpells(p);
         applySpellDamageDoneFields(p);
         p.updateExpertise();

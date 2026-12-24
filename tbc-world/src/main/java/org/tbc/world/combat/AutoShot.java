@@ -276,7 +276,7 @@ public final class AutoShot {
             shooter.rangedAutoShot = true;
         }
         Item weapon = rangedWeapon(world, gear);
-        int damage = Armor.reduce(from, target, weaponDamage(world, weapon));
+        int damage = Armor.reduce(from, target, weaponDamage(world, gear, weapon));
         boolean crit = MeleeAbility.rangedCrit(world.spells, gear, target);
         damage = crit ? damage * 2 : damage;
         int before = target.health();
@@ -481,7 +481,8 @@ public final class AutoShot {
         return gear.lastRangedMs + delay <= nowMs;
     }
 
-    private static int weaponDamage(World world, Item weapon) {
+    /** Player::CalculateMinMaxDamage(RANGED_ATTACK): the weapon, and per second of its speed the arrow and attack power. */
+    private static int weaponDamage(World world, Player gear, Item weapon) {
         float min = weapon.dmgMin;
         float max = weapon.dmgMax;
         if (max <= 0f && world.objectMgr != null) {
@@ -491,7 +492,14 @@ public final class AutoShot {
                 max = t.dmgMax[0];
             }
         }
-        int avg = Math.round((min + Math.max(min, max)) / 2f);
+        float seconds = (weapon.delay > 0 ? weapon.delay : 2000) / 1000f;
+        float perSecond = gear.totalRangedAttackPowerValue() / 14f;
+        ItemTemplate ammo = world.objectMgr == null ? null
+                : world.objectMgr.item(gear.getInt(UpdateFields.PLAYER_AMMO_ID));
+        if (ammo != null) {
+            perSecond += (ammo.dmgMin[0] + ammo.dmgMax[0]) / 2f;
+        }
+        int avg = Math.round((min + Math.max(min, max)) / 2f + perSecond * seconds);
         return Math.max(1, avg);
     }
 

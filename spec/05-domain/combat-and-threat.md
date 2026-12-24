@@ -31,6 +31,10 @@ When auto-attack is on and victim is in melee range (with leeway if moving) **an
 
 Range: `ATTACK_DISTANCE` 5 yd + combat reach + `MELEE_LEEWAY` when moving. Damage: `frand(UNIT_FIELD_MINDAMAGE, UNIT_FIELD_MAXDAMAGE)` (offhand/ranged fields for those attacks).
 
+Attack power (`Player::UpdateAttackPowerAndDamage`, here `SheetAttackPower`): per class from level, strength and agility, per form for druids; every 14 points add 1 damage per second of weapon speed to `UNIT_FIELD_MINDAMAGE`/`MAXDAMAGE`. The off hand deals half (`UNIT_MOD_DAMAGE_OFFHAND` starts at 0.5). Shots use the ranged attack power with the bow's speed. Class 6 (Hero, custom) has no rule and gets none.
+
+Absorb: a swing passes the victim's school-absorb auras before health (`CalculateDamageAbsorbAndResist`); the packet carries `HITINFO_ABSORB` **0x20** and the amount. A shield without anything left ends.
+
 ## Hit table (one roll)
 
 `RollMeleeOutcomeAgainst` (`Unit.cpp`). Evade mode → `MELEE_HIT_EVADE`. Else build a `Die` whose sides are percents stored as `round(chance × 100)` (so 5.00% = 500 of 10000).

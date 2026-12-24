@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.combat.SheetChances;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -10,6 +11,7 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.WeaponEnchants;
 
 import java.util.Collection;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 
@@ -33,7 +35,9 @@ public final class AuraPulseService {
                 WeaponEnchants.expire(p, now);
                 p.reactives.update(now);
                 if (world != null) {
-                    SheetChances.refresh(p, world.objectMgr.levelStats, p.session == null ? null : p.session::send);
+                    BiConsumer<Integer, byte[]> own = p.session == null ? null : p.session::send;
+                    SheetChances.refresh(p, world.objectMgr.levelStats, own);
+                    SheetAttackPower.refresh(p, own);
                 }
                 if (p.companions != null) {
                     pulseCompanions(p, now, spells, mapLookup, world);

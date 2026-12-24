@@ -724,6 +724,90 @@ class MotionMasterTest {
         assertEquals(0f, c.x, 1e-3f);
     }
 
+    /** The point at arm's length lies in a tree: the mesh ends before it, but the victim itself can be reached. */
+    @Test
+    void chaseWhenMeleePointIsInsideATreeShouldWalkToTheVictim() {
+        Creature c = chaser();
+        Player p = victimAt(20);
+        c.motion.pathFinder(PathFinder.requiring(meshEndingAt(dx -> dx > 19.9f ? dx : 13f)));
+        c.motion.moveChase(p);
+        walk(c, 5000);
+        assertTrue(c.distance2d(p) <= 5f, "it stands " + c.distance2d(p) + " yards away");
+        assertFalse(c.chaseUnreachable);
+    }
+
+    /** The victim stands off the mesh: the creature walks as far as it can, and comes once there is a way. */
+    @Test
+    void chaseWhenVictimIsOffTheMeshShouldBeUnreachableUntilThereIsAWay() {
+        Creature c = chaser();
+        Player p = victimAt(20);
+        float[] end = {10f};
+        c.motion.pathFinder(PathFinder.requiring(meshEndingAt(dx -> Math.min(dx, end[0]))));
+        c.motion.moveChase(p);
+        walk(c, 4000);
+        assertEquals(10f, c.x, 0.1f);
+        assertTrue(c.chaseUnreachable);
+        end[0] = 100f;
+        walk(c, 4000);
+        assertTrue(c.distance2d(p) <= 5f, "it stands " + c.distance2d(p) + " yards away");
+        assertFalse(c.chaseUnreachable);
+    }
+
+    /** Only the point at arm's length has a route: it goes there. */
+    @Test
+    void chaseWhenOnlyTheShortRouteExistsShouldTakeIt() {
+        Creature c = chaser();
+        Player p = victimAt(20);
+        c.motion.pathFinder(PathFinder.requiring(meshEndingAt(dx -> dx > 19.9f ? Float.NaN : 13f)));
+        c.motion.moveChase(p);
+        walk(c, 4000);
+        assertEquals(13f, c.x, 0.1f);
+        assertTrue(c.chaseUnreachable);
+    }
+
+    private static Creature chaser() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(0, 0, 0, 0);
+        return c;
+    }
+
+    private static Player victimAt(float x) {
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(x, 0, 0, 0);
+        return p;
+    }
+
+    private static void walk(Creature c, int ms) {
+        for (int t = 0; t < ms; t += 100) {
+            c.motion.update(c, 100);
+        }
+    }
+
+    /** A mesh along the x axis; {@code end} says where the route to a point ends, NaN for no route. */
+    private static NavQuery meshEndingAt(java.util.function.UnaryOperator<Float> end) {
+        return new NavQuery() {
+            @Override
+            public boolean available(int mapId) {
+                return true;
+            }
+
+            @Override
+            public List<Waypoint> findPath(int mapId, float sx, float sy, float sz,
+                    float dx, float dy, float dz, boolean straightLine) {
+                float x = end.apply(dx);
+                return Float.isNaN(x) ? List.of() : List.of(new Waypoint(x, dy, dz));
+            }
+
+            @Override
+            public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius,
+                    double angle01, double dist01) {
+                return List.of();
+            }
+        };
+    }
+
     private static int splineId(byte[] spline) {
         WowBuffer pkt = new WowBuffer(spline);
         pkt.getPackedGuid();

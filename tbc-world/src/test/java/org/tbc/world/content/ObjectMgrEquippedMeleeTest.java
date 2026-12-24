@@ -264,8 +264,8 @@ class ObjectMgrEquippedMeleeTest {
 
         mgr.applyEquippedMelee(p);
 
-        assertEquals(4f, p.getFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE));
-        assertEquals(6f, p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE));
+        assertEquals(2f, p.getFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE), "the off hand does half");
+        assertEquals(3f, p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE));
         assertEquals(1800, p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1));
     }
 }

@@ -26,6 +26,11 @@ final class AuraStatPackets {
             sendResistance(target, sp, send);
             return;
         }
+        if (aura == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
+            // The client reads the stance from this byte: its icon, its action bar and what can be cast.
+            sendOne(target, UpdateFields.UNIT_FIELD_BYTES_2, send);
+            return;
+        }
         if (aura == AuraEngine.SPELL_AURA_MOD_ATTACK_POWER) {
             var upd = UpdateBuilder.maybeCompress(
                     UpdateBuilder.values(target,
