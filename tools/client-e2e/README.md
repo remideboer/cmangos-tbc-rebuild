@@ -12,7 +12,8 @@ powershell -ExecutionPolicy Bypass -File tools\client-e2e\run-client-test.ps1 -T
 Needs: auth and world running, `TestAccount.Enable = 1`, `DebugMcp.Enable = 1`, no client open and nobody online.
 The running world must have the commit that the test names; the script stops otherwise. It also stops when the world runs
 without `tbcnav.dll`: then enemies do not walk around obstacles, and the log does not say so. `start-world.ps1` starts the
-world with it and checks that. Do not start the world from Git Bash yourself: its own libraries keep `tbcnav.dll` out.
+world with it and checks that. A later version of the world will write `Navigation: loaded` or `Navigation: NOT loaded` to
+`world.log`; the runner can check that line then. Do not start the world from Git Bash yourself: its own libraries keep `tbcnav.dll` out.
 
 | Part | Does |
 |---|---|
@@ -70,7 +71,7 @@ The round of 24 December on 4b68f281 gave no verdict on the others, and their sc
 | `6.2` | The poison never reached the off hand | The weapon has a key of its own |
 | `6.4` | Expected Revenge to go dark after use; CMaNGOS keeps it lit until the 4 seconds are over | The check follows CMaNGOS |
 | `6.5` | The heavy axe killed the second enemy in the same instant as Victory Rush | A light axe, after the next start of the world |
-| `6.7`, `6.14` | The enemy did not run away. With its rows of tbc-db it does run in the server code, so its row seems to be missing from the database of the lab | Nothing yet |
+| `6.7`, `6.14` | The enemy did not run away. With its rows of tbc-db it does run in the server code, so its row seems to be missing from the database of the lab | A dead character on its way to the graveyard no longer counts as the flight |
 | `6.16` | Silence came when the cast was over | The key waits until its picture can come at once |
 | `6.46` | The walk was over before the first key | The first step lasts longer than the loading screen |
 | `7.10` | The client logs nothing of his jump | The range shows the jump |
@@ -90,6 +91,9 @@ bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 secon
 place where he already stands.
 
 `-PlaceOnScreen` gives the place on the character screen when it differs from the order in `content/testers`.
+
+The scenarios, every result and the defects are in [spec/07-rebuild/client-e2e](../../spec/07-rebuild/client-e2e/README.md); add a
+line there after a run.
 
 ## How a test goes
 

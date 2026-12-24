@@ -1,6 +1,6 @@
 # Traceability
 
-User story → requirements → spec files → CMaNGOS sources.
+User story → requirements → spec files → CMaNGOS sources. Results in the real client: [client-e2e/testrapport.md](../07-rebuild/client-e2e/testrapport.md).
 
 | Story | Requirements | Spec | Source |
 |-------|--------------|------|--------|

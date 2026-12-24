@@ -4,6 +4,8 @@ Contract for **human QA** and **automated development**. Canonical cases live in
 
 Client: official **2.4.3 build 8606** only. Do not patch the client.
 
+Scenarios, results and defects of the tests in the real client (Dutch Gherkin, outside `mvn test`): [client-e2e/README.md](client-e2e/README.md).
+
 ```mermaid
 flowchart LR
   sliceN[Implement_slice_N]

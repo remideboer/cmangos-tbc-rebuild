@@ -1,0 +1,94 @@
+testcase;datum;build;methode;runs;uitslag;gemeten;opmerking;bewijs
+TC-2.1;2026-12-23;onbekend;handmatig;1;pass;;Gemeld door Rémi;
+TC-2.2;2026-12-23;onbekend;handmatig;1;pass;;Gemeld door Rémi;
+TC-2.3;2026-12-23;onbekend;handmatig;1;pass;;Gemeld door Rémi;
+TC-2.4a;2026-12-23;onbekend;handmatig;1;fail;Charge geeft rage, maar de speler rent niet;De dummy liep naar de speler toe;
+TC-2.4b;2026-12-23;onbekend;handmatig;1;fail;De dummy sterft en is te looten;;
+TC-2.4d;2026-12-23;onbekend;handmatig;1;pass;;Gemeld door Rémi;
+TC-2.5a;2026-12-23;onbekend;handmatig;1;fail;De Healthstone kost geen soul shard;;
+TC-2.5b;2026-12-23;onbekend;handmatig;1;fail;Geen cooldown op het icoon;;
+TC-2.5d;2026-12-23;onbekend;handmatig;1;pass;;Gemeld door Rémi;
+TC-2.6a;2026-12-23;onbekend;handmatig;1;fail;Schade op een vijand werkt, geen heal op jezelf;;
+TC-2.6c;2026-12-23;onbekend;handmatig;1;fail;Righteous Defense doet niets;;
+TC-2.7a;2026-12-23;onbekend;handmatig;1;blocked;;Het personage had toen nog geen poison. Die zit nu wel in de tas;
+TC-2.8a;2026-12-23;onbekend;handmatig;1;pass;;Gemeld door Rémi;
+TC-2.11;2026-12-23;onbekend;handmatig;1;fail;Een trap onderbreekt de cast niet;Gezien bij een troll;
+TC-2.1;2026-12-23;c68acd6;automatisch;4;pass;Alle controles goed;;20261223-190336-1, 20261223-190658-1 t/m -3
+TC-2.1;2026-12-23;b357336;automatisch;2;pass;Alle controles goed;;20261223-195315-2.1-1, 20261223-200005-2.1-1
+TC-2.4a;2026-12-23;b357336;automatisch;2;pass;11,3 yard in 0,45 s, stopt op slagafstand;Het rennen zelf staat niet op een screenshot;20261223-195620-2.4-1, 20261223-202115-2.4-1
+TC-2.4b;2026-12-23;b357336;automatisch;2;fail;Meteen weer vol, maar de dummy slaat terug;;20261223-195620-2.4-1, 20261223-202115-2.4-1
+TC-2.4c;2026-12-23;b357336;automatisch;2;fail;Pas vol na 36 en 62 s;Elke klap van de dummy begon de wachttijd opnieuw;20261223-195620-2.4-1, 20261223-202115-2.4-1
+TC-2.5a;2026-12-23;b357336;automatisch;2;pass;Shards 10 naar 9 en 9 naar 8;Opname opnieuw beoordeeld na een te strenge scriptregel;20261223-200614-2.5-shards-threat-1, 20261223-200815-2.5-threat-1
+TC-2.5c;2026-12-23;b357336;automatisch;1;pass;575 naar 289;Opname opnieuw beoordeeld na een te strenge scriptregel;20261223-200815-2.5-threat-1
+TC-2.6a;2026-12-23;b357336;automatisch;2;inconclusive;;Het personage stierf voordat Holy Shock aan de beurt was;20261223-201028-2.6-alone-1, 20261223-201456-2.6-alone-1
+TC-2.11;2026-12-23;b357336;automatisch;1;inconclusive;De cast stopt;Het personage stierf, dus het uitblijven van de heal was niet bewezen;20261223-200339-2.11-1
+TC-2.1;2026-12-23;9c7e963;automatisch;1;pass;2703 schade bij 100 rage, 3635 als crit bij 57 rage, rage daarna 0;;20261223-205737-2.1-1
+TC-2.4a;2026-12-23;9c7e963;automatisch;1;inconclusive;11,3 yard in 0,41 s, begint niet te slaan;Het script gaf fail. De dummy herstelde zich tijdens de Charge, vermoedelijk door een wacht die hem ook slaat, en dat stopt de aanval van de speler;20261223-205354-2.4-1
+TC-2.4a;2026-12-23;9c7e963;automatisch;1;pass;11,3 yard in 0,45 s;;20261223-210210-2.4-1
+TC-2.4b;2026-12-23;9c7e963;automatisch;1;pass;0 klappen terug;;20261223-210210-2.4-1
+TC-2.4c;2026-12-23;9c7e963;automatisch;1;pass;Vol na 10,0 s;;20261223-210210-2.4-1
+TC-2.5c;2026-12-23;9c7e963;automatisch;1;pass;572 naar 286;;20261223-205139-2.5-threat-1
+TC-2.6a;2026-12-23;9c7e963;automatisch;1;inconclusive;;Holy Shock kwam in deze run niet aan de beurt;20261223-204414-2.6-alone-1
+TC-2.6a;2026-12-23;9c7e963;automatisch;1;pass;950 heal en 750 schade;;20261223-204624-2.6-alone-1
+TC-6.23a;2026-12-23;9c7e963;automatisch;2;pass;7 verschillende aura's, geen Lua-fout;;20261223-204414-2.6-alone-1, 20261223-204624-2.6-alone-1
+TC-2.11;2026-12-23;9c7e963;automatisch;1;pass;Cast stopt, "Interrupted" in beeld, geen heal;Beoordeeld met de aangepaste verwachting: het woord staat niet op de castbalk;20261223-205541-2.11-1
+TC-2.6b;2026-12-23;3ae64f8;automatisch;1;fail;De client toont een heal van 0;;20261223-212845-2.6-companion-1
+TC-2.6c;2026-12-23;3ae64f8;automatisch;1;pass;De vijand wisselt 0,02 s na de cast van doelwit;;20261223-212845-2.6-companion-1
+TC-2.6e;2026-12-23;3ae64f8;automatisch;1;pass;"Target is in combat";;20261223-212845-2.6-companion-1
+TC-2.6b;2026-12-24;39505fb;automatisch;1;pass;950 op volle health;;20261224-002718-2.6-companion-1
+TC-2.6c;2026-12-24;39505fb;automatisch;1;pass;De vijand wisselt van Execute naar Holyshock;;20261224-002718-2.6-companion-1
+TC-2.6e;2026-12-24;39505fb;automatisch;1;pass;"Target is in combat";;20261224-002718-2.6-companion-1
+TC-6.32;2026-12-24;39505fb;automatisch;1;pass;Holy Shock 950, Holy Light 2321;Een echte crit is nog niet gezien;20261224-002718-2.6-companion-1
+TC-6.3;2026-12-24;39505fb;automatisch;1;pass;Knop uit na 4,0 s en na gebruik;;20261224-002947-6.3-1
+TC-6.18;2026-12-24;39505fb;automatisch;1;pass;Stun 3,0 s, eerste klap 1,2 s later;Een eerdere run telt niet: verkeerd personage;20261224-003921-6.18-1
+TC-6.25;2026-12-24;39505fb;automatisch;1;pass;Volgende Frostbolt na 5,4 s;Of de wizard tijdens de cast stilstaat, is niet te meten;20261224-004813-6.25-1
+TC-6.26;2026-12-24;39505fb;automatisch;1;pass;Vuurspells 5 s dicht, Fireball weer na 5,1 s;;20261224-004511-6.26-1
+TC-6.19;2026-12-24;39505fb;automatisch;1;fail;Root 12,0 s, eerste klap pas 41 s later;Het script gaf pass, omdat het toen nog geen tijdslimiet had;20261224-005049-6.19-1
+TC-6.28;2026-12-24;39505fb;automatisch;1;inconclusive;;De startplek lag onder de grond;20261224-003315-6.28-1
+TC-6.4;2026-12-24;39505fb;automatisch;1;inconclusive;;De client bleef Battle Stance tonen;20261224-004249-6.4-1
+TC-6.29;2026-12-24;39505fb;automatisch;1;inconclusive;Armor 251, 161, 0;Het personage stierf na 36 s;20261224-005341-6.29-1
+TC-2.6a;2026-12-24;39505fb;automatisch;1;inconclusive;;Geen vijand in bereik;20261224-005629-2.6-alone-1
+TC-2.6a;2026-12-24;923ff86;automatisch;1;pass;950 heal en 750 schade;;20261224-100221-2.6-alone-1
+TC-6.28;2026-12-24;923ff86;automatisch;1;pass;3,6 yard per seconde met Frostbolt en 7,1 zonder, 2,0 s;;20261224-100450-6.28-1
+TC-6.29;2026-12-24;923ff86;automatisch;1;pass;603, 513, 423, 333, 243, 153 en terug naar 603;Opname opnieuw beoordeeld na een scriptfout;20261224-100750-6.29-1
+TC-6.4;2026-12-24;923ff86;automatisch;1;inconclusive;;De stancewissel kwam niet aan in de client;20261224-101238-6.4-1
+TC-6.39a;2026-12-24;923ff86;automatisch;1;fail;De client blijft Battle Stance tonen;;20261224-101520-6.39-1
+TC-6.39b;2026-12-24;923ff86;automatisch;1;inconclusive;Na inloggen klopt Defensive Stance;Bouwt voort op de mislukte TC-6.39a;20261224-101656-6.39-relog-1
+TC-6.36;2026-12-24;923ff86;automatisch;1;inconclusive;;De stancewissel kwam niet aan in de client;20261224-101817-6.36-1
+TC-6.37;2026-12-24;923ff86;automatisch;1;pass;756 bij 756 schade, met Righteous Fury 1219;Opname opnieuw beoordeeld na een scriptfout;20261224-102033-6.37-1
+TC-6.44a;2026-12-24;923ff86;automatisch;1;pass;618 health terug bij 618 schade, na 1,1 s;;20261224-102251-6.44-1
+TC-6.45;2026-12-24;923ff86;automatisch;1;pass;0 health verloren bij 618 schade;;20261224-102251-6.44-1
+TC-6.19;2026-12-24;923ff86;automatisch;1;pass;Root 12,0 s, klap 2,0 s later;;20261224-102505-6.19-1
+TC-6.33;2026-12-24;923ff86;automatisch;1;inconclusive;146 dreiging bij 292 health;Heal op volle health niet bewezen: het schild hield klappen niet tegen;20261224-102708-6.33-1
+TC-6.49;2026-12-24;923ff86;automatisch;1;fail;Klappen van 31 tot 34 gaan van de health af;Gezien in de opname van TC-6.33;20261224-102708-6.33-1
+TC-6.5;2026-12-24;923ff86;automatisch;1;inconclusive;Knop vanzelf uit na 20,0 s;Gebruik van de knop niet gemeten door een scriptfout;20261224-102910-6.5-1
+TC-6.50;2026-12-24;923ff86;automatisch;1;fail;Health van 203 naar 213 terwijl de tweede vijand slaat;Opname van TC-6.5 achteraf beoordeeld;20261224-102910-6.5-1
+TC-6.7;2026-12-24;923ff86;automatisch;1;inconclusive;1 tot 6 schade per klap;Het personage stierf door te weinig schade;20261224-103149-6.7-1
+TC-6.22;2026-12-24;923ff86;automatisch;1;inconclusive;Immuun, klap 1,5 s later;Een andere vijand vocht mee;20261224-103450-6.22-1
+TC-6.16;2026-12-24;923ff86;automatisch;1;inconclusive;;De wizard stond buiten het bereik van Silence;20261224-103745-6.16-1
+TC-6.20;2026-12-24;923ff86;automatisch;2;inconclusive;De beer bleef staan en genas na 10 s;Server draaide vrijwel zeker zonder navigatie;20261224-104015-6.20-1, 20261224-104710-6.20-1
+TC-6.2;2026-12-24;923ff86;automatisch;1;inconclusive;;Het gif kwam niet op het wapen door een scriptfout;20261224-104259-6.2-1
+TC-6.14;2026-12-24;923ff86;automatisch;1;inconclusive;;Het personage was al dood;20261224-104526-6.14-1
+TC-6.39a;2026-12-24;4b68f28;automatisch;1;pass;Alleen Defensive Stance actief, 65 s lang;;20261224-130536-6.39-1
+TC-6.39b;2026-12-24;4b68f28;automatisch;1;pass;Defensive Stance aan na inloggen;;20261224-130808-6.39-relog-1
+TC-6.4;2026-12-24;4b68f28;automatisch;1;pass;Knop blijft 4 s aan, ook na gebruik;Eerst fail door een te strenge scriptregel, opname opnieuw beoordeeld met de verwachting uit CMaNGOS;20261224-130929-6.4-1
+TC-6.36;2026-12-24;4b68f28;automatisch;1;pass;240 en 390;;20261224-131144-6.36-1
+TC-6.33;2026-12-24;4b68f28;automatisch;1;pass;102 dreiging bij 203 health, 0 bij een heal op volle health;;20261224-131404-6.33-1
+TC-6.5;2026-12-24;4b68f28;automatisch;1;inconclusive;Knop gaat aan;Een gewone klap doodde de tweede vijand op hetzelfde moment;20261224-131750-6.5-1
+TC-6.50;2026-12-24;4b68f28;automatisch;1;pass;Alle vier de controles goed;Beoordeeld binnen de run van TC-6.5;20261224-131750-6.5-1
+TC-6.7;2026-12-24;4b68f28;automatisch;1;fail;Geen vlucht: 9 klappen in 19 s terwijl hij op 5% health staat;Het script gaf eerst inconclusive en telde de weg naar het kerkhof als vlucht. Opname opnieuw beoordeeld. Vermoedelijk ontbreekt de vluchtregel in de database;20261224-132055-6.7-1
+TC-6.2;2026-12-24;4b68f28;automatisch;1;inconclusive;;Het gif kwam niet op de offhand door een scriptfout;20261224-132341-6.2-1
+TC-6.16;2026-12-24;4b68f28;automatisch;2;inconclusive;Silence duurt 5 s;Silence kwam beide keren net na de cast van de wizard;20261224-132605-6.16-1, 20261224-140507-6.16-1
+TC-6.22;2026-12-24;4b68f28;automatisch;1;pass;Immuun, klap 1,5 s later;;20261224-132750-6.22-1
+TC-7.1a;2026-12-24;4b68f28;automatisch;1;pass;Tussen de zinnen 5,5, 4,5 en 5,6 s, vertrek na 4,5 s;;20261224-132933-7.1-1
+TC-7.1b;2026-12-24;4b68f28;automatisch;1;pass;Hij blijft weg;;20261224-133137-7.1-again-1
+TC-7.10;2026-12-24;4b68f28;automatisch;1;inconclusive;Sprong 23,3 s na het begin, met de hand afgelezen;Het script herkende de sprong niet;20261224-133331-7.10-1
+TC-6.14;2026-12-24;4b68f28;automatisch;1;inconclusive;;Het personage was al dood;20261224-134400-6.14-1
+TC-2.4a;2026-12-24;4b68f28;automatisch;1;pass;11,3 yard in 0,42 s, slaat 0,5 s na de cast;;20261224-134546-2.4-1
+TC-2.4b;2026-12-24;4b68f28;automatisch;1;pass;Meteen weer vol, 0 klappen terug;;20261224-134546-2.4-1
+TC-2.4c;2026-12-24;4b68f28;automatisch;1;pass;Vol na 10,1 s;;20261224-134546-2.4-1
+TC-6.20;2026-12-24;4b68f28;automatisch;1;inconclusive;De beer bleef op circa 20 yard staan;Server draaide zonder navigatie;20261224-131605-6.20-1
+TC-6.20;2026-12-24;4b68f28;automatisch;1;pass;0 klappen in 7,8 s als schaap, beer vecht 2,5 s na de tweede Fireball;Eerdere runs mislukten zonder navigatie op de server;20261224-135753-6.20-1
+TC-6.46a;2026-12-24;4b68f28;automatisch;2;inconclusive;;Het personage liep niet, omdat het script te vroeg begon;20261224-133700-6.46-1, 20261224-140056-6.46-1
+TC-2.1;2026-12-24;4b68f28;automatisch;1;inconclusive;1651 bij 49 rage, 5407 als crit bij 100 rage;Een gewone klap doodde de dummy en het script las een verouderde health;20261224-134114-2.1-1
+TC-2.1;2026-12-24;4b68f28;automatisch;1;pass;1924 bij 62 rage, 5407 als crit bij 100 rage, rage daarna 0;;20261224-140653-2.1-1

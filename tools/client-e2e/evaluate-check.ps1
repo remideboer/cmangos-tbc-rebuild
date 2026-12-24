@@ -572,6 +572,10 @@ foreach ($test in '6.7', '6.14') {
     ExpectFail 'runs away' (Verdict ($good[0..6] + "33.00|$blow", '45.00|timeout|runs', '45.00|done|hits=0')) 'it fights on'
     ExpectFail 'No blow' (Verdict ($good + "36.00|$blow")) 'it strikes while it runs'
     ExpectFail 'comes back' (Verdict ((Without $good '42.00*') + '61.50|timeout|returns')) 'it stays away'
+    # Run 20261224-132055: it struck on at 5% until the character was dead, and the way to the graveyard counted as its flight.
+    $killed = $good[0..6] + "31.00|$blow", "33.00|$blow", "35.00|$blow", "49.40|$blow", '49.40|death|Runaway', '49.41|near|ten=0'
+    ExpectFail 'runs away' (Verdict $killed) 'the character died, not the enemy ran'
+    Expect 'INCONCLUSIVE' (Verdict ($good[0..6] + "31.00|$blow", '31.50|death|Runaway', '31.51|near|ten=0')) 'the character died too soon to tell'
     ExpectSetup 'died' (Verdict ($good[0..6] + '30.50|enemy|health=0;dead=1', '45.00|timeout|runs', '45.00|done|hits=0')) 'the last blow killed it'
 }
 ExpectSetup 'run 6.7 first' (Verdict $run) 'no first fight known'

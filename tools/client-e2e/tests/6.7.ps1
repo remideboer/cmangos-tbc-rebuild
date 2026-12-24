@@ -31,8 +31,11 @@ $enemy = 'Razormane Water Seeker'
     Judge = {
         $low = First (Lines 'met' 'low')
         if (!$low) { return }
-        $away = First @(Lines 'near' 'ten=0' | Where-Object At -ge ($low.At - 0.5))
-        Check 'It runs away at 15% health' ([bool] $away) $(if ($away) { 'more than 10 yards away after {0:0.0} s' -f ($away.At - $low.At) } else { 'it stays' })
+        # A dead character is taken to the graveyard, and that is far away too. The run itself takes the enemy 10 yards off within a few seconds.
+        $died = First @(Lines 'death' 'Runaway' | Where-Object At -ge $low.At)
+        $away = First @(Lines 'near' 'ten=0' | Where-Object { $_.At -ge $low.At - 0.5 -and (!$died -or $_.At -lt $died.At) })
+        Check 'It runs away at 15% health' $(if ($away) { $true } elseif (!$died -or $died.At - $low.At -ge 10) { $false }) $(if ($away) { 'more than 10 yards away after {0:0.0} s' -f ($away.At - $low.At) }
+            elseif ($died) { 'it stays, and kills the character {0:0.0} s later' -f ($died.At - $low.At) } else { 'it stays' })
         if (!$away) { return }
         $blows = @(Lines 'log' 'SWING_', 'by=Razormane Water Seeker')
         $next = First @($blows | Where-Object At -gt $away.At)

@@ -1,0 +1,114 @@
+# language: nl
+@p0_client @spells
+Functionaliteit: Spells van rogue, mage, hunter en druid
+
+  Regel: Gif op een wapen werkt bij een rake klap
+
+    @TC-2.7a @handmatig @rogue
+    Scenario: Shiv met gif op de offhand
+      Gegeven personage "Shiv" heeft een poison op de offhand gesmeerd
+      Als Shiv een oefendummy raakt
+      Dan staat de debuff van het gif op de dummy
+
+    @TC-6.2 @auto @rogue
+    Scenario: Instant Poison en Crippling Poison
+      Gegeven personage "Shiv" heeft Instant Poison op de mainhand en Crippling Poison op de offhand
+      Als ik doorsla en Shiv gebruik
+      Dan geeft de mainhand nu en dan natuurschade
+      En staat Crippling Poison na elke rake Shiv op het doelwit
+
+  Regel: Resetspells maken cooldowns weer vrij
+
+    @TC-2.7b @handmatig @rogue
+    Scenario: Preparation
+      Gegeven personage "Shiv" heeft Vanish of Sprint gebruikt
+      Als ik Preparation gebruik
+      Dan zijn die cooldowns weer vrij
+
+    @TC-2.8a @handmatig @mage
+    Scenario: Cold Snap
+      Gegeven personage "Coldsnap" heeft een vorstspell met een lopende cooldown
+      Als ik Cold Snap gebruik
+      Dan is die cooldown weer vrij
+
+    @TC-2.8b @handmatig @hunter
+    Scenario: Readiness
+      Gegeven personage "Readiness" heeft een ability met een lopende cooldown
+      Als ik Readiness gebruik
+      Dan is die cooldown weer vrij
+
+  Regel: Sap en Gouge houden een vijand stil tot de volgende klap
+
+    @TC-6.21a @handmatig @rogue
+    Scenario: Sap vanuit Stealth
+      Gegeven personage "Sapper" is in Stealth bij een Defias Rogue Wizard die niet vecht
+      Als ik Sap gebruik
+      Dan staat de wizard stil tot ik hem sla
+
+    @TC-6.21b @handmatig @rogue
+    Scenario: Sap tijdens een gevecht
+      Gegeven personage "Sapper" vecht met een Defias Rogue Wizard
+      Als ik Sap gebruik
+      Dan wordt Sap geweigerd
+
+    @TC-6.21c @handmatig @rogue
+    Scenario: Gouge
+      Gegeven personage "Sapper" vecht en de automatische aanval staat uit
+      Als ik Gouge gebruik
+      Dan staat de vijand stil tot de volgende klap
+
+  Regel: Polymorph verandert een vijand in een schaap tot hij schade krijgt
+
+    @TC-6.20 @auto @mage
+    Scenario: Polymorph en daarna een Fireball
+      Gegeven personage "Sheepish" heeft een beer met een Fireball geraakt en de beer komt op mij af
+      Als ik Polymorph gebruik
+      Dan valt de beer niet aan zolang hij een schaap is
+      Als ik een tweede Fireball gebruik
+      Dan eindigt Polymorph en komt de beer weer op mij af
+
+    @TC-7.15 @handmatig @mage
+    Scenario: Het model van een schaap
+      Gegeven personage "Sheepish" heeft een vijand als doelwit
+      Als ik Polymorph gebruik
+      Dan ziet de vijand eruit als een schaap
+
+  Regel: Entangling Roots houdt een vijand op zijn plek
+
+    @TC-6.19 @auto @druid
+    Scenario: Entangling Roots op een beer
+      Gegeven personage "Rooter" staat op afstand van een beer
+      Als ik Entangling Roots gebruik
+      Dan komt de beer niet naar mij toe zolang de root werkt
+      En komt hij binnen 15 seconden na de root naar mij toe en slaat hij
+
+  Regel: Kill Command vraagt een crit en een pet
+
+    @TC-6.6 @handmatig @hunter
+    Scenario: Kill Command na een crit
+      Gegeven personage "Killcommand" vecht samen met een getemde beer
+      Als ik een crit maak
+      Dan licht de knop van Kill Command op
+      En geeft de beer na gebruik een extra klap
+      En is de knop zonder pet niet bruikbaar
+
+    @TC-O.8 @handmatig @hunter
+    Scenario: Een nieuw dier temmen
+      Gegeven personage "Readiness" heeft zijn pet weggestuurd
+      Als ik een beest tem en daarna Call Pet gebruik
+      Dan kloppen het portret, de petbalk en de Pet-tab
+      En brengt Call Pet hetzelfde dier terug
+
+  Regel: Racial spells hebben effect
+
+    @TC-2.9 @handmatig
+    Scenario: Cannibalize
+      Gegeven personage "Coldsnap" is gewond en staat bij het lijk van een Scarlet Warrior
+      Als ik Cannibalize gebruik
+      Dan stijgt mijn health zolang de spell loopt
+
+    @TC-O.6 @handmatig @companion
+    Scenario: Een companion gebruikt Gift of the Naaru
+      Gegeven een draenei companion verliest health in een gevecht
+      Als het gevecht enkele minuten duurt
+      Dan gebruikt de companion Gift of the Naaru hoogstens eens per 3 minuten

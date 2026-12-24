@@ -6,7 +6,7 @@ Client-visible unless marked **server**. Official 2.4.3 build **8606**.
 
 
 
-Canonical oracles, methods, and automation: [test-cases.yaml](test-cases.yaml). How to use this as a gate: [test-plan.md](test-plan.md).
+Canonical oracles, methods, and automation: [test-cases.yaml](test-cases.yaml). How to use this as a gate: [test-plan.md](test-plan.md). Runs in the real client (`p0_client`): [client-e2e/testrapport.md](client-e2e/testrapport.md).
 
 
 

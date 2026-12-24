@@ -1,0 +1,631 @@
+# Testrapport clienttests
+
+Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
+Laatste resultaat: 2026-12-24.
+
+## Samenvatting
+
+| Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
+|---|---|---|---|---|---|---|
+| Basisregels van gevechten | 7 | 1 | 0 | 0 | 0 | 6 |
+| Abilities en houdingen van de warrior | 10 | 9 | 0 | 0 | 1 | 0 |
+| Spells en aura's van de paladin | 10 | 8 | 0 | 0 | 0 | 2 |
+| Spells van de priest en de warlock | 8 | 5 | 0 | 2 | 0 | 1 |
+| Spells van rogue, mage, hunter en druid | 15 | 3 | 0 | 0 | 2 | 10 |
+| Casts onderbreken, buffs en debuffs | 10 | 5 | 0 | 0 | 1 | 4 |
+| Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
+| Gedrag van vijanden en NPC's | 20 | 0 | 1 | 0 | 2 | 17 |
+| Quests, gesprekken, reizen en het spreukenboek | 9 | 2 | 0 | 0 | 0 | 7 |
+| De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
+| Shadowfang Keep als eigen dungeon | 15 | 2 | 0 | 0 | 1 | 12 |
+| XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 0 | 8 |
+| WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
+| Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
+| **Totaal** | 150 | 38 | 1 | 2 | 7 | 102 |
+
+Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
+
+## Uitslag per testcase
+
+### Basisregels van gevechten
+
+Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
+
+**Klappen kunnen missen, ontweken worden en critten**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.1a | Execute critt vaak op de oefendummy | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.1b | Een laag personage mist soms | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.1c | Armor verlaagt fysieke schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Aanvalskracht volgt uit level, strength en agility**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.48 | Attack Power staat op het karakterscherm | handmatig | ⬜ niet uitgevoerd |  |  | D-15: hersteld in `21ce588a` |
+
+**De gevechtsstatus volgt de vijanden die nog vechten**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 4b68f28 | Alle vier de controles goed | Beoordeeld binnen de run van TC-6.5 |
+| TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Abilities en houdingen van de warrior
+
+Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
+
+**Execute werkt alleen op doelwitten onder 20% health en verbruikt alle rage**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.1 | Execute onder 20% health | automatisch | ✅ pass | 4b68f28 | 1924 bij 62 rage, 5407 als crit bij 100 rage, rage daarna 0 |  |
+
+**Charge brengt de warrior naar het doelwit**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.4a | Charge naar een oefendummy | automatisch | ✅ pass | 4b68f28 | 11,3 yard in 0,42 s, slaat 0,5 s na de cast |  |
+| TC-2.4b | Een dodelijke klap herstelt de oefendummy | automatisch | ✅ pass | 4b68f28 | Meteen weer vol, 0 klappen terug |  |
+| TC-2.4c | Een oefendummy herstelt na rust | automatisch | ✅ pass | 4b68f28 | Vol na 10,1 s |  |
+
+**Last Stand geeft tijdelijk extra health**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.4d | Last Stand | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
+
+**Reactieve knoppen zijn alleen kort na hun aanleiding bruikbaar**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.3 | Overpower na een dodge | automatisch | ✅ pass | 39505fb | Knop uit na 4,0 s en na gebruik |  |
+| TC-6.4 | Revenge na een dodge, parry of block | automatisch | ✅ pass | 4b68f28 | Knop blijft 4 s aan, ook na gebruik | Eerst fail door een te strenge scriptregel, opname opnieuw beoordeeld met de verwachting uit CMaNGOS |
+| TC-6.5 | Victory Rush na een kill | automatisch | ❔ onbeslist | 4b68f28 | Knop gaat aan | Een gewone klap doodde de tweede vijand op hetzelfde moment |
+
+**Een gekozen houding is meteen zichtbaar en blijft staan**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.39a | Van Battle Stance naar Defensive Stance | automatisch | ✅ pass | 4b68f28 | Alleen Defensive Stance actief, 65 s lang |  |
+| TC-6.39b | De houding blijft na opnieuw inloggen | automatisch | ✅ pass | 4b68f28 | Defensive Stance aan na inloggen |  |
+
+### Spells en aura's van de paladin
+
+Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
+
+**Holy Shock geneest een bondgenoot en beschadigt een vijand**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.6a | Holy Shock op jezelf en op een vijand | automatisch | ✅ pass | 923ff86 | 950 heal en 750 schade |  |
+| TC-2.6b | Holy Shock op een companion met volle health | automatisch | ✅ pass | 39505fb | 950 op volle health |  |
+| TC-2.6d | Holy Shock op een gewonde companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Righteous Defense haalt vijanden weg bij een bondgenoot**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.6c | Righteous Defense neemt een vijand over | automatisch | ✅ pass | 39505fb | De vijand wisselt van Execute naar Holyshock |  |
+| TC-2.6e | Righteous Defense zonder aanvaller | automatisch | ✅ pass | 39505fb | Target is in combat |  |
+
+**Heals tonen altijd het volledige bedrag**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.32 | Holy Shock en Holy Light op volle health | automatisch | ✅ pass | 39505fb | Holy Shock 950, Holy Light 2321 | Een echte crit is nog niet gezien |
+
+**Hammer of Justice verlamt vijanden die daar vatbaar voor zijn**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.18 | Hammer of Justice op een beer | automatisch | ✅ pass | 39505fb | Stun 3,0 s, eerste klap 1,2 s later | Een eerdere run telt niet: verkeerd personage |
+| TC-6.22 | Hammer of Justice op een immune golem | automatisch | ✅ pass | 4b68f28 | Immuun, klap 1,5 s later |  |
+
+**Elke aura staat een keer op de houdingsbalk**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.23a | Geen dubbele aura's bij het inloggen | automatisch | ✅ pass | 9c7e963 | 7 verschillende aura's, geen Lua-fout |  |
+| TC-6.23b | Rangen in het spreukenboek | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Spells van de priest en de warlock
+
+Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
+
+**Shadow Word: Death kaatst schade terug als het doelwit overleeft**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.44a | Terugslag van Shadow Word: Death | automatisch | ✅ pass | 923ff86 | 618 health terug bij 618 schade, na 1,1 s |  |
+| TC-6.44b | Geen terugslag als het doelwit sterft | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Power Word: Shield vangt schade op tot het schild op is**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.45 | Het schild vangt de terugslag op | automatisch | ✅ pass | 923ff86 | 0 health verloren bij 618 schade |  |
+| TC-6.49 | Het schild vangt gewone klappen op | handmatig | 🔁 fail, hersteld, hertest nodig | 923ff86 | Klappen van 31 tot 34 gaan van de health af | Gezien in de opname van TC-6.33. D-14: hersteld in `21ce588a` |
+
+**Stenen en rituelen verbruiken soul shards**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.5a | Een Healthstone en Soulshatter kosten elk een soul shard | automatisch | ✅ pass | b357336 | Shards 10 naar 9 en 9 naar 8 | Opname opnieuw beoordeeld na een te strenge scriptregel |
+| TC-2.5b | De cooldown van de Healthstone staat op het icoon | handmatig | 🔁 fail, hersteld, hertest nodig | onbekend | Geen cooldown op het icoon | D-04: hersteld in `6409fd70` |
+
+**Soulshatter halveert de dreiging**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.5c | Soulshatter op een vijand met dreiging | automatisch | ✅ pass | 9c7e963 | 572 naar 286 |  |
+
+**Life Tap zet health om in mana**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.5d | Life Tap | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
+
+### Spells van rogue, mage, hunter en druid
+
+Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter-druid.feature)
+
+**Gif op een wapen werkt bij een rake klap**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.7a | Shiv met gif op de offhand | handmatig | ⛔ geblokkeerd | onbekend |  | Het personage had toen nog geen poison. Die zit nu wel in de tas |
+| TC-6.2 | Instant Poison en Crippling Poison | automatisch | ❔ onbeslist | 4b68f28 |  | Het gif kwam niet op de offhand door een scriptfout |
+
+**Resetspells maken cooldowns weer vrij**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.7b | Preparation | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.8a | Cold Snap | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
+| TC-2.8b | Readiness | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Sap en Gouge houden een vijand stil tot de volgende klap**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.21a | Sap vanuit Stealth | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.21b | Sap tijdens een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.21c | Gouge | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Polymorph verandert een vijand in een schaap tot hij schade krijgt**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.20 | Polymorph en daarna een Fireball | automatisch | ✅ pass | 4b68f28 | 0 klappen in 7,8 s als schaap, beer vecht 2,5 s na de tweede Fireball | Eerdere runs mislukten zonder navigatie op de server |
+| TC-7.15 | Het model van een schaap | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Entangling Roots houdt een vijand op zijn plek**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.19 | Entangling Roots op een beer | automatisch | ✅ pass | 923ff86 | Root 12,0 s, klap 2,0 s later |  |
+
+**Kill Command vraagt een crit en een pet**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.6 | Kill Command na een crit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.8 | Een nieuw dier temmen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Racial spells hebben effect**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.9 | Cannibalize | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.6 | Een companion gebruikt Gift of the Naaru | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Casts onderbreken, buffs en debuffs
+
+Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-debuffs.feature)
+
+**Een onderbroken cast stopt en blokkeert de spreukschool**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.11 | Snap Kick onderbreekt een heal | automatisch | ✅ pass | 9c7e963 | Cast stopt, "Interrupted" in beeld, geen heal | Beoordeeld met de aangepaste verwachting: het woord staat niet op de castbalk |
+| TC-2.11b | Snap Kick gooit de speler omver | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.25 | Kick onderbreekt een vijand | automatisch | ✅ pass | 39505fb | Volgende Frostbolt na 5,4 s | Of de wizard tijdens de cast stilstaat, is niet te meten |
+| TC-6.26 | Pummel blokkeert vuurspells van de speler | automatisch | ✅ pass | 39505fb | Vuurspells 5 s dicht, Fireball weer na 5,1 s |  |
+| TC-6.16 | Silence laat een caster vechten met zijn wapen | automatisch | ❔ onbeslist | 4b68f28 | Silence duurt 5 s | Silence kwam beide keren net na de cast van de wizard |
+
+**Vijandelijke effecten staan bij de debuffs en eindigen vanzelf**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.28 | Frostbolt vertraagt de speler | automatisch | ✅ pass | 923ff86 | 3,6 yard per seconde met Frostbolt en 7,1 zonder, 2,0 s |  |
+| TC-6.29 | Sunder Armor stapelt | automatisch | ✅ pass | 923ff86 | 603, 513, 423, 333, 243, 153 en terug naar 603 | Opname opnieuw beoordeeld na een scriptfout |
+| TC-6.31 | Debuffs verdwijnen bij de dood | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een buff vernieuwen telt niet dubbel**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.30 | Dezelfde buff twee keer casten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.7 | Een companion vernieuwt een weggehaalde buff | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Dreiging (threat)
+
+Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
+
+**".threat" toont elke aanvaller**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-4.4 | Dreigingslijst van een vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.5 | Dreigingslijst via een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Genezing geeft de helft van de echte winst als dreiging**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.33 | Jezelf genezen | automatisch | ✅ pass | 4b68f28 | 102 dreiging bij 203 health, 0 bij een heal op volle health |  |
+| TC-6.34 | Een companion genezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.35 | Een genezende companion krijgt dreiging | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Houdingen en buffs vermenigvuldigen dreiging**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.36 | Sunder Armor per houding | automatisch | ✅ pass | 4b68f28 | 240 en 390 |  |
+| TC-6.37 | Holy Shock en Righteous Fury | automatisch | ✅ pass | 923ff86 | 756 bij 756 schade, met Righteous Fury 1219 | Opname opnieuw beoordeeld na een scriptfout |
+| TC-6.38 | Een tankende companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Gedrag van vijanden en NPC's
+
+Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
+
+**Sommige vijanden vluchten bij weinig health**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.7 | Een Razormane Water Seeker vlucht | automatisch | ❌ fail | 4b68f28 | Geen vlucht: 9 klappen in 19 s terwijl hij op 5% health staat | Het script gaf eerst inconclusive en telde de weg naar het kerkhof als vlucht. Opname opnieuw beoordeeld. Vermoedelijk ontbreekt de vluchtregel in de database. D-18: open |
+| TC-6.14 | De Water Seeker vlucht ook in een later gevecht | automatisch | ❔ onbeslist | 4b68f28 |  | Het personage was al dood |
+
+**Vijanden kiezen hun aanval naar de situatie**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.15 | Een caster houdt afstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.17 | Een vijand geneest zijn bondgenoot | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.41 | Backstab komt alleen van achteren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.42 | Pummel wordt bewaard tot de speler cast | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.53 | Fire Shield van een elementaal | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Vijanden roepen of krijgen hulp**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.43 | Een Screecher roept een soortgenoot | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ❔ onbeslist | 4b68f28 |  | Het personage liep niet, omdat het script te vroeg begon |
+| TC-6.46b | De lijfwachten verdwijnen weer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Niet elke NPC valt uit zichzelf aan**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.27 | Een defensieve vijand vecht alleen terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.13a | De Servant of Allistarj blijft op 1 health | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.13b | De Stone of Binding doodt de Servant | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**NPC's leven zichtbaar in de wereld**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.40 | Een generaal reageert op emotes | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.47 | Een groep loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.1 | Namen en modellen van vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.2 | Triggers zijn onzichtbaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.3 | Een lopende NPC hervat zijn route | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Quests, gesprekken, reizen en het spreukenboek
+
+Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-spreukenboek.feature)
+
+**Het inleveren van een quest start zijn script**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.2 | Scalding Mornbrew Delivery | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
+| TC-2.3 | The Defias Brotherhood | handmatig | ✅ pass | onbekend |  | Gemeld door Rémi |
+| TC-6.8 | Post na een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.9 | Get the Gnomes Drunk | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een gespreksoptie volgt haar voorwaarde**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-2.10 | De optie naar Theramore | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Vluchten volgen hun route**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.10 | Vliegen op de Nether Drake | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.11 | Vliegen via een flight master | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een hogere rang vervangt de oude rang**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.24 | Een hogere rang kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.9 | Het maximum van wapenskills | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### De Deadmines als eigen dungeon
+
+Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
+
+**Bosses openen de weg**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-3.1 | De Mysterious Chest | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.2 | Rhahk'Zor | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.4 | Sneed | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.5 | Gilnid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.6 | Een hendel gebruiken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.7 | Het kanon | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Mr. Smite wisselt op 66% en 33% health van wapen**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-3.8 | De fasen van Mr. Smite | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.9 | Mr. Smite met een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**VanCleef krijgt hulp**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-3.10 | VanCleef onder 50% | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**De dungeon onthoudt zijn stand tot een reset**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-3.11 | Terugkeren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.12 | Sterven in de dungeon | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.13 | De dungeon resetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Shadowfang Keep als eigen dungeon
+
+Scenario's: [`11-shadowfang-keep.feature`](features/11-shadowfang-keep.feature)
+
+**Arugal verschijnt eenmaal bij de ingang**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-7.1a | De scène bij binnenkomst | automatisch | ✅ pass | 4b68f28 | Tussen de zinnen 5,5, 4,5 en 5,6 s, vertrek na 4,5 s |  |
+| TC-7.1b | De scène herhaalt zich niet | automatisch | ✅ pass | 4b68f28 | Hij blijft weg |  |
+| TC-7.6 | Deathstalker Vincent | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Gevangenen openen de deur van de binnenplaats**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-7.2 | De hendels van de cellen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.3 | Sorcerer Ashcrombe | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.4 | Deathstalker Adamant | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.5 | De dood van Rethilgore | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Fenrus en Nandos openen de weg naar Arugal**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-7.7 | De dood van Fenrus | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.8 | De vier voidwalkers | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.9 | Wolf Master Nandos | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Arugal vecht op afstand en teleporteert**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-7.10 | Arugal op afstand | automatisch | ❔ onbeslist | 4b68f28 | Sprong 23,3 s na het begin, met de hand afgelezen | Het script herkende de sprong niet |
+| TC-7.11 | Thundershock van dichtbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.12 | Arugal's Curse | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**De dungeon onthoudt zijn stand tot een reset**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-7.13 | Terugkeren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.14 | De dungeon resetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### XP-progressie en de Hero-trainer
+
+Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
+
+**Rares en elites geven meer XP**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-4.1 | XP van een rare | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.2 | XP van een elite | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.3 | XP van een gewone vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een Hero betaalt tiers en spells met XP**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-4.6 | De lijst van de trainer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.7 | Een tier kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.8 | Een spell kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.9 | Te weinig XP | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.10 | Betalen op level 70 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### WorldSim, een levend wolvengebied en een wachtwissel
+
+Scenario's: [`13-worldsim.feature`](features/13-worldsim.feature)
+
+**Het wolvengebied telt en herstelt zijn dieren**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-5.1 | De stand opvragen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.2 | Meldingen bij verlies | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.3 | Langzaam herstel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.4 | Geen herstel in zicht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.5 | Snel herstel met een commando | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.6 | De stand blijft na een herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.7 | Andere dieren tellen niet mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.8 | Wolven houden afstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.9 | Jagen en terugkeren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Twee wachten in Goldshire wisselen elkaar af**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-5.10 | De beginstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.11 | De wissel met een commando | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.12 | De wissel op tijd | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.13 | De wissel buiten zicht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Overig werk zonder eigen testpersonage
+
+Scenario's: [`14-overig.feature`](features/14-overig.feature)
+
+**Beroepen, log en prestaties**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-O.4 | Ertsaders wisselen van plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.5 | Het gevechtslog loopt door | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.10 | Geen haperingen met companions | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Het karakterscherm en de wereldgrens volgen CMaNGOS**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-A.1 | Door de wereld vallen | handmatig | ⬜ niet uitgevoerd |  |  | D-12: hersteld in `198442f8` |
+| TC-A.2 | De volgorde op het karakterscherm | handmatig | ⬜ niet uitgevoerd |  |  | D-17: hersteld in `198442f8` |
+
+## Defecten
+
+| Defect | Testcase | Omschrijving | Gevonden in | Hersteld in | Status |
+|---|---|---|---|---|---|
+| D-01 | TC-2.4a | Charge verplaatst de speler niet | onbekend | 6409fd70 | bevestigd in de client |
+| D-02 | TC-2.4b | De oefendummy sterft en is te looten | onbekend | 6409fd70 | bevestigd in de client |
+| D-03 | TC-2.5a | Create Healthstone verbruikt geen soul shard | onbekend | 6409fd70 | bevestigd in de client |
+| D-04 | TC-2.5b | De Healthstone toont geen cooldown | onbekend | 6409fd70 | hersteld, nog niet bevestigd |
+| D-05 | TC-2.6c | Righteous Defense werkt niet | onbekend | 6409fd70 | bevestigd in de client |
+| D-06 | TC-2.11 | Een trap onderbreekt de cast niet | onbekend | 6409fd70 | bevestigd in de client |
+| D-07 | TC-2.4c | De oefendummy slaat terug en herstelt daardoor te laat | b357336 | 9c7e9634 | bevestigd in de client |
+| D-08 | TC-6.23a | Elke rang van een aura staat op de balk, met een Lua-fout | b357336 | 9c7e9634 | bevestigd in de client |
+| D-09 | TC-2.6b | Heals op volle health tonen 0 | 3ae64f8 | 807f08b5 | bevestigd in de client |
+| D-10 | TC-6.19 | Een spell zonder directe schade begint geen gevecht | 39505fb | 00b70bb3 | bevestigd in de client |
+| D-11 | TC-6.29 | Seal of Righteousness wist armordebuffs | 39505fb | 00b70bb3 | bevestigd in de client |
+| D-12 | TC-A.1 | Door de wereld vallen wordt niet opgevangen | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
+| D-17 | TC-A.2 | Personages staan niet in volgorde van aanmaken | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
+| D-13 | TC-6.39a | Een stancewissel bereikt de client niet | 923ff86 | 21ce588a | bevestigd in de client |
+| D-14 | TC-6.49 | Schilden houden gewone klappen niet tegen | 923ff86 | 21ce588a | hersteld, nog niet bevestigd |
+| D-15 | TC-6.48 | Spelers krijgen geen attack power van strength, agility en level | 923ff86 | 21ce588a | hersteld, nog niet bevestigd |
+| D-16 | TC-6.50 | De speler gaat uit gevecht terwijl een tweede vijand nog slaat | 923ff86 | 0e714b1b | bevestigd in de client |
+| D-18 | TC-6.7 | Een Razormane Water Seeker vlucht niet onder 15% health, vermoedelijk ontbreekt AI-regel 326702 in de database | 4b68f28 |  | open |
+| D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
+
+## Uitvoeringen
+
+| Testcase | Datum | Build | Methode | Runs | Uitslag | Gemeten | Opmerking | Bewijs |
+|---|---|---|---|---|---|---|---|---|
+| TC-2.1 | 2026-12-23 | onbekend | handmatig | 1 | ✅ pass |  | Gemeld door Rémi |  |
+| TC-2.2 | 2026-12-23 | onbekend | handmatig | 1 | ✅ pass |  | Gemeld door Rémi |  |
+| TC-2.3 | 2026-12-23 | onbekend | handmatig | 1 | ✅ pass |  | Gemeld door Rémi |  |
+| TC-2.4a | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | Charge geeft rage, maar de speler rent niet | De dummy liep naar de speler toe |  |
+| TC-2.4b | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | De dummy sterft en is te looten |  |  |
+| TC-2.4d | 2026-12-23 | onbekend | handmatig | 1 | ✅ pass |  | Gemeld door Rémi |  |
+| TC-2.5a | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | De Healthstone kost geen soul shard |  |  |
+| TC-2.5b | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | Geen cooldown op het icoon |  |  |
+| TC-2.5d | 2026-12-23 | onbekend | handmatig | 1 | ✅ pass |  | Gemeld door Rémi |  |
+| TC-2.6a | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | Schade op een vijand werkt, geen heal op jezelf |  |  |
+| TC-2.6c | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | Righteous Defense doet niets |  |  |
+| TC-2.7a | 2026-12-23 | onbekend | handmatig | 1 | ⛔ geblokkeerd |  | Het personage had toen nog geen poison. Die zit nu wel in de tas |  |
+| TC-2.8a | 2026-12-23 | onbekend | handmatig | 1 | ✅ pass |  | Gemeld door Rémi |  |
+| TC-2.11 | 2026-12-23 | onbekend | handmatig | 1 | ❌ fail | Een trap onderbreekt de cast niet | Gezien bij een troll |  |
+| TC-2.1 | 2026-12-23 | c68acd6 | automatisch | 4 | ✅ pass | Alle controles goed |  | 20261223-190336-1, 20261223-190658-1 t/m -3 |
+| TC-2.1 | 2026-12-23 | b357336 | automatisch | 2 | ✅ pass | Alle controles goed |  | 20261223-195315-2.1-1, 20261223-200005-2.1-1 |
+| TC-2.4a | 2026-12-23 | b357336 | automatisch | 2 | ✅ pass | 11,3 yard in 0,45 s, stopt op slagafstand | Het rennen zelf staat niet op een screenshot | 20261223-195620-2.4-1, 20261223-202115-2.4-1 |
+| TC-2.4b | 2026-12-23 | b357336 | automatisch | 2 | ❌ fail | Meteen weer vol, maar de dummy slaat terug |  | 20261223-195620-2.4-1, 20261223-202115-2.4-1 |
+| TC-2.4c | 2026-12-23 | b357336 | automatisch | 2 | ❌ fail | Pas vol na 36 en 62 s | Elke klap van de dummy begon de wachttijd opnieuw | 20261223-195620-2.4-1, 20261223-202115-2.4-1 |
+| TC-2.5a | 2026-12-23 | b357336 | automatisch | 2 | ✅ pass | Shards 10 naar 9 en 9 naar 8 | Opname opnieuw beoordeeld na een te strenge scriptregel | 20261223-200614-2.5-shards-threat-1, 20261223-200815-2.5-threat-1 |
+| TC-2.5c | 2026-12-23 | b357336 | automatisch | 1 | ✅ pass | 575 naar 289 | Opname opnieuw beoordeeld na een te strenge scriptregel | 20261223-200815-2.5-threat-1 |
+| TC-2.6a | 2026-12-23 | b357336 | automatisch | 2 | ❔ onbeslist |  | Het personage stierf voordat Holy Shock aan de beurt was | 20261223-201028-2.6-alone-1, 20261223-201456-2.6-alone-1 |
+| TC-2.11 | 2026-12-23 | b357336 | automatisch | 1 | ❔ onbeslist | De cast stopt | Het personage stierf, dus het uitblijven van de heal was niet bewezen | 20261223-200339-2.11-1 |
+| TC-2.1 | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | 2703 schade bij 100 rage, 3635 als crit bij 57 rage, rage daarna 0 |  | 20261223-205737-2.1-1 |
+| TC-2.4a | 2026-12-23 | 9c7e963 | automatisch | 1 | ❔ onbeslist | 11,3 yard in 0,41 s, begint niet te slaan | Het script gaf fail. De dummy herstelde zich tijdens de Charge, vermoedelijk door een wacht die hem ook slaat, en dat stopt de aanval van de speler | 20261223-205354-2.4-1 |
+| TC-2.4a | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | 11,3 yard in 0,45 s |  | 20261223-210210-2.4-1 |
+| TC-2.4b | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | 0 klappen terug |  | 20261223-210210-2.4-1 |
+| TC-2.4c | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | Vol na 10,0 s |  | 20261223-210210-2.4-1 |
+| TC-2.5c | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | 572 naar 286 |  | 20261223-205139-2.5-threat-1 |
+| TC-2.6a | 2026-12-23 | 9c7e963 | automatisch | 1 | ❔ onbeslist |  | Holy Shock kwam in deze run niet aan de beurt | 20261223-204414-2.6-alone-1 |
+| TC-2.6a | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | 950 heal en 750 schade |  | 20261223-204624-2.6-alone-1 |
+| TC-6.23a | 2026-12-23 | 9c7e963 | automatisch | 2 | ✅ pass | 7 verschillende aura's, geen Lua-fout |  | 20261223-204414-2.6-alone-1, 20261223-204624-2.6-alone-1 |
+| TC-2.11 | 2026-12-23 | 9c7e963 | automatisch | 1 | ✅ pass | Cast stopt, "Interrupted" in beeld, geen heal | Beoordeeld met de aangepaste verwachting: het woord staat niet op de castbalk | 20261223-205541-2.11-1 |
+| TC-2.6b | 2026-12-23 | 3ae64f8 | automatisch | 1 | ❌ fail | De client toont een heal van 0 |  | 20261223-212845-2.6-companion-1 |
+| TC-2.6c | 2026-12-23 | 3ae64f8 | automatisch | 1 | ✅ pass | De vijand wisselt 0,02 s na de cast van doelwit |  | 20261223-212845-2.6-companion-1 |
+| TC-2.6e | 2026-12-23 | 3ae64f8 | automatisch | 1 | ✅ pass | Target is in combat |  | 20261223-212845-2.6-companion-1 |
+| TC-2.6b | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | 950 op volle health |  | 20261224-002718-2.6-companion-1 |
+| TC-2.6c | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | De vijand wisselt van Execute naar Holyshock |  | 20261224-002718-2.6-companion-1 |
+| TC-2.6e | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | Target is in combat |  | 20261224-002718-2.6-companion-1 |
+| TC-6.32 | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | Holy Shock 950, Holy Light 2321 | Een echte crit is nog niet gezien | 20261224-002718-2.6-companion-1 |
+| TC-6.3 | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | Knop uit na 4,0 s en na gebruik |  | 20261224-002947-6.3-1 |
+| TC-6.18 | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | Stun 3,0 s, eerste klap 1,2 s later | Een eerdere run telt niet: verkeerd personage | 20261224-003921-6.18-1 |
+| TC-6.25 | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | Volgende Frostbolt na 5,4 s | Of de wizard tijdens de cast stilstaat, is niet te meten | 20261224-004813-6.25-1 |
+| TC-6.26 | 2026-12-24 | 39505fb | automatisch | 1 | ✅ pass | Vuurspells 5 s dicht, Fireball weer na 5,1 s |  | 20261224-004511-6.26-1 |
+| TC-6.19 | 2026-12-24 | 39505fb | automatisch | 1 | ❌ fail | Root 12,0 s, eerste klap pas 41 s later | Het script gaf pass, omdat het toen nog geen tijdslimiet had | 20261224-005049-6.19-1 |
+| TC-6.28 | 2026-12-24 | 39505fb | automatisch | 1 | ❔ onbeslist |  | De startplek lag onder de grond | 20261224-003315-6.28-1 |
+| TC-6.4 | 2026-12-24 | 39505fb | automatisch | 1 | ❔ onbeslist |  | De client bleef Battle Stance tonen | 20261224-004249-6.4-1 |
+| TC-6.29 | 2026-12-24 | 39505fb | automatisch | 1 | ❔ onbeslist | Armor 251, 161, 0 | Het personage stierf na 36 s | 20261224-005341-6.29-1 |
+| TC-2.6a | 2026-12-24 | 39505fb | automatisch | 1 | ❔ onbeslist |  | Geen vijand in bereik | 20261224-005629-2.6-alone-1 |
+| TC-2.6a | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | 950 heal en 750 schade |  | 20261224-100221-2.6-alone-1 |
+| TC-6.28 | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | 3,6 yard per seconde met Frostbolt en 7,1 zonder, 2,0 s |  | 20261224-100450-6.28-1 |
+| TC-6.29 | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | 603, 513, 423, 333, 243, 153 en terug naar 603 | Opname opnieuw beoordeeld na een scriptfout | 20261224-100750-6.29-1 |
+| TC-6.4 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist |  | De stancewissel kwam niet aan in de client | 20261224-101238-6.4-1 |
+| TC-6.39a | 2026-12-24 | 923ff86 | automatisch | 1 | ❌ fail | De client blijft Battle Stance tonen |  | 20261224-101520-6.39-1 |
+| TC-6.39b | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist | Na inloggen klopt Defensive Stance | Bouwt voort op de mislukte TC-6.39a | 20261224-101656-6.39-relog-1 |
+| TC-6.36 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist |  | De stancewissel kwam niet aan in de client | 20261224-101817-6.36-1 |
+| TC-6.37 | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | 756 bij 756 schade, met Righteous Fury 1219 | Opname opnieuw beoordeeld na een scriptfout | 20261224-102033-6.37-1 |
+| TC-6.44a | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | 618 health terug bij 618 schade, na 1,1 s |  | 20261224-102251-6.44-1 |
+| TC-6.45 | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | 0 health verloren bij 618 schade |  | 20261224-102251-6.44-1 |
+| TC-6.19 | 2026-12-24 | 923ff86 | automatisch | 1 | ✅ pass | Root 12,0 s, klap 2,0 s later |  | 20261224-102505-6.19-1 |
+| TC-6.33 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist | 146 dreiging bij 292 health | Heal op volle health niet bewezen: het schild hield klappen niet tegen | 20261224-102708-6.33-1 |
+| TC-6.49 | 2026-12-24 | 923ff86 | automatisch | 1 | ❌ fail | Klappen van 31 tot 34 gaan van de health af | Gezien in de opname van TC-6.33 | 20261224-102708-6.33-1 |
+| TC-6.5 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist | Knop vanzelf uit na 20,0 s | Gebruik van de knop niet gemeten door een scriptfout | 20261224-102910-6.5-1 |
+| TC-6.50 | 2026-12-24 | 923ff86 | automatisch | 1 | ❌ fail | Health van 203 naar 213 terwijl de tweede vijand slaat | Opname van TC-6.5 achteraf beoordeeld | 20261224-102910-6.5-1 |
+| TC-6.7 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist | 1 tot 6 schade per klap | Het personage stierf door te weinig schade | 20261224-103149-6.7-1 |
+| TC-6.22 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist | Immuun, klap 1,5 s later | Een andere vijand vocht mee | 20261224-103450-6.22-1 |
+| TC-6.16 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist |  | De wizard stond buiten het bereik van Silence | 20261224-103745-6.16-1 |
+| TC-6.20 | 2026-12-24 | 923ff86 | automatisch | 2 | ❔ onbeslist | De beer bleef staan en genas na 10 s | Server draaide vrijwel zeker zonder navigatie | 20261224-104015-6.20-1, 20261224-104710-6.20-1 |
+| TC-6.2 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist |  | Het gif kwam niet op het wapen door een scriptfout | 20261224-104259-6.2-1 |
+| TC-6.14 | 2026-12-24 | 923ff86 | automatisch | 1 | ❔ onbeslist |  | Het personage was al dood | 20261224-104526-6.14-1 |
+| TC-6.39a | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Alleen Defensive Stance actief, 65 s lang |  | 20261224-130536-6.39-1 |
+| TC-6.39b | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Defensive Stance aan na inloggen |  | 20261224-130808-6.39-relog-1 |
+| TC-6.4 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Knop blijft 4 s aan, ook na gebruik | Eerst fail door een te strenge scriptregel, opname opnieuw beoordeeld met de verwachting uit CMaNGOS | 20261224-130929-6.4-1 |
+| TC-6.36 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | 240 en 390 |  | 20261224-131144-6.36-1 |
+| TC-6.33 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | 102 dreiging bij 203 health, 0 bij een heal op volle health |  | 20261224-131404-6.33-1 |
+| TC-6.5 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist | Knop gaat aan | Een gewone klap doodde de tweede vijand op hetzelfde moment | 20261224-131750-6.5-1 |
+| TC-6.50 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Alle vier de controles goed | Beoordeeld binnen de run van TC-6.5 | 20261224-131750-6.5-1 |
+| TC-6.7 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❌ fail | Geen vlucht: 9 klappen in 19 s terwijl hij op 5% health staat | Het script gaf eerst inconclusive en telde de weg naar het kerkhof als vlucht. Opname opnieuw beoordeeld. Vermoedelijk ontbreekt de vluchtregel in de database | 20261224-132055-6.7-1 |
+| TC-6.2 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist |  | Het gif kwam niet op de offhand door een scriptfout | 20261224-132341-6.2-1 |
+| TC-6.16 | 2026-12-24 | 4b68f28 | automatisch | 2 | ❔ onbeslist | Silence duurt 5 s | Silence kwam beide keren net na de cast van de wizard | 20261224-132605-6.16-1, 20261224-140507-6.16-1 |
+| TC-6.22 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Immuun, klap 1,5 s later |  | 20261224-132750-6.22-1 |
+| TC-7.1a | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Tussen de zinnen 5,5, 4,5 en 5,6 s, vertrek na 4,5 s |  | 20261224-132933-7.1-1 |
+| TC-7.1b | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Hij blijft weg |  | 20261224-133137-7.1-again-1 |
+| TC-7.10 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist | Sprong 23,3 s na het begin, met de hand afgelezen | Het script herkende de sprong niet | 20261224-133331-7.10-1 |
+| TC-6.14 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist |  | Het personage was al dood | 20261224-134400-6.14-1 |
+| TC-2.4a | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | 11,3 yard in 0,42 s, slaat 0,5 s na de cast |  | 20261224-134546-2.4-1 |
+| TC-2.4b | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Meteen weer vol, 0 klappen terug |  | 20261224-134546-2.4-1 |
+| TC-2.4c | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | Vol na 10,1 s |  | 20261224-134546-2.4-1 |
+| TC-6.20 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist | De beer bleef op circa 20 yard staan | Server draaide zonder navigatie | 20261224-131605-6.20-1 |
+| TC-6.20 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | 0 klappen in 7,8 s als schaap, beer vecht 2,5 s na de tweede Fireball | Eerdere runs mislukten zonder navigatie op de server | 20261224-135753-6.20-1 |
+| TC-6.46a | 2026-12-24 | 4b68f28 | automatisch | 2 | ❔ onbeslist |  | Het personage liep niet, omdat het script te vroeg begon | 20261224-133700-6.46-1, 20261224-140056-6.46-1 |
+| TC-2.1 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist | 1651 bij 49 rage, 5407 als crit bij 100 rage | Een gewone klap doodde de dummy en het script las een verouderde health | 20261224-134114-2.1-1 |
+| TC-2.1 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | 1924 bij 62 rage, 5407 als crit bij 100 rage, rage daarna 0 |  | 20261224-140653-2.1-1 |

@@ -1,0 +1,20 @@
+defect;testcase;omschrijving;gevonden_in;hersteld_in
+D-01;TC-2.4a;Charge verplaatst de speler niet;onbekend;6409fd70
+D-02;TC-2.4b;De oefendummy sterft en is te looten;onbekend;6409fd70
+D-03;TC-2.5a;Create Healthstone verbruikt geen soul shard;onbekend;6409fd70
+D-04;TC-2.5b;De Healthstone toont geen cooldown;onbekend;6409fd70
+D-05;TC-2.6c;Righteous Defense werkt niet;onbekend;6409fd70
+D-06;TC-2.11;Een trap onderbreekt de cast niet;onbekend;6409fd70
+D-07;TC-2.4c;De oefendummy slaat terug en herstelt daardoor te laat;b357336;9c7e9634
+D-08;TC-6.23a;Elke rang van een aura staat op de balk, met een Lua-fout;b357336;9c7e9634
+D-09;TC-2.6b;Heals op volle health tonen 0;3ae64f8;807f08b5
+D-10;TC-6.19;Een spell zonder directe schade begint geen gevecht;39505fb;00b70bb3
+D-11;TC-6.29;Seal of Righteousness wist armordebuffs;39505fb;00b70bb3
+D-12;TC-A.1;Door de wereld vallen wordt niet opgevangen;39505fb;198442f8
+D-17;TC-A.2;Personages staan niet in volgorde van aanmaken;39505fb;198442f8
+D-13;TC-6.39a;Een stancewissel bereikt de client niet;923ff86;21ce588a
+D-14;TC-6.49;Schilden houden gewone klappen niet tegen;923ff86;21ce588a
+D-15;TC-6.48;Spelers krijgen geen attack power van strength, agility en level;923ff86;21ce588a
+D-16;TC-6.50;De speler gaat uit gevecht terwijl een tweede vijand nog slaat;923ff86;0e714b1b
+D-18;TC-6.7;Een Razormane Water Seeker vlucht niet onder 15% health, vermoedelijk ontbreekt AI-regel 326702 in de database;4b68f28;
+D-19;TC-6.20;Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt;923ff86;21ce588a
