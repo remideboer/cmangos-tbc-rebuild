@@ -997,6 +997,7 @@ public final class SpellEngine {
                 || rules.immunity.stops(caster, target, sp)) {
             return 0;
         }
+        rules.sheets.beforeEffect(caster, target, sp);
         EffectHandler handler = EFFECTS.get(sp.effect);
         if (handler != null) {
             return handler.apply(this, caster, target, sp, nowMs);
@@ -2163,20 +2164,6 @@ public final class SpellEngine {
         float speedZ = (destZ - target.z + 0.5f * time * time * MOVEMENT_GRAVITY) / time;
         float angle = (float) Math.atan2(dy, dx);
         target.knockBackWithAngle(angle, speedXY, speedZ);
-    }
-
-    /**
-     * Effect 29 — SPELL_EFFECT_LEAP. CMaNGOS EffectLeapForward NearTeleportTo dest, keep facing.
-     * Blink 1953 dest is TARGET_LOCATION_CASTER_FRONT_LEAP; v1 uses SpellInfo.maxRange along facing
-     * (DBC radius stand-in).
-     */
-    public void leapForward(Unit target, float dist) {
-        if (target == null) {
-            return;
-        }
-        float destX = target.x + dist * (float) Math.cos(target.o);
-        float destY = target.y + dist * (float) Math.sin(target.o);
-        target.relocate(destX, destY, target.z, target.o);
     }
 
     /**

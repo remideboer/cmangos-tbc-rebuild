@@ -558,16 +558,7 @@ public final class World implements Runnable {
         while ((add = addQueue.poll()) != null) {
             sessions.put(add.id(), add);
         }
-        for (WorldSession s : sessions.values()) {
-            s.processQueue(this);
-            s.tick(this, diff);
-            Player pl = s.player();
-            if (pl != null && pl.companion != null) {
-                long t = TickMetrics.begin();
-                org.tbc.world.companion.CompanionBehavior.tick(this, pl, diff);
-                TickMetrics.end("sessions.companionAi", t);
-            }
-        }
+        SessionTicks.run(this, sessions.values(), diff);
     }
 
     private void tickCreatures(int diff) {

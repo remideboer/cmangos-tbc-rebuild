@@ -28,6 +28,9 @@ public final class SurfaceQuery {
     /** Missing vmaps stay clear. {@link #combine} replaces this when a manager is loaded. */
     private LineOfSight sight = new LineOfSight(VMapManager.fromDataDir(null));
 
+    private Terrain.Height adt = Terrain.NONE;
+    private VmapHeight vmap = (mapId, x, y, z, search) -> INVALID_HEIGHT;
+
     private record QueryArgs(int mapId, float x, float y, float hintZ, int inhabitType, float maxSearchDist) {
     }
 
@@ -88,6 +91,8 @@ public final class SurfaceQuery {
         }
         SurfaceQuery query = combineHeights(adt, vmap::getHeight);
         query.sight = new LineOfSight(vmap);
+        query.adt = adt == null ? Terrain.NONE : adt;
+        query.vmap = vmap::getHeight;
         return query;
     }
 
@@ -139,6 +144,21 @@ public final class SurfaceQuery {
             }
             return SurfaceResult.valid(mapZ);
         });
+    }
+
+    /** Map::GetHeightInRange: the floor within {@code range} yards of {@code z}, or {@link Float#NaN}. */
+    public float floorInRange(int mapId, float x, float y, float z, float range) {
+        float ground = adt.at(mapId, x, y, Terrain.INVALID);
+        float building = vmap.getHeight(mapId, x, y, z + 2f, range + 2f);
+        float up = Math.abs(ground - z);
+        float down = Math.abs(building - z);
+        if (up >= range && down >= range) {
+            return Float.NaN;
+        }
+        if (up >= range || down < range && (building > ground || up > down)) {
+            return building;
+        }
+        return ground;
     }
 
     public LineOfSight lineOfSight() {

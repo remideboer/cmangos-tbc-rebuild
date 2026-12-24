@@ -5,6 +5,8 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.LeapPath;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CombatLeaveService;
@@ -48,8 +50,40 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     }
 
     @Override
-    public void teleport(Player who, SpellDestinations.Place to) {
-        world.teleport(who, to.map(), to.x(), to.y(), to.z(), to.o());
+    public void teleport(Unit who, SpellDestinations.Place to) {
+        if (who instanceof Player p) {
+            world.teleport(p, to.map(), to.x(), to.y(), to.z(), to.o());
+        } else if (who instanceof Creature c && !c.playerControlledPet && c.mapId == to.map()) {
+            MoveCommands.teleport(world, mapOf(c), c, to.x(), to.y(), to.z(), to.o());
+        }
+    }
+
+    @Override
+    public SpellDestinations.Place leapEnd(Unit who, float angle, float yards) {
+        LeapPath.Spot end = LeapPath.end(new Surroundings(world, who.mapId), new LeapPath.Spot(who.x, who.y, who.z),
+                angle, yards);
+        return new SpellDestinations.Place(who.mapId, end.x(), end.y(), end.z(), who.o);
+    }
+
+    private record Surroundings(World world, int mapId) implements LeapPath.Ground {
+        /** Map::GetHitPosition looks 1.5 yards above the feet, {@link LineOfSight#clearMove} at the height of the head. */
+        private static final float LOWER = LineOfSight.DEFAULT_COLLISION_HEIGHT - 1.5f;
+
+        @Override
+        public float floor(float x, float y, float z, float range) {
+            return world.surfaces().floorInRange(mapId, x, y, z, range);
+        }
+
+        @Override
+        public float water(float x, float y) {
+            return world.terrain.water(mapId, x, y);
+        }
+
+        @Override
+        public boolean clear(LeapPath.Spot from, LeapPath.Spot to) {
+            return world.surfaces().lineOfSight().clearMove(mapId, from.x(), from.y(), from.z() - LOWER,
+                    to.x(), to.y(), to.z() - LOWER);
+        }
     }
 
     private void start(int type, Unit caster, Unit target, int id) {
@@ -58,7 +92,8 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         }
     }
 
-    private GameMap mapOf(Unit u) {
+    @Override
+    public GameMap mapOf(Unit u) {
         if (u instanceof Player p) {
             return world.map(p.mapId, p.instanceId);
         }

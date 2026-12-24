@@ -1431,6 +1431,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-187` — Auto Shot needs half a second to raise the bow, waits while the player walks or casts, gives no early shot when it is switched off and on, and stops with a reason without arrows; Multi-Shot, Aimed Shot, Steady Shot and Throw take the 0.5 s of their tooltip longer. (**p0_junit** `ShotTest`, `AutoShotTest`; not client-tested)
 - [x] `TP-SL34-188` — a Strike, Cleave or Shoot of an enemy adds the damage of its weapon, a shot that of its bow, and never crits. (**p0_junit** `EnemyAbilityTest`, `MeleeAbilityTest`; not client-tested)
 - [x] `TP-SL34-189` — the player can dodge, parry or block a melee ability of an enemy, sees it in the log, and can answer with Revenge. (**p0_junit** `EnemyAbilityTest`; not client-tested)
+- [x] `TP-SL34-190` — a player who charged into another cell of the map and logged out is gone for whoever comes next, and a fault with one player or step leaves the rest of the tick whole. (**p0_junit** `MapGhostTest`, `WorldTickerTest`; seen in world.log of the client round of 2026-12-24, repair not client-tested)
+- [x] `TP-SL34-191` — Blink sends the mage 20 yards ahead in its client; a wall, a steep slope or an edge stops it, and over water it stays at the surface. (**p0_junit** `BlinkTest`, `LeapPathTest`; not client-tested)
+- [x] `TP-SL34-192` — what an aura changes on a unit reaches the clients, both when it lands and when it ends: the bytes of Stealth that Sap needs, chances and ratings on the character sheet, flags and model. (**p0_junit** `AuraSheetTest`; not client-tested)
 
 ## Slice 35
 

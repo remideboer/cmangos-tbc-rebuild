@@ -386,7 +386,7 @@ public final class AreaTargets {
     }
 
     /** {@code radii} is SpellRadius.dbc: index to yards. Own query, so an export without these columns still loads. */
-    void load(Connection c, Map<Integer, Float> radii, GroundAreas ground) {
+    void load(Connection c, Map<Integer, Float> radii, GroundAreas ground, Leaps leaps) {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, EffectImplicitTargetA1, EffectImplicitTargetA2, "
                      + "Effect1, Effect2, Effect3, EffectImplicitTargetA3, EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3, "
@@ -401,8 +401,9 @@ public final class AreaTargets {
                     radius[i] = radii.getOrDefault(index[i], 0f);
                     multiplier[i] = rs.getFloat("DmgMultiplier" + (i + 1));
                 }
-                int patch = List.of(rs.getInt("Effect1"), rs.getInt("Effect2"), rs.getInt("Effect3"))
-                        .indexOf(SpellEngine.EFFECT_PERSISTENT_AREA_AURA);
+                List<Integer> effects = List.of(rs.getInt("Effect1"), rs.getInt("Effect2"), rs.getInt("Effect3"));
+                leaps.read(rs.getInt("Id"), effects, three(rs, "EffectImplicitTargetB"), radius);
+                int patch = effects.indexOf(SpellEngine.EFFECT_PERSISTENT_AREA_AURA);
                 if (patch >= 0) {
                     ground.put(rs.getInt("Id"), GroundAreas.Row.of(three(rs, "EffectImplicitTargetA")[patch],
                             three(rs, "EffectImplicitTargetB")[patch], radius));

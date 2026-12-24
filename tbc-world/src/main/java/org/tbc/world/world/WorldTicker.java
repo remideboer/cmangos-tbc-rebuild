@@ -55,12 +55,14 @@ public final class WorldTicker {
 
     public void tick(int diff) {
         TickMetrics.tickBegin();
+        EachOnItsOwn each = new EachOnItsOwn();
         for (Named n : steps) {
             long t = TickMetrics.begin();
-            n.step.run(diff);
+            each.run(() -> n.step.run(diff));
             TickMetrics.end(n.name, t);
         }
         TickMetrics.tickEnd();
+        each.rethrow();
     }
 
     public List<String> names() {

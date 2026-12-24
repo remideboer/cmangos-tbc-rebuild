@@ -7,6 +7,7 @@ import org.tbc.world.map.MapCoords;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.FallOutOfWorld;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /** CMaNGOS MovementHandler.cpp: living moves, movement ACKs, spline done, time skipped (movement.md). */
@@ -118,9 +119,7 @@ public final class MovementHandler {
         WowBuffer echo = new WowBuffer(64);
         m.write(echo, true, player.guid, m.stime);
         byte[] echoed = echo.array();
-        for (Player o : world.map(player.mapId, player.instanceId).nearbyPlayers(player, GameMap.VISIBILITY)) {
-            o.session.send(opcode, echoed);
-        }
+        Broadcaster.nearby(world.map(player.mapId, player.instanceId), player, GameMap.VISIBILITY, opcode, echoed);
         if (player.duelOpponent != null && player.distance2d(player.duelOpponent) > 50) {
             s.send(Opcodes.SMSG_DUEL_OUTOFBOUNDS, new byte[0]);
         }

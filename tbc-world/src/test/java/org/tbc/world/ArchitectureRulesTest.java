@@ -27,10 +27,10 @@ class ArchitectureRulesTest {
     static final int WORLD_SESSION_MAX_LINES = 708;
     static final int WORLD_SESSION_MAX_CASE_LABELS = 0;
     static final int LATER_OPCODES_MAX_LINES = 0;
-    static final int WORLD_MAX_LINES = 755;
+    static final int WORLD_MAX_LINES = 746;
     static final int WORLD_MAX_SESSION_REFS = 99;
     static final int OBJECT_MGR_MAX_LINES = 514;
-    static final int SPELL_ENGINE_MAX_LINES = 2640;
+    static final int SPELL_ENGINE_MAX_LINES = 2594;
     /** Content is a facade over QuestGiver/Gossip/Vendor/Banker; new NPC behavior goes into those, not here. */
     static final int CONTENT_MAX_LINES = 510;
     /** Table SQL lives in persist/{Inventory,QuestStatus,Aura,Spell}Persist; CharacterStore orchestrates save/load. */

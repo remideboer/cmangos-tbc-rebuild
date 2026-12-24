@@ -19,7 +19,7 @@ public final class Teleports {
     /** How far behind its victim a rogue comes out of Shadowstep. */
     private static final float BEHIND_YARDS = 1.5f;
 
-    private record Trip(Player who, Place to) {
+    private record Trip(Unit who, Place to) {
     }
 
     private final List<Trip> trips = new ArrayList<>();
@@ -37,6 +37,13 @@ public final class Teleports {
         };
         if (to != null) {
             trips.add(new Trip(p, to));
+        }
+    }
+
+    void leap(SpellRules rules, Unit unit, SpellInfo sp) {
+        Place to = unit == null ? null : rules.leaps.end(rules, unit, sp.id());
+        if (to != null) {
+            trips.add(new Trip(unit, to));
         }
     }
 

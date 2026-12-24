@@ -161,6 +161,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En ontwijk, pareer of blok ik zo'n Heroic Strike af en toe
       En licht Revenge daarna op
 
+  Regel: Wie uitlogt, is van de kaart
+
+    @TC-6.106 @handmatig @warrior @mage
+    Scenario: Uitloggen na Intercept
+      Gegeven "Interceptor" op tester7 heeft Intercept op een Theramore Combat Dummy gebruikt en is uitgelogd
+      Als ik met "Blinker" inlog en langs de dummies loop
+      Dan staat er geen nieuwe "ERROR o.t.w.world.World - tick" in logs/world.log
+
   Regel: Het venster van een gedood doelwit sluit
 
     @TC-6.77 @auto @companion

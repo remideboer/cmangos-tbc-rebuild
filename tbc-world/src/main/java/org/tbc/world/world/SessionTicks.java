@@ -1,0 +1,31 @@
+package org.tbc.world.world;
+
+import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.entity.Player;
+import org.tbc.world.session.WorldSession;
+
+import java.util.Collection;
+
+/** One step of every connection. A fault of one player costs the others nothing. */
+final class SessionTicks {
+    private SessionTicks() {
+    }
+
+    static void run(World world, Collection<WorldSession> sessions, int diff) {
+        EachOnItsOwn each = new EachOnItsOwn();
+        for (WorldSession s : sessions) {
+            each.run(() -> s.processQueue(world));
+            each.run(() -> s.tick(world, diff));
+            each.run(() -> companion(world, s.player(), diff));
+        }
+        each.rethrow();
+    }
+
+    private static void companion(World world, Player owner, int diff) {
+        if (owner != null && owner.companion != null) {
+            long t = TickMetrics.begin();
+            CompanionBehavior.tick(world, owner, diff);
+            TickMetrics.end("sessions.companionAi", t);
+        }
+    }
+}

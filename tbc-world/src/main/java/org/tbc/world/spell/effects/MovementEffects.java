@@ -74,7 +74,7 @@ final class MovementEffects {
             return 0;
         });
         t.register(EFFECT_LEAP, (e, caster, target, sp, now) -> {
-            e.leapForward(target, sp.maxRange());
+            e.rules.leap(target, sp);
             return 0;
         });
         t.register(EFFECT_LEAP_BACK, (e, caster, target, sp, now) -> {

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Ordered per-tick steps carved from World.tick (refactoring plan cycle 3.2). */
 class WorldTickerTest {
@@ -68,5 +69,25 @@ class WorldTickerTest {
         due[0] = true;
         t.tick(0);
         assertEquals(List.of("reset", "weather"), ran);
+    }
+
+    /** TP-SL34-190 */
+    @Test
+    void aFaultInOneStepShouldNotStopTheNextAndStillReachTheCaller() {
+        List<String> ran = new ArrayList<>();
+        WorldTicker t = new WorldTicker()
+                .step("sessions", d -> {
+                    throw new IllegalStateException("one");
+                })
+                .step("spells", d -> {
+                    throw new IllegalStateException("two");
+                })
+                .step("quests", d -> ran.add("quests"));
+
+        IllegalStateException fault = assertThrows(IllegalStateException.class, () -> t.tick(50));
+
+        assertEquals(List.of("quests"), ran);
+        assertEquals("one", fault.getMessage());
+        assertEquals("two", fault.getSuppressed()[0].getMessage());
     }
 }

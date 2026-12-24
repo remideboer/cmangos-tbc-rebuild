@@ -59,7 +59,6 @@ class SpellEngineEffectGuardsTest {
         eng.dispelMechanic(null, 7, 1);
         eng.dualWield(null);
         eng.addExtraAttacks(null, 2);
-        eng.leapForward(null, 8f);
         eng.pullTowardsDest(null, 1f, 0f, 0f, 150);
     }
 

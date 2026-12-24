@@ -55,6 +55,7 @@ public final class SpellRules {
     private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
     public final SpellScriptTargets scriptTargets = new SpellScriptTargets();
     public final SpellDestinations destinations = new SpellDestinations();
+    public final Leaps leaps = new Leaps();
     public final Shots shots = new Shots();
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
@@ -88,7 +89,17 @@ public final class SpellRules {
         default void leaveFight(Player unit) {
         }
 
-        default void teleport(Player who, SpellDestinations.Place to) {
+        default void teleport(Unit who, SpellDestinations.Place to) {
+        }
+
+        /** Null when the unit is on no map. */
+        default GameMap mapOf(Unit u) {
+            return null;
+        }
+
+        /** Where a jump of {@code yards} in the direction {@code angle} ends; null when the unit stays. */
+        default SpellDestinations.Place leapEnd(Unit who, float angle, float yards) {
+            return null;
         }
 
         /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */
@@ -112,12 +123,18 @@ public final class SpellRules {
     }
 
     public final Channels channels = new Channels();
+    final SheetUpdates sheets = new SheetUpdates();
     public final GroundAreas ground = new GroundAreas();
     private final Teleports teleports = new Teleports();
     final SummonedObjects objects = new SummonedObjects();
 
     public void teleport(SpellEngine engine, Unit target, SpellEngine.SpellInfo sp) {
         teleports.send(engine, target, sp);
+    }
+
+    /** Spell::EffectLeapForward. */
+    public void leap(Unit unit, SpellEngine.SpellInfo sp) {
+        teleports.leap(this, unit, sp);
     }
 
     /** Spell::EffectTransmitted: the object stands as long as the spell lasts, or for good without a duration. */
@@ -149,6 +166,7 @@ public final class SpellRules {
         channels.update(engine, nowMs);
         ground.update(engine, nowMs);
         teleports.update(engine);
+        sheets.send(scripts);
         objects.update(nowMs);
     }
 

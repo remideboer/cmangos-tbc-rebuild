@@ -1,9 +1,11 @@
 package org.tbc.world.map;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -21,6 +23,8 @@ public final class Terrain {
     private static final int S14 = fourcc("s1.4");
     private static final int MHGT = fourcc("MHGT");
     private static final int AREA = fourcc("AREA");
+    /** GridMapFileHeader::liquidMapOffset. */
+    private static final int LIQUID_OFFSET = 24;
     private static final int MAP_AREA_NO_AREA = 0x0001;
     private static final int[] HOLE_H = {0x1111, 0x2222, 0x4444, 0x8888};
     private static final int[] HOLE_V = {0x000F, 0x00F0, 0x0F00, 0xF000};
@@ -34,6 +38,7 @@ public final class Terrain {
 
     private final Path mapsDir;
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Optional<GridLiquid>> waters = new ConcurrentHashMap<>();
 
     public static Terrain fromDataDir(Path dataDir) {
         return new Terrain(dataDir);
@@ -84,8 +89,39 @@ public final class Terrain {
         return tile.area(x, y);
     }
 
+    /** The surface of the water at a point; {@link Float#NaN} on dry land and without maps. */
+    public float water(int mapId, float x, float y) {
+        int gx = (int) (32 - x / SIZE_OF_GRIDS);
+        int gy = (int) (32 - y / SIZE_OF_GRIDS);
+        if (mapsDir == null || gx < 0 || gx > 63 || gy < 0 || gy > 63) {
+            return Float.NaN;
+        }
+        GridLiquid liquid = waters.computeIfAbsent((((long) mapId) << 16) | (gx << 8) | gy,
+                k -> loadWater(mapId, gx, gy)).orElse(null);
+        if (liquid == null) {
+            return Float.NaN;
+        }
+        float surface = liquid.surface((int) (MAP_RESOLUTION * (32 - x / SIZE_OF_GRIDS)) & MAP_RESOLUTION - 1,
+                (int) (MAP_RESOLUTION * (32 - y / SIZE_OF_GRIDS)) & MAP_RESOLUTION - 1);
+        return surface < at(mapId, x, y, INVALID) ? Float.NaN : surface;
+    }
+
+    private Optional<GridLiquid> loadWater(int mapId, int gx, int gy) {
+        try {
+            ByteBuffer file = ByteBuffer.wrap(Files.readAllBytes(tileFile(mapId, gx, gy))).order(ByteOrder.LITTLE_ENDIAN);
+            boolean known = file.getInt() == MAPS && file.getInt() == S14;
+            return known ? Optional.ofNullable(GridLiquid.read(file, file.getInt(LIQUID_OFFSET))) : Optional.empty();
+        } catch (IOException | RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    private Path tileFile(int mapId, int gx, int gy) {
+        return mapsDir.resolve(String.format("%03d%02d%02d.map", mapId, gx, gy));
+    }
+
     private Tile load(int mapId, int gx, int gy) {
-        Path file = mapsDir.resolve(String.format("%03d%02d%02d.map", mapId, gx, gy));
+        Path file = tileFile(mapId, gx, gy);
         if (!Files.isRegularFile(file)) {
             return Tile.MISSING;
         }

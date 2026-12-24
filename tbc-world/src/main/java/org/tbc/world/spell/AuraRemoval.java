@@ -20,6 +20,7 @@ final class AuraRemoval {
         if (target == null) {
             return;
         }
+        engine.rules.sheets.touch(target);
         endCompanions(engine, target, spellId);
         List<SpellInfo> held = target.applied.of(spellId);
         if (held != null) {

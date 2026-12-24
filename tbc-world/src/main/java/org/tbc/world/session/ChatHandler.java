@@ -7,6 +7,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /**
@@ -58,9 +59,7 @@ public final class ChatHandler {
             double range = type == 0x06 ? world.config.yellRange() : world.config.sayRange();
             byte[] pkt = WorldSession.chatPacket(type, lang, player.guid, player.guid, msg, tag);
             s.send(Opcodes.SMSG_MESSAGECHAT, pkt);
-            for (Player o : world.map(player.mapId, player.instanceId).nearbyPlayers(player, range)) {
-                o.session.send(Opcodes.SMSG_MESSAGECHAT, pkt);
-            }
+            Broadcaster.nearby(world.map(player.mapId, player.instanceId), player, range, Opcodes.SMSG_MESSAGECHAT, pkt);
         } else if (type == 0x07) {
             Player to = world.playerByName(target);
             if (to != null && to.session != null) {

@@ -11,7 +11,7 @@ Laatste resultaat: 2026-12-24.
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 1 | 2 |
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van rogue, mage, hunter en druid | 23 | 8 | 2 | 0 | 3 | 10 |
+| Spells van rogue, mage, hunter en druid | 25 | 8 | 2 | 0 | 3 | 12 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 7 | 0 | 0 | 4 | 13 |
@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 21 | 3 | 0 | 0 | 0 | 18 |
-| **Totaal** | 191 | 65 | 2 | 0 | 10 | 114 |
+| Overig werk zonder eigen testpersonage | 22 | 3 | 0 | 0 | 0 | 19 |
+| **Totaal** | 194 | 65 | 2 | 0 | 10 | 117 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -228,6 +228,12 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | TC-6.21b | Sap tijdens een gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.21c | Gouge | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
+**Een buff verandert het karakterscherm meteen, en zijn einde ook**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.105 | Evasion verhoogt de dodge in het karakterscherm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 **Polymorph verandert een vijand in een schaap tot hij schade krijgt**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -273,6 +279,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.60 | Blink kost mana | automatisch | ❌ fail | 024838b | 470 mana af (4226 naar 3756), maar 0 yard verplaatst | Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij. D-28: open |
+| TC-6.104 | Blink verplaatst de mage | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf**
 
@@ -631,6 +638,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.103 | Heroic Strike van een Razormane Defender | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Wie uitlogt, is van de kaart**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.106 | Uitloggen na Intercept | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Het venster van een gedood doelwit sluit**
 

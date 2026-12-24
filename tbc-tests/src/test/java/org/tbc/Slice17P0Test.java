@@ -641,6 +641,7 @@ class Slice17P0Test {
         assertTrue(p.ghost);
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 40);
+        world.tick(1);   // the look of the ghost goes out
         client.clear();
         world.tick(Player.REGEN_TIME_FULL);
         assertEquals(1, p.health());

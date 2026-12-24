@@ -57,6 +57,15 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Als ik Gouge gebruik
       Dan staat de vijand stil tot de volgende klap
 
+  Regel: Een buff verandert het karakterscherm meteen, en zijn einde ook
+
+    @TC-6.105 @handmatig @rogue
+    Scenario: Evasion verhoogt de dodge in het karakterscherm
+      Gegeven personage "Sapper" op tester4 heeft het karakterscherm open op Defenses
+      Als ik Evasion gebruik
+      Dan stijgt Dodge meteen met 50%
+      En daalt Dodge weer als Evasion afloopt
+
   Regel: Polymorph verandert een vijand in een schaap tot hij schade krijgt
 
     @TC-6.20 @auto @mage
@@ -146,6 +155,14 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Gegeven personage "Blinker" heeft volle mana
       Als ik Blink gebruik
       Dan daalt mijn mana meteen met ongeveer 470
+
+    @TC-6.104 @handmatig @mage
+    Scenario: Blink verplaatst de mage
+      Gegeven personage "Blinker" op tester7 kijkt over open terrein
+      Als ik Blink gebruik
+      Dan sta ik meteen ongeveer 20 yards verder in mijn kijkrichting en kan ik gewoon doorlopen
+      Als ik vlak voor een muur sta en Blink gebruik
+      Dan sta ik niet achter de muur
 
   Regel: Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf
 
