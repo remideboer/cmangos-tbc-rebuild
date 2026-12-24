@@ -3,6 +3,7 @@
 param(
     [string] $Test = '2.1',
     [int] $Runs = 1,
+    [int] $PlaceOnScreen = -1, # when the selection screen has another order than content/testers
     [switch] $DryRun, # shows login, character, keys and plan; starts nothing
     [string] $Client = (Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client'),
     [string] $Out = (Join-Path $PSScriptRoot '..\..\logs\client-e2e'),
@@ -43,7 +44,7 @@ function KeyCode([string] $key) {
     }
     throw "Unknown key $key."
 }
-$SLOT = Slot $Account $CHARACTER
+$SLOT = if ($PlaceOnScreen -ge 0) { $PlaceOnScreen } else { Slot $Account $CHARACTER }
 $Steps | ForEach-Object { $_.Keys } | ForEach-Object { [void] (KeyCode $_) }
 
 if ($DryRun) {

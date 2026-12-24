@@ -6,8 +6,8 @@ characters:
     race: human
     class: priest
     level: 70
-    near: {npc: 7670, distance: 15}                       # Servant of Allistarj: alone, and stays at 1 health
-    zone: 4
+    at: {map: 1, x: 1270.4, y: -190.3, z: 1.6, o: 0.79}   # 10 yards from a Venture Co. Logger (spawn 29476): alone, and hardly hurts
+    zone: 406
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces
     bar: [6603, 25235, 25222]                             # Attack, Flash Heal, Renew
@@ -17,8 +17,8 @@ characters:
     race: human
     class: warrior
     level: 70
-    near: {npc: 7670, distance: 15}                       # Servant of Allistarj
-    zone: 4
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
+    zone: 15
     items: [2361]                                         # Battleworn Hammer
     spells: [30324]                                       # Heroic Strike 11 (book)
     bar: [6603, 25225, 30324, 2457, 71]                   # Attack, Sunder Armor, Heroic Strike, Battle and Defensive Stance
@@ -28,8 +28,8 @@ characters:
     race: human
     class: paladin
     level: 70
-    near: {npc: 7670, distance: 15}                       # Servant of Allistarj
-    zone: 4
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
+    zone: 15
     items: [2361]                                         # Battleworn Hammer
     spells: [20473, 33072]                                # Holy Shock, first and last rank
     bar: [6603, 33072, 25780]                             # Attack, Holy Shock, Righteous Fury

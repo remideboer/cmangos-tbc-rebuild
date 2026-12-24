@@ -211,6 +211,20 @@ Not required for a damaging starter spell (use `SPELLNONMELEEDAMAGELOG`). Frame:
 
 Per-effect target payloads vary (`SpellEffects.cpp`). Slice 7 may omit this opcode. Do not invent extra fields.
 
+## `SMSG_ENVIRONMENTALDAMAGELOG` (`0x1FC`)
+
+`Unit::SendEnvironmentalDamageLog`, to the player and everybody near.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| guid | uint64 | raw, not packed |
+| type | uint8 | 0 exhausted, 1 drowning, 2 fall, 3 lava, 4 slime, 5 fire. The server's own 6 (fall to void) goes out as 2 |
+| damage | uint32 | |
+| absorbed | uint32 | |
+| resisted | int32 | |
+
+Sent by this server only for a fall out of the world (z below −500): damage is the full health, without durability loss.
+
 ## Source
 
 - `mangos-tbc/src/game/Combat/CombatHandler.cpp`

@@ -174,12 +174,7 @@ public final class CharacterStore {
 
     public List<Player> enumAccount(int accountId, ObjectMgr mgr) {
         if (chars == null) {
-            List<Player> out = new ArrayList<>();
-            for (Player p : memory.values()) {
-                if (p.accountId == accountId && p.deleteDateMs == 0) {
-                    out.add(p);
-                }
-            }
+            List<Player> out = CharacterEnumPersist.withMemory(List.of(), memory, accountId);
             if (!out.isEmpty()) {
                 return out;
             }

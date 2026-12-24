@@ -46,8 +46,8 @@ characters:
     race: human
     class: priest
     level: 70
-    near: {npc: 7670, distance: 15}                       # Servant of Allistarj: alone, and stays at 1 health
-    zone: 4
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies: they survive
+    zone: 15
     bar: [32996, 25218, 25368, 10890]                     # Shadow Word: Death, Power Word: Shield, Shadow Word: Pain, Psychic Scream
 
   # The Defias Dockmaster calls three bodyguards 1.5 seconds after the pull (EventAI action 32).

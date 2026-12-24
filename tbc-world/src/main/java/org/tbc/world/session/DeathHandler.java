@@ -51,13 +51,18 @@ public final class DeathHandler {
      * 6-minute death timer; no corpse yet. Callable on a unit already at 0 HP (JUST_DIED).
      */
     public static void killPlayer(WorldSession s, World world) {
+        killPlayer(s, world, true);
+    }
+
+    /** {@code gearSuffers}: false for a fall out of the world. */
+    public static void killPlayer(WorldSession s, World world, boolean gearSuffers) {
         Player p = s.player();
         if (p.ghost || p.deathTimerEndsAtMs != 0) {
             return;
         }
         p.setHealth(0);
         boolean lostDurability = false;
-        for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {
+        for (int slot = 0; gearSuffers && slot < Player.EQUIPMENT_SLOT_END; slot++) {
             Item it = p.itemAt(0, slot);
             if (it == null || it.maxDurability <= 0) {
                 continue;
@@ -147,7 +152,22 @@ public final class DeathHandler {
         if (p.auras.stream().noneMatch(a -> a.spellId() == PvpObjectives.GHOST_AURA)) {
             p.auras.add(new Unit.Aura(PvpObjectives.GHOST_AURA, 0, 1));
         }
-        int flag = world.terrain.area(p.mapId, deathX, deathY);
+        toGraveyard(s, world);
+        sendWaterWalk(s, true);
+        sendGhostValues(s, p);
+        WowBuffer delay = new WowBuffer(4);
+        delay.putU32(CORPSE_RECLAIM_DELAY_FIRST_MS);
+        s.send(Opcodes.SMSG_CORPSE_RECLAIM_DELAY, delay.array());
+        query(s, world);
+        s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+                p.guid, p.guid, PvpObjectives.GHOST_AURA, world.nowMs(), new SpellCastTargets()));
+    }
+
+    /** Player::RepopAtGraveyard: to the graveyard nearest to where the player is, dead or alive. */
+    public static void toGraveyard(WorldSession s, World world) {
+        Player p = s.player();
+        p.deathTimerEndsAtMs = 0;
+        int flag = world.terrain.area(p.mapId, p.x, p.y);
         int areaId = world.areas.areaId(flag);
         int zoneId = world.areas.zoneId(flag);
         if (areaId == 0 && p.zoneClient != 0) {
@@ -167,12 +187,15 @@ public final class DeathHandler {
                 }
             }
         }
-        GraveyardManager.Loc gy = world.graveyards.closest(p.mapId, deathX, deathY, deathZ, p.team,
+        GraveyardManager.Loc gy = world.graveyards.closest(p.mapId, p.x, p.y, p.z, p.team,
                 areaId, zoneId);
         if (gy != null) {
             // CMaNGOS Player::RepopAtGraveyard → TeleportTo(safe_loc xyz); do not re-snap Z via maps
             // (Teldrassil/platform graves can sample a lower cloud layer).
             world.teleport(p, gy.map(), gy.x(), gy.y(), gy.z(), gy.o());
+            if (p.alive() && !p.ghost) {
+                return; // the spirit healer on the minimap is for the dead
+            }
             WowBuffer loc = new WowBuffer(16);
             loc.putU32(gy.map());
             loc.putFloat(gy.x());
@@ -180,14 +203,6 @@ public final class DeathHandler {
             loc.putFloat(gy.z());
             s.send(Opcodes.SMSG_DEATH_RELEASE_LOC, loc.array());
         }
-        sendWaterWalk(s, true);
-        sendGhostValues(s, p);
-        WowBuffer delay = new WowBuffer(4);
-        delay.putU32(CORPSE_RECLAIM_DELAY_FIRST_MS);
-        s.send(Opcodes.SMSG_CORPSE_RECLAIM_DELAY, delay.array());
-        query(s, world);
-        s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
-                p.guid, p.guid, PvpObjectives.GHOST_AURA, world.nowMs(), new SpellCastTargets()));
     }
 
     /** Relog while {@link Player#ghost}: recreate BuildPlayerRepop visuals before create-self. */

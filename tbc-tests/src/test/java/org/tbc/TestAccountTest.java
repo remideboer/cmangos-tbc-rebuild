@@ -11,11 +11,14 @@ import org.tbc.world.content.SpellTrainedSkills;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
+import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.tester.TestRoster;
 import org.tbc.world.world.World;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -120,6 +123,54 @@ class TestAccountTest {
         choose.putU32(0);
         client.handle(world, Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, choose.array());
         assertTrue(client.saw(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE));
+    }
+
+    /** TP-SL35-077: the place in front of the npc is on the hill, 15 yards above it. */
+    @Test
+    void loginOnASlopeShouldStandOnTheHillAndNotUnderIt() throws Exception {
+        Path maps = Files.createDirectories(dir.resolve("data").resolve("maps"));
+        float npcX = -8908f; // Marshal McBride, looks north
+        float npcZ = 80f;
+        ByteBuffer map = ByteBuffer.allocate(40 + 16 + 4 * (129 * 129 + 128 * 128)).order(ByteOrder.LITTLE_ENDIAN);
+        map.put("MAPSs1.4".getBytes());
+        map.putInt(0).putInt(0).putInt(40).putInt(0).putInt(0).putInt(0).putInt(0).putInt(0);
+        map.put("MHGT".getBytes());
+        map.putInt(0).putFloat(0f).putFloat(0f);
+        int gridX = (int) (32 - npcX / Terrain.SIZE_OF_GRIDS);
+        int gridY = (int) (32 + 130f / Terrain.SIZE_OF_GRIDS);
+        for (int corner = 1; corner >= 0; corner--) {
+            for (int row = 0; row < 128 + corner; row++) {
+                float x = (32 - gridX - (row + (1 - corner) * 0.5f) / 128f) * Terrain.SIZE_OF_GRIDS;
+                for (int column = 0; column < 128 + corner; column++) {
+                    map.putFloat(npcZ + (x - npcX) * 0.75f);
+                }
+            }
+        }
+        Files.write(maps.resolve(String.format("000%02d%02d.map", gridX, gridY)), map.array());
+        World hills = world(true, ROSTER.replace("distance: 3", "distance: 20"), dir.resolve("data"));
+        hills.testers.refreshAtStart(hills);
+        world = hills;
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Turnin"));
+        byte[] verify = client.payload(Opcodes.SMSG_LOGIN_VERIFY_WORLD);
+        assertEquals(npcX + 20, WowClientDouble.floatle(verify, 4), 0.1f);
+        assertEquals(npcZ + 15, WowClientDouble.floatle(verify, 12), 0.2f);
+    }
+
+    /** TP-SL35-076 */
+    @Test
+    void characterScreenShouldKeepTheOrderOfTheRosterAlsoAfterLoggingOut() throws Exception {
+        StringBuilder roster = new StringBuilder("characters:\n");
+        List<String> names = List.of("Zeta", "Alpha", "Mike", "Kilo", "Yankee", "Bravo", "Oscar", "Lima", "Xray", "Delta");
+        names.forEach(n -> roster.append("  - {name: ").append(n).append(", race: human, class: warrior, level: 2}\n"));
+        world = world(true, roster.toString());
+        world.testers.refreshAtStart(world);
+        assertEquals(names, List.copyOf(characterScreen(client(TESTER)).keySet()));
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Mike"));
+        client.logout(world);
+        world.advanceMs(30_000);
+        assertEquals(names, List.copyOf(characterScreen(client(TESTER)).keySet()));
     }
 
     @Test
@@ -238,9 +289,13 @@ class TestAccountTest {
     }
 
     private World world(boolean enabled, String roster) throws Exception {
+        return world(enabled, roster, dir.resolve("none"));
+    }
+
+    private World world(boolean enabled, String roster, Path data) throws Exception {
         Files.writeString(dir.resolve("roster.yaml"), roster);
         Path conf = dir.resolve("world.conf");
-        Files.writeString(conf, "TestAccount.Enable = " + (enabled ? 1 : 0) + "\nTestAccount.RosterDir = " + dir + "\n");
+        Files.writeString(conf, "TestAccount.Enable = " + (enabled ? 1 : 0) + "\nTestAccount.RosterDir = " + dir + "\nDataDir = " + data + "\n");
         World w = new World(Conf.load(conf, null), null, null, null);
         w.testAccounts.put("TESTER", TESTER);
         return w;

@@ -8,8 +8,7 @@ import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.entity.Player;
-import org.tbc.world.map.CreatureGrounding;
-import org.tbc.world.map.SurfaceQuery;
+import org.tbc.world.map.StartHeight;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.TrainerHandler;
 import org.tbc.world.session.TrainerService;
@@ -214,7 +213,7 @@ final class TestCharacterBuilder {
             if (s.entry() == npc) {
                 float x = s.x() + spec.distance() * (float) Math.cos(s.o());
                 float y = s.y() + spec.distance() * (float) Math.sin(s.o());
-                return new TestCharacter.Place(s.map(), x, y, ground(s.map(), x, y, s.z()), (float) ((s.o() + Math.PI) % (2 * Math.PI)));
+                return new TestCharacter.Place(s.map(), x, y, ground(s, x, y), (float) ((s.o() + Math.PI) % (2 * Math.PI)));
             }
         }
         problem("npc " + npc + " has no spawn, left at the race start");
@@ -222,9 +221,8 @@ final class TestCharacterBuilder {
     }
 
     /** The floor there; the height of the npc when this server has no map data. */
-    private float ground(int map, float x, float y, float hint) {
-        return SurfaceQuery.resolveOrHint(
-                world.surfaces().query(map, x, y, hint, CreatureGrounding.INHABIT_GROUND), hint);
+    private float ground(Spawn npc, float x, float y) {
+        return StartHeight.of(world.surfaces(), world.terrain.asHeight(), npc.map(), npc.x(), npc.y(), npc.z(), x, y);
     }
 
     private void problem(String what) {

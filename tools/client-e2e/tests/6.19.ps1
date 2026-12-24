@@ -1,6 +1,6 @@
 # 6.19 Entangling Roots: the bear stays where it is and does not reach the druid; afterwards it comes.
 @{
-    Account = 'tester4'; Character = 'Rooter'; NeedsCommit = 'f9c317ed'
+    Account = 'tester4'; Character = 'Rooter'; NeedsCommit = '00b70bb3' # the root starts the fight
     Place = @{ map = 0; x = -9685.5; y = -553.3; radius = 5; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 260
     Patience = 30
@@ -48,6 +48,6 @@
         Check 'The rooted bear does not reach the druid' $(if ($came.Count -or $during.Count) { $false } elseif (@(Lines 'near').Count) { $true }) "$($came.Count) times within 10 yards, $($during.Count) blows"
         # Without this the check above would also pass for a bear that never wanted to come.
         $next = First @($blows | Where-Object At -ge $end)
-        Check 'Afterwards the bear comes and strikes' $(if ($next) { $true } elseif ($timeouts -contains 'comes') { $false }) $(if ($next) { '{0:0.0} s after the root' -f ($next.At - $end) } else { 'no blow within 15 s' })
+        Check 'Afterwards the bear comes and strikes' $(if ($next) { $next.At - $end -le 15 } elseif ($timeouts -contains 'comes') { $false }) $(if ($next) { '{0:0.0} s after the root' -f ($next.At - $end) } else { 'no blow within 15 s' })
     }
 }

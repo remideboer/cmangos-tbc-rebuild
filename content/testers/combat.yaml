@@ -18,7 +18,7 @@ characters:
     tests: "6.4"
     race: human
     class: warrior
-    level: 8
+    level: 20                                             # a level 8 died in 40 seconds
     # 12 yards in front of a Defias Bandit (spawn 80690) with no other enemy near; the first one has Thuros beside it.
     at: {map: 0, x: -9663.0, y: -9.6, z: 45.6, o: 2.71}
     zone: 12
@@ -26,14 +26,14 @@ characters:
     items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield
     bar: [6603, 71, 6572]
 
-  # Level 4 enemies still give experience at level 8; the axe kills them in a few swings.
+  # Garrick Padfoot and a Defias Thug stand together: one to kill, one to use Victory Rush on. The axe kills in a few swings.
   - name: Victory
     tests: "6.5"
     race: human
     class: warrior
     level: 8
-    near: {npc: 2385, distance: 15}                       # Feral Mountain Lion
-    zone: 267
+    at: {map: 0, x: -9058.8, y: -449.1, z: 72.3, o: 4.90}  # 12 yards in front of Garrick Padfoot, Northshire
+    zone: 12
     spells: [197, 34428]                                  # Two-Handed Axes, Victory Rush
     items: [12784]                                        # Arcanite Reaper
     bar: [6603, 34428]
@@ -51,14 +51,15 @@ characters:
     ammo: 2512
     bar: [75, 1515, 34026, 883]                           # Auto Shot, Tame Beast, Kill Command, Call Pet
 
-  # Goldtooth runs away once, at 20% health (EventAI action 25). The short sword keeps him alive long enough.
+  # A Razormane Water Seeker (spawn 20378) runs away once per fight, at 15% health (EventAI action 25). It stands alone;
+  # Goldtooth is in a mine among kobolds.
   - name: Runaway
-    tests: "6.7"
+    tests: "6.7, 6.14"
     race: human
     class: warrior
-    level: 8
-    near: {npc: 327, distance: 12}                        # Goldtooth
-    zone: 12
+    level: 14
+    at: {map: 1, x: -88.0, y: -2758.5, z: 91.9, o: 0.65}  # 10 yards in front of it, The Barrens
+    zone: 17
     items: [2131]                                         # Shortsword
     bar: [6603]
 

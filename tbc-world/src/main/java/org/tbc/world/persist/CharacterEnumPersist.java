@@ -20,9 +20,10 @@ final class CharacterEnumPersist {
      * DB rows with the in-memory snapshots laid over them. Every save puts its snapshot in memory before the
      * background write, so a snapshot is at least as new as the row: the result equals the DB after all queued
      * writes, without waiting for them. Characters only in memory (not written yet) are added; deleted ones drop.
+     * In the order in which they were made, as the ORDER BY of CharacterHandler.cpp.
      */
     static List<Player> withMemory(List<Player> rows, Map<Integer, Player> memory, int accountId) {
-        java.util.LinkedHashMap<Integer, Player> byGuid = new java.util.LinkedHashMap<>();
+        java.util.TreeMap<Integer, Player> byGuid = new java.util.TreeMap<>(Integer::compareUnsigned);
         for (Player row : rows) {
             byGuid.put(org.tbc.world.entity.Guid.low(row.guid), row);
         }

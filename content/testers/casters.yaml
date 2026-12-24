@@ -7,7 +7,7 @@ characters:
     race: human
     class: warrior
     level: 20
-    near: {npc: 474, distance: 28}                        # Defias Rogue Wizard, Elwynn Forest
+    at: {map: 0, x: -8986.3, y: -992.9, z: 66.2, o: 2.79}  # 28 yards in front of Defias Rogue Wizard 81159, Elwynn Forest
     zone: 12
     items: [2131]                                         # Shortsword
     bar: [6603, 78]                                       # Attack, Heroic Strike
@@ -18,7 +18,7 @@ characters:
     race: human
     class: priest
     level: 20
-    near: {npc: 474, distance: 18}                        # Defias Rogue Wizard
+    at: {map: 0, x: -9185.3, y: -1108.2, z: 72.5, o: 5.32} # 18 yards in front of wizard 81299, which stands alone
     zone: 12
     spells: [15487]                                       # Silence, a talent
     bar: [15487, 6603]
@@ -63,7 +63,7 @@ characters:
     race: human
     class: mage
     level: 10
-    near: {npc: 822, distance: 25}                        # Young Forest Bear
+    at: {map: 0, x: -9862.2, y: 703.2, z: 34.4, o: 4.34}  # 20 yards in front of Young Forest Bear 80487; the first one roams 30
     zone: 12
     bar: [118, 133, 6603]                                 # Polymorph, Fireball, Attack
 
@@ -72,7 +72,7 @@ characters:
     race: human
     class: rogue
     level: 10
-    near: {npc: 474, distance: 28}                        # Defias Rogue Wizard
+    at: {map: 0, x: -9255.1, y: -1035.3, z: 68.5, o: 0.14} # 28 yards in front of Defias Rogue Wizard 81176
     zone: 12
     items: [2092]                                         # Worn Dagger
     bar: [6603, 1784, 6770, 1776]                         # Attack, Stealth, Sap, Gouge
@@ -81,8 +81,10 @@ characters:
     tests: "6.22"
     race: human
     class: paladin
-    level: 10
-    near: {npc: 36, distance: 8}                          # Harvest Golem, Westfall: immune to stuns, by its template
+    level: 14
+    # 10 yards in front of a Harvest Golem (spawn 90153), Westfall: immune to stuns, by its template. The first golem has
+    # the elite Foe Reaper 4000 beside it.
+    at: {map: 0, x: -11009.9, y: 1397.4, z: 46.0, o: 4.51}
     zone: 40
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces

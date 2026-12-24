@@ -184,6 +184,10 @@ Vision-Out is not a v1 pass criterion.
 
 - [x] `TP-SL04-023` — Exploring an area sets `PLAYER_EXPLORED_ZONES` (fog-of-war): `CMSG_ZONEUPDATE` / move → VALUES bit for AreaTable exploreFlag / Terrain area flag. (**p0_junit** `Slice04MiscOpcodesTest`, `PlayerExploreTest`; not labbed)
 
+- [x] `TP-SL04-040` — Below z −500 a player dies: `SMSG_ENVIRONMENTALDAMAGELOG` with the full health as a fall, no durability loss, and the ghost stands at the nearest graveyard with `SMSG_DEATH_RELEASE_LOC`; a next packet from below does not kill again. (**p0_junit** `FallOutOfWorldTest`; not client-tested)
+- [x] `TP-SL04-041` — A ghost below the world comes back to the graveyard and keeps its corpse; an unreleased body is moved there and can still be released. (**p0_junit** `FallOutOfWorldTest`; not client-tested)
+- [x] `TP-SL04-042` — A game master is moved alive and without a release location; a movement acknowledgement from below counts too; others see the damage and no step under the ground, and enemies let go. (**p0_junit** `FallOutOfWorldTest`; not client-tested)
+
 P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Slice04MiscOpcodesTest.tpSl04AccountDataRoundTrip`)
 
 
@@ -1443,6 +1447,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL35-073` — `SMSG_INITIAL_SPELLS` leaves out a rank with a known `forward_spellid` (SkillLineAbility.dbc: paladin auras, Heroic Strike, Stealth); heals and nukes keep every rank; a button with the old rank gets the new one. More than ten auras in the book broke the stance bar (`UIParent.lua:1571`). (**p0_junit** `SpellBookTest`; not client-tested)
 - [x] `TP-SL35-074` — A higher rank from the trainer sends `SMSG_SUPERCEDED_SPELL` (old `uint16`, new `uint16`) instead of `SMSG_LEARNED_SPELL`. (**p0_junit** `SpellBookTest`; not client-tested)
 - [x] `TP-SL35-075` — A first rank sends `SMSG_LEARNED_SPELL` only. (**p0_junit** `SpellBookTest`)
+- [x] `TP-SL35-076` — `SMSG_CHAR_ENUM` lists characters in the order in which they were made (CMaNGOS `ORDER BY guid`), also after a logout and for characters that are not saved yet. (**p0_junit** `CharacterStoreEnumAccountTest`, `TestAccountTest`; not client-tested)
+- [x] `TP-SL35-077` — A test character in front of an NPC on a slope starts on the terrain and not in what lies below it; `SMSG_LOGIN_VERIFY_WORLD` has that z. Custom, test accounts only. (**p0_junit** `StartHeightTest`, `TestAccountTest`; not client-tested)
 - [x] Lab `p0_client` — 8606 creation UI shows Hero (warrior icon) and submits class byte 6. Overlay: ChrClasses id 6 + CharBaseInfo race×6 in `patch-enUS-3.MPQ` (**wowme.exe** create confirmed).
 
 ## Automation substitutes

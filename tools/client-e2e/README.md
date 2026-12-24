@@ -30,28 +30,48 @@ The running world must have the commit that the test names; the script stops oth
 | `2.6-alone` | Holy Shock on an enemy and on yourself | 110 | no |
 | `2.6-companion` | Holy Shock on a whole companion and a whole paladin shows the full heal; Righteous Defense takes its enemy over | 120 | yes |
 | `2.11` | Snap Kick stops the cast, "Interrupted" on the screen, no heal | 60 to 190 | no, if the character died |
+| `6.2` | Shiv puts Crippling Poison on the target at once | 75 | yes |
 | `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
-| `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself and after use | 130 | no, if the character died |
+| `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself and after use | 130 | after the respawn of the bandit |
+| `6.5` | Victory Rush lights up after a kill, goes out after use and by itself after 20 seconds | 120 | after the respawn of both |
+| `6.7` | An enemy runs away at 15% health, strikes nobody meanwhile and comes back | 140 | after 5 minutes |
+| `6.14` | The same enemy runs away again in the next fight | 140 | only after `6.7` |
+| `6.16` | Silence stops a cast, 5 seconds without a spell, the wizard walks up | 110 | after the respawn of the wizard |
 | `6.18` | Hammer of Justice: 3 seconds without blows or steps, then the bear fights on | 130 | after the respawn of the bear |
 | `6.19` | Entangling Roots: the bear stays away, and comes afterwards | 120 | after the respawn of the bear |
+| `6.20` | Polymorph: no blows as a sheep, damage ends it, the bear fights on | 110 | after the respawn of the bear |
+| `6.22` | Hammer of Justice shows "Immune" on a golem, which strikes on | 110 | after the respawn of the golem |
 | `6.25` | Cast bar of the wizard, Kick, 5 seconds without Frostbolt | 130 | after the respawn of the wizard |
 | `6.26` | Pummel stops Fireball, fire waits 5 seconds, Frostbolt works | 130 | no, if the character died |
-| `6.28` | Frostbolt is a debuff, halves the speed, full speed afterwards | 150 | yes, if the character lives |
-| `6.29` | Sunder Armor is a debuff, takes 90 armor each time, and the old armor comes back | 190 | no, if the character died |
+| `6.28` | Frostbolt is a debuff, halves the speed, full speed afterwards | 150 | after the respawn of the wizard |
+| `6.29` | Sunder Armor is a debuff, takes 90 armor each time, up to five times, with Seal of Righteousness on, and the old armor comes back | 240 | after the respawn of the enemy |
+| `6.33` | A heal raises threat for half of the health gained, at full health for nothing | 150 | after the respawn of the enemy |
+| `6.36` | Threat of Sunder Armor: 240 in Battle Stance and 390 in Defensive Stance | 190 | yes |
+| `6.44` | Rows 6.44 and 6.45: Shadow Word: Death costs the priest as much a second later; Power Word: Shield takes that | 90 | yes, after 30 seconds |
+| `6.37` | Righteous Fury: 1.6 times the threat for holy damage, once for a swing | 160 | when Righteous Fury is gone |
+| `6.39` | A stance stays highlighted for a minute | 150 | yes |
+| `6.39-relog` | and is still there after a new login | 60 | only right after `6.39` |
 
-Times are estimates. The tests `6.*` have not yet run in a client.
+Times are estimates. In a client `6.3`, `6.18`, `6.19`, `6.25` and `6.26` ran and passed. `6.4`, `6.28`, `6.29` and `2.6-alone`
+were inconclusive; the first three have changed since. `6.19` passed, but the bear only came 41 seconds after the
+root, when the druid hit it; since 00b70bb3 the root itself starts the fight, so it runs again with a limit of 15 seconds. The other tests `6.*` have not yet run.
 
 `2.6-companion` ran once on 3ae64f82 and failed on a heal of 0 for a whole companion; 807f08b5 repairs that.
 
 Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, place Lifetap, `2.5-threat`, `2.4`,
-`2.1`, `2.11`, `6.3`, `6.28`, `6.18`, `6.4`, `6.26`, `6.25`, `6.19`, `6.29`, `2.6-alone`. `6.28` and `6.25` share a wizard, `6.18`
-and `6.19` a bear: leave time for a respawn.
+`2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
+Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
+
+The next round: `2.6-alone`, `6.28`, `6.29`, `6.4`, `6.39`, `6.39-relog`, `6.36`, `6.37`, `6.44`, `6.19`, `6.33`, `6.5`, `6.7`, `6.22`,
+`6.16`, `6.20`, `6.2`, `6.14`. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login.
+
+`-PlaceOnScreen` gives the place on the character screen when it differs from the order in `content/testers`.
 
 ## How a test goes
 
 - The observer takes a picture (jpg) when it sees the condition of a step; that tells the runner to go on with the keys
   of the next step. One tga picture means that the test is over.
-- The ability under test always goes through its action button. Helper keys (F6 to F11) only prepare: select, start the
+- The ability under test always goes through its action button. Helper keys (F2 to F12) only prepare: select, start the
   swing, chat commands.
 - A step with `setup` that is not reached makes the run `INCONCLUSIVE`, with the reason in `Setup` of `result.json`.
   That is no verdict about the ability. Other steps are judged from the record.
@@ -74,6 +94,8 @@ does not spoil the test.
 
 ## Traps in the setup
 
+- A practice dummy that nobody hits for 10 seconds starts over, with an empty threat list.
+- A test with `previous` reads the record of the last login on that account, so it must come right after its first part.
 - Enemies wander: the bear up to 5 yards, the wizard 7. When it is not found, the run is `INCONCLUSIVE`.
 - Two enemies with the same name look the same in the record. Another enemy with another name makes the run `INCONCLUSIVE`.
 
@@ -96,6 +118,7 @@ does not spoil the test.
 - `2.5`: a second player or pet on the threat list. `2.6`: Righteous Defense with more than one attacker, and on an
   enemy: the client asks for a friend and never sends the cast.
 - `2.11`: the word on the cast bar is written down, not judged.
+- `6.14`: a second fight with an enemy that lived on. `6.34` and `6.35`: they need a second player.
 - `6.25`: that the wizard does not walk during the cast. `6.19`: that damage of the player can end the root.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 

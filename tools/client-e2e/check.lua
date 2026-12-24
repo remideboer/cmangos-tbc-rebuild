@@ -21,7 +21,9 @@ function GetPlayerMapPosition() return position[1], position[2] end
 function SetMapToCurrentZone() end
 local forms, shown, handler
 function GetNumShapeshiftForms() return #forms end
-function GetShapeshiftFormInfo(i) return "icon", forms[i], nil, 1 end
+local form, poison
+function GetShapeshiftFormInfo(i) return "icon", forms[i], form.shown == i and 1 or nil, 1 end
+function GetWeaponEnchantInfo() return nil, nil, nil, poison, 1000, 1 end
 function geterrorhandler() return handler end
 function seterrorhandler(f) handler = f end
 local choosing
@@ -36,13 +38,13 @@ function getglobal(frame)
     assert(string.find(frame, "^ActionButton%dIcon$"), frame)
     return { GetVertexColor = function() return color, color, color end }
 end
-local worn, usable, plates, enemycast, close, form, book, named
+local worn, usable, plates, enemycast, close, book, named
 function UnitDebuff(u, i) if worn.debuff[u] and worn.debuff[u][i] then return worn.debuff[u][i], "", "", worn.count end end
 function UnitArmor() return 60, worn.armor, worn.armor, 0, 0 end
 function UnitBuff(u, i) return worn.buff[u] and worn.buff[u][i] end
 function IsUsableAction() return usable[1], usable[2] end
 function CheckInteractDistance(_, kind) assert(kind == 3); return close end
-function GetShapeshiftForm() return form end
+function GetShapeshiftForm() return form.number end
 function UnitCastingInfo(u) if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
 function GetSpellName(i) return book[i] and book[i][1] end
 function GetSpellCooldown(i) return book[i][2] > 0 and now or 0, book[i][2] end
@@ -68,14 +70,15 @@ end
 local function has(text)
     for _, l in ipairs(ClientE2EResult.lines) do if l:find(text, 1, true) then return true end end
 end
-local function run(plan)
+local function run(plan, previous)
     now, color, combat, logouts, shots, final, format = 100, 0.4, true, 0, 0, 0, "jpg"
     unit = { player = blank() }
     range, macros, items, cooldown, position, bartext = {}, {}, {}, 0, { 0.5, 0.5 }, nil
-    onEvent, onUpdate, bound, ClientE2EResult = nil, nil, {}, nil
+    onEvent, onUpdate, bound, ClientE2EResult = nil, nil, {}, previous
     ClientE2EPlan, started = plan, false
     forms, shown = {}, {}
-    worn, usable, plates, enemycast, close, form, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, 1, {}, false
+    worn, usable, plates, enemycast, close, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, {}, false
+    form, poison = { number = 1, shown = 1 }, nil
     handler = function(message) table.insert(shown, message); return message end
     dofile("ClientE2E/ClientE2E.lua")
     started = true
@@ -267,7 +270,8 @@ log("SWING_DAMAGE", "Bandit", "Execute", 9, 1, 0, 0, 0, nil); log("SWING_MISSED"
 usable, color = { 1, nil }, 1
 log("SWING_MISSED", "Bandit", "Execute", "PARRY"); tick(2); assert(has("met|avoid") and not has("met|block") and has("button|usable=1;power=0;lit=1"))
 log("SWING_DAMAGE", "Bandit", "Execute", 5, 1, 0, 4, 0, nil); tick(2); assert(has("amount=5;crit=0;blocked=4") and has("met|block") and not has("met|dark"))
-color = 0.4; tick(2); assert(has("met|dark") and not has("met|stance")); form = 2; tick(2); assert(has("met|stance"))
+color = 0.4; tick(2); assert(has("met|dark") and not has("met|stance")); form.number = 2; tick(2)
+assert(not has("met|stance"), "the server says so, the button does not"); form.shown = 2; tick(2); assert(has("met|stance"))
 
 -- 6.18, 6.19 and 6.28: a debuff comes and goes, on the target and on the player.
 run(plan({ { name = "stun", cond = "debuff", who = "target", spell = "Hammer of Justice", seconds = 9 },
@@ -283,6 +287,29 @@ run(plan({ { name = "aura", cond = "buff", who = "player", spell = "Devotion Aur
 worn.armor = 220; tick(2); assert(has("armor|now=220;stacks=0") and not has("met|aura"))
 worn.buff.player = { "Devotion Aura" }; worn.debuff.player, worn.count, worn.armor = { "Sunder Armor" }, 0, 130; tick(2)
 assert(has("met|aura") and has("armor|now=130;stacks=1")); worn.count, worn.armor = 2, 40; tick(2); assert(has("armor|now=40;stacks=2"))
+
+-- 6.29: the number of applications; one that does not stack has count 0.
+run(plan({ { name = "two", cond = "stacks", spell = "Sunder Armor", count = 2, seconds = 9 } }))
+worn.debuff.player, worn.count = { "Frostbolt", "Sunder Armor" }, 0; tick(2); assert(not has("met|two")); worn.count = 2; tick(2); assert(has("met|two"))
+
+-- 6.39: the highlighted stance, and what the record of the login before says.
+run(plan({ { name = "stance", cond = "stance", form = 2, seconds = 9 } }, { stance = true, previous = true }))
+forms = { "Battle Stance", "Defensive Stance" }; tick(2); assert(has("stance|form=1;active=Battle Stance") and not has("met|stance") and not has("previous|"))
+form = { number = 2, shown = 2 }; tick(2); assert(has("met|stance"))
+assert(ClientE2EResult.stance == "Defensive Stance" and ClientE2EResult.character == ClientE2EPlan.character)
+form = { number = 0 }; tick(2); assert(has("stance|form=0;active=") and ClientE2EResult.stance == "")
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { previous = true }), { character = "Bulwark", stance = "Defensive Stance", killed = "Bandit" })
+assert(has("previous|character=Bulwark;active=Defensive Stance;killed=Bandit"))
+
+-- 6.5 and 6.7: a death, an enemy that is low and one that ran. 6.33 and 6.2: health that is missing, a poisoned weapon.
+run(plan({ { name = "low", cond = "low", at = 15, seconds = 9 }, { name = "runs", cond = "apart", seconds = 9 }, { name = "dies", cond = "death", unit = "Bandit", seconds = 9 },
+    { name = "hurt", cond = "missing", health = 30, seconds = 9 }, { name = "poison", cond = "poisoned", seconds = 9 } }, { deaths = true, near = true }))
+target("Bandit"); close = 1; tick(2); assert(not has("met|low")); unit.target.health = 14; tick(2); assert(has("met|low") and not has("met|runs"))
+close = nil; tick(2); assert(has("met|runs") and not has("met|dies"))
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "Boar", 0); tick(2); assert(has("death|Boar") and not has("met|dies"))
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "Bandit", 0); tick(2)
+assert(has("met|dies") and ClientE2EResult.killed == "Bandit" and not has("met|hurt"))
+unit.player.health = 65; tick(2); assert(has("met|hurt") and not has("met|poison")); poison = 1; tick(2); assert(has("met|poison"))
 
 -- 6.25: a cast bar of the target, with enough time left to press a key.
 run(plan({ { name = "cast", cond = "casting", spell = "Frostbolt", left = 1.6, seconds = 9 } }, { enemyCast = true }))
@@ -319,7 +346,11 @@ for _, file in ipairs(arg or {}) do
         assert(bound[key] == "ClientE2E" .. key and macros["ClientE2E" .. key] ~= "", file)
     end
     tick(p.seconds * 10 + 300)
-    assert(has("ready|" .. p.character) and has("done|") and shots < #p.steps and final == 1, file)
+    -- A plan that only waits needs nothing to happen.
+    local waits = 0
+    for _, step in ipairs(p.steps) do if step.cond == "wait" then waits = waits + 1 end end
+    assert(has("ready|" .. p.character) and has("done|") and final == 1, file)
+    assert(waits == #p.steps and shots == waits or shots < #p.steps, file)
     plans = plans + 1
 end
 print("ok, " .. plans .. " plans")

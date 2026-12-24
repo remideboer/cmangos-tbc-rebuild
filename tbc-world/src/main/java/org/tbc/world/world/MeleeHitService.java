@@ -198,6 +198,11 @@ public final class MeleeHitService {
             return;
         }
         DeathHandler.killPlayer(p.session, world);
+        haterLoses(world, hitMap, c, p);
+    }
+
+    /** Whoever hated the dead player turns to the next one or goes home; {@code c}, the killer, first. */
+    static void haterLoses(World world, GameMap hitMap, Creature c, Player p) {
         EventAi.SpellCast sink = new CreatureCasts(world, hitMap);
         if (c != null && c.ai != null) {
             c.ai.killed(c, p, sink);

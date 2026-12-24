@@ -10,6 +10,7 @@ $enemy = 'Theramore Combat Dummy'
     Helpers = @{
         F6 = '/say .companion Execute'; F7 = '/target Execute'; F11 = '/say .companion dismiss'
         # One key, so that the companion is selected again at once.
+        F8 = '/cast Holy Light'
         F9 = "/target $enemy`n/petattack`n/target Execute"
     }
     Watch = @{ forms = $true; aggro = $true; log = $true; cast = $true; chat = $true }
@@ -24,6 +25,8 @@ $enemy = 'Theramore Combat Dummy'
         # Holy Shock is ready again after 15 seconds.
         @{ Keys = @('F1'); Every = 1000; Observe = @{ name = 'myself'; cond = 'unit'; who = 'target'; unit = 'Holyshock'; seconds = 10 } }
         @{ Keys = @('2'); Every = 2000; Observe = @{ name = 'own heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Shock'; by = 'to=Holyshock'; seconds = 25 } }
+        # 6.32: the same for Holy Light.
+        @{ Keys = @('F8'); Every = 4500; Observe = @{ name = 'holy light'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Light'; by = 'to=Holyshock'; seconds = 15 } }
     )
     NotProven = 'That the enemy walks to the paladin: only its target is seen; compare the pictures',
         'Righteous Defense with more than one attacker (it takes three at most)', 'That the health bar of the companion rises: the dummy does not hurt it. 2.6-alone shows that for the paladin'
@@ -49,5 +52,11 @@ $enemy = 'Theramore Combat Dummy'
         Check 'Holy Shock heals the companion' $(if ($heal) { $heal.F.amount -ge 913 } elseif ($timeouts -contains 'heal') { $false }) $(if ($heal) { "$($heal.F.amount)$(if ($heal.F.crit) { ' critical' })" })
         $own = First (Lines 'log' 'SPELL_HEAL', 'spell=Holy Shock', 'to=Holyshock')
         Check 'Holy Shock on yourself shows the full heal' $(if ($own) { $own.F.amount -ge 913 } elseif ($timeouts -contains 'own heal') { $false }) $(if ($own) { "$($own.F.amount)$(if ($own.F.crit) { ' critical' })" })
+        $light = First (Lines 'log' 'SPELL_HEAL', 'spell=Holy Light', 'to=Holyshock')
+        # Rank 11 (27136) heals for 2196 or more.
+        Check 'Holy Light on yourself shows the full heal' $(if ($light) { $light.F.amount -ge 2196 } elseif ($timeouts -contains 'holy light') { $false }) $(if ($light) { "$($light.F.amount)$(if ($light.F.crit) { ' critical' })" })
+        # The client writes "critically heals" for this flag; a critical heal is half as much more.
+        $all = @(@($heal, 913), @($own, 913), @($light, 2196) | Where-Object { $_[0] -and $_[0].F.amount -gt 0 })
+        Check 'Only a real critical heal is called critical' $(if ($all.Count) { -not @($all | Where-Object { [bool] $_[0].F.crit -ne ($_[0].F.amount -ge 1.4 * $_[1]) }).Count }) (($all | ForEach-Object { "$($_[0].F.amount):$($_[0].F.crit)" }) -join ', ')
     }
 }

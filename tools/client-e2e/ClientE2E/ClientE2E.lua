@@ -85,6 +85,16 @@ local function auras(read, unit, wanted)
     return found, table.concat(names, "/")
 end
 
+-- Applications of a debuff; the client gives 0 for one that does not stack.
+local function stacks(unit, wanted)
+    for i = 1, 40 do
+        local name, _, _, count = UnitDebuff(unit, i)
+        if not name then return 0 end
+        if name == wanted then return math.max(count or 1, 1) end
+    end
+    return 0
+end
+
 -- Where the target stands: from -0.5 (left edge of the view) to 0.5, nil when its nameplate is not in view.
 -- The plate of the target is the only opaque one of that name.
 local function bearing()
@@ -161,7 +171,14 @@ local conditions = {
     near = function() return CheckInteractDistance("target", 3) ~= nil end,
     dark = function(s) return not lit(s.button) end,
     avoided = function() return avoided end,
-    stance = function(s) return GetShapeshiftForm() == s.form end,
+    -- The number and the highlighted button: the server can put a stance on without the client showing it.
+    stance = function(s) return GetShapeshiftForm() == s.form and select(3, GetShapeshiftFormInfo(s.form)) ~= nil end,
+    low = function(s) return percent("target") > 0 and percent("target") <= s.at end,
+    apart = function() return percent("target") > 0 and not CheckInteractDistance("target", 3) end,
+    missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
+    stacks = function(s) return stacks("player", s.spell) >= s.count end,
+    poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
+    death = function(s) return happened("death", s.unit) end,
     casting = function(s)
         local spell, left = enemyCast()
         return spell == s.spell and left >= s.left
@@ -262,6 +279,16 @@ local function sample(now)
         end
         fact("forms", string.format("count=%d;names=%s", #names, table.concat(names, "/")))
     end
+    if watch.stance then
+        local active = {}
+        for i = 1, GetNumShapeshiftForms() do
+            local _, name, on = GetShapeshiftFormInfo(i)
+            if on then table.insert(active, tostring(name)) end
+        end
+        fact("stance", string.format("form=%d;active=%s", GetShapeshiftForm(), table.concat(active, "/")))
+        -- For a second test that starts with a new login.
+        ClientE2EResult.stance = table.concat(active, "/")
+    end
     if watch.button then
         local usable, power = IsUsableAction(watch.button)
         fact("button", string.format("usable=%d;power=%d;lit=%d", flag(usable), flag(power), flag(lit(watch.button))))
@@ -271,13 +298,7 @@ local function sample(now)
         fact("buffs", "names=" .. select(2, auras(UnitBuff, "player")))
     end
     if watch.armor then
-        local stacks = 0
-        for i = 1, 40 do
-            local name, _, _, count = UnitDebuff("player", i)
-            if not name then break end
-            if name == watch.armor then stacks = math.max(count or 1, 1) end
-        end
-        fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks))
+        fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks("player", watch.armor)))
     end
     if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
     if watch.near then fact("near", "ten=" .. flag(CheckInteractDistance("target", 3))) end
@@ -337,6 +358,11 @@ local function combat(kind, source, sourceName, target, targetName, ...)
             note("combat", kind .. " " .. tostring(kind == "SPELL_CAST_FAILED" and select(from, ...) or targetName))
         end
     end
+    -- A death has no source.
+    if plan.watch.deaths and kind == "UNIT_DIED" then
+        event("death", tostring(targetName))
+        ClientE2EResult.killed = targetName
+    end
     if not plan.watch.log or (source ~= me and target ~= me) then return end
     if CRITICAL[kind] then
         local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0
@@ -372,8 +398,13 @@ events:SetScript("OnEvent", function(_, name, ...)
     if name == "PLAYER_ENTERING_WORLD" then
         if started or UnitName("player") ~= plan.character then return end
         -- Not earlier: the client loads the previous record after this file has run.
-        ClientE2EResult = { run = plan.run, lines = lines }
+        local previous = ClientE2EResult
+        ClientE2EResult = { run = plan.run, lines = lines, character = plan.character }
         started, index = GetTime(), 0
+        if plan.watch.previous and previous then
+            note("previous", string.format("character=%s;active=%s;killed=%s", tostring(previous.character), tostring(previous.stance),
+                tostring(previous.killed)))
+        end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
         note("ready", UnitName("player"))

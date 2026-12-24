@@ -41,6 +41,15 @@ function Carried([string] $kind, [string] $aura) {
         [pscustomobject]@{ From = $on.At; To = $(if ($off) { $off.At }) }
     }
 }
+# What .threat said about the player, oldest first.
+function Threats {
+    @(foreach ($line in Lines 'chat' '. You ') { if ($line.Text -match '^\d+\. You (\d+) ') { [pscustomobject]@{ At = $line.At; Value = [int] $Matches[1] } } })
+}
+# Damage of the character on others between two moments; only of one spell when given.
+function Dealt([double] $from, [double] $to, [string] $spell = '') {
+    $me = $definition.Character
+    [int] (@(Lines 'log' "by=$me", "spell=$spell" | Where-Object { $_.Text -match '^(SWING|SPELL)_DAMAGE' -and $_.F.to -ne $me -and $_.At -gt $from -and $_.At -le $to } | ForEach-Object { $_.F.amount }) | Measure-Object -Sum).Sum
+}
 # Another attacker spoils what is measured on the one enemy.
 function OtherAttacker([string] $enemy) {
     $me = $definition.Character
@@ -91,7 +100,8 @@ function PeakSpeed([double] $from, [double] $to, [double] $wide, [double] $high)
 
 $lines = @()
 if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
-    Check 'Record belongs to this run' $false 'other run id'
+    # The client stopped too early or another character entered: nothing is known about the ability.
+    if (!$Setup) { $Setup = 'the record belongs to another run' }
 } else {
     $lines = @([regex]::Matches($text, '"(-?[\d.]+)\|([\w-]+)\|([^"]*)"') | ForEach-Object {
         $f = @{}

@@ -4,7 +4,7 @@
     Seconds = 260
     Patience = 30
     Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack' }
-    Watch = @{ log = $true; cast = $true; enemyCast = $true; plates = $true; near = $true; melee = 2; own = $true; enemy = 'Defias Rogue Wizard' }
+    Watch = @{ log = $true; cast = $true; enemyCast = $true; auras = $true; position = $true; plates = $true; near = $true; melee = 2; own = $true; enemy = 'Defias Rogue Wizard' }
     Steps = @(
         # Beyond 41 yards nothing is selected; A turns to the left until an enemy of that name is in front.
         @{ Keys = @('F9', 'A:150'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = 'Defias Rogue Wizard'; full = 0; seconds = 50; clear = 'F9'; setup = 'no wizard' } }

@@ -6,6 +6,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.map.MapCoords;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.FallOutOfWorld;
 import org.tbc.world.world.World;
 
 /** CMaNGOS MovementHandler.cpp: living moves, movement ACKs, spline done, time skipped (movement.md). */
@@ -107,7 +108,9 @@ public final class MovementHandler {
         float ox = player.x;
         float oy = player.y;
         float oz = player.z;
-        apply(world, player, m);
+        if (apply(world, player, m)) {
+            return;
+        }
         if (player.x != ox || player.y != oy || player.z != oz) {
             world.spells.interruptChannelOnMove(player, world.map(player.mapId, player.instanceId), s::send);
         }
@@ -183,7 +186,9 @@ public final class MovementHandler {
         if (!acceptsMovement(player, m)) {
             return;
         }
-        apply(world, player, m);
+        if (apply(world, player, m)) {
+            return;
+        }
         m.stime = (int) world.nowMs();
         WowBuffer echo = new WowBuffer(80);
         m.write(echo, true, player.guid, m.stime);
@@ -211,7 +216,9 @@ public final class MovementHandler {
         if (!acceptsMovement(player, m)) {
             return;
         }
-        apply(world, player, m);
+        if (apply(world, player, m)) {
+            return;
+        }
         m.stime = (int) world.nowMs();
         WowBuffer echo = new WowBuffer(64);
         m.write(echo, true, player.guid, m.stime);
@@ -248,8 +255,8 @@ public final class MovementHandler {
         return !player.teleportPending && player.taxiRide == null && MapCoords.valid(m.x, m.y, m.z, m.o);
     }
 
-    /** Relocate on the map grid and keep the last MovementInfo. */
-    private static void apply(World world, Player player, MovementInfo m) {
+    /** Relocate on the map grid and keep the last MovementInfo. True when the position is dealt with: under the world. */
+    private static boolean apply(World world, Player player, MovementInfo m) {
         float ox = player.x;
         float oy = player.y;
         player.relocate(m.x, m.y, m.z, m.o);
@@ -257,6 +264,7 @@ public final class MovementHandler {
         player.movement = m;
         // CheckAreaExploreAndOutdoor leave-inn (outdoor + outside leave radius).
         player.leaveTavernIfOutside(true);
+        return FallOutOfWorld.caught(world, player);
     }
 
     private static void broadcastToOthers(World world, Player player, int opcode, byte[] pkt) {
