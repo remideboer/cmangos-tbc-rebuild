@@ -43,7 +43,7 @@ final class PartyAreaAuraUpdate {
      */
     private static void updatePlayer(SpellEngine eng, Player paladin, GameMap map) {
         Set<Integer> casterPartySpells = partySpells(eng, paladin);
-        List<Unit> party = companionParty(paladin);
+        List<Unit> party = PartyMembers.withCompanions(paladin);
         for (Unit member : party) {
             if (member == paladin) {
                 continue;
@@ -73,12 +73,12 @@ final class PartyAreaAuraUpdate {
      * stands in for GetPet (this server can have more than one).
      */
     private static void updateCompanion(SpellEngine eng, Creature body, GameMap map) {
-        Player owner = ownerOf(body, map);
+        Player owner = PartyMembers.ownerOf(body, map);
         if (owner == null) {
             return;
         }
         Set<Integer> casterPartySpells = partySpells(eng, body);
-        List<Unit> party = companionParty(owner);
+        List<Unit> party = PartyMembers.withCompanions(owner);
         for (Unit member : party) {
             if (member == body) {
                 continue;
@@ -118,57 +118,6 @@ final class PartyAreaAuraUpdate {
             spells.add(sp.id());
         }
         return spells;
-    }
-
-    /** Owner, owner's companions, and same-subgroup party members plus their companions. */
-    private static List<Unit> companionParty(Player owner) {
-        ArrayList<Unit> party = new ArrayList<>();
-        addPartyUnit(party, owner);
-        addCompanionBodies(party, owner);
-        Group group = owner.group;
-        if (group == null) {
-            return party;
-        }
-        int subgroup = group.subgroups.getOrDefault(owner.guid, 0);
-        for (Player member : group.members) {
-            if (member == null || member == owner) {
-                continue;
-            }
-            if (group.subgroups.getOrDefault(member.guid, 0) != subgroup) {
-                continue;
-            }
-            addPartyUnit(party, member);
-            addCompanionBodies(party, member);
-        }
-        return party;
-    }
-
-    private static void addCompanionBodies(List<Unit> party, Player player) {
-        for (Companion c : player.companions) {
-            if (c == null) {
-                continue;
-            }
-            addPartyUnit(party, c.worldBody());
-        }
-    }
-
-    private static void addPartyUnit(List<Unit> party, Unit unit) {
-        if (unit != null && !party.contains(unit)) {
-            party.add(unit);
-        }
-    }
-
-    private static Player ownerOf(Creature body, GameMap map) {
-        long ownerGuid = body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
-        if (ownerGuid == 0) {
-            return null;
-        }
-        for (Player player : map.players()) {
-            if (player.guid == ownerGuid) {
-                return player;
-            }
-        }
-        return null;
     }
 
     /** Copies on players or companion bodies that left the party (other subgroup, not the caster). */

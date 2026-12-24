@@ -4,11 +4,43 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
 
 /** What a creature's EventAI does when a spell lands on it (UnitAI::SpellHit), and how it dies by its own script. */
 public final class SpellHits {
     private SpellHits() {
+    }
+
+    /** A spell of a player landed on {@code target}: the kill, or the fight and its threat, then the target's script. */
+    public static void struck(World world, GameMap map, Player caster, Creature target, int before, int spellId) {
+        if (before <= 0) {
+            return;
+        }
+        if (!target.alive()) {
+            world.onCreatureKilledBySpell(caster, target);
+        }
+        int dealt = Math.max(0, before - target.health());
+        world.onCreatureAttackedBySpell(caster, target, dealt, spellId);
+        if (dealt == 0) {
+            ThreatPullService.onHostileSpell(world, caster, target, spellId);
+            if (MeleeAbility.strikes(world.spells, spellId)) {
+                avoided(world, caster, target);
+                return;
+            }
+            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            if (sp != null && sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
+                return;
+            }
+        }
+        landed(world, map, caster, target, spellId);
+    }
+
+    /** Unit::AttackedBy: an ability that misses still starts the fight. */
+    private static void avoided(World world, Player player, Creature target) {
+        if (target.alive() && !target.inCombat && !target.evading) {
+            world.engage(target, player);
+        }
     }
 
     public static void landed(World world, GameMap map, Unit caster, Unit target, int spellId) {

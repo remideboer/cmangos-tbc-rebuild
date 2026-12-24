@@ -1,12 +1,14 @@
 package org.tbc.world.dbscript;
 
 import org.tbc.world.ai.DbScriptStore;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.PetCombat;
+import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
 /** Spell::EffectDummy / EffectScriptEffect without a script of its own, and Spell::EffectSendEvent. */
@@ -15,6 +17,8 @@ public final class SpellScripts implements SpellRules.ScriptStart {
 
     public SpellScripts(World world) {
         this.world = world;
+        world.spells.rules.area.sight = (x, y, z, unit) ->
+                world.surfaces().lineOfSight().clear(unit.mapId, x, y, z, unit.x, unit.y, unit.z);
     }
 
     @Override
@@ -35,6 +39,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     @Override
     public void leaveFight(Player unit) {
         CombatLeaveService.forget(world, unit);
+    }
+
+    @Override
+    public void struck(Player caster, Creature target, int before, int spellId) {
+        SpellHits.struck(world, mapOf(caster), caster, target, before, spellId);
     }
 
     private void start(int type, Unit caster, Unit target, int id) {

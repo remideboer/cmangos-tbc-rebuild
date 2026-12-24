@@ -54,6 +54,12 @@ public final class MeleeAbility {
                 && effects(e, sp).stream().anyMatch(MeleeAbility::damages);
     }
 
+    /** One of the effects that {@code shot} carries does the damage. */
+    static boolean hurts(SpellEngine e, SpellInfo sp, AreaTargets.Shot shot) {
+        List<SpellInfo> all = effects(e, sp);
+        return java.util.stream.IntStream.range(0, all.size()).anyMatch(i -> shot.has(i) && damages(all.get(i)));
+    }
+
     /** True for a spell that lands a weapon hit, directly or through its script. */
     public static boolean strikes(SpellEngine e, int spellId) {
         return DummySpells.strikes(spellId) || covers(e, e.info(spellId));
@@ -61,6 +67,11 @@ public final class MeleeAbility {
 
     /** Hit roll, side effects when it lands, then the damage. */
     public static Hit strike(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
+        return strike(e, caster, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, nowMs);
+    }
+
+    static Hit strike(SpellEngine e, Unit caster, AreaTargets.Shot shot, SpellInfo sp, long nowMs) {
+        Unit target = shot.target();
         if (e.rules.immunity.whole(e, caster, target, sp)) {
             return Hit.IMMUNE;
         }
@@ -71,10 +82,10 @@ public final class MeleeAbility {
             return new Hit(miss, 0, 0, 0, false);
         }
         List<SpellInfo> effects = effects(e, sp);
-        int amount = damage(e, caster, target, effects, offhand);
+        int amount = damage(e, caster, shot, effects, offhand);
         for (int i = 0; i < effects.size(); i++) {
-            if (!damages(effects.get(i))) {
-                e.apply(caster, HunterTame.effectUnit(e, sp.id(), i, caster, target), effects.get(i), nowMs);
+            if (shot.has(i) && !damages(effects.get(i))) {
+                e.apply(caster, shot.unit(e, sp.id(), i, caster), effects.get(i), nowMs);
             }
         }
         boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0
@@ -99,7 +110,8 @@ public final class MeleeAbility {
     }
 
     /** Spell::EffectWeaponDmg and EffectSchoolDMG, before crit and armor. */
-    private static int damage(SpellEngine e, Unit caster, Unit target, List<SpellInfo> effects, boolean offhand) {
+    private static int damage(SpellEngine e, Unit caster, AreaTargets.Shot shot, List<SpellInfo> effects,
+            boolean offhand) {
         SpellRules.Row row = e.rules.of(effects.getFirst().id());
         boolean ambush = row.family() == FAMILY_ROGUE && (row.familyFlags() & FLAG_AMBUSH) != 0;
         int fixed = 0;
@@ -108,6 +120,9 @@ public final class MeleeAbility {
         boolean weapon = false;
         for (int i = 0; i < effects.size(); i++) {
             SpellInfo sp = effects.get(i);
+            if (!shot.has(i)) {
+                continue;
+            }
             int amount = i == 0 ? e.rules.amount(caster, sp) : (sp.minDmg() + sp.maxDmg()) / 2;
             switch (sp.effect()) {
                 case SpellEngine.EFFECT_WEAPON_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL,
@@ -122,7 +137,7 @@ public final class MeleeAbility {
                 }
                 case SpellEngine.EFFECT_SCHOOL_DAMAGE -> direct += ofAttackPower(row, sp.id())
                         ? (int) (amount * caster.totalAttackPowerValue() / 100f)
-                        : amount + SpellBonusScaling.damageBonus(caster, sp) + e.combo.bonusDamage(caster, target, sp);
+                        : amount + SpellBonusScaling.damageBonus(caster, sp) + e.combo.bonusDamage(caster, shot.target(), sp);
                 default -> {
                 }
             }

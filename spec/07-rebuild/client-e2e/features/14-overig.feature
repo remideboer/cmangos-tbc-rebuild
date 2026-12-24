@@ -34,3 +34,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: De volgorde op het karakterscherm
       Als ik inlog met een account met meerdere personages
       Dan staan de personages in de volgorde waarin ze zijn gemaakt
+
+  Regel: Een kettingspell springt over
+
+    @TC-6.64 @handmatig @shaman
+    Scenario: Chain Lightning springt naar drie dummies
+      Gegeven personage "Chainbolt" heeft een Theramore Combat Dummy als doelwit
+      Als ik Chain Lightning gebruik
+      Dan krijgen drie dummies schade
+      En doet elke sprong ongeveer 70% van de vorige, tenzij een klap een crit is

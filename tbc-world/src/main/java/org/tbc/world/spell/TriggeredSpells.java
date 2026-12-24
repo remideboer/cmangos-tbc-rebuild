@@ -7,6 +7,8 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Spell::EffectTriggerSpell: an effect that casts a second spell, such as the stun of Intercept. That spell is a cast of
@@ -20,6 +22,10 @@ public final class TriggeredSpells {
     private static final List<Integer> STEALTH = List.of(1784, 1785, 1786, 1787);
     /** Combustion: its bonus grows per hit and ends after three crits, which nothing here counts. */
     private static final int COMBUSTION_BONUS = 28682;
+
+    /** Holy Nova: the half that hurts brings the half that heals, rank by rank (Spell::prepareDataForTriggerSystem). */
+    private static final Map<Integer, Integer> PARTNERS = Map.of(15237, 23455, 15430, 23458, 15431, 23459,
+            27799, 27803, 27800, 27804, 27801, 27805, 25331, 25329);
 
     /** How the cast in progress lets a second spell land. */
     @FunctionalInterface
@@ -39,6 +45,11 @@ public final class TriggeredSpells {
         Caster before = caster;
         caster = how;
         return before;
+    }
+
+    /** The spell that always goes along with {@code spell}. */
+    Optional<SpellInfo> partner(SpellEngine e, int spell) {
+        return Optional.ofNullable(PARTNERS.get(spell)).map(e::info);
     }
 
     /** The spells that {@code effects} trigger, for a caster that sends them afterwards. */

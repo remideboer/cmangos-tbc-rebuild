@@ -62,3 +62,14 @@ Functionaliteit: Spells van de priest en de warlock
       Gegeven personage "Lifetap" heeft minder dan volle mana
       Als ik Life Tap gebruik
       Dan daalt mijn health en stijgt mijn mana
+
+  Regel: Groepsheals bereiken de hele groep
+
+    @TC-6.65 @handmatig @priest @companion
+    Scenario: Prayer of Healing en Holy Nova met een companion
+      Gegeven personage "Massprayer" heeft "Frostring" als companion opgeroepen
+      Als ik Prayer of Healing zonder doelwit gebruik
+      Dan verschijnt een heal bij mij en bij de companion
+      Als ik Holy Nova gebruik
+      Dan krijgen de dummies om mij heen schade
+      En verschijnt een heal bij mij en bij de companion

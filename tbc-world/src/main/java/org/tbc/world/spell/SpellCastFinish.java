@@ -1,10 +1,14 @@
 package org.tbc.world.spell;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Reactives;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -30,13 +34,64 @@ final class SpellCastFinish {
         land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
     }
 
+    /** Who sees SMSG_SPELL_GO, and with which units on it. */
+    @FunctionalInterface
+    private interface Go {
+        void shows(Unit target, int missInfo);
+    }
+
     /** The effects and their packets. {@code toSet} reaches everyone in range, {@code send} only the caster. */
     private static void land(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
             BiConsumer<Integer, byte[]> toSet) {
+        if (engine.rules.area.covers(sp.id())) {
+            landOnAll(engine, caster, map, target, sp, targets, nowMs, send, toSet);
+            return;
+        }
+        landOne(engine, caster, map, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, targets, nowMs, send,
+                toSet, (who, miss) -> toSet.accept(Opcodes.SMSG_SPELL_GO,
+                        engine.encodeGo(caster.guid, who.guid, sp.id(), nowMs, targets, miss)));
+    }
+
+    /** Every unit in reach. One SMSG_SPELL_GO lists them all; the packets of each follow it. */
+    private static void landOnAll(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp,
+            SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
+            BiConsumer<Integer, byte[]> toSet) {
+        AreaTargets area = engine.rules.area;
+        SpellCastTargets shown = area.shown(sp.id(), caster, target, targets);
+        CastWire results = new CastWire();
+        List<Long> hits = new ArrayList<>();
+        Map<Long, Integer> misses = new LinkedHashMap<>();
+        for (AreaTargets.Hit hit : area.of(engine, map, caster, target, sp, shown)) {
+            Unit unit = hit.unit();
+            int before = unit.health();
+            area.land(hit, () -> landOne(engine, caster, map, new AreaTargets.Shot(unit, hit.mask(), true), sp, shown,
+                    nowMs, results::own, results::toSet, (who, miss) -> {
+                        if (!hit.silent() && miss == 0) {
+                            hits.add(who.guid);
+                        } else if (!hit.silent()) {
+                            misses.put(who.guid, miss);
+                        }
+                    }));
+            // The caller of the cast looks after the unit it was aimed at.
+            if (unit instanceof Creature struck && unit.guid != targets.unitGuid) {
+                engine.rules.scripts.struck(caster, struck, before, sp.id());
+            }
+        }
+        toSet.accept(Opcodes.SMSG_SPELL_GO,
+                SpellCastPackets.encodeGo(caster.guid, hits, misses, sp.id(), nowMs, shown));
+        results.flush(send, toSet);
+        engine.rules.triggered.partner(engine, sp.id()).ifPresent(second ->
+                land(engine, caster, map, caster, second, new SpellCastTargets(), nowMs, send, toSet));
+    }
+
+    private static void landOne(SpellEngine engine, Player caster, GameMap map, AreaTargets.Shot shot, SpellInfo sp,
+            SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
+            BiConsumer<Integer, byte[]> toSet, Go go) {
+        Unit target = shot.target();
         engine.lastAbsorb = 0;
         var healsBefore = target.heals.mark();
-        Unit energizeUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
+        Unit energizeUnit = shot.unit(engine, sp.id(), 0, caster);
         PowerBars bars = PowerBars.of(energizeUnit);
         int dmg = 0;
         MeleeAbility.Hit melee = null;
@@ -51,7 +106,7 @@ final class SpellCastFinish {
         CastWire followUp = new CastWire();
         TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((who, spell) -> {
             int absorbed = engine.lastAbsorb;
-            land(engine, caster, map, who, spell, SpellCastTargets.unit(who.guid), nowMs,
+            land(engine, caster, map, who, spell, targets.passedOn(who.guid), nowMs,
                     followUp::own, followUp::toSet);
             engine.lastAbsorb = absorbed;
             return 0;
@@ -64,19 +119,21 @@ final class SpellCastFinish {
         try {
             if (immune) {
                 melee = MeleeAbility.Hit.IMMUNE;
-            } else if (MeleeAbility.covers(engine, sp)) {
-                melee = MeleeAbility.strike(engine, caster, target, sp, nowMs);
+            } else if (MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
+                melee = MeleeAbility.strike(engine, caster, shot, sp, nowMs);
                 if (sp.id() == VICTORY_RUSH) {
                     caster.reactives.spend(Reactives.VICTORY);
                 }
-            } else {
-                dmg = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), 0, caster, target), sp, nowMs);
+            } else if (shot.has(0)) {
+                dmg = engine.apply(caster, shot.unit(engine, sp.id(), 0, caster), sp, nowMs);
             }
             List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
             if (extra != null && melee == null) {
                 for (int i = 0; i < extra.size(); i++) {
-                    int done = engine.apply(caster, HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target),
-                            extra.get(i), nowMs);
+                    if (!shot.has(i + 1)) {
+                        continue;
+                    }
+                    int done = engine.apply(caster, shot.unit(engine, sp.id(), i + 1, caster), extra.get(i), nowMs);
                     // Shadowburn and the stun of Intercept do their damage in effect 2.
                     if (sp.effect() != SpellEngine.EFFECT_SCHOOL_DAMAGE
                             && extra.get(i).effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
@@ -93,21 +150,19 @@ final class SpellCastFinish {
             engine.effectMap = prevMap;
             engine.scriptWire = prevWire;
         }
-        boolean schoolMiss = sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0
+        boolean schoolMiss = shot.has(0) && sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0
                 && melee == null;
         if (melee != null && !melee.landed()) {
-            toSet.accept(Opcodes.SMSG_SPELL_GO,
-                    MeleeAbility.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, melee));
+            go.shows(target, melee.missInfo());
             MeleeAbility.publish(caster.guid, target, sp, melee, toSet);
-            if (!immune) {
+            if (!immune && !shot.area()) {
                 MeleeAbility.refund(engine, caster, sp, send);
             }
         } else if (schoolMiss) {
-            toSet.accept(Opcodes.SMSG_SPELL_GO,
-                    engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, SpellEngine.SPELL_MISS_MISS));
+            go.shows(target, SpellEngine.SPELL_MISS_MISS);
             toSet.accept(Opcodes.SMSG_SPELLLOGMISS, engine.encodeSpellLogMiss(sp.id(), caster.guid, target.guid));
         } else {
-            toSet.accept(Opcodes.SMSG_SPELL_GO, engine.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets));
+            go.shows(target, 0);
             if (scripted != null) {
                 scripted.flush(send, toSet);
             }
@@ -139,9 +194,9 @@ final class SpellCastFinish {
                 }
             }
             bars.send(toSet);
-            if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
-                    || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
-                Unit auraUnit = HunterTame.effectUnit(engine, sp.id(), 0, caster, target);
+            if (shot.has(0) && (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
+                    || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()))) {
+                Unit auraUnit = shot.unit(engine, sp.id(), 0, caster);
                 int dur = engine.rules.permanent(caster, sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
                 AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
                 SpellEngine.sendAuraStatValues(auraUnit, sp, send);
@@ -149,7 +204,7 @@ final class SpellCastFinish {
                 if (extras != null) {
                     for (int i = 0; i < extras.size(); i++) {
                         SpellEngine.sendAuraStatValues(
-                                HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target), extras.get(i), send);
+                                shot.unit(engine, sp.id(), i + 1, caster), extras.get(i), send);
                     }
                 }
                 if (engine.satFromStandingCancel) {
@@ -158,7 +213,7 @@ final class SpellCastFinish {
                     send.accept(sit.opcode(), sit.payload());
                 }
             } else {
-                sendExtraAura(engine, caster, target, sp, send);
+                sendExtraAura(engine, caster, shot, sp, send);
             }
         }
         followUp.flush(send, toSet);
@@ -178,7 +233,7 @@ final class SpellCastFinish {
     }
 
     /** spell_template Slice and Dice: the haste aura is effect 2, aimed at the caster. */
-    private static void sendExtraAura(SpellEngine engine, Player caster, Unit target, SpellInfo sp,
+    private static void sendExtraAura(SpellEngine engine, Player caster, AreaTargets.Shot shot, SpellInfo sp,
             BiConsumer<Integer, byte[]> send) {
         List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
         if (extras == null) {
@@ -186,11 +241,11 @@ final class SpellCastFinish {
         }
         for (int i = 0; i < extras.size(); i++) {
             SpellInfo extra = extras.get(i);
-            if (extra.effect() != SpellEngine.EFFECT_APPLY_AURA
+            if (!shot.has(i + 1) || extra.effect() != SpellEngine.EFFECT_APPLY_AURA
                     && !SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(extra.effect())) {
                 continue;
             }
-            Unit who = HunterTame.effectUnit(engine, sp.id(), i + 1, caster, target);
+            Unit who = shot.unit(engine, sp.id(), i + 1, caster);
             int dur = engine.rules.permanent(caster, extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
             AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
             SpellEngine.sendAuraStatValues(who, extra, send);

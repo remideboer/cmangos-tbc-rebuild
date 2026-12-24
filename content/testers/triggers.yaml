@@ -1,4 +1,4 @@
-# Client tests of spells that start a second spell, of percentage costs and of hiding (test list, step 6). See docs/test-account.md.
+# Client tests of spells that start a second spell, of percentage costs, of hiding and of spells with more than one target (test list, step 6). See docs/test-account.md.
 account: tester7
 characters:
   # Intercept 5 stuns with a second spell; Bloodrage costs 16% of the base health and gives 10 more rage over 10 seconds.
@@ -30,3 +30,42 @@ characters:
     near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
     zone: 15
     bar: [1953, 2139]                                     # Blink, Counterspell
+
+  # Spells with more than one target. Six Theramore Combat Dummies stand in two rows, all within 7 yards of this spot.
+  - name: Frostring
+    tests: "6.62, companion of 6.65"
+    race: human
+    class: mage
+    level: 70
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}
+    zone: 15
+    bar: [27088, 27082, 27087]                            # Frost Nova, Arcane Explosion, Cone of Cold
+
+  - name: Whirler
+    tests: "6.63"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}
+    zone: 15
+    items: [2361]                                         # Battleworn Hammer
+    bar: [6603, 2458, 1680, 25231, 2687]                  # Attack, Berserker Stance, Whirlwind, Cleave, Bloodrage
+
+  - name: Chainbolt
+    tests: "6.64"
+    race: draenei
+    class: shaman
+    level: 70
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}
+    zone: 15
+    bar: [25442, 25423]                                   # Chain Lightning, Chain Heal
+
+  - name: Massprayer
+    tests: "6.65"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}
+    zone: 15
+    spells: [25331]                                       # Holy Nova 7 (talent)
+    bar: [25308, 25331]                                   # Prayer of Healing, Holy Nova

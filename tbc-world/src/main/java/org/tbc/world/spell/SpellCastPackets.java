@@ -1,11 +1,17 @@
 package org.tbc.world.spell;
 
+import java.util.List;
+import java.util.Map;
+
 import org.tbc.common.WowBuffer;
 
 /** SMSG_SPELL_START / GO / miss / heal / non-melee damage wire codecs. */
 final class SpellCastPackets {
     /** SpellDefines.h CAST_FLAG_UNKNOWN7: the first guid is the cast item, which starts its cooldown in the client. */
     static final int CAST_FLAG_CAST_ITEM = 0x40;
+
+    /** The counts are one byte. */
+    private static final int GO_LIST = 255;
 
     private SpellCastPackets() {}
 
@@ -31,22 +37,26 @@ final class SpellCastPackets {
     }
 
     static byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
+        return missInfo == 0 ? encodeGo(caster, List.of(target), Map.of(), spellId, nowMs, targets)
+                : encodeGo(caster, List.of(), Map.of(target, missInfo), spellId, nowMs, targets);
+    }
+
+    /** {@code misses}: who the spell missed, with the SpellMissInfo. */
+    static byte[] encodeGo(long caster, List<Long> hits, Map<Long, Integer> misses, int spellId, long nowMs,
+                           SpellCastTargets targets) {
         WowBuffer b = new WowBuffer(80);
         b.putPackedGuid(targets.castItemGuid != 0 ? targets.castItemGuid : caster);
         b.putPackedGuid(caster);
         b.putU32(spellId);
         b.putU16(SpellEngine.CAST_FLAG_UNKNOWN9 | (targets.castItemGuid != 0 ? CAST_FLAG_CAST_ITEM : 0));
         b.putU32((int) nowMs);
-        if (missInfo == 0) {
-            b.putU8(1);
-            b.putU64(target);
-            b.putU8(0);
-        } else {
-            b.putU8(0);
-            b.putU8(1);
-            b.putU64(target);
-            b.putU8(missInfo);
-        }
+        b.putU8(Math.min(hits.size(), GO_LIST));
+        hits.stream().limit(GO_LIST).forEach(b::putU64);
+        b.putU8(Math.min(misses.size(), GO_LIST));
+        misses.entrySet().stream().limit(GO_LIST).forEach(miss -> {
+            b.putU64(miss.getKey());
+            b.putU8(miss.getValue());
+        });
         targets.write(b);
         return b.array();
     }

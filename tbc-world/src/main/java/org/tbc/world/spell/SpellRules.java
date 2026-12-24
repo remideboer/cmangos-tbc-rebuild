@@ -37,6 +37,10 @@ public final class SpellRules {
         }
     }
 
+    /** SPELL_ATTR_ON_NEXT_SWING and SPELL_ATTR_ON_NEXT_SWING_NO_DAMAGE. */
+    private static final int ATTR_ON_NEXT_SWING = 0x404;
+    /** The first ranks, for an engine without spell_template. */
+    private static final java.util.Set<Integer> NEXT_SWING = java.util.Set.of(78, 845, 2973, 6807);
     private static final int DMG_CLASS_MELEE = 2;
     private static final int ATTR_EX4_SUPPRESS_WEAPON_PROCS = 0x00800000;
     private static final Ability NO_ABILITY = new Ability(false, 0, 0, 0, 0, 0, 0, false);
@@ -59,6 +63,7 @@ public final class SpellRules {
     public final HealThreat healThreat = new HealThreat(this);
     public final DamageThreat damageThreat = new DamageThreat(this);
     public final AuraTargets auraTargets = new AuraTargets();
+    public final AreaTargets area = new AreaTargets();
     public final TargetLimits targets = new TargetLimits();
     public final TriggeredSpells triggered = new TriggeredSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
@@ -77,6 +82,10 @@ public final class SpellRules {
 
         /** Unit::CombatStop: whoever fights {@code unit} forgets it, and goes home when nobody else is left. */
         default void leaveFight(Player unit) {
+        }
+
+        /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */
+        default void struck(Player caster, Creature target, int before, int spellId) {
         }
     }
 
@@ -139,6 +148,11 @@ public final class SpellRules {
 
     public void putAbility(int spellId, Ability ability) {
         abilities.put(spellId, ability);
+    }
+
+    /** Spell::IsNextMeleeSwingSpell: Heroic Strike, Cleave, Maul and Raptor Strike wait for the next swing. */
+    public boolean nextSwing(int spellId) {
+        return NEXT_SWING.contains(spellId) || (ability(spellId).attributes() & ATTR_ON_NEXT_SWING) != 0;
     }
 
     Ability ability(int spellId) {

@@ -666,7 +666,7 @@ public final class CompanionBehavior {
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
         SpellEngine.SpellInfo sp = choice.spell();
-        if (SpellEngine.isNextSwingSpell(spellId)) {
+        if (world.spells.rules.nextSwing(spellId)) {
             // Queue CURRENT_MELEE_SPELL on the offline snap; power spent on the assist swing.
             snap.queueNextMeleeSpell(spellId, 0, 0);
             if (choice.requested()) {

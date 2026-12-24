@@ -146,3 +146,16 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Gegeven personage "Blinker" heeft volle mana
       Als ik Blink gebruik
       Dan daalt mijn mana meteen met ongeveer 470
+
+  Regel: Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf
+
+    @TC-6.62 @handmatig @mage
+    Scenario: Frost Nova en Arcane Explosion tussen zes dummies
+      Gegeven personage "Frostring" staat tussen de zes Theramore Combat Dummies
+      Als ik Frost Nova gebruik
+      Dan krijgen alle zes de dummies schade en zitten ze vast in ijs
+      En kan ik zelf gewoon weglopen
+      Als ik Arcane Explosion gebruik
+      Dan krijgen alle zes de dummies schade
+      Als ik Cone of Cold gebruik
+      Dan krijgen alleen de dummies voor mij schade

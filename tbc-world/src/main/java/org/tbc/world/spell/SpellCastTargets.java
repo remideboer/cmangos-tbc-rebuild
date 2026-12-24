@@ -80,6 +80,43 @@ public final class SpellCastTargets {
         return t;
     }
 
+    SpellCastTargets copy() {
+        SpellCastTargets t = new SpellCastTargets();
+        t.mask = mask;
+        t.unitGuid = unitGuid;
+        t.gameObjectGuid = gameObjectGuid;
+        t.itemGuid = itemGuid;
+        t.source(srcX, srcY, srcZ);
+        t.dest(destX, destY, destZ);
+        t.mask = mask;
+        t.targetString = targetString;
+        t.castItemGuid = castItemGuid;
+        return t;
+    }
+
+    void source(float x, float y, float z) {
+        mask |= SOURCE_LOCATION;
+        srcX = x;
+        srcY = y;
+        srcZ = z;
+    }
+
+    void dest(float x, float y, float z) {
+        mask |= DEST_LOCATION;
+        destX = x;
+        destY = y;
+        destZ = z;
+    }
+
+    /** The block of a second spell at {@code guid}, on the spot that the first one was aimed at. */
+    SpellCastTargets passedOn(long guid) {
+        SpellCastTargets t = unit(guid);
+        if ((mask & DEST_LOCATION) != 0) {
+            t.dest(destX, destY, destZ);
+        }
+        return t;
+    }
+
     public void write(WowBuffer out) {
         out.putU32(mask);
         if ((mask & UNIT) != 0) {

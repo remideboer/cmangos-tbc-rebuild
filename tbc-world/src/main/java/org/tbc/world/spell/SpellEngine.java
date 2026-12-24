@@ -308,9 +308,6 @@ public final class SpellEngine {
     /** ItemPrototype.h INVTYPE_2HWEAPON — Seal of Righteousness 2H formula branch. */
     public static final int INVTYPE_2HWEAPON = 17;
     /** ON_NEXT_SWING starter ranks: HS / Cleave / Raptor Strike / Maul. */
-    private static final Set<Integer> NEXT_SWING_SPELLS = Set.of(78, 845, 2973, 6807);
-
-    public static boolean isNextSwingSpell(int spellId) { return NEXT_SWING_SPELLS.contains(spellId); }
     public static final int CLASS_WARRIOR = 1;
     /** Spell.dbc EffectAmplitude1 for Unstable Affliction rank 1. */
     public static final int UA_AMPLITUDE_MS = 3000;
@@ -880,7 +877,7 @@ public final class SpellEngine {
         caster.cooldowns.addGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, sp.gcdMs, nowMs);
         BiConsumer<Integer, byte[]> startToSet = SpellCleu.sink(map, caster, target, send);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
-        if (NEXT_SWING_SPELLS.contains(spellId)) {
+        if (rules.nextSwing(spellId)) {
             int bonus = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
             caster.queueNextMeleeSpell(spellId, castCount, bonus);
             startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
@@ -1076,7 +1073,7 @@ public final class SpellEngine {
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
-        return SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, dmg, sp.school), a -> lastAbsorb = a);
+        return SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school), a -> lastAbsorb = a);
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
         int heal = SpellBonusScaling.healingAmount(caster, target, sp);
@@ -1088,7 +1085,7 @@ public final class SpellEngine {
         if (caster instanceof Player cp) {
             heal = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, heal, sp, wiring.objectMgr());
         }
-        rules.healThreat.land(caster, target, heal, critical, sp);
+        rules.healThreat.land(caster, target, rules.area.scaled(heal), critical, sp);
         return 0;
     }
     /** Effect 1 — SPELL_EFFECT_INSTAKILL. CMaNGOS EffectInstaKill: skip if dead, DealDamage INSTAKILL. */
@@ -2551,9 +2548,8 @@ public final class SpellEngine {
         return SpellCastPackets.encodeStart(caster, spellId, castCount, timerMs, targets);
     }
 
-    public byte[] encodeGo(long caster, long hit, int spellId, long nowMs, SpellCastTargets targets) {
-        return SpellCastPackets.encodeGo(caster, hit, spellId, nowMs, targets);
-    }
+    public byte[] encodeGo(long caster, long hit, int spellId, long nowMs, SpellCastTargets targets) { return encodeGo(caster, hit, spellId, nowMs, targets, 0); }
+    public byte[] encodeGo(long caster, List<Unit> hits, int spellId, long nowMs, SpellCastTargets targets) { return SpellCastPackets.encodeGo(caster, hits.stream().map(u -> u.guid).toList(), Map.of(), spellId, nowMs, targets); }
 
     public byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
         return SpellCastPackets.encodeGo(caster, target, spellId, nowMs, targets, missInfo);

@@ -1394,6 +1394,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-150` — effect 64 starts the second spell on the right target (stun of Intercept, off-hand strike of Mutilate, Stealth from Vanish), never itself; an immunity ends the debuffs it protects against. (**p0_junit** `TriggeredSpellTest`; not client-tested)
 - [x] `TP-SL34-151` — a cost in percent of the base mana or health is taken, and the cast is refused when it cannot be paid. (**p0_junit** `SpellCostTest`; not client-tested)
 - [x] `TP-SL34-152` — an enemy does not attack a player in stealth behind it or out of its sight; Vanish and a successful Feign Death end the fight. (**p0_junit** `HidingTest`; not client-tested)
+- [x] `TP-SL34-153` — a spell around the caster, at a spot or in a cone (Frost Nova, Flamestrike, Cone of Cold) hits every enemy in reach once and names them all in one `SMSG_SPELL_GO`; never the caster, the party, a friendly NPC, who stands behind a wall, or a player outside a duel or PvP; the limit of targets holds. (**p0_junit** `AreaSpellTest`; not client-tested)
+- [x] `TP-SL34-154` — a chain (Chain Lightning, Multi-Shot) jumps to the nearest enemy and loses strength; Chain Heal picks the weakest friend. (**p0_junit** `AreaSpellTest`; not client-tested)
+- [x] `TP-SL34-155` — a party heal (Prayer of Healing) reaches the party and nobody else. (**p0_junit** `AreaSpellTest`; not client-tested)
+- [x] `TP-SL34-156` — Cleave waits for the next swing at every rank and hits the neighbour of the target too. (**p0_junit** `AreaSpellTest`; not client-tested)
+- [x] `TP-SL34-157` — an area spell of an enemy hits every player around it and spares its own kind. (**p0_junit** `AreaSpellTest`; not client-tested)
 
 ## Slice 35
 

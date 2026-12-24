@@ -158,4 +158,28 @@ class SpellCastTargetsTest {
         shortText.putU32(SpellCastTargets.STRING);
         assertEquals("", SpellCastTargets.read(shortText).targetString);
     }
+
+    /** Flamestrike and its second spell burn the same spot; a spell without a spot does not invent one. */
+    @Test
+    void aTriggeredSpellKeepsTheSpot() {
+        SpellCastTargets aimed = new SpellCastTargets();
+        aimed.dest(1f, 2f, 3f);
+        SpellCastTargets next = aimed.passedOn(9L);
+        assertEquals(9L, next.unitGuid);
+        assertEquals(SpellCastTargets.UNIT | SpellCastTargets.DEST_LOCATION, next.mask);
+        assertEquals(3f, next.destZ, 0f);
+        assertEquals(SpellCastTargets.UNIT, new SpellCastTargets().passedOn(9L).mask);
+    }
+
+    @Test
+    void aCopyWritesTheSameBlock() {
+        SpellCastTargets aimed = new SpellCastTargets().passedOn(9L);
+        aimed.source(4f, 5f, 6f);
+        aimed.dest(1f, 2f, 3f);
+        WowBuffer first = new WowBuffer(64);
+        aimed.write(first);
+        WowBuffer second = new WowBuffer(64);
+        aimed.copy().write(second);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(first.array(), second.array());
+    }
 }

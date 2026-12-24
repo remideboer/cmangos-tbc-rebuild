@@ -99,3 +99,15 @@ Functionaliteit: Abilities en houdingen van de warrior
       Dan verlies ik meteen ongeveer 711 health
       En heb ik meteen 10 rage
       En komt er in de volgende 10 seconden 10 rage bij
+
+  Regel: Whirlwind en Cleave raken meer dan één vijand
+
+    @TC-6.63 @handmatig
+    Scenario: Whirlwind raakt vier vijanden en Cleave twee
+      Gegeven personage "Whirler" staat in Berserker Stance tussen de zes Theramore Combat Dummies
+      En heeft minstens 25 rage
+      Als ik Whirlwind gebruik
+      Dan verschijnt bij vier dummies schade of een misser
+      En verlies ik zelf geen health
+      Als ik een dummy aanval en Cleave gebruik
+      Dan raakt de volgende klap die dummy en de dummy ernaast

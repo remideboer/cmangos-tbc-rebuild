@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.MainhandWeaponStats;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -12,6 +13,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -135,11 +137,46 @@ final class SpellMeleeProcs {
         BiConsumer<Integer, byte[]> toSet = SpellCleu.sink(map, caster, target, send);
         MeleeAbility.Hit hit = new MeleeAbility.Hit(AbilityTable.missInfo(swing.outcome()), swing.damage(), 0,
                 swing.blocked(), swing.outcome() == MeleeTable.Outcome.CRIT);
+        Map<Unit, MeleeAbility.Hit> all = new LinkedHashMap<>();
+        all.put(target, hit);
+        Map<Creature, Integer> others = cleave(eng, caster, map, target, sp, targets, nowMs, all);
+        List<Long> hits = new ArrayList<>();
+        Map<Long, Integer> misses = new LinkedHashMap<>();
+        all.forEach((unit, result) -> {
+            if (result.landed()) {
+                hits.add(unit.guid);
+            } else {
+                misses.put(unit.guid, result.missInfo());
+            }
+        });
         toSet.accept(Opcodes.SMSG_SPELL_GO,
-                MeleeAbility.encodeGo(caster.guid, target.guid, sp.id(), nowMs, targets, hit));
-        if (!hit.landed() || hit.damage() > 0) {
-            MeleeAbility.publish(caster.guid, target, sp, hit, toSet);
+                SpellCastPackets.encodeGo(caster.guid, hits, misses, sp.id(), nowMs, targets));
+        all.forEach((unit, result) -> {
+            if (!result.landed() || result.damage() > 0) {
+                MeleeAbility.publish(caster.guid, unit, sp, result, toSet);
+            }
+        });
+        others.forEach((unit, before) -> eng.rules.scripts.struck(caster, unit, before, sp.id()));
+    }
+
+    /** The units that Cleave hits besides {@code target}, with their health before. Their hits go into {@code all}. */
+    private static Map<Creature, Integer> cleave(SpellEngine eng, Player caster, GameMap map, Unit target,
+            SpellEngine.SpellInfo sp, SpellCastTargets targets, long nowMs, Map<Unit, MeleeAbility.Hit> all) {
+        Map<Creature, Integer> others = new LinkedHashMap<>();
+        if (!eng.rules.area.covers(sp.id())) {
+            return others;
         }
+        for (AreaTargets.Hit reached : eng.rules.area.of(eng, map, caster, target, sp, targets)) {
+            Unit unit = reached.unit();
+            if (unit != target && !reached.silent()) {
+                if (unit instanceof Creature c) {
+                    others.put(c, c.health());
+                }
+                all.put(unit, MeleeAbility.strike(eng, caster, new AreaTargets.Shot(unit, reached.mask(), true), sp,
+                        nowMs));
+            }
+        }
+        return others;
     }
 
     /** One seal at a time: drop every Seal of Righteousness rank icon and holder. */

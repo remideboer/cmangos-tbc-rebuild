@@ -97,6 +97,7 @@ public final class SpellTemplateLoader {
             spells.rules.breaks.load(c);
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
+            spells.rules.area.load(c, radii(dataDir));
             spells.rules.auraTargets.load(c);
             spells.rules.threats.load(c);
             spells.rules.threatModifiers.load(c);
@@ -247,15 +248,24 @@ public final class SpellTemplateLoader {
     }
 
     private static Map<Integer, Float> ranges(Path dataDir) {
+        return floats(dataDir, "SpellRange.dbc", 2);
+    }
+
+    private static Map<Integer, Float> radii(Path dataDir) {
+        return floats(dataDir, "SpellRadius.dbc", 1);
+    }
+
+    /** Column {@code column} of a DBC by its id. */
+    private static Map<Integer, Float> floats(Path dataDir, String file, int column) {
         Map<Integer, Float> m = new HashMap<>();
         if (dataDir == null) {
             return m;
         }
         try {
-            DbcFile f = DbcFile.load(dataDir.resolve("dbc").resolve("SpellRange.dbc"));
+            DbcFile f = DbcFile.load(dataDir.resolve("dbc").resolve(file));
             for (int[] row : f.records) {
-                if (row.length > 2) {
-                    m.put(row[0], Float.intBitsToFloat(row[2]));
+                if (row.length > column) {
+                    m.put(row[0], Float.intBitsToFloat(row[column]));
                 }
             }
         } catch (Exception ignored) {

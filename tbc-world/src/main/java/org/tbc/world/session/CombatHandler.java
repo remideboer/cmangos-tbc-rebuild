@@ -238,13 +238,6 @@ public final class CombatHandler {
         player.lastSwingError = Combat.SWING_ERROR_NONE;
     }
 
-    /** Unit::AttackedBy: an ability that misses still starts the fight. */
-    private static void avoided(World world, Player player, Creature target) {
-        if (target.alive() && !target.inCombat && !target.evading) {
-            world.engage(target, player);
-        }
-    }
-
     /** Runs when the effects land (instant now, timed casts from Spell::update): kill path, EventAI spell hit. */
     private static void afterSpellLanded(WorldSession s, World world, int spellId, Unit unit, int hpBefore,
                                          boolean wasAlive, float fromX, float fromY) {
@@ -256,28 +249,9 @@ public final class CombatHandler {
             chargeAttack(s, world, foe, ChargeMove.travelMs(Math.hypot(player.x - fromX, player.y - fromY)));
         }
         world.content.spellCastCredit(player, world.map(player.mapId, player.instanceId), spellId, s::send);
-        if (unit instanceof Creature dead && wasAlive && !dead.alive()) {
-            world.onCreatureKilledBySpell(player, dead);
+        if (unit instanceof Creature hit) {
+            SpellHits.struck(world, world.map(player.mapId, player.instanceId), player, hit, wasAlive ? hpBefore : 0,
+                    spellId);
         }
-        if (unit instanceof Creature hit && wasAlive) {
-            int dealt = Math.max(0, hpBefore - hit.health());
-            world.onCreatureAttackedBySpell(player, hit, dealt, spellId);
-            if (dealt == 0) {
-                ThreatPullService.onHostileSpell(world, player, hit, spellId);
-            }
-            if (dealt == 0 && MeleeAbility.strikes(world.spells, spellId)) {
-                avoided(world, player, hit);
-                return;
-            }
-        }
-        if (!(unit instanceof Creature cr) || cr.eventAi == null) {
-            return;
-        }
-        var sp = world.spells.info(spellId);
-        if (sp != null && sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE
-                && unit.health() == hpBefore) {
-            return;
-        }
-        SpellHits.landed(world, world.map(player.mapId, player.instanceId), player, cr, spellId);
     }
 }

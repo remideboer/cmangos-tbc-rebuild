@@ -19,6 +19,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
@@ -241,6 +242,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     /** A cast that hits every player and companion around the creature. */
     public void castAround(Creature c, double range, int spell) {
+        if (world.spells.rules.area.covers(spell)) {
+            cast(c, c, spell);
+            return;
+        }
         for (Player p : map.nearbyPlayers(c, range)) {
             if (p.alive() && !p.ghost) {
                 cast(c, p, spell);
@@ -330,11 +335,16 @@ public final class CreatureCasts implements EventAi.SpellCast {
             return;
         }
         Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
-        target = spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe);
-        Unit hit = target;
+        boolean area = info != null && spells.rules.area.covers(spell);
+        List<AreaTargets.Hit> hits = !area ? List.of() : spells.rules.area.of(spells, m, cr,
+                target == cr && foe != null && spells.rules.auraTargets.harmful(spell) ? foe : target, info,
+                new SpellCastTargets());
+        Unit hit = !area ? spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe)
+                : hits.stream().filter(h -> !h.silent()).map(AreaTargets.Hit::unit).findFirst().orElse(cr);
         List<TriggeredSpells.Later> more = spells.rules.triggered.collect(
-                () -> land(world, m, cr, hit, foe, spell, info, showStart));
-        SpellHits.landed(world, m, cr, hit, spell);
+                () -> land(world, m, cr, hit, foe, spell, info, showStart, hits));
+        List<Unit> units = area ? reached(hits) : List.of(hit);
+        units.forEach(unit -> SpellHits.landed(world, m, cr, unit, spell));
         SpellHits.sent(world, m, cr, hit, spell);
         for (TriggeredSpells.Later next : more) {
             if (cr.alive() && next.target().alive()) {
@@ -343,32 +353,41 @@ public final class CreatureCasts implements EventAi.SpellCast {
         }
     }
 
+    private static List<Unit> reached(List<AreaTargets.Hit> hits) {
+        return hits.stream().filter(h -> !h.silent()).map(AreaTargets.Hit::unit).toList();
+    }
+
+    /** {@code hits} holds everyone an area spell reaches, and is empty for a spell with one target. */
     private static void land(World world, GameMap m, Unit cr, Unit target, Unit foe, int spell,
-                             SpellEngine.SpellInfo info, boolean showStart) {
+                             SpellEngine.SpellInfo info, boolean showStart, List<AreaTargets.Hit> hits) {
         SpellEngine spells = world.spells;
         SpellCastTargets tgt = new SpellCastTargets();
-        long hit = target.guid;
+        boolean area = info != null && spells.rules.area.covers(spell);
+        List<Unit> units = area ? reached(hits) : List.of(target);
         byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
-        var healsBefore = target.heals.mark();
-        List<Unit> living = Stream.of(target, cr, foe).filter(Objects::nonNull).distinct().filter(Unit::alive).toList();
+        var healsBefore = units.stream().map(u -> u.heals.mark()).toList();
+        List<Unit> living = Stream.concat(units.stream(), Stream.of(target, cr, foe)).filter(Objects::nonNull)
+               .distinct().filter(Unit::alive).toList();
         List<SheetDiff> sheets = Stream.concat(Stream.of(target), living.stream()).distinct().map(SheetDiff::of).toList();
         Map<Unit, Integer> reached = info == null ? Map.of()
-                : NpcCast.apply(spells, m, cr, target, foe, info, world.nowMs());
+                : NpcCast.apply(spells, m, cr, target, foe, info, hits, world.nowMs());
         if (cr instanceof Creature npc && !npc.playerControlledPet && spells.rules.channeled(spell)) {
             NpcChannel.start(world, m, npc, target, info);
         }
         teleport(world, m, target, info);
-        byte[] go = spells.encodeGo(cr.guid, hit, spell, world.nowMs(), tgt);
+        byte[] go = spells.encodeGo(cr.guid, units, spell, world.nowMs(), tgt);
         BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
                 m, cr, target, GameMap.VISIBILITY, op, payload, world::playerByGuid);
         if (showStart) {
             toSet.accept(Opcodes.SMSG_SPELL_START, start);
         }
         toSet.accept(Opcodes.SMSG_SPELL_GO, go);
-        int healed = target.heals.since(healsBefore);
-        if (healed > 0) {
-            toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                    spells.encodeHealLog(hit, cr.guid, spell, healed, false));
+        for (int i = 0; i < units.size(); i++) {
+            int healed = units.get(i).heals.since(healsBefore.get(i));
+            if (healed > 0) {
+                toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
+                        spells.encodeHealLog(units.get(i).guid, cr.guid, spell, healed, false));
+            }
         }
         reached.forEach((unit, damage) -> {
             if (damage > 0) {
