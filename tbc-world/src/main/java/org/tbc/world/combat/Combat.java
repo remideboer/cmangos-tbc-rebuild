@@ -355,7 +355,7 @@ public final class Combat {
 
     public void stopAttack(Player p) {
         p.inCombat = false;
-        p.victim = 0;
+        attackStop(p);
         clearCombatVisual(p);
     }
 
@@ -385,6 +385,7 @@ public final class Combat {
      */
     public void attackStop(Player p) {
         p.victim = 0;
+        p.engagedGuid = 0;
     }
 
     /**
@@ -529,6 +530,8 @@ public final class Combat {
             // Unit::Kill stops the attack on the dead one only; CombatManager ends the fight without hostiles.
             if (p.victim == c.guid) {
                 attackStop(p);
+            } else if (p.engagedGuid == c.guid) {
+                p.engagedGuid = 0;
             }
         } else if (killer instanceof Creature k && k.victim == c.guid) {
             k.inCombat = false;

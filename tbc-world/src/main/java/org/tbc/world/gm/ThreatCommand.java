@@ -52,7 +52,7 @@ final class ThreatCommand {
             long victim = selected.victim != 0 ? selected.victim : selected.getGuid(UpdateFields.UNIT_FIELD_TARGET);
             return map.creatures.get(victim);
         }
-        return selected != null ? selected : map.creatures.get(p.victim);
+        return selected != null ? selected : map.creatures.get(p.foeGuid());
     }
 
     private static String name(World world, GameMap map, Player p, long guid) {

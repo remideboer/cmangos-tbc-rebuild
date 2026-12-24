@@ -18,6 +18,7 @@ import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.ThreatPullService;
+import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
 
 /**
@@ -68,7 +69,7 @@ public final class CombatHandler {
             return;
         }
         if (!c.inCombat) {
-            world.engage(c, player);
+            EngageService.playerStarts(world, c, player);
         } else {
             byte[] stopMove = world.combat.startAttack(player, c, world.nowMs());
             if (stopMove != null) {
@@ -231,7 +232,7 @@ public final class CombatHandler {
             world.combat.setInCombatWith(player, foe);
             beginPlayerAutoAttack(s, world, foe);
         } else {
-            world.engage(foe, player);
+            EngageService.playerStarts(world, foe, player);
         }
         player.lastMeleeMs = world.nowMs() + travelMs - s.swingDelayMs(false);
         player.lastOffhandMeleeMs = world.nowMs() + travelMs - s.swingDelayMs(true) / 2;

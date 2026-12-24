@@ -108,7 +108,7 @@ public final class CompanionBehavior {
             return 0;
         }
         if (pet.holdAssistGuid != 0) {
-            if (owner.victim == pet.holdAssistGuid) {
+            if (owner.foeGuid() == pet.holdAssistGuid) {
                 return 0;
             }
             pet.holdAssistGuid = 0;
@@ -116,8 +116,8 @@ public final class CompanionBehavior {
         if (pet.victim != 0 && pet.victim != pet.assistVictim) {
             return pet.victim;
         }
-        if (pet.commandState != PetHandlerBar.COMMAND_STAY && owner.victim != 0) {
-            return owner.victim;
+        if (pet.commandState != PetHandlerBar.COMMAND_STAY && owner.foeGuid() != 0) {
+            return owner.foeGuid();
         }
         return attackerOfParty(world, owner);
     }

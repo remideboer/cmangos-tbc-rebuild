@@ -145,6 +145,17 @@ class CombatTest {
         assertNotNull(combat.lootResponse(p, c));
     }
 
+    @Test
+    void creatureDiedShouldEndTheFightOfItsKillerWithThatCreatureOnly() {
+        p.victim = 0;
+        p.engagedGuid = c.guid + 1;
+        combat.creatureDied(c, p, 5_000, null);
+        assertEquals(c.guid + 1, p.foeGuid());
+        p.engagedGuid = c.guid;
+        combat.creatureDied(c, p, 5_000, null);
+        assertEquals(0, p.foeGuid());
+    }
+
     /** TP-COMP-009 — Unit::Kill skips PrepareBodyLootState for pets (Unit.cpp isPet early path). */
     @Test
     void creatureDiedWhenPetShouldNotBeLootable() {

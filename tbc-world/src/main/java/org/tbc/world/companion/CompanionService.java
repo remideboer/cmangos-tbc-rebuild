@@ -350,7 +350,7 @@ public final class CompanionService {
         if (world == null || owner == null || owner.companions == null) {
             return;
         }
-        long held = owner.victim;
+        long held = owner.foeGuid();
         Pet stockPet = owner.pet;
         Companion stock = owner.companion;
         try {

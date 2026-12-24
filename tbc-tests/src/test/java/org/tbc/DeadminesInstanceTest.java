@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.companion.CompanionService;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.DbScriptStore.Step;
 import org.tbc.world.ai.EventAi;
@@ -28,6 +30,7 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.KillRewardService;
+import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -425,7 +428,7 @@ class DeadminesInstanceTest {
         first.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100_000);
         first.setHealth(100_000);
         first.relocate(p.x + 2, p.y, p.z, 0);
-        world.engage(first, p);
+        EngageService.playerStarts(world, first, p);
         client.clear();
         second.setFaction(21);
         ticks(2_000);
@@ -442,6 +445,27 @@ class DeadminesInstanceTest {
         swing.getU32();
         assertEquals(p.guid, swing.getPackedGuid());
         assertEquals(first.guid, swing.getPackedGuid());
+    }
+
+    /** Companions helped because the player always hit back; they still do now that it does not. */
+    @Test
+    void companionShouldHelpAnAttackedOwnerWhoDoesNotSwingUntilCalledOff() {
+        Creature body = companion();
+        Creature foe = one(644);
+        foe.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100_000);
+        foe.setHealth(100_000);
+        foe.setFaction(14);
+        foe.relocate(p.x + 2, p.y, p.z, 0);
+        world.engage(foe, p);
+        ticks(1_000);
+        CompanionBehavior.tick(world, p, 50);
+        assertEquals(0, p.victim);
+        assertEquals(foe.guid, body.victim);
+
+        CompanionService.stopAttacking(world, p);
+        ticks(1_000);
+        CompanionBehavior.tick(world, p, 50);
+        assertEquals(0, body.victim);
     }
 
     private Creature companion() {

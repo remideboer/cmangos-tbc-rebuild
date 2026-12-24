@@ -539,6 +539,14 @@ public final class Player extends Unit {
     /** Sanctuary zone — HandleTogglePvP ignores (AREA_FLAG_SANCTUARY stand-in until AreaTable). */
     public boolean pvpSanctuary;
     public Player duelOpponent;
+    /** The enemy this player got into a fight with last, also when the player does not swing at it. */
+    public long engagedGuid;
+
+    /** Whom companions help against: what the player hits, else what the player is in a fight with. */
+    public long foeGuid() {
+        return victim != 0 ? victim : engagedGuid;
+    }
+
     /** Raw GO guid from SMSG_DUEL_REQUESTED. 0 when no arbiter is up. */
     public long duelArbiterGuid;
     private GameObject duelFlag;

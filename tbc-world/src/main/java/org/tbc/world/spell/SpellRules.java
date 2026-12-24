@@ -169,6 +169,11 @@ public final class SpellRules {
         return NEXT_SWING.contains(spellId) || (ability(spellId).attributes() & ATTR_ON_NEXT_SWING) != 0;
     }
 
+    /** SPELL_ATTR_EX_INITIATES_COMBAT_ENABLES_AUTO_ATTACK. */
+    public boolean enablesAutoAttack(int spellId) {
+        return (ability(spellId).attributesEx() & 0x200) != 0;
+    }
+
     Ability ability(int spellId) {
         return abilities.getOrDefault(spellId, NO_ABILITY);
     }

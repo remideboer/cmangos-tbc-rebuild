@@ -25,7 +25,7 @@ public final class SpellHits {
         if (dealt == 0) {
             ThreatPullService.onHostileSpell(world, caster, target, spellId);
             if (MeleeAbility.strikes(world.spells, spellId)) {
-                avoided(world, caster, target);
+                avoided(world, caster, target, spellId);
                 return;
             }
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
@@ -37,9 +37,9 @@ public final class SpellHits {
     }
 
     /** Unit::AttackedBy: an ability that misses still starts the fight. */
-    private static void avoided(World world, Player player, Creature target) {
+    private static void avoided(World world, Player player, Creature target, int spellId) {
         if (target.alive() && !target.inCombat && !target.evading) {
-            world.engage(target, player);
+            EngageService.abilityStarts(world, target, player, spellId);
         }
     }
 

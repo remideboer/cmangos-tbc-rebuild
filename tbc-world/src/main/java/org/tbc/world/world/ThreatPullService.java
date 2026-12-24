@@ -31,7 +31,7 @@ public final class ThreatPullService {
             return;
         }
         if (fights && dealer instanceof Player p) {
-            attacked(world, p, c, threat);
+            attacked(world, p, c, threat, 0);
             return;
         }
         Player owner = dealer instanceof Creature body
@@ -134,7 +134,7 @@ public final class ThreatPullService {
             return;
         }
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
-        attacked(world, p, c, world.combat.threat.of(p, damage, spellId, sp == null ? 1 : sp.school()));
+        attacked(world, p, c, world.combat.threat.of(p, damage, spellId, sp == null ? 1 : sp.school()), spellId);
     }
 
     /**
@@ -154,14 +154,14 @@ public final class ThreatPullService {
         }
     }
 
-    private static void attacked(World world, Player p, Creature c, float threat) {
+    private static void attacked(World world, Player p, Creature c, float threat, int spellId) {
         c.threatManager.add(p, threat);
         c.threat += threat;
         if (c.taggedBy == 0) {
             c.taggedBy = p.guid;
         }
         if (!c.inCombat && !c.evading) {
-            world.engage(c, p);
+            EngageService.abilityStarts(world, c, p, spellId);
             return;
         }
         world.combat.setInCombatWith(p, c);

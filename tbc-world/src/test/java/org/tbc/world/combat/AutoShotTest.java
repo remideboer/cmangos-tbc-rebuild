@@ -99,7 +99,7 @@ class AutoShotTest {
         assertEquals(4, arrow(hunter).count);
         assertTrue(target.inCombat);
         assertEquals(hunter.guid, target.victim);
-        assertEquals(target.guid, hunter.victim);
+        assertEquals(target.guid, hunter.foeGuid());
         assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_UPDATE_OBJECT)
                 || opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));

@@ -11,28 +11,41 @@ import org.tbc.world.net.wow8606.UpdateFields;
 public final class EngageService {
     private EngageService() {}
 
-    /** A creature that joins the fight by itself does not take over the target the player is already hitting. */
+    /** A creature that joins the fight by itself does not take over the enemy the player is already busy with. */
     public static void creatureStarts(World world, Creature c, Player p) {
         if (c.react == Creature.REACT_PASSIVE) {
             return;
         }
-        Creature current = p == null ? null : world.map(p.mapId, p.instanceId).creatures.get(p.victim);
+        Creature current = p == null ? null : world.map(p.mapId, p.instanceId).creatures.get(p.foeGuid());
         boolean busy = current != null && current != c && current.alive();
-        creatureVsPlayer(world, c, p, busy);
+        start(world, c, p, false, !busy);
     }
 
-    /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */
+    /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). The player does not start to swing. */
     public static void creatureVsPlayer(World world, Creature c, Player p) {
-        creatureVsPlayer(world, c, p, false);
+        start(world, c, p, false, true);
     }
 
-    /** A hostile spell starts the fight, not the auto-attack: that would break the Polymorph it just put on. */
+    /** CMSG_ATTACKSWING, or what does the same: the player goes for a creature that was not in a fight. */
+    public static void playerStarts(World world, Creature c, Player p) {
+        start(world, c, p, true, true);
+    }
+
+    /** An ability such as Sinister Strike turns on the auto-attack; a Fireball does not. */
+    static void abilityStarts(World world, Creature c, Player p, int spellId) {
+        start(world, c, p, world.spells.rules.enablesAutoAttack(spellId), true);
+    }
+
+    /** A hostile spell without damage starts the fight and nothing else: companions keep off a Polymorph. */
     static void spellStarts(World world, Creature c, Player p) {
-        creatureVsPlayer(world, c, p, true);
+        start(world, c, p, false, false);
     }
 
-    /** @param keepTarget the player goes on hitting what it was hitting, or nothing */
-    private static void creatureVsPlayer(World world, Creature c, Player p, boolean keepTarget) {
+    /**
+     * @param swing  the player auto-attacks {@code c} from now on; else it goes on with what it was hitting, or nothing
+     * @param assist companions help against {@code c}
+     */
+    private static void start(World world, Creature c, Player p, boolean swing, boolean assist) {
         if (c == null || p == null || !c.alive() || !p.alive() || p.taxiRide != null) {
             return;
         }
@@ -41,12 +54,14 @@ public final class EngageService {
         float ox = c.x;
         float oy = c.y;
         long swingsAt = p.victim;
+        long target = p.getGuid(UpdateFields.UNIT_FIELD_TARGET);
         byte[] stopMove = world.combat.startAttack(p, c, world.nowMs());
-        if (keepTarget) {
+        if (!swing) {
             p.victim = swingsAt;
-            if (swingsAt != 0) {
-                p.setGuid(UpdateFields.UNIT_FIELD_TARGET, swingsAt);
-            }
+            p.setGuid(UpdateFields.UNIT_FIELD_TARGET, target);
+        }
+        if (assist) {
+            p.engagedGuid = c.guid;
         }
         if (c.x != ox || c.y != oy) {
             m.reindex(c, ox, oy);
@@ -70,7 +85,7 @@ public final class EngageService {
         boolean hunterShot = world.spells.hasAutoRepeat(p.guid);
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session != null) {
-                if (!hunterShot && !keepTarget) {
+                if (swing && !hunterShot) {
                     pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
                 }
                 if (c.strikes()) {
