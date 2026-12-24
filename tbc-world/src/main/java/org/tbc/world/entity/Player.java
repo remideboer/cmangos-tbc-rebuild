@@ -727,6 +727,9 @@ public final class Player extends Unit {
 
     /** CMaNGOS m_createStats / GetCreateHealth — player_levelstats + player_classlevelstats for the level. */
     private final int[] createStats = new int[5];
+    /** ITEM_MOD_HEALTH and ITEM_MOD_MANA of the equipment. */
+    private int gearHealth;
+    private int gearMana;
     private LevelStats levelStats;
     private int createHealth;
     private int createMana;
@@ -1220,13 +1223,17 @@ public final class Player extends Unit {
         setInt(UpdateFields.UNIT_FIELD_BASE_HEALTH, createHealth);
         setInt(UpdateFields.UNIT_FIELD_BASE_MANA, createMana);
         for (int i = 0; i < 5; i++) {
-            setInt(UpdateFields.UNIT_FIELD_STAT0 + i, createStats[i]);
+            base(UpdateFields.UNIT_FIELD_STAT0 + i, createStats[i]);
         }
-        setInt(UpdateFields.UNIT_FIELD_RESISTANCES, createStats[1] * 2);
-        setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, createHealth + healthBonusFromStamina(createStats[2]));
+        base(UpdateFields.UNIT_FIELD_RESISTANCES, createStats[1] * 2);
+        gearHealth = 0;
+        gearMana = 0;
         // Unit::UpdateMaxPower(POWER_MANA): create mana + intellect bonus; basemana 0 keeps the bar hidden.
-        setInt(UpdateFields.UNIT_FIELD_MAXPOWER1,
-                createMana == 0 ? 0 : createMana + manaBonusFromIntellect(createStats[3]));
+        if (createMana == 0) {
+            base(UpdateFields.UNIT_FIELD_MAXPOWER1, 0);
+        }
+        recalculateMaxHealthFromStamina();
+        recalculateMaxManaFromIntellect();
         // InitStatsForLevel SetMaxPower(GetCreatePowers) — only the class's own bar is shown by the client.
         if (powerType == POWER_RAGE) {
             setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, POWER_RAGE_MAX);
@@ -1472,26 +1479,21 @@ public final class Player extends Unit {
      */
     public void applyGearBonuses(int stamina, int armor, int agility, int strength, int intellect, int spirit,
             int itemHealth, int itemMana) {
-        setInt(UpdateFields.UNIT_FIELD_STAT0, createStats[0] + strength);
-        setInt(UpdateFields.UNIT_FIELD_STAT1, createStats[1] + agility);
-        setInt(UpdateFields.UNIT_FIELD_STAT2, createStats[2] + stamina);
-        setInt(UpdateFields.UNIT_FIELD_STAT3, createStats[3] + intellect);
-        setInt(UpdateFields.UNIT_FIELD_STAT4, createStats[4] + spirit);
-        setInt(UpdateFields.UNIT_FIELD_RESISTANCES, (createStats[1] + agility) * 2 + armor);
-        if (createHealth != 0) {
-            int maxHealth = createHealth + healthBonusFromStamina(createStats[2] + stamina) + itemHealth;
-            setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(1, maxHealth));
-            if (health() > maxHealth()) {
-                setHealth(maxHealth());
-            }
-        }
-        if (createMana != 0) {
-            int maxMana = createMana + manaBonusFromIntellect(createStats[3] + intellect) + itemMana;
-            setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, Math.max(0, maxMana));
-            if (power() > maxPower()) {
-                setPower(maxPower());
-            }
-        }
+        base(UpdateFields.UNIT_FIELD_STAT0, createStats[0] + strength);
+        base(UpdateFields.UNIT_FIELD_STAT1, createStats[1] + agility);
+        base(UpdateFields.UNIT_FIELD_STAT2, createStats[2] + stamina);
+        base(UpdateFields.UNIT_FIELD_STAT3, createStats[3] + intellect);
+        base(UpdateFields.UNIT_FIELD_STAT4, createStats[4] + spirit);
+        base(UpdateFields.UNIT_FIELD_RESISTANCES, (createStats[1] + agility) * 2 + armor);
+        gearHealth = itemHealth;
+        gearMana = itemMana;
+        recalculateMaxHealthFromStamina();
+        recalculateMaxManaFromIntellect();
+    }
+
+    /** What level and gear give a field; the auras on it stay. */
+    public void base(int field, int value) {
+        applied.scaled.base(this, field, value);
     }
 
     /**
@@ -1544,14 +1546,10 @@ public final class Player extends Unit {
         if (createHealth == 0) {
             return;
         }
-        int sta = getInt(UpdateFields.UNIT_FIELD_STAT2);
-        int max = createHealth + healthBonusFromStamina(sta);
-        if (max < 1) {
-            max = 1;
-        }
-        setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
-        if (health() > max) {
-            setHealth(max);
+        base(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(1,
+                createHealth + healthBonusFromStamina(getInt(UpdateFields.UNIT_FIELD_STAT2)) + gearHealth));
+        if (health() > maxHealth()) {
+            setHealth(maxHealth());
         }
     }
 
@@ -1560,12 +1558,9 @@ public final class Player extends Unit {
         if (createMana == 0) {
             return;
         }
-        int inte = getInt(UpdateFields.UNIT_FIELD_STAT3);
-        int max = createMana + manaBonusFromIntellect(inte);
-        if (max < 0) {
-            max = 0;
-        }
-        setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, max);
+        base(UpdateFields.UNIT_FIELD_MAXPOWER1, Math.max(0,
+                createMana + manaBonusFromIntellect(getInt(UpdateFields.UNIT_FIELD_STAT3)) + gearMana));
+        int max = getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
         if (getInt(UpdateFields.UNIT_FIELD_POWER1) > max) {
             setInt(UpdateFields.UNIT_FIELD_POWER1, max);
         }
@@ -1690,6 +1685,7 @@ public final class Player extends Unit {
     }
 
     public void applyCreateFields() {
+        applied.scaled.forget();
         setGuid(UpdateFields.OBJECT_FIELD_GUID, guid);
         setInt(UpdateFields.OBJECT_FIELD_TYPE, TYPEMASK_PLAYER);
         setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, 1.0f);

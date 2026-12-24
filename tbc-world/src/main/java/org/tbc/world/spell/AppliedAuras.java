@@ -20,11 +20,22 @@ public final class AppliedAuras {
     }
 
     private final Map<Integer, List<Held>> bySpell = new HashMap<>();
-    /** Armor and resistances under a percentage aura. */
-    final ScaledFields scaled = new ScaledFields();
+    private final Map<Integer, Integer> given = new HashMap<>();
+    /** Fields that level, gear, flat and percentage auras all write: stats, armor, resistances, pools, block. */
+    public final ScaledFields scaled = new ScaledFields();
+
+    /** CastCustomSpell: the amount a script gave the aura instead of the one of its template. */
+    void give(int spell, int amount) {
+        given.put(spell, amount);
+    }
+
+    int amount(SpellInfo effect) {
+        return given.getOrDefault(effect.id(), (effect.minDmg() + effect.maxDmg()) / 2);
+    }
 
     /** A new holder: nothing of an earlier one counts. */
     void begin(int spell) {
+        given.remove(spell);
         bySpell.put(spell, new ArrayList<>());
     }
 
@@ -54,6 +65,7 @@ public final class AppliedAuras {
     }
 
     void end(int spell) {
+        given.remove(spell);
         bySpell.remove(spell);
     }
 

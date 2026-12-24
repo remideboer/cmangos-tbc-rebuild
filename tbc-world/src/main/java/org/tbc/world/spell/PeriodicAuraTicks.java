@@ -112,17 +112,18 @@ final class PeriodicAuraTicks {
     /** SPELL_AURA_PERIODIC_DAMAGE — DoT tick; SMSG_PERIODICAURALOG. */
     static void tickPeriodicDamage(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                    BiConsumer<Integer, byte[]> send) {
-        int dmg = (sp.minDmg() + sp.maxDmg()) / 2;
+        int dmg = target.applied.amount(sp);
         if (caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
                     cp, dmg, sp, eng.wiring().objectMgr());
         }
         dmg *= WeaponEnchants.stacks(target, sp.id());
+        int[] absorbed = new int[1];
         int before = target.health();
-        target.setHealth(before - dmg);
+        SchoolAbsorbs.deal(target, sp.school(), dmg, a -> absorbed[0] = a);
         int dealt = before - target.health();
-        send.accept(Opcodes.SMSG_PERIODICAURALOG,
-                encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt));
+        send.accept(Opcodes.SMSG_PERIODICAURALOG, encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt,
+                SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, absorbed[0]));
         eng.rules.damageThreat.hit(caster, target, dealt, sp, false);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
@@ -404,6 +405,11 @@ final class PeriodicAuraTicks {
 
     static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
                                           int auraId) {
+        return encodePeriodicDamageLog(target, caster, sp, damage, auraId, 0);
+    }
+
+    private static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
+                                                  int auraId, int absorbed) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);
         b.putPackedGuid(caster);
@@ -412,7 +418,7 @@ final class PeriodicAuraTicks {
         b.putU32(auraId);
         b.putU32(damage);
         b.putU32(sp.school());
-        b.putU32(0);
+        b.putU32(absorbed);
         b.putU32(0);
         return b.array();
     }

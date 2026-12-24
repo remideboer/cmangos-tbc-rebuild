@@ -1963,7 +1963,7 @@ public final class AuraEngine {
             }
             int delta = apply ? amount : -amount;
             int statField = UpdateFields.UNIT_FIELD_STAT0 + i;
-            target.setInt(statField, target.getInt(statField) + delta);
+            target.applied.scaled.add(target, statField, delta);
             int buffBase = amount > 0
                     ? UpdateFields.UNIT_FIELD_POSSTAT0
                     : UpdateFields.UNIT_FIELD_NEGSTAT0;
@@ -3606,9 +3606,7 @@ public final class AuraEngine {
                 continue;
             }
             int field = UpdateFields.UNIT_FIELD_STAT0 + i;
-            int cur = target.getInt(field);
-            float factor = apply ? (100.0f + amount) / 100.0f : 100.0f / (100.0f + amount);
-            target.setInt(field, Math.max(0, Math.round(cur * factor)));
+            target.applied.scaled.percent(target, field, amount, apply);
         }
     }
 
@@ -3632,8 +3630,7 @@ public final class AuraEngine {
                 continue;
             }
             int field = UpdateFields.UNIT_FIELD_STAT0 + i;
-            int cur = target.getInt(field);
-            target.setInt(field, Math.max(0, Math.round(cur * factor)));
+            target.applied.scaled.percent(target, field, amount, apply);
             if (playerOrPet) {
                 int pos = UpdateFields.UNIT_FIELD_POSSTAT0 + i;
                 int neg = UpdateFields.UNIT_FIELD_NEGSTAT0 + i;
@@ -3652,15 +3649,8 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        int delta = apply ? amount : -amount;
-        int max = target.maxHealth() + delta;
-        if (max < 1) {
-            max = 1;
-        }
-        target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
-        if (target.health() > max) {
-            target.setHealth(max);
-        }
+        target.applied.scaled.add(target, UpdateFields.UNIT_FIELD_MAXHEALTH, apply ? amount : -amount);
+        fitHealth(target);
     }
 
     /**
@@ -3672,17 +3662,17 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        float factor = (100.0f + amount) / 100.0f;
-        int oldMax = target.maxHealth();
-        int max = apply
-                ? Math.round(oldMax * factor)
-                : Math.round(oldMax / factor);
-        if (max < 1) {
-            max = 1;
+        target.applied.scaled.percent(target, UpdateFields.UNIT_FIELD_MAXHEALTH, amount, apply);
+        fitHealth(target);
+    }
+
+    /** At least 1 maximum health, and no more health than that. */
+    private static void fitHealth(Unit target) {
+        if (target.maxHealth() < 1) {
+            target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1);
         }
-        target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
-        if (target.health() > max) {
-            target.setHealth(max);
+        if (target.health() > target.maxHealth()) {
+            target.setHealth(target.maxHealth());
         }
     }
 
@@ -3699,11 +3689,8 @@ public final class AuraEngine {
         int oldMax = target.maxHealth();
         double pct = oldMax > 0 ? (double) oldHealth / (double) oldMax : 0.0;
         int delta = apply ? amount : -amount;
-        int max = oldMax + delta;
-        if (max < 1) {
-            max = 1;
-        }
-        target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
+        target.applied.scaled.add(target, UpdateFields.UNIT_FIELD_MAXHEALTH, delta);
+        int max = Math.max(1, target.maxHealth());
         if (oldHealth > 0) {
             int newHealth = Math.max(1, (int) Math.ceil(max * pct));
             target.setHealth(newHealth);
@@ -3726,11 +3713,8 @@ public final class AuraEngine {
         int delta = apply ? amount : -amount;
         int maxField = UpdateFields.UNIT_FIELD_MAXPOWER1 + power;
         int curField = UpdateFields.UNIT_FIELD_POWER1 + power;
-        int max = target.getInt(maxField) + delta;
-        if (max < 0) {
-            max = 0;
-        }
-        target.setInt(maxField, max);
+        target.applied.scaled.add(target, maxField, delta);
+        int max = Math.max(0, target.getInt(maxField));
         if (target.getInt(curField) > max) {
             target.setInt(curField, max);
         }
@@ -3749,17 +3733,10 @@ public final class AuraEngine {
         if (power < 0 || power >= MAX_POWERS) {
             return;
         }
-        float factor = (100.0f + amount) / 100.0f;
         int maxField = UpdateFields.UNIT_FIELD_MAXPOWER1 + power;
         int curField = UpdateFields.UNIT_FIELD_POWER1 + power;
-        int oldMax = target.getInt(maxField);
-        int max = apply
-                ? Math.round(oldMax * factor)
-                : Math.round(oldMax / factor);
-        if (max < 0) {
-            max = 0;
-        }
-        target.setInt(maxField, max);
+        target.applied.scaled.percent(target, maxField, amount, apply);
+        int max = Math.max(0, target.getInt(maxField));
         if (target.getInt(curField) > max) {
             target.setInt(curField, max);
         }
@@ -4183,8 +4160,7 @@ public final class AuraEngine {
             return;
         }
         int delta = apply ? amount : -amount;
-        target.setInt(UpdateFields.PLAYER_SHIELD_BLOCK,
-                target.getInt(UpdateFields.PLAYER_SHIELD_BLOCK) + delta);
+        target.applied.scaled.add(target, UpdateFields.PLAYER_SHIELD_BLOCK, delta);
     }
 
     /**
@@ -4198,10 +4174,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        float factor = (100.0f + amount) / 100.0f;
-        int old = target.getInt(UpdateFields.PLAYER_SHIELD_BLOCK);
-        int neu = apply ? Math.round(old * factor) : Math.round(old / factor);
-        target.setInt(UpdateFields.PLAYER_SHIELD_BLOCK, neu);
+        target.applied.scaled.percent(target, UpdateFields.PLAYER_SHIELD_BLOCK, amount, apply);
     }
 
     /**

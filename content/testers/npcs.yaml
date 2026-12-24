@@ -39,3 +39,13 @@ characters:
     at: {map: 1, x: -1138, y: -2840, z: 98, o: 3.8}       # The Barrens: two Screechers, 20 yards from each other
     zone: 17
     bar: [6603]                                           # Attack
+
+  # Shadow Word: Death turns on the priest when the target lives, and Power Word: Shield takes that too.
+  - name: Backlash
+    tests: "6.44, 6.45"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 7670, distance: 15}                       # Servant of Allistarj: alone, and stays at 1 health
+    zone: 4
+    bar: [32996, 25218, 25368, 10890]                     # Shadow Word: Death, Power Word: Shield, Shadow Word: Pain, Psychic Scream

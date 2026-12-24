@@ -31,6 +31,27 @@ public final class ScaledFields {
     }
 
     private final Map<Integer, Scaled> byField = new HashMap<>();
+    /** What level and gear last gave a field. */
+    private final Map<Integer, Integer> bases = new HashMap<>();
+
+    /**
+     * What level and gear give the field now. Only the difference with the last time goes in, so the auras on it stay.
+     * The first call sets the field.
+     */
+    public void base(Unit unit, int field, int value) {
+        Integer before = bases.put(field, value);
+        if (before == null) {
+            unit.setInt(field, value);
+        } else if (before != value) {
+            add(unit, field, value - before);
+        }
+    }
+
+    /** The fields start over without auras, for a character that enters the world. */
+    public void forget() {
+        bases.clear();
+        byField.clear();
+    }
 
     /** A flat aura of {@code delta}. */
     void add(Unit unit, int field, int delta) {

@@ -85,6 +85,11 @@ public final class SpellRules {
         }
     };
 
+    /** Unit::CasterHitTargetWithSpell: a harmful spell counts as an attack, unless its attributes say it goes unnoticed. */
+    public boolean startsFight(int spell, boolean landed) {
+        return auraTargets.harmful(spell) && threats.noticed(spell, landed);
+    }
+
     /** SPELL_ATTR_EX_IS_CHANNELED and SPELL_ATTR_EX_IS_SELF_CHANNELED. */
     public void noteChannel(int spell, int attributesEx) {
         if ((attributesEx & 0x44) != 0) {

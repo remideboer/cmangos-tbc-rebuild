@@ -1371,6 +1371,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-122–123` — stand state, mount, sheath, sound and look by script, back to normal after respawn; a creature that becomes another entry fights on with the new rows. (**p0_junit** `NpcLookTest`; not client-tested)
 - [x] `TP-SL34-124–125` — a script ends auras, turns to the player and back, starts and stops a route. (**p0_junit** `NpcLookTest`; not client-tested)
 - [x] `TP-SL34-126–127` — a spell on an NPC gives kill credit for a quest; summons leave and a ritual stops when the script says so. (**p0_junit** `NpcLookTest`; not client-tested)
+- [x] `TP-SL34-128` — a hostile spell without direct damage (root, curse, stun, a miss) starts the fight, without starting the auto-attack; Mind Soothe and Hunter's Mark go unnoticed. (**p0_junit** `HostileSpellTest`; found with client test 6.19, fix not client-tested)
+- [x] `TP-SL34-129` — Seal of Righteousness, new gear, a loading screen and a level leave the armor, stats, ratings and pools of buffs and debuffs alone; the sheet comes back exactly when they end. (**p0_junit** `AurasAndGearTest`; found with client test 6.29, fix not client-tested)
+- [x] `TP-SL34-130` — Shadow Word: Death hurts the priest a second later when the target survives; shields absorb damage-over-time ticks. (**p0_junit** `AurasAndGearTest`; not client-tested)
 
 ## Slice 35
 

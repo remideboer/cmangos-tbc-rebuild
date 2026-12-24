@@ -17,15 +17,22 @@ public final class EngageService {
             return;
         }
         Creature current = p == null ? null : world.map(p.mapId, p.instanceId).creatures.get(p.victim);
-        creatureVsPlayer(world, c, p, current != null && current != c && current.alive() ? current : null);
+        boolean busy = current != null && current != c && current.alive();
+        creatureVsPlayer(world, c, p, busy);
     }
 
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). */
     public static void creatureVsPlayer(World world, Creature c, Player p) {
-        creatureVsPlayer(world, c, p, null);
+        creatureVsPlayer(world, c, p, false);
     }
 
-    private static void creatureVsPlayer(World world, Creature c, Player p, Creature keepTarget) {
+    /** A hostile spell starts the fight, not the auto-attack: that would break the Polymorph it just put on. */
+    static void spellStarts(World world, Creature c, Player p) {
+        creatureVsPlayer(world, c, p, true);
+    }
+
+    /** @param keepTarget the player goes on hitting what it was hitting, or nothing */
+    private static void creatureVsPlayer(World world, Creature c, Player p, boolean keepTarget) {
         if (c == null || p == null || !c.alive() || !p.alive() || p.taxiRide != null) {
             return;
         }
@@ -33,10 +40,13 @@ public final class EngageService {
         GameMap m = world.map(p.mapId, p.instanceId);
         float ox = c.x;
         float oy = c.y;
+        long swingsAt = p.victim;
         byte[] stopMove = world.combat.startAttack(p, c, world.nowMs());
-        if (keepTarget != null) {
-            p.victim = keepTarget.guid;
-            p.setGuid(UpdateFields.UNIT_FIELD_TARGET, keepTarget.guid);
+        if (keepTarget) {
+            p.victim = swingsAt;
+            if (swingsAt != 0) {
+                p.setGuid(UpdateFields.UNIT_FIELD_TARGET, swingsAt);
+            }
         }
         if (c.x != ox || c.y != oy) {
             m.reindex(c, ox, oy);
@@ -60,7 +70,7 @@ public final class EngageService {
         boolean hunterShot = world.spells.hasAutoRepeat(p.guid);
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session != null) {
-                if (!hunterShot && keepTarget == null) {
+                if (!hunterShot && !keepTarget) {
                     pl.session.send(Opcodes.SMSG_ATTACKSTART, you);
                 }
                 if (c.strikes()) {

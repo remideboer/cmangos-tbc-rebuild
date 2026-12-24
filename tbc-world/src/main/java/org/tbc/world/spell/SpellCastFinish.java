@@ -99,6 +99,7 @@ final class SpellCastFinish {
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 toSet.accept(hp.opcode(), hp.payload());
             }
+            ShadowWordDeath.landed(engine, caster, target, sp.id(), dmg + engine.lastAbsorb, nowMs);
             int healed = target.heals.since(healsBefore);
             boolean critical = target.heals.critSince(healsBefore);
             SpellTargetTriggers.proc(engine, caster, target, sp);

@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.combat.Relations;
 import org.tbc.world.spell.SpellEngine;
 
 /**
@@ -134,6 +135,23 @@ public final class ThreatPullService {
         }
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
         attacked(world, p, c, world.combat.threat.of(p, damage, spellId, sp == null ? 1 : sp.school()));
+    }
+
+    /**
+     * Unit::CasterHitTargetWithSpell: a hostile spell without direct damage (a root, a curse, a miss) starts the fight
+     * too, without threat of its own.
+     */
+    public static void onHostileSpell(World world, Player p, Creature c, int spellId) {
+        if (!c.alive() || c.evading || !Relations.canAttackNow(p, c, world.factions)
+                || !world.spells.rules.startsFight(spellId, c.hasAura(spellId))) {
+            return;
+        }
+        c.threatManager.add(p, 0f);
+        if (c.inCombat) {
+            world.combat.setInCombatWith(p, c);
+        } else {
+            EngageService.spellStarts(world, c, p);
+        }
     }
 
     private static void attacked(World world, Player p, Creature c, float threat) {

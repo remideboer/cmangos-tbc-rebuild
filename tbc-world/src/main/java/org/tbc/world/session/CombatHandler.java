@@ -17,6 +17,7 @@ import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.SpellHits;
+import org.tbc.world.world.ThreatPullService;
 import org.tbc.world.world.World;
 
 /**
@@ -261,6 +262,9 @@ public final class CombatHandler {
         if (unit instanceof Creature hit && wasAlive) {
             int dealt = Math.max(0, hpBefore - hit.health());
             world.onCreatureAttackedBySpell(player, hit, dealt, spellId);
+            if (dealt == 0) {
+                ThreatPullService.onHostileSpell(world, player, hit, spellId);
+            }
             if (dealt == 0 && MeleeAbility.strikes(world.spells, spellId)) {
                 avoided(world, player, hit);
                 return;
