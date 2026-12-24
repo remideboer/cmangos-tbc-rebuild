@@ -17,6 +17,8 @@ public final class AuraTargets {
 
     private static final int EFFECTS = 3;
     private static final int TARGET_UNIT_CASTER = 1;
+    /** TARGET_ENUM_UNITS_SCRIPT_AOE_AT_SRC_LOC. */
+    private static final int TARGET_SCRIPT_AROUND_SOURCE = 7;
     /** SpellTargetDefines.h entries that SpellTargets.cpp marks TARGET_HARMFUL. */
     private static final Set<Integer> HARMFUL = Set.of(2, 6, 13, 15, 16, 24, 28, 36, 54, 93);
     /** SharedDefines.h SpellAttributes, AttributesEx3 and AttributesEx4. */
@@ -65,9 +67,15 @@ public final class AuraTargets {
     }
 
     /** One of its effects is meant for an enemy. */
-    boolean harmful(int spell) {
+    public boolean harmful(int spell) {
         Row row = rows.get(spell);
         return row != null && java.util.stream.IntStream.range(0, row.a.length).anyMatch(row::harms);
+    }
+
+    /** Its first effect looks for units around the caster: enemies, or those of spell_script_target. */
+    public boolean aroundCaster(int spell) {
+        Row row = rows.get(spell);
+        return row != null && (row.harms(0) || row.b[0] == TARGET_SCRIPT_AROUND_SOURCE);
     }
 
     /** SetAuraFlag: a right click removes a buff, unless the spell forbids it. */

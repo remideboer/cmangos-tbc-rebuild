@@ -523,7 +523,7 @@ public final class SpellEngine {
     }
 
     /** EffectTriggerSpell id for {@code spellId}, or 0 when unset (PROC / PERIODIC_TRIGGER). */
-    int triggerSpellId(int spellId) {
+    public int triggerSpellId(int spellId) {
         return triggerSpells.getOrDefault(spellId, 0);
     }
 

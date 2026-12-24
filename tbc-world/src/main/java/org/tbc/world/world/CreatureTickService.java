@@ -43,6 +43,7 @@ public final class CreatureTickService {
             return;
         }
         CrowdControl.tick(world, m, c);
+        NpcBearing.tick(world, m, c);
         LineOfSight los = world.surfaces().lineOfSight();
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);

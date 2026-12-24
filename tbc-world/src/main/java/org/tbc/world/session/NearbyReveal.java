@@ -32,6 +32,7 @@ final class NearbyReveal {
             if (!s.markSeen(c.guid)) {
                 continue;
             }
+            org.tbc.world.world.NpcBearing.settle(world, map, c);
             var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(c, false, t));
             s.send(pkt.opcode(), pkt.payload());
             if ((c.npcFlags & Content.UNIT_NPC_FLAG_QUESTGIVER) != 0) {

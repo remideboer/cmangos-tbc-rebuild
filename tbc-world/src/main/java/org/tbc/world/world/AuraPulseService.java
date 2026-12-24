@@ -6,6 +6,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.WeaponEnchants;
@@ -19,6 +20,9 @@ import java.util.function.LongSupplier;
  * Unit::_UpdateSpells periodic path (eat/drink + DoT/HoT) for map units and companion combat.
  */
 public final class AuraPulseService {
+    /** Most of these spells reach 5 yards, counted from the edges of both units. */
+    private static final double AROUND_YARDS = 8;
+
     private AuraPulseService() {}
 
     public static void tickMaps(Collection<GameMap> maps, SpellEngine spells, LongSupplier nowMs,
@@ -91,6 +95,9 @@ public final class AuraPulseService {
             if (caster == null) {
                 return false;
             }
+            if (caster == u && u instanceof Creature c && burnsAround(m, c, sp, spells, world)) {
+                return false;
+            }
             var sink = Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY);
             spells.bindEffectMap(m);
             spells.tickPeriodic(caster, u, sp, sink);
@@ -110,5 +117,22 @@ public final class AuraPulseService {
         if (world != null && wasAlive && u instanceof Creature c && !c.alive()) {
             KillRewardService.finishEffectDeath(world, m, c, killer[0]);
         }
+    }
+
+    /**
+     * The fire shield or disease cloud of a creature: its ticks look for enemies around it, never for itself. Only the
+     * one it fights is hit, as with every area spell of a creature.
+     */
+    private static boolean burnsAround(GameMap m, Creature c, SpellEngine.SpellInfo sp, SpellEngine spells, World world) {
+        int trigger = sp == null || sp.aura() != AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL ? 0
+                : spells.triggerSpellId(sp.id());
+        if (!spells.rules.auraTargets.aroundCaster(trigger)) {
+            return false;
+        }
+        Unit foe = world == null || !c.inCombat ? null : world.unitByGuid(m, c.victim);
+        if (foe != null && foe.alive() && foe.distance2d(c) <= AROUND_YARDS && spells.rules.auraTargets.harmful(trigger)) {
+            new CreatureCasts(world, m).cast(c, foe, trigger);
+        }
+        return true;
     }
 }

@@ -190,6 +190,15 @@ public final class Creature extends Unit {
         return react == REACT_PASSIVE ? 0 : Math.hypot(x - homeX(), y - homeY());
     }
 
+    /** Its row of creature_addon or creature_template_addon; null without one. */
+    public org.tbc.world.content.CreatureAddon addon;
+    /** The auras of {@link #addon} have to be cast (again, where they are gone). */
+    public boolean addonAurasDue;
+    /** It came back to life: its auras start again and the client hears how it stands. */
+    public boolean addonRenew;
+    /** It got up to fight and has not been home since. */
+    public boolean outOfPose;
+
     /** End of a channel, see NpcChannel; 0 = not channeling. */
     public long channelUntilMs;
     public boolean channelInCombat;

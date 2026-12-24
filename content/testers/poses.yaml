@@ -1,0 +1,23 @@
+# Client tests of how NPCs stand around and what is always on them: creature_addon (test list, step 6). See docs/test-account.md.
+account: tester5
+characters:
+  # Three Savannah Prowlers lie asleep about 15 yards away, two more walk around. At level 20 they notice late.
+  - name: Sleepers
+    tests: "6.51, 6.52"
+    race: orc
+    class: warrior
+    level: 20
+    at: {map: 1, x: 573, y: -2838, z: 91.8, o: 2.3}       # The Barrens
+    zone: 17
+    items: [35]                                           # Bent Staff
+    bar: [6603]                                           # Attack
+
+  # A Blazing Elemental has a Fire Shield (11966) that burns the one it fights every 3 seconds.
+  - name: Hotplate
+    tests: "6.53"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 5850, distance: 20}                       # Blazing Elemental, Searing Gorge
+    zone: 51
+    bar: [6603, 71]                                       # Attack, Defensive Stance

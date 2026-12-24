@@ -87,6 +87,7 @@ final class CreatureSpawner {
         c.spawnO = o;
         c.spawnEntry = entry;
         dress(c, t, scripts);
+        models.addons.pose(c);
         fireEventAiSpawned(c);
         return c;
     }
