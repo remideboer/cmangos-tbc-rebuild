@@ -10,6 +10,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SummonedObjects;
 import org.tbc.world.world.World;
 
 /** Scripts that GameObject::Use starts: by template entry, by spawn guid, and the event id of a goober or chest. */
@@ -17,6 +18,8 @@ public final class GoScripts {
     /** gameobject_template data index of eventId. */
     private static final int GOOBER_EVENT = 2;
     private static final int CHEST_EVENT = 6;
+    private static final int CASTER_SPELL = 0;
+    private static final int CASTER_PARTY_ONLY = 2;
 
     private GoScripts() {}
 
@@ -54,6 +57,10 @@ public final class GoScripts {
             case GameObjectUse.TYPE_DOOR, GameObjectUse.TYPE_BUTTON, GameObjectUse.TYPE_GOOBER ->
                     DbScripts.start(world, map, DbScriptStore.GAMEOBJECT, Guid.low(go.guid), user, go);
             default -> { }
+        }
+        if (go.type == GameObjectUse.TYPE_SPELLCASTER && user instanceof Player p
+                && (data(world, go, CASTER_PARTY_ONLY) == 0 || SummonedObjects.mayUse(p, go))) {
+            world.spells.rules.castOnSelf(world.spells, p, map, data(world, go, CASTER_SPELL), world.nowMs());
         }
         int event = switch (go.type) {
             case GameObjectUse.TYPE_GOOBER -> data(world, go, GOOBER_EVENT);

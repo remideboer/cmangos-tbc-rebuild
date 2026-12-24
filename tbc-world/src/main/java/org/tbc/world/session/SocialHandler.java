@@ -44,6 +44,9 @@ public final class SocialHandler {
     public static final int MAIL_MADE_PERMANENT = 5;
     public static final int MAIL_OK = 0;
     public static final int MAIL_ERR_EQUIP = 1;
+    static final int EQUIP_ERR_INVENTORY_FULL = 50;
+    /** ERR_MAIL_BOUND_ITEM. */
+    static final int EQUIP_ERR_MAIL_BOUND_ITEM = 72;
     public static final int MAIL_ERR_SELF = 2;
     public static final int MAIL_ERR_MONEY = 3;
     public static final int MAIL_ERR_NOT_FOUND = 4;
@@ -842,7 +845,7 @@ public final class SocialHandler {
             return;
         }
         Item it = p.itemAt(bag, slot);
-        if (it == null) {
+        if (it == null || it.soulbound && tradeSlot != TRADE_TRADED) {
             cancelTrade(s);
             return;
         }
@@ -1055,6 +1058,10 @@ public final class SocialHandler {
                 mailResult(s, 0, MAIL_SEND, MAIL_ERR_ATTACH, 0, 0);
                 return;
             }
+            if (it.soulbound) {
+                mailResult(s, 0, MAIL_SEND, MAIL_ERR_EQUIP, EQUIP_ERR_MAIL_BOUND_ITEM, 0);
+                return;
+            }
             attached.add(it);
         }
         int money = in.remaining() >= 4 ? in.getU32() : 0;
@@ -1169,7 +1176,7 @@ public final class SocialHandler {
         Player p = s.player();
         int bagSlot = p.firstFreeBagSlot();
         if (bagSlot < 0) {
-            mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_ERR_EQUIP, 0, 0);
+            mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_ERR_EQUIP, EQUIP_ERR_INVENTORY_FULL, 0);
             return;
         }
         Item taken = null;
@@ -1278,7 +1285,7 @@ public final class SocialHandler {
         Player p = s.player();
         int bagSlot = p.firstFreeBagSlot();
         if (bagSlot < 0) {
-            mailResult(s, mailId, MAIL_MADE_PERMANENT, MAIL_ERR_EQUIP, 0, 0);
+            mailResult(s, mailId, MAIL_MADE_PERMANENT, MAIL_ERR_EQUIP, EQUIP_ERR_INVENTORY_FULL, 0);
             return;
         }
         Item it = new Item(world.characters.nextItemGuid(), Mail.MAIL_BODY_ITEM_TEMPLATE);
@@ -1650,7 +1657,9 @@ public final class SocialHandler {
         b.putU32(mailId);
         b.putU32(action);
         b.putU32(error);
-        if (action == MAIL_ITEM_TAKEN && error == MAIL_OK) {
+        if (error == MAIL_ERR_EQUIP) {
+            b.putU32(itemLow); // the inventory error
+        } else if (action == MAIL_ITEM_TAKEN && error == MAIL_OK) {
             b.putU32(itemLow);
             b.putU32(count);
         }

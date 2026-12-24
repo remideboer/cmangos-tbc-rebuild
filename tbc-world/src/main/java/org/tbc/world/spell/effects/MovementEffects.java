@@ -25,8 +25,10 @@ final class MovementEffects {
     }
 
     static void register(EffectTable t) {
-        // Player NearTeleportTo is World.teleport. Domain hearthstone uses teleportUnits() directly.
-        t.register(EFFECT_TELEPORT_UNITS, (e, caster, target, sp, now) -> 0);
+        t.register(EFFECT_TELEPORT_UNITS, (e, caster, target, sp, now) -> {
+            e.rules.teleport(e, target, sp);
+            return 0;
+        });
         t.register(EFFECT_TELEPORT_UNITS_FACE_CASTER, (e, caster, target, sp, now) -> {
             e.teleportUnitsFaceCaster(caster, target);
             return 0;

@@ -114,7 +114,8 @@ public final class UpdateBuilder {
         v[UpdateFields.ITEM_FIELD_CONTAINED] = (int) contained;
         v[UpdateFields.ITEM_FIELD_CONTAINED + 1] = (int) (contained >>> 32);
         v[UpdateFields.ITEM_FIELD_STACK_COUNT] = Math.max(1, it.count);
-        v[UpdateFields.ITEM_FIELD_SPELL_CHARGES] = it.charges;
+        System.arraycopy(it.charges, 0, v, UpdateFields.ITEM_FIELD_SPELL_CHARGES, it.charges.length);
+        v[UpdateFields.ITEM_FIELD_FLAGS] = it.dynamicFlags();
         if (it.maxDurability > 0) {
             v[UpdateFields.ITEM_FIELD_DURABILITY] = it.durability;
             v[UpdateFields.ITEM_FIELD_MAXDURABILITY] = it.maxDurability;
@@ -285,8 +286,9 @@ public final class UpdateBuilder {
             if (f == UpdateFields.ITEM_FIELD_STACK_COUNT) {
                 return Math.max(1, it.count);
             }
-            if (f == UpdateFields.ITEM_FIELD_SPELL_CHARGES) {
-                return it.charges;
+            if (f >= UpdateFields.ITEM_FIELD_SPELL_CHARGES
+                    && f < UpdateFields.ITEM_FIELD_SPELL_CHARGES + it.charges.length) {
+                return it.charges[f - UpdateFields.ITEM_FIELD_SPELL_CHARGES];
             }
             if (f == UpdateFields.ITEM_FIELD_DURABILITY) {
                 return it.durability;
@@ -295,7 +297,7 @@ public final class UpdateBuilder {
                 return it.maxDurability;
             }
             if (f == UpdateFields.ITEM_FIELD_FLAGS) {
-                return it.flags;
+                return it.dynamicFlags();
             }
             if (f == ITEM_TEMP_ENCHANT) {
                 return it.tempEnchant;

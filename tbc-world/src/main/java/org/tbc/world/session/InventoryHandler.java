@@ -5,6 +5,8 @@ import org.tbc.world.content.Banker;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.DurabilityCosts;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ItemBinding;
+import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -143,7 +145,7 @@ public final class InventoryHandler {
         p.setGuid(srcField, b == null ? 0 : UpdateBuilder.itemGuid(b));
         p.setGuid(dstField, a == null ? 0 : UpdateBuilder.itemGuid(a));
         if (world != null) {
-            world.objectMgr.applyEquippedMelee(p);
+            gearChanged(s, world, p);
         }
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, src, dst,
@@ -263,7 +265,7 @@ public final class InventoryHandler {
         p.setGuid(srcField, b == null ? 0 : UpdateBuilder.itemGuid(b));
         p.setGuid(dstField, a == null ? 0 : UpdateBuilder.itemGuid(a));
         if (world != null) {
-            world.objectMgr.applyEquippedMelee(p);
+            gearChanged(s, world, p);
         }
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dstSlot,
@@ -459,7 +461,7 @@ public final class InventoryHandler {
         int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
         p.setGuid(field, 0);
         if (world != null) {
-            world.objectMgr.applyEquippedMelee(p);
+            gearChanged(s, world, p);
         }
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, destroyedSlot, -1,
@@ -526,6 +528,7 @@ public final class InventoryHandler {
         split.bag = dstBag;
         split.slot = dstSlot;
         split.count = count;
+        ItemStore.fill(split, world.objectMgr.item(split.entry));
         p.items.put((int) split.guid, split);
         int dstField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dstSlot * 2;
         p.setGuid(dstField, UpdateBuilder.itemGuid(split));
@@ -557,6 +560,7 @@ public final class InventoryHandler {
         split.bag = dstBag;
         split.slot = dstSlot;
         split.count = count;
+        ItemStore.fill(split, world.objectMgr.item(split.entry));
         p.items.put((int) split.guid, split);
         sendItem(s, UpdateBuilder.valuesItem(src, UpdateFields.ITEM_FIELD_STACK_COUNT));
         var created = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(split, p.guid, p.items.values()));
@@ -723,7 +727,7 @@ public final class InventoryHandler {
         int dstField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dest * 2;
         p.setGuid(srcField, occupied == null ? 0 : UpdateBuilder.itemGuid(occupied));
         p.setGuid(dstField, UpdateBuilder.itemGuid(it));
-        world.objectMgr.applyEquippedMelee(p);
+        gearChanged(s, world, p);
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dest,
                         srcField, srcField + 1, dstField, dstField + 1,
@@ -786,7 +790,7 @@ public final class InventoryHandler {
         if (it.bag != 0 || it.slot != dest) {
             return;
         }
-        world.objectMgr.applyEquippedMelee(p);
+        gearChanged(s, world, p);
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, -1, dest,
                         UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
@@ -819,7 +823,7 @@ public final class InventoryHandler {
             return;
         }
         if (world != null && world.objectMgr != null) {
-            world.objectMgr.applyEquippedMelee(p);
+            gearChanged(s, world, p);
         }
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, -1,
@@ -867,7 +871,7 @@ public final class InventoryHandler {
         it.slot = dest;
         p.setGuid(srcField, 0);
         p.setGuid(dstField, UpdateBuilder.itemGuid(it));
-        world.objectMgr.applyEquippedMelee(p);
+        gearChanged(s, world, p);
         var pkt = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dest,
                         srcField, srcField + 1, dstField, dstField + 1,
@@ -1184,6 +1188,14 @@ public final class InventoryHandler {
         }
     }
 
+    /** New sheet values, and Player::VisualizeItem: what is worn for the first time binds to its owner. */
+    private static void gearChanged(WorldSession s, World world, Player p) {
+        world.objectMgr.applyEquippedMelee(p);
+        for (Item bound : ItemBinding.worn(p, world.objectMgr.items)) {
+            sendItem(s, UpdateBuilder.valuesItem(bound, UpdateFields.ITEM_FIELD_FLAGS));
+        }
+    }
+
     /**
      * Spell::TakeCastItem — negative SpellCharges means expendable; after use, DestroyItemCount 1.
      * An unstackable item with more charges loses one of them.
@@ -1198,10 +1210,11 @@ public final class InventoryHandler {
             return;
         }
         Player p = s.player();
-        int left = (it.charges == 0 ? proto.spellCharges[spellIndex] : it.charges) + 1;
-        if (spellIndex == 0 && proto.stackable == 1 && left < 0) {
-            it.charges = left;
-            sendItem(s, UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_SPELL_CHARGES));
+        int now = it.charges[spellIndex];
+        int left = (now == 0 ? proto.spellCharges[spellIndex] : now) + 1;
+        if (proto.stackable == 1 && left < 0) {
+            it.charges[spellIndex] = left;
+            sendItem(s, UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_SPELL_CHARGES + spellIndex));
             return;
         }
         if (it.count > 1) {
@@ -1228,7 +1241,7 @@ public final class InventoryHandler {
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
         s.send(pkt.opcode(), pkt.payload());
         if (world != null) {
-            world.objectMgr.applyEquippedMelee(p);
+            gearChanged(s, world, p);
         }
     }
 
@@ -1277,6 +1290,7 @@ public final class InventoryHandler {
             Item sold = new Item(world.nextItemGuid(), it.entry);
             sold.ownerGuid = it.ownerGuid;
             sold.count = sellCount;
+            ItemStore.fill(sold, t);
             sold.displayId = it.displayId;
             sold.inventoryType = it.inventoryType;
             sold.quality = it.quality;

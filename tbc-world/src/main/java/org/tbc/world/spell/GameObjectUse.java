@@ -23,6 +23,8 @@ public final class GameObjectUse {
     public static final int TYPE_SPELL_FOCUS = 8;
     /** movement.md GAMEOBJECT_TYPE_MO_TRANSPORT */
     public static final int TYPE_MO_TRANSPORT = 15;
+    /** SharedDefines.h GAMEOBJECT_TYPE_SPELLCASTER: a portal, a shrine. */
+    public static final int TYPE_SPELLCASTER = 22;
     public static final int STATE_ACTIVE = 0;
     public static final int STATE_READY = 1;
     /** GameObject.h GO_STATE_ACTIVE_ALTERNATIVE — DESTROY / cannon. */

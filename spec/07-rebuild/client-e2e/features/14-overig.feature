@@ -43,3 +43,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Chain Lightning gebruik
       Dan krijgen drie dummies schade
       En doet elke sprong ongeveer 70% van de vorige, tenzij een klap een crit is
+
+  Regel: Een gedragen item is van zijn drager
+
+    @TC-6.76 @handmatig
+    Scenario: Soulbound na het aantrekken
+      Gegeven ik heb een wapen met "Binds when equipped" in mijn tas
+      Als ik het aantrek
+      Dan staat er "Soulbound" in de tooltip
+      En vraagt gif op dat wapen niet of het item gebonden mag worden
+
+  Regel: Het venster van een gedood doelwit sluit
+
+    @TC-6.77 @handmatig @companion
+    Scenario: Een vijand doden met een companion erbij
+      Gegeven ik vecht met een companion en heb de vijand als doelwit
+      Als de vijand sterft
+      Dan blijft zijn venster niet staan met de laatste health
+      En kan ik een nieuw doelwit met Escape loslaten, ook in gevecht

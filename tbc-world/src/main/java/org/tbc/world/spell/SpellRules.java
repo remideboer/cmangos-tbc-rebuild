@@ -6,6 +6,7 @@ import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -84,6 +85,9 @@ public final class SpellRules {
         default void leaveFight(Player unit) {
         }
 
+        default void teleport(Player who, SpellDestinations.Place to) {
+        }
+
         /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */
         default void struck(Player caster, Creature target, int before, int spellId) {
         }
@@ -106,6 +110,29 @@ public final class SpellRules {
 
     public final Channels channels = new Channels();
     public final GroundAreas ground = new GroundAreas();
+    private final Teleports teleports = new Teleports();
+    final SummonedObjects objects = new SummonedObjects();
+
+    public void teleport(SpellEngine engine, Unit target, SpellEngine.SpellInfo sp) {
+        teleports.send(engine, target, sp);
+    }
+
+    /** Spell::EffectTransmitted: the object stands as long as the spell lasts, or for good without a duration. */
+    public void place(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
+        engine.transmitted(caster, sp.misc());
+        if (caster != null && engine.effectMap != null && sp.durationMs() > 0
+                && caster.lastTransmittedObject() != null) {
+            objects.keep(caster.lastTransmittedObject(), engine.effectMap, nowMs + sp.durationMs());
+        }
+    }
+
+    /** A spell of an object, such as a portal: {@code user} casts it on itself, free and at once. */
+    public void castOnSelf(SpellEngine engine, Player user, GameMap map, int spell, long nowMs) {
+        SpellEngine.SpellInfo sp = engine.info(spell);
+        if (sp != null) {
+            SpellCastFinish.triggered(engine, user, map, user, sp, new SpellCastTargets(), nowMs);
+        }
+    }
 
     /** SPELL_ATTR_EX_IS_CHANNELED and SPELL_ATTR_EX_IS_SELF_CHANNELED. */
     public void noteChannel(int spell, int attributesEx) {
@@ -118,6 +145,8 @@ public final class SpellRules {
     public void update(SpellEngine engine, long nowMs) {
         channels.update(engine, nowMs);
         ground.update(engine, nowMs);
+        teleports.update(engine);
+        objects.update(nowMs);
     }
 
     /** A blow of a weapon reached {@code victim}: see {@link Pushback}. Spells report theirs themselves. */

@@ -120,6 +120,11 @@ final class CharacterLoadSession {
             log.warn("load reputation {}", e.getMessage());
         }
         try {
+            HomebindPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load homebind {}", e.getMessage());
+        }
+        try {
             HeroStatsPersist.load(c, p, mgr);
         } catch (Exception e) {
             log.warn("load hero stats {}", e.getMessage());

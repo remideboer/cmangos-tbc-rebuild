@@ -22,7 +22,7 @@ final class InventoryPersist {
 
     static void loadInventoryJoin(Connection c, Player p, boolean itemEntry) throws Exception {
         String sql = itemEntry
-                ? "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.count, ii.charges, ii.durability FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot"
+                ? "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.count, ii.charges, ii.flags, ii.durability FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot"
                 : "SELECT ci.bag, ci.slot, ci.item, ci.item_template, ii.data FROM character_inventory ci JOIN item_instance ii ON ci.item = ii.guid WHERE ci.guid = ? ORDER BY ci.bag, ci.slot";
         PreparedStatement ps = c.prepareStatement(sql);
         ps.setInt(1, Guid.low(p.guid));
@@ -36,7 +36,8 @@ final class InventoryPersist {
             it.ownerGuid = Guid.low(p.guid);
             if (itemEntry) {
                 it.count = Math.max(1, rs.getInt("count"));
-                it.charges = firstCharge(rs.getString("charges"));
+                readCharges(rs.getString("charges"), it.charges);
+                it.soulbound = (rs.getInt("flags") & 1) != 0;
                 it.durability = rs.getInt("durability");
             } else {
                 String data = rs.getString("data");
@@ -47,14 +48,17 @@ final class InventoryPersist {
     }
 
     /** item_instance.charges: five numbers, one per item spell. */
-    static int firstCharge(String charges) {
-        if (charges == null || charges.isBlank()) {
-            return 0;
+    static void readCharges(String stored, int[] charges) {
+        if (stored == null || stored.isBlank()) {
+            return;
         }
-        try {
-            return Integer.parseInt(charges.trim().split(" ")[0]);
-        } catch (NumberFormatException e) {
-            return 0;
+        String[] parts = stored.trim().split(" +");
+        for (int i = 0; i < charges.length && i < parts.length; i++) {
+            try {
+                charges[i] = Integer.parseInt(parts[i]);
+            } catch (NumberFormatException e) {
+                charges[i] = 0;
+            }
         }
     }
 
@@ -106,8 +110,9 @@ final class InventoryPersist {
             ii.setInt(i++, 0);
             ii.setInt(i++, Math.max(1, it.count));
             ii.setInt(i++, 0);
-            ii.setString(i++, it.charges + " 0 0 0 0");
-            ii.setInt(i++, 0);
+            ii.setString(i++, java.util.Arrays.stream(it.charges).mapToObj(String::valueOf)
+                    .collect(java.util.stream.Collectors.joining(" ")));
+            ii.setInt(i++, it.soulbound ? 1 : 0);
             ii.setString(i++, "0");
             ii.setInt(i++, 0);
             ii.setInt(i++, it.durability);

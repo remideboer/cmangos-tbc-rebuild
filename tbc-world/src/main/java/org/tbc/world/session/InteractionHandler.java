@@ -249,7 +249,7 @@ public final class InteractionHandler {
         if (go != null && !GameObjectUse.isChest(go)) {
             GoScripts.clicked(world, map, player, go);
         }
-        if (go != null && org.tbc.world.dbscript.Doors.opens(go)) {
+        if (go != null && (org.tbc.world.dbscript.Doors.opens(go) || go.type == GameObjectUse.TYPE_SPELLCASTER)) {
             return;
         }
         if (go != null && GameObjectUse.isChest(go)) {

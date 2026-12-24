@@ -22,8 +22,20 @@ public final class ItemVisuals {
             }
             it.displayId = t.displayId > 0 && t.displayId != it.entry ? t.displayId : 0;
             it.quality = t.quality;
-            ObjectMgr.applyWeaponProto(it, t);
-            applyDurability(it, t);
+            applyProto(it, t);
+        }
+    }
+
+    /** Everything an item object takes from its template. */
+    static void applyProto(Item it, ItemTemplate t) {
+        EquippedItemBonuses.applyWeaponProto(it, t);
+        applyDurability(it, t);
+        ItemBinding.stored(it, t);
+        // Item::Create copies the charges of all five spells. Without them the client takes the item for used up.
+        for (int i = 0; i < it.charges.length; i++) {
+            if (it.charges[i] == 0) {
+                it.charges[i] = t.spellCharges[i];
+            }
         }
     }
 

@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.PetCombat;
@@ -44,6 +45,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     @Override
     public void struck(Player caster, Creature target, int before, int spellId) {
         SpellHits.struck(world, mapOf(caster), caster, target, before, spellId);
+    }
+
+    @Override
+    public void teleport(Player who, SpellDestinations.Place to) {
+        world.teleport(who, to.map(), to.x(), to.y(), to.z(), to.o());
     }
 
     private void start(int type, Unit caster, Unit target, int id) {

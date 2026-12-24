@@ -15,13 +15,13 @@ Laatste resultaat: 2026-12-24.
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 6 | 0 | 0 | 5 | 13 |
-| Quests, gesprekken, reizen en het spreukenboek | 9 | 2 | 0 | 0 | 0 | 7 |
+| Quests, gesprekken, reizen en het spreukenboek | 14 | 2 | 0 | 0 | 0 | 12 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 6 | 0 | 0 | 0 | 0 | 6 |
-| **Totaal** | 169 | 50 | 1 | 0 | 13 | 105 |
+| Overig werk zonder eigen testpersonage | 8 | 0 | 0 | 0 | 0 | 8 |
+| **Totaal** | 176 | 50 | 1 | 0 | 13 | 112 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -423,6 +423,16 @@ Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-
 | TC-6.24 | Een hogere rang kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.9 | Het maximum van wapenskills | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
+**Een teleport en een portaal brengen de speler weg**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.71 | Teleport naar een hoofdstad | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.72 | Een portaal openen en gebruiken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.73 | Astral Recall gaat naar de herberg | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.74 | Shadowstep eindigt achter het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.75 | De gekozen herberg blijft na een herstart van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 ### De Deadmines als eigen dungeon
 
 Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
@@ -577,6 +587,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.64 | Chain Lightning springt naar drie dummies | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
+**Een gedragen item is van zijn drager**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.76 | Soulbound na het aantrekken | handmatig | ⬜ niet uitgevoerd |  |  | D-24: open |
+
+**Het venster van een gedood doelwit sluit**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.77 | Een vijand doden met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  | D-25: open |
+
 ## Defecten
 
 | Defect | Testcase | Omschrijving | Gevonden in | Hersteld in | Status |
@@ -604,6 +626,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md) | a4bda20 |  | open |
 | D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 | d19462ae | bevestigd in de client |
 | D-23 | TC-6.61 | Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier) | c5d0cfc | 0129fda4 | hersteld, nog niet bevestigd |
+| D-24 | TC-6.76 | De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt | c5d0cfc |  | open |
+| D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc |  | open |
 
 ## Uitvoeringen
 

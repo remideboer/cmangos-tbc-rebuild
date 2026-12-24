@@ -156,8 +156,7 @@ public final class BinderHandler {
         if (mgr != null) {
             ItemTemplate t = mgr.item(Content.ITEM_HEARTHSTONE);
             if (t != null) {
-                it.displayId = t.displayId;
-                it.quality = t.quality;
+                org.tbc.world.content.ItemStore.fill(it, t);
             }
         }
         p.items.put(Guid.low(it.guid), it);

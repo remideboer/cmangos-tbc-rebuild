@@ -71,6 +71,11 @@ final class CharacterSavePersist {
             log.warn("save reputation {}", e.getMessage());
         }
         try {
+            HomebindPersist.write(c, p);
+        } catch (Exception e) {
+            log.warn("save homebind {}", e.getMessage());
+        }
+        try {
             HeroStatsPersist.write(c, p);
         } catch (Exception e) {
             log.warn("save hero stats {}", e.getMessage());

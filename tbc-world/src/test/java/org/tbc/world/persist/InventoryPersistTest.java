@@ -1,6 +1,8 @@
 package org.tbc.world.persist;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -33,7 +35,9 @@ class InventoryPersistTest {
             it.slot = 23;
             it.count = 3;
             it.durability = 17;
-            it.charges = -4;
+            it.charges[0] = -4;
+            it.charges[1] = -1;
+            it.soulbound = true;
             p.items.put(501, it);
 
             InventoryPersist.write(c, p);
@@ -46,7 +50,9 @@ class InventoryPersistTest {
             assertEquals(23, back.slot);
             assertEquals(3, back.count);
             assertEquals(17, back.durability);
-            assertEquals(-4, back.charges, "a half-used Fel Salve");
+            assertEquals(-4, back.charges[0], "a half-used Fel Salve");
+            assertEquals(-1, back.charges[1]);
+            assertTrue(back.soulbound);
             assertEquals(11, back.ownerGuid);
         }
     }
@@ -62,10 +68,16 @@ class InventoryPersistTest {
     }
 
     @Test
-    void firstChargeWhenColumnIsEmptyOrBrokenShouldBeZero() {
-        assertEquals(0, InventoryPersist.firstCharge(null));
-        assertEquals(0, InventoryPersist.firstCharge(" "));
-        assertEquals(0, InventoryPersist.firstCharge("x 0 0 0 0"));
-        assertEquals(-3, InventoryPersist.firstCharge("-3 0 0 0 0 "));
+    void chargesWhenColumnIsEmptyOrBrokenShouldBeZero() {
+        assertArrayEquals(new int[5], charges(null));
+        assertArrayEquals(new int[5], charges(" "));
+        assertArrayEquals(new int[] {0, -1, 0, 0, 0}, charges("x -1"));
+        assertArrayEquals(new int[] {-3, 0, 0, 0, 7}, charges("-3 0 0 0 7 9 "));
+    }
+
+    private static int[] charges(String stored) {
+        int[] charges = new int[5];
+        InventoryPersist.readCharges(stored, charges);
+        return charges;
     }
 }

@@ -52,6 +52,12 @@ public final class AuraTargets {
         rows.put(spell, row);
     }
 
+    /** EffectImplicitTargetB1. */
+    int second(int spell) {
+        Row row = rows.get(spell);
+        return row == null ? 0 : row.b[0];
+    }
+
     /** SpellAuraHolder::IsPositive: one harmful aura makes the whole icon a debuff. A spell without a row is a buff. */
     boolean positive(int spell) {
         Row row = rows.get(spell);

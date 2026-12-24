@@ -79,8 +79,7 @@ public final class ItemStore {
         if (t != null) {
             it.displayId = t.displayId;
             it.quality = t.quality;
-            EquippedItemBonuses.applyWeaponProto(it, t);
-            ItemVisuals.applyDurability(it, t);
+            ItemVisuals.applyProto(it, t);
             it.durability = t.maxDurability;
         }
     }

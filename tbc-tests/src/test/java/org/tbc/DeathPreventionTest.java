@@ -147,9 +147,9 @@ class DeathPreventionTest {
         client.clear();
         useItem(salve);
         assertEquals(0x0B, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF, "no living demon left: bad targets");
-        assertEquals(-4, salve.charges, "a refused cast costs nothing");
+        assertEquals(-4, salve.charges[0], "a refused cast costs nothing");
 
-        salve.charges = -1;
+        salve.charges[0] = -1;
         creature(7665, script(EventAi.EVENT_SPAWNED, 0, 0, 0, prevent(1), Action.none()));
         useItem(salve);
         assertFalse(p.items.containsValue(salve), "gone with the last charge");

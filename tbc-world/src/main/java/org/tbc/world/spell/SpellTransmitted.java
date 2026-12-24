@@ -3,11 +3,11 @@ package org.tbc.world.spell;
 import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.GameObject;
-import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.profession.CoinFromOre;
 import org.tbc.world.world.Broadcaster;
 
@@ -31,7 +31,8 @@ final class SpellTransmitted {
         }
         GameObject go = new GameObject();
         go.entry = goEntry;
-        go.guid = Guid.HIGH_GAMEOBJECT | (caster.guid & 0xFFFFFFFFL);
+        go.guid = engine.rules.objects.nextGuid();
+        go.setGuid(UpdateFields.OBJECT_FIELD_CREATED_BY, caster.guid);
         go.mapId = caster.mapId;
         float fx = caster.x + (float) Math.cos(caster.o) * PLACE_AHEAD_YARDS;
         float fy = caster.y + (float) Math.sin(caster.o) * PLACE_AHEAD_YARDS;

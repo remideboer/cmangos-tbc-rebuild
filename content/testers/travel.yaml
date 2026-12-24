@@ -1,0 +1,33 @@
+# Client tests of teleports, portals, the inn and soulbound items (test list, step 6). See docs/test-account.md.
+account: tester8
+characters:
+  - name: Traveller
+    tests: "6.71, 6.72"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    items: [{id: 17031, count: 10}, {id: 17032, count: 10}]   # Rune of Teleportation, Rune of Portals
+    bar: [3562, 11416, 3561]                              # Teleport: Ironforge, Portal: Ironforge, Teleport: Stormwind
+
+  # Its inn is the start place of the draenei until it talks to an innkeeper.
+  - name: Recaller
+    tests: "6.73, 6.75"
+    race: draenei
+    class: shaman
+    level: 70
+    near: {npc: 6272, distance: 3}                        # Innkeeper Janene, Theramore
+    zone: 15
+    bar: [556]                                            # Astral Recall; the Hearthstone is in the bag
+
+  - name: Shadowstep
+    tests: "6.74"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    spells: [36554]                                       # Shadowstep (talent)
+    items: [14555]                                        # Alcor's Sunrazor
+    bar: [6603, 36554, 26862]                             # Attack, Shadowstep, Sinister Strike

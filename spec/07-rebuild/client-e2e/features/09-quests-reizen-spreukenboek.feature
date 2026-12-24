@@ -68,3 +68,39 @@ Functionaliteit: Quests, gesprekken, reizen en het spreukenboek
       Gegeven een nieuw personage
       Als ik enkele levels stijg
       Dan is het maximum van elke wapenskill meteen level maal 5
+
+  Regel: Een teleport en een portaal brengen de speler weg
+
+    @TC-6.71 @handmatig @mage
+    Scenario: Teleport naar een hoofdstad
+      Gegeven personage "Traveller" heeft Runes of Teleportation
+      Als ik Teleport: Ironforge gebruik
+      Dan sta ik na de cast in Ironforge
+      En is een Rune of Teleportation verbruikt
+
+    @TC-6.72 @handmatig @mage
+    Scenario: Een portaal openen en gebruiken
+      Gegeven personage "Traveller" heeft Runes of Portals
+      Als ik Portal: Ironforge gebruik
+      Dan verschijnt een portaal dat na een minuut verdwijnt
+      Als ik op het portaal klik
+      Dan sta ik in Ironforge zonder dat een buitvenster opent
+
+    @TC-6.73 @handmatig @shaman
+    Scenario: Astral Recall gaat naar de herberg
+      Gegeven personage "Recaller" heeft Innkeeper Janene in Theramore als herberg gekozen
+      En staat buiten Theramore
+      Als ik Astral Recall gebruik
+      Dan sta ik bij Innkeeper Janene
+
+    @TC-6.74 @handmatig @rogue
+    Scenario: Shadowstep eindigt achter het doelwit
+      Gegeven personage "Shadowstep" heeft een Theramore Combat Dummy als doelwit
+      Als ik Shadowstep gebruik
+      Dan sta ik achter de dummy met mijn gezicht naar zijn rug
+
+    @TC-6.75 @handmatig
+    Scenario: De gekozen herberg blijft na een herstart van de server
+      Gegeven mijn eigen personage heeft een andere herberg gekozen
+      Als de server is herstart en ik Hearthstone gebruik
+      Dan kom ik in de gekozen herberg uit

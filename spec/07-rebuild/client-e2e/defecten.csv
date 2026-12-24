@@ -22,3 +22,5 @@ D-20;TC-6.53;Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl
 D-21;TC-2.5b;Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md);a4bda20;
 D-22;TC-6.30;Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren;a4bda20;d19462ae
 D-23;TC-6.61;Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier);c5d0cfc;0129fda4
+D-24;TC-6.76;De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt;c5d0cfc;
+D-25;TC-6.77;Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi);70aaffc;

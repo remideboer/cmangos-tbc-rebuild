@@ -6,8 +6,8 @@ public final class Item {
     public int count = 1;
     public int bag;
     public int slot;
-    /** What is left of the charges of its first spell, negative when the item goes with the last one; 0 = untouched. */
-    public int charges;
+    /** What is left of the charges of each of its spells, negative when the item goes with the last one. */
+    public final int[] charges = new int[5];
     public int durability;
     public int maxDurability;
     public int ownerGuid;
@@ -27,6 +27,7 @@ public final class Item {
     public int quality;
     public int flags;
     public boolean soulbound;
+    private static final int DYNFLAG_BINDED = 0x1;
     /** ItemPrototype Delay (ms) — Seal of Righteousness / client tooltips use proto, not UNIT_FIELD. */
     public int delay;
     /** ItemPrototype DmgMin[0] / DmgMax[0]. */
@@ -36,6 +37,11 @@ public final class Item {
     public Item(long guid, int entry) {
         this.guid = guid;
         this.entry = entry;
+    }
+
+    /** ITEM_FIELD_FLAGS as the client reads it. */
+    public int dynamicFlags() {
+        return flags | (soulbound ? DYNFLAG_BINDED : 0);
     }
 
     /**

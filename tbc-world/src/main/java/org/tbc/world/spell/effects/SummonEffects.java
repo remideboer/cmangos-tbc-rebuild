@@ -47,7 +47,7 @@ final class SummonEffects {
             return 0;
         });
         t.register(EFFECT_TRANS_DOOR, (e, caster, target, sp, now) -> {
-            e.transmitted(caster, sp.misc());
+            e.rules.place(e, caster, sp, now);
             return 0;
         });
         t.register(EFFECT_SUMMON, (e, caster, target, sp, now) -> {

@@ -66,6 +66,29 @@ class CharacterStorePositionTest {
         }
     }
 
+    /** Player::_LoadHomeBind: the inn the player chose, not the start place of the race, after a restart too. */
+    @Test
+    void theChosenInnSurvivesARestart() throws Exception {
+        String url = "jdbc:h2:mem:inn_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool chars = new DbPool(url, "sa", "", "inn-test")) {
+            createSchema(chars);
+            ObjectMgr mgr = new ObjectMgr();
+            mgr.load(null, null);
+            CharacterStore store = new CharacterStore(chars);
+            Player p = store.create(1, "Guest", 1, 8, 0, 1, 1, 1, 1, 0, mgr);
+            p.setHomebindToLocation(0, 87, -9462.7f, 16.2f, 57f);
+            store.save(p);
+
+            Player loaded = new CharacterStore(chars).load(1, p.guid, mgr);
+
+            assertEquals(87, loaded.bindZone);
+            assertEquals(-9462.7f, loaded.bindX, 0.01f);
+            assertEquals(16.2f, loaded.bindY, 0.01f);
+            assertEquals(57f, loaded.bindZ, 0.01f);
+        }
+    }
+
     /** Player::LoadFromDB reads playerFlags; a ghost saved to SQL loads as a ghost. */
     @Test
     void loadWhenSqlRowIsGhostShouldRestoreGhost() throws Exception {
@@ -123,6 +146,10 @@ class CharacterStorePositionTest {
                       guid INT, skill INT, `value` INT, `max` INT, PRIMARY KEY (guid, skill))
                     """);
             st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY)");
+            st.execute("""
+                    CREATE TABLE character_homebind (
+                      guid INT PRIMARY KEY, map INT, zone INT, position_x FLOAT, position_y FLOAT, position_z FLOAT)
+                    """);
             st.execute("""
                     CREATE TABLE character_action (
                       guid INT, button INT, action INT, type INT, PRIMARY KEY (guid, button))
