@@ -19,8 +19,8 @@ D-16;TC-6.50;De speler gaat uit gevecht terwijl een tweede vijand nog slaat;923f
 D-18;TC-6.7;Een Razormane Water Seeker vlucht niet onder 15% health, AI-regel 326702 ontbrak in de database;4b68f28;database
 D-19;TC-6.20;Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt;923ff86;21ce588a
 D-20;TC-6.53;Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is;a4bda20;7bdd38d4
-D-21;TC-2.5b;Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md);a4bda20;
+D-21;TC-2.5b;Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md);a4bda20;aec49411
 D-22;TC-6.30;Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren;a4bda20;d19462ae
 D-23;TC-6.61;Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier);c5d0cfc;0129fda4
-D-24;TC-6.76;De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt;c5d0cfc;
-D-25;TC-6.77;Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi);70aaffc;
+D-24;TC-6.76;De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt;c5d0cfc;aec49411
+D-25;TC-6.77;Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi);70aaffc;d5efdbf9

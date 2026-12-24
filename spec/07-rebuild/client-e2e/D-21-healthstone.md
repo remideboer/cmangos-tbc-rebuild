@@ -1,6 +1,6 @@
 # D-21: een nieuwe Healthstone toont geen cooldown
 
-Testcase TC-2.5b, run `20261224-151111-2.5-cooldown-1` op build a4bda20. De oorzaak is nog niet gevonden. De servercode is niet gewijzigd.
+Testcase TC-2.5b, run `20261224-151111-2.5-cooldown-1` op build a4bda20. Vermoedelijke oorzaak, hersteld in `aec49411` en nog niet in de client bevestigd: de Healthstone heeft zijn spell op de tweede plaats, en de server stuurde alleen de ladingen van de eerste plaats en daar altijd 0. CMaNGOS stuurt de ladingen van alle vijf plaatsen.
 
 ## Wat de speler ziet
 

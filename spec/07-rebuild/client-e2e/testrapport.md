@@ -10,7 +10,7 @@ Laatste resultaat: 2026-12-24.
 | Basisregels van gevechten | 8 | 1 | 0 | 0 | 1 | 6 |
 | Abilities en houdingen van de warrior | 13 | 9 | 0 | 0 | 1 | 3 |
 | Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 0 | 3 |
-| Spells van de priest en de warlock | 9 | 6 | 1 | 0 | 0 | 2 |
+| Spells van de priest en de warlock | 9 | 6 | 0 | 1 | 0 | 2 |
 | Spells van rogue, mage, hunter en druid | 23 | 5 | 0 | 0 | 3 | 15 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
@@ -21,7 +21,7 @@ Laatste resultaat: 2026-12-24.
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 8 | 0 | 0 | 0 | 0 | 8 |
-| **Totaal** | 176 | 50 | 1 | 0 | 13 | 112 |
+| **Totaal** | 176 | 50 | 0 | 1 | 13 | 112 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -174,7 +174,7 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-2.5a | Een Healthstone en Soulshatter kosten elk een soul shard | automatisch | ✅ pass | b357336 | Shards 10 naar 9 en 9 naar 8 | Opname opnieuw beoordeeld na een te strenge scriptregel |
-| TC-2.5b | De cooldown van de Healthstone staat op het icoon | automatisch | ❌ fail | a4bda20 | Heal van 2782 naar 4070, maar een nieuwe steen toont 23 s later cooldown 0 | Oorzaak nog onbekend, zie D-21. D-04: hersteld in `6409fd70`. D-21: open |
+| TC-2.5b | De cooldown van de Healthstone staat op het icoon | automatisch | 🔁 fail, hersteld, hertest nodig | a4bda20 | Heal van 2782 naar 4070, maar een nieuwe steen toont 23 s later cooldown 0 | Oorzaak nog onbekend, zie D-21. D-04: hersteld in `6409fd70`. D-21: hersteld in `aec49411` |
 
 **Soulshatter halveert de dreiging**
 
@@ -591,13 +591,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.76 | Soulbound na het aantrekken | handmatig | ⬜ niet uitgevoerd |  |  | D-24: open |
+| TC-6.76 | Soulbound na het aantrekken | handmatig | ⬜ niet uitgevoerd |  |  | D-24: hersteld in `aec49411` |
 
 **Het venster van een gedood doelwit sluit**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.77 | Een vijand doden met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  | D-25: open |
+| TC-6.77 | Een vijand doden met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  | D-25: hersteld in `d5efdbf9` |
 
 ## Defecten
 
@@ -623,11 +623,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-18 | TC-6.7 | Een Razormane Water Seeker vlucht niet onder 15% health, AI-regel 326702 ontbrak in de database | 4b68f28 | database | bevestigd in de client |
 | D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
 | D-20 | TC-6.53 | Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is | a4bda20 | 7bdd38d4 | bevestigd in de client |
-| D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md) | a4bda20 |  | open |
+| D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend (zie D-21-healthstone.md) | a4bda20 | aec49411 | hersteld, nog niet bevestigd |
 | D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 | d19462ae | bevestigd in de client |
 | D-23 | TC-6.61 | Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier) | c5d0cfc | 0129fda4 | hersteld, nog niet bevestigd |
-| D-24 | TC-6.76 | De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt | c5d0cfc |  | open |
-| D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc |  | open |
+| D-24 | TC-6.76 | De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt | c5d0cfc | aec49411 | hersteld, nog niet bevestigd |
+| D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc | d5efdbf9 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
