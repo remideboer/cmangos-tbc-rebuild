@@ -30,7 +30,11 @@ $enemy = 'Defias Highwayman'
         Check 'No Backstab from the front' $(if ($front) { if (& $view $front.At) { $false } } elseif ($blows.Count -ge 3) { $true }) "$($blows.Count) blows, $(@($stabs | Where-Object At -le $turn.At).Count) Backstabs"
         $behind = First @($stabs | Where-Object At -gt ($turn.At + 0.3))
         $end = if ($behind) { $behind.At } else { $turn.At + 3 }
-        $hidden = !(& $view $end)
+        # Half a turn: out of view, or to the side and back to the middle, because the camera then looks past the enemy at the character.
+        $path = @(Lines 'bearing' | Where-Object { $_.At -gt $turn.At -and $_.At -le $end } | ForEach-Object { $_.F.at })
+        $side = @($path | Where-Object { $_ -eq 'none' -or [math]::Abs([double]::Parse($_, [cultureinfo]::InvariantCulture)) -ge 0.3 }).Count
+        $middle = $path.Count -and $path[-1] -ne 'none' -and [math]::Abs([double]::Parse($path[-1], [cultureinfo]::InvariantCulture)) -le 0.15
+        $hidden = !(& $view $end) -or ($side -and $middle)
         Check 'Backstab from behind' $(if (!$hidden) { $null } elseif ($behind) { $true } elseif ($timeouts -contains 'back') { $false }) $(if (!$hidden) { 'the enemy was still in front' } elseif ($behind) { '{0:0.0} s after the turn' -f ($behind.At - $turn.At) } else { 'none' })
     }
 }

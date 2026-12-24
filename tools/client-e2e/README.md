@@ -77,21 +77,32 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
 
-Times are estimates. In a client these passed: `2.4`, `2.6-alone`, `6.3`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`,
-`6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.44`, `7.1`, `7.1-again`, and row 6.50 within `6.5`.
+Times are estimates. In a client these passed: `2.1`, `2.4`, `2.6-alone`, `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness`, `6.3`,
+`6.15`, `6.16`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`, `6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.41`, `6.44`,
+`6.46`, `6.49`, `7.1`, `7.1-again`, `7.10`, and row 6.50 within `6.5`.
 
-The round of 24 December on 4b68f281 gave no verdict on the others, and their scripts have changed since:
+The round of 24 December on a4bda200 gave no pass on the others. Server faults, which the scripts now catch or avoid:
+
+| Test | Fault of the server |
+|---|---|
+| `6.53` | Fire Shield goes out after 30 seconds (D-20) |
+| `2.5-cooldown` | A new Healthstone shows no cooldown (D-21) |
+| `6.30` | Bloodrage does not send the new rage (D-22); the script now gets its rage from blows |
+
+Script faults, repaired since but not yet run in a client:
 
 | Test | Why | Changed |
 |---|---|---|
-| `2.1` | An ordinary swing killed the dummy, and a hit was filed under the health of a second earlier | Swings are recorded; a hit counts against the bar as it was |
-| `6.2` | The poison never reached the off hand | The weapon has a key of its own |
-| `6.4` | Expected Revenge to go dark after use; CMaNGOS keeps it lit until the 4 seconds are over | The check follows CMaNGOS |
-| `6.5` | The heavy axe killed the second enemy in the same instant as Victory Rush | A light axe, after the next start of the world |
-| `6.7`, `6.14` | The enemy did not run away. With its rows of tbc-db it does run in the server code, so its row seems to be missing from the database of the lab | A dead character on its way to the graveyard no longer counts as the flight |
-| `6.16` | Silence came when the cast was over | The key waits until its picture can come at once |
-| `6.46` | The walk was over before the first key | The first step lasts longer than the loading screen |
-| `7.10` | The client logs nothing of his jump | The range shows the jump |
+| `6.2` | `/use 17` does not reach the weapon | The key picks up slot 17, like a click |
+| `6.5` | The second enemy was of level 1 and gave a level 8 no experience, or stood too far away | Victory is of level 5; the script walks up to the second enemy; a kill without experience gives no verdict |
+| `6.7-logger` | It fled within 10 yards, and only the distance was measured | The emote is recorded; no blows without distance gives no verdict |
+| `6.12` | The fight began in the loading screen, before the first key | More time for the logout, also a refusal in the chat; a fail needs the request on the server. Run it before `6.7-logger` |
+| `4.2`, `4.3` | Nobody within range | The character walks up |
+| `4.1` | Two enemies killed the character in the loading screen | A start place on the other side of Blackmoss |
+| `6.17` | A wall stood between the character and the Mystic | A start place between the Mystic and an Enforcer |
+| `6.21` | The wizard was not found in front | Smaller turns, with a step forward now and then |
+| `6.27` | The Runner had walked off | The character walks up to it |
+| `6.42` | The mage died before the step with the cast | The quiet part is now the loading screen |
 
 `2.6-companion` ran once on 3ae64f82 and failed on a heal of 0 for a whole companion; 807f08b5 repairs that.
 
@@ -101,28 +112,24 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-After a rebuild and a new start of the world, about 53 minutes. Seconds are for the whole run, with the start of the client and,
-where the client is closed in a fight, the minute that the character stays behind. Measured for the existing scripts, estimated
-for the others: none of the new ones has run in a client yet.
+After a rebuild and a new start of the world, which also gives Victory, Rare and Ogreheal their new level or place; about 35 minutes.
+Seconds are for the whole run, with the start of the client and, where the client is closed in a fight, the minute that the
+character stays behind.
 
 | # | Test | Seconds | # | Test | Seconds |
 |---|---|---|---|---|---|
-| 1 | `6.5` | 130 | 12 | `4.2` | 100 |
-| 2 | `6.2` | 145 | 13 | `4.3` | 100 |
-| 3 | `6.16` | 165 | 14 | `4.1` | 100 |
-| 4 | `7.10` | 200 | 15 | `6.21` | 190 |
-| 5 | `6.46` | 250 | 16 | `6.42` | 130 |
-| 6 | `2.5-cooldown` | 120 | 17 | `6.41` | 120 |
-| 7 | `6.49` | 155 | 18 | `6.27` | 145 |
-| 8 | `6.7-logger` | 210 | 19 | `2.7-preparation` | 75 |
-| 9 | `6.12` | 110 | 20 | `2.8-coldsnap` | 75 |
-| 10 | `6.53` | 205 | 21 | `2.8-readiness` | 75 |
-| 11 | `6.15` | 165 | 22 | `6.30` | 205 |
+| 1 | `6.53`, after the repair of D-20 | 215 | 8 | `4.2` | 120 |
+| 2 | `6.5` | 150 | 9 | `4.3` | 120 |
+| 3 | `6.12` | 130 | 10 | `4.1` | 110 |
+| 4 | `6.2` | 145 | 11 | `6.21` | 200 |
+| 5 | `6.42` | 110 | 12 | `6.30` | 215 |
+| 6 | `6.27` | 165 | 13 | `6.7-logger` | 210 |
+| 7 | `6.17` | 180 | 14 | `6.13` | 210 |
 
-Tests 1 to 7 had no verdict or wait for a repeat, the others go by what a player notices most. `6.17` (230) and `6.13` (210) are
-the reserve: only when 4 minutes of the hour are left. `6.7` and `6.14` wait until the database has the row of the Water Seeker.
+`2.5-cooldown` waits for the repair of D-21. `6.7` and `6.14` wait until the database has the row of the Water Seeker.
 
-`6.49`, `6.7-logger` and `6.12` share one Logger, which needs an hour to come back. Only `6.12` kills it, so it is the last.
+`6.49`, `6.7-logger` and `6.12` share one Logger, which needs an hour to come back. `6.12` kills it, and it cannot start in a fight
+that `6.7-logger` left behind, so an hour has to lie between the two.
 
 In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
 bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the

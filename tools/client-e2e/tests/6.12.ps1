@@ -7,12 +7,13 @@ $enemy = 'Venture Co. Logger'
     Patience = 30
     Casts = $false
     Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack'; F7 = '/startattack'; F6 = '/logout'; F3 = '/cast Smite' }
-    Watch = @{ log = $true; combat = $true; icon = $true; enemy = $enemy }
+    Watch = @{ log = $true; chat = $true; combat = $true; icon = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no Logger' } }
         # The character does not strike: then the client shows the swords for its own attack.
         @{ Keys = @('W:300', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = ''; by = "by=$enemy"; seconds = 40; setup = 'the Logger did not attack' } }
-        @{ Keys = @('F6'); Every = 2500; Observe = @{ name = 'refused'; cond = 'error'; text = 'logout'; seconds = 7 } }
+        # The first blow can come during the loading screen, long before the first key.
+        @{ Keys = @('F6'); Every = 2500; Observe = @{ name = 'refused'; cond = 'error'; text = 'logout'; seconds = 20 } }
         @{ Keys = @('F3', 'F7'); Every = 2600; Observe = @{ name = 'kill'; cond = 'over'; seconds = 60; setup = 'the Logger did not die' } }
         @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'wait'; wait = 7; seconds = 10 } }
     )
@@ -26,8 +27,8 @@ $enemy = 'Venture Co. Logger'
         if (!$blow) { return }
         $on = First (Lines 'icon' 'on=1')
         Check 'The swords appear with the first blow' $(if ($on) { $on.At -le $blow.At + 0.5 } elseif ($finished.At -ge $blow.At + 1) { $false }) $(if ($on) { '{0:0.0} s after the first blow' -f ($on.At - $blow.At) } else { 'never' })
-        $no = First @(Lines 'error' 'logout' | Where-Object At -gt $blow.At)
-        Check 'The logout is refused' $(if ($no) { $true } elseif ($timeouts -contains 'refused') { $false }) $(if ($no) { $no.Text } else { 'no refusal' })
+        $no = First @(@(Lines 'error' 'logout') + @(Lines 'chat' 'logout') | Where-Object At -gt $blow.At)
+        Check 'The logout is refused' $(if ($no) { $true } elseif ($timeouts -contains 'refused' -and $Packets -match 'CMSG_LOGOUT_REQUEST') { $false }) $(if ($no) { $no.Text } elseif ($Packets -match 'CMSG_LOGOUT_REQUEST') { 'no refusal' } else { 'the server got no request' })
         $dead = First (Lines 'enemy' 'dead=1')
         $off = First @(Lines 'icon' 'on=0' | Where-Object { $on -and $_.At -gt $on.At })
         $seen = $dead -and $finished.At -ge $dead.At + 6

@@ -4,15 +4,17 @@
     Place = @{ map = 1; x = -3689.5; y = -4506.0; radius = 6; fix = 'The start place in content/testers must be between the practice dummies.' }
     Seconds = 320
     Patience = 30
-    # Button 3, Bloodrage, gives 20 rage in 10 seconds; one Battle Shout costs 10.
-    Helpers = @{ F5 = '/cast Battle Shout' }
+    # Rage comes from blows on a dummy; one Battle Shout costs 10. Bloodrage alone was not enough (run 20261224-154641).
+    Walk = @{ key = 0x57; x = -3688.0; hold = 80 }
+    Helpers = @{ F5 = '/cast Battle Shout'; F9 = '/targetenemy'; F7 = '/startattack'; F8 = '/stopattack' }
     Watch = @{ power = $true; auras = $true; cast = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'before'; cond = 'wait'; wait = 3; seconds = 6 } }
-        @{ Keys = @('3', 'F5'); Every = 1700; Observe = @{ name = 'shout'; cond = 'buff'; who = 'player'; spell = 'Battle Shout'; seconds = 90; setup = 'no Battle Shout' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = 'Theramore Combat Dummy'; full = 0; range = 4; seconds = 45; clear = 'F9'; setup = 'no dummy in melee range' } }
+        @{ Keys = @('F7', 'F5'); Every = 1700; Observe = @{ name = 'shout'; cond = 'buff'; who = 'player'; spell = 'Battle Shout'; seconds = 90; setup = 'no Battle Shout' } }
         @{ Keys = @(); Observe = @{ name = 'once'; cond = 'wait'; wait = 2; seconds = 5 } }
-        @{ Keys = @('F5', '3'); Every = 1700; Observe = @{ name = 'again'; cond = 'cast'; spell = 'Battle Shout'; seconds = 80; setup = 'no second Battle Shout' } }
-        @{ Keys = @(); Observe = @{ name = 'twice'; cond = 'wait'; wait = 2; seconds = 5 } }
+        @{ Keys = @('F5', 'F7'); Every = 1700; Observe = @{ name = 'again'; cond = 'cast'; spell = 'Battle Shout'; seconds = 80; setup = 'no second Battle Shout' } }
+        @{ Keys = @('F8'); Every = 700; Observe = @{ name = 'twice'; cond = 'wait'; wait = 2; seconds = 5 } }
         @{ Keys = @(); Observe = @{ name = 'gone'; cond = 'faded'; who = 'player'; spell = 'Battle Shout'; seconds = 130 } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1.5; seconds = 4 } }
     )

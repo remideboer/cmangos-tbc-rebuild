@@ -11,6 +11,7 @@ $Who + @{
         # The server keeps a cooldown over a relog, so a second run within minutes cannot start.
         @{ Keys = @(); Observe = @{ name = 'free'; cond = 'idle'; buttons = @($Others) + $Button; seconds = 8; setup = 'a cooldown of an earlier run is still going' } }
         @{ Keys = @($Others | ForEach-Object { "$_" }); Every = 1800; Observe = @{ name = 'used'; cond = 'cooling'; buttons = @($Others); seconds = 30; setup = 'the other spells got no cooldown' } }
+        @{ Keys = @(); Observe = @{ name = 'wait'; cond = 'wait'; wait = 1.5; seconds = 4 } }
         @{ Keys = @("$Button"); Every = 1700; Observe = @{ name = 'reset'; cond = 'cast'; spell = $Spell; seconds = 10; setup = "$Spell was not cast" } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1.5; seconds = 4 } }
     )
@@ -21,7 +22,7 @@ $Who + @{
         if (!$cast) { return }
         foreach ($button in $reset.Others) {
             $states = @(Lines "cooldown$button")
-            $before = Last @($states | Where-Object At -lt ($cast.At - 0.3))
+            $before = Last @($states | Where-Object At -lt ($cast.At - 0.05))
             $after = Last @($states | Where-Object At -le ($cast.At + 1))
             # The global cooldown is not longer than 1.5 seconds.
             $had = $before -and $before.F.tenths -gt 16

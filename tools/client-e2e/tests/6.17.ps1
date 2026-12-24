@@ -4,7 +4,8 @@ $walk = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy)
 $walk[0].Keys = @('F5', 'A:150'); $walk[0].Observe.name = 'enforcer'; $walk[0].Observe.clear = 'F5'
 @{
     Account = 'tester4'; Character = 'Ogreheal'; NeedsCommit = 'f9afd9f6'
-    Place = @{ map = 0; x = -4780; y = -4114; radius = 5; fix = 'The start place in content/testers must be the one 30 yards from Mystic 9218.' }
+    Place = @{ map = 0; x = -4746.3; y = -4112.7; radius = 5; fix = 'The start place in content/testers must be the one between Mystic 9218 and Enforcer 160679.' }
+    Loading = 6 # both attack at once
     Seconds = 330
     Patience = 5 # the Mystic goes on fighting: no logout, the client is closed
     Casts = $false

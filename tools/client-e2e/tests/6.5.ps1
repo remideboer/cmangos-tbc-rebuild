@@ -8,15 +8,18 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
     Seconds = 180
     Patience = 30
     Helpers = @{ F9 = "/target $one`n/startattack [nodead]"; F8 = "/target $two"; F7 = '/startattack'; F6 = '/stopattack' }
-    Watch = @{ plates = $true; button = 2; deaths = $true; log = $true; cast = $true; own = $true; combat = $true }
+    Watch = @{ plates = $true; button = 2; deaths = $true; log = $true; cast = $true; own = $true; combat = $true; xp = $true }
     Steps = @(
         # Both attack during the loading screen, and a counterblow can kill him before the first key. Then [nodead] keeps the axe off the second one.
         @{ Keys = @('F9'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 75; setup = 'Garrick Padfoot did not die' } }
         @{ Keys = @('F8', 'F6'); Every = 300; Observe = @{ name = 'next'; cond = 'target'; unit = $two; full = 0; seconds = 20; setup = 'the second enemy was not there' } }
         @{ Keys = @('A:120', 'F6'); Every = 250; After = 800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 14; setup = 'could not turn to the second enemy' } }
-        @{ Keys = @('2'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }
+        @{ Keys = @('2', 'F6'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }
         # Row 6.50: the second one keeps striking, and nobody strikes back.
         @{ Keys = @('F6'); Every = 700; Observe = @{ name = 'stay'; cond = 'wait'; wait = 7; seconds = 10 } }
+        # It may have walked on, or be another one of that name further away.
+        @{ Keys = @('F8', 'A:120'); Every = 250; After = 800; Observe = @{ name = 'face again'; cond = 'ahead'; seconds = 20; setup = 'could not turn to the second enemy again' } }
+        @{ Keys = @('W:200', 'F7'); Every = 400; Observe = @{ name = 'reach'; cond = 'reach'; range = 2; seconds = 20; setup = 'the second enemy stayed too far away' } }
         @{ Keys = @('F8', 'F7'); Every = 700; Observe = @{ name = 'kill again'; cond = 'death'; unit = $two; seconds = 40; setup = 'the second enemy did not die' } }
         @{ Keys = @(); Observe = @{ name = 'expire'; cond = 'wait'; wait = 24; seconds = 27 } }
     )
@@ -31,6 +34,13 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
         elseif (!$first) { 'Garrick Padfoot did not die' }
         elseif ($second -and !$rush -and !($timeouts -contains 'use')) { 'the second enemy died before Victory Rush' }
         elseif ($rush -and $rush.Text -like 'SPELL_MISSED*') { "Victory Rush missed ($($rush.F.how))" }
+        elseif ($second -and @(Lines 'xp').Count) {
+            # A kill without experience lights nothing, and that is right.
+            $had = Last @(Lines 'xp' | Where-Object At -lt ($second.At - 0.5))
+            $got = First @(Lines 'xp' | Where-Object { $_.At -ge $second.At - 0.5 -and $_.At -le $second.At + 1.5 })
+            $again = @(Lines 'button' 'lit=1' | Where-Object { $_.At -ge $second.At - 0.3 -and $_.At -le $second.At + 1.5 }).Count
+            if ($had -and !$got -and !$again -and $finished.At -ge $second.At + 1.5) { 'the second kill gave no experience, so it cannot light the button' }
+        }
     }
     Judge = {
         $states = @(Lines 'button')
@@ -49,7 +59,7 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
         # DurationIndex 18 is 20 seconds.
         $out = First @($states | Where-Object { $second -and $_.At -gt $second.At + 1 -and $_.F.lit -eq 0 })
         $seen = $second -and $finished -and $finished.At - $second.At -ge 22
-        Check 'Button goes out by itself after 20 s' $(if ($killed) { $null } elseif ($out) { $out.At - $second.At -ge 19 -and $out.At - $second.At -le 21.5 } elseif ($seen) { $false }) $(if ($out) { '{0:0.0} s after the second kill' -f ($out.At - $second.At) } else { 'still lit' })
+        Check 'Button goes out by itself after 20 s' $(if ($killed) { $null } elseif ($out) { $out.At - $second.At -ge 19 -and $out.At - $second.At -le 21.5 } elseif ($seen) { $false }) $(if ($out) { '{0:0.0} s after the second kill' -f ($out.At - $second.At) } elseif (@($states | Where-Object { $second -and $_.At -ge $second.At - 0.3 -and $_.F.lit -eq 1 }).Count) { 'still lit' } else { 'not lit again' })
 
         # Row 6.50. The first kill may not end the fight with the other one.
         $end = if ($second) { $second.At } elseif ($finished) { $finished.At } else { $first.At }

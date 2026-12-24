@@ -3,13 +3,13 @@ $ErrorActionPreference = 'Stop'
 $file = Join-Path ([IO.Path]::GetTempPath()) "client-e2e-check-$PID.lua"
 $cases = 0
 $test = '2.1'
-function Verdict([string[]] $lines, [int] $below = 20) {
+function Verdict([string[]] $lines, [int] $below = 20, [string] $packets = 'CMSG_CAST_SPELL') {
     # A real record is in the order of time; a case may add a line at the end.
     $place = 0
     $lines = @($lines | ForEach-Object { [pscustomobject]@{ At = [double]::Parse($_.Split('|')[0], [cultureinfo]::InvariantCulture); Place = $place++; Text = $_ } } | Sort-Object At, Place | ForEach-Object Text)
     $body = ($lines | ForEach-Object { "`t`t`"$_`", -- [1]" }) -join "`r`n"
     [IO.File]::WriteAllText($file, "ClientE2EResult = {`r`n`t[`"run`"] = `"r1`",`r`n`t[`"lines`"] = {`r`n$body`r`n`t},`r`n}")
-    & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $test -Record $file -RunId 'r1' -UsableBelow $below -Packets 'CMSG_CAST_SPELL'
+    & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $test -Record $file -RunId 'r1' -UsableBelow $below -Packets $packets
 }
 function Expect([string] $want, $got, [string] $name) {
     $script:cases++
@@ -561,6 +561,10 @@ ExpectFail 'No health back' (Verdict ($good + '17.00|own|health=308')) 'health c
 ExpectFail 'Out of the fight' (Verdict (Without $good '19.60*')) 'combat goes on without enemies'
 ExpectFail 'Health comes back' (Verdict (Without $good '21.00*')) 'no recovery after the second kill'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '1[68].50*')) 'the second enemy did not strike'
+# Run 20261224-154925: the second enemy was of level 1, too low for experience at level 8, so its death lit nothing.
+$gray = (Without (Without $good '19.10|button*') '39.10*') + '0.05|xp|now=0;max=400;level=8' + '14.05|xp|now=20;max=400;level=8'
+ExpectSetup 'no experience' (Verdict $gray) 'the second kill was worth nothing'
+ExpectFail 'by itself' (Verdict ($gray + '19.05|xp|now=30;max=400;level=8')) 'a kill that was worth something does not light it'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '1[68].55*') '21.00*')) 'no health was missing'
 
 # --- 6.7 An enemy runs away, and 6.14 the same enemy runs again after its respawn
@@ -582,6 +586,14 @@ ExpectSetup 'run 6.7 first' (Verdict $run) 'no first fight known'
 ExpectSetup 'run 6.7 first' (Verdict ($good -replace 'killed=Razormane Water Seeker', 'killed=nil')) 'it lived on after the first fight'
 $test = '6.7'
 Expect 'PASS' (Verdict $run) 'the first fight needs no earlier one'
+$test = '6.7-logger'
+$logger = $run -replace 'Runaway', 'Mender' -replace 'Razormane Water Seeker', 'Venture Co. Logger'
+Expect 'PASS' (Verdict ($logger + '30.00|emote|by=Venture Co. Logger;text=%s attempts to run away in fear!')) 'the other enemy'
+# Run 20261224-151557: it said that it ran and struck nobody for 10 seconds, but it stayed within 10 yards.
+$swing = $blow -replace 'Runaway', 'Mender' -replace 'Razormane Water Seeker', 'Venture Co. Logger'
+$near = $logger[0..2] + "56.70|$swing" + '57.10|emote|by=Venture Co. Logger;text=%s attempts to run away in fear!' + '59.60|met|low' + "67.10|$swing" + '67.10|met|returns' + '67.10|done|hits=0'
+Expect 'INCONCLUSIVE' (Verdict $near) 'it stops fighting and stays near'
+ExpectFail 'runs away' (Verdict ($near + "58.70|$swing" + "60.70|$swing" + "62.70|$swing")) 'it only says so'
 
 # --- 6.29 at level 40: enough armor for five applications
 $test = '6.29'
@@ -721,6 +733,8 @@ ExpectFail 'itself has' (Verdict (Without $good '18*cooldown4*')) 'Preparation h
 ExpectSetup 'earlier run' (Verdict ('0.00|ready|Shiv', '0.05|cooldown4|tenths=6000', '8.00|setup|a cooldown of an earlier run is still going', '8.00|done|hits=0')) 'second run too soon'
 ExpectSetup 'not cast' (Verdict ($good[0..7] + '26.00|setup|Preparation was not cast' + '26.00|done|hits=0')) 'refused'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '14.00|cooldown5*')) 'the clock of Sprint was not seen'
+# Run 20261224-154210: the next key came a quarter of a second after the last cooldown.
+Expect 'PASS' (Verdict ($good -replace '^16.00\|cooldown6', '17.75|cooldown6')) 'Evasion just before Preparation'
 $test = '2.8-coldsnap'
 $good = $good -replace 'Shiv', 'Coldsnap' -replace 'Preparation', 'Cold Snap' -replace 'cooldown4', 'cooldownX' -replace 'cooldown5', 'cooldown2' -replace 'cooldown6', 'cooldown4' -replace 'cooldownX', 'cooldown5'
 Expect 'PASS' (Verdict $good) 'good record'
@@ -772,7 +786,10 @@ $good = '0.00|ready|Mender', '0.05|combat|on=0', '0.05|icon|on=0', '14.00|target
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'swords appear' (Verdict (Without $good '*icon|on=1')) 'no swords'
 ExpectFail 'swords appear' (Verdict ($good -replace '^18.00.icon', '20.00|icon')) 'the swords come late'
-ExpectFail 'logout is refused' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0')) 'the logout is allowed'
+$asked = '{"packets":[{"who":"Mender","dir":"C2S","opcode":75,"name":"CMSG_LOGOUT_REQUEST","len":0}]}'
+ExpectFail 'logout is refused' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0') -packets $asked) 'the logout is allowed'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0')) 'the server never got the question'
+Expect 'PASS' (Verdict ($good -replace 'error.You can.t logout', 'chat|You can''t logout')) 'the words come in the chat'
 ExpectFail 'go away' (Verdict (Without $good '36.20|icon*')) 'the swords stay'
 ExpectFail 'go away' (Verdict ($good -replace '^36.20.icon', '43.00|icon')) 'the swords go late'
 ExpectSetup 'attacked too' (Verdict ($good + '19.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Mender;amount=3;crit=0')) 'a second enemy'
@@ -875,6 +892,10 @@ ExpectFail 'from behind' (Verdict ($good[0..9] + '43.00|timeout|back' + '43.00|d
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '29.50*') + '60.00|bearing|at=0.1')) 'the turn did not work'
 Expect 'INCONCLUSIVE' (Verdict ($good + '16.00|bearing|at=none')) 'the enemy was never in front'
 Expect 'PASS' (Verdict ($good -replace 'SPELL_DAMAGE;spell=Backstab;by=Defias Highwayman;to=Backstab;amount=40;crit=0', 'SPELL_MISSED;spell=Backstab;by=Defias Highwayman;to=Backstab;how=MISS')) 'a miss is a Backstab too'
+# Run 20261224-153725: after half a turn the camera looks past the enemy at the character, so it is in the middle again.
+$round = (Without $good '29.50*') + '28.60|bearing|at=0.1' + '28.80|bearing|at=0.3' + '29.20|bearing|at=0.2' + '29.40|bearing|at=0.0'
+Expect 'PASS' (Verdict $round) 'half a turn with the enemy in view'
+Expect 'INCONCLUSIVE' (Verdict (Without $round '29.[24]*')) 'only a quarter turn'
 ExpectSetup 'Pathstalker attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Defias Pathstalker;to=Backstab;amount=20;crit=0')) 'a second enemy'
 
 # --- 6.42 An interrupt that waits for a cast
@@ -908,13 +929,18 @@ ExpectSetup 'attacked too' (Verdict ($good + '23.00|log|SWING_DAMAGE;spell=Attac
 # --- 6.53 Fire Shield
 $test = '6.53'
 $fire = 'log|SPELL_DAMAGE;spell=Fire Shield;by=Blazing Elemental;to=Hotplate;amount=12;crit=0'
-$good = '0.00|ready|Hotplate', '40.00|enemy|health=100;dead=0', '45.00|log|SWING_DAMAGE;spell=Attack;by=Blazing Elemental;to=Hotplate;amount=80;crit=0', '45.00|met|fight', "46.00|$fire", "49.00|$fire", "52.10|$fire", "55.00|$fire", "58.00|$fire", '65.00|met|burns', '65.00|done|hits=0'
+$good = '0.00|ready|Hotplate', '40.00|enemy|health=100;dead=0', '45.00|log|SWING_DAMAGE;spell=Attack;by=Blazing Elemental;to=Hotplate;amount=80;crit=0', '45.00|met|fight', "46.00|$fire", "49.00|$fire", "52.10|$fire", "55.00|$fire", "58.00|$fire", "61.00|$fire", "64.00|$fire", '65.00|met|burns', '65.00|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'every 3 seconds' (Verdict (Without $good '*Fire Shield*')) 'no fire'
 ExpectFail 'every 3 seconds' (Verdict (Without $good '52.10*')) 'six seconds between two'
 ExpectFail 'loses no health' (Verdict ($good + '50.00|enemy|health=99;dead=0')) 'it burns itself'
 ExpectFail 'A little' (Verdict ($good -replace 'amount=12', 'amount=400')) 'far too much'
 Expect 'INCONCLUSIVE' (Verdict ($good[0..5] + '50.00|done|hits=0')) 'cut short'
+# Run 20261224-152113: the shield went out 30 seconds after the login, and a blow of the character counted as fire on itself.
+ExpectFail 'goes on burning' (Verdict (($good -replace '^[456](\d\.)', '2$1' | Where-Object { $_ -notlike '*met|burns*' -and $_ -notlike '*done|*' }) + '75.00|met|burns' + '75.00|done|hits=0')) 'it goes out'
+$own = '49.90|log|SWING_DAMAGE;spell=Attack;by=Hotplate;to=Blazing Elemental;amount=54;crit=0'
+Expect 'PASS' (Verdict ($good + $own + '50.00|enemy|health=98;dead=0')) 'the character struck it'
+ExpectFail 'loses no health' (Verdict ($good + $own + '50.00|enemy|health=98;dead=0' + '53.00|enemy|health=97;dead=0')) 'struck, and burning itself'
 ExpectSetup 'did not attack' (Verdict ($good[0..1] + '75.00|setup|the elemental did not attack' + '75.00|done|hits=0')) 'no fight'
 ExpectSetup 'attacked too' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Lava Crab;to=Hotplate;amount=3;crit=0')) 'a second enemy'
 

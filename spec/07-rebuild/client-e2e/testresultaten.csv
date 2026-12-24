@@ -92,3 +92,28 @@ TC-6.20;2026-12-24;4b68f28;automatisch;1;pass;0 klappen in 7,8 s als schaap, bee
 TC-6.46a;2026-12-24;4b68f28;automatisch;2;inconclusive;;Het personage liep niet, omdat het script te vroeg begon;20261224-133700-6.46-1, 20261224-140056-6.46-1
 TC-2.1;2026-12-24;4b68f28;automatisch;1;inconclusive;1651 bij 49 rage, 5407 als crit bij 100 rage;Een gewone klap doodde de dummy en het script las een verouderde health;20261224-134114-2.1-1
 TC-2.1;2026-12-24;4b68f28;automatisch;1;pass;1924 bij 62 rage, 5407 als crit bij 100 rage, rage daarna 0;;20261224-140653-2.1-1
+TC-6.5;2026-12-24;a4bda20;automatisch;1;inconclusive;Knop aan 0,1 s na de kill;De tweede vijand bleef buiten bereik en het script liep er niet heen;20261224-145758-6.5-1
+TC-6.2;2026-12-24;a4bda20;automatisch;1;inconclusive;;Het gif kwam niet op de offhand: /use 17 kiest het wapen niet;20261224-150108-6.2-1
+TC-6.16;2026-12-24;a4bda20;automatisch;1;pass;Silence duurt 5,0 s, de cast stopt en de wizard loopt naar de speler;;20261224-150333-6.16-1
+TC-7.10;2026-12-24;a4bda20;automatisch;1;pass;Void Bolt elke 3,0 tot 4,8 s, teleport na 23,8 s;;20261224-150540-7.10-1
+TC-6.46a;2026-12-24;a4bda20;automatisch;1;pass;Drie lijfwachten na 3,3, 3,3 en 3,5 s;;20261224-150812-6.46-1
+TC-2.5b;2026-12-24;a4bda20;automatisch;1;fail;Heal van 2782 naar 4070, maar een nieuwe steen toont 23 s later cooldown 0;Oorzaak nog onbekend, zie D-21;20261224-151111-2.5-cooldown-1
+TC-6.49;2026-12-24;a4bda20;automatisch;1;pass;2 van 2 klappen opgevangen, icoon weg na 3,9 s;;20261224-151349-6.49-1
+TC-6.7b;2026-12-24;a4bda20;automatisch;1;inconclusive;10,0 s geen klappen vanaf 16% health, daarna vecht hij verder;Het script gaf fail. De screenshots tonen dat hij vlucht, maar hij bleef binnen 10 yard en het script mat alleen de afstand;20261224-151557-6.7-logger-1
+TC-6.12;2026-12-24;a4bda20;automatisch;1;inconclusive;;Het gevecht begon al tijdens het laadscherm en de toets voor uitloggen bereikte het spel niet;20261224-151852-6.12-1
+TC-6.53;2026-12-24;a4bda20;automatisch;1;fail;3 keer vuurschade met 3,0 s ertussen, na 30,0 s niets meer terwijl het gevecht tot 44 s duurt;Het gemeten healthverlies van het elementaal kwam van een klap van het personage en telt niet mee;20261224-152113-6.53-1
+TC-6.15;2026-12-24;a4bda20;automatisch;1;pass;7 Frostbolts, komt bij 8% mana naar de speler toe;;20261224-152346-6.15-1
+TC-4.2;2026-12-24;a4bda20;automatisch;1;inconclusive;;Hogger stond buiten bereik en het script liep er niet heen;20261224-152600-4.2-1
+TC-4.3;2026-12-24;a4bda20;automatisch;1;inconclusive;;Geen gnoll binnen bereik en het script liep er niet heen;20261224-152807-4.3-1
+TC-4.1;2026-12-24;a4bda20;automatisch;1;inconclusive;;Het personage stierf tijdens het laadscherm: de startplek lag tussen twee vijanden;20261224-153013-4.1-1
+TC-6.21a;2026-12-24;a4bda20;automatisch;1;inconclusive;;Het script kreeg de wizard niet recht voor zich;20261224-153134-6.21-1
+TC-6.42;2026-12-24;a4bda20;automatisch;1;inconclusive;Shield Bash breekt Fireball af 0,15 s na het begin van de cast;Het personage stierf voordat het script daar zelf aan toe was;20261224-153443-6.42-1
+TC-6.41;2026-12-24;a4bda20;automatisch;1;pass;5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien;Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld;20261224-153725-6.41-1
+TC-6.27;2026-12-24;a4bda20;automatisch;1;inconclusive;35 s met rust gelaten;De Runner stond te ver weg om te slaan;20261224-153935-6.27-1
+TC-2.7b;2026-12-24;a4bda20;automatisch;1;pass;Sprint en Evasion van 300 s naar 0, Preparation zelf 600 s;Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,25 s voor de reset;20261224-154210-2.7-preparation-1
+TC-2.8a;2026-12-24;a4bda20;automatisch;1;pass;Frost Nova van 25 s en Icy Veins van 180 s naar 0, Cold Snap zelf 480 s;Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,2 s voor de reset;20261224-154340-2.8-coldsnap-1
+TC-2.8b;2026-12-24;a4bda20;automatisch;1;pass;Rapid Fire van 300 s naar 0, Readiness zelf 300 s;Opname opnieuw beoordeeld na een scriptfout: de cooldown begon 0,25 s voor de reset;20261224-154513-2.8-readiness-1
+TC-6.30;2026-12-24;a4bda20;automatisch;1;inconclusive;Battle Shout 80 s lang geweigerd met "Not enough rage";Bloodrage gaf geen bruikbare rage, zie D-22;20261224-154641-6.30-1
+TC-6.5;2026-12-24;a4bda20;automatisch;1;inconclusive;Knop aan 0,1 s na de kill, uit 0,1 s na gebruik;Het script gaf fail. De tweede vijand is level 1 en geeft een personage van level 8 geen ervaring, dus de knop hoort dan niet aan te gaan;20261224-154925-6.5-1
+TC-6.50;2026-12-24;a4bda20;automatisch;1;pass;5 klappen in gevecht zonder herstel, daarna health van 135 naar 147;Beoordeeld binnen de run van TC-6.5;20261224-154925-6.5-1
+TC-6.17;2026-12-24;a4bda20;automatisch;1;inconclusive;;De Mystic deed niet mee: er stond een wand tussen;20261224-155128-6.17-1

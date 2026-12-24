@@ -7,21 +7,21 @@ Laatste resultaat: 2026-12-24.
 
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
-| Basisregels van gevechten | 7 | 1 | 0 | 0 | 0 | 6 |
+| Basisregels van gevechten | 7 | 1 | 0 | 0 | 1 | 5 |
 | Abilities en houdingen van de warrior | 10 | 9 | 0 | 0 | 1 | 0 |
 | Spells en aura's van de paladin | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van de priest en de warlock | 8 | 5 | 0 | 2 | 0 | 1 |
-| Spells van rogue, mage, hunter en druid | 15 | 3 | 0 | 0 | 2 | 10 |
-| Casts onderbreken, buffs en debuffs | 10 | 5 | 0 | 0 | 1 | 4 |
+| Spells van de priest en de warlock | 8 | 6 | 1 | 0 | 0 | 1 |
+| Spells van rogue, mage, hunter en druid | 15 | 5 | 0 | 0 | 3 | 7 |
+| Casts onderbreken, buffs en debuffs | 10 | 6 | 0 | 0 | 1 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 22 | 0 | 1 | 0 | 2 | 19 |
+| Gedrag van vijanden en NPC's | 22 | 3 | 2 | 0 | 5 | 12 |
 | Quests, gesprekken, reizen en het spreukenboek | 9 | 2 | 0 | 0 | 0 | 7 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
-| Shadowfang Keep als eigen dungeon | 15 | 2 | 0 | 0 | 1 | 12 |
-| XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 0 | 8 |
+| Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
+| XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 5 | 0 | 0 | 0 | 0 | 5 |
-| **Totaal** | 152 | 38 | 1 | 2 | 7 | 104 |
+| **Totaal** | 152 | 46 | 3 | 0 | 14 | 89 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -49,8 +49,8 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 4b68f28 | Alle vier de controles goed | Beoordeeld binnen de run van TC-6.5 |
+| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | a4bda20 |  | Het gevecht begon al tijdens het laadscherm en de toets voor uitloggen bereikte het spel niet |
+| TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | a4bda20 | 5 klappen in gevecht zonder herstel, daarna health van 135 naar 147 | Beoordeeld binnen de run van TC-6.5 |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Abilities en houdingen van de warrior
@@ -83,7 +83,7 @@ Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
 |---|---|---|---|---|---|---|
 | TC-6.3 | Overpower na een dodge | automatisch | ✅ pass | 39505fb | Knop uit na 4,0 s en na gebruik |  |
 | TC-6.4 | Revenge na een dodge, parry of block | automatisch | ✅ pass | 4b68f28 | Knop blijft 4 s aan, ook na gebruik | Eerst fail door een te strenge scriptregel, opname opnieuw beoordeeld met de verwachting uit CMaNGOS |
-| TC-6.5 | Victory Rush na een kill | automatisch | ❔ onbeslist | 4b68f28 | Knop gaat aan | Een gewone klap doodde de tweede vijand op hetzelfde moment |
+| TC-6.5 | Victory Rush na een kill | automatisch | ❔ onbeslist | a4bda20 | Knop aan 0,1 s na de kill, uit 0,1 s na gebruik | Het script gaf fail. De tweede vijand is level 1 en geeft een personage van level 8 geen ervaring, dus de knop hoort dan niet aan te gaan |
 
 **Een gekozen houding is meteen zichtbaar en blijft staan**
 
@@ -147,14 +147,14 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.45 | Het schild vangt de terugslag op | automatisch | ✅ pass | 923ff86 | 0 health verloren bij 618 schade |  |
-| TC-6.49 | Het schild vangt gewone klappen op | automatisch | 🔁 fail, hersteld, hertest nodig | 923ff86 | Klappen van 31 tot 34 gaan van de health af | Gezien in de opname van TC-6.33. D-14: hersteld in `21ce588a` |
+| TC-6.49 | Het schild vangt gewone klappen op | automatisch | ✅ pass | a4bda20 | 2 van 2 klappen opgevangen, icoon weg na 3,9 s |  |
 
 **Stenen en rituelen verbruiken soul shards**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-2.5a | Een Healthstone en Soulshatter kosten elk een soul shard | automatisch | ✅ pass | b357336 | Shards 10 naar 9 en 9 naar 8 | Opname opnieuw beoordeeld na een te strenge scriptregel |
-| TC-2.5b | De cooldown van de Healthstone staat op het icoon | automatisch | 🔁 fail, hersteld, hertest nodig | onbekend | Geen cooldown op het icoon | D-04: hersteld in `6409fd70` |
+| TC-2.5b | De cooldown van de Healthstone staat op het icoon | automatisch | ❌ fail | a4bda20 | Heal van 2782 naar 4070, maar een nieuwe steen toont 23 s later cooldown 0 | Oorzaak nog onbekend, zie D-21. D-04: hersteld in `6409fd70`. D-21: open |
 
 **Soulshatter halveert de dreiging**
 
@@ -177,21 +177,21 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-2.7a | Shiv met gif op de offhand | automatisch | ⛔ geblokkeerd | onbekend |  | Het personage had toen nog geen poison. Die zit nu wel in de tas |
-| TC-6.2 | Instant Poison en Crippling Poison | automatisch | ❔ onbeslist | 4b68f28 |  | Het gif kwam niet op de offhand door een scriptfout |
+| TC-6.2 | Instant Poison en Crippling Poison | automatisch | ❔ onbeslist | a4bda20 |  | Het gif kwam niet op de offhand: /use 17 kiest het wapen niet |
 
 **Resetspells maken cooldowns weer vrij**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.7b | Preparation | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-2.8a | Cold Snap | automatisch | ✅ pass | onbekend |  | Gemeld door Rémi |
-| TC-2.8b | Readiness | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.7b | Preparation | automatisch | ✅ pass | a4bda20 | Sprint en Evasion van 300 s naar 0, Preparation zelf 600 s | Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,25 s voor de reset |
+| TC-2.8a | Cold Snap | automatisch | ✅ pass | a4bda20 | Frost Nova van 25 s en Icy Veins van 180 s naar 0, Cold Snap zelf 480 s | Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,2 s voor de reset |
+| TC-2.8b | Readiness | automatisch | ✅ pass | a4bda20 | Rapid Fire van 300 s naar 0, Readiness zelf 300 s | Opname opnieuw beoordeeld na een scriptfout: de cooldown begon 0,25 s voor de reset |
 
 **Sap en Gouge houden een vijand stil tot de volgende klap**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.21a | Sap vanuit Stealth | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.21a | Sap vanuit Stealth | automatisch | ❔ onbeslist | a4bda20 |  | Het script kreeg de wizard niet recht voor zich |
 | TC-6.21b | Sap tijdens een gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.21c | Gouge | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
@@ -234,7 +234,7 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 | TC-2.11b | Snap Kick gooit de speler omver | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.25 | Kick onderbreekt een vijand | automatisch | ✅ pass | 39505fb | Volgende Frostbolt na 5,4 s | Of de wizard tijdens de cast stilstaat, is niet te meten |
 | TC-6.26 | Pummel blokkeert vuurspells van de speler | automatisch | ✅ pass | 39505fb | Vuurspells 5 s dicht, Fireball weer na 5,1 s |  |
-| TC-6.16 | Silence laat een caster vechten met zijn wapen | automatisch | ❔ onbeslist | 4b68f28 | Silence duurt 5 s | Silence kwam beide keren net na de cast van de wizard |
+| TC-6.16 | Silence laat een caster vechten met zijn wapen | automatisch | ✅ pass | a4bda20 | Silence duurt 5,0 s, de cast stopt en de wizard loopt naar de speler |  |
 
 **Vijandelijke effecten staan bij de debuffs en eindigen vanzelf**
 
@@ -248,7 +248,7 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.30 | Dezelfde buff twee keer casten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.30 | Dezelfde buff twee keer casten | automatisch | ❔ onbeslist | a4bda20 | Battle Shout 80 s lang geweigerd met "Not enough rage" | Bloodrage gaf geen bruikbare rage, zie D-22. D-22: open |
 | TC-O.7 | Een companion vernieuwt een weggehaalde buff | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Dreiging (threat)
@@ -287,32 +287,32 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.7 | Een Razormane Water Seeker vlucht | automatisch | ❌ fail | 4b68f28 | Geen vlucht: 9 klappen in 19 s terwijl hij op 5% health staat | Het script gaf eerst inconclusive en telde de weg naar het kerkhof als vlucht. Opname opnieuw beoordeeld. Vermoedelijk ontbreekt de vluchtregel in de database. D-18: open |
-| TC-6.7b | Een Venture Co. Logger vlucht | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.7b | Een Venture Co. Logger vlucht | automatisch | ❔ onbeslist | a4bda20 | 10,0 s geen klappen vanaf 16% health, daarna vecht hij verder | Het script gaf fail. De screenshots tonen dat hij vlucht, maar hij bleef binnen 10 yard en het script mat alleen de afstand |
 | TC-6.14 | De Water Seeker vlucht ook in een later gevecht | automatisch | ❔ onbeslist | 4b68f28 |  | Het personage was al dood |
 
 **Vijanden kiezen hun aanval naar de situatie**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.15 | Een caster houdt afstand | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.41 | Backstab komt alleen van achteren | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.53 | Fire Shield van een elementaal | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.15 | Een caster houdt afstand | automatisch | ✅ pass | a4bda20 | 7 Frostbolts, komt bij 8% mana naar de speler toe |  |
+| TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ❔ onbeslist | a4bda20 |  | De Mystic deed niet mee: er stond een wand tussen |
+| TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
+| TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ❔ onbeslist | a4bda20 | Shield Bash breekt Fireball af 0,15 s na het begin van de cast | Het personage stierf voordat het script daar zelf aan toe was |
+| TC-6.53 | Fire Shield van een elementaal | automatisch | ❌ fail | a4bda20 | 3 keer vuurschade met 3,0 s ertussen, na 30,0 s niets meer terwijl het gevecht tot 44 s duurt | Het gemeten healthverlies van het elementaal kwam van een klap van het personage en telt niet mee. D-20: open |
 
 **Vijanden roepen of krijgen hulp**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.43 | Een Screecher roept een soortgenoot | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ❔ onbeslist | 4b68f28 |  | Het personage liep niet, omdat het script te vroeg begon |
+| TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ✅ pass | a4bda20 | Drie lijfwachten na 3,3, 3,3 en 3,5 s |  |
 | TC-6.46b | De lijfwachten verdwijnen weer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Niet elke NPC valt uit zichzelf aan**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ❔ onbeslist | a4bda20 | 35 s met rust gelaten | De Runner stond te ver weg om te slaan |
 | TC-6.13a | De Servant of Allistarj blijft op 1 health | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.13b | De Stone of Binding doodt de Servant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -431,7 +431,7 @@ Scenario's: [`11-shadowfang-keep.feature`](features/11-shadowfang-keep.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-7.10 | Arugal op afstand | automatisch | ❔ onbeslist | 4b68f28 | Sprong 23,3 s na het begin, met de hand afgelezen | Het script herkende de sprong niet |
+| TC-7.10 | Arugal op afstand | automatisch | ✅ pass | a4bda20 | Void Bolt elke 3,0 tot 4,8 s, teleport na 23,8 s |  |
 | TC-7.11 | Thundershock van dichtbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.12 | Arugal's Curse | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -450,9 +450,9 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.1 | XP van een rare | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.2 | XP van een elite | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.3 | XP van een gewone vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.1 | XP van een rare | automatisch | ❔ onbeslist | a4bda20 |  | Het personage stierf tijdens het laadscherm: de startplek lag tussen twee vijanden |
+| TC-4.2 | XP van een elite | automatisch | ❔ onbeslist | a4bda20 |  | Hogger stond buiten bereik en het script liep er niet heen |
+| TC-4.3 | XP van een gewone vijand | automatisch | ❔ onbeslist | a4bda20 |  | Geen gnoll binnen bereik en het script liep er niet heen |
 
 **Een Hero betaalt tiers en spells met XP**
 
@@ -528,11 +528,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-12 | TC-A.1 | Door de wereld vallen wordt niet opgevangen | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
 | D-17 | TC-A.2 | Personages staan niet in volgorde van aanmaken | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
 | D-13 | TC-6.39a | Een stancewissel bereikt de client niet | 923ff86 | 21ce588a | bevestigd in de client |
-| D-14 | TC-6.49 | Schilden houden gewone klappen niet tegen | 923ff86 | 21ce588a | hersteld, nog niet bevestigd |
+| D-14 | TC-6.49 | Schilden houden gewone klappen niet tegen | 923ff86 | 21ce588a | bevestigd in de client |
 | D-15 | TC-6.48 | Spelers krijgen geen attack power van strength, agility en level | 923ff86 | 21ce588a | hersteld, nog niet bevestigd |
 | D-16 | TC-6.50 | De speler gaat uit gevecht terwijl een tweede vijand nog slaat | 923ff86 | 0e714b1b | bevestigd in de client |
 | D-18 | TC-6.7 | Een Razormane Water Seeker vlucht niet onder 15% health, vermoedelijk ontbreekt AI-regel 326702 in de database | 4b68f28 |  | open |
 | D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
+| D-20 | TC-6.53 | Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is | a4bda20 |  | open |
+| D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend | a4bda20 |  | open |
+| D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 |  | open |
 
 ## Uitvoeringen
 
@@ -631,3 +634,28 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.46a | 2026-12-24 | 4b68f28 | automatisch | 2 | ❔ onbeslist |  | Het personage liep niet, omdat het script te vroeg begon | 20261224-133700-6.46-1, 20261224-140056-6.46-1 |
 | TC-2.1 | 2026-12-24 | 4b68f28 | automatisch | 1 | ❔ onbeslist | 1651 bij 49 rage, 5407 als crit bij 100 rage | Een gewone klap doodde de dummy en het script las een verouderde health | 20261224-134114-2.1-1 |
 | TC-2.1 | 2026-12-24 | 4b68f28 | automatisch | 1 | ✅ pass | 1924 bij 62 rage, 5407 als crit bij 100 rage, rage daarna 0 |  | 20261224-140653-2.1-1 |
+| TC-6.5 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist | Knop aan 0,1 s na de kill | De tweede vijand bleef buiten bereik en het script liep er niet heen | 20261224-145758-6.5-1 |
+| TC-6.2 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | Het gif kwam niet op de offhand: /use 17 kiest het wapen niet | 20261224-150108-6.2-1 |
+| TC-6.16 | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | Silence duurt 5,0 s, de cast stopt en de wizard loopt naar de speler |  | 20261224-150333-6.16-1 |
+| TC-7.10 | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | Void Bolt elke 3,0 tot 4,8 s, teleport na 23,8 s |  | 20261224-150540-7.10-1 |
+| TC-6.46a | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | Drie lijfwachten na 3,3, 3,3 en 3,5 s |  | 20261224-150812-6.46-1 |
+| TC-2.5b | 2026-12-24 | a4bda20 | automatisch | 1 | ❌ fail | Heal van 2782 naar 4070, maar een nieuwe steen toont 23 s later cooldown 0 | Oorzaak nog onbekend, zie D-21 | 20261224-151111-2.5-cooldown-1 |
+| TC-6.49 | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | 2 van 2 klappen opgevangen, icoon weg na 3,9 s |  | 20261224-151349-6.49-1 |
+| TC-6.7b | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist | 10,0 s geen klappen vanaf 16% health, daarna vecht hij verder | Het script gaf fail. De screenshots tonen dat hij vlucht, maar hij bleef binnen 10 yard en het script mat alleen de afstand | 20261224-151557-6.7-logger-1 |
+| TC-6.12 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | Het gevecht begon al tijdens het laadscherm en de toets voor uitloggen bereikte het spel niet | 20261224-151852-6.12-1 |
+| TC-6.53 | 2026-12-24 | a4bda20 | automatisch | 1 | ❌ fail | 3 keer vuurschade met 3,0 s ertussen, na 30,0 s niets meer terwijl het gevecht tot 44 s duurt | Het gemeten healthverlies van het elementaal kwam van een klap van het personage en telt niet mee | 20261224-152113-6.53-1 |
+| TC-6.15 | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | 7 Frostbolts, komt bij 8% mana naar de speler toe |  | 20261224-152346-6.15-1 |
+| TC-4.2 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | Hogger stond buiten bereik en het script liep er niet heen | 20261224-152600-4.2-1 |
+| TC-4.3 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | Geen gnoll binnen bereik en het script liep er niet heen | 20261224-152807-4.3-1 |
+| TC-4.1 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | Het personage stierf tijdens het laadscherm: de startplek lag tussen twee vijanden | 20261224-153013-4.1-1 |
+| TC-6.21a | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | Het script kreeg de wizard niet recht voor zich | 20261224-153134-6.21-1 |
+| TC-6.42 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist | Shield Bash breekt Fireball af 0,15 s na het begin van de cast | Het personage stierf voordat het script daar zelf aan toe was | 20261224-153443-6.42-1 |
+| TC-6.41 | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld | 20261224-153725-6.41-1 |
+| TC-6.27 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist | 35 s met rust gelaten | De Runner stond te ver weg om te slaan | 20261224-153935-6.27-1 |
+| TC-2.7b | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | Sprint en Evasion van 300 s naar 0, Preparation zelf 600 s | Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,25 s voor de reset | 20261224-154210-2.7-preparation-1 |
+| TC-2.8a | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | Frost Nova van 25 s en Icy Veins van 180 s naar 0, Cold Snap zelf 480 s | Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,2 s voor de reset | 20261224-154340-2.8-coldsnap-1 |
+| TC-2.8b | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | Rapid Fire van 300 s naar 0, Readiness zelf 300 s | Opname opnieuw beoordeeld na een scriptfout: de cooldown begon 0,25 s voor de reset | 20261224-154513-2.8-readiness-1 |
+| TC-6.30 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist | Battle Shout 80 s lang geweigerd met "Not enough rage" | Bloodrage gaf geen bruikbare rage, zie D-22 | 20261224-154641-6.30-1 |
+| TC-6.5 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist | Knop aan 0,1 s na de kill, uit 0,1 s na gebruik | Het script gaf fail. De tweede vijand is level 1 en geeft een personage van level 8 geen ervaring, dus de knop hoort dan niet aan te gaan | 20261224-154925-6.5-1 |
+| TC-6.50 | 2026-12-24 | a4bda20 | automatisch | 1 | ✅ pass | 5 klappen in gevecht zonder herstel, daarna health van 135 naar 147 | Beoordeeld binnen de run van TC-6.5 | 20261224-154925-6.5-1 |
+| TC-6.17 | 2026-12-24 | a4bda20 | automatisch | 1 | ❔ onbeslist |  | De Mystic deed niet mee: er stond een wand tussen | 20261224-155128-6.17-1 |

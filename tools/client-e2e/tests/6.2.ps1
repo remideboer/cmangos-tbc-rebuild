@@ -7,7 +7,8 @@ $enemy = 'Theramore Combat Dummy'
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     # Setup only. Slot 17 is the off hand; the poison takes 3 seconds. In one macro neither /use 17 nor PickupInventoryItem
     # reached the weapon (runs 20261224-104259 and 20261224-132341), so the weapon has a key of its own.
-    Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = '/use Crippling Poison II'; F5 = '/use 17' }
+    # /use 17 on that key did not reach it either (run 20261224-150108); a click on the slot is what a player does.
+    Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = '/use Crippling Poison II'; F5 = '/run if SpellIsTargeting() then PickupInventoryItem(17) end' }
     Watch = @{ log = $true; cast = $true; marks = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F6', 'F5'); Every = 5000; Observe = @{ name = 'poison'; cond = 'poisoned'; seconds = 40; setup = 'no poison on the off hand' } }

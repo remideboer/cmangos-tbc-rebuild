@@ -1,6 +1,6 @@
 # 6.21 Sap from Stealth holds the wizard until a blow, is refused in the fight, and Gouge holds it as well.
 $enemy = 'Defias Rogue Wizard'
-$walk = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Range 3 -Full 90)
+$walk = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Range 3 -Full 90 -Far)
 @{
     Account = 'tester4'; Character = 'Sapper'; NeedsCommit = 'f9afd9f6'
     Place = @{ map = 0; x = -9255.1; y = -1035.3; radius = 5; fix = 'The start place in content/testers must be the one 28 yards from wizard 81176.' }

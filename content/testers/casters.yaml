@@ -28,7 +28,7 @@ characters:
     race: dwarf
     class: warrior
     level: 30
-    at: {map: 0, x: -4780, y: -4114, z: 309, o: 0}        # Loch Modan; the Mystic stands 30 yards ahead, an Enforcer next to it
+    at: {map: 0, x: -4746.3, y: -4112.7, z: 311.9, o: 5.99} # Loch Modan, between Mystic 9218 and Enforcer 160679; from further away a wall is in between
     zone: 38
     spells: [197]                                         # Two-Handed Axes
     items: [12784]                                        # Arcanite Reaper

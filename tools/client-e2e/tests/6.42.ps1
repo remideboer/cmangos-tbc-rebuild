@@ -9,9 +9,9 @@ $enemy = 'Bloodscalp Warrior'
     Watch = @{ log = $true; cast = $true; bar = $true; own = $true; kick = 'Shield Bash'; kickBy = 'SPELL_DAMAGE'; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no Warrior within range' } }
-        @{ Keys = @('1'); Every = 4500; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Fireball'; by = 'by=Pummeled'; seconds = 25; setup = 'no Fireball on the Warrior' } }
-        @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'comes'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 25; setup = 'the Warrior did not come' } }
-        @{ Keys = @('F8'); Every = 3000; Observe = @{ name = 'calm'; cond = 'wait'; wait = 10; seconds = 13 } }
+        # No spell yet: the mage dies within 35 seconds, so the quiet part is the loading screen, in which the Warrior already strikes.
+        @{ Keys = @('W:300', 'F8'); Every = 600; Observe = @{ name = 'comes'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 25; setup = 'the Warrior did not come' } }
+        @{ Keys = @('F8'); Every = 3000; Observe = @{ name = 'calm'; cond = 'wait'; wait = 7; seconds = 10 } }
         @{ Keys = @('1'); Every = 2000; Observe = @{ name = 'cast'; cond = 'kicked'; seconds = 30 } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1; seconds = 3 } }
         @{ Keys = @('1'); Every = 2000; Observe = @{ name = 'finish'; cond = 'over'; spare = $true; seconds = 70 } }

@@ -34,8 +34,13 @@ $enemy = 'Razormane Water Seeker'
         # A dead character is taken to the graveyard, and that is far away too. The run itself takes the enemy 10 yards off within a few seconds.
         $died = First @(Lines 'death' $definition.Character | Where-Object At -ge $low.At)
         $away = First @(Lines 'near' 'ten=0' | Where-Object { $_.At -ge $low.At - 0.5 -and (!$died -or $_.At -lt $died.At) })
-        Check 'It runs away at 15% health' $(if ($away) { $true } elseif (!$died -or $died.At - $low.At -ge 10) { $false }) $(if ($away) { 'more than 10 yards away after {0:0.0} s' -f ($away.At - $low.At) }
-            elseif ($died) { 'it stays, and kills the character {0:0.0} s later' -f ($died.At - $low.At) } else { 'it stays' })
+        # It can also run to places within 10 yards. Then it says so and strikes nobody, and only the pictures show the run.
+        $says = First @(Lines 'emote' 'run away')
+        $from = if ($says) { $says.At } else { $low.At }
+        $struck = @(Lines 'log' "by=$($definition.Watch.enemy)" | Where-Object { $_.Text -match '_(DAMAGE|MISSED)' -and $_.At -gt $from + 0.3 -and $_.At -lt $from + 7 })
+        $calm = !$away -and !$died -and !$struck.Count -and @(Lines 'log' "by=$($definition.Watch.enemy)" | Where-Object At -ge ($from + 7)).Count
+        Check 'It runs away at 15% health' $(if ($away) { $true } elseif ($calm) { $null } elseif (!$died -or $died.At - $low.At -ge 10) { $false }) $(if ($away) { 'more than 10 yards away after {0:0.0} s' -f ($away.At - $low.At) }
+            elseif ($calm) { 'it strikes nobody for 7 s, but stays within 10 yards' } elseif ($died) { 'it stays, and kills the character {0:0.0} s later' -f ($died.At - $low.At) } else { 'it stays' })
         if (!$away) { return }
         # The Logger also throws; that is a blow too.
         $blows = @(Lines 'log' "by=$($definition.Watch.enemy)" | Where-Object { $_.Text -match '_(DAMAGE|MISSED)' })

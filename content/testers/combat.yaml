@@ -31,7 +31,7 @@ characters:
     tests: "6.5"
     race: human
     class: warrior
-    level: 8
+    level: 5 # the Thug is of level 1, and from level 6 on that gives no experience and no Victory Rush
     at: {map: 0, x: -9058.8, y: -449.1, z: 72.3, o: 4.90}  # 12 yards in front of Garrick Padfoot, Northshire
     zone: 12
     spells: [197, 34428]                                  # Two-Handed Axes, Victory Rush

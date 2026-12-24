@@ -60,6 +60,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
       Gegeven een Blazing Elemental slaat personage "Hotplate" en ik sla niet terug
       Als het gevecht duurt
       Dan krijg ik elke 3 seconden een beetje vuurschade
+      En gaat dat door tot het gevecht voorbij is, ook na 30 seconden
       En verliest het elementaal zelf geen health
 
   Regel: Vijanden roepen of krijgen hulp

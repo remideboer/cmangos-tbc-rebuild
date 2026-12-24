@@ -179,7 +179,8 @@ local conditions = {
     log = function(s) return happened("log", s.kind, s.spell, s.by, s.to, s.how) end,
     cast = function(s) return happened("cast", "succeeded;spell=" .. s.spell) end,
     chat = function(s) return happened("chat", s.text) end,
-    error = function(s) return happened("error", s.text) end,
+    -- The client writes some refusals in the chat window.
+    error = function(s) return happened("error", s.text) or happened("chat", s.text) end,
     unit = function(s) return UnitName(s.who) == s.unit end,
     -- The start of a test that uses up items.
     bags = function(s) return (not s.none or GetItemCount(s.none) == 0) and GetItemCount(s.item) >= s.atLeast end,
@@ -198,7 +199,8 @@ local conditions = {
     avoided = function() return avoided end,
     -- The number and the highlighted button: the server can put a stance on without the client showing it.
     stance = function(s) return GetShapeshiftForm() == s.form and select(3, GetShapeshiftFormInfo(s.form)) ~= nil end,
-    low = function(s) return percent("target") > 0 and percent("target") <= s.at end,
+    -- With emote: also when the enemy says that it runs away, because the shown percentage is rounded.
+    low = function(s) return percent("target") > 0 and (percent("target") <= s.at or s.emote ~= nil and happened("emote", s.emote)) end,
     apart = function() return percent("target") > 0 and not CheckInteractDistance("target", 3) end,
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
     stacks = function(s) return stacks("player", s.spell) >= s.count end,
@@ -487,6 +489,7 @@ events:RegisterEvent("UI_ERROR_MESSAGE")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
 events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
+events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
 for name in pairs(CASTS) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...)
     if name == "PLAYER_ENTERING_WORLD" then
@@ -517,6 +520,9 @@ events:SetScript("OnEvent", function(_, name, ...)
                 ClientE2EResult.said, ClientE2EResult.time = (ClientE2EResult.said or 0) + 1, time()
             end
         end
+    elseif name == "CHAT_MSG_MONSTER_EMOTE" then
+        local text, by = ...
+        if plan.watch.emote and by == plan.watch.enemy then event("emote", string.format("by=%s;text=%s", tostring(by), tostring(text))) end
     elseif CASTS[name] then
         local unit, spell = ...
         if unit ~= "player" or not plan.watch.cast then return end

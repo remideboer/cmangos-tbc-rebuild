@@ -1,5 +1,5 @@
 # 4.1 to 4.3: experience for one kill. The character strikes first, its companion kills. The amounts are a custom rule of this server.
-param([Parameter(Mandatory)] [hashtable] $Who, [Parameter(Mandatory)] [int] $Xp, [string] $Enemy = 'none', [string] $Starts, [int] $Every = 3600)
+param([Parameter(Mandatory)] [hashtable] $Who, [Parameter(Mandatory)] [int] $Xp, [string] $Enemy = 'none', [string] $Starts, [int] $Every = 3600, [switch] $Walk)
 $select = @{ name = 'select'; cond = 'target'; unit = $Enemy; full = 100; range = 1; seconds = 40; clear = 'F9'; setup = 'no whole enemy within range' }
 $watch = @{ xp = $true; log = $true; deaths = $true; chat = $true; enemy = $Enemy }
 if ($Starts) { $select.starts = $Starts; $watch.starts = $Starts }
@@ -13,7 +13,8 @@ $Who + @{
     Watch = $watch
     Steps = @(
         @{ Keys = @('F6'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
-        @{ Keys = @('F9'); Every = 700; Observe = $select }
+        # The character starts with its face to them, but they wander.
+        @{ Keys = $(if ($Walk) { 'F9', 'W:300' } else { , 'F9' }); Every = 700; Observe = $select }
         @{ Keys = @('1'); Every = $Every; Observe = @{ name = 'first blow'; cond = 'log'; kind = '_DAMAGE'; by = "by=$($Who.Character)"; seconds = 30; setup = 'the character did not hurt the enemy' } }
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'kill'; cond = 'over'; seconds = 60; setup = 'the enemy did not die' } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 2.5; seconds = 5 } }

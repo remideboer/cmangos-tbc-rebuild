@@ -18,3 +18,6 @@ D-15;TC-6.48;Spelers krijgen geen attack power van strength, agility en level;92
 D-16;TC-6.50;De speler gaat uit gevecht terwijl een tweede vijand nog slaat;923ff86;0e714b1b
 D-18;TC-6.7;Een Razormane Water Seeker vlucht niet onder 15% health, vermoedelijk ontbreekt AI-regel 326702 in de database;4b68f28;
 D-19;TC-6.20;Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt;923ff86;21ce588a
+D-20;TC-6.53;Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is;a4bda20;
+D-21;TC-2.5b;Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend;a4bda20;
+D-22;TC-6.30;Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren;a4bda20;
