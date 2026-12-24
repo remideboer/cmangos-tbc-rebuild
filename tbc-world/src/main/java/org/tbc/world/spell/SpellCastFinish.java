@@ -44,13 +44,29 @@ final class SpellCastFinish {
     private static void land(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
             BiConsumer<Integer, byte[]> toSet) {
+        boolean landed = true;
         if (engine.rules.area.covers(sp.id())) {
             landOnAll(engine, caster, map, target, sp, targets, nowMs, send, toSet);
-            return;
+        } else {
+            landed = landOne(engine, caster, map, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, targets,
+                    nowMs, send, toSet, (who, miss) -> toSet.accept(Opcodes.SMSG_SPELL_GO,
+                            engine.encodeGo(caster.guid, who.guid, sp.id(), nowMs, targets, miss)));
         }
-        landOne(engine, caster, map, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, targets, nowMs, send,
-                toSet, (who, miss) -> toSet.accept(Opcodes.SMSG_SPELL_GO,
-                        engine.encodeGo(caster.guid, who.guid, sp.id(), nowMs, targets, miss)));
+        if (landed && (SpellEngine.isChanneled(sp) || engine.rules.channeled(sp.id()))) {
+            engine.rules.channels.start(engine, map, caster, target, sp, nowMs);
+            WowBuffer bar = new WowBuffer(16);
+            bar.putPackedGuid(caster.guid);
+            bar.putU32(sp.id());
+            bar.putU32(SpellEngine.auraDurationMs(sp));
+            toSet.accept(Opcodes.MSG_CHANNEL_START, bar.array());
+        }
+    }
+
+    /** A second spell of a channel: free, and without a cast of the client before it. */
+    static void triggered(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp,
+            SpellCastTargets targets, long nowMs) {
+        BiConsumer<Integer, byte[]> send = caster.session == null ? (op, payload) -> { } : caster.session::send;
+        land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
     }
 
     /** Every unit in reach. One SMSG_SPELL_GO lists them all; the packets of each follow it. */
@@ -85,7 +101,8 @@ final class SpellCastFinish {
                 land(engine, caster, map, caster, second, new SpellCastTargets(), nowMs, send, toSet));
     }
 
-    private static void landOne(SpellEngine engine, Player caster, GameMap map, AreaTargets.Shot shot, SpellInfo sp,
+    /** False when the target is immune to all of it. */
+    private static boolean landOne(SpellEngine engine, Player caster, GameMap map, AreaTargets.Shot shot, SpellInfo sp,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
             BiConsumer<Integer, byte[]> toSet, Go go) {
         Unit target = shot.target();
@@ -102,6 +119,8 @@ final class SpellCastFinish {
         engine.scriptWire = scripted;
         engine.effectSend = scripted != null ? scripted::own : send;
         engine.effectMap = map;
+        AreaTargets.Point prevAim = engine.rules.ground.aim((targets.mask & SpellCastTargets.DEST_LOCATION) == 0 ? null
+                : new AreaTargets.Point(targets.destX, targets.destY, targets.destZ));
         // The client gets the packets of a triggered spell after those of the spell that triggered it.
         CastWire followUp = new CastWire();
         TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((who, spell) -> {
@@ -146,6 +165,7 @@ final class SpellCastFinish {
                 caster.setSpellItemTarget(null);
             }
             engine.rules.triggered.castBy(prevCaster);
+            engine.rules.ground.aim(prevAim);
             engine.effectSend = prevSend;
             engine.effectMap = prevMap;
             engine.scriptWire = prevWire;
@@ -217,10 +237,6 @@ final class SpellCastFinish {
             }
         }
         followUp.flush(send, toSet);
-        if (SpellEngine.isChanneled(sp) && !immune) {
-            HunterTame.noteChannel(caster, target);
-            sendChannelStart(caster, sp, send);
-        }
         if (Judgement.isSeal(sp.id()) || Judgement.isJudgement(sp.id())) {
             var state = UpdateBuilder.maybeCompress(
                     UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_AURASTATE));
@@ -230,6 +246,7 @@ final class SpellCastFinish {
         if (melee != null) {
             MeleeAbility.react(caster, target, melee, nowMs);
         }
+        return !immune;
     }
 
     /** spell_template Slice and Dice: the haste aura is effect 2, aimed at the caster. */
@@ -250,16 +267,5 @@ final class SpellCastFinish {
             AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
             SpellEngine.sendAuraStatValues(who, extra, send);
         }
-    }
-
-    /** Spell::SendChannelStart — MSG_CHANNEL_START packed caster, spell u32, duration u32. */
-    private static void sendChannelStart(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        caster.channeling = true;
-        caster.channelSpell = sp.id();
-        WowBuffer ch = new WowBuffer(16);
-        ch.putPackedGuid(caster.guid);
-        ch.putU32(sp.id());
-        ch.putU32(SpellEngine.auraDurationMs(sp));
-        send.accept(Opcodes.MSG_CHANNEL_START, ch.array());
     }
 }

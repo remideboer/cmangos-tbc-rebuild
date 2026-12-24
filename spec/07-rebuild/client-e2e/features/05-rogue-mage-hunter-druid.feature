@@ -159,3 +159,23 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Dan krijgen alle zes de dummies schade
       Als ik Cone of Cold gebruik
       Dan krijgen alleen de dummies voor mij schade
+
+  Regel: Een kanaalspell duurt zolang de balk loopt en stopt als de speler loopt
+
+    @TC-6.66 @handmatig @mage
+    Scenario: Arcane Missiles
+      Gegeven personage "Stormcaller" heeft een Theramore Combat Dummy als doelwit
+      Als ik Arcane Missiles gebruik en stil blijf staan
+      Dan loopt de balk vijf seconden leeg en raken vijf projectielen de dummy
+      En verlies ik zelf geen health
+      Als ik Arcane Missiles opnieuw gebruik en halverwege een stap zet
+      Dan stopt de balk en komen er geen projectielen meer
+
+    @TC-6.67 @handmatig @mage
+    Scenario: Blizzard en Flamestrike op een gekozen plek
+      Gegeven personage "Stormcaller" ziet de Theramore Combat Dummies
+      Als ik Blizzard op de dummies richt
+      Dan valt daar acht seconden lang ijs en krijgen de dummies in de cirkel elke seconde schade
+      En verlies ik zelf geen health
+      Als ik Flamestrike op de dummies richt
+      Dan krijgen ze meteen schade en daarna elke twee seconden zolang de grond brandt

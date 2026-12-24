@@ -104,11 +104,20 @@ public final class SpellRules {
         return auraTargets.harmful(spell) && threats.noticed(spell, landed);
     }
 
+    public final Channels channels = new Channels();
+    public final GroundAreas ground = new GroundAreas();
+
     /** SPELL_ATTR_EX_IS_CHANNELED and SPELL_ATTR_EX_IS_SELF_CHANNELED. */
     public void noteChannel(int spell, int attributesEx) {
         if ((attributesEx & 0x44) != 0) {
             channeled.add(spell);
         }
+    }
+
+    /** World step after the auras ticked. */
+    public void update(SpellEngine engine, long nowMs) {
+        channels.update(engine, nowMs);
+        ground.update(engine, nowMs);
     }
 
     public boolean channeled(int spell) {

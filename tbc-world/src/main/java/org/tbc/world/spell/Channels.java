@@ -1,0 +1,191 @@
+package org.tbc.world.spell;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AreaTargets.Point;
+import org.tbc.world.spell.SpellEngine.SpellInfo;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Channels of players (SPELL_STATE_CHANNELING), such as Arcane Missiles, Mind Flay and Blizzard: how long they last,
+ * what ends them early, and at what their second spells strike. {@code NpcChannel} does this for creatures.
+ */
+public final class Channels {
+    private static final Logger log = LoggerFactory.getLogger(Channels.class);
+    /** AURA_INTERRUPT_FLAG_MOVING, which ChannelInterruptFlags share. */
+    public static final int BY_MOVEMENT = 0x8;
+    /** Spell::update leaves a channel half as much range again as its cast. */
+    private static final double RANGE_LEEWAY = 1.5;
+    /** SpellTargetDefines.h: an enemy, any unit, the unit of the channel. A second spell with one of them strikes that. */
+    private static final Set<Integer> UNIT_OF_CHANNEL = Set.of(6, 21, 25, 77);
+
+    private static final class Running {
+        private final GameMap map;
+        private final SpellInfo spell;
+        private final Unit target;
+        private final long untilMs;
+        private final Point from;
+        private long nowMs;
+
+        private Running(GameMap map, SpellInfo spell, Unit target, Point from, long nowMs) {
+            this.map = map;
+            this.spell = spell;
+            this.target = target;
+            this.from = from;
+            this.nowMs = nowMs;
+            this.untilMs = nowMs + SpellEngine.auraDurationMs(spell);
+        }
+    }
+
+    private final Map<Integer, Integer> interrupts = new HashMap<>();
+    private final Set<Integer> atTarget = new HashSet<>();
+    private final Map<Player, Running> running = new HashMap<>();
+
+    /** {@code flags}: ChannelInterruptFlags; {@code target}: EffectImplicitTargetA1. */
+    public void put(int spell, int flags, int target) {
+        interrupts.put(spell, flags);
+        if (UNIT_OF_CHANNEL.contains(target)) {
+            atTarget.add(spell);
+        }
+    }
+
+    /** Spell::SendChannelStart: the bar of the caster, and the beam or the pose that everyone sees. */
+    void start(SpellEngine e, GameMap map, Player caster, Unit target, SpellInfo spell, long nowMs) {
+        caster.channeling = true;
+        caster.channelSpell = spell.id();
+        HunterTame.noteChannel(caster, target);
+        running.put(caster, new Running(map, spell, target, Point.of(caster), nowMs));
+        long patch = e.rules.ground.guidOf(caster, spell.id());
+        pose(map, caster, patch != 0L ? patch : target.guid, spell.id());
+    }
+
+    /** What is left of a channel that ends: its auras, its patch of ground and the pose of the caster. */
+    void stopped(SpellEngine e, Player caster) {
+        Running channel = running.remove(caster);
+        if (channel == null) {
+            return;
+        }
+        int spell = channel.spell.id();
+        for (Unit unit : new LinkedHashSet<>(List.of(caster, channel.target))) {
+            // The beast that was just tamed is gone.
+            boolean here = !(unit instanceof Creature c) || channel.map.creatures.get(c.guid) == c;
+            if (here && unit.auras.stream().anyMatch(a -> a.spellId() == spell && a.casterGuid() == caster.guid)) {
+                AuraRemoval.drop(e, unit, spell, (op, payload) -> GroundAreas.broadcast(channel.map, unit, op, payload));
+            }
+        }
+        e.rules.ground.remove(e, caster, spell);
+        pose(channel.map, caster, 0L, 0);
+        WowBuffer over = new WowBuffer(16);
+        over.putPackedGuid(caster.guid);
+        over.putU32(0);
+        channel.map.nearbyPlayers(caster, GameMap.VISIBILITY).stream().filter(p -> p != caster && p.session != null)
+                .forEach(p -> p.session.send(Opcodes.MSG_CHANNEL_UPDATE, over.array()));
+    }
+
+    /** Spell::cancel: the caster moved, cast something else or lost the target. */
+    void interrupt(SpellEngine e, Player caster) {
+        Running channel = running.get(caster);
+        if (channel == null) {
+            return;
+        }
+        e.cancelChannel(caster, caster.session == null ? null : caster.session::send);
+        WowBuffer failure = new WowBuffer(16);
+        failure.putPackedGuid(caster.guid);
+        failure.putU32(channel.spell.id());
+        WowBuffer other = new WowBuffer(16);
+        other.putBytes(failure.array());
+        failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
+        GroundAreas.broadcast(channel.map, caster, Opcodes.SMSG_SPELL_FAILURE, failure.array());
+        GroundAreas.broadcast(channel.map, caster, Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
+    }
+
+    /** Runs after the auras ticked, so that a channel of five seconds strikes a fifth time. */
+    void update(SpellEngine e, long nowMs) {
+        for (Player caster : List.copyOf(running.keySet())) {
+            Running channel = running.get(caster);
+            if (channel == null) {
+                continue;
+            }
+            channel.nowMs = nowMs;
+            Unit target = channel.target;
+            if (!caster.channeling || channel.map.players.get(caster.guid) != caster) {
+                stopped(e, caster);
+            } else if (nowMs >= channel.untilMs || !target.alive()) {
+                e.cancelChannel(caster, caster.session == null ? null : caster.session::send);
+            } else if (moved(caster, channel) || lost(caster, channel)) {
+                interrupt(e, caster);
+            }
+        }
+    }
+
+    private boolean moved(Player caster, Running channel) {
+        return (interrupts.getOrDefault(channel.spell.id(), 0) & BY_MOVEMENT) != 0
+                && !channel.from.equals(Point.of(caster));
+    }
+
+    private static boolean lost(Player caster, Running channel) {
+        return channel.target != caster && channel.spell.maxRange() > 0f
+                && caster.distance2d(channel.target) > channel.spell.maxRange() * RANGE_LEEWAY;
+    }
+
+    /**
+     * A tick of the aura that a channel keeps on its caster: {@code second} is a cast of its own, at the target or the
+     * patch of the channel. False when the aura is not part of a channel.
+     */
+    boolean strike(SpellEngine e, Unit unit, SpellInfo aura, SpellInfo second) {
+        Running channel = unit instanceof Player p ? running.get(p) : null;
+        if (channel == null || channel.spell.id() != aura.id() || second.effect() == SpellEngine.EFFECT_TAME_CREATURE) {
+            return false;
+        }
+        Player caster = (Player) unit;
+        Unit target = atTarget.contains(second.id()) ? channel.target : caster;
+        SpellCastTargets targets = target == caster ? new SpellCastTargets() : new SpellCastTargets().passedOn(target.guid);
+        Point patch = e.rules.ground.placeOf(caster, aura.id());
+        if (patch != null) {
+            targets.dest(patch.x(), patch.y(), patch.z());
+        }
+        int before = target.health();
+        SpellCastFinish.triggered(e, caster, channel.map, target, second, targets, channel.nowMs);
+        if (target instanceof Creature creature) {
+            e.rules.scripts.struck(caster, creature, before, second.id());
+        }
+        return true;
+    }
+
+    private static void pose(GameMap map, Player caster, long at, int spell) {
+        caster.setGuid(UpdateFields.UNIT_FIELD_CHANNEL_OBJECT, at);
+        caster.setInt(UpdateFields.UNIT_CHANNEL_SPELL, spell);
+        var fields = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_CHANNEL_OBJECT,
+                UpdateFields.UNIT_FIELD_CHANNEL_OBJECT + 1, UpdateFields.UNIT_CHANNEL_SPELL));
+        GroundAreas.broadcast(map, caster, fields.opcode(), fields.payload());
+    }
+
+    void load(Connection c) {
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
+                "SELECT Id, ChannelInterruptFlags, EffectImplicitTargetA1 FROM spell_template")) {
+            while (rs.next()) {
+                put(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "ChannelInterruptFlags"),
+                        rs.getInt("EffectImplicitTargetA1"));
+            }
+        } catch (Exception e) {
+            log.warn("channels not loaded, moving does not end them: {}", e.getMessage());
+        }
+    }
+}

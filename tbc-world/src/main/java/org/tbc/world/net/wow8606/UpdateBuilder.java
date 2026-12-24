@@ -1,6 +1,7 @@
 package org.tbc.world.net.wow8606;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.DynamicObject;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -196,6 +197,25 @@ public final class UpdateBuilder {
         block.putU32(Guid.low(go.guid));
         block.putU32((int) ((go.guid >>> 48) & 0xFFFFL));
         writeValues(block, go.values, sparkle ? -1 : UpdateFields.GAMEOBJECT_DYN_FLAGS);
+        return wrap(block);
+    }
+
+    /** update-object.md typeId 6: the flags, position and guid of a game object. */
+    public static byte[] createDynamicObject(DynamicObject patch) {
+        patch.setGuid(UpdateFields.OBJECT_FIELD_GUID, patch.guid);
+        patch.setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, 1f);
+        WowBuffer block = new WowBuffer(128);
+        block.putU8(UPDATETYPE_CREATE_OBJECT2);
+        block.putPackedGuid(patch.guid);
+        block.putU8(DynamicObject.TYPEID_DYNAMICOBJECT);
+        block.putU8(GO_CREATE_FLAGS);
+        block.putFloat(patch.x);
+        block.putFloat(patch.y);
+        block.putFloat(patch.z);
+        block.putFloat(patch.o);
+        block.putU32(Guid.low(patch.guid));
+        block.putU32((int) ((patch.guid >>> 48) & 0xFFFFL));
+        writeValues(block, patch.values, -1);
         return wrap(block);
     }
 

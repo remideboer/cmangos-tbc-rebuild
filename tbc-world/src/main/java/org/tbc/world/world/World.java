@@ -529,6 +529,7 @@ public final class World implements Runnable {
                 .step("spells", d -> spells.update(d, nowMs()))
                 .step("periodicAuras", this::tickPeriodicAuras)
                 .step("expireAuras", this::expirePlayerAuras)
+                .step("channels", d -> spells.rules.update(spells, nowMs()))
                 .step("partyAreaAuras", this::updatePartyAreaAuras)
                 .every(timers::weatherPassed, timers::resetWeather, "weather", () -> WeatherHandler.onTimer(this))
                 .step("taxi", d -> maps.values().forEach(m -> TaxiFlight.tick(this, m, d)))

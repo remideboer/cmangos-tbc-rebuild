@@ -56,7 +56,7 @@ final class SummonEffects {
         });
         t.register(EFFECT_PERSISTENT_AREA_AURA, (e, caster, target, sp, now) -> {
             if (caster != null) {
-                e.persistentAreaAura(caster, sp.id(), caster.x, caster.y, caster.z, 0f);
+                e.rules.ground.place(e, caster, target, sp, now);
             }
             return 0;
         });

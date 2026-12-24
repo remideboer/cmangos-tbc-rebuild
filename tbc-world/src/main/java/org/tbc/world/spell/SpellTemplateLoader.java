@@ -97,7 +97,8 @@ public final class SpellTemplateLoader {
             spells.rules.breaks.load(c);
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
-            spells.rules.area.load(c, radii(dataDir));
+            spells.rules.area.load(c, radii(dataDir), spells.rules.ground);
+            spells.rules.channels.load(c);
             spells.rules.auraTargets.load(c);
             spells.rules.threats.load(c);
             spells.rules.threatModifiers.load(c);

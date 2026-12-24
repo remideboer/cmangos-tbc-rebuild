@@ -25,6 +25,8 @@ public final class NpcCast {
                                SpellEngine.SpellInfo sp, List<AreaTargets.Hit> hits, long nowMs) {
         GameMap before = engine.effectMap;
         engine.effectMap = map;
+        AreaTargets.Point aim = engine.rules.ground.aim(engine.rules.ground.atCaster(sp.id()) ? null
+                : AreaTargets.Point.of(target == caster && foe != null ? foe : target));
         try {
             Map<Unit, Integer> reached = new LinkedHashMap<>();
             if (engine.rules.area.covers(sp.id())) {
@@ -46,6 +48,7 @@ public final class NpcCast {
             return reached;
         } finally {
             engine.effectMap = before;
+            engine.rules.ground.aim(aim);
         }
     }
 

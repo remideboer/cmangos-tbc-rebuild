@@ -1399,6 +1399,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-155` — a party heal (Prayer of Healing) reaches the party and nobody else. (**p0_junit** `AreaSpellTest`; not client-tested)
 - [x] `TP-SL34-156` — Cleave waits for the next swing at every rank and hits the neighbour of the target too. (**p0_junit** `AreaSpellTest`; not client-tested)
 - [x] `TP-SL34-157` — an area spell of an enemy hits every player around it and spares its own kind. (**p0_junit** `AreaSpellTest`; not client-tested)
+- [x] `TP-SL34-158` — a channel of a player (Arcane Missiles) shows its bar and beam, strikes the target with each tick and never the caster, and ends after its time, on a step, with another spell or with the death of the target; nothing of it stays behind. (**p0_junit** `ChannelSpellTest`; not client-tested)
+- [x] `TP-SL34-159` — a patch of ground (Consecration, Flamestrike) gives its aura to who steps on it, takes it from who leaves, and goes out after its time; an enemy puts it under the player it fights. (**p0_junit** `ChannelSpellTest`; not client-tested)
+- [x] `TP-SL34-160` — a channeled patch (Blizzard, Rain of Fire, Hurricane, Volley) strikes at the chosen spot and goes out when the channel stops. (**p0_junit** `ChannelSpellTest`; not client-tested)
 
 ## Slice 35
 

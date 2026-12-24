@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -104,12 +105,12 @@ public final class AreaTargets {
         boolean clear(float x, float y, float z, Unit unit);
     }
 
-    private record Point(float x, float y, float z) {
+    record Point(float x, float y, float z) {
         static Point of(Unit u) {
             return new Point(u.x, u.y, u.z);
         }
 
-        double to(Unit u) {
+        double to(Entity u) {
             return Math.sqrt(sq(x - u.x) + sq(y - u.y) + sq(z - u.z));
         }
 
@@ -170,7 +171,8 @@ public final class AreaTargets {
             if (effect == null || effect.effect() == 0) {
                 continue;
             }
-            if (!aimsAtUnits(row, i)) {
+            // A patch of ground looks for its own units, for as long as it lies there.
+            if (effect.effect() == SpellEngine.EFFECT_PERSISTENT_AREA_AURA || !aimsAtUnits(row, i)) {
                 silent |= 1 << i;
                 continue;
             }
@@ -274,7 +276,7 @@ public final class AreaTargets {
     }
 
     /** SPELL_TARGETS_AOE_ATTACKABLE within {@code radius}; a creature counts from its edge for a player. */
-    private List<Unit> foes(SpellEngine e, GameMap map, Unit caster, SpellInfo sp, Point center, double radius) {
+    List<Unit> foes(SpellEngine e, GameMap map, Unit caster, SpellInfo sp, Point center, double radius) {
         boolean player = ThreatModifiers.characterOf(caster) != null;
         List<Unit> out = nearby(map, caster, center, radius);
         List<Unit> own = PartyMembers.of(caster, true, map);
@@ -285,7 +287,7 @@ public final class AreaTargets {
         return out;
     }
 
-    private static List<Unit> friends(SpellEngine e, GameMap map, Unit caster, Point center, double radius) {
+    static List<Unit> friends(SpellEngine e, GameMap map, Unit caster, Point center, double radius) {
         List<Unit> out = nearby(map, caster, center, radius);
         out.add(caster);
         out.removeIf(u -> hostile(e, caster, u) || center.to(u) > radius);
@@ -378,10 +380,10 @@ public final class AreaTargets {
     }
 
     /** {@code radii} is SpellRadius.dbc: index to yards. Own query, so an export without these columns still loads. */
-    void load(Connection c, Map<Integer, Float> radii) {
+    void load(Connection c, Map<Integer, Float> radii, GroundAreas ground) {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, EffectImplicitTargetA1, EffectImplicitTargetA2, "
-                     + "EffectImplicitTargetA3, EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3, "
+                     + "Effect1, Effect2, Effect3, EffectImplicitTargetA3, EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3, "
                      + "EffectRadiusIndex1, EffectRadiusIndex2, EffectRadiusIndex3, EffectChainTarget1, "
                      + "EffectChainTarget2, EffectChainTarget3, DmgMultiplier1, DmgMultiplier2, DmgMultiplier3, "
                      + "MaxAffectedTargets, AttributesEx2, DmgClass FROM spell_template")) {
@@ -392,6 +394,12 @@ public final class AreaTargets {
                 for (int i = 0; i < EFFECTS; i++) {
                     radius[i] = radii.getOrDefault(index[i], 0f);
                     multiplier[i] = rs.getFloat("DmgMultiplier" + (i + 1));
+                }
+                int patch = List.of(rs.getInt("Effect1"), rs.getInt("Effect2"), rs.getInt("Effect3"))
+                        .indexOf(SpellEngine.EFFECT_PERSISTENT_AREA_AURA);
+                if (patch >= 0) {
+                    ground.put(rs.getInt("Id"), GroundAreas.Row.of(three(rs, "EffectImplicitTargetA")[patch],
+                            three(rs, "EffectImplicitTargetB")[patch], radius));
                 }
                 put(rs.getInt("Id"), new Row(three(rs, "EffectImplicitTargetA"), three(rs, "EffectImplicitTargetB"),
                         radius, three(rs, "EffectChainTarget"), multiplier, rs.getInt("MaxAffectedTargets"),

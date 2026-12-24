@@ -69,3 +69,22 @@ characters:
     zone: 15
     spells: [25331]                                       # Holy Nova 7 (talent)
     bar: [25308, 25331]                                   # Prayer of Healing, Holy Nova
+
+  # Channels, and spells that leave a patch on the ground.
+  - name: Stormcaller
+    tests: "6.66, 6.67"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    bar: [38699, 27085, 27086]                            # Arcane Missiles, Blizzard, Flamestrike
+
+  - name: Hallowed
+    tests: "6.68"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
+    zone: 15
+    bar: [6603, 27173]                                    # Attack, Consecration

@@ -79,3 +79,13 @@ Functionaliteit: Spells en aura's van de paladin
       Als ik de aura's en Holy Light bekijk
       Dan staat van elke aura alleen de hoogste rang in het boek
       En staan van Holy Light alle rangen in het boek
+
+  Regel: Consecration verbrandt wie op de gewijde grond staat
+
+    @TC-6.68 @handmatig
+    Scenario: Consecration tussen de dummies
+      Gegeven personage "Hallowed" staat tussen de zes Theramore Combat Dummies
+      Als ik Consecration gebruik
+      Dan licht de grond onder mij acht seconden op
+      En krijgen de dummies om mij heen elke seconde 64 schade
+      En verdwijnt de debuff van de dummies als het licht dooft

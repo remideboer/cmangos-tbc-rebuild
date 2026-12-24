@@ -883,6 +883,7 @@ public final class SpellEngine {
             startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
             return true;
         }
+        rules.channels.interrupt(this, caster);
         startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, sp.castTimeMs, targets));
         if (sp.castTimeMs > 0) {
             castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
@@ -930,7 +931,7 @@ public final class SpellEngine {
         SpellCastFinish.finish(this, caster, map, target, sp, castCount, targets, nowMs, send);
     }
 
-    /** Spell.dbc AttributesEx SPELL_ATTR_EX_IS_CHANNELED (0x4) — Drain Life 689, Tame Beast 1515. */
+    /** The channels of an engine without spell_template: Drain Life 689, Tame Beast 1515. */
     static boolean isChanneled(SpellInfo sp) {
         return sp != null && (sp.id == DRAIN_LIFE || sp.id == HunterTame.TAME_BEAST);
     }
@@ -942,6 +943,7 @@ public final class SpellEngine {
         }
         p.channeling = false;
         p.channelGuid = 0L;
+        rules.channels.stopped(this, p);
         if (send == null) {
             return;
         }

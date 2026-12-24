@@ -249,8 +249,10 @@ public final class AuraSlots {
             Unit.Aura a = target.auras.get(i);
             if (a.amplitudeMs() > 0 && a.nextTickAtMs() > 0 && nowMs >= a.nextTickAtMs()) {
                 boolean rescheduled = onTick.onTick(a);
-                Unit.Aura current = i < target.auras.size() ? target.auras.get(i) : a;
-                if (!rescheduled && current.nextTickAtMs() == a.nextTickAtMs()) {
+                // The tick may have ended the aura, as the last one of Tame Beast does.
+                Unit.Aura current = i < target.auras.size() ? target.auras.get(i) : null;
+                if (!rescheduled && current != null && current.spellId() == a.spellId()
+                        && current.nextTickAtMs() == a.nextTickAtMs()) {
                     target.auras.set(i, current.withNextTick(a.nextTickAtMs() + a.amplitudeMs()));
                 }
             }
