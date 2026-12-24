@@ -18,6 +18,8 @@ $enemy = 'Razormane Water Seeker'
         @{ Keys = @('F8'); Every = 400; Observe = @{ name = 'runs'; cond = 'apart'; seconds = 12 } }
         @{ Keys = @('F8'); Every = 700; Observe = @{ name = 'returns'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 30 } }
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'finish'; cond = 'over'; spare = $true; seconds = 40 } }
+        # For 6.14, which starts with the health of this moment.
+        @{ Keys = @(); Observe = @{ name = 'rest'; cond = 'healthy'; who = 'player'; full = 90; spare = $true; seconds = 60 } }
     )
     NotProven = 'The words "attempts to run away in fear"', 'The way that it runs: only whether it is within 10 yards'
     Problem = {

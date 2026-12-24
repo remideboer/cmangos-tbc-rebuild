@@ -59,6 +59,8 @@ characters:
     level: 20
     at: {map: 0, x: -9908, y: -129, z: 32.0, o: 3.23}     # 44 yards east of him, Jerod's Landing in Elwynn Forest
     zone: 12
+    items: [7956]                                         # Bronze Warhammer: three Dockworkers at once, and the Dockmaster lives for some blows
+    spells: [199]                                         # Two-Handed Maces
     bar: [6603]                                           # Attack
 
   # Miss Danna leads seven children through Stormwind (spawn_group_formation 10).

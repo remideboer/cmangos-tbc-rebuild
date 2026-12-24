@@ -68,9 +68,9 @@ Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healths
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
-The next round: `6.2`, `6.5`, `6.16`, `6.22`, `7.1`, `7.1-again`, `7.10`, `6.46`. The character of `6.16` died,
-and `6.22` has a new place: these two need a new start of the world. After repairs of the server: `6.4`, `6.39`, `6.39-relog`, `6.36`, `6.33`, `6.7`,
-`6.20`, `6.14`. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login.
+The next round, on 21ce588a or later (which repairs those four) and after a new start of the world: `6.39`, `6.39-relog`, `6.4`, `6.36`, `6.33`,
+`6.20`, `6.5`, `6.7`, `6.2`, `6.16`, `6.22`, `7.1`, `7.1-again`, `7.10`, `6.46`, `2.1`, and when there is time left `6.14` and `2.4`. Between `6.7` and `6.14`
+at least 5 minutes and no other test of the same login. A run takes about a minute more than its own time, for the start of the client.
 
 `7.1`, `7.1-again`, `7.10` and `6.46` have not run in a client yet. `7.10` needs the character Shadowport,
 which the server makes at its next start with the new content. In `6.46` the character first waits beside

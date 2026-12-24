@@ -7,12 +7,12 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
     Loading = 6 # both come by themselves
     Seconds = 180
     Patience = 30
-    Helpers = @{ F9 = "/target $one"; F8 = "/target $two"; F7 = '/startattack'; F6 = '/stopattack' }
+    Helpers = @{ F9 = "/target $one`n/startattack [nodead]"; F8 = "/target $two"; F7 = '/startattack'; F6 = '/stopattack' }
     Watch = @{ plates = $true; button = 2; deaths = $true; log = $true; cast = $true; own = $true }
     Steps = @(
-        # Both attack during the loading screen, and a counterblow can kill him before the first key.
-        @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 75; setup = 'Garrick Padfoot did not die' } }
-        @{ Keys = @('F8', 'F6'); Every = 300; Observe = @{ name = 'next'; cond = 'target'; unit = $two; full = 0; seconds = 10; setup = 'the second enemy was not there' } }
+        # Both attack during the loading screen, and a counterblow can kill him before the first key. Then [nodead] keeps the axe off the second one.
+        @{ Keys = @('F9'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 75; setup = 'Garrick Padfoot did not die' } }
+        @{ Keys = @('F8', 'F6'); Every = 300; Observe = @{ name = 'next'; cond = 'target'; unit = $two; full = 0; seconds = 20; setup = 'the second enemy was not there' } }
         @{ Keys = @('A:120', 'F6'); Every = 250; After = 800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 14; setup = 'could not turn to the second enemy' } }
         @{ Keys = @('2'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }
         @{ Keys = @('F8', 'F7'); Every = 700; Observe = @{ name = 'kill again'; cond = 'death'; unit = $two; seconds = 40; setup = 'the second enemy did not die' } }

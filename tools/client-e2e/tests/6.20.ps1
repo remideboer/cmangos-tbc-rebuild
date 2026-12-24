@@ -7,7 +7,7 @@ $enemy = 'Young Forest Bear'
     Patience = 30
     # Setup only. F8: the mage strikes back by itself, and that would end the Polymorph.
     Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack' }
-    Watch = @{ log = $true; cast = $true; marks = $true; near = $true; own = $true; enemy = $enemy }
+    Watch = @{ log = $true; cast = $true; marks = $true; near = $true; melee = 3; position = $true; own = $true; enemy = $enemy }
     Steps = @(
         # Fireball, button 2, reaches 35 yards.
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 2; seconds = 30; clear = 'F9'; setup = 'no bear within the range of Fireball' } }
