@@ -222,7 +222,7 @@ public final class DummySpells {
                 mana = cost * (100 + talent.getValue()) / 100;
             }
         }
-        p.setHealth(p.health() - cost);
+        p.payHealth(cost);
         health(p, wire);
         p.setInt(UpdateFields.UNIT_FIELD_POWER1,
                 Math.min(p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1), p.getInt(UpdateFields.UNIT_FIELD_POWER1) + mana));

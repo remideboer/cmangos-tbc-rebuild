@@ -30,12 +30,12 @@ public final class TriggeredSpells {
     /** How the cast in progress lets a second spell land. */
     @FunctionalInterface
     public interface Caster {
-        /** Returns the damage. */
-        int cast(Unit target, SpellInfo spell);
+        /** {@code from} is the caster itself, or the unit that it makes cast. Returns the damage. */
+        int cast(Unit from, Unit target, SpellInfo spell);
     }
 
     /** A triggered spell that lands once the first one is done. */
-    public record Later(Unit target, SpellInfo spell) {
+    public record Later(Unit from, Unit target, SpellInfo spell) {
     }
 
     private Caster caster;
@@ -55,8 +55,8 @@ public final class TriggeredSpells {
     /** The spells that {@code effects} trigger, for a caster that sends them afterwards. */
     public List<Later> collect(Runnable effects) {
         List<Later> later = new ArrayList<>();
-        Caster before = castBy((target, spell) -> {
-            later.add(new Later(target, spell));
+        Caster before = castBy((from, target, spell) -> {
+            later.add(new Later(from, target, spell));
             return 0;
         });
         try {
@@ -80,13 +80,45 @@ public final class TriggeredSpells {
         return damage;
     }
 
+    /** Spell::EffectTriggerSpellWithValue: the second spell is worth what this effect is worth. */
+    public int triggerWithValue(SpellEngine e, Unit from, Unit target, SpellInfo by, long nowMs) {
+        SpellInfo spell = e.info(by.misc());
+        if (spell == null || spell.id() == by.id()) {
+            return 0;
+        }
+        int value = worth(by);
+        if (spell.aura() == AuraEngine.SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE) {
+            // PrayerOfMending::OnEffectExecute: the healing of the priest counts, also after the spell has jumped.
+            value = SpellBonusScaling.healingDone(from, spell, value);
+        }
+        return cast(e, from, e.rules.auraTargets.unitFor(spell.id(), 0, from, target, null), worth(spell, value), nowMs);
+    }
+
+    /** Spell::EffectForceCast: the target casts the second spell itself, with the target of its own choice: itself. */
+    public int force(SpellEngine e, Unit target, SpellInfo by, int value, long nowMs) {
+        SpellInfo spell = e.info(by.misc());
+        return spell == null || spell.id() == by.id() ? 0 : cast(e, target, target, worth(spell, value), nowMs);
+    }
+
+    static int worth(SpellInfo by) {
+        return Math.max(0, (by.minDmg() + by.maxDmg()) / 2);
+    }
+
+    /** CastCustomSpell: {@code spell} with another value, or as it is for 0. */
+    public static SpellInfo worth(SpellInfo spell, int value) {
+        return value <= 0 ? spell : new SpellInfo(spell.id(), spell.effect(), spell.aura(), spell.school(), spell.mana(),
+                value, value, spell.maxRange(), spell.misc(), spell.equippedItemClass(), spell.castTimeMs(),
+                spell.gcdMs(), spell.recoveryMs(), spell.durationMs(), spell.amplitudeMs(), spell.powerType(),
+                spell.miscB(), spell.costPercent(), 0f, 0f, spell.maxLevel(), spell.spellLevel());
+    }
+
     /** Some spells leave their first effect empty, such as the one of Vanish. */
     private static int firstEffect(SpellInfo spell) {
         return spell.effect() == 0 ? 1 : 0;
     }
 
     private int cast(SpellEngine e, Unit from, Unit target, SpellInfo spell, long nowMs) {
-        return caster != null ? caster.cast(target, spell) : land(e, from, target, spell, nowMs);
+        return caster != null ? caster.cast(from, target, spell) : land(e, from, target, spell, nowMs);
     }
 
     /** Every effect of {@code spell}, without packets. */

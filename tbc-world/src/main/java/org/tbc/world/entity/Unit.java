@@ -3775,10 +3775,23 @@ public class Unit extends Entity {
         return getInt(UpdateFields.UNIT_FIELD_MAXHEALTH);
     }
 
+    public ChargeProc chargeProc;
+
+    /** The price of an ability. Nobody hurts the unit, so nothing answers. */
+    public void payHealth(int cost) {
+        ChargeProc waiting = chargeProc;
+        chargeProc = null;
+        setHealth(health() - cost);
+        chargeProc = waiting;
+    }
+
     public void setHealth(int h) {
         int before = health();
         int next = Math.max(0, Math.min(h, maxHealth() == 0 ? h : maxHealth()));
         setInt(UpdateFields.UNIT_FIELD_HEALTH, next);
+        if (chargeProc != null && next < before) {
+            chargeProc.hurt(before - next);
+        }
         refreshHealthAuraStates();
         if (before > 0 && next == 0) {
             dropComboHolders();

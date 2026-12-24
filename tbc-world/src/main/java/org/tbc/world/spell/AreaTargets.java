@@ -275,6 +275,12 @@ public final class AreaTargets {
                 : Point.of(chosen);
     }
 
+    /** The radius of the first effect in yards, 0 when it has none. */
+    public float radius(int spell) {
+        Row row = rows.get(spell);
+        return row == null ? 0f : row.radius[0];
+    }
+
     /** SPELL_TARGETS_AOE_ATTACKABLE within {@code radius}; a creature counts from its edge for a player. */
     List<Unit> foes(SpellEngine e, GameMap map, Unit caster, SpellInfo sp, Point center, double radius) {
         boolean player = ThreatModifiers.characterOf(caster) != null;

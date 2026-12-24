@@ -1,4 +1,4 @@
-# Client tests of teleports, portals, the inn and soulbound items (test list, step 6). See docs/test-account.md.
+# Client tests of teleports, portals, the inn and soulbound items, and Prayer of Mending (test list, step 6). See docs/test-account.md.
 account: tester8
 characters:
   - name: Traveller
@@ -31,3 +31,12 @@ characters:
     spells: [36554]                                       # Shadowstep (talent)
     items: [14555]                                        # Alcor's Sunrazor
     bar: [6603, 36554, 26862]                             # Attack, Shadowstep, Sinister Strike
+
+  # Summon Traveller as companion.
+  - name: Mending
+    tests: "6.90"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 7670, distance: 25}                       # Servant of Allistarj, alone and hostile
+    bar: [33076, 6603]                                    # Prayer of Mending, Attack

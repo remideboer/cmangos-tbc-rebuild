@@ -40,7 +40,5 @@ class SpellEngineForceCastWithValueTest {
                 41065, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL));
         assertEquals(10, catalog);
         assertEquals(40, target.health());
-        assertEquals(0, eng.forceCastWithValue(null, SpellEngine.FIREBALL, 525));
-        assertEquals(0, eng.forceCastWithValue(target, 0, 525));
     }
 }

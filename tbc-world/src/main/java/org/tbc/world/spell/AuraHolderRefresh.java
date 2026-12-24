@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.ChargeProc;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
@@ -22,6 +23,9 @@ final class AuraHolderRefresh {
         long nextTick = engine.eatDrinkRegen(sp) && nowMs > 0 ? nowMs
                 : amp > 0 && nowMs > 0 ? nowMs + amp : 0;
         long casterGuid = caster == null ? 0 : caster.guid;
+        if (AuraEngine.initialStacks(sp.aura()) > 1) {
+            target.chargeProc = new ChargeProc((sp.minDmg() + sp.maxDmg()) / 2);
+        }
         for (int i = 0; i < target.auras.size(); i++) {
             Unit.Aura a = target.auras.get(i);
             if (a.spellId() != sp.id()) {

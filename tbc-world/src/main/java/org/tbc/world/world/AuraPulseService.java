@@ -36,6 +36,9 @@ public final class AuraPulseService {
         for (GameMap m : maps) {
             for (Player p : m.players()) {
                 pulseUnit(m, p, now, spells, world);
+                if (world != null) {
+                    ChargeProcs.tick(world, m, p);
+                }
                 WeaponEnchants.expire(p, now);
                 p.reactives.update(now);
                 if (world != null) {
@@ -70,6 +73,9 @@ public final class AuraPulseService {
             }
             Creature body = c.worldBody();
             pulseUnit(m, body, now, spells, world);
+            if (world != null) {
+                ChargeProcs.tick(world, m, body);
+            }
             if (body.victim != 0) {
                 Creature prey = m.creatures.get(body.victim);
                 if (prey != null) {

@@ -88,7 +88,7 @@ public final class SpellPowerCost {
             caster.setInt(UpdateFields.UNIT_FIELD_POWER4, Math.max(0, cur - cost));
             field = UpdateFields.UNIT_FIELD_POWER4;
         } else if (pt == POWER_HEALTH) {
-            caster.setHealth(Math.max(1, caster.health() - cost));
+            caster.payHealth(Math.min(cost, caster.health() - 1));
             field = UpdateFields.UNIT_FIELD_HEALTH;
         } else {
             int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER1);

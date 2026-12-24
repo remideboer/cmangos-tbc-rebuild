@@ -8703,7 +8703,7 @@ cases:
       - "seed 5 charges; cast trigger 43594 on victim; remove holder"
       - "jump to random in-radius group mate without aura type; stacks = jumps"
       - "solo / zero damage → no jump / no proc"
-    automation: "AuraEngineRaidProcFromChargeTest"
+    automation: "PrayerOfMendingTest.aColdStareHurtsAndMovesOn"
   - id: TP-SL26-354
     slice: 26
     severity: P0
@@ -10214,7 +10214,7 @@ cases:
     steps: ["HandleRaidProcFromChargeWithValueAuraProc on taken damage"]
     expect:
       - "heal for aura amount; remove holder (one charge); zero damage no-op"
-    automation: "AuraEngineRaidProcFromChargeWithValueTest.procTakenDamageWhenPomShouldHealAmountAndRemoveAura"
+    automation: "PrayerOfMendingTest.aHitHealsForWhatThePriestCastAndSendsThePrayerOn"
   - id: TP-SL26-351
     slice: 26
     severity: P0
@@ -10228,7 +10228,7 @@ cases:
       - "seed 5 charges on apply; after proc jumps = charges-1"
       - "re-apply holder on lowest HP% group mate without aura type; stacks = jumps"
       - "solo / mate already has type / jumps==0 → no jump"
-    automation: "AuraEngineRaidProcJumpTest"
+    automation: "PrayerOfMendingTest"
   - id: TP-SL26-348
     slice: 26
     severity: P0

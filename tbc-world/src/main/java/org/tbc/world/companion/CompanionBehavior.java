@@ -726,7 +726,7 @@ public final class CompanionBehavior {
             int spellId, SpellEngine.SpellInfo sp) {
         for (TriggeredSpells.Later next : world.spells.rules.triggered.collect(
                 () -> finishOne(world, owner, body, prey, spellId, sp))) {
-            if (next.target() == prey && prey.alive() && owner.companion != null) {
+            if (next.target() == prey && next.from() != prey && prey.alive() && owner.companion != null) {
                 finishCast(world, owner, body, prey, next.spell().id(), next.spell());
             }
         }

@@ -681,41 +681,6 @@ public final class SpellEngine {
     }
 
     /**
-     * Effect 140 — SPELL_EFFECT_FORCE_CAST. CMaNGOS unitTarget casts EffectTriggerSpell.
-     * Portal Effect: Ironforge 17607 SQL trigger is 44089 (dest later). Nested uses catalog.
-     */
-    public int forceCast(Unit target, int triggerSpellId) {
-        if (target == null) {
-            return 0;
-        }
-        SpellInfo nested = info(triggerSpellId);
-        if (nested == null) {
-            return 0;
-        }
-        return apply(target, target, nested);
-    }
-
-    /**
-     * Effect 141 — SPELL_EFFECT_FORCE_CAST_WITH_VALUE. CMaNGOS CastCustomSpell basePoints = damage.
-     * Bloodbolt 41065 SQL trigger is 41067 (later). Nested uses catalog. Fireball 133 vehicle.
-     */
-    public int forceCastWithValue(Unit target, int triggerSpellId, int value) {
-        if (target == null) {
-            return 0;
-        }
-        SpellInfo nested = info(triggerSpellId);
-        if (nested == null) {
-            return 0;
-        }
-        if (value > 0) {
-            return apply(target, target, new SpellInfo(
-                    nested.id(), nested.effect(), nested.aura(), nested.school(), nested.mana(),
-                    value, value, nested.maxRange(), nested.misc(), nested.equippedItemClass()));
-        }
-        return apply(target, target, nested);
-    }
-
-    /**
      * Effect 142 — SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE. CMaNGOS caster CastCustomSpell bp = damage.
      * Prayer of Mending 33076 SQL trigger is 41635 (later). Nested uses catalog. Fireball 133 vehicle.
      */
@@ -767,21 +732,6 @@ public final class SpellEngine {
             return 0;
         }
         return apply(p, friend, nested);
-    }
-
-    /**
-     * Effect 32 — SPELL_EFFECT_TRIGGER_MISSILE. CMaNGOS caster CastSpell at dest/unit.
-     * Arcane Orb 34172 SQL trigger is 34190 (later). Nested uses catalog. Fireball 133 vehicle.
-     */
-    public int triggerMissile(Unit caster, Unit target, int triggerSpellId) {
-        if (caster == null) {
-            return 0;
-        }
-        SpellInfo nested = info(triggerSpellId);
-        if (nested == null) {
-            return 0;
-        }
-        return apply(caster, target, nested);
     }
 
     public void sendFail(BiConsumer<Integer, byte[]> send, int spellId, int result, int castCount) {

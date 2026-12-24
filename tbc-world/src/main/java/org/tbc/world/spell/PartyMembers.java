@@ -12,7 +12,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 /** Who belongs to the party of a unit. The companions of a player stand in for GetPet, also without a group. */
-final class PartyMembers {
+public final class PartyMembers {
     private PartyMembers() {
     }
 
@@ -22,16 +22,27 @@ final class PartyMembers {
         if (player == null) {
             return List.of(unit);
         }
-        List<Unit> party = withCompanions(player);
-        if (raid && player.group != null) {
-            for (Player member : List.copyOf(player.group.members)) {
-                addPartyUnit(party, member);
-                addCompanionBodies(party, member);
-            }
-        }
+        List<Unit> party = raid ? raid(player) : withCompanions(player);
         for (Unit member : List.copyOf(party)) {
             if (member instanceof Player p && p.pet != null) {
                 addPartyUnit(party, map.creatures.get(p.pet.guid));
+            }
+        }
+        return party;
+    }
+
+    /** Everyone in the group or raid of {@code unit} with their companions, without pets. */
+    public static List<Unit> raid(Unit unit, GameMap map) {
+        Player player = unit instanceof Player p ? p : ownerOf((Creature) unit, map);
+        return player == null ? List.of(unit) : raid(player);
+    }
+
+    private static List<Unit> raid(Player player) {
+        List<Unit> party = withCompanions(player);
+        if (player.group != null) {
+            for (Player member : List.copyOf(player.group.members)) {
+                addPartyUnit(party, member);
+                addCompanionBodies(party, member);
             }
         }
         return party;

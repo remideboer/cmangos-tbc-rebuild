@@ -10,7 +10,7 @@ Laatste resultaat: 2026-12-24.
 | Basisregels van gevechten | 8 | 1 | 0 | 0 | 1 | 6 |
 | Abilities en houdingen van de warrior | 13 | 9 | 0 | 0 | 1 | 3 |
 | Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 0 | 3 |
-| Spells van de priest en de warlock | 9 | 6 | 0 | 1 | 0 | 2 |
+| Spells van de priest en de warlock | 10 | 6 | 0 | 1 | 0 | 3 |
 | Spells van rogue, mage, hunter en druid | 23 | 5 | 0 | 0 | 3 | 15 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
@@ -21,7 +21,7 @@ Laatste resultaat: 2026-12-24.
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 8 | 0 | 0 | 0 | 0 | 8 |
-| **Totaal** | 176 | 50 | 0 | 1 | 13 | 112 |
+| **Totaal** | 177 | 50 | 0 | 1 | 13 | 113 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -193,6 +193,12 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.65 | Prayer of Healing en Holy Nova met een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Prayer of Mending geneest bij de volgende klap en springt verder**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.90 | Prayer of Mending springt naar een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Spells van rogue, mage, hunter en druid
 

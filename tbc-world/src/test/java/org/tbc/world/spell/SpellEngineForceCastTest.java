@@ -39,6 +39,5 @@ class SpellEngineForceCastTest {
         assertEquals(50, target.health());
         assertEquals(0, eng.apply(new Creature(), target, new SpellEngine.SpellInfo(
                 17607, SpellEngine.EFFECT_FORCE_CAST, 0, 0, 0, 0, 0, 0f, 0)));
-        assertEquals(0, eng.forceCast(null, SpellEngine.FIREBALL));
     }
 }

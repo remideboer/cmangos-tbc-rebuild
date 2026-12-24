@@ -73,3 +73,14 @@ Functionaliteit: Spells van de priest en de warlock
       Als ik Holy Nova gebruik
       Dan krijgen de dummies om mij heen schade
       En verschijnt een heal bij mij en bij de companion
+
+  Regel: Prayer of Mending geneest bij de volgende klap en springt verder
+
+    @TC-6.90 @handmatig @priest @companion
+    Scenario: Prayer of Mending springt naar een companion
+      Gegeven personage "Mending" heeft "Traveller" als companion bij zich
+      Als ik Prayer of Mending op mezelf gebruik
+      Dan staat de buff er met 5 ladingen
+      Als een vijand mij slaat
+      Dan krijg ik 800 health terug
+      En staat de buff met 4 ladingen op de companion

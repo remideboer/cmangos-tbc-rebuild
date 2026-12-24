@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** spell_template (CMaNGOS export of Spell.dbc) into {@link SpellEngine}. */
 public final class SpellTemplateLoader {
@@ -134,9 +135,13 @@ public final class SpellTemplateLoader {
         return (int) rs.getLong(column);
     }
 
+    private static final Set<Integer> CASTS_ANOTHER = Set.of(SpellEngine.EFFECT_TRIGGER_SPELL,
+            SpellEngine.EFFECT_TRIGGER_MISSILE, SpellEngine.EFFECT_FORCE_CAST, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE,
+            SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE);
+
     /** EffectMiscValue. An effect that casts another spell keeps the id of that spell there. */
     static int misc(ResultSet rs, int effect) throws SQLException {
-        return sqlInt(rs, (sqlInt(rs, "Effect" + effect) == SpellEngine.EFFECT_TRIGGER_SPELL
+        return sqlInt(rs, (CASTS_ANOTHER.contains(sqlInt(rs, "Effect" + effect))
                 ? "EffectTriggerSpell" : "EffectMiscValue") + effect);
     }
 

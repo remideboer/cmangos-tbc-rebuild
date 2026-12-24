@@ -123,10 +123,16 @@ final class SpellCastFinish {
                 : new AreaTargets.Point(targets.destX, targets.destY, targets.destZ));
         // The client gets the packets of a triggered spell after those of the spell that triggered it.
         CastWire followUp = new CastWire();
-        TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((who, spell) -> {
+        TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((from, who, spell) -> {
             int absorbed = engine.lastAbsorb;
-            land(engine, caster, map, who, spell, targets.passedOn(who.guid), nowMs,
-                    followUp::own, followUp::toSet);
+            if (from instanceof Player forced && from != caster) {
+                triggered(engine, forced, map, who, spell, new SpellCastTargets(), nowMs);
+            } else if (from != caster) {
+                TriggeredSpells.land(engine, from, who, spell, nowMs);
+            } else {
+                land(engine, caster, map, who, spell, targets.passedOn(who.guid), nowMs,
+                        followUp::own, followUp::toSet);
+            }
             engine.lastAbsorb = absorbed;
             return 0;
         });

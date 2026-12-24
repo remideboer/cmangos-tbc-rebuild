@@ -11,6 +11,12 @@ final class SpellBonusScaling {
         return coefficientBonus(caster, spell, benefit, true);
     }
 
+    /** Unit::SpellHealingBonusDone: the part of the healer. */
+    static int healingDone(Unit caster, SpellEngine.SpellInfo spell, int base) {
+        int bonus = coefficientBonus(caster, spell, caster.spellBaseHealingBonusDone(spell.school()), true);
+        return Math.max(0, (int) ((base + bonus) * caster.healingDonePctMultiplier()));
+    }
+
     static int healingAmount(Unit caster, Unit target, SpellEngine.SpellInfo spell) {
         int base = Math.max(1, (spell.minDmg() + spell.maxDmg()) / 2);
         int doneBenefit = caster == null ? 0 : caster.spellBaseHealingBonusDone(spell.school());

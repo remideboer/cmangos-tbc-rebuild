@@ -38,7 +38,5 @@ class SpellEngineTriggerMissileTest {
         assertEquals(0, eng.apply(caster, target, new SpellEngine.SpellInfo(
                 34172, SpellEngine.EFFECT_TRIGGER_MISSILE, 0, 0, 0, 0, 0, 0f, 34190)));
         assertEquals(50, target.health());
-        assertEquals(0, eng.triggerMissile(null, target, SpellEngine.FIREBALL));
-        assertEquals(0, eng.triggerMissile(caster, target, 0));
     }
 }

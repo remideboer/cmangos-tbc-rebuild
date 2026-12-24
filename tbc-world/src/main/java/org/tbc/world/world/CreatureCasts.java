@@ -318,17 +318,17 @@ public final class CreatureCasts implements EventAi.SpellCast {
     }
 
     static void send(World world, GameMap m, Unit cr, Unit t, int spell) {
-        send(world, m, cr, t, spell, true);
+        send(world, m, cr, t, spell, world.spells.info(spell), true);
     }
 
     /** The end of a cast bar: SMSG_SPELL_START went out at its beginning. */
     static void finish(World world, GameMap m, Unit cr, Unit t, int spell) {
-        send(world, m, cr, t, spell, false);
+        send(world, m, cr, t, spell, world.spells.info(spell), false);
     }
 
-    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, boolean showStart) {
+    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
+                             boolean showStart) {
         SpellEngine spells = world.spells;
-        SpellEngine.SpellInfo info = spells.info(spell);
         Unit target = t == null ? implicitTarget(world, m, cr, info) : t;
         target = spells.rules.scriptTargets.aim(m, cr, info, target);
         if (target == null) {
@@ -347,8 +347,12 @@ public final class CreatureCasts implements EventAi.SpellCast {
         units.forEach(unit -> SpellHits.landed(world, m, cr, unit, spell));
         SpellHits.sent(world, m, cr, hit, spell);
         for (TriggeredSpells.Later next : more) {
-            if (cr.alive() && next.target().alive()) {
-                finish(world, m, cr, next.target(), next.spell().id());
+            if (next.from().alive() && next.target().alive()) {
+                send(world, m, next.from(), next.target(), next.spell().id(), next.spell(), false);
+            }
+            // A player whom the creature made cast, such as the Lightning Prod of the Coilskar Wranglers.
+            if (next.from() instanceof Player p && cr instanceof Creature killer && !p.alive()) {
+                MeleeHitService.playerDied(world, m, killer, p);
             }
         }
     }
