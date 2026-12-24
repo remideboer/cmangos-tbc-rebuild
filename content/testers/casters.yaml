@@ -82,9 +82,9 @@ characters:
     race: human
     class: paladin
     level: 14
-    # 10 yards in front of a Harvest Golem (spawn 90153), Westfall: immune to stuns, by its template. The first golem has
-    # the elite Foe Reaper 4000 beside it.
-    at: {map: 0, x: -11009.9, y: 1397.4, z: 46.0, o: 4.51}
+    # 10 yards in front of a Harvest Golem (spawn 89900), Westfall: immune to stuns, by its template. Only other golems
+    # are near, 30 yards or more; at golem 90153 a Defias Pillager joined.
+    at: {map: 0, x: -10464.7, y: 1807.9, z: 37.1, o: 2.88}
     zone: 40
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces

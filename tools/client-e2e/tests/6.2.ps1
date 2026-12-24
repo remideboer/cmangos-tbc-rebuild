@@ -5,8 +5,8 @@ $enemy = 'Theramore Combat Dummy'
     Place = @{ map = 1; x = -3689.5; y = -4506.0; radius = 6; fix = 'The start place in content/testers must be between the practice dummies.' }
     Seconds = 130
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
-    # Setup only. Slot 17 is the off hand; the poison takes 3 seconds.
-    Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = "/use Crippling Poison II`n/use 17" }
+    # Setup only. Slot 17 is the off hand; the poison takes 3 seconds. /use 17 does not put it on the weapon (run 20261224-104259).
+    Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = "/use Crippling Poison II`n/run PickupInventoryItem(17)" }
     Watch = @{ log = $true; cast = $true; marks = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F6'); Every = 5000; Observe = @{ name = 'poison'; cond = 'poisoned'; seconds = 40; setup = 'no poison on the off hand' } }

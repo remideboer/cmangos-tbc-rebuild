@@ -11,6 +11,8 @@ $enemy = 'Defias Rogue Wizard'
         # Silence, button 1, reaches 20 yards; the wizard wanders up to 7.
         @{ Keys = @('F9', 'W:200'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 40; clear = 'F9'; setup = 'no wizard within 20 yards' } }
         @{ Keys = @('F5'); Every = 2700; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SPELL_'; by = 'by=Hush'; spell = 'spell=Smite'; seconds = 20; setup = 'Smite did not reach the wizard' } }
+        # The wizard walked while Smite was cast; from here on it stands and casts (run 20261224-103745).
+        @{ Keys = @('W:200'); Every = 700; Observe = @{ name = 'reach'; cond = 'reach'; range = 1; seconds = 20; setup = 'the wizard was not within the range of Silence' } }
         @{ Keys = @(); Observe = @{ name = 'casts'; cond = 'casting'; spell = 'Frostbolt'; left = 1.4; seconds = 25; setup = 'the wizard cast no Frostbolt' } }
         @{ Keys = @('1'); Every = 400; Observe = @{ name = 'silence'; cond = 'debuff'; who = 'target'; spell = 'Silence'; seconds = 5 } }
         @{ Keys = @(); Observe = @{ name = 'speaks'; cond = 'clean'; who = 'target'; spell = 'Silence'; seconds = 10 } }

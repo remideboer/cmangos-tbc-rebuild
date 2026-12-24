@@ -36,7 +36,10 @@
         Check 'Sunder Armor is among the debuffs' ([bool] $on) $(if ($on) { "at $($on.From) s" } else { 'never' })
         Check 'Sunder Armor is not among the buffs' $(if (@(Lines 'buffs' 'Sunder Armor').Count) { $false } elseif (@(Lines 'buffs').Count) { $true }) ((Lines 'buffs' | ForEach-Object { $_.F.names } | Select-Object -Unique) -join ' -> ')
         # Icon and armor can change a moment apart, so each stretch counts with the armor that it had longest.
-        $states = @(Lines 'armor'); $stretches = @()
+        # The armor before is that with the aura on: what came earlier does not count.
+        $aura = First (Lines 'met' 'aura'); $states = @(Lines 'armor'); $stretches = @()
+        $with = Last @($states | Where-Object { $aura -and $_.At -le $aura.At })
+        if ($with) { $states = @($states | Where-Object At -ge $with.At) }
         for ($i = 0; $i -lt $states.Count; $i++) {
             $until = if ($i + 1 -lt $states.Count) { $states[$i + 1].At } elseif ($finished) { $finished.At } else { $states[$i].At }
             $s = $states[$i]; $length = $until - $s.At
@@ -51,8 +54,9 @@
         $worn = @($stretches | Where-Object { $first -and $_.Stacks -gt 0 -and $_.Length -ge 0.3 -and $before.Armor -ge 90 * $_.Stacks })
         $wrong = @($worn | Where-Object { $_.Armor -ne $before.Armor - 90 * $_.Stacks }).Count
         Check 'Each application takes 90 armor' $(if ($wrong) { $false } elseif (@($worn | Where-Object Stacks -ge 3).Count) { $true }) "applications and armor: $told"
-        $last = Last $stretches
-        Check 'The old armor comes back' $(if ($first -and $last.Stacks -eq 0) { $last.Armor -eq $before.Armor }) $(if ($first) { "$($before.Armor) before, $($last.Armor) at the end" })
+        # The Digger may start again: the first time without it counts.
+        $last = if ($first) { First @($stretches | Where-Object { $_.Stacks -eq 0 -and $_.At -gt $first.At -and $_.Length -ge 0.3 }) }
+        Check 'The old armor comes back' $(if ($last) { $last.Armor -eq $before.Armor }) $(if ($last) { "$($before.Armor) before, $($last.Armor) after $([int] ($last.At - $first.At)) s" })
         $gone = First @(Lines 'debuffs' | Where-Object { $on -and $_.At -gt $on.From -and ($_.F.names -split '/') -notcontains 'Sunder Armor' })
         Check 'It ends by itself' $(if ($gone) { $true } elseif ($timeouts -contains 'whole') { $false }) $(if ($gone) { '{0:0.0} s after the first application' -f ($gone.At - $on.From) } else { 'still there' })
     }

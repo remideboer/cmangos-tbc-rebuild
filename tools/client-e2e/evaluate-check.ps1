@@ -449,6 +449,8 @@ ExpectFail 'With Righteous Fury' (Verdict (($good + "32.00|$swing") -replace 'Yo
 $health = '14.05|enemy|health=90;dead=0', '29.00|enemy|health=100;dead=0', '31.05|enemy|health=90;dead=0'
 ExpectSetup 'dummy started over' (Verdict (($good + $health) -replace 'You 2550', 'You 1600')) 'ten quiet seconds: whole again, no threat'
 Expect 'PASS' (Verdict ($good + $health[0] + '31.05|enemy|health=80;dead=0')) 'the dummy stays in the fight'
+# Run 20261224-102033: whole again nine seconds after the last answer.
+Expect 'PASS' (Verdict ($good + $health[0] + '35.05|enemy|health=100;dead=0')) 'the dummy starts over when all is measured'
 ExpectSetup 'before the test' (Verdict ($good -replace '0.05\|buffs\|names=', '0.05|buffs|names=Righteous Fury')) 'Righteous Fury of an earlier run'
 ExpectSetup 'no second Holy Shock' (Verdict (Without $good '31.00*')) 'the second Holy Shock missed'
 ExpectFail 'icon' (Verdict (($good[0..3]) + '30.00|timeout|fury', '30.00|done|hits=0')) 'no icon'
@@ -531,6 +533,8 @@ $test = '6.5'
 $good = '0.00|ready|Victory', '0.05|button|usable=0;power=0;lit=0', '14.00|death|Garrick Padfoot', '14.10|button|usable=1;power=0;lit=1', '14.10|met|kill', '15.00|met|next',
     '15.60|log|SPELL_DAMAGE;spell=Victory Rush;by=Victory;to=Defias Thug;amount=27;crit=0', '15.65|button|usable=0;power=0;lit=0', '15.70|met|use',
     '19.00|death|Defias Thug', '19.10|button|usable=1;power=0;lit=1', '19.20|met|kill again', '39.10|button|usable=0;power=0;lit=0', '43.00|met|expire', '43.00|done|hits=0'
+# Run 20261224-102910: the counterblow killed Garrick a second after the login, before the first key.
+Expect 'PASS' (Verdict (@($good -replace '^14.[01]0\|', '0.98|') -replace '^15.00\|', '9.00|')) 'dead before the first key'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'dark before' (Verdict ($good -replace '0.05\|button\|usable=0;power=0;lit=0', '0.05|button|usable=1;power=0;lit=1')) 'lit before the kill'
 ExpectFail 'lights up' (Verdict ($good[0..2] + '14.10|met|kill', '25.00|timeout|use', '25.00|done|hits=0')) 'a kill does nothing'
@@ -570,6 +574,14 @@ ExpectSetup 'no Seal' (Verdict ($good -replace '/Seal of Righteousness', '')) 'w
 ExpectFail 'takes 90' (Verdict ($good -replace 'now=330;stacks=3', 'now=240;stacks=3')) 'the third application takes too much'
 ExpectFail 'takes 90' (Verdict ($good -replace 'now=330;stacks=3', 'now=0;stacks=3')) 'no armor at the third application'
 Expect 'INCONCLUSIVE' (Verdict ($good[0..7] + '80.00|met|kill', '92.00|debuffs|names=', '92.00|armor|now=600;stacks=0', '93.60|done|hits=0')) 'the third application was not measured'
+# Run 20261224-100750: twelve seconds without the aura counted as the armor before, longer than the time with it.
+$late = $good -replace '^1.00\|', '9.00|' -replace '0.05\|armor\|now=600', '0.05|armor|now=100'
+$late = $late[0..2] + '9.00|armor|now=600;stacks=0' + $late[3..($late.Count - 1)]
+Expect 'PASS' (Verdict $late) 'the aura came late'
+ExpectFail 'takes 90' (Verdict ($late -replace 'now=420', 'now=510')) 'the aura came late and the second application adds nothing'
+$again = $good + '92.80|debuffs|names=Sunder Armor' + '92.80|armor|now=510;stacks=1'
+Expect 'PASS' (Verdict $again) 'the armor was back, then the Digger applied it again'
+ExpectFail 'old armor' (Verdict ($again -replace '92.00\|armor\|now=600', '92.00|armor|now=510')) 'the armor was not back before the next application'
 
 # --- 6.46 An enemy that calls others
 $test = '6.46'

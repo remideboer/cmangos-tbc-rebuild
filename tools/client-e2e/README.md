@@ -56,9 +56,11 @@ The running world must have the commit that the test names; the script stops oth
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, 2 seconds on the upper ledge | 130 | after a new start of the world |
 
-Times are estimates. In a client `6.3`, `6.18`, `6.19`, `6.25` and `6.26` ran and passed. `6.4`, `6.28`, `6.29` and `2.6-alone`
-were inconclusive; the first three have changed since. `6.19` passed, but the bear only came 41 seconds after the
-root, when the druid hit it; since 00b70bb3 the root itself starts the fight, so it runs again with a limit of 15 seconds. The other tests `6.*` have not yet run.
+Times are estimates. In a client `2.6-alone`, `6.3`, `6.18`, `6.19`, `6.25`, `6.26`, `6.28`, `6.29`, `6.37` and `6.44` ran and passed.
+`6.39` failed, and `6.4`, `6.39-relog`, `6.36`, `6.33`, `6.7`, `6.14` and `6.20` were inconclusive, all through the server as it was on
+923ff861: a new stance does not reach the client, a shield does not take ordinary blows, players have no attack power
+from their attributes, and the bear of `6.20` stays where it is. `6.2`, `6.5`, `6.16` and `6.22` were inconclusive through their
+script or place, which have changed since.
 
 `2.6-companion` ran once on 3ae64f82 and failed on a heal of 0 for a whole companion; 807f08b5 repairs that.
 
@@ -66,10 +68,11 @@ Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healths
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
-The next round: `2.6-alone`, `6.28`, `6.29`, `6.4`, `6.39`, `6.39-relog`, `6.36`, `6.37`, `6.44`, `6.19`, `6.33`, `6.5`, `6.7`, `6.22`,
-`6.16`, `6.20`, `6.2`, `6.14`. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login.
+The next round: `6.2`, `6.5`, `6.16`, `6.22`, `7.1`, `7.1-again`, `7.10`, `6.46`. The character of `6.16` died,
+and `6.22` has a new place: these two need a new start of the world. After repairs of the server: `6.4`, `6.39`, `6.39-relog`, `6.36`, `6.33`, `6.7`,
+`6.20`, `6.14`. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login.
 
-After that round: `7.1`, `7.1-again`, `7.10`, `6.46`. None of them has run in a client yet. `7.10` needs the character Shadowport,
+`7.1`, `7.1-again`, `7.10` and `6.46` have not run in a client yet. `7.10` needs the character Shadowport,
 which the server makes at its next start with the new content. In `6.46` the character first waits beside
 the route of three Defias Dockworkers and kills them, so that they do not mix with the bodyguards; they are back after 5 minutes. In `7.10` no teleport
 within 90 seconds is `INCONCLUSIVE` too: one roll in three is the place where he already stands.

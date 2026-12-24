@@ -10,8 +10,8 @@ $one = 'Garrick Padfoot'; $two = 'Defias Thug'
     Helpers = @{ F9 = "/target $one"; F8 = "/target $two"; F7 = '/startattack'; F6 = '/stopattack' }
     Watch = @{ plates = $true; button = 2; deaths = $true; log = $true; cast = $true; own = $true }
     Steps = @(
-        @{ Keys = @('F9'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $one; full = 0; seconds = 30; clear = 'F9'; setup = 'no Garrick Padfoot' } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 60; setup = 'Garrick Padfoot did not die' } }
+        # Both attack during the loading screen, and a counterblow can kill him before the first key.
+        @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'kill'; cond = 'death'; unit = $one; seconds = 75; setup = 'Garrick Padfoot did not die' } }
         @{ Keys = @('F8', 'F6'); Every = 300; Observe = @{ name = 'next'; cond = 'target'; unit = $two; full = 0; seconds = 10; setup = 'the second enemy was not there' } }
         @{ Keys = @('A:120', 'F6'); Every = 250; After = 800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 14; setup = 'could not turn to the second enemy' } }
         @{ Keys = @('2'); Every = 400; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Victory Rush'; by = 'by=Victory'; seconds = 15 } }

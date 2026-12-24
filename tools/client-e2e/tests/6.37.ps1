@@ -23,7 +23,9 @@ $told = @{ cond = 'chat'; text = '. You '; seconds = 12; setup = 'no answer to .
         $fury = Carried 'buffs' 'Righteous Fury'
         $shocks = @(Lines 'log' 'SPELL_DAMAGE;spell=Holy Shock', 'by=Zealous')
         $hurt = First (@(Lines 'enemy' | Where-Object { $_.F.health -lt 100 }))
-        $whole = First @(Lines 'enemy' 'health=100' | Where-Object { $hurt -and $_.At -gt $hurt.At })
+        # After the last answer it may.
+        $last = Last @(Threats)
+        $whole = First @(Lines 'enemy' 'health=100' | Where-Object { $hurt -and $_.At -gt $hurt.At -and (!$last -or $_.At -lt $last.At) })
         if ($whole) { 'the dummy started over during the measurement' }
         elseif ($fury -and $fury.From -lt 5) { 'Righteous Fury was already there before the test' }
         elseif ($fury -and !@($shocks | Where-Object At -gt $fury.From).Count) { 'no second Holy Shock landed' }
