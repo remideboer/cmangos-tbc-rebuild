@@ -46,9 +46,8 @@ characters:
     level: 10
     near: {npc: 2354, distance: 20}                       # Vicious Gray Bear
     zone: 267
-    spells: [1515, 883, 2641, 6991, 34026]                # Tame, Call, Dismiss and Feed Pet, Kill Command
-    items: [2507]                                         # Laminated Recurve Bow
-    ammo: 2512
+    spells: [264, 1515, 883, 2641, 6991, 34026]           # Bows, Tame, Call, Dismiss and Feed Pet, Kill Command
+    items: [2507, {id: 2512, count: 200}]                 # Laminated Recurve Bow, Rough Arrow
     bar: [75, 1515, 34026, 883]                           # Auto Shot, Tame Beast, Kill Command, Call Pet
 
   # A Razormane Water Seeker (spawn 20378) runs away once per fight, at 15% health (EventAI action 25). It stands alone;

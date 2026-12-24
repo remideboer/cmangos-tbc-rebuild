@@ -1,6 +1,7 @@
 package org.tbc.world.tester;
 
 import org.tbc.world.classless.ClasslessCharacterPolicy;
+import org.tbc.world.combat.AutoShot;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestTemplate;
@@ -140,6 +141,10 @@ final class TestCharacterBuilder {
             }
         }
         p.setInt(UpdateFields.PLAYER_AMMO_ID, spec.ammo());
+        AutoShot.equipCarriedAmmo(world, p);
+        if (AutoShot.shootsAmmo(world, p) && !AutoShot.canShoot(world, p)) {
+            problem("no ammunition for its bow or gun");
+        }
     }
 
     private void quests() {

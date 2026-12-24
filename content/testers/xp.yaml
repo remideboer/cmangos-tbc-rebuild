@@ -10,6 +10,7 @@ characters:
     level: 4
     at: {map: 1, x: 10779.7, y: 1590.8, z: 1278.0, o: 5.76} # 30 yards from Blackmoss the Fetid, rare, on the side away from the Elder Timberling
     zone: 141
+    items: [2504, {id: 2512, count: 200}]                 # Worn Shortbow, Rough Arrow: the start kit has only one (D-23)
     bar: [75, 2973, 6603]                                 # Auto Shot, Raptor Strike, Attack
 
   - name: Elite

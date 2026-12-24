@@ -6,7 +6,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.Conf;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.AutoShot;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.SpellTrainedSkills;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -259,6 +261,44 @@ class TestAccountTest {
         assertTrue(p.spells.contains(Content.SPELL_BATTLE_SHOUT));
         assertFalse(p.spells.contains(Content.SPELL_BATTLE_SHOUT_RANK2), "the Hero still has to buy this one");
         assertTrue(p.heroStats.unspent() > 0);
+    }
+
+    /** TC-4.1 on c5d0cfce: the arrows were in the bag and the client answered every shot with "Ammo needs to be in the paper doll". */
+    @Test
+    void loginAsHunterShouldHaveTheArrowsInTheAmmoSlot() throws Exception {
+        item(2504, 2, 2, 15, 1);
+        item(2512, 6, 2, 24, 200);
+        Files.writeString(dir.resolve("hunters.yaml"), """
+                characters:
+                  - {name: Archer, race: nightelf, class: hunter, level: 13, items: [2504, {id: 2512, count: 200}]}
+                  - {name: Emptybow, race: nightelf, class: hunter, level: 13, items: [2504]}
+                  - {name: Wrongammo, race: nightelf, class: hunter, level: 13, items: [2504], ammo: 2512}
+                """);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Archer"));
+        Player archer = client.session().player();
+        assertEquals(2512, archer.getInt(UpdateFields.PLAYER_AMMO_ID));
+        assertTrue(AutoShot.canShoot(world, archer));
+        client.logout(world);
+        world.advanceMs(30_000);
+        world.map(archer.mapId, 0).players.clear();
+
+        WowClientDouble admin = login(new World.Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1,
+                "Win", "x86"), "Boss");
+        String answer = say(admin, ".tester refresh");
+        assertTrue(answer.contains(", 2 problems"), "a bow without ammunition is a mistake in the roster: " + answer);
+    }
+
+    private void item(int entry, int itemClass, int subClass, int inventoryType, int stackable) {
+        ItemTemplate t = new ItemTemplate();
+        t.entry = entry;
+        t.name = "Item " + entry;
+        t.itemClass = itemClass;
+        t.subClass = subClass;
+        t.inventoryType = inventoryType;
+        t.stackable = stackable;
+        world.objectMgr.items.put(entry, t);
     }
 
     @Test

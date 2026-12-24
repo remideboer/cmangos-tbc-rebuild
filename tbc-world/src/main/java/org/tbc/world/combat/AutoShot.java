@@ -188,6 +188,11 @@ public final class AutoShot {
         return null;
     }
 
+    /** Holds a bow, gun or crossbow, with or without ammunition. */
+    public static boolean shootsAmmo(World world, Player gear) {
+        return rangedWeapon(world, gear) != null;
+    }
+
     /** Bow, gun, or crossbow plus at least one matching arrow or bullet. */
     public static boolean canShoot(World world, Player gear) {
         return rangedWeapon(world, gear) != null && ammoStack(world, gear) != null;

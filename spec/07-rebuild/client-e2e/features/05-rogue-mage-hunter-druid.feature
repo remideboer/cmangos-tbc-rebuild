@@ -130,6 +130,15 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       En loopt de Searing Ghoul terug naar zijn plek
       En valt hij mij niet opnieuw aan zolang ik in Stealth blijf
 
+  Regel: Een nieuwe hunter kan meteen schieten
+
+    @TC-6.61 @handmatig @hunter
+    Scenario: Munitie van een nieuwe hunter
+      Gegeven ik maak een nieuwe night elf hunter
+      Als ik voor het eerst inlog
+      Dan staan er 200 Rough Arrows in het munitievak
+      En werkt Auto Shot zonder dat ik iets versleep
+
   Regel: Een spell met een prijs in procenten kost mana
 
     @TC-6.60 @handmatig @mage

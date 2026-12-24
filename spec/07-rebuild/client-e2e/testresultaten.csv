@@ -117,3 +117,20 @@ TC-6.30;2026-12-24;a4bda20;automatisch;1;inconclusive;Battle Shout 80 s lang gew
 TC-6.5;2026-12-24;a4bda20;automatisch;1;inconclusive;Knop aan 0,1 s na de kill, uit 0,1 s na gebruik;Het script gaf fail. De tweede vijand is level 1 en geeft een personage van level 8 geen ervaring, dus de knop hoort dan niet aan te gaan;20261224-154925-6.5-1
 TC-6.50;2026-12-24;a4bda20;automatisch;1;pass;5 klappen in gevecht zonder herstel, daarna health van 135 naar 147;Beoordeeld binnen de run van TC-6.5;20261224-154925-6.5-1
 TC-6.17;2026-12-24;a4bda20;automatisch;1;inconclusive;;De Mystic deed niet mee: er stond een wand tussen;20261224-155128-6.17-1
+TC-6.53;2026-12-24;c5d0cfc;automatisch;1;pass;12 keer vuurschade met steeds 3,0 s ertussen, ook na 60 s;;20261224-163844-6.53-1
+TC-6.7b;2026-12-24;c5d0cfc;automatisch;1;pass;Meer dan 10 yard weg na 2,9 s, volgende klap na 8,1 s, terug na 11,0 s;;20261224-164129-6.7-logger-1
+TC-6.55;2026-12-24;c5d0cfc;automatisch;1;inconclusive;4 keer vuurschade met 3,0 s ertussen;Scorcher (level 40) stierf na 14 s: de Ghoul is level 55 en viel al aan tijdens het laadscherm;20261224-164449-6.55-1
+TC-6.5;2026-12-24;c5d0cfc;automatisch;1;inconclusive;Knop aan na de kill en vanzelf uit na 20,1 s;De vijand ontweek Victory Rush. Het script probeert het maar één keer;20261224-164650-6.5-1
+TC-6.50;2026-12-24;c5d0cfc;automatisch;1;pass;9 klappen in gevecht zonder herstel, daarna health van 63 naar 72;Beoordeeld binnen de run van TC-6.5;20261224-164650-6.5-1
+TC-6.2;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;Het gif kwam niet op de offhand: PickupInventoryItem in een macro deed niets. Het wapen is wel aangetrokken;20261224-164901-6.2-1
+TC-6.7;2026-12-24;c5d0cfc;automatisch;1;pass;Meer dan 10 yard weg na 1,6 s, volgende klap na 9,4 s, terug na 11,1 s;Met AI-regel 326702 in de database;20261224-165127-6.7-1
+TC-6.42;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;Inloggen mislukte: het wachtwoord kwam niet goed in de client aan;20261224-165340-6.42-1
+TC-4.2;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;Het personage (level 4) stierf tijdens het laadscherm door een Riverpaw Outrunner van level 9 of 10;20261224-165457-4.2-1
+TC-4.3;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;Het personage stierf opnieuw, zoals in TC-4.2;20261224-165626-4.3-1
+TC-6.14;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;De Water Seeker stond ergens anders en het script liep rechtuit;20261224-165739-6.14-1
+TC-6.27;2026-12-24;c5d0cfc;automatisch;1;inconclusive;40 s met rust gelaten;De Runner stond niet in beeld en het script liep rechtuit;20261224-170034-6.27-1
+TC-4.1;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;Geen schot en geen kill: het munitievak was leeg. Blackmoss is level 13 en het personage level 4;20261224-170313-4.1-1
+TC-6.17;2026-12-24;c5d0cfc;automatisch;1;inconclusive;;Het personage (level 30) stierf tegen een Enforcer en een Mystic van level 18 tot 20;20261224-170510-6.17-1
+TC-6.30;2026-12-24;c5d0cfc;automatisch;1;pass;Bloodrage geeft 10 rage en kost 711 health. Attack power 480, 785, 785 en na 120 s weer 480;;20261224-170722-6.30-1
+TC-6.21a;2026-12-24;c5d0cfc;automatisch;1;inconclusive;Stealth lukt;Het script kreeg de wizard in 70 s niet recht voor zich;20261224-171100-6.21-1
+TC-6.12;2026-12-24;c5d0cfc;automatisch;1;inconclusive;Zwaarden naast het portret in gevecht;Het personage stond nog op de plek van TC-6.7b;20261224-171436-6.12-1
