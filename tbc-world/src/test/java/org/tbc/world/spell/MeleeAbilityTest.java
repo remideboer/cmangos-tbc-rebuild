@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MeleeAbilityTest {
     private static final int SINISTER_STRIKE = 26862;
+    private static final int ARCANE_SHOT = 27019;
+    private static final int AIMED_SHOT = 27065;
     private static final int EXECUTE = 5308;
     private static final int EXECUTE_DAMAGE = 20647;
     private static final int SHIV = 5938;
@@ -123,6 +125,73 @@ class MeleeAbilityTest {
         cast(SINISTER_STRIKE);
         assertFalse(saw(Opcodes.SMSG_SPELLLOGMISS));
         assertTrue(saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+    }
+
+    /** TP-SL34-184: a shot misses with the skill of the bow, and nobody dodges or parries it. */
+    @Test
+    void aShotMissesButIsNeverDodgedOrParried() {
+        aimedShot();
+        rolls.add(0.04);
+        cast(AIMED_SHOT);
+        assertEquals(MISS, missLogged(AIMED_SHOT));
+        assertEquals(MISS, goMiss());
+        assertEquals(10_000, target.health());
+        sent.clear();
+        rolls.add(0.06);
+        cast(AIMED_SHOT);
+        assertFalse(saw(Opcodes.SMSG_SPELLLOGMISS));
+        assertEquals(new Damage(AIMED_SHOT, 970, 0), damage(AIMED_SHOT));
+    }
+
+    /** TP-SL34-184 */
+    @Test
+    void aShotCritsWithTheChanceOfTheBow() {
+        aimedShot();
+        rogue.setFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE, 30f);
+        rolls.addAll(List.of(LAND, 1.0, 0.29));
+        cast(AIMED_SHOT);
+        assertEquals(new Damage(AIMED_SHOT, 1_940, CRIT), damage(AIMED_SHOT));
+        sent.clear();
+        rolls.addAll(List.of(LAND, 1.0, 0.31));
+        cast(AIMED_SHOT);
+        assertEquals(new Damage(AIMED_SHOT, 970, 0), damage(AIMED_SHOT));
+    }
+
+    /** The body of a companion shoots with the range on its own sheet. */
+    @Test
+    void theBodyOfACompanionShootsWithItsOwnRange() {
+        aimedShot();
+        Creature body = new Creature();
+        body.guid = 3;
+        body.level = 70;
+        body.setFloat(UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, 50f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE, 150f);
+        rolls.addAll(List.of(LAND, 0.5, NO_CRIT));
+        assertEquals(970, MeleeAbility.strike(engine, body, target, engine.info(AIMED_SHOT), 0).damage());
+        rolls.addAll(List.of(LAND, 0.5, 0.04));
+        assertEquals(1_940, MeleeAbility.strike(engine, body, target, engine.info(AIMED_SHOT), 0).damage());
+    }
+
+    /** From rank 6 on Arcane Shot dispels first, and tbc-db gives the attack power to that first effect. */
+    @Test
+    void arcaneShotGrowsWithAttackPowerInEveryRank() {
+        engine.putTemplate(new SpellTemplateRow(ARCANE_SHOT, SpellEngine.EFFECT_DISPEL, 0, 64, 0, 1, 1, 40f,
+                0, 0, 0, 0, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 273, 273, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+                0, 0, 0, Player.POWER_ENERGY, 0f, 0f, 0f, 0.15f, 0f, 0f, 0, 0, 0));
+        engine.rules.traits.put(ARCANE_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 2, 0, 0));
+        rogue.clazz = Player.CLASS_HUNTER;
+        rogue.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER, 1_000);
+        rolls.addAll(List.of(LAND, NO_CRIT));
+        assertEquals(423, MeleeAbility.strike(engine, rogue, target, engine.info(ARCANE_SHOT), 0).damage());
+    }
+
+    /** Weapon damage 100, bonus 870. */
+    private void aimedShot() {
+        put(AIMED_SHOT, SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, 870, 0, Player.POWER_ENERGY);
+        engine.rules.traits.put(AIMED_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 2, 0, 0));
+        rogue.spells.add(AIMED_SHOT);
+        rogue.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER, 0);
+        rogue.ranged.arm(100f, 100f, 1, 0f, 0f);
     }
 
     @Test

@@ -353,6 +353,11 @@ public final class Combat {
         return 2000;
     }
 
+    /** ProcSkillsAndReactives: a shot can raise the skill with the bow or gun. */
+    void shotTrains(Player shooter) {
+        shooter.updateCombatSkills(false, Unit.RANGED_ATTACK, skillChanceRoll);
+    }
+
     public void stopAttack(Player p) {
         p.inCombat = false;
         attackStop(p);
@@ -481,7 +486,7 @@ public final class Combat {
             p.consumeNextMeleeSwing();
         }
         // ProcSkillsAndReactives attacker path vs creature (not player/critter).
-        p.updateCombatSkills(false, offhand, skillChanceRoll);
+        p.updateCombatSkills(false, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, skillChanceRoll);
         if (r.damage() > 0) {
             float hate = threat.swing(p, r.threat(), spell);
             c.threat += hate;
@@ -601,7 +606,7 @@ public final class Combat {
         }
         MeleeTable.Result r = land(victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
         // ProcSkillsAndReactives victim defense path vs creature attacker.
-        victim.updateCombatSkills(true, false, skillChanceRoll);
+        victim.updateCombatSkills(true, Unit.BASE_ATTACK, skillChanceRoll);
         if (r.struck()) {
             refreshCombatTimer(attacker, nowMs);
             DamageShields.proc(victim, attacker, threat);

@@ -114,6 +114,26 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de broek uittrek
       Dan dalen defense en dodge meteen
 
+  Regel: Schoten en werpwapens gebruiken het afstandswapen
+
+    @TC-6.99 @handmatig @hunter
+    Scenario: Schoten doen de schade van de boog
+      Gegeven ik ben ingelogd als "Marksman" op tester9
+      Dan toont het karaktervenster bij Ranged een schade van 332 tot 477
+      Als ik Aimed Shot, Steady Shot en Arcane Shot op de dummy gebruik
+      Dan doet Aimed Shot zonder critical hit ongeveer 1200 tot 1350 schade
+      En Steady Shot ongeveer 440 tot 530
+      En Arcane Shot ongeveer 320
+      En vliegt er bij elk schot een pijl en daalt het aantal pijlen met een
+
+    @TC-6.100 @handmatig @rogue
+    Scenario: Een werpwapen slijt
+      Gegeven ik ben ingelogd als "Thrower" op tester9 met Nethershrike
+      Als ik Throw op de dummy gebruik
+      Dan doet de worp zonder critical hit ongeveer 107 tot 149 schade
+      En vliegt het werpwapen naar de dummy
+      En daalt de durability van Nethershrike per worp met een
+
   Regel: Het venster van een gedood doelwit sluit
 
     @TC-6.77 @auto @companion

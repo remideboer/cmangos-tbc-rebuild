@@ -525,7 +525,7 @@ public final class SpellEngine {
         return new SpellEngine(() -> 1.0, wiring.alwaysSucceedSkillRolls());
     }
 
-    org.tbc.world.content.ObjectMgr objectMgr() { return wiring.objectMgr(); }
+    public org.tbc.world.content.ObjectMgr objectMgr() { return wiring.objectMgr(); }
 
     public SpellInfo info(int id) {
         return spells.get(id);
@@ -821,6 +821,7 @@ public final class SpellEngine {
         gate = gate != 0 ? gate : combo.castError(caster, target, sp);
         gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
         gate = gate != 0 ? gate : rules.enchants.castError(this, caster, sp, targets);
+        gate = gate != 0 ? gate : rules.shots.castError(this, caster, sp);
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
         }
@@ -841,6 +842,7 @@ public final class SpellEngine {
             return true;
         }
         rules.channels.interrupt(this, caster);
+        rules.shots.aim(this, caster, sp, targets);
         int castMs = rules.traits.castMs(caster, sp);
         startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, castMs, targets));
         if (castMs > 0) {
@@ -1029,7 +1031,7 @@ public final class SpellEngine {
         }
         Unit victim = SpellMagnets.selectVictim(sp, target);
         int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
-        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) : 0) + combo.bonusDamage(caster, target, sp);
+        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.bonusDamage(caster, target, sp);
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }

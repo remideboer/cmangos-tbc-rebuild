@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.tbc.world.classless.ArmorPenaltyPolicy;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
+import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.MainhandWeaponStats;
 import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.entity.GearPower;
@@ -221,6 +222,23 @@ final class EquippedItemBonuses {
         } else {
             p.setBaseMainhandWeapon(1.0f, 3.0f, 2000);
         }
+        armRanged(p);
+    }
+
+    /** The ranged weapon and the arrows or bullets for it. A wand and a thrown weapon use none. */
+    private void armRanged(Player p) {
+        Item it = p.itemAt(0, Player.EQUIPMENT_SLOT_RANGED);
+        ItemTemplate t = equippedTemplate(p, Player.EQUIPMENT_SLOT_RANGED);
+        if (it == null || (t == null ? it.itemClass : t.itemClass) != Player.ITEM_CLASS_WEAPON) {
+            p.ranged.arm(0f, 0f, 1, 0f, 0f);
+            return;
+        }
+        int subClass = t == null ? it.subClass : t.subClass;
+        boolean shoots = subClass == AutoShot.SUBCLASS_BOW || subClass == AutoShot.SUBCLASS_GUN
+                || subClass == AutoShot.SUBCLASS_CROSSBOW;
+        ItemTemplate ammo = shoots ? templates.get(p.getInt(UpdateFields.PLAYER_AMMO_ID)) : null;
+        p.ranged.arm(t == null ? it.dmgMin : t.dmgMin[0], t == null ? it.dmgMax : t.dmgMax[0],
+                t == null ? 1 : 1 << t.dmgType[0], ammo == null ? 0f : ammo.dmgMin[0], ammo == null ? 0f : ammo.dmgMax[0]);
     }
 
     /**

@@ -15,7 +15,8 @@ public final class SheetAttackPower {
     private static final int[] FIELDS = {UpdateFields.UNIT_FIELD_ATTACK_POWER,
         UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER, UpdateFields.UNIT_FIELD_MINDAMAGE,
         UpdateFields.UNIT_FIELD_MAXDAMAGE, UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE,
-        UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE};
+        UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE,
+        UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE};
 
     private SheetAttackPower() {
     }

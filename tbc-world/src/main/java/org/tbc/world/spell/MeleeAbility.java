@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * An instant melee ability (DmgClass melee) of a player, companion or hunter pet. Control flow from CMaNGOS:
+ * An instant melee ability or a shot (DmgClass melee and ranged) of a player, companion or hunter pet. Control flow from CMaNGOS:
  * MeleeSpellHitResult rolls once for the whole spell, EffectWeaponDmg adds every weapon effect into one hit,
  * CalculateSpellDamage rolls the crit and takes armor off. Other creatures still use the plain effect handlers.
  */
@@ -49,9 +49,9 @@ public final class MeleeAbility {
     private MeleeAbility() {
     }
 
-    /** False without a melee row for the spell, or when the spell does no damage of its own. */
+    /** False for a spell that is neither a melee ability nor a shot, or when the spell does no damage of its own. */
     public static boolean covers(SpellEngine e, SpellInfo sp) {
-        return sp != null && e.rules.ability(sp.id()).melee()
+        return sp != null && (e.rules.ability(sp.id()).melee() || e.rules.traits.ranged(sp.id()))
                 && effects(e, sp).stream().anyMatch(MeleeAbility::damages);
     }
 
@@ -78,21 +78,26 @@ public final class MeleeAbility {
         }
         SpellRules.Ability rules = e.rules.ability(sp.id());
         boolean offhand = (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0;
-        int miss = AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses(rules, sp));
+        boolean shoots = e.rules.traits.ranged(sp.id());
+        AbilityTable.Defenses defenses = defenses(rules, sp);
+        int miss = shoots ? AbilityTable.rollShot(e.missRoll.getAsDouble(), caster, target, defenses.canMiss())
+                : AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses);
         if (miss != 0) {
             return new Hit(miss, 0, 0, 0, false);
         }
         List<SpellInfo> effects = effects(e, sp);
-        int amount = damage(e, caster, shot, effects, offhand);
+        int amount = damage(e, caster, shot, effects, offhand, shoots);
         for (int i = 0; i < effects.size(); i++) {
             if (shot.has(i) && !damages(effects.get(i))) {
                 e.apply(caster, shot.unit(e, sp.id(), i, caster), effects.get(i), nowMs);
             }
         }
         boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0
-                && e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand);
+                && (shoots ? shotCrits(e, caster, target)
+                : e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand));
         int hit = Armor.reduce(caster, target, crit
-                ? CritRules.damage(caster, target, amount, 2f, CritRules.Blow.MELEE, sp.school()) : amount, sp.school());
+                ? CritRules.damage(caster, target, amount, 2f,
+                        shoots ? CritRules.Blow.RANGED : CritRules.Blow.MELEE, sp.school()) : amount, sp.school());
         int blocked = 0;
         if ((rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0
                 && e.missRoll.getAsDouble() < AbilityTable.partialBlockChance(caster, target)) {
@@ -114,13 +119,14 @@ public final class MeleeAbility {
 
     /** Spell::EffectWeaponDmg and EffectSchoolDMG, before crit and armor. */
     private static int damage(SpellEngine e, Unit caster, AreaTargets.Shot shot, List<SpellInfo> effects,
-            boolean offhand) {
+            boolean offhand, boolean shoots) {
         SpellRules.Row row = e.rules.of(effects.getFirst().id());
         boolean ambush = row.family() == FAMILY_ROGUE && (row.familyFlags() & FLAG_AMBUSH) != 0;
         int fixed = 0;
         int direct = 0;
         float percent = 1f;
         boolean weapon = false;
+        boolean normalized = false;
         for (int i = 0; i < effects.size(); i++) {
             SpellInfo sp = effects.get(i);
             if (!shot.has(i)) {
@@ -132,6 +138,7 @@ public final class MeleeAbility {
                         SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG -> {
                     fixed += amount;
                     weapon = true;
+                    normalized |= sp.effect() == SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG;
                 }
                 case SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE -> {
                     percent *= amount / 100f;
@@ -140,12 +147,15 @@ public final class MeleeAbility {
                 }
                 case SpellEngine.EFFECT_SCHOOL_DAMAGE -> direct += ofAttackPower(row, sp.id())
                         ? (int) (amount * caster.totalAttackPowerValue() / 100f)
-                        : amount + SpellBonusScaling.damageBonus(caster, sp) + e.combo.bonusDamage(caster, shot.target(), sp);
+                        : e.rules.shots.scaled(e, caster, sp, amount + SpellBonusScaling.damageBonus(caster, sp)
+                                + e.combo.bonusDamage(caster, shot.target(), sp)
+                                + e.rules.shots.steady(e, caster, shot.target(), sp));
                 default -> {
                 }
             }
         }
-        int swing = weapon ? (int) (weaponRoll(e, caster, offhand) * percent) : 0;
+        float blow = !weapon ? 0 : shoots ? shotRoll(e, caster, normalized) : weaponRoll(e, caster, offhand);
+        int swing = (int) (blow * percent);
         return Math.max(1, direct + fixed + swing);
     }
 
@@ -161,6 +171,31 @@ public final class MeleeAbility {
         float max = caster.getFloat(offhand ? UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE
                 : UpdateFields.UNIT_FIELD_MAXDAMAGE);
         return min + (float) (Math.max(0f, max - min) * e.missRoll.getAsDouble());
+    }
+
+    /** Unit::CalculateDamage(RANGED_ATTACK). The body of a companion or pet has only the range on its sheet. */
+    private static float shotRoll(SpellEngine e, Unit caster, boolean normalized) {
+        double roll = e.missRoll.getAsDouble();
+        if (caster instanceof Player player) {
+            return player.ranged.damage(normalized, roll);
+        }
+        float min = caster.getFloat(UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE);
+        return min + (float) ((caster.getFloat(UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE) - min) * roll);
+    }
+
+    /** Auto Shot of {@code gear}, standing where {@code from} is: the hit roll, the weapon, the crit, armor and shields. */
+    public static Hit autoShot(SpellEngine e, Player gear, Unit from, Unit target) {
+        int miss = AbilityTable.rollShot(e.missRoll.getAsDouble(), gear, target, true);
+        if (miss != 0) {
+            return new Hit(miss, 0, 0, 0, false);
+        }
+        int amount = Math.max(1, (int) gear.ranged.damage(false, e.missRoll.getAsDouble()));
+        boolean crit = rangedCrit(e, gear, target);
+        amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
+        int[] absorbed = {0};
+        int dealt = SchoolAbsorbs.deal(target, 1, Armor.reduce(from, target, amount), a -> absorbed[0] = a);
+        Pushback.hit(e, from, target, dealt);
+        return new Hit(0, dealt, absorbed[0], 0, crit);
     }
 
     private static List<SpellInfo> effects(SpellEngine e, SpellInfo sp) {
@@ -223,9 +258,18 @@ public final class MeleeAbility {
         }
     }
 
-    /** One roll of an auto shot against the ranged crit chance of the sheet. */
-    public static boolean rangedCrit(SpellEngine e, Player gear, Unit target) {
-        double chance = gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (gear.level - target.level)
+    private static boolean shotCrits(SpellEngine e, Unit caster, Unit target) {
+        return caster instanceof Player player ? rangedCrit(e, player, target)
+                : crits(e, SpellTraits.CREATURE_CRIT, caster, target);
+    }
+
+    /** One roll of a shot against the ranged crit chance of the sheet. */
+    private static boolean rangedCrit(SpellEngine e, Player gear, Unit target) {
+        return crits(e, gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE), gear, target);
+    }
+
+    private static boolean crits(SpellEngine e, float sheet, Unit shooter, Unit target) {
+        double chance = sheet + (shooter.level - target.level)
                 + CritRules.chance(target, CritRules.Blow.RANGED, 1);
         return e.missRoll.getAsDouble() * 100 < chance;
     }

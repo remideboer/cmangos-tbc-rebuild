@@ -7,6 +7,7 @@ import org.tbc.common.WowBuffer;
 
 /** SMSG_SPELL_START / GO / miss / heal / non-melee damage wire codecs. */
 final class SpellCastPackets {
+    private static final int CAST_FLAG_AMMO = 0x20;
     /** SpellDefines.h CAST_FLAG_UNKNOWN7: the first guid is the cast item, which starts its cooldown in the client. */
     static final int CAST_FLAG_CAST_ITEM = 0x40;
 
@@ -26,9 +27,10 @@ final class SpellCastPackets {
         b.putPackedGuid(caster);
         b.putU32(spellId);
         b.putU8(castCount);
-        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN2);
+        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN2 | ammoFlag(targets));
         b.putU32(timerMs);
         targets.write(b);
+        writeAmmo(b, targets);
         return b.array();
     }
 
@@ -48,7 +50,7 @@ final class SpellCastPackets {
         b.putPackedGuid(targets.castItemGuid != 0 ? targets.castItemGuid : caster);
         b.putPackedGuid(caster);
         b.putU32(spellId);
-        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN9 | (targets.castItemGuid != 0 ? CAST_FLAG_CAST_ITEM : 0));
+        b.putU16(SpellEngine.CAST_FLAG_UNKNOWN9 | (targets.castItemGuid != 0 ? CAST_FLAG_CAST_ITEM : 0) | ammoFlag(targets));
         b.putU32((int) nowMs);
         b.putU8(Math.min(hits.size(), GO_LIST));
         hits.stream().limit(GO_LIST).forEach(b::putU64);
@@ -58,7 +60,20 @@ final class SpellCastPackets {
             b.putU8(miss.getValue());
         });
         targets.write(b);
+        writeAmmo(b, targets);
         return b.array();
+    }
+
+    private static int ammoFlag(SpellCastTargets targets) {
+        return targets.ammo == null ? 0 : CAST_FLAG_AMMO;
+    }
+
+    /** Spell::WriteAmmoToPacket. */
+    private static void writeAmmo(WowBuffer b, SpellCastTargets targets) {
+        if (targets.ammo != null) {
+            b.putU32(targets.ammo[0]);
+            b.putU32(targets.ammo[1]);
+        }
     }
 
     /** SharedDefines.h SpellHitType: the client writes "crits" instead of "hits". */

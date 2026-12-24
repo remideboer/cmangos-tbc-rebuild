@@ -27,7 +27,7 @@ public final class SpellTraits {
     private static final int ATTR_EX2_CANT_CRIT = 0x20000000;
     private static final int ATTR_EX3_IGNORE_CASTER_MODIFIERS = 0x20000000;
     /** Base crit chance of a creature that fights for a player. */
-    private static final float CREATURE_CRIT = 5f;
+    static final float CREATURE_CRIT = 5f;
     private static final int SCHOOLS = 7;
     private static final int GCD_MS = 1500;
     private static final int MIN_GCD_MS = 1000;
@@ -68,6 +68,11 @@ public final class SpellTraits {
 
     boolean ranged(int spellId) {
         return of(spellId).damageClass() == RANGED;
+    }
+
+    /** SPELL_ATTR_USES_RANGED_SLOT: a shot or throw, also one that only places a sting. */
+    boolean usesRangedSlot(int spellId) {
+        return of(spellId).has(ATTR_USES_RANGED_SLOT);
     }
 
     /** True when a spell did a critical hit since the last call. */

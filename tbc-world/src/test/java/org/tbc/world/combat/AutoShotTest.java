@@ -85,6 +85,26 @@ class AutoShotTest {
         assertTrue(world.spells.hasAutoRepeat(hunter.guid));
     }
 
+    /** TP-SL34-184: Auto Shot never missed. A level 1 has no chance against a level 70. */
+    @Test
+    void tickWhenTheShotMissesShouldSaySoSpendTheArrowAndStartTheFight(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        java.nio.file.Path conf = java.nio.file.Files.writeString(dir.resolve("world.conf"), "TickMetrics = 0\n");
+        World world = new World(org.tbc.common.Conf.load(conf, null), null, null, null);
+        Player hunter = hunter(world);
+        hunter.level = 1;
+        Creature target = prey(world, 20f);
+        target.level = 70;
+        world.spells.armAutoRepeat(hunter.guid);
+        java.util.List<Integer> opcodes = new java.util.ArrayList<>();
+        assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> opcodes.add(op)));
+        assertEquals(200, target.health());
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELLLOGMISS));
+        assertFalse(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        assertEquals(4, arrow(hunter).count);
+        assertTrue(target.inCombat);
+    }
+
     @Test
     void tickWhenSelectionHasNoMeleeVictimShouldHitSpendAmmoAndPull() {
         World world = World.inMemory();

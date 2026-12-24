@@ -51,7 +51,7 @@ class PlayerCombatSkillsTest {
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         p.items.put(1, sword);
 
-        assertTrue(p.updateCombatSkills(false, false, () -> 0.0));
+        assertTrue(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.0));
         assertEquals(2, p.skillValue(WeaponSkills.SKILL_SWORDS));
     }
 
@@ -60,7 +60,7 @@ class PlayerCombatSkillsTest {
         Player p = new Player();
         p.level = 1;
         p.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
-        assertTrue(p.updateCombatSkills(false, false, () -> 0.0));
+        assertTrue(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.0));
         assertEquals(2, p.skillValue(WeaponSkills.SKILL_UNARMED));
     }
 
@@ -69,7 +69,7 @@ class PlayerCombatSkillsTest {
         Player p = new Player();
         p.level = 1;
         p.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 5, 0);
-        assertTrue(p.updateCombatSkills(true, false, () -> 0.0));
+        assertTrue(p.updateCombatSkills(true, Unit.BASE_ATTACK, () -> 0.0));
         assertEquals(2, p.skillValue(WeaponSkills.SKILL_DEFENSE));
     }
 
@@ -82,7 +82,7 @@ class PlayerCombatSkillsTest {
         sword.subClass = 7;
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         p.items.put(1, sword);
-        assertFalse(p.updateCombatSkills(false, false, () -> 0.0));
+        assertFalse(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.0));
         assertEquals(5, p.skillValue(WeaponSkills.SKILL_SWORDS));
     }
 
@@ -95,7 +95,7 @@ class PlayerCombatSkillsTest {
         sword.subClass = 7;
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         p.items.put(1, sword);
-        assertFalse(p.updateCombatSkills(false, false, () -> 0.999));
+        assertFalse(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.999));
         assertEquals(1, p.skillValue(WeaponSkills.SKILL_SWORDS));
     }
 
@@ -106,6 +106,6 @@ class PlayerCombatSkillsTest {
         sword.subClass = 7;
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         p.items.put(1, sword);
-        assertEquals(WeaponSkills.SKILL_SWORDS, p.weaponSkillIdForAttack(false));
+        assertEquals(WeaponSkills.SKILL_SWORDS, p.weaponSkillIdForAttack(Unit.BASE_ATTACK));
     }
 }

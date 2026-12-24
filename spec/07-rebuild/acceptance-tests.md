@@ -1424,6 +1424,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-180` — a ranged weapon shoots at its own speed, and a quiver quickens it. (**p0_junit** `RatingTest`; not client-tested)
 - [x] `TP-SL34-181` — hit, crit, dodge, parry, block, defense, weapon skill and resilience rating move the hit table and the sheet; defense does not stop crushing blows. (**p0_junit** `RatingTest`, `MeleeTableTest`; not client-tested)
 - [x] `TP-SL34-182` — a killed creature drops its threat list, so one that came back holds nobody in combat; a kill by a spell or a companion stops the player's swing with `SMSG_ATTACKSTOP`. (**p0_junit** `SecondEnemyTest`; not client-tested)
+- [x] `TP-SL34-183` — a shot or throw does the damage of the ranged weapon plus its own; Aimed, Multi and similar shots count it as normalized, Steady Shot adds the weapon and more on a dazed target, Arcane Shot adds attack power in every rank, and the sheet shows the range. (**p0_junit** `ShotTest`, `MeleeAbilityTest`; not client-tested)
+- [x] `TP-SL34-184` — shots, throws and Auto Shot can miss and crit with the ranged weapon, are never dodged or parried, and Auto Shot raises the weapon skill. (**p0_junit** `ShotTest`, `MeleeAbilityTest`, `AutoShotTest`; not client-tested)
+- [x] `TP-SL34-185` — a shot costs an arrow or bullet and the packet names it; a throw costs a knife of a stack or a point of durability; without either the cast is refused. (**p0_junit** `ShotTest`; not client-tested)
 
 ## Slice 35
 

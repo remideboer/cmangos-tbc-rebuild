@@ -60,7 +60,8 @@ final class AuraStatPackets {
         }
         if (aura == AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER) {
             var upd = UpdateBuilder.maybeCompress(
-                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));
+                    UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
+                            UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE));
             send.accept(upd.opcode(), upd.payload());
             return;
         }

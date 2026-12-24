@@ -31,6 +31,8 @@ public final class SpellCastTargets {
     public String targetString = "";
     /** Spell::m_CastItem as the client knows it; 0 when no item was used. Not part of the target block. */
     public long castItemGuid;
+    /** Display id and inventory type of the projectile of a shot; null for any other spell. Follows the target block. */
+    public int[] ammo;
 
     public static SpellCastTargets read(WowBuffer in, long castItemGuid) {
         SpellCastTargets t = read(in);
@@ -86,6 +88,7 @@ public final class SpellCastTargets {
         t.unitGuid = unitGuid;
         t.gameObjectGuid = gameObjectGuid;
         t.itemGuid = itemGuid;
+        t.ammo = ammo;
         t.source(srcX, srcY, srcZ);
         t.dest(destX, destY, destZ);
         t.mask = mask;

@@ -31,6 +31,7 @@ final class SpellCastFinish {
         caster.cooldowns.add(engine.categories.forSpell(sp.id(), sp.recoveryMs()), nowMs);
         engine.satFromStandingCancel = false;
         SpellEngine.takePower(caster, sp, send);
+        engine.rules.shots.spend(engine, caster, sp, send);
         land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
     }
 

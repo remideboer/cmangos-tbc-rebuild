@@ -426,6 +426,7 @@ public final class Player extends Unit {
     /** The part of the dodge, parry and block fields that is defense skill: the hit table counts that skill itself. */
     public float defenseShown;
     public final AttackTimes attackTimes = new AttackTimes(this);
+    public final RangedWeapon ranged = new RangedWeapon(this);
     /** Percent of haste rating that is in UNIT_MOD_CAST_SPEED now. */
     private float castHaste;
     private long comboTargetGuid;
@@ -1387,17 +1388,18 @@ public final class Player extends Unit {
         return baseMainhandMaxDamage;
     }
 
-    /** Both hands, after attack power changed. */
+    /** Both hands and the ranged weapon, after attack power changed. */
     public void updateWeaponDamage() {
         updateMainhandDamage();
         updateOffhandDamage();
+        ranged.show();
     }
 
     private void updateOffhandDamage() {
         float power = baseOffhandMaxDamage <= 0f ? 0f : totalAttackPowerValue() / 14.0f * attackTimes.weapon(OFF_ATTACK) / 1000.0f
-                + gear.weaponDamage(EQUIPMENT_SLOT_OFFHAND);
-        setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, (baseOffhandMinDamage + power) * offhandDamageMultiplier);
-        setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, (baseOffhandMaxDamage + power) * offhandDamageMultiplier);
+                + gear.weaponDamage(EQUIPMENT_SLOT_OFFHAND) + mainhandDamageFlat;
+        setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, Math.max(0f, baseOffhandMinDamage + power) * offhandDamageMultiplier);
+        setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, Math.max(0f, baseOffhandMaxDamage + power) * offhandDamageMultiplier);
     }
 
     /** UNIT_MOD_DAMAGE_MAINHAND TOTAL_PCT, retained across AP and equipment refreshes. */
@@ -1407,10 +1409,19 @@ public final class Player extends Unit {
         updateMainhandDamage();
     }
 
-    /** UNIT_MOD_DAMAGE_MAINHAND TOTAL_VALUE. */
+    /** An aura on the physical school: every weapon. */
+    public void modifyWeaponDamagePercent(float amount, boolean apply) {
+        modifyMainhandDamagePercent(amount, apply);
+        modifyOffhandDamagePercent(amount, apply);
+        float factor = (100.0f + amount) / 100.0f;
+        ranged.scale(apply ? factor : 1.0f / factor);
+    }
+
+    /** UNIT_MOD_DAMAGE_MAINHAND and UNIT_MOD_DAMAGE_RANGED TOTAL_VALUE. */
     public void modifyMainhandDamageFlat(int delta) {
         mainhandDamageFlat += delta;
-        updateMainhandDamage();
+        ranged.addFlat(delta);
+        updateWeaponDamage();
     }
 
     /** Keep ON_EQUIP AP separate so an equipment refresh cannot erase active AP auras. */
@@ -2423,6 +2434,7 @@ public final class Player extends Unit {
             rangedApOfStatPercentMods.add(new int[]{stat, amount, bonus});
             setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
                     getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS) + bonus);
+            ranged.show();
             return;
         }
         for (int i = 0; i < rangedApOfStatPercentMods.size(); i++) {
@@ -2431,6 +2443,7 @@ public final class Player extends Unit {
                 setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
                         getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS) - m[2]);
                 rangedApOfStatPercentMods.remove(i);
+                ranged.show();
                 return;
             }
         }
@@ -2877,27 +2890,23 @@ public final class Player extends Unit {
     /**
      * CMaNGOS GetWeaponSkillIdForAttack — mainhand/offhand item GetSkill, else UNARMED on BASE.
      */
-    public int weaponSkillIdForAttack(boolean offhand) {
-        int slot = offhand ? EQUIPMENT_SLOT_OFFHAND : EQUIPMENT_SLOT_MAINHAND;
-        Item weapon = itemAt(0, slot);
+    public int weaponSkillIdForAttack(int hand) {
+        Item weapon = itemAt(0, EQUIPMENT_SLOT_MAINHAND + hand);
         if (weapon != null) {
             int skill = WeaponSkills.skillForWeaponSubclass(weapon.subClass);
             if (skill != 0) {
                 return skill;
             }
         }
-        if (!offhand) {
-            return WeaponSkills.SKILL_UNARMED;
-        }
-        return 0;
+        return hand == BASE_ATTACK ? WeaponSkills.SKILL_UNARMED : 0;
     }
 
     /**
      * CMaNGOS UpdateCombatSkills — chance from room-to-cap curve; on success UpdateWeaponSkill / UpdateDefense.
      * {@code chanceRoll} is unit [0,1); success when {@code chanceRoll * 100 < finalChancePct}.
      */
-    public boolean updateCombatSkills(boolean defence, boolean offhand, DoubleSupplier chanceRoll) {
-        int skillId = defence ? WeaponSkills.SKILL_DEFENSE : weaponSkillIdForAttack(offhand);
+    public boolean updateCombatSkills(boolean defence, int hand, DoubleSupplier chanceRoll) {
+        int skillId = defence ? WeaponSkills.SKILL_DEFENSE : weaponSkillIdForAttack(hand);
         if (skillId == 0) {
             return false;
         }
@@ -2929,12 +2938,12 @@ public final class Player extends Unit {
         if (defence) {
             return updateSkill(WeaponSkills.SKILL_DEFENSE, WeaponSkills.SKILL_GAIN_DEFENSE);
         }
-        return updateWeaponSkill(offhand);
+        return updateWeaponSkill(hand);
     }
 
     /** CMaNGOS UpdateWeaponSkill — gain on equipped weapon skill or unarmed. */
-    public boolean updateWeaponSkill(boolean offhand) {
-        Item weapon = itemAt(0, offhand ? EQUIPMENT_SLOT_OFFHAND : EQUIPMENT_SLOT_MAINHAND);
+    public boolean updateWeaponSkill(int hand) {
+        Item weapon = itemAt(0, EQUIPMENT_SLOT_MAINHAND + hand);
         if (weapon != null) {
             if (weapon.subClass == WeaponSkills.ITEM_SUBCLASS_WEAPON_FISHING_POLE) {
                 return false;
@@ -2945,7 +2954,7 @@ public final class Player extends Unit {
             }
             return false;
         }
-        if (!offhand) {
+        if (hand == BASE_ATTACK) {
             return updateSkill(WeaponSkills.SKILL_UNARMED, WeaponSkills.SKILL_GAIN_WEAPON);
         }
         return false;

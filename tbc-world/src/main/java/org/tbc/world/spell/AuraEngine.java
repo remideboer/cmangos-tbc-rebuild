@@ -2769,7 +2769,7 @@ public final class AuraEngine {
         float delta = (apply ? amount : -amount) / 100.0f;
         if ((mask & 1) != 0) {
             if (sp.equippedItemClass() == -1 && amount > -100) {
-                ((Player) target).modifyMainhandDamagePercent(amount, apply);
+                ((Player) target).modifyWeaponDamagePercent(amount, apply);
             }
             target.setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT,
                     target.getFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT) + delta);
@@ -4081,6 +4081,7 @@ public final class AuraEngine {
         int delta = apply ? amount : -amount;
         target.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
                 target.getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS) + delta);
+        showRangedDamage(target);
     }
 
     /**
@@ -4098,6 +4099,13 @@ public final class AuraEngine {
         float delta = (apply ? amount : -amount) / 100.0f;
         target.setFloat(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER,
                 target.getFloat(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER) + delta);
+        showRangedDamage(target);
+    }
+
+    private static void showRangedDamage(Unit target) {
+        if (target instanceof Player player) {
+            player.updateWeaponDamage();
+        }
     }
 
     /**

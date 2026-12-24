@@ -63,6 +63,9 @@ final class SpellTemplatePut {
                       float coefficient1, float coefficient2, float coefficient3,
                       float apCoefficient1, float apCoefficient2, float apCoefficient3,
                       int maxLevel, int spellLevel, int itemClass) {
+        // Arcane Shot from rank 6: tbc-db gives the attack power to the dispel in slot 1, the damage is in slot 2.
+        boolean dispelsFirst = effect == SpellEngine.EFFECT_DISPEL && effect2 == SpellEngine.EFFECT_SCHOOL_DAMAGE;
+        float apSecond = dispelsFirst ? Math.max(apCoefficient1, apCoefficient2) : apCoefficient2;
         int dur = durationMs;
         if (dur <= 0) {
             SpellInfo prev = spells.get(id);
@@ -115,7 +118,7 @@ final class SpellTemplatePut {
         if (effect2 != 0) {
             extra.add(new SpellInfo(id, effect2, aura2, school, 0, min2, max2, range, misc2, itemClass)
                     .withAmplitude(amp2)
-                    .withBonusScaling(coefficient2, apCoefficient2, maxLevel, spellLevel));
+                    .withBonusScaling(coefficient2, apSecond, maxLevel, spellLevel));
         }
         if (effect3 != 0) {
             extra.add(new SpellInfo(id, effect3, aura3, school, 0, min3, max3, range, misc3, itemClass)

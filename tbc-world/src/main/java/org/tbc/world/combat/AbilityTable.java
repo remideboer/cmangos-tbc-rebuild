@@ -58,6 +58,14 @@ public final class AbilityTable {
         return LANDED;
     }
 
+    /** A shot: nobody dodges or parries it. */
+    public static int rollShot(double roll, Unit attacker, Unit victim, boolean canMiss) {
+        if (victim instanceof Creature c && (c.evading || c.evadeTimerMs > 0)) {
+            return EVADE;
+        }
+        return canMiss && roll < MeleeTable.shotMissChance(attacker, victim) ? MISS : LANDED;
+    }
+
     public static double critChance(Unit attacker, Unit victim, boolean offhand) {
         return MeleeTable.critChance(attacker, victim, offhand);
     }

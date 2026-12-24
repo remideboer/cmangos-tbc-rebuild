@@ -30,6 +30,7 @@ final class ItemLoader {
         l.loadItemTotemCategory(c);
         l.loadItemStartQuest(c);
         l.loadItemRanged(c);
+        l.loadWeaponSchool(c);
         l.loadItemBuyCount(c);
     }
     /**
@@ -156,6 +157,21 @@ final class ItemLoader {
             }
         } catch (Exception e) {
             log.warn("item_template ranged columns load failed: {}", e.getMessage());
+        }
+    }
+
+    /** item_template.dmg_type1: a wand shoots fire, frost, shadow and so on. */
+    private void loadWeaponSchool(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement("SELECT entry, dmg_type1 FROM item_template WHERE dmg_type1 > 0");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                if (t != null) {
+                    t.dmgType[0] = rs.getInt(2);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("item_template weapon schools load failed: {}", e.getMessage());
         }
     }
 

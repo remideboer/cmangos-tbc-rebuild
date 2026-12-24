@@ -760,6 +760,8 @@ public final class InventoryHandler {
         }
         int item = in.getU32();
         p.setInt(UpdateFields.PLAYER_AMMO_ID, item);
+        // The arrows are part of the damage on the character sheet.
+        p.gearStale = true;
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_AMMO_ID));
         s.send(pkt.opcode(), pkt.payload());
     }

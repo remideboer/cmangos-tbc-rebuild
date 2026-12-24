@@ -55,6 +55,7 @@ public final class SpellRules {
     private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
     public final SpellScriptTargets scriptTargets = new SpellScriptTargets();
     public final SpellDestinations destinations = new SpellDestinations();
+    public final Shots shots = new Shots();
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final AuraBreaks breaks = new AuraBreaks();
@@ -267,6 +268,7 @@ public final class SpellRules {
         }
         loadAbilities(c);
         traits.load(c);
+        shots.load(c);
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, StackAmount FROM spell_template WHERE StackAmount > 1")) {
             while (rs.next()) {
@@ -281,13 +283,14 @@ public final class SpellRules {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, DmgClass, Attributes, AttributesEx, AttributesEx2, "
                      + "AttributesEx3, AttributesEx4, EquippedItemClass, RangeIndex, CasterAuraState FROM spell_template WHERE DmgClass = "
-                     + DMG_CLASS_MELEE + " OR CasterAuraState <> 0")) {
+                     + DMG_CLASS_MELEE + " OR DmgClass = " + SpellTraits.RANGED + " OR CasterAuraState <> 0")) {
             while (rs.next()) {
                 putAbility(rs.getInt("Id"), new Ability(rs.getInt("DmgClass") == DMG_CLASS_MELEE,
                         SpellTemplateLoader.sqlInt(rs, "Attributes"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"),
                         SpellTemplateLoader.sqlInt(rs, "AttributesEx2"),
                         SpellTemplateLoader.sqlInt(rs, "AttributesEx3"), rs.getInt("RangeIndex"),
-                        rs.getInt("CasterAuraState"), rs.getInt("EquippedItemClass") == Player.ITEM_CLASS_WEAPON
+                        rs.getInt("CasterAuraState"), rs.getInt("DmgClass") == DMG_CLASS_MELEE
+                        && rs.getInt("EquippedItemClass") == Player.ITEM_CLASS_WEAPON
                         && (SpellTemplateLoader.sqlInt(rs, "AttributesEx4") & ATTR_EX4_SUPPRESS_WEAPON_PROCS) == 0));
             }
         } catch (Exception e) {

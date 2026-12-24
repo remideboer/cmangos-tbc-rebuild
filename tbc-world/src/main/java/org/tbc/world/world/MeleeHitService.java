@@ -244,7 +244,7 @@ public final class MeleeHitService {
         }
     }
 
-    static void sendDirtySkillValues(Player p) {
+    public static void sendDirtySkillValues(Player p) {
         if (p.session == null) {
             return;
         }

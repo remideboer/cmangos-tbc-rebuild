@@ -137,15 +137,19 @@ public final class MeleeTable {
     /** CMaNGOS CalculateEffectiveMissChance — subtract GetHitChance(attType). */
     static double missChance(Unit attacker, Unit victim, boolean offhand) {
         boolean dualWield = attacker instanceof Player p && p.hasOffhandWeapon() && !p.hasNextMeleeSwingQueued();
-        return missChance(attacker, victim, offhand, dualWield);
+        return missChance(attacker, victim, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, dualWield);
     }
 
     /** An ability never takes the dual-wield penalty. */
     static double abilityMissChance(Unit attacker, Unit victim, boolean offhand) {
-        return missChance(attacker, victim, offhand, false);
+        return missChance(attacker, victim, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, false);
     }
 
-    private static double missChance(Unit attacker, Unit victim, boolean offhand, boolean dualWield) {
+    static double shotMissChance(Unit attacker, Unit victim) {
+        return missChance(attacker, victim, Unit.RANGED_ATTACK, false);
+    }
+
+    private static double missChance(Unit attacker, Unit victim, int hand, boolean dualWield) {
         double pct = 5.0;
         if (victim instanceof Creature creature && creature.totem) {
             pct = 0;
@@ -153,7 +157,7 @@ public final class MeleeTable {
         if (dualWield) {
             pct += 19.0;
         }
-        int difference = defenseSkill(victim, attacker) - weaponSkill(attacker, victim, offhand);
+        int difference = defenseSkill(victim, attacker) - weaponSkill(attacker, victim, hand);
         if (victim instanceof Creature) {
             if (difference > 10) {
                 pct += 1.0;
@@ -169,9 +173,9 @@ public final class MeleeTable {
             pct += difference * 0.04;
         }
         // chance -= GetHitChance(attType); Unit.cpp CalculateEffectiveMissChance.
-        pct -= attacker.weaponHitChance(offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK);
-        if (attacker instanceof Player player) {
-            pct += org.tbc.world.classless.WeaponPenaltyPolicy.missAddPercent(player, offhand);
+        pct -= attacker.weaponHitChance(hand);
+        if (attacker instanceof Player player && hand != Unit.RANGED_ATTACK) {
+            pct += org.tbc.world.classless.WeaponPenaltyPolicy.missAddPercent(player, hand == Unit.OFF_ATTACK);
         }
         if (pct < 0) {
             pct = 0;
@@ -327,12 +331,16 @@ public final class MeleeTable {
      * creatures use level×5. Unlearned player skill falls back to level×5 (create default).
      */
     static int weaponSkill(Unit attacker, Unit victim, boolean offhand) {
+        return weaponSkill(attacker, victim, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK);
+    }
+
+    private static int weaponSkill(Unit attacker, Unit victim, int hand) {
         if (!(attacker instanceof Player p)) {
             return attacker.level * 5;
         }
-        int hand = offhand ? CombatRatings.CR_WEAPON_SKILL_OFFHAND : CombatRatings.CR_WEAPON_SKILL_MAINHAND;
-        return skill(p, p.weaponSkillIdForAttack(offhand), victim instanceof Player)
-                + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL) + (int) p.ratingBonus(hand);
+        return skill(p, p.weaponSkillIdForAttack(hand), victim instanceof Player)
+                + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL)
+                + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL_MAINHAND + hand);
     }
 
     /** The skill itself; against another player a skill that is not yet full counts as full. */
