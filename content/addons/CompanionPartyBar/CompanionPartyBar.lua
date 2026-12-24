@@ -1200,26 +1200,17 @@ local function refreshActionBars()
     end
 end
 
-if UnitFrame_Update then
-    local originalUnitFrameUpdate = UnitFrame_Update
-    UnitFrame_Update = function()
-        originalUnitFrameUpdate()
-        if this == PlayerFrame then
-            applyPlayedName()
-        end
+-- Hooked, never replaced: TargetFrame_OnEvent calls UnitFrame_OnEvent before it hides the frame. A replaced function
+-- taints that call, and in combat the client then refuses the Hide: the frame of a dead target stays with its last health.
+local function holdNameOnPlayerFrame()
+    if this == PlayerFrame then
+        applyPlayedName()
     end
 end
 
+hooksecurefunc("UnitFrame_Update", holdNameOnPlayerFrame)
 -- UNIT_NAME_UPDATE writes UnitName("player") straight onto the frame, past UnitFrame_Update.
-if UnitFrame_OnEvent then
-    local originalUnitFrameOnEvent = UnitFrame_OnEvent
-    UnitFrame_OnEvent = function(frameEvent)
-        originalUnitFrameOnEvent(frameEvent)
-        if this == PlayerFrame then
-            applyPlayedName()
-        end
-    end
-end
+hooksecurefunc("UnitFrame_OnEvent", holdNameOnPlayerFrame)
 
 local function handleAddonMessage(message)
     if string.sub(message, 1, 7) == "Played;" then
@@ -1389,10 +1380,4 @@ local function enableCompanionShare()
     end
 end
 
-if QuestLog_UpdateQuestDetails then
-    local originalQuestLogDetails = QuestLog_UpdateQuestDetails
-    QuestLog_UpdateQuestDetails = function(doNotScroll)
-        originalQuestLogDetails(doNotScroll)
-        enableCompanionShare()
-    end
-end
+hooksecurefunc("QuestLog_UpdateQuestDetails", enableCompanionShare)

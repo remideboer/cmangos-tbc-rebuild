@@ -24,6 +24,19 @@ class CompanionPartyBarLuaTest {
                 "SavedVariables must initialize before frame construction");
     }
 
+    /**
+     * TargetFrame_OnEvent calls UnitFrame_OnEvent and only then hides itself. A function that an add-on replaced taints
+     * that call, and in combat the client refuses the Hide: the frame of a killed target stays with its last health.
+     */
+    @Test
+    void sharedUnitFrameFunctionsShouldBeHookedAndNeverReplaced() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertFalse(Pattern.compile("(?m)^\\s*(function\\s+)?(Unit|Target|Player)Frame_\\w+\\s*(=[^=]|\\()").matcher(lua).find());
+        assertTrue(lua.contains("hooksecurefunc(\"UnitFrame_OnEvent\""));
+        assertTrue(lua.contains("hooksecurefunc(\"UnitFrame_Update\""));
+    }
+
     @Test
     void companionPartyBarWhenInitialEnableIsMissedShouldRetryAndExposeSyncStatus() throws Exception {
         String lua = Files.readString(addonLua());
