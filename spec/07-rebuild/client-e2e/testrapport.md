@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 8 | 0 | 0 | 0 | 0 | 8 |
-| **Totaal** | 177 | 50 | 0 | 1 | 13 | 113 |
+| Overig werk zonder eigen testpersonage | 8 | 1 | 0 | 0 | 0 | 7 |
+| **Totaal** | 177 | 51 | 0 | 1 | 13 | 112 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -603,7 +603,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.77 | Een vijand doden met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  | D-25: hersteld in `d5efdbf9` |
+| TC-6.77 | Een vijand doden met een companion erbij | handmatig | ✅ pass | c874311 |  | Bevestigd door Rémi: opgelost in de client |
 
 ## Defecten
 
@@ -633,7 +633,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 | d19462ae | bevestigd in de client |
 | D-23 | TC-6.61 | Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier) | c5d0cfc | 0129fda4 | hersteld, nog niet bevestigd |
 | D-24 | TC-6.76 | De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt | c5d0cfc | aec49411 | hersteld, nog niet bevestigd |
-| D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc | d5efdbf9 | hersteld, nog niet bevestigd |
+| D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc | d5efdbf9 | bevestigd in de client |
 
 ## Uitvoeringen
 
@@ -774,3 +774,5 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.30 | 2026-12-24 | c5d0cfc | automatisch | 1 | ✅ pass | Bloodrage geeft 10 rage en kost 711 health. Attack power 480, 785, 785 en na 120 s weer 480 |  | 20261224-170722-6.30-1 |
 | TC-6.21a | 2026-12-24 | c5d0cfc | automatisch | 1 | ❔ onbeslist | Stealth lukt | Het script kreeg de wizard in 70 s niet recht voor zich | 20261224-171100-6.21-1 |
 | TC-6.12 | 2026-12-24 | c5d0cfc | automatisch | 1 | ❔ onbeslist | Zwaarden naast het portret in gevecht | Het personage stond nog op de plek van TC-6.7b | 20261224-171436-6.12-1 |
+| TC-6.77 | 2026-12-24 | 70aaffc | handmatig | 1 | ❌ fail | Het venster van het gedode doelwit blijft staan met de laatste health en is niet te sluiten | Gemeld door Rémi |  |
+| TC-6.77 | 2026-12-24 | c874311 | handmatig | 1 | ✅ pass |  | Bevestigd door Rémi: opgelost in de client |  |

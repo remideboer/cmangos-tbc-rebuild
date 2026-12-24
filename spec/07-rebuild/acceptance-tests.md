@@ -1411,7 +1411,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-167` — a new item carries the template charges of all five spells, so a Healthstone, whose spell stands on the second place, can show its cooldown. (**p0_junit** `ItemObjectTest`; not client-tested)
 - [x] `TP-SL34-168` — an item is soulbound when it is picked up or worn, as its template says; the client gets the flag, and such an item cannot be mailed or traded to another player. (**p0_junit** `ItemObjectTest`; not client-tested)
 - [x] `TP-SL34-169` — the chosen inn is still the home after a world restart. (**p0_junit** `CharacterStorePositionTest`; not client-tested)
-- [x] `TP-SL34-170` — the add-on never replaces a function of the stock unit frames, so the target frame can close in combat. (**p0_junit** `CompanionPartyBarLuaTest`; not client-tested)
+- [x] `TP-SL34-170` — the add-on never replaces a function of the stock unit frames, so the target frame can close in combat. (**p0_junit** `CompanionPartyBarLuaTest`; confirmed in the client, TC-6.77)
 - [x] `TP-SL34-171` — Prayer of Mending heals its holder on the next hit for what it was worth when cast, and jumps with one charge less to the member of the group with the least health, companions included; a new cast takes it from the former holder. (**p0_junit** `PrayerOfMendingTest`; not client-tested)
 - [x] `TP-SL34-172` — effects 32, 140, 141 and 142 start their second spell; a forced spell is cast by the target, and can kill it. (**p0_junit** `ForcedSpellTest`; not client-tested)
 
