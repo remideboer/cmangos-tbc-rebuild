@@ -248,7 +248,7 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.30 | Dezelfde buff twee keer casten | automatisch | ❔ onbeslist | a4bda20 | Battle Shout 80 s lang geweigerd met "Not enough rage" | Bloodrage gaf geen bruikbare rage, zie D-22. D-22: open |
+| TC-6.30 | Dezelfde buff twee keer casten | automatisch | ❔ onbeslist | a4bda20 | Battle Shout 80 s lang geweigerd met "Not enough rage" | Bloodrage gaf geen bruikbare rage, zie D-22. D-22: hersteld in `d19462ae` |
 | TC-O.7 | Een companion vernieuwt een weggehaalde buff | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Dreiging (threat)
@@ -536,7 +536,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
 | D-20 | TC-6.53 | Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is | a4bda20 | 7bdd38d4 | hersteld, nog niet bevestigd |
 | D-21 | TC-2.5b | Een nieuwe Healthstone toont geen cooldown na gebruik van de vorige, oorzaak onbekend | a4bda20 |  | open |
-| D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 |  | open |
+| D-22 | TC-6.30 | Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zodat de client Battle Shout blijft weigeren | a4bda20 | d19462ae | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
