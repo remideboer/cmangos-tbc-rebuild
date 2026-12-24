@@ -66,6 +66,7 @@ public final class EquipSpells {
             case AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER -> into.rangedAttackPower += amount;
             case AuraEngine.SPELL_AURA_MOD_POWER_REGEN -> into.mp5 += misc == 0 ? amount : 0;
             case AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE -> into.block += amount;
+            case AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE -> into.ammoHaste = Math.max(into.ammoHaste, amount);
             case AuraEngine.SPELL_AURA_MOD_RATING -> addToBits(into.ratings, misc, amount);
             case SpellEngine.SPELL_AURA_MOD_RESISTANCE -> addToBits(into.resistances, misc, amount);
             case AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE -> {

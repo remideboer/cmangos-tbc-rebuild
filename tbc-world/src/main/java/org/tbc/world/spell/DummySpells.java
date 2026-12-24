@@ -368,15 +368,18 @@ public final class DummySpells {
         }
         int outerAbsorb = e.lastAbsorb;
         e.lastAbsorb = 0;
+        boolean outerCrit = e.rules.traits.takeCrit();
         int dealt = e.applySchoolOrWeaponDamage(p, target, nested);
         int absorbed = e.lastAbsorb;
         e.lastAbsorb = outerAbsorb;
+        boolean crit = e.rules.traits.takeCrit();
+        e.rules.traits.keepCrit(outerCrit);
         if (dealt == 0 && absorbed == 0) {
             wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(nested.id(), p.guid, target.guid));
             return;
         }
         wire.toSet(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                e.encodeDamageLog(target.guid, p.guid, nested, dealt, absorbed, 0));
+                SpellCastPackets.encodeDamageLog(target.guid, p.guid, nested, dealt, absorbed, 0, 0, crit));
         health(target, wire);
     }
 

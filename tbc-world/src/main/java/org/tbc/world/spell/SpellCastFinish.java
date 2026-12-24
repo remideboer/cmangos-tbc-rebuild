@@ -107,6 +107,7 @@ final class SpellCastFinish {
             BiConsumer<Integer, byte[]> toSet, Go go) {
         Unit target = shot.target();
         engine.lastAbsorb = 0;
+        engine.rules.traits.takeCrit();
         var healsBefore = target.heals.mark();
         Unit energizeUnit = shot.unit(engine, sp.id(), 0, caster);
         PowerBars bars = PowerBars.of(energizeUnit);
@@ -125,6 +126,7 @@ final class SpellCastFinish {
         CastWire followUp = new CastWire();
         TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((from, who, spell) -> {
             int absorbed = engine.lastAbsorb;
+            boolean crit = engine.rules.traits.takeCrit();
             if (from instanceof Player forced && from != caster) {
                 triggered(engine, forced, map, who, spell, new SpellCastTargets(), nowMs);
             } else if (from != caster) {
@@ -134,6 +136,7 @@ final class SpellCastFinish {
                         followUp::own, followUp::toSet);
             }
             engine.lastAbsorb = absorbed;
+            engine.rules.traits.keepCrit(crit);
             return 0;
         });
         Item enchanted = WeaponEnchants.target(caster, sp, targets);
@@ -196,8 +199,12 @@ final class SpellCastFinish {
                 MeleeAbility.publish(caster.guid, target, sp, melee, toSet);
                 MeleeAbility.weaponProcs(engine, caster, map, target, sp, nowMs, send);
             } else if (dmg > 0 || engine.lastAbsorb > 0) {
-                toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        engine.encodeDamageLog(target.guid, caster.guid, sp, dmg, engine.lastAbsorb, 0));
+                boolean crit = engine.rules.traits.takeCrit();
+                toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(target.guid,
+                        caster.guid, sp, dmg, engine.lastAbsorb, 0, 0, crit));
+                if (crit && engine.rules.traits.ranged(sp.id())) {
+                    caster.reactives.landedCrit(nowMs);
+                }
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 toSet.accept(hp.opcode(), hp.payload());
             }

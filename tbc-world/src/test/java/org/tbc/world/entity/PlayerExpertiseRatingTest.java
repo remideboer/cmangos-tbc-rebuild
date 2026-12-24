@@ -5,7 +5,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * TP-SL26-336 — CR_EXPERTISE rating → PLAYER_EXPERTISE / PLAYER_OFFHAND_EXPERTISE.
@@ -40,12 +39,18 @@ class PlayerExpertiseRatingTest {
         assertEquals(3, player.getInt(UpdateFields.PLAYER_EXPERTISE));
     }
 
+    /** Rows of gtCombatRatings.dbc: defense, dodge, melee crit, resilience and expertise. */
     @Test
-    void seededCombatRatingsShouldExposeExpertiseRatioAt70() {
-        CombatRatings gt = CombatRatings.seeded();
-        assertTrue(gt.ratio(CR_EXPERTISE, 70) > 3.5f);
-        assertTrue(gt.ratio(CR_EXPERTISE, 70) < 4.5f);
-        assertEquals(4, (int) gt.bonusValue(16, CR_EXPERTISE, 70));
+    void theCostOfAPercentFollowsTheClientTable() {
+        assertEquals(2.365f, CombatRatings.ratio(CombatRatings.CR_DEFENSE_SKILL, 70), 0.001f);
+        assertEquals(18.923f, CombatRatings.ratio(CombatRatings.CR_DODGE, 70), 0.001f);
+        assertEquals(6f, CombatRatings.ratio(CombatRatings.CR_DODGE, 1), 0.001f);
+        assertEquals(14f, CombatRatings.ratio(CombatRatings.CR_CRIT_MELEE, 60), 0.001f);
+        assertEquals(7f, CombatRatings.ratio(CombatRatings.CR_CRIT_MELEE, 34), 0.001f);
+        assertEquals(0.538f, CombatRatings.ratio(CombatRatings.CR_CRIT_MELEE, 1), 0.001f);
+        assertEquals(39.423f, CombatRatings.ratio(CombatRatings.CR_CRIT_TAKEN_SPELL, 70), 0.001f);
+        assertEquals(4, (int) CombatRatings.bonusValue(16, CR_EXPERTISE, 70));
+        assertEquals(0f, CombatRatings.bonusValue(-5, CR_EXPERTISE, 70));
     }
 
     private static Player level70() {

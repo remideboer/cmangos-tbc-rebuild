@@ -1419,6 +1419,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-175` — attack power "in Cat, Bear, Dire Bear and Moonkin forms only" follows the form. (**p0_junit** `EquipBonusTest`)
 - [x] `TP-SL34-176` — a lasting enchant is refused on the wrong item, sits in enchantment slot 0, counts at once, and is saved with the temporary one in `item_instance.enchantments` (11 slots of 3 numbers). (**p0_junit** `EquipBonusTest`, `InventoryPersistTest`; not client-tested)
 - [x] `TP-SL34-177` — an enchant proc follows `spell_proc_item_enchant`, then its own chance, then the weapon speed; a helpful one lands on the one who strikes. (**p0_junit** `EquipBonusTest`; not client-tested)
+- [x] `TP-SL34-178` — a direct damage spell of a player can crit for 1.5 times the damage, a ranged ability for 2 times; the client is told it was a crit. The chance is the one on the sheet, from intellect, rating and auras. (**p0_junit** `RatingTest`; not client-tested)
+- [x] `TP-SL34-179` — haste rating shortens the cast, the global cooldown (one second at least) and the time between swings and shots; taking the item off keeps the haste of a buff. (**p0_junit** `RatingTest`; not client-tested)
+- [x] `TP-SL34-180` — a ranged weapon shoots at its own speed, and a quiver quickens it. (**p0_junit** `RatingTest`; not client-tested)
+- [x] `TP-SL34-181` — hit, crit, dodge, parry, block, defense, weapon skill and resilience rating move the hit table and the sheet; defense does not stop crushing blows. (**p0_junit** `RatingTest`, `MeleeTableTest`; not client-tested)
 
 ## Slice 35
 

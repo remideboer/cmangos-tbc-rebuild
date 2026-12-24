@@ -831,7 +831,7 @@ public final class SpellEngine {
             return true;
         }
         // Spell::prepare → AddGCD at cast start; nothing is sent (client runs its own GCD timer).
-        caster.cooldowns.addGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, sp.gcdMs, nowMs);
+        caster.cooldowns.addGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, rules.traits.gcdMs(caster, sp), nowMs);
         BiConsumer<Integer, byte[]> startToSet = SpellCleu.sink(map, caster, target, send);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
         if (rules.nextSwing(spellId)) {
@@ -841,10 +841,11 @@ public final class SpellEngine {
             return true;
         }
         rules.channels.interrupt(this, caster);
-        startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, sp.castTimeMs, targets));
-        if (sp.castTimeMs > 0) {
+        int castMs = rules.traits.castMs(caster, sp);
+        startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, castMs, targets));
+        if (castMs > 0) {
             castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
-                    onFinished, new int[]{sp.castTimeMs, 0}, caster.x, caster.y, caster.z));
+                    onFinished, new int[]{castMs, 0, castMs}, caster.x, caster.y, caster.z));
             return true;
         }
         finishCast(caster, map, target, sp, castCount, targets, nowMs, send);
@@ -1032,14 +1033,15 @@ public final class SpellEngine {
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
+        dmg = rules.traits.damage(this, caster, victim, sp, dmg);
         int dealt = SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school), a -> lastAbsorb = a);
         Pushback.hit(this, caster, victim, dealt);
         return dealt;
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
         int heal = SpellBonusScaling.healingAmount(caster, target, sp);
-        boolean critical = caster instanceof Player player
-                && missRoll.getAsDouble() < player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1) / 100.0;
+        float chance = rules.traits.chance(caster, sp);
+        boolean critical = chance > 0f && missRoll.getAsDouble() * 100 < chance;
         if (critical) {
             heal += heal / 2;
         }

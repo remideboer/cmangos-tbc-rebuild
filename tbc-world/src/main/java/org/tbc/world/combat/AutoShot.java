@@ -283,7 +283,7 @@ public final class AutoShot {
         Item weapon = rangedWeapon(world, gear);
         int damage = Armor.reduce(from, target, weaponDamage(world, gear, weapon));
         boolean crit = MeleeAbility.rangedCrit(world.spells, gear, target);
-        damage = crit ? damage * 2 : damage;
+        damage = crit ? CritRules.damage(from, target, damage, 2f, CritRules.Blow.RANGED, 1) : damage;
         int before = target.health();
         int dealt = Math.min(before, damage);
         target.setHealth(before - dealt);

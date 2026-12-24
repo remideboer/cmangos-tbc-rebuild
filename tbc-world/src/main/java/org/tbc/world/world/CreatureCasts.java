@@ -68,7 +68,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         if (result == EventAi.CastResult.OK) {
             SpellEngine.SpellInfo sp = world.spells.info(spell);
             if (sp != null && sp.castTimeMs() > 0) {
-                NpcCastBar.start(world, map, c, target, spell, sp.castTimeMs());
+                NpcCastBar.start(world, map, c, target, spell, world.spells.rules.traits.castMs(c, sp));
             } else {
                 NpcCastCheck.pay(world, map, c, spell);
                 cast(c, target, spell);

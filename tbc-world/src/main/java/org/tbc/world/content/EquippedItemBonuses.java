@@ -7,6 +7,7 @@ import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.entity.GearPower;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 
@@ -63,10 +64,12 @@ final class EquippedItemBonuses {
         // GetWeaponForAttack: Class == ITEM_CLASS_WEAPON only — shields must not keep OH swing fields.
         if (off != null && off.itemClass == Player.ITEM_CLASS_WEAPON && off.dmgMax[0] > 0f) {
             p.setBaseOffhandWeapon(off.dmgMin[0], off.dmgMax[0], off.delay > 0 ? off.delay : 2000);
-            p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, off.delay > 0 ? off.delay : 2000);
         } else {
             p.setBaseOffhandWeapon(0f, 0f, 2000);
         }
+        ItemTemplate ranged = equippedTemplate(p, Player.EQUIPMENT_SLOT_RANGED);
+        p.attackTimes.arm(Unit.RANGED_ATTACK,
+                ranged != null && ranged.itemClass == Player.ITEM_CLASS_WEAPON ? ranged.delay : 0);
         GearPower gear = new GearPower();
         int[] mods = new int[ITEM_MOD_COUNT];
         float classlessSpeedPenalty = 0f;
@@ -86,6 +89,12 @@ final class EquippedItemBonuses {
             }
             addEnchants(p.itemAt(0, slot), slot, mods, gear);
         }
+        for (int slot = Player.INVENTORY_SLOT_BAG_START; slot < Player.INVENTORY_SLOT_BAG_END; slot++) {
+            ItemTemplate quiver = equippedTemplate(p, slot);
+            if (quiver != null) {
+                addEquipLines(quiver, gear);
+            }
+        }
         publish(p, mods, gear);
         p.setEquipmentSpeedPenaltyPct(classless ? classlessSpeedPenalty : 0f);
         applyEquippedItemSpells(p);
@@ -104,6 +113,10 @@ final class EquippedItemBonuses {
                 mods[t.statType[i]] += t.statValue[i];
             }
         }
+        addEquipLines(t, gear);
+    }
+
+    private void addEquipLines(ItemTemplate t, GearPower gear) {
         for (int i = 0; i < t.spellId.length; i++) {
             if (t.spellTrigger[i] == ITEM_SPELLTRIGGER_ON_EQUIP && t.spellId[i] != 0) {
                 addSpell(t.spellId[i], gear);

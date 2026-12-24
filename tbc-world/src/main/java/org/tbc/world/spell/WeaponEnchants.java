@@ -397,9 +397,13 @@ public final class WeaponEnchants {
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
             int[] absorbed = {0};
             int amount = e.rules.amount(attacker, sp) + SpellBonusScaling.damageBonus(attacker, sp);
+            boolean outer = e.rules.traits.takeCrit();
+            amount = e.rules.traits.damage(e, attacker, victim, sp, amount);
+            boolean crit = e.rules.traits.takeCrit();
+            e.rules.traits.keepCrit(outer);
             int dealt = SchoolAbsorbs.deal(victim, sp.school(), amount, a -> absorbed[0] = a);
             toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                    e.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorbed[0], 0));
+                    SpellCastPackets.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorbed[0], 0, 0, crit));
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
             toSet.accept(hp.opcode(), hp.payload());
         } else if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {

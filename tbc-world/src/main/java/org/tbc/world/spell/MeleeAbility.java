@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.Armor;
+import org.tbc.world.combat.CritRules;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -90,7 +91,8 @@ public final class MeleeAbility {
         }
         boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0
                 && e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand);
-        int hit = Armor.reduce(caster, target, crit ? amount * 2 : amount, sp.school());
+        int hit = Armor.reduce(caster, target, crit
+                ? CritRules.damage(caster, target, amount, 2f, CritRules.Blow.MELEE, sp.school()) : amount, sp.school());
         int blocked = 0;
         if ((rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0
                 && e.missRoll.getAsDouble() < AbilityTable.partialBlockChance(caster, target)) {
@@ -223,7 +225,8 @@ public final class MeleeAbility {
 
     /** One roll of an auto shot against the ranged crit chance of the sheet. */
     public static boolean rangedCrit(SpellEngine e, Player gear, Unit target) {
-        double chance = gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (gear.level - target.level);
+        double chance = gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (gear.level - target.level)
+                + CritRules.chance(target, CritRules.Blow.RANGED, 1);
         return e.missRoll.getAsDouble() * 100 < chance;
     }
 

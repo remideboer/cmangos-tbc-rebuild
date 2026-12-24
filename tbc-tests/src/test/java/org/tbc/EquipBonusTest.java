@@ -180,6 +180,13 @@ class EquipBonusTest extends NpcScriptFixture {
         assertEquals(ENCHANT, kept.enchant);
         assertEquals(323, kept.tempEnchant);
         assertEquals(strength + 15, back.getInt(UpdateFields.UNIT_FIELD_STAT0));
+
+        client.clear();
+        client.login(world, p.guid);
+        WowBuffer time = new WowBuffer(client.payload(Opcodes.SMSG_ITEM_ENCHANT_TIME_UPDATE));
+        assertEquals(UpdateBuilder.itemGuid(sword), time.getU64());
+        assertEquals(1, time.getU32());
+        assertEquals(1_800, time.getU32(), "the client only counts down what it is told");
     }
 
     @Test

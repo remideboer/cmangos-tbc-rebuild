@@ -11,6 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Judgement;
+import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.World;
 
 import java.time.LocalDateTime;
@@ -166,6 +167,7 @@ public final class LoginBurst {
         sent.add(Opcodes.SMSG_UPDATE_OBJECT);
         // SendAuraDuration after create-self so the buff bar shows remaining time (not 0s).
         world.spells.sendPersistedAuraDurations(p, world.nowMs(), s::send);
+        WeaponEnchants.sendDurations(p, world.nowMs(), s::send);
         DeathHandler.castGhostAfterCreateSelf(s, world);
         // Explicit VALUES so OWNER_ONLY damage fields are not lost if create mask was sparse.
         var atk = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,

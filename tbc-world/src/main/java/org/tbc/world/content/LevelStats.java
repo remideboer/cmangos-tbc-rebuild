@@ -43,6 +43,8 @@ public final class LevelStats {
     private final Map<Integer, Float> mpRegenPerSpirit = new HashMap<>();
     private final Map<Integer, Float> meleeCrit = new HashMap<>();
     private final Map<Integer, Float> meleeCritBase = new HashMap<>();
+    private final Map<Integer, Float> spellCrit = new HashMap<>();
+    private final Map<Integer, Float> spellCritBase = new HashMap<>();
     private static final int GT_MAX_LEVEL = 100;
 
     private static final int[] GT_CLASSES = {1, 2, 3, 4, 5, 7, 8, 9, 11};
@@ -247,7 +249,9 @@ public final class LevelStats {
         loadGt(dataDir.resolve("dbc").resolve("gtRegenHPPerSpt.dbc"), hpRegenMore);
         loadGt(dataDir.resolve("dbc").resolve("gtRegenMPPerSpt.dbc"), mpRegenPerSpirit);
         loadGt(dataDir.resolve("dbc").resolve("gtChanceToMeleeCrit.dbc"), meleeCrit);
-        loadCritBase(dataDir.resolve("dbc").resolve("gtChanceToMeleeCritBase.dbc"));
+        loadCritBase(dataDir.resolve("dbc").resolve("gtChanceToMeleeCritBase.dbc"), meleeCritBase);
+        loadGt(dataDir.resolve("dbc").resolve("gtChanceToSpellCrit.dbc"), spellCrit);
+        loadCritBase(dataDir.resolve("dbc").resolve("gtChanceToSpellCritBase.dbc"), spellCritBase);
     }
 
     private static void loadGt(Path file, Map<Integer, Float> into) {
@@ -266,14 +270,14 @@ public final class LevelStats {
     }
 
     /** One float per class, row = class - 1. */
-    private void loadCritBase(Path file) {
+    private static void loadCritBase(Path file, Map<Integer, Float> into) {
         if (!Files.isRegularFile(file)) {
             return;
         }
         try {
             DbcFile dbc = DbcFile.load(file);
             for (int row = 0; row < dbc.records.size(); row++) {
-                meleeCritBase.put(classKey(row + 1, 1), Float.intBitsToFloat(dbc.records.get(row)[0]));
+                into.put(classKey(row + 1, 1), Float.intBitsToFloat(dbc.records.get(row)[0]));
             }
         } catch (Exception e) {
             log.warn("{} load failed: {}", file.getFileName(), e.getMessage());
@@ -287,6 +291,15 @@ public final class LevelStats {
 
     public float meleeCritBase(int clazz) {
         return gt(meleeCritBase, clazz, 1);
+    }
+
+    /** Player::GetSpellCritFromIntellect, as a fraction: base plus intellect times this. 0 without the dbc. */
+    public float spellCritPerIntellect(int clazz, int level) {
+        return gt(spellCrit, clazz, level);
+    }
+
+    public float spellCritBase(int clazz) {
+        return gt(spellCritBase, clazz, 1);
     }
 
     /** gtChanceToMeleeCrit and gtChanceToMeleeCritBase values of one class and level. */

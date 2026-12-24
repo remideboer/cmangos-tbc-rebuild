@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.WeaponSkills;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -74,7 +75,7 @@ public final class MeleeTable {
             return miss();
         }
         if (victim instanceof Player && !victim.isStanding()) {
-            return crit(weaponDamage(attacker, victim, weaponMin, weaponMax));
+            return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax));
         }
         acc += dodgeChance(attacker, victim, offhand);
         if (r < acc) {
@@ -103,7 +104,7 @@ public final class MeleeTable {
         double crit = critChance(attacker, victim, offhand);
         acc += crit;
         if (r < acc) {
-            return crit(weaponDamage(attacker, victim, weaponMin, weaponMax));
+            return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax));
         }
         acc += crushChance(attacker, victim);
         if (r < acc) {
@@ -114,8 +115,9 @@ public final class MeleeTable {
         return new Result(Outcome.HIT, dmg, dmg);
     }
 
-    private static Result crit(int damage) {
-        return new Result(Outcome.CRIT, damage * 2, damage * 2);
+    private static Result crit(Unit attacker, Unit victim, int normal) {
+        int damage = CritRules.damage(attacker, victim, normal, 2f, CritRules.Blow.MELEE, 1);
+        return new Result(Outcome.CRIT, damage, damage);
     }
 
     /** Unit::CalculateMeleeDamage: armor comes off before the outcome doubles, glances or blocks. */
@@ -220,7 +222,7 @@ public final class MeleeTable {
 
     /** Base then (defense − skill) × factor. NPC positive difference: dodge 0.1; parry 0.1 or 0.6 if > 10. */
     static double skillAvoid(Unit attacker, Unit victim, int playerField, double npcPos, double npcHigh, boolean offhand) {
-        double pct = victim instanceof Player ? victim.getFloat(playerField) : 5.0;
+        double pct = victim instanceof Player p ? p.getFloat(playerField) - p.defenseShown : 5.0;
         if (pct < 0.005) {
             return 0;
         }
@@ -255,6 +257,7 @@ public final class MeleeTable {
         } else {
             pct += 0.04 * (skill - defense);
         }
+        pct += CritRules.chance(victim, CritRules.Blow.MELEE, 1);
         if (pct < 0) {
             pct = 0;
         }
@@ -311,7 +314,8 @@ public final class MeleeTable {
         if (!(attacker instanceof Creature) || !(victim instanceof Player)) {
             return 0;
         }
-        int deficit = weaponSkill(attacker, victim, false) - defenseSkill(victim, attacker);
+        // Defense above the maximum of the level does not help against a crushing blow.
+        int deficit = weaponSkill(attacker, victim, false) - Math.min(defenseSkill(victim, attacker), victim.level * 5);
         if (deficit < 15) {
             return 0;
         }
@@ -326,37 +330,29 @@ public final class MeleeTable {
         if (!(attacker instanceof Player p)) {
             return attacker.level * 5;
         }
-        int skillId = p.weaponSkillIdForAttack(offhand);
-        if (skillId == 0) {
-            return p.level * 5;
-        }
+        int hand = offhand ? CombatRatings.CR_WEAPON_SKILL_OFFHAND : CombatRatings.CR_WEAPON_SKILL_MAINHAND;
+        return skill(p, p.weaponSkillIdForAttack(offhand), victim instanceof Player)
+                + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL) + (int) p.ratingBonus(hand);
+    }
+
+    /** The skill itself; against another player a skill that is not yet full counts as full. */
+    private static int skill(Player p, int skillId, boolean full) {
         int max = p.skillMax(skillId);
         if (max == 0) {
             return p.level * 5;
         }
-        int value = p.skillValue(skillId);
-        if (victim instanceof Player) {
-            return Math.max(max, value);
-        }
-        return value;
+        return full ? Math.max(max, p.skillValue(skillId)) : p.skillValue(skillId);
     }
 
     /**
-     * CMaNGOS GetDefenseSkillValue — players use defense skillValue (PvP max);
+     * CMaNGOS GetDefenseSkillValue — players use defense skillValue (PvP max) plus defense rating;
      * creatures use level×5. Unlearned falls back to level×5.
      */
     static int defenseSkill(Unit defender, Unit attacker) {
         if (!(defender instanceof Player p)) {
             return defender.level * 5;
         }
-        int max = p.skillMax(WeaponSkills.SKILL_DEFENSE);
-        if (max == 0) {
-            return p.level * 5;
-        }
-        int value = p.skillValue(WeaponSkills.SKILL_DEFENSE);
-        if (attacker instanceof Player) {
-            return Math.max(max, value);
-        }
-        return value;
+        return skill(p, WeaponSkills.SKILL_DEFENSE, attacker instanceof Player)
+                + (int) p.ratingBonus(CombatRatings.CR_DEFENSE_SKILL);
     }
 }

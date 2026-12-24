@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 0 | 0 | 0 | 3 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 11 | 1 | 0 | 0 | 0 | 10 |
-| **Totaal** | 180 | 51 | 0 | 1 | 13 | 115 |
+| Overig werk zonder eigen testpersonage | 15 | 1 | 0 | 0 | 0 | 14 |
+| **Totaal** | 184 | 51 | 0 | 1 | 13 | 119 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -606,6 +606,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.91 | Spell damage van een ring | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.92 | Crusader op een zwaard | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.93 | Een slijpsteen en een enchant na uitloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Ratings veranderen het gevecht**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.94 | Een spell geeft een critical hit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.95 | Spell haste verkort de casttijd | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.96 | Een boog schiet op zijn eigen snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.97 | Defense, dodge en parry rating | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Het venster van een gedood doelwit sluit**
 

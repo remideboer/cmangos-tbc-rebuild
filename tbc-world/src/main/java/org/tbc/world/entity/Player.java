@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.classless.ClasslessPowerAddon;
 import org.tbc.world.combat.ThreatManager;
+import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.LevelStats;
 import org.tbc.world.content.SkillLineAbility;
@@ -421,7 +422,12 @@ public final class Player extends Unit {
     /** Buttons that react to combat: Revenge, Overpower, Kill Command, Victory Rush. */
     public final org.tbc.world.combat.Reactives reactives = new org.tbc.world.combat.Reactives(this);
     /** What {@link org.tbc.world.combat.SheetChances} last put in the crit, dodge, parry and block fields. */
-    public final float[] sheetBase = new float[6];
+    public final float[] sheetBase = new float[13];
+    /** The part of the dodge, parry and block fields that is defense skill: the hit table counts that skill itself. */
+    public float defenseShown;
+    public final AttackTimes attackTimes = new AttackTimes(this);
+    /** Percent of haste rating that is in UNIT_MOD_CAST_SPEED now. */
+    private float castHaste;
     private long comboTargetGuid;
     /** Unit currently holding this player in its combo-point holder list. */
     private Unit comboTarget;
@@ -761,12 +767,9 @@ public final class Player extends Unit {
     /** CMaNGOS base weapon damage kept separately from AP-derived UNIT_FIELD damage. */
     private float baseMainhandMinDamage = 1.0f;
     private float baseMainhandMaxDamage = 3.0f;
-    private int baseMainhandAttackTimeMs = 2000;
-    private float mainhandAttackTimeMultiplier = 1.0f;
     private float mainhandDamageMultiplier = 1.0f;
     private float baseOffhandMinDamage;
     private float baseOffhandMaxDamage;
-    private int baseOffhandAttackTimeMs = 2000;
     /** Unit::Unit: UNIT_MOD_DAMAGE_OFFHAND starts at half. */
     private float offhandDamageMultiplier = 0.5f;
     private int mainhandDamageFlat;
@@ -1356,8 +1359,7 @@ public final class Player extends Unit {
     public void setBaseMainhandWeapon(float minDamage, float maxDamage, int attackTimeMs) {
         baseMainhandMinDamage = minDamage;
         baseMainhandMaxDamage = maxDamage;
-        baseMainhandAttackTimeMs = attackTimeMs;
-        updateMainhandAttackTime();
+        attackTimes.arm(BASE_ATTACK, attackTimeMs);
         updateMainhandDamage();
     }
 
@@ -1365,7 +1367,7 @@ public final class Player extends Unit {
     public void setBaseOffhandWeapon(float minDamage, float maxDamage, int attackTimeMs) {
         baseOffhandMinDamage = minDamage;
         baseOffhandMaxDamage = maxDamage;
-        baseOffhandAttackTimeMs = attackTimeMs;
+        attackTimes.arm(OFF_ATTACK, attackTimeMs);
         updateOffhandDamage();
     }
 
@@ -1392,18 +1394,10 @@ public final class Player extends Unit {
     }
 
     private void updateOffhandDamage() {
-        float power = baseOffhandMaxDamage <= 0f ? 0f : totalAttackPowerValue() / 14.0f * baseOffhandAttackTimeMs / 1000.0f
+        float power = baseOffhandMaxDamage <= 0f ? 0f : totalAttackPowerValue() / 14.0f * attackTimes.weapon(OFF_ATTACK) / 1000.0f
                 + gear.weaponDamage(EQUIPMENT_SLOT_OFFHAND);
         setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, (baseOffhandMinDamage + power) * offhandDamageMultiplier);
         setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, (baseOffhandMaxDamage + power) * offhandDamageMultiplier);
-    }
-
-    /** CMaNGOS ApplyAttackTimePercentMod(BASE_ATTACK), retained across equipment refreshes. */
-    public void modifyMainhandAttackSpeed(int amount, boolean apply) {
-        float factor = (100.0f + Math.abs(amount)) / 100.0f;
-        boolean shorten = amount > 0;
-        mainhandAttackTimeMultiplier *= apply == shorten ? 1.0f / factor : factor;
-        updateMainhandAttackTime();
     }
 
     /** UNIT_MOD_DAMAGE_MAINHAND TOTAL_PCT, retained across AP and equipment refreshes. */
@@ -1437,18 +1431,13 @@ public final class Player extends Unit {
 
     /** Rebuild the published main-hand range consumed by white melee and the 8606 character sheet. */
     public void updateMainhandDamage() {
-        float attackTimeSeconds = baseMainhandAttackTimeMs / 1000.0f;
+        float attackTimeSeconds = attackTimes.weapon(BASE_ATTACK) / 1000.0f;
         float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds
                 + gear.weaponDamage(EQUIPMENT_SLOT_MAINHAND);
         setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE,
                 Math.max(0f, baseMainhandMinDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
         setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE,
                 Math.max(0f, baseMainhandMaxDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
-    }
-
-    private void updateMainhandAttackTime() {
-        setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME,
-                Math.round(baseMainhandAttackTimeMs * mainhandAttackTimeMultiplier));
     }
 
     private void updateAttackPowerMods() {
@@ -1492,11 +1481,39 @@ public final class Player extends Unit {
      * CMaNGOS Player::UpdateExpertise — rating + item-neutral + per-hand weapon-fit auras; clamp ≥ 0.
      */
     public void updateExpertise() {
-        int rating = getInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + org.tbc.world.content.CombatRatings.CR_EXPERTISE);
-        int fromRating = (int) org.tbc.world.content.CombatRatings.seeded().bonusValue(rating, org.tbc.world.content.CombatRatings.CR_EXPERTISE, level);
-        int base = fromRating + expertiseAuraMod;
+        int base = (int) ratingBonus(CombatRatings.CR_EXPERTISE) + expertiseAuraMod;
         setInt(UpdateFields.PLAYER_EXPERTISE, Math.max(0, base + weaponExpertiseForHand(false)));
         setInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE, Math.max(0, base + weaponExpertiseForHand(true)));
+    }
+
+    /** Player::GetRatingBonusValue: what a rating is worth at this level, in percent or in points of skill. */
+    public float ratingBonus(int rating) {
+        return CombatRatings.bonusValue(getInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + rating), rating, level);
+    }
+
+    /** Player::ApplyRatingMod(CR_HASTE_SPELL). True when the cast speed changed. */
+    public boolean refreshCastHaste() {
+        float now = ratingBonus(CombatRatings.CR_HASTE_SPELL);
+        if (now == castHaste) {
+            return false;
+        }
+        applyPercentModFloatValue(UpdateFields.UNIT_MOD_CAST_SPEED, castHaste, true);
+        applyPercentModFloatValue(UpdateFields.UNIT_MOD_CAST_SPEED, now, false);
+        castHaste = now;
+        return true;
+    }
+
+    /** Player::UpdateWeaponHitChances. */
+    @Override
+    public float weaponHitChance(int attackType) {
+        return super.weaponHitChance(attackType)
+                + ratingBonus(attackType == RANGED_ATTACK ? CombatRatings.CR_HIT_RANGED : CombatRatings.CR_HIT_MELEE);
+    }
+
+    /** Player::UpdateSpellHitChances. */
+    @Override
+    public float spellHitChance() {
+        return super.spellHitChance() + ratingBonus(CombatRatings.CR_HIT_SPELL);
     }
 
     private int weaponExpertiseForHand(boolean offhand) {
@@ -1779,6 +1796,7 @@ public final class Player extends Unit {
         setInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID, displayId);
         setInt(UpdateFields.UNIT_FIELD_FLAGS, UNIT_FLAG_PLAYER_CONTROLLED);
         setFloat(UpdateFields.UNIT_MOD_CAST_SPEED, 1.0f);
+        castHaste = 0f;
         setInt(UpdateFields.UNIT_FIELD_LEVEL, level);
         setInt(UpdateFields.PLAYER_FIELD_COINAGE, money);
         setInt(UpdateFields.PLAYER_FIELD_WATCHED_FACTION_INDEX, watchedFaction);

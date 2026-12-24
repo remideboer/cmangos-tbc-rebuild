@@ -4192,7 +4192,7 @@ public final class AuraEngine {
             return;
         }
         if (target instanceof Player player) {
-            player.modifyMainhandAttackSpeed(amount, apply);
+            player.attackTimes.aura(Unit.BASE_ATTACK, amount, apply);
             if (isSealOfTheCrusader(sp.id())) {
                 float reduction = -100.0f * amount / (amount + 100.0f);
                 player.modifyMainhandDamagePercent(reduction, apply);
@@ -4202,13 +4202,9 @@ public final class AuraEngine {
         applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_BASEATTACKTIME, amount, apply);
     }
 
-    /** Both hands. The main hand of a player goes through the player: a gear refresh must not lose the haste. */
+    /** Both hands. */
     private static void weaponSpeed(Unit target, int amount, boolean apply) {
-        if (target instanceof Player player) {
-            player.modifyMainhandAttackSpeed(amount, apply);
-        } else {
-            applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_BASEATTACKTIME, amount, apply);
-        }
+        applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_BASEATTACKTIME, amount, apply);
         applyAttackTimePercentMod(target, UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, amount, apply);
     }
 
@@ -4296,6 +4292,10 @@ public final class AuraEngine {
 
     /** CMaNGOS Unit::ApplyAttackTimePercentMod without attack-timer / m_modAttackSpeedPct side effects. */
     private static void applyAttackTimePercentMod(Unit target, int field, int amount, boolean apply) {
+        if (target instanceof Player player) {
+            player.attackTimes.aura(field - UpdateFields.UNIT_FIELD_BASEATTACKTIME, amount, apply);
+            return;
+        }
         int cur = target.getInt(field);
         if (cur <= 0) {
             return;

@@ -5,6 +5,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.WeaponSkills;
 import org.junit.jupiter.api.Test;
 
@@ -523,6 +524,66 @@ class MeleeTableTest {
         double base = MeleeTable.dodgeChance(a, v, false);
         a.applyEnemyDodgeMod(-2, true);
         assertEquals(base - 0.02, MeleeTable.dodgeChance(a, v, false), 0.0001);
+    }
+
+    /** TP-SL34-181 — hit, weapon skill and defense rating at level 70 against a boss of 73. */
+    @Test
+    void ratingsShouldMoveTheHitTable() {
+        Player a = seventy();
+        Creature boss = new Creature();
+        boss.level = 73;
+        double miss = MeleeTable.missChance(a, boss);
+        rating(a, CombatRatings.CR_HIT_MELEE, 47);
+        assertEquals(miss - 0.0298, MeleeTable.missChance(a, boss), 0.0001);
+        rating(a, CombatRatings.CR_WEAPON_SKILL_MAINHAND, 20);
+        assertEquals(355, MeleeTable.weaponSkill(a, boss, false));
+        assertEquals(350, MeleeTable.weaponSkill(a, boss, true));
+
+        Player tank = seventy();
+        tank.setFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE, 10f);
+        assertEquals(0.15, MeleeTable.crushChance(boss, tank), 0.0001);
+        double struck = MeleeTable.missChance(boss, tank);
+        double crit = MeleeTable.critChance(boss, tank, false);
+        double dodge = MeleeTable.dodgeChance(boss, tank, false);
+        rating(tank, CombatRatings.CR_DEFENSE_SKILL, 332);
+        assertEquals(490, MeleeTable.defenseSkill(tank, boss));
+        assertEquals(struck + 0.056, MeleeTable.missChance(boss, tank), 0.0001);
+        assertEquals(crit - 0.056, MeleeTable.critChance(boss, tank, false), 0.0001, "490 defense stops the crits");
+        assertEquals(0, MeleeTable.critChance(boss, tank, false), 0.0001);
+        assertEquals(0.15, MeleeTable.crushChance(boss, tank), 0.0001, "defense does not stop crushing blows");
+        assertEquals(dodge + 0.056, MeleeTable.dodgeChance(boss, tank, false), 0.0001);
+        tank.defenseShown = 5.6f;
+        tank.setFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE, 15.6f);
+        assertEquals(dodge + 0.056, MeleeTable.dodgeChance(boss, tank, false), 0.0001, "and is not counted twice");
+    }
+
+    /** TP-SL34-181 — ten percent of resilience: ten percent fewer crits that do a fifth less. */
+    @Test
+    void resilienceShouldMakeCritsRarerAndWeaker() {
+        Player a = seventy();
+        a.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE, 30f);
+        Player victim = seventy();
+        assertEquals(0.30, MeleeTable.critChance(a, victim, false), 0.0001);
+        assertEquals(200, CritRules.damage(a, victim, 100, 2f, CritRules.Blow.MELEE, 1));
+        rating(victim, CombatRatings.CR_CRIT_TAKEN_MELEE, 394);
+        assertEquals(0.2, MeleeTable.critChance(a, victim, false), 0.0005);
+        assertEquals(160, CritRules.damage(a, victim, 100, 2f, CritRules.Blow.MELEE, 1));
+        rating(victim, CombatRatings.CR_CRIT_TAKEN_MELEE, 3_940);
+        assertEquals(150, CritRules.damage(a, victim, 100, 2f, CritRules.Blow.MELEE, 1), "never more than a quarter off");
+        assertEquals(200, CritRules.damage(a, victim, 100, 2f, CritRules.Blow.RANGED, 1));
+        victim.applyAttackerSpellCritChanceMod(4, 10, true);
+        assertEquals(10f, CritRules.chance(victim, CritRules.Blow.SPELL, 4));
+        assertEquals(0f, CritRules.chance(victim, CritRules.Blow.SPELL, 2));
+    }
+
+    private static Player seventy() {
+        Player p = new Player();
+        p.level = 70;
+        return p;
+    }
+
+    private static void rating(Player p, int rating, int amount) {
+        p.setInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + rating, amount);
     }
 
     /** TP-SL26-331 — attacker SPELL_AURA_MOD_COMBAT_RESULT_CHANCE adjusts avoid chances. */

@@ -1,0 +1,34 @@
+# Ratings and haste of worn items. Login tester9, same password as tester.
+account: tester9
+characters:
+  # 171 spell haste rating and 78 spell crit rating.
+  - name: Spellhaste
+    tests: "6.94, 6.95"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    items: [34340, 34364, 34202, 34344, 34242]            # Collar and robe of a conjuror, shawl, handguards, cape
+    bar: [27070, 27079]                                   # Fireball, Fire Blast
+
+  - name: Longshot
+    tests: "6.96"
+    race: nightelf
+    class: hunter
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    items: [28772, 18714, {id: 28056, count: 400}]        # Sunfury Bow of the Phoenix (2.9), Ancient Sinew Wrapped Lamina, arrows
+    bar: [75]                                             # Auto Shot
+
+  # 144 defense rating, 29 dodge rating and 86 parry rating.
+  - name: Defender
+    tests: "6.97"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    items: [12584, 28825, 28621, 28518, 28597, 28566, 30031]   # Longsword, shield, greaves, gauntlets, breastplate, girdle, boots
+    bar: [6603]                                           # Attack

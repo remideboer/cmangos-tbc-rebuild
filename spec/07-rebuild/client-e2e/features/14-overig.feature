@@ -83,6 +83,37 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan heeft het zwaard beide enchants nog
       En loopt de tijd van de slijpsteen door waar die was gebleven
 
+  Regel: Ratings veranderen het gevecht
+
+    @TC-6.94 @handmatig @mage
+    Scenario: Een spell geeft een critical hit
+      Gegeven ik ben ingelogd als "Spellhaste" op tester9
+      Dan toont het karaktervenster bij Spell ongeveer 8 procent crit
+      Als ik Fire Blast blijf gebruiken op de dummy
+      Dan geeft ongeveer een op de twaalf een critical hit van anderhalf keer de gewone schade
+
+    @TC-6.95 @handmatig @mage
+    Scenario: Spell haste verkort de casttijd
+      Gegeven ik ben ingelogd als "Spellhaste" op tester9
+      Als ik Fireball gebruik
+      Dan duurt de castbalk ongeveer 3,2 seconden in plaats van 3,5
+      En klopt de casttijd in de tooltip daarmee
+
+    @TC-6.96 @handmatig @hunter
+    Scenario: Een boog schiet op zijn eigen snelheid
+      Gegeven ik ben ingelogd als "Longshot" op tester9 met een boog van 2,9 seconden en een quiver
+      Dan toont het karaktervenster bij Ranged een snelheid van 2,52
+      Als ik Auto Shot aanzet
+      Dan zit er ongeveer tweeenhalve seconde tussen twee schoten
+
+    @TC-6.97 @handmatig @warrior
+    Scenario: Defense, dodge en parry rating
+      Gegeven ik ben ingelogd als "Defender" op tester9
+      Dan toont het karaktervenster bij Defenses 350 + 60 defense
+      En ongeveer 7,9 procent dodge, 7,4 procent parry en 18,3 procent block
+      Als ik de broek uittrek
+      Dan dalen defense en dodge meteen
+
   Regel: Het venster van een gedood doelwit sluit
 
     @TC-6.77 @auto @companion

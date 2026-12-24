@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.CritRules;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -117,7 +118,7 @@ final class PeriodicAuraTicks {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
                     cp, dmg, sp, eng.wiring().objectMgr());
         }
-        dmg *= WeaponEnchants.stacks(target, sp.id());
+        dmg = CritRules.tick(target, dmg * WeaponEnchants.stacks(target, sp.id()));
         int[] absorbed = new int[1];
         int before = target.health();
         SchoolAbsorbs.deal(target, sp.school(), dmg, a -> absorbed[0] = a);
@@ -199,7 +200,7 @@ final class PeriodicAuraTicks {
             return;
         }
         int beforeVictim = target.health();
-        target.setHealth(beforeVictim - amount);
+        target.setHealth(beforeVictim - CritRules.tick(target, amount));
         int dealt = beforeVictim - target.health();
         if (dealt <= 0) {
             return;

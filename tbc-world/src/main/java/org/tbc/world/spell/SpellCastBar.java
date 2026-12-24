@@ -14,8 +14,8 @@ import java.util.function.BiConsumer;
 /** SPELL_STATE_PREPARING cast bar: timer, move-interrupt, and cancel. */
 final class SpellCastBar {
     /**
-     * Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. {@code timerMs} holds the time left
-     * and the number of blows so far.
+     * Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. {@code timerMs} holds the time left,
+     * the number of blows so far and the full time.
      */
     record PendingCast(Player caster, GameMap map, org.tbc.world.entity.Unit target, SpellEngine.SpellInfo sp,
                        int castCount, SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished,
@@ -47,7 +47,7 @@ final class SpellCastBar {
         if (!eng.rules.interrupts.has(spell, SpellInterrupts.DELAYED_BY_DAMAGE) || Pushback.resisted(eng, caster, spell)) {
             return;
         }
-        int delay = Math.min(Pushback.delayMs(pc.timerMs[1]++), pc.sp.castTimeMs() - pc.timerMs[0]);
+        int delay = Math.min(Pushback.delayMs(pc.timerMs[1]++), pc.timerMs[2] - pc.timerMs[0]);
         if (delay <= 0) {
             return;
         }

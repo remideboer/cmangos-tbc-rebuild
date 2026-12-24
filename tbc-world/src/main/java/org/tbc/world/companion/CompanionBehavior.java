@@ -684,7 +684,7 @@ public final class CompanionBehavior {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = prey.guid;
-        int castMs = Math.max(0, sp.castTimeMs());
+        int castMs = world.spells.rules.traits.castMs(body, sp);
         // CMaNGOS PetAI Cast → SpellStart with normal cast time (TRIGGERED_PET_CAST ≠ instant).
         byte[] start = world.spells.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
         sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_START, start);
@@ -761,7 +761,9 @@ public final class CompanionBehavior {
             finishStrike(world, owner, body, prey, sp, targets);
             return;
         } else {
+            world.spells.rules.traits.takeCrit();
             dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
+            boolean crit = world.spells.rules.traits.takeCrit();
             float threat = world.combat.threat.of(body, dmg, spellId, sp.school())
                     + world.combat.threat.bonus(body, spellId, sp.school());
             if (threat > 0f) {
@@ -772,7 +774,7 @@ public final class CompanionBehavior {
                 world.pullOrRetarget(body, prey, owner);
             }
             if (dmg > 0) {
-                damageLog = world.spells.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg);
+                damageLog = MeleeAbility.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg, crit);
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
                 hpOpcode = hp.opcode();
                 hpPayload = hp.payload();
@@ -1180,7 +1182,7 @@ public final class CompanionBehavior {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = ally.guid;
-        int castMs = Math.max(0, sp.castTimeMs());
+        int castMs = world.spells.rules.traits.castMs(body, sp);
         byte[] start = world.spells.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
         sendToAllyViewers(world, owner, body, ally, Opcodes.SMSG_SPELL_START, start);
         if (castMs <= 0) {
@@ -1231,7 +1233,8 @@ public final class CompanionBehavior {
         world.spells.apply(body, ally, sp, world.nowMs());
         int healed = ally.heals.since(healsBefore);
         byte[] healLog = healed > 0
-                ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed, false) : null;
+                ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed,
+                        ally.heals.critSince(healsBefore)) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(ally, UpdateFields.UNIT_FIELD_HEALTH));
         var viewers = allyViewers(world, owner, body, ally);
         java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) -> {

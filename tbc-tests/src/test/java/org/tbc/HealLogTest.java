@@ -42,7 +42,7 @@ class HealLogTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, MAX);
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 1_000);
         p.setPower(1_000);
-        p.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1, 0f);
+        p.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, 0f);
         spell(HOLY_SHOCK, 3, 1);
         spell(HOLY_SHOCK_HEAL, SpellEngine.EFFECT_HEAL, 365);
         spell(FLASH, SpellEngine.EFFECT_HEAL, 365);
@@ -66,7 +66,7 @@ class HealLogTest {
 
     @Test
     void aCriticalHealIsCriticalAlsoWhenLittleOfItFits() {
-        p.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1, 101f);
+        p.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, 101f);
         assertHeal(FLASH, FLASH, MAX - 10, 547, true);
         assertHeal(HOLY_SHOCK, HOLY_SHOCK_HEAL, MAX - 10, 547, true);
     }

@@ -1,8 +1,10 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.LevelStats;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
@@ -12,7 +14,7 @@ import java.util.function.BiConsumer;
  * Crit, dodge, parry and block of the character sheet, without which a player never crits or avoids.
  * CMaNGOS StatSystem.cpp UpdateAllCritPercentages, UpdateDodgePercentage, UpdateParryPercentage and
  * UpdateBlockPercentage. Auras add to the same fields by themselves, so only the change of the base is written.
- * Item ratings are not counted.
+ * Ratings count, whether they come from gear or from an aura. Haste goes to the attack times and the cast speed.
  */
 public final class SheetChances {
     private static final int SPELL_PARRY = 3127;
@@ -28,7 +30,15 @@ public final class SheetChances {
     private static final int[] FIELDS = {UpdateFields.PLAYER_CRIT_PERCENTAGE,
         UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE, UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE,
         UpdateFields.PLAYER_DODGE_PERCENTAGE, UpdateFields.PLAYER_PARRY_PERCENTAGE,
-        UpdateFields.PLAYER_BLOCK_PERCENTAGE};
+        UpdateFields.PLAYER_BLOCK_PERCENTAGE, UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1,
+        UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 2,
+        UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 3, UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 4,
+        UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 5, UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 6};
+    private static final int[] HASTE_FIELDS = {UpdateFields.UNIT_FIELD_BASEATTACKTIME,
+        UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME,
+        UpdateFields.UNIT_MOD_CAST_SPEED};
+    /** One point of defense above the maximum of the level shows as this much dodge, parry and block. */
+    private static final float PER_DEFENSE = 0.04f;
 
     private SheetChances() {
     }
@@ -38,11 +48,20 @@ public final class SheetChances {
         float agility = p.getInt(UpdateFields.UNIT_FIELD_STAT1);
         float ratio = stats.meleeCritPerAgility(p.clazz, p.level);
         float crit = Math.max(0f, 100f * (stats.meleeCritBase(p.clazz) + agility * ratio));
+        float melee = crit + p.ratingBonus(CombatRatings.CR_CRIT_MELEE);
+        float spell = 100f * (stats.spellCritBase(p.clazz)
+                + p.getInt(UpdateFields.UNIT_FIELD_STAT3) * stats.spellCritPerIntellect(p.clazz, p.level))
+                + p.ratingBonus(CombatRatings.CR_CRIT_SPELL);
+        float defense = Math.max(0, MeleeTable.defenseSkill(p, null) - p.level * 5) * PER_DEFENSE;
         int clazz = Math.min(p.clazz, BASE_DODGE.length - 1);
-        float dodge = ratio <= 0f ? 0f : Math.max(0f, BASE_DODGE[clazz] + 100f * agility * ratio * CRIT_TO_DODGE[clazz]);
-        float parry = p.spells.contains(SPELL_PARRY) ? PARRY : 0f;
-        float block = p.spells.contains(SPELL_BLOCK) && carriesShield(p) ? BLOCK : 0f;
-        float[] base = {crit, crit, crit, dodge, parry, block};
+        float agile = ratio <= 0f ? 0f : BASE_DODGE[clazz] + 100f * agility * ratio * CRIT_TO_DODGE[clazz];
+        float dodge = Math.max(0f, agile) + p.ratingBonus(CombatRatings.CR_DODGE) + defense;
+        float parry = p.spells.contains(SPELL_PARRY) ? PARRY + p.ratingBonus(CombatRatings.CR_PARRY) + defense : 0f;
+        float block = p.spells.contains(SPELL_BLOCK) && carriesShield(p)
+                ? BLOCK + p.ratingBonus(CombatRatings.CR_BLOCK) + defense : 0f;
+        float[] base = {melee, melee, crit + p.ratingBonus(CombatRatings.CR_CRIT_RANGED), dodge, parry, block,
+            spell, spell, spell, spell, spell, spell, spell};
+        p.defenseShown = defense;
         boolean changed = false;
         for (int i = 0; i < FIELDS.length; i++) {
             if (base[i] != p.sheetBase[i]) {
@@ -53,6 +72,21 @@ public final class SheetChances {
         }
         if (changed && send != null) {
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, FIELDS));
+            send.accept(upd.opcode(), upd.payload());
+        }
+        haste(p, send);
+    }
+
+    /** Player::ApplyRatingMod for the three haste ratings, and the quiver. */
+    private static void haste(Player p, BiConsumer<Integer, byte[]> send) {
+        float melee = p.ratingBonus(CombatRatings.CR_HASTE_MELEE);
+        float ranged = (1f + p.ratingBonus(CombatRatings.CR_HASTE_RANGED) / 100f) * (100f + p.gear.ammoHaste) - 100f;
+        boolean changed = p.attackTimes.haste(Unit.BASE_ATTACK, melee);
+        changed |= p.attackTimes.haste(Unit.OFF_ATTACK, melee);
+        changed |= p.attackTimes.haste(Unit.RANGED_ATTACK, ranged);
+        changed |= p.refreshCastHaste();
+        if (changed && send != null) {
+            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, HASTE_FIELDS));
             send.accept(upd.opcode(), upd.payload());
         }
     }

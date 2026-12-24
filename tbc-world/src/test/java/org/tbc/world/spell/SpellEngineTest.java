@@ -838,7 +838,7 @@ class SpellEngineTest {
         p.spells.add(SpellEngine.HOLY_LIGHT);
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         p.setHealth(40);
-        p.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1, 100f);
+        p.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, 100f);
         SpellEngine crit = new SpellEngine(() -> 0.0);
         crit.cast(p, map, 0, SpellEngine.HOLY_LIGHT, 1, empty(), this::capture);
         crit.update(2500, 2500);

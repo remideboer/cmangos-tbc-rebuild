@@ -24,6 +24,8 @@ public final class GearPower {
     /** Mana per 5 seconds. */
     public int mp5;
     public int block;
+    /** Percent; of two quivers only the best counts. */
+    public int ammoHaste;
     /** Negative: the target counts with that much less. */
     public int targetArmor;
     public int targetResistance;
