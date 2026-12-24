@@ -26,7 +26,7 @@ characters:
     items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield
     bar: [6603, 71, 6572]
 
-  # Garrick Padfoot and a Defias Thug stand together: one to kill, one to use Victory Rush on. The axe kills in a few swings.
+  # Garrick Padfoot and a Defias Thug stand together: one to kill, one to use Victory Rush on. The axe is light: a swing beside Victory Rush must not kill the Thug.
   - name: Victory
     tests: "6.5"
     race: human
@@ -35,7 +35,7 @@ characters:
     at: {map: 0, x: -9058.8, y: -449.1, z: 72.3, o: 4.90}  # 12 yards in front of Garrick Padfoot, Northshire
     zone: 12
     spells: [197, 34428]                                  # Two-Handed Axes, Victory Rush
-    items: [12784]                                        # Arcanite Reaper
+    items: [2491]                                         # Large Axe
     bar: [6603, 34428]
 
   # Tame the beast in front first: Kill Command needs a pet.

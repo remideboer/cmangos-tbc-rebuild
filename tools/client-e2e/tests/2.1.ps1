@@ -32,7 +32,7 @@ $fight = '4', '4', '4', 'F7' # button 4 is Execute; the swing must not stop, a d
             $lowest = 100
             foreach ($s in $states) {
                 # 10,000 health. A hit is written down up to a second after the blow.
-                $lethal = @(Lines 'hit' | Where-Object { [math]::Abs($_.At - $s.At) -le 1.5 -and $_.F.damage -ge ($_.F.health - 1) * 100 }).Count
+                $lethal = @(@(Lines 'hit') + @(Lines 'swing') | Where-Object { [math]::Abs($_.At - $s.At) -le 1.5 -and $_.F.damage -ge ($_.F.health - 1) * 100 }).Count
                 if ($lethal -and $s.F.health -ge $full) { $lowest = 100 }
                 if ($s.F.health -ge $full -and $lowest -lt $full - 20) { "dummy back at full health during the fight, at $($s.At) s"; break }
                 $lowest = [math]::Min($lowest, $s.F.health)
@@ -58,7 +58,9 @@ $fight = '4', '4', '4', 'F7' # button 4 is Execute; the swing must not stop, a d
         # SPELL_FAILED_TARGET_AURASTATE is the only refusal that belongs to the health limit.
         $refused = @($lines | Where-Object { $_.At -lt $limit -and $_.Text.Contains("can't do that yet") -and
             ($_.Kind -eq 'error' -or $_.Text -like 'SPELL_CAST_FAILED*') })
-        $early = @($hits | Where-Object { $_.F.health -gt $UsableBelow + 2 })
+        # A hit is filed under the highest health of the second before it. It was allowed when the bar had reached the limit with the rage still there.
+        $early = @($hits | Where-Object { $hit = $_
+            $hit.F.health -gt $UsableBelow + 2 -and !@($states | Where-Object { $_.At -le $hit.At - 0.5 -and $_.At -ge $hit.At - 1.7 -and $_.F.health -le $UsableBelow -and $_.F.rage -ge $hit.F.rage }).Count })
         $rageLeft = @($hits | Where-Object { $_.F.after -ne 0 })
 
         Check "Button dark above $UsableBelow% with enough rage" $(if ($above) { $wrongAbove -eq 0 }) "$above states, $wrongAbove lit"

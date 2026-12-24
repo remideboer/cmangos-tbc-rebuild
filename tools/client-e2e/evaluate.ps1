@@ -57,7 +57,7 @@ function OtherAttacker([string] $enemy) {
     if ($other) { "$($other.F.by) attacked too" }
 }
 # A button that lights up after a dodge (causes), goes out by itself, and goes out after use.
-function CheckReactive([object[]] $causes, [string] $spell) {
+function CheckReactive([object[]] $causes, [string] $spell, [switch] $Stays) {
     $states = @(Lines 'button')
     $cause = First $causes
     $before = @($states | Where-Object { !$cause -or $_.At -lt $cause.At - 0.2 })
@@ -81,6 +81,15 @@ function CheckReactive([object[]] $causes, [string] $spell) {
     Check "$spell hits" $(if ($hit) { $true } elseif (!$used -and $timeouts -contains 'use') { $false }) $(if ($used) { $used.Text } else { 'not used' })
     $last = Last @($causes | Where-Object { $used -and $_.At -le $used.At })
     $dark = First @($states | Where-Object { $hit -and $_.At -ge $used.At - 0.3 -and $_.F.lit -eq 0 -and $_.F.power -eq 0 })
+    # CMaNGOS: only the 4 seconds end the state of Revenge, using it does not.
+    if ($Stays) {
+        $off = First @($states | Where-Object { $hit -and $_.At -gt $used.At - 0.3 -and $_.F.lit -eq 0 -and $_.F.power -eq 0 })
+        $end = if ($off) { $off.At } elseif ($finished) { $finished.At }
+        $last = Last @($causes | Where-Object { $hit -and $_.At -le $end })
+        $time = if ($last) { $end - $last.At }
+        Check 'Button stays lit after use, until its 4 seconds are over' $(if (!$hit -or !$last) { $null } elseif ($off) { $time -ge 3.3 -and $time -le 5.6 } elseif ($time -gt 5.6) { $false }) $(if ($off) { '{0:0.0} s after use, {1:0.0} s after the last one' -f ($off.At - $used.At), $time } elseif ($hit) { 'still lit' })
+        return
+    }
     $again = @($causes | Where-Object { $hit -and $_.At -gt $used.At -and (!$dark -or $_.At -le $dark.At) }).Count
     # Only when it is dark before the time that would have put it out anyway.
     Check 'Button goes out after use' $(if ($again -or !$hit -or !$last) { $null } elseif ($dark) { $dark.At - $used.At -le 1 -and $dark.At - $last.At -lt 3.8 } else { $false }) $(if ($dark) { '{0:0.0} s after use' -f ($dark.At - $used.At) } elseif ($hit) { 'still lit' })

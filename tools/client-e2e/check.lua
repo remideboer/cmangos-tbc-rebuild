@@ -207,6 +207,14 @@ for _, blow in ipairs({ { 2710, true }, { 1200, false } }) do
     assert(has("damage=" .. blow[1]) == blow[2] or not blow[2])
     assert((has("setup|dummy back at full health during the fight") or false) ~= blow[2], blow[1])
 end
+-- The same for an ordinary swing, also when the bar is full before the log line comes.
+for _, blow in ipairs({ { 640, true }, { 100, false } }) do
+    run(plan(fight, { lit = 4, stayDamaged = true, health = 10000 }, "Execute"))
+    selected(); unit.target.health = 60; tick(5); unit.target.health = 3; tick(3); unit.target.health = 100
+    log("SWING_DAMAGE", unit.player.name, "Dummy", blow[1], 0, 1); tick(10)
+    assert(has("swing|health=3;damage=" .. blow[1]))
+    assert((has("setup|dummy back at full health during the fight") or false) ~= blow[2], blow[1])
+end
 
 -- Lua errors: recorded once, and still shown to the player. Also one from before the character is in the world.
 run(plan(servant, {}))
@@ -321,6 +329,12 @@ run(plan({ { name = "cast", cond = "casting", spell = "Frostbolt", left = 1.6, s
 target("Wizard"); tick(2); assert(has("enemycast|spell=none;bar=0"))
 enemycast = { "Frostbolt", now + 1 }; tick(2); assert(has("enemycast|spell=Frostbolt;bar=1") and not has("met|cast"), "almost done")
 enemycast = { "Frostbolt", now + 3 }; tick(2); assert(has("met|cast"))
+-- Run 20261224-140507 of 6.16: the pictures of the steps before were still on their way, so the key came when the cast was over.
+run(plan({ { name = "one", cond = "wait", wait = 0, seconds = 9 }, { name = "two", cond = "wait", wait = 0, seconds = 9 },
+    { name = "cast", cond = "casting", spell = "Frostbolt", left = 1.4, seconds = 20 } }, { enemyCast = true }))
+target("Wizard"); enemycast = { "Frostbolt", now + 3 }; tick(5); assert(has("met|two") and not has("met|cast"), "a picture is due")
+tick(45); enemycast = { "Frostbolt", now + 3 }; tick(2); assert(has("met|cast") and shots == 3, "the picture comes at once")
+enemycast = nil
 
 -- 6.26: Pummel has no aura, only damage. A refusal in the global cooldown does not count.
 run(plan({ { name = "kicked", cond = "kicked", seconds = 9 }, { name = "refused", cond = "refused", text = "not ready yet", later = 1.6, seconds = 9 },
@@ -359,13 +373,14 @@ unit.target = nil; tick(2); assert(has("met|leaves") and has("who|name=none") an
 run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { previous = true }), { character = "Shadowfang", said = 4, time = 7200 - 150 })
 assert(has("previous|character=Shadowfang;active=nil;killed=nil;said=4;minutes=2"))
 
--- 7.10: the spells of the enemy by number, also those on itself, and where its plate is.
-run(plan({ { name = "port", cond = "spelled", ids = { 7586, 7587 }, seconds = 9 } }, { caster = "Archmage Arugal", bearing = true }))
+-- 7.10: the spells of the enemy by number, where its plate is, and out of the range of a button. The client logs nothing of a jump.
+run(plan({ { name = "port", cond = "far", range = 2, seconds = 9 } }, { caster = "Archmage Arugal", bearing = true }))
 local function spell(kind, name, id, text) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, kind, "E", name, 0, nil, nil, 0, id, text, 32) end
 target("Archmage Arugal"); plates = { plate("Archmage Arugal", 540, 1) }; tick(2); assert(has("bearing|at=0.0"))
-spell("SPELL_CAST_START", "Archmage Arugal", 7588, "Void Bolt"); spell("SPELL_CAST_SUCCESS", "Son of Arugal", 7587, "Shadow Port"); spell("SPELL_CAST_START", "Archmage Arugal", 7587, "Shadow Port"); tick(2)
-assert(has("caster|start;spell=Void Bolt;id=7588") and has("caster|start;spell=Shadow Port;id=7587") and not has("met|port"), "started is not done, and somebody else")
-plates = {}; spell("SPELL_CAST_SUCCESS", "Archmage Arugal", 7587, "Shadow Port"); tick(2); assert(has("met|port") and has("bearing|at=none"))
+spell("SPELL_CAST_START", "Son of Arugal", 7588, "Void Bolt"); tick(2); assert(not has("caster|"), "somebody else")
+spell("SPELL_CAST_START", "Archmage Arugal", 7588, "Void Bolt"); tick(2); assert(has("caster|start;spell=Void Bolt;id=7588"))
+assert(not has("met|port"), "the range is unknown"); range[2] = 1; tick(2); assert(not has("met|port"), "near")
+plates = {}; range[2] = 0; tick(2); assert(has("met|port") and has("bearing|at=none"))
 
 -- Dying in a spare step, after everything was measured, does not spoil the test.
 run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))

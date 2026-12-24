@@ -38,7 +38,7 @@ ExpectFail 'Button lit below' (Verdict $good 70) 'wrong expectation'
 ExpectFail 'Button dark' (Verdict ($good -replace 'health=60;rage=40;lit=0', 'health=60;rage=40;lit=1')) 'button lit too early'
 ExpectFail 'Rage is 0' (Verdict ($good -replace 'damage=140;after=0', 'damage=140;after=20')) 'rage kept'
 ExpectFail 'More rage' (Verdict ($good -replace 'damage=140', 'damage=320')) 'damage does not scale'
-ExpectFail 'refused above' (Verdict ($good -replace 'hit\|health=19', 'hit|health=60')) 'hit above the limit'
+ExpectFail 'refused above' (Verdict ($good -replace 'state\|health=19;rage=80;lit=1', 'state|health=60;rage=80;lit=0' -replace 'hit\|health=19', 'hit|health=60')) 'hit above the limit'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*error*')) 'nothing refused'
 ExpectFail 'does damage' (Verdict (Without $good '*hit|*')) 'no damage'
 # A critical hit counts for half: 200 critical at low rage is an ordinary 100, and 320 critical at high rage only 160.
@@ -66,6 +66,13 @@ $lethal = $good[0..4] + '41.00|state|health=100;rage=0;lit=0' + '41.20|hit|healt
     '80.00|state|health=18;rage=20;lit=1' + '81.00|hit|health=18;rage=20;damage=1030;after=0;crit=0' + '81.00|done|hits=2'
 Expect 'PASS' (Verdict $lethal) 'whole again after a lethal Execute'
 ExpectSetup 'full health' (Verdict ($lethal -replace 'damage=2710', 'damage=1200')) 'whole again after a blow that was not lethal'
+# Run 20261224-134114: an ordinary swing killed the dummy, and Execute at 20% was filed under the health of a second earlier.
+$swing = $good[0..5] + '41.30|swing|health=3;damage=640' + '41.50|state|health=100;rage=0;lit=0' + $good[6..8]
+Expect 'PASS' (Verdict $swing) 'whole again after a lethal swing'
+ExpectSetup 'full health' (Verdict ($swing -replace 'health=3;damage=640', 'health=15;damage=640')) 'whole again after a swing that was not lethal'
+$stale = '39.60|state|health=20;rage=80;lit=1', '40.50|hit|health=26;rage=80;damage=320;after=0;crit=0'
+Expect 'PASS' (Verdict ((Without $good '41.00|hit*') + $stale)) 'Execute at the limit, filed under an older health'
+ExpectFail 'refused above' (Verdict ((Without (Without $good '41.00|hit*') '40.00|state*') + ($stale -replace 'health=20;rage=80;lit=1', 'health=10;rage=0;lit=0'))) 'the low health came from the hit itself'
 ExpectSetup 'full health' (Verdict ($lethal -replace '41.00.state', '48.00|state')) 'whole again long after the lethal blow'
 ExpectFail 'More rage' (Verdict ($lethal -replace 'damage=1030', 'damage=2710')) 'rank 7 does not scale'
 ExpectSetup 'wrong place' (& (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $test -Record $file -RunId 'r1' -Setup 'wrong place') 'reason from the runner'
@@ -237,7 +244,7 @@ $test = '6.4'
 $hit = 'log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Revenge;amount=9;crit=0'
 $good = '0.00|ready|Revenge', '1.00|button|usable=0;power=1;lit=0', '2.90|stance|form=2;active=Defensive Stance', "4.00|$hit", '6.00|button|usable=0;power=0;lit=0',
     '10.00|log|SWING_MISSED;spell=Attack;by=Defias Bandit;to=Revenge;how=PARRY', '10.10|button|usable=1;power=0;lit=1', '10.10|met|avoid', '14.10|button|usable=0;power=0;lit=0', '14.10|met|expire',
-    "20.00|$hit;blocked=4", '20.05|button|usable=1;power=0;lit=1', '20.10|step|use', '21.00|log|SPELL_DAMAGE;spell=Revenge;by=Revenge;to=Defias Bandit;amount=52;crit=0', '21.05|button|usable=0;power=0;lit=0',
+    "20.00|$hit;blocked=4", '20.05|button|usable=1;power=0;lit=1', '20.10|step|use', '21.00|log|SPELL_DAMAGE;spell=Revenge;by=Revenge;to=Defias Bandit;amount=52;crit=0', '24.05|button|usable=0;power=0;lit=0',
     '21.10|met|use', '22.60|step|finish', '40.00|met|finish', '40.00|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record, a parry and a partial block'
 Expect 'PASS' (Verdict ($good -replace 'how=PARRY', 'how=DODGE')) 'a dodge'
@@ -245,7 +252,9 @@ ExpectFail 'dark before' (Verdict ($good -replace 'how=PARRY', 'how=MISS')) 'a m
 ExpectFail 'lights up' (Verdict ($good[0..5] + '10.10|met|avoid' + '40.00|done|hits=0')) 'a parry does nothing'
 ExpectFail 'by itself' (Verdict (Without $good '14.10*')) 'stays lit'
 ExpectFail 'Revenge hits' (Verdict ((Without $good '*spell=Revenge*') -replace '21.10\|met', '24.10|timeout')) 'the button does nothing'
-ExpectFail 'after use' (Verdict (Without $good '21.05*')) 'stays lit after use'
+ExpectFail 'until its 4 seconds' (Verdict (Without $good '24.05*')) 'stays lit for good'
+ExpectFail 'until its 4 seconds' (Verdict ($good -replace '^24.05', '21.05')) 'using it puts it out, unlike CMaNGOS'
+Expect 'PASS' (Verdict (@($good -replace '^24.05', '27.10') + '23.00|log|SWING_MISSED;spell=Attack;by=Defias Bandit;to=Revenge;how=DODGE')) 'a dodge after use starts the time again'
 ExpectSetup 'Thuros' (Verdict ($good + '15.00|log|SWING_DAMAGE;spell=Attack;by=Thuros Lightfingers;to=Revenge;amount=20;crit=0')) 'another enemy joins'
 ExpectSetup 'died' (Verdict ($good[0..9] + '18.00|setup|the character died', '18.00|done|hits=0')) 'the character died'
 $revenge = $good
@@ -657,36 +666,29 @@ Expect 'INCONCLUSIVE' (Verdict ($good[0..5] + '20.00|done|hits=0')) 'the wait wa
 # --- 7.10 Archmage Arugal from a distance
 $test = '7.10'
 function Bolts([double[]] $starts, [double] $cast = 3) {
-    foreach ($at in $starts) { [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|start;spell=Void Bolt;id=7588', $at); [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|success;spell=Void Bolt;id=7588', $at + $cast) }
+    foreach ($at in $starts) { [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|start;spell=Void Bolt;id=7588', $at); [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|log|SPELL_DAMAGE;spell=Void Bolt;by=Archmage Arugal;to=Shadowport;amount=240;crit=0', $at + $cast) }
 }
-function Port([double] $at, [int] $id) {
-    [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|start;spell=Shadow Port;id={1}', $at - 0.25, $id); [string]::Format([cultureinfo]::InvariantCulture, '{0:0.00}|caster|success;spell=Shadow Port;id={1}', $at, $id)
-}
-$begin = '0.00|ready|Shadowport', '0.05|combat|on=0', '14.00|target|health=100', '14.00|melee|near=1', '14.00|met|select', '16.00|combat|on=1', '16.00|met|pull'
+$begin = '0.00|ready|Shadowport', '0.05|melee|near=0', '0.05|combat|on=0', '14.00|target|health=100', '14.00|melee|near=1', '14.00|met|select', '16.00|combat|on=1', '16.00|met|pull'
 $bolts = @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2)
 $away = '40.05|melee|near=0', '40.05|met|port'
 $end = '48.10|met|after', '48.10|done|hits=0'
-$stairs = @(Port 40 7136) + $away + @(Bolts 40.6, 44.5) + $end
+$stairs = $away + @(Bolts 40.6, 44.5) + $end
 $good = $begin + $bolts + $stairs
-$ledge = $begin + $bolts + @(Port 40 7587) + $away + @(Port 42.2 7136) + @(Bolts 42.8, 46.5) + $end
-Expect 'PASS' (Verdict $good) 'good record, to the stairs'
-Expect 'PASS' (Verdict $ledge) 'good record, by the upper ledge'
-Expect 'PASS' (Verdict (@($ledge -replace '7136', '7586') + '42.25|melee|near=1')) 'from the upper ledge back to his first place'
-Expect 'PASS' (Verdict ($begin + $bolts + @(Port 40 7587) + $away + @(Port 42.2 7587) + @(Port 44.4 7136) + @(Bolts 45) + $end)) 'he stays on the upper ledge once'
-Expect 'PASS' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2, 39.0, 43.0, 47.0) + @(Port 52 7136) + '52.05|melee|near=0' + '52.05|met|port' + @(Bolts 52.6, 56.5) + '60.10|met|after' + '60.10|done|hits=0')) 'the first roll was his own place'
-ExpectFail 'not before' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0) + @(Port 35.5 7136) + '35.55|melee|near=0' + @(Bolts 36.1, 40.0) + '43.60|done|hits=0')) 'after 19 seconds'
-ExpectFail 'another place' (Verdict ($good -replace '7136', '7586')) 'to the place where he stands'
-ExpectFail 'stands far away' (Verdict (Without $good '40.05|melee*')) 'the spell without the jump'
-ExpectFail 'How long' (Verdict ($good + @(Port 42.2 7587))) 'he leaves the stairs after 2 seconds'
-ExpectFail 'How long' (Verdict ($good -replace 'id=7136', 'id=7587')) 'he stays on the upper ledge'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($begin + $bolts + $away + '42.25|melee|near=1' + @(Bolts 42.8, 46.5) + $end)) 'by the upper ledge back to his first place'
+ExpectFail 'too soon' (Verdict ($good + '40.60|melee|near=1')) 'he is back at once'
+ExpectFail 'too soon' (Verdict (@($good -replace '^48.10', '70.00') + '60.00|melee|near=1')) 'he leaves the stairs after 20 seconds'
+Expect 'PASS' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2, 39.0, 43.0, 47.0) + '52.05|melee|near=0' + '52.05|met|port' + @(Bolts 52.6, 56.5) + '60.10|met|after' + '60.10|done|hits=0')) 'the first roll was his own place'
+ExpectFail 'not before' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0) + '35.55|melee|near=0' + @(Bolts 36.1, 40.0) + '43.60|done|hits=0')) 'after 19 seconds'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '40.05|melee*')) 'no jump seen'
 ExpectFail 'every 3 to 5' (Verdict ($begin + @(Bolts 16.1, 20.0, 29.0, 33.0, 36.2) + $stairs)) 'nine seconds without a bolt'
 ExpectFail 'takes 3 seconds' (Verdict ($begin + @(Bolts 16.1, 20.0, 23.9, 27.0, 31.0, 35.2 1.5) + $stairs)) 'cast in half the time'
-$cut = $begin + $bolts + '38.60|caster|start;spell=Void Bolt;id=7588' + @(Port 40 7136) + $away + @(Bolts 43) + $end
+$cut = $begin + $bolts + '38.60|caster|start;spell=Void Bolt;id=7588' + $away + @(Bolts 43) + $end
 Expect 'PASS' (Verdict $cut) 'a running bolt is cut off'
-ExpectFail 'stops the running' (Verdict ($cut + '41.60|caster|success;spell=Void Bolt;id=7588')) 'the running bolt goes on'
-ExpectFail 'goes on from' (Verdict ($begin + $bolts + @(Port 40 7136) + $away + $end)) 'no bolt from the new place'
+ExpectFail 'stops the running' (Verdict ($cut + '41.60|log|SPELL_DAMAGE;spell=Void Bolt;by=Archmage Arugal;to=Shadowport;amount=240;crit=0')) 'the running bolt goes on'
+ExpectFail 'goes on from' (Verdict ($begin + $bolts + $away + $end)) 'no bolt from the new place'
 ExpectSetup 'chance' (Verdict ($begin + $bolts + '106.00|setup|no teleport within 90 seconds: that can be chance' + '106.00|done|hits=0')) 'no teleport is no failure'
-ExpectSetup 'no Arugal' (Verdict ($begin[0..1] + '44.00|setup|no Arugal in sight', '44.00|done|hits=0')) 'he is not there'
+ExpectSetup 'no Arugal' (Verdict ($begin[0..2] + '44.00|setup|no Arugal in sight' + '44.00|done|hits=0')) 'he is not there'
 ExpectSetup 'died' (Verdict ($begin + $bolts + '38.00|setup|the character died' + '38.00|done|hits=0')) 'the priest died'
 ExpectSetup 'attacked too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attack;by=Son of Arugal;to=Shadowport;amount=20;crit=0')) 'somebody from the hall below'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*start;spell=Void*')) 'the client logs no start of a cast'
@@ -711,6 +713,9 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     $plan = & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $test -RunId 'r1'
     if ($plan -notmatch 'run = "r1"' -or $plan -notmatch 'steps = \{') { throw "$test : unusable plan" }
     if (!$definition.NotProven.Count) { throw "$test : say what it does not prove" }
+    # Run 20261224-140056 of 6.46: a first step that only waits was over before the first key, and with it the walk of the second.
+    $first = $definition.Steps[0].Observe; $loading = if ($definition.Loading) { $definition.Loading } else { 12 }
+    if ($definition.Steps[0].Keys.Count -and $first.cond -eq 'wait' -and $first.wait -lt $loading + 4) { throw "$test : the first step ends during the loading screen, before its keys" }
     foreach ($step in $definition.Steps) {
         if ($observer -notmatch "(?m)^    $($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
         foreach ($key in $step.Keys) {

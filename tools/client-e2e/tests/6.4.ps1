@@ -1,4 +1,4 @@
-# 6.4 Revenge: the button is dark, lights up after the player dodges, parries or blocks, goes out by itself and after use.
+# 6.4 Revenge: the button is dark, lights up after the player dodges, parries or blocks, goes out by itself, and using it does not put it out.
 @{
     Account = 'tester3'; Character = 'Revenge'; NeedsCommit = 'a8938cba' # before that the old stance stayed on as well
     Place = @{ map = 0; x = -9663.0; y = -9.6; radius = 5; fix = 'Only a new start of the world puts the character back.' }
@@ -20,7 +20,7 @@
         @{ Keys = @('F8', 'F6'); Every = 1500; Observe = @{ name = 'expire'; cond = 'dark'; button = 3; seconds = 40 } }
         @{ Keys = @('F8', 'F6'); Every = 1500; Observe = @{ name = 'avoid again'; cond = 'avoided'; seconds = 60; setup = 'no second dodge, parry or block within 60 s' } }
         @{ Keys = @('3'); Every = 300; Observe = @{ name = 'use'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Revenge'; by = 'by=Revenge'; seconds = 4 } }
-        @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1.5; seconds = 4 } }
+        @{ Keys = @('F8'); Every = 700; Observe = @{ name = 'after'; cond = 'wait'; wait = 4.5; seconds = 7 } }
         # Not judged: a dead bandit lets the character log out.
         @{ Keys = @('F7', '3'); Every = 1200; Observe = @{ name = 'finish'; cond = 'over'; spare = $true; seconds = 60 } }
     )
@@ -34,6 +34,6 @@
     }
     Judge = {
         $avoided = @(Lines 'log' 'SWING_', 'to=Revenge' | Where-Object { $_.F.how -in 'DODGE', 'PARRY', 'BLOCK' -or $_.F.blocked -gt 0 })
-        CheckReactive $avoided 'Revenge'
+        CheckReactive $avoided 'Revenge' -Stays
     }
 }

@@ -111,6 +111,9 @@ function Place { Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom
 
 $build = RunningBuild
 if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Rebuild and restart it first. Running: $($build.Text)" }
+# Without it enemies stop at the first obstacle, and the world does not say so (the round of 24 December).
+$world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
+if (!$world -or !((Get-Process -Id $world.OwningProcess).Modules | Where-Object ModuleName -eq 'tbcnav.dll')) { throw 'The running world has no tbcnav.dll, so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running. Close it first; this script never touches it.' }
 # A character stays for a minute after its client was closed in a fight.
 if (!(WaitUntil 90 { (Tool 'world_status') -match '"online":0\b' })) { throw 'Somebody is online. Try again when the world is empty.' }

@@ -10,7 +10,9 @@ powershell -ExecutionPolicy Bypass -File tools\client-e2e\run-client-test.ps1 -T
 `-DryRun` shows login, character, keys and plan of a test and starts nothing.
 
 Needs: auth and world running, `TestAccount.Enable = 1`, `DebugMcp.Enable = 1`, no client open and nobody online.
-The running world must have the commit that the test names; the script stops otherwise.
+The running world must have the commit that the test names; the script stops otherwise. It also stops when the world runs
+without `tbcnav.dll`: then enemies do not walk around obstacles, and the log does not say so. `start-world.ps1` starts the
+world with it and checks that. Do not start the world from Git Bash yourself: its own libraries keep `tbcnav.dll` out.
 
 | Part | Does |
 |---|---|
@@ -19,6 +21,7 @@ The running world must have the commit that the test names; the script stops oth
 | `write-plan.ps1` | Turns a test into the plan of the add-on |
 | `ClientE2E/` | Observer add-on: records facts, takes the pictures. Presses nothing, judges nothing |
 | `evaluate.ps1` | Compares the record with the test: `PASS`, `FAIL` or `INCONCLUSIVE` |
+| `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |
 
 | Test | Checks | Seconds | Again without a world restart |
@@ -32,7 +35,7 @@ The running world must have the commit that the test names; the script stops oth
 | `2.11` | Snap Kick stops the cast, "Interrupted" on the screen, no heal | 60 to 190 | no, if the character died |
 | `6.2` | Shiv puts Crippling Poison on the target at once | 75 | yes |
 | `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
-| `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself and after use | 130 | after the respawn of the bandit |
+| `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself after 4 seconds, and using it does not change that | 130 | after the respawn of the bandit |
 | `6.5` | Victory Rush lights up after a kill, goes out after use and by itself after 20 seconds. Row 6.50: a kill does not end the fight with the second enemy | 130 | after the respawn of both |
 | `6.7` | An enemy runs away at 15% health, strikes nobody meanwhile and comes back | 140 | after 5 minutes |
 | `6.14` | The same enemy runs away again in the next fight | 140 | only after `6.7` |
@@ -54,13 +57,23 @@ The running world must have the commit that the test names; the script stops oth
 | `6.46` | A Defias Dockmaster calls three bodyguards after the pull, and they attack | 210 | after 5 minutes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
-| `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, 2 seconds on the upper ledge | 130 | after a new start of the world |
+| `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
 
-Times are estimates. In a client `2.6-alone`, `6.3`, `6.18`, `6.19`, `6.25`, `6.26`, `6.28`, `6.29`, `6.37` and `6.44` ran and passed.
-`6.39` failed, and `6.4`, `6.39-relog`, `6.36`, `6.33`, `6.7`, `6.14` and `6.20` were inconclusive, all through the server as it was on
-923ff861: a new stance does not reach the client, a shield does not take ordinary blows, players have no attack power
-from their attributes, and the bear of `6.20` stays where it is. `6.2`, `6.5`, `6.16` and `6.22` were inconclusive through their
-script or place, which have changed since.
+Times are estimates. In a client these passed: `2.4`, `2.6-alone`, `6.3`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`,
+`6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.44`, `7.1`, `7.1-again`, and row 6.50 within `6.5`.
+
+The round of 24 December on 4b68f281 gave no verdict on the others, and their scripts have changed since:
+
+| Test | Why | Changed |
+|---|---|---|
+| `2.1` | An ordinary swing killed the dummy, and a hit was filed under the health of a second earlier | Swings are recorded; a hit counts against the bar as it was |
+| `6.2` | The poison never reached the off hand | The weapon has a key of its own |
+| `6.4` | Expected Revenge to go dark after use; CMaNGOS keeps it lit until the 4 seconds are over | The check follows CMaNGOS |
+| `6.5` | The heavy axe killed the second enemy in the same instant as Victory Rush | A light axe, after the next start of the world |
+| `6.7`, `6.14` | The enemy did not run away. With its rows of tbc-db it does run in the server code, so its row seems to be missing from the database of the lab | Nothing yet |
+| `6.16` | Silence came when the cast was over | The key waits until its picture can come at once |
+| `6.46` | The walk was over before the first key | The first step lasts longer than the loading screen |
+| `7.10` | The client logs nothing of his jump | The range shows the jump |
 
 `2.6-companion` ran once on 3ae64f82 and failed on a heal of 0 for a whole companion; 807f08b5 repairs that.
 
@@ -68,14 +81,13 @@ Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healths
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
-The next round, on 21ce588a or later (which repairs those four) and after a new start of the world: `6.39`, `6.39-relog`, `6.4`, `6.36`, `6.33`,
-`6.20`, `6.5`, `6.7`, `6.2`, `6.16`, `6.22`, `7.1`, `7.1-again`, `7.10`, `6.46`, `2.1`, and when there is time left `6.14` and `2.4`. Between `6.7` and `6.14`
-at least 5 minutes and no other test of the same login. A run takes about a minute more than its own time, for the start of the client.
+The next round, after a new start of the world: `6.4`, `6.5`, `6.2`, `6.16`, `7.10`, `6.46`, `2.1`, and `6.7` with `6.14` once the database has the
+row. Between `6.7` and `6.14` at least 5 minutes and no other test of the same login. A run takes about a minute more than its own
+time, for the start of the client.
 
-`7.1`, `7.1-again`, `7.10` and `6.46` have not run in a client yet. `7.10` needs the character Shadowport,
-which the server makes at its next start with the new content. In `6.46` the character first waits beside
-the route of three Defias Dockworkers and kills them, so that they do not mix with the bodyguards; they are back after 5 minutes. In `7.10` no teleport
-within 90 seconds is `INCONCLUSIVE` too: one roll in three is the place where he already stands.
+In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
+bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the
+place where he already stands.
 
 `-PlaceOnScreen` gives the place on the character screen when it differs from the order in `content/testers`.
 
@@ -133,7 +145,7 @@ does not spoil the test.
 - `6.14`: a second fight with an enemy that lived on. `6.34` and `6.35`: they need a second player.
 - `6.25`: that the wizard does not walk during the cast. `6.19`: that damage of the player can end the root.
 - `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
-- `7.10`: to which exact place he jumps, and the second jump from the stairs after 48 to 55 seconds.
+- `7.10`: to which place he jumps, as the client logs nothing of a jump, and the second jump from the stairs after 48 to 55 seconds.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 
 ## A new test

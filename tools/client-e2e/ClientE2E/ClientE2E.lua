@@ -187,9 +187,10 @@ local conditions = {
         end
         return dead >= (s.count or 1)
     end,
-    casting = function(s)
+    casting = function(s, now)
         local spell, left = enemyCast()
-        return spell == s.spell and left >= s.left
+        -- The next key waits for the picture, so that must be able to come at once.
+        return owed == 0 and now - pictured >= PICTURE and spell == s.spell and left >= s.left
     end,
     started = function(s) return happened("cast", "start;spell=" .. s.spell) end,
     -- Not a refusal in the global cooldown of the spell before.
@@ -209,12 +210,8 @@ local conditions = {
     gone = function() return not UnitExists("target") end,
     -- So many different enemies of the watched name have struck at the player.
     foes = function(s) return found >= s.count end,
-    -- The watched caster finished one of these spells.
-    spelled = function(s)
-        for _, id in ipairs(s.ids) do
-            if happened("caster", "success;", "id=" .. id) then return true end
-        end
-    end,
+    -- Out of the range of a button; without a target the range is unknown.
+    far = function(s) return IsActionInRange(s.range) == 0 end,
     over = function() return not UnitExists("target") or UnitIsDead("target") or not UnitAffectingCombat("player") end,
     wait = function(s, now) return now - since >= s.wait end,
 }
@@ -384,6 +381,13 @@ local function combat(kind, source, sourceName, target, targetName, ...)
             -- For a failed cast the text after the spell is the reason.
             note("combat", kind .. " " .. tostring(kind == "SPELL_CAST_FAILED" and select(from, ...) or targetName))
         end
+    end
+    if swing and plan.watch.stayDamaged and source == me and kind == "SWING_DAMAGE" then
+        -- The bar can already be full again when this comes, so the lowest of the last second.
+        local health = percent("target")
+        for _, h in ipairs(history) do health = math.min(health, h.health) end
+        blow = { at = GetTime(), damage = select(from, ...), health = health }
+        note("swing", string.format("health=%d;damage=%d", blow.health, blow.damage))
     end
     -- A death has no source.
     if plan.watch.deaths and kind == "UNIT_DIED" then
