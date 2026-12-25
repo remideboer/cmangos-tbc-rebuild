@@ -122,3 +122,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de vijand sterft
       Dan blijft zijn venster niet staan met de laatste health
       En kan ik een nieuw doelwit met Escape loslaten, ook in gevecht
+
+  Regel: Een andere speler verstoort de wereld niet
+
+    @TC-6.78 @handmatig
+    Scenario: De wereld loopt door na het vertrek van een speler
+      Gegeven een warrior gebruikt Intercept en logt daarna uit
+      Als ik met een ander personage op dezelfde plek inlog en rondloop
+      Dan bewegen en vechten de vijanden zonder haperen
+      En staat er geen afgebroken tick in het log van de server

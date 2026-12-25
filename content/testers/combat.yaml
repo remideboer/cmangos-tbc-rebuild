@@ -111,9 +111,11 @@ characters:
   - name: Defensive
     tests: "6.27"
     race: human
-    class: warrior
-    level: 60
-    at: {map: 1, x: 6824, y: -2308, z: 581.0, o: 0}        # on the route of Winterfall Runners 42250 to 42252, which come from 76 yards away; nobody else is near
+    class: priest
+    level: 70
+    # On the route of Winterfall Runners 42250 to 42252, which come from 76 yards away; nobody else is near. They walk on, and Shadow
+    # Word: Pain strikes at 30 yards without a turn.
+    at: {map: 1, x: 6824, y: -2308, z: 581.0, o: 0}
     zone: 618
-    items: [2131, 12422, 12429, 12426, 12427, 12428]    # Shortsword, Imperial Plate
-    bar: [6603]
+    spells: [992]
+    bar: [6603, 992]                                      # Attack, Shadow Word: Pain 4

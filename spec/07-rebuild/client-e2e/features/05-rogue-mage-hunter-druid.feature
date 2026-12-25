@@ -118,7 +118,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
     @TC-6.58 @auto @rogue
     Scenario: Stealth langs een vijand
       Gegeven personage "Vanisher" staat in Stealth
-      Als ik vlak langs de Searing Ghoul loop en blijf staan
+      Als ik vlak langs een Plaguehound Runt loop en blijf staan
       Dan valt hij mij niet aan
       En valt hij mij wel aan zodra ik Stealth uitzet
 

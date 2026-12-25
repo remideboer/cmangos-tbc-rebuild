@@ -167,6 +167,8 @@ function OneRun([string] $id, [string] $dir) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ClientE2E') -Destination $addon -Recurse
         [IO.File]::WriteAllText((Join-Path $addon 'Plan.lua'), (& (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $Test -RunId $id))
         $text = [Text.Encoding]::UTF8.GetString($savedConfig) -replace '(?m)^SET lastCharacterIndex .*?(\r?)$', "SET lastCharacterIndex `"$SLOT`"`$1"
+        # A remembered account name puts the cursor in the field of the password.
+        $text = $text -replace '(?m)^SET accountName .*\r?\n', ''
         [IO.File]::WriteAllText($config, $text)
 
         $process = Start-Process -FilePath $exe -WorkingDirectory $Client -PassThru

@@ -85,7 +85,8 @@ def main():
         if row["uitslag"] not in VERDICTS or row["methode"] not in METHODS:
             errors.append(f"{where}: onbekende uitslag of methode")
     for row in defects:
-        if row["testcase"] not in cases:
+        # Leeg mag alleen bij een open defect: de testcase komt dan met het herstel.
+        if row["testcase"] not in cases and (row["testcase"] or row["hersteld_in"]):
             errors.append(f"defecten.csv: {row['defect']} noemt een onbekende testcase")
     if errors:
         print("\n".join(errors))
@@ -126,7 +127,7 @@ def main():
     for d in defects:
         status = ("open" if not d["hersteld_in"] else
                   "bevestigd in de client" if state[d["testcase"]][0] == "pass" else "hersteld, nog niet bevestigd")
-        out.append(f"| {d['defect']} | {d['testcase']} | {cell(d['omschrijving'])} | {d['gevonden_in']} | {d['hersteld_in']} | {status} |")
+        out.append(f"| {d['defect']} | {d['testcase'] or 'nog geen'} | {cell(d['omschrijving'])} | {d['gevonden_in']} | {d['hersteld_in']} | {status} |")
     out += ["", "## Uitvoeringen", "", "| Testcase | Datum | Build | Methode | Runs | Uitslag | Gemeten | Opmerking | Bewijs |",
             "|---|---|---|---|---|---|---|---|---|"]
     for r in results:

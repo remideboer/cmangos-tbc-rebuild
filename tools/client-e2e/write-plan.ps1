@@ -11,6 +11,8 @@ function Lua($value) {
     if ($value -is [array]) { return '{ ' + (($value | ForEach-Object { Lua $_ }) -join ', ') + ' }' }
     return [Convert]::ToString($value, [cultureinfo]::InvariantCulture)
 }
+# Always recorded, never judged by itself: when a fight ends.
+$definition.Watch.combat = $true
 $plan = [ordered]@{ run = $RunId; character = $definition.Character; seconds = $definition.Seconds
     helpers = $definition.Helpers; watch = $definition.Watch }
 if ($definition.Spell) { $plan.spell = $definition.Spell }

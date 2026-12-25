@@ -6,7 +6,7 @@ $enemy = 'Theramore Combat Dummy'
     Seconds = 150
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy' }
-    Watch = @{ log = $true; cast = $true; own = $true; bars = $true; enemy = $enemy }
+    Watch = @{ log = $true; cast = $true; own = $true; bars = $true; position = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
         # A second press would begin again.
@@ -37,7 +37,11 @@ $enemy = 'Theramore Combat Dummy'
         $moved = First (Lines 'step' 'step')
         if (!$moved) { return }
         $stop = First @(Lines 'bars' 'spell=none' | Where-Object At -ge $moved.At)
-        Check 'A step stops the bar' $(if ($stop) { $stop.At - $moved.At -le 1.5 } elseif ($timeouts -contains 'step') { $false }) $(if ($stop) { '{0:0.0} s after the step began' -f ($stop.At - $moved.At) } else { 'it runs on' })
+        # The runner needs up to a second for the key, so the time counts from the first yard. Without that, a late stop says nothing.
+        $places = @(Lines 'position'); $walked = First @($places | Where-Object At -gt $moved.At)
+        $from = if ($walked) { $walked.At } else { $moved.At }
+        $slow = $stop -and $stop.At - $from -gt 1.5
+        Check 'A step stops the bar' $(if ($stop) { if (!$slow) { $true } elseif ($walked) { $false } } elseif ($timeouts -contains 'step' -and ($walked -or !$places.Count)) { $false }) $(if ($stop) { '{0:0.0} s after {1}' -f ($stop.At - $from), $(if ($walked) { 'the first yard' } else { 'the step began' }) } elseif ($places.Count -and !$walked) { 'the mage did not walk' } else { 'it runs on' })
         # A missile that was already in the air may still land.
         $late = @($hits | Where-Object { $stop -and $_.At -gt $stop.At + 0.8 }).Count
         Check 'And no missile comes after it' $(if ($stop -and $finished.At - $stop.At -ge 2.5) { $late -eq 0 }) "$late"

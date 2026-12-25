@@ -37,7 +37,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
     @TC-6.17 @auto
     Scenario: Een vijand geneest zijn bondgenoot
       Gegeven personage "Ogreheal" vecht met een Mo'grosh Enforcer en een Mo'grosh Mystic
-      Als de Enforcer minstens 150 health mist
+      Als de Enforcer door Shadow Word: Pain minstens 149 health mist
       Dan geneest de Mystic hem een keer met minstens 129 health
 
     @TC-6.41 @auto
@@ -89,7 +89,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
     Scenario: Een defensieve vijand vecht alleen terug
       Gegeven personage "Defensive" staat enkele seconden voor een Winterfall Runner
       Dan valt hij mij niet aan
-      Als ik hem sla
+      Als ik hem met Shadow Word: Pain raak
       Dan slaat hij terug
 
     @TC-6.13a @auto
@@ -141,8 +141,8 @@ Functionaliteit: Gedrag van vijanden en NPC's
 
     @TC-6.55 @auto
     Scenario: Een vijand houdt de buff die hij bij zijn verschijnen krijgt
-      Gegeven personage "Scorcher" ziet een Searing Ghoul en wacht 45 seconden
-      Als ik daarna met hem vecht zonder terug te slaan
+      Gegeven een Searing Ghoul slaat personage "Scorcher" en ik sla niet terug
+      Als het gevecht langer dan 40 seconden duurt
       Dan brandt zijn Fire Shield mij elke 3 seconden
       En verliest hij zelf geen health
 

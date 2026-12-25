@@ -1,8 +1,8 @@
 # 6.58 and 6.59 In Stealth beside an enemy nothing happens, without Stealth it attacks, and Vanish ends that fight for good.
-$enemy = 'Searing Ghoul'
+$enemy = 'Plaguehound Runt'
 @{
     Account = 'tester7'; Character = 'Vanisher'; NeedsCommit = 'aec49411'
-    Place = @{ map = 0; x = 1469.4; y = -1227.9; radius = 5; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 0; x = 1591.8; y = -3929.9; radius = 5; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 330
     Patience = 30
     Helpers = @{ F9 = "/target $enemy"; F6 = '/cancelaura Stealth' }
@@ -16,16 +16,16 @@ $enemy = 'Searing Ghoul'
         @{ Keys = @('3'); Every = 1700; Observe = @{ name = 'vanish'; cond = 'cast'; spell = 'Vanish'; seconds = 15; setup = 'Vanish was not used' } }
         @{ Keys = @(); Observe = @{ name = 'safe'; cond = 'wait'; wait = 12; seconds = 15 } }
     )
-    NotProven = 'That the Ghoul walks back to its place: an add-on cannot read where a creature is', 'An enemy of the own level or higher, which sees better',
+    NotProven = 'That the Runt walks back to its place: an add-on cannot read where a creature is', 'An enemy of the own level or higher, which sees better',
         'That the character looks transparent; see the pictures'
     Problem = {
         $beside = First (Lines 'step' 'beside'); $seen = First (Lines 'step' 'seen')
         $off = @(Lines 'near' 'ten=0' | Where-Object { $beside -and $seen -and $_.At -gt $beside.At -and $_.At -lt $seen.At })
-        $other = OtherAttacker 'Searing Ghoul'
-        if ($other) { $other } elseif ($off.Count -and !@(Lines 'near' 'ten=1' | Where-Object { $_.At -ge $beside.At -and $_.At -lt $seen.At }).Count) { 'the Ghoul walked away' }
+        $other = OtherAttacker 'Plaguehound Runt'
+        if ($other) { $other } elseif ($off.Count -and !@(Lines 'near' 'ten=1' | Where-Object { $_.At -ge $beside.At -and $_.At -lt $seen.At }).Count) { 'the Runt walked away' }
     }
     Judge = {
-        $blows = @(Lines 'log' 'by=Searing Ghoul', 'to=Vanisher')
+        $blows = @(Lines 'log' 'by=Plaguehound Runt', 'to=Vanisher')
         $combat = @(Lines 'combat')
         $beside = First (Lines 'met' 'beside'); $seen = First (Lines 'step' 'seen')
         $hidden = Carried 'buffs' 'Stealth'

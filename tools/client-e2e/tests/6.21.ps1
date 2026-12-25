@@ -49,6 +49,14 @@ $walk = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Range 3 -F
             # Gouge ends by itself after 4 seconds.
             Check "A blow ends $spell" $(if ($own) { if ($spell -eq 'Sap') { $false } } elseif ($null -ne $late) { $late -le 0.8 } elseif ($blow -and $finished.At -ge $blow.At + 1) { $false }) $(if ($own) { 'it ended before the blow' } elseif ($null -ne $late) { '{0:0.0} s after the blow' -f $late } else { 'it did not end' })
         }
+        # The client itself refuses Sap when the server has not told it that the character is in Stealth (D-29).
+        $sap = First (Lines 'step' 'sap'); $later = First @(@(Lines 'step' 'still') + @(Lines 'step' 'again'))
+        if ($sap) {
+            $no = First @(Lines 'error' 'stealth mode' | Where-Object { $_.At -ge $sap.At -and (!$later -or $_.At -lt $later.At) })
+            $buffs = if ($no) { Last @(Lines 'buffs' | Where-Object At -le $no.At) }
+            $hidden = $buffs -and ($buffs.F.names -split '/') -contains 'Stealth'
+            Check 'Sap can be used in Stealth' $(if ($no) { if ($hidden) { $false } } elseif (@(Lines 'cast' 'succeeded;spell=Sap').Count) { $true }) $(if ($no) { "$($no.Text) Buffs: $($buffs.F.names)" } else { 'not refused' })
+        }
         & $held 'Sap' 4
         $wake = First (Lines 'met' 'wake')
         $fights = First @(Lines 'log' 'by=Defias Rogue Wizard' | Where-Object { $wake -and $_.At -ge $wake.At - 0.1 })

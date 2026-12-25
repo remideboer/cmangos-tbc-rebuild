@@ -34,7 +34,10 @@ $enemy = 'Theramore Combat Dummy'
         Check '6.76 The client does not ask whether to bind it' $(if ($asked) { $false } elseif (@(Lines 'met' 'poison').Count) { $true }) $(if ($asked) { "asked at $($asked.At) s" } else { 'no question' })
         $cripple = Carried 'marks' 'Crippling Poison'
         $shiv = First (Lines 'cast' 'succeeded;spell=Shiv')
-        $swing = Last @(Lines 'log' 'SWING_DAMAGE', 'by=Shiv' | Where-Object { $cripple -and $_.At -le $cripple.From + 0.1 -and $_.At -ge $cripple.From - 0.7 })
+        # The log keeps the order: the poison that a swing applies comes after that swing.
+        $order = { param($line) [array]::IndexOf($lines, $line) }
+        $poison = First @(Lines 'cast' 'succeeded;spell=Crippling Poison' | Where-Object { $shiv -and (& $order $_) -gt (& $order $shiv) })
+        $swing = Last @(Lines 'log' 'SWING_DAMAGE', 'by=Shiv' | Where-Object { $cripple -and $_.At -le $cripple.From + 0.1 -and $_.At -ge $cripple.From - 0.7 -and (!$poison -or (& $order $_) -lt (& $order $poison)) })
         $early = $cripple -and (!$shiv -or $cripple.From -lt $shiv.At - 0.3)
         Check 'Shiv applies the poison at once' $(if ($swing -or $early) { $null } elseif ($cripple) { $cripple.From - $shiv.At -le 0.7 } else { $false }) $(if ($swing) { 'a swing landed at the same time' } elseif ($early) { 'the poison was there before Shiv' } elseif ($cripple) { '{0:0.0} s after Shiv' -f ($cripple.From - $shiv.At) } else { 'no poison on the target' })
     }

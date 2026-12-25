@@ -16,6 +16,7 @@ local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
 local casting, kicked, avoided = nil, false, false
 local foes, found = {}, 0
+local prey, calm
 local bar, delays = {}, 0
 local tip
 
@@ -265,13 +266,18 @@ local conditions = {
     foes = function(s) return found >= s.count end,
     -- Out of the range of a button; without a target the range is unknown.
     far = function(s) return IsActionInRange(s.range) == 0 end,
-    over = function() return not UnitExists("target") or UnitIsDead("target") or not UnitAffectingCombat("player") end,
+    -- The combat begins a moment after the first arrow, so no combat only counts when it lasts.
+    over = function(_, now)
+        if not UnitExists("target") or UnitIsDead("target") then return true end
+        calm = not UnitAffectingCombat("player") and (calm or now) or nil
+        return calm ~= nil and now - calm >= 1.5
+    end,
     wait = function(s, now) return now - since >= s.wait end,
 }
 
 local function begin(now)
     index = index + 1
-    step, since, seen, kicked, avoided = plan.steps[index], now, {}, false, false
+    step, since, seen, kicked, avoided, calm = plan.steps[index], now, {}, false, false, nil
     lowest = percent("target") > 0 and percent("target") or 100
     if step then note("step", step.name) end
 end
@@ -331,6 +337,7 @@ local function sample(now)
     end
     if (watch.enemy or watch.starts) and named(UnitName("target"), watch.enemy, watch.starts) then
         fact("enemy", string.format("health=%d;dead=%d", health, flag(UnitIsDead("target"))))
+        prey = UnitGUID("target")
     end
     if watch.melee then fact("melee", "near=" .. flag(IsActionInRange(watch.melee) == 1)) end
     if watch.own then fact("own", "health=" .. UnitHealth("player")) end
@@ -491,6 +498,8 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         blow = { at = GetTime(), damage = select(from, ...), health = health }
         note("swing", string.format("health=%d;damage=%d", blow.health, blow.damage))
     end
+    -- The client drops a target that dies (D-25), often before the add-on can see it dead.
+    if kind == "UNIT_DIED" and target == prey then fact("enemy", "health=0;dead=1") end
     -- A death has no source.
     if plan.watch.deaths and kind == "UNIT_DIED" then
         event("death", tostring(targetName))

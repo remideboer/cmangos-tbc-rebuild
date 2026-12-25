@@ -16,9 +16,9 @@ characters:
     tests: "6.58, 6.59"
     race: human
     class: rogue
-    level: 60                                             # the Ghoul of level 55 still sees it from nearby, and it survives
-    at: {map: 0, x: 1469.4, y: -1227.9, z: 66, o: 3.93}   # 28 yards from Ghoul 45456
-    zone: 28
+    level: 60                                             # a Runt of level 53 still sees it from nearby, and it survives
+    at: {map: 0, x: 1591.8, y: -3929.9, z: 175.0, o: 3.14}   # 28 yards from Plaguehound Runt 54746, alone in the open
+    zone: 139
     items: [{id: 5140, count: 20}]                        # Flash Powder
     bar: [6603, 1785, 1856]                               # Attack, Stealth, Vanish
 

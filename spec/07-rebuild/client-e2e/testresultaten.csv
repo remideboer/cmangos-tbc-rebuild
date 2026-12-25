@@ -136,3 +136,29 @@ TC-6.21a;2026-12-24;c5d0cfc;automatisch;1;inconclusive;Stealth lukt;Het script k
 TC-6.12;2026-12-24;c5d0cfc;automatisch;1;inconclusive;Zwaarden naast het portret in gevecht;Het personage stond nog op de plek van TC-6.7b;20261224-171436-6.12-1
 TC-6.77;2026-12-24;70aaffc;handmatig;1;fail;Het venster van het gedode doelwit blijft staan met de laatste health en is niet te sluiten;Gemeld door Rémi;
 TC-6.77;2026-12-24;c874311;handmatig;1;pass;;Bevestigd door Rémi: opgelost in de client;
+TC-4.2;2026-12-24;024838b;automatisch;1;pass;9 XP voor Old Icebeard;;20261224-210052-4.2-1
+TC-6.27;2026-12-24;024838b;automatisch;1;inconclusive;52 s met rust gelaten;Geen klap op de Runner: het script kon hem niet bijhouden. Nieuwe aanpak: Shadow Word: Pain, zonder draaien of lopen;20261224-210257-6.27-1
+TC-2.5b;2026-12-24;024838b;automatisch;1;pass;3508 naar 4070 health. 120 s op het icoon en 120 s in de client;;20261224-210607-2.5-cooldown-1
+TC-6.2;2026-12-24;024838b;automatisch;1;pass;Crippling Poison 0,05 s na Shiv;Gaf eerst inconclusive door een klap in dezelfde tel. Opname opnieuw beoordeeld: het gif staat in het log voor die klap. Instant Poison valt buiten dit script;20261224-210820-6.2-1
+TC-6.76;2026-12-24;024838b;automatisch;1;pass;Het wapen is soulbound en de client vraagt niets;;20261224-210820-6.2-1
+TC-4.1;2026-12-24;024838b;automatisch;1;inconclusive;;Het script zag het gevecht als voorbij voordat het begon, dus de companion viel niet aan en het personage stierf. Script hersteld;20261224-211033-4.1-1
+TC-4.3;2026-12-24;024838b;automatisch;1;pass;3 XP voor een Riverpaw Outrunner;;20261224-211315-4.3-1
+TC-6.5;2026-12-24;024838b;automatisch;1;pass;Knop brandt meteen na de kill en gaat na 20,0 s vanzelf uit. Victory Rush doet 27 schade;;20261224-211450-6.5-1
+TC-6.50;2026-12-24;024838b;automatisch;1;pass;8 klappen van de tweede vijand zonder herstel. Uit gevecht 0,1 s na zijn dood, daarna 97 naar 109 health;;20261224-211450-6.5-1
+TC-6.42;2026-12-24;024838b;automatisch;1;pass;Shield Bash alleen tijdens Fireball, die meteen stopt;;20261224-211714-6.42-1
+TC-6.55;2026-12-24;024838b;automatisch;1;inconclusive;;De Searing Ghoul staat op een bovenverdieping en was vanaf de straat niet te bereiken. Het personage begint nu naast hem;20261224-212121-6.55-1
+TC-6.17;2026-12-24;024838b;automatisch;1;inconclusive;;De Enforcer kreeg geen klap: het draaien richtte op een andere Enforcer. Nieuwe aanpak: Shadow Word: Pain, zonder draaien of lopen;20261224-212433-6.17-1
+TC-6.21a;2026-12-24;024838b;automatisch;1;fail;De client weigert Sap met "You must be in stealth mode" terwijl de buff Stealth actief is en er geen gevecht is;Gaf eerst inconclusive, opname opnieuw beoordeeld met een nieuwe controle;20261224-212655-6.21-1
+TC-6.12;2026-12-24;024838b;automatisch;1;inconclusive;Zwaarden in gevecht en logout geweigerd;De opname legde de dood van de Logger niet vast, dus het verdwijnen van de zwaarden is niet te beoordelen. Het script legt die nu wel vast;20261224-213002-6.12-1
+TC-6.14;2026-12-24;024838b;automatisch;1;inconclusive;Meer dan 10 yard weg na 2,2 s, volgende klap na 8,5 s, terug na 10,7 s;Het eerdere gevecht (TC-6.7) hoorde niet bij deze ronde;20261224-213148-6.14-1
+TC-6.57;2026-12-24;024838b;automatisch;1;pass;711 health, meteen 10 rage en in 10 s nog 10;;20261224-213456-6.57-1
+TC-6.56;2026-12-24;024838b;automatisch;1;pass;17,0 yard, 104 schade, 10 rage en 3,1 s verdoofd;;20261224-213633-6.56-1
+TC-6.58;2026-12-24;024838b;automatisch;1;inconclusive;Stealth lukt;Het personage liep tegen een muur. Nieuwe plek in het open veld bij een Plaguehound Runt;20261224-213841-6.58-1
+TC-6.60;2026-12-24;024838b;automatisch;1;fail;470 mana af (4226 naar 3756), maar 0 yard verplaatst;Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij;20261224-214143-6.60-1
+TC-6.61;2026-12-24;024838b;automatisch;1;pass;200 pijlen in het vak, Auto Shot 12 schade, daarna 199 pijlen;;20261224-214311-6.61-1
+TC-6.62;2026-12-24;024838b;automatisch;1;pass;Frost Nova en Arcane Explosion raken zes dummies, Cone of Cold een;De server brak ticks af bij de login en tijdens een stap (D-27), meer dan 2 s van elk beoordeeld moment;20261224-214514-6.62-1
+TC-6.63;2026-12-24;024838b;automatisch;1;pass;Whirlwind raakt vier en Cleave twee dummies, zonder eigen health te kosten;Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij;20261224-214723-6.63-1
+TC-6.64;2026-12-24;024838b;automatisch;1;pass;Drie dummies per cast en 70% per sprong;Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij;20261224-214937-6.64-1
+TC-6.65;2026-12-24;024838b;automatisch;1;pass;Priest en companion genezen, zes dummies geraakt;Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij;20261224-215155-6.65-1
+TC-6.66;2026-12-24;024838b;automatisch;1;inconclusive;5,0 s en vijf projectielen, de balk stopte 1,5 s na het begin van de stap;Gaf eerst fail. De server brak ticks af bij het begin en het einde van de stap (D-27), en de opname weet niet wanneer het personage liep;20261224-215404-6.66-1
+TC-6.68;2026-12-24;024838b;automatisch;1;inconclusive;;Het script vroeg de afstand aan een knop die geen afstand kent. Script hersteld. Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij;20261224-215617-6.68-1

@@ -145,15 +145,15 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-32 tests, about 56 minutes, after a new start of the world with the commit that holds `content/testers/newcomer.yaml`. The column
-`round` of `scenarios.csv` is the order:
+18 tests, about 35 minutes, after a new start of the world. The column `round` of `scenarios.csv` is the order:
 
-1. `4.2`, `6.27`: their enemies walk past once.
-2. `2.5-cooldown` and `6.2`: repaired in the server.
-3. `4.1`, `4.3`, `6.5`, `6.42`, `6.55`, `6.17`, `6.21`, `6.12`, `6.14`: repaired scripts that gave no verdict.
-4. `6.57`, `6.56`, `6.58`, `6.60` to `6.66`, `6.68` to `6.71`, `6.74`: new.
-5. `6.77`: confirmed by hand; from here on a repeat.
-6. `2.4`, `6.53`, `2.8-coldsnap`: passed before, and touched by the changes to attacks, fire damage and area spells.
+1. `6.27`: its enemies walk past once.
+2. `4.1`, `6.55`, `6.17`, `6.21`, `6.12`, `6.58`, `6.66`, `6.68`: repaired scripts that gave no verdict. `6.21` can only pass with a
+   commit that repairs D-29.
+3. `6.60`: only useful with a commit that repairs D-28.
+4. `6.69`, `6.70`, `6.71`, `6.74`, `6.77`, `2.4`, `6.53`, `2.8-coldsnap`: left out of the round of 24 December for lack of time.
+
+After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
 
 When time runs short, leave out from the end. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
 

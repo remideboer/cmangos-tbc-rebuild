@@ -6,7 +6,7 @@ local frames
 local function blank() return { health = 100, max = 100, power = 60, dead = false } end
 function GetTime() return now end
 function UnitName(u) return unit[u] and unit[u].name end
-function UnitGUID() return "P" end
+function UnitGUID(u) return u == "player" and "P" or unit[u] and "E" or nil end
 function UnitMana(u) return unit[u].power end
 function UnitManaMax(u) return unit[u].manaMax or 0 end
 function UnitAttackPower() return 100, unit.player.attack or 0, 0 end
@@ -489,6 +489,20 @@ run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))
 target("Bear"); tick(5); assert(not has("met|finish")); unit.player.dead = true; tick(2); assert(has("done|") and not has("setup|"))
 run(plan({ { name = "finish", cond = "over", spare = true, seconds = 9 } }))
 target("Bear"); tick(5); unit.target.dead = true; tick(2); assert(has("met|finish"))
+
+-- Run 20261224-211033 of 4.1: after the first arrow the character was not in combat yet, which is not the end of the fight.
+run(plan({ { name = "kill", cond = "over", seconds = 9 } }))
+target("Bear"); combat = false; tick(5); assert(not has("met|kill")); combat = true; tick(20); assert(not has("met|kill"))
+combat = false; tick(12); assert(not has("met|kill")); tick(6); assert(has("met|kill"))
+run(plan({ { name = "wait", cond = "wait", wait = 3, seconds = 9 }, { name = "kill", cond = "over", seconds = 9 } }))
+target("Bear"); combat = false; tick(32); assert(has("met|wait")); tick(8); assert(not has("met|kill"), "the calm of the step before does not count")
+unit.target = nil; tick(2); assert(has("met|kill"))
+
+-- The client drops a target that dies (D-25), so only the log tells that the selected enemy is dead.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { enemy = "Bear" }))
+target("Bear"); tick(2); unit.target = nil; tick(2); assert(has("enemy|health=100;dead=0") and not has("dead=1"))
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "F", "Bear", 0); tick(2); assert(not has("dead=1"), "another bear")
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "Bear", 0); tick(2); assert(has("enemy|health=0;dead=1"))
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

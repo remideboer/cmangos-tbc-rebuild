@@ -3,15 +3,16 @@
 $enemy = 'Searing Ghoul'
 $test = & (Join-Path $PSScriptRoot '6.53.ps1')
 $test.Character = 'Scorcher'
-$test.Place = @{ map = 0; x = 1463.7; y = -1233.5; radius = 5; fix = 'The start place in content/testers must be the one 20 yards from Ghoul 45456.' }
+$test.Place = @{ map = 0; x = 1453.6; y = -1247.7; radius = 3; fix = 'The start place in content/testers must be the one 4 yards from Ghoul 45456.' }
 $test.Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack' }
 $test.Watch.enemy = $enemy
+$test.Loading = 6 # it attacks at once
+# The spawn can be the login, so the fight must last longer than the 30 seconds of a shield that runs out. The character never walks,
+# turns or strikes: the Ghoul stands on the upper floor of a house, where the walk from the street ended three times.
 $test.Steps = @(
-    # The spawn can be the login. A level 70 is left alone at 20 yards.
-    @{ Keys = @(); Observe = @{ name = 'long ago'; cond = 'wait'; wait = 45; seconds = 48 } }
-) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
-    @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = ''; by = "by=$enemy"; seconds = 30; setup = 'the Ghoul did not attack' } }
-    @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'burns'; cond = 'wait'; wait = 18; seconds = 22 } }
+    @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no Ghoul' } }
+    @{ Keys = @('2'); Every = 3000; Observe = @{ name = 'fight'; cond = 'log'; kind = ''; by = "by=$enemy"; seconds = 30; setup = 'the Ghoul did not attack' } }
+    @{ Keys = @('F8'); Every = 3000; Observe = @{ name = 'burns'; cond = 'wait'; wait = 45; seconds = 48 } }
 )
 $test.NotProven = 'The flames around the Ghoul; see the pictures', 'That it has the shield again after its respawn, an hour later'
 $test

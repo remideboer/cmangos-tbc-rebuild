@@ -7,8 +7,9 @@ $enemy = 'Theramore Combat Dummy'
     Patience = 5 # the dummies stay in the fight: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy' }
     Watch = @{ log = $true; units = $true; periodic = $true; cast = $true; marks = $true; enemy = $enemy }
+    # Attack and Consecration have no range that the client can tell; the place is between the dummies.
     Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in melee range' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no dummy' } }
         @{ Keys = @('2'); Every = 1700; Observe = @{ name = 'burn'; cond = 'cast'; spell = 'Consecration'; seconds = 20; setup = 'Consecration was not cast' } }
         @{ Keys = @(); Observe = @{ name = 'burns'; cond = 'wait'; wait = 11; seconds = 14 } }
     )

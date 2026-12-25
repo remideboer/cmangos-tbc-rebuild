@@ -6,23 +6,22 @@ $enemy = 'Winterfall Runner'
     Seconds = 300
     Patience = 5 # the Runners go on fighting: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack'; F7 = '/startattack' }
-    Watch = @{ log = $true; plates = $true; near = $true; combat = $true; enemy = $enemy }
+    Helpers = @{ F9 = "/target $enemy" }
+    Watch = @{ log = $true; near = $true; combat = $true; enemy = $enemy }
     # Three of them walk a route together, from the moment that a player comes near. The character stands on that route: they
-    # reach it about 35 seconds after the first login, walk on, and the character follows them.
+    # reach it about 35 seconds after the first login and walk on. Shadow Word: Pain strikes at 30 yards without a turn.
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = 'no Runner came' } }
-        @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'face'; cond = 'near'; seconds = 60; setup = 'the Runner did not pass' } }
-        @{ Keys = @('F8'); Every = 2000; Observe = @{ name = 'calm'; cond = 'wait'; wait = 6; seconds = 8 } }
-        @{ Keys = @('A:200'); Every = 700; After = 1200; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = 30; setup = 'could not turn after the Runner' } }
-        @{ Keys = @('W:900', 'F7'); Every = 150; Observe = @{ name = 'strike'; cond = 'log'; kind = 'SWING_'; by = 'by=Defensive'; seconds = 40; setup = 'no blow on the Runner' } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'answer'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 12 } }
+        @{ Keys = @(); Observe = @{ name = 'face'; cond = 'near'; seconds = 60; setup = 'the Runner did not pass' } }
+        @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'wait'; wait = 6; seconds = 8 } }
+        @{ Keys = @('2'); Every = 1700; Observe = @{ name = 'strike'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Shadow Word: Pain'; by = 'by=Defensive'; seconds = 20; setup = 'Shadow Word: Pain did not reach the Runner' } }
+        @{ Keys = @(); Observe = @{ name = 'answer'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 15 } }
     )
     NotProven = 'That the Runners around it help: they share a name'
     Problem = { OtherAttacker 'Winterfall Runner' }
     Judge = {
         $from = First @(@(Lines 'met' 'face') + @(Lines 'met' 'select'))
-        $strike = First (Lines 'log' 'SWING_', 'by=Defensive')
+        $strike = First (Lines 'log' 'by=Defensive', 'to=Winterfall Runner')
         $until = if ($strike) { $strike.At } else { $finished.At }
         $early = First @(Lines 'log' 'by=Winterfall Runner' | Where-Object { !$strike -or $_.At -lt $strike.At - 0.05 })
         $close = Last @(Lines 'near' | Where-Object { $from -and $_.At -le $from.At + 0.5 })

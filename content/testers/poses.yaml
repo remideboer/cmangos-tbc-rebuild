@@ -39,6 +39,8 @@ characters:
     race: human
     class: warrior
     level: 70                                             # a level 40 died in 15 seconds
-    at: {map: 0, x: 1463.7, y: -1233.5, z: 60.4, o: 3.93}  # 20 yards from Searing Ghoul 45456, Western Plaguelands: the only one with no other enemy near
+    # 4 yards from Searing Ghoul 45456, Western Plaguelands, which attacks at the login. It stands on the upper floor of a house: from the
+    # street nobody can walk to it.
+    at: {map: 0, x: 1453.6, y: -1247.7, z: 69.9, o: 3.14}
     zone: 28
     bar: [6603, 71]                                       # Attack, Defensive Stance

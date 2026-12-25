@@ -532,6 +532,11 @@ ExpectFail 'Shiv applies' (Verdict ($good[0..6] + '32.00|timeout|shiv', '32.00|d
 $stab = 'log|SWING_DAMAGE;spell=Attack;by=Shiv;to=Theramore Combat Dummy;amount=60;crit=0'
 Expect 'INCONCLUSIVE' (Verdict ($good + "24.02|$stab")) 'a swing can have done it'
 Expect 'PASS' (Verdict ($good + "21.00|$stab")) 'a swing long before'
+# Run 20261224-210820: the log has the poison of Shiv before the swing, all within 0,06 s. The poison of a swing comes after that swing.
+$procs = 'cast|succeeded;spell=Crippling Poison'
+Expect 'PASS' (Verdict ($good + "24.00|$procs" + "24.07|$stab" + "24.09|$procs")) 'the poison came before the swing'
+Expect 'INCONCLUSIVE' (Verdict ($good + "24.02|$stab" + "24.03|$procs")) 'the poison came after the swing'
+Expect 'INCONCLUSIVE' (Verdict ($good + "20.40|$procs" + "24.02|$stab")) 'only the poison that was put on the weapon'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace '24.05\|marks', '22.00|marks')) 'poisoned before Shiv'
 ExpectSetup 'RESIST' (Verdict ($good[0..6] + '24.05|log|SPELL_MISSED;spell=Crippling Poison;by=Shiv;to=Theramore Combat Dummy;how=RESIST', '32.00|timeout|shiv', '32.00|done|hits=0')) 'the poison was resisted'
 ExpectSetup 'not used' (Verdict ($good[0..5] + '24.00|error|Not enough energy', '32.00|timeout|shiv', '32.00|done|hits=0')) 'no energy'
@@ -802,6 +807,7 @@ ExpectFail 'logout is refused' (Verdict ($good[0..8] + '25.20|timeout|refused' +
 Expect 'INCONCLUSIVE' (Verdict ($good[0..8] + '25.20|timeout|refused' + '25.20|done|hits=0')) 'the server never got the question'
 Expect 'PASS' (Verdict ($good -replace 'error.You can.t logout', 'chat|You can''t logout')) 'the words come in the chat'
 ExpectFail 'go away' (Verdict (Without $good '36.20|icon*')) 'the swords stay'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*dead=1')) 'nothing tells when it died'
 ExpectFail 'go away' (Verdict ($good -replace '^36.20.icon', '43.00|icon')) 'the swords go late'
 ExpectSetup 'attacked too' (Verdict ($good + '19.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Brawler;amount=3;crit=0')) 'a second enemy'
 ExpectSetup 'before the test' (Verdict ($good + '10.00|combat|on=1')) 'already in combat'
@@ -835,7 +841,7 @@ ExpectSetup 'attacked too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attac
 
 # --- 6.17 The Mystic heals the Enforcer
 $test = '6.17'
-$good = '0.00|ready|Ogreheal', '14.00|met|select', "20.00|log|SPELL_DAMAGE;spell=Lightning Bolt;by=Mo'grosh Mystic;to=Ogreheal;amount=20;crit=0", '20.00|met|mystic', '40.00|enemy|health=100;dead=0', '45.00|enemy|health=44;dead=0', '45.00|met|strike',
+$good = '0.00|ready|Ogreheal', '14.00|met|select', "20.00|log|SPELL_DAMAGE;spell=Lightning Bolt;by=Mo'grosh Mystic;to=Ogreheal;amount=20;crit=0", '20.00|met|mystic', '40.00|enemy|health=100;dead=0', '45.00|enemy|health=59;dead=0', '45.00|met|wound',
     "47.50|heal|spell=Healing Wave;to=Mo'grosh Enforcer;amount=140", '47.60|enemy|health=80;dead=0', '47.60|met|heal', '53.60|met|after', '53.60|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 $none = $good[0..6] + '65.00|timeout|heal' + '65.00|done|hits=0'
@@ -845,7 +851,7 @@ ExpectFail '129 or more' (Verdict ($good -replace 'amount=140', 'amount=60')) 'a
 ExpectFail 'health rises' (Verdict (Without $good '*health=80*')) 'the bar does not move'
 ExpectFail 'Once' (Verdict ($good + "50.50|heal|spell=Healing Wave;to=Mo'grosh Enforcer;amount=140")) 'a second heal'
 ExpectSetup 'before it could be healed' (Verdict ($none + '46.00|enemy|health=0;dead=1')) 'the Enforcer died'
-ExpectSetup 'died of one blow' (Verdict ($good[0..4] + '75.00|setup|the Enforcer was not wounded, or died of one blow' + '75.00|done|hits=0')) 'one blow was enough'
+ExpectSetup 'not wounded' (Verdict ($good[0..4] + '75.00|setup|the Enforcer was not wounded' + '75.00|done|hits=0')) 'the spell did nothing'
 
 # --- 6.21 Sap and Gouge
 $test = '6.21'
@@ -855,6 +861,13 @@ $good = '0.00|ready|Sapper', '0.05|combat|on=0', '0.05|marks|names=', '16.00|met
     '55.00|cast|succeeded;spell=Gouge', '55.10|marks|names=Gouge', '55.10|met|gouge', '57.00|met|quiet', "58.00|$dagger", '58.10|marks|names=', '58.10|met|slap', "60.00|$staff", '80.00|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Sap shows' (Verdict (Without $good '41.10|marks*')) 'Sap does nothing'
+# Run 20261224-212655 (D-29): the client refuses Sap although the buff Stealth is on and no fight has begun.
+$hidden = '0.00|ready|Sapper', '0.05|combat|on=0', '0.05|marks|names=', '0.05|buffs|names=', '12.10|buffs|names=Stealth', '12.10|met|stealth', '40.00|met|reach', '40.00|step|sap', '40.20|error|You must be in stealth mode.', '40.20|cast|failed;spell=Sap', '48.00|timeout|sap', '48.00|done|hits=0'
+ExpectFail 'can be used in Stealth' (Verdict $hidden) 'the client does not know that it is in Stealth'
+Expect 'INCONCLUSIVE' (Verdict (Without $hidden '12.10|buffs*')) 'refused without Stealth'
+Expect 'INCONCLUSIVE' (Verdict ($hidden + '30.00|buffs|names=')) 'Stealth was over before Sap'
+ExpectSetup 'saw the rogue' (Verdict ($hidden + '39.00|combat|on=1')) 'the fight had begun'
+Expect 'INCONCLUSIVE' (Verdict ($hidden -replace 'You must be in stealth mode.', 'Out of range.')) 'refused for another reason'
 ExpectFail 'nothing during Sap' (Verdict ($good + "44.00|$staff")) 'it strikes under Sap'
 ExpectFail 'blow ends Sap' (Verdict ($good -replace '^48.10.marks', '51.00|marks')) 'Sap stays after the blow'
 ExpectFail 'blow ends Sap' (Verdict ($good -replace '^48.10.marks', '45.00|marks')) 'Sap ends by itself'
@@ -875,6 +888,10 @@ $mine = 'log|SWING_DAMAGE;spell=Attack;by=Defensive;to=Winterfall Runner;amount=
 $good = '0.00|ready|Defensive', '14.00|near|ten=1', '14.00|met|select', '24.00|met|calm', "26.00|$mine", '26.00|met|strike', "28.00|$his", '28.00|met|answer', '28.00|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'not attack first' (Verdict ($good + "18.00|$his")) 'it attacks first'
+$pain = 'log|SPELL_AURA_APPLIED;spell=Shadow Word: Pain;by=Defensive;to=Winterfall Runner'
+Expect 'PASS' (Verdict ((Without $good "*$mine") + "26.00|$pain")) 'a spell is the first blow'
+ExpectFail 'strikes back' (Verdict ($good[0..3] + "26.00|$pain" + '26.00|met|strike' + '38.00|timeout|answer' + '38.00|done|hits=0')) 'it lets itself be hurt by a spell'
+Expect 'PASS' (Verdict ((Without $good "*$mine") + "26.00|$pain" + '16.00|log|SPELL_AURA_APPLIED;spell=Inner Fire;by=Defensive;to=Defensive')) 'a spell on oneself is no blow'
 ExpectFail 'not attack first' (Verdict ('0.00|ready|Defensive', '14.00|met|select', "15.00|$his", '15.00|setup|the character died', '15.00|done|hits=0' | Where-Object { $_ -notlike '*setup*' })) 'it attacks and the test ends'
 ExpectFail 'strikes back' (Verdict ($good[0..5] + '38.00|timeout|answer' + '38.00|done|hits=0')) 'it lets itself be struck'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'ten=1', 'ten=0')) 'the Runner was far away'
@@ -997,7 +1014,7 @@ ExpectSetup 'not used' (Verdict ($good[0..8] + '20.00|error|Out of range.' + '30
 
 # --- 6.58 and 6.59 Stealth and Vanish
 $test = '6.58'
-$bite = 'log|SWING_DAMAGE;spell=Attack;by=Searing Ghoul;to=Vanisher;amount=95;crit=0'
+$bite = 'log|SWING_DAMAGE;spell=Attack;by=Plaguehound Runt;to=Vanisher;amount=95;crit=0'
 $good = '0.00|ready|Vanisher', '0.05|combat|on=0', '0.05|buffs|names=', '0.05|near|ten=0', '14.00|buffs|names=Stealth', '14.00|met|stealth', '30.00|near|ten=1', '32.00|met|face', '32.00|step|beside', '42.00|met|beside', '42.00|step|seen',
     '43.00|buffs|names=', '43.10|combat|on=1', "44.00|$bite", '44.00|met|seen', "46.00|$bite", '47.00|met|fight', '47.50|cast|succeeded;spell=Vanish', '47.55|buffs|names=Vanish/Stealth', '47.55|combat|on=0', '47.60|met|vanish', '57.50|buffs|names=Stealth', '59.60|met|safe', '59.60|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
@@ -1010,7 +1027,7 @@ ExpectFail '6.59 The character' (Verdict (($good -replace 'names=Vanish/Stealth'
 ExpectFail '6.59 The character' (Verdict ($good + '52.00|buffs|names=')) 'Stealth breaks'
 ExpectFail '6.59 It does not' (Verdict ($good + "50.00|$bite")) 'it strikes on'
 ExpectFail '6.59 It does not' (Verdict ($good + '50.00|combat|on=1')) 'the fight comes back'
-ExpectSetup 'attacked too' (Verdict ($good + '45.00|log|SWING_DAMAGE;spell=Attack;by=Soulless Ghoul;to=Vanisher;amount=3;crit=0')) 'a second enemy'
+ExpectSetup 'attacked too' (Verdict ($good + '45.00|log|SWING_DAMAGE;spell=Attack;by=Plaguebat;to=Vanisher;amount=3;crit=0')) 'a second enemy'
 ExpectSetup 'Vanish was not' (Verdict ($good[0..16] + '62.00|setup|Vanish was not used' + '62.00|done|hits=0')) 'no Flash Powder'
 
 # --- 6.60 Blink
@@ -1093,7 +1110,16 @@ ExpectFail 'Five missiles' (Verdict (Without $good '1[67].00*')) 'three missiles
 ExpectFail 'for 5 seconds' (Verdict ($good -replace 'ends=1900', 'ends=1500')) 'a bar of a second'
 ExpectFail 'as long as' (Verdict ($good -replace '^19.00', '16.50')) 'it stops early'
 ExpectFail 'no health' (Verdict ($good + '16.00|own|health=3463')) 'the mage strikes itself'
-ExpectFail 'step stops' (Verdict (@($good | Where-Object { $_ -notmatch '^(23.7|23.9|26)' }) + '26.50|bars|spell=none' + '26.50|met|step' + '29.50|done|hits=0')) 'it goes on while walking'
+$first = '0.05|position|x=500000;y=500000'
+$short = @($good | Where-Object { $_ -notmatch '^(23.7|23.9|26)' })
+ExpectFail 'step stops' (Verdict ($short + $first + '23.50|position|x=500300;y=500000' + '26.50|bars|spell=none' + '26.50|met|step' + '29.50|done|hits=0')) 'it goes on while walking'
+# Run 20261224-215404: the key came more than a second after the step began, and the record did not say when the mage walked.
+$late = $short + '24.83|bars|spell=none' + '24.83|met|step' + '27.90|done|hits=0'
+Expect 'INCONCLUSIVE' (Verdict $late) 'nobody knows when the mage walked'
+Expect 'PASS' (Verdict ($late + $first + '24.50|position|x=500300;y=500000')) 'a late key'
+ExpectFail 'step stops' (Verdict ($late + $first + '23.32|position|x=500300;y=500000')) 'a second and a half of walking'
+ExpectFail 'step stops' (Verdict ($short + $first + '23.50|position|x=500300;y=500000' + '29.30|timeout|step' + '29.30|done|hits=0')) 'it never stops'
+Expect 'INCONCLUSIVE' (Verdict ($short + $first + '29.30|timeout|step' + '29.30|done|hits=0')) 'the mage never walked'
 ExpectFail 'no missile comes' (Verdict ($good + "25.00|$missile")) 'the missiles go on'
 ExpectSetup 'did not start' (Verdict ($good[0..3] + '33.00|setup|Arcane Missiles did not start' + '33.00|done|hits=0')) 'no channel'
 
