@@ -1524,6 +1524,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-272` — Alliance, Horde and the goblins of Booty Bay each have their own listings; the goblins ask a deposit of 25 and a cut of 15 percent. (**p0_junit** `AuctionHouseTest`; not client-tested)
 - [x] `TP-SL34-273` — the search window filters on name, kind, slot, quality, level and usable, sorts by the chosen columns and turns pages of 50. (**p0_junit** `AuctionHouseTest`; not client-tested)
 - [x] `TP-SL34-274` — a listing, its item with enchants and its bid survive a restart of the server, and the auction goes on where it was. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-275` — cash on delivery is paid when the first item is taken, not without the money, and the sender finds it in the post. (**p0_junit** `ParcelTest`; not client-tested)
+- [x] `TP-SL34-276` — a letter costs 30 copper and so does each item; money and cash on delivery do not go together, and conjured or temporary items cannot be sent. (**p0_junit** `ParcelTest`; not client-tested)
+- [x] `TP-SL34-277` — a parcel for a character of another account is an hour on its way; one for your own account is there at once. (**p0_junit** `ParcelTest`; not client-tested)
+- [x] `TP-SL34-278` — a letter reaches someone who was not online since the server started. (**p0_junit** `ParcelTest`; not client-tested)
 
 ## Slice 35
 

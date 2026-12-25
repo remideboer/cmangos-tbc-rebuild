@@ -509,15 +509,7 @@ public final class CharacterStore {
     }
 
     public Player storedByName(String name) {
-        if (name == null || name.isEmpty()) {
-            return null;
-        }
-        for (Player p : memory.values()) {
-            if (p.name.equalsIgnoreCase(name)) {
-                return p;
-            }
-        }
-        return null;
+        return CharacterNameLookup.byName(memory, chars, name);
     }
 
     public void attachSocial(Player p) {

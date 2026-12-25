@@ -542,6 +542,11 @@ public final class WowClientDouble implements PacketSink {
     }
 
     public void sendMail(World world, long mailbox, String receiver, String subject, String body, long itemGuid) {
+        sendMail(world, mailbox, receiver, subject, body, itemGuid, 0, 0);
+    }
+
+    public void sendMail(World world, long mailbox, String receiver, String subject, String body, long itemGuid,
+                         int money, int cod) {
         WowBuffer b = new WowBuffer(64);
         b.putU64(mailbox);
         b.putCString(receiver);
@@ -556,8 +561,8 @@ public final class WowClientDouble implements PacketSink {
         } else {
             b.putU8(0);
         }
-        b.putU32(0);
-        b.putU32(0);
+        b.putU32(money);
+        b.putU32(cod);
         b.putU64(0);
         b.putU8(0);
         handle(world, Opcodes.CMSG_SEND_MAIL, b.array());

@@ -68,7 +68,7 @@ characters:
 
   # Sells to Bidder on tester13: characters of one account cannot buy from each other.
   - name: Haggler
-    tests: "6.178 - 6.182"
+    tests: "6.178 - 6.183"
     race: human
     class: warrior
     level: 70

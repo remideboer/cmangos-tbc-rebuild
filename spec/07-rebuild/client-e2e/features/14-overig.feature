@@ -617,6 +617,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als Bidder op tester13 de brief opent
       Dan staat de regel tekst in de brief
 
+    @TC-6.183 @handmatig
+    Scenario: Een pakket onder rembours
+      Gegeven "Haggler" op tester12 stuurt "Bidder" een Moss Agate onder rembours voor 50 silver
+      Als "Bidder" op tester13 het pakket een uur later uit de brievenbus haalt
+      Dan vraagt de client om de betaling en is Bidder 50 silver kwijt
+      En vindt Haggler 50 silver in de brievenbus
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

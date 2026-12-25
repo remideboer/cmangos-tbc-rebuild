@@ -155,6 +155,7 @@ public class SocialSteps {
     @When("Bravo takes the mailed item using uint32 guid-low")
     public void takeMail() {
         bravo.clear();
+        world.advanceMs(3_600_000); // Bravo is on another account: the parcel is an hour on its way.
         bravo.takeMailItem(world, 1, mailId, mailedLow);
         byte[] r = bravo.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(SocialHandler.MAIL_ITEM_TAKEN, WowClientDouble.u32le(r, 4));

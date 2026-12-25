@@ -32,6 +32,7 @@ public final class Mail {
     public static final int MAIL_CHECK_MASK_READ = 0x01;
     public static final int MAIL_CHECK_MASK_RETURNED = 0x02;
     public static final int MAIL_CHECK_MASK_COPIED = 0x04;
+    public static final int MAIL_CHECK_MASK_COD_PAYMENT = 0x08;
     public static final int MAIL_CHECK_MASK_HAS_BODY = 0x10;
     public static final int MAIL_STATIONERY_AUCTION = 62;
     public static final int AUCTION_OUTBIDDED = 0;

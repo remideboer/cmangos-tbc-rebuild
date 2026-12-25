@@ -46,6 +46,44 @@ final class CharacterNameLookup {
         }
     }
 
+    /**
+     * ObjectMgr::GetPlayerGuidByName for someone who is not in the world. Whoever was not loaded since the start of
+     * the server comes from the database, with no more than what others need to know: who, whose and which side.
+     */
+    static Player byName(Map<Integer, Player> memory, DbPool chars, String name) {
+        if (name == null || name.isEmpty()) {
+            return null;
+        }
+        for (Player p : memory.values()) {
+            if (p.name.equalsIgnoreCase(name)) {
+                return p;
+            }
+        }
+        if (chars == null) {
+            return null;
+        }
+        try (Connection c = chars.get(); PreparedStatement ps = c.prepareStatement(
+                "SELECT guid, account, name, race, class, level FROM characters WHERE name = ? AND deleteDate IS NULL")) {
+            ps.setString(1, name);
+            ResultSet rs = ps.executeQuery();
+            if (!rs.next()) {
+                return null;
+            }
+            Player p = new Player();
+            p.guid = Guid.player(rs.getInt(1));
+            p.accountId = rs.getInt(2);
+            p.name = rs.getString(3);
+            p.race = rs.getInt(4);
+            p.clazz = rs.getInt(5);
+            p.level = rs.getInt(6);
+            CharacterStore.fillRace(p);
+            return p;
+        } catch (Exception e) {
+            log.warn("byName {}", e.getMessage());
+            return null;
+        }
+    }
+
     static boolean nameInUse(Map<Integer, Player> memory, DbPool chars, String name) {
         if (chars == null) {
             return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));

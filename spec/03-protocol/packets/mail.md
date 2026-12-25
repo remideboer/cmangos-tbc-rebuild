@@ -2,9 +2,9 @@
 
 Mailbox NPC (or GO). GUIDs are **raw uint64** except `CMSG_MAIL_TAKE_ITEM` / `SMSG_SEND_MAIL_RESULT` item id, which is **uint32 guid-low**.
 
-`MAX_MAIL_ITEMS = 12`. Inbox UI cap **50**. Postage **30 copper** per mail, plus **30 per attached item**. COD and attached money cannot both be set. Cross-faction blocked unless `AllowTwoSide.Interaction.Mail`. Recipient mailbox cap 100.
+`MAX_MAIL_ITEMS = 12`. Inbox UI cap **50**. Postage **30 copper** for a letter, or **30 per attached item**. COD and attached money cannot both be set. Cross-faction blocked unless `AllowTwoSide.Interaction.Mail`. Recipient mailbox cap 100.
 
-Items leave `character_inventory` and sit in `mail_items` + `item_instance`. Same-account item mail uses `MailDeliveryDelay` (default **1 hour**); body-only mail delivers immediately.
+Items leave `character_inventory` and sit in `mail_items` + `item_instance`. Item mail to a character of another account uses `MailDeliveryDelay` (default **1 hour**); all other mail delivers immediately. Taking the first item of a COD mail pays the sender by mail (`checked` = `0x08`).
 
 All integers little-endian. Strings UTF-8 null-terminated.
 

@@ -296,6 +296,7 @@ class AuctionHouseTest {
         seller.wire.clear();
         seller.wire.sendMail(world, 0, "Buyer", "hello", "A sword for you.", second.guid);
         assertArrayEquals(guid(second), seller.last(Opcodes.SMSG_DESTROY_OBJECT));
+        world.advanceMs(HOUR_MS);
         Letter letter = buyer.mailbox().get(0);
         assertEquals("A sword for you.", buyer.read(letter), "the text of a letter can be read");
     }

@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.companion.CompanionService;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Group;
@@ -33,8 +34,10 @@ public final class SocialHandler {
     public static final int SOCIAL_FLAG_FRIEND = 0x01;
     public static final int SOCIAL_FLAG_IGNORED = 0x02;
     public static final int CONTACT_NOTE_LIMIT = 48;
+    /** For a letter, and for every item in a parcel. */
     public static final int MAIL_POSTAGE = 30;
-    public static final int MAIL_ITEM_POSTAGE = 30;
+    /** MailDeliveryDelay: a parcel for another account is an hour on its way. */
+    private static final int PARCEL_DELAY_SEC = 3600;
     public static final int MAX_MAIL_ITEMS = 12;
     public static final int MAIL_SEND = 0;
     public static final int MAIL_MONEY_TAKEN = 1;
@@ -1058,7 +1061,8 @@ public final class SocialHandler {
                 mailResult(s, 0, MAIL_SEND, MAIL_ERR_ATTACH, 0, 0);
                 return;
             }
-            if (it.soulbound) {
+            ItemTemplate t = world.objectMgr.item(it.entry);
+            if (it.soulbound || t != null && ((t.flags & AuctionHandler.ITEM_FLAG_CONJURED) != 0 || t.duration != 0)) {
                 mailResult(s, 0, MAIL_SEND, MAIL_ERR_EQUIP, EQUIP_ERR_MAIL_BOUND_ITEM, 0);
                 return;
             }
@@ -1079,8 +1083,12 @@ public final class SocialHandler {
             mailResult(s, 0, MAIL_SEND, MAIL_ERR_NOT_FOUND, 0, 0);
             return;
         }
-        int postage = MAIL_POSTAGE + MAIL_ITEM_POSTAGE * attached.size();
-        if (p.money < postage + money) {
+        if (money != 0 && cod != 0) {
+            mailResult(s, 0, MAIL_SEND, MAIL_ERR_INTERNAL, 0, 0);
+            return;
+        }
+        int postage = MAIL_POSTAGE * Math.max(1, attached.size());
+        if (p.money < (long) postage + Integer.toUnsignedLong(money)) {
             mailResult(s, 0, MAIL_SEND, MAIL_ERR_MONEY, 0, 0);
             return;
         }
@@ -1095,8 +1103,8 @@ public final class SocialHandler {
         m.cod = cod;
         m.checked = body.isEmpty() ? 0 : 0x10;
         long now = world.nowMs() / 1000;
-        m.deliverTime = now;
-        m.expireTime = now + 30L * 24 * 3600;
+        m.deliverTime = attached.isEmpty() || dest.accountId == p.accountId ? now : now + PARCEL_DELAY_SEC;
+        m.expireTime = m.deliverTime + 30L * 24 * 3600;
         for (Item it : attached) {
             ItemHandover.leave(p, it);
             m.items.add(it);
@@ -1105,8 +1113,28 @@ public final class SocialHandler {
         world.characters.save(p);
         mailResult(s, m.id, MAIL_SEND, MAIL_OK, 0, 0);
         Player live = world.playerByGuid(dest.guid);
-        if (live != null && live.session != null) {
+        if (live != null && live.session != null && m.deliverTime <= now) {
             live.session.send(Opcodes.SMSG_RECEIVED_MAIL, u32(0));
+        }
+    }
+
+    /** Cash on delivery: the receiver pays before the first item, and the sender finds the money in the post. */
+    private static void payOnDelivery(World world, Player p, Mail parcel) {
+        Mail payment = new Mail();
+        payment.id = world.characters.nextMailId();
+        payment.sender = Guid.low(p.guid);
+        payment.receiver = parcel.sender;
+        payment.subject = parcel.subject;
+        payment.money = parcel.cod;
+        payment.checked = Mail.MAIL_CHECK_MASK_COD_PAYMENT;
+        payment.deliverTime = world.nowMs() / 1000;
+        payment.expireTime = payment.deliverTime + 30L * 24 * 3600;
+        world.characters.storeMail(payment);
+        ItemHandover.money(p, -parcel.cod);
+        parcel.cod = 0;
+        Player sender = world.playerByGuid(Guid.player(parcel.sender));
+        if (sender != null && sender.session != null) {
+            sender.session.send(Opcodes.SMSG_RECEIVED_MAIL, u32(0));
         }
     }
 
@@ -1179,11 +1207,16 @@ public final class SocialHandler {
         int mailId = in.getU32();
         int itemLow = in.getU32();
         Mail m = world.characters.mail(mailId);
-        if (m == null || m.receiver != Guid.low(s.player().guid) || m.state == Mail.MAIL_STATE_DELETED) {
+        if (m == null || m.receiver != Guid.low(s.player().guid) || m.state == Mail.MAIL_STATE_DELETED
+                || m.deliverTime > world.nowMs() / 1000) {
             mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_ERR_INTERNAL, 0, 0);
             return;
         }
         Player p = s.player();
+        if (Integer.toUnsignedLong(m.cod) > p.money) {
+            mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_ERR_MONEY, 0, 0);
+            return;
+        }
         int bagSlot = p.firstFreeBagSlot();
         if (bagSlot < 0) {
             mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_ERR_EQUIP, EQUIP_ERR_INVENTORY_FULL, 0);
@@ -1200,6 +1233,9 @@ public final class SocialHandler {
             mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_ERR_INTERNAL, 0, 0);
             return;
         }
+        if (m.cod != 0) {
+            payOnDelivery(world, p, m);
+        }
         taken.ownerGuid = Guid.low(p.guid);
         taken.bag = 0;
         taken.slot = bagSlot;
@@ -1213,6 +1249,7 @@ public final class SocialHandler {
         p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2, UpdateBuilder.itemGuid(taken));
         org.tbc.world.content.StoredItemAnnounce.send(p, taken, s::send);
         world.characters.storeMail(m);
+        world.characters.save(p);
         mailResult(s, mailId, MAIL_ITEM_TAKEN, MAIL_OK, itemLow, taken.count);
     }
 
