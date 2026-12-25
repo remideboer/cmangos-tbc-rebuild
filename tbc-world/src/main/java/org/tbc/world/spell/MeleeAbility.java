@@ -80,7 +80,7 @@ public final class MeleeAbility {
             return Hit.IMMUNE;
         }
         SpellRules.Ability rules = e.rules.ability(sp.id());
-        boolean offhand = (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0;
+        boolean offhand = offhand(e, sp);
         boolean shoots = e.rules.traits.ranged(sp.id());
         AbilityTable.Defenses defenses = defenses(rules, sp);
         int miss = shoots ? AbilityTable.rollShot(e.missRoll.getAsDouble(), caster, target, defenses.canMiss())
@@ -260,13 +260,16 @@ public final class MeleeAbility {
         toSet.accept(hp.opcode(), hp.payload());
     }
 
+    static boolean offhand(SpellEngine e, SpellInfo sp) {
+        return (e.rules.ability(sp.id()).attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0;
+    }
+
     /** Poison on the hand that struck, when the ability allows it. */
     static void weaponProcs(SpellEngine e, Player caster, GameMap map, Unit target, SpellInfo sp, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         SpellRules.Ability rules = e.rules.ability(sp.id());
         if (rules.weaponProcs()) {
-            e.rules.enchants.hit(e, caster, map, target,
-                    (rules.attributesEx3() & ATTR_EX3_REQUIRES_OFFHAND_WEAPON) != 0, nowMs, send);
+            e.rules.enchants.hit(e, caster, map, target, offhand(e, sp), nowMs, send);
         }
     }
 

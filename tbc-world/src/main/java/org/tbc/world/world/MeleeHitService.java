@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
 import org.tbc.world.spell.SchoolAbsorbs;
+import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.ArrayList;
@@ -139,8 +140,15 @@ public final class MeleeHitService {
                     p.session.send(pwr.opcode(), pwr.payload());
                 }
             }
-            if (r.damage() > 0 && c.alive()) {
-                weaponEnchants(world, hitMap, p, c, offhand);
+            if (c.alive()) {
+                MeleeTable.Result struck = r;
+                bySpell(world, hitMap, p, c, () -> {
+                    if (struck.damage() > 0) {
+                        world.spells.rules.enchants.hit(world.spells, p, hitMap, c, offhand, world.nowMs(),
+                                p.session::send);
+                    }
+                    answers(world, hitMap, Procs.swing(p, c, struck, offhand, world.spells.info(spellId)));
+                });
             }
             if (!c.alive()) {
                 p.session.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(p.guid, c.guid, false));
@@ -151,10 +159,21 @@ public final class MeleeHitService {
         }
     }
 
-    /** Poison of the hand that hit. Its damage counts as a spell: threat, or the death bookkeeping of a spell kill. */
-    private static void weaponEnchants(World world, GameMap map, Player p, Creature c, boolean offhand) {
+    /** Buffs, talents and trinkets of both. */
+    private static void answers(World world, GameMap map, Procs.Blow blow) {
+        world.spells.rules.procs.fire(world.spells, map, blow, world.nowMs());
+    }
+
+    /**
+     * Poison of the hand that hit, and what answers the blow. The damage counts as a spell: threat, or the death
+     * bookkeeping of a spell kill.
+     */
+    public static void bySpell(World world, GameMap map, Player p, Creature c, Runnable harm) {
         int before = c.health();
-        world.spells.rules.enchants.hit(world.spells, p, map, c, offhand, world.nowMs(), p.session::send);
+        harm.run();
+        if (c.alive() && c.health() == before) {
+            return;
+        }
         if (c.alive()) {
             world.onCreatureAttackedBySpell(p, c, before - c.health(), 0);
         } else {
@@ -194,6 +213,12 @@ public final class MeleeHitService {
             }
         }
         sendDirtySkillValues(p);
+        if (p.alive() && p.session != null && c.alive()) {
+            bySpell(world, hitMap, p, c, () -> answers(world, hitMap, Procs.swing(c, p, r, false, null)));
+            if (!c.alive()) {
+                world.onCreatureKilled(p, c);
+            }
+        }
         // Unit::Kill → SetDeathState(JUST_DIED) → Player::Update KillPlayer.
         // Creatures that hated the victim EnterEvadeMode / MoveTargetedHome (not idle on the corpse).
         if (wasAlive && !p.alive()) {

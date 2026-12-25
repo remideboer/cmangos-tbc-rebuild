@@ -368,7 +368,7 @@ public final class WeaponEnchants {
     }
 
     /** IsPositiveSpell: Crusader strengthens the one who strikes. Known spells only; the rest is meant for the victim. */
-    private static boolean helps(SpellEngine e, int spellId) {
+    static boolean helps(SpellEngine e, int spellId) {
         return e.rules.auraTargets.known(spellId) && !e.rules.auraTargets.harmful(spellId)
                 && e.rules.auraTargets.positive(spellId);
     }
@@ -390,12 +390,37 @@ public final class WeaponEnchants {
                     SpellCastPackets.encodeSpellLogMiss(sp.id(), attacker.guid, victim.guid, miss));
             return;
         }
+        if (MeleeAbility.covers(e, sp)) {
+            // Seal of Command strikes with the weapon.
+            MeleeAbility.publish(attacker.guid, victim, sp, MeleeAbility.strike(e, attacker, victim, sp, nowMs), toSet);
+            return;
+        }
+        var healed = victim.heals.mark();
+        PowerBars bars = PowerBars.of(victim);
         effect(e, attacker, victim, sp, nowMs, toSet);
+        gained(e, attacker, victim, sp, healed, bars, toSet);
         List<SpellInfo> extras = e.extraEffectsOf(sp.id());
         for (int i = 0; extras != null && i < extras.size(); i++) {
             effect(e, attacker, e.rules.auraTargets.unitFor(sp.id(), i + 1, attacker, chosen, null), extras.get(i), nowMs,
                     toSet);
         }
+    }
+
+    /** The health and power that the first effect gave, in the log and on the bars. */
+    private static void gained(SpellEngine e, Player attacker, Unit unit, SpellInfo sp,
+            org.tbc.world.entity.HealsTaken.Mark before, PowerBars bars, BiConsumer<Integer, byte[]> toSet) {
+        int healed = unit.heals.since(before);
+        if (healed > 0) {
+            toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
+                    e.encodeHealLog(unit.guid, attacker.guid, sp.id(), healed, unit.heals.critSince(before)));
+            var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(unit, UpdateFields.UNIT_FIELD_HEALTH));
+            toSet.accept(hp.opcode(), hp.payload());
+        }
+        if (sp.effect() == SpellEngine.EFFECT_ENERGIZE && bars.gained(sp.misc()) > 0) {
+            toSet.accept(Opcodes.SMSG_SPELLENERGIZELOG,
+                    e.encodeEnergizeLog(unit.guid, attacker.guid, sp.id(), sp.misc(), bars.gained(sp.misc())));
+        }
+        bars.send(toSet);
     }
 
     private void effect(SpellEngine e, Player attacker, Unit victim, SpellInfo sp, long nowMs,

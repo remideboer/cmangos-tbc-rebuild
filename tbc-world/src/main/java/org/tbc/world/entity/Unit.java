@@ -3960,6 +3960,15 @@ public class Unit extends Entity {
         return false;
     }
 
+    /** Blows that the aura which ends at {@code expireAtMs} still lasts. */
+    public record Charges(long expireAtMs, int count) {
+    }
+
+    /** By spell id, for auras that lost a charge. */
+    public final java.util.Map<Integer, Charges> charges = new java.util.HashMap<>();
+    /** When the hidden cooldown of a proc ends, by the spell of its aura or item. */
+    public final java.util.Map<Integer, Long> procReadyAt = new java.util.HashMap<>();
+
     public record Aura(int spellId, int durationMs, int stacks, int mechanic, long expireAtMs,
                        int amplitudeMs, long nextTickAtMs, long casterGuid) {
         public Aura(int spellId, int durationMs, int stacks) {

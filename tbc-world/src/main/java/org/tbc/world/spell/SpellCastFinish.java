@@ -181,6 +181,7 @@ final class SpellCastFinish {
             engine.effectMap = prevMap;
             engine.scriptWire = prevWire;
         }
+        boolean crit = false;
         boolean schoolMiss = shot.has(0) && sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && dmg == 0 && engine.lastAbsorb == 0
                 && melee == null;
         if (melee != null && !melee.landed()) {
@@ -201,7 +202,7 @@ final class SpellCastFinish {
                 MeleeAbility.publish(caster.guid, target, sp, melee, toSet);
                 MeleeAbility.weaponProcs(engine, caster, map, target, sp, nowMs, send);
             } else if (dmg > 0 || engine.lastAbsorb > 0) {
-                boolean crit = engine.rules.traits.takeCrit();
+                crit = engine.rules.traits.takeCrit();
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(target.guid,
                         caster.guid, sp, dmg, engine.lastAbsorb, 0, 0, crit));
                 if (crit && engine.rules.traits.ranged(sp.id())) {
@@ -261,7 +262,34 @@ final class SpellCastFinish {
         if (melee != null) {
             MeleeAbility.react(caster, target, melee, nowMs);
         }
+        Procs.Blow blow = blow(engine, caster, target, sp, melee, schoolMiss, new Done(dmg, engine.lastAbsorb,
+                target.heals.since(healsBefore), crit, target.heals.critSince(healsBefore)),
+                prevCaster != null);
+        if (blow != null) {
+            engine.rules.procs.fire(engine, map, blow, nowMs);
+        }
         return !immune;
+    }
+
+    private record Done(int damage, int absorbed, int healed, boolean crit, boolean healCrit) {
+    }
+
+    /** What talents and trinkets may answer. A potion or another item without a class family sets off nothing. */
+    private static Procs.Blow blow(SpellEngine engine, Player caster, Unit target, SpellInfo sp,
+            MeleeAbility.Hit melee, boolean missed, Done done, boolean second) {
+        if (engine.rules.of(sp.id()).family() == 0 && !caster.spells.contains(sp.id())) {
+            return null;
+        }
+        if (melee != null || missed) {
+            return Procs.strike(engine, caster, target, sp, melee != null ? melee
+                    : new MeleeAbility.Hit(SpellEngine.SPELL_MISS_MISS, 0, 0, 0, false), second);
+        }
+        if (done.healed() > 0) {
+            return Procs.help(engine, caster, target, sp, done.healed(), done.healCrit(), second);
+        }
+        return target == caster || engine.rules.friendly(caster, target)
+                ? Procs.help(engine, caster, target, sp, 0, false, second)
+                : Procs.harm(engine, caster, target, sp, done.damage(), done.absorbed(), done.crit(), second);
     }
 
     /** spell_template Slice and Dice: the haste aura is effect 2, aimed at the caster. */

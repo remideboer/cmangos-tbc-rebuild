@@ -1448,6 +1448,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-196` — `DurabilityLossChance.Damage` (0.5%) of the blows cost the player who gives them, and the one who takes them, a point on one of the 19 slots, and the client is told; the spirit healer takes 25% of the maximum of what is worn and carried. (**p0_junit** `WornGearTest`; not client-tested)
 - [x] `TP-SL34-197` — a weapon casts its "Chance on hit" spell after a hit that did damage: procs per minute from `spellppmRate`, else `ProcChance`, else 1.8% per second of speed; an effect for the wielder lands on the wielder. (**p0_junit** `ChanceOnHitTest`; not client-tested)
 - [x] `TP-SL34-198` — effect 19 gives main-hand swings at once, for players and for enemies with Thrash; an extra attack does not earn the next one. (**p0_junit** `ChanceOnHitTest`; not client-tested)
+- [x] `TP-SL34-199` — a worn trinket with an "Equip:" proc casts its spell after a hit, at its chance or its procs per minute and not sooner than its hidden cooldown; a broken one does nothing. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-200` — health and mana from a proc show in the log and move the bars at once, and an enemy that dies of a proc counts as a kill. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-201` — a talent waits for what `spell_proc_event` asks (a crit, a block, a weapon or shield in the hand), every rank of it alike, and only the best rank counts. (**p0_junit** `ProcsTest`, `ProcRulesTest`; not client-tested)
+- [x] `TP-SL34-202` — a buff with charges ends when they are used: Lightning Shield strikes back three times, also when two enemies strike in the same step, and Flurry covers three swings. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-203` — spells, heals and spells of enemies set off what waits for them, limited to the spells that the proc names. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-204` — what waits for a kill asks for a kill that is worth experience; a proc sets off no other proc, and a buff that would change every coming spell is not cast. (**p0_junit** `ProcsTest`; not client-tested)
 
 ## Slice 35
 

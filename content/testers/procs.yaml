@@ -1,0 +1,44 @@
+# Trinkets, talents, seals and shields that answer a blow. Login tester10, same password as tester.
+account: tester10
+characters:
+  - name: Flurried
+    tests: "6.112"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [12974, 12867]                           # Flurry and Deep Wounds, highest rank
+    items: [28773]                                        # Gorehowl (3.6)
+    bar: [6603]                                           # Attack
+
+  - name: Trinketeer
+    tests: "6.113"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    items: [28189, 28830, 28579]                          # Latro's Shifting Sword, Dragonspine Trophy, Romulo's Poison Vial
+    bar: [6603]
+
+  # The Defender is of level 12; a second one may join.
+  - name: Stormshield
+    tests: "6.114"
+    race: orc
+    class: shaman
+    level: 22
+    near: {npc: 3266, distance: 12}                       # Razormane Defender, the Barrens
+    zone: 17
+    bar: [6603, 325]                                      # Attack, Lightning Shield
+
+  - name: Commander
+    tests: "6.115"
+    race: human
+    class: paladin
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [20375]                                  # Seal of Command
+    items: [28773]                                        # Gorehowl (3.6)
+    bar: [20375, 6603]

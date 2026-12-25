@@ -32,6 +32,11 @@ public final class XpFormulas {
      * Formulas.h GetGrayLevel. Mobs at or below this level are gray.
      * Yellow still starts at player level − 2, so this only matters below that.
      */
+    /** Player::isHonorOrXPTarget: a kill that is not gray. */
+    public static boolean worth(int playerLevel, int victimLevel) {
+        return victimLevel > grayLevel(playerLevel);
+    }
+
     static int grayLevel(int playerLevel) {
         if (playerLevel <= 5) {
             return 0;

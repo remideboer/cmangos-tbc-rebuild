@@ -80,7 +80,7 @@ final class SpellMeleeProcs {
 
     /**
      * Landing melee swing. Seal of Righteousness casts its rank trigger as holy damage.
-     * An aura 42 with {@link SpellEngine#PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
+     * What {@link ProcRules} knows is left to {@link Procs}. Any other aura 42 with {@link SpellEngine#PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
      * {@code missed} suppresses both.
      */
     static void procMelee(SpellEngine eng, Player attacker, GameMap map, Unit victim, boolean missed,
@@ -102,6 +102,9 @@ final class SpellMeleeProcs {
                         attacker.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME),
                         dmg);
                 SpellCleu.landProc(eng, attacker, map, victim, sealTrigger, 2, dmg, send);
+                continue;
+            }
+            if (eng.rules.procRules.of(aura.spellId()) != null) {
                 continue;
             }
             SpellEngine.SpellInfo sp = eng.info(aura.spellId());

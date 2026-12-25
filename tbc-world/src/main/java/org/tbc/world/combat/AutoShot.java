@@ -384,6 +384,16 @@ public final class AutoShot {
         if (hit.crit()) {
             gear.reactives.landedCrit(world.nowMs());
         }
+        if (from == gear && target instanceof Creature creature && creature.alive()) {
+            org.tbc.world.map.GameMap map = world.map(gear.mapId, gear.instanceId);
+            org.tbc.world.spell.Procs.Blow blow =
+                    org.tbc.world.spell.Procs.strike(world.spells, gear, target, shot, hit, false);
+            MeleeHitService.bySpell(world, map, gear, creature,
+                    () -> world.spells.rules.procs.fire(world.spells, map, blow, world.nowMs()));
+            if (!creature.alive()) {
+                world.onCreatureKilled(gear, creature);
+            }
+        }
     }
 
     /**

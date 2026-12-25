@@ -25,6 +25,7 @@ import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellDestinations;
+import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.TriggeredSpells;
 
@@ -405,6 +406,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
                         spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage()));
             }
         });
+        reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));
         // The slot is new, so the icon goes out before the duration that names the slot.
         for (Unit unit : reached.keySet()) {
             unit.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(a ->
@@ -419,6 +421,22 @@ public final class CreatureCasts implements EventAi.SpellCast {
                     world.onCreatureKilledByNpc(killer, dead, m);
                 }
             }
+        }
+    }
+
+    /** Trinkets, talents and shields of a player whom a creature's spell hit. */
+    private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellEngine.SpellInfo info,
+            NpcCast.Landed landed) {
+        if (!(unit instanceof Player p) || p.session == null || !p.alive() || !(cr instanceof Creature c) || !c.alive()
+                || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
+            return;
+        }
+        Procs.Blow blow = landed.blow() != null ? Procs.strike(world.spells, c, p, info, landed.blow(), false)
+                : Procs.harm(world.spells, c, p, info, landed.damage(), 0, false, false);
+        MeleeHitService.bySpell(world, m, p, c,
+                () -> world.spells.rules.procs.fire(world.spells, m, blow, world.nowMs()));
+        if (!c.alive()) {
+            world.onCreatureKilled(p, c);
         }
     }
 

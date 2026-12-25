@@ -30,6 +30,9 @@ public final class KillRewardService {
         sendPartyKillLog(p, c);
         rewardKill(world, p, c);
         p.reactives.killed(c, world.nowMs());
+        if (org.tbc.world.combat.XpFormulas.worth(p.level, c.level)) {
+            world.spells.rules.procs.fire(world.spells, m, org.tbc.world.spell.Procs.kill(p, c), world.nowMs());
+        }
         world.content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
         world.companions.afterCreatureKilled(world, c, tapper);
         org.tbc.world.session.LivingPresence.struck(world, tapper);

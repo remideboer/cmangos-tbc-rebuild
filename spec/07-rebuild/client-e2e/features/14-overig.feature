@@ -199,6 +199,37 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna de Skullforge Reaver gebruik
       Dan krijgt de dummy af en toe een schaduwdebuff en win ik daar health uit
 
+  Regel: Trinkets, talenten, seals en schilden reageren op een treffer
+
+    @TC-6.112 @handmatig @warrior
+    Scenario: Flurry en Deep Wounds
+      Gegeven ik ben ingelogd als "Flurried" op tester10
+      Als ik een minuut op een Theramore Combat Dummy sla
+      Dan verschijnt na een kritieke slag de buff Flurry en volgen de slagen sneller op elkaar
+      En verdwijnt Flurry na drie slagen zonder kritieke treffer
+      En krijgt de dummy de debuff Deep Wound, die elke paar seconden schade doet
+
+    @TC-6.113 @handmatig @rogue
+    Scenario: Trinkets met een kans per treffer
+      Gegeven "Trinketeer" op tester10 draagt Dragonspine Trophy en Romulo's Poison Vial
+      Als ik vijf minuten op een Theramore Combat Dummy sla
+      Dan staat Romulo's Poison enkele keren met natuurschade in het gevechtslog
+      En verschijnt enkele keren tien seconden de buff Haste, waarmee ik sneller sla
+      En verschijnt Haste nooit vaker dan eens in de twintig seconden
+
+    @TC-6.114 @handmatig @shaman
+    Scenario: Lightning Shield slaat drie keer terug
+      Gegeven ik val met "Stormshield" op tester10 een Razormane Defender aan met Lightning Shield aan
+      Als de Defender mij drie keer raakt
+      Dan krijgt hij drie keer natuurschade van Lightning Shield
+      En is de buff daarna weg
+
+    @TC-6.115 @handmatig @paladin
+    Scenario: Seal of Command
+      Gegeven "Commander" op tester10 heeft Seal of Command actief
+      Als ik een minuut op een Theramore Combat Dummy sla en de seal op tijd vernieuw
+      Dan staat Seal of Command ongeveer zeven keer met heilige schade in het gevechtslog
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage
