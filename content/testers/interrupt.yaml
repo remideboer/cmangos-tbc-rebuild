@@ -9,4 +9,5 @@ characters:
     level: 14                                             # two bandits at once; a level 6 died in 12 seconds
     near: {npc: 116, distance: 12}                        # Defias Bandit, Snap Kick stuns for 2 seconds
     zone: 12
+    items: [2392, 2394, 2395, 2397]                       # Light Mail Armor, Leggings, Boots and Gloves
     bar: [635, 6603]                                      # Holy Light, Attack

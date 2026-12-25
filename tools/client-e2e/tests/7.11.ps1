@@ -1,5 +1,6 @@
 # 7.11 Archmage Arugal from close by: Thundershock stuns for 5 seconds, once in 30. 7.12: Arugal's Curse makes a worgen of who is not
 # his target. The companion strikes him and is his target; the player only stands there.
+# When he jumps more than 30 yards away and kills the companion there, the record also shows that he fights on (6.199, D-37).
 $enemy = 'Archmage Arugal'; $friend = 'Deckhand'
 @{
     Account = 'tester13'; Character = 'Cursed'; NeedsCommit = '260a714d'
@@ -8,7 +9,8 @@ $enemy = 'Archmage Arugal'; $friend = 'Deckhand'
     Patience = 5 # he stays in the fight: no logout, the client is closed
     Casts = $false
     Helpers = @{ F2 = "/say .companion $friend"; F9 = "/target $enemy" }
-    Watch = @{ log = $true; chat = $true; said = $true; auras = $true; pet = $true; ally = $friend; enemy = $enemy }
+    # Button 3 is Hammer of Wrath, 30 yards: only to tell near from far.
+    Watch = @{ log = $true; chat = $true; said = $true; auras = $true; pet = $true; melee = 3; ally = $friend; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 40; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 20; clear = 'F9'; setup = 'no Arugal with full health' } }
@@ -35,5 +37,14 @@ $enemy = 'Archmage Arugal'; $friend = 'Deckhand'
         $curse = First @(Spans 'debuffs' "Arugal's Curse")
         $time = if ($curse -and $curse.To) { $curse.To - $curse.From }
         Check 'The curse lasts 10 seconds' $(if ($time) { [math]::Abs($time - 10) -le 1 }) $(if ($time) { '{0:0.0} s' -f $time } elseif ($word) { 'not on the player: the companion had it' } else { 'not seen' })
+        # Chance decides whether this happens, so without it there is nothing to judge.
+        $last = Last $blows; $range = if ($last) { Held 'melee' $last.At }
+        $near = First @(Lines 'melee' 'near=1' | Where-Object { $last -and $_.At -gt $last.At })
+        $until = if ($near) { $near.At } else { $finished.At }
+        if ($range -and $range.F.near -eq 0 -and $until - $last.At -gt 18) {
+            $whole = First @(Lines 'enemy' | Where-Object { $_.At -gt $last.At -and $_.At -le $until -and $_.F.health -ge 99 })
+            $calm = First @(Lines 'combat' 'on=0' | Where-Object { $_.At -gt $last.At -and $_.At -le $until })
+            Check 'Arugal fights on from afar, 15 seconds after the last blow' (!$whole -and !$calm) $(if ($whole) { "whole again {0:0.0} s after it" -f ($whole.At - $last.At) } elseif ($calm) { "no fight {0:0.0} s after it" -f ($calm.At - $last.At) } else { "{0:0} s long" -f ($until - $last.At) })
+        }
     }
 }

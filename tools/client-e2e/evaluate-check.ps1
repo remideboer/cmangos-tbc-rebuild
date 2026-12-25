@@ -1557,6 +1557,15 @@ ExpectFail 'companion does not strike' (Verdict ($good + '28.00|ally|SWING_DAMAG
 ExpectFail 'Release your rage' (Verdict (Without (Without $good '*|said|*') '*Curse')) 'no curse'
 ExpectFail 'curse lasts' (Verdict ($good -replace '55.90\|debuffs', '50.00|debuffs')) 'a short curse'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*Curse')) 'the companion was the worgen'
+# 6.199: he is more than 30 yards away and nobody has struck him for 15 seconds.
+$far = '0.20|melee|near=1', '20.00|enemy|health=99;dead=0', '35.00|enemy|health=85;dead=0', '40.00|melee|near=0', '55.00|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Archmage Arugal', '78.00|log|SPELL_DAMAGE;spell=Void Bolt;by=Archmage Arugal;to=Cursed;amount=240;crit=0'
+if (@((Verdict $good).Checks.Check) -match 'fights on from afar') { throw '7.11 judges a distance that was not there' }
+$got = Verdict ($good + $far)
+Expect 'PASS' $got 'he fights on from afar'
+if (!(@($got.Checks.Check) -match 'fights on from afar')) { throw '7.11 does not judge the distance' }
+ExpectFail 'fights on from afar' (Verdict ($good + $far + '71.00|enemy|health=100;dead=0')) 'whole again'
+ExpectFail 'fights on from afar' (Verdict ($good + $far + '71.00|combat|on=0')) 'he gave up'
+if (@((Verdict ($good + $far + '60.00|melee|near=1')).Checks.Check) -match 'fights on from afar') { throw '7.11 judges a fight from nearby' }
 ExpectSetup 'no fight' (Verdict ('0.00|ready|Cursed', '50.00|setup|no fight with Arugal', '50.00|done|hits=0')) 'not noticed'
 
 # --- 5.1 .habitat

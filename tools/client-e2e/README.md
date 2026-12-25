@@ -105,7 +105,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `8.1` | The Ruins of Ahn'Qiraj alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
 | `3.8` | Rows 3.8 and 3.9: Mr. Smite stuns everybody below 66% and 33% and walks to his chest; a companion goes on afterwards | 165 | no |
 | `3.10` | VanCleef calls two Blackguards below half his health | 130 | no |
-| `7.11` | Rows 7.11 and 7.12: Thundershock for 5 seconds, once in 30; Arugal's Curse for 10 seconds | 160 | no |
+| `7.11` | Rows 7.11 and 7.12: Thundershock for 5 seconds, once in 30; Arugal's Curse for 10 seconds. Some runs also show row 6.199: he fights on from afar | 160 | no |
 | `5.1` | `.habitat` says 25 of 25 wolves, and one less after a kill | 90 | yes, without the first count |
 | `6.125` | Rows 6.125, 6.126 and 6.128: gems, the bonus of the sockets, a meta gem, the tooltip of a set | 110 | no, the gems are set |
 | `6.135` | Rows 6.135 and 6.136: Pick Lock on a box in the bags, a box that is too hard, a clam | 105 | no, the box is gone |
@@ -183,7 +183,7 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 4. `6.99`: with the right arrows. `8.1`: the Ruins of Ahn'Qiraj. `6.112`: at level 25.
 
 Then 12 new ones, with 21 cases that never ran: `3.8`, `3.10`, `7.11`, `6.189`, `6.135`, `6.140`, `6.139`, `6.184`, `6.170`, `6.174`,
-`6.125` and `5.1`. `3.8` and `7.11` also check that who is stunned does not strike: that fails until D-36 is repaired.
+`6.125` and `5.1`. `3.8` and `7.11` also check that who is stunned does not strike (D-36, repaired in 5b8dc8c9).
 
 A second run of `6.148`, `6.58`, `6.77` or a new one on the same world is of no use: the character is dead or stands elsewhere, or its
 items are used up. Only `6.170`, `6.174` and `5.1` can run again.
@@ -274,11 +274,11 @@ does not spoil the test.
 
 ## The cases that never ran
 
-153 of the 264 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+154 of the 265 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Possible with the add-on and runner as they were | 51 | Script ready (10): `3.8-10`, `7.11-12`, `5.1`, `6.184`, `6.186`, `6.189-190`. To do (41): `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.44b`, `6.90`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `4.4`, `4.5`, `6.34`, `6.35`, `6.38`, `6.43`, `6.40`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.92`, `6.94-96`, `6.113`, `6.127`, `6.133`, `6.150`, `6.175-176`, `6.177`, `6.185` |
+| Possible with the add-on and runner as they were | 52 | Script ready (10): `3.8-10`, `7.11-12`, `5.1`, `6.184`, `6.186`, `6.189-190`. To do (42): `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.44b`, `6.90`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `4.4`, `4.5`, `6.34`, `6.35`, `6.38`, `6.43`, `6.40`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.92`, `6.94-96`, `6.113`, `6.127`, `6.133`, `6.150`, `6.175-176`, `6.177`, `6.185`, `6.199` |
 | Possible with a small general addition | 26 | Script ready (11): `6.125-126`, `6.128`, `6.135-136`, `6.139-141`, `6.170-171`, `6.174`. To do (15): `6.23b`, `6.48`, `6.91`, `6.93`, `6.97`, `6.122-124`, `6.132`, `6.147`, `6.151-152`, `6.172-173`, `O.9` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 41 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |

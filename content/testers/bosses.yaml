@@ -43,4 +43,4 @@ characters:
     level: 70
     at: {map: 33, x: -71.0, y: 2154.0, z: 155.7, o: 3.40}
     zone: 209
-    bar: [6603, 635]                                      # Attack, Holy Light
+    bar: [6603, 635, 27180]                               # Attack, Holy Light, Hammer of Wrath: its range is 30 yards
