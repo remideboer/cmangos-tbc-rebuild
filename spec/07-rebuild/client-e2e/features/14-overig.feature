@@ -667,6 +667,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verschijnt hij pas vlak voor me, of op het moment dat hij aanvalt
       En is hij na de eerste klap niet meer doorzichtig
 
+  Regel: Wat ver weg is komt terug zoals het dan is
+
+    @TC-6.188 @handmatig
+    Scenario: Weglopen van een lijk en terugkomen
+      Gegeven "Lookout" op tester13 heeft een vijand gedood en de buit laten liggen
+      Als ik ruim 100 yard wegloop en binnen een minuut terugkom
+      Dan ligt het lijk er nog en kan ik de buit pakken
+      En lopen de vijanden die ik onderweg achterliet gewoon rond, zonder te verspringen
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

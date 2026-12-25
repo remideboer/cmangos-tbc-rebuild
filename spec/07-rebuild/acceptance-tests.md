@@ -1551,6 +1551,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-299` — an owner keeps seeing a pet that hides. (**p0_junit** `NpcStealthTest`; not client-tested)
 - [x] `TP-SL34-300` — stealth of a creature grows with its level only where the spell says so. (**p0_junit** `NpcStealthTest`; not client-tested)
 - [x] `TP-SL34-301` — a creature that comes into view on its way keeps walking on the client. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-302` — what is further than 90 yards away leaves the client, and comes back with the health and place it has by then. (**p0_junit** `ViewRangeTest`; not client-tested)
+- [x] `TP-SL34-303` — a creature that walks into view appears while the player stands still. (**p0_junit** `ViewRangeTest`; not client-tested)
+- [x] `TP-SL34-304` — a corpse is still there with its loot when the player comes back. (**p0_junit** `ViewRangeTest`; not client-tested)
+- [x] `TP-SL34-305` — the pet of the player never drops out of the client. (**p0_junit** `ViewRangeTest`; not client-tested)
+- [x] `TP-SL34-306` — what left the map while the player was away does not linger on the client. (**p0_junit** `ViewRangeTest`; not client-tested)
 
 ## Slice 35
 

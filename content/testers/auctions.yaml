@@ -23,7 +23,7 @@ characters:
     bar: [6603, 1787, 11305, 26862]                       # Attack, Stealth, Sprint, Sinister Strike
 
   - name: Lookout
-    tests: "6.187"
+    tests: "6.187, 6.188"
     race: human
     class: warrior
     level: 30

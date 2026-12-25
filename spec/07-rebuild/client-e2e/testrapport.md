@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 88 | 20 | 1 | 1 | 4 | 62 |
-| **Totaal** | 261 | 101 | 3 | 1 | 6 | 150 |
+| Overig werk zonder eigen testpersonage | 89 | 20 | 1 | 1 | 4 | 63 |
+| **Totaal** | 262 | 101 | 3 | 1 | 6 | 151 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -800,6 +800,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.187 | Verscholen vijanden in Ashenvale | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Wat ver weg is komt terug zoals het dan is**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.188 | Weglopen van een lijk en terugkomen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

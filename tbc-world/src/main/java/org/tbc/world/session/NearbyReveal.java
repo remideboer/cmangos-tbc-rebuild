@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.world.classless.CasterArmorPolicy;
+import org.tbc.world.combat.Combat;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
@@ -9,13 +10,49 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.world.World;
 
+import java.util.List;
+import java.util.Set;
+
 /** Creates nearby creatures, players, and game objects the client has not seen yet. */
 public final class NearbyReveal {
+    private static final int LOOK_EVERY_MS = 1_000;
+    /** GAMEOBJECT_TYPE_TRANSPORT and GAMEOBJECT_TYPE_MO_TRANSPORT. */
+    private static final Set<Integer> LIFTS = Set.of(11, GameObjectUse.TYPE_MO_TRANSPORT);
+
     private NearbyReveal() {}
+
+    /** What wandered into view of a player who may be standing still, and what is too far away now. */
+    static void lookAround(WorldSession s, World world) {
+        Player player = s.player();
+        if (player.teleportPending || world.nowMs() < player.nextLookMs) {
+            return;
+        }
+        player.nextLookMs = world.nowMs() + LOOK_EVERY_MS;
+        GameMap map = world.map(player.mapId, player.instanceId);
+        List<Long> gone = s.seenGuids().stream().filter(guid -> !inRange(world, map, player, guid)).toList();
+        if (!gone.isEmpty()) {
+            gone.forEach(s::forgetSeen);
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.outOfRange(gone));
+            s.send(pkt.opcode(), pkt.payload());
+        }
+        send(s, world);
+    }
+
+    /** The pet or companion of the player stays, and so does a lift, which is larger than its distance says. */
+    private static boolean inRange(World world, GameMap map, Player player, long guid) {
+        GameObject go = map.gameObjects.get(guid);
+        if (go != null) {
+            return LIFTS.contains(go.type) || player.distance2d(go) <= GameMap.VISIBILITY;
+        }
+        Unit u = world.unitByGuid(map, guid);
+        return u == player || u != null && (u.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY) == player.guid
+                || player.inSamePhase(u) && player.distance2d(u) <= GameMap.VISIBILITY);
+    }
 
     /** CREATE for a unit the client does not know yet, also one that sneaks and is found out. */
     public static void show(WorldSession s, Unit u, int serverTime) {
@@ -28,6 +65,11 @@ public final class NearbyReveal {
     private static void create(WorldSession s, Unit u, int serverTime) {
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(u, false, serverTime));
         s.send(pkt.opcode(), pkt.payload());
+        if (u instanceof Creature c && !c.alive()) {
+            var loot = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, i -> Combat.dynamicFlagsFor(c, s.player()),
+                    UpdateFields.UNIT_DYNAMIC_FLAGS));
+            s.send(loot.opcode(), loot.payload());
+        }
         byte[] move = u instanceof Creature c ? c.motion.underway(c) : null;
         if (move != null) {
             s.send(Opcodes.SMSG_MONSTER_MOVE, move);
@@ -41,8 +83,8 @@ public final class NearbyReveal {
         }
         GameMap map = world.map(player.mapId, player.instanceId);
         int t = (int) world.nowMs();
-        for (Creature c : map.nearbyCreatures(player, GameMap.VISIBILITY)) {
-            if (s.hasSeen(c.guid)) {
+        for (Creature c : map.creaturesNear(player, GameMap.VISIBILITY)) {
+            if (s.hasSeen(c.guid) || !c.alive() && c.corpseExpireAtMs == 0) {
                 continue;
             }
             org.tbc.world.world.NpcBearing.settle(world, map, c);

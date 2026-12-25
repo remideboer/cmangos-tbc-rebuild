@@ -10,6 +10,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.GameObjectUse;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.function.IntUnaryOperator;
 import java.util.zip.Deflater;
 import java.io.ByteArrayOutputStream;
@@ -254,6 +255,17 @@ public final class UpdateBuilder {
 
     public static byte[] values(Unit u, int... fields) {
         return values(u, i -> u.values[i], fields);
+    }
+
+    /** The client drops these objects without a sound: they, or it, went too far away. */
+    public static byte[] outOfRange(Collection<Long> guids) {
+        WowBuffer b = new WowBuffer(10 + guids.size() * 9);
+        b.putU32(1);
+        b.putU8(0);
+        b.putU8(UPDATETYPE_OUT_OF_RANGE);
+        b.putU32(guids.size());
+        guids.forEach(b::putPackedGuid);
+        return b.array();
     }
 
     /** VALUES block where {@code viewerValue} may replace a field per viewer (Object::BuildValuesUpdate). */

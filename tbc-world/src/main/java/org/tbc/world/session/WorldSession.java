@@ -10,21 +10,15 @@ import org.tbc.world.content.Content;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
-import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.map.MapCoords;
 import org.tbc.world.net.wow8606.AddonInfo;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.pvp.AbBattlefield;
-import org.tbc.world.pvp.AvBattlefield;
 import org.tbc.world.pvp.BgQueueState;
-import org.tbc.world.pvp.PvpObjectives;
-import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -224,6 +218,7 @@ public final class WorldSession {
             player.promoteDuel(world.nowMs());
         }
         PlayerCombatTick.swings(this, world);
+        NearbyReveal.lookAround(this, world);
         if (player.mapId == 529) {
             world.ab.advance(world.nowMs());
             flushWorldStates(world.ab.drainWorldStates());
@@ -502,6 +497,10 @@ public final class WorldSession {
 
     public void forgetSeen() {
         seen.clear();
+    }
+
+    void forgetSeen(long guid) {
+        seen.remove(guid);
     }
 
     public boolean hasSeen(long guid) {
