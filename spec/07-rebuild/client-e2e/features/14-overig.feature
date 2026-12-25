@@ -855,6 +855,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan gaat er precies 100 gold van mijn geld af
       En staat de tab meteen in het venster
 
+    @TC-6.210 @handmatig
+    Scenario: Een getemd dier krijgt XP en gebruikt zijn eigen spell
+      Gegeven "Tamer" op tester15 heeft een getemde tijger van een lager level
+      Als de tijger een vijand aanvalt
+      Dan gebruikt hij zelf een spell van de petbalk en daalt zijn focus
+      Als de vijand sterft
+      Dan stijgt de XP-balk in het petvenster
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -37,6 +37,8 @@ public final class Pet {
     /** Health and mana or focus of the last time it stood in the world; health 0 = never yet, it comes in full. */
     public int savedHealth;
     public int savedPower;
+    /** Experience of a beast towards its next level. */
+    public int experience;
     /** CharmInfo command/react state encoded in SMSG_PET_SPELLS. */
     public int commandState = 1;
     public int reactState = 1;

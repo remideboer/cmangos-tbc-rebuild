@@ -13,7 +13,7 @@ characters:
     bar: [688, 697, 5784]                                 # Imp, Voidwalker, Felsteed
 
   - name: Tamer
-    tests: "6.206, 6.207"
+    tests: "6.206, 6.207, 6.210"
     race: nightelf
     class: hunter
     level: 36

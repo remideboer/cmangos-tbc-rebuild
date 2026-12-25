@@ -371,7 +371,7 @@ public final class StockPets {
         }
     }
 
-    private static Creature bodyOf(Player owner) {
+    static Creature bodyOf(Player owner) {
         return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned
                 && owner.pet.asUnit() instanceof Creature body
                 && body.playerControlledPet ? body : null;

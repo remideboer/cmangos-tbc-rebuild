@@ -97,11 +97,16 @@ public final class XpFormulas {
      * Pets and totems give nothing. Party size does not change it.
      */
     public static int gain(Player player, Creature target) {
+        return gain(player.level, target);
+    }
+
+    /** The same rule for a beast, by its own level. */
+    public static int gain(int level, Creature target) {
         if (target.totem || target.pet) {
             return 0;
         }
-        int amount = xpForLevels(player.level, target.level);
-        if (amount > GRAY && showsSkull(player.level, target)) {
+        int amount = xpForLevels(level, target.level);
+        if (amount > GRAY && showsSkull(level, target)) {
             amount = SKULL;
         }
         return amount * rankFactor(target.rank);

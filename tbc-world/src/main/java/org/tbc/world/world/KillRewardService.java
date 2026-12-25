@@ -168,7 +168,7 @@ public final class KillRewardService {
             tapper = killer;
         }
         if (tapper.group != null) {
-            rewardGroupAtKill(tapper.group, victim, tapper);
+            rewardGroupAtKill(world, tapper.group, victim, tapper);
             return;
         }
         if (org.tbc.world.companion.CompanionService.companionCount(tapper) > 0) {
@@ -176,6 +176,7 @@ public final class KillRewardService {
             return;
         }
         applyKillXp(tapper, XpFormulas.gain(tapper, victim), victim, 1.0f);
+        PetExperience.kill(world, tapper, victim);
     }
 
     private static void rewardCompanionPair(World world, Player owner, Creature victim) {
@@ -191,7 +192,7 @@ public final class KillRewardService {
         }
     }
 
-    private static void rewardGroupAtKill(Group group, Creature victim, Player tapper) {
+    private static void rewardGroupAtKill(World world, Group group, Creature victim, Player tapper) {
         java.util.LinkedHashSet<Player> near = new java.util.LinkedHashSet<>();
         for (Player m : group.members) {
             if (m != null && m.alive() && m.isAtGroupRewardDistance(victim)) {
@@ -203,6 +204,7 @@ public final class KillRewardService {
         }
         for (Player m : near) {
             applyKillXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
+            PetExperience.kill(world, m, victim);
         }
     }
 

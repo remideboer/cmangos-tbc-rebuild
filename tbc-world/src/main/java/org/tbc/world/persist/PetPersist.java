@@ -13,6 +13,7 @@ final class PetPersist {
     /** PET_SAVE_AS_CURRENT and PET_SAVE_NOT_IN_SLOT. */
     private static final int CURRENT = 0;
     private static final int NOT_IN_SLOT = 100;
+    private static final int ACT_DISABLED = 0x81;
 
     private PetPersist() {
     }
@@ -37,6 +38,9 @@ final class PetPersist {
         PreparedStatement del = c.prepareStatement("DELETE FROM character_pet WHERE owner = ?");
         del.setInt(1, owner);
         del.executeUpdate();
+        PreparedStatement forget = c.prepareStatement("DELETE FROM pet_spell WHERE guid = ?");
+        forget.setInt(1, owner);
+        forget.executeUpdate();
         if (!ownsPet(p)) {
             return;
         }
@@ -55,7 +59,7 @@ final class PetPersist {
         ins.setInt(5, 0);
         ins.setInt(6, pet.petType);
         ins.setInt(7, Math.max(1, pet.level));
-        ins.setInt(8, 0);
+        ins.setInt(8, pet.experience);
         ins.setInt(9, pet.reactState);
         ins.setInt(10, 0);
         ins.setInt(11, 1);
@@ -73,6 +77,13 @@ final class PetPersist {
         ins.setString(23, bar(pet));
         ins.setString(24, "");
         ins.executeUpdate();
+        PreparedStatement knows = c.prepareStatement("INSERT INTO pet_spell (guid, spell, active) VALUES (?,?,?)");
+        for (int spell : pet.spells) {
+            knows.setInt(1, id);
+            knows.setInt(2, spell);
+            knows.setInt(3, state(pet, spell));
+            knows.executeUpdate();
+        }
     }
 
     static void load(Connection c, Player p) throws Exception {
@@ -80,7 +91,7 @@ final class PetPersist {
             return;
         }
         PreparedStatement ps = c.prepareStatement(
-                "SELECT entry, PetType, level, Reactstate, name, renamed, curhappiness, slot, curhealth, curmana, abdata "
+                "SELECT entry, PetType, level, Reactstate, name, renamed, curhappiness, slot, curhealth, curmana, abdata, exp "
                         + "FROM character_pet WHERE owner = ? ORDER BY slot");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
@@ -103,7 +114,24 @@ final class PetPersist {
         pet.alive = pet.savedHealth > 0;
         pet.returns = pet.alive && rs.getInt(8) == CURRENT;
         readBar(rs.getString(11), pet);
+        pet.experience = rs.getInt(12);
         p.pet = pet;
+        PreparedStatement knows = c.prepareStatement("SELECT spell FROM pet_spell WHERE guid = ? ORDER BY spell");
+        knows.setInt(1, Guid.low(p.guid));
+        ResultSet spells = knows.executeQuery();
+        while (spells.next()) {
+            pet.learnSpell(spells.getInt(1));
+        }
+    }
+
+    /** ActiveStates of the button: cast by itself or only on a click. */
+    private static int state(Pet pet, int spell) {
+        for (int button : pet.actionBar) {
+            if ((button & 0xFFFFFF) == spell && button >>> 24 >= ACT_DISABLED) {
+                return button >>> 24;
+            }
+        }
+        return ACT_DISABLED;
     }
 
     /** abdata: kind and spell or command of each of the ten buttons. */

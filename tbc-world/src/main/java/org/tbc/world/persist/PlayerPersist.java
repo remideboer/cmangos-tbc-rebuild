@@ -133,6 +133,7 @@ public final class PlayerPersist {
         }
         d.savedHealth = src.savedHealth;
         d.savedPower = src.savedPower;
+        d.experience = src.experience;
         d.commandState = src.commandState;
         d.reactState = src.reactState;
         d.alive = src.alive;

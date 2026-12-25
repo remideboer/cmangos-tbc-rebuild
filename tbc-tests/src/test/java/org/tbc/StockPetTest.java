@@ -32,6 +32,8 @@ class StockPetTest extends NpcScriptFixture {
     private static final int STUN = 99_300;
     private static final int LEVEL = 20;
     private static final int BOAR = 113;
+    private static final int BITE = 17253;
+    private static final int FOCUS = 2;
     private static final int CALL_PET = 883;
     private static final int REVIVE_PET = 982;
     private static final int PET_IS_DEAD = 10;
@@ -246,15 +248,7 @@ class StockPetTest extends NpcScriptFixture {
     /** TP-SL34-371 */
     @Test
     void deadBeastShouldNotComeWhenCalledButStandUpWhenRevived() {
-        p.clazz = 3;
-        Pet pet = new Pet();
-        pet.entry = BOAR;
-        pet.guid = PetBodies.nextPetGuid();
-        pet.petType = Pet.HUNTER_PET;
-        pet.level = LEVEL;
-        p.pet = pet;
-        world.objectMgr.creatures.put(BOAR, new CreatureTemplate(BOAR, "Boar", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.rules.pets.put(1, LEVEL, new PetStats.Level(484, 1, 861, 0, 45, 39, 72, 27, 33));
+        Pet pet = beast(LEVEL);
         spell(CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0, 0);
         world.spells.putTemplate(REVIVE_PET, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 1, 0, 15, 15, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -306,6 +300,76 @@ class StockPetTest extends NpcScriptFixture {
         StockPets.attend(world, p);
         assertNull(p.pet);
         assertFalse(map.creatures.values().stream().anyMatch(c -> c.playerControlledPet));
+    }
+
+    /** TP-SL34-376 */
+    @Test
+    void beastShouldGrowFromTheKillsOfItsHunterUpToHisLevel() {
+        Pet pet = beast(LEVEL - 2);
+        spell(CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0, 0);
+        p.spells.add(CALL_PET);
+        Creature boar = summon(CALL_PET);
+        int needed = world.objectMgr.levelStats.xpForLevel(LEVEL - 2) / 4;
+        assertEquals(needed, boar.getInt(UpdateFields.UNIT_FIELD_PETNEXTLEVELEXP));
+        pet.experience = needed - 4;
+        client.clear();
+        kill(LEVEL - 2);
+        assertEquals(needed - 1, client.valuesField(boar.guid, UpdateFields.UNIT_FIELD_PETEXPERIENCE), "3 for a yellow one");
+        kill(LEVEL - 2);
+        assertEquals(LEVEL - 1, client.valuesField(boar.guid, UpdateFields.UNIT_FIELD_LEVEL));
+        assertEquals(450, boar.maxHealth());
+        assertEquals(2, pet.experience, "the rest counts for the next level");
+
+        pet.experience = world.objectMgr.levelStats.xpForLevel(LEVEL - 1) / 4;
+        kill(LEVEL);
+        assertEquals(LEVEL, boar.level);
+        kill(LEVEL);
+        assertEquals(LEVEL, boar.level, "never above its hunter");
+        assertEquals(0, pet.experience);
+        relog();
+        assertEquals(LEVEL, p.pet.level);
+    }
+
+    /** TP-SL34-378 */
+    @Test
+    void beastShouldUseTheSpellOfItsKindAndPayFocus() {
+        world.spells.putTemplate(BITE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 35, 20, 20, 5f, 0, 1_500, 10_000, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, FOCUS);
+        world.spells.rules.pets.teach(BOAR, BITE);
+        beast(LEVEL);
+        spell(CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0, 0);
+        p.spells.add(CALL_PET);
+        Creature boar = summon(CALL_PET);
+        assertEquals(BITE | PetHandler.ACT_ENABLED << 24,
+                WowClientDouble.u32le(client.payload(Opcodes.SMSG_PET_SPELLS), 16 + 3 * 4));
+        Creature foe = npc(MONSTER, 3);
+        attack(foe);
+        client.clear();
+        run(1_000);
+        assertEquals(1, casts(boar, BITE), "once for each cooldown");
+        assertTrue(client.saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
+        assertEquals(65, boar.getInt(UpdateFields.UNIT_FIELD_POWER1 + FOCUS));
+    }
+
+    private void kill(int level) {
+        Creature foe = npc(MONSTER, 3);
+        foe.level = level;
+        foe.setHealth(0);
+        world.onCreatureKilled(p, foe);
+    }
+
+    private Pet beast(int level) {
+        p.clazz = 3;
+        Pet pet = new Pet();
+        pet.entry = BOAR;
+        pet.guid = PetBodies.nextPetGuid();
+        pet.petType = Pet.HUNTER_PET;
+        pet.level = level;
+        p.pet = pet;
+        world.objectMgr.creatures.put(BOAR, new CreatureTemplate(BOAR, "Boar", 1, MONSTER, 40, 1, 0, "", "", 0));
+        world.spells.rules.pets.put(1, LEVEL, new PetStats.Level(484, 1, 861, 0, 45, 39, 72, 27, 33));
+        world.spells.rules.pets.put(1, LEVEL - 1, new PetStats.Level(450, 1, 800, 0, 43, 38, 70, 27, 32));
+        return pet;
     }
 
     private void relog() {

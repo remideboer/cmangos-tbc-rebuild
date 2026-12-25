@@ -4,13 +4,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
+import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.UpdateFields;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +24,7 @@ public final class PetStats {
     private static final Logger log = LoggerFactory.getLogger(PetStats.class);
     /** pet_levelstats has one row per level for all beasts. */
     public static final int BEAST = 1;
+    private static final int SPELL_SLOTS = 4;
     private static final int SWING_MS = 2_000;
     private static final float REACH = 1.5f;
     private static final float SPREAD = 1.5f;
@@ -33,6 +38,8 @@ public final class PetStats {
 
     private final Map<Key, Level> levels = new HashMap<>();
     private final Map<Integer, List<Integer>> spells = new HashMap<>();
+    private final Map<Integer, Integer> dataOf = new HashMap<>();
+    private final Map<Integer, List<Integer>> ofData = new HashMap<>();
 
     public void put(int entry, int level, Level row) {
         levels.put(new Key(entry, level), row);
@@ -42,9 +49,31 @@ public final class PetStats {
         spells.computeIfAbsent(entry, k -> new ArrayList<>()).add(spell);
     }
 
-    /** What this kind of pet knows from the start. */
+    /** creature_template.PetSpellDataId. */
+    public void bind(int entry, int spellData) {
+        dataOf.put(entry, spellData);
+    }
+
+    /** What this kind of pet knows from the start: its row of CreatureSpellData.dbc goes before petcreateinfo_spell. */
     List<Integer> spellsOf(int entry) {
-        return spells.getOrDefault(entry, List.of());
+        List<Integer> own = ofData.get(dataOf.getOrDefault(entry, 0));
+        return own != null ? own : spells.getOrDefault(entry, List.of());
+    }
+
+    /** Without the file a tamed beast only bites and claws with plain blows. */
+    public void load(Path dataDir) {
+        Path file = dataDir == null ? null : dataDir.resolve("dbc").resolve("CreatureSpellData.dbc");
+        if (file == null || !Files.isRegularFile(file)) {
+            log.warn("CreatureSpellData.dbc not found: tamed beasts know no spells");
+            return;
+        }
+        try {
+            for (int[] row : DbcFile.load(file).records) {
+                ofData.put(row[0], Arrays.stream(row, 1, 1 + SPELL_SLOTS).filter(spell -> spell > 0).boxed().toList());
+            }
+        } catch (Exception e) {
+            log.warn("CreatureSpellData.dbc not loaded: {}", e.getMessage());
+        }
     }
 
     /** Full health and mana at {@code level}. Without a row the body keeps what it had. */
@@ -94,6 +123,11 @@ public final class PetStats {
                             teach(rs.getInt(1), rs.getInt(i));
                         }
                     }
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT Entry, PetSpellDataId FROM creature_template WHERE PetSpellDataId > 0")) {
+                while (rs.next()) {
+                    bind(rs.getInt(1), rs.getInt(2));
                 }
             }
         } catch (SQLException e) {

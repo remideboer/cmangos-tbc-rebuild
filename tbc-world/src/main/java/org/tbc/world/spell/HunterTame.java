@@ -377,6 +377,7 @@ final class HunterTame {
         body.setHealth(Math.max(1, beast.maxHealth() > 0 ? beast.maxHealth() : 1));
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
         engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
+        engine.rules.pets.spellsOf(pet.entry).forEach(pet::learnSpell);
         map.add(body);
         pet.bindBody(body);
         engine.wiring().visibilityUpdater().accept(body);
@@ -409,6 +410,7 @@ final class HunterTame {
         body.setHealth(hp);
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
         engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
+        engine.rules.pets.spellsOf(pet.entry).forEach(pet::learnSpell);
         map.add(body);
         pet.bindBody(body);
         pet.restore();
@@ -518,7 +520,7 @@ final class HunterTame {
         int bytes2 = SHEATH_STATE_MELEE | (Player.PLAYER_CONTROLLED_DEBUFF_LIMIT << 8) | pet.unitBytes2();
         body.setInt(UpdateFields.UNIT_FIELD_BYTES_2, bytes2);
         body.setInt(UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, pet.nameTimestamp);
-        body.setInt(UpdateFields.UNIT_FIELD_PETEXPERIENCE, 0);
+        body.setInt(UpdateFields.UNIT_FIELD_PETEXPERIENCE, pet.experience);
         body.setInt(UpdateFields.UNIT_FIELD_PETNEXTLEVELEXP, mgr.levelStats.xpForLevel(pet.level) / 4);
     }
 

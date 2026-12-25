@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -24,6 +25,7 @@ class PetPersistTest {
     private static final int IMP = 416;
     private static final int TIGER = 681;
     private static final int FIREBOLT = 3110;
+    private static final int FIRE_SHIELD = 2947;
     private Connection db;
 
     @BeforeEach
@@ -36,6 +38,7 @@ class PetPersistTest {
                     + "loyalty INT, xpForNextLoyalty INT, trainpoint INT, name VARCHAR(100), renamed INT, slot INT, "
                     + "curhealth INT, curmana INT, curhappiness INT, savetime BIGINT, resettalents_cost INT, "
                     + "resettalents_time BIGINT, abdata VARCHAR(1000), teachspelldata VARCHAR(1000))");
+            st.execute("CREATE TABLE pet_spell (guid INT, spell INT, active INT, PRIMARY KEY (guid, spell))");
         }
     }
 
@@ -77,12 +80,17 @@ class PetPersistTest {
         imp.actionBar[0] = 2 | 7 << 24;
         imp.actionBar[3] = FIREBOLT | 0xC1 << 24;
         imp.reactState = 0;
+        imp.learnSpell(FIREBOLT);
+        imp.learnSpell(FIRE_SHIELD);
+        imp.experience = 77;
         Pet again = saveAndLoad(p);
         assertTrue(again.returns);
         assertFalse(again.summoned);
         assertEquals(IMP, again.entry);
         assertEquals(321, again.savedHealth);
         assertEquals(45, again.savedPower);
+        assertEquals(List.of(FIRE_SHIELD, FIREBOLT), again.spells);
+        assertEquals(77, again.experience);
         assertEquals(0, again.reactState);
         assertArrayEquals(imp.actionBar, again.actionBar);
     }
