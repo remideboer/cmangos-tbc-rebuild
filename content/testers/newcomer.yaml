@@ -24,7 +24,7 @@ characters:
     race: human
     class: priest
     level: 30
-    at: {map: 0, x: -9920, y: -130, z: 32.0, o: 3.23}   # beside the route of three Defias Dockworkers, Elwynn Forest
+    at: {map: 0, x: -9920, y: -130, z: 25.5, o: 3.23}   # beside the route of three Defias Dockworkers, Elwynn Forest
     zone: 12
     bar: [589, 8104, 6603]                                # Shadow Word: Pain, rank 1; Mind Blast; Attack
 
@@ -33,5 +33,5 @@ characters:
     race: human
     class: priest
     level: 1
-    at: {map: 0, x: -9920, y: -130, z: 32.0, o: 3.23}
+    at: {map: 0, x: -9920, y: -130, z: 25.5, o: 3.23}
     zone: 12
