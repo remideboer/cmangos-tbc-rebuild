@@ -11,7 +11,7 @@ Laatste resultaat: 2026-12-24.
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 1 | 2 |
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van rogue, mage, hunter en druid | 25 | 8 | 2 | 0 | 3 | 12 |
+| Spells van rogue, mage, hunter en druid | 25 | 8 | 0 | 2 | 3 | 12 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 7 | 0 | 0 | 4 | 13 |
@@ -21,7 +21,7 @@ Laatste resultaat: 2026-12-24.
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
 | Overig werk zonder eigen testpersonage | 27 | 3 | 0 | 0 | 0 | 24 |
-| **Totaal** | 199 | 65 | 2 | 0 | 10 | 122 |
+| **Totaal** | 199 | 65 | 0 | 2 | 10 | 122 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -51,7 +51,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 |---|---|---|---|---|---|---|
 | TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | 024838b | Zwaarden in gevecht en logout geweigerd | De opname legde de dood van de Logger niet vast, dus het verdwijnen van de zwaarden is niet te beoordelen. Het script legt die nu wel vast |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 024838b | 8 klappen van de tweede vijand zonder herstel. Uit gevecht 0,1 s na zijn dood, daarna 97 naar 109 health |  |
-| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | handmatig | ⬜ niet uitgevoerd |  |  | D-26: hersteld in `d0bc6a71` |
 | TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -224,7 +224,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.21a | Sap vanuit Stealth | automatisch | ❌ fail | 024838b | De client weigert Sap met "You must be in stealth mode" terwijl de buff Stealth actief is en er geen gevecht is | Gaf eerst inconclusive, opname opnieuw beoordeeld met een nieuwe controle. D-29: open |
+| TC-6.21a | Sap vanuit Stealth | automatisch | 🔁 fail, hersteld, hertest nodig | 024838b | De client weigert Sap met "You must be in stealth mode" terwijl de buff Stealth actief is en er geen gevecht is | Gaf eerst inconclusive, opname opnieuw beoordeeld met een nieuwe controle. D-29: hersteld in `08a87d5c` |
 | TC-6.21b | Sap tijdens een gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.21c | Gouge | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
@@ -278,7 +278,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.60 | Blink kost mana | automatisch | ❌ fail | 024838b | 470 mana af (4226 naar 3756), maar 0 yard verplaatst | Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij. D-28: open |
+| TC-6.60 | Blink kost mana | automatisch | 🔁 fail, hersteld, hertest nodig | 024838b | 470 mana af (4226 naar 3756), maar 0 yard verplaatst | Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij. D-28: hersteld in `08a87d5c` |
 | TC-6.104 | Blink verplaatst de mage | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf**
@@ -670,7 +670,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.78 | De wereld loopt door na het vertrek van een speler | handmatig | ⬜ niet uitgevoerd |  |  | D-27: open |
+| TC-6.78 | De wereld loopt door na het vertrek van een speler | handmatig | ⬜ niet uitgevoerd |  |  | D-27: hersteld in `08a87d5c` |
 
 ## Defecten
 
@@ -701,10 +701,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-23 | TC-6.61 | Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier) | c5d0cfc | 0129fda4 | bevestigd in de client |
 | D-24 | TC-6.76 | De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt | c5d0cfc | aec49411 | bevestigd in de client |
 | D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc | d5efdbf9 | bevestigd in de client |
-| D-26 | nog geen | De speler blijft in gevecht na een kill, omdat een gedode vijand zijn dreigingslijst houdt en de client na een spell-kill vaak geen SMSG_ATTACKSTOP krijgt (gemeld door Rémi, testcase TC-6.98 volgt met het herstel) | 024838b |  | open |
-| D-27 | TC-6.78 | De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat | 024838b |  | open |
-| D-28 | TC-6.60 | Blink kost mana maar verplaatst de mage niet | 024838b |  | open |
-| D-29 | TC-6.21a | De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush | 024838b |  | open |
+| D-26 | TC-6.98 | De speler blijft in gevecht na een kill, omdat een gedode vijand zijn dreigingslijst houdt en de client na een spell-kill vaak geen SMSG_ATTACKSTOP krijgt (gemeld door Rémi) | 024838b | d0bc6a71 | hersteld, nog niet bevestigd |
+| D-27 | TC-6.78 | De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
+| D-28 | TC-6.60 | Blink kost mana maar verplaatst de mage niet | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
+| D-29 | TC-6.21a | De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 

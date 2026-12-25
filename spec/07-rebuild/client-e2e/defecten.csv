@@ -24,7 +24,7 @@ D-22;TC-6.30;Bloodrage stuurt alleen het gevechtslog en niet de nieuwe rage, zod
 D-23;TC-6.61;Een nieuwe hunter begint met 1 pijl of kogel in plaats van 200 en met een leeg munitievak (CreateItemApplier);c5d0cfc;0129fda4
 D-24;TC-6.76;De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt;c5d0cfc;aec49411
 D-25;TC-6.77;Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi);70aaffc;d5efdbf9
-D-26;;De speler blijft in gevecht na een kill, omdat een gedode vijand zijn dreigingslijst houdt en de client na een spell-kill vaak geen SMSG_ATTACKSTOP krijgt (gemeld door Rémi, testcase TC-6.98 volgt met het herstel);024838b;
-D-27;TC-6.78;De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat;024838b;
-D-28;TC-6.60;Blink kost mana maar verplaatst de mage niet;024838b;
-D-29;TC-6.21a;De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush;024838b;
+D-26;TC-6.98;De speler blijft in gevecht na een kill, omdat een gedode vijand zijn dreigingslijst houdt en de client na een spell-kill vaak geen SMSG_ATTACKSTOP krijgt (gemeld door Rémi);024838b;d0bc6a71
+D-27;TC-6.78;De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat;024838b;08a87d5c
+D-28;TC-6.60;Blink kost mana maar verplaatst de mage niet;024838b;08a87d5c
+D-29;TC-6.21a;De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush;024838b;08a87d5c
