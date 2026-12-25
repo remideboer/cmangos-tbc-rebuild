@@ -1,11 +1,12 @@
 # Trinkets, talents, seals and shields that answer a blow. Login tester10, same password as tester.
 account: tester10
 characters:
+  # At this level one blow in four is critical: the dummy is level 1 and every level above it adds 1%.
   - name: Flurried
     tests: "6.112"
     race: human
     class: warrior
-    level: 70
+    level: 25
     near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
     zone: 15
     spells: [12974, 12867]                           # Flurry and Deep Wounds, highest rank

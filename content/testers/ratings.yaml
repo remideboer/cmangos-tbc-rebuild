@@ -42,6 +42,7 @@ characters:
     zone: 15
     spells: [27065]                                       # Aimed Shot
     items: [28772, {id: 28056, count: 400}]               # Sunfury Bow of the Phoenix, arrows
+    ammo: 28056                                           # not the Rough Arrows of its creation
     bar: [27065, 34120, 27019, 75]                        # Aimed Shot, Steady Shot, Arcane Shot, Auto Shot
 
   - name: Thrower

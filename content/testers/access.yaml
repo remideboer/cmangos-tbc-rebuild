@@ -6,5 +6,5 @@ characters:
     race: human
     class: paladin
     level: 8
-    at: {map: 0, x: -11110.0, y: -2005.0, z: 49.4, o: 0.70}  # behind the gate of Karazhan (it needs The Master's Key), a step from the portal
-    zone: 41
+    at: {map: 1, x: -8418.0, y: 1502.0, z: 31.0, o: 2.37}  # a step from the portal of the Ruins of Ahn'Qiraj, no enemy within 80 yards on either side
+    zone: 1377

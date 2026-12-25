@@ -27,7 +27,8 @@ function InCombatLockdown() return combat end
 function IsActionInRange(slot) return range[slot] end
 local buttons, combo = nil, 0
 function GetComboPoints() return combo end
-function GetActionCooldown(slot) if buttons[slot] then return now, buttons[slot], 1 end return cooldown, 0, 1 end
+local held = {}
+function GetActionCooldown(slot) if buttons[slot] then return now, buttons[slot], held[slot] and 0 or 1 end return cooldown, 0, 1 end
 function GetItemCount(id) return items[id] or 0 end
 function GetPlayerMapPosition() return position[1], position[2] end
 function SetMapToCurrentZone() end
@@ -382,6 +383,9 @@ run(plan({ { name = "kicked", cond = "kicked", seconds = 9 }, { name = "refused"
     { log = true, cast = true, kick = "Pummel", kickBy = "SPELL_DAMAGE", cooldowns = { 1, 2 }, school = { "Fireball", "Scorch" } }))
 target("Knuckleduster"); book = { { "Fireball", 0 }, { "Frostbolt", 0 }, { "Scorch", 1.5 } }; tick(2)
 assert(has("cooldown1|tenths=0") and has("school|waiting=;idle=Fireball/Scorch"), "the global cooldown is no waiting")
+-- 6.121: the button of Stealth is dark while it lasts, but its cooldown runs only from the end.
+buttons[2] = 10; held[2] = true; tick(2); assert(not has("cooldown2|tenths=100"), "it waits for the end of Stealth")
+held[2] = nil; tick(2); assert(has("cooldown2|tenths=100")); buttons[2] = nil
 onEvent(nil, "UNIT_SPELLCAST_START", "player", "Fireball", "Rank 1"); tick(5)
 log("SPELL_DAMAGE", "Knuckleduster", "Execute", 12555, "Pummel", 1, 15, 1, 0, 0, 0, nil); book[1][2], book[3][2] = 5, 5; tick(2)
 assert(has("kick|casting=1") and has("met|kicked") and has("school|waiting=Fireball/Scorch;idle="))

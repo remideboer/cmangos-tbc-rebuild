@@ -102,7 +102,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.119` | Shadow Word: Pain lasts 24 seconds; Inner Focus makes one spell free | 75 | after 3 minutes |
 | `6.120` | Cold Blood makes the next Eviscerate critical | 55 | after 3 minutes |
 | `6.148` | An enemy that kills the companion goes on with the player and keeps its wounds (D-32) | 130 | no, the character can die |
-| `8.1` | Karazhan alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
+| `8.1` | The Ruins of Ahn'Qiraj alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -162,20 +162,17 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-19 tests, about 53 minutes, after a new start of the world with these scripts and characters. The column `round` of
+8 tests, about 25 minutes, after a new start of the world with these scripts and characters. The column `round` of
 `scenarios.csv` is the order:
 
-1. `6.27`: its enemies walk past once.
-2. `6.116` (D-30), `4.1` (D-31, row 6.149) and `6.148` (D-32): these faults are repaired and were played again on the server
-   without a client, not yet in one.
-3. `6.98` for the part with a companion (D-26), and `6.21` for Sap (D-29).
-4. `6.58`, `6.69`, `6.70`, `6.77`, `6.53`, `6.99`: no verdict on 25 December.
-5. `8.1`: the character starts behind the gate of Karazhan, which only opens with The Master's Key.
-6. `6.112`, `6.114`, `6.115`, `6.118`, `6.119`, `6.120`: new.
+1. `6.148` (D-32): the lion turned on the player and kept its wounds, but the mage had not hurt it yet.
+2. `6.58` with rows 6.59 and 6.121, `6.118`, `6.53`: after the repair of D-33, D-34 and D-35.
+3. `6.77`: only the window of a dead target is still open.
+4. `6.99`: with the right arrows. `8.1`: the Ruins of Ahn'Qiraj. `6.112`: at level 25.
 
-In `6.148` the companion flees when it is low. Without a client it fell in three out of four fights; otherwise the run is
-`INCONCLUSIVE` and can be done again. After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the
-enemy that `6.7` killed. In reserve: `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
+A second run of `6.148`, `6.58` or `6.77` on the same world is of no use: the character is dead or stands elsewhere.
+After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
+In reserve: `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
 
 A character of level 10 or higher has free talent points after a login, so the talent button of the client lights up.
 

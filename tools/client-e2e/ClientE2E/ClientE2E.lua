@@ -478,8 +478,9 @@ local function sample(now)
         fact("enemycast", string.format("spell=%s;bar=%d", (enemyCast()) or "none", flag(TargetFrameSpellBar:IsVisible())))
     end
     for _, button in ipairs(watch.cooldowns or {}) do
-        local start, duration = GetActionCooldown(button)
-        fact("cooldown" .. button, string.format("tenths=%.0f", start > 0 and duration * 10 or 0))
+        -- Not running (0) while the spell itself still lasts, like Stealth; the button is dark then.
+        local start, duration, running = GetActionCooldown(button)
+        fact("cooldown" .. button, string.format("tenths=%.0f", start > 0 and running ~= 0 and duration * 10 or 0))
     end
     if watch.school then
         -- Longer than the global cooldown.

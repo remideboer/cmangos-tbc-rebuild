@@ -207,3 +207,34 @@ TC-6.99;2026-12-25;e64441f;automatisch;1;blocked;;Het personage stond door de ee
 TC-6.110;2026-12-25;e64441f;automatisch;1;pass;5 keer per minuut 300 schade, met de debuff;;20261225-140237-6.110-1
 TC-6.111;2026-12-25;e64441f;automatisch;1;inconclusive;;De client vroeg eerst of de bijl soulbound mocht worden, dus het zwaard bleef in de hand. Script hersteld;20261225-140540-6.111-1
 TC-6.111;2026-12-25;e64441f;automatisch;1;pass;5 extra klappen op 76 gewone in twee minuten;;20261225-140936-6.111-1
+TC-6.27;2026-12-25;639c921;automatisch;1;inconclusive;2,7 s na de eerste klap slaat hij terug;Hij werd maar 6 s met rust gelaten, te kort voor een oordeel. Script hersteld;20261225-195218-6.27-1
+TC-6.116;2026-12-25;639c921;automatisch;1;pass;Balken van Fireball en Frostbolt 3,0 s, Fire Blast wacht 6,5 s;;20261225-195451-6.116-1
+TC-6.117;2026-12-25;639c921;automatisch;1;pass;Met Presence of Mind geen balk, met Clearcasting 0 mana in plaats van 425;;20261225-195451-6.116-1
+TC-6.143;2026-12-25;639c921;automatisch;1;pass;2 keer gedrukt tijdens de cast, het einde verschoof 0,0 s;;20261225-195451-6.116-1
+TC-4.1;2026-12-25;639c921;automatisch;1;pass;6 XP voor Blackmoss the Fetid;;20261225-195726-4.1-1
+TC-6.149;2026-12-25;639c921;automatisch;1;pass;De companion liep erheen en sloeg 1,8 s na het schot;;20261225-195726-4.1-1
+TC-6.148;2026-12-25;639c921;automatisch;1;inconclusive;De leeuw viel na de dood van de companion de speler aan (na 6,8 s) en hield zijn wonden (95%);De companion deed te weinig schade, dus de speler had de leeuw nog niet geraakt. Script en companion hersteld;20261225-195903-6.148-1
+TC-6.98;2026-12-25;639c921;automatisch;1;pass;Uit gevecht 0,0 s na elke kill, ook naast een teruggekeerde vijand en met een companion;;20261225-200205-6.98-1
+TC-6.21a;2026-12-25;639c921;automatisch;1;pass;Sap vanuit Stealth staat op de tovenaar, 0 klappen in 5,4 s;;20261225-200707-6.21-1
+TC-6.21b;2026-12-25;639c921;automatisch;1;pass;Geweigerd met "Target is in combat";;20261225-200707-6.21-1
+TC-6.21c;2026-12-25;639c921;automatisch;1;pass;Gouge staat op de tovenaar, 0 klappen in 2,3 s, weg met de volgende klap;;20261225-200707-6.21-1
+TC-6.58;2026-12-25;639c921;automatisch;1;pass;10 s naast de Runt zonder gevecht, aanval 1,4 s na het einde van Stealth;;20261225-200948-6.58-1
+TC-6.59;2026-12-25;639c921;automatisch;1;fail;Stealth blijft en de Runt valt niet meer aan, maar de speler blijft 12 s na Vanish nog in gevecht;D-33;20261225-200948-6.58-1
+TC-6.121;2026-12-25;639c921;automatisch;1;inconclusive;;De add-on las een wachtende cooldown als een lopende. Add-on hersteld;20261225-200948-6.58-1
+TC-6.69;2026-12-25;639c921;automatisch;1;pass;Fireball: 4 klappen, 4 keer terug. Arcane Missiles: 3 in plaats van 5. Hearthstone stopt bij de eerste klap;;20261225-201343-6.69-1
+TC-6.70;2026-12-25;639c921;automatisch;1;pass;8 klappen van de Logger, 0 terug. Slaat pas als het bevel komt;;20261225-201608-6.70-1
+TC-6.77;2026-12-25;639c921;automatisch;1;inconclusive;Venster sluit na elke kill (3 keer) en bij loslaten in gevecht (1 keer), en opent bij een nieuw doelwit (13 keer);Het dode doelwit was al gekozen en werd door het script weer losgelaten, dus het venster met "Dead" is niet beoordeeld. Script hersteld;20261225-201902-6.77-1
+TC-6.53;2026-12-25;639c921;automatisch;1;fail;12 keer vuurschade met 3,0 s ertussen, maar één keer 6,0 s;D-35: een misser wordt niet gemeld;20261225-202151-6.53-1
+TC-6.99;2026-12-25;639c921;automatisch;1;inconclusive;Venster 242 tot 390, Steady Shot 395, een pijl per schot;Gaf eerst fail. In het munitievak zaten de Rough Arrows van een nieuwe hunter. Testpersonage hersteld;20261225-202457-6.99-1
+TC-8.1;2026-12-25;639c921;automatisch;1;inconclusive;Karazhan ging open zonder melding over level of raidgroep;Na 11 s gedood door de vijanden bij de ingang. De test gaat voortaan naar de Ruins of Ahn'Qiraj;20261225-202750-8.1-1
+TC-8.2;2026-12-25;639c921;automatisch;1;pass;De chat meldt "Dungeon Difficulty set to Heroic";;20261225-202750-8.1-1
+TC-6.112;2026-12-25;639c921;automatisch;1;inconclusive;Flurry komt met een kritieke klap, 2,9 s per klap, Deep Wound bloedt 27 keer;Op level 70 is 3 op 4 klappen kritiek (de dummy is level 1), dus nooit drie gewone klappen achter elkaar. Personage is nu level 25;20261225-202942-6.112-1
+TC-6.114;2026-12-25;639c921;automatisch;1;pass;3 keer 29 schade terug, daarna weg;;20261225-203300-6.114-1
+TC-6.115;2026-12-25;639c921;automatisch;1;pass;9 keer in een minuut, 378 tot 890 schade;;20261225-203524-6.115-1
+TC-6.118;2026-12-25;639c921;automatisch;1;fail;Rage gaat van 27 naar 32, van 32 naar 37 en van 37 naar 57;D-34: de klap levert zelf rage op. De kosten van 12 passen bij deze getallen;20261225-203828-6.118-1
+TC-6.119;2026-12-25;639c921;automatisch;1;pass;Shadow Word: Pain 24,0 s. Na Inner Focus eerst 0 mana, dan 575;;20261225-204043-6.119-1
+TC-6.120;2026-12-25;639c921;automatisch;1;pass;Eviscerate is kritiek en Cold Blood is meteen weg;Zwak bewijs voor de kans: op deze dummy van level 1 is 3 op 4 klappen al kritiek;20261225-204318-6.120-1
+TC-6.27;2026-12-25;639c921;automatisch;1;pass;9 s met rust gelaten, slaat 2,7 s na de eerste klap terug;;20261225-204539-6.27-1
+TC-6.148;2026-12-25;639c921;automatisch;1;blocked;;Het personage was nog dood van de eerste run;20261225-204752-6.148-1
+TC-6.77;2026-12-25;639c921;automatisch;1;blocked;;Het personage was nog dood van de eerste run;20261225-204951-6.77-1
+TC-6.58;2026-12-25;639c921;automatisch;1;blocked;;Het personage stond door de eerste run niet meer op zijn startplek;20261225-205244-6.58-1

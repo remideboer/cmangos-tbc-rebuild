@@ -31,3 +31,6 @@ D-29;TC-6.21a;De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na
 D-30;TC-6.143;Een tweede druk op een spell tijdens het casten begint de cast opnieuw. CMaNGOS weigert die met SPELL_FAILED_SPELL_IN_PROGRESS (Spell::CheckCast);e64441f;8594699c
 D-31;TC-6.149;Een companion valt niet aan zolang de rechte lijn naar de vijand geblokkeerd is, ook niet als hij erheen kan lopen (LineOfSight.canEngage in CompanionBehavior);e64441f;eb1777ce
 D-32;TC-6.148;Doodt een vijand een companion, dan geeft hij het gevecht altijd op en geneest hij volledig, ook als de speler nog met hem vecht (KillRewardService.onCreatureKilledByNpc);e64441f;eb1777ce
+D-33;TC-6.59;Na Vanish blijft de speler in de client in gevecht: Unit.combatStop() laat UNIT_FLAG_IN_COMBAT staan en CombatLeaveService slaat een speler met inCombat=false over. CMaNGOS: Unit::ClearInCombat;639c921;
+D-34;TC-6.118;Heroic Strike en andere abilities op de volgende klap leveren zelf rage op (MeleeHitService.applyPlayerVsCreature). CMaNGOS geeft rage alleen voor gewone klappen (Unit::DealDamage, DIRECT_DAMAGE);639c921;
+D-35;TC-6.53;Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS;639c921;

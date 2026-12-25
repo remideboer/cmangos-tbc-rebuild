@@ -61,7 +61,7 @@ characters:
     tests: "companion of 6.148"
     race: human
     class: warrior
-    level: 15
+    level: 17
     at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
     zone: 267
     bar: [6603]                                           # Attack

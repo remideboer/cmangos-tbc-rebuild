@@ -28,7 +28,8 @@ $worker = 'Defias Dockworker'
         @{ Keys = @(); Observe = @{ name = 'look'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @('F6', 'F8'); Every = 900; Observe = @{ name = 'the rest'; cond = 'quiet'; seconds = 70; setup = 'the fight did not end' } }
         @{ Keys = @(); Observe = @{ name = 'look again'; cond = 'wait'; wait = 2.5; seconds = 5 } }
-        # The dead one, chosen again.
+        # The dead one, chosen again. /target of the fight can have chosen it already; /targetlasttarget lets it go then.
+        @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'drop'; cond = 'gone'; seconds = 6 } }
         @{ Keys = @('F4'); Every = 1500; Observe = @{ name = 'corpse'; cond = 'unit'; who = 'target'; unit = $worker; seconds = 8 } }
         @{ Keys = @(); Observe = @{ name = 'dead'; cond = 'wait'; wait = 1.7; seconds = 4 } }
         @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'let go again'; cond = 'gone'; seconds = 6 } }

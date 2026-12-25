@@ -13,7 +13,7 @@ $enemy = 'Winterfall Runner'
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = 'no Runner came' } }
         @{ Keys = @(); Observe = @{ name = 'face'; cond = 'near'; seconds = 60; setup = 'the Runner did not pass' } }
-        @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'wait'; wait = 6; seconds = 8 } }
+        @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'wait'; wait = 8.5; seconds = 11 } }
         @{ Keys = @('2'); Every = 1700; Observe = @{ name = 'strike'; cond = 'debuff'; who = 'target'; spell = 'Shadow Word: Pain'; seconds = 20; setup = 'Shadow Word: Pain did not reach the Runner' } }
         @{ Keys = @(); Observe = @{ name = 'answer'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 15 } }
     )

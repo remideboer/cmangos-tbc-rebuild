@@ -574,9 +574,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-8.1 @auto
     Scenario: Alleen en op level 8 een raid in
-      Gegeven "Daredevil" op tester10 is level 8, heeft geen groep en staat achter de poort van Karazhan, die alleen met The Master's Key opengaat
+      Gegeven "Daredevil" op tester10 is level 8, heeft geen groep en staat voor het portaal van de Ruins of Ahn'Qiraj
       Als ik door het portaal loop
-      Dan laadt Karazhan
+      Dan laden de Ruins of Ahn'Qiraj
       En komt er geen melding over mijn level of een raidgroep
       En word ik er na een minuut niet uitgezet
 

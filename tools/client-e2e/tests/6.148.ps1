@@ -11,7 +11,7 @@ $enemy = 'Starving Mountain Lion'
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 1; range = 1; seconds = 30; setup = 'no lion in range' } }
         # The companion has done more than the Fireball will.
-        @{ Keys = @(); Observe = @{ name = 'worn down'; cond = 'low'; at = 91; seconds = 60; setup = 'the companion did not hurt the lion' } }
+        @{ Keys = @(); Observe = @{ name = 'worn down'; cond = 'low'; at = 95; seconds = 60; setup = 'the companion did not hurt the lion' } }
         @{ Keys = @('1'); Every = 1500; Observe = @{ name = 'fireball'; cond = 'log'; kind = 'SPELL_DAMAGE'; spell = 'spell=Fireball'; by = 'by=Bereaved'; seconds = 15; setup = 'Fireball did not hit' } }
         # The companion flees when it is low, sometimes so far that the lion gives up and it all begins again: hurt it in that fight too.
         @{ Keys = @('1'); Every = 12000; Observe = @{ name = 'fall'; cond = 'death'; unit = 'Decoy'; pet = $true; seconds = 130; setup = 'the companion did not fall' } }

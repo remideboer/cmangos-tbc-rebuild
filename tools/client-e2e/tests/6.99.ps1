@@ -16,6 +16,10 @@ $enemy = 'Theramore Combat Dummy'
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1.5; seconds = 3 } }
     )
     NotProven = 'The arrow in the air', 'Damage against an enemy with armor'
+    Problem = {
+        $other = First @(Lines 'ammo' | Where-Object { $_.F.item -ne 28056 })
+        if ($other) { "other arrows in the ammo slot: item $($other.F.item)" }
+    }
     Judge = {
         $sheet = Last (Lines 'ranged')
         Check 'The character window shows 332 to 477' $(if ($sheet) { [math]::Abs($sheet.F.low - 332) -le 5 -and [math]::Abs($sheet.F.high - 477) -le 5 }) "$($sheet.F.low) to $($sheet.F.high)"
