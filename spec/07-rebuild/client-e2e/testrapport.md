@@ -11,17 +11,17 @@ Laatste resultaat: 2026-12-25.
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 9 | 0 | 0 | 0 | 2 |
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van rogue, mage, hunter en druid | 26 | 18 | 1 | 0 | 1 | 6 |
+| Spells van rogue, mage, hunter en druid | 26 | 18 | 0 | 1 | 1 | 6 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 24 | 9 | 1 | 0 | 1 | 13 |
+| Gedrag van vijanden en NPC's | 24 | 9 | 0 | 1 | 1 | 13 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 91 | 20 | 1 | 1 | 4 | 65 |
-| **Totaal** | 264 | 101 | 3 | 1 | 6 | 153 |
+| Overig werk zonder eigen testpersonage | 91 | 20 | 0 | 2 | 4 | 65 |
+| **Totaal** | 264 | 101 | 0 | 4 | 6 | 153 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -266,7 +266,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.58 | Stealth langs een vijand | automatisch | ✅ pass | 639c921 | 10 s naast de Runt zonder gevecht, aanval 1,4 s na het einde van Stealth |  |
-| TC-6.59 | Vanish beëindigt het gevecht | automatisch | ❌ fail | 639c921 | Stealth blijft en de Runt valt niet meer aan, maar de speler blijft 12 s na Vanish nog in gevecht | D-33. D-33: open |
+| TC-6.59 | Vanish beëindigt het gevecht | automatisch | 🔁 fail, hersteld, hertest nodig | 639c921 | Stealth blijft en de Runt valt niet meer aan, maar de speler blijft 12 s na Vanish nog in gevecht | D-33. D-33: hersteld in `43c48a13` |
 
 **Een nieuwe hunter kan meteen schieten**
 
@@ -372,7 +372,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ✅ pass | e64441f | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  |
 | TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
 | TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ✅ pass | 024838b | Shield Bash alleen tijdens Fireball, die meteen stopt |  |
-| TC-6.53 | Fire Shield van een elementaal | automatisch | ❌ fail | 639c921 | 12 keer vuurschade met 3,0 s ertussen, maar één keer 6,0 s | D-35: een misser wordt niet gemeld. D-20: hersteld in `7bdd38d4`. D-35: open |
+| TC-6.53 | Fire Shield van een elementaal | automatisch | 🔁 fail, hersteld, hertest nodig | 639c921 | 12 keer vuurschade met 3,0 s ertussen, maar één keer 6,0 s | D-35: een misser wordt niet gemeld. D-20: hersteld in `7bdd38d4`. D-35: hersteld in `43c48a13` |
 
 **Vijanden roepen of krijgen hulp**
 
@@ -670,7 +670,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.116 | Improved Fireball | automatisch | ✅ pass | 639c921 | Balken van Fireball en Frostbolt 3,0 s, Fire Blast wacht 6,5 s |  |
 | TC-6.117 | Clearcasting en Presence of Mind gelden voor één spell | automatisch | ✅ pass | 639c921 | Met Presence of Mind geen balk, met Clearcasting 0 mana in plaats van 425 |  |
-| TC-6.118 | Improved Heroic Strike | automatisch | ❌ fail | 639c921 | Rage gaat van 27 naar 32, van 32 naar 37 en van 37 naar 57 | D-34: de klap levert zelf rage op. De kosten van 12 passen bij deze getallen. D-34: open |
+| TC-6.118 | Improved Heroic Strike | automatisch | 🔁 fail, hersteld, hertest nodig | 639c921 | Rage gaat van 27 naar 32, van 32 naar 37 en van 37 naar 57 | D-34: de klap levert zelf rage op. De kosten van 12 passen bij deze getallen. D-34: hersteld in `43c48a13` |
 | TC-6.119 | Langere pijn, sterker schild en Inner Focus | automatisch | ✅ pass | 639c921 | Shadow Word: Pain 24,0 s. Na Inner Focus eerst 0 mana, dan 575 |  |
 | TC-6.120 | Cold Blood | automatisch | ✅ pass | 639c921 | Eviscerate is kritiek en Cold Blood is meteen weg | Zwak bewijs voor de kans: op deze dummy van level 1 is 3 op 4 klappen al kritiek |
 | TC-6.121 | De cooldown van Stealth begint aan het einde | automatisch | ❔ onbeslist | 639c921 |  | De add-on las een wachtende cooldown als een lopende. Add-on hersteld |
@@ -863,9 +863,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-30 | TC-6.143 | Een tweede druk op een spell tijdens het casten begint de cast opnieuw. CMaNGOS weigert die met SPELL_FAILED_SPELL_IN_PROGRESS (Spell::CheckCast) | e64441f | 8594699c | bevestigd in de client |
 | D-31 | TC-6.149 | Een companion valt niet aan zolang de rechte lijn naar de vijand geblokkeerd is, ook niet als hij erheen kan lopen (LineOfSight.canEngage in CompanionBehavior) | e64441f | eb1777ce | bevestigd in de client |
 | D-32 | TC-6.148 | Doodt een vijand een companion, dan geeft hij het gevecht altijd op en geneest hij volledig, ook als de speler nog met hem vecht (KillRewardService.onCreatureKilledByNpc) | e64441f | eb1777ce | hersteld, nog niet bevestigd |
-| D-33 | TC-6.59 | Na Vanish blijft de speler in de client in gevecht: Unit.combatStop() laat UNIT_FLAG_IN_COMBAT staan en CombatLeaveService slaat een speler met inCombat=false over. CMaNGOS: Unit::ClearInCombat | 639c921 |  | open |
-| D-34 | TC-6.118 | Heroic Strike en andere abilities op de volgende klap leveren zelf rage op (MeleeHitService.applyPlayerVsCreature). CMaNGOS geeft rage alleen voor gewone klappen (Unit::DealDamage, DIRECT_DAMAGE) | 639c921 |  | open |
-| D-35 | TC-6.53 | Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS | 639c921 |  | open |
+| D-33 | TC-6.59 | Na Vanish blijft de speler in de client in gevecht: Unit.combatStop() laat UNIT_FLAG_IN_COMBAT staan en CombatLeaveService slaat een speler met inCombat=false over. CMaNGOS: Unit::ClearInCombat | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
+| D-34 | TC-6.118 | Heroic Strike en andere abilities op de volgende klap leveren zelf rage op (MeleeHitService.applyPlayerVsCreature). CMaNGOS geeft rage alleen voor gewone klappen (Unit::DealDamage, DIRECT_DAMAGE) | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
+| D-35 | TC-6.53 | Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
