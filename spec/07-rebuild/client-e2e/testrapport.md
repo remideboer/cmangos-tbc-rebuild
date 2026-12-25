@@ -294,7 +294,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | TC-6.66 | Arcane Missiles | automatisch | ✅ pass | e64441f | 5,0 s, vijf projectielen, geen eigen schade, een stap stopt de balk na 0,1 s |  |
 | TC-6.67 | Blizzard en Flamestrike op een gekozen plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.69 | Klappen vertragen een cast | automatisch | ❔ onbeslist | e64441f | Fireball: 5 klappen, 4 keer terug, eerst 0,8 s, dan minder | Het personage begon met 320 van 3723 health, de wonden van de eerste run, en stierf voor Arcane Missiles en Hearthstone. Script wacht nu op herstel |
-| TC-6.143 | Nog eens drukken tijdens een cast | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code. D-30: hersteld in `8594699c` |
+| TC-6.143 | Nog eens drukken tijdens een cast | automatisch | 🔁 fail, hersteld, hertest nodig | e64441f | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code. D-30: hersteld in `8594699c` |
 
 ### Casts onderbreken, buffs en debuffs
 
@@ -659,21 +659,21 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.112 | Flurry en Deep Wounds | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.112 | Flurry en Deep Wounds | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.113 | Trinkets met een kans per treffer | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.114 | Lightning Shield slaat drie keer terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.115 | Seal of Command | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.114 | Lightning Shield slaat drie keer terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.115 | Seal of Command | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Talenten en buffs veranderen alleen hun eigen spells**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.116 | Improved Fireball | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.117 | Clearcasting en Presence of Mind gelden voor één spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.118 | Improved Heroic Strike | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.119 | Langere pijn, sterker schild en Inner Focus | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.120 | Cold Blood | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.121 | De cooldown van Stealth begint aan het einde | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.116 | Improved Fireball | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.117 | Clearcasting en Presence of Mind gelden voor één spell | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.118 | Improved Heroic Strike | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.119 | Langere pijn, sterker schild en Inner Focus | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.120 | Cold Blood | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.121 | De cooldown van Stealth begint aan het einde | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Talenten en rassentrekken veranderen de eigen waarden**
 
@@ -741,8 +741,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.149 | Een companion loopt naar een vijand achter een heuvel | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver. D-31: hersteld in `eb1777ce` |
-| TC-6.148 | De dood van een companion beëindigt het gevecht niet | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code. D-32: hersteld in `eb1777ce` |
+| TC-6.149 | Een companion loopt naar een vijand achter een heuvel | automatisch | 🔁 fail, hersteld, hertest nodig | e64441f | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver. D-31: hersteld in `eb1777ce` |
+| TC-6.148 | De dood van een companion beëindigt het gevecht niet | automatisch | 🔁 fail, hersteld, hertest nodig | e64441f | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code. D-32: hersteld in `eb1777ce` |
 
 **Een vijand loopt over of om wat in de weg ligt**
 

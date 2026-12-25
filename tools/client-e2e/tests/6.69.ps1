@@ -12,7 +12,7 @@ $enemy = 'Plaguehound Runt'
         @{ Keys = @(); Observe = @{ name = 'rested'; cond = 'whole'; at = 95; seconds = 380; setup = 'the mage did not recover' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; range = 1; seconds = 30; clear = 'F9'; setup = 'no whole Runt in range' } }
         # The first cast begins the fight; it goes on until two blows have landed in one cast.
-        # Not during the cast of 3.5 seconds: the server then starts it again (D-30).
+        # Once per cast; 6.116 is about pressing again.
         @{ Keys = @('F5'); Every = 6500; Observe = @{ name = 'delayed'; cond = 'delayed'; count = 2; seconds = 60 } }
         @{ Keys = @(); Observe = @{ name = 'through'; cond = 'still'; seconds = 8 } }
         @{ Keys = @('2'); Every = 8000; Observe = @{ name = 'channel'; cond = 'channeling'; seconds = 20; setup = 'Arcane Missiles did not start' } }
@@ -25,19 +25,7 @@ $enemy = 'Plaguehound Runt'
     NotProven = 'Talents and auras that prevent it, such as Concentration Aura', 'Damage over time, which delays nothing'
     Problem = { OtherAttacker 'Plaguehound Runt' }
     Judge = {
-        # The runs of the bar: one spell, and how its end moves.
-        $runs = @(); $run = $null
-        foreach ($line in Lines 'bars') {
-            if ($line.F.spell -eq 'none') { if ($run) { $run.To = $line.At; $run = $null }; continue }
-            $end = $line.F.ends / 100.0
-            if (!$run -or $run.Spell -ne $line.F.spell -or $end -gt $run.End + 1.5) {
-                if ($run) { $run.To = $line.At }
-                $run = [pscustomobject]@{ Spell = $line.F.spell; From = $line.At; To = $null; End = $end; Moves = @() }
-                $runs += $run
-            } elseif ([math]::Abs($end - $run.End) -gt 0.1) {
-                $run.Moves += [pscustomobject]@{ At = $line.At; By = $end - $run.End }; $run.End = $end
-            }
-        }
+        $runs = @(BarRuns)
         $blows = @(Lines 'log' 'SWING_DAMAGE', 'by=Plaguehound Runt', 'to=Distracted' | Where-Object { $_.F.amount -gt 0 })
         $in = { param($run) @($blows | Where-Object { $run -and $_.At -gt $run.From + 0.1 -and (!$run.To -or $_.At -le $run.To + 0.1) }) }
         $fire = @($runs | Where-Object Spell -eq 'Fireball')

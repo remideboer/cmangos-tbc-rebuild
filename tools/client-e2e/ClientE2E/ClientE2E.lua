@@ -235,7 +235,8 @@ local conditions = {
         for _, entry in ipairs(seen) do
             if entry.kind == "death" and entry.text == s.unit then dead = dead + 1 end
         end
-        return dead >= (s.count or 1)
+        -- The own companion is always in sight as a unit, whatever the combat log says.
+        return dead >= (s.count or 1) or s.pet and UnitIsDead("pet")
     end,
     -- So many blows have moved the end of the running cast.
     delayed = function(s) return delays >= s.count end,
@@ -285,6 +286,13 @@ local conditions = {
         calm = not UnitAffectingCombat("player") and (calm or now) or nil
         return calm ~= nil and now - calm >= 1.5
     end,
+    -- Out of the combat, and that lasts.
+    quiet = function(_, now)
+        calm = not UnitAffectingCombat("player") and (calm or now) or nil
+        return calm ~= nil and now - calm >= 1.5
+    end,
+    ally = function(s) return happened("ally", s.kind, s.by, s.to) end,
+    combo = function(s) return GetComboPoints() >= s.count end,
     wait = function(s, now) return now - since >= s.wait end,
 }
 
@@ -387,6 +395,10 @@ local function sample(now)
     if watch.combat then fact("combat", "on=" .. flag(UnitAffectingCombat("player"))) end
     -- The crossed swords beside the own portrait.
     if watch.icon then fact("icon", "on=" .. flag(PlayerAttackIcon:IsVisible())) end
+    -- Whom the selected enemy fights, and the own companion.
+    if watch.victim then fact("victim", "name=" .. (UnitName("targettarget") or "none")) end
+    if watch.pet then fact("pet", string.format("name=%s;health=%d", UnitName("pet") or "none", percent("pet"))) end
+    if watch.combo then fact("combo", "count=" .. GetComboPoints()) end
     if watch.who then fact("who", "name=" .. (UnitName("target") or "none")) end
     if watch.inside then fact("inside", string.format("on=%d;zone=%s", flag((IsInInstance())), tostring(GetRealZoneText()))) end
     if watch.bearing then
@@ -544,6 +556,11 @@ local function combat(kind, source, sourceName, target, targetName, ...)
     -- What the watched enemy heals, also somebody else.
     if kind == "SPELL_HEAL" and sourceName and plan.watch.healer == sourceName then
         event("heal", string.format("spell=%s;to=%s;amount=%d", tostring(spell), tostring(targetName), select(from, ...)))
+    end
+    -- The blows of a companion and on it; the player is no party to them.
+    if plan.watch.ally and (sourceName == plan.watch.ally or targetName == plan.watch.ally)
+        and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
+        event("ally", string.format("%s;spell=%s;by=%s;to=%s", kind, tostring(spell), tostring(sourceName), tostring(targetName)))
     end
     if not plan.watch.log or (source ~= me and target ~= me) then return end
     local where = plan.watch.units and ";unit=" .. tostring(target) or ""

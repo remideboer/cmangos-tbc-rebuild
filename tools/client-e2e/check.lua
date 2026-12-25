@@ -25,7 +25,8 @@ function UnitIsDeadOrGhost(u) return unit[u].dead end
 function UnitAffectingCombat() return combat end
 function InCombatLockdown() return combat end
 function IsActionInRange(slot) return range[slot] end
-local buttons
+local buttons, combo = nil, 0
+function GetComboPoints() return combo end
 function GetActionCooldown(slot) if buttons[slot] then return now, buttons[slot], 1 end return cooldown, 0, 1 end
 function GetItemCount(id) return items[id] or 0 end
 function GetPlayerMapPosition() return position[1], position[2] end
@@ -518,6 +519,19 @@ run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { enemy =
 target("Bear"); tick(2); unit.target = nil; tick(2); assert(has("enemy|health=100;dead=0") and not has("dead=1"))
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "F", "Bear", 0); tick(2); assert(not has("dead=1"), "another bear")
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "Bear", 0); tick(2); assert(has("enemy|health=0;dead=1"))
+
+-- 4.1, 6.77, 6.120 and 6.148: a companion and its blows, whom the enemy fights, combo points, and an end of the combat that lasts.
+run(plan({ { name = "help", cond = "ally", kind = "_DAMAGE", by = "by=Helper", to = "to=Bear", seconds = 9 }, { name = "five", cond = "combo", count = 5, seconds = 9 },
+    { name = "calm", cond = "quiet", seconds = 9 }, { name = "falls", cond = "death", unit = "Helper", pet = true, seconds = 9 } }, { ally = "Helper", victim = true, pet = true, combo = true }))
+target("Bear"); tick(2); assert(has("victim|name=none") and has("pet|name=none;health=0") and has("combo|count=0"))
+unit.pet = { name = "Helper", health = 50, max = 100, power = 0 }; unit.targettarget = unit.pet; tick(2); assert(has("victim|name=Helper") and has("pet|name=Helper;health=50"))
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SWING_DAMAGE", "E", "Bear", 0, "H", "Helper", 0, 9, 1, 0, 0, 0, nil); tick(2)
+assert(has("ally|SWING_DAMAGE;spell=Attack;by=Bear;to=Helper") and not has("met|help"), "the blow on the companion is not its own")
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SWING_DAMAGE", "H", "Helper", 0, "E", "Bear", 0, 9, 1, 0, 0, 0, nil); tick(2); assert(has("met|help"))
+combo, combat = 4, true; tick(2); assert(not has("met|five")); combo = 5; tick(20); assert(has("met|five") and has("combo|count=5") and not has("met|calm"))
+combat = false; tick(10); combat = true; tick(2); combat = false; tick(10); assert(not has("met|calm")); tick(8); assert(has("met|calm"))
+tick(2); assert(not has("met|falls")); unit.pet.dead = true; tick(2); assert(has("met|falls"))
+unit.pet, unit.targettarget, combo = nil, nil, 0
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

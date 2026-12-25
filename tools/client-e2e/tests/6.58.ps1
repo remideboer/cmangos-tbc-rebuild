@@ -1,14 +1,18 @@
 # 6.58 and 6.59 In Stealth beside an enemy nothing happens, without Stealth it attacks, and Vanish ends that fight for good.
+# 6.121 The cooldown of Stealth begins when it ends.
 $enemy = 'Plaguehound Runt'
 @{
     Account = 'tester7'; Character = 'Vanisher'; NeedsCommit = 'aec49411'
     Place = @{ map = 0; x = 1544.5; y = -3935.1; radius = 5; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 330
+    Seconds = 370
     Patience = 30
     Helpers = @{ F9 = "/target $enemy"; F6 = '/cancelaura Stealth' }
-    Watch = @{ log = $true; cast = $true; combat = $true; own = $true; auras = $true; near = $true; plates = $true; enemy = $enemy }
+    Watch = @{ log = $true; cast = $true; combat = $true; own = $true; auras = $true; near = $true; plates = $true; cooldowns = @(2); enemy = $enemy }
     Steps = @(
         @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'stealth'; cond = 'buff'; who = 'player'; spell = 'Stealth'; seconds = 30; setup = 'no Stealth' } }
+        @{ Keys = @(); Observe = @{ name = 'long'; cond = 'wait'; wait = 11; seconds = 13 } }
+        @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'off'; cond = 'faded'; who = 'player'; spell = 'Stealth'; seconds = 10; setup = 'Stealth could not be put off' } }
+        @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'again'; cond = 'buff'; who = 'player'; spell = 'Stealth'; seconds = 25 } }
     ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Far) + @(
         @{ Keys = @(); Observe = @{ name = 'beside'; cond = 'wait'; wait = 10; seconds = 13 } }
         @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'seen'; cond = 'log'; kind = ''; by = "by=$enemy"; to = 'to=Vanisher'; seconds = 20 } }
@@ -28,7 +32,22 @@ $enemy = 'Plaguehound Runt'
         $blows = @(Lines 'log' 'by=Plaguehound Runt', 'to=Vanisher')
         $combat = @(Lines 'combat')
         $beside = First (Lines 'met' 'beside'); $seen = First (Lines 'step' 'seen')
-        $hidden = Carried 'buffs' 'Stealth'
+        # 6.121, before the walk to the enemy.
+        $first = Carried 'buffs' 'Stealth'
+        if ($first -and $first.To) {
+            $waits = @(Lines 'cooldown2' | Where-Object { $_.F.tenths -gt 16 })
+            $soon = First @($waits | Where-Object { $_.At -ge $first.From -and $_.At -lt $first.To - 0.3 })
+            $wait = First @($waits | Where-Object { $_.At -ge $first.To - 0.3 -and $_.At -le $first.To + 1.5 })
+            Check '6.121 The cooldown of Stealth begins as it ends' $(if ($soon) { $false } elseif ($wait) { $true } elseif ($finished.At -gt $first.To + 2) { $false }) $(if ($soon) { "it runs at $($soon.At) s, in Stealth" } elseif ($wait) { '{0:0.0} s, {1:0.0} s after the end' -f ($wait.F.tenths / 10), ($wait.At - $first.To) } else { 'no cooldown' })
+            $again = First @(Lines 'buffs' | Where-Object { $_.At -gt $first.To + 0.3 -and ($_.F.names -split '/') -contains 'Stealth' })
+            Check '6.121 After it Stealth works again' $(if ($again -and $wait) { $again.At - $first.To -ge $wait.F.tenths / 10 - 1 } elseif ($timeouts -contains 'again') { $false }) $(if ($again) { '{0:0.0} s later' -f ($again.At - $first.To) } else { 'not' })
+        }
+        # The Stealth in which it stands beside the enemy.
+        $hidden = if ($beside) {
+            $last = Last @(Lines 'buffs' | Where-Object At -le $beside.At)
+            $off = First @(Lines 'buffs' | Where-Object { $_.At -gt $beside.At -and ($_.F.names -split '/') -notcontains 'Stealth' })
+            if ($last -and ($last.F.names -split '/') -contains 'Stealth') { [pscustomobject]@{ To = $(if ($off) { $off.At }) } }
+        }
         $until = if ($seen) { $seen.At } elseif ($finished) { $finished.At }
         $early = First @(@($blows | Where-Object { $_.At -lt $until }) + @($combat | Where-Object { $_.F.on -eq 1 -and $_.At -lt $until }) | Sort-Object At)
         Check '6.58 Nothing happens in Stealth, 10 seconds beside it' $(if ($early) { $false } elseif ($beside) { $true }) $(if ($early) { "$($early.Text) at $($early.At) s" } else { 'no blow, no fight' })

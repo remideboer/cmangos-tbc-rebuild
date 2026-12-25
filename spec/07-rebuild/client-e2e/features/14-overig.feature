@@ -201,7 +201,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Trinkets, talenten, seals en schilden reageren op een treffer
 
-    @TC-6.112 @handmatig @warrior
+    @TC-6.112 @auto @warrior
     Scenario: Flurry en Deep Wounds
       Gegeven ik ben ingelogd als "Flurried" op tester10
       Als ik een minuut op een Theramore Combat Dummy sla
@@ -217,14 +217,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En verschijnt enkele keren tien seconden de buff Haste, waarmee ik sneller sla
       En verschijnt Haste nooit vaker dan eens in de twintig seconden
 
-    @TC-6.114 @handmatig @shaman
+    @TC-6.114 @auto @shaman
     Scenario: Lightning Shield slaat drie keer terug
       Gegeven ik val met "Stormshield" op tester10 een Razormane Defender aan met Lightning Shield aan
       Als de Defender mij drie keer raakt
       Dan krijgt hij drie keer natuurschade van Lightning Shield
       En is de buff daarna weg
 
-    @TC-6.115 @handmatig @paladin
+    @TC-6.115 @auto @paladin
     Scenario: Seal of Command
       Gegeven "Commander" op tester10 heeft Seal of Command actief
       Als ik een minuut op een Theramore Combat Dummy sla en de seal op tijd vernieuw
@@ -232,7 +232,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Talenten en buffs veranderen alleen hun eigen spells
 
-    @TC-6.116 @handmatig @mage
+    @TC-6.116 @auto @mage
     Scenario: Improved Fireball
       Gegeven ik sta met "Pyromancer" op tester10 bij een Theramore Combat Dummy
       Als ik Fireball en daarna Frostbolt gebruik
@@ -240,7 +240,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En noemt de tooltip van Fireball ook 3 seconden in plaats van 3,5
       En heeft Fire Blast een cooldown van 6,5 seconden
 
-    @TC-6.117 @handmatig @mage
+    @TC-6.117 @auto @mage
     Scenario: Clearcasting en Presence of Mind gelden voor één spell
       Gegeven "Pyromancer" gebruikt Fireball tot Clearcasting verschijnt
       Als ik nog een Fireball gebruik
@@ -249,13 +249,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan heeft die Fireball geen castbalk en duurt de volgende weer 3 seconden
       En begint de cooldown van Presence of Mind pas na die Fireball
 
-    @TC-6.118 @handmatig @warrior
+    @TC-6.118 @auto @warrior
     Scenario: Improved Heroic Strike
       Gegeven ik sla met "Heroics" op tester10 op een Theramore Combat Dummy
       Als ik Heroic Strike gebruik
       Dan kost die 12 rage in plaats van 15
 
-    @TC-6.119 @handmatig @priest
+    @TC-6.119 @auto @priest
     Scenario: Langere pijn, sterker schild en Inner Focus
       Gegeven ik sta met "Innerfocus" op tester10 bij een Theramore Combat Dummy
       Als ik Shadow Word: Pain gebruik
@@ -263,13 +263,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Inner Focus en daarna twee keer een spell gebruik
       Dan kost alleen de eerste geen mana
 
-    @TC-6.120 @handmatig @rogue
+    @TC-6.120 @auto @rogue
     Scenario: Cold Blood
       Gegeven "Coldblood" op tester10 heeft vijf combopunten op een Theramore Combat Dummy
       Als ik Cold Blood en daarna Eviscerate gebruik
       Dan is Eviscerate kritiek en is Cold Blood weg
 
-    @TC-6.121 @handmatig @rogue
+    @TC-6.121 @auto @rogue
     Scenario: De cooldown van Stealth begint aan het einde
       Gegeven "Vanisher" op tester7 is langer dan tien seconden in Stealth
       Als ik Stealth uitzet
@@ -476,16 +476,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een companion vecht mee en zijn dood beëindigt het gevecht niet
 
-    @TC-6.149 @handmatig @companion
+    @TC-6.149 @auto @companion
     Scenario: Een companion loopt naar een vijand achter een heuvel
       Gegeven ik ben ingelogd als "Rare" en Blackmoss the Fetid staat ongeveer 30 yard verderop, achter een heuvel
       En ik heb met ".companion Helper" een companion opgeroepen
       Als ik met Auto Shot het gevecht begin
       Dan loopt de companion binnen een paar seconden naar de vijand en slaat hij
 
-    @TC-6.148 @handmatig @companion
+    @TC-6.148 @auto @companion
     Scenario: De dood van een companion beëindigt het gevecht niet
-      Gegeven ik vecht samen met een companion tegen een vijand die de companion slaat
+      Gegeven ik vecht als "Bereaved" op tester12 met companion "Decoy" tegen een Starving Mountain Lion die de companion slaat
       Als de vijand de companion doodt terwijl ik hem al schade heb gedaan
       Dan valt de vijand mij aan
       En houdt hij de health die hij had

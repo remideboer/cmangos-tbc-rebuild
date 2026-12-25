@@ -1,4 +1,4 @@
-# Fishing, talents, druid forms and stances. Login tester12, same password as tester.
+# Fishing, talents, druid forms, stances and a companion that falls. Login tester12, same password as tester.
 account: tester12
 characters:
   - name: Angler
@@ -45,3 +45,23 @@ characters:
     spells: [197]                                         # Two-Handed Axes
     items: [28773]                                        # Gorehowl
     bar: [2457, 71, 2458, 2687, 6603]                     # Battle, Defensive, Berserker, Bloodrage, Attack
+
+  # 18 yards from a Starving Mountain Lion of level 23 that stands alone, Hillsbrad Foothills. It lets a mage of this level be and
+  # goes for the companion.
+  - name: Bereaved
+    tests: "6.148"
+    race: human
+    class: mage
+    level: 40
+    at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
+    zone: 267
+    bar: [133]                                            # Fireball, rank 1
+
+  - name: Decoy
+    tests: "companion of 6.148"
+    race: human
+    class: warrior
+    level: 15
+    at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
+    zone: 267
+    bar: [6603]                                           # Attack

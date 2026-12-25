@@ -42,6 +42,26 @@ function Carried([string] $kind, [string] $aura) {
         [pscustomobject]@{ From = $on.At; To = $(if ($off) { $off.At }) }
     }
 }
+# The runs of the own cast bar: one spell, and how its end moves.
+function BarRuns {
+    $run = $null
+    foreach ($line in Lines 'bars') {
+        if ($line.F.spell -eq 'none') { if ($run) { $run.To = $line.At; $run; $run = $null }; continue }
+        $end = $line.F.ends / 100.0
+        if (!$run -or $run.Spell -ne $line.F.spell -or $end -gt $run.End + 1.5) {
+            if ($run) { $run.To = $line.At; $run }
+            $run = [pscustomobject]@{ Spell = $line.F.spell; From = $line.At; To = $null; Start = $end; End = $end; Moves = @() }
+        } elseif ([math]::Abs($end - $run.End) -gt 0.1) {
+            $run.Moves += [pscustomobject]@{ At = $line.At; By = $end - $run.End }; $run.End = $end
+        }
+    }
+    if ($run) { $run }
+}
+# The mana on the own bar just before a cast was done, less that just after it.
+function ManaSpent([double] $at) {
+    $before = Last @(Lines 'rage' | Where-Object At -le ($at - 0.25)); $after = Last @(Lines 'rage' | Where-Object At -le ($at + 0.6))
+    if ($before -and $after) { $before.F.now - $after.F.now }
+}
 # What .threat said about the player, oldest first.
 function Threats {
     @(foreach ($line in Lines 'chat' '. You ') { if ($line.Text -match '^\d+\. You (\d+) ') { [pscustomobject]@{ At = $line.At; Value = [int] $Matches[1] } } })

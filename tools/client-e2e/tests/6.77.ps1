@@ -3,26 +3,30 @@
 $worker = 'Defias Dockworker'
 @{
     Account = 'tester8'; Character = 'Targeter'; NeedsCommit = 'aec49411'
-    Place = @{ map = 0; x = -9908; y = -129; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 380
+    Place = @{ map = 0; x = -9920; y = -130; radius = 4; fix = 'Only a new start of the world puts the character back.' }
+    Seconds = 420
     Patience = 30
     Casts = $false
     Helpers = @{ F2 = '/say .companion Tagalong'; F4 = '/targetlasttarget'; F5 = '/cleartarget'
         # Only the living: a dead one gives way to the nearest enemy in front.
-        F6 = "/target $worker`n/targetenemy [dead]`n/startattack [nodead]" }
-    Watch = @{ frame = $true; deaths = $true; combat = $true; log = $true; chat = $true }
+        F6 = "/target $worker`n/targetenemy [dead]"; F9 = '/targetenemy'
+        # The weakest one draws an enemy and does not kill it.
+        F7 = '/cast Shadow Word: Pain(Rank 1)'; F8 = '/cast Mind Blast' }
+    Watch = @{ frame = $true; deaths = $true; combat = $true; log = $true; chat = $true; foes = $worker }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 40; setup = 'companion was not summoned' } }
-        # 17 yards straight on: beside the route of three Dockworkers, who pass in front at least once a minute.
-        @{ Keys = @('W:2450'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 4; seconds = 6 } }
-        @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'first'; cond = 'death'; unit = $worker; seconds = 140; setup = 'the Dockworkers did not come or did not die' } }
-        @{ Keys = @(); Observe = @{ name = 'look'; cond = 'wait'; wait = 2; seconds = 4 } }
-        # A target that is chosen in the fight, and let go.
-        @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'choose'; cond = 'unit'; who = 'target'; unit = $worker; seconds = 15; setup = 'no second Dockworker' } }
-        @{ Keys = @(); Observe = @{ name = 'shown'; cond = 'wait'; wait = 1.7; seconds = 4 } }
+        # Beside the route of three Dockworkers, who pass in front at least once a minute.
+        @{ Keys = @('F6', 'F7'); Every = 900; Observe = @{ name = 'draw'; cond = 'foes'; count = 1; seconds = 140; setup = 'the Dockworkers did not come' } }
+        # Another one as well, so that one still fights when the other dies.
+        @{ Keys = @('F9', 'F7'); Every = 900; Observe = @{ name = 'draw another'; cond = 'foes'; count = 2; seconds = 60; setup = 'no second Dockworker in the fight' } }
+        # A target that is let go in the fight, and one that is chosen.
         @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'let go'; cond = 'gone'; seconds = 6; setup = 'the target could not be let go' } }
         @{ Keys = @(); Observe = @{ name = 'closed'; cond = 'wait'; wait = 1.7; seconds = 4 } }
-        @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'the rest'; cond = 'death'; unit = $worker; count = 2; seconds = 60; setup = 'the other Dockworkers did not die' } }
+        @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'choose'; cond = 'unit'; who = 'target'; unit = $worker; seconds = 15; setup = 'no Dockworker to choose' } }
+        @{ Keys = @(); Observe = @{ name = 'shown'; cond = 'wait'; wait = 1.7; seconds = 4 } }
+        @{ Keys = @('F8'); Every = 1700; Observe = @{ name = 'first'; cond = 'death'; unit = $worker; seconds = 40; setup = 'the first Dockworker did not die' } }
+        @{ Keys = @(); Observe = @{ name = 'look'; cond = 'wait'; wait = 2; seconds = 4 } }
+        @{ Keys = @('F6', 'F8'); Every = 900; Observe = @{ name = 'the rest'; cond = 'quiet'; seconds = 70; setup = 'the fight did not end' } }
         @{ Keys = @(); Observe = @{ name = 'look again'; cond = 'wait'; wait = 2.5; seconds = 5 } }
         # The dead one, chosen again.
         @{ Keys = @('F4'); Every = 1500; Observe = @{ name = 'corpse'; cond = 'unit'; who = 'target'; unit = $worker; seconds = 8 } }

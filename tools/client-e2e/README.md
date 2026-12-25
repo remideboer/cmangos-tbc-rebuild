@@ -40,7 +40,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `2.6-companion` | Holy Shock on a whole companion and a whole paladin shows the full heal; Righteous Defense takes its enemy over | 120 | yes |
 | `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness` | Preparation, Cold Snap and Readiness make other spells ready again | 25 | after 10 minutes |
 | `2.11` | Snap Kick stops the cast, "Interrupted" on the screen, no heal | 60 to 190 | no, if the character died |
-| `4.1`, `4.2`, `4.3` | Experience for a rare (6), an elite (9) and an ordinary (3) yellow enemy; the companion Helper kills it | 50 | after the respawn; the rare after a new start of the world |
+| `4.1`, `4.2`, `4.3` | Experience for a rare (6), an elite (9) and an ordinary (3) yellow enemy; the companion Helper kills it. In `4.1` also row 6.149: Helper walks around the hill to the enemy by itself (D-31) | 50 | after the respawn; the rare after a new start of the world |
 | `6.2` | Rows 6.2 and 2.7a: Shiv puts Crippling Poison on the target at once. Row 6.76: the worn weapon is soulbound and the poison asks nothing | 100 | yes |
 | `6.3` | Overpower lights up after a dodge of the dummy, goes out by itself and after use | 200, at most 600 | yes |
 | `6.4` | Revenge lights up after an own dodge, parry or block, goes out by itself after 4 seconds, and using it does not change that | 130 | after the respawn of the bandit |
@@ -77,7 +77,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.53` | Fire Shield of a Blazing Elemental burns its enemy every 3 seconds, not itself | 100 | yes |
 | `6.55` | The same of a Searing Ghoul, which casts it at its spawn: it still burns after 45 seconds | 140 | yes |
 | `6.56`, `6.57` | Intercept stuns for 3 seconds; Bloodrage costs 711 health and gives 10 rage and then 10 more | 80, 60 | `6.57` first; `6.56` moves the character |
-| `6.58` | Rows 6.58 and 6.59: Stealth past a Plaguehound Runt, and Vanish out of the fight | 130 | no, it moves the character |
+| `6.58` | Rows 6.58 and 6.59: Stealth past a Plaguehound Runt, and Vanish out of the fight. Row 6.121 first: the cooldown of Stealth begins when it ends | 170 | no, it moves the character |
 | `6.60` | Blink costs 470 mana and moves the mage 20 yards, who walks on from there. Row 6.104; right after `6.56` also 6.78 and 6.106 | 55 | no, it moves the character |
 | `6.61` | A new hunter has 200 Rough Arrows in the slot and shoots at once | 80 | no, it moves the character |
 | `6.62` to `6.65`, `6.68` | The number of targets of Frost Nova, Arcane Explosion, Cone of Cold, Whirlwind, Cleave, Chain Lightning, Prayer of Healing, Holy Nova and Consecration between six dummies | 65 to 90 | yes; `6.62` moves the character |
@@ -86,7 +86,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.70` | Who is attacked strikes back only after an order to attack | 80 | no, it moves the character |
 | `6.71` | Teleport: Ironforge: a cast of 10 seconds, one rune, Ironforge | 70 | no, it moves the character |
 | `6.74` | Shadowstep ends behind the target with the face to it: Backstab works at once | 60 | no, it moves the character |
-| `6.77` | The window of the target closes after a kill, also in a fight (D-25). Needs the add-on CompanionPartyBar | 150 | after the respawn of the Dockworkers, 5 minutes |
+| `6.77` | The window of the target closes after a kill, also while a second Dockworker fights on (D-25). Needs the add-on CompanionPartyBar | 185 | after the respawn of the Dockworkers, 5 minutes |
 | `6.98` | The fight ends after a kill, also beside an enemy that came back after 3 minutes, and with a companion (D-26) | 360 | after half an hour |
 | `6.99`, `6.102` | Aimed, Steady and Arcane Shot do the damage of the bow and take an arrow; Auto Shot waits while the hunter walks | 150, 165 | `6.99` yes; `6.102` moves the character |
 | `6.100` | Throw does the damage of the thrown weapon, which wears | 140 | yes |
@@ -94,6 +94,14 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.103` | Heroic Strike of a Razormane Defender does 38 to 50 | 190 | yes |
 | `6.107` | Sinister Strike with a fast sword. Row 6.105: Evasion adds 50% to Dodge | 170 | after 5 minutes |
 | `6.110`, `6.111` | Thunderfury strikes by itself; Flurry Axe gives extra blows | 185, 250 | `6.110` first; `6.111` changes the weapon |
+| `6.112` | Flurry comes with a critical blow, makes three blows faster and goes; Deep Wounds bleeds | 95 | yes |
+| `6.114` | Lightning Shield strikes back three times and is gone | 70 | yes, when the character lives |
+| `6.115` | Seal of Command strikes 2 to 13 times in a minute | 90 | yes |
+| `6.116` | Rows 6.116, 6.117 and 6.143: the bars of Fireball and Frostbolt, Presence of Mind, Clearcasting, and pressing again during a cast (D-30) | 160 | after 3 minutes |
+| `6.118` | Heroic Strike costs 12 rage | 55 | yes |
+| `6.119` | Shadow Word: Pain lasts 24 seconds; Inner Focus makes one spell free | 75 | after 3 minutes |
+| `6.120` | Cold Blood makes the next Eviscerate critical | 55 | after 3 minutes |
+| `6.148` | An enemy that kills the companion goes on with the player and keeps its wounds (D-32) | 130 | no, the character can die |
 | `8.1` | Karazhan alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
@@ -154,17 +162,22 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-11 tests, about 35 minutes, after a new start of the world with these scripts: `6.53`, `6.58` and `8.1` have a new start place. The
-column `round` of `scenarios.csv` is the order:
+19 tests, about 53 minutes, after a new start of the world with these scripts and characters. The column `round` of
+`scenarios.csv` is the order:
 
 1. `6.27`: its enemies walk past once.
-2. `6.98` for the part with a companion (D-26), and `6.21` for Sap (D-29).
-3. `4.1`, `6.58`, `6.69`, `6.70`, `6.77`, `6.53`, `6.99`: no verdict on 25 December. `4.1` needs the repair of D-31 first: the companion
-   stood still and the hunter died.
-4. `8.1`: the character starts behind the gate of Karazhan, which only opens with The Master's Key.
+2. `6.116` (D-30), `4.1` (D-31, row 6.149) and `6.148` (D-32): these faults are repaired and were played again on the server
+   without a client, not yet in one.
+3. `6.98` for the part with a companion (D-26), and `6.21` for Sap (D-29).
+4. `6.58`, `6.69`, `6.70`, `6.77`, `6.53`, `6.99`: no verdict on 25 December.
+5. `8.1`: the character starts behind the gate of Karazhan, which only opens with The Master's Key.
+6. `6.112`, `6.114`, `6.115`, `6.118`, `6.119`, `6.120`: new.
 
-Do not press a spell again during its cast before D-30 is repaired: the server starts the cast again. After the round, on the same
-world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
+In `6.148` the companion flees when it is low. Without a client it fell in three out of four fights; otherwise the run is
+`INCONCLUSIVE` and can be done again. After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the
+enemy that `6.7` killed. In reserve: `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
+
+A character of level 10 or higher has free talent points after a login, so the talent button of the client lights up.
 
 `seconds` in `scenarios.csv` is the whole run for the tests of a round, from the start of the client to the start of the next one. A
 character that is closed in a fight stays in the world for a minute, and the next test waits for that.

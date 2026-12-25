@@ -70,7 +70,7 @@ characters:
     race: orc
     class: warrior
     level: 45
-    near: {npc: 3266, distance: 12}                       # Razormane Defender, the Barrens
+    at: {map: 1, x: -238.6, y: -3377.6, z: 99.5, o: 3.40}  # 14 yards from a Razormane Defender with no Hunter near, the Barrens
     zone: 17
     spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
     items: [2131, 2362, 2392, 2394, 2395, 2397]           # Shortsword, Worn Wooden Shield, Light Mail Armor, Leggings, Boots and Gloves
