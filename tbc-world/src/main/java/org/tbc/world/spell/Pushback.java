@@ -26,7 +26,11 @@ final class Pushback {
 
     /** {@code damage} of a direct hit reached {@code victim}. Damage over time does not count. */
     static void hit(SpellEngine e, Unit from, Unit victim, int damage) {
-        if (damage > 0 && victim != from && victim instanceof Player p && p.alive()) {
+        if (damage <= 0 || victim == from) {
+            return;
+        }
+        e.rules.wear.blow(from, victim);
+        if (victim instanceof Player p && p.alive()) {
             e.castBar.struck(e, p);
             e.rules.channels.struck(e, p);
         }

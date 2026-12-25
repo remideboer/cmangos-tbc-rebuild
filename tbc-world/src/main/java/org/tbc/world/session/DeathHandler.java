@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Corpse;
+import org.tbc.world.combat.GearWear;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -310,9 +311,7 @@ public final class DeathHandler {
         Player p = s.player();
         resurrect(s, world, p);
         reviveHalf(s, p);
-        for (Item it : p.items.values()) {
-            it.durability = (int) (it.durability * 0.75);
-        }
+        GearWear.spiritHealer(p);
         if (p.level >= 11) {
             p.auras.add(new Unit.Aura(PvpObjectives.SICKNESS, 0, 1));
             s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(

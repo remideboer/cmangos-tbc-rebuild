@@ -31,7 +31,7 @@ public record MainhandWeaponStats(float speedSec, float avgDamage, int delayMs, 
         if (player == null) {
             return fists();
         }
-        Item mh = player.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND);
+        Item mh = player.usable(Player.EQUIPMENT_SLOT_MAINHAND);
         int attackTime = player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
         float min = player.baseMainhandMinDamage();
         float max = player.baseMainhandMaxDamage();

@@ -1,6 +1,8 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.Factions;
+import org.tbc.world.combat.GearWear;
+import org.tbc.world.combat.Practice;
 import org.tbc.world.combat.Reactives;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
@@ -57,6 +59,8 @@ public final class SpellRules {
     public final SpellDestinations destinations = new SpellDestinations();
     public final Leaps leaps = new Leaps();
     public final Shots shots = new Shots();
+    public final Practice practice = new Practice();
+    public final GearWear wear = new GearWear();
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final AuraBreaks breaks = new AuraBreaks();

@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 22 | 3 | 0 | 0 | 0 | 19 |
-| **Totaal** | 194 | 65 | 2 | 0 | 10 | 117 |
+| Overig werk zonder eigen testpersonage | 25 | 3 | 0 | 0 | 0 | 22 |
+| **Totaal** | 197 | 65 | 2 | 0 | 10 | 120 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -638,6 +638,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.103 | Heroic Strike van een Razormane Defender | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een directe slag telt de soort van het wapen, en kapotte uitrusting geeft niets**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.107 | Sinister Strike met een snel zwaard | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.108 | Kapotte uitrusting repareren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.109 | Vechten slijt de uitrusting | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wie uitlogt, is van de kaart**
 

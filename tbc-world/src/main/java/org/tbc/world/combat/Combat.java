@@ -486,7 +486,9 @@ public final class Combat {
             p.consumeNextMeleeSwing();
         }
         // ProcSkillsAndReactives attacker path vs creature (not player/critter).
-        p.updateCombatSkills(false, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, skillChanceRoll);
+        if (Practice.teaches(c)) {
+            p.updateCombatSkills(false, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, skillChanceRoll);
+        }
         if (r.damage() > 0) {
             float hate = threat.swing(p, r.threat(), spell);
             c.threat += hate;

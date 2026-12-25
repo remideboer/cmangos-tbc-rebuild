@@ -1434,6 +1434,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-190` — a player who charged into another cell of the map and logged out is gone for whoever comes next, and a fault with one player or step leaves the rest of the tick whole. (**p0_junit** `MapGhostTest`, `WorldTickerTest`; seen in world.log of the client round of 2026-12-24, repair not client-tested)
 - [x] `TP-SL34-191` — Blink sends the mage 20 yards ahead in its client; a wall, a steep slope or an edge stops it, and over water it stays at the surface. (**p0_junit** `BlinkTest`, `LeapPathTest`; not client-tested)
 - [x] `TP-SL34-192` — what an aura changes on a unit reaches the clients, both when it lands and when it ends: the bytes of Stealth that Sap needs, chances and ratings on the character sheet, flags and model. (**p0_junit** `AuraSheetTest`; not client-tested)
+- [x] `TP-SL34-193` — an instant attack with effect 121 (Sinister Strike, Mortal Strike, Overpower, Backstab) counts attack power as if a two-hander swings in 3.3 s, a dagger in 1.7 s and another weapon in 2.4 s. (**p0_junit** `WornGearTest`; not client-tested)
+- [x] `TP-SL34-194` — such an ability can raise the skill of the weapon like a swing does, and one of an enemy the defense of the player; a critter teaches nothing. (**p0_junit** `WornGearTest`, `CombatTest`; not client-tested)
+- [x] `TP-SL34-195` — an item at 0 durability gives no armor, stats, enchants or damage, a broken shield does not block and a broken offhand does not strike; a repair gives it all back at once. (**p0_junit** `WornGearTest`; not client-tested)
+- [x] `TP-SL34-196` — `DurabilityLossChance.Damage` (0.5%) of the blows cost the player who gives them, and the one who takes them, a point on one of the 19 slots, and the client is told; the spirit healer takes 25% of the maximum of what is worn and carried. (**p0_junit** `WornGearTest`; not client-tested)
 
 ## Slice 35
 

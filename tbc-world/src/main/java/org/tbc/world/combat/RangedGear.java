@@ -52,8 +52,8 @@ public final class RangedGear {
 
     /** Player::GetWeaponForAttack without broken weapons. */
     private static Item weapon(ItemCatalog mgr, Player gear) {
-        Item weapon = gear == null ? null : gear.itemAt(0, Player.EQUIPMENT_SLOT_RANGED);
-        return weapon != null && !broken(weapon) && itemClass(mgr, weapon) == Player.ITEM_CLASS_WEAPON ? weapon : null;
+        Item weapon = gear == null ? null : gear.usable(Player.EQUIPMENT_SLOT_RANGED);
+        return weapon != null && itemClass(mgr, weapon) == Player.ITEM_CLASS_WEAPON ? weapon : null;
     }
 
     /** The stack of {@code PLAYER_AMMO_ID} that fits the weapon, else null. */
@@ -78,10 +78,6 @@ public final class RangedGear {
 
     static boolean isProjectile(ItemCatalog mgr, Item it, int wanted) {
         return itemClass(mgr, it) == AutoShot.ITEM_CLASS_PROJECTILE && subClass(mgr, it) == wanted;
-    }
-
-    private static boolean broken(Item item) {
-        return item.maxDurability > 0 && item.durability <= 0;
     }
 
     private static int itemClass(ItemCatalog mgr, Item it) {
@@ -125,10 +121,7 @@ public final class RangedGear {
             return;
         }
         gear.durabilityPointsLoss(weapon, 1);
-        if (send != null) {
-            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItem(weapon, UpdateFields.ITEM_FIELD_DURABILITY));
-            send.accept(upd.opcode(), upd.payload());
-        }
+        GearWear.show(weapon, send);
     }
 
     private static void take(Player gear, Item stack, BiConsumer<Integer, byte[]> send) {

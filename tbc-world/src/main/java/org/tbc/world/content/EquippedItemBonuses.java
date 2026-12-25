@@ -227,7 +227,7 @@ final class EquippedItemBonuses {
 
     /** The ranged weapon and the arrows or bullets for it. A wand and a thrown weapon use none. */
     private void armRanged(Player p) {
-        Item it = p.itemAt(0, Player.EQUIPMENT_SLOT_RANGED);
+        Item it = p.usable(Player.EQUIPMENT_SLOT_RANGED);
         ItemTemplate t = equippedTemplate(p, Player.EQUIPMENT_SLOT_RANGED);
         if (it == null || (t == null ? it.itemClass : t.itemClass) != Player.ITEM_CLASS_WEAPON) {
             p.ranged.arm(0f, 0f, 1, 0f, 0f);
@@ -279,11 +279,9 @@ final class EquippedItemBonuses {
         applyWeaponProto(it, t);
     }
 
+    /** Player::_ApplyItemMods skips a broken item. */
     private ItemTemplate equippedTemplate(Player p, int slot) {
-        Item it = p.itemAt(0, slot);
-        if (it == null) {
-            return null;
-        }
-        return templates.get(it.entry);
+        Item it = p.usable(slot);
+        return it == null ? null : templates.get(it.entry);
     }
 }

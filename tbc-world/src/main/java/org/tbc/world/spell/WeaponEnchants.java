@@ -338,7 +338,7 @@ public final class WeaponEnchants {
 
     private void cast(SpellEngine e, Player attacker, GameMap map, Unit victim, boolean offhand, boolean always,
             long nowMs, BiConsumer<Integer, byte[]> send) {
-        Item weapon = attacker.itemAt(0, offhand ? Player.EQUIPMENT_SLOT_OFFHAND : Player.EQUIPMENT_SLOT_MAINHAND);
+        Item weapon = attacker.usable(offhand ? Player.EQUIPMENT_SLOT_OFFHAND : Player.EQUIPMENT_SLOT_MAINHAND);
         if (weapon == null) {
             return;
         }

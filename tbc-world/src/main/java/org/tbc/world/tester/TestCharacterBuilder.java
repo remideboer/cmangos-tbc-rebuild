@@ -139,6 +139,10 @@ final class TestCharacterBuilder {
             } else {
                 mgr.storeNewItem(p, stack.id(), stack.count(), world::nextItemGuid);
             }
+            if (stack.durability() != TestCharacter.Stack.WHOLE) {
+                p.items.values().stream().filter(i -> i.entry == stack.id())
+                        .forEach(i -> i.durability = Math.min(i.maxDurability, stack.durability()));
+            }
         }
         // With nothing listed the character keeps what its creation put in the slot.
         if (!spec.items().isEmpty() || spec.ammo() != 0) {

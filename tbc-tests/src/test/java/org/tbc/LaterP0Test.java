@@ -96,6 +96,7 @@ class LaterP0Test {
         p.ghost = true;
         p.level = 11;
         Item gear = new Item(c.world.nextItemGuid(), 25);
+        gear.maxDurability = 100;
         gear.durability = 100;
         p.items.put((int) gear.guid, gear);
         c.client.handle(c.world, Opcodes.CMSG_SPIRIT_HEALER_ACTIVATE, new byte[8]);

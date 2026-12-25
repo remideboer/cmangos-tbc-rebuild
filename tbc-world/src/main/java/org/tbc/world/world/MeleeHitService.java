@@ -100,6 +100,7 @@ public final class MeleeHitService {
             }
         }
         if (r.damage() > 0) {
+            world.spells.rules.struck(world.spells, p, c, r.damage());
             p.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT);
             if (p.session != null) {
                 world.objectMgr.syncEquippedWeaponAttack(p);

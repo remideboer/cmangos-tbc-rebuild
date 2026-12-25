@@ -7,6 +7,7 @@ import org.tbc.common.DbPool;
 import org.tbc.world.ai.FactorySelector;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.combat.Factions;
+import org.tbc.world.combat.GearWear;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -64,6 +65,12 @@ public final class WorldBootstrap {
         GraveyardManager graveyards = GraveyardManager.seeded();
         if (conf != null) {
             objectMgr.models.armorRate = org.tbc.world.content.CreatureModels.rate(conf.get("Rate.Creature.Armor", "1"));
+        }
+        if (conf == null) {
+            spells.rules.practice.roll(() -> 0.0);
+        } else {
+            spells.rules.wear.chance(org.tbc.world.content.CreatureModels.rate(
+                    conf.get(GearWear.KEY, GearWear.DEFAULT_PERCENT)));
         }
         objectMgr.load(worldDb, scripts, dataDir);
         SpellTemplateLoader.load(worldDb, dataDir, spells);

@@ -1284,6 +1284,7 @@ public final class InventoryHandler {
         if (it.durability == max) {
             return cost && lost > 0;
         }
+        p.gearStale |= it.broken();
         it.durability = max;
         if (it.maxDurability <= 0) {
             it.maxDurability = max;

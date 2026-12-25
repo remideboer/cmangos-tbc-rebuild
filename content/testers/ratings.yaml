@@ -75,3 +75,26 @@ characters:
     spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
     items: [2131, 2362, 2392, 2394, 2395, 2397]           # Shortsword, Worn Wooden Shield, Light Mail Armor, Leggings, Boots and Gloves
     bar: [6603, 71, 6572]
+
+  # Sinister Strike counts this 1.4 second sword as 2.4 seconds.
+  - name: Quickblade
+    tests: "6.107"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    items: [28189]                                        # Latro's Shifting Sword (1.4)
+    bar: [6603, 26862]                                    # Attack, Sinister Strike
+
+  # Piter Verance, about 20 yards to the west, repairs.
+  - name: Wornout
+    tests: "6.108, 6.109"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    money: 1000000
+    items: [{id: 28267, durability: 0}, 28825, {id: 28597, durability: 0}, 28566]   # Edge of the Cosmos, shield, breastplate, girdle
+    bar: [6603]                                           # Attack

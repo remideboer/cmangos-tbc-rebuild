@@ -92,7 +92,7 @@ public final class SheetChances {
     }
 
     private static boolean carriesShield(Player p) {
-        Item held = p.itemAt(0, Player.EQUIPMENT_SLOT_OFFHAND);
+        Item held = p.usable(Player.EQUIPMENT_SLOT_OFFHAND);
         return held != null && held.inventoryType == INVTYPE_SHIELD;
     }
 }

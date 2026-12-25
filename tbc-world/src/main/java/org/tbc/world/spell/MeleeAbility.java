@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.world.MeleeHitService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,11 @@ public final class MeleeAbility {
         AbilityTable.Defenses defenses = defenses(rules, sp);
         int miss = shoots ? AbilityTable.rollShot(e.missRoll.getAsDouble(), caster, target, defenses.canMiss())
                 : AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses);
+        Player learned = e.rules.practice.ability(caster, target,
+                shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK);
+        if (learned != null) {
+            MeleeHitService.sendDirtySkillValues(learned);
+        }
         if (miss != 0) {
             return new Hit(miss, 0, 0, 0, false);
         }
@@ -161,7 +167,8 @@ public final class MeleeAbility {
                 }
             }
         }
-        float blow = !weapon ? 0 : shoots ? shotRoll(e, caster, normalized) : weaponRoll(e, caster, offhand);
+        float blow = !weapon ? 0 : shoots ? shotRoll(e, caster, normalized) : weaponRoll(e, caster, offhand)
+                + (normalized && caster instanceof Player player ? player.normalizedDamage(offhand) : 0);
         int swing = (int) (blow * percent);
         return Math.max(1, direct + fixed + swing);
     }

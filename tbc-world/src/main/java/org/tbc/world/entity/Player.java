@@ -48,6 +48,8 @@ public final class Player extends Unit {
     public static final int ITEM_CLASS_WEAPON = 2;
     public static final int ITEM_CLASS_ARMOR = 4;
     public static final int EQUIPMENT_SLOT_END = 19;
+    private static final int INVTYPE_2HWEAPON = 17;
+    private static final int SUBCLASS_DAGGER = 15;
     public static final int EQUIPMENT_SLOT_MAINHAND = 15;
     public static final int EQUIPMENT_SLOT_OFFHAND = 16;
     public static final int EQUIPMENT_SLOT_RANGED = 17;
@@ -669,12 +671,20 @@ public final class Player extends Unit {
         Arrays.fill(totems, 0);
     }
 
+    /** The worn item, unless it is broken: then the slot counts as empty. */
+    public Item usable(int equipmentSlot) {
+        Item item = itemAt(0, equipmentSlot);
+        return item == null || item.broken() ? null : item;
+    }
+
     /** CMaNGOS Player::DurabilityPointsLoss — floor 0. */
     public void durabilityPointsLoss(Item item, int points) {
         if (item == null || points <= 0) {
             return;
         }
+        boolean whole = !item.broken();
         item.durability = Math.max(0, item.durability - points);
+        gearStale |= whole && item.broken();
     }
 
     /** CMaNGOS Player::DurabilityLoss — percent of max durability, at least 1. */
@@ -1452,6 +1462,19 @@ public final class Player extends Unit {
                 Math.max(0f, baseMainhandMaxDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
     }
 
+    /**
+     * Unit::GetAPMultiplier: an instant attack counts a weapon as fast as the average of its kind. This is what that
+     * adds to, or takes from, the damage on the sheet.
+     */
+    public float normalizedDamage(boolean offhand) {
+        int hand = offhand ? OFF_ATTACK : BASE_ATTACK;
+        Item weapon = usable(EQUIPMENT_SLOT_MAINHAND + hand);
+        float seconds = weapon == null ? 2.4f : weapon.inventoryType == INVTYPE_2HWEAPON ? 3.3f
+                : weapon.subClass == SUBCLASS_DAGGER ? 1.7f : 2.4f;
+        return totalAttackPowerValue() / 14.0f * (seconds - attackTimes.weapon(hand) / 1000.0f)
+                * (offhand ? offhandDamageMultiplier : mainhandDamageMultiplier);
+    }
+
     private void updateAttackPowerMods() {
         setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
                 equippedAttackPowerBonus + attackPowerAuraBonus);
@@ -1951,7 +1974,7 @@ public final class Player extends Unit {
     public boolean hasOffhandWeapon() {
         for (Item it : items.values()) {
             if (it.bag == 0 && it.slot == EQUIPMENT_SLOT_OFFHAND) {
-                return it.itemClass == ITEM_CLASS_WEAPON;
+                return it.itemClass == ITEM_CLASS_WEAPON && !it.broken();
             }
         }
         return false;
@@ -2892,7 +2915,7 @@ public final class Player extends Unit {
      * CMaNGOS GetWeaponSkillIdForAttack — mainhand/offhand item GetSkill, else UNARMED on BASE.
      */
     public int weaponSkillIdForAttack(int hand) {
-        Item weapon = itemAt(0, EQUIPMENT_SLOT_MAINHAND + hand);
+        Item weapon = usable(EQUIPMENT_SLOT_MAINHAND + hand);
         if (weapon != null) {
             int skill = WeaponSkills.skillForWeaponSubclass(weapon.subClass);
             if (skill != 0) {
@@ -2944,7 +2967,7 @@ public final class Player extends Unit {
 
     /** CMaNGOS UpdateWeaponSkill — gain on equipped weapon skill or unarmed. */
     public boolean updateWeaponSkill(int hand) {
-        Item weapon = itemAt(0, EQUIPMENT_SLOT_MAINHAND + hand);
+        Item weapon = usable(EQUIPMENT_SLOT_MAINHAND + hand);
         if (weapon != null) {
             if (weapon.subClass == WeaponSkills.ITEM_SUBCLASS_WEAPON_FISHING_POLE) {
                 return false;

@@ -753,6 +753,7 @@ class Slice17P0Test {
         p.setGhost(true);
         p.level = 11;
         Item gear = new Item(world.nextItemGuid(), 25);
+        gear.maxDurability = 100;
         gear.durability = 100;
         p.items.put((int) gear.guid, gear);
         client.clear();

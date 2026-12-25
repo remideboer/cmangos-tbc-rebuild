@@ -99,6 +99,19 @@ class CombatTest {
         assertEquals(org.tbc.world.session.TaxiHandler.MONSTER_MOVE_STOP, pkt.getU8());
     }
 
+    /** Unit::ProcSkillsAndReactives leaves out CREATURE_TYPE_CRITTER. */
+    @Test
+    void swingAtACritterShouldNotTrainTheWeapon() {
+        Combat trains = new Combat(MeleeTable.alwaysHit(), () -> 0.0);
+        p.learnSkill(org.tbc.world.content.WeaponSkills.SKILL_UNARMED, 1, 50, 0);
+        c.creatureType = Creature.CREATURE_TYPE_CRITTER;
+        trains.swing(p, c, 1000);
+        assertEquals(1, p.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
+        c.creatureType = 7;
+        trains.swing(p, c, 1000);
+        assertEquals(2, p.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
+    }
+
     /** Idle engage has no OOC spline to clear — no MonsterMoveStop. */
     @Test
     void startAttackWhenIdleShouldNotEmitStop() {

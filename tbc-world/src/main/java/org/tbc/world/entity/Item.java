@@ -42,6 +42,11 @@ public final class Item {
         this.entry = entry;
     }
 
+    /** Item::IsBroken: it stays on, but gives nothing. */
+    public boolean broken() {
+        return maxDurability > 0 && durability <= 0;
+    }
+
     /** ITEM_FIELD_FLAGS as the client reads it. */
     public int dynamicFlags() {
         return flags | (soulbound ? DYNFLAG_BINDED : 0);

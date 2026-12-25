@@ -161,6 +161,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En ontwijk, pareer of blok ik zo'n Heroic Strike af en toe
       En licht Revenge daarna op
 
+  Regel: Een directe slag telt de soort van het wapen, en kapotte uitrusting geeft niets
+
+    @TC-6.107 @handmatig @rogue
+    Scenario: Sinister Strike met een snel zwaard
+      Gegeven ik ben ingelogd als "Quickblade" op tester9 naast een Theramore Combat Dummy
+      Als ik een aantal keren Sinister Strike gebruik
+      Dan doet een gewone treffer 238 tot 300 schade en een kritieke het dubbele
+
+    @TC-6.108 @handmatig @warrior
+    Scenario: Kapotte uitrusting repareren
+      Gegeven ik ben ingelogd als "Wornout" op tester9 met een kapot zwaard en een kapot borststuk
+      Dan toont het karakterscherm ongeveer 6287 armor en 74 tot 76 schade
+      Als ik alles laat repareren bij Piter Verance
+      Dan stijgt de armor meteen met 1450 en de schade naar ongeveer 231 tot 344
+
+    @TC-6.109 @handmatig @warrior
+    Scenario: Vechten slijt de uitrusting
+      Gegeven in conf/local-mangosd.conf staat DurabilityLossChance.Damage = 100 en de server is herstart
+      Als ik met "Wornout" na de reparatie een minuut op een Theramore Combat Dummy sla
+      Dan verliest het zwaard, schild, borststuk of de gordel af en toe een punt duurzaamheid, zichtbaar in de tooltip
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @handmatig @warrior @mage
