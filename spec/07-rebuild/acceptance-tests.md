@@ -1624,6 +1624,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-372` — a pet that was out at logout is back after login, as hurt as it was. (**p0_junit** `StockPetTest`)
 - [x] `TP-SL34-373` — a demon that was dismissed is gone and stays away after login. (**p0_junit** `StockPetTest`)
 - [x] `TP-SL34-374` — character_pet keeps the pet of a hunter and a warlock with health, bar and stance; a dead or dismissed beast waits for its call; pets of two owners never share a row. (**p0_junit** `PetPersistTest`)
+- [x] `TP-SL34-375` — a guild bank tab costs 100, 250, 500, 1000, 2500 and 5000 gold in turn; with less money nothing happens and nothing is paid. (**p0_junit** `PurseTest`)
 - [x] `TP-SL34-379` — an aura with ticks that stood still while no player was near strikes the newcomer once per period; what it missed is not made up for (D-42). (**p0_junit** `NpcAddonTest`)
 - [x] `TP-SL34-380` — Spell Reflection, Fear Ward, Shield Block, Inner Fire and Stormstrike lose the charges of their row in spell_template, though no proc casts them (D-41). (**p0_junit** `ProcRulesTest`, `ReflectionTest`)
 - [x] `TP-SL34-381` — a buff for one blow lasts two with a talent that adds a charge, such as Improved Shield Block. (**p0_junit** `SpellModsTest`)

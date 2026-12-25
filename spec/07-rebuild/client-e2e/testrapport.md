@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 110 | 68 | 0 | 0 | 3 | 39 |
-| **Totaal** | 283 | 162 | 0 | 0 | 6 | 115 |
+| Overig werk zonder eigen testpersonage | 111 | 68 | 0 | 0 | 3 | 40 |
+| **Totaal** | 284 | 162 | 0 | 0 | 6 | 116 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -852,6 +852,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.207 | Een dood dier komt pas terug na Revive Pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ✅ pass | 9523c11 | Twee keer meteen weg na de geblokkeerde klap |  |
 | TC-6.208 | De pet is terug na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.209 | Een tab van de guildbank kost wat het venster zegt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

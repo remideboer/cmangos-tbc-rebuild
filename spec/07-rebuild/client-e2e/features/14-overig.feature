@@ -848,6 +848,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik hem met Dismiss wegstuur en opnieuw uitlog en inlog
       Dan is er geen pet
 
+    @TC-6.209 @handmatig
+    Scenario: Een tab van de guildbank kost wat het venster zegt
+      Gegeven ik ben leider van een guild zonder banktab en heb minstens 100 gold
+      Als ik bij een guildkluis de eerste tab koop
+      Dan gaat er precies 100 gold van mijn geld af
+      En staat de tab meteen in het venster
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

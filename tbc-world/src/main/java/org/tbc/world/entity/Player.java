@@ -636,7 +636,6 @@ public final class Player extends Unit {
     public int bgTypeId;
     public String guildName = "";
     public Item guildBankItem;
-    public int guildBankTabs;
     public boolean looking;
     /** CMaNGOS LfgInfo.autojoin — CMSG_LFG_SET_AUTOJOIN / CLEAR_AUTOJOIN. */
     public boolean lfgAutoJoin;

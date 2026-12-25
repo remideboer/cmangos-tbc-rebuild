@@ -229,18 +229,17 @@ class LaterP0Test {
     void tpSl21GuildQueryBankRollPing() {
         Ctx c = loginOne("Guilded");
         Player p = c.client.session().player();
-        p.guildId = 1;
-        p.guildName = "Plates";
-        p.money = 200000;
+        c.client.guildCreate(c.world, "Plates");
         WowBuffer q = new WowBuffer(4);
-        q.putU32(1);
+        q.putU32(p.guildId);
         c.client.clear();
         c.client.handle(c.world, Opcodes.CMSG_GUILD_QUERY, q.array());
         assertTrue(c.client.saw(Opcodes.SMSG_GUILD_QUERY_RESPONSE));
         byte[] g = c.client.payload(Opcodes.SMSG_GUILD_QUERY_RESPONSE);
         assertEquals('P', g[4]);
         c.client.clear();
-        c.client.handle(c.world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[8]);
+        c.client.session().player().setMoney(org.tbc.world.session.GuildHandler.TAB_PRICE);
+        c.client.handle(c.world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         assertTrue(c.client.saw(Opcodes.MSG_GUILD_PERMISSIONS));
         byte[] perm = c.client.payload(Opcodes.MSG_GUILD_PERMISSIONS);
         assertEquals(1, perm[12] & 0xFF, "purchasedTabs");

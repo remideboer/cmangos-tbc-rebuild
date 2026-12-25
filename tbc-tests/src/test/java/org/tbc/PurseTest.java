@@ -13,6 +13,7 @@ import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /** TP-SL34-357 and 358 (D-39): the purse on the screen follows the money of the character. */
 class PurseTest extends NpcScriptFixture {
@@ -92,7 +93,35 @@ class PurseTest extends NpcScriptFixture {
         }
         client.handle(world, Opcodes.MSG_SAVE_GUILD_EMBLEM, emblem.array());
         assertEquals(GuildHandler.TAB_PRICE + 7, purse());
-        client.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[8]);
+        client.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         assertEquals(7, purse());
+    }
+
+    /** TP-SL34-375: a tab costs what the client says, and nothing goes when the purse holds less. */
+    @Test
+    void tabOfTheGuildBankShouldCostItsPriceOrNothing() {
+        client.guildCreate(world, "Plates");
+        p.setMoney(GuildHandler.TAB_PRICE - 1);
+        client.clear();
+        buyTab(0);
+        assertEquals(GuildHandler.TAB_PRICE - 1, p.money);
+        assertFalse(client.saw(Opcodes.SMSG_GUILD_BANK_LIST));
+
+        p.setMoney(1_000_000 + 2_500_000 + 7);
+        buyTab(1);
+        assertEquals(3_500_007, p.money, "the first tab comes first");
+        buyTab(0);
+        assertEquals(2_500_007, purse());
+        byte[] bank = client.payload(Opcodes.SMSG_GUILD_BANK_LIST);
+        assertEquals(1, bank[14], "one tab at once");
+        buyTab(1);
+        assertEquals(7, purse());
+    }
+
+    private void buyTab(int tab) {
+        WowBuffer b = new WowBuffer(9);
+        b.putU64(1);
+        b.putU8(tab);
+        client.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, b.array());
     }
 }

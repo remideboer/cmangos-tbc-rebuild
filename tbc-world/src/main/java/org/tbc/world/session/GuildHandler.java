@@ -1027,27 +1027,30 @@ public final class GuildHandler {
         s.send(Opcodes.SMSG_GUILD_BANK_LIST, list.array());
     }
 
-    public static final int TAB_PRICE = 100000;
+    /** Guild.h GetGuildBankTabPrice in copper: 100, 250, 500, 1000, 2500 and 5000 gold. */
+    private static final int[] TAB_PRICES = {1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000};
+    public static final int TAB_PRICE = TAB_PRICES[0];
 
+    /** HandleGuildBankBuyTab: the next tab only, and only for who can pay it. */
     public static void buyTab(WorldSession s, World world, WowBuffer in) {
-        if (in.remaining() >= 8) {
-            in.getU64();
-        }
-        Player p = s.player();
-        if (p.guildId == 0) {
+        if (in.remaining() < 9) {
             return;
         }
-        ItemHandover.money(p, -Math.min(p.money, TAB_PRICE));
-        p.guildBankTabs++;
+        in.getU64();
+        int tab = in.getU8() & 0xFF;
+        Player p = s.player();
         Guild g = world.objectMgr.guilds.get(p.guildId);
-        if (g != null) {
-            g.purchasedTabs++;
+        if (g == null || tab != g.purchasedTabs || tab >= TAB_PRICES.length || p.money < TAB_PRICES[tab]) {
+            return;
         }
+        ItemHandover.money(p, -TAB_PRICES[tab]);
+        g.purchasedTabs++;
+        sendTabInfo(s, g, p);
         WowBuffer perm = new WowBuffer(80);
         perm.putU32(0);
         perm.putU32(GR_RIGHT_EMPTY);
         perm.putU32(0);
-        perm.putU8(p.guildBankTabs);
+        perm.putU8(g.purchasedTabs);
         for (int t = 0; t < GUILD_BANK_MAX_TABS; t++) {
             perm.putU32(0);
             perm.putU32(0);
