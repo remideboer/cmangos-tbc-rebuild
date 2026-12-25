@@ -2,15 +2,18 @@
 $enemy = 'Plaguehound Runt'
 @{
     Account = 'tester7'; Character = 'Distracted'; NeedsCommit = 'aec49411'
-    Seconds = 200
+    Seconds = 560
     Patience = 5 # the Runt fights on: no logout, the client is closed
     # A weak rank, because the good one on the bar kills the Runt in two or three casts.
     Helpers = @{ F9 = "/target $enemy"; F5 = '/cast Fireball(Rank 5)'; F6 = '/use Hearthstone' }
     Watch = @{ log = $true; cast = $true; bars = $true; own = $true; inside = $true; enemy = $enemy }
     Steps = @(
+        # Done again without a new start of the world, the mage still has the wounds of the last time.
+        @{ Keys = @(); Observe = @{ name = 'rested'; cond = 'whole'; at = 95; seconds = 380; setup = 'the mage did not recover' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; range = 1; seconds = 30; clear = 'F9'; setup = 'no whole Runt in range' } }
         # The first cast begins the fight; it goes on until two blows have landed in one cast.
-        @{ Keys = @('F5'); Every = 700; Observe = @{ name = 'delayed'; cond = 'delayed'; count = 2; seconds = 40 } }
+        # Not during the cast of 3.5 seconds: the server then starts it again (D-30).
+        @{ Keys = @('F5'); Every = 6500; Observe = @{ name = 'delayed'; cond = 'delayed'; count = 2; seconds = 60 } }
         @{ Keys = @(); Observe = @{ name = 'through'; cond = 'still'; seconds = 8 } }
         @{ Keys = @('2'); Every = 8000; Observe = @{ name = 'channel'; cond = 'channeling'; seconds = 20; setup = 'Arcane Missiles did not start' } }
         @{ Keys = @(); Observe = @{ name = 'short'; cond = 'still'; seconds = 8 } }

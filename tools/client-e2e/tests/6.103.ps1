@@ -1,4 +1,4 @@
-# 6.103 Heroic Strike of a Razormane Defender counts its weapon: 20 to 28, more than an ordinary blow.
+# 6.103 Heroic Strike of a Razormane Defender counts its weapon and its level: 38 to 50, more than an ordinary blow.
 $enemy = 'Razormane Defender'
 $walk = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Range 3)
 @{
@@ -20,7 +20,7 @@ $walk = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Range 3)
         $whole = { param($l) $l.F.amount + [int] $l.F.blocked + [int] $l.F.absorbed }
         $strikes = @(Lines 'log' 'SPELL_DAMAGE;spell=Heroic Strike', 'by=Razormane Defender', 'crit=0' | ForEach-Object { & $whole $_ })
         $blows = @(Lines 'log' 'SWING_DAMAGE', 'by=Razormane Defender', 'crit=0' | ForEach-Object { & $whole $_ })
-        Check 'Heroic Strike does 20 to 28' $(if ($strikes.Count) { !@($strikes | Where-Object { $_ -lt 19 -or $_ -gt 29 }).Count }) ($strikes -join ', ')
+        Check 'Heroic Strike does 38 to 50' $(if ($strikes.Count) { !@($strikes | Where-Object { $_ -lt 38 -or $_ -gt 50 }).Count }) ($strikes -join ', ')
         $mean = ($blows | Measure-Object -Average).Average; $more = ($strikes | Measure-Object -Average).Average
         Check 'More than an ordinary blow' $(if ($blows.Count -ge 3 -and $strikes.Count) { $more -ge $mean + 4 }) ('{0:0} against {1:0}' -f $more, $mean)
     }

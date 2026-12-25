@@ -17,7 +17,7 @@ characters:
     race: human
     class: rogue
     level: 60                                             # a Runt of level 53 still sees it from nearby, and it survives
-    at: {map: 0, x: 1591.8, y: -3929.9, z: 175.0, o: 3.14}   # 28 yards from Plaguehound Runt 54746, alone in the open
+    at: {map: 0, x: 1544.5, y: -3935.1, z: 177.2, o: 0.26}   # 20 yards from Plaguehound Runt 54746, on the same slope
     zone: 139
     items: [{id: 5140, count: 20}]                        # Flash Powder
     bar: [6603, 1785, 1856]                               # Attack, Stealth, Vanish

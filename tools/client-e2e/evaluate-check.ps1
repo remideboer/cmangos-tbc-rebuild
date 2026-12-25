@@ -892,6 +892,12 @@ $pain = 'log|SPELL_AURA_APPLIED;spell=Shadow Word: Pain;by=Defensive;to=Winterfa
 Expect 'PASS' (Verdict ((Without $good "*$mine") + "26.00|$pain")) 'a spell is the first blow'
 ExpectFail 'strikes back' (Verdict ($good[0..3] + "26.00|$pain" + '26.00|met|strike' + '38.00|timeout|answer' + '38.00|done|hits=0')) 'it lets itself be hurt by a spell'
 Expect 'PASS' (Verdict ((Without $good "*$mine") + "26.00|$pain" + '16.00|log|SPELL_AURA_APPLIED;spell=Inner Fire;by=Defensive;to=Defensive')) 'a spell on oneself is no blow'
+# The record of 25 December: the client writes no line for a spell that only leaves a mark.
+$mark = '26.05|marks|names=Shadow Word: Pain'
+Expect 'PASS' (Verdict ((Without $good "*$mine") + $mark)) 'only the mark shows the spell'
+ExpectFail 'not attack first' (Verdict ((Without $good "*$mine") + $mark + "18.00|$his")) 'it attacks before the mark'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good "*$mine") + '24.00|step|strike')) 'attacked after the key, and nothing shows the spell'
+ExpectFail 'not attack first' (Verdict ((Without $good "*$mine") + '24.00|step|strike' + "18.00|$his")) 'attacked before the key'
 ExpectFail 'not attack first' (Verdict ('0.00|ready|Defensive', '14.00|met|select', "15.00|$his", '15.00|setup|the character died', '15.00|done|hits=0' | Where-Object { $_ -notlike '*setup*' })) 'it attacks and the test ends'
 ExpectFail 'strikes back' (Verdict ($good[0..5] + '38.00|timeout|answer' + '38.00|done|hits=0')) 'it lets itself be struck'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'ten=1', 'ten=0')) 'the Runner was far away'
@@ -1148,7 +1154,9 @@ Expect 'PASS' (Verdict (Without $good '22.02*')) 'seven times'
 ExpectFail 'All six' (Verdict (Without $good '*unit=0xF1[2-6]')) 'one enemy'
 ExpectFail 'Every second' (Verdict ($good | Where-Object { $_ -notmatch '^(16|18|20|22)\.02' })) 'every 2 seconds'
 ExpectFail 'For 64' (Verdict ($good -replace 'amount=64', 'amount=512')) 'all of it each time'
-ExpectFail 'The debuff goes' (Verdict (Without $good '22.05*')) 'the debuff stays'
+# Its AttributesEx in the Spell.dbc of the client has 0x10000000, no aura icon: the client never shows this debuff (25 December).
+Expect 'PASS' (Verdict (Without $good '*marks|*')) 'no debuff on the screen'
+ExpectFail 'stops with the ground' (Verdict ($good + @(23..24 | ForEach-Object { Struck "$_.02" 'Consecration' 'Hallowed' (1..6) 64 'SPELL_PERIODIC_DAMAGE' }))) 'it burns on'
 ExpectSetup 'not cast' (Verdict ($good[0..2] + '33.00|setup|Consecration was not cast' + '33.00|done|hits=0')) 'no cast'
 
 # --- 6.69 Blows during a cast
@@ -1177,6 +1185,8 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'No blow back' (Verdict ($good + "18.00|$mine")) 'it strikes back by itself'
 ExpectFail 'after a spell' (Verdict ($good + "28.00|$mine")) 'the spell starts the attack'
 ExpectFail 'told to' (Verdict ($good[0..13] + '46.00|timeout|order' + '46.00|done|hits=0')) 'it never strikes'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..13] + '32.00|error|You are facing the wrong way!' + '44.00|error|You are facing the wrong way!' + '46.00|timeout|order' + '46.00|done|hits=0')) 'the character stands askew'
+ExpectFail 'told to' (Verdict ($good[0..13] + '32.00|error|You are facing the wrong way!' + '46.00|timeout|order' + '46.00|done|hits=0')) 'it stands right in the end and never strikes'
 ExpectFail 'all the same' (Verdict (Without $good '15.00*')) 'not in the fight'
 ExpectSetup 'Fireball did not' (Verdict ($good[0..8] + '48.00|setup|Fireball did not land' + '48.00|done|hits=0')) 'no Fireball'
 ExpectSetup 'attacked too' (Verdict ($good + '18.00|log|SWING_DAMAGE;spell=Attack;by=Venture Co. Deforester;to=Idler;amount=9;crit=0')) 'a second enemy'
@@ -1298,11 +1308,13 @@ ExpectSetup 'did not begin' (Verdict ($good[0..3] + '38.00|setup|Auto Shot did n
 # --- 6.103 Heroic Strike of an enemy
 $test = '6.103'
 function Blow([string] $at, [int] $amount, [string] $kind = 'SWING_DAMAGE;spell=Attack', [string] $more = '') { "$at|log|$kind;by=Razormane Defender;to=Struck;amount=$amount;crit=0$more" }
-$good = @('0.00|ready|Struck', '20.00|met|reach', (Blow '21.00' 14), '21.05|met|fight', (Blow '23.00' 12), (Blow '25.00' 10 'SWING_DAMAGE;spell=Attack' ';blocked=4'), (Blow '27.00' 24 'SPELL_DAMAGE;spell=Heroic Strike'), '27.05|met|struck', (Blow '29.00' 13), '39.10|met|more', '39.10|done|hits=0')
+$good = @('0.00|ready|Struck', '20.00|met|reach', (Blow '21.00' 14), '21.05|met|fight', (Blow '23.00' 12), (Blow '25.00' 10 'SWING_DAMAGE;spell=Attack' ';blocked=4'), (Blow '27.00' 43 'SPELL_DAMAGE;spell=Heroic Strike'), '27.05|met|struck', (Blow '29.00' 13), '39.10|met|more', '39.10|done|hits=0')
 Expect 'PASS' (Verdict $good) 'good record'
-Expect 'PASS' (Verdict ($good -replace 'amount=24;crit=0', 'amount=19;crit=0;blocked=5')) 'partly blocked'
-ExpectFail 'does 20 to 28' (Verdict ($good -replace 'amount=24', 'amount=11')) 'only the bonus'
-ExpectFail 'More than' (Verdict ($good -replace 'amount=1[234]', 'amount=24')) 'an ordinary blow does the same'
+Expect 'PASS' (Verdict ($good -replace 'amount=43;crit=0', 'amount=38;crit=0;blocked=5')) 'partly blocked'
+# 17 to 22 of the weapon, 11 of the spell and 2 for every level above 1 (EffectRealPointsPerLevel1 of 25710), less the armor.
+ExpectFail 'does 38 to 50' (Verdict ($good -replace 'amount=43', 'amount=29')) 'the weapon does not count'
+ExpectFail 'does 38 to 50' (Verdict ($good -replace 'amount=43', 'amount=24')) 'the level does not count'
+ExpectFail 'More than' (Verdict ($good -replace 'amount=1[0234]', 'amount=43')) 'an ordinary blow does the same'
 ExpectSetup 'no Heroic Strike' (Verdict ($good[0..5] + '81.00|setup|no Heroic Strike landed' + '81.00|done|hits=0')) 'it never came'
 ExpectSetup 'Quilboar attacked' (Verdict ($good + '22.00|log|SWING_DAMAGE;spell=Attack;by=Quilboar;to=Struck;amount=5;crit=0')) 'a stranger'
 
@@ -1353,6 +1365,8 @@ ExpectFail 'Karazhan opens' (Verdict ($outside + $heroic + '25.00|error|You must
 ExpectFail 'No word' (Verdict ($outside + $heroic + $enter + '20.00|chat|You must be at least level 70 to enter.') 20 $ask) 'a word about the level'
 ExpectFail 'Still inside' (Verdict ($outside + $heroic + $enter + '80.00|inside|on=0;zone=Deadwind Pass') 20 $ask) 'put out after 50 seconds'
 Expect 'INCONCLUSIVE' (Verdict ($outside + $heroic + $stays) 20 $ask) 'it missed the portal'
+# The record of 25 December: this client has no function of that name, and after the error the add-on wrote nothing more.
+ExpectSetup 'the add-on broke: .*GetDungeonDifficulty' (Verdict ('0.00|ready|Daredevil', "0.04|lua|ClientE2E.lua:373: attempt to call global 'GetDungeonDifficulty' (a nil value)", '0.05|chat|Dungeon Difficulty set to Heroic.') 20 $ask) 'the add-on broke'
 
 # --- The line of the world about its navigation library, from 32a2c66c on. Only the last start counts.
 . (Join-Path $PSScriptRoot 'navigation.ps1')
@@ -1374,6 +1388,7 @@ $good = '0.00|ready|Knocked', '1.00|done|hits=0'
 # --- Lua errors of the client are reported beside the verdict.
 $got = Verdict ($good + '3.00|lua|Interface/FrameXML/UIParent.lua:1571: attempt to index a nil value')
 if (@($got.LuaErrors) -notmatch '1571') { throw 'Lua error not reported' }
+if ($got.Setup -match 'the add-on broke') { throw 'an error of the client itself takes the verdict away' }
 
 # --- The definitions themselves: the observer knows every condition and the runner every key.
 $scenarios = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'scenarios.csv') -Delimiter ';'

@@ -1,7 +1,7 @@
 # 8.1 Alone at level 8 into Karazhan, and nobody puts the player out again. 8.2 Heroic can be chosen at that level.
 @{
     Account = 'tester10'; Character = 'Daredevil'; NeedsCommit = '58f62817'
-    Place = @{ map = 0; x = -11112.9; y = -2005.9; radius = 4; fix = 'Only a new start of the world puts the character back in front of the portal.' }
+    Place = @{ map = 0; x = -11110.0; y = -2005.0; radius = 4; fix = 'Only a new start of the world puts the character back in front of the portal.' }
     Seconds = 200
     Patience = 40
     Casts = $false
@@ -12,7 +12,7 @@
         # The client may refuse by itself below level 70, so no answer ends nothing.
         @{ Keys = @('F5'); Every = 60000; Observe = @{ name = 'heroic'; cond = 'wait'; wait = 18; seconds = 20 } }
         @{ Keys = @('F6'); Every = 60000; Observe = @{ name = 'normal'; cond = 'wait'; wait = 3; seconds = 5 } }
-        # The portal is about 20 yards ahead.
+        # The portal begins a step ahead. The gate behind the character opens only with The Master's Key.
         @{ Keys = @('W:1000'); Every = 1700; Observe = @{ name = 'enter'; cond = 'inside'; seconds = 40 } }
         @{ Keys = @(); Observe = @{ name = 'minute'; cond = 'wait'; wait = 65; seconds = 68 } }
     )

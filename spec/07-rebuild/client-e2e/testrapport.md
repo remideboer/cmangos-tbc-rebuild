@@ -1,27 +1,27 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-24.
+Laatste resultaat: 2026-12-25.
 
 ## Samenvatting
 
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
-| Basisregels van gevechten | 9 | 1 | 0 | 0 | 1 | 7 |
+| Basisregels van gevechten | 9 | 2 | 0 | 0 | 2 | 5 |
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
-| Spells en aura's van de paladin | 11 | 8 | 0 | 0 | 1 | 2 |
+| Spells en aura's van de paladin | 11 | 9 | 0 | 0 | 0 | 2 |
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van rogue, mage, hunter en druid | 25 | 8 | 0 | 2 | 3 | 12 |
+| Spells van rogue, mage, hunter en druid | 26 | 12 | 1 | 1 | 3 | 9 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 24 | 7 | 0 | 0 | 4 | 13 |
-| Quests, gesprekken, reizen en het spreukenboek | 14 | 2 | 0 | 0 | 0 | 12 |
+| Gedrag van vijanden en NPC's | 24 | 9 | 0 | 0 | 2 | 13 |
+| Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 0 | 0 | 0 | 0 | 12 |
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 29 | 3 | 0 | 0 | 0 | 26 |
-| **Totaal** | 201 | 65 | 0 | 2 | 10 | 124 |
+| Overig werk zonder eigen testpersonage | 31 | 13 | 2 | 0 | 2 | 14 |
+| **Totaal** | 204 | 85 | 3 | 1 | 10 | 105 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -49,10 +49,10 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | 024838b | Zwaarden in gevecht en logout geweigerd | De opname legde de dood van de Logger niet vast, dus het verdwijnen van de zwaarden is niet te beoordelen. Het script legt die nu wel vast |
+| TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ✅ pass | e64441f | Zwaarden bij het gevecht, logout geweigerd, zwaarden weg 0,0 s na de dood |  |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 024838b | 8 klappen van de tweede vijand zonder herstel. Uit gevecht 0,1 s na zijn dood, daarna 97 naar 109 health |  |
-| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | automatisch | ⬜ niet uitgevoerd |  |  | D-26: hersteld in `d0bc6a71` |
-| TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | automatisch | ❔ onbeslist | e64441f | Uit gevecht 0,0 s na de eerste kill en 0,0 s na een kill naast de teruggekeerde wolf | Het deel met de companion is niet te beoordelen: hij doodde de wolf voordat het personage in gevecht was. Script hersteld. D-26: hersteld in `d0bc6a71` |
+| TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | automatisch | ❔ onbeslist | e64441f | 8 klappen van de Logger, 0 terug, ook niet na een spell | Gaf eerst fail. Bij het bevel om te slaan stond het personage scheef ("You are facing the wrong way!"). Opname opnieuw beoordeeld en script hersteld |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Abilities en houdingen van de warrior
@@ -69,9 +69,9 @@ Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.4a | Charge naar een oefendummy | automatisch | ✅ pass | 4b68f28 | 11,3 yard in 0,42 s, slaat 0,5 s na de cast |  |
-| TC-2.4b | Een dodelijke klap herstelt de oefendummy | automatisch | ✅ pass | 4b68f28 | Meteen weer vol, 0 klappen terug |  |
-| TC-2.4c | Een oefendummy herstelt na rust | automatisch | ✅ pass | 4b68f28 | Vol na 10,1 s |  |
+| TC-2.4a | Charge naar een oefendummy | automatisch | ✅ pass | e64441f | 11,3 yard, rennend, klap 0,5 s na de cast |  |
+| TC-2.4b | Een dodelijke klap herstelt de oefendummy | automatisch | ✅ pass | e64441f | Direct weer vol, laagste stand 1% |  |
+| TC-2.4c | Een oefendummy herstelt na rust | automatisch | ✅ pass | e64441f | Weer vol 10,1 s na de laatste klap |  |
 
 **Last Stand geeft tijdelijk extra health**
 
@@ -98,7 +98,7 @@ Scenario's: [`02-warrior.feature`](features/02-warrior.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.56 | Intercept verdooft het doelwit | automatisch | ✅ pass | 024838b | 17,0 yard, 104 schade, 10 rage en 3,1 s verdoofd |  |
+| TC-6.56 | Intercept verdooft het doelwit | automatisch | ✅ pass | e64441f | 17,0 yard, 104 schade, 10 rage en 3,0 s verdoofd |  |
 | TC-6.57 | Bloodrage kost health en blijft rage geven | automatisch | ✅ pass | 024838b | 711 health, meteen 10 rage en in 10 s nog 10 |  |
 
 **Whirlwind en Cleave raken meer dan één vijand**
@@ -150,7 +150,7 @@ Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.68 | Consecration tussen de dummies | automatisch | ❔ onbeslist | 024838b |  | Het script vroeg de afstand aan een knop die geen afstand kent. Script hersteld. Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij |
+| TC-6.68 | Consecration tussen de dummies | automatisch | ✅ pass | e64441f | Zes dummies, 8 keer 64 schade, laatste schade 8,0 s na de cast | Gaf eerst fail op het verdwijnen van de debuff. Die verwachting was fout: volgens Spell.dbc (AttributesEx 0x10000000) toont de client die debuff nooit. Opname opnieuw beoordeeld |
 
 ### Spells van de priest en de warlock
 
@@ -217,7 +217,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-2.7b | Preparation | automatisch | ✅ pass | a4bda20 | Sprint en Evasion van 300 s naar 0, Preparation zelf 600 s | Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,25 s voor de reset |
-| TC-2.8a | Cold Snap | automatisch | ✅ pass | a4bda20 | Frost Nova van 25 s en Icy Veins van 180 s naar 0, Cold Snap zelf 480 s | Opname opnieuw beoordeeld na een scriptfout: de laatste cooldown begon 0,2 s voor de reset |
+| TC-2.8a | Cold Snap | automatisch | ✅ pass | e64441f | Cooldowns van 25 s en 180 s naar 0, Cold Snap zelf 480 s |  |
 | TC-2.8b | Readiness | automatisch | ✅ pass | a4bda20 | Rapid Fire van 300 s naar 0, Readiness zelf 300 s | Opname opnieuw beoordeeld na een scriptfout: de cooldown begon 0,25 s voor de reset |
 
 **Sap en Gouge houden een vijand stil tot de volgende klap**
@@ -232,7 +232,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.105 | Evasion verhoogt de dodge in het karakterscherm | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.105 | Evasion verhoogt de dodge in het karakterscherm | automatisch | ✅ pass | e64441f | Dodge 8,1% naar 58,1% en terug |  |
 
 **Polymorph verandert een vijand in een schaap tot hij schade krijgt**
 
@@ -265,7 +265,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.58 | Stealth langs een vijand | automatisch | ❔ onbeslist | 024838b | Stealth lukt | Het personage liep tegen een muur. Nieuwe plek in het open veld bij een Plaguehound Runt |
+| TC-6.58 | Stealth langs een vijand | automatisch | ❔ onbeslist | e64441f |  | De startplek lag 29 yard boven de grond, buiten zicht van de Runt. Nieuwe plek |
 | TC-6.59 | Vanish beëindigt het gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een nieuwe hunter kan meteen schieten**
@@ -278,8 +278,8 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.60 | Blink kost mana | automatisch | 🔁 fail, hersteld, hertest nodig | 024838b | 470 mana af (4226 naar 3756), maar 0 yard verplaatst | Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij. D-28: hersteld in `08a87d5c` |
-| TC-6.104 | Blink verplaatst de mage | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.60 | Blink kost mana | automatisch | ✅ pass | e64441f | 470 mana (4226 naar 3756) en 20,0 yard verder |  |
+| TC-6.104 | Blink verplaatst de mage | automatisch | ✅ pass | e64441f | 20,0 yard en daarna nog 4,9 yard gelopen |  |
 
 **Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf**
 
@@ -291,9 +291,10 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.66 | Arcane Missiles | automatisch | ❔ onbeslist | 024838b | 5,0 s en vijf projectielen, de balk stopte 1,5 s na het begin van de stap | Gaf eerst fail. De server brak ticks af bij het begin en het einde van de stap (D-27), en de opname weet niet wanneer het personage liep |
+| TC-6.66 | Arcane Missiles | automatisch | ✅ pass | e64441f | 5,0 s, vijf projectielen, geen eigen schade, een stap stopt de balk na 0,1 s |  |
 | TC-6.67 | Blizzard en Flamestrike op een gekozen plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.69 | Klappen vertragen een cast | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.69 | Klappen vertragen een cast | automatisch | ❔ onbeslist | e64441f | Fireball: 5 klappen, 4 keer terug, eerst 0,8 s, dan minder | Het personage begon met 320 van 3723 health, de wonden van de eerste run, en stierf voor Arcane Missiles en Hearthstone. Script wacht nu op herstel |
+| TC-6.112 | Nog eens drukken tijdens een cast | handmatig | ❌ fail | e64441f | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code. D-30: open |
 
 ### Casts onderbreken, buffs en debuffs
 
@@ -368,7 +369,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.15 | Een caster houdt afstand | automatisch | ✅ pass | a4bda20 | 7 Frostbolts, komt bij 8% mana naar de speler toe |  |
-| TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ❔ onbeslist | 024838b |  | De Enforcer kreeg geen klap: het draaien richtte op een andere Enforcer. Nieuwe aanpak: Shadow Word: Pain, zonder draaien of lopen |
+| TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ✅ pass | e64441f | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  |
 | TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
 | TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ✅ pass | 024838b | Shield Bash alleen tijdens Fireball, die meteen stopt |  |
 | TC-6.53 | Fire Shield van een elementaal | automatisch | ✅ pass | c5d0cfc | 12 keer vuurschade met steeds 3,0 s ertussen, ook na 60 s |  |
@@ -385,7 +386,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ❔ onbeslist | 024838b | 52 s met rust gelaten | Geen klap op de Runner: het script kon hem niet bijhouden. Nieuwe aanpak: Shadow Word: Pain, zonder draaien of lopen |
+| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ❔ onbeslist | e64441f |  | Het script wachtte op een logregel die de client niet schrijft. Script hersteld |
 | TC-6.13a | De Servant of Allistarj blijft op 1 health | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.13b | De Stone of Binding doodt de Servant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -398,7 +399,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.54 | Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.55 | Een vijand houdt de buff die hij bij zijn verschijnen krijgt | automatisch | ❔ onbeslist | 024838b |  | De Searing Ghoul staat op een bovenverdieping en was vanaf de straat niet te bereiken. Het personage begint nu naast hem |
+| TC-6.55 | Een vijand houdt de buff die hij bij zijn verschijnen krijgt | automatisch | ✅ pass | e64441f | 18 keer om de 3,0 s, tot 54 s na het begin |  |
 | TC-6.55b | Een vijand krijgt zijn buff na een respawn terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.1 | Namen en modellen van vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.2 | Triggers zijn onzichtbaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -441,10 +442,10 @@ Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.71 | Teleport naar een hoofdstad | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.71 | Teleport naar een hoofdstad | automatisch | ✅ pass | e64441f | In Ironforge na een cast van 10,0 s, een rune minder |  |
 | TC-6.72 | Een portaal openen en gebruiken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.73 | Astral Recall gaat naar de herberg | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.74 | Shadowstep eindigt achter het doelwit | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.74 | Shadowstep eindigt achter het doelwit | automatisch | ✅ pass | e64441f | Achter de dummy, Backstab doet meteen 786 |  |
 | TC-6.75 | De gekozen herberg blijft na een herstart van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### De Deadmines als eigen dungeon
@@ -535,7 +536,7 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.1 | XP van een rare | automatisch | ❔ onbeslist | 024838b |  | Het script zag het gevecht als voorbij voordat het begon, dus de companion viel niet aan en het personage stierf. Script hersteld |
+| TC-4.1 | XP van een rare | automatisch | ❔ onbeslist | e64441f |  | Het personage stierf doordat de companion stil bleef staan (D-31) |
 | TC-4.2 | XP van een elite | automatisch | ✅ pass | 024838b | 9 XP voor Old Icebeard |  |
 | TC-4.3 | XP van een gewone vijand | automatisch | ✅ pass | 024838b | 3 XP voor een Riverpaw Outrunner |  |
 
@@ -628,22 +629,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.99 | Schoten doen de schade van de boog | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.100 | Een werpwapen slijt | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.101 | Een toverstok blijft schieten | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.102 | Auto Shot wacht op lopen en casten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.99 | Schoten doen de schade van de boog | automatisch | ⛔ geblokkeerd | e64441f |  | Het personage stond door de eerste run niet meer op zijn startplek |
+| TC-6.100 | Een werpwapen slijt | automatisch | ✅ pass | e64441f | 107 schade, 4 worpen, 4 punten slijtage |  |
+| TC-6.101 | Een toverstok blijft schieten | automatisch | ✅ pass | e64441f | Elke 1,7 tot 1,8 s, 180 tot 252 schade, stopt na Fire Blast en na een stap |  |
+| TC-6.102 | Auto Shot wacht op lopen en casten | automatisch | ✅ pass | e64441f | 2,6 tot 2,7 s per schot, geen schot tijdens lopen, 0,5 s na het stilstaan weer |  |
 
 **Wapenspells van vijanden tellen hun wapen mee**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.103 | Heroic Strike van een Razormane Defender | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.103 | Heroic Strike van een Razormane Defender | automatisch | ✅ pass | e64441f | 43 en 42 schade, een gewone klap 16 | Gaf eerst fail op "20 tot 28". Die verwachting was fout: spell 25710 geeft ook 2 schade per level, zoals CMaNGOS rekent. Opname opnieuw beoordeeld |
 
 **Een directe slag telt de soort van het wapen, en kapotte uitrusting geeft niets**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.107 | Sinister Strike met een snel zwaard | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.107 | Sinister Strike met een snel zwaard | automatisch | ✅ pass | e64441f | 286, 250, 240, critical 503 tot 592 |  |
 | TC-6.108 | Kapotte uitrusting repareren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.109 | Vechten slijt de uitrusting | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -651,14 +652,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.110 | Thunderfury | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.111 | Flurry Axe en Skullforge Reaver | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.110 | Thunderfury | automatisch | ✅ pass | e64441f | 5 keer per minuut 300 schade, met de debuff |  |
+| TC-6.111 | Flurry Axe en Skullforge Reaver | automatisch | ✅ pass | e64441f | 5 extra klappen op 76 gewone in twee minuten |  |
 
 **Wie uitlogt, is van de kaart**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.106 | Uitloggen na Intercept | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.106 | Uitloggen na Intercept | automatisch | ✅ pass | e64441f | 0 afgebroken ticks in world.log |  |
 
 **Het venster van een gedood doelwit sluit**
 
@@ -666,18 +667,25 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.77 | Een vijand doden met een companion erbij | automatisch | ✅ pass | c874311 |  | Bevestigd door Rémi: opgelost in de client |
 
+**Een companion vecht mee en zijn dood beëindigt het gevecht niet**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.113 | Een companion loopt naar een vijand achter een heuvel | handmatig | ❌ fail | e64441f | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver. D-31: open |
+| TC-6.114 | De dood van een companion beëindigt het gevecht niet | handmatig | ❌ fail | e64441f | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code. D-32: open |
+
 **Een andere speler verstoort de wereld niet**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.78 | De wereld loopt door na het vertrek van een speler | automatisch | ⬜ niet uitgevoerd |  |  | D-27: hersteld in `08a87d5c` |
+| TC-6.78 | De wereld loopt door na het vertrek van een speler | automatisch | ✅ pass | e64441f | 0 afgebroken ticks in world.log | Direct na Interceptor (TC-6.56) |
 
 **Een dungeon of raid weigert niemand om level of groep**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-8.1 | Alleen en op level 8 een raid in | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-8.2 | Heroic kiezen onder level 70 | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-8.1 | Alleen en op level 8 een raid in | automatisch | ❔ onbeslist | e64441f |  | De poort van Karazhan is op slot (The Master's Key). Het personage begint voortaan erachter |
+| TC-8.2 | Heroic kiezen onder level 70 | automatisch | ✅ pass | e64441f | De chat meldt "Dungeon Difficulty set to Heroic", daarna Normal |  |
 
 ## Defecten
 
@@ -709,9 +717,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-24 | TC-6.76 | De server geeft niet door dat een item soulbound is, zodat de client bij gif op een gedragen wapen om bevestiging vraagt | c5d0cfc | aec49411 | bevestigd in de client |
 | D-25 | TC-6.77 | Het venster van een gedood doelwit blijft staan met de laatste health en is niet te sluiten (add-on CompanionPartyBar, gemeld door Rémi) | 70aaffc | d5efdbf9 | bevestigd in de client |
 | D-26 | TC-6.98 | De speler blijft in gevecht na een kill, omdat een gedode vijand zijn dreigingslijst houdt en de client na een spell-kill vaak geen SMSG_ATTACKSTOP krijgt (gemeld door Rémi) | 024838b | d0bc6a71 | hersteld, nog niet bevestigd |
-| D-27 | TC-6.78 | De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
-| D-28 | TC-6.60 | Blink kost mana maar verplaatst de mage niet | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
+| D-27 | TC-6.78 | De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat | 024838b | 08a87d5c | bevestigd in de client |
+| D-28 | TC-6.60 | Blink kost mana maar verplaatst de mage niet | 024838b | 08a87d5c | bevestigd in de client |
 | D-29 | TC-6.21a | De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
+| D-30 | TC-6.112 | Een tweede druk op een spell tijdens het casten begint de cast opnieuw. CMaNGOS weigert die met SPELL_FAILED_SPELL_IN_PROGRESS (Spell::CheckCast) | e64441f |  | open |
+| D-31 | TC-6.113 | Een companion valt niet aan zolang de rechte lijn naar de vijand geblokkeerd is, ook niet als hij erheen kan lopen (LineOfSight.canEngage in CompanionBehavior) | e64441f |  | open |
+| D-32 | TC-6.114 | Doodt een vijand een companion, dan geeft hij het gevecht altijd op en geneest hij volledig, ook als de speler nog met hem vecht (KillRewardService.onCreatureKilledByNpc) | e64441f |  | open |
 
 ## Uitvoeringen
 
@@ -880,3 +891,48 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.65 | 2026-12-24 | 024838b | automatisch | 1 | ✅ pass | Priest en companion genezen, zes dummies geraakt | Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij | 20261224-215155-6.65-1 |
 | TC-6.66 | 2026-12-24 | 024838b | automatisch | 1 | ❔ onbeslist | 5,0 s en vijf projectielen, de balk stopte 1,5 s na het begin van de stap | Gaf eerst fail. De server brak ticks af bij het begin en het einde van de stap (D-27), en de opname weet niet wanneer het personage liep | 20261224-215404-6.66-1 |
 | TC-6.68 | 2026-12-24 | 024838b | automatisch | 1 | ❔ onbeslist |  | Het script vroeg de afstand aan een knop die geen afstand kent. Script hersteld. Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij | 20261224-215617-6.68-1 |
+| TC-6.27 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | Het script wachtte op een logregel die de client niet schrijft. Script hersteld | 20261225-115926-6.27-1 |
+| TC-6.98 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist | Uit gevecht 0,0 s na de eerste kill en 0,0 s na een kill naast de teruggekeerde wolf | Het deel met de companion is niet te beoordelen: hij doodde de wolf voordat het personage in gevecht was. Script hersteld | 20261225-120211-6.98-1 |
+| TC-6.56 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 17,0 yard, 104 schade, 10 rage en 3,0 s verdoofd |  | 20261225-120709-6.56-1 |
+| TC-6.60 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 470 mana (4226 naar 3756) en 20,0 yard verder |  | 20261225-120919-6.60-1 |
+| TC-6.104 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 20,0 yard en daarna nog 4,9 yard gelopen |  | 20261225-120919-6.60-1 |
+| TC-6.78 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 0 afgebroken ticks in world.log | Direct na Interceptor (TC-6.56) | 20261225-120919-6.60-1 |
+| TC-6.106 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 0 afgebroken ticks in world.log |  | 20261225-120919-6.60-1 |
+| TC-6.21a | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | Het personage liep de verkeerde kant op. Script hersteld | 20261225-121049-6.21-1 |
+| TC-6.66 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 5,0 s, vijf projectielen, geen eigen schade, een stap stopt de balk na 0,1 s |  | 20261225-121351-6.66-1 |
+| TC-4.1 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | Het personage stierf doordat de companion stil bleef staan (D-31) | 20261225-121603-4.1-1 |
+| TC-6.55 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 18 keer om de 3,0 s, tot 54 s na het begin |  | 20261225-121803-6.55-1 |
+| TC-6.17 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  | 20261225-122039-6.17-1 |
+| TC-6.12 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Zwaarden bij het gevecht, logout geweigerd, zwaarden weg 0,0 s na de dood |  | 20261225-122308-6.12-1 |
+| TC-6.58 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De startplek lag 29 yard boven de grond, buiten zicht van de Runt. Nieuwe plek | 20261225-122453-6.58-1 |
+| TC-6.68 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Zes dummies, 8 keer 64 schade, laatste schade 8,0 s na de cast | Gaf eerst fail op het verdwijnen van de debuff. Die verwachting was fout: volgens Spell.dbc (AttributesEx 0x10000000) toont de client die debuff nooit. Opname opnieuw beoordeeld | 20261225-122755-6.68-1 |
+| TC-6.69 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | Elke druk op de toets begon Fireball opnieuw (D-30), dus geen cast kwam af. Script hersteld | 20261225-123006-6.69-1 |
+| TC-6.70 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist | 8 klappen van de Logger, 0 terug, ook niet na een spell | Gaf eerst fail. Bij het bevel om te slaan stond het personage scheef ("You are facing the wrong way!"). Opname opnieuw beoordeeld en script hersteld | 20261225-123244-6.70-1 |
+| TC-6.71 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | In Ironforge na een cast van 10,0 s, een rune minder |  | 20261225-123515-6.71-1 |
+| TC-6.74 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Achter de dummy, Backstab doet meteen 786 |  | 20261225-123657-6.74-1 |
+| TC-6.77 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist | Venster sluit na de laatste kill (3 keer) en bij loslaten in gevecht (1 keer) | Geen kill terwijl een tweede vijand doorvocht | 20261225-123901-6.77-1 |
+| TC-2.4a | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 11,3 yard, rennend, klap 0,5 s na de cast |  | 20261225-124121-2.4-1 |
+| TC-2.4b | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Direct weer vol, laagste stand 1% |  | 20261225-124121-2.4-1 |
+| TC-2.4c | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Weer vol 10,1 s na de laatste klap |  | 20261225-124121-2.4-1 |
+| TC-6.53 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De startplek lag onder de grond en het personage viel dood. Nieuwe plek | 20261225-124409-6.53-1 |
+| TC-2.8a | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Cooldowns van 25 s en 180 s naar 0, Cold Snap zelf 480 s |  | 20261225-124609-2.8-coldsnap-1 |
+| TC-8.1 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De add-on brak af op een functie die deze client niet heeft. Script hersteld | 20261225-124841-8.1-1 |
+| TC-6.107 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 286, 250, 240, critical 503 tot 592 |  | 20261225-125144-6.107-1 |
+| TC-6.105 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Dodge 8,1% naar 58,1% en terug |  | 20261225-125144-6.107-1 |
+| TC-6.99 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist | Venster 332 tot 477, Aimed Shot 1211, een pijl per schot | Elke druk op de toets begon Aimed Shot opnieuw (D-30), dus Steady Shot en Arcane Shot zijn niet gemeten. Script hersteld | 20261225-125426-6.99-1 |
+| TC-6.102 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 2,6 tot 2,7 s per schot, geen schot tijdens lopen, 0,5 s na het stilstaan weer |  | 20261225-125723-6.102-1 |
+| TC-6.100 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 107 schade, 4 worpen, 4 punten slijtage |  | 20261225-125953-6.100-1 |
+| TC-6.101 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | Elke 1,7 tot 1,8 s, 180 tot 252 schade, stopt na Fire Blast en na een stap |  | 20261225-130205-6.101-1 |
+| TC-6.110 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | Het script vroeg de afstand aan een knop die geen afstand kent. Script hersteld | 20261225-130425-6.110-1 |
+| TC-6.103 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 43 en 42 schade, een gewone klap 16 | Gaf eerst fail op "20 tot 28". Die verwachting was fout: spell 25710 geeft ook 2 schade per level, zoals CMaNGOS rekent. Opname opnieuw beoordeeld | 20261225-130639-6.103-1 |
+| TC-6.111 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | Zelfde scriptfout als TC-6.110. Script hersteld | 20261225-130930-6.111-1 |
+| TC-8.1 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De poort van Karazhan is op slot (The Master's Key). Het personage begint voortaan erachter | 20261225-135604-8.1-1 |
+| TC-8.2 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | De chat meldt "Dungeon Difficulty set to Heroic", daarna Normal |  | 20261225-135604-8.1-1 |
+| TC-6.69 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist | Fireball: 5 klappen, 4 keer terug, eerst 0,8 s, dan minder | Het personage begon met 320 van 3723 health, de wonden van de eerste run, en stierf voor Arcane Missiles en Hearthstone. Script wacht nu op herstel | 20261225-135823-6.69-1 |
+| TC-6.112 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code | 20261225-123006-6.69-1 |
+| TC-6.113 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver | 20261225-121603-4.1-1 |
+| TC-6.114 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code | 20261225-123901-6.77-1 |
+| TC-6.99 | 2026-12-25 | e64441f | automatisch | 1 | ⛔ geblokkeerd |  | Het personage stond door de eerste run niet meer op zijn startplek | 20261225-140042-6.99-1 |
+| TC-6.110 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 5 keer per minuut 300 schade, met de debuff |  | 20261225-140237-6.110-1 |
+| TC-6.111 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De client vroeg eerst of de bijl soulbound mocht worden, dus het zwaard bleef in de hand. Script hersteld | 20261225-140540-6.111-1 |
+| TC-6.111 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 5 extra klappen op 76 gewone in twee minuten |  | 20261225-140936-6.111-1 |

@@ -9,9 +9,9 @@ $enemy = 'Theramore Combat Dummy'
     Watch = @{ log = $true; cast = $true; ranged = $true; ammo = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
-        # Until one landed without a critical hit.
-        @{ Keys = @('1'); Every = 1700; Observe = @{ name = 'aimed'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Aimed Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 60; setup = 'Aimed Shot did not land' } }
-        @{ Keys = @('2'); Every = 1700; Observe = @{ name = 'steady'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Steady Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 45; setup = 'Steady Shot did not land' } }
+        # Until one landed without a critical hit. Not during the cast: the server then starts it again (D-30).
+        @{ Keys = @('1'); Every = 4500; Observe = @{ name = 'aimed'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Aimed Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 60; setup = 'Aimed Shot did not land' } }
+        @{ Keys = @('2'); Every = 3200; Observe = @{ name = 'steady'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Steady Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 45; setup = 'Steady Shot did not land' } }
         @{ Keys = @('3'); Every = 1700; Observe = @{ name = 'arcane'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Arcane Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 45; setup = 'Arcane Shot did not land' } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1.5; seconds = 3 } }
     )

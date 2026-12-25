@@ -3,7 +3,7 @@ $enemy = 'Venture Co. Logger'
 @{
     Account = 'tester8'; Character = 'Idler'; NeedsCommit = 'aec49411'
     Place = @{ map = 1; x = 1270.4; y = -190.3; radius = 5; fix = 'The start place in content/testers must be the one 10 yards from Logger 29476.' }
-    Seconds = 170
+    Seconds = 210
     Patience = 5 # the Logger stays alive: no logout, the client is closed
     # Rank 1, because a good Fireball kills it. Selecting by name starts no attack.
     Helpers = @{ F9 = "/target $enemy"; F5 = '/cast Fireball(Rank 1)'; F7 = '/startattack' }
@@ -14,7 +14,8 @@ $enemy = 'Venture Co. Logger'
         @{ Keys = @(); Observe = @{ name = 'idle'; cond = 'wait'; wait = 8; seconds = 11 } }
         @{ Keys = @('F5'); Every = 1200; Observe = @{ name = 'spell'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Fireball'; by = 'by=Idler'; seconds = 25; setup = 'Fireball did not land' } }
         @{ Keys = @(); Observe = @{ name = 'idle again'; cond = 'wait'; wait = 5; seconds = 8 } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'order'; cond = 'log'; kind = 'SWING_'; by = 'by=Idler'; seconds = 15 } }
+        # A blow needs the enemy within 60 degrees of straight ahead, less than Fireball: the character turns until it is.
+        @{ Keys = @('F7', 'F7', 'A:150'); Every = 1200; Observe = @{ name = 'order'; cond = 'log'; kind = 'SWING_'; by = 'by=Idler'; seconds = 50 } }
     )
     NotProven = 'A right click on the enemy: the test uses /startattack, which asks the server for the same', 'The sword as a mouse pointer'
     Problem = { OtherAttacker 'Venture Co. Logger' }
@@ -31,6 +32,9 @@ $enemy = 'Venture Co. Logger'
         $late = @($mine | Where-Object { $spell -and $_.At -ge $spell.At })
         Check 'Also not after a spell' $(if ($late.Count) { $false } elseif ($order) { $true }) "$($late.Count) back"
         $swing = First @(Lines 'log' 'SWING_', 'by=Idler' | Where-Object { $order -and $_.At -ge $order.At })
-        Check 'It strikes when it is told to' $(if ($swing) { $true } elseif ($timeouts -contains 'order') { $false }) $(if ($swing) { '{0:0.0} s later' -f ($swing.At - $order.At) } else { 'never' })
+        # The server refuses every blow of a character that stands askew: that is the script, not the order.
+        $stop = First (Lines 'timeout' 'order')
+        $askew = @(Lines 'error' 'facing the wrong way' | Where-Object { $stop -and $_.At -ge $stop.At - 5 -and $_.At -le $stop.At }).Count
+        Check 'It strikes when it is told to' $(if ($swing) { $true } elseif ($timeouts -contains 'order' -and !$askew) { $false }) $(if ($swing) { '{0:0.0} s later' -f ($swing.At - $order.At) } elseif ($askew) { 'it stood askew' } else { 'never' })
     }
 }

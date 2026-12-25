@@ -157,7 +157,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.103 @auto @warrior
     Scenario: Heroic Strike van een Razormane Defender
       Gegeven ik ben ingelogd als "Struck" op tester9 en vecht met een Razormane Defender
-      Dan doet zijn Heroic Strike ongeveer 20 tot 28 schade, meer dan zijn gewone slag
+      Dan doet zijn Heroic Strike ongeveer 38 tot 50 schade (wapen, bonus en twee per level), meer dan zijn gewone slag
       En ontwijk, pareer of blok ik zo'n Heroic Strike af en toe
       En licht Revenge daarna op
 
@@ -216,6 +216,22 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft zijn venster niet staan met de laatste health
       En kan ik een nieuw doelwit met Escape loslaten, ook in gevecht
 
+  Regel: Een companion vecht mee en zijn dood beëindigt het gevecht niet
+
+    @TC-6.113 @handmatig @companion
+    Scenario: Een companion loopt naar een vijand achter een heuvel
+      Gegeven ik ben ingelogd als "Rare" en Blackmoss the Fetid staat ongeveer 30 yard verderop, achter een heuvel
+      En ik heb met ".companion Helper" een companion opgeroepen
+      Als ik met Auto Shot het gevecht begin
+      Dan loopt de companion binnen een paar seconden naar de vijand en slaat hij
+
+    @TC-6.114 @handmatig @companion
+    Scenario: De dood van een companion beëindigt het gevecht niet
+      Gegeven ik vecht samen met een companion tegen een vijand die de companion slaat
+      Als de vijand de companion doodt terwijl ik hem al schade heb gedaan
+      Dan valt de vijand mij aan
+      En houdt hij de health die hij had
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto
@@ -229,7 +245,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-8.1 @auto
     Scenario: Alleen en op level 8 een raid in
-      Gegeven "Daredevil" op tester10 is level 8, heeft geen groep en staat voor Karazhan
+      Gegeven "Daredevil" op tester10 is level 8, heeft geen groep en staat achter de poort van Karazhan, die alleen met The Master's Key opengaat
       Als ik door het portaal loop
       Dan laadt Karazhan
       En komt er geen melding over mijn level of een raidgroep

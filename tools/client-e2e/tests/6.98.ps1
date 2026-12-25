@@ -20,7 +20,8 @@ $wolf = 'Young Wolf'; $mangy = 'Mangy Wolf'
         @{ Keys = @(); Observe = @{ name = 'calm again'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'together'; cond = 'target'; unit = $wolf; full = 1; range = 2; seconds = 30; setup = 'the Young Wolf is gone' } }
-        @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'companion killed'; cond = 'death'; unit = $wolf; seconds = 40; setup = 'the companion did not kill the wolf' } }
+        # The companion kills with one blow. So the first spell is the player's own, or the player is never in the fight.
+        @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'companion killed'; cond = 'death'; unit = $wolf; seconds = 40; setup = 'the companion did not kill the wolf' } }
         @{ Keys = @(); Observe = @{ name = 'calm with companion'; cond = 'wait'; wait = 3; seconds = 5 } }
     )
     NotProven = 'An enemy that a companion killed, and that comes back', 'An elite, and a fight in a dungeon'

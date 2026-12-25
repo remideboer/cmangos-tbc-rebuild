@@ -6,12 +6,13 @@ $enemy = 'Theramore Combat Dummy'
     Seconds = 240
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack'; F5 = '/equip Flurry Axe' }
+    Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack'; F5 = "/equip Flurry Axe`n/click StaticPopup1Button1" } # the axe binds when equipped
     Watch = @{ log = $true; hand = $true; enemy = $enemy }
     Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no dummy' } }
         @{ Keys = @('F5'); Every = 2000; Observe = @{ name = 'axe'; cond = 'wait'; wait = 3; seconds = 5 } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Proccer'; seconds = 20; setup = 'no blow on the dummy' } }
+        # Attack has no range that the client can tell. The next dummy, until a blow lands.
+        @{ Keys = @('F7', 'F7', 'F9'); Every = 1300; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Proccer'; seconds = 40; setup = 'no blow on the dummy' } }
         @{ Keys = @('F7'); Every = 5000; Observe = @{ name = 'two minutes'; cond = 'wait'; wait = 110; seconds = 113 } }
     )
     NotProven = 'Skullforge Reaver: it needs another two minutes and is left to a person', 'How often: one or two a minute leaves much to chance'

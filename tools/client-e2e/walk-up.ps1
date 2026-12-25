@@ -5,6 +5,8 @@ param([Parameter(Mandatory)] [string] $Enemy, [int] $Range = 0, [int] $Full = 0,
 @{ Keys = @('F9', 'A:150'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $Enemy; full = $Full; seconds = 50; clear = 'F9'; setup = "no $Enemy" } }
 # A turns to the left until the enemy is in front.
 @{ Keys = @('A:250', 'A:250', 'W:400'); Every = 800; Observe = @{ name = 'closer'; cond = 'view'; seconds = 40; setup = "$Enemy did not come into view" } }
+# The last turn goes on after the picture. Without a rest the enemy passes the middle of the view and counts as in front.
+@{ Keys = @(); Observe = @{ name = 'rest'; cond = 'wait'; wait = 1.5; seconds = 4 } }
 @{ Keys = $(if ($Far) { 'A:70', 'A:70', 'A:70', 'W:300' } else { , 'A:100' }); Every = 900; After = 1800; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = $(if ($Far) { 70 } else { 40 }); setup = "could not turn to $Enemy" } }
 @{ Keys = @('W:250'); Every = 500; Observe = @{ name = 'near'; cond = 'near'; seconds = 40; setup = "could not walk up to $Enemy" } }
 @{ Keys = @('A:100'); Every = 900; After = 1800; Observe = @{ name = 'face'; cond = 'ahead'; seconds = 40; setup = "could not turn to $Enemy from nearby" } }

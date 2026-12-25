@@ -6,5 +6,5 @@ characters:
     race: human
     class: paladin
     level: 8
-    at: {map: 0, x: -11112.9, y: -2005.9, z: 49.3, o: 0.89}  # in front of Karazhan, facing the portal
+    at: {map: 0, x: -11110.0, y: -2005.0, z: 49.4, o: 0.70}  # behind the gate of Karazhan (it needs The Master's Key), a step from the portal
     zone: 41

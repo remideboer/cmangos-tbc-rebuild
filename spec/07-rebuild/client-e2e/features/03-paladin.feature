@@ -88,4 +88,4 @@ Functionaliteit: Spells en aura's van de paladin
       Als ik Consecration gebruik
       Dan licht de grond onder mij acht seconden op
       En krijgen de dummies om mij heen elke seconde 64 schade
-      En verdwijnt de debuff van de dummies als het licht dooft
+      En stopt de schade als het licht dooft

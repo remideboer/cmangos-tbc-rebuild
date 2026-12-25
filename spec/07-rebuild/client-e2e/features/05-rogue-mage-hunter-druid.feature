@@ -207,3 +207,9 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Dan wordt de balk bij elke klap korter en komen er minder dan vijf projectielen
       Als ik Hearthstone gebruik
       Dan breekt de eerste klap de cast af
+
+    @TC-6.112 @handmatig @mage
+    Scenario: Nog eens drukken tijdens een cast
+      Gegeven ik ben ingelogd als "Distracted" en heb een vijand als doelwit
+      Als ik tijdens de cast van Fireball nog een paar keer op Fireball druk
+      Dan loopt de castbalk gewoon door en komt de cast na de gewone tijd af

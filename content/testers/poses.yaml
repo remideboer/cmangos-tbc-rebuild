@@ -18,7 +18,7 @@ characters:
     race: human
     class: warrior
     level: 70
-    at: {map: 0, x: -6814, y: -1612.4, z: 189.6, o: 0.26}  # 20 yards from Blazing Elemental 5737, Searing Gorge; others join the first one
+    at: {map: 0, x: -6794.7, y: -1587.2, z: 192.8, o: 4.71}  # 20 yards from Blazing Elemental 5737, Searing Gorge, on the ground; others join the first one
     zone: 51
     bar: [6603, 71]                                       # Attack, Defensive Stance
 

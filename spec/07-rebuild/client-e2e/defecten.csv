@@ -28,3 +28,6 @@ D-26;TC-6.98;De speler blijft in gevecht na een kill, omdat een gedode vijand zi
 D-27;TC-6.78;De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat;024838b;08a87d5c
 D-28;TC-6.60;Blink kost mana maar verplaatst de mage niet;024838b;08a87d5c
 D-29;TC-6.21a;De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush;024838b;08a87d5c
+D-30;TC-6.112;Een tweede druk op een spell tijdens het casten begint de cast opnieuw. CMaNGOS weigert die met SPELL_FAILED_SPELL_IN_PROGRESS (Spell::CheckCast);e64441f;
+D-31;TC-6.113;Een companion valt niet aan zolang de rechte lijn naar de vijand geblokkeerd is, ook niet als hij erheen kan lopen (LineOfSight.canEngage in CompanionBehavior);e64441f;
+D-32;TC-6.114;Doodt een vijand een companion, dan geeft hij het gevecht altijd op en geneest hij volledig, ook als de speler nog met hem vecht (KillRewardService.onCreatureKilledByNpc);e64441f;

@@ -126,6 +126,9 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     $timeouts = @(Lines 'timeout' | ForEach-Object Text)
     # First whether the test could be done at all; that is no verdict about the ability.
     $said = First (Lines 'setup')
+    # Only an error of the add-on itself: after it the record has holes. Those of the client are reported beside the verdict.
+    $broken = First @($lines | Where-Object { $_.Kind -eq 'lua' -and $_.Text -match 'ClientE2E\.lua' })
+    if (!$Setup -and $broken) { $Setup = "the add-on broke: $($broken.Text)" }
     if (!$Setup -and $said) { $Setup = $said.Text }
     if (!$Setup -and $definition.Problem) { $Setup = [string] (. $definition.Problem) }
     # A test with Ticks is about that itself.

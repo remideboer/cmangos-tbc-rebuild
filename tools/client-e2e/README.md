@@ -77,12 +77,12 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.53` | Fire Shield of a Blazing Elemental burns its enemy every 3 seconds, not itself | 100 | yes |
 | `6.55` | The same of a Searing Ghoul, which casts it at its spawn: it still burns after 45 seconds | 140 | yes |
 | `6.56`, `6.57` | Intercept stuns for 3 seconds; Bloodrage costs 711 health and gives 10 rage and then 10 more | 80, 60 | `6.57` first; `6.56` moves the character |
-| `6.58` | Rows 6.58 and 6.59: Stealth past a Searing Ghoul, and Vanish out of the fight | 130 | no, it moves the character |
+| `6.58` | Rows 6.58 and 6.59: Stealth past a Plaguehound Runt, and Vanish out of the fight | 130 | no, it moves the character |
 | `6.60` | Blink costs 470 mana and moves the mage 20 yards, who walks on from there. Row 6.104; right after `6.56` also 6.78 and 6.106 | 55 | no, it moves the character |
 | `6.61` | A new hunter has 200 Rough Arrows in the slot and shoots at once | 80 | no, it moves the character |
 | `6.62` to `6.65`, `6.68` | The number of targets of Frost Nova, Arcane Explosion, Cone of Cold, Whirlwind, Cleave, Chain Lightning, Prayer of Healing, Holy Nova and Consecration between six dummies | 65 to 90 | yes; `6.62` moves the character |
 | `6.66` | Arcane Missiles: 5 seconds, five missiles, a step stops it | 75 | no, it moves the character |
-| `6.69` | Blows move the bar of Fireball back, shorten Arcane Missiles and end the cast of the Hearthstone | 100 | yes |
+| `6.69` | Blows move the bar of Fireball back, shorten Arcane Missiles and end the cast of the Hearthstone | 150 | yes; it first waits up to 6 minutes for its health |
 | `6.70` | Who is attacked strikes back only after an order to attack | 80 | no, it moves the character |
 | `6.71` | Teleport: Ironforge: a cast of 10 seconds, one rune, Ironforge | 70 | no, it moves the character |
 | `6.74` | Shadowstep ends behind the target with the face to it: Backstab works at once | 60 | no, it moves the character |
@@ -91,7 +91,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.99`, `6.102` | Aimed, Steady and Arcane Shot do the damage of the bow and take an arrow; Auto Shot waits while the hunter walks | 150, 165 | `6.99` yes; `6.102` moves the character |
 | `6.100` | Throw does the damage of the thrown weapon, which wears | 140 | yes |
 | `6.101` | A wand shoots every 1.7 seconds until another spell or a step | 150 | no, it moves the character |
-| `6.103` | Heroic Strike of a Razormane Defender does 20 to 28 | 190 | yes |
+| `6.103` | Heroic Strike of a Razormane Defender does 38 to 50 | 190 | yes |
 | `6.107` | Sinister Strike with a fast sword. Row 6.105: Evasion adds 50% to Dodge | 170 | after 5 minutes |
 | `6.110`, `6.111` | Thunderfury strikes by itself; Flurry Axe gives extra blows | 185, 250 | `6.110` first; `6.111` changes the weapon |
 | `8.1` | Karazhan alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
@@ -154,19 +154,17 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-21 tests, about 58 minutes by the durations of the round of 24 December, after a new start of the world with 58f62817 or later. The
+11 tests, about 35 minutes, after a new start of the world with these scripts: `6.53`, `6.58` and `8.1` have a new start place. The
 column `round` of `scenarios.csv` is the order:
 
 1. `6.27`: its enemies walk past once.
-2. `6.98`, `6.56` with `6.60`, `6.21`, `6.66`: the repairs of D-26 to D-29. `6.60` comes right after `6.56`, whose warrior has just
-   left: with a broken tick in `world.log` it fails.
-3. `4.1`, `6.55`, `6.17`, `6.12`, `6.58`, `6.68`: repaired scripts that gave no verdict.
-4. `6.69`, `6.70`, `6.71`, `6.74`, `6.77`, `2.4`, `6.53`, `2.8-coldsnap`: left out of the round of 24 December for lack of time.
-5. `8.1`: Karazhan at level 8, with heroic outside.
+2. `6.98` for the part with a companion (D-26), and `6.21` for Sap (D-29).
+3. `4.1`, `6.58`, `6.69`, `6.70`, `6.77`, `6.53`, `6.99`: no verdict on 25 December. `4.1` needs the repair of D-31 first: the companion
+   stood still and the hunter died.
+4. `8.1`: the character starts behind the gate of Karazhan, which only opens with The Master's Key.
 
-A second round of about 25 minutes has the other new scripts: `6.107`, `6.99`, `6.102`, `6.100`, `6.101`, `6.110`, `6.103`, `6.111`.
-They need no enemy of the first round. After it, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy
-that `6.7` killed. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
+Do not press a spell again during its cast before D-30 is repaired: the server starts the cast again. After the round, on the same
+world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
 
 `seconds` in `scenarios.csv` is the whole run for the tests of a round, from the start of the client to the start of the next one. A
 character that is closed in a fight stays in the world for a minute, and the next test waits for that.

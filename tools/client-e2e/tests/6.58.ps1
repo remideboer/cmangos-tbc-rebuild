@@ -2,7 +2,7 @@
 $enemy = 'Plaguehound Runt'
 @{
     Account = 'tester7'; Character = 'Vanisher'; NeedsCommit = 'aec49411'
-    Place = @{ map = 0; x = 1591.8; y = -3929.9; radius = 5; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 0; x = 1544.5; y = -3935.1; radius = 5; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 330
     Patience = 30
     Helpers = @{ F9 = "/target $enemy"; F6 = '/cancelaura Stealth' }

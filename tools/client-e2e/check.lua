@@ -82,7 +82,7 @@ local function plate(name, x, alpha)
 end
 ITEM_SOULBOUND = "Soulbound"
 local sheet
-function GetDungeonDifficulty() return sheet.mode end
+function GetCurrentDungeonDifficulty() return sheet.mode end
 function GetDodgeChance() return sheet.dodge end
 function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
 function IsAutoRepeatAction() return sheet.repeats end
@@ -359,6 +359,9 @@ onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "B
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "Bandit", 0); tick(2)
 assert(has("met|dies") and ClientE2EResult.killed == "Bandit" and not has("met|hurt"))
 unit.player.health = 65; tick(2); assert(has("met|hurt") and not has("met|poison")); poison = 1; tick(2); assert(has("met|poison"))
+-- Run 20261225-135823 of 6.69 began with 320 of 3723 health, the wounds of the run before.
+run(plan({ { name = "rested", cond = "whole", at = 95, seconds = 9 } }))
+unit.player.health = 65; tick(2); assert(not has("met|rested")); unit.player.health = 100; tick(2); assert(has("met|rested"))
 
 -- 6.25: a cast bar of the target, with enough time left to press a key.
 run(plan({ { name = "cast", cond = "casting", spell = "Frostbolt", left = 1.6, seconds = 9 } }, { enemyCast = true }))

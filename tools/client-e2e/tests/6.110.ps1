@@ -9,8 +9,9 @@ $enemy = 'Theramore Combat Dummy'
     Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack' }
     Watch = @{ log = $true; marks = $true; hand = $true; enemy = $enemy }
     Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Proccer'; seconds = 20; setup = 'no blow on the dummy' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no dummy' } }
+        # Attack has no range that the client can tell. The next dummy, until a blow lands.
+        @{ Keys = @('F7', 'F7', 'F9'); Every = 1300; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Proccer'; seconds = 40; setup = 'no blow on the dummy' } }
         @{ Keys = @('F7'); Every = 5000; Observe = @{ name = 'minute'; cond = 'wait'; wait = 60; seconds = 63 } }
     )
     NotProven = 'The lightning on the screen', 'The jump to other enemies'

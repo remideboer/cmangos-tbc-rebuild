@@ -224,6 +224,8 @@ local conditions = {
     -- With emote: also when the enemy says that it runs away, because the shown percentage is rounded.
     low = function(s) return percent("target") > 0 and (percent("target") <= s.at or s.emote ~= nil and happened("emote", s.emote)) end,
     apart = function() return percent("target") > 0 and not CheckInteractDistance("target", 3) end,
+    -- So much health, in percent. A test that is done again can begin with the wounds of the last one.
+    whole = function(s) return UnitHealth("player") >= UnitHealthMax("player") * s.at / 100 end,
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
     stacks = function(s) return stacks("player", s.spell) >= s.count end,
     poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
@@ -370,7 +372,7 @@ local function sample(now)
             if left then fact("worn", string.format("now=%d;max=%d", left, most)) end
         end
     end
-    if watch.difficulty then fact("difficulty", "mode=" .. GetDungeonDifficulty()) end
+    if watch.difficulty then fact("difficulty", "mode=" .. GetCurrentDungeonDifficulty()) end
     if watch.dodge then fact("dodge", string.format("tenths=%.0f", GetDodgeChance() * 10)) end
     if watch.ranged then
         -- What the character window shows at Ranged.
