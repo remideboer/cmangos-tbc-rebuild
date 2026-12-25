@@ -125,6 +125,7 @@ public final class WorldBootstrap {
 
     /** Places every loaded creature and gameobject row for this map onto instance 0 (+ Gruul fallback). */
     public static void seedStarterMobs(World world) {
+        org.tbc.world.persist.AuctionPersist.restore(world.objectMgr, world.charsDb);
         world.instances.loadEntrances(world.conf == null ? null : Path.of(world.conf.get("DataDir", ".")));
         if (world.objectMgr.creatureSpawns().isEmpty()) {
             world.map(0, 0).add(world.objectMgr.spawnCreature(6, 0, -8900f, -120f, 80f, 0f, world.scripts));

@@ -1517,6 +1517,13 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-265` — an enemy that cannot get to the player still gives up after ten seconds and heals. (**p0_junit** `NpcTacticsTest`; not client-tested)
 - [x] `TP-SL34-266` — with more than one attacker an enemy that cannot get to its victim turns to the next on its list and does not heal; whoever then raises its own threat counts again. (**p0_junit** `NpcTacticsTest`; not client-tested)
 - [x] `TP-SL34-267` — a character logs in with the mana it logged out with, also when gear and talents raise it above what the level gives, and also after a restart of the server. (**p0_junit** `PassivesTest`, `CharacterStoreTalentResetTest`; not client-tested)
+- [x] `TP-SL34-268` — a buyout costs at most the buyout, puts the item in the buyer's mailbox at once and pays the seller after an hour: the price and the deposit less the cut. Both can read the invoice in the mail. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-269` — who is outbid gets the money back by mail and a message on the screen; raising your own bid costs only the difference; the owner sees the new bid. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-270` — an auction ends when its time is up: the highest bidder wins the item, and an item without a bid goes back to its owner. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-271` — an item that goes to an auction or into the post leaves the bag on the screen, and the text of a letter can be read. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-272` — Alliance, Horde and the goblins of Booty Bay each have their own listings; the goblins ask a deposit of 25 and a cut of 15 percent. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-273` — the search window filters on name, kind, slot, quality, level and usable, sorts by the chosen columns and turns pages of 50. (**p0_junit** `AuctionHouseTest`; not client-tested)
+- [x] `TP-SL34-274` — a listing, its item with enchants and its bid survive a restart of the server, and the auction goes on where it was. (**p0_junit** `AuctionHouseTest`; not client-tested)
 
 ## Slice 35
 

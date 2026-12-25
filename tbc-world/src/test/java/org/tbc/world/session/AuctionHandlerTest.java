@@ -131,9 +131,9 @@ class AuctionHandlerTest {
 
     @Test
     void depositCopperWhenNoTemplateShouldBeZero() {
-        assertEquals(0, AuctionHandler.depositCopper(null, 1, AuctionHandler.MIN_AUCTION_TIME_SEC));
-        assertEquals(1, AuctionHandler.outBid(0));
-        assertEquals(5, AuctionHandler.outBid(100));
+        assertEquals(0, AuctionHandler.depositCopper(null, 1, AuctionHandler.MIN_AUCTION_TIME_SEC, 1));
+        assertEquals(1, bidOf(0).outBid());
+        assertEquals(5, bidOf(100).outBid());
     }
 
     @Test
@@ -148,12 +148,12 @@ class AuctionHandlerTest {
         AuctionHandler.placeBid(sink.session, world, bidBuf(1, 1, 100));
         assertFalse(sink.ops.contains(Opcodes.SMSG_AUCTION_COMMAND_RESULT));
 
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
+        world.objectMgr.auctions.replace(new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, p.guid, 100, 0, 1000, "Worn Shortsword", 0, 0, 0, p.accountId));
         AuctionHandler.placeBid(sink.session, world, bidBuf(ah, 1, 100));
         assertEquals(AuctionHandler.AUCTION_ERR_BID_OWN, errorOf(sink));
 
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
+        world.objectMgr.auctions.replace(new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, 88, 100, 0, 1000, "Worn Shortsword", 0, 0, 0, p.accountId));
         sink.ops.clear();
         sink.last.clear();
@@ -165,7 +165,7 @@ class AuctionHandlerTest {
         AuctionHandler.placeBid(sink.session, world, bidBuf(ah, 77, 100));
         assertEquals(AuctionHandler.AUCTION_ERR_BID_OWN, errorOf(sink));
 
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
+        world.objectMgr.auctions.replace(new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, 99, 100, 0, 1000, "Worn Shortsword", 0, 5, 100, 0));
         sink.ops.clear();
         sink.last.clear();
@@ -184,7 +184,7 @@ class AuctionHandlerTest {
         assertFalse(sink.ops.contains(Opcodes.SMSG_AUCTION_COMMAND_RESULT));
 
         p.setMoney(1000);
-        world.objectMgr.auctions.set(0, new org.tbc.world.content.Auction(
+        world.objectMgr.auctions.replace(new org.tbc.world.content.Auction(
                 1, Content.ITEM_WORN_SHORTSWORD, 99, 100, 0, 1000, "Worn Shortsword", 0, 0, 0, 0));
         sink.ops.clear();
         sink.last.clear();
@@ -233,6 +233,10 @@ class AuctionHandlerTest {
         assertEquals(0, u32(sink.last.get(Opcodes.SMSG_AUCTION_COMMAND_RESULT), 0));
         assertEquals(AuctionHandler.AUCTION_REMOVED, u32(sink.last.get(Opcodes.SMSG_AUCTION_COMMAND_RESULT), 4));
         assertEquals(AuctionHandler.AUCTION_ERR_DATABASE, errorOf(sink));
+    }
+
+    private static org.tbc.world.content.Auction bidOf(int bid) {
+        return new org.tbc.world.content.Auction(1, 25, 1, 1, 0, 1000, "x", 1, 1, bid, 1);
     }
 
     private static WowBuffer bidBuf(long ah, int id, int price) {

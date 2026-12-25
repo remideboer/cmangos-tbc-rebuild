@@ -1084,7 +1084,7 @@ public final class SocialHandler {
             mailResult(s, 0, MAIL_SEND, MAIL_ERR_MONEY, 0, 0);
             return;
         }
-        p.setMoney(p.money - postage - money);
+        ItemHandover.money(p, -postage - money);
         Mail m = new Mail();
         m.id = world.characters.nextMailId();
         m.sender = Guid.low(p.guid);
@@ -1098,10 +1098,11 @@ public final class SocialHandler {
         m.deliverTime = now;
         m.expireTime = now + 30L * 24 * 3600;
         for (Item it : attached) {
-            p.items.remove(Guid.low(it.guid));
+            ItemHandover.leave(p, it);
             m.items.add(it);
         }
         world.characters.storeMail(m);
+        world.characters.save(p);
         mailResult(s, m.id, MAIL_SEND, MAIL_OK, 0, 0);
         Player live = world.playerByGuid(dest.guid);
         if (live != null && live.session != null) {
@@ -1132,7 +1133,10 @@ public final class SocialHandler {
                 row.putU32(m.messageType == Mail.MAIL_ITEM ? 0 : m.sender);
             }
             row.putU32(m.cod);
-            row.putU32(0);
+            row.putU32(m.textId);
+            if (m.textId != 0) {
+                world.objectMgr.itemTexts.put(m.textId, m.body);
+            }
             row.putU32(0);
             row.putU32(m.stationery);
             row.putU32(m.money);

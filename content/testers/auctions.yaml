@@ -1,0 +1,12 @@
+# The other side of an auction. Login tester13, same password as tester; Haggler on tester12 sells.
+account: tester13
+characters:
+  - name: Bidder
+    tests: "6.178 - 6.182"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 8670, distance: 4}                        # Auctioneer Chilton, Stormwind
+    zone: 1519
+    money: 1000000                                        # 100 gold
+    bar: [133]                                            # Fireball, rank 1

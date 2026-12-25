@@ -2,14 +2,13 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Auction;
-import org.tbc.world.content.AuctionRegistry;
+import org.tbc.world.content.AuctionHouses;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
-import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
@@ -17,6 +16,7 @@ import org.tbc.world.world.World;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 /** Auction hello / sell / search list. Layout: spec/03-protocol/packets/auction.md */
 public final class AuctionHandler {
@@ -35,9 +35,8 @@ public final class AuctionHandler {
     public static final int MAX_MONEY_AMOUNT = 0x7FFFFFFF - 1;
     /** AuctionHouseMgr.h MIN_AUCTION_TIME = 12 hours, in seconds. */
     public static final int MIN_AUCTION_TIME_SEC = 12 * 3600;
-    /** AuctionHouse.dbc house 1 (Stormwind) depositPercent / consignmentRate. */
-    public static final int DEPOSIT_PERCENT = 5;
-    public static final int CUT_PERCENT = 5;
+    /** AuctionHouseMgr.h MAX_AUCTION_ITEMS_CLIENT_UI_PAGE. */
+    static final int PAGE = 50;
     public static final int ITEM_FLAG_CONJURED = 0x00000002;
     public static final int EQUIP_ERR_ITEM_NOT_FOUND = 23;
     public static final int EQUIP_ERR_CANNOT_TRADE_THAT = 79;
@@ -58,14 +57,15 @@ public final class AuctionHandler {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         WowBuffer out = new WowBuffer(12);
         out.putU64(guid);
-        out.putU32(1);
+        Creature auctioneer = auctioneerOf(world, s.player(), guid);
+        out.putU32(auctioneer == null ? AuctionHouses.STORMWIND : AuctionHouses.of(auctioneer));
         s.send(Opcodes.MSG_AUCTION_HELLO, out.array());
     }
 
     public static void sendHello(Creature c, BiConsumer<Integer, byte[]> send) {
         WowBuffer out = new WowBuffer(12);
         out.putU64(c.guid);
-        out.putU32(Content.AUCTION_HOUSE_HUMAN);
+        out.putU32(AuctionHouses.of(c));
         send.accept(Opcodes.MSG_AUCTION_HELLO, out.array());
     }
 
@@ -82,7 +82,8 @@ public final class AuctionHandler {
             return;
         }
         Player p = s.player();
-        if (auctioneerOf(world, p, auctioneer) == null) {
+        Creature npc = auctioneerOf(world, p, auctioneer);
+        if (npc == null) {
             return;
         }
         int etimeSec = minutes * 60;
@@ -115,18 +116,19 @@ public final class AuctionHandler {
             commandResult(s, 0, AUCTION_STARTED, AUCTION_ERR_INVENTORY, EQUIP_ERR_CANNOT_TRADE_THAT);
             return;
         }
-        int deposit = depositCopper(t, it.count, etimeSec);
+        int house = AuctionHouses.of(npc);
+        int deposit = depositCopper(t, it.count, etimeSec, house);
         if (p.money < deposit) {
             commandResult(s, 0, AUCTION_STARTED, AUCTION_ERR_NOT_ENOUGH_MONEY, 0);
             return;
         }
-        p.setMoney(p.money - deposit);
-        p.items.remove(Guid.low(it.guid));
+        ItemHandover.money(p, -deposit);
+        ItemHandover.leave(p, it);
         int id = world.objectMgr.auctions.allocateId();
         String name = t != null && t.name != null ? t.name : "";
-        world.objectMgr.auctions.add(new Auction(
-                id, it.entry, p.guid, bid, buyout, etimeSec * 1000, name,
-                it.guid, 0, 0, p.accountId, it));
+        world.objectMgr.auctions.add(new Auction(id, it.entry, p.guid, bid, buyout,
+                world.nowMs() + etimeSec * 1000L, name, it.guid, 0, 0, p.accountId, it, house, deposit));
+        world.characters.save(p);
         commandResult(s, id, AUCTION_STARTED, AUCTION_OK, 0);
     }
 
@@ -141,19 +143,11 @@ public final class AuctionHandler {
             return;
         }
         Player p = s.player();
-        if (auctioneerOf(world, p, auctioneer) == null) {
+        Creature npc = auctioneerOf(world, p, auctioneer);
+        if (npc == null) {
             return;
         }
-        AuctionRegistry list = world.objectMgr.auctions;
-        int idx = -1;
-        Auction auction = null;
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).id() == auctionId) {
-                idx = i;
-                auction = list.get(i);
-                break;
-            }
-        }
+        Auction auction = listing(world, npc, auctionId);
         if (auction == null || auction.owner() == p.guid
                 || (auction.ownerAccount() != 0 && auction.ownerAccount() == p.accountId)) {
             commandResult(s, 0, AUCTION_BID_PLACED, AUCTION_ERR_BID_OWN, 0);
@@ -166,49 +160,38 @@ public final class AuctionHandler {
             data.putU32(AUCTION_ERR_HIGHER_BID);
             data.putU64(auction.bidder());
             data.putU32(auction.currentBid());
-            data.putU32(outBid(auction.currentBid()));
+            data.putU32(auction.outBid());
             s.send(Opcodes.SMSG_AUCTION_COMMAND_RESULT, data.array());
             return;
         }
-        int minNext = auction.currentBid() + outBid(auction.currentBid());
+        int minNext = auction.currentBid() + auction.outBid();
         if ((price < auction.buyout() || auction.buyout() == 0) && price < minNext) {
             commandResult(s, auction.id(), AUCTION_BID_PLACED, AUCTION_ERR_BID_INCREMENT, 0);
             return;
         }
-        if (price > p.money) {
+        if (price > p.money || price < auction.startBid()) {
             return;
         }
-        if (price < auction.startBid()) {
-            return;
-        }
-        commandResult(s, auction.id(), AUCTION_BID_PLACED, AUCTION_OK, outBid(auction.currentBid()));
-        int paid = auction.buyout() != 0 && price > auction.buyout() ? auction.buyout() : price;
-        p.setMoney(p.money - paid);
-        list.set(idx, new Auction(
-                auction.id(), auction.itemEntry(), auction.owner(), auction.startBid(), auction.buyout(),
-                auction.timeLeftMs(), auction.name(), auction.itemGuid(), p.guid, paid, auction.ownerAccount(),
-                auction.item()));
+        commandResult(s, auction.id(), AUCTION_BID_PLACED, AUCTION_OK, auction.outBid());
+        AuctionSales.bid(world, p, auction, price);
     }
 
+    /** CMSG_AUCTION_LIST_ITEMS: the search of the first tab. */
     public static void listItems(WorldSession s, World world, WowBuffer in) {
-        Player p = s.player();
-        long guid = in.remaining() >= 8 ? in.getU64() : 0;
-        if (in.remaining() >= 4) {
-            in.getU32();
-        }
-        String name = in.remaining() > 0 ? in.getCString() : "";
-        if (auctioneerOf(world, p, guid) == null) {
+        if (in.remaining() < 13) {
             return;
         }
-        String q = name == null ? "" : name.toLowerCase();
-        List<Auction> hits = new ArrayList<>();
-        for (Auction a : world.objectMgr.auctions) {
-            if (!q.isEmpty() && (a.name() == null || !a.name().toLowerCase().contains(q))) {
-                continue;
-            }
-            hits.add(a);
+        Creature npc = auctioneerOf(world, s.player(), in.getU64());
+        AuctionSearch search = AuctionSearch.read(world, in);
+        if (npc == null || search == null) {
+            return;
         }
-        sendList(s, Opcodes.SMSG_AUCTION_LIST_RESULT, hits);
+        List<Auction> hits = search.in(world, s.player(), listings(world, npc));
+        if (search.everything()) {
+            sendList(s, world, Opcodes.SMSG_AUCTION_LIST_RESULT, hits, hits.size());
+        } else {
+            sendPage(s, world, Opcodes.SMSG_AUCTION_LIST_RESULT, hits, search.from());
+        }
     }
 
     /** CMSG_AUCTION_LIST_OWNER_ITEMS — owner's rows only. auction.md SMSG_AUCTION_OWNER_LIST_RESULT. */
@@ -216,19 +199,14 @@ public final class AuctionHandler {
         if (in.remaining() < 12) {
             return;
         }
-        long guid = in.getU64();
-        in.getU32();
         Player p = s.player();
-        if (auctioneerOf(world, p, guid) == null) {
+        Creature npc = auctioneerOf(world, p, in.getU64());
+        int from = in.getU32();
+        if (npc == null) {
             return;
         }
-        List<Auction> hits = new ArrayList<>();
-        for (Auction a : world.objectMgr.auctions) {
-            if (a.owner() == p.guid) {
-                hits.add(a);
-            }
-        }
-        sendList(s, Opcodes.SMSG_AUCTION_OWNER_LIST_RESULT, hits);
+        sendPage(s, world, Opcodes.SMSG_AUCTION_OWNER_LIST_RESULT,
+                listings(world, npc).filter(a -> a.owner() == p.guid).toList(), from);
     }
 
     /** CMSG_AUCTION_LIST_BIDDER_ITEMS — current bids. auction.md SMSG_AUCTION_BIDDER_LIST_RESULT. */
@@ -236,41 +214,28 @@ public final class AuctionHandler {
         if (in.remaining() < 16) {
             return;
         }
-        long guid = in.getU64();
-        in.getU32();
+        Player p = s.player();
+        Creature npc = auctioneerOf(world, p, in.getU64());
+        int from = in.getU32();
         int outbidCount = in.getU32();
         if (in.remaining() != outbidCount * 4) {
             outbidCount = 0;
         }
-        Player p = s.player();
-        if (auctioneerOf(world, p, guid) == null) {
+        if (npc == null) {
             return;
         }
         List<Auction> hits = new ArrayList<>();
-        for (int i = 0; i < outbidCount && in.remaining() >= 4; i++) {
-            int id = in.getU32();
-            for (Auction a : world.objectMgr.auctions) {
-                if (a.id() == id) {
-                    hits.add(a);
-                    break;
-                }
+        for (int i = 0; i < outbidCount; i++) {
+            Auction lost = listing(world, npc, in.getU32());
+            if (lost != null && lost.bidder() != p.guid) {
+                hits.add(lost);
             }
         }
-        for (Auction a : world.objectMgr.auctions) {
-            if (a.bidder() == p.guid) {
-                boolean already = false;
-                for (Auction h : hits) {
-                    if (h.id() == a.id()) {
-                        already = true;
-                        break;
-                    }
-                }
-                if (!already) {
-                    hits.add(a);
-                }
-            }
+        List<Auction> bids = listings(world, npc).filter(a -> a.bidder() == p.guid).toList();
+        for (int i = from; i < bids.size() && hits.size() < PAGE; i++) {
+            hits.add(bids.get(i));
         }
-        sendList(s, Opcodes.SMSG_AUCTION_BIDDER_LIST_RESULT, hits);
+        sendList(s, world, Opcodes.SMSG_AUCTION_BIDDER_LIST_RESULT, hits, Math.max(hits.size(), bids.size()));
     }
 
     /** CMSG_AUCTION_REMOVE_ITEM — owner cancel. auction.md AUCTION_REMOVED; item + bidder refund by mail. */
@@ -278,22 +243,12 @@ public final class AuctionHandler {
         if (in.remaining() < 12) {
             return;
         }
-        long guid = in.getU64();
-        int auctionId = in.getU32();
         Player p = s.player();
-        if (auctioneerOf(world, p, guid) == null) {
+        Creature npc = auctioneerOf(world, p, in.getU64());
+        if (npc == null) {
             return;
         }
-        AuctionRegistry list = world.objectMgr.auctions;
-        int idx = -1;
-        Auction auction = null;
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).id() == auctionId) {
-                idx = i;
-                auction = list.get(i);
-                break;
-            }
-        }
+        Auction auction = listing(world, npc, in.getU32());
         if (auction == null || auction.owner() != p.guid) {
             commandResult(s, 0, AUCTION_REMOVED, AUCTION_ERR_DATABASE, 0);
             return;
@@ -302,71 +257,34 @@ public final class AuctionHandler {
             commandResult(s, 0, AUCTION_REMOVED, AUCTION_ERR_INVENTORY, EQUIP_ERR_ITEM_NOT_FOUND);
             return;
         }
-        if (auction.currentBid() != 0) {
-            int cut = auctionCut(auction.currentBid());
-            if (p.money < cut) {
-                return;
-            }
-            if (auction.bidder() != 0) {
-                sendCancelledToBidder(world, auction);
-            }
-            p.setMoney(p.money - cut);
+        if (p.money < auction.cut()) {
+            return;
         }
-        sendAuctionMail(world, Guid.low(p.guid),
-                auction.itemEntry() + ":" + propertyOf(auction) + ":" + Mail.AUCTION_CANCELED, 0, auction.item());
+        AuctionSales.cancel(world, p, auction);
         commandResult(s, auction.id(), AUCTION_REMOVED, AUCTION_OK, 0);
-        list.remove(idx);
     }
 
-    static int auctionCut(int bid) {
-        return CUT_PERCENT * bid / 100;
+    /** The listings that the customers of this auctioneer share. */
+    private static Stream<Auction> listings(World world, Creature npc) {
+        AuctionHouses.Side side = AuctionHouses.side(AuctionHouses.of(npc));
+        return world.objectMgr.auctions.stream().filter(a -> AuctionHouses.side(a.house()) == side);
     }
 
-    static void sendCancelledToBidder(World world, Auction auction) {
-        Player bidder = world.playerByGuid(auction.bidder());
-        if (bidder != null && bidder.session != null) {
-            WowBuffer data = new WowBuffer(12);
-            data.putU32(auction.id());
-            data.putU32(auction.itemEntry());
-            data.putU32(0);
-            bidder.session.send(Opcodes.SMSG_AUCTION_REMOVED_NOTIFICATION, data.array());
-        }
-        sendAuctionMail(world, Guid.low(auction.bidder()),
-                auction.itemEntry() + ":" + propertyOf(auction) + ":" + Mail.AUCTION_CANCELLED_TO_BIDDER, auction.currentBid(), null);
+    private static Auction listing(World world, Creature npc, int id) {
+        return world.objectMgr.auctions.find(id, AuctionHouses.side(AuctionHouses.of(npc)));
     }
 
-    static void sendAuctionMail(World world, int receiverLow, String subject, int money, Item item) {
-        Mail m = new Mail();
-        m.id = world.characters.nextMailId();
-        m.messageType = Mail.MAIL_AUCTION;
-        m.sender = Content.AUCTION_HOUSE_HUMAN;
-        m.receiver = receiverLow;
-        m.subject = subject;
-        m.money = money;
-        m.checked = Mail.MAIL_CHECK_MASK_COPIED;
-        m.stationery = Mail.MAIL_STATIONERY_AUCTION;
-        long now = world.nowMs() / 1000;
-        m.deliverTime = now;
-        m.expireTime = now + 30L * 24 * 3600;
-        if (item != null) {
-            m.items.add(item);
-        }
-        world.characters.storeMail(m);
-        Player live = world.playerByGuid(Guid.player(receiverLow));
-        if (live != null && live.session != null) {
-            WowBuffer z = new WowBuffer(4);
-            z.putU32(0);
-            live.session.send(Opcodes.SMSG_RECEIVED_MAIL, z.array());
-        }
+    private static void sendPage(WorldSession s, World world, int opcode, List<Auction> hits, int from) {
+        sendList(s, world, opcode, hits.stream().skip(Integer.toUnsignedLong(from)).limit(PAGE).toList(), hits.size());
     }
 
-    static void sendList(WorldSession s, int opcode, List<Auction> hits) {
+    private static void sendList(WorldSession s, World world, int opcode, List<Auction> hits, int total) {
         WowBuffer out = new WowBuffer(256);
         out.putU32(hits.size());
         for (Auction a : hits) {
-            putRow(out, a);
+            putRow(out, a, world.nowMs());
         }
-        out.putU32(hits.size());
+        out.putU32(total);
         out.putU32(Content.AUCTION_LIST_DELAY_MS);
         s.send(opcode, out.array());
     }
@@ -376,7 +294,7 @@ public final class AuctionHandler {
         if (world == null || world.objectMgr == null) {
             return;
         }
-        world.objectMgr.auctions.removeIf(a -> a.timeLeftMs() <= 0);
+        AuctionSales.expire(world);
     }
 
     static Creature auctioneerOf(World world, Player p, long guid) {
@@ -388,22 +306,14 @@ public final class AuctionHandler {
         return npc;
     }
 
-    static int depositCopper(ItemTemplate t, int count, int etimeSec) {
+    static int depositCopper(ItemTemplate t, int count, int etimeSec, int house) {
         int sell = t == null ? 0 : t.sellPrice;
         float deposit = (float) sell * count * (etimeSec / (float) MIN_AUCTION_TIME_SEC);
-        deposit = deposit * DEPOSIT_PERCENT * 3.0f / 100.0f;
+        deposit = deposit * AuctionHouses.depositPercent(house) * 3.0f / 100.0f;
         if (deposit < 0) {
             deposit = 0;
         }
         return (int) deposit;
-    }
-
-    static int outBid(int bid) {
-        int outbid = (bid / 100) * 5;
-        if (outbid == 0) {
-            outbid = 1;
-        }
-        return outbid;
     }
 
     static void commandResult(WorldSession s, int auctionId, int action, int error, int extra) {
@@ -419,11 +329,7 @@ public final class AuctionHandler {
         s.send(Opcodes.SMSG_AUCTION_COMMAND_RESULT, data.array());
     }
 
-    private static int propertyOf(Auction a) {
-        return a.item() == null ? 0 : a.item().randomProperty;
-    }
-
-    static void putRow(WowBuffer out, Auction a) {
+    static void putRow(WowBuffer out, Auction a, long nowMs) {
         Item it = a.item();
         out.putU32(a.id());
         out.putU32(a.itemEntry());
@@ -432,16 +338,16 @@ public final class AuctionHandler {
             out.putU32(0);
             out.putU32(0);
         }
-        out.putU32(propertyOf(a));
+        out.putU32(a.randomProperty());
         out.putU32(it == null ? 0 : it.propertySeed);
         out.putU32(it == null ? 1 : it.count);
         out.putU32(it == null ? 0 : it.charges[0]);
         out.putU32(0);
         out.putU64(a.owner());
         out.putU32(a.startBid());
-        out.putU32(a.currentBid() == 0 ? 0 : outBid(a.currentBid()));
+        out.putU32(a.currentBid() == 0 ? 0 : a.outBid());
         out.putU32(a.buyout());
-        out.putU32(a.timeLeftMs());
+        out.putU32((int) Math.max(0, a.expiresMs() - nowMs));
         out.putU64(a.bidder());
         out.putU32(a.currentBid());
     }

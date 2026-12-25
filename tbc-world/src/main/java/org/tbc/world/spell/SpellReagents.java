@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /** Spell.dbc Reagent / ReagentCount — CheckItems + TakeReagents for every spell of a player. */
-final class SpellReagents {
+public final class SpellReagents {
 
     private static final Logger log = LoggerFactory.getLogger(SpellReagents.class);
 
@@ -144,7 +144,7 @@ final class SpellReagents {
         }
     }
 
-    private static void clearSlot(Player p, Item it, BiConsumer<Integer, byte[]> send) {
+    public static void clearSlot(Player p, Item it, BiConsumer<Integer, byte[]> send) {
         Item holder = it.bag == 0 ? null : p.itemAt(0, it.bag);
         int field = it.bag == 0 ? UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2
                 : UpdateFields.CONTAINER_FIELD_SLOT_1 + it.slot * 2;

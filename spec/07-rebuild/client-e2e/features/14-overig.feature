@@ -581,6 +581,42 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En is de schade in het karaktervenster in Defensive Stance 10 procent lager
       En is de kans op een kritieke slag in Berserker Stance 3 procent hoger
 
+  Regel: Een veiling brengt het item bij de koper en het geld bij de verkoper
+
+    @TC-6.178 @handmatig
+    Scenario: Kopen voor de buyoutprijs
+      Gegeven "Haggler" op tester12 biedt bij Auctioneer Chilton 5 Shiny Baubles aan met een buyoutprijs van 1 gold
+      Als "Bidder" op tester13 ze voor de buyoutprijs koopt
+      Dan verdwijnen de baubles bij Haggler uit de tas zodra de veiling begint
+      En is Bidder 1 gold kwijt en liggen de 5 baubles in de brievenbus van Bidder
+      En krijgt Haggler meteen een bericht over de verkoop en na een uur het geld per post
+
+    @TC-6.179 @handmatig
+    Scenario: Een veiling overleeft een herstart
+      Gegeven "Haggler" op tester12 heeft Moss Agate aangeboden
+      Als de server opnieuw is gestart en "Bidder" op tester13 bij Auctioneer Chilton op "Moss" zoekt
+      Dan staat de veiling er nog, met dezelfde prijs en minder resterende tijd
+
+    @TC-6.180 @handmatig
+    Scenario: Een veiling intrekken na een bod
+      Gegeven "Bidder" op tester13 heeft geboden op een veiling van "Haggler" op tester12
+      Als Haggler die veiling intrekt
+      Dan krijgt Haggler het item per post terug en betaalt 5 procent van het bod
+      En krijgt Bidder het hele bod per post terug
+
+    @TC-6.181 @handmatig
+    Scenario: Zoeken in het veilinghuis
+      Gegeven "Haggler" op tester12 heeft alle drie de items aangeboden
+      Als "Bidder" op tester13 op Trade Goods filtert en daarna zonder filter op prijs sorteert
+      Dan toont het eerste alleen Linen Cloth
+      En draait een tweede klik op de kolom de volgorde om
+
+    @TC-6.182 @handmatig
+    Scenario: Een brief met tekst lezen
+      Gegeven "Haggler" op tester12 stuurt "Bidder" een brief met een onderwerp en een regel tekst
+      Als Bidder op tester13 de brief opent
+      Dan staat de regel tekst in de brief
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

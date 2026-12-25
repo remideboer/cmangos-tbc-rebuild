@@ -9,6 +9,8 @@ public final class Mail {
     public int receiver;
     public String subject = "";
     public String body = "";
+    /** Under which number the client asks for the body; 0 without one. */
+    public int textId;
     public int money;
     public int cod;
     public int checked;
@@ -32,8 +34,13 @@ public final class Mail {
     public static final int MAIL_CHECK_MASK_COPIED = 0x04;
     public static final int MAIL_CHECK_MASK_HAS_BODY = 0x10;
     public static final int MAIL_STATIONERY_AUCTION = 62;
+    public static final int AUCTION_OUTBIDDED = 0;
+    public static final int AUCTION_WON = 1;
+    public static final int AUCTION_SUCCESSFUL = 2;
+    public static final int AUCTION_EXPIRED = 3;
     public static final int AUCTION_CANCELLED_TO_BIDDER = 4;
     public static final int AUCTION_CANCELED = 5;
+    public static final int AUCTION_SALE_PENDING = 6;
     /** Mail.h MAIL_BODY_ITEM_TEMPLATE — Plain Letter (not Dusty Unsent Letter 889). */
     public static final int MAIL_BODY_ITEM_TEMPLATE = 8383;
 }

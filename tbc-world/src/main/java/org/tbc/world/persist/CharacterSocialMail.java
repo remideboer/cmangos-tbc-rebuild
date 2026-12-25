@@ -26,6 +26,7 @@ final class CharacterSocialMail {
     private final Map<Integer, List<Integer>> inbox = new ConcurrentHashMap<>();
     private final Map<Integer, String[]> declined = new ConcurrentHashMap<>();
     private final AtomicInteger nextMail = new AtomicInteger(1);
+    private final AtomicInteger nextText = new AtomicInteger(1);
 
     CharacterSocialMail(DbPool chars) {
         this.chars = chars;
@@ -33,7 +34,8 @@ final class CharacterSocialMail {
             return;
         }
         try (Connection c = chars.get()) {
-            nextMail.set(MailPersist.nextId(c));
+            nextMail.set(MailPersist.nextId(c, "mail"));
+            nextText.set(MailPersist.nextId(c, "item_text"));
         } catch (Exception e) {
             log.warn("mail id max: {}", e.getMessage());
         }
@@ -148,6 +150,9 @@ final class CharacterSocialMail {
     }
 
     void storeMail(Mail m) {
+        if (m.textId == 0 && m.body != null && !m.body.isEmpty()) {
+            m.textId = nextText.getAndIncrement();
+        }
         mails.put(m.id, m);
         inbox.computeIfAbsent(m.receiver, k -> new ArrayList<>());
         List<Integer> ids = inbox.get(m.receiver);

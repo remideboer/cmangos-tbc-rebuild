@@ -15,13 +15,13 @@ class AuctionRegistryTest {
     }
 
     @Test
-    void addWhenListingShouldBeVisibleToIteratorAndRemoveIf() {
+    void addWhenListingShouldBeVisibleUntilRemoved() {
         AuctionRegistry r = new AuctionRegistry();
         r.add(new Auction(9, 25, 1, 10, 0, 1000, "x"));
         assertFalse(r.isEmpty());
         assertEquals(1, r.size());
         assertTrue(r.stream().anyMatch(a -> a.id() == 9));
-        r.removeIf(a -> a.id() == 9);
+        r.remove(r.find(9, AuctionHouses.Side.ALLIANCE));
         assertTrue(r.isEmpty());
     }
 }

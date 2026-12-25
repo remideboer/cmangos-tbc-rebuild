@@ -387,9 +387,6 @@ final class WorldDefaultsSeed {
                 Content.UNIT_NPC_FLAG_PETITIONER | Content.UNIT_NPC_FLAG_TABARDDESIGNER, "", "", 0));
         m.creatures.putIfAbsent(Content.NPC_LUMA_SKYMOTHER, new CreatureTemplate(Content.NPC_LUMA_SKYMOTHER, "Luma Skymother", 0, 12, 100, 5,
                 Content.UNIT_NPC_FLAG_GOSSIP, "", "", 0));
-        if (m.auctions.isEmpty()) {
-            m.auctions.add(new Auction(1, Content.ITEM_WORN_SHORTSWORD, 0, 100, 0, 43_200_000, "Worn Shortsword"));
-        }
         m.taxiPaths.putIfAbsent(ObjectMgr.taxiKey(Content.TAXI_STORMWIND, Content.TAXI_IRONFORGE),
                 new TaxiHop(Content.TAXI_STORMWIND, Content.TAXI_IRONFORGE, 0, -4821.13f, -1152.4f, 502.295f));
         m.taxiNodes.putIfAbsent(Content.TAXI_STORMWIND, new TaxiNode(Content.TAXI_STORMWIND, 0,

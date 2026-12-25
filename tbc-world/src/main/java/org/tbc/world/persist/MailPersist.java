@@ -22,8 +22,18 @@ final class MailPersist {
         update(c, "DELETE FROM item_instance WHERE owner_guid = 0 AND guid IN "
                 + "(SELECT item_guid FROM mail_items WHERE mail_id = ?)", m.id);
         update(c, "DELETE FROM mail_items WHERE mail_id = ?", m.id);
+        if (m.textId != 0) {
+            update(c, "DELETE FROM item_text WHERE id = ?", m.textId);
+        }
         if (m.state == Mail.MAIL_STATE_DELETED) {
             return;
+        }
+        if (m.textId != 0) {
+            try (PreparedStatement text = c.prepareStatement("INSERT INTO item_text (id, text) VALUES (?,?)")) {
+                text.setInt(1, m.textId);
+                text.setString(2, m.body);
+                text.executeUpdate();
+            }
         }
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO mail (id,messageType,stationery,mailTemplateId,sender,receiver,subject,itemTextId,has_items,expire_time,deliver_time,money,cod,checked) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
@@ -34,7 +44,7 @@ final class MailPersist {
         ins.setInt(5, m.sender);
         ins.setInt(6, m.receiver);
         ins.setString(7, m.subject);
-        ins.setInt(8, 0);
+        ins.setInt(8, m.textId);
         ins.setInt(9, m.items.isEmpty() ? 0 : 1);
         ins.setLong(10, m.expireTime);
         ins.setLong(11, m.deliverTime);
@@ -62,8 +72,8 @@ final class MailPersist {
         }
     }
 
-    static int nextId(Connection c) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement("SELECT IFNULL(MAX(id),0)+1 FROM mail");
+    static int nextId(Connection c, String table) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("SELECT IFNULL(MAX(id),0)+1 FROM " + table);
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 1;
         }
@@ -73,7 +83,7 @@ final class MailPersist {
     static List<Mail> load(Connection c, int receiver, LongSupplier newItemGuid) throws Exception {
         List<Mail> out = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement("SELECT id, messageType, stationery, mailTemplateId, sender, "
-                + "subject, expire_time, deliver_time, money, cod, checked FROM mail WHERE receiver = ? ORDER BY id")) {
+                + "subject, expire_time, deliver_time, money, cod, checked, itemTextId FROM mail WHERE receiver = ? ORDER BY id")) {
             ps.setInt(1, receiver);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -90,18 +100,31 @@ final class MailPersist {
                 m.money = rs.getInt(9);
                 m.cod = rs.getInt(10);
                 m.checked = rs.getInt(11);
+                m.textId = rs.getInt(12);
                 out.add(m);
             }
         }
         for (Mail m : out) {
             loadItems(c, m, newItemGuid);
+            loadBody(c, m);
         }
         return out;
     }
 
+    private static void loadBody(Connection c, Mail m) throws Exception {
+        if (m.textId == 0) {
+            return;
+        }
+        try (PreparedStatement ps = c.prepareStatement("SELECT text FROM item_text WHERE id = ?")) {
+            ps.setInt(1, m.textId);
+            ResultSet rs = ps.executeQuery();
+            m.body = rs.next() && rs.getString(1) != null ? rs.getString(1) : "";
+        }
+    }
+
     private static void loadItems(Connection c, Mail m, LongSupplier newItemGuid) throws Exception {
         try (PreparedStatement ps = c.prepareStatement("SELECT mi.item_guid, mi.item_template, ii.guid, ii.count, "
-                + "ii.durability, ii.enchantments, ii.randomPropertyId FROM mail_items mi LEFT JOIN item_instance ii ON ii.guid = mi.item_guid "
+                + "ii.durability, ii.enchantments, ii.randomPropertyId, ii.charges FROM mail_items mi LEFT JOIN item_instance ii ON ii.guid = mi.item_guid "
                 + "WHERE mi.mail_id = ? ORDER BY mi.item_guid")) {
             ps.setInt(1, m.id);
             ResultSet rs = ps.executeQuery();
@@ -113,6 +136,7 @@ final class MailPersist {
                 it.durability = rs.getInt(5);
                 InventoryPersist.readEnchants(rs.getString(6), it, System.currentTimeMillis());
                 it.randomProperty = rs.getInt(7);
+                InventoryPersist.readCharges(rs.getString(8), it.charges);
                 m.items.add(it);
             }
         }
