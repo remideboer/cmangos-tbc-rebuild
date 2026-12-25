@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 66 | 13 | 0 | 2 | 2 | 49 |
-| **Totaal** | 239 | 85 | 0 | 4 | 10 | 140 |
+| Overig werk zonder eigen testpersonage | 67 | 13 | 0 | 2 | 2 | 50 |
+| **Totaal** | 240 | 85 | 0 | 4 | 10 | 141 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -743,6 +743,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.149 | Een companion loopt naar een vijand achter een heuvel | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver. D-31: hersteld in `eb1777ce` |
 | TC-6.148 | De dood van een companion beëindigt het gevecht niet | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code. D-32: hersteld in `eb1777ce` |
+
+**Een vijand loopt over of om wat in de weg ligt**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.150 | Een vijand bereikt mij achter een boomwortel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

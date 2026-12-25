@@ -1500,7 +1500,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-248` — an enemy that kills a companion, by a swing or by a damage over time, goes on with the next living one on its threat list and keeps its health; so do the others on that companion. With nobody left it goes home (D-32). (**p0_junit** `CompanionFallsTest`; not client-tested)
 - [x] `TP-SL34-249` — a companion that is dismissed in a fight leaves the enemy with the player. (**p0_junit** `CompanionFallsTest`; not client-tested)
 - [x] `TP-SL34-250` — a companion walks around the hill or wall that hides the enemy, at most 100 yards, and stays with its owner when no way leads there (D-31). (**p0_junit** `CompanionApproachTest`; not client-tested)
-- [x] `TP-SL34-251` — a companion that chases along the navmesh passes a root or stone that the mesh walks over; a building still stops it. (**p0_junit** `MotionMasterTest`; not client-tested)
+- [x] `TP-SL34-251` — a creature that chases along the navmesh, enemy or companion, passes a root or stone that the mesh walks over; a building still stops it, and without a mesh a doodad does too. (**p0_junit** `MotionMasterTest`, `VMapManagerTest`; not client-tested)
 
 ## Slice 35
 

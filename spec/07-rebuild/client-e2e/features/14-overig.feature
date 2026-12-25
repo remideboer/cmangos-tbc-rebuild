@@ -490,6 +490,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan valt de vijand mij aan
       En houdt hij de health die hij had
 
+  Regel: Een vijand loopt over of om wat in de weg ligt
+
+    @TC-6.150 @handmatig
+    Scenario: Een vijand bereikt mij achter een boomwortel
+      Gegeven ik ben ingelogd als "Rare" op tester2 zonder companion en sta op de beginplek
+      Als ik een keer op Blackmoss the Fetid schiet en blijf staan
+      Dan loopt hij zonder stil te vallen naar mij toe en slaat hij
+      En geneest hij onderweg niet
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

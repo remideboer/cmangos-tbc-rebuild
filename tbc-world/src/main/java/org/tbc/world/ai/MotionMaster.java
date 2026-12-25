@@ -1123,7 +1123,7 @@ public final class MotionMaster {
         return Math.hypot(destX - c.x, destY - c.y) < 0.2;
     }
 
-    /** A ground step must not pass a WMO or doodad. Missing vmaps stay open. */
+    /** A ground step must not pass a WMO, nor a doodad unless the mesh leads there. Missing vmaps stay open. */
     private boolean stepCrossesWall(Creature c, float nx, float ny, float nz, SurfaceQuery sq) {
         if (lineOfSight == null) {
             return false;
@@ -1135,10 +1135,10 @@ public final class MotionMaster {
 
     /**
      * The ray at chest height also strikes a root or a stone that the mesh walks over (D-31), so on a mesh route only
-     * a building stops a companion. Other creatures still stop at a doodad.
+     * a building stops it.
      */
     private boolean passes(Creature c, float x1, float y1, float z1, float x2, float y2, float z2) {
-        return meshRoute && c.playerControlledPet ? lineOfSight.clear(c.mapId, x1, y1, z1, x2, y2, z2)
+        return meshRoute ? lineOfSight.clear(c.mapId, x1, y1, z1, x2, y2, z2)
                 : lineOfSight.clearMove(c.mapId, x1, y1, z1, x2, y2, z2);
     }
 

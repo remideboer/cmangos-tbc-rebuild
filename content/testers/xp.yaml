@@ -4,7 +4,7 @@ account: tester2
 characters:
   # An enemy is yellow from two levels below the character. The world has the original levels: Blackmoss 13, Icebeard 11, the gnolls 8 or 9.
   - name: Rare
-    tests: "4.1, 6.148, 6.149"
+    tests: "4.1, 6.148 - 6.150"
     race: nightelf
     class: hunter
     level: 13

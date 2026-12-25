@@ -724,9 +724,9 @@ class MotionMasterTest {
         assertEquals(0f, c.x, 1e-3f);
     }
 
-    /** D-31: the ray strikes a root that the mesh walks over; a companion goes on. A building stops it. */
+    /** D-31: the ray strikes a root that the mesh walks over; the chase goes on. A building stops it. */
     @Test
-    void companionChaseOnTheMeshShouldPassADoodadButNoBuilding() {
+    void chaseOnTheMeshShouldPassADoodadButNoBuilding() {
         assertTrue(chasedOnTheMesh((map, x1, y1, z1, x2, y2, z2, ignoreM2) -> ignoreM2) > 1f);
         assertEquals(0f, chasedOnTheMesh((map, x1, y1, z1, x2, y2, z2, ignoreM2) -> false), 1e-3f);
     }
@@ -734,7 +734,6 @@ class MotionMasterTest {
     private static float chasedOnTheMesh(LineOfSight.Ray ray) {
         Creature c = new Creature();
         c.guid = 2;
-        c.playerControlledPet = true;
         Player p = new Player();
         p.guid = 1;
         p.relocate(8, 0, 0, 0);

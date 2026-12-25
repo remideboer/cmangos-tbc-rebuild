@@ -376,7 +376,7 @@ class VMapManagerTest {
     }
 
     @Test
-    void chaseWhenNavStepCrossesDoodadShouldStayThisSide() throws IOException {
+    void chaseWithoutMeshCrossingADoodadShouldStayThisSide() throws IOException {
         writeNonTiledModel(0, wallBetween(X + 0.5f), VMapFixture.HAS_BOUND | 1, "doodad.m2");
         LineOfSight los = new LineOfSight(VMapManager.fromDataDir(dataDir));
         assertTrue(los.clear(0, X, Y, 0f, X + 2f, Y, 0f), "aggro LOS ignores doodads");
@@ -386,7 +386,7 @@ class VMapManagerTest {
         party.guid = 1;
         party.mapId = 0;
         party.relocate(X + 8f, Y, 0f, 0f);
-        kobold.motion.pathFinder(PathFinder.requiring(farPoint()));
+        kobold.motion.pathFinder(PathFinder.straightLine());
         kobold.motion.lineOfSight(los);
         kobold.motion.moveChase(party);
         kobold.motion.update(kobold, 200);
