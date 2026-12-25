@@ -4,7 +4,7 @@ import org.tbc.world.dbscript.GoScripts;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.loot.ItemLoot;
+import org.tbc.world.loot.LootBag;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -13,7 +13,7 @@ import org.tbc.world.world.World;
 
 import java.util.function.BiConsumer;
 
-/** Spell::SendLoot after an "Opening" spell, a gathering spell, Pick Lock or a key. */
+/** The loot window after an "Opening" spell, a gathering spell, Pick Lock, a key, or a spell of {@link Harvest}. */
 public final class Unlocking {
     private Unlocking() {}
 
@@ -21,6 +21,7 @@ public final class Unlocking {
                                 BiConsumer<Integer, byte[]> send) {
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
         if (!Locks.opens(sp)) {
+            Harvest.finished(world, map, p, targets, sp, send);
             return;
         }
         GameObject go = map.gameObjects.get(targets.gameObjectGuid);
@@ -33,7 +34,7 @@ public final class Unlocking {
         if (box != null) {
             var flags = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItem(box, UpdateFields.ITEM_FIELD_FLAGS));
             send.accept(flags.opcode(), flags.payload());
-            send.accept(Opcodes.SMSG_LOOT_RESPONSE, ItemLoot.open(world, p, box));
+            send.accept(Opcodes.SMSG_LOOT_RESPONSE, LootBag.open(world, p, box));
         }
     }
 }

@@ -142,8 +142,10 @@ public final class ThreatPullService {
      * too, without threat of its own.
      */
     public static void onHostileSpell(World world, Player p, Creature c, int spellId) {
+        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        boolean landed = c.hasAura(spellId) || sp != null && sp.effect() == SpellEngine.EFFECT_PICKPOCKET;
         if (!c.alive() || c.evading || !Relations.canAttackNow(p, c, world.factions)
-                || !world.spells.rules.startsFight(spellId, c.hasAura(spellId))) {
+                || !world.spells.rules.startsFight(spellId, landed)) {
             return;
         }
         c.threatManager.add(p, 0f);

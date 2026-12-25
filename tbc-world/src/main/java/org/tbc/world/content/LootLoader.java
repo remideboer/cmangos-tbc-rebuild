@@ -22,7 +22,23 @@ final class LootLoader {
         table(c, "gameobject_loot_template", m.gameObjectLoot);
         table(c, "skinning_loot_template", m.skinning.rows);
         table(c, "item_loot_template", m.loot.containers);
+        table(c, "disenchant_loot_template", m.loot.disenchanted);
+        table(c, "prospecting_loot_template", m.loot.prospected);
+        table(c, "pickpocketing_loot_template", m.loot.pockets);
+        pockets(m, c);
         table(c, "reference_loot_template", m.loot.references);
+    }
+
+    private static void pockets(ObjectMgr m, Connection c) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Entry, PickpocketLootId FROM creature_template WHERE PickpocketLootId > 0");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.loot.pocketsOf.put(rs.getInt(1), rs.getInt(2));
+            }
+        } catch (Exception e) {
+            log.warn("PickpocketLootId not loaded, nobody has pockets: {}", e.getMessage());
+        }
     }
 
     private static void table(Connection c, String name, Map<Integer, List<LootRow>> into) {

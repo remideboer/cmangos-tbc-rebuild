@@ -12,8 +12,10 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.Gathering;
+import org.tbc.world.spell.Harvest;
 import org.tbc.world.loot.GroupLoot;
-import org.tbc.world.loot.ItemLoot;
+import org.tbc.world.loot.LootBag;
+import org.tbc.world.loot.LootSlot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -126,14 +128,28 @@ public final class LootHandler {
         int slot = in.getU8();
         Player p = s.player();
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(p.lootGuid);
-        Item box = ItemLoot.opened(p, p.lootGuid);
-        List<StoredItem> stored = box != null ? ItemLoot.take(world, p, box, slot) : c != null
+        LootBag bag = LootBag.of(world, p, p.lootGuid);
+        List<StoredItem> stored = bag != null ? bag.take(world, p, slot) : c != null
                 ? world.combat.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr)
                 : Gathering.take(world, p,
                         world.map(p.mapId, p.instanceId).gameObjects.get(p.lootGuid), slot);
         if (stored.isEmpty()) {
             return;
         }
+        s.send(Opcodes.SMSG_LOOT_REMOVED, world.combat.encodeLootRemoved(slot));
+        announce(s, world, p, stored);
+        if (bag != null) {
+            return;
+        }
+        if (c == null) {
+            GameMap map = world.map(p.mapId, p.instanceId);
+            Gathering.quench(world, p, map.gameObjects.get(p.lootGuid), s::send);
+        }
+        maybeReleaseEmptyCorpse(s, world, p, c);
+    }
+
+    /** The new item or the bigger stack, the line in the chat, and the quests that wanted it. */
+    private static void announce(WorldSession s, World world, Player p, List<StoredItem> stored) {
         Item it = stored.get(0).item();
         int added = 0;
         int total = 0;
@@ -156,23 +172,18 @@ public final class LootHandler {
                 s.send(stack.opcode(), stack.payload());
             }
         }
-        s.send(Opcodes.SMSG_LOOT_REMOVED, world.combat.encodeLootRemoved(slot));
         int pushSlot = anyCreated ? stored.get(stored.size() - 1).item().slot : 0xFFFFFFFF;
         s.send(Opcodes.SMSG_ITEM_PUSH_RESULT,
                 Content.encodePush(p, it, added, 0, total, pushSlot));
         GameMap map = world.map(p.mapId, p.instanceId);
         world.content.itemAddedQuestCheck(p, map, it.entry, added, s::send);
-        if (c == null) {
-            Gathering.quench(world, p, map.gameObjects.get(p.lootGuid), s::send);
-        }
-        maybeReleaseEmptyCorpse(s, world, p, c);
     }
 
     public static void lootMoney(WorldSession s, World world) {
         Player p = s.player();
-        Item box = ItemLoot.opened(p, p.lootGuid);
-        if (box != null) {
-            ItemLoot.takeMoney(p, box);
+        LootBag bag = LootBag.of(world, p, p.lootGuid);
+        if (bag != null) {
+            bag.takeMoney(p);
             s.send(Opcodes.SMSG_LOOT_CLEAR_MONEY, new byte[0]);
             return;
         }
@@ -208,11 +219,9 @@ public final class LootHandler {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         p.lootGuid = 0;
         s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(guid));
-        Item box = ItemLoot.opened(p, guid);
-        if (box != null) {
-            if (ItemLoot.emptied(box)) {
-                InventoryHandler.removeOne(s, world, box);
-            }
+        LootBag bag = LootBag.of(world, p, guid);
+        if (bag != null) {
+            closed(s, world, p, bag, guid);
             return;
         }
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(guid);
@@ -234,6 +243,29 @@ public final class LootHandler {
             markSkinnableOrDecay(s, world, c);
         }
         world.sendLootableFlags(c, p.instanceId);
+    }
+
+    /** Loot::Release for a bag: what is made of an item goes with it, a container goes when nothing is left. */
+    private static void closed(WorldSession s, World world, Player p, LootBag bag, long guid) {
+        if (bag.kind == LootBag.Kind.POCKETS) {
+            if (bag.empty()) {
+                world.map(p.mapId, p.instanceId).creatures.get(guid).pocketsEmptyAtMs = world.nowMs();
+            }
+            return;
+        }
+        Item it = LootBag.holder(p, guid);
+        if (bag.kind == LootBag.Kind.DISENCHANTED) {
+            for (LootSlot slot : List.copyOf(bag.items)) {
+                List<StoredItem> stored = bag.take(world, p, slot.slot());
+                if (!stored.isEmpty()) {
+                    announce(s, world, p, stored);
+                }
+            }
+        } else if (bag.kind == LootBag.Kind.CONTAINER && !bag.empty()) {
+            return;
+        }
+        it.loot = null;
+        InventoryHandler.remove(s, world, it, bag.kind == LootBag.Kind.PROSPECTED ? Harvest.ORES : 1);
     }
 
     /** LOOTED + SkinningLootId sets UNIT_FLAG_SKINNABLE. After the skin is taken, the corpse expires. */

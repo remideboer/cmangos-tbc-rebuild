@@ -400,6 +400,37 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik wegloop voordat de balk vol is
       Dan stopt de balk en opent er geen buitvenster
 
+  Regel: Beroepen en zakkenrollen geven hun eigen buit
+
+    @TC-6.139 @handmatig @rogue
+    Scenario: Zakkenrollen zonder opgemerkt te worden
+      Gegeven "Cutpurse" op tester11 staat in Stealth bij een Defias Night Blade
+      Als ik Pick Pocket gebruik en alles pak
+      Dan krijg ik koper en soms een voorwerp, en blijf ik in Stealth en buiten gevecht
+      En meldt een tweede poging op dezelfde vijand dat de zakken al gerold zijn
+
+    @TC-6.140 @handmatig
+    Scenario: Een voorwerp disenchanten
+      Gegeven "Artisan" op tester11 heeft Sharp Bowie Knife en enchanting 300
+      Als ik Disenchant op het mes gebruik
+      Dan opent het buitvenster met enchantmateriaal en is het mes daarna weg
+      En weigert Disenchant op de Skinning Knife
+
+    @TC-6.141 @handmatig
+    Scenario: Erts prospecten
+      Gegeven "Artisan" op tester11 heeft 12 Fel Iron Ore, 5 Adamantite Ore en jewelcrafting 300
+      Als ik Prospecting op Fel Iron Ore gebruik
+      Dan zitten er edelstenen of poeder in het buitvenster en gaan er vijf ertsen af
+      En weigert de derde keer, omdat er nog maar twee ertsen zijn
+      En weigert Adamantite Ore, omdat die jewelcrafting 325 vraagt
+
+    @TC-6.142 @handmatig
+    Scenario: Villen vraagt om genoeg skinning
+      Gegeven "Artisan" op tester11 heeft skinning 155 en staat bij Young Stranglethorn Tigers
+      Als ik een Young Stranglethorn Tiger dood, leeghaal en vil
+      Dan loopt er een balk en krijg ik leer
+      En weigert een Stranglethorn Tiger van level 32 of 33
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

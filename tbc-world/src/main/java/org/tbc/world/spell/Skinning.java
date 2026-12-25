@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.LootRow;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -16,7 +17,24 @@ import java.util.function.IntSupplier;
 
 /** SPELL_EFFECT_SKINNING. Flag must already be set; loot comes from SkinningLootId. */
 final class Skinning {
+    /** CreatureTypeFlags. */
+    private static final int SKIN_WITH_HERBALISM = 0x4000;
+    private static final int SKIN_WITH_MINING = 0x8000;
+
     private Skinning() {}
+
+    /** CreatureInfo::GetRequiredLootSkill: some elementals and plants are mined or picked. */
+    static int skillFor(ObjectMgr objects, Creature c) {
+        CreatureTemplate t = objects == null ? null : objects.creature(c.entry);
+        int flags = t == null ? 0 : t.typeFlags();
+        return (flags & SKIN_WITH_HERBALISM) != 0 ? Content.SKILL_HERBALISM
+                : (flags & SKIN_WITH_MINING) != 0 ? Content.SKILL_MINING : Content.SKILL_SKINNING;
+    }
+
+    /** Five times the level of the beast, and less than that below skill 100. */
+    static int required(Creature c, int skill) {
+        return Math.max(0, skill < 100 ? (c.level - 10) * 10 : c.level * 5);
+    }
 
     static void open(SpellEngine engine, Unit caster, Unit target, ObjectMgr objects,
                      IntSupplier gatherRoll, BiConsumer<Integer, byte[]> send) {
@@ -28,11 +46,11 @@ final class Skinning {
         }
         c.clearSkinnableFlag();
         c.skinned = true;
-        int pure = p.skillValue(Content.SKILL_SKINNING);
+        int skill = skillFor(objects, c);
+        int pure = p.skillValue(skill);
         if (pure > 0) {
-            int reqValue = c.level < 10 ? 0 : c.level < 20 ? (c.level - 10) * 10 : c.level * 5;
             int mult = c.rank > 0 ? 2 : 1;
-            p.updateGatherSkill(Content.SKILL_SKINNING, pure, reqValue, mult,
+            p.updateGatherSkill(skill, pure, required(c, pure), mult,
                     gatherRoll != null ? gatherRoll : () -> 1);
         }
         fill(objects, p, c);

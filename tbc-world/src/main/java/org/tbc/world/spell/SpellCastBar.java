@@ -92,6 +92,9 @@ final class SpellCastBar {
                 eng.sendFail(pc.send, pc.sp.id(), unpaid, pc.castCount);
                 continue;
             }
+            if (Harvest.refuse(eng, pc.caster, pc.target, pc.sp, pc.targets, pc.castCount, pc.send, true)) {
+                continue;
+            }
             eng.finishCast(pc.caster, pc.map, pc.target, pc.sp, pc.castCount, pc.targets, nowMs, pc.send);
             pc.onFinished.run();
         }

@@ -88,6 +88,10 @@ public final class Creature extends Unit {
     public long evadeHomeAtMs;
     public long taggedBy;
     public boolean lootable;
+    /** What a rogue finds on it; null until someone looks. */
+    public org.tbc.world.loot.LootBag pockets;
+    /** When the last thing went out of them; 0 is never. */
+    public long pocketsEmptyAtMs;
     /** Set when skinning loot has been opened. The corpse despawns once that loot is taken. */
     public boolean skinned;
     public int lootGold;
@@ -371,6 +375,10 @@ public final class Creature extends Unit {
 
     /** Respawn: back to the motion of the spawn row, the faction of the template and its own look, on its feet. */
     public void restoreAfterScripts() {
+        skinned = false;
+        clearSkinnableFlag();
+        pockets = null;
+        pocketsEmptyAtMs = 0;
         setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
         setInt(UpdateFields.UNIT_NPC_EMOTESTATE, 0);
         applyStandState(0);

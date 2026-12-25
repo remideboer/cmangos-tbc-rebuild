@@ -136,10 +136,10 @@ class ItemLoaderTest {
                         + "itemset INT, area INT, Map INT, BagFamily INT, socketColor_1 INT, socketColor_2 INT, "
                         + "socketColor_3 INT, socketContent_1 INT, socketContent_2 INT, socketContent_3 INT, "
                         + "socketBonus INT, GemProperties INT, ArmorDamageModifier FLOAT, RandomProperty INT, RandomSuffix INT, "
-                        + "lockid INT, minMoneyLoot INT, maxMoneyLoot INT)");
+                        + "lockid INT, minMoneyLoot INT, maxMoneyLoot INT, DisenchantID INT)");
                 st.execute("INSERT INTO item_template VALUES (29021, 4, 4, 'Warbringer Battle-Helm', 1, 4, 0, 82, 16, 1, "
                         + "1, -1, 120, 70, 0, 1, 0, 1000, 0, 1, '', 100, 0, -1, "
-                        + "165, 300, 9, 1, 2, 942, 6, 77, 7, 3, 6, 655, 14, 530, 32, 1, 2, 4, 0, 0, 5, 2927, 88, 1.5, 61, 62, 24, 100, 200)");
+                        + "165, 300, 9, 1, 2, 942, 6, 77, 7, 3, 6, 655, 14, 530, 32, 1, 2, 4, 0, 0, 5, 2927, 88, 1.5, 61, 62, 24, 100, 200, 67)");
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
@@ -155,7 +155,8 @@ class ItemLoaderTest {
                 t.requiredReputationRank});
             assertArrayEquals(new int[] {77, 7, 3, 6, 14, 530, 32}, new int[] {t.pageText, t.languageId, t.pageMaterial,
                 t.material, t.area, t.map, t.bagFamily});
-            assertArrayEquals(new int[] {24, 100, 200}, new int[] {t.lockId, t.minMoney, t.maxMoney});
+            assertArrayEquals(new int[] {24, 100, 200, 67}, new int[] {t.lockId, t.minMoney, t.maxMoney,
+                t.disenchantId});
             assertEquals(1.5f, t.armorDamageModifier);
         }
     }

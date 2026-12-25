@@ -44,9 +44,8 @@ public final class Item {
     public long tempEnchantUntilMs;
     public int quality;
     public int flags;
-    /** What is left in a clam or a lockbox; null until it is opened for the first time. */
-    public java.util.List<org.tbc.world.loot.LootSlot> loot;
-    public int lootGold;
+    /** What is left in a clam or a lockbox, or what this turns into; null until someone looks. */
+    public org.tbc.world.loot.LootBag loot;
     public boolean soulbound;
     private static final int DYNFLAG_BINDED = 0x1;
     /** ItemPrototype Delay (ms) — Seal of Righteousness / client tooltips use proto, not UNIT_FIELD. */

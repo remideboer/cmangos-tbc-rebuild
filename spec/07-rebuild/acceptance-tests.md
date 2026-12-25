@@ -1488,6 +1488,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-236` — a locked chest does not open by hand, one with the same lock but without the flag does. (**p0_junit** `LockTest`; not client-tested)
 - [x] `TP-SL34-237` — a lockbox stays shut until it is picked, holds money and items, and goes when it is empty. (**p0_junit** `LockTest`, `ItemLoaderTest`; not client-tested)
 - [x] `TP-SL34-238` — a clam opens from the bag and keeps what was left in it. (**p0_junit** `LockTest`; not client-tested)
+- [x] `TP-SL34-239` — Pick Pocket opens the pockets of a living enemy without a fight; emptied pockets stay empty for ten minutes. (**p0_junit** `HarvestTest`; not client-tested)
+- [x] `TP-SL34-240` — Disenchant asks for the enchanting skill of the item and turns it into its materials, also when the window is closed. (**p0_junit** `HarvestTest`, `ItemLoaderTest`; not client-tested)
+- [x] `TP-SL34-241` — Prospecting takes five ores of one stack, asks for their jewelcrafting skill and names what is short. (**p0_junit** `HarvestTest`; not client-tested)
+- [x] `TP-SL34-242` — a hide asks for skinning by the level of the beast, may resist, and is there again after the respawn. (**p0_junit** `HarvestTest`; not client-tested)
 
 ## Slice 35
 

@@ -18,7 +18,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Gathering;
-import org.tbc.world.loot.ItemLoot;
+import org.tbc.world.loot.LootBag;
 import org.tbc.world.spell.Unlocking;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
@@ -969,7 +969,7 @@ public final class InventoryHandler {
             sendEquipErr(s, EQUIP_ERR_ITEM_LOCKED);
             return;
         }
-        s.send(Opcodes.SMSG_LOOT_RESPONSE, ItemLoot.open(world, p, it));
+        s.send(Opcodes.SMSG_LOOT_RESPONSE, LootBag.open(world, p, it));
     }
 
     /**
@@ -1069,14 +1069,14 @@ public final class InventoryHandler {
             sendItem(s, UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_SPELL_CHARGES + spellIndex));
             return;
         }
-        removeOne(s, world, it);
+        remove(s, world, it, 1);
     }
 
-    /** Player::DestroyItemCount 1: the last one leaves the bag, or the hand. */
-    static void removeOne(WorldSession s, World world, Item it) {
+    /** Player::DestroyItemCount: the last of a stack leaves the bag, or the hand. */
+    static void remove(WorldSession s, World world, Item it, int count) {
         Player p = s.player();
-        if (it.count > 1) {
-            it.count--;
+        if (it.count > count) {
+            it.count -= count;
             var pkt = UpdateBuilder.maybeCompress(
                     UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_STACK_COUNT));
             s.send(pkt.opcode(), pkt.payload());

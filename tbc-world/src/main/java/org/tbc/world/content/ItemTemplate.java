@@ -71,6 +71,8 @@ public final class ItemTemplate {
     public final int[] socketContent = new int[3];
     public int socketBonus;
     public int gemProperties;
+    /** disenchant_loot_template entry; 0 can not be disenchanted. */
+    public int disenchantId;
     public int requiredDisenchantSkill = -1;
     public float armorDamageModifier;
     public int duration;

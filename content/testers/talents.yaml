@@ -86,3 +86,28 @@ characters:
     items:
       - 2901                                              # Mining Pick
     bar: [2580, 2575, 6603]                               # Find Minerals, Mining, Attack
+
+  - name: Cutpurse
+    tests: "6.139"
+    race: human
+    class: rogue
+    level: 70
+    at: {map: 0, x: -11013.0, y: 178.0, z: 29.5, o: 1.57}  # Duskwood, Defias Night Blades at Raven Hill
+    zone: 10
+    bar: [1784, 921, 6603]                                # Stealth, Pick Pocket, Attack
+
+  - name: Artisan
+    tests: "6.140 - 6.142"
+    race: draenei
+    class: warrior
+    level: 70
+    near: {npc: 681, distance: 12}                        # Young Stranglethorn Tiger, level 30 or 31
+    zone: 33
+    skills: {333: 300, 755: 300, 393: 155}                # Enchanting, Jewelcrafting, Skinning
+    spells: [13262, 31252]                                # Disenchant, Prospecting
+    items:
+      - 7005                                              # Skinning Knife
+      - 25110                                             # Sharp Bowie Knife, asks for enchanting 275
+      - {id: 23424, count: 12}                            # Fel Iron Ore
+      - {id: 23425, count: 5}                             # Adamantite Ore, asks for jewelcrafting 325
+    bar: [13262, 31252, 8613, 6603]                       # Disenchant, Prospecting, Skinning, Attack

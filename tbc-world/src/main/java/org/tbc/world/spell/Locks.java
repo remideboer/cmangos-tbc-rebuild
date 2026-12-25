@@ -34,7 +34,7 @@ public final class Locks {
     public static final int KEY_ITEM = 1;
     public static final int KEY_SKILL = 2;
     private static final int WAYS = 8;
-    private static final int MAX_SKILL = 375;
+    static final int MAX_SKILL = 375;
 
     /** One way in: a key item by its entry, or a lock type that a spell must have, with the skill it takes. */
     public record Way(int type, int index, int skill) {
@@ -77,6 +77,11 @@ public final class Locks {
     /** The roll of an attempt that is hard for its skill; both ends count. */
     public void roll(IntBinaryOperator between) {
         this.between = between;
+    }
+
+    /** An attempt that is just within reach fails now and then. */
+    boolean resists(int value, int required) {
+        return required > between.applyAsInt(value - 25, value + 37);
     }
 
     static boolean opens(SpellEngine.SpellInfo sp) {
@@ -186,7 +191,7 @@ public final class Locks {
                 return SPELL_FAILED_LOW_CASTLEVEL;
             }
             boolean sure = value >= MAX_SKILL && (skill == Content.SKILL_HERBALISM || skill == Content.SKILL_MINING);
-            return finishing && !sure && way.skill() > between.applyAsInt(value - 25, value + 37)
+            return finishing && !sure && resists(value, way.skill())
                     ? SPELL_FAILED_TRY_AGAIN : 0;
         }
         return ways.isEmpty() && byHand ? 0 : SpellEngine.SPELL_FAILED_BAD_TARGETS;

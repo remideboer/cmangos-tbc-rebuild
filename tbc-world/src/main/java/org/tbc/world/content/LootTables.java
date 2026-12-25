@@ -23,6 +23,12 @@ public final class LootTables {
     public final Map<Integer, List<LootRow>> references = new HashMap<>();
     /** item_loot_template: clams, lockboxes and quest satchels. */
     public final Map<Integer, List<LootRow>> containers = new HashMap<>();
+    /** disenchant_loot_template by DisenchantID, prospecting_loot_template by ore. */
+    public final Map<Integer, List<LootRow>> disenchanted = new HashMap<>();
+    public final Map<Integer, List<LootRow>> prospected = new HashMap<>();
+    /** pickpocketing_loot_template, and which of its tables a creature entry has. */
+    public final Map<Integer, List<LootRow>> pockets = new HashMap<>();
+    public final Map<Integer, Integer> pocketsOf = new HashMap<>();
     /** Game events that run now, for items that only drop during one. */
     public IntPredicate activeEvent = event -> false;
     private final ObjectMgr mgr;

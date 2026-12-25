@@ -814,7 +814,8 @@ public final class SpellEngine {
         if (SpellFocusCheck.refuse(caster, map, requiresSpellFocus.getOrDefault(spellId, 0),
                 spellId, castCount, send)
                 || reagents.refuse(caster, spellId, castCount, send,
-                sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())) {
+                sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())
+                || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false)) {
             return false;
         }
         int gate = SpellPowerCost.castError(caster, sp);
