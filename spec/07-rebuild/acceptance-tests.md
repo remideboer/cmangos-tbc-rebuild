@@ -1605,6 +1605,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-353` — an enemy that dies of its own spell leaves a corpse for the player who fought it. (**p0_junit** `ReflectionTest`; not client-tested)
 - [x] `TP-SL34-354` — an enemy reflects the spell of a player, who takes it and can die of it, and the fight starts. (**p0_junit** `ReflectionTest`; not client-tested)
 - [x] `TP-SL34-355` — a caster who is immune to its own spell takes nothing of it. (**p0_junit** `ReflectionTest`)
+- [x] `TP-SL34-356` — Leader of the Pack keeps its icon when a druid goes from bear to cat and back (D-40). (**p0_junit** `FormsTest`; not client-tested)
+- [x] `TP-SL34-357` — money from Pick Pocket shows in the purse at once (D-39). (**p0_junit** `PurseTest`; not client-tested)
+- [x] `TP-SL34-358` — so does money from a corpse, also when a companion's group picks it up, from a quest reward, and what a charter, an emblem and a guild bank tab cost. (**p0_junit** `PurseTest`, `BagContentsWireTest`; not client-tested)
+- [x] `TP-SL34-359` — the guardians a boss summons attack whoever the boss fights, a level 70 player too, and take its faction (D-38). (**p0_junit** `GuardianTest`; not client-tested)
+- [x] `TP-SL34-360` — a summoned creature that is no guardian by SummonProperties.dbc does not join in. (**p0_junit** `GuardianTest`)
+- [x] `TP-SL34-361` — a guardian knows the next enemy of its summoner before its own is gone. (**p0_junit** `GuardianTest`)
 
 ## Slice 35
 

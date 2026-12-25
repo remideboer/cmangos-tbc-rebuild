@@ -407,6 +407,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven "Cutpurse" op tester11 staat in Stealth bij een Defias Night Blade
       Als ik Pick Pocket gebruik en alles pak
       Dan krijg ik koper en soms een voorwerp, en blijf ik in Stealth en buiten gevecht
+      En stijgt de geldbuidel in de tas meteen met het bedrag uit de chat
       En meldt een tweede poging op dezelfde vijand dat de zakken al gerold zijn
 
     @TC-6.140 @auto
@@ -780,6 +781,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de hoogste rang van Mark of the Wild op mijzelf gebruik
       Dan stijgt de armor met 368: 340 van de spell en 28 van 14 Agility
       En is de armor weer als eerst zodra ik de buff wegklik
+
+    @TC-6.202 @handmatig
+    Scenario: Leader of the Pack blijft zichtbaar in elke vorm
+      Gegeven "Shifter" op tester12 is in Dire Bear Form en heeft het icoon van Leader of the Pack
+      Als ik naar Cat Form wissel en daarna terug naar Dire Bear Form
+      Dan staat het icoon van Leader of the Pack in beide vormen in de buffbalk
+      En is het weg zodra ik de vorm opzeg
+
+  Regel: De geldbuidel volgt het geld van het personage
+
+    @TC-6.203 @handmatig
+    Scenario: Geld van een lijk en een quest
+      Gegeven ik zie in de geopende rugzak hoeveel geld ik heb
+      Als ik een verslagen vijand met geld plunder en een quest met een geldbeloning inlever
+      Dan stijgt het bedrag in de rugzak beide keren meteen, zonder opnieuw in te loggen
 
   Regel: Een andere speler verstoort de wereld niet
 

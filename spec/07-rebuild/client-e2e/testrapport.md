@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 102 | 34 | 1 | 0 | 6 | 61 |
-| **Totaal** | 275 | 122 | 2 | 0 | 8 | 143 |
+| Overig werk zonder eigen testpersonage | 104 | 34 | 1 | 0 | 6 | 63 |
+| **Totaal** | 277 | 122 | 2 | 0 | 8 | 145 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -839,6 +839,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.196 | Spells op een veel hogere vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.197 | Een vijand die met vorst slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.198 | Agility uit een buff geeft armor | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.202 | Leader of the Pack blijft zichtbaar in elke vorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**De geldbuidel volgt het geld van het personage**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

@@ -24,6 +24,7 @@ class FormsTest extends NpcScriptFixture {
     private static final int CAT_FORM = 768;
     private static final int BEAR_FORM = 5487;
     private static final int GHOST_WOLF = 2645;
+    private static final int LEADER_AURA = 24932;
     private static final int CAT_PASSIVE = 3025;
     private static final int BEAR_PASSIVE = 1178;
     private static final int BATTLE = 2457;
@@ -296,5 +297,36 @@ class FormsTest extends NpcScriptFixture {
         assertEquals(CAT_MODEL, field(UpdateFields.UNIT_FIELD_DISPLAYID));
         cast(DEFENSIVE);
         assertTrue(p.rage() > 400);
+    }
+
+    /** TP-SL34-356 (D-40) */
+    @Test
+    void leaderOfThePackShouldKeepItsIconFromBearToCat() {
+        world.spells.putTemplate(LEADER_AURA, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT,
+                1, 0, 5, 5, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.rules.forms.bind(LEADER_AURA);
+        p.spells.add(17007);
+        for (int form : new int[] {CAT_FORM, BEAR_FORM, CAT_FORM, BEAR_FORM}) {
+            p.spells.add(form);
+            client.castSpell(world, form, 1, p.guid);
+            run(200);
+            assertTrue(p.hasAura(LEADER_AURA));
+            assertEquals(1, icons(LEADER_AURA), "Leader of the Pack in form " + form);
+            assertEquals(1, icons(form));
+            assertEquals(0, icons(form == CAT_FORM ? BEAR_FORM : CAT_FORM));
+        }
+    }
+
+    /** On how many places of the buff bar the client shows this spell. */
+    private int icons(int spell) {
+        int n = 0;
+        for (int slot = 0; slot < 56; slot++) {
+            try {
+                n += client.valuesField(p.guid, UpdateFields.UNIT_FIELD_AURA + slot) == spell ? 1 : 0;
+            } catch (AssertionError neverSent) {
+                continue;
+            }
+        }
+        return n;
     }
 }

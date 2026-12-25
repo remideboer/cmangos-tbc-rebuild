@@ -19,6 +19,7 @@ import org.tbc.world.loot.LootSlot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -184,6 +185,7 @@ public final class LootHandler {
         LootBag bag = LootBag.of(world, p, p.lootGuid);
         if (bag != null) {
             bag.takeMoney(p);
+            showPurse(p);
             s.send(Opcodes.SMSG_LOOT_CLEAR_MONEY, new byte[0]);
             return;
         }
@@ -191,8 +193,13 @@ public final class LootHandler {
         if (!world.combat.takeMoney(p, c)) {
             return;
         }
+        showPurse(p);
         s.send(Opcodes.SMSG_LOOT_CLEAR_MONEY, new byte[0]);
         maybeReleaseEmptyCorpse(s, world, p, c);
+    }
+
+    private static void showPurse(Player p) {
+        Broadcaster.ownValues(p, UpdateFields.PLAYER_FIELD_COINAGE);
     }
 
     /**
@@ -236,6 +243,7 @@ public final class LootHandler {
             return;
         }
         if (c.lootItems.isEmpty() && c.lootGold > 0 && world.combat.takeMoney(p, c)) {
+            showPurse(p);
             s.send(Opcodes.SMSG_LOOT_CLEAR_MONEY, new byte[0]);
         }
         if (c.lootItems.isEmpty() && c.lootGold == 0) {

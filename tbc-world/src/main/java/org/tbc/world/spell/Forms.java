@@ -234,6 +234,10 @@ public final class Forms {
         SpellInfo sp = e.info(spell);
         if (sp != null) {
             TriggeredSpells.land(e, p, p, TriggeredSpells.worth(sp, amount), 0L);
+            if (p.session != null) {
+                p.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(a ->
+                        AuraSlots.sendApply(p, spell, a.durationMs(), p.session::send));
+            }
         }
     }
 

@@ -896,6 +896,8 @@ final class QuestGiver {
             money += QuestXp.moneyAtCap(p.level, shown, q.rewMoneyMaxLevel());
         }
         p.setMoney(p.money + money);
+        var purse = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_FIELD_COINAGE));
+        send.accept(purse.opcode(), purse.payload());
         storeRewardItem(p, q.rewItemId1(), q.rewItemCount1(), nextItemGuid, send);
         storeRewardItem(p, q.rewChoiceItemId(reward), q.rewChoiceItemCount(reward), nextItemGuid, send);
         p.rewardedQuests.add(questId);

@@ -749,7 +749,10 @@ class BagContentsWireTest {
         choose.putU64(farley.guid);
         choose.putU32(Content.QUEST_REST_AND_RELAXATION);
         choose.putU32(0);
+        p.setMoney(5);
         client.handle(world, Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, choose.array());
+        // TP-SL34-358 (D-39)
+        assertEquals(p.money, client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_COINAGE));
 
         Item water = null;
         for (java.util.Map.Entry<Integer, Item> e : p.items.entrySet()) {

@@ -21,6 +21,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /**
@@ -187,6 +188,7 @@ public final class AreaLoot {
             int copper = c.lootGold;
             c.lootGold = 0;
             dest.setMoney(dest.money + copper);
+            Broadcaster.ownValues(dest, UpdateFields.PLAYER_FIELD_COINAGE);
             say(owner, dest.name + " loots " + copper + " copper.");
         }
         Bag bag = Bag.of(dest, world);

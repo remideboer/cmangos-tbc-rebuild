@@ -1,0 +1,79 @@
+package org.tbc.world.spell;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.world.net.wow8606.DbcFile;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/** What a summoned creature is to its summoner: SummonProperties.dbc, by EffectMiscValueB of effect 28. */
+public final class SummonProperties {
+    private static final Logger log = LoggerFactory.getLogger(SummonProperties.class);
+    /** DBCEnums.h SummonPropGroup and UnitNameSummonTitle. */
+    private static final int GROUP_FRIENDLY = 1;
+    private static final int TITLE_PET = 1;
+    private static final int TITLE_GUARDIAN = 2;
+    private static final int GROUP = 1;
+    private static final int TITLE = 3;
+
+    private record Summon(int spell, int creature) {
+    }
+
+    private final Set<Integer> guardians = new HashSet<>();
+    private final Map<Summon, Integer> properties = new HashMap<>();
+
+    public void put(int property, int group, int title) {
+        if (group <= GROUP_FRIENDLY && (title == TITLE_PET || title == TITLE_GUARDIAN)) {
+            guardians.add(property);
+        }
+    }
+
+    public void bind(int spell, int creature, int property) {
+        properties.put(new Summon(spell, creature), property);
+    }
+
+    /** Spell::DoSummonGuardian instead of DoSummonWild: it fights beside its summoner. */
+    boolean guardian(int spell, int creature) {
+        return guardians.contains(properties.getOrDefault(new Summon(spell, creature), 0));
+    }
+
+    /** Without the file every creature an NPC summons minds its own business. */
+    public void load(Path dataDir) {
+        Path file = dataDir == null ? null : dataDir.resolve("dbc").resolve("SummonProperties.dbc");
+        if (file == null || !Files.isRegularFile(file)) {
+            log.warn("SummonProperties.dbc not found: summoned creatures do not help their summoner");
+            return;
+        }
+        try {
+            for (int[] row : DbcFile.load(file).records) {
+                put(row[0], row[GROUP], row[TITLE]);
+            }
+        } catch (Exception e) {
+            log.warn("SummonProperties.dbc not loaded: {}", e.getMessage());
+        }
+    }
+
+    void load(Connection c) {
+        try (Statement st = c.createStatement()) {
+            for (int effect = 1; effect <= 3; effect++) {
+                try (ResultSet rs = st.executeQuery("SELECT Id, EffectMiscValue" + effect + ", EffectMiscValueB" + effect
+                        + " FROM spell_template WHERE Effect" + effect + " = " + SpellEngine.EFFECT_SUMMON)) {
+                    while (rs.next()) {
+                        bind(rs.getInt(1), rs.getInt(2), rs.getInt(3));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            log.warn("summon properties of spells not loaded: {}", e.getMessage());
+        }
+    }
+}

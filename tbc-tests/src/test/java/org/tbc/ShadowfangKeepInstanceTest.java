@@ -380,17 +380,18 @@ class ShadowfangKeepInstanceTest {
     /** TP-SL10-042 */
     @Test
     void creatureWhenSummoningACompanionShouldBringAnEnemyAndNoPet() {
-        world.objectMgr.creatures.put(3872, new CreatureTemplate(3872, "Captain", 100, WORGEN, 70, 3, 0, "", "", 0));
+        world.objectMgr.creatures.put(3872, new CreatureTemplate(3872, "Captain", 100, FRIENDLY, 70, 3, 0, "", "", 0));
         world.spells.putTemplate(99_056, SpellEngine.EFFECT_SUMMON_PET, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3872, 0, 0);
         enter();
         int before = all(3872).size();
+        one(3914).setFaction(WORGEN);
         client.clear();
         world.sendEventAiCast(map(), one(3914), null, 99_056);
         assertEquals(before + 1, all(3872).size());
         Creature summoned = all(3872).stream().filter(c -> c.temporarySummon).findFirst().orElseThrow();
         assertTrue(client.sawCreateObject(summoned.guid));
-        assertEquals(WORGEN, summoned.faction);
+        assertEquals(WORGEN, summoned.faction, "Spell::EffectSummonPet gives it the faction of its summoner");
         assertFalse(summoned.playerControlledPet);
     }
 

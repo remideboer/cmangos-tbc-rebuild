@@ -56,6 +56,8 @@ public final class Creature extends Unit {
     public Player representedCharacter;
     public boolean charmer;
     public boolean temporarySummon;
+    /** An NPC summoned it to fight beside it. */
+    public boolean guardian;
     /** TemporarySpawn::GetSpawnerGuid: the creature whose script called this one. The client is not told. */
     public long spawner;
     /** Where it walked in its formation when the fight began: it goes back there and not to its spawn. */

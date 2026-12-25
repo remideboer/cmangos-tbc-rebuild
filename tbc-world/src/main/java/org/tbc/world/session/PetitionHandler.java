@@ -99,7 +99,7 @@ public final class PetitionHandler {
         if (slot < 0) {
             return;
         }
-        p.setMoney(p.money - Content.GUILD_CHARTER_COST);
+        ItemHandover.money(p, -Content.GUILD_CHARTER_COST);
         Item charter = new Item(world.nextItemGuid(), Content.ITEM_GUILD_CHARTER);
         charter.ownerGuid = Guid.low(p.guid);
         charter.bag = 0;

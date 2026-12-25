@@ -610,7 +610,7 @@ public final class GuildHandler {
             sendEmblem(s, ERR_GUILDEMBLEM_NOTENOUGHMONEY);
             return;
         }
-        p.setMoney(p.money - EMBLEM_COST);
+        ItemHandover.money(p, -EMBLEM_COST);
         g.emblemStyle = emblemStyle;
         g.emblemColor = emblemColor;
         g.borderStyle = borderStyle;
@@ -1037,7 +1037,7 @@ public final class GuildHandler {
         if (p.guildId == 0) {
             return;
         }
-        p.setMoney(Math.max(0, p.money - TAB_PRICE));
+        ItemHandover.money(p, -Math.min(p.money, TAB_PRICE));
         p.guildBankTabs++;
         Guild g = world.objectMgr.guilds.get(p.guildId);
         if (g != null) {

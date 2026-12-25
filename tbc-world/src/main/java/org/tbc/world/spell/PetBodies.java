@@ -95,7 +95,7 @@ public final class PetBodies {
 
     /**
      * Effect 28. A player and a companion get a guardian; an NPC gets creatures of their own template and faction,
-     * as many as the effect says, for the duration of the spell.
+     * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner.
      */
     public static void summon(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
         GameMap map = engine.effectMap;
@@ -104,6 +104,7 @@ public final class PetBodies {
             engine.summon(caster, sp.misc());
             return;
         }
+        boolean guardian = sp.effect() == SpellEngine.EFFECT_SUMMON_PET || engine.rules.summons.guardian(sp.id(), sp.misc());
         int count = Math.min(MAX_SUMMONS, Math.max(1, sp.minDmg()));
         for (int i = 0; i < count; i++) {
             double angle = caster.o + Math.PI * (i + 0.5) * 2 / count;
@@ -112,6 +113,10 @@ public final class PetBodies {
                     caster.y + SUMMON_DISTANCE * (float) Math.sin(angle), caster.z, caster.o, null);
             body.temporarySummon = true;
             body.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, caster.guid);
+            if (guardian) {
+                body.guardian = true;
+                body.setFaction(caster.faction);
+            }
             map.add(body);
             map.scriptStage.summoned(body, Math.max(0, sp.durationMs()));
             caster.setLastSummon(body);
