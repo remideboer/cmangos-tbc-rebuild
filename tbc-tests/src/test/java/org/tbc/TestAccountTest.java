@@ -44,7 +44,8 @@ class TestAccountTest {
             retired: [Oldname]
             characters:
               - {name: Execute, tests: "2.1", race: human, class: warrior, level: 70, money: 5000, zone: 12,
-                 at: {map: 0, x: -8900, y: -110, z: 82, o: 1}, spells: [78], bar: [78]}
+                 at: {map: 0, x: -8900, y: -110, z: 82, o: 1}, spells: [78], bar: [78],
+                 skills: {186: 340}}
               - {name: Turnin, tests: "2.2", race: human, class: warrior, level: 5,
                  near: {npc: 197, distance: 3}, questsActive: [7], questsComplete: [783]}
             """;
@@ -62,6 +63,15 @@ class TestAccountTest {
     void worldStartWhenEnabledShouldListCharactersAtTheirLevel() {
         world.testers.refreshAtStart(world);
         assertEquals(Map.of("Execute", 70, "Turnin", 5), characterScreen(client(TESTER)));
+    }
+
+    @Test
+    void aListedProfessionHasItsValueInTheRankThatHoldsIt() {
+        world.testers.refreshAtStart(world);
+        Player p = world.characters.enumAccount(client(TESTER).session().account().id(), world.objectMgr).stream()
+                .filter(c -> c.name.equals("Execute")).findFirst().orElseThrow();
+        assertEquals(340, p.skillValue(186));
+        assertEquals(375, p.skillMax(186));
     }
 
     @Test

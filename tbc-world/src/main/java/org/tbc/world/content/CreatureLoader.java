@@ -33,10 +33,8 @@ final class CreatureLoader {
         l.loadModelInfo(c);
         CreatureArmorLoader.load(c, m.models.armor);
         m.models.addons.load(c);
-        l.loadCreatureLoot(c);
-        l.loadGameObjectLoot(c);
+        LootLoader.load(m, c);
         l.loadSkinningLootIds(c);
-        l.loadSkinningLoot(c);
     }
     /** Side-load gear ids. A missing column must not fail the creature_template name/display load. */
     private void loadEquipment(Connection c) {
@@ -290,30 +288,6 @@ final class CreatureLoader {
         }
     }
 
-    private void loadCreatureLoot(Connection c) {
-        try (PreparedStatement ps = c.prepareStatement(
-                "SELECT entry, item, ChanceOrQuestChance, mincountOrRef, maxcount FROM creature_loot_template");
-             ResultSet rs = ps.executeQuery()) {
-            int n = 0;
-            while (rs.next()) {
-                int minCount = rs.getInt(4);
-                if (minCount < 0) {
-                    // Reference rows are not expanded yet.
-                    continue;
-                }
-                float chanceRaw = rs.getFloat(3);
-                boolean needsQuest = chanceRaw < 0f;
-                float chance = Math.abs(chanceRaw);
-                m.creatureLoot.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>())
-                        .add(new LootRow(rs.getInt(2), chance, minCount, Math.max(minCount, rs.getInt(5)), needsQuest));
-                n++;
-            }
-            log.info("loaded {} creature_loot_template rows", n);
-        } catch (Exception e) {
-            log.debug("creature_loot_template load skipped: {}", e.getMessage());
-        }
-    }
-
     private void loadSkinningLootIds(Connection c) {
         String[] sqls = {
                 "SELECT Entry, SkinningLootId FROM creature_template WHERE SkinningLootId > 0",
@@ -331,62 +305,6 @@ final class CreatureLoader {
             } catch (Exception e) {
                 log.debug("SkinningLootId load skipped: {}", e.getMessage());
             }
-        }
-    }
-
-    private void loadSkinningLoot(Connection c) {
-        String[] sqls = {
-                "SELECT entry, item, ChanceOrQuestChance, groupid, mincountOrRef, maxcount FROM skinning_loot_template",
-                "SELECT entry, item, ChanceOrQuestChance, mincountOrRef, maxcount FROM skinning_loot_template"
-        };
-        for (String sql : sqls) {
-            try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-                int cols = rs.getMetaData().getColumnCount();
-                int n = 0;
-                while (rs.next()) {
-                    int minIndex = cols >= 6 ? 5 : 4;
-                    int maxIndex = cols >= 6 ? 6 : 5;
-                    int minCount = rs.getInt(minIndex);
-                    if (minCount < 0) {
-                        continue;
-                    }
-                    float chanceRaw = rs.getFloat(3);
-                    boolean needsQuest = chanceRaw < 0f;
-                    float chance = Math.abs(chanceRaw);
-                    int group = cols >= 6 ? rs.getInt(4) : 0;
-                    m.skinning.rows.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>())
-                            .add(new LootRow(rs.getInt(2), chance, minCount, Math.max(minCount, rs.getInt(maxIndex)),
-                                    needsQuest, group));
-                    n++;
-                }
-                log.info("loaded {} skinning_loot_template rows", n);
-                return;
-            } catch (Exception e) {
-                log.debug("skinning_loot_template load skipped: {}", e.getMessage());
-            }
-        }
-    }
-
-    private void loadGameObjectLoot(Connection c) {
-        try (PreparedStatement ps = c.prepareStatement(
-                "SELECT entry, item, ChanceOrQuestChance, mincountOrRef, maxcount FROM gameobject_loot_template");
-             ResultSet rs = ps.executeQuery()) {
-            int n = 0;
-            while (rs.next()) {
-                int minCount = rs.getInt(4);
-                if (minCount < 0) {
-                    continue;
-                }
-                float chanceRaw = rs.getFloat(3);
-                boolean needsQuest = chanceRaw < 0f;
-                float chance = Math.abs(chanceRaw);
-                m.gameObjectLoot.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>())
-                        .add(new LootRow(rs.getInt(2), chance, minCount, Math.max(minCount, rs.getInt(5)), needsQuest));
-                n++;
-            }
-            log.info("loaded {} gameobject_loot_template rows", n);
-        } catch (Exception e) {
-            log.debug("gameobject_loot_template load skipped: {}", e.getMessage());
         }
     }
 

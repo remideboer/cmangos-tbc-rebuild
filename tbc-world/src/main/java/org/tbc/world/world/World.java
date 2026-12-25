@@ -66,7 +66,6 @@ public final class World implements Runnable {
     private static final Logger log = LoggerFactory.getLogger(World.class);
     public static final int TICK_MS = 50;
     static final int REALM_FLAG_OFFLINE = 0x02;
-
     public final Conf conf;
     public final DbPool login;
     public final DbPool worldDb;
@@ -142,6 +141,7 @@ public final class World implements Runnable {
         spells.rules.factions = factions;
         spells.rules.scripts = new org.tbc.world.dbscript.SpellScripts(this);
         ThreatPullService.wire(this);
+        objectMgr.loot.activeEvent = events::isActive;
         this.gm = boot.gm();
         this.config = boot.config();
         WorldBootstrap.loadCommandOverlay(worldDb, gm);

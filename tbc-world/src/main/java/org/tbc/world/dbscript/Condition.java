@@ -14,6 +14,7 @@ public record Condition(int id, int type, int value1, int value2, int value3, in
     public static final int SKILL = 7;
     public static final int QUEST_REWARDED = 8;
     public static final int QUEST_TAKEN = 9;
+    public static final int ARGENT_DAWN_COMMISSION = 10;
     public static final int ACTIVE_GAME_EVENT = 12;
     public static final int RACE_CLASS = 14;
     public static final int LEVEL = 15;

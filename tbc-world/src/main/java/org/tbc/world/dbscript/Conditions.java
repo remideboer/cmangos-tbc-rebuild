@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntPredicate;
 
@@ -16,6 +17,9 @@ import java.util.function.IntPredicate;
  * type without support and a target of the wrong kind are all "not met", as in CMaNGOS.
  */
 public final class Conditions {
+    /** The auras of the Argent Dawn trinkets, which let undead drop Scourgestones. */
+    private static final int[] ARGENT_DAWN = {17670, 23930, 24198, 29112, 29113};
+
     private Conditions() {}
 
     /** Overload for callers without a map (gossip menus): conditions that search the map are not met. */
@@ -112,6 +116,7 @@ public final class Conditions {
             case Condition.SKILL -> p.hasSkill(c.value1()) && p.skillValue(c.value1()) >= c.value2();
             case Condition.SKILL_BELOW -> c.value2() == 1 ? !p.hasSkill(c.value1())
                     : p.hasSkill(c.value1()) && p.skillValue(c.value1()) < c.value2();
+            case Condition.ARGENT_DAWN_COMMISSION -> Arrays.stream(ARGENT_DAWN).anyMatch(p::hasAura);
             case Condition.QUEST_REWARDED -> p.rewardedQuests.contains(c.value1());
             case Condition.QUEST_TAKEN -> questTaken(p, c.value1(), c.value2());
             case Condition.QUEST_NONE -> !questTaken(p, c.value1(), 0) && !p.rewardedQuests.contains(c.value1());

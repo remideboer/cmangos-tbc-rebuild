@@ -29,10 +29,10 @@ class CreatureLoaderTest {
                         + "equipentry3 INT)");
                 st.execute("INSERT INTO creature_equip_template VALUES (3, 25, 0, 2362)");
                 st.execute("CREATE TABLE creature_loot_template (entry INT, item INT, ChanceOrQuestChance FLOAT, "
-                        + "mincountOrRef INT, maxcount INT)");
-                st.execute("INSERT INTO creature_loot_template VALUES (6, 117, -100, 1, 1)");
-                st.execute("INSERT INTO creature_loot_template VALUES (6, 24001, 100, -1, 1)");
-                st.execute("INSERT INTO creature_loot_template VALUES (6, 2589, 50, 2, 1)");
+                        + "groupid INT, mincountOrRef INT, maxcount INT, condition_id INT)");
+                st.execute("INSERT INTO creature_loot_template VALUES (6, 117, -100, 0, 1, 1, 0)");
+                st.execute("INSERT INTO creature_loot_template VALUES (6, 24001, 5, 0, -24001, 2, 0)");
+                st.execute("INSERT INTO creature_loot_template VALUES (6, 2589, 50, 3, 2, 1, 237)");
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
@@ -47,10 +47,14 @@ class CreatureLoaderTest {
             assertFalse(m.equipmentByEntry.containsKey(6));
             assertEquals(2362, m.equipmentItems.get(3)[2]);
             List<LootRow> loot = m.creatureLoot.get(6);
-            assertEquals(2, loot.size(), "reference row (mincountOrRef < 0) is skipped");
+            assertEquals(3, loot.size());
+            assertEquals(24001, loot.get(1).reference(), "a negative mincountOrRef names another table");
+            assertEquals(2, loot.get(1).maxCount(), "and maxcount is how often that table rolls");
+            assertEquals(3, loot.get(2).group());
+            assertEquals(237, loot.get(2).condition());
             assertTrue(loot.get(0).needsQuest());
             assertEquals(100f, loot.get(0).chance());
-            assertEquals(2, loot.get(1).maxCount(), "maxcount below mincount is raised");
+            assertEquals(2, loot.get(2).maxCount(), "maxcount below mincount is raised");
             assertTrue(m.gameObjectLoot.isEmpty());
             assertTrue(m.models.combatReach.isEmpty());
         }

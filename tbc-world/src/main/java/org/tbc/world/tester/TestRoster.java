@@ -142,7 +142,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
                 ints(m.get("spells")), ints(m.get("bar")), List.copyOf(items),
                 number(m.get("ammo"), 0).intValue(), number(m.get("money"), 0).intValue(),
                 number(m.get("xp"), 0).intValue(),
-                ints(m.get("questsActive")), ints(m.get("questsComplete")), ints(m.get("questsRewarded")));
+                ints(m.get("questsActive")), ints(m.get("questsComplete")), ints(m.get("questsRewarded")), skills(m.get("skills")));
     }
 
     /** Letters only and no letter three times in a row: other names cannot be typed in the client. */
@@ -169,6 +169,14 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
 
     private static List<?> list(Object raw) {
         return raw instanceof List<?> l ? l : List.of();
+    }
+
+    private static Map<Integer, Integer> skills(Object raw) {
+        Map<Integer, Integer> values = new HashMap<>();
+        if (raw instanceof Map<?, ?> m) {
+            m.forEach((skill, value) -> values.put(((Number) skill).intValue(), ((Number) value).intValue()));
+        }
+        return values;
     }
 
     private static List<Integer> ints(Object raw) {

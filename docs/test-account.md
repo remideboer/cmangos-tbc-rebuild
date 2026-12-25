@@ -34,6 +34,7 @@ No build is needed.
 | `at: {map, x, y, z, o}` | Exact place, when `near` does not fit. |
 | `zone` | Zone id shown at the character screen. |
 | `spells` | Talents and weapon skills. Class trainer spells and quest spells (`classSpells`) come by themselves. |
+| `skills` | `{186: 375}`: value per profession, such as mining, or per other skill that the level does not set. |
 | `bar` | Spell ids for the main bar; also on the stance and stealth bars. |
 | `items`, `ammo` | Item ids or `{id, count}`. Weapons are equipped. |
 | `questsActive` | In the log with nothing done yet. |

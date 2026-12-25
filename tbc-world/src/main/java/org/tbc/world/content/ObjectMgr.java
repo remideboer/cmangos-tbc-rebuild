@@ -461,25 +461,25 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
         creatureSpawner.applyCreatureMana(c, t);
     }
 
-    private final CorpseLootFiller corpseLoot = new CorpseLootFiller(creatures, creatureLoot, items, quests);
+    public final LootTables loot = new LootTables(this);
 
     /**
      * CMaNGOS Loot::FillLoot for a corpse. Negative ChanceOrQuestChance rows are quest-only
      * (LootStoreItem::needs_quest) and require {@link #hasQuestForItem}.
      */
     public void fillCorpseLoot(Creature c) {
-        corpseLoot.fillCorpseLoot(c);
+        loot.fillCorpse(c, null);
     }
 
     public void fillCorpseLoot(Creature c, Player lootOwner) {
-        corpseLoot.fillCorpseLoot(c, lootOwner);
+        loot.fillCorpse(c, lootOwner);
     }
 
     /**
      * CMaNGOS Player::HasQuestForItem — incomplete quest still needs this ReqItemId.
      */
     public boolean hasQuestForItem(Player p, int itemId) {
-        return corpseLoot.hasQuestForItem(p, itemId);
+        return loot.hasQuestForItem(p, itemId);
     }
 
     private final EquippedItemBonuses equippedBonuses = new EquippedItemBonuses(items);

@@ -30,8 +30,19 @@ public final class GameObject extends Entity {
     public boolean spawned = true;
     /** gameobject_template data1 for a chest. */
     public int lootId;
-    /** Chest data3. Consumable nodes despawn when the loot window closes. */
+    /** Chest data3. Consumable nodes despawn once they are empty. */
     public boolean consumable;
+    /** Chest data4 and data5: how often a vein can be mined before it is gone. */
+    public int minOpens;
+    public int maxOpens;
+    public int opens;
+    /** Chest data2: how long a chest that stays needs before it holds something again. */
+    public int restockMs;
+    public long restockAtMs;
+    /** What is in it has been rolled, and waits for whoever opens it next. */
+    public boolean filled;
+    /** When a chest that was left with something in it goes; 0 is not opened yet. */
+    public long abandonedAtMs;
     public int respawnDelayMs = 300_000;
     public long respawnAtMs;
     /** Players who already received one gather skill-up from this spawn. */

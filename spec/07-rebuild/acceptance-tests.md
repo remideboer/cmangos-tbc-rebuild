@@ -1474,6 +1474,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-222` — enough worn pieces give each set bonus once, sums and other auras alike, and a craft set asks for its skill. (**p0_junit** `GemsAndSetsTest`; not client-tested)
 - [x] `TP-SL34-223` — colors, demands and set bonuses come from the client tables; without them gear gives no such bonus. (**p0_junit** `GearTablesTest`; not client-tested)
 - [x] `TP-SL34-224` — the item query has sockets, set, requirements and page of the database. (**p0_junit** `ItemLoaderTest`; not client-tested)
+- [x] `TP-SL34-225` — a group of a loot table gives one item: by its chances, and what they leave in equal shares. (**p0_junit** `LootTablesTest`, `SkinningGroupLootTest`; not client-tested)
+- [x] `TP-SL34-226` — corpses, chests and hides also roll the lists they share, as often as the row says, sixteen items at most. (**p0_junit** `LootTablesTest`, `CreatureLoaderTest`; not client-tested)
+- [x] `TP-SL34-227` — an item for a faction, a quest or a game event drops only for a player who meets that. (**p0_junit** `LootTablesTest`; not client-tested)
+- [x] `TP-SL34-228` — a chest or herb that was closed with something in it keeps exactly that for five minutes. (**p0_junit** `ChestLifeTest`, `GatherNodeTest`; not client-tested)
+- [x] `TP-SL34-229` — a vein can be mined as often as its template says, and a chest that stays restocks. (**p0_junit** `ChestLifeTest`; not client-tested)
 
 ## Slice 35
 

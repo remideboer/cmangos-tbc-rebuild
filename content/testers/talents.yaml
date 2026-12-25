@@ -1,4 +1,4 @@
-# Talents and racial traits that change the sheet of their owner. Login tester11, same password as tester.
+# Talents, racial traits, gear and loot. Login tester11, same password as tester.
 account: tester11
 characters:
   - name: Weaponwise
@@ -44,3 +44,14 @@ characters:
       - 24033
       - 24033
     bar: [2457, 2458, 25275, 6603]                        # Battle and Berserker Stance, Intercept, Attack
+
+  - name: Prospector
+    tests: "6.130, 6.131"
+    race: dwarf
+    class: warrior
+    level: 70
+    at: {map: 0, x: -5543.0, y: -345.3, z: 361.0, o: 0.0}  # Dun Morogh, where the copper veins are
+    zone: 1
+    skills: {186: 375}                                    # Mining
+    items: [2901]                                         # Mining Pick
+    bar: [2580, 2575, 6603]                               # Find Minerals, Mining, Attack

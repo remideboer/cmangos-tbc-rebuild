@@ -4,6 +4,7 @@ import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.Spawn;
@@ -25,6 +26,7 @@ import java.util.Set;
 final class TestCharacterBuilder {
     private static final int TRAINER_TYPE_CLASS = 0;
     private static final int SKILL_SLOTS = 127;
+    private static final int SKILLS_PER_RANK = 75;
     private static final int BAR_SLOTS = 12;
     private static final int SLOT_MAINHAND = 15;
     private static final int SLOT_RANGED = 17;
@@ -124,6 +126,11 @@ final class TestCharacterBuilder {
                 p.learnSkill(skill, max, max, 0);
             }
         }
+        spec.skills().forEach((skill, value) -> {
+            int rank = (value + SKILLS_PER_RANK - 1) / SKILLS_PER_RANK;
+            p.learnSkill(skill, value, rank * SKILLS_PER_RANK, rank);
+            ProfessionSpells.grant(p, skill, mgr.skillLineAbilities, null);
+        });
     }
 
     /** Listed gear replaces the start weapons; the start clothes stay on. */

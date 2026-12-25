@@ -81,6 +81,14 @@ class GatherNodeTest {
         WowBuffer release = new WowBuffer(8);
         release.putU64(go.guid);
         sink.session.handle(world, Opcodes.CMSG_LOOT_RELEASE, release.array());
+        assertTrue(go.spawned, "the herb is still in it");
+        WowBuffer take = new WowBuffer(1);
+        take.putU8(0);
+        p.lootGuid = go.guid;
+        sink.session.handle(world, Opcodes.CMSG_AUTOSTORE_LOOT_ITEM, take.array());
+        release = new WowBuffer(8);
+        release.putU64(go.guid);
+        sink.session.handle(world, Opcodes.CMSG_LOOT_RELEASE, release.array());
         assertFalse(go.spawned);
         assertTrue(sink.opcodes.contains(Opcodes.SMSG_DESTROY_OBJECT));
         world.advanceMs(go.respawnDelayMs + 5);

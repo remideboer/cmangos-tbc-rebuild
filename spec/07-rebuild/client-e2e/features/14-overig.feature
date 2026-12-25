@@ -324,6 +324,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de muis op Gladiator's Plate Helm houd
       Dan toont de tooltip een meta socket, een gele socket, de socketbonus en Gladiator's Battlegear (5/5)
 
+  Regel: Bazen, kisten en aders geven hun eigen buit
+
+    @TC-6.129 @handmatig @paladin
+    Scenario: Een baas laat een van zijn eigen voorwerpen vallen
+      Gegeven "Deadmines" op tester staat voor de ingang van The Deadmines
+      Als ik Mr. Smite en Edwin VanCleef dood
+      Dan ligt er bij elk van beiden precies een blauw of groen voorwerp uit zijn eigen lijst
+      En heeft VanCleef ook An Unsent Letter
+
+    @TC-6.130 @handmatig @warrior
+    Scenario: Een ader geeft vaker dan een keer erts
+      Gegeven "Prospector" op tester11 heeft Find Minerals aan in Dun Morogh
+      Als ik een Copper Vein mijn en alles eruit haal
+      Dan blijft de ader staan en kan ik hem nog een tot drie keer mijnen
+      En verdwijnt hij daarna
+
+    @TC-6.131 @handmatig @warrior
+    Scenario: Wat in een ader achterblijft, ligt er nog
+      Gegeven "Prospector" op tester11 heeft een Copper Vein geopend
+      Als ik het venster sluit zonder iets te pakken en opnieuw mijn
+      Dan ligt er precies hetzelfde in
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

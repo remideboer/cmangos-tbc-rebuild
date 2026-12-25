@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.LootRow;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.GameObject;
@@ -26,6 +25,8 @@ public final class Gathering {
     /** loot.md client type for gather and skin windows. */
     public static final int LOOT_CLIENT_GATHER = 2;
     private static final int LOOT_SLOT_OWNER = 4;
+    /** GameObject::SetChestDespawn. */
+    private static final long ABANDONED_MS = 300_000;
 
     private Gathering() {}
 
@@ -78,31 +79,29 @@ public final class Gathering {
         if (world == null || p == null || go == null || !go.spawned || !GameObjectUse.isChest(go)) {
             return false;
         }
+        if (go.filled && !go.lootItems.isEmpty()) {
+            return true;
+        }
+        if (world.nowMs() < go.restockAtMs) {
+            return false;
+        }
         List<LootRow> rows = world.objectMgr.gameObjectLoot.get(go.lootId);
         if (rows == null || rows.isEmpty()) {
             return (go.flags & GameObjectUse.GO_FLAG_INTERACT_COND) == 0;
         }
-        boolean plain = false;
-        boolean needed = false;
-        for (LootRow row : rows) {
-            if (row.minCount() < 0) {
-                continue;
-            }
-            if (!row.needsQuest()) {
-                plain = true;
-            } else if (world.objectMgr.hasQuestForItem(p, row.item())) {
-                needed = true;
-            }
-        }
-        return plain || needed;
+        return world.objectMgr.loot.offers(rows, p);
     }
 
     /**
      * Chest click: quest-only rows appear only while the log still needs that item.
-     * The object stays spawned when the window is empty.
+     * The object stays spawned when the window is empty. What was left in it the last time is still there.
      */
     public static byte[] openChest(World world, Player p, GameObject go) {
-        fill(world, p, go);
+        if (!go.filled) {
+            go.lootItems.clear();
+            world.objectMgr.loot.roll(world.objectMgr.gameObjectLoot.get(go.lootId), p, go.lootItems);
+            go.filled = true;
+        }
         if (p != null && go != null) {
             p.lootGuid = go.guid;
         }
@@ -127,14 +126,48 @@ public final class Gathering {
         send.accept(pkt.opcode(), pkt.payload());
     }
 
-    /** @return destroy payload when a consumable node was up, otherwise null */
+    /**
+     * The loot window closed, as in CMaNGOS Loot::Release: what is left stays five minutes, a vein may hold more,
+     * and a chest that is not consumable restocks.
+     *
+     * @return destroy payload when an empty consumable node was up, otherwise null
+     */
     public static byte[] release(World world, GameObject go) {
-        if (world == null || go == null || !go.spawned || !go.consumable) {
+        if (world == null || go == null || !go.spawned || !go.filled) {
+            return null;
+        }
+        if (!go.lootItems.isEmpty()) {
+            if (go.abandonedAtMs == 0) {
+                go.abandonedAtMs = world.nowMs() + ABANDONED_MS;
+            }
+            return null;
+        }
+        go.filled = false;
+        go.abandonedAtMs = 0;
+        go.opens++;
+        if (holdsMore(go)) {
+            return null;
+        }
+        return empty(world, go);
+    }
+
+    /** Only a vein has fewer sure opens than possible ones. The chance falls with every ore taken. */
+    private static boolean holdsMore(GameObject go) {
+        return go.minOpens > 0 && go.maxOpens > go.minOpens && go.opens < go.maxOpens && (go.opens < go.minOpens
+                || ThreadLocalRandom.current().nextDouble() < Math.pow(0.8, 4.0 * go.opens / go.maxOpens));
+    }
+
+    private static byte[] empty(World world, GameObject go) {
+        go.filled = false;
+        go.abandonedAtMs = 0;
+        go.opens = 0;
+        go.lootItems.clear();
+        if (!go.consumable) {
+            go.restockAtMs = world.nowMs() + go.restockMs;
             return null;
         }
         go.spawned = false;
         go.respawnAtMs = world.nowMs() + Math.max(1, go.respawnDelayMs);
-        go.lootItems.clear();
         WowBuffer d = new WowBuffer(8);
         d.putU64(go.guid);
         return d.array();
@@ -146,6 +179,14 @@ public final class Gathering {
         }
         long now = world.nowMs();
         for (GameObject go : map.gameObjects.values()) {
+            if (go.spawned && go.abandonedAtMs > 0 && now >= go.abandonedAtMs) {
+                byte[] destroy = empty(world, go);
+                for (Player pl : map.players.values()) {
+                    if (destroy != null && pl.session != null) {
+                        pl.session.destroyObject(go.guid, destroy);
+                    }
+                }
+            }
             if (go.spawned || go.respawnAtMs <= 0 || now < go.respawnAtMs) {
                 continue;
             }
@@ -181,34 +222,6 @@ public final class Gathering {
         }
         go.lootItems.remove(found);
         return stored;
-    }
-
-    private static void fill(World world, Player p, GameObject go) {
-        go.lootItems.clear();
-        List<LootRow> rows = world.objectMgr.gameObjectLoot.get(go.lootId);
-        if (rows == null) {
-            return;
-        }
-        int slot = 0;
-        for (LootRow row : rows) {
-            if (row.minCount() < 0) {
-                continue;
-            }
-            if (row.needsQuest() && !world.objectMgr.hasQuestForItem(p, row.item())) {
-                continue;
-            }
-            if (row.chance() < 100f && ThreadLocalRandom.current().nextFloat() * 100f >= row.chance()) {
-                continue;
-            }
-            int count = row.minCount();
-            if (row.maxCount() > row.minCount()) {
-                count += ThreadLocalRandom.current().nextInt(row.maxCount() - row.minCount() + 1);
-            }
-            ItemTemplate it = world.objectMgr.item(row.item());
-            int display = it == null ? 0 : it.displayId;
-            go.lootItems.add(new LootSlot(slot, row.item(), Math.max(1, count), display));
-            slot++;
-        }
     }
 
     private static byte[] encodeLoot(GameObject go) {

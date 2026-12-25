@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.LootRow;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -11,11 +10,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.loot.LootSlot;
 import org.tbc.world.net.wow8606.Opcodes;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.function.IntSupplier;
 
@@ -61,60 +56,7 @@ final class Skinning {
             return;
         }
         c.lootItems.clear();
-        List<LootRow> loose = new ArrayList<>();
-        Map<Integer, List<LootRow>> groups = new LinkedHashMap<>();
-        for (LootRow row : rows) {
-            if (row.minCount() < 0) {
-                continue;
-            }
-            if (row.needsQuest() && !objects.hasQuestForItem(p, row.item())) {
-                continue;
-            }
-            if (row.group() > 0) {
-                groups.computeIfAbsent(row.group(), k -> new ArrayList<>()).add(row);
-            } else {
-                loose.add(row);
-            }
-        }
-        int slot = 0;
-        for (LootRow row : loose) {
-            if (row.chance() < 100f && ThreadLocalRandom.current().nextFloat() * 100f >= row.chance()) {
-                continue;
-            }
-            slot = addLoot(objects, c, row, slot);
-        }
-        for (List<LootRow> group : groups.values()) {
-            LootRow picked = rollGroup(group, ThreadLocalRandom.current().nextFloat() * 100f);
-            if (picked != null) {
-                slot = addLoot(objects, c, picked, slot);
-            }
-        }
-    }
-
-    /** One roll across the group. Chances that sum to 100 always yield one row. */
-    static LootRow rollGroup(List<LootRow> group, float roll) {
-        float left = roll;
-        for (LootRow row : group) {
-            if (row.chance() >= 100f) {
-                return row;
-            }
-            left -= row.chance();
-            if (left < 0f) {
-                return row;
-            }
-        }
-        return null;
-    }
-
-    private static int addLoot(ObjectMgr objects, Creature c, LootRow row, int slot) {
-        int count = row.minCount();
-        if (row.maxCount() > row.minCount()) {
-            count += ThreadLocalRandom.current().nextInt(row.maxCount() - row.minCount() + 1);
-        }
-        ItemTemplate it = objects.item(row.item());
-        int display = it == null ? 0 : it.displayId;
-        c.lootItems.add(new LootSlot(slot, row.item(), Math.max(1, count), display));
-        return slot + 1;
+        objects.loot.roll(rows, p, c.lootItems);
     }
 
     private static byte[] encode(Creature c) {
