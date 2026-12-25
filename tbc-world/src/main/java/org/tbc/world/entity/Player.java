@@ -611,6 +611,10 @@ public final class Player extends Unit {
     }
     public int taxiPath;
     public TaxiRide taxiRide;
+    /** Finds the way while fear or confusion moves this player. It stands on no map. */
+    public Creature runner;
+    /** Until the runner looks for what came into view. */
+    public int revealInMs;
     /** UNIT_FLAG_IN_COMBAT as the clients last got it. */
     public boolean combatShown;
     private int lastPlayMusic;

@@ -202,7 +202,7 @@ public final class CompanionBehavior {
         if (companion.castCooldownMs > 0) {
             companion.castCooldownMs -= Math.max(0, diff);
         }
-        if (CrowdControl.holdsPet(world, world.mapOf(body), body)) {
+        if (CrowdControl.holdsPet(world, world.mapOf(body), body, diff)) {
             if (companion.isCasting()) {
                 interruptPendingCast(world, owner, body, null);
             }

@@ -1589,11 +1589,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-337` — the spells of pets and companions are resisted by the same rules. (**p0_junit** `SpellResistTest`; not client-tested)
 - [x] `TP-SL34-338` — fire resistance takes at least a fifth of lava damage at 75 percent. (**p0_junit** `HazardsTest`; not client-tested)
 - [x] `TP-SL34-339` — a player who is stunned, confused, feared or pacified deals no blows, and fights on without a new order when it is over (D-36). (**p0_junit** `HelplessFighterTest`; not client-tested)
-- [x] `TP-SL34-340` — a companion that is stunned, confused or feared stands still and deals no blows, the client sees the state, and a hold that breaks on damage ends at the first blow. (**p0_junit** `HelplessFighterTest`; not client-tested)
+- [x] `TP-SL34-340` — a companion that is stunned, confused or feared deals no blows and does not follow, a stunned one stands still, the client sees the state, and a hold that breaks on damage ends at the first blow. (**p0_junit** `HelplessFighterTest`; not client-tested)
 - [x] `TP-SL34-341` — a stun ends Auto Shot, and its button stops flashing (`SMSG_CANCEL_AUTO_REPEAT`). (**p0_junit** `ShotTest`; not client-tested)
 - [x] `TP-SL34-342` — agility from a buff or a curse changes armor by two for each point, on the character sheet as well, until it ends. (**p0_junit** `AuraSheetTest`; not client-tested)
 - [x] `TP-SL34-343` — a spell for one enemy, cast at nobody or at the caster, is refused with `SPELL_FAILED_BAD_TARGETS` and does not land on the caster. (**p0_junit** `AuraSheetTest`)
 - [x] `TP-SL34-344` — a dungeon creature that jumped more than 30 yards away and killed the companion there goes on with the player, and does not go home with full health. (**p0_junit** `ShadowfangKeepInstanceTest`, `CombatTest`; not client-tested)
+- [x] `TP-SL34-345` — a feared player runs about at its own speed, loses control of the character (`SMSG_CLIENT_CONTROL_UPDATE` 0), and gets it back when the fear ends. (**p0_junit** `FrightTest`; not client-tested)
+- [x] `TP-SL34-346` — a confused player staggers at walking speed within 2.5 yards of the spot. (**p0_junit** `FrightTest`; not client-tested)
+- [x] `TP-SL34-347` — a feared player who is rooted or swims stays put, without control. (**p0_junit** `FrightTest`; not client-tested)
+- [x] `TP-SL34-348` — a teleport moves the run to the new place, and death gives control back. (**p0_junit** `FrightTest`)
+- [x] `TP-SL34-349` — a feared companion runs about and comes back to the fight. (**p0_junit** `FrightTest`; not client-tested)
 
 ## Slice 35
 

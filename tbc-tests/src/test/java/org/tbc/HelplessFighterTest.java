@@ -69,6 +69,9 @@ class HelplessFighterTest extends NpcScriptFixture {
         run(HOLD_MS - 500);
         assertEquals(0, blows(p.guid));
 
+        run(1_000);
+        // Fear and confusion made the player run off, with the enemy behind.
+        client.heartbeat(world, foe.x - 2, foe.y, p.z, 0f);
         run(5_000);
         assertTrue(blows(p.guid) > 0, "and fights on by itself");
     }
@@ -77,7 +80,7 @@ class HelplessFighterTest extends NpcScriptFixture {
     @ParameterizedTest
     @ValueSource(ints = {AuraEngine.SPELL_AURA_MOD_STUN, AuraEngine.SPELL_AURA_MOD_CONFUSE,
         AuraEngine.SPELL_AURA_MOD_FEAR})
-    void aCompanionDealsNoBlowsAndStaysWhereItIs(int aura) {
+    void aCompanionDealsNoBlowsAndDoesNotFollow(int aura) {
         holdSpell(aura);
         Creature body = companion();
         world.creatureCast(foe, body, HOLD);
@@ -90,10 +93,12 @@ class HelplessFighterTest extends NpcScriptFixture {
         client.heartbeat(world, p.x - 15, p.y, p.z, 0f);
         run(HOLD_MS - 500);
         assertEquals(0, blows(body.guid));
-        assertEquals(x, body.x);
-        assertEquals(y, body.y);
+        if (aura == AuraEngine.SPELL_AURA_MOD_STUN) {
+            assertEquals(x, body.x);
+            assertEquals(y, body.y);
+        }
 
-        run(6_000);
+        run(12_000);
         assertTrue(blows(body.guid) > 0, "and fights on by itself");
     }
 

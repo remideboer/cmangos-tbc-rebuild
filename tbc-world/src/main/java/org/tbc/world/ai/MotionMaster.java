@@ -100,6 +100,7 @@ public final class MotionMaster {
     private int recheckMs;
     /** The client saw this chase running before the current update. */
     private boolean ranBefore;
+    private float runSpeed = UpdateBuilder.RUN;
     private int nextSplineId = 1;
     private float lastFaceO;
     private DoubleSupplier rng = ThreadLocalRandom.current()::nextDouble;
@@ -279,6 +280,16 @@ public final class MotionMaster {
         type = CONFUSED;
         fleeWaitMs = 0;
         c.chaseUnreachable = false;
+    }
+
+    /** How fast this one runs in fear at full health. */
+    public void runSpeed(float yardsPerSecond) {
+        runSpeed = yardsPerSecond;
+    }
+
+    /** For a unit that also gets splines from elsewhere. */
+    public void numberSplinesFrom(int first) {
+        nextSplineId = first;
     }
 
     /** It goes to random points, and stands still only for a stun or a root. */
@@ -942,9 +953,9 @@ public final class MotionMaster {
     }
 
     /** A creature below 30% health runs slower: MoveSplineInit::SetCombatSlowed. */
-    private static float fleeSpeed(Creature c) {
+    private float fleeSpeed(Creature c) {
         float health = c.maxHealth() <= 0 ? 100f : c.health() * 100f / c.maxHealth();
-        return UpdateBuilder.RUN * (1f - (30f - Math.min(health, 30f)) * 1.67f / 100f);
+        return runSpeed * (1f - (30f - Math.min(health, 30f)) * 1.67f / 100f);
     }
 
     private byte[] updateRandom(Creature c, int diffMs, SurfaceQuery sq) {

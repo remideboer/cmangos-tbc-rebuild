@@ -77,18 +77,19 @@ public final class CrowdControl {
     }
 
     /**
-     * A pet or a companion that is stunned, confused or feared stands still and does nothing. It keeps its target.
+     * A pet or a companion that is stunned, confused or feared fights and casts no more. A stunned one stands still,
+     * the others run about. It keeps its target.
      *
      * @return true while it is held
      */
-    public static boolean holdsPet(World world, GameMap m, Creature body) {
+    public static boolean holdsPet(World world, GameMap m, Creature body, int diff) {
         damaged(world, m, body);
         boolean held = body.alive() && Helpless.is(body);
         if (held != (body.shownHold != 0)) {
             body.shownHold = held ? HELPLESS : 0;
             new CreatureCasts(world, m).show(body, UpdateFields.UNIT_FIELD_FLAGS);
         }
-        if (held) {
+        if (!Fright.runs(world, m, body, diff) && held) {
             stand(world, m, body);
         }
         return held;

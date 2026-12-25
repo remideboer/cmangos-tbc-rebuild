@@ -532,7 +532,7 @@ public final class World implements Runnable {
                 .step("channels", d -> spells.rules.update(spells, nowMs()))
                 .step("partyAreaAuras", this::updatePartyAreaAuras)
                 .every(timers::weatherPassed, timers::resetWeather, "weather", () -> WeatherHandler.onTimer(this))
-                .step("taxi", d -> maps.values().forEach(m -> TaxiFlight.tick(this, m, d)))
+                .step("taxi", d -> maps.values().forEach(m -> { TaxiFlight.tick(this, m, d); Fright.tick(this, m, d); }))
                 .step("creatures", this::tickCreatures)
                 .step("habitats", d -> habitats.tick(this, d))
                 .step("guardPosts", d -> guardPosts.tick(this, d))

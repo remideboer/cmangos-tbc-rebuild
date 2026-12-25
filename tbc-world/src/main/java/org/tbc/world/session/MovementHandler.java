@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.FallOutOfWorld;
 import org.tbc.world.world.Falling;
+import org.tbc.world.world.Fright;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -252,7 +253,8 @@ public final class MovementHandler {
      * !IsValidMapCoord so a bad packet cannot strand the player in the void.
      */
     private static boolean acceptsMovement(Player player, MovementInfo m) {
-        return !player.teleportPending && player.taxiRide == null && MapCoords.valid(m.x, m.y, m.z, m.o);
+        return !player.teleportPending && player.taxiRide == null && !Fright.steers(player)
+                && MapCoords.valid(m.x, m.y, m.z, m.o);
     }
 
     /**

@@ -735,6 +735,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan werpt Arugal zijn Void Bolts op mij
       En krijgt hij zijn health niet terug
 
+    @TC-6.200 @handmatig
+    Scenario: Een bange speler rent rond en krijgt daarna de besturing terug
+      Gegeven "Trembler" valt de Scorpid Terror aan die westelijk op de vlakte loopt
+      Als het dier na zes tot negen seconden Terrify gebruikt
+      Dan rent mijn personage vier seconden rond zonder op mijn toetsen te reageren
+      En slaat het in die tijd niet
+      En kan ik daarna meteen weer lopen en vechten
+
   Regel: Weerstand houdt magie geheel of deels tegen
 
     @TC-6.195 @handmatig

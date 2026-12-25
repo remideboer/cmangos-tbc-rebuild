@@ -194,7 +194,7 @@ public final class PetCombat {
         if (owner.companion != null && owner.companion.worldBody() == body) {
             return;
         }
-        if (CrowdControl.holdsPet(world, map, body)) {
+        if (CrowdControl.holdsPet(world, map, body, diff)) {
             return;
         }
         tickStockPet(world, owner, diff);
