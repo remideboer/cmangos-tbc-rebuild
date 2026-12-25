@@ -1513,6 +1513,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-261` — another stance leaves a warrior the rage of Tactical Mastery and Stance Mastery; a Hero keeps the mana bar and all rage in every form. (**p0_junit** `FormsTest`; not client-tested)
 - [x] `TP-SL34-262` — whoever logs out in a form is still in it after logging in. (**p0_junit** `FormsTest`; not client-tested)
 - [x] `TP-SL34-263` — the character list and the login do not save a character that is only half loaded: one without items keeps its spells, skills, quests and buffs. (**p0_junit** `CharacterStoreTalentResetTest`; not client-tested)
+- [x] `TP-SL34-264` — an enemy that was held up on its way fights on once the player stands beside it; it goes on with the chase as soon as there is a way. (**p0_junit** `NpcTacticsTest`, `MotionMasterTest`; not client-tested)
+- [x] `TP-SL34-265` — an enemy that cannot get to the player still gives up after ten seconds and heals. (**p0_junit** `NpcTacticsTest`; not client-tested)
 
 ## Slice 35
 

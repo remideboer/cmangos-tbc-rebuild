@@ -499,6 +499,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt hij zonder stil te vallen naar mij toe en slaat hij
       En geneest hij onderweg niet
 
+    @TC-6.175 @handmatig
+    Scenario: Een vijand die even niet bij mij kon, vecht door
+      Gegeven ik ben ingelogd als "Targeter" en vecht met een Defias Dockworker in Elwynn Forest
+      Als ik achter een kist, hek of gebouw ga staan tot hij stilvalt en binnen tien seconden weer naast hem ga staan
+      Dan slaat hij door en geneest hij niet
+      En staat er geen Evade in mijn gevechtstekst
+
   Regel: Talentpunten volgen het level en een trainer geeft ze terug
 
     @TC-6.151 @handmatig

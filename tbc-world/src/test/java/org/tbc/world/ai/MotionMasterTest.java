@@ -615,7 +615,7 @@ class MotionMasterTest {
     }
 
     @Test
-    void chaseWhenNopathShouldIdleUnreachable() {
+    void chaseWhenNopathShouldStandUnreachable() {
         Creature c = new Creature();
         c.guid = 2;
         c.relocate(0, 0, 0, 0);
@@ -627,7 +627,7 @@ class MotionMasterTest {
         c.motion.moveChase(p);
         c.motion.update(c, 50);
         assertTrue(c.chaseUnreachable);
-        assertEquals(MotionMaster.IDLE, c.motion.type());
+        assertEquals(MotionMaster.CHASE, c.motion.type());
     }
 
     @Test
@@ -680,7 +680,7 @@ class MotionMasterTest {
         c.motion.moveChase(p);
         c.motion.update(c, 200, floor);
         assertTrue(c.chaseUnreachable);
-        assertEquals(MotionMaster.IDLE, c.motion.type());
+        assertEquals(MotionMaster.CHASE, c.motion.type());
         assertEquals(0f, c.x, 1e-3f);
     }
 
@@ -720,7 +720,7 @@ class MotionMasterTest {
         c.motion.moveChase(p);
         c.motion.update(c, 200);
         assertTrue(c.chaseUnreachable);
-        assertEquals(MotionMaster.IDLE, c.motion.type());
+        assertEquals(MotionMaster.CHASE, c.motion.type());
         assertEquals(0f, c.x, 1e-3f);
     }
 
@@ -783,6 +783,66 @@ class MotionMasterTest {
         walk(c, 4000);
         assertEquals(13f, c.x, 0.1f);
         assertTrue(c.chaseUnreachable);
+    }
+
+    /** The victim comes to a creature that found no way: from then on it can be reached. */
+    @Test
+    void chaseWhenVictimComesToAStuckCreatureShouldBeReachable() {
+        Creature c = chaser();
+        Player p = victimAt(20);
+        c.motion.pathFinder(PathFinder.requiring(meshEndingAt(dx -> Math.min(dx, 10f))));
+        c.motion.moveChase(p);
+        walk(c, 4000);
+        assertTrue(c.chaseUnreachable);
+        p.relocate(12, 0, 0, 0);
+        walk(c, 100);
+        assertFalse(c.chaseUnreachable);
+    }
+
+    /** No route at all is no reason to give up the chase: it looks again, without a packet for every look. */
+    @Test
+    void chaseWhenARouteOpensShouldGoOn() {
+        Creature c = chaser();
+        Player p = victimAt(20);
+        float[] end = {Float.NaN};
+        c.motion.pathFinder(PathFinder.requiring(meshEndingAt(dx -> end[0])));
+        c.motion.moveChase(p);
+        for (int t = 0; t < 2000; t += 100) {
+            assertNull(c.motion.update(c, 100), "it never moved, so there is nothing to stop");
+        }
+        assertTrue(c.chaseUnreachable);
+        assertEquals(MotionMaster.CHASE, c.motion.type());
+        end[0] = 20f;
+        walk(c, 4000);
+        assertTrue(c.distance2d(p) <= 5f, "it stands " + c.distance2d(p) + " yards away");
+        assertFalse(c.chaseUnreachable);
+    }
+
+    /** A door that shuts stops the run once; when it opens the creature runs on. */
+    @Test
+    void chaseWhenADoorOpensAgainShouldRunOn() {
+        Creature c = chaser();
+        Player p = victimAt(20);
+        boolean[] shut = {false};
+        c.motion.pathFinder(PathFinder.straightLine());
+        c.motion.lineOfSight(LineOfSight.probe(
+                (map, x1, y1, z1, x2, y2, z2, ignoreM2) -> !shut[0] || x2 < 5f,
+                (map, x, y, z, dist) -> Terrain.INVALID));
+        c.motion.moveChase(p);
+        walk(c, 300);
+        shut[0] = true;
+        int stops = 0;
+        for (int t = 0; t < 3000; t += 100) {
+            byte[] sent = c.motion.update(c, 100);
+            stops += sent != null && moveType(sent) == TaxiHandler.MONSTER_MOVE_STOP ? 1 : 0;
+        }
+        assertEquals(1, stops);
+        assertTrue(c.x > 3f && c.x < 5f, "it stands at " + c.x);
+        assertTrue(c.chaseUnreachable);
+        shut[0] = false;
+        walk(c, 4000);
+        assertTrue(c.distance2d(p) <= 5f, "it stands " + c.distance2d(p) + " yards away");
+        assertFalse(c.chaseUnreachable);
     }
 
     private static Creature chaser() {

@@ -3,6 +3,9 @@ package org.tbc;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.EventAi.Script;
+import org.tbc.world.ai.NavQuery;
+import org.tbc.world.ai.PathFinder;
+import org.tbc.world.ai.Waypoint;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.Spawn;
@@ -11,6 +14,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -201,6 +206,58 @@ class NpcTacticsTest extends NpcScriptFixture {
         run(2_500);
         assertEquals(java.util.List.of(15, 16), gestures(boss.guid));
         assertTrue(boss.hasAura(BUFF));
+    }
+
+    /** TP-SL34-264: an enemy that could not get to you for a moment fights on once you stand beside it. */
+    @Test
+    void anEnemyYouWalkUpToDoesNotGiveUp() {
+        Creature dockworker = npc(MONSTER, 20);
+        world.pathFinder(PathFinder.requiring(new NoRoutes()));
+        hit(dockworker);
+        world.engage(dockworker, p);
+        dockworker.setHealth(HEALTH / 2);
+        run(3_000);
+        assertEquals(p.x + 20, dockworker.x, 0.1f, "it has no way to the player");
+        client.heartbeat(world, dockworker.x - 2, p.y, p.z, 0f);
+        client.clear();
+        run(20_000);
+        assertTrue(dockworker.inCombat);
+        assertTrue(dockworker.health() <= HEALTH * 3 / 4, "it healed to " + dockworker.health());
+        assertTrue(packets(Opcodes.SMSG_ATTACKERSTATEUPDATE).size() > 5, "both keep hitting");
+    }
+
+    /** TP-SL34-265: out of its reach it still gives up after ten seconds and heals. */
+    @Test
+    void anEnemyThatCannotReachYouGivesUp() {
+        Creature dockworker = npc(MONSTER, 20);
+        world.pathFinder(PathFinder.requiring(new NoRoutes()));
+        world.engage(dockworker, p);
+        dockworker.setHealth(HEALTH / 2);
+        run(9_000);
+        assertTrue(dockworker.inCombat);
+        run(2_000);
+        assertFalse(dockworker.inCombat && dockworker.health() < HEALTH);
+        assertEquals(HEALTH, dockworker.health());
+    }
+
+    /** A mesh on which nothing leads anywhere. */
+    private static final class NoRoutes implements NavQuery {
+        @Override
+        public boolean available(int mapId) {
+            return true;
+        }
+
+        @Override
+        public List<Waypoint> findPath(int mapId, float sx, float sy, float sz, float dx, float dy, float dz,
+                boolean straightLine) {
+            return List.of();
+        }
+
+        @Override
+        public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius, double angle01,
+                double dist01) {
+            return List.of();
+        }
     }
 
     private Creature unreachable(Creature c) {

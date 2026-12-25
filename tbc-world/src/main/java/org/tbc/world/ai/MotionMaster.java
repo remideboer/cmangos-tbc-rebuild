@@ -52,6 +52,8 @@ public final class MotionMaster {
     private static final int FLEE_PAUSE_MS = 500;
     /** Creature chase/face poll. CMaNGOS i_recheckDistance 250ms; animals ~150ms. */
     public static final int CHASE_REACTION_MS = 150;
+    /** ChaseMovementGenerator i_recheckDistance: how soon a chase that found no way looks again. */
+    private static final int CHASE_RECHECK_MS = 250;
     /** Any player move counts; CMaNGOS currentTargetPos != i_lastTargetPos. */
     private static final float TARGET_MOVE_YARDS = 1.0f;
     /** CMaNGOS HasInArc(0.01) on finalize. */
@@ -94,6 +96,10 @@ public final class MotionMaster {
     private boolean facingTargetBound;
     private boolean sentPacket;
     private int sincePacketMs;
+    /** The chase is held up; this long until it looks for a way again. */
+    private int recheckMs;
+    /** The client saw this chase running before the current update. */
+    private boolean ranBefore;
     private int nextSplineId = 1;
     private float lastFaceO;
     private DoubleSupplier rng = ThreadLocalRandom.current()::nextDouble;
@@ -176,6 +182,7 @@ public final class MotionMaster {
         type = CHASE;
         target = victim;
         backOff = 0f;
+        recheckMs = 0;
         chaseDistance = distance;
         hasDest = false;
         splineSent = false;
@@ -575,6 +582,7 @@ public final class MotionMaster {
 
     private byte[] updateChase(Creature c, int diffMs, SurfaceQuery sq) {
         sincePacketMs += diffMs;
+        ranBefore = splineActive;
         if (backOff > 0f) {
             return updateStepBack(c, diffMs, sq);
         }
@@ -582,6 +590,9 @@ public final class MotionMaster {
         float stop = chaseDistance >= 0f ? chaseDistance
                 : shootDistance > 0f ? shootingStop(c, dist) : Combat.meleeRange(c, target);
         if (dist <= stop) {
+            // HandleTargetedMovement: who needs no new position can reach the victim, whatever held it up before.
+            c.chaseUnreachable = false;
+            recheckMs = 0;
             // StopMoving when the run spline finalizes (CMaNGOS HandleFinalizedMovement).
             // Never leave FACING_TARGET bound — 8606 keeps turning the corpse toward the looter.
             boolean needStop = splineActive || facingTargetBound;
@@ -597,6 +608,10 @@ public final class MotionMaster {
             }
             return faceAngleOnWire(c, target);
         }
+        recheckMs = Math.max(0, recheckMs - diffMs);
+        if (recheckMs > 0) {
+            return null;
+        }
         double nx = target.x - c.x;
         double ny = target.y - c.y;
         double len = Math.hypot(nx, ny);
@@ -609,15 +624,13 @@ public final class MotionMaster {
         float my = target.y - (float) (ny / len * inside);
         SurfaceResult ground = sq.query(c.mapId, mx, my, target.z, c.inhabitType);
         if (ground.blocksGroundMove()) {
-            c.chaseUnreachable = true;
-            return stop(c, sq);
+            return heldUp(c);
         }
         float mz = SurfaceQuery.resolveOrHint(ground, target.z);
         boolean targetMoved = hasDest && Math.hypot(target.x - lastTargetX, target.y - lastTargetY) > TARGET_MOVE_YARDS;
         if (!hasDest || targetMoved) {
             if (!routeToReach(c, mx, my, mz, stop, sq)) {
-                c.chaseUnreachable = true;
-                return stop(c, sq);
+                return heldUp(c);
             }
             lastTargetX = target.x;
             lastTargetY = target.y;
@@ -649,7 +662,22 @@ public final class MotionMaster {
             splineElapsedMs += diffMs;
         }
         byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, target);
-        return blocked != null ? blocked : spline;
+        return blocked != null || recheckMs > 0 ? blocked : spline;
+    }
+
+    /**
+     * No way to the victim from here: it stands still and keeps the chase, so it goes on once the victim or the way
+     * has changed.
+     *
+     * @return MonsterMoveStop, or null when the client never saw it run
+     */
+    private byte[] heldUp(Creature c) {
+        c.chaseUnreachable = true;
+        recheckMs = CHASE_RECHECK_MS;
+        clearSpline();
+        hasDest = false;
+        splineSent = false;
+        return ranBefore ? emitStopPacket(c) : null;
     }
 
     /**
@@ -714,7 +742,7 @@ public final class MotionMaster {
         splineElapsedMs += diffMs;
         Unit victim = target;
         byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, null);
-        if (blocked != null) {
+        if (blocked != null || recheckMs > 0) {
             c.chaseUnreachable = false;
             moveChase(victim);
             return blocked;
@@ -1011,11 +1039,8 @@ public final class MotionMaster {
             float[] at = pointAlongHorizontal(route, travel);
             SurfaceResult ground = sq.query(c.mapId, at[0], at[1], at[2], c.inhabitType);
             if (ground.blocksGroundMove() || stepCrossesWall(c, at[0], at[1], at[2], sq)) {
-                if (type == CHASE) {
-                    c.chaseUnreachable = true;
-                }
                 clearSpline();
-                return stop(c, sq);
+                return type == CHASE ? heldUp(c) : stop(c, sq);
             }
             float o = faceToward == null ? heading(route, travel) : angleTo(c, faceToward);
             c.relocate(at[0], at[1], SurfaceQuery.resolveOrHint(ground, at[2]), o);
@@ -1040,17 +1065,11 @@ public final class MotionMaster {
         float hintZ = c.z + (toZ - c.z) * (step / (float) len);
         SurfaceResult ground = sq.query(c.mapId, nx, ny, hintZ, c.inhabitType);
         if (ground.blocksGroundMove()) {
-            if (type == CHASE) {
-                c.chaseUnreachable = true;
-            }
-            return stop(c, sq);
+            return type == CHASE ? heldUp(c) : stop(c, sq);
         }
         if (stepCrossesWall(c, nx, ny, hintZ, sq)) {
-            if (type == CHASE) {
-                c.chaseUnreachable = true;
-            }
             clearSpline();
-            return stop(c, sq);
+            return type == CHASE ? heldUp(c) : stop(c, sq);
         }
         float o = faceToward == null ? c.o : angleTo(c, faceToward);
         c.relocate(nx, ny, SurfaceQuery.resolveOrHint(ground, hintZ), o);
