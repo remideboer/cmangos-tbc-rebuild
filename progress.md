@@ -126,6 +126,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Locks:** `Lock.dbc` decides which skill, key or free hand opens a vein, herb, chest, door or lockbox; gathering and opening take their cast bar; clams and lockboxes hold their own loot (`LockTest`, `TP-SL34-234` to `238`, JUnit only).
 - **Harvest:** Pick Pocket, Disenchant and Prospecting give the loot of their own tables, and skinning asks for the skill that fits the beast (`HarvestTest`, `TP-SL34-239` to `242`, JUnit only).
 - **Second press:** a button pressed while a cast bar runs no longer starts the cast again (D-30, `SecondPressTest`, `TP-SL34-243`, JUnit only).
+- **Fishing:** bobber, bite, catch per area, schools, skill and lures (`spell/Fishing.java`, `FishingTest`, `TP-SL34-244` to `247`, JUnit only). "Equip:" skill bonuses, such as those of poles and skinning knives, now count. Not done: water inside buildings, such as the canals of Stormwind, is not known, so nothing can be caught there.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-004`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

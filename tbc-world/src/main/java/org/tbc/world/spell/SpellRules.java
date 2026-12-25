@@ -76,6 +76,7 @@ public final class SpellRules {
     public final EquipSpells equip = new EquipSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
     public final Locks locks = new Locks();
+    public final Fishing fishing = new Fishing();
     public final Gems gems = new Gems();
     public final ItemSets sets = new ItemSets();
     public final ChanceOnHit chanceOnHit = new ChanceOnHit();
@@ -151,6 +152,9 @@ public final class SpellRules {
 
     /** Spell::EffectTransmitted: the object stands as long as the spell lasts, or for good without a duration. */
     public void place(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
+        if (caster instanceof Player p && fishing.cast(engine, p, sp, nowMs)) {
+            return;
+        }
         engine.transmitted(caster, sp.misc());
         if (caster != null && engine.effectMap != null && sp.durationMs() > 0
                 && caster.lastTransmittedObject() != null) {
@@ -175,6 +179,7 @@ public final class SpellRules {
 
     /** World step after the auras ticked. */
     public void update(SpellEngine engine, long nowMs) {
+        fishing.update(engine, nowMs);
         channels.update(engine, nowMs);
         ground.update(engine, nowMs);
         teleports.update(engine);

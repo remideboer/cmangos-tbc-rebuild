@@ -27,6 +27,9 @@ public final class GameObjectUse {
     public static final int TYPE_MO_TRANSPORT = 15;
     /** SharedDefines.h GAMEOBJECT_TYPE_SPELLCASTER: a portal, a shrine. */
     public static final int TYPE_SPELLCASTER = 22;
+    /** SharedDefines.h GAMEOBJECT_TYPE_FISHINGNODE and GAMEOBJECT_TYPE_FISHINGHOLE. */
+    public static final int TYPE_FISHING_BOBBER = 17;
+    public static final int TYPE_FISHING_HOLE = 25;
     public static final int STATE_ACTIVE = 0;
     public static final int STATE_READY = 1;
     /** GameObject.h GO_STATE_ACTIVE_ALTERNATIVE — DESTROY / cannon. */

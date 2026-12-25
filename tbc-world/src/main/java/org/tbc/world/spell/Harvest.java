@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -16,7 +17,8 @@ import org.tbc.world.world.World;
 
 import java.util.function.BiConsumer;
 
-/** Pick Pocket, Disenchant and Prospecting end in a loot window of their own. Skinning only has its check here. */
+/** Pick Pocket, Disenchant and Prospecting end in a loot window of their own. Skinning and {@link Fishing} only have
+ * their check here. */
 public final class Harvest {
     static final int SPELL_FAILED_CANT_BE_DISENCHANTED = 0x0D;
     static final int SPELL_FAILED_CANT_BE_PROSPECTED = 0x0F;
@@ -49,6 +51,10 @@ public final class Harvest {
             b.putU32(ore.entry);
             b.putU32(ORES - ore.count);
         }
+        if (error == WeaponEnchants.SPELL_FAILED_EQUIPPED_ITEM_CLASS) {
+            b.putU32(Player.ITEM_CLASS_WEAPON);
+            b.putU32(1 << WeaponSkills.ITEM_SUBCLASS_WEAPON_FISHING_POLE);
+        }
         send.accept(Opcodes.SMSG_CAST_RESULT, b.array());
         return true;
     }
@@ -67,6 +73,7 @@ public final class Harvest {
             case SpellEngine.EFFECT_PROSPECTING -> prospectError(mgr, p, targets);
             case SpellEngine.EFFECT_SKINNING -> !(target instanceof Creature c) ? SpellEngine.SPELL_FAILED_BAD_TARGETS
                     : skinningError(e, p, c, finishing);
+            case SpellEngine.EFFECT_TRANS_DOOR -> e.rules.fishing.castError(e, p, sp);
             default -> 0;
         };
     }
@@ -75,7 +82,7 @@ public final class Harvest {
         if ((c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE) == 0) {
             return SPELL_FAILED_TARGET_UNSKINNABLE;
         }
-        int skill = p.skillValue(Skinning.skillFor(e.wiring().objectMgr(), c));
+        int skill = p.skillTotal(Skinning.skillFor(e.wiring().objectMgr(), c));
         int required = Skinning.required(c, skill);
         if (required > skill) {
             return Locks.SPELL_FAILED_LOW_CASTLEVEL;
@@ -93,7 +100,7 @@ public final class Harvest {
         if (t == null || t.disenchantId == 0) {
             return SPELL_FAILED_CANT_BE_DISENCHANTED;
         }
-        return t.requiredDisenchantSkill > p.skillValue(SKILL_ENCHANTING) ? Locks.SPELL_FAILED_LOW_CASTLEVEL : 0;
+        return t.requiredDisenchantSkill > p.skillTotal(SKILL_ENCHANTING) ? Locks.SPELL_FAILED_LOW_CASTLEVEL : 0;
     }
 
     private static int prospectError(ObjectMgr mgr, Player p, SpellCastTargets targets) {
@@ -101,7 +108,7 @@ public final class Harvest {
         if (t == null || (t.flags & ITEM_FLAG_IS_PROSPECTABLE) == 0 || !mgr.loot.prospected.containsKey(t.entry)) {
             return SPELL_FAILED_CANT_BE_PROSPECTED;
         }
-        if (t.requiredSkillRank > p.skillValue(Content.SKILL_JEWELCRAFTING)) {
+        if (t.requiredSkillRank > p.skillTotal(Content.SKILL_JEWELCRAFTING)) {
             return Locks.SPELL_FAILED_LOW_CASTLEVEL;
         }
         return WeaponEnchants.carried(p, targets.itemGuid).count < ORES ? SPELL_FAILED_NEED_MORE_ITEMS : 0;

@@ -22,6 +22,7 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         this.world = world;
         world.spells.rules.area.sight = (x, y, z, unit) ->
                 world.surfaces().lineOfSight().clear(unit.mapId, x, y, z, unit.x, unit.y, unit.z);
+        world.spells.rules.fishing.waters = new FishingWaters(world);
     }
 
     @Override

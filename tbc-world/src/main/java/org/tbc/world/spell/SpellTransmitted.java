@@ -29,14 +29,18 @@ final class SpellTransmitted {
         if (caster == null || goEntry <= 0) {
             return;
         }
+        float fx = caster.x + (float) Math.cos(caster.o) * PLACE_AHEAD_YARDS;
+        float fy = caster.y + (float) Math.sin(caster.o) * PLACE_AHEAD_YARDS;
+        place(engine, caster, goEntry, fx, fy, caster.z);
+    }
+
+    static GameObject place(SpellEngine engine, Unit caster, int goEntry, float x, float y, float z) {
         GameObject go = new GameObject();
         go.entry = goEntry;
         go.guid = engine.rules.objects.nextGuid();
         go.setGuid(UpdateFields.OBJECT_FIELD_CREATED_BY, caster.guid);
         go.mapId = caster.mapId;
-        float fx = caster.x + (float) Math.cos(caster.o) * PLACE_AHEAD_YARDS;
-        float fy = caster.y + (float) Math.sin(caster.o) * PLACE_AHEAD_YARDS;
-        go.relocate(fx, fy, caster.z, caster.o);
+        go.relocate(x, y, z, caster.o);
         applyTemplate(engine.wiring().objectMgr(), go, goEntry);
         caster.setLastTransmittedObject(go);
         GameMap map = engine.effectMap;
@@ -44,6 +48,7 @@ final class SpellTransmitted {
             map.add(go);
             announce(map, caster, go);
         }
+        return go;
     }
 
     /** Map::Add visibility — standing casters never get NearbyReveal until they move. */

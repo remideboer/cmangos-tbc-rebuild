@@ -162,7 +162,7 @@ public final class Gathering {
                 || ThreadLocalRandom.current().nextDouble() < Math.pow(0.8, 4.0 * go.opens / go.maxOpens));
     }
 
-    private static byte[] empty(World world, GameObject go) {
+    static byte[] empty(World world, GameObject go) {
         go.filled = false;
         go.abandonedAtMs = 0;
         go.opens = 0;

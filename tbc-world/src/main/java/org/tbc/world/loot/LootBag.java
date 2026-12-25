@@ -20,10 +20,11 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class LootBag {
     /** Where it comes from; that decides what happens when the window closes. */
-    public enum Kind { CONTAINER, DISENCHANTED, PROSPECTED, POCKETS }
+    public enum Kind { CONTAINER, DISENCHANTED, PROSPECTED, POCKETS, FISHED }
 
-    /** loot.md clientLootType for all of them. */
+    /** loot.md clientLootType. */
     private static final int CLIENT_TYPE = 2;
+    private static final int CLIENT_TYPE_FISHING = 3;
 
     public final Kind kind;
     public final List<LootSlot> items = new ArrayList<>();
@@ -67,15 +68,20 @@ public final class LootBag {
         return c.pockets.show(p, c.guid);
     }
 
+    /** Not shown yet: it comes out of the bobber or out of a school. */
+    public static LootBag fish(World world, Player p, List<LootRow> rows) {
+        return new LootBag(world, p, Kind.FISHED, rows);
+    }
+
     private static int between(int low, int high) {
         return ThreadLocalRandom.current().nextInt(low, high + 1);
     }
 
-    private byte[] show(Player p, long guid) {
+    public byte[] show(Player p, long guid) {
         p.lootGuid = guid;
         WowBuffer b = new WowBuffer(16 + items.size() * 26);
         b.putU64(guid);
-        b.putU8(CLIENT_TYPE);
+        b.putU8(kind == Kind.FISHED ? CLIENT_TYPE_FISHING : CLIENT_TYPE);
         b.putU32(gold);
         b.putU8(items.size());
         for (LootSlot slot : items) {
@@ -86,6 +92,9 @@ public final class LootBag {
 
     /** The open bag behind {@code guid}, or null when that is a corpse, a chest or nothing. */
     public static LootBag of(World world, Player p, long guid) {
+        if (p.caught != null && p.lootGuid == guid) {
+            return p.caught;
+        }
         Item it = holder(p, guid);
         if (it != null) {
             return it.loot;

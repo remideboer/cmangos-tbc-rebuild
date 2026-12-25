@@ -437,6 +437,32 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Fireball drie keer snel na elkaar indruk
       Dan loopt de eerste balk door en gaat er één Fireball weg
 
+    @TC-6.144 @handmatig
+    Scenario: Vissen vanaf de kant
+      Gegeven "Angler" op tester11 staat bij Southshore aan het water met een Big Iron Fishing Pole
+      Als ik Fishing gebruik en op de dobber klik zodra die spettert
+      Dan ligt de dobber op het water, loopt er een kanaalbalk en opent het visvenster met vis
+      En verdwijnt de dobber als het venster sluit
+
+    @TC-6.145 @handmatig
+    Scenario: Te vroeg of te laat klikken
+      Gegeven "Angler" op tester11 heeft een dobber in het water
+      Als ik klik voordat de dobber spettert, en een volgende keer niet klik
+      Dan meldt de client beide keren dat er geen vis aan de haak zit en verdwijnt de dobber
+
+    @TC-6.146 @handmatig
+    Scenario: Vissen in een school
+      Gegeven "Angler" op tester11 kijkt naar de Sagefish School voor de kant
+      Als ik daar een aantal keer vis
+      Dan komt er Raw Sagefish uit en verdwijnt de school na enkele vangsten
+
+    @TC-6.147 @handmatig
+    Scenario: Hengel en aas verhogen de vaardigheid
+      Gegeven "Angler" op tester11 heeft Fishing 100, een hengel met +20 en Shiny Bauble
+      Als ik Shiny Bauble op de hengel gebruik en het venster Skills open
+      Dan toont Fishing een bonus van 45
+      En weigert Fishing zonder hengel in de hand
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

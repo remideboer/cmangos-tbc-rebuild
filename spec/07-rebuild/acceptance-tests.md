@@ -1493,6 +1493,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-241` — Prospecting takes five ores of one stack, asks for their jewelcrafting skill and names what is short. (**p0_junit** `HarvestTest`; not client-tested)
 - [x] `TP-SL34-242` — a hide asks for skinning by the level of the beast, may resist, and is there again after the respawn. (**p0_junit** `HarvestTest`; not client-tested)
 - [x] `TP-SL34-243` — a second press while a cast bar runs is refused with `SPELL_IN_PROGRESS` and the first cast goes on (D-30). (**p0_junit** `SecondPressTest`; not client-tested)
+- [x] `TP-SL34-244` — Fishing puts a bobber on the water 10 to 20 yards ahead and channels on it; it needs a worn pole and open water in sight. (**p0_junit** `FishingTest`; not client-tested)
+- [x] `TP-SL34-245` — the bobber splashes, a click within five seconds opens the catch of the area or its zone, and an early or late click sends `SMSG_FISH_NOT_HOOKED`. (**p0_junit** `FishingTest`; not client-tested)
+- [x] `TP-SL34-246` — skill with the bonus of poles and lures decides against `skill_fishing_base_level`; a miss sends `SMSG_FISH_ESCAPED`, and both raise the skill. (**p0_junit** `FishingTest`; not client-tested)
+- [x] `TP-SL34-247` — a school near the bobber gives its own fish whatever the skill, and is gone after a few catches. (**p0_junit** `FishingTest`; not client-tested)
 
 ## Slice 35
 

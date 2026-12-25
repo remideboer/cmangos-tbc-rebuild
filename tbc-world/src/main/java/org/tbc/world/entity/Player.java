@@ -112,6 +112,8 @@ public final class Player extends Unit {
     /** True while Auto Shot has swapped this hunter into a melee swing. */
     public boolean rangedMeleeSwing;
     public long lootGuid;
+    /** What the last bobber brought up, while its loot window is open. */
+    public org.tbc.world.loot.LootBag caught;
     /** Quest chests whose sparkle was already removed for this player. */
     public final Set<Long> chestSparkleCleared = new HashSet<>();
     private int gossipMenuId;
@@ -2823,6 +2825,12 @@ public final class Player extends Unit {
             }
         }
         return 0;
+    }
+
+    /** CMaNGOS GetSkillValue: with the bonus of talents, gear and lures. */
+    public int skillTotal(int skillId) {
+        int pure = skillValue(skillId);
+        return pure == 0 ? 0 : Math.max(0, pure + skillTempBonus(skillId) + skillPermBonus(skillId));
     }
 
     /** High 16 of PLAYER_SKILL_INFO value word. */

@@ -25,19 +25,20 @@ final class LootLoader {
         table(c, "disenchant_loot_template", m.loot.disenchanted);
         table(c, "prospecting_loot_template", m.loot.prospected);
         table(c, "pickpocketing_loot_template", m.loot.pockets);
-        pockets(m, c);
+        pairs(c, "SELECT Entry, PickpocketLootId FROM creature_template WHERE PickpocketLootId > 0", m.loot.pocketsOf);
+        table(c, "fishing_loot_template", m.loot.fish);
+        pairs(c, "SELECT entry, skill FROM skill_fishing_base_level", m.loot.fishingSkill);
         table(c, "reference_loot_template", m.loot.references);
     }
 
-    private static void pockets(ObjectMgr m, Connection c) {
-        try (PreparedStatement ps = c.prepareStatement(
-                "SELECT Entry, PickpocketLootId FROM creature_template WHERE PickpocketLootId > 0");
+    private static void pairs(Connection c, String sql, Map<Integer, Integer> into) {
+        try (PreparedStatement ps = c.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                m.loot.pocketsOf.put(rs.getInt(1), rs.getInt(2));
+                into.put(rs.getInt(1), rs.getInt(2));
             }
         } catch (Exception e) {
-            log.warn("PickpocketLootId not loaded, nobody has pockets: {}", e.getMessage());
+            log.warn("not loaded: {}: {}", sql, e.getMessage());
         }
     }
 

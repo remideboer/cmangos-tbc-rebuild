@@ -37,14 +37,18 @@ public final class SummonedObjects {
                 continue;
             }
             standing.remove(it);
-            it.map.remove(it.object);
-            WowBuffer guid = new WowBuffer(8);
-            guid.putU64(it.object.guid);
-            for (Player near : it.map.players.values()) {
-                if (near.distance2d(it.object) <= GameMap.VISIBILITY) {
-                    Broadcaster.toPlayer(near, Opcodes.SMSG_GAMEOBJECT_DESPAWN_ANIM, guid.array());
-                    Broadcaster.toPlayer(near, Opcodes.SMSG_DESTROY_OBJECT, guid.array());
-                }
+            vanish(it.map, it.object);
+        }
+    }
+
+    static void vanish(GameMap map, GameObject object) {
+        map.remove(object);
+        WowBuffer guid = new WowBuffer(8);
+        guid.putU64(object.guid);
+        for (Player near : map.players.values()) {
+            if (near.distance2d(object) <= GameMap.VISIBILITY) {
+                Broadcaster.toPlayer(near, Opcodes.SMSG_GAMEOBJECT_DESPAWN_ANIM, guid.array());
+                Broadcaster.toPlayer(near, Opcodes.SMSG_DESTROY_OBJECT, guid.array());
             }
         }
     }

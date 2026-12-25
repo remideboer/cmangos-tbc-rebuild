@@ -77,7 +77,8 @@ public final class Channels {
         running.put(caster, new Running(map, spell, target, Point.of(caster), nowMs,
                 e.combo.durationMs(e, spell, caster)));
         long patch = e.rules.ground.guidOf(caster, spell.id());
-        pose(map, caster, patch != 0L ? patch : target.guid, spell.id());
+        long at = patch != 0L ? patch : e.rules.fishing.bobberOf(caster);
+        pose(map, caster, at != 0L ? at : target.guid, spell.id());
     }
 
     /** What is left of a channel that ends: its auras, its patch of ground and the pose of the caster. */
@@ -95,6 +96,7 @@ public final class Channels {
             }
         }
         e.rules.ground.remove(e, caster, spell);
+        e.rules.fishing.ended(caster);
         pose(channel.map, caster, 0L, 0);
         byte[] over = bar(caster, 0);
         channel.map.nearbyPlayers(caster, GameMap.VISIBILITY).stream().filter(p -> p != caster && p.session != null)

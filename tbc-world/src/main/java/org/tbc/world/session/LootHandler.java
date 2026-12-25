@@ -217,9 +217,9 @@ public final class LootHandler {
     public static void lootRelease(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
+        LootBag bag = LootBag.of(world, p, guid);
         p.lootGuid = 0;
         s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(guid));
-        LootBag bag = LootBag.of(world, p, guid);
         if (bag != null) {
             closed(s, world, p, bag, guid);
             return;
@@ -247,6 +247,10 @@ public final class LootHandler {
 
     /** Loot::Release for a bag: what is made of an item goes with it, a container goes when nothing is left. */
     private static void closed(WorldSession s, World world, Player p, LootBag bag, long guid) {
+        if (bag.kind == LootBag.Kind.FISHED) {
+            world.spells.rules.fishing.released(world, p, world.map(p.mapId, p.instanceId), guid);
+            return;
+        }
         if (bag.kind == LootBag.Kind.POCKETS) {
             if (bag.empty()) {
                 world.map(p.mapId, p.instanceId).creatures.get(guid).pocketsEmptyAtMs = world.nowMs();

@@ -45,11 +45,12 @@ final class GameObjectSpawner {
         go.spellFocusId = t.data[0];
         go.spellFocusDist = t.data[1];
         boolean chest = t.type == GameObjectUse.TYPE_CHEST;
-        go.lootId = chest ? t.data[1] : 0;
+        boolean school = t.type == GameObjectUse.TYPE_FISHING_HOLE;
+        go.lootId = chest || school ? t.data[1] : 0;
         go.restockMs = chest ? t.data[2] * 1000 : 0;
-        go.consumable = chest && t.data[3] != 0;
-        go.minOpens = chest ? t.data[4] : 0;
-        go.maxOpens = chest ? t.data[5] : 0;
+        go.consumable = school || chest && t.data[3] != 0;
+        go.minOpens = school ? t.data[2] : chest ? t.data[4] : 0;
+        go.maxOpens = school ? t.data[3] : chest ? t.data[5] : 0;
     }
 
 }

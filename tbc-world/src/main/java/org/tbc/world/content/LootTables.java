@@ -29,6 +29,9 @@ public final class LootTables {
     /** pickpocketing_loot_template, and which of its tables a creature entry has. */
     public final Map<Integer, List<LootRow>> pockets = new HashMap<>();
     public final Map<Integer, Integer> pocketsOf = new HashMap<>();
+    /** fishing_loot_template and skill_fishing_base_level, both by area or zone. */
+    public final Map<Integer, List<LootRow>> fish = new HashMap<>();
+    public final Map<Integer, Integer> fishingSkill = new HashMap<>();
     /** Game events that run now, for items that only drop during one. */
     public IntPredicate activeEvent = event -> false;
     private final ObjectMgr mgr;
