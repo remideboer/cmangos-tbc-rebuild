@@ -26,6 +26,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
 | `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
+| `tick-errors.ps1` | Counts the ticks that the world broke off during a run. A test then gives no verdict; one with `Ticks` fails |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |
 
 | Test | Checks | Seconds | Again without a world restart |
@@ -77,7 +78,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.55` | The same of a Searing Ghoul, which casts it at its spawn: it still burns after 45 seconds | 140 | yes |
 | `6.56`, `6.57` | Intercept stuns for 3 seconds; Bloodrage costs 711 health and gives 10 rage and then 10 more | 80, 60 | `6.57` first; `6.56` moves the character |
 | `6.58` | Rows 6.58 and 6.59: Stealth past a Searing Ghoul, and Vanish out of the fight | 130 | no, it moves the character |
-| `6.60` | Blink costs 470 mana and moves the mage | 55 | no, it moves the character |
+| `6.60` | Blink costs 470 mana and moves the mage 20 yards, who walks on from there. Row 6.104; right after `6.56` also 6.78 and 6.106 | 55 | no, it moves the character |
 | `6.61` | A new hunter has 200 Rough Arrows in the slot and shoots at once | 80 | no, it moves the character |
 | `6.62` to `6.65`, `6.68` | The number of targets of Frost Nova, Arcane Explosion, Cone of Cold, Whirlwind, Cleave, Chain Lightning, Prayer of Healing, Holy Nova and Consecration between six dummies | 65 to 90 | yes; `6.62` moves the character |
 | `6.66` | Arcane Missiles: 5 seconds, five missiles, a step stops it | 75 | no, it moves the character |
@@ -86,6 +87,14 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.71` | Teleport: Ironforge: a cast of 10 seconds, one rune, Ironforge | 70 | no, it moves the character |
 | `6.74` | Shadowstep ends behind the target with the face to it: Backstab works at once | 60 | no, it moves the character |
 | `6.77` | The window of the target closes after a kill, also in a fight (D-25). Needs the add-on CompanionPartyBar | 150 | after the respawn of the Dockworkers, 5 minutes |
+| `6.98` | The fight ends after a kill, also beside an enemy that came back after 3 minutes, and with a companion (D-26) | 360 | after half an hour |
+| `6.99`, `6.102` | Aimed, Steady and Arcane Shot do the damage of the bow and take an arrow; Auto Shot waits while the hunter walks | 150, 165 | `6.99` yes; `6.102` moves the character |
+| `6.100` | Throw does the damage of the thrown weapon, which wears | 140 | yes |
+| `6.101` | A wand shoots every 1.7 seconds until another spell or a step | 150 | no, it moves the character |
+| `6.103` | Heroic Strike of a Razormane Defender does 20 to 28 | 190 | yes |
+| `6.107` | Sinister Strike with a fast sword. Row 6.105: Evasion adds 50% to Dodge | 170 | after 5 minutes |
+| `6.110`, `6.111` | Thunderfury strikes by itself; Flurry Axe gives extra blows | 185, 250 | `6.110` first; `6.111` changes the weapon |
+| `8.1` | Karazhan alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -145,17 +154,22 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-18 tests, about 35 minutes, after a new start of the world. The column `round` of `scenarios.csv` is the order:
+21 tests, about 58 minutes by the durations of the round of 24 December, after a new start of the world with 58f62817 or later. The
+column `round` of `scenarios.csv` is the order:
 
 1. `6.27`: its enemies walk past once.
-2. `4.1`, `6.55`, `6.17`, `6.21`, `6.12`, `6.58`, `6.66`, `6.68`: repaired scripts that gave no verdict. `6.21` can only pass with a
-   commit that repairs D-29.
-3. `6.60`: only useful with a commit that repairs D-28.
+2. `6.98`, `6.56` with `6.60`, `6.21`, `6.66`: the repairs of D-26 to D-29. `6.60` comes right after `6.56`, whose warrior has just
+   left: with a broken tick in `world.log` it fails.
+3. `4.1`, `6.55`, `6.17`, `6.12`, `6.58`, `6.68`: repaired scripts that gave no verdict.
 4. `6.69`, `6.70`, `6.71`, `6.74`, `6.77`, `2.4`, `6.53`, `2.8-coldsnap`: left out of the round of 24 December for lack of time.
+5. `8.1`: Karazhan at level 8, with heroic outside.
 
-After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
+A second round of about 25 minutes has the other new scripts: `6.107`, `6.99`, `6.102`, `6.100`, `6.101`, `6.110`, `6.103`, `6.111`.
+They need no enemy of the first round. After it, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy
+that `6.7` killed. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
 
-When time runs short, leave out from the end. In reserve: `2.11`, `6.30`, `6.16`, `6.41`.
+`seconds` in `scenarios.csv` is the whole run for the tests of a round, from the start of the client to the start of the next one. A
+character that is closed in a fight stays in the world for a minute, and the next test waits for that.
 
 ### The check before a round
 
@@ -165,6 +179,7 @@ how long the character has to live, what it casts and carries, if it kills the e
 server, the spawns of `database_backup` and the levels of `tbc-db`, and lets every character stand there for that time. It fails when
 
 - the start place is another one than in `content/testers`, or the enemy does not come near enough;
+- something stands between the character and its enemy all the time: then no spell reaches it;
 - the character dies or falls below 10% health, twice out of two, or an enemy that is not in the row attacks it;
 - a bow or gun has no ammunition in its slot, an item is missing, a spell is unknown or costs more than the character has;
 - two tests of the round need the same enemy or a character that has walked off, or the round takes more than an hour.
@@ -245,6 +260,7 @@ does not spoil the test.
 - `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
 - `7.10`: to which place he jumps, as the client logs nothing of a jump, and the second jump from the stairs after 48 to 55 seconds.
 - `6.67`: Blizzard and Flamestrike need a click on the ground. `6.72` and `6.73`: a click on the portal and on the innkeeper.
+- `6.108`: a click on the smith. `6.109`: another setting and a restart. `6.104`: Blink against a wall. `6.111`: Skullforge Reaver.
 - `6.75`: it needs a restart of the server in the middle. `6.90` to `6.93`: no script yet.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 

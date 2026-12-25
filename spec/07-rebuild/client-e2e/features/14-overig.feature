@@ -116,7 +116,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Schoten en werpwapens gebruiken het afstandswapen
 
-    @TC-6.99 @handmatig @hunter
+    @TC-6.99 @auto @hunter
     Scenario: Schoten doen de schade van de boog
       Gegeven ik ben ingelogd als "Marksman" op tester9
       Dan toont het karaktervenster bij Ranged een schade van 332 tot 477
@@ -126,7 +126,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En Arcane Shot ongeveer 320
       En vliegt er bij elk schot een pijl en daalt het aantal pijlen met een
 
-    @TC-6.100 @handmatig @rogue
+    @TC-6.100 @auto @rogue
     Scenario: Een werpwapen slijt
       Gegeven ik ben ingelogd als "Thrower" op tester9 met Nethershrike
       Als ik Throw op de dummy gebruik
@@ -134,7 +134,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En vliegt het werpwapen naar de dummy
       En daalt de durability van Nethershrike per worp met een
 
-    @TC-6.101 @handmatig @mage
+    @TC-6.101 @auto @mage
     Scenario: Een toverstok blijft schieten
       Gegeven ik ben ingelogd als "Wandshot" op tester9 met Flawless Wand
       Als ik Shoot op de dummy gebruik
@@ -143,7 +143,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Fire Blast gebruik of ga lopen
       Dan stopt de toverstok en dooft de knop Shoot
 
-    @TC-6.102 @handmatig @hunter
+    @TC-6.102 @auto @hunter
     Scenario: Auto Shot wacht op lopen en casten
       Gegeven ik ben ingelogd als "Marksman" op tester9 en Auto Shot staat aan op de dummy
       Als ik opzij loop
@@ -154,7 +154,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Wapenspells van vijanden tellen hun wapen mee
 
-    @TC-6.103 @handmatig @warrior
+    @TC-6.103 @auto @warrior
     Scenario: Heroic Strike van een Razormane Defender
       Gegeven ik ben ingelogd als "Struck" op tester9 en vecht met een Razormane Defender
       Dan doet zijn Heroic Strike ongeveer 20 tot 28 schade, meer dan zijn gewone slag
@@ -163,7 +163,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een directe slag telt de soort van het wapen, en kapotte uitrusting geeft niets
 
-    @TC-6.107 @handmatig @rogue
+    @TC-6.107 @auto @rogue
     Scenario: Sinister Strike met een snel zwaard
       Gegeven ik ben ingelogd als "Quickblade" op tester9 naast een Theramore Combat Dummy
       Als ik een aantal keren Sinister Strike gebruik
@@ -184,14 +184,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een wapen met "Chance on hit" doet wat de tooltip zegt
 
-    @TC-6.110 @handmatig @warrior
+    @TC-6.110 @auto @warrior
     Scenario: Thunderfury
       Gegeven ik ben ingelogd als "Proccer" op tester9 met Thunderfury in de hand
       Als ik een minuut op een Theramore Combat Dummy sla
       Dan staat Thunderfury ongeveer zes keer met natuurschade in het gevechtslog
       En krijgt de dummy de debuff Thunderfury
 
-    @TC-6.111 @handmatig @warrior
+    @TC-6.111 @auto @warrior
     Scenario: Flurry Axe en Skullforge Reaver
       Gegeven "Proccer" heeft de Flurry Axe in de hand
       Als ik twee minuten op een Theramore Combat Dummy sla
@@ -201,7 +201,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Wie uitlogt, is van de kaart
 
-    @TC-6.106 @handmatig @warrior @mage
+    @TC-6.106 @auto @warrior @mage
     Scenario: Uitloggen na Intercept
       Gegeven "Interceptor" op tester7 heeft Intercept op een Theramore Combat Dummy gebruikt en is uitgelogd
       Als ik met "Blinker" inlog en langs de dummies loop
@@ -218,7 +218,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een andere speler verstoort de wereld niet
 
-    @TC-6.78 @handmatig
+    @TC-6.78 @auto
     Scenario: De wereld loopt door na het vertrek van een speler
       Gegeven een warrior gebruikt Intercept en logt daarna uit
       Als ik met een ander personage op dezelfde plek inlog en rondloop
@@ -227,7 +227,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een dungeon of raid weigert niemand om level of groep
 
-    @TC-8.1 @handmatig
+    @TC-8.1 @auto
     Scenario: Alleen en op level 8 een raid in
       Gegeven "Daredevil" op tester10 is level 8, heeft geen groep en staat voor Karazhan
       Als ik door het portaal loop
@@ -235,7 +235,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En komt er geen melding over mijn level of een raidgroep
       En word ik er na een minuut niet uitgezet
 
-    @TC-8.2 @handmatig
+    @TC-8.2 @auto
     Scenario: Heroic kiezen onder level 70
       Gegeven ik sta met "Daredevil" buiten een dungeon
       Als ik "/script SetDungeonDifficulty(2)" typ

@@ -173,6 +173,17 @@ local function event(kind, text)
     table.insert(seen, { kind = kind, text = text, at = GetTime() })
 end
 
+-- The lines that the player reads when the mouse is over a worn item.
+local function tooltip(slot)
+    tip = tip or CreateFrame("GameTooltip", "ClientE2ETip", nil, "GameTooltipTemplate")
+    tip:SetOwner(WorldFrame, "ANCHOR_NONE")
+    tip:ClearLines()
+    tip:SetInventoryItem("player", slot)
+    local texts = {}
+    for i = 1, tip:NumLines() do texts[i] = getglobal("ClientE2ETipTextLeft" .. i):GetText() or "" end
+    return texts
+end
+
 local conditions = {
     target = function(s)
         if named(UnitName("target"), s.unit, s.starts) and percent("target") > 0 and percent("target") >= s.full
@@ -349,14 +360,28 @@ local function sample(now)
             tostring(getglobal("TargetName"):GetText()), most > 0 and bar:GetValue() * 100 / most or 0, flag(getglobal("TargetDeadText"):IsVisible())))
     end
     if watch.bound then
-        tip = tip or CreateFrame("GameTooltip", "ClientE2ETip", nil, "GameTooltipTemplate")
-        tip:SetOwner(WorldFrame, "ANCHOR_NONE")
-        tip:ClearLines()
-        tip:SetInventoryItem("player", watch.bound)
-        local soulbound = false
-        for i = 1, tip:NumLines() do soulbound = soulbound or getglobal("ClientE2ETipTextLeft" .. i):GetText() == ITEM_SOULBOUND end
-        fact("bound", string.format("lines=%d;soulbound=%d", tip:NumLines(), flag(soulbound)))
+        local soulbound, texts = false, tooltip(watch.bound)
+        for _, text in ipairs(texts) do soulbound = soulbound or text == ITEM_SOULBOUND end
+        fact("bound", string.format("lines=%d;soulbound=%d", #texts, flag(soulbound)))
     end
+    if watch.worn then
+        for _, text in ipairs(tooltip(watch.worn)) do
+            local left, most = string.match(text, "^Durability (%d+) / (%d+)")
+            if left then fact("worn", string.format("now=%d;max=%d", left, most)) end
+        end
+    end
+    if watch.difficulty then fact("difficulty", "mode=" .. GetDungeonDifficulty()) end
+    if watch.dodge then fact("dodge", string.format("tenths=%.0f", GetDodgeChance() * 10)) end
+    if watch.ranged then
+        -- What the character window shows at Ranged.
+        local _, low, high = UnitRangedDamage("player")
+        fact("ranged", string.format("low=%.0f;high=%.0f", low, high))
+    end
+    -- A button that flashes because its shot repeats by itself.
+    if watch.repeats then fact("repeats", "on=" .. flag(IsAutoRepeatAction(watch.repeats))) end
+    -- Tells two enemies with one name apart, and knows one that came back.
+    if watch.guid then fact("guid", string.format("name=%s;guid=%s", UnitName("target") or "none", tostring(UnitGUID("target")))) end
+    if watch.hand then fact("hand", "item=" .. (string.match(GetInventoryItemLink("player", 16) or "", "item:(%d+)") or "none")) end
     if watch.combat then fact("combat", "on=" .. flag(UnitAffectingCombat("player"))) end
     -- The crossed swords beside the own portrait.
     if watch.icon then fact("icon", "on=" .. flag(PlayerAttackIcon:IsVisible())) end

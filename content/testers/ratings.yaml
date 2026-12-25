@@ -69,7 +69,7 @@ characters:
     tests: "6.103"
     race: orc
     class: warrior
-    level: 22
+    level: 45
     near: {npc: 3266, distance: 12}                       # Razormane Defender, the Barrens
     zone: 17
     spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge

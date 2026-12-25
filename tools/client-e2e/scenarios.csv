@@ -1,33 +1,33 @@
 test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark
 2.1;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
 2.11;;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Only a new start of the world brings a dead Knocked back
-2.4;16;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;200;;;;;yes;Charge moves it
+2.4;18;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;240;;;;;yes;Charge moves it
 2.5-cooldown;;Lifetap;;;;;none;60;100;27222*1;;;;;
 2.5-healthstone;;Lifetap;;;;;none;45;70;;6265*1;;;;
 2.5-threat;;Lifetap;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;120;;6265*1;;;;
 2.6-alone;;Holyshock;;Plaguehound Runt;28;12;meet;30;120;33072*2;;;;yes;Dies after the last step
 2.6-companion;;Holyshock;placed 1 -3689.5 -4506 11.8;Theramore Combat Dummy;8;12;none;60;150;33072*3;;;;;After place-execute.ps1 -Who Holyshock
 2.7-preparation;;Shiv;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;;5140*1;;;;
-2.8-coldsnap;18;Coldsnap;;Scarlet Warrior;20;12;leave;60;90;45438*1/12472*1;;;;;
+2.8-coldsnap;20;Coldsnap;;Scarlet Warrior;20;12;leave;60;100;45438*1/12472*1;;;;;
 2.8-readiness;;Readiness;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;3045*1;;;;;
-4.1;2;Rare;;Blackmoss the Fetid;40;12;leave;90;120;;;;yes;;
+4.1;7;Rare;;Blackmoss the Fetid;40;12;leave;90;162;;;;yes;;
 4.2;;Elite;;Old Icebeard;35;48;leave;55;120;133*4;;;yes;;He walks past once per start of the world
 4.3;;Ordinary;;Riverpaw Runt|Riverpaw Outrunner;40;12;leave;60;110;133*4;;;yes;yes;
-6.12;6;Brawler;1 1158 -314;Venture Co. Logger;16;12;meet;60;110;;;;yes;yes;
+6.12;10;Brawler;1 1158 -314;Venture Co. Logger;16;12;meet;60;106;;;;yes;yes;
 6.13;no;Shackle;;Servant of Allistarj;20;12;meet;90;210;;;;yes;yes;Another Shadowsworn joins the fight, and every Servant has some of them near
 6.14;;Runaway;1 -88 -2758.5;Razormane Water Seeker;40;12;strike;60;170;;;;yes;yes;After the round: 6.7 first, then this one at least 5 minutes later
 6.15;;Keepaway;0 -8986.3 -992.9;Defias Rogue Wizard;35;12;meet;60;160;585*2;;2053;yes;yes;
 6.16;;Hush;0 -9185.3 -1108.2;Defias Rogue Wizard;25;12;meet;60;140;585*3/15487*1;;2053;yes;yes;
-6.17;4;Ogreheal;0 -4746.3 -4112.7;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;90;120;992*2;;;;yes;
+6.17;9;Ogreheal;0 -4746.3 -4112.7;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;90;142;992*2;;;;yes;
 6.18;;Hammer;0 -9688.7 -565.9;Young Forest Bear;40;12;strike;40;120;853*1;;635;yes;yes;Shares its bear with 6.19
 6.19;;Rooter;0 -9685.5 -553.3;Young Forest Bear;40;12;leave;40;120;339*1/5176*4;;;yes;yes;Shares its bear with 6.18
 6.2;;Shiv;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;100;;22054*1;;;;Also judges 6.76
 6.20;;Sheepish;0 -9862.2 703.2;Young Forest Bear;30;12;leave;40;110;133*4/118*1;;;yes;;
-6.21;5;Sapper;0 -9210.5 -1029;Defias Rogue Wizard;30;12;leave;90;170;;;;yes;yes;
+6.21;5;Sapper;0 -9210.5 -1029;Defias Rogue Wizard;30;12;leave;90;190;;;;yes;yes;
 6.22;;Golemite;0 -10464.7 1807.9;Harvest Golem;18;6;strike;60;90;;;647;yes;yes;
 6.25;;Kicker;;Defias Rogue Wizard;20;12;strike;40;140;;;;yes;yes;
 6.26;;Kicked;;Defias Knuckleduster;20;12;leave;60;120;133*4/116*1;;;yes;;
-6.27;1;Defensive;1 6824 -2308;Winterfall Runner;10;48;meet 50;100;130;992*2;;;;yes;The Runners walk past once per start of the world
+6.27;1;Defensive;1 6824 -2308;Winterfall Runner;10;48;meet 50;100;200;992*2;;;;yes;The Runners walk past once per start of the world
 6.28;;Chilled;0 -8993.8 -990.1;Defias Rogue Wizard;35;12;meet 28;60;130;;;;yes;yes;
 6.29;;Sundered;0 -5599.7 -3933.3;Stonesplinter Digger;18;12;meet;120;230;;;19939;yes;yes;
 6.3;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;200;;;;;;
@@ -44,26 +44,36 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.46;;Bodyguard;0 -9908 -129;Defias Dockmaster/Defias Bodyguard/Defias Dockworker;50;12;leave;60;240;;;;yes;yes;
 6.49;;Mender;1 1270.4 -190.3;Venture Co. Logger;16;12;meet;60;100;;;;;yes;
 6.5;;Victory;0 -9058.8 -449.1;Garrick Padfoot/Defias Thug;18;6;strike;80;140;;;;yes;yes;Also judges 6.50
-6.53;17;Hotplate;;Blazing Elemental;26;12;meet 22;60;115;;;;;yes;
-6.55;3;Scorcher;0 1453.6 -1247.7;Searing Ghoul;8;6;leave;85;150;;;;;yes;Stands beside the Ghoul from the login
-6.56;;Interceptor;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;80;;;;;yes;
+6.53;19;Hotplate;;Blazing Elemental;26;12;meet 22;60;165;;;;;yes;
+6.55;8;Scorcher;0 1453.6 -1247.7;Searing Ghoul;8;6;leave;85;192;;;;;yes;Stands beside the Ghoul from the login
+6.56;3;Interceptor;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;128;;;;;yes;After 6.57 if that runs too. In a round right before 6.60, which looks at the world without its player (6.78 and 6.106)
 6.57;;Interceptor;1 -3703.1 -4505.8;;;;none;60;60;;;;;;Before 6.56, which moves it
-6.58;7;Vanisher;0 1591.8 -3929.9;Plaguehound Runt;32;12;meet 40;60;130;;5140*1;;;yes;Also judges 6.59
-6.60;8;Blinker;1 -3703.1 -4505.8;;;;none;30;55;1953*1;;;;yes;
+6.58;11;Vanisher;0 1591.8 -3929.9;Plaguehound Runt;32;12;meet 40;60;182;;5140*1;;;yes;Also judges 6.59
+6.60;4;Blinker;1 -3703.1 -4505.8;;;;none;30;93;1953*1;;;;yes;Also judges 6.104, and after 6.56 rows 6.78 and 6.106
 6.61;;Firstbow;;Young Nightsaber|Young Thistle Boar;35;12;leave;40;80;;2512*200;;;yes;
 6.62;;Frostring;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;70;27088*1/27082*1/27087*1;;;;yes;Before 6.65, where it is the companion
 6.63;;Whirler;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;;;;;;
 6.64;;Chainbolt;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;70;25442*3;;;;;
 6.65;;Massprayer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;80;25308*1/25331*1;;;;;
-6.66;9;Stormcaller;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;75;38699*2;;;;yes;
-6.68;10;Hallowed;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;65;27173*1;;;;;
-6.69;11;Distracted;;Plaguehound Runt;28;12;meet 14;60;100;8400*6/38699*1;6948*1;;;;
+6.66;6;Stormcaller;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;133;38699*2;;;;yes;
+6.68;12;Hallowed;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;27173*1;;;;;
+6.69;13;Distracted;;Plaguehound Runt;28;12;meet 14;60;150;8400*6/38699*1;6948*1;;;;
 6.7;;Runaway;1 -88 -2758.5;Razormane Water Seeker;16;6;strike;60;140;;;;yes;yes;
 6.7-logger;;Mender;1 1270.4 -190.3;Venture Co. Logger;16;12;meet;100;150;;;;;yes;
-6.70;12;Idler;1 1270.4 -190.3;Venture Co. Logger;16;12;meet 14;60;80;133*2;;;;yes;
-6.71;13;Traveller;1 -3703.1 -4505.8;;;;none;40;70;3562*1;17031*1;;;yes;
-6.74;14;Shadowstep;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;30;60;;;;;yes;
-6.77;15;Targeter;0 -9908 -129;Defias Dockworker;50;12;leave;60;150;;;;yes;yes;
+6.70;14;Idler;1 1270.4 -190.3;Venture Co. Logger;16;12;meet 14;60;130;133*2;;;;yes;
+6.71;15;Traveller;1 -3703.1 -4505.8;;;;none;40;110;3562*1;17031*1;;;yes;
+6.74;16;Shadowstep;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;30;120;;;;;yes;
+6.77;17;Targeter;0 -9908 -129;Defias Dockworker;50;12;leave;60;200;;;;yes;yes;
 7.1;;Shadowfang;0 -233 1567.5;;;;none;30;130;;;;;yes;The check does not play the script of the instance
 7.1-again;;Shadowfang;any;;;;none;30;80;;;;;;Inside the instance, right after 7.1
 7.10;;Shadowport;33 -75 2142;Archmage Arugal;45;12;leave;45;140;585*1;;;;yes;
+6.98;2;Comeback;0 -9236 -47;Young Wolf/Mangy Wolf;35;12;leave;200;360;992*2;;;yes;;Two enemies: the first is back after 3 minutes
+8.1;21;Daredevil;0 -11112.9 -2005.9;;;;none;60;205;;;;;yes;Also judges 8.2
+6.99;;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27065*1/34120*2/27019*1;;;;;
+6.100;;Thrower;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;140;;28258*1;;;;
+6.101;;Wandshot;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27079*1;;;;yes;
+6.102;;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;165;;;;;yes;
+6.103;;Struck;;Razormane Defender;20;12;meet;80;190;;;;;yes;
+6.107;;Quickblade;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;26669*1;;;;;Also judges 6.105
+6.110;;Proccer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;185;;;;;;
+6.111;;Proccer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;250;;;;;;

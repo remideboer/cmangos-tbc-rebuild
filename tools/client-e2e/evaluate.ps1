@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)] [string] $RunId,
     [int] $UsableBelow = 20, # test 2.1; another value proves that the evaluation can fail
     [string] $Packets = '',
-    [string] $Setup = '' # reason from the runner why the test could not be done
+    [string] $Setup = '', # reason from the runner why the test could not be done
+    [int] $TickErrors = 0 # ticks that the world broke off during the run
 )
 $ErrorActionPreference = 'Stop'
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
@@ -127,7 +128,10 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     $said = First (Lines 'setup')
     if (!$Setup -and $said) { $Setup = $said.Text }
     if (!$Setup -and $definition.Problem) { $Setup = [string] (. $definition.Problem) }
+    # A test with Ticks is about that itself.
+    if (!$Setup -and $TickErrors -and !$definition.Ticks) { $Setup = "the server broke off $TickErrors ticks" }
     . $definition.Judge
+    if ($definition.Ticks) { Check 'The server breaks off no tick' ($TickErrors -eq 0) "$TickErrors in world.log" }
     # A test about the spell of an enemy casts nothing itself.
     if ($Packets -and $definition.Casts -ne $false) { Check 'Server received the cast' ($Packets -match 'CMSG_CAST_SPELL') 'recent_packets' }
 }

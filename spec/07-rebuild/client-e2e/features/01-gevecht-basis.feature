@@ -54,7 +54,7 @@ Functionaliteit: Basisregels van gevechten
       En ga ik pas na de dood van de tweede vijand uit gevecht
       En stijgt mijn health daarna weer
 
-    @TC-6.98 @handmatig @paladin
+    @TC-6.98 @auto @paladin
     Scenario: Een teruggekeerde vijand houdt de speler niet in gevecht
       Gegeven personage "Hammer" staat bij een Young Forest Bear
       Als ik de beer dood

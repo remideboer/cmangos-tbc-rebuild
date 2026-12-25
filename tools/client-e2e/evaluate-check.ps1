@@ -1030,13 +1030,29 @@ ExpectFail '6.59 It does not' (Verdict ($good + '50.00|combat|on=1')) 'the fight
 ExpectSetup 'attacked too' (Verdict ($good + '45.00|log|SWING_DAMAGE;spell=Attack;by=Plaguebat;to=Vanisher;amount=3;crit=0')) 'a second enemy'
 ExpectSetup 'Vanish was not' (Verdict ($good[0..16] + '62.00|setup|Vanish was not used' + '62.00|done|hits=0')) 'no Flash Powder'
 
-# --- 6.60 Blink
+# --- Ticks that the world broke off. They spoil what a test measures; a test with Ticks is about them.
+. (Join-Path $PSScriptRoot 'tick-errors.ps1')
+$log = '21:56:56.228 ERROR o.t.w.world.World - tick', 'java.lang.NullPointerException: x', '21:56:57.000 INFO  o.t.w.world.World - tick', '21:56:58.000 ERROR o.t.world.world.World - tick'
+if ((TickErrors $log) -ne 2) { throw "tick errors: expected 2, got $(TickErrors $log)" }
+if ((TickErrors @()) -ne 0) { throw 'tick errors in an empty log' }
+$cases += 2
+function Broken([string[]] $lines, [int] $ticks) {
+    [void] (Verdict $lines)
+    & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $test -Record $file -RunId 'r1' -Packets 'CMSG_CAST_SPELL' -TickErrors $ticks
+}
+
+# --- 6.60 Blink, 6.104, and with a player that left just before 6.78 and 6.106
 $test = '6.60'
-$good = '0.00|ready|Blinker', '0.05|rage|now=4226', '0.05|position|x=500000;y=500000', '3.00|met|before', '13.00|cast|succeeded;spell=Blink', '13.05|rage|now=3756', '13.20|position|x=503500;y=500000', '13.05|met|blink', '14.60|done|hits=0'
+$good = '0.00|ready|Blinker', '0.05|rage|now=4226', '0.05|position|x=500000;y=500000', '3.00|met|before', '13.00|cast|succeeded;spell=Blink', '13.05|rage|now=3756', '13.20|position|x=503810;y=500000', '13.05|met|blink', '14.80|met|after', '14.80|step|walk',
+    '15.20|position|x=504200;y=500000', '15.80|position|x=504700;y=500000', '17.90|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail '470 mana' (Verdict (Without $good '13.05|rage*')) 'Blink is free'
 ExpectFail '470 mana' (Verdict ($good -replace 'now=3756', 'now=4205')) 'it costs 21'
-ExpectFail 'somewhere else' (Verdict (Without $good '13.20*')) 'the mage stays'
+ExpectFail '20 yards' (Verdict (Without $good '*position|x=50[34]*')) 'the mage stays, D-28'
+ExpectFail '20 yards' (Verdict ($good -replace 'x=503810', 'x=506700')) '35 yards'
+ExpectFail 'walks on' (Verdict ($good -replace 'x=504700', 'x=500100')) 'the server pulls it back'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '1[56].*position*')) 'it did not walk'
+ExpectFail 'no tick' (Broken $good 2) 'the player that left breaks the world, D-27'
 ExpectSetup 'not cast' (Verdict ($good[0..3] + '43.00|setup|Blink was not cast' + '43.00|done|hits=0')) 'no Blink'
 
 # --- 6.61 The first login of a hunter
@@ -1202,6 +1218,142 @@ Expect 'INCONCLUSIVE' (Verdict ($good[0..25] + '67.00|timeout|corpse' + '67.00|d
 ExpectSetup 'another build' (Verdict ($good -replace 'name=Defias Dockworker', 'name=nil')) 'the parts of the window have other names'
 ExpectSetup 'did not come' (Verdict ($good[0..4] + '158.00|setup|the Dockworkers did not come or did not die' + '158.00|done|hits=0')) 'no enemy'
 
+# --- 6.98 The end of the fight, also beside an enemy that came back
+$test = '6.98'
+$good = '0.00|ready|Comeback', '0.05|combat|on=0', '0.05|guid|name=none;guid=nil', '12.00|guid|name=Young Wolf;guid=0xA', '12.05|met|first', '13.00|combat|on=1', '13.05|met|pain', '19.00|death|Young Wolf', '19.00|met|killed', '19.10|combat|on=0', '19.10|guid|name=none;guid=nil',
+    '22.10|met|calm', '200.00|guid|name=Young Wolf;guid=0xA', '200.05|met|back', '201.00|guid|name=Mangy Wolf;guid=0xB', '201.05|met|other', '202.00|combat|on=1', '202.05|met|pain again', '213.00|death|Mangy Wolf', '213.00|met|other killed', '213.10|combat|on=0', '216.10|met|calm again',
+    '218.00|met|summon', '219.00|guid|name=Young Wolf;guid=0xA', '219.05|met|together', '221.00|combat|on=1', '224.00|death|Young Wolf', '224.00|met|companion killed', '224.80|combat|on=0', '227.10|met|calm with companion', '227.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace '^19\.10\|combat', '18.90|combat')) 'the state came just before the death'
+ExpectFail 'came back' (Verdict (Without $good '213.10|combat*')) 'the one that came back holds the player, D-26'
+ExpectFail 'came back' (Verdict ($good + '214.00|combat|on=1')) 'the fight begins again without a blow'
+ExpectFail 'came back' (Verdict ($good -replace '^213\.10\|combat', '215.00|combat')) 'after two seconds'
+ExpectFail 'first kill' (Verdict (Without $good '19.10|combat*')) 'the first kill does not end it'
+ExpectFail 'companion' (Verdict (Without $good '224.80|combat*')) 'nor the one of the companion'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '213.10|combat*') + '212.00|log|SWING_DAMAGE;spell=Attack;by=Young Wolf;to=Comeback;amount=2;crit=0')) 'the other wolf fights along'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*|combat|on=1')) 'never in the fight'
+ExpectSetup 'another Young Wolf' (Verdict ($good -replace '^200\.00\|guid.*', '200.00|guid|name=Young Wolf;guid=0xC')) 'one from elsewhere'
+ExpectSetup 'Kobold' (Verdict ($good + '15.00|log|SWING_DAMAGE;spell=Attack;by=Kobold Vermin;to=Comeback;amount=2;crit=0')) 'a stranger'
+ExpectSetup 'did not come back' (Verdict ($good[0..11] + '252.00|setup|the wolf did not come back' + '252.00|done|hits=0')) 'it stays away'
+ExpectSetup 'broke off 3 ticks' (Broken $good 3) 'a server that hangs'
+
+# --- 6.99 Shots with the damage of the bow
+$test = '6.99'
+function Shot([string] $at, [string] $spell, [int] $amount, [int] $crit = 0, [string] $kind = 'RANGE', [string] $by = 'Marksman') { "$at|log|${kind}_DAMAGE;spell=$spell;by=$by;to=Theramore Combat Dummy;amount=$amount;crit=$crit" }
+$good = @('0.00|ready|Marksman', '0.05|ranged|low=332;high=477', '0.05|ammo|item=28056;count=400', '13.00|met|select', '16.50|ammo|item=28056;count=399', (Shot '16.90' 'Aimed Shot' 1270), '16.95|met|aimed', '17.60|ammo|item=28056;count=398', (Shot '18.00' 'Auto Shot' 380),
+    '19.50|ammo|item=28056;count=397', (Shot '19.90' 'Steady Shot' 480), '19.95|met|steady', '21.50|ammo|item=28056;count=396', (Shot '21.80' 'Arcane Shot' 320 0 'SPELL'), '21.85|met|arcane', '23.40|done|hits=0')
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good + '23.30|ammo|item=28056;count=395')) 'one in the air'
+ExpectFail 'Aimed Shot does' (Verdict ($good -replace 'amount=1270', 'amount=870')) 'the bow does not count'
+ExpectFail 'Steady Shot does' (Verdict ($good -replace 'amount=480', 'amount=150')) 'only the bonus'
+ExpectFail 'Arcane Shot does' (Verdict ($good -replace 'amount=320', 'amount=640')) 'twice'
+ExpectFail 'character window' (Verdict ($good -replace 'low=332;high=477', 'low=1;high=2')) 'no bow in the window'
+ExpectFail 'one arrow' (Verdict (Without $good '*count=396')) 'Arcane Shot takes none'
+ExpectFail 'one arrow' (Verdict ($good -replace 'count=396', 'count=390')) 'too many'
+ExpectSetup 'did not land' (Verdict ($good[0..3] + '73.00|setup|Aimed Shot did not land' + '73.00|done|hits=0')) 'no shot'
+
+# --- 6.100 Throw
+$test = '6.100'
+$good = @('0.00|ready|Thrower', '0.05|worn|now=75;max=75', '13.00|met|select', '14.00|worn|now=74;max=75', (Shot '14.40' 'Throw' 120 0 'RANGE' 'Thrower'), '14.45|met|throw', '17.00|worn|now=73;max=75', (Shot '17.40' 'Throw' 250 1 'RANGE' 'Thrower'), '17.45|met|second',
+    '20.00|worn|now=72;max=75', (Shot '20.40' 'Throw' 140 0 'RANGE' 'Thrower'), '20.45|met|third', '22.50|done|hits=0')
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'RANGE_DAMAGE(.*);amount=250;crit=1', 'RANGE_MISSED$1;how=MISS')) 'a miss wears too'
+ExpectFail 'does 107' (Verdict ($good -replace 'amount=120', 'amount=40')) 'too little'
+ExpectFail 'wears one' (Verdict (Without $good '*worn|now=7[234]*')) 'it does not wear'
+ExpectFail 'wears one' (Verdict ($good -replace 'now=72', 'now=60')) 'it wears too fast'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*worn|*')) 'no durability in the tooltip'
+ExpectSetup 'did not reach' (Verdict ($good[0..2] + '38.00|setup|Throw did not reach the dummy' + '38.00|done|hits=0')) 'no throw'
+
+# --- 6.101 The wand repeats
+$test = '6.101'
+function Bolt([string] $at, [int] $amount = 200) { Shot $at 'Shoot' $amount 0 'RANGE' 'Wandshot' }
+$good = @('0.00|ready|Wandshot', '0.05|repeats|on=0', '0.05|position|x=500000;y=500000', '13.00|met|select', '13.40|repeats|on=1', (Bolt '14.40'), '14.45|met|shoot', (Bolt '16.10'), (Bolt '17.80'), (Bolt '19.50'), (Bolt '21.20'), (Bolt '22.90'), '23.50|met|goes on',
+    '24.00|cast|succeeded;spell=Fire Blast', '24.05|repeats|on=0', '24.10|met|fire', '28.20|met|quiet', '28.20|step|again', '29.00|repeats|on=1', (Bolt '30.00'), '30.05|met|again', '30.05|step|step', '31.00|position|x=500100;y=500000', '31.05|repeats|on=0', '35.10|met|step', '35.10|done|hits=0')
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'every 1\.7' (Verdict ($good | Where-Object { $_ -notmatch '^(16|17|19|21|22)\..*log' })) 'one shot and no more'
+ExpectFail 'every 1\.7' (Verdict ($good + (Bolt '15.20'))) 'too fast'
+ExpectFail 'does 140' (Verdict ($good -replace 'amount=200', 'amount=30')) 'too little'
+ExpectFail 'stops after Fire Blast' (Verdict ($good + (Bolt '25.60'))) 'it shoots on'
+ExpectFail 'stops after a step' (Verdict ($good + (Bolt '33.00'))) 'it shoots while the mage has walked'
+ExpectFail 'button goes out after Fire Blast' (Verdict (Without $good '24.05|*')) 'the button flashes on'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '31.00|position*')) 'the mage did not walk'
+ExpectSetup 'did not shoot' (Verdict ($good[0..3] + '38.00|setup|the wand did not shoot' + '38.00|done|hits=0')) 'no shot'
+
+# --- 6.102 Auto Shot and walking. The arrows tell the moment of a shot.
+$test = '6.102'
+function Arrow([string] $at, [int] $left) { "$at|ammo|item=28056;count=$left" }
+$good = @('0.00|ready|Marksman', '0.05|repeats|on=0', (Arrow '0.05' 400), '13.00|met|select', '13.30|repeats|on=1', (Arrow '14.00' 399), (Shot '14.40' 'Auto Shot' 380), '14.45|met|shot', (Arrow '16.90' 398), (Arrow '19.80' 397), '21.50|met|speed', '21.50|step|aside',
+    '22.00|position|x=500100;y=500000', '23.80|position|x=502000;y=500000', '25.70|position|x=504000;y=500000', (Arrow '26.20' 396), '29.05|met|aside', '29.05|step|return', (Arrow '29.10' 395), '29.60|position|x=503900;y=500000', '33.30|position|x=500000;y=500000', (Arrow '33.80' 394), '36.60|met|return',
+    (Arrow '36.70' 393), (Shot '37.10' 'Auto Shot' 380), '37.15|met|next', '37.15|step|toggle', '37.50|repeats|on=0', '37.90|repeats|on=1', (Arrow '39.60' 392), (Arrow '42.50' 391), '43.20|met|toggle', '43.20|done|hits=0')
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'while it walks' (Verdict ($good -replace '^26\.20\|ammo', '24.00|ammo')) 'it shoots while it walks'
+ExpectFail 'half a second' (Verdict ($good -replace '^26\.20\|ammo', '28.40|ammo')) 'it waits a whole turn'
+ExpectFail 'half a second' (Verdict ($good -replace '^26\.20\|ammo', '25.75|ammo')) 'at once'
+ExpectFail 'no early' (Verdict ($good -replace '^39\.60\|ammo', '38.40|ammo')) 'off and on is faster'
+ExpectFail 'every 2\.9' (Verdict ($good -replace '^16\.90\|ammo', '15.50|ammo')) 'too fast'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*position*')) 'the hunter did not walk'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '37.[59]0|repeats*')) 'the key did not turn it off'
+ExpectSetup 'did not begin' (Verdict ($good[0..3] + '38.00|setup|Auto Shot did not begin' + '38.00|done|hits=0')) 'no shot'
+
+# --- 6.103 Heroic Strike of an enemy
+$test = '6.103'
+function Blow([string] $at, [int] $amount, [string] $kind = 'SWING_DAMAGE;spell=Attack', [string] $more = '') { "$at|log|$kind;by=Razormane Defender;to=Struck;amount=$amount;crit=0$more" }
+$good = @('0.00|ready|Struck', '20.00|met|reach', (Blow '21.00' 14), '21.05|met|fight', (Blow '23.00' 12), (Blow '25.00' 10 'SWING_DAMAGE;spell=Attack' ';blocked=4'), (Blow '27.00' 24 'SPELL_DAMAGE;spell=Heroic Strike'), '27.05|met|struck', (Blow '29.00' 13), '39.10|met|more', '39.10|done|hits=0')
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'amount=24;crit=0', 'amount=19;crit=0;blocked=5')) 'partly blocked'
+ExpectFail 'does 20 to 28' (Verdict ($good -replace 'amount=24', 'amount=11')) 'only the bonus'
+ExpectFail 'More than' (Verdict ($good -replace 'amount=1[234]', 'amount=24')) 'an ordinary blow does the same'
+ExpectSetup 'no Heroic Strike' (Verdict ($good[0..5] + '81.00|setup|no Heroic Strike landed' + '81.00|done|hits=0')) 'it never came'
+ExpectSetup 'Quilboar attacked' (Verdict ($good + '22.00|log|SWING_DAMAGE;spell=Attack;by=Quilboar;to=Struck;amount=5;crit=0')) 'a stranger'
+
+# --- 6.107 Sinister Strike with a fast sword, 6.105 Evasion
+$test = '6.107'
+$good = '0.00|ready|Quickblade', '0.05|dodge|tenths=212', '0.05|buffs|names=', '13.00|met|select', '14.00|hit|health=99;rage=100;damage=262;after=60;crit=0', '16.00|hit|health=98;rage=80;damage=540;after=40;crit=1', '20.00|hit|health=97;rage=60;damage=295;after=20;crit=0', '20.05|met|strikes',
+    '21.00|buffs|names=Evasion', '21.10|dodge|tenths=712', '21.15|met|evasion', '36.00|buffs|names=', '36.10|dodge|tenths=212', '36.15|met|gone', '37.70|met|after', '37.70|done|hits=3'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '238 to 300' (Verdict ($good -replace 'damage=262', 'damage=190')) 'the real speed of the sword counts'
+ExpectFail '238 to 300' (Verdict ($good -replace 'damage=540', 'damage=300')) 'a critical hit that adds nothing'
+ExpectFail 'adds 50' (Verdict (Without $good '*dodge|tenths=712')) 'the window does not change, D-29'
+ExpectFail 'takes it off' (Verdict (Without $good '36.10|dodge*')) 'it stays'
+ExpectSetup 'no Evasion' (Verdict ($good[0..7] + '35.00|setup|no Evasion' + '35.00|done|hits=3')) 'not used'
+
+# --- 6.110 Thunderfury
+$test = '6.110'
+function Proc([string] $at, [int] $amount = 300) { "$at|log|SPELL_DAMAGE;spell=Thunderfury;by=Proccer;to=Theramore Combat Dummy;amount=$amount;crit=0" }
+$good = @('0.00|ready|Proccer', '0.05|hand|item=19019', '13.00|met|select', '14.00|log|SWING_DAMAGE;spell=Attack;by=Proccer;to=Theramore Combat Dummy;amount=200;crit=0', '14.05|met|fight', (Proc '20.00'), '20.05|marks|names=Thunderfury', (Proc '40.00'), (Proc '61.00'), '74.10|met|minute', '74.10|done|hits=0')
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'six times' (Verdict (Without $good '*spell=Thunderfury*')) 'never'
+ExpectFail 'six times' (Verdict ($good + (1..15 | ForEach-Object { Proc "$(41 + $_).50" }))) 'with every blow'
+ExpectFail 'debuff' (Verdict (Without $good '*marks*')) 'no debuff'
+ExpectFail 'damage of its own' (Verdict ($good -replace 'SPELL_DAMAGE(.*);amount=300;crit=0', 'SPELL_MISSED$1;how=IMMUNE')) 'the dummy is immune'
+ExpectSetup 'not in the hand' (Verdict ($good -replace 'item=19019', 'item=871')) 'another weapon'
+ExpectSetup 'no blow' (Verdict ($good[0..2] + '33.00|setup|no blow on the dummy' + '33.00|done|hits=0')) 'too far away'
+
+# --- 6.111 Flurry Axe
+$test = '6.111'
+$swings = @(0..20 | ForEach-Object { ('{0:0.00}' -f (20 + 1.5 * $_)).Replace(',', '.') } | ForEach-Object { "$_|log|SWING_DAMAGE;spell=Attack;by=Proccer;to=Theramore Combat Dummy;amount=150;crit=0" })
+$good = @('0.00|ready|Proccer', '0.05|hand|item=19019', '13.00|met|select', '14.00|hand|item=871', '16.00|met|axe') + $swings + '30.55|log|SWING_MISSED;spell=Attack;by=Proccer;to=Theramore Combat Dummy;how=DODGE' + '130.00|met|two minutes' + '130.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '30.55*')) 'bad luck'
+ExpectFail 'second blow' (Verdict ($good + ($swings -replace '^(\d+\.\d)0', '${1}4'))) 'with every blow'
+ExpectSetup 'not in the hand' (Verdict (Without $good '14.00|hand*')) 'the sword stayed in the hand'
+
+# --- 8.1 Karazhan at level 8, and 8.2 heroic
+$test = '8.1'
+$ask = '{"packets":[{"who":"Daredevil","dir":"C2S","opcode":809,"name":"MSG_SET_DUNGEON_DIFFICULTY","len":4}]}'
+$login = '{"packets":[{"who":"Daredevil","dir":"S2C","opcode":809,"name":"MSG_SET_DUNGEON_DIFFICULTY","len":12}]}'
+$outside = '0.00|ready|Daredevil', '0.05|inside|on=0;zone=Deadwind Pass', '0.05|difficulty|mode=1', '18.00|met|heroic', '18.00|step|normal', '19.00|difficulty|mode=1', '21.00|met|normal'
+$heroic = '13.00|difficulty|mode=2', '13.00|chat|Dungeon Difficulty set to Heroic.'
+$enter = '30.00|inside|on=1;zone=Karazhan', '30.00|met|enter', '95.10|met|minute', '95.10|done|hits=0'
+$stays = '61.00|timeout|enter', '61.00|done|hits=0'
+Expect 'PASS' (Verdict ($outside + $heroic + $enter) 20 $ask) 'good record'
+Expect 'INCONCLUSIVE' (Verdict ($outside + $enter) 20 $login) 'the client itself refuses; the packet of the login is another one'
+ExpectFail 'difficulty is heroic' (Verdict ($outside + $enter) 20 $ask) 'the server does not answer'
+ExpectFail 'Karazhan opens' (Verdict ($outside + $heroic + '25.00|error|You must be in a raid group to enter this instance.' + $stays) 20 $ask) 'refused without a raid group'
+ExpectFail 'No word' (Verdict ($outside + $heroic + $enter + '20.00|chat|You must be at least level 70 to enter.') 20 $ask) 'a word about the level'
+ExpectFail 'Still inside' (Verdict ($outside + $heroic + $enter + '80.00|inside|on=0;zone=Deadwind Pass') 20 $ask) 'put out after 50 seconds'
+Expect 'INCONCLUSIVE' (Verdict ($outside + $heroic + $stays) 20 $ask) 'it missed the portal'
+
 # --- The line of the world about its navigation library, from 32a2c66c on. Only the last start counts.
 . (Join-Path $PSScriptRoot 'navigation.ps1')
 $log = '10:00 Build: 4b68f28 (main)', '10:01 Navigation: NOT loaded, creatures walk in straight lines: no tbcnav', '11:00 Build: 32a2c66c (main)', '11:01 Navigation: loaded, creatures walk around obstacles (D:\mmaps)'
@@ -1253,7 +1405,7 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     foreach ($step in $definition.Steps) {
         if ($observer -notmatch "(?m)^    $($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
         foreach ($key in $step.Keys) {
-            if ($key -notmatch '^(\d|F\d+|[WASD]:\d+)$') { throw "$test : unknown key $key" }
+            if ($key -notmatch '^(\d|F\d+|[WASDQE]:\d+)$') { throw "$test : unknown key $key" }
             if ($key -match '^F([2-9]|\d\d)$' -and !$definition.Helpers.ContainsKey($key)) { throw "$test : no helper on $key" }
         }
     }

@@ -1,0 +1,24 @@
+# Client test of a fight with an enemy that came back (test list, 6.98). See docs/test-account.md.
+account: tester11
+characters:
+  # A Young Wolf (spawn 79900) is back 3 minutes after its death; a Mangy Wolf (spawn 79921) lives 14 yards from it. Both roam 10
+  # yards. Rank 4 of Shadow Word: Pain kills either of them in some seconds, also from behind.
+  - name: Comeback
+    tests: "6.98"
+    race: human
+    class: priest
+    level: 27
+    at: {map: 0, x: -9236, y: -47, z: 73, o: 0}           # Elwynn Forest
+    zone: 12
+    items: [2361]                                         # Battleworn Hammer
+    bar: [6603, 992]                                      # Attack, Shadow Word: Pain (rank 4)
+
+  - name: Sidekick
+    tests: "companion of 6.98"
+    race: human
+    class: warrior
+    level: 27
+    at: {map: 0, x: -9236, y: -47, z: 73, o: 0}
+    zone: 12
+    items: [7956]                                         # Bronze Warhammer
+    spells: [199]                                         # Two-Handed Maces

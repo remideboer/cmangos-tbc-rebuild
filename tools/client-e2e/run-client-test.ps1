@@ -35,12 +35,12 @@ function Slot([string] $account, [string] $character) {
     if ($slot -lt 0) { throw "$character is not a character of login $account." }
     $slot
 }
-# '4' and 'F9' are keys; 'W:400' holds W for 400 ms; A and D turn.
+# '4' and 'F9' are keys; 'W:400' holds W for 400 ms; A and D turn, Q and E step aside.
 function KeyCode([string] $key) {
     switch -Regex ($key) {
         '^\d$' { return 0x30 + [int] $key }
         '^F(\d+)$' { return 0x6F + [int] $Matches[1] }
-        '^([WASD]):\d+$' { return [int] [char] $Matches[1] }
+        '^([WASDQE]):\d+$' { return [int] [char] $Matches[1] }
     }
     throw "Unknown key $key."
 }
@@ -114,6 +114,8 @@ $build = RunningBuild
 if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Rebuild and restart it first. Running: $($build.Text)" }
 # Without it enemies stop at the first obstacle (the round of 24 December). The log says so from 32a2c66c on; the library must be there as well.
 . (Join-Path $PSScriptRoot 'navigation.ps1')
+. (Join-Path $PSScriptRoot 'tick-errors.ps1')
+function BrokenTicks { TickErrors @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'World - tick' | ForEach-Object Line) }
 $navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
 if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 $world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -159,7 +161,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 
 function OneRun([string] $id, [string] $dir) {
     $script:keys = 0; $script:focused = 0; $script:packets = ''
-    $began = Get-Date
+    $began = Get-Date; $ticks = BrokenTicks
     $before = [E2E.Win]::GetForegroundWindow()
     $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
     $savedConfig = [IO.File]::ReadAllBytes($config)
@@ -222,7 +224,7 @@ function OneRun([string] $id, [string] $dir) {
     if ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) {
         Copy-Item -LiteralPath $record -Destination $kept
         # A wrong place comes from the runner; for all else the observer knows the reason.
-        $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $Test -Record $kept -RunId $id -Packets $script:packets -Setup $setup
+        $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $Test -Record $kept -RunId $id -Packets $script:packets -Setup $setup -TickErrors ([math]::Max(0, (BrokenTicks) - $ticks))
         $verdict = $result.Verdict; $checks = $result.Checks; $setup = $result.Setup; $lua = $result.LuaErrors
     }
     if ($crashed) { $verdict = 'FAIL' }

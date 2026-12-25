@@ -51,7 +51,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 |---|---|---|---|---|---|---|
 | TC-6.12 | Een aanval zet de speler zichtbaar in gevecht | automatisch | ❔ onbeslist | 024838b | Zwaarden in gevecht en logout geweigerd | De opname legde de dood van de Logger niet vast, dus het verdwijnen van de zwaarden is niet te beoordelen. Het script legt die nu wel vast |
 | TC-6.50 | De speler blijft in gevecht zolang een tweede vijand slaat | automatisch | ✅ pass | 024838b | 8 klappen van de tweede vijand zonder herstel. Uit gevecht 0,1 s na zijn dood, daarna 97 naar 109 health |  |
-| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | handmatig | ⬜ niet uitgevoerd |  |  | D-26: hersteld in `d0bc6a71` |
+| TC-6.98 | Een teruggekeerde vijand houdt de speler niet in gevecht | automatisch | ⬜ niet uitgevoerd |  |  | D-26: hersteld in `d0bc6a71` |
 | TC-6.70 | Wie aangevallen wordt, slaat niet vanzelf terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.3 | Een extra vijand wijzigt mijn doelwit niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -232,7 +232,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.105 | Evasion verhoogt de dodge in het karakterscherm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.105 | Evasion verhoogt de dodge in het karakterscherm | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Polymorph verandert een vijand in een schaap tot hij schade krijgt**
 
@@ -279,7 +279,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.60 | Blink kost mana | automatisch | 🔁 fail, hersteld, hertest nodig | 024838b | 470 mana af (4226 naar 3756), maar 0 yard verplaatst | Bij de login brak de server een tick af (D-27), geen beoordeeld moment lag daarbij. D-28: hersteld in `08a87d5c` |
-| TC-6.104 | Blink verplaatst de mage | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.104 | Blink verplaatst de mage | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een spell rond de mage raakt alle vijanden dichtbij en nooit de mage zelf**
 
@@ -628,22 +628,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.99 | Schoten doen de schade van de boog | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.100 | Een werpwapen slijt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.101 | Een toverstok blijft schieten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.102 | Auto Shot wacht op lopen en casten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.99 | Schoten doen de schade van de boog | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.100 | Een werpwapen slijt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.101 | Een toverstok blijft schieten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.102 | Auto Shot wacht op lopen en casten | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wapenspells van vijanden tellen hun wapen mee**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.103 | Heroic Strike van een Razormane Defender | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.103 | Heroic Strike van een Razormane Defender | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een directe slag telt de soort van het wapen, en kapotte uitrusting geeft niets**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.107 | Sinister Strike met een snel zwaard | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.107 | Sinister Strike met een snel zwaard | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.108 | Kapotte uitrusting repareren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.109 | Vechten slijt de uitrusting | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -651,14 +651,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.110 | Thunderfury | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.111 | Flurry Axe en Skullforge Reaver | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.110 | Thunderfury | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.111 | Flurry Axe en Skullforge Reaver | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wie uitlogt, is van de kaart**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.106 | Uitloggen na Intercept | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.106 | Uitloggen na Intercept | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Het venster van een gedood doelwit sluit**
 
@@ -670,14 +670,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.78 | De wereld loopt door na het vertrek van een speler | handmatig | ⬜ niet uitgevoerd |  |  | D-27: hersteld in `08a87d5c` |
+| TC-6.78 | De wereld loopt door na het vertrek van een speler | automatisch | ⬜ niet uitgevoerd |  |  | D-27: hersteld in `08a87d5c` |
 
 **Een dungeon of raid weigert niemand om level of groep**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-8.1 | Alleen en op level 8 een raid in | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-8.2 | Heroic kiezen onder level 70 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-8.1 | Alleen en op level 8 een raid in | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-8.2 | Heroic kiezen onder level 70 | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

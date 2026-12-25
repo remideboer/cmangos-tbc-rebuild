@@ -59,9 +59,9 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Een buff verandert het karakterscherm meteen, en zijn einde ook
 
-    @TC-6.105 @handmatig @rogue
+    @TC-6.105 @auto @rogue
     Scenario: Evasion verhoogt de dodge in het karakterscherm
-      Gegeven personage "Sapper" op tester4 heeft het karakterscherm open op Defenses
+      Gegeven personage "Quickblade" op tester9 heeft het karakterscherm open op Defenses
       Als ik Evasion gebruik
       Dan stijgt Dodge meteen met 50%
       En daalt Dodge weer als Evasion afloopt
@@ -156,7 +156,7 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
       Als ik Blink gebruik
       Dan daalt mijn mana meteen met ongeveer 470
 
-    @TC-6.104 @handmatig @mage
+    @TC-6.104 @auto @mage
     Scenario: Blink verplaatst de mage
       Gegeven personage "Blinker" op tester7 kijkt over open terrein
       Als ik Blink gebruik

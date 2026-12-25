@@ -120,6 +120,7 @@ class ClientScenarioTest {
     Stream<DynamicTest> aScriptThatCannotWorkIsRefused() {
         return Stream.of(
                 refused("an enemy that is not there", "x;;Rare;;Hogger;40;12;leave;20;60;;;;;;", "Hogger is not there"),
+                refused("a wall in between", "x;;Ogreheal;placed 0 -4780 -4114 309;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;20;60;;;;;;", "something stands between"),
                 refused("a character that dies", "x;;Runaway;;Razormane Water Seeker;16;6;meet;400;400;;;;;;", "dies after"),
                 refused("a second enemy", "x;;Ogreheal;;Mo'grosh Mystic;35;6;leave;60;60;;;;;;", "attacked by [Mo'grosh Enforcer] too"),
                 refused("another start place", "x;;Runaway;1 0 0;;;;none;1;60;;;;;;", "content/testers starts it at"),
@@ -256,6 +257,8 @@ class ClientScenarioTest {
         private GameMap map;
         private Creature target;
         private double distance = Double.NaN;
+        /** Whether the enemy could be seen at some moment; behind a wall no spell reaches it. */
+        private boolean sight;
         private int lowest = 100;
 
         Rehearsal(ClientScenario row) {
@@ -289,6 +292,9 @@ class ClientScenarioTest {
                 }
                 watch(second);
                 heal(second);
+            }
+            if (target != null && !sight) {
+                problems.add("something stands between the character and " + target.name);
             }
             if (target == null && !row.enemies().isEmpty() && p.alive()) {
                 String name = String.join(" or ", row.target());
@@ -416,6 +422,7 @@ class ClientScenarioTest {
         }
 
         private void watch(int second) {
+            sight |= target != null && p.alive() && world.surfaces().lineOfSight().clear(p, target);
             lowest = Math.min(lowest, p.health() * 100 / Math.max(1, p.maxHealth()));
             if (!p.alive()) {
                 lowest = 0;

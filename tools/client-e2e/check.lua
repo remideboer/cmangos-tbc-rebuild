@@ -66,7 +66,7 @@ function GetShapeshiftForm() return form.number end
 local mine
 function UnitChannelInfo(u) if u == "player" and mine and mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end end
 function GetItemCooldown(id) return items["wait" .. id] and now or 0, items["wait" .. id] or 0, 1 end
-function GetInventoryItemLink(u, slot) assert(u == "player" and slot == 0); return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
+function GetInventoryItemLink(u, slot) assert(u == "player" and (slot == 0 or slot == 16)); if slot == 16 then return items.hand and "|Hitem:" .. items.hand .. ":0:0|h[It]|h" end return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
 function GetInventoryItemCount(u, slot) assert(u == "player" and slot == 0); return items.ammo and items[items.ammo] or 1 end
 function UnitCastingInfo(u) if u == "player" and mine and not mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
 function GetSpellName(i) return book[i] and book[i][1] end
@@ -81,9 +81,14 @@ local function plate(name, x, alpha)
             { GetObjectType = function() return "FontString" end, GetText = function() return name end } end }
 end
 ITEM_SOULBOUND = "Soulbound"
+local sheet
+function GetDungeonDifficulty() return sheet.mode end
+function GetDodgeChance() return sheet.dodge end
+function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
+function IsAutoRepeatAction() return sheet.repeats end
 function CreateFrame(kind, name)
     if kind == "GameTooltip" then
-        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and slot == 17) end,
+        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 17 or slot == 18)) end,
             NumLines = function() return #frames.tip end }
     end
     return { RegisterEvent = function() end,
@@ -107,6 +112,7 @@ local function run(plan, previous)
     forms, shown = {}, {}
     worn, usable, plates, enemycast, close, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, {}, false
     form, poison = { number = 1, shown = 1 }, nil
+    sheet = { mode = 1, dodge = 5.04, low = 331.6, high = 477.2 }
     buttons, bags, mine = {}, {}, nil
     dungeon, clock = nil, 7200
     local window = { bar = 0 }
@@ -479,6 +485,12 @@ onEvent(nil, "ADDON_ACTION_BLOCKED", "CompanionPartyBar", "TargetFrame:Hide()");
 run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { bound = 17 }))
 tick(2); assert(has("bound|lines=0;soulbound=0")); frames.tip = { "Shiv", "Soulbound" }; tick(2); assert(has("bound|lines=2;soulbound=1"))
 onEvent(nil, "BIND_ENCHANT"); assert(has("asked|BIND_ENCHANT")); onEvent(nil, "REPLACE_ENCHANT", "a", "b"); assert(has("asked|REPLACE_ENCHANT"))
+
+-- 6.98 to 6.111: durability of a worn item, dodge and ranged damage of the character window, a shot that repeats, the weapon, and which enemy.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { worn = 18, dodge = true, ranged = true, repeats = 4, guid = true, hand = true, difficulty = true }))
+tick(2); assert(has("dodge|tenths=50") and has("ranged|low=332;high=477") and has("repeats|on=0") and has("hand|item=none") and has("guid|name=none;guid=nil") and not has("worn|"))
+frames.tip = { "Nethershrike", "Durability 74 / 75" }; sheet.dodge, sheet.repeats, items.hand = 55.04, 1, "871"; target("Bear"); tick(2)
+sheet.mode = 2; tick(2); assert(has("difficulty|mode=1") and has("difficulty|mode=2") and has("worn|now=74;max=75") and has("dodge|tenths=550") and has("repeats|on=1") and has("hand|item=871") and has("guid|name=Bear;guid=E"))
 
 -- 6.71: in another city.
 run(plan({ { name = "there", cond = "zone", zone = "Ironforge", seconds = 9 } }))
