@@ -55,7 +55,7 @@ final class CharacterLoadSession {
         } catch (Exception e) {
             log.warn("load inventory {}", e.getMessage());
         }
-        store.attachStartItems(p, mgr);
+        boolean outfitted = store.attachStartItems(p, mgr);
         try {
             store.socialMail().loadSocialSql(c, p);
         } catch (Exception e) {
@@ -152,6 +152,9 @@ final class CharacterLoadSession {
         store.remember(g, p);
         store.attachSocial(p);
         store.attachDeclined(p);
+        if (outfitted) {
+            store.save(p);
+        }
         return p;
     }
 }

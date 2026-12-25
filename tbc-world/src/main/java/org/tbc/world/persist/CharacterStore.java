@@ -435,21 +435,21 @@ public final class CharacterStore {
         }
     }
 
-    void attachStartItems(Player p, ObjectMgr mgr) {
+    /** True when the character had nothing and got the start items: save it, but only once all of it is loaded. */
+    boolean attachStartItems(Player p, ObjectMgr mgr) {
         if (p == null || mgr == null) {
-            return;
+            return false;
         }
         mgr.fillItemVisuals(p);
-        if (p.items.isEmpty()) {
+        boolean bare = p.items.isEmpty();
+        if (bare) {
             mgr.giveStartItems(p, this::nextItemGuid);
             mgr.fillItemVisuals(p);
-            if (!p.items.isEmpty()) {
-                save(p);
-            }
         }
         // Create/level fields first, then weapon UNIT_FIELD so action-bar SoR sees real avg/speed.
         p.applyCreateFields();
         mgr.applyEquippedMelee(p);
+        return bare && !p.items.isEmpty();
     }
 
     public void save(Player p) {

@@ -10,9 +10,12 @@ import java.sql.Statement;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the last talent reset cost, and when, survives a restart of the server. */
 class CharacterStoreTalentResetTest {
+    private static final int LEARNED = 5_176;
+
     @Test
     void thePaidPriceShouldReloadFromSql() throws Exception {
         String url = "jdbc:h2:mem:reset_" + UUID.randomUUID().toString().replace("-", "")
@@ -64,11 +67,19 @@ class CharacterStoreTalentResetTest {
             Player p = store.create(1, "Respec", 4, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0, mgr);
             p.talentResetCost = 150_000;
             p.talentResetSec = 1_766_000_000L;
+            p.items.clear();
+            p.spells.add(LEARNED);
             store.save(p);
+            store.flushSaves();
             CharacterStore again = new CharacterStore(chars);
+            again.enumAccount(1, mgr);
+            again.flushSaves();
             Player loaded = again.load(1, p.guid, mgr);
             assertEquals(150_000, loaded.talentResetCost);
             assertEquals(1_766_000_000L, loaded.talentResetSec);
+            assertTrue(loaded.spells.contains(LEARNED), "the character list must not save a half loaded character");
+            again.flushSaves();
+            assertTrue(new CharacterStore(chars).load(1, p.guid, mgr).spells.contains(LEARNED));
         }
     }
 }
