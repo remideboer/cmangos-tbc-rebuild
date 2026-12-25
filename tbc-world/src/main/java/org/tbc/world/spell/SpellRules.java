@@ -63,6 +63,7 @@ public final class SpellRules {
     public final GearWear wear = new GearWear();
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
+    public final SpellResists resists = new SpellResists();
     public final AuraBreaks breaks = new AuraBreaks();
     public final Mounts mounts = new Mounts();
     public final AuraEndings endings = new AuraEndings();

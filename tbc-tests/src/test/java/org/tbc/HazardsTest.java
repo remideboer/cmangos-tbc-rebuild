@@ -295,6 +295,20 @@ class HazardsTest {
         assertTrue(hurts(client).isEmpty(), "immune to fire");
     }
 
+    /** TP-SL34-338 */
+    @Test
+    void fireResistanceHelpsAgainstLava() {
+        p.level = 70;
+        p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 2, 350);
+        at(LAVA_POOL, 10f, SWIMS);
+        run(1_200);
+        Hurt first = hurts(client).get(0);
+        int full = first.damage + first.resisted;
+        assertTrue(full >= 605 && full <= 610, "" + full);
+        assertTrue(first.resisted >= full / 5, "a fifth at least: " + first.resisted);
+        assertEquals(HEALTH - first.damage, p.health());
+    }
+
     /** TP-SL34-329 */
     @Test
     void aGameMasterFearsNothing() {
@@ -322,7 +336,10 @@ class HazardsTest {
         assertEquals(List.of(FEIGN_BAR), stops());
     }
 
-    private record Hurt(int type, int damage, int absorbed) {
+    private record Hurt(int type, int damage, int absorbed, int resisted) {
+        private Hurt(int type, int damage, int absorbed) {
+            this(type, damage, absorbed, 0);
+        }
     }
 
     private record Bar(int type, int remaining, int duration, int scale) {
@@ -331,8 +348,7 @@ class HazardsTest {
     private List<Hurt> hurts(WowClientDouble c) {
         return packets(c, Opcodes.SMSG_ENVIRONMENTALDAMAGELOG).stream().map(WowBuffer::new).map(b -> {
             assertEquals(p.guid, b.getU64());
-            Hurt h = new Hurt(b.getU8(), b.getU32(), b.getU32());
-            assertEquals(0, b.getU32());
+            Hurt h = new Hurt(b.getU8(), b.getU32(), b.getU32(), b.getU32());
             assertEquals(0, b.remaining());
             return h;
         }).toList();

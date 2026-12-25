@@ -30,7 +30,7 @@ public final class FallOutOfWorld {
 
     private static void die(World world, Player p) {
         GameMap map = world.map(p.mapId, p.instanceId);
-        EnvironmentalDamage.log(map, p, EnvironmentalDamage.FALL, p.maxHealth(), 0);
+        EnvironmentalDamage.log(map, p, EnvironmentalDamage.FALL, p.maxHealth(), 0, 0);
         DeathHandler.killPlayer(p.session, world, false);
         MeleeHitService.haterLoses(world, map, null, p);
     }

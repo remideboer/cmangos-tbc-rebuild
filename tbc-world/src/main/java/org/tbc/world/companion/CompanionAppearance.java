@@ -83,6 +83,8 @@ public final class CompanionAppearance {
                 t.inventoryType, t.sheath);
     }
 
+    private static final int SCHOOLS = 7;
+
     static void copyMeleeStats(Creature body, Player snap) {
         float min = snap.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         float max = snap.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE);
@@ -98,7 +100,10 @@ public final class CompanionAppearance {
         for (int field : new int[] {UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE}) {
             body.setFloat(field, snap.getFloat(field));
         }
-        body.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, snap.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
+        for (int school = 0; school < SCHOOLS; school++) {
+            body.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + school,
+                    snap.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + school));
+        }
         body.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, snap.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER));
     }
 

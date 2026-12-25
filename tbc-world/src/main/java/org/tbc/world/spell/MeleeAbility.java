@@ -41,8 +41,13 @@ public final class MeleeAbility {
     private static final float MISS_REFUND = 0.8f;
 
     /** {@code missInfo} is 0 when the ability landed; {@code damage} is what the target lost. */
-    public record Hit(int missInfo, int damage, int absorbed, int blocked, boolean crit) {
+    public record Hit(int missInfo, int damage, int absorbed, int blocked, boolean crit, int resisted) {
         public static final Hit IMMUNE = new Hit(SpellEngine.SPELL_MISS_IMMUNE, 0, 0, 0, false);
+        public static final Hit RESIST = new Hit(SpellEngine.SPELL_MISS_RESIST, 0, 0, 0, false);
+
+        public Hit(int missInfo, int damage, int absorbed, int blocked, boolean crit) {
+            this(missInfo, damage, absorbed, blocked, crit, 0);
+        }
 
         public boolean landed() {
             return missInfo == 0;
@@ -114,9 +119,10 @@ public final class MeleeAbility {
             blocked = Math.min(hit, target.getInt(UpdateFields.PLAYER_SHIELD_BLOCK));
         }
         int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked, a -> absorbed[0] = a);
+        int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked,
+                e.rules.resists.part(e, caster, target, sp, false), a -> absorbed[0] = a);
         Pushback.hit(e, caster, target, dealt, sp.id());
-        return new Hit(0, dealt, absorbed[0], blocked, crit);
+        return new Hit(0, dealt, absorbed[0], blocked, crit, e.rules.resists.last());
     }
 
     /** Unit::CanCrit: an enemy never does a critical hit with an ability, only with a swing. */
@@ -246,8 +252,9 @@ public final class MeleeAbility {
         return SpellCastPackets.encodeGo(caster, target, spellId, nowMs, targets, hit.missInfo());
     }
 
-    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage, boolean crit) {
-        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, 0, 0, 0, crit);
+    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage, int resisted,
+            boolean crit) {
+        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, 0, resisted, 0, crit);
     }
 
     /** What follows SPELL_GO: the miss, or the damage and the target's health. */
@@ -258,7 +265,7 @@ public final class MeleeAbility {
             return;
         }
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(target.guid, caster, sp,
-                hit.damage(), hit.absorbed(), 0, hit.blocked(), hit.crit()));
+                hit.damage(), hit.absorbed(), hit.resisted(), hit.blocked(), hit.crit()));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         toSet.accept(hp.opcode(), hp.payload());
     }

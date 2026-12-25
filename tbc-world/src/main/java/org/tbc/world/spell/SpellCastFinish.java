@@ -133,17 +133,19 @@ final class SpellCastFinish {
                 land(engine, caster, map, caster, second, new SpellCastTargets(), nowMs, send, toSet));
     }
 
-    /** False when the target is immune to all of it. */
+    /** False when nothing of it reached the target: immune, or resisted. */
     private static boolean landOne(SpellEngine engine, Player caster, GameMap map, AreaTargets.Shot shot, SpellInfo sp,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
             BiConsumer<Integer, byte[]> toSet, Go go) {
         Unit target = shot.target();
         boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
+        boolean resisted = !immune && engine.rules.resists.whole(engine, caster, target, sp);
         SpellInfo debuff = immune ? null : engine.info(engine.rules.exhaustion.broughtBy(sp.id()));
         if (debuff != null) {
             triggered(engine, caster, map, target, debuff, new SpellCastTargets(), nowMs);
         }
         engine.lastAbsorb = 0;
+        engine.rules.resists.last(0);
         engine.rules.traits.takeCrit();
         var healsBefore = target.heals.mark();
         Unit energizeUnit = shot.unit(engine, sp.id(), 0, caster);
@@ -163,6 +165,7 @@ final class SpellCastFinish {
         CastWire followUp = new CastWire();
         TriggeredSpells.Caster prevCaster = engine.rules.triggered.castBy((from, who, spell) -> {
             int absorbed = engine.lastAbsorb;
+            int partly = engine.rules.resists.last();
             boolean crit = engine.rules.traits.takeCrit();
             if (from instanceof Player forced && from != caster) {
                 triggered(engine, forced, map, who, spell, new SpellCastTargets(), nowMs);
@@ -173,6 +176,7 @@ final class SpellCastFinish {
                         followUp::own, followUp::toSet);
             }
             engine.lastAbsorb = absorbed;
+            engine.rules.resists.last(partly);
             engine.rules.traits.keepCrit(crit);
             return 0;
         });
@@ -183,6 +187,8 @@ final class SpellCastFinish {
         try {
             if (immune) {
                 melee = MeleeAbility.Hit.IMMUNE;
+            } else if (resisted) {
+                melee = MeleeAbility.Hit.RESIST;
             } else if (MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
                 melee = MeleeAbility.strike(engine, caster, shot, sp, nowMs);
                 if (sp.id() == VICTORY_RUSH) {
@@ -225,7 +231,7 @@ final class SpellCastFinish {
                 MeleeAbility.refund(engine, caster, sp, send);
             }
         } else if (schoolMiss) {
-            go.shows(target, SpellEngine.SPELL_MISS_MISS);
+            go.shows(target, SpellEngine.SPELL_MISS_RESIST);
             toSet.accept(Opcodes.SMSG_SPELLLOGMISS, engine.encodeSpellLogMiss(sp.id(), caster.guid, target.guid));
         } else {
             go.shows(target, 0);
@@ -238,7 +244,7 @@ final class SpellCastFinish {
             } else if (dmg > 0 || engine.lastAbsorb > 0) {
                 crit = engine.rules.traits.takeCrit();
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(target.guid,
-                        caster.guid, sp, dmg, engine.lastAbsorb, 0, 0, crit));
+                        caster.guid, sp, dmg, engine.lastAbsorb, engine.rules.resists.last(), 0, crit));
                 if (crit && engine.rules.traits.ranged(sp.id())) {
                     caster.reactives.landedCrit(nowMs);
                 }
@@ -302,7 +308,7 @@ final class SpellCastFinish {
         if (blow != null) {
             engine.rules.procs.fire(engine, map, blow, nowMs);
         }
-        return !immune;
+        return !immune && !resisted;
     }
 
     private record Done(int damage, int absorbed, int healed, boolean crit, boolean healCrit) {
@@ -316,7 +322,7 @@ final class SpellCastFinish {
         }
         if (melee != null || missed) {
             return Procs.strike(engine, caster, target, sp, melee != null ? melee
-                    : new MeleeAbility.Hit(SpellEngine.SPELL_MISS_MISS, 0, 0, 0, false), second);
+                    : MeleeAbility.Hit.RESIST, second);
         }
         if (done.healed() > 0) {
             return Procs.help(engine, caster, target, sp, done.healed(), done.healCrit(), second);

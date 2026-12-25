@@ -18,18 +18,24 @@ import java.util.function.IntBinaryOperator;
 public final class MeleeTable {
     public enum Outcome { HIT, MISS, DODGE, PARRY, BLOCK, GLANCE, CRIT, CRUSH, EVADE, IMMUNE }
 
-    public record Result(Outcome outcome, int damage, int threat, int blocked, int absorbed) {
+    /** {@code resisted} is below 0 for a vulnerable victim; {@code school} is a mask. */
+    public record Result(Outcome outcome, int damage, int threat, int blocked, int absorbed, int resisted, int school) {
         public Result(Outcome outcome, int damage, int threat) {
-            this(outcome, damage, threat, 0, 0);
+            this(outcome, damage, threat, 0, 0, 0, SCHOOL_MASK_NORMAL);
         }
 
         public Result(Outcome outcome, int damage, int threat, int blocked) {
-            this(outcome, damage, threat, blocked, 0);
+            this(outcome, damage, threat, blocked, 0, 0, SCHOOL_MASK_NORMAL);
         }
 
         /** What is left once the shields of the victim took their part. */
         public Result after(int dealt, int taken) {
-            return new Result(outcome, dealt, dealt, blocked, taken);
+            return after(dealt, taken, resisted, school);
+        }
+
+        /** What is left once the resistance and the shields of the victim took their part. */
+        public Result after(int dealt, int taken, int notFelt, int schoolMask) {
+            return new Result(outcome, dealt, dealt, blocked, taken, notFelt, schoolMask);
         }
 
         /** It touched the victim, even when a shield took all of it. */
@@ -54,6 +60,17 @@ public final class MeleeTable {
         this.damageRoll = damageRoll;
     }
 
+    /** Unit::GetMeleeDamageSchoolMask: the blows of some creatures are fire or frost. */
+    static int school(Unit attacker) {
+        return attacker instanceof Creature c ? c.swingSchool : SCHOOL_MASK_NORMAL;
+    }
+
+    /** What {@code victim} resists of a blow that is not physical. */
+    int resisted(Unit attacker, Unit victim, int damage) {
+        float percent = Resistance.percent(attacker, victim, school(attacker), false);
+        return percent == 0f ? 0 : Resistance.resisted(percent, damage, 1 - unitRoll.getAsDouble(), true);
+    }
+
     public static MeleeTable alwaysHit() {
         return new MeleeTable(() -> 0.99d, (min, max) -> min);
     }
@@ -70,11 +87,12 @@ public final class MeleeTable {
         if (victim instanceof Creature creature && (creature.evading || creature.evadeTimerMs > 0)) {
             return new Result(Outcome.EVADE, 0, 0);
         }
-        if (victim.isImmuneToDamage(SCHOOL_MASK_NORMAL)) {
+        if (victim.isImmuneToDamage(school(attacker))) {
             return new Result(Outcome.IMMUNE, 0, 0);
         }
         double r = unitRoll.getAsDouble();
-        double acc = missChance(attacker, victim, offhand);
+        double acc = missChance(attacker, victim, offhand)
+                + Resistance.allChance(Resistance.percent(attacker, victim, school(attacker), false)) / 100;
         if (r < acc) {
             return miss();
         }
@@ -126,7 +144,7 @@ public final class MeleeTable {
 
     /** Unit::CalculateMeleeDamage: armor comes off before the outcome doubles, glances or blocks. */
     private int weaponDamage(Unit attacker, Unit victim, int weaponMin, int weaponMax) {
-        return Armor.reduce(attacker, victim, damageRoll.applyAsInt(weaponMin, weaponMax));
+        return Armor.reduce(attacker, victim, damageRoll.applyAsInt(weaponMin, weaponMax), school(attacker));
     }
 
     private static Result miss() {

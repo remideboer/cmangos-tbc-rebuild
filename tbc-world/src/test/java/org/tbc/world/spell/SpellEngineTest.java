@@ -76,7 +76,7 @@ class SpellEngineTest {
         assertEquals(0, missLog.getU8());
         assertEquals(1, missLog.getU32());
         assertEquals(c.guid, missLog.getU64());
-        assertEquals(1, missLog.getU8());
+        assertEquals(SpellEngine.SPELL_MISS_RESIST, missLog.getU8());
         WowBuffer go = new WowBuffer(last.get(Opcodes.SMSG_SPELL_GO));
         go.getPackedGuid();
         go.getPackedGuid();
@@ -86,7 +86,7 @@ class SpellEngineTest {
         assertEquals(0, go.getU8());
         assertEquals(1, go.getU8());
         assertEquals(c.guid, go.getU64());
-        assertEquals(1, go.getU8());
+        assertEquals(SpellEngine.SPELL_MISS_RESIST, go.getU8());
     }
 
     @Test
@@ -114,7 +114,7 @@ class SpellEngineTest {
     void magicMissChanceWhenSpellHitHighShouldFloorAtOnePercent() {
         SpellEngine eng = new SpellEngine();
         p.adjustSpellHitChance(10f);
-        assertEquals(0.01, eng.magicMissChance(p), 1e-9);
+        assertEquals(1f, eng.rules.resists.chance(p, c, eng.info(SpellEngine.FIREBALL)), 1e-6);
         SpellEngine miss = new SpellEngine(() -> 0.005);
         int hp = c.health();
         miss.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
@@ -127,7 +127,7 @@ class SpellEngineTest {
     void magicMissChanceWhenSpellHitNegativeShouldClampAtOneHundred() {
         SpellEngine eng = new SpellEngine();
         p.adjustSpellHitChance(-200f);
-        assertEquals(1.0, eng.magicMissChance(p), 1e-9);
+        assertEquals(100f, eng.rules.resists.chance(p, c, eng.info(SpellEngine.FIREBALL)), 1e-6);
     }
 
     @Test

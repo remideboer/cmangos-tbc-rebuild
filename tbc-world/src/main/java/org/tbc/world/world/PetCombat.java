@@ -97,6 +97,15 @@ public final class PetCombat {
             strike(world, owner, body, prey, sp, used);
             return;
         }
+        if (world.spells.rules.resists.whole(world.spells, caster, hit, sp)) {
+            Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(
+                    pet.guid, hitGuid, spellId, world.nowMs(), used, MeleeAbility.Hit.RESIST), world::playerByGuid);
+            Unit resisting = hit;
+            MeleeAbility.publish(pet.guid, hit, sp, MeleeAbility.Hit.RESIST, (op, payload) -> Broadcaster.messageToSet(
+                    map, source, resisting, GameMap.VISIBILITY, op, payload, world::playerByGuid));
+            return;
+        }
+        world.spells.rules.resists.last(0);
         var healsBefore = hit.heals.mark();
         world.spells.rules.traits.takeCrit();
         int applied = world.spells.apply(caster, hit, sp, world.nowMs());
@@ -107,7 +116,7 @@ public final class PetCombat {
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                     MeleeAbility.encodeDamageLog(hitGuid, pet.guid, sp, applied,
-                            world.spells.rules.traits.takeCrit()), world::playerByGuid);
+                            world.spells.rules.resists.last(), world.spells.rules.traits.takeCrit()), world::playerByGuid);
         } else {
             int healed = hit.heals.since(healsBefore);
             if (healed > 0) {

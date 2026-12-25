@@ -19,6 +19,8 @@ public final class CreatureModels {
     public final Map<Integer, Integer> dynamicFlags = new HashMap<>();
     /** creature_addon and creature_template_addon: pose, mount, emote and auras. */
     public final CreatureAddons addons = new CreatureAddons();
+    /** Magic resistances and the school of white blows. */
+    public final CreatureElements elements = new CreatureElements();
     /** Armor by entry, before {@link #armorRate} (non-zero only). */
     public final Map<Integer, Integer> armor = new HashMap<>();
     /** mangosd.conf Rate.Creature.Armor: 1 is the CMaNGOS value, 0 takes armor off every creature. */

@@ -368,7 +368,7 @@ class MeleeAbilityTest {
         offhand(INSTANT_ENCHANT);
         rolls.addAll(List.of(0.0, 0.0));
         engine.rules.enchants.hit(engine, rogue, map, target, true, 0, this::capture);
-        assertEquals(MISS, missLogged(INSTANT_POISON_HIT));
+        assertEquals(SpellEngine.SPELL_MISS_RESIST, missLogged(INSTANT_POISON_HIT));
         assertEquals(10_000, target.health());
     }
 
@@ -378,7 +378,7 @@ class MeleeAbilityTest {
         poisons();
         offhand(DEADLY_ENCHANT);
         for (int i = 0; i < 7; i++) {
-            rolls.addAll(List.of(0.0, LAND));
+            rolls.add(0.0);
             engine.rules.enchants.hit(engine, rogue, map, target, true, 1_000 + i, this::capture);
         }
         assertEquals(1, target.auras.stream().filter(a -> a.spellId() == DEADLY_POISON_HIT).count());

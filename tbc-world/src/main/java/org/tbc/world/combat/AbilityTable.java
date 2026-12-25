@@ -67,6 +67,10 @@ public final class AbilityTable {
         return canMiss && roll < MeleeTable.shotMissChance(attacker, victim) ? MISS : LANDED;
     }
 
+    public static double shotMissChance(Unit attacker, Unit victim) {
+        return MeleeTable.shotMissChance(attacker, victim);
+    }
+
     public static double critChance(Unit attacker, Unit victim, boolean offhand) {
         return MeleeTable.critChance(attacker, victim, offhand);
     }

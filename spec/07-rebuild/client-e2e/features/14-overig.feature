@@ -735,6 +735,29 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan werpt Arugal zijn Void Bolts op mij
       En krijgt hij zijn health niet terug
 
+  Regel: Weerstand houdt magie geheel of deels tegen
+
+    @TC-6.195 @handmatig
+    Scenario: Fireball op een vijand met vuurweerstand
+      Gegeven "Kindler" op tester13 staat in Hellfire Peninsula tussen de Heckling Fel Sprites
+      Als ik enkele keren Fireball op een Fel Sprite gebruik
+      Dan staat bij de meeste treffers in het gevechtslog een deel als "resisted"
+      En doet Frostbolt altijd de volle schade
+
+    @TC-6.196 @handmatig
+    Scenario: Spells op een veel hogere vijand
+      Gegeven "Stoker" (level 30) op tester13 staat in Stranglethorn Vale bij een Lesser Water Elemental van level 36 of 37
+      Als ik enkele keren Fireball op de elemental gebruik
+      Dan verschijnt bij ongeveer de helft van de casts "Resist" boven het doelwit
+      En valt de elemental ook na een weerstane Fireball aan
+
+    @TC-6.197 @handmatig
+    Scenario: Een vijand die met vorst slaat
+      Gegeven "Stoker" gebruikt Frost Ward
+      Als ik mij door de Lesser Water Elemental laat slaan
+      Dan neemt Frost Ward de eerste klappen op
+      En staan de klappen daarna als Frost in het gevechtslog
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

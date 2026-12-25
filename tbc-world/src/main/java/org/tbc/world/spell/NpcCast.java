@@ -15,23 +15,23 @@ public final class NpcCast {
     private NpcCast() {}
 
     /** The damage at one unit; {@code blow} is null for anything but a weapon ability. */
-    public record Landed(int damage, int absorbed, boolean missed, MeleeAbility.Hit blow) {
+    public record Landed(int damage, int absorbed, int resisted, boolean missed, MeleeAbility.Hit blow) {
         private static Landed of(int damage) {
-            return new Landed(damage, 0, false, null);
+            return new Landed(damage, 0, 0, false, null);
         }
 
         private static Landed of(MeleeAbility.Hit hit) {
-            return new Landed(hit.damage(), hit.absorbed(), false, hit);
+            return new Landed(hit.damage(), hit.absorbed(), hit.resisted(), false, hit);
         }
 
         private Landed plus(Landed more) {
-            return new Landed(damage + more.damage, absorbed + more.absorbed, missed || more.missed,
+            return new Landed(damage + more.damage, absorbed + more.absorbed, resisted + more.resisted, missed || more.missed,
                     blow == null ? more.blow : blow);
         }
 
         /** SpellMissInfo; 0 when it landed. */
         public int missInfo() {
-            return blow != null ? blow.missInfo() : missed ? SpellEngine.SPELL_MISS_MISS : 0;
+            return blow != null ? blow.missInfo() : missed ? SpellEngine.SPELL_MISS_RESIST : 0;
         }
     }
 
@@ -62,14 +62,14 @@ public final class NpcCast {
                 reached.put(target, Landed.of(MeleeAbility.strike(engine, caster, target, sp, nowMs)));
                 return reached;
             }
-            boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
-            Landed first = immune ? Landed.of(MeleeAbility.Hit.IMMUNE) : first(engine, caster, target, sp, nowMs);
+            MeleeAbility.Hit stopped = stopped(engine, caster, target, sp);
+            Landed first = stopped != null ? Landed.of(stopped) : first(engine, caster, target, sp, nowMs);
             reached.put(target, first);
             List<SpellEngine.SpellInfo> extras = first.missed ? null : engine.extraEffectsOf(sp.id());
             for (int i = 0; extras != null && i < extras.size(); i++) {
                 Unit unit = engine.rules.auraTargets.unitFor(sp.id(), i + 1, caster, target, foe);
                 // A corpse takes no slow or stun from the blow that killed it.
-                if (unit.alive() && !(immune && unit == target)) {
+                if (unit.alive() && !(stopped != null && unit == target)) {
                     reached.merge(unit, Landed.of(engine.apply(caster, unit, extras.get(i), nowMs)),
                             Landed::plus);
                 }
@@ -97,9 +97,16 @@ public final class NpcCast {
         return SpellCastPackets.encodeGo(caster, hits, misses, spell, nowMs, targets);
     }
 
+    /** Null when at least a part of the spell reaches {@code target}. */
+    private static MeleeAbility.Hit stopped(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+        return engine.rules.immunity.whole(engine, caster, target, sp) ? MeleeAbility.Hit.IMMUNE
+                : engine.rules.resists.whole(engine, caster, target, sp) ? MeleeAbility.Hit.RESIST : null;
+    }
+
     private static Landed one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellEngine.SpellInfo sp, long nowMs) {
-        if (engine.rules.immunity.whole(engine, caster, hit.unit(), sp)) {
-            return Landed.of(MeleeAbility.Hit.IMMUNE);
+        MeleeAbility.Hit stopped = stopped(engine, caster, hit.unit(), sp);
+        if (stopped != null) {
+            return Landed.of(stopped);
         }
         AreaTargets.Shot shot = new AreaTargets.Shot(hit.unit(), hit.mask(), true);
         if (caster instanceof Creature && MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
@@ -121,10 +128,11 @@ public final class NpcCast {
     private static Landed first(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
         int outer = engine.lastAbsorb;
         engine.lastAbsorb = 0;
+        engine.rules.resists.last(0);
         int damage = engine.apply(caster, target, sp, nowMs);
         int absorbed = engine.lastAbsorb;
         engine.lastAbsorb = outer;
-        return new Landed(damage, absorbed,
+        return new Landed(damage, absorbed, engine.rules.resists.last(),
                 sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && damage == 0 && absorbed == 0, null);
     }
 }

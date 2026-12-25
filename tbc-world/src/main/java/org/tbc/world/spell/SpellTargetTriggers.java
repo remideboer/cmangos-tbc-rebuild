@@ -35,7 +35,7 @@ final class SpellTargetTriggers {
                 continue;
             }
             SpellEngine.SpellInfo nested = eng.info(triggerId);
-            if (nested != null) {
+            if (nested != null && !eng.rules.resists.whole(eng, caster, target, nested)) {
                 eng.apply(caster, target, nested);
             }
         }

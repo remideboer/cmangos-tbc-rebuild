@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 96 | 34 | 1 | 0 | 6 | 55 |
-| **Totaal** | 269 | 122 | 2 | 0 | 8 | 137 |
+| Overig werk zonder eigen testpersonage | 99 | 34 | 1 | 0 | 6 | 58 |
+| **Totaal** | 272 | 122 | 2 | 0 | 8 | 140 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -828,6 +828,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
+
+**Weerstand houdt magie geheel of deels tegen**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.195 | Fireball op een vijand met vuurweerstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.196 | Spells op een veel hogere vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.197 | Een vijand die met vorst slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

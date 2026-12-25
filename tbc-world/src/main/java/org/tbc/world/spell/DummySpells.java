@@ -293,9 +293,15 @@ public final class DummySpells {
         Collections.shuffle(attackers);
         SpellInfo taunt = e.info(RIGHTEOUS_DEFENSE_TAUNT);
         for (Creature c : attackers.subList(0, Math.min(RIGHTEOUS_DEFENSE_TARGETS, attackers.size()))) {
-            e.apply(p, c, taunt, nowMs);
+            boolean resisted = e.rules.resists.whole(e, p, c, taunt);
             wire.toSet(Opcodes.SMSG_SPELL_GO,
-                    e.encodeGo(p.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid)));
+                    e.encodeGo(p.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid),
+                            resisted ? SpellEngine.SPELL_MISS_RESIST : 0));
+            if (resisted) {
+                wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(RIGHTEOUS_DEFENSE_TAUNT, p.guid, c.guid));
+                continue;
+            }
+            e.apply(p, c, taunt, nowMs);
             List<SpellInfo> extras = e.extraEffectsOf(RIGHTEOUS_DEFENSE_TAUNT);
             if (extras != null) {
                 extras.forEach(x -> e.apply(p, c, x, nowMs));
@@ -373,7 +379,7 @@ public final class DummySpells {
         int outerAbsorb = e.lastAbsorb;
         e.lastAbsorb = 0;
         boolean outerCrit = e.rules.traits.takeCrit();
-        int dealt = e.applySchoolOrWeaponDamage(p, target, nested);
+        int dealt = e.rules.resists.whole(e, p, target, nested) ? 0 : e.applySchoolOrWeaponDamage(p, target, nested);
         int absorbed = e.lastAbsorb;
         e.lastAbsorb = outerAbsorb;
         boolean crit = e.rules.traits.takeCrit();
@@ -383,7 +389,7 @@ public final class DummySpells {
             return;
         }
         wire.toSet(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                SpellCastPackets.encodeDamageLog(target.guid, p.guid, nested, dealt, absorbed, 0, 0, crit));
+                SpellCastPackets.encodeDamageLog(target.guid, p.guid, nested, dealt, absorbed, e.rules.resists.last(), 0, crit));
         health(target, wire);
     }
 

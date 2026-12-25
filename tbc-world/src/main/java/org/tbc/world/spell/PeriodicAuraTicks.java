@@ -60,7 +60,7 @@ final class PeriodicAuraTicks {
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_LEECH) {
-            tickPeriodicLeech(caster, target, sp, send);
+            tickPeriodicLeech(eng, caster, target, sp, send);
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH) {
@@ -135,10 +135,11 @@ final class PeriodicAuraTicks {
         dmg = CritRules.tick(target, dmg * WeaponEnchants.stacks(target, sp.id()));
         int[] absorbed = new int[1];
         int before = target.health();
-        SchoolAbsorbs.deal(target, sp.school(), dmg, a -> absorbed[0] = a);
+        SchoolAbsorbs.deal(target, sp.school(), dmg, eng.rules.resists.part(eng, caster, target, sp, true),
+                a -> absorbed[0] = a);
         int dealt = before - target.health();
         send.accept(Opcodes.SMSG_PERIODICAURALOG, encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt,
-                SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, absorbed[0]));
+                SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, absorbed[0], eng.rules.resists.last()));
         eng.rules.damageThreat.hit(caster, target, dealt, sp, false);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
@@ -204,7 +205,7 @@ final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_LEECH — both alive; damage target by amount; heal caster by dealt
      * (EffectMultipleValue default 1); SMSG_PERIODICAURALOG like PERIODIC_DAMAGE.
      */
-    static void tickPeriodicLeech(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicLeech(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                   BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || !caster.alive()) {
             return;
@@ -214,7 +215,9 @@ final class PeriodicAuraTicks {
             return;
         }
         int beforeVictim = target.health();
-        target.setHealth(beforeVictim - CritRules.tick(target, amount));
+        int[] absorbed = new int[1];
+        SchoolAbsorbs.deal(target, sp.school(), CritRules.tick(target, amount),
+                eng.rules.resists.part(eng, caster, target, sp, true), a -> absorbed[0] = a);
         int dealt = beforeVictim - target.health();
         if (dealt <= 0) {
             return;
@@ -222,7 +225,8 @@ final class PeriodicAuraTicks {
         int beforeCaster = caster.health();
         caster.setHealth(beforeCaster + dealt);
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
-                encodePeriodicLeechLog(target.guid, caster.guid, sp, dealt));
+                encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt, AuraEngine.SPELL_AURA_PERIODIC_LEECH,
+                        absorbed[0], eng.rules.resists.last()));
         var vicHp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(vicHp.opcode(), vicHp.payload());
         var casHp = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, UpdateFields.UNIT_FIELD_HEALTH));
@@ -243,7 +247,10 @@ final class PeriodicAuraTicks {
             return;
         }
         if (caster != target || !eng.rules.channels.strike(eng, caster, sp, nested)) {
-            eng.apply(caster, HunterTame.triggerTarget(eng, caster, target, nested), nested);
+            Unit chosen = HunterTame.triggerTarget(eng, caster, target, nested);
+            if (!eng.rules.resists.whole(eng, caster, chosen, nested)) {
+                eng.apply(caster, chosen, nested);
+            }
         }
     }
 
@@ -422,11 +429,11 @@ final class PeriodicAuraTicks {
 
     static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
                                           int auraId) {
-        return encodePeriodicDamageLog(target, caster, sp, damage, auraId, 0);
+        return encodePeriodicDamageLog(target, caster, sp, damage, auraId, 0, 0);
     }
 
     private static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
-                                                  int auraId, int absorbed) {
+                                                  int auraId, int absorbed, int resisted) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);
         b.putPackedGuid(caster);
@@ -436,22 +443,7 @@ final class PeriodicAuraTicks {
         b.putU32(damage);
         b.putU32(sp.school());
         b.putU32(absorbed);
-        b.putU32(0);
-        return b.array();
-    }
-
-    /** SMSG_PERIODICAURALOG for PERIODIC_LEECH — damage amount (heal is separate HP update). */
-    static byte[] encodePeriodicLeechLog(long target, long caster, SpellEngine.SpellInfo sp, int damage) {
-        WowBuffer b = new WowBuffer(64);
-        b.putPackedGuid(target);
-        b.putPackedGuid(caster);
-        b.putU32(sp.id());
-        b.putU32(1);
-        b.putU32(AuraEngine.SPELL_AURA_PERIODIC_LEECH);
-        b.putU32(damage);
-        b.putU32(sp.school());
-        b.putU32(0);
-        b.putU32(0);
+        b.putU32(resisted);
         return b.array();
     }
 

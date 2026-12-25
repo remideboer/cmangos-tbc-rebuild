@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.Map;
@@ -137,6 +138,13 @@ public final class Judgement {
         }
         SpellEngine.SpellInfo judgement = engine.info(judged);
         if (judgement == null) {
+            return 0;
+        }
+        if (engine.rules.resists.whole(engine, caster, target, judgement)) {
+            if (engine.effectSend != null) {
+                engine.effectSend.accept(Opcodes.SMSG_SPELLLOGMISS,
+                        engine.encodeSpellLogMiss(judged, caster.guid, target.guid));
+            }
             return 0;
         }
         if (judgement.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {

@@ -409,7 +409,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 toSet.accept(Opcodes.SMSG_SPELLLOGMISS, spells.encodeSpellLogMiss(spell, cr.guid, unit.guid));
             } else if (landed.damage() > 0 || landed.absorbed() > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage(), landed.absorbed(), 0));
+                        spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage(), landed.absorbed(), landed.resisted()));
             }
         });
         reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));

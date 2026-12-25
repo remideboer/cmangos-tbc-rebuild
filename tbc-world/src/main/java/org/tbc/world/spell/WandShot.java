@@ -26,8 +26,8 @@ public final class WandShot {
         if (e.rules.immunity.whole(e, shooter, target, sp)) {
             return MeleeAbility.Hit.IMMUNE;
         }
-        if (e.missRoll.getAsDouble() < e.magicMissChance(shooter)) {
-            return new MeleeAbility.Hit(SpellEngine.SPELL_MISS_MISS, 0, 0, 0, false);
+        if (e.rules.resists.whole(e, shooter, target, sp)) {
+            return MeleeAbility.Hit.RESIST;
         }
         int amount = Math.max(1, (int) shooter.ranged.damage(false, e.missRoll.getAsDouble()));
         double chance = shooter.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE)
@@ -37,8 +37,9 @@ public final class WandShot {
             amount = CritRules.damage(shooter, target, amount, 1.5f, CritRules.Blow.SPELL, sp.school());
         }
         int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(target, sp.school(), amount, a -> absorbed[0] = a);
+        int dealt = SchoolAbsorbs.deal(target, sp.school(), amount,
+                e.rules.resists.part(e, shooter, target, sp, false), a -> absorbed[0] = a);
         Pushback.hit(e, shooter, target, dealt, sp.id());
-        return new MeleeAbility.Hit(0, dealt, absorbed[0], 0, crit);
+        return new MeleeAbility.Hit(0, dealt, absorbed[0], 0, crit, e.rules.resists.last());
     }
 }

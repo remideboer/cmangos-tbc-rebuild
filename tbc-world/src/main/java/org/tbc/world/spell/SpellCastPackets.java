@@ -80,7 +80,7 @@ final class SpellCastPackets {
     static final int SPELL_HIT_TYPE_CRIT = 0x02;
 
     static byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
-        return encodeSpellLogMiss(spellId, caster, target, SpellEngine.SPELL_MISS_MISS);
+        return encodeSpellLogMiss(spellId, caster, target, SpellEngine.SPELL_MISS_RESIST);
     }
 
     static byte[] encodeSpellLogMiss(int spellId, long caster, long target, int missInfo) {

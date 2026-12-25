@@ -37,6 +37,8 @@ Helpless: a player, companion or pet that is stunned, confused, feared or pacifi
 
 Absorb: a swing passes the victim's school-absorb auras before health (`CalculateDamageAbsorbAndResist`); the packet carries `HITINFO_ABSORB` **0x20** and the amount. A shield without anything left ends.
 
+Resistance (`combat/Resistance`, `spell/SpellResists`): percent = `resistance / max(5 × attacker level, 100) × 75`, at most 75, less spell penetration; a creature above the attacker adds 0.4 per missing point of skill, for damage only. Before shields, one roll takes 0 to 4 fifths of magic damage (table in `Unit.cpp`); above 54 % a direct hit always loses one. A spell whose damage and other effects share a target ("binary", such as Frostbolt) lands whole or not at all. The hit roll of a spell of `DmgClass` 1: 4 % base, 1 % per level for two levels, then 11 % (against players and pets 7 %), less spell hit, at least 1 %, plus resistance and the auras against its dispel type or mechanic; every failure is `RESIST`. White swings of a creature with a `DamageSchool` ignore armor, use that school for shields, immunity and resistance, and carry `HITINFO_RESIST` **0x40**.
+
 ## Hit table (one roll)
 
 `RollMeleeOutcomeAgainst` (`Unit.cpp`). Evade mode → `MELEE_HIT_EVADE`. Else build a `Die` whose sides are percents stored as `round(chance × 100)` (so 5.00% = 500 of 10000).

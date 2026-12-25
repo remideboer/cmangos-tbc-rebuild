@@ -763,10 +763,12 @@ public final class CompanionBehavior {
         Player snap = owner.companion.snapshot();
         // Spell::cast -> AddCooldown (RecoveryTime + category), as SpellCastFinish does for players.
         snap.cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()), now);
-        if (world.spells.rules.immunity.whole(world.spells, body, prey, sp)) {
+        MeleeAbility.Hit stopped = world.spells.rules.immunity.whole(world.spells, body, prey, sp) ? MeleeAbility.Hit.IMMUNE
+                : world.spells.rules.resists.whole(world.spells, body, prey, sp) ? MeleeAbility.Hit.RESIST : null;
+        if (stopped != null) {
             sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(
-                    owner.pet.guid, prey.guid, spellId, now, targets, MeleeAbility.Hit.IMMUNE));
-            MeleeAbility.publish(owner.pet.guid, prey, sp, MeleeAbility.Hit.IMMUNE,
+                    owner.pet.guid, prey.guid, spellId, now, targets, stopped));
+            MeleeAbility.publish(owner.pet.guid, prey, sp, stopped,
                     (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
             world.pullOrRetarget(body, prey, owner);
             return;
@@ -779,6 +781,7 @@ public final class CompanionBehavior {
             return;
         } else {
             world.spells.rules.traits.takeCrit();
+            world.spells.rules.resists.last(0);
             dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
             boolean crit = world.spells.rules.traits.takeCrit();
             float threat = world.combat.threat.of(body, dmg, spellId, sp.school())
@@ -791,7 +794,8 @@ public final class CompanionBehavior {
                 world.pullOrRetarget(body, prey, owner);
             }
             if (dmg > 0) {
-                damageLog = MeleeAbility.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg, crit);
+                damageLog = MeleeAbility.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg,
+                        world.spells.rules.resists.last(), crit);
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
                 hpOpcode = hp.opcode();
                 hpPayload = hp.payload();

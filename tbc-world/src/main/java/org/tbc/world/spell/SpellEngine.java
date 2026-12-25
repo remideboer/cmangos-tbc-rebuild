@@ -326,23 +326,8 @@ public final class SpellEngine {
     public static final int DRAIN_LIFE_DURATION_MS = 5000;
     public static final int LOGINEFFECT = 836;
     public static final int SPELL_MISS_MISS = 1;
+    public static final int SPELL_MISS_RESIST = 2;
     public static final int SPELL_MISS_IMMUNE = 7;
-    /** Same-level magic school miss before hit auras (CMaNGOS CalculateSpellMissChance base). */
-    private static final double MAGIC_MISS = 0.04;
-
-    /**
-     * CMaNGOS CalculateSpellMissChance — base 4%, subtract m_modSpellHitChance, Pre-WotLK floor 1%.
-     */
-    double magicMissChance(Unit caster) {
-        double pct = MAGIC_MISS * 100.0 - caster.spellHitChance();
-        if (pct < 1.0) {
-            pct = 1.0;
-        }
-        if (pct > 100.0) {
-            pct = 100.0;
-        }
-        return pct / 100.0;
-    }
 
     private static final Set<Integer> KNOWN_EFFECTS = Set.of(
             EFFECT_SCHOOL_DAMAGE, EFFECT_TELEPORT_UNITS, EFFECT_TELEPORT_UNITS_FACE_CASTER, EFFECT_HEAL, EFFECT_HEAL_MAX_HEALTH, EFFECT_APPLY_AURA, EFFECT_APPLY_AREA_AURA_PARTY, EFFECT_APPLY_AREA_AURA_FRIEND, EFFECT_APPLY_AREA_AURA_ENEMY, EFFECT_APPLY_AREA_AURA_PET, EFFECT_APPLY_AREA_AURA_OWNER, EFFECT_WEAPON_DAMAGE,
@@ -1037,9 +1022,6 @@ public final class SpellEngine {
 
     /** Effects 2/17/58 school/weapon damage; Effect 10 heal — CombatEffects. */
     public int applySchoolOrWeaponDamage(Unit caster, Unit target, SpellInfo sp) {
-        if (sp.effect == EFFECT_SCHOOL_DAMAGE && missRoll.getAsDouble() < magicMissChance(caster) - SpellMods.apply(caster, sp.id, SpellModifiers.SPELLMOD_RESIST_MISS_CHANCE, 0.0) / 100) {
-            return 0;
-        }
         Unit victim = SpellMagnets.selectVictim(sp, target);
         int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
         dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.bonusDamage(caster, target, sp);
@@ -1047,7 +1029,8 @@ public final class SpellEngine {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
         dmg = rules.traits.damage(this, caster, victim, sp, dmg);
-        int dealt = SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school), a -> lastAbsorb = a);
+        int dealt = SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school),
+                rules.resists.part(this, caster, victim, sp, false), a -> lastAbsorb = a);
         Pushback.hit(this, caster, victim, dealt, sp.id);
         return dealt;
     }

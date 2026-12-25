@@ -51,6 +51,7 @@ public final class Combat {
     public static final int HITINFO_LEFTSWING = 0x00000004;
     public static final int HITINFO_MISS = 0x00000010;
     public static final int HITINFO_ABSORB = 0x00000020;
+    public static final int HITINFO_RESIST = 0x00000040;
     public static final int HITINFO_CRITICALHIT = 0x00000080;
     public static final int HITINFO_BLOCK = 0x00000800;
     public static final int HITINFO_GLANCING = 0x00004000;
@@ -481,7 +482,7 @@ public final class Combat {
         int max = offhand ? offhandMax(p) : meleeMax(p);
         int bonus = offhand ? 0 : p.queuedNextMeleeBonus();
         int spell = offhand ? 0 : DamageThreat.nextSwing(p);
-        MeleeTable.Result r = land(c, table.rollOne(p, c, min + bonus, max + bonus, offhand));
+        MeleeTable.Result r = land(p, c, table.rollOne(p, c, min + bonus, max + bonus, offhand));
         if (!offhand) {
             p.consumeNextMeleeSwing();
         }
@@ -606,7 +607,7 @@ public final class Combat {
         if (!victim.alive() || attacker.evading) {
             return new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0);
         }
-        MeleeTable.Result r = land(victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
+        MeleeTable.Result r = land(attacker, victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
         // ProcSkillsAndReactives victim defense path vs creature attacker.
         victim.updateCombatSkills(true, Unit.BASE_ATTACK, skillChanceRoll);
         if (r.struck()) {
@@ -634,7 +635,7 @@ public final class Combat {
         if (attacker == null || victim == null || !victim.alive() || attacker.evading) {
             return new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0);
         }
-        MeleeTable.Result r = land(victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
+        MeleeTable.Result r = land(attacker, victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
         if (r.damage() > 0) {
             victim.threatManager.add(attacker, threat.swing(attacker, r.threat(), DamageThreat.nextSwing(attacker)));
             refreshCombatTimer(attacker, nowMs);
@@ -651,13 +652,15 @@ public final class Combat {
     }
 
     /** Unit::CalculateAbsorbAndResist and DealDamage for a white swing: shields first, then health. */
-    static MeleeTable.Result land(Unit victim, MeleeTable.Result r) {
+    private MeleeTable.Result land(Unit attacker, Unit victim, MeleeTable.Result r) {
         if (r.damage() <= 0) {
             return r;
         }
-        int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(victim, 0, r.damage(), a -> absorbed[0] = a);
-        return r.after(dealt, absorbed[0]);
+        int[] taken = {0, 0};
+        int school = MeleeTable.school(attacker);
+        int dealt = SchoolAbsorbs.deal(victim, school, r.damage(),
+                d -> taken[1] = table.resisted(attacker, victim, d), a -> taken[0] = a);
+        return r.after(dealt, taken[0], taken[1], school);
     }
 
     private static void clearCombatVisual(Unit u) {
@@ -1003,6 +1006,9 @@ public final class Combat {
         if (r.absorbed() > 0) {
             hitInfo |= HITINFO_ABSORB;
         }
+        if (r.resisted() != 0) {
+            hitInfo |= HITINFO_RESIST;
+        }
         if (spellSwing) {
             hitInfo |= HITINFO_NOACTION;
         }
@@ -1012,11 +1018,11 @@ public final class Combat {
         b.putPackedGuid(victim.guid);
         b.putU32(r.damage());
         b.putU8(1);
-        b.putU32(1);
+        b.putU32(r.school());
         b.putFloat(r.damage());
         b.putU32(r.damage());
         b.putU32(r.absorbed());
-        b.putU32(0);
+        b.putU32(r.resisted());
         b.putU32(victimState);
         b.putU32(0);
         b.putU32(0);

@@ -123,6 +123,7 @@ final class CreatureSpawner {
         applyHeroWarriorTrainerVirtualItems(c, entry);
         c.applyCombatStats(t.minMeleeDmg(), t.maxMeleeDmg(), t.meleeAttackTime(), combatReach(t));
         c.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_RESISTANCES, models.armorOf(entry));
+        models.elements.apply(c, entry);
         applyCreatureMana(c, t);
         c.npcFlags = t.npcFlags();
         c.rank = t.rank();

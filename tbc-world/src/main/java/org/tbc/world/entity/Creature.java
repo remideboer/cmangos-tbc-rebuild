@@ -40,6 +40,8 @@ public final class Creature extends Unit {
     public int creatureType;
     /** creature_template.Rank (CreatureEliteType). Rares and elites give more kill XP. */
     public int rank;
+    /** School mask of its white blows (creature_template.DamageSchool). A Fire Elemental hits with fire. */
+    public int swingSchool = 1;
 
     public boolean isCritter() {
         return creatureType == CREATURE_TYPE_CRITTER;

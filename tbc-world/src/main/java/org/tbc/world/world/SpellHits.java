@@ -24,7 +24,7 @@ public final class SpellHits {
         world.onCreatureAttackedBySpell(caster, target, dealt, spellId);
         if (dealt == 0) {
             ThreatPullService.onHostileSpell(world, caster, target, spellId);
-            if (MeleeAbility.strikes(world.spells, spellId)) {
+            if (MeleeAbility.strikes(world.spells, spellId) || world.spells.rules.resists.refused(target, spellId)) {
                 avoided(world, caster, target, spellId);
                 return;
             }
@@ -63,7 +63,8 @@ public final class SpellHits {
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
             CreatureCasts sink = new CreatureCasts(world, map);
             c.eventAi.onSpellCast(c, target, spellId, sink);
-            if (!world.spells.rules.immunity.whole(world.spells, caster, target, sp)) {
+            if (!world.spells.rules.immunity.whole(world.spells, caster, target, sp)
+                    && !world.spells.rules.resists.refused(target, spellId)) {
                 c.eventAi.onSpellHitTarget(c, target, spellId, sp == null ? 0 : sp.school(), sink);
             }
         }

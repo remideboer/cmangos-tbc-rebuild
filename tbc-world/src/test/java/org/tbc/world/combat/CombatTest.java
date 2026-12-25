@@ -363,7 +363,7 @@ class CombatTest {
 
     @Test
     void encodeAttackWhenShieldTookPartShouldSetHitInfoAbsorb() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2, 0, 5));
+        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2).after(2, 5));
         assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_ABSORB, u32le(pkt));
     }
 
@@ -1922,6 +1922,39 @@ class CombatTest {
             b.getU32();
         }
         assertEquals(Combat.VICTIM_IS_IMMUNE, b.getU32());
+    }
+
+    /** TP-SL34-335: no armor against the fire of an elemental, but resistance; the client shows both. */
+    @Test
+    void aFireElementalHitsWithFire() {
+        c.level = p.level = 70;
+        c.swingSchool = 4;
+        c.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 100f);
+        c.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 100f);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
+        p.setHealth(1_000);
+        p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 20_000);
+        Combat sure = new Combat(MeleeTable.alwaysHit());
+        assertEquals(100, sure.swing(c, p, 0L).damage());
+        p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 2, 350);
+        p.setHealth(1_000);
+        MeleeTable.Result r = sure.swing(c, p, 0L);
+        assertEquals(80, r.damage() + r.absorbed());
+        assertEquals(20, r.resisted());
+        assertEquals(920, p.health());
+        WowBuffer b = new WowBuffer(sure.encodeAttack(c, p, r));
+        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_RESIST, b.getU32());
+        b.getPackedGuid();
+        b.getPackedGuid();
+        assertEquals(80, b.getU32());
+        assertEquals(1, b.getU8());
+        assertEquals(4, b.getU32());
+        b.getU32();
+        assertEquals(80, b.getU32());
+        assertEquals(0, b.getU32());
+        assertEquals(20, b.getU32());
+        p.applySchoolImmunity(4, true);
+        assertEquals(MeleeTable.Outcome.IMMUNE, sure.swing(c, p, 0L).outcome());
     }
 
     @Test

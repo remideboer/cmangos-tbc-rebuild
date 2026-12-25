@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Unit;
 
 import java.util.function.IntConsumer;
+import java.util.function.IntUnaryOperator;
 
 /**
  * SPELL_AURA_SCHOOL_ABSORB absorb (CMaNGOS Unit::CalculateAbsorbAndResist school-absorb loop).
@@ -35,6 +36,11 @@ public final class SchoolAbsorbs {
      * @return dealt (after absorb)
      */
     public static int deal(Unit victim, int school, int damage, IntConsumer absorbed) {
+        return deal(victim, school, damage, amount -> 0, absorbed);
+    }
+
+    /** {@code resisted} says what the victim resists of the damage, before its shields see it. */
+    public static int deal(Unit victim, int school, int damage, IntUnaryOperator resisted, IntConsumer absorbed) {
         if (victim == null) {
             if (absorbed != null) {
                 absorbed.accept(0);
@@ -43,6 +49,7 @@ public final class SchoolAbsorbs {
         }
         int mask = schoolMaskOrNormal(school);
         int scaled = Math.max(0, Math.round(damage * victim.damageTakenPctMultiplier(mask)));
+        scaled -= resisted.applyAsInt(scaled);
         int absorb = consume(victim, mask, scaled);
         if (absorbed != null) {
             absorbed.accept(absorb);

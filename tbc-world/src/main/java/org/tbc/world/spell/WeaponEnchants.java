@@ -402,8 +402,8 @@ public final class WeaponEnchants {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = victim.guid;
-        int miss = victim == attacker ? 0 : e.missRoll.getAsDouble() < e.magicMissChance(attacker) ? SpellEngine.SPELL_MISS_MISS
-                : e.rules.immunity.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_IMMUNE : 0;
+        int miss = victim == attacker ? 0 : e.rules.immunity.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_IMMUNE
+                : e.rules.resists.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_RESIST : 0;
         toSet.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(attacker.guid, victim.guid, sp.id(), nowMs,
                 targets, miss));
         if (miss != 0) {
@@ -453,9 +453,11 @@ public final class WeaponEnchants {
             amount = e.rules.traits.damage(e, attacker, victim, sp, amount);
             boolean crit = e.rules.traits.takeCrit();
             e.rules.traits.keepCrit(outer);
-            int dealt = SchoolAbsorbs.deal(victim, sp.school(), amount, a -> absorbed[0] = a);
+            int dealt = SchoolAbsorbs.deal(victim, sp.school(), amount,
+                    e.rules.resists.part(e, attacker, victim, sp, false), a -> absorbed[0] = a);
             toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                    SpellCastPackets.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorbed[0], 0, 0, crit));
+                    SpellCastPackets.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorbed[0],
+                            e.rules.resists.last(), 0, crit));
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
             toSet.accept(hp.opcode(), hp.payload());
         } else if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {

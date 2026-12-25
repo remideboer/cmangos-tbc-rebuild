@@ -24,12 +24,13 @@ final class SpellCleu {
     static void landProc(SpellEngine eng, Player attacker, GameMap map, Unit victim, int spellId,
                          int school, int dmg, BiConsumer<Integer, byte[]> send) {
         int[] absorb = {0};
-        int dealt = SchoolAbsorbs.deal(victim, school, Armor.reduce(attacker, victim, dmg, school), a -> absorb[0] = a);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
-                spellId, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, dealt, dealt, 0f);
+                spellId, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, dmg, dmg, 0f);
+        int dealt = SchoolAbsorbs.deal(victim, school, Armor.reduce(attacker, victim, dmg, school),
+                eng.rules.resists.part(eng, attacker, victim, sp, false), a -> absorb[0] = a);
         BiConsumer<Integer, byte[]> toSet = sink(map, attacker, victim, send);
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                eng.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], 0));
+                eng.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], eng.rules.resists.last()));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
         toSet.accept(hp.opcode(), hp.payload());
         eng.rules.damageThreat.hit(attacker, victim, dealt, sp, true);

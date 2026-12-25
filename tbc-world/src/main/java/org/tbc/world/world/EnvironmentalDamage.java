@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.Resistance;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -26,13 +27,15 @@ final class EnvironmentalDamage {
         if (!p.alive() || p.gmMode || type == LAVA && p.isImmuneToDamage(FIRE)) {
             return;
         }
-        int absorbed = type == LAVA ? SchoolAbsorbs.consume(p, FIRE, amount) : 0;
-        int damage = amount - absorbed;
+        int resisted = type == LAVA ? Resistance.resisted(Resistance.percent(null, p, FIRE, false), amount,
+                1 - world.spells.missRoll.getAsDouble(), true) : 0;
+        int absorbed = type == LAVA ? SchoolAbsorbs.consume(p, FIRE, amount - resisted) : 0;
+        int damage = amount - resisted - absorbed;
         GameMap map = world.map(p.mapId, p.instanceId);
         if (!p.isStanding()) {
             p.stand();
         }
-        log(map, p, type, damage, absorbed);
+        log(map, p, type, damage, absorbed, resisted);
         p.setHealth(p.health() - damage);
         var health = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
         Broadcaster.nearbyAndSelf(map, p, GameMap.VISIBILITY, health.opcode(), health.payload());
@@ -43,13 +46,13 @@ final class EnvironmentalDamage {
         }
     }
 
-    static void log(GameMap map, Player p, int type, int damage, int absorbed) {
+    static void log(GameMap map, Player p, int type, int damage, int absorbed, int resisted) {
         WowBuffer log = new WowBuffer(21);
         log.putU64(p.guid);
         log.putU8(type);
         log.putU32(damage);
         log.putU32(absorbed);
-        log.putU32(0); // resisted
+        log.putU32(resisted);
         Broadcaster.nearbyAndSelf(map, p, GameMap.VISIBILITY, Opcodes.SMSG_ENVIRONMENTALDAMAGELOG, log.array());
     }
 }
