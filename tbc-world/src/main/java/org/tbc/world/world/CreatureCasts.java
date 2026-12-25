@@ -400,6 +400,9 @@ public final class CreatureCasts implements EventAi.SpellCast {
             }
         }
         reached.forEach((unit, landed) -> {
+            if (landed.blow() != null && landed.blow().reflected()) {
+                return;
+            }
             if (landed.blow() != null) {
                 MeleeAbility.publish(cr.guid, unit, info, landed.blow(), toSet);
                 if (unit instanceof Player defender) {
@@ -419,6 +422,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
                     AuraSlots.sendApply(unit, cr, spell, a.durationMs(), a.durationMs(), toSet));
         }
         sheets.forEach(s -> s.send(m));
+        if (cr instanceof Creature own && !own.alive() && living.contains(own)
+                && reached.values().stream().anyMatch(x -> x.blow() != null && x.blow().reflected())) {
+            SpellHits.diedByScript(world, m, own, target);
+        }
         for (Unit unit : living) {
             if (!unit.alive() && cr instanceof Creature killer && unit != cr) {
                 if (unit instanceof Player p) {
@@ -434,7 +441,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
     private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellEngine.SpellInfo info,
             NpcCast.Landed landed) {
         if (!(unit instanceof Player p) || p.session == null || !p.alive() || !(cr instanceof Creature c) || !c.alive()
-                || landed.missed() || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
+                || landed.missed()
+                || landed.blow() != null && landed.blow().reflected() || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
             return;
         }
         Procs.Blow blow = landed.blow() != null ? Procs.strike(world.spells, c, p, info, landed.blow(), false)

@@ -743,6 +743,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En slaat het in die tijd niet
       En kan ik daarna meteen weer lopen en vechten
 
+    @TC-6.201 @handmatig
+    Scenario: Spell Reflection kaatst een Fireball terug
+      Gegeven "Mirror" staat met een schild voor twee Bonechewer Evokers en heeft genoeg rage
+      Als ik Spell Reflection gebruik terwijl een van hen Fireball voorbereidt
+      Dan zie ik "Reflect" en verlies ik geen health
+      En verliest de Evoker zelf health door de Fireball
+      En is Spell Reflection daarna verdwenen en raakt de volgende Fireball mij weer
+
   Regel: Weerstand houdt magie geheel of deels tegen
 
     @TC-6.195 @handmatig

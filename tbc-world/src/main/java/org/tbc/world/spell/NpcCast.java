@@ -62,6 +62,14 @@ public final class NpcCast {
                 reached.put(target, Landed.of(MeleeAbility.strike(engine, caster, target, sp, nowMs)));
                 return reached;
             }
+            if (engine.rules.reflection.reflects(engine, caster, target, sp, nowMs)) {
+                MeleeAbility.Hit back = Reflection.shown(engine, caster, target, sp);
+                reached.put(target, Landed.of(back));
+                if (back == MeleeAbility.Hit.REFLECT) {
+                    reached.putAll(apply(engine, map, caster, caster, caster, sp, hits, nowMs));
+                }
+                return reached;
+            }
             MeleeAbility.Hit stopped = stopped(engine, caster, target, sp);
             Landed first = stopped != null ? Landed.of(stopped) : first(engine, caster, target, sp, nowMs);
             reached.put(target, first);

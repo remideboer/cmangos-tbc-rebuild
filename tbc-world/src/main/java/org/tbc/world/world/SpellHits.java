@@ -17,6 +17,10 @@ public final class SpellHits {
         if (before <= 0) {
             return;
         }
+        if (!caster.alive() && world.spells.rules.resists.refused(target, spellId)) {
+            // Its own spell came back.
+            MeleeHitService.playerDied(world, map, target, caster);
+        }
         if (!target.alive()) {
             world.onCreatureKilledBySpell(caster, target);
         }

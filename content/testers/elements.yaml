@@ -40,3 +40,14 @@ characters:
     # Thousand Needles, the Shimmering Flats, 45 yards from a Scorpid Terror (level 33 to 34, casts Terrify).
     at: {map: 1, x: -6274.0, y: -4181.0, z: -58.6, o: 3.14}
     zone: 400
+
+  - name: Mirror
+    tests: "6.201"
+    race: human
+    class: warrior
+    level: 66
+    # Hellfire Peninsula, 25 yards from two Bonechewer Evokers (level 58 to 59, cast Fireball).
+    at: {map: 530, x: -249.0, y: 2257.0, z: 65.8, o: 3.34}
+    zone: 3483
+    items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield: they must live to cast
+    bar: [23920, 6603]                                    # Spell Reflection, Attack

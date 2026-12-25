@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 101 | 34 | 1 | 0 | 6 | 60 |
-| **Totaal** | 274 | 122 | 2 | 0 | 8 | 142 |
+| Overig werk zonder eigen testpersonage | 102 | 34 | 1 | 0 | 6 | 61 |
+| **Totaal** | 275 | 122 | 2 | 0 | 8 | 143 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -829,6 +829,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
 | TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.201 | Spell Reflection kaatst een Fireball terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Weerstand houdt magie geheel of deels tegen**
 

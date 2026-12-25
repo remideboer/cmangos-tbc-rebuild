@@ -138,6 +138,15 @@ final class SpellCastFinish {
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
             BiConsumer<Integer, byte[]> toSet, Go go) {
         Unit target = shot.target();
+        if (!shot.area() && engine.rules.reflection.reflects(engine, caster, target, sp, nowMs)) {
+            MeleeAbility.Hit back = Reflection.shown(engine, caster, target, sp);
+            go.shows(target, back.missInfo());
+            if (back == MeleeAbility.Hit.REFLECT) {
+                landOne(engine, caster, map, new AreaTargets.Shot(caster, AreaTargets.ALL, false), sp, targets, nowMs,
+                        send, toSet, (who, miss) -> { });
+            }
+            return false;
+        }
         boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
         boolean resisted = !immune && engine.rules.resists.whole(engine, caster, target, sp);
         SpellInfo debuff = immune ? null : engine.info(engine.rules.exhaustion.broughtBy(sp.id()));
@@ -317,6 +326,9 @@ final class SpellCastFinish {
     /** What talents and trinkets may answer. A potion or another item without a class family sets off nothing. */
     private static Procs.Blow blow(SpellEngine engine, Player caster, Unit target, SpellInfo sp,
             MeleeAbility.Hit melee, boolean missed, Done done, boolean second) {
+        if (target == caster && engine.rules.auraTargets.harmful(sp.id())) {
+            return null;
+        }
         if (engine.rules.of(sp.id()).family() == 0 && !caster.spells.contains(sp.id())) {
             return null;
         }

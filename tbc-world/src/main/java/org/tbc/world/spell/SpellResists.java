@@ -115,7 +115,13 @@ public final class SpellResists {
         return resisted;
     }
 
-    /** {@code target} resisted {@code spell} when it was last cast. */
+    /** {@code spell} did not reach {@code target}, for another reason than resistance. */
+    void refuse(Unit target, int spell) {
+        refusedBy = target;
+        refused = spell;
+    }
+
+    /** {@code target} resisted or reflected {@code spell} when it was last cast. */
     public boolean refused(Unit target, int spell) {
         return refusedBy == target && refused == spell;
     }

@@ -45,12 +45,21 @@ public final class MeleeAbility {
         public static final Hit IMMUNE = new Hit(SpellEngine.SPELL_MISS_IMMUNE, 0, 0, 0, false);
         public static final Hit RESIST = new Hit(SpellEngine.SPELL_MISS_RESIST, 0, 0, 0, false);
 
+        public static final Hit REFLECT = new Hit(Reflection.MISS_REFLECT, 0, 0, 0, false);
+        /** Sent back to a caster who is immune to it. The second byte is the reflectResult. */
+        public static final Hit REFLECT_IMMUNE = new Hit(
+                Reflection.MISS_REFLECT | SpellEngine.SPELL_MISS_IMMUNE << 8, 0, 0, 0, false);
+
         public Hit(int missInfo, int damage, int absorbed, int blocked, boolean crit) {
             this(missInfo, damage, absorbed, blocked, crit, 0);
         }
 
         public boolean landed() {
             return missInfo == 0;
+        }
+
+        public boolean reflected() {
+            return (missInfo & 0xFF) == Reflection.MISS_REFLECT;
         }
     }
 

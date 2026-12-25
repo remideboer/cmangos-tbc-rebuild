@@ -98,6 +98,7 @@ public final class SpellTemplateLoader {
             spells.rules.npc.eachCostPercent(spells::putCostPercent);
             spells.rules.immunity.load(c);
             spells.rules.resists.load(c);
+            spells.rules.reflection.load(c);
             spells.rules.breaks.load(c);
             spells.rules.endings.load(c, spells);
             spells.rules.mounts.load(c);

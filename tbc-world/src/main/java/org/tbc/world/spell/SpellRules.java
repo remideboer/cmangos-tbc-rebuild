@@ -64,6 +64,7 @@ public final class SpellRules {
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final SpellResists resists = new SpellResists();
+    public final Reflection reflection = new Reflection();
     public final AuraBreaks breaks = new AuraBreaks();
     public final Mounts mounts = new Mounts();
     public final AuraEndings endings = new AuraEndings();

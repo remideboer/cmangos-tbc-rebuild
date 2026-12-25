@@ -232,7 +232,7 @@ public final class Procs {
     }
 
     /** Its last charge is spent or its time is up; the next tick takes it away. */
-    private static boolean over(Unit.Aura aura, long nowMs) {
+    static boolean over(Unit.Aura aura, long nowMs) {
         return aura.expireAtMs() > 0 && aura.expireAtMs() <= nowMs;
     }
 

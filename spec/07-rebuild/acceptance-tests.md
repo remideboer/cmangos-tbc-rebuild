@@ -1599,6 +1599,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-347` — a feared player who is rooted or swims stays put, without control. (**p0_junit** `FrightTest`; not client-tested)
 - [x] `TP-SL34-348` — a teleport moves the run to the new place, and death gives control back. (**p0_junit** `FrightTest`)
 - [x] `TP-SL34-349` — a feared companion runs about and comes back to the fight. (**p0_junit** `FrightTest`; not client-tested)
+- [x] `TP-SL34-350` — Spell Reflection sends one harmful spell back: `SMSG_SPELL_GO` lists the target with miss 11 and the reflect result, the caster takes the damage, and the next spell lands. (**p0_junit** `ReflectionTest`; not client-tested)
+- [x] `TP-SL34-351` — a reflected Polymorph turns its caster into a sheep. (**p0_junit** `ReflectionTest`; not client-tested)
+- [x] `TP-SL34-352` — an ability, or a spell marked as not reflectable, lands and leaves the reflection up. (**p0_junit** `ReflectionTest`)
+- [x] `TP-SL34-353` — an enemy that dies of its own spell leaves a corpse for the player who fought it. (**p0_junit** `ReflectionTest`; not client-tested)
+- [x] `TP-SL34-354` — an enemy reflects the spell of a player, who takes it and can die of it, and the fight starts. (**p0_junit** `ReflectionTest`; not client-tested)
+- [x] `TP-SL34-355` — a caster who is immune to its own spell takes nothing of it. (**p0_junit** `ReflectionTest`)
 
 ## Slice 35
 

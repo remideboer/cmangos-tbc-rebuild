@@ -57,7 +57,10 @@ final class SpellCastPackets {
         b.putU8(Math.min(misses.size(), GO_LIST));
         misses.entrySet().stream().limit(GO_LIST).forEach(miss -> {
             b.putU64(miss.getKey());
-            b.putU8(miss.getValue());
+            b.putU8(miss.getValue() & 0xFF);
+            if ((miss.getValue() & 0xFF) == Reflection.MISS_REFLECT) {
+                b.putU8(miss.getValue() >>> 8);
+            }
         });
         targets.write(b);
         writeAmmo(b, targets);
