@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
 /**
  * Passive spells a player knows: talents and racial traits. CMaNGOS casts them on the player when they are learned and
@@ -29,10 +28,56 @@ import java.util.TreeSet;
 public final class Passives {
     private static final Logger log = LoggerFactory.getLogger(Passives.class);
     private static final int ATTR_PASSIVE = 0x40;
-    private static final Set<Integer> KINDS = Set.of(SpellModifiers.SPELLMOD_FLAT, SpellModifiers.SPELLMOD_PCT);
+    private static final Set<Integer> KINDS = Set.of(
+            AuraEngine.SPELL_AURA_MOD_STEALTH_DETECT, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
+            AuraEngine.SPELL_AURA_MOD_INCREASE_SPEED, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH,
+            AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY, AuraEngine.SPELL_AURA_MOD_PARRY_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_DODGE_PERCENT, AuraEngine.SPELL_AURA_MOD_BLOCK_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT, AuraEngine.SPELL_AURA_MOD_HIT_CHANCE,
+            AuraEngine.SPELL_AURA_MOD_SPELL_HIT_CHANCE, AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE,
+            AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
+            AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
+            AuraEngine.SPELL_AURA_MOD_PERCENT_STAT, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
+            AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_PERCENT, AuraEngine.SPELL_AURA_MOD_SKILL_TALENT,
+            AuraEngine.SPELL_AURA_MOD_ATTACK_POWER, AuraEngine.SPELL_AURA_MOD_RESISTANCE_PCT,
+            SpellModifiers.SPELLMOD_FLAT, SpellModifiers.SPELLMOD_PCT,
+            AuraEngine.SPELL_AURA_MOD_REGEN_DURING_COMBAT, AuraEngine.SPELL_AURA_MOD_MECHANIC_RESISTANCE,
+            AuraEngine.SPELL_AURA_MOD_HEALING_PCT, AuraEngine.SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT,
+            AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER,
+            AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT, AuraEngine.SPELL_AURA_MOD_HEALING_DONE,
+            AuraEngine.SPELL_AURA_MOD_HEALING_DONE_PERCENT, AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE,
+            AuraEngine.SPELL_AURA_MOD_MELEE_HASTE, AuraEngine.SPELL_AURA_MOD_RANGED_HASTE,
+            AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE_PCT, AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT,
+            AuraEngine.SPELL_AURA_MOD_STEALTH_LEVEL, AuraEngine.SPELL_AURA_MOD_WATER_BREATHING,
+            AuraEngine.SPELL_AURA_MOD_REPUTATION_GAIN, AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE,
+            AuraEngine.SPELL_AURA_MOD_AOE_AVOIDANCE, AuraEngine.SPELL_AURA_MOD_CRIT_DAMAGE_BONUS,
+            AuraEngine.SPELL_AURA_MOD_ATTACK_POWER_PCT, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT,
+            AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT_VERSUS,
+            AuraEngine.SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK, AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT, AuraEngine.SPELL_AURA_MOD_DEBUFF_RESISTANCE,
+            AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE,
+            AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE, AuraEngine.SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE,
+            AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE,
+            AuraEngine.SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE, AuraEngine.SPELL_AURA_MOD_RATING,
+            AuraEngine.SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT,
+            AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE, AuraEngine.SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE,
+            AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
+            AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK,
+            AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
+            AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, AuraEngine.SPELL_AURA_MOD_EXPERTISE,
+            AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE);
+    /** Their second number is a stat. */
+    private static final Set<Integer> OF_STAT = Set.of(AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT);
 
-    /** {@code line} and {@code rank} as in {@link ProcRules.Rule}; {@code stances} 0 is every form. */
-    public record Row(String line, int rank, int itemClass, int subClasses, int stances) {
+    /**
+     * {@code line} and {@code rank} as in {@link ProcRules.Rule}; {@code stances} 0 is every form; {@code stats} is
+     * EffectMiscValueB of each effect.
+     */
+    public record Row(String line, int rank, int itemClass, int subClasses, int stances, int... stats) {
     }
 
     private final Map<Integer, Row> rows = new HashMap<>();
@@ -43,32 +88,37 @@ public final class Passives {
 
     /** Puts on what the player should have now and takes off what no longer fits: a form, a weapon, a lost talent. */
     public void refresh(SpellEngine e, Player p) {
-        if (rows.isEmpty()) {
+        // Most effects do nothing on the dead.
+        if (rows.isEmpty() || !p.alive()) {
             return;
         }
         List<Item> worn = p.items.values().stream().filter(i -> i.bag == 0 && i.slot < Player.EQUIPMENT_SLOT_END)
                 .map(i -> p.usable(i.slot)).filter(Objects::nonNull).toList();
-        int state = Objects.hash(p.spells, p.shapeshiftForm(), worn.stream().map(i -> i.entry).sorted().toList());
+        int state = Objects.hash(p.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
+                .toList());
         if (state == p.passivesState) {
             return;
         }
         p.passivesState = state;
-        Set<Integer> due = due(p, worn);
-        for (int gone : p.passives.stream().filter(id -> !due.contains(id)).toList()) {
-            p.passives.remove(gone);
-            e.rules.sheets.touch(p);
-            e.unapplyAura(p, gone);
+        Map<Integer, Integer> due = due(p, worn);
+        for (int gone : List.copyOf(p.passives.keySet())) {
+            if (!p.passives.get(gone).equals(due.get(gone))) {
+                e.rules.sheets.touch(p);
+                e.unapplyAura(p, gone);
+                p.passives.remove(gone);
+            }
         }
-        for (int spell : due) {
-            if (p.passives.add(spell)) {
+        due.forEach((spell, weapons) -> {
+            if (p.passives.putIfAbsent(spell, weapons) == null) {
                 e.rules.sheets.touch(p);
                 p.applied.begin(spell);
                 effects(e, spell).forEach(effect -> AuraModifiers.apply(e, p, p, effect));
             }
-        }
+        });
     }
 
-    private Set<Integer> due(Player p, List<Item> worn) {
+    /** The spells, each with the weapons it counts for. */
+    private Map<Integer, Integer> due(Player p, List<Item> worn) {
         Map<String, Integer> best = new TreeMap<>();
         for (int spell : p.spells) {
             Row row = rows.get(spell);
@@ -77,24 +127,42 @@ public final class Passives {
                         (a, b) -> rows.get(a).rank() > rows.get(b).rank() ? a : b);
             }
         }
-        return new TreeSet<>(best.values());
+        Map<Integer, Integer> due = new TreeMap<>();
+        best.values().forEach(spell -> due.put(spell, weapons(rows.get(spell), worn)));
+        return due;
     }
 
     private static boolean fits(Row row, Player p, List<Item> worn) {
         int form = p.shapeshiftForm();
         boolean formFits = row.stances() == 0 || form > 0 && (row.stances() & 1 << form - 1) != 0;
-        return formFits && (row.itemClass() < 0 || worn.stream().anyMatch(i -> i.itemClass == row.itemClass()
-                && (row.subClasses() == 0 || (row.subClasses() & 1 << i.subClass) != 0)));
+        return formFits && (row.itemClass() < 0 || worn.stream().anyMatch(i -> fits(row, i)));
     }
 
-    private static List<SpellInfo> effects(SpellEngine e, int spell) {
+    /** Item::IsFitToSpellRequirements. */
+    private static boolean fits(Row row, Item item) {
+        return item.itemClass == row.itemClass()
+                && (row.subClasses() == 0 || (row.subClasses() & 1 << item.subClass) != 0);
+    }
+
+    /** Player::_ApplyWeaponDependentAuraMods: one bit for each hand and the ranged weapon; 0 when it is not about them. */
+    private static int weapons(Row row, List<Item> worn) {
+        return row.itemClass() != Player.ITEM_CLASS_WEAPON ? 0
+                : worn.stream().filter(i -> i.slot >= Player.EQUIPMENT_SLOT_MAINHAND && fits(row, i))
+                        .mapToInt(i -> 1 << i.slot - Player.EQUIPMENT_SLOT_MAINHAND).sum();
+    }
+
+    private List<SpellInfo> effects(SpellEngine e, int spell) {
         List<SpellInfo> all = new ArrayList<>();
-        SpellInfo first = e.info(spell);
-        if (first != null) {
-            all.add(first);
+        Row row = rows.get(spell);
+        List<SpellInfo> extras = Objects.requireNonNullElse(e.extraEffectsOf(spell), List.of());
+        for (int i = 0; i <= extras.size(); i++) {
+            SpellInfo sp = i == 0 ? e.info(spell) : extras.get(i - 1);
+            if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AURA || !KINDS.contains(sp.aura())) {
+                continue;
+            }
+            all.add(sp.aura() == AuraEngine.SPELL_AURA_MOD_EXPERTISE ? sp.withMiscB(row.subClasses())
+                    : OF_STAT.contains(sp.aura()) && i < row.stats().length ? sp.withMiscB(row.stats()[i]) : sp);
         }
-        all.addAll(Objects.requireNonNullElse(e.extraEffectsOf(spell), List.of()));
-        all.removeIf(sp -> sp.effect() != SpellEngine.EFFECT_APPLY_AURA || !KINDS.contains(sp.aura()));
         return all;
     }
 
@@ -107,11 +175,12 @@ public final class Passives {
                     put(rs.getInt("Id"), new Row(rs.getString("SpellName") + ":" + rs.getInt("SpellFamilyName"),
                             ProcRules.rank(rs.getString("Rank1")), rs.getInt("EquippedItemClass"),
                             SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
-                            SpellTemplateLoader.sqlInt(rs, "Stances")));
+                            SpellTemplateLoader.sqlInt(rs, "Stances"), rs.getInt("EffectMiscValueB1"),
+                            rs.getInt("EffectMiscValueB2"), rs.getInt("EffectMiscValueB3")));
                 }
             }
         } catch (Exception e) {
-            log.warn("passive spells not loaded, talents change no spell: {}", e.getMessage());
+            log.warn("passive spells not loaded, talents and racial traits do nothing: {}", e.getMessage());
         }
     }
 

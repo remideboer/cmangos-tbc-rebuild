@@ -276,6 +276,26 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt de cooldown op de knop vanaf dat moment
       En kan ik Stealth daarna weer gebruiken
 
+  Regel: Talenten en rassentrekken veranderen de eigen waarden
+
+    @TC-6.122 @handmatig @rogue
+    Scenario: Wapenspecialisatie telt alleen voor het eigen wapen
+      Gegeven "Weaponwise" op tester11 draagt Latro's Shifting Sword en het karaktervenster toont expertise 8
+      Als ik Sharp Bowie Knife in de rechterhand neem
+      Dan is de expertise 0 en stijgt de kritieke kans van circa 4,0% naar circa 8,7%
+
+    @TC-6.123 @handmatig @warlock
+    Scenario: Demonic Embrace geeft stamina en health
+      Gegeven "Lifetap" op tester heeft hoogstens 4070 health
+      Als ik met "Embraced" op tester11 inlog
+      Dan toont het karaktervenster 87 stamina en is de health hoogstens 4180
+
+    @TC-6.124 @handmatig @warlock
+    Scenario: Health uit een talent blijft na opnieuw inloggen
+      Gegeven "Embraced" op tester11 heeft 4180 van 4180 health
+      Als ik uitlog en meteen weer inlog
+      Dan is de health nog steeds 4180 van 4180
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

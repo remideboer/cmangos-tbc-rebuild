@@ -130,11 +130,11 @@ public final class PlayerPersist {
         return d;
     }
 
-    /** PLAYER_SKILL_INFO_1_1 — 127 slots × 3 ints (id/step, value/max, bonus). */
+    /** PLAYER_SKILL_INFO_1_1 — 127 slots × 3 ints (id/step, value/max, bonus). Whatever gave the bonus gives it anew. */
     static void copySkills(Player src, Player d) {
         int base = UpdateFields.PLAYER_SKILL_INFO_1_1;
         for (int i = 0; i < 127 * 3; i++) {
-            d.setInt(base + i, src.getInt(base + i));
+            d.setInt(base + i, i % 3 == 2 ? 0 : src.getInt(base + i));
         }
     }
 

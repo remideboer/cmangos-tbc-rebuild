@@ -1,0 +1,23 @@
+# Talents and racial traits that change the sheet of their owner. Login tester11, same password as tester.
+account: tester11
+characters:
+  - name: Weaponwise
+    tests: "6.122"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [13807]                                       # Dagger Specialization, rank 5
+    items: [28189, 25110]                                 # Latro's Shifting Sword, Sharp Bowie Knife
+    bar: [26862, 6603]                                    # Sinister Strike, Attack
+
+  - name: Embraced
+    tests: "6.123, 6.124"
+    race: human
+    class: warlock
+    level: 70
+    near: {npc: 4952, distance: 20}                       # Theramore Combat Dummy
+    zone: 15
+    spells: [18701]                                       # Demonic Embrace, rank 5
+    bar: [27209, 6603]                                    # Shadow Bolt, Attack

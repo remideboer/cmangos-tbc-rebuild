@@ -799,8 +799,11 @@ public final class Player extends Unit {
     private final org.tbc.world.spell.SpellModifiers spellMods = new org.tbc.world.spell.SpellModifiers();
     private int lastManaUseTimerMs;
 
-    /** Passive spells that are in effect, and what they were chosen by. */
-    public final java.util.Set<Integer> passives = new java.util.HashSet<>();
+    /** Passive spells that are in effect: one bit for each weapon they count for, or 0 when they are not about weapons. */
+    public final java.util.Map<Integer, Integer> passives = new java.util.HashMap<>();
+    private int savedHealth;
+    private int savedMana;
+    /** What they were chosen by. */
     public int passivesState;
     /** Spells whose cooldown begins in this step, because their aura ended. */
     public final java.util.Set<Integer> endedNow = new java.util.LinkedHashSet<>();
@@ -1426,12 +1429,25 @@ public final class Player extends Unit {
         updateMainhandDamage();
     }
 
+    public static final int EVERY_WEAPON = 7;
+
     /** An aura on the physical school: every weapon. */
     public void modifyWeaponDamagePercent(float amount, boolean apply) {
-        modifyMainhandDamagePercent(amount, apply);
-        modifyOffhandDamagePercent(amount, apply);
-        float factor = (100.0f + amount) / 100.0f;
-        ranged.scale(apply ? factor : 1.0f / factor);
+        modifyWeaponDamagePercent(amount, apply, EVERY_WEAPON);
+    }
+
+    /** {@code weapons} has a bit for each attack type. */
+    public void modifyWeaponDamagePercent(float amount, boolean apply, int weapons) {
+        if ((weapons & 1 << BASE_ATTACK) != 0) {
+            modifyMainhandDamagePercent(amount, apply);
+        }
+        if ((weapons & 1 << OFF_ATTACK) != 0) {
+            modifyOffhandDamagePercent(amount, apply);
+        }
+        if ((weapons & 1 << RANGED_ATTACK) != 0) {
+            float factor = (100.0f + amount) / 100.0f;
+            ranged.scale(apply ? factor : 1.0f / factor);
+        }
     }
 
     /** UNIT_MOD_DAMAGE_MAINHAND and UNIT_MOD_DAMAGE_RANGED TOTAL_VALUE. */
@@ -1850,6 +1866,21 @@ public final class Player extends Unit {
         movement.z = z;
         movement.o = o;
         applyEquippedVisuals();
+    }
+
+    /** Before {@link #applyCreateFields}, which cuts health and mana down to what the level alone gives. */
+    public void rememberPools() {
+        savedHealth = health();
+        savedMana = getInt(UpdateFields.UNIT_FIELD_POWER1);
+    }
+
+    /** Gear, auras and talents have raised the maximum again. */
+    public void restorePools() {
+        if (savedHealth > 0 && alive()) {
+            setHealth(Math.min(savedHealth, maxHealth()));
+            setInt(UpdateFields.UNIT_FIELD_POWER1, Math.min(savedMana, getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)));
+        }
+        savedHealth = 0;
     }
 
     public static final int PLAYER_EXPLORED_ZONES_SIZE = 128;

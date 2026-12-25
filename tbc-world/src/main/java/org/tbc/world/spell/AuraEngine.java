@@ -1904,15 +1904,11 @@ public final class AuraEngine {
         if (mask == 0) {
             return;
         }
-        float factor = (100.0f + amount) / 100.0f;
         for (int i = 0; i < MAX_SPELL_SCHOOL; i++) {
             if ((mask & (1 << i)) == 0) {
                 continue;
             }
-            int resistField = UpdateFields.UNIT_FIELD_RESISTANCES + i;
-            int old = target.getInt(resistField);
-            int neu = apply ? Math.round(old * factor) : Math.round(old / factor);
-            target.setInt(resistField, neu);
+            target.applied.scaled.percent(target, UpdateFields.UNIT_FIELD_RESISTANCES + i, amount, apply);
         }
     }
 
@@ -2766,6 +2762,12 @@ public final class AuraEngine {
             return;
         }
         int mask = sp.misc();
+        int weapons = ((Player) target).passives.getOrDefault(sp.id(), 0);
+        if (weapons != 0) {
+            // A specialization: only what it names, also a wand of any school.
+            ((Player) target).modifyWeaponDamagePercent(amount, apply, weapons);
+            return;
+        }
         float delta = (apply ? amount : -amount) / 100.0f;
         if ((mask & 1) != 0) {
             if (sp.equippedItemClass() == -1 && amount > -100) {
@@ -3494,9 +3496,17 @@ public final class AuraEngine {
             return;
         }
         float delta = apply ? amount : -amount;
-        target.adjustWeaponHitChance(Unit.BASE_ATTACK, delta);
-        target.adjustWeaponHitChance(Unit.OFF_ATTACK, delta);
-        target.adjustWeaponHitChance(Unit.RANGED_ATTACK, delta);
+        for (int attack = Unit.BASE_ATTACK; attack <= Unit.RANGED_ATTACK; attack++) {
+            if (counts(target, sp, attack)) {
+                target.adjustWeaponHitChance(attack, delta);
+            }
+        }
+    }
+
+    /** False for a passive spell about another weapon than the one of {@code attack}. */
+    private static boolean counts(Unit target, SpellEngine.SpellInfo sp, int attack) {
+        int weapons = target instanceof Player p ? p.passives.getOrDefault(sp.id(), 0) : 0;
+        return weapons == 0 || (weapons & 1 << attack) != 0;
     }
 
     /**
@@ -3564,12 +3574,13 @@ public final class AuraEngine {
             return;
         }
         float delta = apply ? amount : -amount;
-        target.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE,
-                target.getFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE) + delta);
-        target.setFloat(UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE,
-                target.getFloat(UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE) + delta);
-        target.setFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE,
-                target.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + delta);
+        int[] fields = {UpdateFields.PLAYER_CRIT_PERCENTAGE, UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE,
+            UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE};
+        for (int attack = 0; attack < fields.length; attack++) {
+            if (counts(target, sp, attack)) {
+                target.setFloat(fields[attack], target.getFloat(fields[attack]) + delta);
+            }
+        }
     }
 
     /**
@@ -3585,6 +3596,14 @@ public final class AuraEngine {
             return;
         }
         player.modifySkillBonus(sp.misc(), apply ? amount : -amount, permanent);
+    }
+
+    /** Stamina and intellect carry health and mana. */
+    private static void fitPools(Unit target) {
+        if (target instanceof Player p) {
+            p.recalculateMaxHealthFromStamina();
+            p.recalculateMaxManaFromIntellect();
+        }
     }
 
     /**
@@ -3610,6 +3629,7 @@ public final class AuraEngine {
             int field = UpdateFields.UNIT_FIELD_STAT0 + i;
             target.applied.scaled.percent(target, field, amount, apply);
         }
+        fitPools(target);
     }
 
     /**
@@ -3640,6 +3660,7 @@ public final class AuraEngine {
                 target.setInt(neg, Math.round(target.getInt(neg) * factor));
             }
         }
+        fitPools(target);
     }
 
     /**

@@ -1461,6 +1461,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-209` — Clearcasting and its like cover one cast that they name, and stay for any other cast. (**p0_junit** `SpellModsTest`; not client-tested)
 - [x] `TP-SL34-210` — the cooldown of such a buff begins when it is used, with SMSG_COOLDOWN_EVENT. (**p0_junit** `SpellModsTest`; not client-tested)
 - [x] `TP-SL34-211` — a buff from a proc with two auras gives both for its whole time, also when it is renewed. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-212` — a racial trait changes the sheet of its owner in the client, without an icon, and goes when the spell is lost. (**p0_junit** `PassivesTest`; not client-tested)
+- [x] `TP-SL34-213` — more stamina or intellect in percent also gives health or mana, and takes it back. (**p0_junit** `PassivesTest`; not client-tested)
+- [x] `TP-SL34-214` — a weapon specialization counts for its own weapon only, in each hand and at range, and follows a change of weapon. (**p0_junit** `PassivesTest`; not client-tested)
+- [x] `TP-SL34-215` — a talent of a form waits for that form; the dead get their traits back with their life. (**p0_junit** `PassivesTest`; not client-tested)
+- [x] `TP-SL34-216` — the database says which weapon, form and stat a passive spell asks for; spell power follows that stat. (**p0_junit** `PassivesLoadTest`, `PassivesTest`; not client-tested)
+- [x] `TP-SL34-217` — health that comes from a talent is still there after logging in again. (**p0_junit** `PassivesTest`; not client-tested)
 
 ## Slice 35
 

@@ -408,6 +408,7 @@ public final class WorldSession {
         loadGlobalAccountData(world);
         loadCharacterAccountData(world);
         TutorialHandler.applyLoaded(this, world);
+        p.rememberPools();
         p.applyCreateFields();
         // Re-apply after create fields so UNIT_FIELD weapon avg/speed reach LoginBurst createUnit
         // (action-bar SoR $mw); otherwise fist defaults 1–3 stay on the wire until first swing.
