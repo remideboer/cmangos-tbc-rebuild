@@ -1492,6 +1492,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-240` — Disenchant asks for the enchanting skill of the item and turns it into its materials, also when the window is closed. (**p0_junit** `HarvestTest`, `ItemLoaderTest`; not client-tested)
 - [x] `TP-SL34-241` — Prospecting takes five ores of one stack, asks for their jewelcrafting skill and names what is short. (**p0_junit** `HarvestTest`; not client-tested)
 - [x] `TP-SL34-242` — a hide asks for skinning by the level of the beast, may resist, and is there again after the respawn. (**p0_junit** `HarvestTest`; not client-tested)
+- [x] `TP-SL34-243` — a second press while a cast bar runs is refused with `SPELL_IN_PROGRESS` and the first cast goes on (D-30). (**p0_junit** `SecondPressTest`; not client-tested)
 
 ## Slice 35
 

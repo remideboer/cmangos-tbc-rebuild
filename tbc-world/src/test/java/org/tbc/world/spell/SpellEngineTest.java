@@ -250,8 +250,8 @@ class SpellEngineTest {
 
     /** TP-SL07-005 — CheckCast HasGCD → SPELL_FAILED_NOT_READY; the second cast is not started. */
     @Test
-    void castLesserHealDuringFireballGcdShouldFailNotReady() {
-        engine.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
+    void castLesserHealDuringFrostNovaGcdShouldFailNotReady() {
+        engine.cast(p, map, 10, SpellEngine.FROST_NOVA, 1, empty(), this::capture);
         ops.clear();
         assertFalse(engine.cast(p, map, 1000, 2050, 2, empty(), this::capture));
         assertEquals(SpellEngine.SPELL_FAILED_NOT_READY, lastCastResult[4] & 0xFF);
@@ -277,7 +277,7 @@ class SpellEngineTest {
     /** Heroic Strike is on-next-swing (StartRecoveryTime 0): it neither checks nor starts the GCD. */
     @Test
     void castHeroicStrikeDuringGcdShouldBeAccepted() {
-        engine.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
+        engine.cast(p, map, 10, SpellEngine.FROST_NOVA, 1, empty(), this::capture);
         p.powerType = Player.POWER_RAGE;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
         p.setRage(200);

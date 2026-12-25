@@ -495,10 +495,10 @@ class Slice07P0Test {
         WowClientDouble client = new WowClientDouble();
         Player p = mageWithFireball(world, client);
         p.spells.add(LESSER_HEAL);
-        Creature c = kobold(world, p);
+        p.spells.add(SpellEngine.FROST_NOVA);
         client.clear();
-        client.castSpell(world, FIREBALL, 1, c.guid);
-        assertTrue(client.saw(Opcodes.SMSG_SPELL_START));
+        client.castSpell(world, SpellEngine.FROST_NOVA, 1, p.guid);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
         assertFalse(client.saw(Opcodes.SMSG_SPELL_COOLDOWN), "no cooldown packet for a plain GCD");
         client.clear();
         world.advanceMs(100);
@@ -513,7 +513,6 @@ class Slice07P0Test {
         assertFalse(client.saw(Opcodes.SMSG_SPELL_START));
         world.advanceMs(1400);
         world.tick(1400);
-        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "the first cast still lands");
         client.clear();
         client.castSpell(world, LESSER_HEAL, 3, p.guid);
         assertTrue(client.saw(Opcodes.SMSG_SPELL_START), "GCD over → accepted");

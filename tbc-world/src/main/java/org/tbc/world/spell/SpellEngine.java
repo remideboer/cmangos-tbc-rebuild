@@ -793,11 +793,12 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_NOT_KNOWN, castCount);
             return false;
         }
-        if (!rules.interrupts.ready(caster, sp, categories.category(spellId), nowMs)) {
-            sendFail(send, spellId, SPELL_FAILED_NOT_READY, castCount);
+        if (castCount != 0 && castBar.running(caster)) {
+            sendFail(send, spellId, SpellCastBar.SPELL_FAILED_SPELL_IN_PROGRESS, castCount);
             return false;
         }
-        if (caster.cooldowns.hasGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, nowMs) && sp.gcdMs > 0) {
+        if (!rules.interrupts.ready(caster, sp, categories.category(spellId), nowMs)
+                || caster.cooldowns.hasGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, nowMs) && sp.gcdMs > 0) {
             sendFail(send, spellId, SPELL_FAILED_NOT_READY, castCount);
             return false;
         }

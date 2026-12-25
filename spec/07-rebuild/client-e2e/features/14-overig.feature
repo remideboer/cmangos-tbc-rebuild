@@ -431,6 +431,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt er een balk en krijg ik leer
       En weigert een Stranglethorn Tiger van level 32 of 33
 
+    @TC-6.143 @handmatig
+    Scenario: Nog eens drukken tijdens het casten
+      Gegeven "Blinker" op tester7 heeft een Theramore Combat Dummy als doelwit
+      Als ik Fireball drie keer snel na elkaar indruk
+      Dan loopt de eerste balk door en gaat er één Fireball weg
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

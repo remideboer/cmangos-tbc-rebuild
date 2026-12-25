@@ -13,6 +13,8 @@ import java.util.function.BiConsumer;
 
 /** SPELL_STATE_PREPARING cast bar: timer, move-interrupt, and cancel. */
 final class SpellCastBar {
+    static final int SPELL_FAILED_SPELL_IN_PROGRESS = 0x64;
+
     /**
      * Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. {@code timerMs} holds the time left,
      * the number of blows so far and the full time.
@@ -31,6 +33,11 @@ final class SpellCastBar {
     int spellOf(Player caster) {
         PendingCast cast = pending.get(caster.guid);
         return cast != null ? cast.sp.id() : caster.channeling ? caster.channelSpell : 0;
+    }
+
+    /** Spell::SpellStart: a second press of the client is refused while a bar runs. A channel gives way to it. */
+    boolean running(Player caster) {
+        return pending.containsKey(caster.guid);
     }
 
     boolean busy(Player caster) {
