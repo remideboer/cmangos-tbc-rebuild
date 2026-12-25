@@ -657,6 +657,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verdwijnen het paard en het icoon en loop ik weer op gewone snelheid
       En weigert Swift Palomino zodra ik in gevecht ben
 
+  Regel: Een sluipende vijand is pas van dichtbij te zien
+
+    @TC-6.187 @handmatig
+    Scenario: Verscholen vijanden in Ashenvale
+      Gegeven "Lookout" op tester13 staat in Ashenvale, ruim 30 yard van een Wildthorn Lurker
+      Dan is er geen Wildthorn Lurker te zien
+      Als ik rechtdoor loop
+      Dan verschijnt hij pas vlak voor me, of op het moment dat hij aanvalt
+      En is hij na de eerste klap niet meer doorzichtig
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

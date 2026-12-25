@@ -1542,6 +1542,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-290` — mounts are refused in dungeons and while swimming, and flying mounts outside Outland. (**p0_junit** `MountTest`; not client-tested)
 - [x] `TP-SL34-291` — a mount ends at the entrance of a dungeon, and a flying mount when its rider leaves Outland. (**p0_junit** `MountTest`; not client-tested)
 - [x] `TP-SL34-292` — an item that asks for a skill, such as Riding, is refused without it. (**p0_junit** `MountTest`; not client-tested)
+- [x] `TP-SL34-293` — a creature that sneaks is not on the client until the player is close, and leaves it again when the player walks off. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-294` — a player does not see a sneaking creature behind their back. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-295` — detecting the hidden ignores the points of stealth, and a stunned player finds nobody. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-296` — a sneaking creature shows as soon as it fights, loses its stealth with its first blow and hides again at home. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-297` — damage uncovers a sneaking creature, a harmless spell of its own does not. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-298` — a GM in GM mode sees what sneaks. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-299` — an owner keeps seeing a pet that hides. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-300` — stealth of a creature grows with its level only where the spell says so. (**p0_junit** `NpcStealthTest`; not client-tested)
+- [x] `TP-SL34-301` — a creature that comes into view on its way keeps walking on the client. (**p0_junit** `NpcStealthTest`; not client-tested)
 
 ## Slice 35
 

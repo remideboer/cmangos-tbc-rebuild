@@ -160,6 +160,10 @@ public final class CasterArmorPolicy {
         if (observer.guid == subject.guid) {
             return true;
         }
+        if (subject instanceof org.tbc.world.entity.Creature c && observer instanceof Player viewer
+                && org.tbc.world.content.CreatureTemplateFields.alwaysSees(viewer, c)) {
+            return true;
+        }
         if (subject.visibility() == org.tbc.world.entity.Unit.Visibility.GROUP_STEALTH
                 && subject instanceof Player stealthed
                 && ClasslessCharacterPolicy.isClassless(stealthed)

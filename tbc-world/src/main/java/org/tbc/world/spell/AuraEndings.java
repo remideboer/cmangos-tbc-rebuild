@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
@@ -81,8 +82,16 @@ public final class AuraEndings {
         onCast(e, caster, sp, notAnAction.contains(sp.id()) ? 0 : ACTION_LATE, send);
     }
 
+    /** A creature casts: its stealth ends, unless the spell may be used while stealthed. */
+    public void castBy(SpellEngine e, Creature caster, int spell, BiConsumer<Integer, byte[]> send) {
+        SpellInfo sp = e.info(spell);
+        if (sp != null && !notAnAction.contains(spell)) {
+            onCast(e, caster, sp, ACTION | ACTION_LATE, send);
+        }
+    }
+
     /** Unit::RemoveAurasOnCast. */
-    private void onCast(SpellEngine e, Player caster, SpellInfo sp, int flags, BiConsumer<Integer, byte[]> send) {
+    private void onCast(SpellEngine e, Unit caster, SpellInfo sp, int flags, BiConsumer<Integer, byte[]> send) {
         for (Unit.Aura a : List.copyOf(caster.auras)) {
             int held = a.spellId();
             boolean kept = held == sp.id() && a.casterGuid() == caster.guid

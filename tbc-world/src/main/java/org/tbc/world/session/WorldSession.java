@@ -525,20 +525,14 @@ public final class WorldSession {
 
     /** Map add / respawn after RemoveCorpse. */
     public void revealCreature(Creature c, int serverTime) {
-        if (!org.tbc.world.content.CreatureTemplateFields.visibleTo(c, player) || !seen.add(c.guid)) {
-            return;
-        }
-        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(c, false, serverTime));
-        send(pkt.opcode(), pkt.payload());
+        revealUnit(c, serverTime);
     }
 
     /** Stealth drop / enter range — CREATE for a previously unseen unit. */
     public void revealUnit(Unit u, int serverTime) {
-        if (u == null || !org.tbc.world.content.CreatureTemplateFields.visibleUnit(u, player) || !seen.add(u.guid)) {
-            return;
+        if (u != null && org.tbc.world.content.CreatureTemplateFields.visibleUnit(u, player)) {
+            NearbyReveal.show(this, u, serverTime);
         }
-        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(u, false, serverTime));
-        send(pkt.opcode(), pkt.payload());
     }
 
     /** Unit::isSpiritService — healer or guide. */

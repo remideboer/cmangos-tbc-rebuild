@@ -110,6 +110,7 @@ public final class MotionMaster {
     private int splineDurationMs;
     private int splineElapsedMs;
     private boolean splineActive;
+    private float splineSpeed;
     private PathFinder pathFinder = PathFinder.straightLine();
     /** Null in tests that have no vmaps: shortcut stays allowed (LOS calc disabled). */
     private LineOfSight lineOfSight;
@@ -994,6 +995,7 @@ public final class MotionMaster {
         float dist = pathLength(route);
         splineDurationMs = Math.max(1, (int) (dist / Math.max(1e-3f, speed) * 1000f));
         splineElapsedMs = 0;
+        splineSpeed = speed;
         splineActive = true;
     }
 
@@ -1107,6 +1109,29 @@ public final class MotionMaster {
         sincePacketMs = 0;
         sentPacket = true;
         return monsterMove(c, points, speed, faceGuid, nextSplineId++);
+    }
+
+    /**
+     * What is left of the path, for a client that did not see it start.
+     *
+     * @return null when it stands still
+     */
+    public byte[] underway(Creature c) {
+        if (!splineActive || splineElapsedMs >= splineDurationMs) {
+            return null;
+        }
+        float walked = 0f;
+        float done = horizontalLength(route) * splineElapsedMs / splineDurationMs;
+        List<Waypoint> left = new ArrayList<>();
+        for (int i = 1; i < route.size(); i++) {
+            Waypoint a = route.get(i - 1);
+            Waypoint b = route.get(i);
+            walked += (float) Math.hypot(b.x() - a.x(), b.y() - a.y());
+            if (walked > done) {
+                left.add(b);
+            }
+        }
+        return left.isEmpty() ? null : monsterMove(c, left, splineSpeed, 0, nextSplineId++);
     }
 
     private List<Waypoint> launchedPoints() {

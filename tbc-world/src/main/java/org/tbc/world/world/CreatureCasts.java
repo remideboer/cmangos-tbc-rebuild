@@ -331,6 +331,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
     private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
                              boolean showStart) {
         SpellEngine spells = world.spells;
+        if (cr instanceof Creature caster) {
+            spells.rules.endings.castBy(spells, caster, spell,
+                    Broadcaster.nearbyAndSelfSink(m, cr, GameMap.VISIBILITY));
+        }
         Unit target = t == null ? implicitTarget(world, m, cr, info) : t;
         target = spells.rules.scriptTargets.aim(m, cr, info, target);
         if (target == null) {

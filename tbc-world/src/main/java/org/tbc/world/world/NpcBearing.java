@@ -35,6 +35,7 @@ public final class NpcBearing {
             respawned(world, m, c);
         }
         settle(world, m, c);
+        StealthDetection.tick(world, m, c);
         if (c.addon == null) {
             return;
         }

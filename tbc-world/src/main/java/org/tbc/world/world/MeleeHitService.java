@@ -181,9 +181,16 @@ public final class MeleeHitService {
         }
     }
 
+    /** A swing ends stealth, whether it hits or not. */
+    private static void attacks(World world, GameMap map, Creature c) {
+        world.spells.removeAurasWithInterruptFlags(c, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING,
+                Broadcaster.nearbyAndSelfSink(map, c, GameMap.VISIBILITY));
+    }
+
     public static void applyCreatureVsPlayer(World world, Creature c, Player p) {
         GameMap hitMap = world.map(p.mapId, p.instanceId);
         boolean wasAlive = p.alive();
+        attacks(world, hitMap, c);
         MeleeTable.Result r = world.combat.swing(c, p, world.nowMs(),
                 new CreatureCasts(world, hitMap));
         p.reactives.defended(r.outcome(), world.nowMs());
@@ -256,6 +263,7 @@ public final class MeleeHitService {
     public static void applyCreatureVsCreature(World world, Creature c, Creature foe) {
         GameMap hitMap = world.mapContaining(c);
         boolean wasAlive = foe.alive();
+        attacks(world, hitMap, c);
         MeleeTable.Result r = world.combat.swing(c, foe, world.nowMs(),
                 new CreatureCasts(world, hitMap));
         byte[] log = world.combat.encodeAttack(c, foe, r);

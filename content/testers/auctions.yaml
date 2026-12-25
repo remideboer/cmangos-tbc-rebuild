@@ -21,3 +21,13 @@ characters:
     skills: {762: 300}                                    # Riding
     items: [28189, {id: 27854, count: 5}, {id: 22829, count: 5}, 18776]  # Latro's Shifting Sword, Smoked Talbuk Venison, Super Healing Potion, Swift Palomino
     bar: [6603, 1787, 11305, 26862]                       # Attack, Stealth, Sprint, Sinister Strike
+
+  - name: Lookout
+    tests: "6.187"
+    race: human
+    class: warrior
+    level: 30
+    near: {npc: 3821, distance: 35}                       # Wildthorn Lurker (28), Ashenvale: it hides until about 10 yards
+    zone: 331
+    items: [15225]                                        # Sequoia Hammer
+    bar: [6603]                                           # Attack

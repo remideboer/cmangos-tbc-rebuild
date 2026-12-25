@@ -90,6 +90,12 @@ public final class CreatureTemplateFields {
         if (c == null || c.corpseRemoved) {
             return false;
         }
-        return !c.invisible || (viewer != null && viewer.gmMode);
+        boolean hidden = c.invisible || c.visibility() == Unit.Visibility.GROUP_STEALTH;
+        return !hidden || viewer != null && (c.invisible ? viewer.gmMode : alwaysSees(viewer, c));
+    }
+
+    /** Stealth hides nothing from a GM, nor a pet or companion from its owner. */
+    public static boolean alwaysSees(org.tbc.world.entity.Player viewer, Creature c) {
+        return viewer.gmMode || c.getGuid(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_SUMMONEDBY) == viewer.guid;
     }
 }

@@ -17,6 +17,9 @@ public final class VisibilityService {
         if (u == null || m == null) {
             return;
         }
+        if (u instanceof org.tbc.world.entity.Creature c) {
+            c.stealthLookMs = 0;
+        }
         for (Player pl : m.nearbyPlayers(u, GameMap.VISIBILITY)) {
             if (pl.session == null) {
                 continue;

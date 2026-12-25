@@ -8,6 +8,7 @@ import java.util.List;
 
 /** Puts the modifiers of one aura effect on a unit, once per application and never twice for a recast. */
 final class AuraModifiers {
+    /** Of the ranks of Stealth, where the points per level are not loaded. */
     private static final int STEALTH_PER_LEVEL = 5;
 
     private AuraModifiers() {
@@ -52,7 +53,7 @@ final class AuraModifiers {
      */
     static void apply(SpellEngine engine, Unit caster, Unit target, SpellInfo template) {
         int index = index(engine, template);
-        SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template)
+        SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template, index)
                 : caster == null || ticks(template) ? template : SpellMods.valued(caster, template, index);
         if (SpellMods.isModifier(sp) && !engine.rules.mods.prepare(target, sp, index)) {
             return;
@@ -83,10 +84,11 @@ final class AuraModifiers {
     }
 
     /** EffectRealPointsPerLevel is 5 for every rank of Stealth, Prowl and Vanish. */
-    private static SpellInfo stealth(SpellEngine engine, Unit target, SpellInfo sp) {
+    private static SpellInfo stealth(SpellEngine engine, Unit target, SpellInfo sp, int index) {
         SpellRules.Row row = engine.rules.of(sp.id());
         int level = row.maxLevel() > 0 ? Math.min(target.level, row.maxLevel()) : target.level;
-        int extra = STEALTH_PER_LEVEL * Math.max(0, level - Math.max(1, row.spellLevel()));
+        int extra = engine.rules.passives.grown(sp.id(), target.level, index,
+                STEALTH_PER_LEVEL * Math.max(0, level - Math.max(1, row.spellLevel())));
         return new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(), sp.minDmg() + extra,
                 sp.maxDmg() + extra, sp.maxRange(), sp.misc(), sp.equippedItemClass());
     }

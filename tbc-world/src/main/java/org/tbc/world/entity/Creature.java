@@ -200,6 +200,8 @@ public final class Creature extends Unit {
     public final java.util.Set<Integer> spawnCasts = new java.util.LinkedHashSet<>();
     /** The auras of {@link #addon} and {@link #spawnCasts} have to be cast (again, where they are gone). */
     public boolean addonAurasDue;
+    /** While it sneaks: when the players around it look for it again. */
+    public long stealthLookMs;
 
     /** An aura without a duration that belongs to this creature: it stays as long as the creature lives. */
     public boolean wears(int spell) {
