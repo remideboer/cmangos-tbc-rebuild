@@ -1109,6 +1109,9 @@ public final class SocialHandler {
         }
     }
 
+    /** Enchantment slots in a mail or an auction. */
+    private static final int MAIL_ENCHANTS = 6;
+
     public static void getMailList(WorldSession s, World world, WowBuffer in) {
         if (in.remaining() >= 8) {
             in.getU64();
@@ -1143,11 +1146,14 @@ public final class SocialHandler {
                 row.putU8(k);
                 row.putU32(Guid.low(it.guid));
                 row.putU32(it.entry);
-                for (int e = 0; e < 18; e++) {
+                org.tbc.world.content.RandomProperties.apply(it, world.objectMgr.item(it.entry));
+                for (int slot = 0; slot < MAIL_ENCHANTS; slot++) {
                     row.putU32(0);
+                    row.putU32(0);
+                    row.putU32(it.enchantIn(slot));
                 }
-                row.putU32(0);
-                row.putU32(0);
+                row.putU32(it.randomProperty);
+                row.putU32(it.propertySeed);
                 row.putU8(it.count);
                 row.putU32(0);
                 row.putU32(it.durability);

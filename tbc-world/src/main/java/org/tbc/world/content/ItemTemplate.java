@@ -55,6 +55,8 @@ public final class ItemTemplate {
     public int sheath;
     public int randomProperty;
     public int randomSuffix;
+    /** The tables behind these two, or null when the item has neither. */
+    public RandomProperties rolls;
     public int block;
     public int itemSet;
     public int maxDurability;

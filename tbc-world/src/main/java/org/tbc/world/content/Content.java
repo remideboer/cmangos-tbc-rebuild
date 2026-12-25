@@ -486,8 +486,8 @@ public final class Content {
         b.putU8(it.bag);
         b.putU32(itemSlot);
         b.putU32(it.entry);
-        b.putU32(0);
-        b.putU32(0);
+        b.putU32(it.propertySeed);
+        b.putU32(it.randomProperty);
         b.putU32(count);
         b.putU32(inventoryTotal);
         return b.array();

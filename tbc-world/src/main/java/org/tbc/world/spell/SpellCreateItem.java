@@ -93,8 +93,8 @@ final class SpellCreateItem {
         b.putU8(it.bag);
         b.putU32(slot);
         b.putU32(it.entry);
-        b.putU32(0);
-        b.putU32(0);
+        b.putU32(it.propertySeed);
+        b.putU32(it.randomProperty);
         b.putU32(count);
         b.putU32(count);
         return b.array();

@@ -55,7 +55,6 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     /** SharedDefines.h CLASS_HUNTER. Package-visible for {@link TrainerEligibility}. */
     static final int CLASS_HUNTER = 3;
 
-
     public final Map<Long, CreateInfo> createInfo = new HashMap<>();
     public final EventAiStore eventAiStore = new EventAiStore();
     public final DbScriptStore dbScriptStore = new DbScriptStore();
@@ -389,11 +388,14 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
 
     /**
      * CMaNGOS CanStoreNewItem / StoreNewItem: fill existing stacks up to {@code stackable}, then
-     * new backpack slots. Returns each touched stack (merged or created). Missing templates are
-     * treated as non-stackable (loot rows may reference entries before a seed exists).
+     * new backpack slots. Returns each touched stack (merged or created). A missing template does not stack.
      */
     public List<StoredItem> storeNewItem(Player p, int itemId, int count, LongSupplier nextGuid) {
         return itemStore.storeNewItem(p, itemId, count, nextGuid);
+    }
+
+    public List<StoredItem> storeNewItem(Player p, int itemId, int count, LongSupplier nextGuid, int randomProperty) {
+        return itemStore.storeNewItem(p, itemId, count, nextGuid, randomProperty);
     }
 
     void ensureStackable(int entry, int minStack) {
@@ -509,6 +511,4 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public static void applyWeaponProto(Item it, ItemTemplate t) {
         EquippedItemBonuses.applyWeaponProto(it, t);
     }
-
-
 }

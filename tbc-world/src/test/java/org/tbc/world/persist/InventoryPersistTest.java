@@ -44,6 +44,7 @@ class InventoryPersistTest {
             it.gems[0] = 2829;
             it.gems[2] = 2725;
             it.socketBonus = 2927;
+            it.randomProperty = -36;
             p.items.put(501, it);
 
             InventoryPersist.write(c, p);
@@ -62,6 +63,7 @@ class InventoryPersistTest {
             assertEquals(1900, back.enchant);
             assertArrayEquals(new int[] {2829, 0, 2725}, back.gems);
             assertEquals(2927, back.socketBonus);
+            assertEquals(-36, back.randomProperty);
             assertEquals(323, back.tempEnchant);
             assertEquals(600_000, back.tempEnchantMs, 5_000, "the poison goes on where it stopped");
             assertTrue(back.tempEnchantUntilMs > System.currentTimeMillis() + 590_000);

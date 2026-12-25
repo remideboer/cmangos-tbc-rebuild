@@ -1118,7 +1118,7 @@ public final class Player extends Unit {
         regenTimerMs -= d;
         List<Integer> changed = new ArrayList<>();
         // CMaNGOS: !combat || MOD_REGEN_DURING_COMBAT → RegenerateHealth; rage decay OOC only.
-        if (!inCombat || hasRegenDuringCombat()) {
+        if (!inCombat || hasRegenDuringCombat() || healthPer5() != 0) {
             if (regenerateHealth(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_HEALTH);
             }
@@ -1153,6 +1153,13 @@ public final class Player extends Unit {
         return true;
     }
 
+    /** SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT of buffs and gear. */
+    private int healthPer5() {
+        return healthRegenInCombatBonus() + gear.hp5;
+    }
+
+    private float healthPer5Rest;
+
     /**
      * Player::RegenerateHealth: OCTRegenHPPerSpirit * (OOC MOD_HEALTH_REGEN_PERCENT or in-combat
      * MOD_REGEN_DURING_COMBAT / 100) * diff / 1000 (×1.5 while sitting).
@@ -1168,12 +1175,16 @@ public final class Player extends Unit {
         } else if (hasRegenDuringCombat()) {
             add *= regenDuringCombatBonus() / 100.0f;
         } else {
-            return false;
+            add = 0f;
         }
         if (!isStanding()) {
             add *= 1.5f;
         }
-        int gain = (int) (add * diff / 1000f);
+        // The tooltip says every 5 seconds; a small amount would round away in every step without the rest.
+        healthPer5Rest += healthPer5() * diff / 5000f;
+        int bonus = (int) healthPer5Rest;
+        healthPer5Rest -= bonus;
+        int gain = (int) (add * diff / 1000f) + bonus;
         if (gain == 0) {
             return false;
         }
@@ -2102,13 +2113,14 @@ public final class Player extends Unit {
             setInt(base, item.entry);
             setInt(base + 1, item.enchant);
             setInt(base + 2, item.tempEnchant);
-            for (int i = Item.FIRST_SOCKET; i <= Item.FIRST_SOCKET + item.gems.length; i++) {
+            for (int i = Item.FIRST_SOCKET; i < Item.ENCHANT_SLOTS; i++) {
                 setInt(base + 1 + i, item.enchantIn(i));
             }
         }
         int props = UpdateFields.PLAYER_VISIBLE_ITEM_1_PROPERTIES + slot * MAX_VISIBLE_ITEM_OFFSET;
-        setInt(props, 0);
-        setInt(props + 1, 0);
+        // The id is the low half of its field: a suffix is negative and would fill the other half.
+        setInt(props, item == null ? 0 : item.randomProperty & 0xFFFF);
+        setInt(props + 1, item == null ? 0 : item.propertySeed);
     }
 
     /**

@@ -23,6 +23,10 @@ public final class ItemStore {
      * treated as non-stackable (loot rows may reference entries before a seed exists).
      */
     List<StoredItem> storeNewItem(Player p, int itemId, int count, LongSupplier nextGuid) {
+        return storeNewItem(p, itemId, count, nextGuid, RandomProperties.roll(templates.get(itemId)));
+    }
+
+    List<StoredItem> storeNewItem(Player p, int itemId, int count, LongSupplier nextGuid, int randomProperty) {
         List<StoredItem> out = new ArrayList<>();
         if (p == null || nextGuid == null || count <= 0) {
             return out;
@@ -59,6 +63,7 @@ public final class ItemStore {
             it.bag = dest.bag;
             it.slot = dest.slot;
             it.count = stack;
+            it.randomProperty = randomProperty;
             fill(it, t);
             p.items.put(Guid.low(it.guid), it);
             if (dest.bag == 0) {

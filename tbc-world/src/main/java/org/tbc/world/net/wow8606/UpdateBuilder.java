@@ -120,9 +120,11 @@ public final class UpdateBuilder {
             v[UpdateFields.ITEM_FIELD_DURABILITY] = it.durability;
             v[UpdateFields.ITEM_FIELD_MAXDURABILITY] = it.maxDurability;
         }
-        for (int slot = 0; slot <= Item.FIRST_SOCKET + it.gems.length; slot++) {
+        for (int slot = 0; slot < Item.ENCHANT_SLOTS; slot++) {
             v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + slot * Item.ENCHANT_FIELDS] = it.enchantIn(slot);
         }
+        v[UpdateFields.ITEM_FIELD_PROPERTY_SEED] = it.propertySeed;
+        v[UpdateFields.ITEM_FIELD_RANDOM_PROPERTIES_ID] = it.randomProperty;
         if (it.tempEnchant != 0) {
             v[ITEM_TEMP_ENCHANT] = it.tempEnchant;
             v[ITEM_TEMP_ENCHANT + 1] = it.tempEnchantMs;

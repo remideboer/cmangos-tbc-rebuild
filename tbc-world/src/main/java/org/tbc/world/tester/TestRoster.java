@@ -132,8 +132,9 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
         for (Object row : list(m.get("items"))) {
             items.add(row instanceof Map<?, ?> stack
                     ? new TestCharacter.Stack(number(stack.get("id"), 0).intValue(), number(stack.get("count"), 1).intValue(),
-                            number(stack.get("durability"), TestCharacter.Stack.WHOLE).intValue())
-                    : new TestCharacter.Stack(((Number) row).intValue(), 1, TestCharacter.Stack.WHOLE));
+                            number(stack.get("durability"), TestCharacter.Stack.WHOLE).intValue(),
+                            number(stack.get("property"), 0).intValue())
+                    : new TestCharacter.Stack(((Number) row).intValue(), 1, TestCharacter.Stack.WHOLE, 0));
         }
         return new TestCharacter(login, name, String.valueOf(m.get("tests")), race, clazz,
                 "female".equals(m.get("gender")) ? 1 : 0, level,

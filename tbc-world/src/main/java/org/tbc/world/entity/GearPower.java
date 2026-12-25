@@ -25,6 +25,8 @@ public final class GearPower {
     public int healing;
     /** Mana per 5 seconds. */
     public int mp5;
+    /** Health per 5 seconds, also in combat. */
+    public int hp5;
     public int block;
     /** Percent; of two quivers only the best counts. */
     public int ammoHaste;

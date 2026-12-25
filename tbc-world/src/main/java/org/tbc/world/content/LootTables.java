@@ -98,8 +98,9 @@ public final class LootTables {
         }
         if (into.size() < MAX_ITEMS && wanted(row, owner)) {
             ItemTemplate it = mgr.item(row.item());
+            int property = RandomProperties.roll(it);
             into.add(new LootSlot(into.size(), row.item(), Math.max(1, between(row.minCount(), row.maxCount())),
-                    it == null ? 0 : it.displayId));
+                    it == null ? 0 : it.displayId, property, property < 0 ? RandomProperties.seed(it) : 0));
         }
     }
 

@@ -81,7 +81,7 @@ final class EquippedItemBonuses {
             if (t == null) {
                 continue;
             }
-            add(t, mods, gear);
+            add(t, mods, gear, 0);
             if (classless && t.itemClass == Player.ITEM_CLASS_ARMOR) {
                 var allowed = ArmorPenaltyPolicy.forPiece(p, t);
                 gear.resistances[0] += allowed.armor() - t.armor;
@@ -95,7 +95,7 @@ final class EquippedItemBonuses {
         for (int slot = Player.INVENTORY_SLOT_BAG_START; slot < Player.INVENTORY_SLOT_BAG_END; slot++) {
             ItemTemplate quiver = equippedTemplate(p, slot);
             if (quiver != null) {
-                addEquipLines(quiver, gear);
+                addEquipLines(quiver, gear, 0);
             }
         }
         publish(p, mods, gear);
@@ -105,7 +105,7 @@ final class EquippedItemBonuses {
     }
 
     /** The stats, resistances and "Equip:" lines of one item. */
-    private void add(ItemTemplate t, int[] mods, GearPower gear) {
+    private void add(ItemTemplate t, int[] mods, GearPower gear, int spellAmount) {
         gear.block += t.block;
         int[] schools = {t.armor, t.holyRes, t.fireRes, t.natureRes, t.frostRes, t.shadowRes, t.arcaneRes};
         for (int i = 0; i < schools.length; i++) {
@@ -116,21 +116,22 @@ final class EquippedItemBonuses {
                 mods[t.statType[i]] += t.statValue[i];
             }
         }
-        addEquipLines(t, gear);
+        addEquipLines(t, gear, spellAmount);
     }
 
-    private void addEquipLines(ItemTemplate t, GearPower gear) {
+    private void addEquipLines(ItemTemplate t, GearPower gear, int amount) {
         for (int i = 0; i < t.spellId.length; i++) {
             if (t.spellTrigger[i] == ITEM_SPELLTRIGGER_ON_EQUIP && t.spellId[i] != 0) {
-                addSpell(t.spellId[i], gear);
+                addSpell(t.spellId[i], gear, amount);
             }
         }
     }
 
-    private void addSpell(int spellId, GearPower gear) {
+    /** {@code amount} 0 is that of the spell itself. */
+    private void addSpell(int spellId, GearPower gear, int amount) {
         gear.spells.add(spellId);
         if (spells != null && spells.info(spellId) != null) {
-            spells.rules.equip.add(spells, spellId, gear);
+            spells.rules.equip.add(spells, spellId, gear, amount);
         } else if (spellId == Content.SPELL_ATTACK_POWER_60) {
             gear.addAttackPower(0, Content.SPELL_ATTACK_POWER_60_AMOUNT);
         }
@@ -145,10 +146,10 @@ final class EquippedItemBonuses {
                 pieces.merge(t.itemSet, 1, Integer::sum);
             }
         }
-        pieces.forEach((set, worn) -> spells.rules.sets.spells(p, set, worn).forEach(id -> addSpell(id, gear)));
+        pieces.forEach((set, worn) -> spells.rules.sets.spells(p, set, worn).forEach(id -> addSpell(id, gear, 0)));
     }
 
-    /** Player::ApplyEnchantment for the permanent and the temporary enchant, the gems and their bonus. */
+    /** Player::ApplyEnchantment for every enchant of the item, the gems and the random property included. */
     private void addEnchants(Player p, Item item, int[] mods, GearPower gear) {
         if (spells == null) {
             return;
@@ -157,7 +158,14 @@ final class EquippedItemBonuses {
             item.socketBonus}) {
             ItemTemplate gives = spells.rules.enchants.gear(id);
             if (gives != null && spells.rules.gems.active(p, id, templates::get)) {
-                add(gives, mods, gear);
+                add(gives, mods, gear, 0);
+                gear.addWeaponDamage(item.slot, (int) gives.dmgMin[0]);
+            }
+        }
+        for (int i = 0; i < item.propertyEnchants.length; i++) {
+            ItemTemplate gives = spells.rules.enchants.gear(item.propertyEnchants[i], item.propertyAmounts[i]);
+            if (gives != null) {
+                add(gives, mods, gear, item.propertyAmounts[i]);
                 gear.addWeaponDamage(item.slot, (int) gives.dmgMin[0]);
             }
         }

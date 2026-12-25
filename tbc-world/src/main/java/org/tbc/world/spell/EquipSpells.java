@@ -28,7 +28,8 @@ public final class EquipSpells {
             AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER, AuraEngine.SPELL_AURA_MOD_POWER_REGEN,
             AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE, AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE,
             AuraEngine.SPELL_AURA_MOD_RATING, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
-            AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, AuraEngine.SPELL_AURA_MOD_STAT);
+            AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, AuraEngine.SPELL_AURA_MOD_STAT,
+            AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT);
 
     /** Spell id to the shapeshift mask it is limited to (spell_template Stances). */
     private final Map<Integer, Integer> forms = new HashMap<>();
@@ -50,22 +51,27 @@ public final class EquipSpells {
 
     /** Adds every effect of {@code spellId} that is a plain sum to {@code into}. */
     public void add(SpellEngine engine, int spellId, GearPower into) {
+        add(engine, spellId, into, 0);
+    }
+
+    /** {@code amount} replaces that of every effect; 0 keeps them. */
+    public void add(SpellEngine engine, int spellId, GearPower into, int amount) {
         SpellInfo first = engine.info(spellId);
         if (first == null) {
             return;
         }
-        add(first, into);
+        add(first, into, amount);
         List<SpellInfo> extras = engine.extraEffectsOf(spellId);
         if (extras != null) {
-            extras.forEach(x -> add(x, into));
+            extras.forEach(x -> add(x, into, amount));
         }
     }
 
-    private void add(SpellInfo sp, GearPower into) {
+    private void add(SpellInfo sp, GearPower into, int given) {
         if (sp.effect() != SpellEngine.EFFECT_APPLY_AURA) {
             return;
         }
-        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        int amount = given != 0 ? given : (sp.minDmg() + sp.maxDmg()) / 2;
         int misc = sp.misc();
         switch (sp.aura()) {
             case AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE -> into.addDamage(misc, amount);
@@ -74,6 +80,7 @@ public final class EquipSpells {
                     into.addAttackPower(forms.getOrDefault(sp.id(), 0), amount);
             case AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER -> into.rangedAttackPower += amount;
             case AuraEngine.SPELL_AURA_MOD_POWER_REGEN -> into.mp5 += misc == 0 ? amount : 0;
+            case AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT -> into.hp5 += amount;
             case AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE -> into.block += amount;
             case AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE -> into.ammoHaste = Math.max(into.ammoHaste, amount);
             case AuraEngine.SPELL_AURA_MOD_RATING -> addToBits(into.ratings, misc, amount);

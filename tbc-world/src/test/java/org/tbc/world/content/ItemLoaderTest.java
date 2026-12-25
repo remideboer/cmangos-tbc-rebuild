@@ -135,10 +135,10 @@ class ItemLoaderTest {
                         + "RequiredReputationRank INT, PageText INT, LanguageID INT, PageMaterial INT, Material INT, "
                         + "itemset INT, area INT, Map INT, BagFamily INT, socketColor_1 INT, socketColor_2 INT, "
                         + "socketColor_3 INT, socketContent_1 INT, socketContent_2 INT, socketContent_3 INT, "
-                        + "socketBonus INT, GemProperties INT, ArmorDamageModifier FLOAT)");
+                        + "socketBonus INT, GemProperties INT, ArmorDamageModifier FLOAT, RandomProperty INT, RandomSuffix INT)");
                 st.execute("INSERT INTO item_template VALUES (29021, 4, 4, 'Warbringer Battle-Helm', 1, 4, 0, 82, 16, 1, "
                         + "1, -1, 120, 70, 0, 1, 0, 1000, 0, 1, '', 100, 0, -1, "
-                        + "165, 300, 9, 1, 2, 942, 6, 77, 7, 3, 6, 655, 14, 530, 32, 1, 2, 4, 0, 0, 5, 2927, 88, 1.5)");
+                        + "165, 300, 9, 1, 2, 942, 6, 77, 7, 3, 6, 655, 14, 530, 32, 1, 2, 4, 0, 0, 5, 2927, 88, 1.5, 61, 62)");
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
@@ -148,6 +148,7 @@ class ItemLoaderTest {
             assertArrayEquals(new int[] {1, 2, 4}, t.socketColor);
             assertArrayEquals(new int[] {0, 0, 5}, t.socketContent);
             assertArrayEquals(new int[] {2927, 88, 655}, new int[] {t.socketBonus, t.gemProperties, t.itemSet});
+            assertArrayEquals(new int[] {61, 62}, new int[] {t.randomProperty, t.randomSuffix});
             assertArrayEquals(new int[] {165, 300, 9, 1, 2, 942, 6}, new int[] {t.requiredSkill, t.requiredSkillRank,
                 t.requiredSpell, t.requiredHonorRank, t.requiredCityRank, t.requiredReputationFaction,
                 t.requiredReputationRank});

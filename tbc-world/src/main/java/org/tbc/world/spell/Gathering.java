@@ -24,7 +24,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class Gathering {
     /** loot.md client type for gather and skin windows. */
     public static final int LOOT_CLIENT_GATHER = 2;
-    private static final int LOOT_SLOT_OWNER = 4;
     /** GameObject::SetChestDespawn. */
     private static final long ABANDONED_MS = 300_000;
 
@@ -216,7 +215,7 @@ public final class Gathering {
             return List.of();
         }
         List<StoredItem> stored = world.objectMgr.storeNewItem(
-                p, found.itemId(), found.count(), world::nextItemGuid);
+                p, found.itemId(), found.count(), world::nextItemGuid, found.property());
         if (stored.isEmpty()) {
             return List.of();
         }
@@ -231,13 +230,7 @@ public final class Gathering {
         b.putU32(0);
         b.putU8(go.lootItems.size());
         for (LootSlot it : go.lootItems) {
-            b.putU8(it.slot());
-            b.putU32(it.itemId());
-            b.putU32(it.count());
-            b.putU32(it.displayId());
-            b.putU32(0);
-            b.putU32(0);
-            b.putU8(LOOT_SLOT_OWNER);
+            it.write(b);
         }
         return b.array();
     }

@@ -6,6 +6,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.content.QuestTemplate;
+import org.tbc.world.content.RandomProperties;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.TrainerSpell;
@@ -149,6 +150,14 @@ final class TestCharacterBuilder {
             if (stack.durability() != TestCharacter.Stack.WHOLE) {
                 p.items.values().stream().filter(i -> i.entry == stack.id())
                         .forEach(i -> i.durability = Math.min(i.maxDurability, stack.durability()));
+            }
+        }
+        for (TestCharacter.Stack stack : spec.items()) {
+            for (var it : p.items.values()) {
+                if (stack.property() != 0 && it.entry == stack.id()) {
+                    it.randomProperty = stack.property();
+                    RandomProperties.apply(it, mgr.item(it.entry));
+                }
             }
         }
         // With nothing listed the character keeps what its creation put in the slot.

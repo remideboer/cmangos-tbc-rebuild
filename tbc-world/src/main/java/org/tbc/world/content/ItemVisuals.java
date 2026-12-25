@@ -31,6 +31,7 @@ public final class ItemVisuals {
         EquippedItemBonuses.applyWeaponProto(it, t);
         applyDurability(it, t);
         ItemBinding.stored(it, t);
+        RandomProperties.apply(it, t);
         // Item::Create copies the charges of all five spells. Without them the client takes the item for used up.
         for (int i = 0; i < it.charges.length; i++) {
             if (it.charges[i] == 0) {

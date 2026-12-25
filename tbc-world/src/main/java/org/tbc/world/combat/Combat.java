@@ -64,7 +64,6 @@ public final class Combat {
     public static final int VICTIM_BLOCKS = 5;
     public static final int VICTIM_EVADES = 6;
     public static final int LOOT_CORPSE = 1;
-    public static final int LOOT_SLOT_OWNER = 4;
     /** CMaNGOS CONFIG_UINT32_CORPSE_DECAY_NORMAL (seconds → ms). */
     public static final int CORPSE_DECAY_NORMAL_MS = 300_000;
     public static final int CORPSE_DECAY_ELITE_MS = 600_000;
@@ -884,7 +883,7 @@ public final class Combat {
         }
         List<StoredItem> stored;
         if (mgr != null) {
-            stored = mgr.storeNewItem(p, found.itemId(), found.count(), nextGuid);
+            stored = mgr.storeNewItem(p, found.itemId(), found.count(), nextGuid, found.property());
             if (stored.isEmpty()) {
                 return List.of();
             }
@@ -1061,13 +1060,7 @@ public final class Combat {
         b.putU32(gold);
         b.putU8(items.size());
         for (org.tbc.world.loot.LootSlot it : items) {
-            b.putU8(it.slot());
-            b.putU32(it.itemId());
-            b.putU32(it.count());
-            b.putU32(it.displayId());
-            b.putU32(0);
-            b.putU32(0);
-            b.putU8(LOOT_SLOT_OWNER);
+            it.write(b);
         }
         return b.array();
     }

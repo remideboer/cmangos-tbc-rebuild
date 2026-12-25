@@ -22,8 +22,8 @@ public record TestCharacter(String login, String name, String tests, int race, i
 
     public record Place(int map, float x, float y, float z, float o) {}
 
-    /** {@code durability}: points left on the item, or {@link #WHOLE}. */
-    public record Stack(int id, int count, int durability) {
+    /** {@code durability}: points left on the item, or {@link #WHOLE}. {@code property}: "of the Bear" and the like, 0 rolls one. */
+    public record Stack(int id, int count, int durability, int property) {
         static final int WHOLE = -1;
     }
 }

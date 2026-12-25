@@ -26,6 +26,16 @@ public final class Item {
     /** Enchantment slot 5: the enchant for gems that all match their socket. */
     public int socketBonus;
     public static final int FIRST_SOCKET = 2;
+    /** ItemRandomProperties id, or the negative ItemRandomSuffix id; 0 is a plain item. */
+    public int randomProperty;
+    /** The points a suffix shares out, which the client needs for its tooltip. */
+    public int propertySeed;
+    /** Enchantment slots 6 to 10: what the random property gives. */
+    public final int[] propertyEnchants = new int[5];
+    /** How much each of them gives; 0 is the amount of the enchant itself. */
+    public final int[] propertyAmounts = new int[5];
+    private static final int FIRST_PROPERTY = 6;
+    public static final int ENCHANT_SLOTS = 11;
     /** Id, duration and charges per enchantment slot. */
     public static final int ENCHANT_FIELDS = 3;
     public int tempEnchant;
@@ -49,8 +59,23 @@ public final class Item {
 
     /** The lasting enchant of an enchantment slot, 0 for the others. */
     public int enchantIn(int slot) {
-        return slot == 0 ? enchant : slot == FIRST_SOCKET + gems.length ? socketBonus
+        return slot >= FIRST_PROPERTY && slot < ENCHANT_SLOTS ? propertyEnchants[slot - FIRST_PROPERTY]
+                : slot == 0 ? enchant : slot == FIRST_SOCKET + gems.length ? socketBonus
                 : slot >= FIRST_SOCKET && slot < FIRST_SOCKET + gems.length ? gems[slot - FIRST_SOCKET] : 0;
+    }
+
+    /** Everything that makes this item differ from another of its kind. */
+    public void copyEnchants(Item from) {
+        enchant = from.enchant;
+        System.arraycopy(from.gems, 0, gems, 0, gems.length);
+        socketBonus = from.socketBonus;
+        tempEnchant = from.tempEnchant;
+        tempEnchantMs = from.tempEnchantMs;
+        tempEnchantUntilMs = from.tempEnchantUntilMs;
+        randomProperty = from.randomProperty;
+        propertySeed = from.propertySeed;
+        System.arraycopy(from.propertyEnchants, 0, propertyEnchants, 0, propertyEnchants.length);
+        System.arraycopy(from.propertyAmounts, 0, propertyAmounts, 0, propertyAmounts.length);
     }
 
     /** Item::IsBroken: it stays on, but gives nothing. */

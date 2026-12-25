@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -398,6 +400,8 @@ class MeleeAbilityTest {
         stat[0] = 1;
         stat[1] = 5;
         stat[4] = 10;
+        stat[2] = 5;
+        stat[11] = 7;
         java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(20 + 2 * 34 * 4 + 1)
                 .order(java.nio.ByteOrder.LITTLE_ENDIAN);
         b.putInt(0x43424457).putInt(2).putInt(34).putInt(34 * 4).putInt(1);
@@ -410,6 +414,10 @@ class MeleeAbilityTest {
         enchants.read(org.tbc.world.net.wow8606.DbcFile.read(b.array()));
         assertEquals(List.of(new WeaponEnchants.Proc(INSTANT_POISON_HIT, 20)), enchants.of(INSTANT_ENCHANT));
         assertEquals(List.of(), enchants.of(1));
+        assertEquals(10, enchants.gear(1, 0).statValue[0]);
+        assertArrayEquals(new int[] {10, 21}, java.util.Arrays.copyOf(enchants.gear(1, 21).statValue, 2),
+                "only an effect without an amount takes that of the suffix");
+        assertNull(enchants.gear(5, 21));
     }
 
     private void warrior() {

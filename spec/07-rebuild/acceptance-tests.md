@@ -1479,6 +1479,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-227` — an item for a faction, a quest or a game event drops only for a player who meets that. (**p0_junit** `LootTablesTest`; not client-tested)
 - [x] `TP-SL34-228` — a chest or herb that was closed with something in it keeps exactly that for five minutes. (**p0_junit** `ChestLifeTest`, `GatherNodeTest`; not client-tested)
 - [x] `TP-SL34-229` — a vein can be mined as often as its template says, and a chest that stays restocks. (**p0_junit** `ChestLifeTest`; not client-tested)
+- [x] `TP-SL34-230` — a green item rolls its "of the Bear" when it drops: the loot window, the message and the item agree. (**p0_junit** `RandomPropertyTest`, `RandomPropertiesTest`; not client-tested)
+- [x] `TP-SL34-231` — a suffix gives its share of the points for level, quality and slot, a property its fixed enchants. (**p0_junit** `RandomPropertyTest`, `RandomPropertiesTest`, `MeleeAbilityTest`; not client-tested)
+- [x] `TP-SL34-232` — the property stays with the item after logging in, in the mail and at the auction house. (**p0_junit** `RandomPropertyTest`, `InventoryPersistTest`; not client-tested)
+- [x] `TP-SL34-233` — "restores health every 5 sec" works, also in combat. (**p0_junit** `RandomPropertyTest`; not client-tested)
 
 ## Slice 35
 

@@ -126,7 +126,7 @@ public final class AuctionHandler {
         String name = t != null && t.name != null ? t.name : "";
         world.objectMgr.auctions.add(new Auction(
                 id, it.entry, p.guid, bid, buyout, etimeSec * 1000, name,
-                it.guid, 0, 0, p.accountId));
+                it.guid, 0, 0, p.accountId, it));
         commandResult(s, id, AUCTION_STARTED, AUCTION_OK, 0);
     }
 
@@ -186,7 +186,8 @@ public final class AuctionHandler {
         p.setMoney(p.money - paid);
         list.set(idx, new Auction(
                 auction.id(), auction.itemEntry(), auction.owner(), auction.startBid(), auction.buyout(),
-                auction.timeLeftMs(), auction.name(), auction.itemGuid(), p.guid, paid, auction.ownerAccount()));
+                auction.timeLeftMs(), auction.name(), auction.itemGuid(), p.guid, paid, auction.ownerAccount(),
+                auction.item()));
     }
 
     public static void listItems(WorldSession s, World world, WowBuffer in) {
@@ -311,9 +312,8 @@ public final class AuctionHandler {
             }
             p.setMoney(p.money - cut);
         }
-        Item returned = new Item(auction.itemGuid(), auction.itemEntry());
         sendAuctionMail(world, Guid.low(p.guid),
-                auction.itemEntry() + ":0:" + Mail.AUCTION_CANCELED, 0, returned);
+                auction.itemEntry() + ":" + propertyOf(auction) + ":" + Mail.AUCTION_CANCELED, 0, auction.item());
         commandResult(s, auction.id(), AUCTION_REMOVED, AUCTION_OK, 0);
         list.remove(idx);
     }
@@ -332,7 +332,7 @@ public final class AuctionHandler {
             bidder.session.send(Opcodes.SMSG_AUCTION_REMOVED_NOTIFICATION, data.array());
         }
         sendAuctionMail(world, Guid.low(auction.bidder()),
-                auction.itemEntry() + ":0:" + Mail.AUCTION_CANCELLED_TO_BIDDER, auction.currentBid(), null);
+                auction.itemEntry() + ":" + propertyOf(auction) + ":" + Mail.AUCTION_CANCELLED_TO_BIDDER, auction.currentBid(), null);
     }
 
     static void sendAuctionMail(World world, int receiverLow, String subject, int money, Item item) {
@@ -419,18 +419,23 @@ public final class AuctionHandler {
         s.send(Opcodes.SMSG_AUCTION_COMMAND_RESULT, data.array());
     }
 
+    private static int propertyOf(Auction a) {
+        return a.item() == null ? 0 : a.item().randomProperty;
+    }
+
     static void putRow(WowBuffer out, Auction a) {
+        Item it = a.item();
         out.putU32(a.id());
         out.putU32(a.itemEntry());
         for (int i = 0; i < 6; i++) {
-            out.putU32(0);
+            out.putU32(it == null ? 0 : it.enchantIn(i));
             out.putU32(0);
             out.putU32(0);
         }
-        out.putU32(0);
-        out.putU32(0);
-        out.putU32(1);
-        out.putU32(0);
+        out.putU32(propertyOf(a));
+        out.putU32(it == null ? 0 : it.propertySeed);
+        out.putU32(it == null ? 1 : it.count);
+        out.putU32(it == null ? 0 : it.charges[0]);
         out.putU32(0);
         out.putU64(a.owner());
         out.putU32(a.startBid());

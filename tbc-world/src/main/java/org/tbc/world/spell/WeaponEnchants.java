@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntFunction;
 import java.util.function.BiConsumer;
 
 /**
@@ -68,6 +69,7 @@ public final class WeaponEnchants {
     private final Map<Integer, List<Proc>> procs = new HashMap<>();
     private final Map<Integer, Integer> stackLimits = new HashMap<>();
     private final Map<Integer, ItemTemplate> gear = new HashMap<>();
+    private final Map<Integer, IntFunction<ItemTemplate>> scalable = new HashMap<>();
     private final Map<Integer, Integer> visuals = new HashMap<>();
     private final Map<Integer, Fits> fits = new HashMap<>();
     /** spell_proc_item_enchant: procs per minute of an enchant spell. */
@@ -88,6 +90,16 @@ public final class WeaponEnchants {
     /** What an enchant adds, in the shape of an item; its flat weapon damage is {@code dmgMin[0]}. Null: nothing. */
     public ItemTemplate gear(int enchantId) {
         return gear.get(enchantId);
+    }
+
+    /** The enchant of a suffix has no amount of its own; the item says how much it gives. */
+    public ItemTemplate gear(int enchantId, int amount) {
+        IntFunction<ItemTemplate> scaled = amount == 0 ? null : scalable.get(enchantId);
+        return scaled == null ? gear(enchantId) : scaled.apply(amount);
+    }
+
+    public void putScalable(int enchantId, IntFunction<ItemTemplate> gives) {
+        scalable.put(enchantId, gives);
     }
 
     public void putGear(int enchantId, ItemTemplate adds) {
@@ -143,11 +155,20 @@ public final class WeaponEnchants {
             }
             if (counts) {
                 gear.put(row[0], adds);
+                putScalable(row[0], amount -> scaled(row, amount));
             }
             if (row.length > COLUMN_VISUAL) {
                 visuals.put(row[0], row[COLUMN_VISUAL]);
             }
         }
+    }
+
+    private static ItemTemplate scaled(int[] row, int amount) {
+        ItemTemplate adds = new ItemTemplate();
+        for (int i = 0; i < EFFECTS; i++) {
+            read(adds, i, row[1 + i], row[4 + i] == 0 ? amount : row[4 + i], row[10 + i]);
+        }
+        return adds;
     }
 
     /** The third column is a spell, a school or an ItemModType, depending on the type. */

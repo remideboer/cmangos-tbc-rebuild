@@ -210,7 +210,7 @@ public final class AreaLoot {
         boolean stored = false;
         for (Pick pick : picks) {
             List<StoredItem> got = world.objectMgr.storeNewItem(
-                    dest, pick.itemId, pick.count, world::nextItemGuid);
+                    dest, pick.itemId, pick.count, world::nextItemGuid, propertyOf(c, pick.slot));
             int added = 0;
             for (StoredItem st : got) {
                 added += st.added();
@@ -303,6 +303,10 @@ public final class AreaLoot {
         return false;
     }
 
+    private static int propertyOf(Creature c, int slot) {
+        return c.lootItems.stream().filter(it -> it.slot() == slot).mapToInt(LootSlot::property).findFirst().orElse(0);
+    }
+
     private static void consume(Creature c, int slot, int taken) {
         for (int i = 0; i < c.lootItems.size(); i++) {
             LootSlot line = c.lootItems.get(i);
@@ -312,7 +316,8 @@ public final class AreaLoot {
             int left = line.count() - taken;
             c.lootItems.remove(i);
             if (left > 0) {
-                c.lootItems.add(i, new LootSlot(line.slot(), line.itemId(), left, line.displayId()));
+                c.lootItems.add(i, new LootSlot(line.slot(), line.itemId(), left, line.displayId(),
+                        line.property(), line.seed()));
             }
             return;
         }

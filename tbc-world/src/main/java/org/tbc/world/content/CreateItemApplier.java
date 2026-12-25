@@ -150,6 +150,7 @@ final class CreateItemApplier {
         it.count = Math.max(1, count);
         it.displayId = t.displayId;
         it.quality = t.quality;
+        it.randomProperty = RandomProperties.roll(t);
         ItemVisuals.applyProto(it, t);
         it.durability = t.maxDurability;
         p.items.put(Guid.low(it.guid), it);

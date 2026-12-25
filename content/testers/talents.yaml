@@ -46,12 +46,15 @@ characters:
     bar: [2457, 2458, 25275, 6603]                        # Battle and Berserker Stance, Intercept, Attack
 
   - name: Prospector
-    tests: "6.130, 6.131"
+    tests: "6.130 - 6.133"
     race: dwarf
     class: warrior
     level: 70
     at: {map: 0, x: -5543.0, y: -345.3, z: 361.0, o: 0.0}  # Dun Morogh, where the copper veins are
     zone: 1
     skills: {186: 375}                                    # Mining
-    items: [2901]                                         # Mining Pick
+    items:
+      - 2901                                              # Mining Pick
+      - {id: 24866, property: -45}                        # Blood Knight Helm of the Champion
+      - {id: 24867, property: -28}                        # Blood Knight Greaves of Regeneration
     bar: [2580, 2575, 6603]                               # Find Minerals, Mining, Attack

@@ -36,7 +36,7 @@ No build is needed.
 | `spells` | Talents and weapon skills. Class trainer spells and quest spells (`classSpells`) come by themselves. |
 | `skills` | `{186: 375}`: value per profession, such as mining, or per other skill that the level does not set. |
 | `bar` | Spell ids for the main bar; also on the stance and stealth bars. |
-| `items`, `ammo` | Item ids or `{id, count}`. Weapons are equipped. |
+| `items`, `ammo` | Item ids or `{id, count, durability, property}`. Weapons are equipped. `property` is the id in `ItemRandomProperties.dbc`, or the negative id in `ItemRandomSuffix.dbc`, for "of the Bear" and the like. |
 | `questsActive` | In the log with nothing done yet. |
 | `questsComplete`, `questsRewarded` | In the log ready to turn in, with the required items; or already done. |
 

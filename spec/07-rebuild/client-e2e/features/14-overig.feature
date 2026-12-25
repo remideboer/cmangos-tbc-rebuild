@@ -346,6 +346,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het venster sluit zonder iets te pakken en opnieuw mijn
       Dan ligt er precies hetzelfde in
 
+    @TC-6.132 @handmatig @warrior
+    Scenario: Een groen voorwerp met een achtervoegsel geeft zijn stats
+      Gegeven "Prospector" op tester11 draagt Blood Knight Helm of the Champion
+      Als ik de muis op de helm houd en hem daarna uittrek
+      Dan toont de tooltip +24 Strength, +37 Stamina en +24 Defense Rating
+      En daalt strength in het karaktervenster van 171 naar 147
+
+    @TC-6.133 @handmatig @warrior
+    Scenario: Health per vijf seconden, ook in gevecht
+      Gegeven "Prospector" op tester11 draagt Blood Knight Greaves of Regeneration en heeft health verloren
+      Als ik in gevecht blijf
+      Dan komt er per vijf seconden ongeveer 18 health bij
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

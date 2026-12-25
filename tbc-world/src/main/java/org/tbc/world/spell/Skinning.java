@@ -66,13 +66,7 @@ final class Skinning {
         b.putU32(0);
         b.putU8(c.lootItems.size());
         for (LootSlot it : c.lootItems) {
-            b.putU8(it.slot());
-            b.putU32(it.itemId());
-            b.putU32(it.count());
-            b.putU32(it.displayId());
-            b.putU32(0);
-            b.putU32(0);
-            b.putU8(4);
+            it.write(b);
         }
         return b.array();
     }

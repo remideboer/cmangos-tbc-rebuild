@@ -169,12 +169,7 @@ public final class PlayerPersist {
         d.itemClass = src.itemClass;
         d.containerSlots = src.containerSlots;
         d.subClass = src.subClass;
-        d.enchant = src.enchant;
-        System.arraycopy(src.gems, 0, d.gems, 0, d.gems.length);
-        d.socketBonus = src.socketBonus;
-        d.tempEnchant = src.tempEnchant;
-        d.tempEnchantMs = src.tempEnchantMs;
-        d.tempEnchantUntilMs = src.tempEnchantUntilMs;
+        d.copyEnchants(src);
         d.quality = src.quality;
         d.soulbound = src.soulbound;
         return d;
