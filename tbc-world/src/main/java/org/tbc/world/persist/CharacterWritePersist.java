@@ -64,6 +64,7 @@ final class CharacterWritePersist {
         // CMaNGOS SaveToDB actionBars = GetByteValue(PLAYER_FIELD_BYTES, 2).
         ins.setInt(i++, (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_BYTES) >>> 16) & 0xFF);
         ins.executeUpdate();
+        TalentResetPersist.write(c, p);
     }
 
     static void writeActions(Connection c, Player p) throws Exception {

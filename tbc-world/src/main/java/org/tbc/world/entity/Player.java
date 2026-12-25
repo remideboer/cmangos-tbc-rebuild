@@ -212,6 +212,9 @@ public final class Player extends Unit {
     }
     public int skin, face, hairStyle, hairColor, facialHair;
     public int money;
+    /** Copper paid for the last talent reset (characters.resettalents_cost) and when, in unix seconds. */
+    public int talentResetCost;
+    public long talentResetSec;
     /** Assay Ore crafts this session (throughput cap). */
     public int coinFromOreCrafts;
     public int xp;

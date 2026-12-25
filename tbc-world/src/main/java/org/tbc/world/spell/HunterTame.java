@@ -232,6 +232,7 @@ final class HunterTame {
             unsummonKeep(engine, owner);
             return;
         }
+        unsummonKeep(engine, owner);
         owner.pet = null;
     }
 

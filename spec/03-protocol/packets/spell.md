@@ -273,7 +273,7 @@ uint8 op: **0** reset camera, **1** set view to `GetFarSightGuid()` object.
 
 ### `MSG_TALENT_WIPE_CONFIRM` (`0x2AA`)
 
-C2S: trainer guid **raw** (`UNIT_NPC_FLAG_TRAINER`, `CanTrainAndResetTalentsOf`). `resetTalents()`; fail → S2C guid 0 + cost 0. Success: spell **14867**. S2C confirm (from server offer): guid + cost uint32 (`SendTalentWipeConfirm`).
+S2C is the question: trainer guid **raw** uint64 + price uint32, after `SMSG_GOSSIP_COMPLETE` (`SendTalentWipeConfirm`). C2S is the yes: the same guid (`UNIT_NPC_FLAG_TRAINER`, `CanTrainAndResetTalentsOf`). `resetTalents()` sends `SMSG_REMOVED_SPELL` (`0x203`, uint16 spell id) per lost spell; the trainer then casts **14867**. Too little money: `SMSG_BUY_FAILED` 2, then S2C guid 0 + price 0.
 
 ### `CMSG_UNLEARN_SKILL` (`0x202`)
 

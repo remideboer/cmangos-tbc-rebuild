@@ -1,4 +1,4 @@
-# Fishing. Login tester12, same password as tester.
+# Fishing and talents. Login tester12, same password as tester.
 account: tester12
 characters:
   - name: Angler
@@ -13,3 +13,13 @@ characters:
       - 6367                                              # Big Iron Fishing Pole, +20
       - {id: 6529, count: 5}                              # Shiny Bauble, +25 for ten minutes
     bar: [7620, 6603]                                     # Fishing, Attack
+
+  - name: Respec
+    tests: "6.151 - 6.153"
+    race: nightelf
+    class: druid
+    level: 70
+    near: {npc: 12042, distance: 4}                       # Loganaar, druid trainer in Moonglade
+    zone: 493
+    money: 1000000                                        # 100 gold
+    bar: [6603]                                           # Attack

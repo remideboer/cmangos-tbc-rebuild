@@ -74,18 +74,6 @@ class Slice26P0Test {
     }
 
     @Test
-    void tpSl26TalentWipeSpell() {
-        World world = World.inMemory();
-        WowClientDouble client = login(world, "Caster");
-        Player p = client.session().player();
-        client.clear();
-        client.handle(world, Opcodes.MSG_TALENT_WIPE_CONFIRM, new byte[8]);
-        assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == PvpObjectives.TALENT_WIPE));
-        assertEquals(PvpObjectives.TALENT_WIPE,
-                WowClientDouble.u32le(lastPayload(client, Opcodes.SMSG_LEARNED_SPELL), 0));
-    }
-
-    @Test
     void tpSl26CancelChannelling() {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Caster");

@@ -68,6 +68,9 @@ final class Gossip {
             TrainerHandler.sendList(p, c, mgr, send);
         } else if (TrainerHandler.selectHeroTier(option, p, c, mgr, send)) {
             return;
+        } else if (option == ObjectMgr.GOSSIP_OPTION_UNLEARNTALENTS) {
+            send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
+            Talents.sendConfirm(c.guid, Talents.resetCost(p), send);
         } else if (option == GOSSIP_OPTION_BANKER) {
             Banker.sendShowBank(c, send);
         } else if (option == GOSSIP_OPTION_TAXIVENDOR) {

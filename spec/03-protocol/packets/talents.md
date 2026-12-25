@@ -17,7 +17,9 @@ All integers little-endian.
 
 Prereqs (tab points, previous rank, talent points remaining) live in `LearnTalent` — fail silently (no extra opcode) if illegal.
 
-Wipe: `MSG_TALENT_WIPE_CONFIRM` (`0x2AA`) at a trainer — catalog beyond this slice’s milestone.
+A higher rank first removes the lower one (`SMSG_REMOVED_SPELL`). Free points are `PLAYER_CHARACTER_POINTS1`; they are not stored but follow from level and known talents.
+
+Wipe: `MSG_TALENT_WIPE_CONFIRM` (`0x2AA`) at a trainer, see [spell.md](spell.md).
 
 ## Source
 

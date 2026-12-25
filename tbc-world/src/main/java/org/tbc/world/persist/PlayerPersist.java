@@ -34,6 +34,8 @@ public final class PlayerPersist {
         d.hairColor = src.hairColor;
         d.facialHair = src.facialHair;
         d.money = src.money;
+        d.talentResetCost = src.talentResetCost;
+        d.talentResetSec = src.talentResetSec;
         d.xp = src.xp;
         d.cinematic = src.cinematic;
         d.atLogin = src.atLogin;

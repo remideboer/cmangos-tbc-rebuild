@@ -42,8 +42,11 @@ public final class SpellCancelHandler {
     }
 
     public static void cancelAura(WorldSession s, World world, WowBuffer in) {
+        cancelAura(s, world, in.remaining() >= 4 ? in.getU32() : 0);
+    }
+
+    static void cancelAura(WorldSession s, World world, int spell) {
         Player p = s.player();
-        int spell = in.remaining() >= 4 ? in.getU32() : 0;
         int slot = AuraSlots.slotOf(p, spell);
         long casterGuid = 0;
         for (Unit.Aura a : p.auras) {

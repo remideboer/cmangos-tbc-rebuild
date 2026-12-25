@@ -136,6 +136,11 @@ final class CharacterLoadSession {
             log.warn("load hero trainer tiers {}", e.getMessage());
         }
         try {
+            TalentResetPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load talent reset {}", e.getMessage());
+        }
+        try {
             PetPersist.load(c, p);
         } catch (Exception e) {
             log.warn("load pet {}", e.getMessage());

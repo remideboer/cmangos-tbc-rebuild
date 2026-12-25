@@ -25,7 +25,6 @@ public final class PvpObjectives {
     public static final int IDLE_AFK = 43680;
     public static final int GHOST_AURA = 8326;
     public static final int SICKNESS = 15007;
-    public static final int TALENT_WIPE = 14867;
     public static final int MOUNT_AURA = 78;
     public static final int WSG_FLAG_A = 23333;
     public static final int WSG_FLAG_H = 23335;

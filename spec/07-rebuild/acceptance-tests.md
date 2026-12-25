@@ -971,7 +971,7 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL26-001` â€” `CMSG_GAMEOBJ_USE` on an unlocked chest opens loot / door. (**p0_junit** `SMSG_LOOT_RESPONSE`)
 
-- [x] `TP-SL26-002` â€” Talent wipe at trainer: `MSG_TALENT_WIPE_CONFIRM` then talents cleared + **14867**. (**p0_junit** aura 14867)
+- [x] `TP-SL26-002` â€” Talent wipe at trainer: `MSG_TALENT_WIPE_CONFIRM` then talents cleared + **14867**. (**p0_junit** `TalentResetTest`; see `TP-SL34-253`)
 
 - [x] `TP-SL26-003` — Cancel channel (`CMSG_CANCEL_CHANNELLING`) during a channeled spell interrupts `CURRENT_CHANNELED_SPELL`. (**p0_junit**)
 - [x] `TP-SL26-004` — `CMSG_STANDSTATECHANGE` sit → `UNIT_FIELD_BYTES_1` sit; invalid anim ignored. (**p0_junit**; not labbed)
@@ -1501,6 +1501,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-249` — a companion that is dismissed in a fight leaves the enemy with the player. (**p0_junit** `CompanionFallsTest`; not client-tested)
 - [x] `TP-SL34-250` — a companion walks around the hill or wall that hides the enemy, at most 100 yards, and stays with its owner when no way leads there (D-31). (**p0_junit** `CompanionApproachTest`; not client-tested)
 - [x] `TP-SL34-251` — a creature that chases along the navmesh, enemy or companion, passes a root or stone that the mesh walks over; a building still stops it, and without a mesh a doodad does too. (**p0_junit** `MotionMasterTest`, `VMapManagerTest`; not client-tested)
+- [x] `TP-SL34-252` — free talent points are level minus 9 minus what is spent, also after logging in again; learning a rank sends the new points and takes the lower rank out of the book, and a talent such as Mangle teaches its abilities. (**p0_junit** `TalentResetTest`; not client-tested)
+- [x] `TP-SL34-253` — a trainer of the player's own class, from level 10, takes all talents back with what they taught, the trained higher ranks and their buffs; too little money changes nothing. (**p0_junit** `TalentResetTest`; not client-tested)
+- [x] `TP-SL34-254` — the price is 1, 5, 10 gold and 5 more each time up to 50, falls 5 a month to 10, and is still known after a restart. (**p0_junit** `TalentResetTest`, `TalentsTest`, `CharacterStoreTalentResetTest`; not client-tested)
 
 ## Slice 35
 

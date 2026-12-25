@@ -304,7 +304,7 @@ class LaterP0Test {
     }
 
     @Test
-    void tpSl26GoTalentCancelChannel() {
+    void tpSl26GoCancelChannel() {
         Ctx c = loginOne("Caster");
         Player p = c.client.session().player();
         c.client.clear();
@@ -313,8 +313,6 @@ class LaterP0Test {
         c.client.handle(c.world, Opcodes.CMSG_GAMEOBJ_USE, go.array());
         assertTrue(c.client.saw(Opcodes.SMSG_LOOT_RESPONSE));
         p.channeling = true;
-        c.client.handle(c.world, Opcodes.MSG_TALENT_WIPE_CONFIRM, new byte[0]);
-        assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == PvpObjectives.TALENT_WIPE));
         c.client.handle(c.world, Opcodes.CMSG_CANCEL_CHANNELLING, new byte[0]);
         assertFalse(p.channeling);
     }

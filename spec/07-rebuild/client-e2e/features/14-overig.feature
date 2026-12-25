@@ -499,6 +499,29 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt hij zonder stil te vallen naar mij toe en slaat hij
       En geneest hij onderweg niet
 
+  Regel: Talentpunten volgen het level en een trainer geeft ze terug
+
+    @TC-6.151 @handmatig
+    Scenario: Talentpunten blijven kloppen na opnieuw inloggen
+      Gegeven ik ben ingelogd als "Respec" op tester12, een druid van level 70 met 61 vrije talentpunten
+      Als ik enkele talenten leer, uitlog en weer inlog
+      Dan zijn de talenten er nog
+      En is het aantal vrije punten 61 min wat ik heb uitgegeven
+
+    @TC-6.152 @handmatig
+    Scenario: Mangle geeft de aanval voor beer en kat
+      Gegeven ik heb met "Respec" 40 punten in Feral Combat uitgegeven
+      Als ik Mangle leer
+      Dan staan Mangle (Bear) en Mangle (Cat) in het spellbook
+
+    @TC-6.153 @handmatig
+    Scenario: De trainer zet de talenten terug
+      Gegeven "Respec" heeft talenten geleerd en staat bij Loganaar in Moonglade
+      Als ik kies dat ik mijn talenten wil vergeten en de vraag om 1 gold bevestig
+      Dan zijn alle 61 punten weer vrij en zijn de geleerde talenten weg uit het spellbook
+      En ben ik 1 gold kwijt
+      En vraagt de trainer de volgende keer 5 gold
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -113,6 +113,7 @@ public final class LoginBurst {
         s.send(Opcodes.SMSG_INSTANCE_DIFFICULTY, u32(p.difficulty, 0));
         sent.add(Opcodes.SMSG_INSTANCE_DIFFICULTY);
         p.applyCreateFields();
+        TalentReset.restore(world, p);
         var remaining = p.cooldowns.remainingSpells(world.nowMs());
         var book = SpellBook.active(p, world.objectMgr.skillLineAbilities);
         SpellBook.upgradeButtons(p, world.objectMgr.skillLineAbilities);

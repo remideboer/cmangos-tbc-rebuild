@@ -78,6 +78,7 @@ public final class SpellRules {
     public final Locks locks = new Locks();
     public final Fishing fishing = new Fishing();
     public final Gems gems = new Gems();
+    public final LearnsWith learnsWith = new LearnsWith();
     public final ItemSets sets = new ItemSets();
     public final ChanceOnHit chanceOnHit = new ChanceOnHit();
     public final ProcRules procRules = new ProcRules();
@@ -306,6 +307,7 @@ public final class SpellRules {
         chanceOnHit.load(c);
         mods.load(c);
         passives.load(c);
+        learnsWith.load(c);
         procRules.load(c, mods);
         shots.load(c);
         try (Statement st = c.createStatement();

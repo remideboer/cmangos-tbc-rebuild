@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 67 | 13 | 0 | 2 | 2 | 50 |
-| **Totaal** | 240 | 85 | 0 | 4 | 10 | 141 |
+| Overig werk zonder eigen testpersonage | 70 | 13 | 0 | 2 | 2 | 53 |
+| **Totaal** | 243 | 85 | 0 | 4 | 10 | 144 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -749,6 +749,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.150 | Een vijand bereikt mij achter een boomwortel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Talentpunten volgen het level en een trainer geeft ze terug**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.152 | Mangle geeft de aanval voor beer en kat | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.153 | De trainer zet de talenten terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
