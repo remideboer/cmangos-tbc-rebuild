@@ -124,6 +124,7 @@ IDs are stable. Format `FR-<AREA>-<nnn>`.
 | FR-PVP-005 | Outdoor PvP SI, EP, ZM, TF, and NA shall match capture GOs and world states. |
 | FR-INS-001 | Dungeon/raid binds, resets, heroic difficulty, and lockouts shall persist. |
 | FR-INS-002 | LFG (TBC looking-for-group, not later LFD) shall list and match per `LFG/` behavior. |
+| FR-INS-003 | **Custom (Rémi, 2026-12-25).** No dungeon or raid, normal or heroic, shall refuse a player for their level or for not being in a raid group. Players judge for themselves whether they survive; the only limit is the strength of the enemies. Keys, attunement quests, the hourly cap and binds are other rules and do not change. |
 
 ## Scripting
 

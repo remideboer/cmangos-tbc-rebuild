@@ -125,19 +125,4 @@ class Slice10P0Test {
         assertEquals(0, p.difficulty);
         assertTrue(client.opcodes.stream().noneMatch(op -> op == Opcodes.MSG_SET_DUNGEON_DIFFICULTY));
     }
-
-    @Test
-    void setDungeonDifficultyWhenBelowHeroicLevelShouldIgnoreHeroic() {
-        World world = World.inMemory();
-        WowClientDouble client = new WowClientDouble();
-        client.connect(ACC_GM);
-        Player created = world.characters.create(ACC.id(), "Low", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
-        client.login(world, created.guid);
-        Player p = client.session().player();
-        assertTrue(p.level < 70);
-        client.clear();
-        client.setDungeonDifficulty(world, 1);
-        assertEquals(0, p.difficulty);
-        assertTrue(client.opcodes.stream().noneMatch(op -> op == Opcodes.MSG_SET_DUNGEON_DIFFICULTY));
-    }
 }

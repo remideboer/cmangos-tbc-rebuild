@@ -2566,12 +2566,12 @@ cases:
     fr: [FR-INS-001]
     us: []
     spec: [03-protocol/packets/instance.md]
-    preconditions: ["Logged-in player level ≥ 70", "not inside an instance", "difficulty normal"]
+    preconditions: ["Logged-in player", "not inside an instance", "difficulty normal"]
     steps: ["MSG_SET_DUNGEON_DIFFICULTY mode=1"]
     expect:
       - "Player difficulty becomes heroic"
       - "S2C MSG_SET_DUNGEON_DIFFICULTY 12 bytes: difficulty=1 unk=1 inGroup=0"
-      - "Same mode / mode≥2 / inside instance / level<70 heroic ignored"
+      - "Same mode / mode≥2 / inside instance ignored; the level does not matter (TP-SL10-044)"
     automation: "Slice10P0Test.tpSl10SetDungeonDifficultyWhenHeroicShouldEchoMode + Gherkin @tp-sl10-004"
 
   - id: TP-SL10-005
@@ -3034,6 +3034,58 @@ cases:
     expect:
       - "a hostile creature appears, no pet"
     automation: "ShadowfangKeepInstanceTest.creatureWhenSummoningACompanionShouldBringAnEnemyAndNoPet"
+
+  - id: TP-SL10-043
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: [FR-INS-003]
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Level 1 player without a group"]
+    steps: ["Walk into Hellfire Ramparts, Shadow Labyrinth, Magisters' Terrace, Molten Core, Karazhan, Black Temple and Sunwell Plateau"]
+    expect:
+      - "SMSG_NEW_WORLD each time; no abort, no lock message, no SMSG_RAID_GROUP_ONLY"
+    automation: "DungeonAccessTest.enterWhenLevelOneAndAloneShouldLetThePlayerIn"
+
+  - id: TP-SL10-044
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: [FR-INS-003]
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Level 1 player outside a dungeon"]
+    steps: ["Choose heroic and walk into Hellfire Ramparts"]
+    expect:
+      - "the choice is echoed and the heroic spawns are there"
+    automation: "DungeonAccessTest.heroicWhenBelowSeventyShouldBeSetAndGiveTheHeroicDungeon"
+
+  - id: TP-SL10-045
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: [FR-INS-003]
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Leader and member, both level 1"]
+    steps: ["The leader chooses heroic"]
+    expect:
+      - "the member gets MSG_SET_DUNGEON_DIFFICULTY mode 1"
+    automation: "DungeonAccessTest.heroicWhenSetByTheLeaderShouldReachMembersOfEveryLevel"
+
+  - id: TP-SL10-046
+    slice: 10
+    severity: P0
+    method: [packet]
+    fr: [FR-INS-003]
+    us: []
+    spec: [05-domain/instances-and-pvp.md]
+    preconditions: ["Heroic chosen"]
+    steps: ["Walk into the Deadmines"]
+    expect:
+      - "the normal dungeon with its normal spawns"
+    automation: "DungeonAccessTest.enterWhenHeroicButTheDungeonHasNoneShouldGiveTheNormalDungeon"
 
   - id: TP-SL11-001
     slice: 11

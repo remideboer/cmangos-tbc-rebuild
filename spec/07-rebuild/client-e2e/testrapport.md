@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 27 | 3 | 0 | 0 | 0 | 24 |
-| **Totaal** | 199 | 65 | 0 | 2 | 10 | 122 |
+| Overig werk zonder eigen testpersonage | 29 | 3 | 0 | 0 | 0 | 26 |
+| **Totaal** | 201 | 65 | 0 | 2 | 10 | 124 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -671,6 +671,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.78 | De wereld loopt door na het vertrek van een speler | handmatig | ⬜ niet uitgevoerd |  |  | D-27: hersteld in `08a87d5c` |
+
+**Een dungeon of raid weigert niemand om level of groep**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-8.1 | Alleen en op level 8 een raid in | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-8.2 | Heroic kiezen onder level 70 | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

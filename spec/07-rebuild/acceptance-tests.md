@@ -420,7 +420,7 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL10-003` â€” WSG: battlemaster join â†’ `SMSG_BATTLEFIELD_STATUS` invite (`WAIT_JOIN` **2**) â†’ port â†’ land on map **489**. (**p0_junit** Gherkin; not labbed)
 
-- [x] `TP-SL10-004` â€” Solo level-70 `MSG_SET_DUNGEON_DIFFICULTY` mode **1** â†’ S2C echo (difficulty=1, unk=1, inGroup=0). Same/invalid/in-instance/under-70 ignored. (**p0_junit**; not labbed)
+- [x] `TP-SL10-004` â€” Solo level-70 `MSG_SET_DUNGEON_DIFFICULTY` mode **1** â†’ S2C echo (difficulty=1, unk=1, inGroup=0). Same/invalid/in-instance ignored. (**p0_junit**; not labbed)
 
 - [x] `TP-SL10-005` â€” After five distinct new instances this hour, sixth RFC enter â†’ `SMSG_TRANSFER_ABORTED` map **389** reason `TOO_MANY_INSTANCES` **0x03**; no teleport. (**p0_junit**; not labbed)
 
@@ -491,6 +491,14 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 - [x] `TP-SL10-041` — Fight Arugal with the player as his victim and a companion: the companion becomes a worgen and stops fighting for 10 s. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
 
 - [x] `TP-SL10-042` — A creature casts a spell with effect 56: a hostile creature appears, no pet. (**p0_junit** `ShadowfangKeepInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-043` — Walk into Hellfire Ramparts, Shadow Labyrinth, Magisters' Terrace, Molten Core, Karazhan, Black Temple and Sunwell Plateau: SMSG_NEW_WORLD each time; no abort, no lock message, no SMSG_RAID_GROUP_ONLY. (**p0_junit** `DungeonAccessTest`; not client-tested)
+
+- [x] `TP-SL10-044` — Choose heroic and walk into Hellfire Ramparts: the choice is echoed and the heroic spawns are there. (**p0_junit** `DungeonAccessTest`; not client-tested)
+
+- [x] `TP-SL10-045` — The leader chooses heroic: the member gets MSG_SET_DUNGEON_DIFFICULTY mode 1. (**p0_junit** `DungeonAccessTest`; not client-tested)
+
+- [x] `TP-SL10-046` — Walk into the Deadmines: the normal dungeon with its normal spawns. (**p0_junit** `DungeonAccessTest`; not client-tested)
 
 
 

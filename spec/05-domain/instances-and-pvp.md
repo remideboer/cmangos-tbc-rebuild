@@ -13,7 +13,7 @@ Actors: players; A-SYSTEM for instance reset and BG queue.
 - Grouped players entering the same dungeon map share one bind (`GetBoundInstanceSaveForSelfOrGroup` → `group_instance`).
 - Normal 5-man binds are usually **not** permanent. Raid/heroic lockouts set `permanent = 1`.
 - Account hourly cap: **5** new normal 5-man instances (`PLAYER_NEW_INSTANCE_LIMIT_PER_HOUR`), table `account_instances_entered`.
-- Heroic: difficulty **1**, level `LEVELREQUIREMENT_HEROIC = 70`, TBC maps only.
+- Heroic: difficulty **1**, TBC five-man maps only. CMaNGOS asks for level `LEVELREQUIREMENT_HEROIC = 70`; the rebuild does not (FR-INS-003).
 - BG leave restores `character_battleground_data` join position.
 - RFC (Ragefire Chasm) is map **389**. CMaNGOS `instance_template` lists `maxPlayers` **10** — document SQL, do not “fix” to 5. WSG is `BATTLEGROUND_WS = 2`, map **489**. Arena maps: NA **559**, BE **562**, RL **572**; queue template `BATTLEGROUND_AA = 6`. Hellfire Peninsula zone **3483**.
 
@@ -35,6 +35,8 @@ Actors: players; A-SYSTEM for instance reset and BG queue.
 
 **Area-trigger enter:** `CMSG_AREATRIGGER` → range + 5 yd → optional tavern/quest/script consume → `areatrigger_teleport` → `GetAreaTriggerLockStatus` (level, item, heroic key, quest, expansion, full, encounter, hourly cap) → `TeleportTo` → `SMSG_TRANSFER_PENDING` + `SMSG_NEW_WORLD` → `MSG_MOVE_WORLDPORT_ACK` → `CreateMap` + `DungeonMap::Add`.
 
+**Access in the rebuild (custom, FR-INS-003):** no level and no raid group is asked, for dungeons, raids and heroic. This is `Instance.IgnoreLevel = 1` and `Instance.IgnoreRaid = 1` of CMaNGOS, fixed and without a setting. `required_level` and `instance_template.levelMin` / `levelMax` are not read; the raid-group teleport out (`SMSG_RAID_GROUP_ONLY`) is not sent. A new access check may use keys, quests and conditions, never level or group type. Keys, attunement quests and `condition_id` are not checked yet. Heroic chosen and a map without heroic: the player gets the normal dungeon, where CMaNGOS refuses with `TRANSFER_ABORT_DIFFICULTY`.
+
 **RFC same instance:** first grouped player creates the save and `group_instance` (`BindToInstance` perm false). Second member’s `GetBoundInstanceSaveForSelfOrGroup` returns that save, so `CreateInstance` reuses the id. Solo: `character_instance.permanent = 0`. Leave and re-enter while the save exists → same id.
 
 **Solo in the rebuild** (`org.tbc.world.instance.Instances`): every player has one bind per dungeon map and difficulty. It survives leaving, logging out inside and dying. It ends with `CMSG_RESET_INSTANCES` from outside, or after 30 minutes without players. A reset answers with one packet per bound dungeon and with nothing when there is none. Companions are not group members; they follow their owner into the copy. Binds live in memory, so a server restart gives new dungeons. Raid and heroic lockouts are not modelled.
@@ -51,7 +53,7 @@ Actors: players; A-SYSTEM for instance reset and BG queue.
 
 **Reset:** last player leaving a dungeon starts the unload timer; `SetResetSchedule(true)` for normal instances. World tick calls `sMapPersistentStateMgr.Update()` (`DungeonResetScheduler`). `CMSG_RESET_INSTANCES`: leader/solo; skips raid and heroic; fails if anyone is inside (reason 0), offline (1), or teleporting in (2). Empty-dungeon fallback reset: `NORMAL_INSTANCE_RESET_TIME` = 30 minutes. Raid/heroic schedule: `instance_reset` + `instance_template.reset_delay` days. RFC `reset_delay` is **0** in CMaNGOS SQL.
 
-**Difficulty C2S:** leader-only in a group; cannot change while on a dungeon map; heroic needs level 70. Login S2C stays in [login-burst.md](../03-protocol/packets/login-burst.md).
+**Difficulty C2S:** leader-only in a group; cannot change while on a dungeon map; members of every level get it (CMaNGOS: heroic needs level 70, see FR-INS-003). Login S2C stays in [login-burst.md](../03-protocol/packets/login-burst.md).
 
 **BG:** hello → list → join → `STATUS_WAIT_QUEUE` on the BG queue thread → invite `STATUS_WAIT_JOIN` (80 s) → `CMSG_BATTLEFIELD_PORT` action 1 → far teleport to team start loc. Deserter / too-many-queues: `SMSG_GROUP_JOINED_BATTLEGROUND` negative status. Leave: `TeleportToBGEntryPoint`.
 

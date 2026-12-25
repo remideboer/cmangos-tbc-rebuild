@@ -34,6 +34,8 @@ public final class Instances {
     private static final Map<Integer, BiFunction<World, GameMap, InstanceScript>> SCRIPTS =
             Map.of(DeadminesInstance.MAP, DeadminesInstance::new,
                     ShadowfangKeepInstance.MAP, ShadowfangKeepInstance::new);
+    private static final int BLACK_MORASS = 269;
+    private static final int FIRST_OUTLAND_DUNGEON = 540;
     /** NORMAL_INSTANCE_RESET_TIME. */
     static final long EMPTY_RESET_MS = 30 * 60 * 1000L;
     /** Map.dbc m_corpseMapID, m_corpseX, m_corpseY. */
@@ -188,7 +190,13 @@ public final class Instances {
     }
 
     private static Slot slot(Player p, int mapId) {
-        return new Slot(mapId, p.group != null ? p.group.difficulty : p.difficulty);
+        int chosen = p.group != null ? p.group.difficulty : p.difficulty;
+        return new Slot(mapId, hasHeroic(mapId) ? chosen : 0);
+    }
+
+    /** Map.dbc: the five-man dungeons of the expansion. The others have one difficulty, whatever the player chose. */
+    private static boolean hasHeroic(int mapId) {
+        return DUNGEONS.contains(mapId) && (mapId == BLACK_MORASS || mapId >= FIRST_OUTLAND_DUNGEON);
     }
 
     private Copy bound(Player p, int mapId) {

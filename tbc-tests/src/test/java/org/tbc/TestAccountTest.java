@@ -331,6 +331,16 @@ class TestAccountTest {
         assertEquals(List.of("Execute", "Turnin"), roster.characters().stream().map(c -> c.name()).toList());
     }
 
+    @Test
+    void rosterWhenAccountHasTwoDigitsShouldUseThatLogin() throws Exception {
+        Files.writeString(dir.resolve("tenth.yaml"), """
+                account: tester10
+                characters:
+                  - {name: Overflow, race: human, class: mage}
+                """);
+        assertEquals(List.of("TESTER", "TESTER10"), TestRoster.read(dir).logins());
+    }
+
     /** A mistake in the shipped roster is only a warning at run time, so it has to fail here. */
     @Test
     void shippedRosterShouldHaveNoRejectedCharacter() throws Exception {

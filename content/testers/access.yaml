@@ -1,0 +1,10 @@
+# Client tests of dungeons without a level or raid group requirement (test list, step 8). See docs/test-account.md.
+account: tester10
+characters:
+  - name: Daredevil
+    tests: "8.1, 8.2"
+    race: human
+    class: paladin
+    level: 8
+    at: {map: 0, x: -11112.9, y: -2005.9, z: 49.3, o: 0.89}  # in front of Karazhan, facing the portal
+    zone: 41

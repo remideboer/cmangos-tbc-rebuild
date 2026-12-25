@@ -176,7 +176,7 @@ Login S2C (12 bytes, `unk = 1`, `inGroup = 0`): [login-burst.md](login-burst.md)
 |-------|------|
 | mode | uint32 | `0` normal, `1` heroic (`MAX_DIFFICULTY = 2`) |
 
-Same mode: ignore. Invalid mode: ignore. Currently on a dungeon map: ignore. Heroic (`mode > 0`) requires level `LEVELREQUIREMENT_HEROIC = 70`. Group: **leader** only; `ResetInstances(INSTANCE_RESET_CHANGE_DIFFICULTY)` then `Group::SetDifficulty`. Solo: reset then `Player::SetDifficulty`.
+Same mode: ignore. Invalid mode: ignore. Currently on a dungeon map: ignore. Heroic (`mode > 0`) requires level `LEVELREQUIREMENT_HEROIC = 70` in CMaNGOS, no level in the rebuild (FR-INS-003). Group: **leader** only; `ResetInstances(INSTANCE_RESET_CHANGE_DIFFICULTY)` then `Group::SetDifficulty`. Solo: reset then `Player::SetDifficulty`.
 
 S2C of this opcode after a change: `Player::SendDungeonDifficulty(IsInGroup)` — same 12-byte layout as login (`unk` still `1`).
 

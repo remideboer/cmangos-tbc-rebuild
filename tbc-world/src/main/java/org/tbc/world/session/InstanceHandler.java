@@ -31,7 +31,10 @@ public final class InstanceHandler {
         }
     }
 
-    /** MiscHandler.cpp HandleSetDungeonDifficultyOpcode + SendDungeonDifficulty (instance.md). */
+    /**
+     * MiscHandler.cpp HandleSetDungeonDifficultyOpcode + SendDungeonDifficulty (instance.md). Custom: heroic asks for no
+     * level (FR-INS-003), where CMaNGOS wants 70.
+     */
     public static void setDungeonDifficulty(WorldSession s, WowBuffer in) {
         Player p = s.player();
         if (in.remaining() < 4) {
@@ -47,9 +50,6 @@ public final class InstanceHandler {
         if (p.instanceId != 0) {
             return;
         }
-        if (p.level < 70 && mode > 0) {
-            return;
-        }
         Group g = p.group;
         if (g != null) {
             if (g.leaderGuid != p.guid) {
@@ -59,9 +59,6 @@ public final class InstanceHandler {
             g.bindMap = 0;
             g.difficulty = mode;
             for (Player m : g.members) {
-                if (m.level < 70) {
-                    continue;
-                }
                 m.difficulty = mode;
                 if (m.session != null) {
                     m.session.send(Opcodes.MSG_SET_DUNGEON_DIFFICULTY, difficultyPacket(mode, true));

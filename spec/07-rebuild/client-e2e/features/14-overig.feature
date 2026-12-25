@@ -224,3 +224,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met een ander personage op dezelfde plek inlog en rondloop
       Dan bewegen en vechten de vijanden zonder haperen
       En staat er geen afgebroken tick in het log van de server
+
+  Regel: Een dungeon of raid weigert niemand om level of groep
+
+    @TC-8.1 @handmatig
+    Scenario: Alleen en op level 8 een raid in
+      Gegeven "Daredevil" op tester10 is level 8, heeft geen groep en staat voor Karazhan
+      Als ik door het portaal loop
+      Dan laadt Karazhan
+      En komt er geen melding over mijn level of een raidgroep
+      En word ik er na een minuut niet uitgezet
+
+    @TC-8.2 @handmatig
+    Scenario: Heroic kiezen onder level 70
+      Gegeven ik sta met "Daredevil" buiten een dungeon
+      Als ik "/script SetDungeonDifficulty(2)" typ
+      Dan meldt de chat dat de moeilijkheid Heroic is
