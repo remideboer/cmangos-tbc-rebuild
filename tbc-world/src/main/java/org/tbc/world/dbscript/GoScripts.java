@@ -9,7 +9,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.GameObjectUse;
-import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SummonedObjects;
 import org.tbc.world.world.World;
 
@@ -25,23 +24,23 @@ public final class GoScripts {
 
     /** CMSG_GAMEOBJ_USE. Out of reach, despawned, locked and no-interact objects start nothing. */
     public static void clicked(World world, GameMap map, Player p, GameObject go) {
-        if (go == null || !go.spawned || p.distance2d(go) > Content.INTERACT_RANGE
-                || (go.flags & (GameObjectUse.GO_FLAG_IN_USE | GameObjectUse.GO_FLAG_NO_INTERACT)) != 0
-                || Doors.opens(go) && (go.flags & GameObjectUse.GO_FLAG_LOCKED) != 0) {
-            return;
+        if (inReach(p, go) && !(Doors.opens(go) && (go.flags & GameObjectUse.GO_FLAG_LOCKED) != 0)) {
+            used(world, map, p, go);
         }
-        used(world, map, p, go);
+    }
+
+    private static boolean inReach(Player p, GameObject go) {
+        return go != null && go.spawned && p.distance2d(go) <= Content.INTERACT_RANGE
+                && (go.flags & (GameObjectUse.GO_FLAG_IN_USE | GameObjectUse.GO_FLAG_NO_INTERACT)) == 0;
     }
 
     /**
      * An "Opening" spell, or the spell of a key item, finished on the object: the client sends that instead of a
      * click for a locked one.
      */
-    public static void unlocked(World world, GameMap map, Player p, long guid, int spellId) {
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
-        if (guid != 0 && sp != null && (sp.effect() == SpellEngine.EFFECT_OPEN_LOCK
-                || sp.effect() == SpellEngine.EFFECT_OPEN_LOCK_ITEM)) {
-            clicked(world, map, p, map.gameObjects.get(guid));
+    public static void unlocked(World world, GameMap map, Player p, GameObject go) {
+        if (inReach(p, go)) {
+            used(world, map, p, go);
         }
     }
 

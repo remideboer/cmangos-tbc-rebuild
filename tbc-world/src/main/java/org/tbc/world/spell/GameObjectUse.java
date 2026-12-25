@@ -14,9 +14,11 @@ import java.util.function.BiConsumer;
 public final class GameObjectUse {
     public static final int TYPE_DOOR = 0;
     public static final int TYPE_BUTTON = 1;
+    public static final int TYPE_QUESTGIVER = 2;
     public static final int TYPE_CHEST = 3;
     /** SharedDefines.h GAMEOBJECT_TYPE_GENERIC. */
     public static final int TYPE_GENERIC = 5;
+    public static final int TYPE_TRAP = 6;
     /** SharedDefines.h GAMEOBJECT_TYPE_GOOBER. */
     public static final int TYPE_GOOBER = 10;
     /** SharedDefines.h GAMEOBJECT_TYPE_SPELL_FOCUS */

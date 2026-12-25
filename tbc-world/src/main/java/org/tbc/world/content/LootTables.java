@@ -21,6 +21,8 @@ public final class LootTables {
 
     /** reference_loot_template: lists that creatures and chests share, such as the greens of a level range. */
     public final Map<Integer, List<LootRow>> references = new HashMap<>();
+    /** item_loot_template: clams, lockboxes and quest satchels. */
+    public final Map<Integer, List<LootRow>> containers = new HashMap<>();
     /** Game events that run now, for items that only drop during one. */
     public IntPredicate activeEvent = event -> false;
     private final ObjectMgr mgr;

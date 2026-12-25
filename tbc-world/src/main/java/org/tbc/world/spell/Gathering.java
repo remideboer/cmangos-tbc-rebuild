@@ -18,8 +18,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Herb Gathering and Mining: CMaNGOS {@code Spell::EffectOpenLock} on a chest,
- * then hide the node until its spawn delay.
+ * Chests, herbs and veins: what opens, what is in it and when it comes back.
  */
 public final class Gathering {
     /** loot.md client type for gather and skin windows. */
@@ -30,45 +29,52 @@ public final class Gathering {
     private Gathering() {}
 
     /**
-     * @return true when this cast opened a herb, a mine, or a chest (handled here)
+     * What Lock.dbc does not say about a chest, a herb or a vein: it must be up and hold something for this player.
+     *
+     * @return true when the cast ends here
      */
-    public static boolean cast(World world, Player p, GameMap map, int spellId, int castCount,
-                               SpellCastTargets targets, BiConsumer<Integer, byte[]> send) {
-        if (targets == null || targets.gameObjectGuid == 0 || targets.unitGuid != 0) {
-            return false;
-        }
+    public static boolean refuses(World world, Player p, GameMap map, int spellId, int castCount,
+                                  SpellCastTargets targets, BiConsumer<Integer, byte[]> send) {
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
-        if (sp == null || sp.effect() != SpellEngine.EFFECT_OPEN_LOCK) {
+        if (targets.gameObjectGuid == 0 || !Locks.opens(sp)) {
             return false;
         }
         int skill = SpellEngine.skillForLockType(sp.misc());
         boolean gather = skill == Content.SKILL_HERBALISM || skill == Content.SKILL_MINING;
         GameObject go = map.gameObjects.get(targets.gameObjectGuid);
-        if (!gather && (go == null || !GameObjectUse.isChest(go))) {
-            return false;
-        }
         if (go == null || !go.spawned) {
             world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_BAD_TARGETS, castCount);
             return true;
         }
-        if (gather) {
-            if (!p.spells.contains(spellId) || p.skillValue(skill) <= 0) {
-                world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_NOT_KNOWN, castCount);
-                return true;
-            }
-        } else if (!p.spells.contains(spellId) || !canOpen(world, p, go)) {
+        if (gather && p.skillValue(skill) <= 0) {
+            world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_NOT_KNOWN, castCount);
+            return true;
+        }
+        if (GameObjectUse.isChest(go) && !canOpen(world, p, go)) {
             world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_BAD_TARGETS, castCount);
             quench(world, p, go, send);
             return true;
         }
-        send.accept(Opcodes.SMSG_SPELL_START, world.spells.encodeStart(p.guid, spellId, castCount, 0, targets));
-        send.accept(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(p.guid, go.guid, spellId, world.nowMs(), targets));
-        send.accept(Opcodes.SMSG_LOOT_RESPONSE, openChest(world, p, go));
-        org.tbc.world.dbscript.GoScripts.clicked(world, map, p, go);
-        if (gather && go.gatherSkilled.add(p.guid)) {
-            p.updateGatherSkill(skill, p.skillValue(skill), 1, 1, Gathering::roll);
+        return false;
+    }
+
+    /** Spell::EffectOpenLock on an object: skill once per spawn, then the loot window of a chest. */
+    static void opened(World world, Player p, GameObject go, SpellEngine.SpellInfo sp, boolean byKey,
+                       BiConsumer<Integer, byte[]> send) {
+        int skill = byKey ? 0 : SpellEngine.skillForLockType(sp.misc());
+        if (skill != 0 && p.skillValue(skill) > 0 && go.gatherSkilled.add(p.guid)) {
+            int lock = Locks.lockId(world.objectMgr, go);
+            p.updateGatherSkill(skill, p.skillValue(skill), world.spells.rules.locks.required(lock, sp.misc()), 1,
+                    Gathering::roll);
         }
-        return true;
+        if (!GameObjectUse.isChest(go)) {
+            return;
+        }
+        if (canOpen(world, p, go)) {
+            send.accept(Opcodes.SMSG_LOOT_RESPONSE, openChest(world, p, go));
+        } else {
+            quench(world, p, go, send);
+        }
     }
 
     /**

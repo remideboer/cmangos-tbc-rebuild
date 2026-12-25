@@ -1,4 +1,4 @@
-# Talents, racial traits, gear and loot. Login tester11, same password as tester.
+# Talents, racial traits, gear, loot and locks. Login tester11, same password as tester.
 account: tester11
 characters:
   - name: Weaponwise
@@ -57,4 +57,32 @@ characters:
       - 2901                                              # Mining Pick
       - {id: 24866, property: -45}                        # Blood Knight Helm of the Champion
       - {id: 24867, property: -28}                        # Blood Knight Greaves of Regeneration
+    bar: [2580, 2575, 6603]                               # Find Minerals, Mining, Attack
+
+  - name: Locksmith
+    tests: "6.134 - 6.136"
+    race: gnome
+    class: rogue
+    level: 70
+    at: {map: 0, x: -4861.0, y: 743.5, z: 249.5, o: 4.71}  # Workshop Door, the back way into Gnomeregan
+    zone: 1
+    skills: {633: 200}                                    # Lockpicking; the door asks for 150
+    items:
+      - 6893                                              # Workshop Key
+      - 4632                                              # Ornate Bronze Lockbox, asks for 1
+      - 16884                                             # Sturdy Junkbox, asks for 175, has silver in it
+      - 4638                                              # Reinforced Steel Lockbox, asks for 225
+      - 7973                                              # Big-mouth Clam
+    bar: [1804, 6603]                                     # Pick Lock, Attack
+
+  - name: Tinminer
+    tests: "6.137, 6.138"
+    race: dwarf
+    class: warrior
+    level: 70
+    at: {map: 0, x: -11129.0, y: -1158.0, z: 45.5, o: 1.57}  # Duskwood, a cave with tin, silver and iron
+    zone: 10
+    skills: {186: 65}                                     # Mining: tin asks for 65, silver for 75
+    items:
+      - 2901                                              # Mining Pick
     bar: [2580, 2575, 6603]                               # Find Minerals, Mining, Attack

@@ -79,7 +79,9 @@ final class SpellCastFinish {
         } else {
             landed = landOne(engine, caster, map, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, targets,
                     nowMs, send, toSet, (who, miss) -> toSet.accept(Opcodes.SMSG_SPELL_GO,
-                            engine.encodeGo(caster.guid, who.guid, sp.id(), nowMs, targets, miss)));
+                            engine.encodeGo(caster.guid,
+                                    targets.gameObjectGuid != 0 && who == caster ? targets.gameObjectGuid : who.guid,
+                                    sp.id(), nowMs, targets, miss)));
         }
         if (landed && (SpellEngine.isChanneled(sp) || engine.rules.channeled(sp.id()))) {
             engine.rules.channels.start(engine, map, caster, target, sp, nowMs);

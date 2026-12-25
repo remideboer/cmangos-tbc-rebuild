@@ -68,8 +68,8 @@ class SpellEngineOpenLockTest {
         assertEquals(0, caster.lastOpenLockLootGuid());
         Item crate = new Item(9, Content.ITEM_DENTED_CRATE);
         eng.apply(new Creature(), new Creature(), opening);
-        eng.openLock(null, crate);
-        eng.openLock(caster, null);
+        eng.openLock(null, crate, 0);
+        eng.openLock(caster, null, 0);
         assertEquals(0, crate.flags);
         assertEquals(0, caster.lastOpenLockLootGuid());
     }

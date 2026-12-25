@@ -253,6 +253,9 @@ public final class InteractionHandler {
             return;
         }
         if (go != null && GameObjectUse.isChest(go)) {
+            if (!world.spells.rules.locks.byHand(world.objectMgr, go)) {
+                return;
+            }
             if (!Gathering.canOpen(world, player, go)) {
                 Gathering.quench(world, player, go, s::send);
                 return;

@@ -248,16 +248,16 @@ public final class WeaponEnchants {
                 ? SPELL_FAILED_LOWLEVEL : 0;
     }
 
-    /** The item a player aimed this enchant at; null for every other spell. */
+    /** The item a player aimed this enchant, or this attempt at its lock, at; null for every other spell. */
     static Item target(Player caster, SpellInfo sp, SpellCastTargets targets) {
-        if (sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM) {
+        if (sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM || Locks.opens(sp)) {
             return carried(caster, targets.itemGuid);
         }
         Item item = sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY ? carried(caster, targets.itemGuid) : null;
         return item != null && item.itemClass == Player.ITEM_CLASS_WEAPON ? item : null;
     }
 
-    private static Item carried(Player owner, long itemGuid) {
+    static Item carried(Player owner, long itemGuid) {
         if (itemGuid == 0) {
             return null;
         }

@@ -359,6 +359,47 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik in gevecht blijf
       Dan komt er per vijf seconden ongeveer 18 health bij
 
+  Regel: Een slot vraagt om een sleutel of om vaardigheid
+
+    @TC-6.134 @handmatig @rogue
+    Scenario: Een deur op slot openen met de sleutel en met Pick Lock
+      Gegeven "Locksmith" op tester11 staat voor de Workshop Door van Gnomeregan
+      Als ik op de deur klik met Workshop Key in de tas
+      Dan loopt er een balk van vijf seconden en gaat de deur open
+      Als de deur weer dicht is en ik Pick Lock op hem gebruik
+      Dan gaat hij ook open
+
+    @TC-6.135 @handmatig @rogue
+    Scenario: Een kistje in de tas openbreken
+      Gegeven "Locksmith" op tester11 heeft een Sturdy Junkbox en een Reinforced Steel Lockbox
+      Als ik met rechts op de Sturdy Junkbox klik
+      Dan meldt de client dat het voorwerp op slot zit
+      Als ik Pick Lock op de Sturdy Junkbox gebruik
+      Dan opent het buitvenster met zilver erin
+      En verdwijnt het kistje als ik alles eruit haal
+      En weigert de Reinforced Steel Lockbox, omdat die Lockpicking 225 vraagt
+
+    @TC-6.136 @handmatig @rogue
+    Scenario: Een schelp openen
+      Gegeven "Locksmith" op tester11 heeft een Big-mouth Clam
+      Als ik er met rechts op klik en alles eruit haal
+      Dan zat er Zesty Clam Meat in
+      En is de schelp weg
+
+    @TC-6.137 @handmatig @warrior
+    Scenario: Erts vraagt om genoeg mining
+      Gegeven "Tinminer" op tester11 heeft mining 65 en staat bij een Tin Vein in Duskwood
+      Als ik de Tin Vein mijn
+      Dan loopt er een balk van ruim drie seconden en stijgt mining
+      En mislukt een poging soms
+      En weigert een Silver Vein of Iron Deposit, omdat die 75 en 125 vragen
+
+    @TC-6.138 @handmatig @warrior
+    Scenario: Weglopen breekt het mijnen af
+      Gegeven "Tinminer" op tester11 mijnt een Tin Vein
+      Als ik wegloop voordat de balk vol is
+      Dan stopt de balk en opent er geen buitvenster
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

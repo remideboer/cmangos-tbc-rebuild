@@ -1483,6 +1483,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-231` — a suffix gives its share of the points for level, quality and slot, a property its fixed enchants. (**p0_junit** `RandomPropertyTest`, `RandomPropertiesTest`, `MeleeAbilityTest`; not client-tested)
 - [x] `TP-SL34-232` — the property stays with the item after logging in, in the mail and at the auction house. (**p0_junit** `RandomPropertyTest`, `InventoryPersistTest`; not client-tested)
 - [x] `TP-SL34-233` — "restores health every 5 sec" works, also in combat. (**p0_junit** `RandomPropertyTest`; not client-tested)
+- [x] `TP-SL34-234` — a vein asks for the skill of its lock and the whole cast bar; walking away ends it, and one just within reach may resist. (**p0_junit** `LockTest`; not client-tested)
+- [x] `TP-SL34-235` — a locked door ignores a click and opens for its own key or for enough lockpicking, which it then teaches. (**p0_junit** `LockTest`; not client-tested)
+- [x] `TP-SL34-236` — a locked chest does not open by hand, one with the same lock but without the flag does. (**p0_junit** `LockTest`; not client-tested)
+- [x] `TP-SL34-237` — a lockbox stays shut until it is picked, holds money and items, and goes when it is empty. (**p0_junit** `LockTest`, `ItemLoaderTest`; not client-tested)
+- [x] `TP-SL34-238` — a clam opens from the bag and keeps what was left in it. (**p0_junit** `LockTest`; not client-tested)
 
 ## Slice 35
 

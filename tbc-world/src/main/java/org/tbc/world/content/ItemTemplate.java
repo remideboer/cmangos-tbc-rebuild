@@ -51,6 +51,9 @@ public final class ItemTemplate {
     public int pageMaterial;
     public int startQuest;
     public int lockId;
+    /** Copper in a lockbox. */
+    public int minMoney;
+    public int maxMoney;
     public int material;
     public int sheath;
     public int randomProperty;

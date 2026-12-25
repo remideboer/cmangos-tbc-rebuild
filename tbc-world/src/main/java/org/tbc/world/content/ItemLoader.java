@@ -61,7 +61,7 @@ final class ItemLoader {
                 + "RequiredReputationFaction, RequiredReputationRank, PageText, LanguageID, PageMaterial, Material, "
                 + "itemset, area, Map, BagFamily, socketColor_1, socketColor_2, socketColor_3, socketContent_1, "
                 + "socketContent_2, socketContent_3, socketBonus, GemProperties, ArmorDamageModifier, "
-                + "RandomProperty, RandomSuffix FROM item_template";
+                + "RandomProperty, RandomSuffix, lockid, minMoneyLoot, maxMoneyLoot FROM item_template";
         try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ItemTemplate t = m.items.get(rs.getInt("entry"));
@@ -98,6 +98,9 @@ final class ItemLoader {
         t.gemProperties = rs.getInt("GemProperties");
         t.randomProperty = rs.getInt("RandomProperty");
         t.randomSuffix = rs.getInt("RandomSuffix");
+        t.lockId = rs.getInt("lockid");
+        t.minMoney = rs.getInt("minMoneyLoot");
+        t.maxMoney = rs.getInt("maxMoneyLoot");
         t.armorDamageModifier = rs.getFloat("ArmorDamageModifier");
     }
 

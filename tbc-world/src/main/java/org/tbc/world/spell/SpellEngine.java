@@ -822,6 +822,7 @@ public final class SpellEngine {
         gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
         gate = gate != 0 ? gate : rules.enchants.castError(this, caster, sp, targets);
         gate = gate != 0 ? gate : rules.shots.castError(this, caster, sp);
+        gate = gate != 0 ? gate : rules.locks.castError(this, caster, map, sp, targets, rules.traits.castMs(caster, sp) <= 0);
         if (gate != 0) {
             sendFail(send, spellId, gate, castCount); return false;
         }
@@ -1564,10 +1565,6 @@ public final class SpellEngine {
      * Opening 3365 / 3366. ITEM_DYNFLAG_UNLOCKED; loot.md clientLootType PICKPOCKETING (2).
      * {@code lockType} is EffectMiscValue (SharedDefines LockType) for gather skill-up.
      */
-    public void openLock(Unit caster, Item item) {
-        openLock(caster, item, 0);
-    }
-
     public void openLock(Unit caster, Item item, int lockType) {
         if (!(caster instanceof Player p) || item == null) {
             return;
@@ -1576,7 +1573,8 @@ public final class SpellEngine {
         int skillId = skillForLockType(lockType);
         int pure = skillId == 0 ? 0 : p.skillValue(skillId);
         if (pure > 0) {
-            p.updateGatherSkill(skillId, pure, 1, 1, wiring.gatherSkillRoll());
+            p.updateGatherSkill(skillId, pure, rules.locks.required(Locks.lockId(wiring.objectMgr(), item), lockType),
+                    1, wiring.gatherSkillRoll());
         }
         p.showOpenLockLoot(item.guid);
     }

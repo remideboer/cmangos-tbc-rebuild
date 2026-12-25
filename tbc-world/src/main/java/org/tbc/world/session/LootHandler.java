@@ -13,6 +13,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.loot.GroupLoot;
+import org.tbc.world.loot.ItemLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -45,7 +46,7 @@ public final class LootHandler {
         Creature c = map.creatures.get(guid);
         if (c == null) {
             GameObject go = map.gameObjects.get(guid);
-            if (Gathering.canOpen(world, player, go)) {
+            if (Gathering.canOpen(world, player, go) && world.spells.rules.locks.byHand(world.objectMgr, go)) {
                 player.lootGuid = guid;
                 s.send(Opcodes.SMSG_LOOT_RESPONSE, Gathering.openChest(world, player, go));
             }
@@ -125,7 +126,8 @@ public final class LootHandler {
         int slot = in.getU8();
         Player p = s.player();
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(p.lootGuid);
-        List<StoredItem> stored = c != null
+        Item box = ItemLoot.opened(p, p.lootGuid);
+        List<StoredItem> stored = box != null ? ItemLoot.take(world, p, box, slot) : c != null
                 ? world.combat.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr)
                 : Gathering.take(world, p,
                         world.map(p.mapId, p.instanceId).gameObjects.get(p.lootGuid), slot);
@@ -168,6 +170,12 @@ public final class LootHandler {
 
     public static void lootMoney(WorldSession s, World world) {
         Player p = s.player();
+        Item box = ItemLoot.opened(p, p.lootGuid);
+        if (box != null) {
+            ItemLoot.takeMoney(p, box);
+            s.send(Opcodes.SMSG_LOOT_CLEAR_MONEY, new byte[0]);
+            return;
+        }
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(p.lootGuid);
         if (!world.combat.takeMoney(p, c)) {
             return;
@@ -200,6 +208,13 @@ public final class LootHandler {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         p.lootGuid = 0;
         s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(guid));
+        Item box = ItemLoot.opened(p, guid);
+        if (box != null) {
+            if (ItemLoot.emptied(box)) {
+                InventoryHandler.removeOne(s, world, box);
+            }
+            return;
+        }
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(guid);
         if (c == null) {
             GameObject go = world.map(p.mapId, p.instanceId).gameObjects.get(guid);

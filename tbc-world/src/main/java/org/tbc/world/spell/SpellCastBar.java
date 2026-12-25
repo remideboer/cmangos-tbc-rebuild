@@ -86,6 +86,8 @@ final class SpellCastBar {
         }
         for (PendingCast pc : due) {
             int unpaid = SpellPowerCost.castError(pc.caster, pc.sp);
+            unpaid = unpaid != 0 ? unpaid
+                    : eng.rules.locks.castError(eng, pc.caster, pc.map, pc.sp, pc.targets, true);
             if (unpaid != 0) {
                 eng.sendFail(pc.send, pc.sp.id(), unpaid, pc.castCount);
                 continue;

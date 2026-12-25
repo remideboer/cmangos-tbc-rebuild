@@ -11,6 +11,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Unlocking;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
@@ -206,7 +207,7 @@ public final class CombatHandler {
         GameMap map = world.map(player.mapId, player.instanceId);
         byte[] rest = in.remainingBytes();
         SpellCastTargets targets = SpellCastTargets.read(new WowBuffer(rest));
-        if (Gathering.cast(world, player, map, spellId, castCount, targets, s::send)) {
+        if (Gathering.refuses(world, player, map, spellId, castCount, targets, s::send)) {
             return;
         }
         Unit unit = world.spells.rules.scriptTargets.aim(map, player, world.spells.info(spellId),
@@ -217,7 +218,7 @@ public final class CombatHandler {
         float fromY = player.y;
         world.spells.cast(player, map, world.nowMs(), spellId, castCount, new WowBuffer(rest), s::send,
                 () -> {
-                    GoScripts.unlocked(world, map, player, targets.gameObjectGuid, spellId);
+                    Unlocking.finished(world, map, player, targets, spellId, s::send);
                     afterSpellLanded(s, world, spellId, unit, hpBefore, wasAlive, fromX, fromY);
                 });
     }

@@ -17,6 +17,9 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Gathering;
+import org.tbc.world.loot.ItemLoot;
+import org.tbc.world.spell.Unlocking;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.WeaponEnchants;
@@ -50,7 +53,7 @@ public final class InventoryHandler {
                 .register(Opcodes.CMSG_REPAIR_ITEM, InventoryHandler::repairItem)
                 .register(Opcodes.CMSG_SOCKET_GEMS, SocketHandler::socketGems)
                 .register(Opcodes.CMSG_USE_ITEM, InventoryHandler::useItem)
-                .register(Opcodes.CMSG_OPEN_ITEM, (s, w, in) -> openItem(s, in))
+                .register(Opcodes.CMSG_OPEN_ITEM, InventoryHandler::openItem)
                 .register(Opcodes.CMSG_LIST_INVENTORY, InventoryHandler::listInventory)
                 .register(Opcodes.CMSG_BUY_ITEM, InventoryHandler::buyItem)
                 .register(Opcodes.CMSG_BUY_ITEM_IN_SLOT, InventoryHandler::buyItemInSlot);
@@ -929,20 +932,20 @@ public final class InventoryHandler {
     public static final int BUYBACK_SLOT_END = 86;
     /** Item.h EQUIP_ERR_CAN_ONLY_DO_WITH_EMPTY_BAGS. */
     public static final int EQUIP_ERR_NONEMPTY_BAG = 31;
+    public static final int EQUIP_ERR_ITEM_LOCKED = 36;
+    public static final int EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW = 66;
     public static final int SELL_ERR_CANT_FIND_ITEM = 1;
     public static final int SELL_ERR_CANT_SELL_ITEM = 2;
     public static final int SELL_ERR_CANT_FIND_VENDOR = 3;
     public static final int TEMP_ENCHANTMENT_SLOT = 1;
     public static final int ENCHANT_SLOT_FIELDS = 3;
-    /** loot.md clientLootType for item open / pickpocket / skin. */
-    public static final int LOOT_PICKPOCKETING = 2;
     /** ItemPrototype.h ITEM_SPELLTRIGGER_ON_USE. */
     public static final int ITEM_SPELLTRIGGER_ON_USE = 0;
     /** ItemPrototype.h INVTYPE_NON_EQUIP. */
     public static final int INVTYPE_NON_EQUIP = 0;
 
-    /** bag, slot. Non-wrapped → SMSG_LOOT_RESPONSE pickpocketing. inventory.md */
-    public static void openItem(WorldSession s, WowBuffer in) {
+    /** bag, slot. A lockbox stays shut until it is picked. Non-wrapped → SMSG_LOOT_RESPONSE. inventory.md */
+    public static void openItem(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         if (in.remaining() < 2) {
             return;
@@ -957,12 +960,16 @@ public final class InventoryHandler {
             it.flags = 0;
             return;
         }
-        WowBuffer loot = new WowBuffer(16);
-        loot.putU64(UpdateBuilder.itemGuid(it));
-        loot.putU8(LOOT_PICKPOCKETING);
-        loot.putU32(0);
-        loot.putU8(0);
-        s.send(Opcodes.SMSG_LOOT_RESPONSE, loot.array());
+        ItemTemplate t = world.objectMgr.item(it.entry);
+        if (t != null && t.requiredLevel > p.level) {
+            sendEquipErr(s, EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW);
+            return;
+        }
+        if (t != null && t.lockId != 0 && (it.flags & Content.ITEM_DYNFLAG_UNLOCKED) == 0) {
+            sendEquipErr(s, EQUIP_ERR_ITEM_LOCKED);
+            return;
+        }
+        s.send(Opcodes.SMSG_LOOT_RESPONSE, ItemLoot.open(world, p, it));
     }
 
     /**
@@ -1004,14 +1011,16 @@ public final class InventoryHandler {
             }
             byte[] targets = in.remainingBytes();
             org.tbc.world.map.GameMap map = world.map(p.mapId, p.instanceId);
-            var aimedAt = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets));
-            long object = aimedAt.gameObjectGuid;
+            var aimedAt = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets), itemGuid);
+            if (Gathering.refuses(world, p, map, spellId, castCount, aimedAt, s::send)) {
+                return;
+            }
             Unit target = world.spells.rules.scriptTargets.aim(map, p, world.spells.info(spellId),
                     SpellEngine.resolve(p, map, aimedAt.unitGuid));
             p.castItemGuid = itemGuid;
             world.spells.castFromItem(p, map, world.nowMs(), spellId, castCount,
                     new WowBuffer(targets), s::send, () -> {
-                        org.tbc.world.dbscript.GoScripts.unlocked(world, map, p, object, spellId);
+                        Unlocking.finished(world, map, p, aimedAt, spellId, s::send);
                         if (spellId == SpellEngine.HEARTHSTONE) {
                             // NearTeleportTo homebind — MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD (World.teleport).
                             world.teleport(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
@@ -1060,6 +1069,12 @@ public final class InventoryHandler {
             sendItem(s, UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_SPELL_CHARGES + spellIndex));
             return;
         }
+        removeOne(s, world, it);
+    }
+
+    /** Player::DestroyItemCount 1: the last one leaves the bag, or the hand. */
+    static void removeOne(WorldSession s, World world, Item it) {
+        Player p = s.player();
         if (it.count > 1) {
             it.count--;
             var pkt = UpdateBuilder.maybeCompress(

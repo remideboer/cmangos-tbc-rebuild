@@ -75,6 +75,7 @@ public final class SpellRules {
     public final TriggeredSpells triggered = new TriggeredSpells();
     public final EquipSpells equip = new EquipSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
+    public final Locks locks = new Locks();
     public final Gems gems = new Gems();
     public final ItemSets sets = new ItemSets();
     public final ChanceOnHit chanceOnHit = new ChanceOnHit();

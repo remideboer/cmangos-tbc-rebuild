@@ -21,6 +21,7 @@ final class LootLoader {
         table(c, "creature_loot_template", m.creatureLoot);
         table(c, "gameobject_loot_template", m.gameObjectLoot);
         table(c, "skinning_loot_template", m.skinning.rows);
+        table(c, "item_loot_template", m.loot.containers);
         table(c, "reference_loot_template", m.loot.references);
     }
 
