@@ -22,7 +22,11 @@ final class AuraRemoval {
         }
         engine.rules.sheets.touch(target);
         endCompanions(engine, target, spellId);
+        boolean rode = target.isMounted();
         undo(engine, target, spellId);
+        if (rode && !target.isMounted()) {
+            engine.rules.mounts.left(engine, target);
+        }
         if (isForm(engine, spellId)) {
             engine.rules.forms.leave(engine, target);
         }

@@ -1536,6 +1536,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-284` — spell damage and damage over time end Polymorph on a player. (**p0_junit** `AuraEndingsTest`; not client-tested)
 - [x] `TP-SL34-285` — a harmful spell ends a disguise, also when it does no damage. (**p0_junit** `AuraEndingsTest`; not client-tested)
 - [x] `TP-SL34-286` — talking to an NPC and looting end Stealth. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-287` — a mount shows its own model and gives its speed. (**p0_junit** `MountTest`; not client-tested)
+- [x] `TP-SL34-288` — `/dismount` ends the whole ride: model, speed and icon, with one `SMSG_DISMOUNT`. (**p0_junit** `MountTest`; not client-tested)
+- [x] `TP-SL34-289` — a rider cannot cast or attack, and nobody mounts in combat. (**p0_junit** `MountTest`; not client-tested)
+- [x] `TP-SL34-290` — mounts are refused in dungeons and while swimming, and flying mounts outside Outland. (**p0_junit** `MountTest`; not client-tested)
+- [x] `TP-SL34-291` — a mount ends at the entrance of a dungeon, and a flying mount when its rider leaves Outland. (**p0_junit** `MountTest`; not client-tested)
+- [x] `TP-SL34-292` — an item that asks for a skill, such as Riding, is refused without it. (**p0_junit** `MountTest`; not client-tested)
 
 ## Slice 35
 

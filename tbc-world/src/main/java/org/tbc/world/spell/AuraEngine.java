@@ -2425,14 +2425,15 @@ public final class AuraEngine {
     }
 
     /**
-     * HandleAuraMounted — amount is resolved mount display id (after ChooseDisplayId);
-     * misc is creature_template entry (lookup later when ObjectMgr is wired).
+     * HandleAuraMounted — misc is the creature_template entry of the mount. Without that template the amount is the
+     * display id.
      */
-    private static void modMounted(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private void modMounted(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
-        int displayId = (sp.minDmg() + sp.maxDmg()) / 2;
+        int ofCreature = sp.misc() > 0 ? displayOfEntry.applyAsInt(sp.misc()) : 0;
+        int displayId = ofCreature > 0 ? ofCreature : (sp.minDmg() + sp.maxDmg()) / 2;
         if (apply && displayId <= 0) {
             return;
         }

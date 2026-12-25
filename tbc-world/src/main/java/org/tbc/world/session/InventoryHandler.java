@@ -932,6 +932,7 @@ public final class InventoryHandler {
     public static final int BUYBACK_SLOT_END = 86;
     /** Item.h EQUIP_ERR_CAN_ONLY_DO_WITH_EMPTY_BAGS. */
     public static final int EQUIP_ERR_NONEMPTY_BAG = 31;
+    public static final int EQUIP_ERR_CANT_EQUIP_SKILL = 2;
     public static final int EQUIP_ERR_ITEM_LOCKED = 36;
     public static final int EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW = 66;
     public static final int SELL_ERR_CANT_FIND_ITEM = 1;
@@ -997,7 +998,12 @@ public final class InventoryHandler {
         if (proto.inventoryType != INVTYPE_NON_EQUIP && it.slot >= Player.EQUIPMENT_SLOT_END) {
             return;
         }
-            for (int i = 0; i < proto.spellId.length; i++) {
+        // Player::CanUseItem: a horse asks for Riding.
+        if (proto.requiredSkill != 0 && p.skillTotal(proto.requiredSkill) < Math.max(1, proto.requiredSkillRank)) {
+            sendEquipErr(s, EQUIP_ERR_CANT_EQUIP_SKILL);
+            return;
+        }
+        for (int i = 0; i < proto.spellId.length; i++) {
             int spellId = proto.spellId[i];
             if (spellId == 0 || proto.spellTrigger[i] != ITEM_SPELLTRIGGER_ON_USE || i != spellIndex) {
                 continue;

@@ -51,6 +51,10 @@ public final class SpellTraits {
         traits.put(spellId, trait);
     }
 
+    int attributes(int spellId) {
+        return of(spellId).attributes();
+    }
+
     private Trait of(int spellId) {
         return traits.getOrDefault(spellId, PLAIN);
     }

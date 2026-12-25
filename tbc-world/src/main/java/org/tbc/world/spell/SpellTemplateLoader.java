@@ -99,6 +99,7 @@ public final class SpellTemplateLoader {
             spells.rules.immunity.load(c);
             spells.rules.breaks.load(c);
             spells.rules.endings.load(c, spells);
+            spells.rules.mounts.load(c);
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
             spells.rules.area.load(c, radii(dataDir), spells.rules.ground, spells.rules.leaps);

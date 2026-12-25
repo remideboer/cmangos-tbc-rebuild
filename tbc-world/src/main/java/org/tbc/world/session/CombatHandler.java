@@ -54,7 +54,8 @@ public final class CombatHandler {
             s.send(Opcodes.SMSG_ATTACKSWING_DEADTARGET, new byte[0]);
             return;
         }
-        if (!Relations.canAttackNow(player, c, world.factions)) {
+        // Unit::Attack: not from a mount.
+        if (player.mounted || !Relations.canAttackNow(player, c, world.factions)) {
             s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, c.guid, !player.alive()));
             return;
         }

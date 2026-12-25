@@ -35,6 +35,8 @@ public final class AuraEndings {
     public static final int SHAPESHIFTING = 0x8000;
     public static final int ACTION_LATE = 0x10000;
     public static final int MOUNTING = 0x20000;
+    /** Leaves the world, and enters it again elsewhere. */
+    public static final int CHANGES_MAP = 0x80000 | 0x400000;
 
     private static final int ATTR_EX_ALLOW_WHILE_STEALTHED = 0x20;
     private static final int ATTR_EX2_ALLOW_WHILE_INVISIBLE = 0x4000;

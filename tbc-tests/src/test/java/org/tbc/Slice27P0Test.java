@@ -6,7 +6,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL27-* from movement.md */
 class Slice27P0Test {
+    /** Brown Horse. */
+    private static final int MOUNT = 458;
+
     private static final World.Account ACC_A =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final World.Account ACC_B =
@@ -164,11 +166,12 @@ class Slice27P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, ACC_A, "Mounter");
         Player p = client.session().player();
-        p.auras.add(new Unit.Aura(PvpObjectives.MOUNT_AURA, 0, 1));
-        p.mounted = true;
+        world.spells.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.apply(p, p, world.spells.info(MOUNT));
+        assertTrue(p.mounted);
         client.handle(world, Opcodes.CMSG_CANCEL_MOUNT_AURA, new byte[0]);
         assertFalse(p.mounted);
-        assertTrue(p.auras.stream().noneMatch(a -> a.spellId() == PvpObjectives.MOUNT_AURA));
+        assertTrue(p.auras.stream().noneMatch(a -> a.spellId() == MOUNT));
     }
 
     /**

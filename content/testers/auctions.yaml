@@ -12,7 +12,7 @@ characters:
     bar: [133]                                            # Fireball, rank 1
 
   - name: Skulker
-    tests: "6.184, 6.185"
+    tests: "6.184 - 6.186"
     race: human
     class: rogue
     level: 70

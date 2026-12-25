@@ -816,7 +816,7 @@ public final class SpellEngine {
                 spellId, castCount, send)
                 || reagents.refuse(caster, spellId, castCount, send,
                 sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())
-                || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false)) {
+                || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false) || rules.mounts.refuse(this, caster, sp, castCount, send)) {
             return false;
         }
         int gate = SpellPowerCost.castError(caster, sp);

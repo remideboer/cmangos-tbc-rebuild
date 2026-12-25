@@ -4,7 +4,6 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.world.World;
 
 /** Mount special animation + dismount (MiscHandler.cpp HandleMountSpecialAnimOpcode / HandleCancelMountAuraOpcode). */
@@ -30,18 +29,8 @@ public final class MountHandler {
 
     public static void cancelMountAura(WorldSession s, World world) {
         Player p = s.player();
-        if (p.mounted) {
-            WowBuffer out = new WowBuffer(9);
-            out.putPackedGuid(p.guid);
-            byte[] pkt = out.array();
-            s.send(Opcodes.SMSG_DISMOUNT, pkt);
-            for (Player o : world.map(p.mapId, p.instanceId).nearbyPlayers(p, GameMap.VISIBILITY)) {
-                if (o.session != null) {
-                    o.session.send(Opcodes.SMSG_DISMOUNT, pkt);
-                }
-            }
+        if (p.taxiRide == null) {
+            world.spells.rules.mounts.dismount(world.spells, p);
         }
-        p.mounted = false;
-        p.auras.removeIf(a -> a.spellId() == PvpObjectives.MOUNT_AURA);
     }
 }

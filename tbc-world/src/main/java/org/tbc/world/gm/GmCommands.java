@@ -122,7 +122,7 @@ public final class GmCommands {
                  "companion role" ->
                     world.companions.handleCommand(world, p, parts);
             case "dismount" -> {
-                p.mounted = false;
+                world.spells.rules.mounts.dismount(world.spells, p);
                 yield "Dismounted.";
             }
             case "die" -> {

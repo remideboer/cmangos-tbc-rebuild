@@ -8,6 +8,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.session.DeathHandler;
+import org.tbc.world.spell.AuraEndings;
 import org.tbc.world.world.World;
 
 import java.nio.file.Files;
@@ -110,6 +111,8 @@ public final class Instances {
 
     /** The client has loaded the map. */
     public void arrived(Player p) {
+        world.spells.rules.endings.end(world.spells, p, AuraEndings.CHANGES_MAP);
+        world.spells.rules.mounts.arrived(world.spells, p);
         if (!isDungeon(p.mapId)) {
             return;
         }

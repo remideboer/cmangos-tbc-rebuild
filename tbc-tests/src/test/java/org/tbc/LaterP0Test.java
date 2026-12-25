@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LaterP0Test {
+    /** Brown Horse. */
+    private static final int MOUNT = 458;
+
     private static final World.Account ACC_A =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final World.Account ACC_B =
@@ -321,8 +324,9 @@ class LaterP0Test {
     void tpSl27SpeedAckDismount() {
         Ctx c = loginOne("Mounter");
         Player p = c.client.session().player();
-        p.auras.add(new Unit.Aura(PvpObjectives.MOUNT_AURA, 0, 1));
-        p.mounted = true;
+        c.world.spells.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        c.world.spells.apply(p, p, c.world.spells.info(MOUNT));
+        assertTrue(p.mounted);
         WowBuffer ack = new WowBuffer(64);
         ack.putU64(p.guid);
         ack.putU32(1);
@@ -339,7 +343,7 @@ class LaterP0Test {
         assertEquals(7.0f, p.lastAckSpeed);
         c.client.handle(c.world, Opcodes.CMSG_CANCEL_MOUNT_AURA, new byte[0]);
         assertFalse(p.mounted);
-        assertTrue(p.auras.stream().noneMatch(a -> a.spellId() == PvpObjectives.MOUNT_AURA));
+        assertTrue(p.auras.stream().noneMatch(a -> a.spellId() == MOUNT));
     }
 
     @Test

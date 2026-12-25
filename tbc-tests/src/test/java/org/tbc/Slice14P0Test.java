@@ -12,7 +12,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -30,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL14-* from packet files, one criterion per method. */
 class Slice14P0Test {
+    /** Brown Horse. */
+    private static final int MOUNT = 458;
+
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final World.Account ACC_B =
@@ -4615,8 +4617,9 @@ class Slice14P0Test {
         Player a = rider.session().player();
         Player b = watcher.session().player();
         b.relocate(a.x, a.y, a.z, a.o);
-        a.auras.add(new Unit.Aura(PvpObjectives.MOUNT_AURA, 0, 1));
-        a.mounted = true;
+        world.spells.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.apply(a, a, world.spells.info(MOUNT));
+        assertTrue(a.mounted);
         rider.clear();
         watcher.clear();
         rider.handle(world, Opcodes.CMSG_CANCEL_MOUNT_AURA, new byte[0]);

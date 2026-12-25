@@ -645,6 +645,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik op Swift Palomino de zee bij Theramore in rijd tot ik zwem
       Dan stap ik van het paard
 
+  Regel: Een rijdier is te zien en eindigt overal waar het hoort
+
+    @TC-6.186 @handmatig
+    Scenario: Op- en afstijgen
+      Gegeven "Skulker" op tester13 staat bij Theramore en is niet in gevecht
+      Als ik Swift Palomino gebruik
+      Dan zit ik na drie seconden op een paard en rijd ik twee keer zo snel
+      En kan ik te paard niet aanvallen
+      Als ik "/dismount" typ
+      Dan verdwijnen het paard en het icoon en loop ik weer op gewone snelheid
+      En weigert Swift Palomino zodra ik in gevecht ben
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

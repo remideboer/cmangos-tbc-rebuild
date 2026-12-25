@@ -50,7 +50,9 @@ public final class MiscHandler {
         }
         player.zoneClient = in.getU32();
         int zone = world.areas.zoneId(player.zoneClient);
-        LivingPresence.arrive(world, player, zone > 0 ? zone : player.zoneId);
+        player.zoneId = zone > 0 ? zone : player.zoneId;
+        LivingPresence.arrive(world, player, player.zoneId);
+        world.spells.rules.mounts.arrived(world.spells, player);
         s.maybeExplore(world);
     }
 
