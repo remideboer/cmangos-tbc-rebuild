@@ -2513,7 +2513,7 @@ public final class SpellEngine {
         return SpellCastPackets.encodeGo(caster, target, spellId, nowMs, targets, missInfo);
     }
 
-    byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
+    public byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
         return SpellCastPackets.encodeSpellLogMiss(spellId, caster, target);
     }
 

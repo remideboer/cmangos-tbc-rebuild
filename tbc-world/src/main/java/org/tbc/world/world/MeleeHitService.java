@@ -102,7 +102,10 @@ public final class MeleeHitService {
         }
         if (r.damage() > 0) {
             world.spells.rules.struck(world.spells, p, c, r.damage());
-            p.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT);
+            if (!nextMeleeSpell) {
+                // Unit::DealDamage: only a plain swing gives rage, not Heroic Strike or Cleave.
+                p.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT, offhand);
+            }
             if (p.session != null) {
                 world.objectMgr.syncEquippedWeaponAttack(p);
                 var atk = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,

@@ -145,6 +145,20 @@ class DamageThreatTest {
         assertEquals(1.3f, threatPerSwing(), 0.001f, "the next swing is a plain one");
     }
 
+    /** TP-SL34-308: a plain swing gives rage, Heroic Strike does not. */
+    @Test
+    void heroicStrikeGivesNoRageOfItsOwn() {
+        enter(Player.CLASS_WARRIOR);
+        player.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
+        MeleeHitService.applyPlayerVsCreature(world, player, foe, false);
+        assertTrue(player.power() > 500);
+
+        player.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
+        player.queueNextMeleeSpell(HEROIC_STRIKE, 0, 0);
+        MeleeHitService.applyPlayerVsCreature(world, player, foe, false);
+        assertTrue(player.power() <= 500, "at most its cost");
+    }
+
     @Test
     void theSpellSetsItsOwnShare() {
         enter(Player.CLASS_PALADIN);

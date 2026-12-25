@@ -15,22 +15,23 @@ public final class NpcCast {
     private NpcCast() {}
 
     /** The damage at one unit; {@code blow} is null for anything but a weapon ability. */
-    public record Landed(int damage, MeleeAbility.Hit blow) {
+    public record Landed(int damage, int absorbed, boolean missed, MeleeAbility.Hit blow) {
         private static Landed of(int damage) {
-            return new Landed(damage, null);
+            return new Landed(damage, 0, false, null);
         }
 
         private static Landed of(MeleeAbility.Hit hit) {
-            return new Landed(hit.damage(), hit);
+            return new Landed(hit.damage(), hit.absorbed(), false, hit);
         }
 
         private Landed plus(Landed more) {
-            return new Landed(damage + more.damage, blow == null ? more.blow : blow);
+            return new Landed(damage + more.damage, absorbed + more.absorbed, missed || more.missed,
+                    blow == null ? more.blow : blow);
         }
 
         /** SpellMissInfo; 0 when it landed. */
         public int missInfo() {
-            return blow == null ? 0 : blow.missInfo();
+            return blow != null ? blow.missInfo() : missed ? SpellEngine.SPELL_MISS_MISS : 0;
         }
     }
 
@@ -61,8 +62,9 @@ public final class NpcCast {
                 reached.put(target, Landed.of(MeleeAbility.strike(engine, caster, target, sp, nowMs)));
                 return reached;
             }
-            reached.put(target, Landed.of(engine.apply(caster, target, sp, nowMs)));
-            List<SpellEngine.SpellInfo> extras = engine.extraEffectsOf(sp.id());
+            Landed first = first(engine, caster, target, sp, nowMs);
+            reached.put(target, first);
+            List<SpellEngine.SpellInfo> extras = first.missed ? null : engine.extraEffectsOf(sp.id());
             for (int i = 0; extras != null && i < extras.size(); i++) {
                 Unit unit = engine.rules.auraTargets.unitFor(sp.id(), i + 1, caster, target, foe);
                 // A corpse takes no slow or stun from the blow that killed it.
@@ -101,12 +103,24 @@ public final class NpcCast {
         }
         List<SpellEngine.SpellInfo> all = new ArrayList<>(List.of(sp));
         all.addAll(Objects.requireNonNullElse(engine.extraEffectsOf(sp.id()), List.of()));
-        int damage = 0;
-        for (int i = 0; i < all.size(); i++) {
+        Landed done = Landed.of(0);
+        for (int i = 0; i < all.size() && !done.missed; i++) {
             if ((hit.mask() & 1 << i) != 0 && hit.unit().alive()) {
-                damage += engine.apply(caster, hit.unit(), all.get(i), nowMs);
+                done = done.plus(i == 0 ? first(engine, caster, hit.unit(), sp, nowMs)
+                        : Landed.of(engine.apply(caster, hit.unit(), all.get(i), nowMs)));
             }
         }
-        return Landed.of(damage);
+        return done;
+    }
+
+    /** A damage spell that does nothing at all missed, and then its other effects do nothing either. */
+    private static Landed first(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
+        int outer = engine.lastAbsorb;
+        engine.lastAbsorb = 0;
+        int damage = engine.apply(caster, target, sp, nowMs);
+        int absorbed = engine.lastAbsorb;
+        engine.lastAbsorb = outer;
+        return new Landed(damage, absorbed,
+                sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && damage == 0 && absorbed == 0, null);
     }
 }

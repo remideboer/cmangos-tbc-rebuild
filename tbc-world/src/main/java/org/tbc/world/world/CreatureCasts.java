@@ -405,9 +405,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 if (unit instanceof Player defender) {
                     MeleeAbility.defended(defender, landed.blow(), world.nowMs());
                 }
-            } else if (landed.damage() > 0) {
+            } else if (landed.missed()) {
+                toSet.accept(Opcodes.SMSG_SPELLLOGMISS, spells.encodeSpellLogMiss(spell, cr.guid, unit.guid));
+            } else if (landed.damage() > 0 || landed.absorbed() > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage()));
+                        spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage(), landed.absorbed(), 0));
             }
         });
         reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));
@@ -432,7 +434,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
     private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellEngine.SpellInfo info,
             NpcCast.Landed landed) {
         if (!(unit instanceof Player p) || p.session == null || !p.alive() || !(cr instanceof Creature c) || !c.alive()
-                || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
+                || landed.missed() || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
             return;
         }
         Procs.Blow blow = landed.blow() != null ? Procs.strike(world.spells, c, p, info, landed.blow(), false)

@@ -3,6 +3,8 @@ package org.tbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
@@ -76,6 +78,7 @@ class HidingTest extends NpcScriptFixture {
         Creature foe = fight();
         spell(STEALTH, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH, 300);   // with the one of Vanish
         cast(STEALTH);
+        client.clear();
         cast(VANISH);
         assertFalse(foe.inCombat && foe.victim == p.guid);
         assertEquals(0f, foe.threatManager.threatOf(p));
@@ -83,6 +86,8 @@ class HidingTest extends NpcScriptFixture {
         int hp = p.health();
         run(3_000);
         assertEquals(hp, p.health(), "nobody hits the rogue any more");
+        assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT,
+                "the client shows the end of the fight");
     }
 
     @Test

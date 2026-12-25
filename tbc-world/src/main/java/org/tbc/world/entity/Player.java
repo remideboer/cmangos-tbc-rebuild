@@ -2027,14 +2027,19 @@ public final class Player extends Unit {
 
     /** CMaNGOS Player::RewardRage; stored rage is display×10 (max 1000). */
     public void rewardRageFromHit(int damage, boolean crit) {
+        rewardRageFromHit(damage, crit, false);
+    }
+
+    /** A blow with the off hand counts its own speed, and half as much. */
+    public void rewardRageFromHit(int damage, boolean crit, boolean offhand) {
         boolean classless = org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(this);
         if ((!classless && powerType != POWER_RAGE) || damage <= 0) {
             return;
         }
         float conv = (0.0091107836f * level * level) + (3.225598133f * level) + 4.2652911f;
-        float speed = getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME) / 1000.0f;
-        float hitFactor = speed * (crit ? 7f : 3.5f);
-        float addRage = (damage / conv * 7.5f + hitFactor) / 2.0f;
+        float speed = getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + (offhand ? 1 : 0)) / 1000.0f;
+        float hitFactor = (int) (speed * (crit ? 7f : 3.5f) / (offhand ? 2 : 1));
+        float addRage = (damage / conv * 7.5f + hitFactor) / 2.0f * (1f + rageFromDamageDealtBonus / 100f);
         int add = (int) (addRage * 10);
         if (classless) {
             setRage(rage() + add);

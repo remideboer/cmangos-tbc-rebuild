@@ -39,7 +39,7 @@ abstract class NpcScriptFixture {
 
     @BeforeEach
     void login() {
-        world = World.inMemory();
+        world = create();
         client = enter(ACC, "Hero", 1);
         p = client.session().player();
         map = world.map(p.mapId, p.instanceId);
@@ -49,6 +49,11 @@ abstract class NpcScriptFixture {
                 new FactionTemplate.FactionLists(new int[4], new int[] {PACK, 0, 0, 0})));
         spell(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20);
         spell(BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 50);
+    }
+
+    /** Nothing misses in this one. */
+    World create() {
+        return World.inMemory();
     }
 
     WowClientDouble enter(World.Account account, String name, int race) {

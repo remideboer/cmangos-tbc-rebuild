@@ -3642,10 +3642,11 @@ public class Unit extends Entity {
                 getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~UNIT_FLAG_SKINNABLE);
     }
 
-    /** CMaNGOS Unit::CombatStop — leave combat, clear victim. */
+    /** CMaNGOS Unit::CombatStop — leave combat, clear victim. The flag goes too, or the client keeps showing it. */
     public void combatStop() {
         inCombat = false;
         victim = 0;
+        setInt(UpdateFields.UNIT_FIELD_FLAGS, getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~UNIT_FLAG_IN_COMBAT);
     }
 
     /**
