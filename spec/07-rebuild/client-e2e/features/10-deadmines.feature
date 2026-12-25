@@ -47,13 +47,13 @@ Functionaliteit: De Deadmines als eigen dungeon
 
   Regel: Mr. Smite wisselt op 66% en 33% health van wapen
 
-    @TC-3.8 @handmatig
+    @TC-3.8 @auto
     Scenario: De fasen van Mr. Smite
       Als ik Mr. Smite onder 66% en later onder 33% health breng
       Dan ben ik beide keren gestund en loopt hij naar zijn kist, waar hij knielt
       En vecht hij eerst met twee bijlen en later met een hamer
 
-    @TC-3.9 @handmatig @companion
+    @TC-3.9 @auto @companion
     Scenario: Mr. Smite met een companion
       Gegeven ik heb companion "Execute" opgeroepen
       Als ik Mr. Smite onder 66% health breng
@@ -61,7 +61,7 @@ Functionaliteit: De Deadmines als eigen dungeon
 
   Regel: VanCleef krijgt hulp
 
-    @TC-3.10 @handmatig
+    @TC-3.10 @auto
     Scenario: VanCleef onder 50%
       Als ik VanCleef onder 50% health breng
       Dan roept hij en vallen twee Defias Blackguards mij aan

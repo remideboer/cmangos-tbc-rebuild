@@ -8,7 +8,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 2.6-alone;;Holyshock;;Plaguehound Runt;28;12;meet;30;120;33072*2;;;;yes;Dies after the last step
 2.6-companion;;Holyshock;placed 1 -3689.5 -4506 11.8;Theramore Combat Dummy;8;12;none;60;150;33072*3;;;;;After place-execute.ps1 -Who Holyshock
 2.7-preparation;;Shiv;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;;5140*1;;;;
-2.8-coldsnap;;Coldsnap;;Scarlet Warrior;20;12;leave;60;100;45438*1/12472*1;;;;;
+2.8-coldsnap;;Coldsnap;;Scarlet Warrior;;;none;60;100;45438*1/12472*1;;;;;Needs no enemy: a Warrior of level 6 can walk past
 2.8-readiness;;Readiness;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;3045*1;;;;;
 4.1;;Rare;;Blackmoss the Fetid;40;12;leave;90;162;;;;yes;;
 4.2;;Elite;;Old Icebeard;35;48;leave;55;120;133*4;;;yes;;He walks past once per start of the world
@@ -85,3 +85,15 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 7.1-again;;Shadowfang;any;;;;none;30;80;;;;;;Inside the instance, right after 7.1
 7.10;;Shadowport;33 -75 2142;Archmage Arugal;45;12;leave;45;140;585*1;;;;yes;
 8.1;7;Daredevil;1 -8418.0 1502.0;;;;none;60;205;;;;;yes;Also judges 8.2
+3.8;9;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
+3.10;10;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
+7.11;11;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
+6.189;12;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
+6.135;13;Locksmith;0 -4861 743.5;;;;none;60;105;1804*2;16884*1/4638*1/7973*1;;;;
+6.140;14;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
+6.139;15;Cutpurse;0 -11013 178;Defias Night Blade;10;12;none;60;100;;;;;yes;
+6.184;16;Skulker;1 -3693.1 -4506;Theramore Combat Dummy;14;12;none;60;125;1787*1/11305*1/26862*1;18776*1;;;yes;
+6.170;17;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
+6.174;18;Stances;1 -3688.1 -4506.1;;;;none;50;95;2687*1/71*1/2458*1;;;;;
+6.125;19;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
+5.1;20;Wolves;0 -9462.5 -551.6;Gray Forest Wolf;10;12;leave;60;90;;;;yes;;

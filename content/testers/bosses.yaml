@@ -1,0 +1,46 @@
+# Client tests of bosses from close by, each beside its boss. Login tester13, same password as tester.
+account: tester13
+characters:
+  # Six yards from Mr. Smite. Level 70 with a level 34 weapon, so that every phase is seen.
+  - name: Shipmate
+    tests: "3.8, 3.9"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 36, x: -26.0, y: -792.0, z: 20.5, o: 5.2}
+    zone: 1581
+    spells: [199]                                         # Two-Handed Maces
+    items: [13045]                                        # Viscous Hammer
+    bar: [6603, 20154, 635]                               # Attack, Seal of Righteousness, Holy Light
+
+  # Companion of Shipmate and Cursed.
+  - name: Deckhand
+    tests: "3.9, 7.12"
+    race: human
+    class: warrior
+    level: 55
+    at: {map: 0, x: -11209.0, y: 1666.0, z: 24.7, o: 1.45}  # in front of the Deadmines
+    zone: 40
+    bar: [6603]                                           # Attack
+
+  # Seven yards from Edwin VanCleef.
+  - name: Mutineer
+    tests: "3.10"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 36, x: -80.0, y: -819.9, z: 39.4, o: 3.14}
+    zone: 1581
+    spells: [199]                                         # Two-Handed Maces
+    items: [13045]                                        # Viscous Hammer
+    bar: [6603, 20154, 635]                               # Attack, Seal of Righteousness, Holy Light
+
+  # Six yards from Archmage Arugal.
+  - name: Cursed
+    tests: "7.11, 7.12"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 33, x: -71.0, y: 2154.0, z: 155.7, o: 3.40}
+    zone: 209
+    bar: [6603, 635]                                      # Attack, Holy Light

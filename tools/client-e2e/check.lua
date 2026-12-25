@@ -83,14 +83,36 @@ local function plate(name, x, alpha)
             { GetObjectType = function() return "FontString" end, GetText = function() return name end } end }
 end
 ITEM_SOULBOUND = "Soulbound"
-local sheet
+local sheet, talents, loot, gems
+function UnitStat(_, i) return 1, ({ sheet.strength, 0, 82 })[i], 0, 0 end
+function UnitDamage() return sheet.low, sheet.high end
+function UnitAttackSpeed() return 2.5 end
+function UnitDefense() return 350, 60 end
+function UnitPowerType() return sheet.kind or 0 end
+function GetCritChance() return 4.04 end
+function GetParryChance() return 7.4 end
+function GetBlockChance() return 18.3 end
+function GetExpertise() return 8 end
+function GetCombatRating(id) assert(id == 9); return 12 end
+function GetSpellBonusDamage(school) assert(school == 3); return 1033 end
+function GetSpellCritChance() return 8.1 end
+function GetMoney() return 250 end
+function UnitCharacterPoints() return talents.free end
+function GetNumTalentTabs() return 1 end
+function GetNumTalents() return 2 end
+function GetTalentInfo(_, i) return "Talent" .. i, "", 1, i, talents[i], 5 end
+function GetNumLootItems() return #loot end
+function GetLootSlotInfo(i) return "", loot[i][1], loot[i][2] end
+function PickupContainerItem(bag, slot) table.insert(gems, "pick" .. bag .. slot) end
+function ClickSocketButton(socket) table.insert(gems, "socket" .. socket) end
+function GetContainerItemInfo(bag, slot) return "", 1, bags[bag * 10 + slot][3] end
 function GetCurrentDungeonDifficulty() return sheet.mode end
 function GetDodgeChance() return sheet.dodge end
 function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
 function IsAutoRepeatAction() return sheet.repeats end
 function CreateFrame(kind, name)
     if kind == "GameTooltip" then
-        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 17 or slot == 18)) end,
+        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 17 or slot == 18)) end,
             NumLines = function() return #frames.tip end }
     end
     return { RegisterEvent = function() end,
@@ -114,8 +136,9 @@ local function run(plan, previous)
     forms, shown = {}, {}
     worn, usable, plates, enemycast, close, book, named = { debuff = {}, buff = {}, armor = 0 }, {}, {}, nil, nil, {}, false
     form, poison = { number = 1, shown = 1 }, nil
-    sheet = { mode = 1, dodge = 5.04, low = 331.6, high = 477.2 }
+    sheet = { mode = 1, dodge = 5.04, low = 331.6, high = 477.2, strength = 120 }
     buttons, bags, mine = {}, {}, nil
+    talents, loot, gems = { free = 61, 0, 0 }, {}, {}
     dungeon, clock = nil, 7200
     local window = { bar = 0 }
     frames = { window = window, tip = {}, ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end },
@@ -537,6 +560,35 @@ combat = false; tick(10); combat = true; tick(2); combat = false; tick(10); asse
 tick(2); assert(not has("met|falls")); unit.pet.dead = true; tick(2); assert(has("met|falls"))
 unit.pet, unit.targettarget, combo = nil, nil, 0
 
+-- The character window, a tooltip, what is in the bags, the money and the kind of power.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { sheet = true, tips = { 1 }, bag = { 7005, 4632 }, money = true, powerType = true }))
+sheet.strength, frames.tip = 288, { "Gladiator's Plate Helm", 'Socket "Bonus"' }; tick(8)
+assert(has("sheet|armor=0;health=100;strength=288;stamina=82;attack=100;low=332;high=477;speed=250;crit=404;dodge=504;parry=740;block=1830;defense=410;expertise=8;rating=12;fire=1033;firecrit=810;ranged=290"))
+assert(has("tip1|text=Gladiator's Plate Helm/Socket Bonus") and has("bag|i7005=0;i4632=0") and has("money|copper=250") and has("powertype|kind=0"))
+items[4632], sheet.kind = 1, 3; tick(8); assert(has("bag|i7005=0;i4632=1") and has("powertype|kind=3"))
+
+run(plan({ { name = "cat", cond = "power", kind = 3, seconds = 9 } })); tick(3); assert(not has("met|cat")); sheet.kind = 3; tick(2); assert(has("met|cat"))
+
+-- Talents, spells in the book, and both again after a new login.
+run(plan({ { name = "learned", cond = "known", spell = "Mangle (Bear)", seconds = 9 } }, { talents = true, known = { "Mangle (Bear)", "Mangle (Cat)" } }))
+tick(8); assert(has("talents|free=61;spent=0;names=") and has("known|names=") and not has("met|learned"))
+talents.free, talents[1], book = 58, 3, { { "Mangle (Bear)", 0 }, { "Attack", 0 } }; tick(8)
+assert(has("talents|free=58;spent=3;names=Talent1 3") and has("known|names=Mangle (Bear)") and has("met|learned") and ClientE2EResult.talents == "Talent1 3")
+local before = ClientE2EResult
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 3 } }, { previous = true }), before); assert(has("talents=Talent1 3"))
+
+-- The window with loot: every line of it once, and its end.
+run(plan({ { name = "open", cond = "loot", seconds = 9 }, { name = "shut", cond = "closed", seconds = 9 } }, { loot = true }))
+tick(2); loot = { { "35 Silver\n12 Copper", 0 }, { "Zesty Clam Meat", 2 } }; onEvent(nil, "LOOT_OPENED"); tick(2)
+assert(has("loot|n=1;count=0;item=35 Silver 12 Copper") and has("loot|n=2;count=2;item=Zesty Clam Meat") and has("met|open") and not has("met|shut"))
+tick(20); onEvent(nil, "LOOT_CLOSED"); tick(2); assert(has("closed|") and has("met|shut"))
+run(plan({ { name = "open", cond = "loot", seconds = 9 } }, { loot = true })); loot = {}; onEvent(nil, "LOOT_OPENED"); tick(2); assert(has("loot|n=0") and has("met|open"), "an empty window is one too")
+
+-- A gem from the bags into a socket; one that is on its way already is passed over.
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 3 } }))
+bags = { [1] = { 24027, 0, 1 }, [2] = { 24027, 0 } }; ClientE2E_Gem(24027, 2); assert(table.concat(gems, ",") == "pick02,socket2")
+bags = {}; ClientE2E_Gem(24027, 1); assert(#gems == 2)
+
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0
 for _, file in ipairs(arg or {}) do
@@ -547,9 +599,9 @@ for _, file in ipairs(arg or {}) do
         assert(bound[key] == "ClientE2E" .. key and macros["ClientE2E" .. key] ~= "", file)
     end
     tick(p.seconds * 10 + 300)
-    -- A plan that only waits needs nothing to happen.
+    -- A plan that only waits needs nothing to happen, and in these empty bags every item is used up.
     local waits = 0
-    for _, step in ipairs(p.steps) do if step.cond == "wait" then waits = waits + 1 end end
+    for _, step in ipairs(p.steps) do if step.cond == "wait" or step.cond == "consumed" then waits = waits + 1 end end
     assert(has("ready|" .. p.character) and has("done|") and final == 1, file)
     assert(waits == #p.steps and shots == waits or shots < #p.steps, file)
     plans = plans + 1

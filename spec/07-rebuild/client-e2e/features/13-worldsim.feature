@@ -4,7 +4,7 @@ Functionaliteit: WorldSim, een levend wolvengebied en een wachtwissel
 
   Regel: Het wolvengebied telt en herstelt zijn dieren
 
-    @TC-5.1 @handmatig
+    @TC-5.1 @auto
     Scenario: De stand opvragen
       Gegeven personage "Wolves" staat in het wolvengebied bij de Tower of Azora
       Als ik ".habitat" typ

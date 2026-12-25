@@ -14,7 +14,7 @@ import java.util.Map;
  * {@code start} is empty for the place in {@code content/testers}, {@code map x y} when the script checks that place,
  * {@code placed map x y z} when another script brings the character there, and {@code any} when it goes on where it was.
  * The first of {@code enemies}, the target, is within {@code within} yards when the first key is pressed, or at some moment
- * until {@code by} seconds. {@code contact} has the second at which the character stands beside it, and {@code heals} the
+ * until {@code by} seconds; without {@code within} the test needs none, and those named may join. {@code contact} has the second at which the character stands beside it, and {@code heals} the
  * spell that the script casts on the character when it is wounded.
  */
 record ClientScenario(String test, String round, String character, String start, List<String> enemies, int within, int by,
@@ -33,6 +33,10 @@ record ClientScenario(String test, String round, String character, String start,
 
     boolean inRound() {
         return !round.isEmpty() && !refused();
+    }
+
+    boolean needsEnemy() {
+        return !enemies.isEmpty() && within > 0;
     }
 
     /** The target has one of these names: {@code |} stands between those of a place where the world chooses. */

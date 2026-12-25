@@ -298,14 +298,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Gems en sets geven hun bonus
 
-    @TC-6.125 @handmatig @warrior
+    @TC-6.125 @auto @warrior
     Scenario: Gems in de juiste kleur geven ook de socketbonus
       Gegeven "Gladiator" op tester11 heeft 288 strength en draagt Gladiator's Plate Chestpiece
       Als ik twee keer Bold Living Ruby en een keer Smooth Dawnstone in de sockets van de Chestpiece plaats
       Dan is de strength 304 en stijgt de critical strike rating met 12
       En zijn de drie gems uit de tassen verdwenen
 
-    @TC-6.126 @handmatig @warrior
+    @TC-6.126 @auto @warrior
     Scenario: Een meta gem wacht op genoeg blauwe gems
       Gegeven "Gladiator" op tester11 heeft Powerful Earthstorm Diamond en een Solid Star of Elune in de helm geplaatst
       Als ik ook twee keer Solid Star of Elune in de schouders plaats
@@ -318,7 +318,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan duurt de cooldown 25 seconden
       En na het uittrekken van twee delen duurt hij 30 seconden
 
-    @TC-6.128 @handmatig @warrior
+    @TC-6.128 @auto @warrior
     Scenario: De tooltip toont sockets en de set
       Gegeven "Gladiator" op tester11 is ingelogd
       Als ik de muis op Gladiator's Plate Helm houd
@@ -369,7 +369,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de deur weer dicht is en ik Pick Lock op hem gebruik
       Dan gaat hij ook open
 
-    @TC-6.135 @handmatig @rogue
+    @TC-6.135 @auto @rogue
     Scenario: Een kistje in de tas openbreken
       Gegeven "Locksmith" op tester11 heeft een Sturdy Junkbox en een Reinforced Steel Lockbox
       Als ik met rechts op de Sturdy Junkbox klik
@@ -379,7 +379,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En verdwijnt het kistje als ik alles eruit haal
       En weigert de Reinforced Steel Lockbox, omdat die Lockpicking 225 vraagt
 
-    @TC-6.136 @handmatig @rogue
+    @TC-6.136 @auto @rogue
     Scenario: Een schelp openen
       Gegeven "Locksmith" op tester11 heeft een Big-mouth Clam
       Als ik er met rechts op klik en alles eruit haal
@@ -402,21 +402,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Beroepen en zakkenrollen geven hun eigen buit
 
-    @TC-6.139 @handmatig @rogue
+    @TC-6.139 @auto @rogue
     Scenario: Zakkenrollen zonder opgemerkt te worden
       Gegeven "Cutpurse" op tester11 staat in Stealth bij een Defias Night Blade
       Als ik Pick Pocket gebruik en alles pak
       Dan krijg ik koper en soms een voorwerp, en blijf ik in Stealth en buiten gevecht
       En meldt een tweede poging op dezelfde vijand dat de zakken al gerold zijn
 
-    @TC-6.140 @handmatig
+    @TC-6.140 @auto
     Scenario: Een voorwerp disenchanten
       Gegeven "Artisan" op tester11 heeft Sharp Bowie Knife en enchanting 300
       Als ik Disenchant op het mes gebruik
       Dan opent het buitvenster met enchantmateriaal en is het mes daarna weg
       En weigert Disenchant op de Skinning Knife
 
-    @TC-6.141 @handmatig
+    @TC-6.141 @auto
     Scenario: Erts prospecten
       Gegeven "Artisan" op tester11 heeft 12 Fel Iron Ore, 5 Adamantite Ore en jewelcrafting 300
       Als ik Prospecting op Fel Iron Ore gebruik
@@ -538,7 +538,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een druïdevorm en een houding veranderen het personage
 
-    @TC-6.170 @handmatig
+    @TC-6.170 @auto
     Scenario: Berenvorm
       Gegeven ik ben ingelogd als "Shifter" op tester12, een tauren druid van level 70
       Als ik Dire Bear Form gebruik en het karaktervenster open
@@ -546,7 +546,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En stijgt het pantser van 2027 naar 9615 en de maximale health van 6042 naar 7260
       En is de aanvalssnelheid 2.50
 
-    @TC-6.171 @handmatig
+    @TC-6.171 @auto
     Scenario: Kattenvorm
       Gegeven "Shifter" op tester12 staat bij een Theramore Combat Dummy
       Als ik Cat Form gebruik en de dummy aanval
@@ -573,7 +573,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik weer inlog
       Dan ben ik nog steeds een kat met een energiebalk en aanvalssnelheid 1.00
 
-    @TC-6.174 @handmatig
+    @TC-6.174 @auto
     Scenario: Houdingen van de warrior
       Gegeven ik ben ingelogd als "Stances" op tester12 en heb met Bloodrage meer dan 10 rage opgebouwd
       Als ik van Battle Stance naar Defensive Stance en Berserker Stance wissel
@@ -626,7 +626,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een buff eindigt wanneer de tooltip dat zegt
 
-    @TC-6.184 @handmatig
+    @TC-6.184 @auto
     Scenario: Stealth van een hogere rang verbreken
       Gegeven "Skulker" op tester13 staat bij de Theramore Combat Dummy en gebruikt Stealth
       Als ik Sprint gebruik
@@ -647,7 +647,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een rijdier is te zien en eindigt overal waar het hoort
 
-    @TC-6.186 @handmatig
+    @TC-6.186 @auto
     Scenario: Op- en afstijgen
       Gegeven "Skulker" op tester13 staat bij Theramore en is niet in gevecht
       Als ik Swift Palomino gebruik
@@ -678,7 +678,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een schild houdt tegen waarvoor het is
 
-    @TC-6.189 @handmatig
+    @TC-6.189 @auto
     Scenario: Divine Shield tegen een Defias Rogue Wizard
       Gegeven "Aegis" op tester13 vecht met een Defias Rogue Wizard
       Als ik Divine Shield gebruik
@@ -686,7 +686,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En kan ik mezelf met Holy Light genezen
       En doet hij weer schade zodra het schild weg is
 
-    @TC-6.190 @handmatig
+    @TC-6.190 @auto
     Scenario: Geen tweede schild tijdens Forbearance
       Gegeven "Aegis" heeft net Divine Shield gebruikt
       Dan staat de debuff Forbearance een minuut lang op mij

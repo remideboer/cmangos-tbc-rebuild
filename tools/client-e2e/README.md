@@ -103,6 +103,18 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.120` | Cold Blood makes the next Eviscerate critical | 55 | after 3 minutes |
 | `6.148` | An enemy that kills the companion goes on with the player and keeps its wounds (D-32) | 130 | no, the character can die |
 | `8.1` | The Ruins of Ahn'Qiraj alone at level 8, a minute long. Row 8.2: heroic below level 70 | 205 | no, it stays inside |
+| `3.8` | Rows 3.8 and 3.9: Mr. Smite stuns everybody below 66% and 33% and walks to his chest; a companion goes on afterwards | 165 | no |
+| `3.10` | VanCleef calls two Blackguards below half his health | 130 | no |
+| `7.11` | Rows 7.11 and 7.12: Thundershock for 5 seconds, once in 30; Arugal's Curse for 10 seconds | 160 | no |
+| `5.1` | `.habitat` says 25 of 25 wolves, and one less after a kill | 90 | yes, without the first count |
+| `6.125` | Rows 6.125, 6.126 and 6.128: gems, the bonus of the sockets, a meta gem, the tooltip of a set | 110 | no, the gems are set |
+| `6.135` | Rows 6.135 and 6.136: Pick Lock on a box in the bags, a box that is too hard, a clam | 105 | no, the box is gone |
+| `6.139` | Pick Pocket from Stealth: money, no fight, empty the second time | 100 | after 10 minutes |
+| `6.140` | Rows 6.140 and 6.141: Disenchant and Prospecting, and what they refuse | 135 | no, the knife and ore are gone |
+| `6.170` | Rows 6.170 and 6.171: Dire Bear Form and Cat Form in the character window | 100 | yes, after leaving the form |
+| `6.174` | At most 10 rage after a change of stance; damage and critical strike of each stance | 95 | yes, after a minute |
+| `6.184` | Rows 6.186 and 6.184: a mount, `/dismount`, and what ends Stealth | 125 | after a minute |
+| `6.189` | Rows 6.189 and 6.190: Divine Shield, Forbearance, Blessing of Protection | 185 | after 5 minutes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -162,15 +174,19 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-8 tests, about 25 minutes, after a new start of the world with these scripts and characters. The column `round` of
-`scenarios.csv` is the order:
+20 tests, about 48 minutes, after a new start of the world with these scripts and characters. The column `round` of
+`scenarios.csv` is the order. First the 8 of last time:
 
 1. `6.148` (D-32): the lion turned on the player and kept its wounds, but the mage had not hurt it yet.
 2. `6.58` with rows 6.59 and 6.121, `6.118`, `6.53`: after the repair of D-33, D-34 and D-35.
 3. `6.77`: only the window of a dead target is still open.
 4. `6.99`: with the right arrows. `8.1`: the Ruins of Ahn'Qiraj. `6.112`: at level 25.
 
-A second run of `6.148`, `6.58` or `6.77` on the same world is of no use: the character is dead or stands elsewhere.
+Then 12 new ones, with 21 cases that never ran: `3.8`, `3.10`, `7.11`, `6.189`, `6.135`, `6.140`, `6.139`, `6.184`, `6.170`, `6.174`,
+`6.125` and `5.1`. `3.8` and `7.11` also check that who is stunned does not strike: that fails until D-36 is repaired.
+
+A second run of `6.148`, `6.58`, `6.77` or a new one on the same world is of no use: the character is dead or stands elsewhere, or its
+items are used up. Only `6.170`, `6.174` and `5.1` can run again.
 After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
 In reserve: `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
 
@@ -255,6 +271,28 @@ does not spoil the test.
   second round, in which Heroic Strike keeps the rage low.
 - `recent_packets` keeps 64 packets. The runner stops looking after the first `CMSG_CAST_SPELL`, so `packets.json` proves
   that one cast reached the server and says nothing about later ones.
+
+## The cases that never ran
+
+153 of the 264 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+
+| Group | Cases | Which |
+|---|---|---|
+| Possible with the add-on and runner as they were | 51 | Script ready (10): `3.8-10`, `7.11-12`, `5.1`, `6.184`, `6.186`, `6.189-190`. To do (41): `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.44b`, `6.90`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `4.4`, `4.5`, `6.34`, `6.35`, `6.38`, `6.43`, `6.40`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.92`, `6.94-96`, `6.113`, `6.127`, `6.133`, `6.150`, `6.175-176`, `6.177`, `6.185` |
+| Possible with a small general addition | 26 | Script ready (11): `6.125-126`, `6.128`, `6.135-136`, `6.139-141`, `6.170-171`, `6.174`. To do (15): `6.23b`, `6.48`, `6.91`, `6.93`, `6.97`, `6.122-124`, `6.132`, `6.147`, `6.151-152`, `6.172-173`, `O.9` |
+| By hand: a mouse click on somebody, an object, a corpse or the ground | 41 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `7.2-4` |
+| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
+| By hand: a restart, another setting, or a wait or a road too long for a round | 12 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `7.13`, `7.14` |
+| Refused by the check before a round: another enemy joins | 1 | `6.13a` |
+
+The addition reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags
+(`bag`), money and the kind of power, and records the window with loot. A helper key takes the loot (`LootSlot`), sets gems or uses
+one item on another (`/cast Pick Lock` and `/use`). `6.147` and `O.9` also need the skills of the character, which it does not read yet.
+Most cases that are left ask for a character or a place of their own; `6.6`, `2.9` and `6.31` have the notes below.
+
+**Why a click is not possible:** the client takes the place of the real mouse for every mouse message and ignores the place in the
+message, so a click that is sent to the window lands where the mouse of the user is. The client has no command for an add-on
+to talk to somebody or to open an object either. That needs the mouse itself, or a Windows session of its own.
 
 ## What stays manual
 

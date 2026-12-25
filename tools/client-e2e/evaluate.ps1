@@ -66,6 +66,24 @@ function ManaSpent([double] $at) {
 function Threats {
     @(foreach ($line in Lines 'chat' '. You ') { if ($line.Text -match '^\d+\. You (\d+) ') { [pscustomobject]@{ At = $line.At; Value = [int] $Matches[1] } } })
 }
+# When a step of the script began and ended, and whether what it waited for came.
+function Step([string] $name) {
+    $begin = First @(Lines 'step' | Where-Object Text -eq $name)
+    $end = First @($lines | Where-Object { $_.Kind -in 'met', 'timeout' -and $_.Text -eq $name })
+    if ($begin -and $end) { [pscustomobject]@{ From = $begin.At; To = $end.At; Met = $end.Kind -eq 'met' } }
+}
+# What a fact was at a moment: the last line of its kind until then.
+function Held([string] $kind, [double] $at) { Last @(Lines $kind | Where-Object At -le $at) }
+# Every time that a list of auras holds the name; To is empty when it lasts to the end.
+function Spans([string] $kind, [string] $aura) {
+    $run = $null
+    foreach ($line in Lines $kind) {
+        $on = ($line.F.names -split '/') -contains $aura
+        if ($on -and !$run) { $run = [pscustomobject]@{ From = $line.At; To = $null } }
+        elseif (!$on -and $run) { $run.To = $line.At; $run; $run = $null }
+    }
+    if ($run) { $run }
+}
 # Damage of the character on others between two moments; only of one spell when given.
 function Dealt([double] $from, [double] $to, [string] $spell = '') {
     $me = $definition.Character

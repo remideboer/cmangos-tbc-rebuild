@@ -38,6 +38,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -129,6 +130,15 @@ class ClientScenarioTest {
                 refused("an unknown spell", "x;;Zealous;;;;;none;1;60;133*1;;;;;", "does not know spell 133"));
     }
 
+    /** An enemy that a script does not need may wander off, or walk into the character. */
+    @Test
+    void anEnemyWithoutADistanceIsNotNeeded() {
+        ClientScenario row = ClientScenario.parse("x;;Shiv;;Hogger;;;none;1;60;;;;;;");
+        assertFalse(row.needsEnemy());
+        assertEquals(List.of("Hogger"), row.names());
+        assertTrue(ClientScenario.parse("x;;Shiv;;Hogger;20;12;none;1;60;;;;;;").needsEnemy());
+    }
+
     private DynamicTest refused(String name, String row, String why) {
         return DynamicTest.dynamicTest(name, () -> {
             if (missing != null) {
@@ -202,7 +212,7 @@ class ClientScenarioTest {
 
     private Spawn nearestSpawn(ClientScenario row) {
         Placed at = placed(row);
-        return at == null || row.enemies().isEmpty() ? null : world.objectMgr.creatureSpawns().stream()
+        return at == null || !row.needsEnemy() ? null : world.objectMgr.creatureSpawns().stream()
                 .filter(s -> s.map() == at.map() && row.target().contains(nameOf(s)))
                 .min(Comparator.comparingDouble(s -> Math.hypot(s.x() - at.x(), s.y() - at.y()))).orElse(null);
     }
@@ -280,7 +290,7 @@ class ClientScenarioTest {
             checkBags();
             checkSpells();
             for (int second = 0; second < Math.max(row.alive(), row.by()) && p.alive(); second++) {
-                if (target == null && !row.enemies().isEmpty() && second >= Math.min(row.by(), ClientScenario.FIRST_KEY_SECONDS)) {
+                if (target == null && row.needsEnemy() && second >= Math.min(row.by(), ClientScenario.FIRST_KEY_SECONDS)) {
                     findEnemy(second);
                 }
                 if (second >= row.contactAt() && target != null) {
@@ -296,7 +306,7 @@ class ClientScenarioTest {
             if (target != null && !sight) {
                 problems.add("something stands between the character and " + target.name);
             }
-            if (target == null && !row.enemies().isEmpty() && p.alive()) {
+            if (target == null && row.needsEnemy() && p.alive()) {
                 String name = String.join(" or ", row.target());
                 problems.add(Double.isNaN(distance) ? name + " is not there"
                         : String.format("%s did not come within %d yards, nearest %.0f", name, row.within(), distance));
@@ -367,7 +377,9 @@ class ClientScenarioTest {
                 int cost = SpellPowerCost.powerCost(p, spell);
                 boolean health = spell.powerType() < 0;
                 int most = health ? p.maxHealth() : p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + spell.powerType());
-                if (cost > most) {
+                // A druid gets the bar for rage or energy with the form.
+                boolean form = most == 0 && spell.powerType() > Player.POWER_MANA;
+                if (cost > most && !form) {
                     problems.add("spell " + id + " costs " + cost + " of " + most);
                 }
                 mana += spell.powerType() == Player.POWER_MANA ? cost * row.casts().getOrDefault(id, 0) : 0;

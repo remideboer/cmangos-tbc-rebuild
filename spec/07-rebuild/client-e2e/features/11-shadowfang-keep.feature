@@ -84,12 +84,12 @@ Functionaliteit: Shadowfang Keep als eigen dungeon
       Dan werpt hij elke 3 tot 5 seconden een Void Bolt met een casttijd van 3 seconden
       En teleporteert hij niet eerder dan 22 seconden na het begin van het gevecht
 
-    @TC-7.11 @handmatig
+    @TC-7.11 @auto
     Scenario: Thundershock van dichtbij
       Als ik naast Arugal sta tijdens het gevecht
       Dan ben ik 5 seconden gestund, hooguit eens per 30 seconden
 
-    @TC-7.12 @handmatig @companion
+    @TC-7.12 @auto @companion
     Scenario: Arugal's Curse
       Gegeven ik heb companion "Packmate" opgeroepen
       Als wij minstens 40 seconden met Arugal vechten

@@ -467,14 +467,14 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-3.8 | De fasen van Mr. Smite | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-3.9 | Mr. Smite met een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.8 | De fasen van Mr. Smite | automatisch | ⬜ niet uitgevoerd |  |  | D-36: open |
+| TC-3.9 | Mr. Smite met een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **VanCleef krijgt hulp**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-3.10 | VanCleef onder 50% | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-3.10 | VanCleef onder 50% | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **De dungeon onthoudt zijn stand tot een reset**
 
@@ -518,8 +518,8 @@ Scenario's: [`11-shadowfang-keep.feature`](features/11-shadowfang-keep.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-7.10 | Arugal op afstand | automatisch | ✅ pass | a4bda20 | Void Bolt elke 3,0 tot 4,8 s, teleport na 23,8 s |  |
-| TC-7.11 | Thundershock van dichtbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-7.12 | Arugal's Curse | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.11 | Thundershock van dichtbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.12 | Arugal's Curse | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **De dungeon onthoudt zijn stand tot een reset**
 
@@ -558,7 +558,7 @@ Scenario's: [`13-worldsim.feature`](features/13-worldsim.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-5.1 | De stand opvragen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.1 | De stand opvragen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.2 | Meldingen bij verlies | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.3 | Langzaam herstel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.4 | Geen herstel in zicht | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -687,10 +687,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.126 | Een meta gem wacht op genoeg blauwe gems | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.126 | Een meta gem wacht op genoeg blauwe gems | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.128 | De tooltip toont sockets en de set | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.128 | De tooltip toont sockets en de set | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Bazen, kisten en aders geven hun eigen buit**
 
@@ -707,8 +707,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.134 | Een deur op slot openen met de sleutel en met Pick Lock | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.135 | Een kistje in de tas openbreken | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.136 | Een schelp openen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.135 | Een kistje in de tas openbreken | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.136 | Een schelp openen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.137 | Erts vraagt om genoeg mining | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.138 | Weglopen breekt het mijnen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -716,9 +716,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.140 | Een voorwerp disenchanten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.141 | Erts prospecten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.140 | Een voorwerp disenchanten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.141 | Erts prospecten | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.142 | Villen vraagt om genoeg skinning | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.144 | Vissen vanaf de kant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.145 | Te vroeg of te laat klikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -764,12 +764,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.170 | Berenvorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.171 | Kattenvorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.170 | Berenvorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.171 | Kattenvorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.172 | Reizen als dier en terug naar de eigen vorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.177 | Volle mana na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.173 | Opnieuw inloggen als kat | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.174 | Houdingen van de warrior | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.174 | Houdingen van de warrior | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een veiling brengt het item bij de koper en het geld bij de verkoper**
 
@@ -786,14 +786,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.184 | Stealth van een hogere rang verbreken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.184 | Stealth van een hogere rang verbreken | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.185 | Eten, opstaan en te paard het water in | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een rijdier is te zien en eindigt overal waar het hoort**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.186 | Op- en afstijgen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.186 | Op- en afstijgen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een sluipende vijand is pas van dichtbij te zien**
 
@@ -811,8 +811,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.189 | Divine Shield tegen een Defias Rogue Wizard | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.190 | Geen tweede schild tijdens Forbearance | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.189 | Divine Shield tegen een Defias Rogue Wizard | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.190 | Geen tweede schild tijdens Forbearance | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -866,6 +866,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-33 | TC-6.59 | Na Vanish blijft de speler in de client in gevecht: Unit.combatStop() laat UNIT_FLAG_IN_COMBAT staan en CombatLeaveService slaat een speler met inCombat=false over. CMaNGOS: Unit::ClearInCombat | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
 | D-34 | TC-6.118 | Heroic Strike en andere abilities op de volgende klap leveren zelf rage op (MeleeHitService.applyPlayerVsCreature). CMaNGOS geeft rage alleen voor gewone klappen (Unit::DealDamage, DIRECT_DAMAGE) | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
 | D-35 | TC-6.53 | Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
+| D-36 | TC-3.8 | Een speler of companion die gestund is slaat gewoon door (nagespeeld zonder client bij Mr. Smite en Arugal): PlayerCombatTick.swings en CompanionBehavior kijken niet naar een stun. CMaNGOS: Unit::AttackerStateUpdate stopt bij UNIT_STAT_CAN_NOT_REACT | 260a714d |  | open |
 
 ## Uitvoeringen
 

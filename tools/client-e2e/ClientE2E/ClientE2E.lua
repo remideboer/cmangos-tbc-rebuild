@@ -18,7 +18,7 @@ local casting, kicked, avoided = nil, false, false
 local foes, found = {}, 0
 local prey, calm
 local bar, delays = {}, 0
-local tip
+local tip, looked
 
 local function note(kind, text)
     -- A quote or backslash in a game text would make the record harder to read back.
@@ -184,7 +184,64 @@ local function tooltip(slot)
     return texts
 end
 
+-- The numbers of the character window. Percentages and seconds in hundredths.
+local function characterWindow()
+    local low, high = UnitDamage("player")
+    local base, plus, minus = UnitAttackPower("player")
+    local defense, more = UnitDefense("player")
+    return string.format("armor=%d;health=%d;strength=%d;stamina=%d;attack=%d;low=%.0f;high=%.0f;speed=%.0f;crit=%.0f;dodge=%.0f;parry=%.0f;block=%.0f;"
+        .. "defense=%d;expertise=%d;rating=%d;fire=%d;firecrit=%.0f;ranged=%.0f", (select(2, UnitArmor("player"))), UnitHealthMax("player"),
+        (select(2, UnitStat("player", 1))), (select(2, UnitStat("player", 3))), base + plus + minus, low, high, UnitAttackSpeed("player") * 100,
+        GetCritChance() * 100, GetDodgeChance() * 100, GetParryChance() * 100, GetBlockChance() * 100, defense + more, (GetExpertise()),
+        GetCombatRating(9), GetSpellBonusDamage(3), GetSpellCritChance(3) * 100, (UnitRangedDamage("player")) * 100)
+end
+
+-- Points in every talent that has some.
+local function talents()
+    local names, spent = {}, 0
+    for tab = 1, GetNumTalentTabs() do
+        for i = 1, GetNumTalents(tab) do
+            local name, _, _, _, rank = GetTalentInfo(tab, i)
+            if rank > 0 then
+                spent = spent + rank
+                table.insert(names, name .. " " .. rank)
+            end
+        end
+    end
+    return spent, table.concat(names, "/")
+end
+
+-- Which of the wanted spells are in the book.
+local function known(wanted)
+    local names = {}
+    for i = 1, 500 do
+        local name = GetSpellName(i, "spell")
+        if not name then break end
+        for _, one in ipairs(wanted) do if name == one then names[#names + 1] = name end end
+    end
+    return names
+end
+
+-- For a helper key: the first of these gems in the bags that is not on its way already, into a socket of the open window.
+function ClientE2E_Gem(item, socket)
+    for bag = 0, 4 do
+        for slot = 1, GetContainerNumSlots(bag) do
+            local link = GetContainerItemLink(bag, slot)
+            if link and string.find(link, "item:" .. item .. ":", 1, true) and not select(3, GetContainerItemInfo(bag, slot)) then
+                PickupContainerItem(bag, slot)
+                ClickSocketButton(socket)
+                return
+            end
+        end
+    end
+end
+
 local conditions = {
+    loot = function() return happened("loot") end,
+    closed = function() return happened("closed") end,
+    -- 0 mana, 1 rage, 3 energy.
+    power = function(s) return (UnitPowerType("player")) == s.kind end,
+    known = function(s) return #known({ s.spell }) > 0 end,
     target = function(s)
         if named(UnitName("target"), s.unit, s.starts) and percent("target") > 0 and percent("target") >= s.full
             and (not s.range or IsActionInRange(s.range) == 1) then
@@ -380,6 +437,26 @@ local function sample(now)
             if left then fact("worn", string.format("now=%d;max=%d", left, most)) end
         end
     end
+    -- Half a second apart: these read much.
+    if now - (looked or 0) >= 0.5 then
+        looked = now
+        if watch.sheet then fact("sheet", characterWindow()) end
+        for _, slot in ipairs(watch.tips or {}) do fact("tip" .. slot, "text=" .. table.concat(tooltip(slot), "/")) end
+        if watch.talents then
+            local spent, names = talents()
+            fact("talents", string.format("free=%d;spent=%d;names=%s", UnitCharacterPoints("player"), spent, names))
+            ClientE2EResult.talents = names
+        end
+        if watch.known then fact("known", "names=" .. table.concat(known(watch.known), "/")) end
+    end
+    if watch.bag then
+        local counts = {}
+        for i, item in ipairs(watch.bag) do counts[i] = string.format("i%d=%d", item, GetItemCount(item)) end
+        fact("bag", table.concat(counts, ";"))
+    end
+    if watch.money then fact("money", "copper=" .. GetMoney()) end
+    -- 0 mana, 1 rage, 3 energy.
+    if watch.powerType then fact("powertype", "kind=" .. (UnitPowerType("player"))) end
     if watch.difficulty then fact("difficulty", "mode=" .. GetCurrentDungeonDifficulty()) end
     if watch.dodge then fact("dodge", string.format("tenths=%.0f", GetDodgeChance() * 10)) end
     if watch.ranged then
@@ -598,6 +675,8 @@ events:RegisterEvent("CHAT_MSG_SYSTEM")
 events:RegisterEvent("ADDON_ACTION_BLOCKED")
 events:RegisterEvent("BIND_ENCHANT")
 events:RegisterEvent("REPLACE_ENCHANT")
+events:RegisterEvent("LOOT_OPENED")
+events:RegisterEvent("LOOT_CLOSED")
 events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
@@ -610,8 +689,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d", tostring(previous.character), tostring(previous.stance),
-                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0))
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s", tostring(previous.character), tostring(previous.stance),
+                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
@@ -625,6 +704,15 @@ events:SetScript("OnEvent", function(_, name, ...)
         event("blocked", string.format("by=%s;call=%s", tostring((...)), tostring(select(2, ...))))
     elseif name == "BIND_ENCHANT" or name == "REPLACE_ENCHANT" then
         event("asked", name)
+    elseif name == "LOOT_OPENED" then
+        if not plan.watch.loot then return end
+        if GetNumLootItems() == 0 then event("loot", "n=0") end
+        for i = 1, GetNumLootItems() do
+            local _, item, count = GetLootSlotInfo(i)
+            event("loot", string.format("n=%d;count=%d;item=%s", i, count or 0, (string.gsub(tostring(item), "%s+", " "))))
+        end
+    elseif name == "LOOT_CLOSED" then
+        if plan.watch.loot then event("closed", "") end
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
     elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then

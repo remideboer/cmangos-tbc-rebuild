@@ -1514,6 +1514,191 @@ $test = '6.4'
 [IO.File]::WriteAllText($file, "ClientE2EResult = {`r`n`t[`"run`"] = `"r0`",`r`n}")
 ExpectSetup 'another run' (& $evaluate -Test $test -Record $file -RunId 'r1') 'record of an earlier run'
 
+# --- 3.8 Mr. Smite and his chest
+$test = '3.8'
+$phase = { param([double] $t, [int] $health, [string] $words)
+    "$($t - 0.5)|enemy|health=$($health + 5);dead=0", "$t|enemy|health=$health;dead=0", "$t|said|by=Mr. Smite;text=$words", "$($t + 0.1)|debuffs|names=Smite Stomp",
+    "$($t + 4)|near|ten=0", "$($t + 9.8)|debuffs|names=", "$($t + 14)|near|ten=1", "$($t + 16)|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Mr. Smite", "$($t + 16)|log|SWING_DAMAGE;spell=Attack;by=Shipmate;to=Mr. Smite;amount=350;crit=0" }
+$start = '0.00|ready|Shipmate', '0.10|debuffs|names=', '20.00|enemy|health=100;dead=0', '20.00|near|ten=1', '24.00|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Mr. Smite', '24.50|log|SWING_DAMAGE;spell=Attack;by=Shipmate;to=Mr. Smite;amount=350;crit=0'
+$end = , '100.00|done|hits=0'
+$one = & $phase 30 65 'You land lubbers are tougher than I thought! I''ll have to improvise!'
+$two = & $phase 60 32 'D''ah! Now you''re making me angry!'
+$good = $start + $one + $two + $end
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'speaks below 66%' (Verdict ($good -replace '30\|enemy\|health=65', '30|enemy|health=72')) 'too early'
+ExpectFail 'speaks below 33%' (Verdict ($start + $one + '60.00|enemy|health=20;dead=0' + $end)) 'no second phase'
+ExpectFail 'stuns for 10 seconds at 66%' (Verdict ($good -replace '39.8\|debuffs', '34|debuffs')) 'a short stun'
+ExpectFail 'stuns for 10 seconds at 33%' (Verdict (Without $good '60.1|debuffs*')) 'no stun the second time'
+ExpectFail 'walks away meanwhile at 66%' (Verdict (Without $good '34|near*')) 'he stays'
+ExpectFail 'player does not strike' (Verdict ($good + '33.00|log|SWING_DAMAGE;spell=Attack;by=Shipmate;to=Mr. Smite;amount=350;crit=0')) 'a blow of the stunned player'
+ExpectFail 'companion does not strike' (Verdict ($good + '33.00|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Mr. Smite')) 'a blow of the stunned companion'
+ExpectSetup 'in one blow' (Verdict ($good -replace '29.5\|enemy\|health=70', '29.5|enemy|health=95')) 'from 95% at once'
+ExpectSetup 'not summoned' (Verdict ('0.00|ready|Shipmate', '40.00|setup|companion was not summoned', '40.00|done|hits=0')) 'no companion'
+
+# --- 3.10 VanCleef and his Blackguards
+$test = '3.10'
+$good = '0.00|ready|Mutineer', '20.00|enemy|health=90;dead=0', '40.00|enemy|health=48;dead=0', '40.10|emote|by=Edwin VanCleef;text=%s calls more of his allies out of the shadows.', '42.00|foe|n=1;guid=A', '42.50|foe|n=2;guid=B', '46.50|met|stay', '46.50|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Two Blackguards attack' (Verdict ((Without (Without $good '*|foe|*') '46.5*') + '52.00|timeout|help' + '52.00|done|hits=0')) 'nobody comes'
+ExpectFail 'No more than two' (Verdict ($good + '43.00|foe|n=3;guid=C')) 'three'
+ExpectFail 'Within 8 seconds' (Verdict ($good -replace '42.50\|foe', '49.00|foe' -replace '46.50', '53.00')) 'late'
+ExpectFail 'He calls' (Verdict ((Without $good '*|emote|*') -replace '46.50', '53.00')) 'without a word'
+ExpectSetup 'joined before' (Verdict ($good + '30.00|foe|n=1;guid=C')) 'one of the ship'
+
+# --- 7.11 Arugal from close by
+$test = '7.11'
+$good = '0.00|ready|Cursed', '0.10|debuffs|names=', '20.00|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Archmage Arugal', '26.00|debuffs|names=Thundershock', '26.00|met|shock', '30.90|debuffs|names=', '32.00|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Archmage Arugal',
+    '46.00|said|by=Archmage Arugal;text=Release your rage!', '46.10|debuffs|names=Arugal''s Curse', '55.90|debuffs|names=', '61.00|debuffs|names=Thundershock', '65.90|debuffs|names=', '86.00|met|stay', '86.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict (Without $good '6?.*|debuffs|*')) 'one shock in 60 seconds'
+ExpectFail 'stuns for 5 seconds' (Verdict ($good -replace '30.90\|debuffs', '28.00|debuffs')) 'a short stun'
+ExpectFail 'At most once' (Verdict ($good -replace '61.00\|debuffs', '55.00|debuffs')) 'after 29 seconds'
+ExpectFail 'companion does not strike' (Verdict ($good + '28.00|ally|SWING_DAMAGE;spell=Attack;by=Deckhand;to=Archmage Arugal')) 'a blow of the stunned companion'
+ExpectFail 'Release your rage' (Verdict (Without (Without $good '*|said|*') '*Curse')) 'no curse'
+ExpectFail 'curse lasts' (Verdict ($good -replace '55.90\|debuffs', '50.00|debuffs')) 'a short curse'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*Curse')) 'the companion was the worgen'
+ExpectSetup 'no fight' (Verdict ('0.00|ready|Cursed', '50.00|setup|no fight with Arugal', '50.00|done|hits=0')) 'not noticed'
+
+# --- 5.1 .habitat
+$test = '5.1'
+$good = '0.00|ready|Wolves', '14.00|chat|Wolves at the Tower of Azora: 25 of 25 alive.', '14.00|met|all', '20.00|death|Gray Forest Wolf', '20.00|met|kill', '22.00|chat|Wolves at the Tower of Azora: 24 of 25 alive, next in 10 min.', '23.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict (($good -replace ' 24 of', ' 23 of') + '21.00|death|Gray Forest Wolf')) 'a second one died before the question'
+ExpectFail 'one is one less|dead one' (Verdict ($good -replace ' 24 of', ' 25 of')) 'the dead one counts as alive'
+ExpectFail 'All 25' (Verdict ($good -replace ' 25 of 25', ' 24 of 25')) 'one is missing from the start'
+ExpectFail 'All 25' (Verdict ('0.00|ready|Wolves', '40.00|timeout|all', '40.00|done|hits=0')) 'no answer'
+ExpectSetup 'no wolf died' (Verdict ($good[0..2] + '70.00|setup|no wolf died' + '70.00|done|hits=0')) 'no kill'
+
+# --- 6.135 a locked box in the bags, 6.136 a clam
+$test = '6.135'
+$good = '0.00|ready|Locksmith', '0.10|bag|i16884=1;i4638=1;i7973=1;i7974=0', '0.10|money|copper=100', '0.10|step|locked', '14.00|error|Item is locked.', '14.00|met|locked', '14.00|step|pick', '20.00|loot|n=1;count=0;item=35 Silver', '20.00|loot|n=2;count=1;item=Minor Mana Potion',
+    '20.00|met|pick', '20.00|step|empty', '21.00|money|copper=3600', '21.50|bag|i16884=0;i4638=1;i7973=1;i7974=0', '21.60|met|empty', '21.60|step|gone', '23.30|met|gone', '23.30|step|steel', '24.00|error|Skill not high enough', '24.00|met|steel', '24.00|step|calm', '25.70|met|calm',
+    '25.70|step|clam', '27.00|loot|n=1;count=1;item=Zesty Clam Meat', '27.00|met|clam', '27.00|step|eat', '28.00|bag|i16884=0;i4638=1;i7973=0;i7974=1', '28.10|met|eat', '28.10|step|end', '29.80|met|end', '29.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'locked box does not open' (Verdict ($good + '13.00|loot|n=1;count=0;item=35 Silver')) 'open at once'
+ExpectFail 'Pick Lock opens it' (Verdict ($good[0..6] + '40.00|timeout|pick' + '40.00|done|hits=0')) 'it stays shut'
+ExpectFail 'money is in the purse' (Verdict (Without $good '21.00|money*')) 'no money'
+ExpectFail 'empty box is gone' (Verdict ($good -replace 'i16884=0', 'i16884=1')) 'the box stays'
+ExpectFail 'Steel Lockbox refuses' (Verdict ($good + '23.50|loot|n=1;count=1;item=Linen Cloth')) 'opens without the skill'
+ExpectFail 'clam has' (Verdict ($good -replace 'i7974=1', 'i7974=0')) 'no meat'
+ExpectFail 'clam is gone' (Verdict ($good -replace '28.00\|bag\|i16884=0;i4638=1;i7973=0', '28.00|bag|i16884=0;i4638=1;i7973=1')) 'the clam stays'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'Skill not high enough', 'Another action is in progress')) 'refused for another reason'
+ExpectSetup 'not in the bags' (Verdict ($good -replace '0.10\|bag\|i16884=1', '0.10|bag|i16884=0')) 'second run on one world'
+
+# --- 6.140 Disenchant, 6.141 Prospecting
+$test = '6.140'
+$good = '0.00|ready|Artisan', '0.10|bag|i25110=1;i7005=1;i23424=12;i23425=5', '0.10|step|knife', '16.00|loot|n=1;count=2;item=Large Brilliant Shard', '16.00|met|knife', '16.00|step|dust', '17.00|bag|i25110=0;i7005=1;i23424=12;i23425=5', '17.00|met|dust', '17.00|step|knife gone', '18.70|met|knife gone',
+    '18.70|step|plain knife', '19.50|error|Item cannot be disenchanted', '19.50|met|plain knife', '21.00|step|ore', '24.00|loot|n=1;count=1;item=Flame Spessarite', '24.00|met|ore', '24.00|step|gems', '25.00|bag|i25110=0;i7005=1;i23424=7;i23425=5', '25.00|met|gems', '25.00|step|five less', '26.70|met|five less',
+    '26.70|step|ore again', '30.00|loot|n=1;count=2;item=Shadow Draenite', '30.00|met|ore again', '30.00|step|more gems', '31.00|bag|i25110=0;i7005=1;i23424=2;i23425=5', '31.00|met|more gems', '31.00|step|ten less', '32.70|met|ten less',
+    '32.70|step|two ores', '33.50|error|Need at least 5 Fel Iron Ore', '33.50|met|two ores', '35.00|step|hard ore', '36.00|error|Skill not high enough', '36.00|met|hard ore', '37.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Disenchant opens' (Verdict ($good[0..2] + '40.00|timeout|knife' + '40.00|done|hits=0')) 'no window'
+ExpectFail 'knife is gone' (Verdict ($good -replace 'i25110=0', 'i25110=1')) 'the knife stays'
+ExpectFail 'plain knife cannot' (Verdict ($good + '19.20|loot|n=1;count=1;item=Strange Dust')) 'dust of a plain knife'
+ExpectFail 'five ores each time' (Verdict ($good -replace 'i23424=7', 'i23424=11')) 'one ore each time'
+ExpectFail 'Two ores are not enough' (Verdict ($good + '34.00|bag|i25110=0;i7005=1;i23424=0;i23425=5')) 'the last two are taken'
+ExpectFail 'Adamantite asks' (Verdict ($good + '36.50|bag|i25110=0;i7005=1;i23424=2;i23425=0')) 'hard ore without the skill'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'Item cannot be disenchanted', 'Another action is in progress')) 'refused for another reason'
+ExpectSetup 'not in the bags' (Verdict ($good -replace '0.10\|bag\|i25110=1', '0.10|bag|i25110=0')) 'second run on one world'
+
+# --- 6.139 Pick Pocket
+$test = '6.139'
+$good = '0.00|ready|Cutpurse', '0.10|buffs|names=', '0.10|combat|on=0', '0.10|money|copper=100', '15.00|buffs|names=Stealth', '20.00|step|pick', '21.00|loot|n=1;count=0;item=1 Silver 20 Copper', '21.00|met|pick', '21.00|step|take', '22.00|money|copper=220', '22.00|met|take',
+    '22.00|step|rich', '23.70|met|rich', '23.70|step|again', '24.50|error|Your target has already had its pockets picked', '24.50|met|again', '26.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'pockets open' (Verdict ($good[0..5] + '34.00|timeout|pick' + '34.00|done|hits=0')) 'no window'
+ExpectFail 'pockets open' (Verdict ($good -replace 'n=1;count=0;item=.*', 'n=0')) 'an empty window'
+ExpectFail 'money is in the purse' (Verdict (Without $good '22.00|money*')) 'no money'
+ExpectFail 'Stealth stays' (Verdict ($good + '21.20|buffs|names=')) 'visible at once'
+ExpectFail 'No fight' (Verdict ($good + '21.30|combat|on=1')) 'the enemy noticed'
+ExpectFail 'second time' (Verdict ($good + '24.20|loot|n=1;count=0;item=1 Silver')) 'money again'
+$dry = (Without (Without $good '*pockets picked') '24.50|met*') + '35.00|timeout|again'
+ExpectFail 'second time' (Verdict ($dry -replace '26.00\|done', '35.10|done')) 'silence'
+Expect 'INCONCLUSIVE' (Verdict (($dry -replace '26.00\|done', '35.10|done') + '30.00|error|Out of range.')) 'the enemy walked off'
+ExpectSetup 'could not reach' (Verdict ($good[0..4] + '45.00|setup|could not reach the Night Blade' + '45.00|done|hits=0')) 'too far away'
+
+# --- 6.170 bear, 6.171 cat
+$test = '6.170'
+$sheet = { param([double] $t, [int] $armor, [int] $health, [int] $speed) "$t|sheet|armor=$armor;health=$health;speed=$speed" }
+$good = @('0.00|ready|Shifter', '0.10|powertype|kind=0', '0.10|rage|now=3815', '0.10|buffs|names=') + (& $sheet 0.1 2027 6042 360) + '14.00|step|bear' + '14.50|powertype|kind=1' + '14.50|rage|now=10' + '14.60|met|bear' + '14.60|step|sheet' + (& $sheet 15 9615 7260 250) +
+    '17.10|met|sheet' + '17.10|step|cat' + '18.00|powertype|kind=3' + '18.00|rage|now=40' + '18.10|met|cat' + '18.10|step|energy' + (& $sheet 18.5 2027 6100 100) + '20.00|rage|now=60' + '22.00|rage|now=80' + '25.10|met|energy' +
+    '26.00|buffs|names=Tiger''s Fury' + '26.00|met|fury' + '26.10|step|bear again' + '27.00|met|bear again' + '27.10|buffs|names=' + '28.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gives a rage bar' (Verdict ($good[0..5] + '26.00|timeout|bear' + '26.00|done|hits=0')) 'no bear'
+ExpectFail '10 rage' (Verdict ($good -replace '14.50\|rage\|now=10', '14.50|rage|now=0')) 'an empty bar'
+ExpectFail 'four times the armor' (Verdict ($good -replace 'armor=9615', 'armor=5000')) 'less armor'
+ExpectFail 'more health' (Verdict ($good -replace 'health=7260', 'health=6042')) 'the same health'
+ExpectFail 'every 2.5 seconds' (Verdict ($good -replace 'speed=250', 'speed=360')) 'the speed of the staff'
+ExpectFail 'energy bar' (Verdict ($good -replace 'met\|cat', 'timeout|cat')) 'no cat'
+ExpectFail 'starts with 40' (Verdict ($good -replace 'now=40', 'now=0')) 'no energy'
+ExpectFail 'fills by itself' (Verdict (Without (Without $good '20.00|rage*') '22.00|rage*')) 'it stays at 40'
+ExpectFail 'strikes every second' (Verdict ($good -replace 'speed=100', 'speed=250')) 'a slow cat'
+ExpectFail 'Another form takes' (Verdict (Without $good '27.10|buffs*')) 'the buff stays'
+ExpectSetup 'in a form already' (Verdict ($good -replace '0.10\|powertype\|kind=0', '0.10|powertype|kind=3')) 'a second run'
+
+# --- 6.174 stances
+$test = '6.174'
+$sheet = { param([double] $t, [int] $low, [int] $high, [int] $crit) "$t|sheet|low=$low;high=$high;crit=$crit" }
+$good = @('0.00|ready|Stances', '0.10|rage|now=0') + (& $sheet 0.1 700 900 1000) + '14.00|rage|now=10' + '17.00|rage|now=13' + '18.00|step|defensive' + '18.50|rage|now=10' + '18.60|met|defensive' + '18.60|step|sheet' + (& $sheet 19 630 810 1000) + '20.00|rage|now=11' + '21.00|rage|now=12' + '21.60|met|sheet' +
+    '21.60|step|berserker' + '22.30|rage|now=10' + '22.40|met|berserker' + '22.40|step|end' + (& $sheet 23 700 900 1300) + '24.40|met|end' + '24.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Defensive Stance keeps' (Verdict ($good -replace '18.50\|rage\|now=10', '18.50|rage|now=14')) 'all rage kept'
+ExpectFail 'Berserker Stance keeps' (Verdict (Without $good '22.30|rage*')) 'all rage kept the second time'
+ExpectFail 'takes 10%' (Verdict ($good -replace 'low=630;high=810', 'low=700;high=900')) 'the same damage'
+ExpectFail '3% critical' (Verdict ($good -replace 'crit=1300', 'crit=1000')) 'the same chance'
+ExpectFail 'whole damage' (Verdict ($good -replace '23\|sheet\|low=700', '23|sheet|low=630')) 'the damage stays low'
+ExpectSetup 'not more than 11' (Verdict ($good -replace 'now=13', 'now=9' -replace '14.00\|rage\|now=10', '14.00|rage|now=8')) 'too little rage'
+
+# --- 6.186 the mount, 6.184 Stealth
+$test = '6.184'
+# One yard is 190.48 on this map; 7 yards a second in steps of 0.1 s.
+$run = { param([double] $from, [int] $steps, [double] $yards, [double] $x) 0..$steps | ForEach-Object { [string]::Format([cultureinfo]::InvariantCulture, '{0}|position|x={1:0};y=500000', $from + $_ / 10, $x + $_ * $yards * 190.476) } }
+$good = @('0.00|ready|Skulker', '0.10|buffs|names=', '0.10|combat|on=0', '14.00|step|walk') + (& $run 14.5 10 0.7 500000) + '16.50|met|walk' + '16.50|step|mount' + '17.00|cast|start;spell=Swift Palomino' + '20.00|buffs|names=Swift Palomino' + '20.00|met|mount' + '20.00|step|ride' + (& $run 20.5 6 1.4 500000) +
+    '22.50|met|ride' + '22.50|step|down' + '23.00|buffs|names=' + '23.00|met|down' + '25.00|buffs|names=Stealth' + '25.10|step|sprint' + '26.00|buffs|names=Stealth/Sprint' + '26.00|met|sprint' + '26.00|step|hold' + '27.70|met|hold' +
+    '35.00|log|SPELL_DAMAGE;spell=Sinister Strike;by=Skulker;to=Theramore Combat Dummy;amount=300;crit=0' + '35.10|buffs|names=Sprint' + '35.10|combat|on=1' + '36.70|step|refused' + '37.00|error|You are in combat' + '37.00|met|refused' + '41.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Palomino comes' (Verdict ($good[0..14] + '16.50|met|walk' + '16.50|step|mount' + '37.00|timeout|mount' + '37.00|done|hits=0')) 'no horse'
+ExpectFail 'after 3 seconds' (Verdict ($good -replace '17.00\|cast', '19.60|cast')) 'at once'
+ExpectFail 'twice as fast' (Verdict (@($good | Where-Object { $_ -notmatch '^2[01][^|]*\|position' }) + (& $run 20.5 6 0.7 500000))) 'no faster than on foot'
+ExpectFail 'dismount ends it' (Verdict ($good -replace 'met\|down', 'timeout|down')) 'still on the horse'
+ExpectFail 'Sprint leaves Stealth' (Verdict ($good -replace 'names=Stealth/Sprint', 'names=Sprint')) 'visible by Sprint'
+ExpectFail 'Sinister Strike ends it' (Verdict (Without $good '35.10|buffs*')) 'still hidden'
+ExpectFail 'No mount in the fight' (Verdict ($good + '40.00|buffs|names=Swift Palomino')) 'a horse in the fight'
+ExpectSetup 'could not reach' (Verdict ($good[0..3] + '55.00|setup|could not reach the dummy' + '55.00|done|hits=0')) 'too far away'
+
+# --- 6.189 Divine Shield, 6.190 Forbearance
+$test = '6.189'
+$hit = 'by=Defias Rogue Wizard;to=Aegis;amount=60;crit=0'; $kept = 'by=Defias Rogue Wizard;to=Aegis;how=IMMUNE'
+$good = '0.00|ready|Aegis', '0.10|buffs|names=', '0.10|debuffs|names=', "20.00|log|SPELL_DAMAGE;spell=Frostbolt;$hit", '22.00|buffs|names=Divine Shield', '22.00|debuffs|names=Forbearance', "24.00|log|SPELL_MISSED;spell=Frostbolt;$kept", '26.00|log|SPELL_HEAL;spell=Holy Light;by=Aegis;to=Aegis;amount=200;crit=0',
+    "28.00|log|SPELL_MISSED;spell=Frostbolt;$kept", '32.00|buffs|names=', '32.00|step|refused', '33.00|error|You can''t do that yet', '33.00|met|refused', "35.00|log|SPELL_DAMAGE;spell=Frostbolt;$hit", '82.00|debuffs|names=', '83.00|buffs|names=Blessing of Protection',
+    "85.00|log|SWING_MISSED;spell=Attack;$kept", '89.00|buffs|names=', '90.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Nothing hurts' (Verdict ($good + "27.00|log|SPELL_DAMAGE;spell=Frostbolt;$hit")) 'a Frostbolt gets through'
+ExpectFail 'Holy Light heals' (Verdict ((Without $good '26.00|log*') + '31.00|timeout|heal')) 'no heal'
+ExpectFail 'hurts again' (Verdict (Without $good '35.00|log*')) 'immune for ever'
+ExpectFail 'lasts a minute' (Verdict ($good -replace '82.00\|debuffs', '62.00|debuffs')) 'a short Forbearance'
+ExpectFail 'lasts a minute' (Verdict (Without $good '*Forbearance')) 'no Forbearance'
+ExpectFail 'refuses Blessing' (Verdict ($good + '34.00|buffs|names=Blessing of Protection' + '40.00|buffs|names=')) 'a second shield at once'
+ExpectFail 'After the minute' (Verdict ((Without (Without $good '83.00|buffs*') '85.00|log*') + '89.50|timeout|protect')) 'never again'
+ExpectFail 'keeps off blows' (Verdict ($good + "86.00|log|SWING_DAMAGE;spell=Attack;$hit")) 'a blow gets through'
+ExpectSetup 'did not attack' (Verdict ('0.00|ready|Aegis', '50.00|setup|the wizard did not attack', '50.00|done|hits=0')) 'not noticed'
+ExpectSetup 'attacked too' (Verdict ($good + '40.00|log|SWING_DAMAGE;spell=Attack;by=Prowler;to=Aegis;amount=9;crit=0')) 'a wolf joins'
+
+# --- 6.125 gems, 6.126 a meta gem, 6.128 the tooltip
+$test = '6.125'
+$sheet = { param([double] $t, [int] $strength, [int] $stamina, [int] $rating) "$t|sheet|strength=$strength;stamina=$stamina;rating=$rating" }
+$tip = 'Gladiator''s Plate Helm/Meta Socket/Yellow Socket/Socket Bonus: +4 Resilience Rating/Gladiator''s Battlegear (5/5)'
+$good = @('0.00|ready|Gladiator', '0.10|bag|i24027=2;i24048=1;i25896=1;i24033=3', "0.50|tip1|text=$tip", '0.10|step|before') + (& $sheet 0.5 288 400 50) + '14.00|met|before' + '20.00|bag|i24027=0;i24048=0;i25896=1;i24033=3' + (& $sheet 20.5 304 400 62) + '20.10|step|strong' + '22.60|met|strong' +
+    (& $sheet 30 304 412 62) + '30.00|bag|i24027=0;i24048=0;i25896=0;i24033=2' + '30.10|step|one blue' + '32.60|met|one blue' + (& $sheet 40 304 454 62) + '40.10|step|end' + '42.60|met|end' + '42.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '16 strength' (Verdict ($good -replace 'strength=304', 'strength=296')) 'only one ruby counts'
+ExpectFail '12 critical' (Verdict ($good -replace 'rating=62', 'rating=58')) 'no bonus of the sockets'
+ExpectFail 'left the bags' (Verdict ($good -replace 'i24027=0', 'i24027=1')) 'a gem stays'
+ExpectFail 'does nothing with one' (Verdict ($good -replace 'stamina=412', 'stamina=430')) 'the meta gem works too early'
+ExpectFail 'with three' (Verdict ($good -replace 'stamina=454', 'stamina=436')) 'the meta gem never works'
+ExpectFail 'tooltip names' (Verdict ($good -replace '\(5/5\)', '(4/5)')) 'the set is not whole'
+ExpectSetup 'not all in the bags' (Verdict ($good -replace 'i24027=2', 'i24027=0')) 'second run on one world'
+
 $test = '2.11'
 $good = '0.00|ready|Knocked', '1.00|done|hits=0'
 # --- Lua errors of the client are reported beside the verdict.
