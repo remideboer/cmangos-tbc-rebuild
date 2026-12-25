@@ -69,6 +69,7 @@ characters:
     skills: {633: 200}                                    # Lockpicking; the door asks for 150
     items:
       - 6893                                              # Workshop Key
+      - 5060                                              # Thieves' Tools: Pick Lock does not work without them
       - 4632                                              # Ornate Bronze Lockbox, asks for 1
       - 16884                                             # Sturdy Junkbox, asks for 175, has silver in it
       - 4638                                              # Reinforced Steel Lockbox, asks for 225

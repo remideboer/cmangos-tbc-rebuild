@@ -11,18 +11,19 @@
         F10 = '/script SocketInventoryItem(3)'; F11 = '/script ClientE2E_Gem(24033, 1)'; F12 = '/script CloseSocketInfo()' }
     # Bold Living Ruby, Smooth Dawnstone, Powerful Earthstorm Diamond, Solid Star of Elune.
     Watch = @{ sheet = $true; tips = @(1); bag = @(24027, 24048, 25896, 24033) }
+    # The runner presses one key at a time, so several gems need a short interval.
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'before'; cond = 'wait'; wait = 14; seconds = 18 } }
         @{ Keys = @('F2'); Every = 60000; Observe = @{ name = 'chest'; cond = 'wait'; wait = 2; seconds = 4 } }
-        @{ Keys = @('F3', 'F4', 'F5'); Every = 60000; Observe = @{ name = 'three gems'; cond = 'wait'; wait = 3; seconds = 5 } }
+        @{ Keys = @('F3', 'F4', 'F5'); Every = 800; Observe = @{ name = 'three gems'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F6'); Every = 4000; Observe = @{ name = 'chest set'; cond = 'consumed'; item = 24048; seconds = 14; setup = 'the gems did not go into the chest' } }
         @{ Keys = @('F12'); Every = 60000; Observe = @{ name = 'strong'; cond = 'wait'; wait = 2.5; seconds = 5 } }
         @{ Keys = @('F7'); Every = 60000; Observe = @{ name = 'head'; cond = 'wait'; wait = 2; seconds = 4 } }
-        @{ Keys = @('F8', 'F9'); Every = 60000; Observe = @{ name = 'meta gem'; cond = 'wait'; wait = 3; seconds = 5 } }
+        @{ Keys = @('F8', 'F9'); Every = 800; Observe = @{ name = 'meta gem'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F6'); Every = 4000; Observe = @{ name = 'head set'; cond = 'consumed'; item = 25896; seconds = 14; setup = 'the gems did not go into the head' } }
         @{ Keys = @('F12'); Every = 60000; Observe = @{ name = 'one blue'; cond = 'wait'; wait = 2.5; seconds = 5 } }
         @{ Keys = @('F10'); Every = 60000; Observe = @{ name = 'shoulders'; cond = 'wait'; wait = 2; seconds = 4 } }
-        @{ Keys = @('F11', 'F9'); Every = 60000; Observe = @{ name = 'blue gems'; cond = 'wait'; wait = 3; seconds = 5 } }
+        @{ Keys = @('F11', 'F9'); Every = 800; Observe = @{ name = 'blue gems'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F6'); Every = 4000; Observe = @{ name = 'shoulders set'; cond = 'consumed'; item = 24033; seconds = 14; setup = 'the gems did not go into the shoulders' } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2.5; seconds = 5 } }
     )

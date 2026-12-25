@@ -134,7 +134,14 @@ final class TestCharacterBuilder {
         });
     }
 
-    /** Listed gear replaces the start weapons; the start clothes stay on. */
+    private void undress(int slot) {
+        if (slot >= 0) {
+            p.items.values().removeIf(i -> i.bag == 0 && i.slot == slot
+                    && spec.items().stream().noneMatch(listed -> listed.id() == i.entry));
+        }
+    }
+
+    /** Listed gear replaces the start weapons and the start clothes in its place; other start clothes stay on. */
     private void items() {
         if (!spec.items().isEmpty()) {
             p.items.values().removeIf(i -> i.bag == 0 && i.slot >= SLOT_MAINHAND && i.slot <= SLOT_RANGED);
@@ -143,6 +150,7 @@ final class TestCharacterBuilder {
             if (mgr.item(stack.id()) == null) {
                 problem("unknown item " + stack.id());
             } else if (stack.count() == 1) {
+                undress(mgr.destEquipSlot(p, mgr.item(stack.id()).inventoryType));
                 mgr.giveNamedStartItems(p, new int[]{stack.id()}, world::nextItemGuid);
             } else {
                 mgr.storeNewItem(p, stack.id(), stack.count(), world::nextItemGuid);

@@ -3,8 +3,8 @@
     Account = 'tester11'; Character = 'Artisan'; NeedsCommit = '260a714d'
     Seconds = 200
     Patience = 30
-    Helpers = @{ F2 = "/cast Disenchant`n/use Sharp Bowie Knife"; F3 = "/cast Disenchant`n/use Skinning Knife"; F4 = "/cast Prospecting`n/use Fel Iron Ore"
-        F6 = "/cast Prospecting`n/use Adamantite Ore"; F5 = '/script for i = 1, GetNumLootItems() do LootSlot(i) end' }
+    Helpers = @{ F2 = "/cast Disenchant`n/use item:25110"; F3 = "/cast Disenchant`n/use item:7005"; F4 = "/cast Prospecting`n/use item:23424"
+        F6 = "/cast Prospecting`n/use item:23425"; F5 = '/script for i = 1, GetNumLootItems() do LootSlot(i) end' }
     # Sharp Bowie Knife, Skinning Knife, Fel Iron Ore, Adamantite Ore.
     Watch = @{ loot = $true; cast = $true; bag = @(25110, 7005, 23424, 23425) }
     Steps = @(

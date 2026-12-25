@@ -1269,6 +1269,10 @@ Expect 'PASS' (Verdict ($good + '23.30|ammo|item=28056;count=395')) 'one in the 
 ExpectFail 'Aimed Shot does' (Verdict ($good -replace 'amount=1270', 'amount=870')) 'the bow does not count'
 ExpectFail 'Steady Shot does' (Verdict ($good -replace 'amount=480', 'amount=150')) 'only the bonus'
 ExpectFail 'Arcane Shot does' (Verdict ($good -replace 'amount=320', 'amount=640')) 'twice'
+Expect 'PASS' (Verdict ($good -replace 'amount=480', 'amount=395')) 'a weak Steady Shot, 25 December'
+ExpectFail 'Steady Shot does' (Verdict ($good -replace 'amount=480', 'amount=545')) 'Steady Shot counts the arrow'
+Expect 'PASS' (Verdict ($good -replace 'amount=320;crit=0', 'amount=646;crit=1' -replace 'amount=480;crit=0', 'amount=798;crit=1')) 'only critical hits, 25 December'
+ExpectFail 'Arcane Shot does' (Verdict ($good -replace 'amount=320;crit=0', 'amount=320;crit=1')) 'a critical hit does nothing more'
 ExpectFail 'character window' (Verdict ($good -replace 'low=332;high=477', 'low=1;high=2')) 'no bow in the window'
 ExpectFail 'one arrow' (Verdict (Without $good '*count=396')) 'Arcane Shot takes none'
 ExpectSetup 'other arrows' (Verdict ($good -replace 'item=28056', 'item=2512' -replace 'low=332;high=477', 'low=242;high=390')) 'the arrows of its creation, 25 December'
@@ -1578,21 +1582,28 @@ ExpectFail 'All 25' (Verdict ($good -replace ' 25 of 25', ' 24 of 25')) 'one is 
 ExpectFail 'All 25' (Verdict ('0.00|ready|Wolves', '40.00|timeout|all', '40.00|done|hits=0')) 'no answer'
 ExpectSetup 'no wolf died' (Verdict ($good[0..2] + '70.00|setup|no wolf died' + '70.00|done|hits=0')) 'no kill'
 
-# --- 6.135 a locked box in the bags, 6.136 a clam
+# --- 6.135 a locked box in the bags
 $test = '6.135'
-$good = '0.00|ready|Locksmith', '0.10|bag|i16884=1;i4638=1;i7973=1;i7974=0', '0.10|money|copper=100', '0.10|step|locked', '14.00|error|Item is locked.', '14.00|met|locked', '14.00|step|pick', '20.00|loot|n=1;count=0;item=35 Silver', '20.00|loot|n=2;count=1;item=Minor Mana Potion',
-    '20.00|met|pick', '20.00|step|empty', '21.00|money|copper=3600', '21.50|bag|i16884=0;i4638=1;i7973=1;i7974=0', '21.60|met|empty', '21.60|step|gone', '23.30|met|gone', '23.30|step|steel', '24.00|error|Skill not high enough', '24.00|met|steel', '24.00|step|calm', '25.70|met|calm',
-    '25.70|step|clam', '27.00|loot|n=1;count=1;item=Zesty Clam Meat', '27.00|met|clam', '27.00|step|eat', '28.00|bag|i16884=0;i4638=1;i7973=0;i7974=1', '28.10|met|eat', '28.10|step|end', '29.80|met|end', '29.80|done|hits=0'
+$good = '0.00|ready|Locksmith', '0.10|bag|i16884=1;i4638=1;i5060=1', '0.10|money|copper=100', '0.10|step|locked', '14.00|error|Item is locked.', '14.00|met|locked', '14.00|step|pick', '20.00|loot|n=1;count=0;item=35 Silver', '20.00|loot|n=2;count=1;item=Minor Mana Potion',
+    '20.00|met|pick', '20.00|step|empty', '21.00|money|copper=3600', '21.50|bag|i16884=0;i4638=1;i5060=1', '21.60|met|empty', '21.60|step|gone', '23.30|met|gone', '23.30|step|steel', '24.00|error|Skill not high enough', '24.00|met|steel', '24.00|step|calm', '25.70|met|calm', '25.70|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'locked box does not open' (Verdict ($good + '13.00|loot|n=1;count=0;item=35 Silver')) 'open at once'
 ExpectFail 'Pick Lock opens it' (Verdict ($good[0..6] + '40.00|timeout|pick' + '40.00|done|hits=0')) 'it stays shut'
 ExpectFail 'money is in the purse' (Verdict (Without $good '21.00|money*')) 'no money'
 ExpectFail 'empty box is gone' (Verdict ($good -replace 'i16884=0', 'i16884=1')) 'the box stays'
 ExpectFail 'Steel Lockbox refuses' (Verdict ($good + '23.50|loot|n=1;count=1;item=Linen Cloth')) 'opens without the skill'
-ExpectFail 'clam has' (Verdict ($good -replace 'i7974=1', 'i7974=0')) 'no meat'
-ExpectFail 'clam is gone' (Verdict ($good -replace '28.00\|bag\|i16884=0;i4638=1;i7973=0', '28.00|bag|i16884=0;i4638=1;i7973=1')) 'the clam stays'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'Skill not high enough', 'Another action is in progress')) 'refused for another reason'
 ExpectSetup 'not in the bags' (Verdict ($good -replace '0.10\|bag\|i16884=1', '0.10|bag|i16884=0')) 'second run on one world'
+ExpectSetup 'Thieves. Tools' (Verdict ($good -replace 'i5060=1', 'i5060=0')) 'no tools: Pick Lock cannot work'
+
+# --- 6.136 a clam
+$test = '6.136'
+$good = '0.00|ready|Locksmith', '0.10|bag|i7973=1;i7974=0', '0.10|step|clam', '13.00|loot|n=1;count=1;item=Zesty Clam Meat', '13.00|met|clam', '13.00|step|eat', '14.00|bag|i7973=0;i7974=1', '14.10|met|eat', '14.10|step|end', '15.80|met|end', '15.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'clam has' (Verdict ($good[0..2] + '30.10|timeout|clam' + '30.10|done|hits=0')) 'it stays shut'
+ExpectFail 'clam has' (Verdict ($good -replace 'i7974=1', 'i7974=0')) 'no meat'
+ExpectFail 'clam is gone' (Verdict ($good -replace '14.00\|bag\|i7973=0', '14.00|bag|i7973=1')) 'the clam stays'
+ExpectSetup 'not in the bags' (Verdict ($good -replace 'i7973=1', 'i7973=0')) 'second run on one world'
 
 # --- 6.140 Disenchant, 6.141 Prospecting
 $test = '6.140'
@@ -1643,7 +1654,8 @@ ExpectFail 'starts with 40' (Verdict ($good -replace 'now=40', 'now=0')) 'no ene
 ExpectFail 'fills by itself' (Verdict (Without (Without $good '20.00|rage*') '22.00|rage*')) 'it stays at 40'
 ExpectFail 'strikes every second' (Verdict ($good -replace 'speed=100', 'speed=250')) 'a slow cat'
 ExpectFail 'Another form takes' (Verdict (Without $good '27.10|buffs*')) 'the buff stays'
-ExpectSetup 'in a form already' (Verdict ($good -replace '0.10\|powertype\|kind=0', '0.10|powertype|kind=3')) 'a second run'
+ExpectSetup 'in a form already' (Verdict ($good -replace '0.10\|powertype\|kind=0', '0.10|powertype|kind=3')) 'the form stays'
+Expect 'PASS' (Verdict ((Without $good '0.10|powertype*') + '0.05|powertype|kind=1' + '2.60|powertype|kind=0')) 'a second run: he leaves the form first'
 
 # --- 6.174 stances
 $test = '6.174'

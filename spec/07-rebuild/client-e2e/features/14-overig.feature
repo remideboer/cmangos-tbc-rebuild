@@ -122,7 +122,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan toont het karaktervenster bij Ranged een schade van 332 tot 477
       Als ik Aimed Shot, Steady Shot en Arcane Shot op de dummy gebruik
       Dan doet Aimed Shot zonder critical hit ongeveer 1200 tot 1350 schade
-      En Steady Shot ongeveer 440 tot 530
+      En Steady Shot ongeveer 380 tot 520
       En Arcane Shot ongeveer 320
       En vliegt er bij elk schot een pijl en daalt het aantal pijlen met een
 

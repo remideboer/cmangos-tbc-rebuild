@@ -238,3 +238,35 @@ TC-6.27;2026-12-25;639c921;automatisch;1;pass;9 s met rust gelaten, slaat 2,7 s 
 TC-6.148;2026-12-25;639c921;automatisch;1;blocked;;Het personage was nog dood van de eerste run;20261225-204752-6.148-1
 TC-6.77;2026-12-25;639c921;automatisch;1;blocked;;Het personage was nog dood van de eerste run;20261225-204951-6.77-1
 TC-6.58;2026-12-25;639c921;automatisch;1;blocked;;Het personage stond door de eerste run niet meer op zijn startplek;20261225-205244-6.58-1
+TC-6.148;2026-12-25;dfefc3c;automatisch;1;pass;De leeuw valt 5,9 s na de val van de companion de speler aan en houdt zijn wonden (76%);"D-32 bevestigd in de client; de eerste inlogpoging mislukte";20261225-221515-6.148-1b
+TC-6.58;2026-12-25;dfefc3c;automatisch;1;pass;"10 s naast de vijand zonder klap; zonder Stealth valt hij na 1,4 s aan";;20261225-221918-6.58-1
+TC-6.59;2026-12-25;dfefc3c;automatisch;1;pass;Vanish beëindigt het gevecht na 0,1 s en 12 s blijft het rustig;;20261225-221918-6.58-1
+TC-6.121;2026-12-25;dfefc3c;automatisch;1;pass;De cooldown van 10 s begint als Stealth eindigt;;20261225-221918-6.58-1
+TC-6.118;2026-12-25;dfefc3c;automatisch;1;pass;Vier keer 12 rage;;20261225-222213-6.118-1
+TC-6.53;2026-12-25;dfefc3c;automatisch;1;pass;13 keer 1 vuurschade, om de 3 s, ook na 30 s;;20261225-222432-6.53-1
+TC-6.77;2026-12-25;dfefc3c;automatisch;1;pass;Het venster sluit na elke kill, ook als een tweede vijand doorvecht;D-25 bevestigd in de client;20261225-222754-6.77-1
+TC-6.99;2026-12-25;dfefc3c;automatisch;3;inconclusive;Venster 332 tot 477, Aimed Shot 1236 tot 1266, Steady Shot 435, een pijl per schot;Arcane Shot: eerst alleen critical hits, daarna was de mana op. Script hersteld. Steady Shot telt de pijl niet mee, net als in CMaNGOS: verwachting bijgesteld naar 380 tot 520;20261225-232558-6.99-1
+TC-8.1;2026-12-25;dfefc3c;automatisch;1;pass;Heroic is gekozen en Ruins of Ahn'Qiraj opent zonder melding over level of raidgroep;;20261225-223345-8.1-1
+TC-8.2;2026-12-25;dfefc3c;automatisch;1;pass;De chat meldt "Dungeon Difficulty set to Heroic";;20261225-223345-8.1-1
+TC-6.112;2026-12-25;dfefc3c;automatisch;1;pass;"Met Flurry 2,9 s per klap, zonder 3,6 s; na drie klappen weg; Deep Wounds bloedt";;20261225-223631-6.112-1
+TC-3.8;2026-12-25;dfefc3c;automatisch;1;pass;"Smite Stomp stunt 10 s bij 66% en 33%; 0 klappen tijdens de stun";D-36 bevestigd in de client;20261225-223949-3.8-1
+TC-3.9;2026-12-25;dfefc3c;automatisch;1;pass;Hij loopt na 3,3 en 2,7 s weg en spreekt bij 61% en 32%;;20261225-223949-3.8-1
+TC-3.10;2026-12-25;dfefc3c;automatisch;1;fail;VanCleef roept, de twee Blackguards verschijnen maar vallen niet aan;"D-38. Speler van level 70; een speler van hun eigen level is niet getest";20261225-224345-3.10-1
+TC-7.11;2026-12-25;dfefc3c;automatisch;1;pass;"Thundershock stunt 5,0 s, 32,6 s ertussen; de companion slaat dan niet";;20261225-224621-7.11-1
+TC-7.12;2026-12-25;dfefc3c;automatisch;1;pass;Release your rage! na 23,5 s, de vloek duurt 10,0 s;;20261225-224621-7.11-1
+TC-6.189;2026-12-25;dfefc3c;automatisch;1;pass;Geen schade onder Divine Shield, Holy Light werkt;;20261225-224934-6.189-1
+TC-6.190;2026-12-25;dfefc3c;automatisch;1;pass;Forbearance duurt 59,9 s, daarna houdt Blessing of Protection de klappen tegen;;20261225-224934-6.189-1
+TC-6.135;2026-12-25;dfefc3c;automatisch;1;blocked;;"Het personage had geen Thieves' Tools; hersteld, geldt na een nieuwe start van de server";20261225-225305-6.135-1
+TC-6.136;2026-12-25;dfefc3c;automatisch;1;inconclusive;;"Het buitvenster sloot door automatisch pakken sneller dan het script verwachtte; script hersteld, de clam is op";20261225-231653-6.136-1
+TC-6.139;2026-12-25;dfefc3c;automatisch;1;fail;"De zakken geven 3 zilver 50 koper, maar de geldbuidel blijft minstens 6 s op 0; Stealth blijft en een tweede keer zijn de zakken leeg";D-39;20261225-225837-6.139-1
+TC-6.140;2026-12-25;dfefc3c;automatisch;1;pass;"Disenchant geeft 2 Greater Planar Essence en het mes is weg; de Skinning Knife wordt geweigerd";De eerste run faalde door een fout in het script;20261225-231931-6.140-1
+TC-6.141;2026-12-25;dfefc3c;automatisch;1;pass;"12, 7, 2 ertsen; te weinig erts en Adamantite worden geweigerd";De eerste run faalde door een fout in het script;20261225-231931-6.140-1
+TC-6.184;2026-12-25;dfefc3c;automatisch;1;pass;"Het paard komt na 3,0 s en is twee keer zo snel; in gevecht geweigerd";;20261225-230020-6.184-1
+TC-6.186;2026-12-25;dfefc3c;automatisch;1;pass;Sprint laat Stealth staan, Sinister Strike beëindigt het;;20261225-230020-6.184-1
+TC-6.170;2026-12-25;dfefc3c;automatisch;2;pass;Pantser 1029 naar 4625, health 5223 naar 6031, 10 rage, 2,5 s per klap;Broek en schoenen uit de lijst zaten niet aan (opstelling, hersteld): vandaar niet 2027 en 6042;20261225-232130-6.170-1
+TC-6.171;2026-12-25;dfefc3c;automatisch;1;pass;40 energie, na 7 s 100, 1,0 s per klap, Tiger's Fury weg met een andere vorm;Shred niet gedaan. Het icoon van Leader of the Pack verdwijnt bij de wissel: D-40;20261225-232130-6.170-1
+TC-6.174;2026-12-25;dfefc3c;automatisch;1;pass;"Rage naar 10; schade 495-668 naar 446-601; critical strike 5,26% naar 8,26%";;20261225-230534-6.174-1
+TC-6.125;2026-12-25;dfefc3c;automatisch;1;blocked;;Er ging maar een gem in de Chestpiece: fout in het script, hersteld;20261225-230713-6.125-1
+TC-6.126;2026-12-25;dfefc3c;automatisch;1;blocked;;Niet bereikt door dezelfde fout in het script;20261225-230713-6.125-1
+TC-6.128;2026-12-25;dfefc3c;automatisch;1;blocked;Sockets en socketbonus staan in de tooltip, de set staat op 4/5;De broek zat niet aan: fout in de opstelling, hersteld;20261225-230713-6.125-1
+TC-5.1;2026-12-25;dfefc3c;automatisch;1;pass;25 van 25 wolven, na een kill 24;In de eerste run draaide de warrior zich niet naar de wolf (script);20261225-232329-5.1-1

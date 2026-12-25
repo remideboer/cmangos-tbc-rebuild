@@ -3,16 +3,16 @@ $enemy = 'Theramore Combat Dummy'
 @{
     Account = 'tester9'; Character = 'Marksman'; NeedsCommit = '17b30f47'
     Place = @{ map = 1; x = -3703.1; y = -4505.8; radius = 3; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 220
+    Seconds = 150
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy' }
     Watch = @{ log = $true; cast = $true; ranged = $true; ammo = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
-        # Until one landed without a critical hit. Once per cast; 6.116 is about pressing again.
-        @{ Keys = @('1'); Every = 4500; Observe = @{ name = 'aimed'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Aimed Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 60; setup = 'Aimed Shot did not land' } }
-        @{ Keys = @('2'); Every = 3200; Observe = @{ name = 'steady'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Steady Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 45; setup = 'Steady Shot did not land' } }
-        @{ Keys = @('3'); Every = 1700; Observe = @{ name = 'arcane'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Arcane Shot'; by = 'by=Marksman'; how = 'crit=0'; seconds = 45; setup = 'Arcane Shot did not land' } }
+        # Most shots are critical, because the dummy is so far below level 70. Once per cast; 6.116 is about pressing again.
+        @{ Keys = @('1'); Every = 4500; Observe = @{ name = 'aimed'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Aimed Shot'; by = 'by=Marksman'; seconds = 60; setup = 'Aimed Shot did not land' } }
+        @{ Keys = @('2'); Every = 3200; Observe = @{ name = 'steady'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Steady Shot'; by = 'by=Marksman'; seconds = 30; setup = 'Steady Shot did not land' } }
+        @{ Keys = @('3'); Every = 1700; Observe = @{ name = 'arcane'; cond = 'log'; kind = '_DAMAGE'; spell = 'spell=Arcane Shot'; by = 'by=Marksman'; seconds = 30; setup = 'Arcane Shot did not land' } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 1.5; seconds = 3 } }
     )
     NotProven = 'The arrow in the air', 'Damage against an enemy with armor'
@@ -23,8 +23,8 @@ $enemy = 'Theramore Combat Dummy'
     Judge = {
         $sheet = Last (Lines 'ranged')
         Check 'The character window shows 332 to 477' $(if ($sheet) { [math]::Abs($sheet.F.low - 332) -le 5 -and [math]::Abs($sheet.F.high - 477) -le 5 }) "$($sheet.F.low) to $($sheet.F.high)"
-        foreach ($shot in @('Aimed Shot', 1150, 1400), @('Steady Shot', 425, 545), @('Arcane Shot', 300, 340)) {
-            $hits = @(Lines 'log' "spell=$($shot[0])", 'by=Marksman', 'crit=0' | Where-Object { $_.Text -match '^(RANGE|SPELL)_DAMAGE' } | ForEach-Object { $_.F.amount })
+        foreach ($shot in @('Aimed Shot', 1150, 1400), @('Steady Shot', 375, 525), @('Arcane Shot', 300, 340)) {
+            $hits = @(Lines 'log' "spell=$($shot[0])", 'by=Marksman' | Where-Object { $_.Text -match '^(RANGE|SPELL)_DAMAGE' } | ForEach-Object { if ($_.F.crit -eq 1) { [math]::Round($_.F.amount / 2) } else { $_.F.amount } }) # a critical shot does twice the damage
             Check "$($shot[0]) does $($shot[1]) to $($shot[2])" $(if ($hits.Count) { !@($hits | Where-Object { $_ -lt $shot[1] -or $_ -gt $shot[2] }).Count }) ($hits -join ', ')
         }
         # A miss takes an arrow too. One can be in the air at the end.

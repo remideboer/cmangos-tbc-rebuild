@@ -10,7 +10,8 @@ $enemy = 'Gray Forest Wolf'
     Watch = @{ log = $true; chat = $true; deaths = $true }
     Steps = @(
         @{ Keys = @('F2'); Every = 4000; Observe = @{ name = 'all'; cond = 'chat'; text = ' alive'; seconds = 40 } }
-        @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'kill'; cond = 'death'; unit = $enemy; seconds = 50; setup = 'no wolf died' } }
+        # The wolf can bite from behind: turn until a blow lands.
+        @{ Keys = @('F9', 'D:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'death'; unit = $enemy; seconds = 50; setup = 'no wolf died' } }
         # Another one can still be on its way.
         @{ Keys = @('F2'); Every = 4000; Observe = @{ name = 'fewer'; cond = 'chat'; text = ' alive'; seconds = 15 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1; seconds = 3 } }

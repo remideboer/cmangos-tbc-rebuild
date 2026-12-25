@@ -117,6 +117,7 @@ function CreateFrame(kind, name)
     end
     return { RegisterEvent = function() end,
         SetAttribute = function(_, key, value) if key == "macrotext" then macros[name] = value end end,
+        GetAttribute = function() return macros[name] end,
         SetScript = function(_, s, fn) if s == "OnEvent" then onEvent = fn else onUpdate = fn end end }
 end
 local function tick(n) for _ = 1, n or 1 do now = now + 0.1; onUpdate(nil, 0.1) end end
@@ -582,12 +583,27 @@ run(plan({ { name = "open", cond = "loot", seconds = 9 }, { name = "shut", cond 
 tick(2); loot = { { "35 Silver\n12 Copper", 0 }, { "Zesty Clam Meat", 2 } }; onEvent(nil, "LOOT_OPENED"); tick(2)
 assert(has("loot|n=1;count=0;item=35 Silver 12 Copper") and has("loot|n=2;count=2;item=Zesty Clam Meat") and has("met|open") and not has("met|shut"))
 tick(20); onEvent(nil, "LOOT_CLOSED"); tick(2); assert(has("closed|") and has("met|shut"))
+-- With auto loot on, the window is open and shut again before the next step begins.
+run(plan({ { name = "open", cond = "loot", seconds = 9 }, { name = "shut", cond = "closed", seconds = 9 } }, { loot = true })); tick(2)
+onEvent(nil, "LOOT_OPENED"); onEvent(nil, "LOOT_CLOSED"); tick(20); assert(has("met|open") and has("met|shut"), "auto loot")
 run(plan({ { name = "open", cond = "loot", seconds = 9 } }, { loot = true })); loot = {}; onEvent(nil, "LOOT_OPENED"); tick(2); assert(has("loot|n=0") and has("met|open"), "an empty window is one too")
 
 -- A gem from the bags into a socket; one that is on its way already is passed over.
 run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 3 } }))
 bags = { [1] = { 24027, 0, 1 }, [2] = { 24027, 0 } }; ClientE2E_Gem(24027, 2); assert(table.concat(gems, ",") == "pick02,socket2")
 bags = {}; ClientE2E_Gem(24027, 1); assert(#gems == 2)
+
+-- A helper that uses an item follows it through the bags.
+do
+    local p = plan({ { name = "wait", cond = "wait", wait = 5, seconds = 8 } })
+    p.helpers = { F2 = "/cast Disenchant\n/use item:25110", F7 = "/startattack" }
+    run(p); combat = false; bags = { [2] = { 25110, 0, 1 } }; tick(2)
+    assert(macros.ClientE2EF2 == "/cast Disenchant\n/use 0 2" and macros.ClientE2EF7 == "/startattack")
+    bags = { [11] = { 25110, 0, 1 } }; tick(2)
+    assert(macros.ClientE2EF2 == "/cast Disenchant\n/use 1 1")
+    bags = {}; tick(2)
+    assert(macros.ClientE2EF2 == "/cast Disenchant\n/use item:25110")
+end
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

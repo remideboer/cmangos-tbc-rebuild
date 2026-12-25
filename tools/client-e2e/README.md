@@ -88,7 +88,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.74` | Shadowstep ends behind the target with the face to it: Backstab works at once | 60 | no, it moves the character |
 | `6.77` | The window of the target closes after a kill, also while a second Dockworker fights on (D-25). Needs the add-on CompanionPartyBar | 185 | after the respawn of the Dockworkers, 5 minutes |
 | `6.98` | The fight ends after a kill, also beside an enemy that came back after 3 minutes, and with a companion (D-26) | 360 | after half an hour |
-| `6.99`, `6.102` | Aimed, Steady and Arcane Shot do the damage of the bow and take an arrow; Auto Shot waits while the hunter walks | 150, 165 | `6.99` yes; `6.102` moves the character |
+| `6.99`, `6.102` | Aimed, Steady and Arcane Shot do the damage of the bow and take an arrow; Auto Shot waits while the hunter walks | 150, 165 | `6.99` after some minutes, for the mana; `6.102` moves the character |
 | `6.100` | Throw does the damage of the thrown weapon, which wears | 140 | yes |
 | `6.101` | A wand shoots every 1.7 seconds until another spell or a step | 150 | no, it moves the character |
 | `6.103` | Heroic Strike of a Razormane Defender does 38 to 50 | 190 | yes |
@@ -106,9 +106,10 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `3.8` | Rows 3.8 and 3.9: Mr. Smite stuns everybody below 66% and 33% and walks to his chest; a companion goes on afterwards | 165 | no |
 | `3.10` | VanCleef calls two Blackguards below half his health | 130 | no |
 | `7.11` | Rows 7.11 and 7.12: Thundershock for 5 seconds, once in 30; Arugal's Curse for 10 seconds. Some runs also show row 6.199: he fights on from afar | 160 | no |
-| `5.1` | `.habitat` says 25 of 25 wolves, and one less after a kill | 90 | yes, without the first count |
+| `5.1` | `.habitat` says 25 of 25 wolves, and one less after a kill | 90 | after 10 minutes, when the wolf is back |
 | `6.125` | Rows 6.125, 6.126 and 6.128: gems, the bonus of the sockets, a meta gem, the tooltip of a set | 110 | no, the gems are set |
-| `6.135` | Rows 6.135 and 6.136: Pick Lock on a box in the bags, a box that is too hard, a clam | 105 | no, the box is gone |
+| `6.135` | Pick Lock on a box in the bags, and a box that is too hard | 95 | no, the box is gone |
+| `6.136` | A clam opens by itself and has its meat inside | 75 | no, the clam is gone |
 | `6.139` | Pick Pocket from Stealth: money, no fight, empty the second time | 100 | after 10 minutes |
 | `6.140` | Rows 6.140 and 6.141: Disenchant and Prospecting, and what they refuse | 135 | no, the knife and ore are gone |
 | `6.170` | Rows 6.170 and 6.171: Dire Bear Form and Cat Form in the character window | 100 | yes, after leaving the form |
@@ -174,20 +175,17 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-20 tests, about 48 minutes, after a new start of the world with these scripts and characters. The column `round` of
-`scenarios.csv` is the order. First the 8 of last time:
+Seven tests, about 13 minutes, after a new start of the world with these scripts and characters. The column `round` of
+`scenarios.csv` is the order:
 
-1. `6.148` (D-32): the lion turned on the player and kept its wounds, but the mage had not hurt it yet.
-2. `6.58` with rows 6.59 and 6.121, `6.118`, `6.53`: after the repair of D-33, D-34 and D-35.
-3. `6.77`: only the window of a dead target is still open.
-4. `6.99`: with the right arrows. `8.1`: the Ruins of Ahn'Qiraj. `6.112`: at level 25.
+1. `6.99`, `6.125` with rows 6.126 and 6.128, `6.135` and `6.136`: no verdict on 25 December. The mistakes were in the characters and
+   scripts: no mana left for Arcane Shot, the trousers of the creation stayed on, Thieves' Tools were missing, not every gem was set,
+   and auto loot was too fast.
+2. `6.139` (D-39, the money of a window with loot) and `3.10` (D-38, the two Blackguards of VanCleef): only after a repair, they fail on
+   dfefc3c5. `6.170` passes, but the icon of Leader of the Pack is gone after a change of form (D-40); no check looks at it yet.
 
-Then 12 new ones, with 21 cases that never ran: `3.8`, `3.10`, `7.11`, `6.189`, `6.135`, `6.140`, `6.139`, `6.184`, `6.170`, `6.174`,
-`6.125` and `5.1`. `3.8` and `7.11` also check that who is stunned does not strike (D-36, repaired in 5b8dc8c9).
-
-A second run of `6.148`, `6.58`, `6.77` or a new one on the same world is of no use: the character is dead or stands elsewhere, or its
-items are used up. Only `6.170`, `6.174` and `5.1` can run again.
-After the round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
+`6.199` was not seen in `7.11`: Arugal did not jump further than 30 yards. After the round, on the same world: `6.7`, and at least
+5 minutes later `6.14`, which needs the enemy that `6.7` killed.
 In reserve: `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
 
 A character of level 10 or higher has free talent points after a login, so the talent button of the client lights up.
@@ -274,12 +272,12 @@ does not spoil the test.
 
 ## The cases that never ran
 
-154 of the 265 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+133 of the 265 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Possible with the add-on and runner as they were | 52 | Script ready (10): `3.8-10`, `7.11-12`, `5.1`, `6.184`, `6.186`, `6.189-190`. To do (42): `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.44b`, `6.90`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `4.4`, `4.5`, `6.34`, `6.35`, `6.38`, `6.43`, `6.40`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.92`, `6.94-96`, `6.113`, `6.127`, `6.133`, `6.150`, `6.175-176`, `6.177`, `6.185`, `6.199` |
-| Possible with a small general addition | 26 | Script ready (11): `6.125-126`, `6.128`, `6.135-136`, `6.139-141`, `6.170-171`, `6.174`. To do (15): `6.23b`, `6.48`, `6.91`, `6.93`, `6.97`, `6.122-124`, `6.132`, `6.147`, `6.151-152`, `6.172-173`, `O.9` |
+| Possible with the add-on and runner as they were | 42 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.44b`, `6.90`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `4.4`, `4.5`, `6.34`, `6.35`, `6.38`, `6.43`, `6.40`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.92`, `6.94-96`, `6.113`, `6.127`, `6.133`, `6.150`, `6.175-176`, `6.177`, `6.185`, `6.199` |
+| Possible with a small general addition | 15 | `6.23b`, `6.48`, `6.91`, `6.93`, `6.97`, `6.122-124`, `6.132`, `6.147`, `6.151-152`, `6.172-173`, `O.9` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 41 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 12 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `7.13`, `7.14` |

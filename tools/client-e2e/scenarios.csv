@@ -20,17 +20,17 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.107;;Quickblade;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;26669*1;;;;;Also judges 6.105
 6.110;;Proccer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;185;;;;;;
 6.111;;Proccer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;250;;;;;;
-6.112;8;Flurried;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;135;;;;;;
+6.112;;Flurried;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;135;;;;;;
 6.114;;Stormshield;;Razormane Defender;20;12;leave;40;110;403*1/325*1;;;;yes;
 6.115;;Commander;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;20375*3;;;;;
 6.116;;Pyromancer;1 -3703.1 -4505.8;Theramore Combat Dummy;30;12;none;60;200;27070*5/27072*1/27079*1/133*12;;;;;Also judges 6.117 and 6.143
-6.118;3;Heroics;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;95;;;;;;
+6.118;;Heroics;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;95;;;;;;
 6.119;;Innerfocus;1 -3703.1 -4505.8;Theramore Combat Dummy;30;12;none;60;115;25368*3;;;;;
 6.12;;Brawler;1 1158 -314;Venture Co. Logger;16;12;meet;60;106;;;;yes;yes;
 6.120;;Coldblood;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;95;;;;;;
 6.13;no;Shackle;;Servant of Allistarj;20;12;meet;90;210;;;;yes;yes;Another Shadowsworn joins the fight, and every Servant has some of them near
 6.14;;Runaway;1 -88 -2758.5;Razormane Water Seeker;40;12;strike;60;170;;;;yes;yes;After the round: 6.7 first, then this one at least 5 minutes later
-6.148;1;Bereaved;;Starving Mountain Lion;30;12;leave;30;170;133*12;;;;yes;The companion falls and the mage may too
+6.148;;Bereaved;;Starving Mountain Lion;30;12;leave;30;170;133*12;;;;yes;The companion falls and the mage may too
 6.15;;Keepaway;0 -8986.3 -992.9;Defias Rogue Wizard;35;12;meet;60;160;585*2;;2053;yes;yes;
 6.16;;Hush;0 -9185.3 -1108.2;Defias Rogue Wizard;25;12;meet;60;140;585*3/15487*1;;2053;yes;yes;
 6.17;;Ogreheal;0 -4746.3 -4112.7;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;90;142;992*2;;;;yes;
@@ -59,11 +59,11 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.46;;Bodyguard;0 -9908 -129;Defias Dockmaster/Defias Bodyguard/Defias Dockworker;50;12;leave;60;240;;;;yes;yes;
 6.49;;Mender;1 1270.4 -190.3;Venture Co. Logger;16;12;meet;60;100;;;;;yes;
 6.5;;Victory;0 -9058.8 -449.1;Garrick Padfoot/Defias Thug;18;6;strike;80;140;;;;yes;yes;Also judges 6.50
-6.53;4;Hotplate;;Blazing Elemental;26;12;meet 22;60;165;;;;;yes;
+6.53;;Hotplate;;Blazing Elemental;26;12;meet 22;60;165;;;;;yes;
 6.55;;Scorcher;0 1453.6 -1247.7;Searing Ghoul;8;6;leave;85;192;;;;;yes;Stands beside the Ghoul from the login
 6.56;;Interceptor;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;128;;;;;yes;After 6.57 if that runs too. In a round right before 6.60, which looks at the world without its player (6.78 and 6.106)
 6.57;;Interceptor;1 -3703.1 -4505.8;;;;none;60;60;;;;;;Before 6.56, which moves it
-6.58;2;Vanisher;0 1544.5 -3935.1;Plaguehound Runt;32;12;meet 40;60;215;;5140*1;;;yes;Also judges 6.59
+6.58;;Vanisher;0 1544.5 -3935.1;Plaguehound Runt;32;12;meet 40;60;215;;5140*1;;;yes;Also judges 6.59
 6.60;;Blinker;1 -3703.1 -4505.8;;;;none;30;93;1953*1;;;;yes;Also judges 6.104, and after 6.56 rows 6.78 and 6.106
 6.61;;Firstbow;;Young Nightsaber|Young Thistle Boar;35;12;leave;40;80;;2512*200;;;yes;
 6.62;;Frostring;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;70;27088*1/27082*1/27087*1;;;;yes;Before 6.65, where it is the companion
@@ -78,22 +78,23 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.70;;Idler;1 1270.4 -190.3;Venture Co. Logger;16;12;meet 14;60;130;133*2;;;;yes;
 6.71;;Traveller;1 -3703.1 -4505.8;;;;none;40;110;3562*1;17031*1;;;yes;
 6.74;;Shadowstep;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;30;120;;;;;yes;
-6.77;5;Targeter;0 -9920 -130;Defias Dockworker;50;12;leave;60;230;589*20/8104*5;;;yes;yes;
+6.77;;Targeter;0 -9920 -130;Defias Dockworker;50;12;leave;60;230;589*20/8104*5;;;yes;yes;
 6.98;;Comeback;0 -9236 -47;Young Wolf/Mangy Wolf;35;12;leave;200;360;992*2;;;yes;;Two enemies: the first is back after 3 minutes
-6.99;6;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27065*1/34120*2/27019*1;;;;;
+6.99;1;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27065*1/34120*2/27019*1;;;;;
 7.1;;Shadowfang;0 -233 1567.5;;;;none;30;130;;;;;yes;The check does not play the script of the instance
 7.1-again;;Shadowfang;any;;;;none;30;80;;;;;;Inside the instance, right after 7.1
 7.10;;Shadowport;33 -75 2142;Archmage Arugal;45;12;leave;45;140;585*1;;;;yes;
-8.1;7;Daredevil;1 -8418.0 1502.0;;;;none;60;205;;;;;yes;Also judges 8.2
-3.8;9;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
-3.10;10;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
-7.11;11;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
-6.189;12;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
-6.135;13;Locksmith;0 -4861 743.5;;;;none;60;105;1804*2;16884*1/4638*1/7973*1;;;;
-6.140;14;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
-6.139;15;Cutpurse;0 -11013 178;Defias Night Blade;10;12;none;60;100;;;;;yes;
-6.184;16;Skulker;1 -3693.1 -4506;Theramore Combat Dummy;14;12;none;60;125;1787*1/11305*1/26862*1;18776*1;;;yes;
-6.170;17;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
-6.174;18;Stances;1 -3688.1 -4506.1;;;;none;50;95;2687*1/71*1/2458*1;;;;;
-6.125;19;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
-5.1;20;Wolves;0 -9462.5 -551.6;Gray Forest Wolf;10;12;leave;60;90;;;;yes;;
+8.1;;Daredevil;1 -8418.0 1502.0;;;;none;60;205;;;;;yes;Also judges 8.2
+3.8;;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
+3.10;7;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
+7.11;;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
+6.189;;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
+6.135;3;Locksmith;0 -4861 743.5;;;;none;60;95;1804*2;16884*1/4638*1/5060*1;;;;
+6.136;4;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
+6.140;;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
+6.139;5;Cutpurse;0 -11013 178;Defias Night Blade;10;12;none;60;100;;;;;yes;
+6.184;;Skulker;1 -3693.1 -4506;Theramore Combat Dummy;14;12;none;60;125;1787*1/11305*1/26862*1;18776*1;;;yes;
+6.170;6;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
+6.174;;Stances;1 -3688.1 -4506.1;;;;none;50;95;2687*1/71*1/2458*1;;;;;
+6.125;2;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
+5.1;;Wolves;0 -9462.5 -551.6;Gray Forest Wolf;10;12;leave;60;90;;;;yes;;

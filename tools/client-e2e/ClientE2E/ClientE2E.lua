@@ -12,6 +12,7 @@ local LOGOUT = 12    -- seconds after the end; meanwhile the server may refuse b
 local lines, history, seen, facts = {}, {}, {}, {}
 local started, ending, index, step, since
 local owed, pictured, closed = 0, 0, false
+local shut = false
 local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
 local casting, kicked, avoided = nil, false, false
@@ -222,6 +223,28 @@ local function known(wanted)
     return names
 end
 
+local function place(item)
+    for bag = 0, 4 do
+        for slot = 1, GetContainerNumSlots(bag) do
+            local link = GetContainerItemLink(bag, slot)
+            if link and string.find(link, "item:" .. item .. ":", 1, true) then return bag .. " " .. slot end
+        end
+    end
+    return "item:" .. item
+end
+
+-- A spell that waits for an item takes it only from "/use bag slot". A helper names the item as item:25110, and its place
+-- can change during the test.
+local function aim()
+    if InCombatLockdown() then return end
+    for key, macro in pairs(plan.helpers or {}) do
+        if string.find(macro, "/use item:", 1, true) then
+            local text = string.gsub(macro, "item:(%d+)", place)
+            if helpers[key]:GetAttribute("macrotext") ~= text then helpers[key]:SetAttribute("macrotext", text) end
+        end
+    end
+end
+
 -- For a helper key: the first of these gems in the bags that is not on its way already, into a socket of the open window.
 function ClientE2E_Gem(item, socket)
     for bag = 0, 4 do
@@ -238,7 +261,7 @@ end
 
 local conditions = {
     loot = function() return happened("loot") end,
-    closed = function() return happened("closed") end,
+    closed = function() return shut end, -- the last window, also when auto loot was faster than the step
     -- 0 mana, 1 rage, 3 energy.
     power = function(s) return (UnitPowerType("player")) == s.kind end,
     known = function(s) return #known({ s.spell }) > 0 end,
@@ -390,6 +413,7 @@ local function advance(now)
 end
 
 local function sample(now)
+    aim()
     local rage, health = UnitMana("player"), percent("target")
     table.insert(history, { at = now, rage = rage, health = health })
     while history[1].at < now - HISTORY do table.remove(history, 1) end
@@ -706,13 +730,14 @@ events:SetScript("OnEvent", function(_, name, ...)
         event("asked", name)
     elseif name == "LOOT_OPENED" then
         if not plan.watch.loot then return end
+        shut = false
         if GetNumLootItems() == 0 then event("loot", "n=0") end
         for i = 1, GetNumLootItems() do
             local _, item, count = GetLootSlotInfo(i)
             event("loot", string.format("n=%d;count=%d;item=%s", i, count or 0, (string.gsub(tostring(item), "%s+", " "))))
         end
     elseif name == "LOOT_CLOSED" then
-        if plan.watch.loot then event("closed", "") end
+        if plan.watch.loot then shut = true; event("closed", "") end
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
     elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then

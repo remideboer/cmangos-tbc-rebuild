@@ -318,6 +318,26 @@ class TestAccountTest {
         assertEquals(2512, client.session().player().getInt(UpdateFields.PLAYER_AMMO_ID));
     }
 
+    /** TC-6.125 on dfefc3c5: the trousers of the creation stayed on, so four of the five pieces of a set were worn. */
+    @Test
+    void listedArmorShouldReplaceTheStartClothesInItsPlace() throws Exception {
+        item(38, 4, 0, 4, 1);
+        item(39, 4, 0, 7, 1);
+        item(24547, 4, 4, 7, 1);
+        world.objectMgr.startOutfit.put(1 | (1 << 8), List.of(38, 39));
+        Files.writeString(dir.resolve("dressed.yaml"), """
+                characters:
+                  - {name: Dressed, race: human, class: warrior, level: 70, items: [24547]}
+                """);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Dressed"));
+        Player p = client.session().player();
+        assertEquals(24547, p.itemAt(0, 6).entry, "legs");
+        assertEquals(38, p.itemAt(0, 3).entry, "the shirt stays");
+        assertTrue(p.items.values().stream().noneMatch(i -> i.entry == 39));
+    }
+
     private void item(int entry, int itemClass, int subClass, int inventoryType, int stackable) {
         ItemTemplate t = new ItemTemplate();
         t.entry = entry;

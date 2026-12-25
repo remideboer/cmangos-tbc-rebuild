@@ -5,22 +5,25 @@
     Place = @{ map = 1; x = -3689.1; y = -4506.1; radius = 5; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 120
     Patience = 30
-    Helpers = @{}
+    # Every form has its own action bar, so the keys 1 to 5 are other buttons there.
+    Helpers = @{ F2 = '/cast Dire Bear Form'; F3 = '/cast Cat Form'; F4 = '/cast Tiger''s Fury'; F5 = '/cancelform' }
     Watch = @{ sheet = $true; powerType = $true; rage = $true; auras = $true; cast = $true }
     Steps = @(
+        # After an earlier run the druid comes back in the last form.
+        @{ Keys = @('F5'); Every = 2500; Observe = @{ name = 'no form'; cond = 'power'; kind = 0; seconds = 30; setup = 'the druid stays in a form' } }
         @{ Keys = @(); Observe = @{ name = 'self'; cond = 'wait'; wait = 14; seconds = 18 } }
         # 1 is rage, 3 is energy.
-        @{ Keys = @('1'); Every = 2500; Observe = @{ name = 'bear'; cond = 'power'; kind = 1; seconds = 12 } }
+        @{ Keys = @('F2'); Every = 2500; Observe = @{ name = 'bear'; cond = 'power'; kind = 1; seconds = 12 } }
         @{ Keys = @(); Observe = @{ name = 'sheet'; cond = 'wait'; wait = 2.5; seconds = 5 } }
-        @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'cat'; cond = 'power'; kind = 3; seconds = 12 } }
+        @{ Keys = @('F3'); Every = 2500; Observe = @{ name = 'cat'; cond = 'power'; kind = 3; seconds = 12 } }
         @{ Keys = @(); Observe = @{ name = 'energy'; cond = 'wait'; wait = 7; seconds = 9 } }
-        @{ Keys = @('5'); Every = 1700; Observe = @{ name = 'fury'; cond = 'buff'; who = 'player'; spell = 'Tiger''s Fury'; seconds = 12; setup = 'no Tiger''s Fury' } }
-        @{ Keys = @('1'); Every = 2500; Observe = @{ name = 'bear again'; cond = 'power'; kind = 1; seconds = 12 } }
+        @{ Keys = @('F4'); Every = 1700; Observe = @{ name = 'fury'; cond = 'buff'; who = 'player'; spell = 'Tiger''s Fury'; seconds = 12; setup = 'no Tiger''s Fury' } }
+        @{ Keys = @('F2'); Every = 2500; Observe = @{ name = 'bear again'; cond = 'power'; kind = 1; seconds = 12 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1.7; seconds = 4 } }
     )
     NotProven = 'The look of the bear and the cat; see the pictures', 'Shred behind the target', 'Travel Form (6.172), and a login as a cat (6.173)'
     Problem = {
-        $first = First (Lines 'powertype')
+        $bear = Step 'bear'; $first = if ($bear) { Held 'powertype' $bear.From }
         if ($first -and $first.F.kind -ne 0) { 'the druid was in a form already' }
     }
     Judge = {
