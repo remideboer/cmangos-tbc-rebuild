@@ -1559,6 +1559,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-307` — Vanish and Feign Death take the combat flag off on the client too (D-33). (**p0_junit** `HidingTest`; not client-tested)
 - [x] `TP-SL34-308` — a plain swing gives rage, Heroic Strike does not (D-34). (**p0_junit** `DamageThreatTest`; not client-tested)
 - [x] `TP-SL34-309` — a creature's spell that misses shows as a miss (D-35). (**p0_junit** `NpcSpellMissTest`; not client-tested)
+- [x] `TP-SL34-310` — under Divine Shield a swing shows `VICTIMSTATE_IS_IMMUNE` with no damage, and a hostile spell shows as immune (`SMSG_SPELLLOGMISS`, reason 7); heals and blessings still land. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-311` — swings and spells land again once the shield is gone. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-312` — Blessing of Protection stops physical damage only. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-313` — a banished enemy can be neither hurt nor healed, except by a spell that no immunity stops. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-314` — what already burned does nothing meanwhile: `SMSG_SPELLORDAMAGE_IMMUNE` in place of a tick. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-315` — Fear Ward stops one fear, is spent on that fear, and is not spent on any other spell. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-316` — an enemy leaves a shielded player for the next one it hates, and comes back after the shield. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-317` — Stoneform ends a poison and keeps the next one off. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-318` — Divine Shield and Blessing of Protection bring Forbearance; while it lasts the next shield is refused and its button is grey. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-319` — Power Word: Shield brings Weakened Soul to the one it protects. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-320` — a bandage brings Recently Bandaged, and a second bandage does nothing. (**p0_junit** `ImmunityTest`; not client-tested)
 
 ## Slice 35
 

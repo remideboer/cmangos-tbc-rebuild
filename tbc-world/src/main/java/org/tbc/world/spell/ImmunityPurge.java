@@ -24,9 +24,14 @@ final class ImmunityPurge {
         }
     }
 
+    /** SPELL_ATTR_EX_IMMUNITY_PURGES_EFFECT. */
+    boolean ends(int spell) {
+        return purging.contains(spell);
+    }
+
     /** Right after effect {@code sp} landed on {@code target}. */
     void landed(SpellEngine e, Unit target, SpellInfo sp) {
-        if (!purging.contains(sp.id())) {
+        if (!ends(sp.id())) {
             return;
         }
         for (Unit.Aura held : List.copyOf(target.auras)) {
@@ -43,6 +48,7 @@ final class ImmunityPurge {
                     && e.rules.auraTargets.positive(sp.id()) && !e.rules.auraTargets.positive(held);
             case AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY -> e.rules.immunity.has(held, 1 << sp.misc() - 1);
             case AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY_MASK -> e.rules.immunity.has(held, sp.misc());
+            case AuraEngine.SPELL_AURA_DISPEL_IMMUNITY -> e.rules.immunity.auras.dispel(held) == sp.misc();
             default -> false;
         };
     }

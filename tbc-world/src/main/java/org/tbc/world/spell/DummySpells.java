@@ -102,6 +102,10 @@ public final class DummySpells {
         if (notThisTarget != 0) {
             return notThisTarget;
         }
+        int wornOut = e.rules.exhaustion.castError(p, target, id);
+        if (wornOut != 0) {
+            return wornOut;
+        }
         if (e.rules.targetStateMissing(p, target, id)) {
             return SPELL_FAILED_TARGET_AURASTATE;
         }

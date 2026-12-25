@@ -2452,10 +2452,10 @@ public class Unit extends Entity {
         damageImmunities.remove((Integer) schoolMask);
     }
 
-    /** CMaNGOS IsImmuneToDamage — any stored mask overlaps schoolMask. */
+    /** CMaNGOS IsImmuneToDamage — any stored mask overlaps schoolMask; immunity to a school covers its damage. */
     public boolean isImmuneToDamage(int schoolMask) {
-        if (schoolMask == 0) {
-            return false;
+        if (isImmuneToSchool(schoolMask)) {
+            return true;
         }
         for (int mask : damageImmunities) {
             if ((mask & schoolMask) != 0) {
@@ -2489,9 +2489,17 @@ public class Unit extends Entity {
         }
         if (apply) {
             mechanicImmunities.add(mechanic);
-            return;
+        } else {
+            mechanicImmunities.remove((Integer) mechanic);
         }
-        mechanicImmunities.remove((Integer) mechanic);
+        // Aura::HandleModMechanicImmunity: Forbearance and Weakened Soul grey the buttons they refuse.
+        int state = mechanic == MECHANIC_INVULNERABILITY ? AURA_STATE_FORBEARANCE
+                : mechanic == MECHANIC_SHIELD ? AURA_STATE_WEAKENED_SOUL : 0;
+        if (state != 0) {
+            int bit = 1 << state - 1;
+            int bits = getInt(UpdateFields.UNIT_FIELD_AURASTATE) & ~bit;
+            setInt(UpdateFields.UNIT_FIELD_AURASTATE, mechanicImmunities.contains(mechanic) ? bits | bit : bits);
+        }
     }
 
     /** CMaNGOS SPELL_AURA_MECHANIC_IMMUNITY_MASK apply/unapply. */
@@ -3821,6 +3829,10 @@ public class Unit extends Entity {
     /** SpellAuraDefines.h AuraState. State n is bit n-1 of UNIT_FIELD_AURASTATE; the client greys spells by it. */
     public static final int AURA_STATE_HEALTHLESS_20_PERCENT = 2;
     public static final int AURA_STATE_HEALTHLESS_35_PERCENT = 13;
+    public static final int AURA_STATE_FORBEARANCE = 17;
+    public static final int AURA_STATE_WEAKENED_SOUL = 18;
+    private static final int MECHANIC_SHIELD = 19;
+    private static final int MECHANIC_INVULNERABILITY = 25;
 
     /** Aura amount a script chose at cast time, by spell id. The catalog row does not hold it. */
     public final Map<Integer, Integer> scriptedAuraAmounts = new HashMap<>();

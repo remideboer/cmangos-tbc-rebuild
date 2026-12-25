@@ -16,7 +16,7 @@ import java.util.function.IntBinaryOperator;
  * L1 vs same-level creature: miss 5%, dodge/parry/block 5% each; no glance (victim level ≤ 10).
  */
 public final class MeleeTable {
-    public enum Outcome { HIT, MISS, DODGE, PARRY, BLOCK, GLANCE, CRIT, CRUSH, EVADE }
+    public enum Outcome { HIT, MISS, DODGE, PARRY, BLOCK, GLANCE, CRIT, CRUSH, EVADE, IMMUNE }
 
     public record Result(Outcome outcome, int damage, int threat, int blocked, int absorbed) {
         public Result(Outcome outcome, int damage, int threat) {
@@ -38,6 +38,7 @@ public final class MeleeTable {
         }
     }
 
+    private static final int SCHOOL_MASK_NORMAL = 1;
     public static final MeleeTable DEFAULT = new MeleeTable();
 
     private final DoubleSupplier unitRoll;
@@ -68,6 +69,9 @@ public final class MeleeTable {
     public Result rollOne(Unit attacker, Unit victim, int weaponMin, int weaponMax, boolean offhand) {
         if (victim instanceof Creature creature && (creature.evading || creature.evadeTimerMs > 0)) {
             return new Result(Outcome.EVADE, 0, 0);
+        }
+        if (victim.isImmuneToDamage(SCHOOL_MASK_NORMAL)) {
+            return new Result(Outcome.IMMUNE, 0, 0);
         }
         double r = unitRoll.getAsDouble();
         double acc = missChance(attacker, victim, offhand);

@@ -676,6 +676,24 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan ligt het lijk er nog en kan ik de buit pakken
       En lopen de vijanden die ik onderweg achterliet gewoon rond, zonder te verspringen
 
+  Regel: Een schild houdt tegen waarvoor het is
+
+    @TC-6.189 @handmatig
+    Scenario: Divine Shield tegen een Defias Rogue Wizard
+      Gegeven "Aegis" op tester13 vecht met een Defias Rogue Wizard
+      Als ik Divine Shield gebruik
+      Dan toont elke klap en elke Frostbolt "Immune" en verlies ik geen health
+      En kan ik mezelf met Holy Light genezen
+      En doet hij weer schade zodra het schild weg is
+
+    @TC-6.190 @handmatig
+    Scenario: Geen tweede schild tijdens Forbearance
+      Gegeven "Aegis" heeft net Divine Shield gebruikt
+      Dan staat de debuff Forbearance een minuut lang op mij
+      En is Blessing of Protection op mezelf grijs of wordt die geweigerd
+      Als Forbearance voorbij is
+      Dan lukt Blessing of Protection wel, en houdt die klappen tegen maar Frostbolts niet
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -42,6 +42,13 @@ public final class DamageShields {
             if (shield.amount() <= 0 || !attacker.alive()) {
                 continue;
             }
+            if (attacker.isImmuneToDamage(shield.schoolMask())) {
+                if (send != null) {
+                    send.accept(Opcodes.SMSG_SPELLORDAMAGE_IMMUNE,
+                            PeriodicAuraTicks.encodeImmune(victim.guid, attacker.guid, shield.spellId()));
+                }
+                continue;
+            }
             int before = attacker.health();
             attacker.setHealth(before - shield.amount());
             int dealt = before - attacker.health();

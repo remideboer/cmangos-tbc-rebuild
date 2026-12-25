@@ -998,7 +998,7 @@ public final class SpellEngine {
 
     public int apply(Unit caster, Unit target, SpellInfo sp, long nowMs) {
         if (sp == null || target == null || NO_OP_EFFECTS.contains(sp.effect)
-                || rules.immunity.stops(caster, target, sp)) {
+                || rules.immunity.stops(this, caster, target, sp)) {
             return 0;
         }
         rules.sheets.beforeEffect(caster, target, sp);

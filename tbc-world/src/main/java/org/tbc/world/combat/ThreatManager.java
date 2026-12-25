@@ -26,7 +26,7 @@ public final class ThreatManager {
             return;
         }
         byGuid.merge(attacker.guid, threat, Float::sum);
-        if (threat != 0f && suppressed == attacker.guid) {
+        if (threat != 0f && suppressed == attacker.guid && !attacker.isImmuneToDamage(1)) {
             suppressed = 0L;
         }
         if (attacker instanceof Player p) {

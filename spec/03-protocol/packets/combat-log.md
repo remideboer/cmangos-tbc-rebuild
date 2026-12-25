@@ -160,6 +160,17 @@ DoT / HoT / energize tick. CMaNGOS always sends `count = 1`.
 | `PERIODIC_MANA_LEECH` | `uint32` powerType, `uint32` amount, `float` multiplier |
 | other | do **not** send |
 
+## `SMSG_SPELLORDAMAGE_IMMUNE` (`0x263`)
+
+A periodic tick or a damage shield that did nothing because the target is immune. CMaNGOS `Unit::SendSpellOrDamageImmune`. A cast that is stopped goes out as `SMSG_SPELLLOGMISS` with reason `7`.
+
+| Field | Type |
+|-------|------|
+| caster | uint64 GUID |
+| target | uint64 GUID |
+| spellId | uint32 |
+| debugExtend | uint8 | `0` |
+
 ## `SMSG_SPELLLOGMISS` (`0x24B`)
 
 | Field | Type |

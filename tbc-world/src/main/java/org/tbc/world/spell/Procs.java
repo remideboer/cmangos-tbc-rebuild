@@ -51,6 +51,7 @@ public final class Procs {
             case DODGE -> ProcRules.DODGE;
             case PARRY -> ProcRules.PARRY;
             case EVADE -> 0;
+            case IMMUNE -> ProcRules.IMMUNE;
             case CRIT -> ProcRules.CRIT;
             case BLOCK -> ProcRules.BLOCK | (r.damage() > 0 ? ProcRules.HIT : 0);
             default -> ProcRules.HIT;
@@ -243,11 +244,21 @@ public final class Procs {
             ProcRules.Rule rule = rules.spent(aura.spellId());
             if (rule == null || over(aura, nowMs) || blow.second() || blow.spell() != null && blow.spell().id() == rule.id()
                     || owner.procReadyAt.getOrDefault(rule.id(), 0L) > nowMs
-                    || !ProcRules.answers(rule, 0, blow, flags, spell)) {
+                    || !spends(e, rule, blow, flags, spell)) {
                 continue;
             }
             spendCharge(owner, i, rule.charges(), nowMs);
         }
+    }
+
+    /** HandleMechanicImmuneResistanceAuraProc: Fear Ward goes by the fear it stopped, not by any other spell. */
+    private static boolean spends(SpellEngine e, ProcRules.Rule rule, Blow blow, int flags, SpellRules.Row spell) {
+        SpellInfo first = e.info(rule.id());
+        if (first == null || first.aura() != AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY) {
+            return ProcRules.answers(rule, 0, blow, flags, spell);
+        }
+        return blow.spell() != null && (flags & rule.when()) != 0
+                && e.rules.immunity.mechanicOf(blow.spell().id()) == first.misc();
     }
 
     /** One charge of the aura at place {@code at}, which began with {@code full}. */

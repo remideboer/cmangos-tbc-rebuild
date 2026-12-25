@@ -63,6 +63,7 @@ public final class Combat {
     public static final int VICTIM_PARRY = 3;
     public static final int VICTIM_BLOCKS = 5;
     public static final int VICTIM_EVADES = 6;
+    public static final int VICTIM_IS_IMMUNE = 7;
     public static final int LOOT_CORPSE = 1;
     /** CMaNGOS CONFIG_UINT32_CORPSE_DECAY_NORMAL (seconds → ms). */
     public static final int CORPSE_DECAY_NORMAL_MS = 300_000;
@@ -983,6 +984,7 @@ public final class Combat {
                 hitInfo |= HITINFO_BLOCK;
                 victimState = VICTIM_BLOCKS;
             }
+            case IMMUNE -> victimState = VICTIM_IS_IMMUNE;
             case GLANCE -> hitInfo |= HITINFO_GLANCING;
             case CRIT -> hitInfo |= HITINFO_CRITICALHIT;
             case CRUSH -> hitInfo |= HITINFO_CRUSHING;

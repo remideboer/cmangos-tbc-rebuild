@@ -138,6 +138,11 @@ final class SpellCastFinish {
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send,
             BiConsumer<Integer, byte[]> toSet, Go go) {
         Unit target = shot.target();
+        boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
+        SpellInfo debuff = immune ? null : engine.info(engine.rules.exhaustion.broughtBy(sp.id()));
+        if (debuff != null) {
+            triggered(engine, caster, map, target, debuff, new SpellCastTargets(), nowMs);
+        }
         engine.lastAbsorb = 0;
         engine.rules.traits.takeCrit();
         var healsBefore = target.heals.mark();
@@ -175,7 +180,6 @@ final class SpellCastFinish {
         if (enchanted != null) {
             caster.setSpellItemTarget(enchanted);
         }
-        boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
         try {
             if (immune) {
                 melee = MeleeAbility.Hit.IMMUNE;

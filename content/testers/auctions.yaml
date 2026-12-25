@@ -31,3 +31,15 @@ characters:
     zone: 331
     items: [15225]                                        # Sequoia Hammer
     bar: [6603]                                           # Attack
+
+  - name: Aegis
+    tests: "6.189, 6.190"
+    race: human
+    class: paladin
+    level: 36
+    # 20 yards in front of Defias Rogue Wizard 81159, which casts Frostbolt and swings when its mana is gone.
+    at: {map: 0, x: -8993.8, y: -990.1, z: 67.6, o: 2.79}
+    zone: 12
+    items: [2361]                                         # Battleworn Hammer
+    spells: [199]                                         # Two-Handed Maces
+    bar: [6603, 642, 1022, 635]                           # Attack, Divine Shield, Blessing of Protection, Holy Light

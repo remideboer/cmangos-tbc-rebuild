@@ -98,6 +98,7 @@ public final class CreatureTickService {
             }
         }
         if (c.inCombat) {
+            EvadeService.spareImmune(world, m, c);
             NpcCastCheck.regenerate(m, c, diff);
         }
         TrainingDummies.tick(world, m, c, sink);

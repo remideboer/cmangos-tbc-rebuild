@@ -23,6 +23,10 @@ final class PeriodicAuraTicks {
      */
     static boolean tickKnown(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                              BiConsumer<Integer, byte[]> send) {
+        if (eng.rules.immunity.auras.toTick(target, sp)) {
+            send.accept(Opcodes.SMSG_SPELLORDAMAGE_IMMUNE, encodeImmune(caster.guid, target.guid, sp.id()));
+            return true;
+        }
         if (sp.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE) {
             tickPeriodicDamage(eng, caster, target, sp, send);
             return true;
@@ -80,6 +84,16 @@ final class PeriodicAuraTicks {
             return true;
         }
         return false;
+    }
+
+    /** SMSG_SPELLORDAMAGE_IMMUNE: raw guids, and 0 for no debug log. */
+    static byte[] encodeImmune(long caster, long target, int spell) {
+        WowBuffer b = new WowBuffer(21);
+        b.putU64(caster);
+        b.putU64(target);
+        b.putU32(spell);
+        b.putU8(0);
+        return b.array();
     }
 
     /** HandleModRegen PeriodicTick → ModifyHealth(amount). */

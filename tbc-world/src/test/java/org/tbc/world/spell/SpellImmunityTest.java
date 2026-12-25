@@ -42,7 +42,7 @@ class SpellImmunityTest {
         engine.rules.immunity.putSpell(SPELL, false, 0, stun, snare);
         engine.rules.immunity.putCreature(7, 1 << STUN - 1, 0);
         assertFalse(engine.rules.immunity.whole(engine, caster, boss, engine.info(SPELL)));
-        assertTrue(engine.rules.immunity.stops(caster, boss, engine.info(SPELL)));
+        assertTrue(engine.rules.immunity.stops(engine, caster, boss, engine.info(SPELL)));
         engine.rules.immunity.putCreature(7, 1 << STUN - 1 | 1 << SNARE - 1, 0);
         assertTrue(engine.rules.immunity.whole(engine, caster, boss, engine.info(SPELL)));
     }

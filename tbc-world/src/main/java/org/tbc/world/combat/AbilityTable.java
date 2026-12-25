@@ -15,6 +15,7 @@ public final class AbilityTable {
     public static final int PARRY = 4;
     public static final int BLOCK = 5;
     public static final int EVADE = 6;
+    public static final int IMMUNE = 7;
 
     private static final int CANNOT_REACT = Unit.UNIT_FLAG_STUNNED | Unit.UNIT_FLAG_CONFUSED | Unit.UNIT_FLAG_FLEEING;
 
@@ -87,6 +88,7 @@ public final class AbilityTable {
             case DODGE -> DODGE;
             case PARRY -> PARRY;
             case EVADE -> EVADE;
+            case IMMUNE -> IMMUNE;
             default -> LANDED;
         };
     }

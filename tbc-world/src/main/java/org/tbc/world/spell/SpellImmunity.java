@@ -13,9 +13,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 /**
- * What a creature is immune to by its template: MechanicImmuneMask and SchoolImmuneMask. CMaNGOS
+ * What a unit is immune to: by its auras, see {@link AuraImmunity}, and a creature by the MechanicImmuneMask and
+ * SchoolImmuneMask of its template. CMaNGOS
  * Creature::IsImmuneToSpell stops a whole spell, Creature::IsImmuneToSpellEffect only the effect with that mechanic.
  */
 public final class SpellImmunity {
@@ -39,6 +41,7 @@ public final class SpellImmunity {
     private final Map<Integer, Template> creatures = new HashMap<>();
     private final Map<Integer, Row> spells = new HashMap<>();
     final ImmunityPurge purge = new ImmunityPurge();
+    final AuraImmunity auras = new AuraImmunity(this);
 
     /** Both masks have bit n-1 for mechanic n, and the school mask as in spell_template. */
     public void putCreature(int entry, int mechanicMask, int schoolMask) {
@@ -58,6 +61,16 @@ public final class SpellImmunity {
         return spells.getOrDefault(spell, PLAIN).ignored();
     }
 
+    int mechanicOf(int spell) {
+        return spells.getOrDefault(spell, PLAIN).mechanic();
+    }
+
+    /** The mechanics of this one effect. */
+    IntStream mechanicsOf(SpellInfo sp) {
+        return spells.getOrDefault(sp.id(), PLAIN).effects().stream()
+                .filter(x -> x.effect() == sp.effect() && x.aura() == sp.aura()).mapToInt(Effect::mechanic);
+    }
+
     /** SpellAuraHolder::HasMechanicMask: the spell or one of its effects has a mechanic of {@code mask}. */
     boolean has(int spell, int mask) {
         Row row = spells.getOrDefault(spell, PLAIN);
@@ -73,36 +86,40 @@ public final class SpellImmunity {
         purge.note(spell, ImmunityPurge.ATTR_EX_PURGES);
     }
 
+    /** Only Divine Shield and its like stop {@code spell}. */
+    public void putPiercing(int spell) {
+        auras.putPiercing(spell);
+    }
+
+    /** The Dispel type of {@code spell}. */
+    public void putDispel(int spell, int dispel) {
+        auras.putDispel(spell, dispel);
+    }
+
     /** The spell does nothing to this target, and the client shows "Immune". */
     public boolean whole(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
-        if (!applies(caster, target, sp)) {
+        if (sp == null || target == null || ignored(sp.id())) {
             return false;
         }
-        if (toSpell((Creature) target, sp) || !toEffect((Creature) target, sp)) {
-            return toSpell((Creature) target, sp);
+        if (toSpell(caster, target, sp) || auras.toSpell(e, target, sp)) {
+            return true;
         }
         List<SpellInfo> extras = e.extraEffectsOf(sp.id());
-        return extras == null || extras.stream().allMatch(x -> toEffect((Creature) target, x));
+        return stops(e, caster, target, sp)
+                && (extras == null || extras.stream().allMatch(x -> stops(e, caster, target, x)));
     }
 
     /** This one effect does nothing to this target. */
-    boolean stops(Unit caster, Unit target, SpellInfo sp) {
-        return applies(caster, target, sp) && (toSpell((Creature) target, sp) || toEffect((Creature) target, sp));
+    boolean stops(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+        return !ignored(sp.id()) && (toSpell(caster, target, sp) || auras.toEffect(e, target, sp)
+                || caster != target && target instanceof Creature c
+                        && mechanicsOf(sp).anyMatch(x -> mechanic(c.entry, x)));
     }
 
-    private boolean applies(Unit caster, Unit target, SpellInfo sp) {
-        return sp != null && target instanceof Creature c && caster != target && creatures.containsKey(c.entry)
-                && !ignored(sp.id());
-    }
-
-    private boolean toSpell(Creature c, SpellInfo sp) {
-        return mechanic(c.entry, spells.getOrDefault(sp.id(), PLAIN).mechanic())
-                || (creatures.get(c.entry).schools() & sp.school()) != 0;
-    }
-
-    private boolean toEffect(Creature c, SpellInfo sp) {
-        return spells.getOrDefault(sp.id(), PLAIN).effects().stream()
-                .anyMatch(x -> x.effect() == sp.effect() && x.aura() == sp.aura() && mechanic(c.entry, x.mechanic()));
+    /** By its template a creature never stops its own spell. */
+    private boolean toSpell(Unit caster, Unit target, SpellInfo sp) {
+        return caster != target && target instanceof Creature c && (mechanic(c.entry, mechanicOf(sp.id()))
+                || (creatures.getOrDefault(c.entry, NOTHING).schools() & sp.school()) != 0);
     }
 
     void load(Connection c) {
@@ -136,6 +153,17 @@ public final class SpellImmunity {
                     + ImmunityPurge.ATTR_EX_PURGES)) {
                 while (rs.next()) {
                     purge.note(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT Id, Dispel, AttributesEx, AttributesEx2 FROM spell_template "
+                    + "WHERE Dispel <> 0 OR AttributesEx & " + AuraImmunity.ATTR_EX_PIERCES
+                    + " OR AttributesEx2 & " + AuraImmunity.ATTR_EX2_PIERCES)) {
+                while (rs.next()) {
+                    putDispel(rs.getInt("Id"), rs.getInt("Dispel"));
+                    if ((SpellTemplateLoader.sqlInt(rs, "AttributesEx") & AuraImmunity.ATTR_EX_PIERCES) != 0
+                            || (SpellTemplateLoader.sqlInt(rs, "AttributesEx2") & AuraImmunity.ATTR_EX2_PIERCES) != 0) {
+                        putPiercing(rs.getInt("Id"));
+                    }
                 }
             }
             log.info("loaded immunities of {} creature templates", creatures.size());

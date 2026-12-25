@@ -1905,6 +1905,25 @@ class CombatTest {
     }
 
     @Test
+    void aSwingAtTheImmuneShowsImmuneAndDoesNothing() {
+        c.applySchoolImmunity(1, true);
+        int health = c.health();
+        MeleeTable.Result r = combat.swing(p, c, 0L);
+        assertEquals(MeleeTable.Outcome.IMMUNE, r.outcome());
+        assertEquals(health, c.health());
+        WowBuffer b = new WowBuffer(combat.encodeAttack(p, c, r));
+        assertEquals(Combat.HITINFO_NORMALSWING2, b.getU32());
+        b.getPackedGuid();
+        b.getPackedGuid();
+        assertEquals(0, b.getU32());
+        b.getU8();
+        for (int i = 0; i < 5; i++) {
+            b.getU32();
+        }
+        assertEquals(Combat.VICTIM_IS_IMMUNE, b.getU32());
+    }
+
+    @Test
     void encodeAttackWhenBlockShouldWriteBlockedAmount() {
         byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.BLOCK, 6, 6, 4));
         WowBuffer b = new WowBuffer(pkt);

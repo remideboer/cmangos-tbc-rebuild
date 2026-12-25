@@ -170,7 +170,7 @@ public final class GroundAreas {
 
     private static void enter(SpellEngine e, Area area, Unit unit, long nowMs) {
         List<SpellInfo> effects = area.effects.stream()
-                .filter(effect -> !e.rules.immunity.stops(area.caster, unit, effect)).toList();
+                .filter(effect -> !e.rules.immunity.stops(e, area.caster, unit, effect)).toList();
         if (effects.isEmpty()) {
             return;
         }

@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 89 | 20 | 1 | 1 | 4 | 63 |
-| **Totaal** | 262 | 101 | 3 | 1 | 6 | 151 |
+| Overig werk zonder eigen testpersonage | 91 | 20 | 1 | 1 | 4 | 65 |
+| **Totaal** | 264 | 101 | 3 | 1 | 6 | 153 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -806,6 +806,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.188 | Weglopen van een lijk en terugkomen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een schild houdt tegen waarvoor het is**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.189 | Divine Shield tegen een Defias Rogue Wizard | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.190 | Geen tweede schild tijdens Forbearance | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

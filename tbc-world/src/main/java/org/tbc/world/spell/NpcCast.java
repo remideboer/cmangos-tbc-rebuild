@@ -62,13 +62,14 @@ public final class NpcCast {
                 reached.put(target, Landed.of(MeleeAbility.strike(engine, caster, target, sp, nowMs)));
                 return reached;
             }
-            Landed first = first(engine, caster, target, sp, nowMs);
+            boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
+            Landed first = immune ? Landed.of(MeleeAbility.Hit.IMMUNE) : first(engine, caster, target, sp, nowMs);
             reached.put(target, first);
             List<SpellEngine.SpellInfo> extras = first.missed ? null : engine.extraEffectsOf(sp.id());
             for (int i = 0; extras != null && i < extras.size(); i++) {
                 Unit unit = engine.rules.auraTargets.unitFor(sp.id(), i + 1, caster, target, foe);
                 // A corpse takes no slow or stun from the blow that killed it.
-                if (unit.alive()) {
+                if (unit.alive() && !(immune && unit == target)) {
                     reached.merge(unit, Landed.of(engine.apply(caster, unit, extras.get(i), nowMs)),
                             Landed::plus);
                 }
@@ -97,6 +98,9 @@ public final class NpcCast {
     }
 
     private static Landed one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellEngine.SpellInfo sp, long nowMs) {
+        if (engine.rules.immunity.whole(engine, caster, hit.unit(), sp)) {
+            return Landed.of(MeleeAbility.Hit.IMMUNE);
+        }
         AreaTargets.Shot shot = new AreaTargets.Shot(hit.unit(), hit.mask(), true);
         if (caster instanceof Creature && MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
             return Landed.of(MeleeAbility.strike(engine, caster, shot, sp, nowMs));

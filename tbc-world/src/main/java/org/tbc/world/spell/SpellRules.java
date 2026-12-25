@@ -74,6 +74,7 @@ public final class SpellRules {
     public final AuraTargets auraTargets = new AuraTargets();
     public final AreaTargets area = new AreaTargets();
     public final TargetLimits targets = new TargetLimits();
+    public final Exhaustion exhaustion = new Exhaustion();
     public final TriggeredSpells triggered = new TriggeredSpells();
     public final EquipSpells equip = new EquipSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
