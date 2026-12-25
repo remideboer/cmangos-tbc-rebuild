@@ -48,9 +48,15 @@ class ServerProcessServiceTest {
     }
 
     @AfterEach
-    void stopServersSoWindowsCanDeleteTempDir() {
+    void stopServersSoTempDirCanBeDeleted() throws Exception {
         if (svc != null) {
             svc.stopServers();
+        }
+        // The service waits one millisecond here, so a pump may still be about to create its log.
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            if (t.getName().startsWith("log-pump-")) {
+                t.join(5_000);
+            }
         }
     }
 
