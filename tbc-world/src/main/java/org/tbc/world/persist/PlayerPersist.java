@@ -102,6 +102,7 @@ public final class PlayerPersist {
         d.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(1, src.maxHealth()));
         d.setInt(UpdateFields.UNIT_FIELD_POWER1, src.getInt(UpdateFields.UNIT_FIELD_POWER1));
         d.setInt(UpdateFields.UNIT_FIELD_POWER4, src.getInt(UpdateFields.UNIT_FIELD_POWER4));
+        d.rememberPoolsOf(src);
         copySkills(src, d);
         copyExploredZones(src, d);
         copyAuras(src, d);

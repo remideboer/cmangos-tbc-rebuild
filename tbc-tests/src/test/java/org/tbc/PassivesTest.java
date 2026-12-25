@@ -143,6 +143,26 @@ class PassivesTest extends NpcScriptFixture {
         assertEquals(most - 1, p.health());
     }
 
+    /** TP-SL34-267: a mage with more mana from talents logs in with the mana it logged out with. */
+    @Test
+    void manaOfTalentsIsStillThereAfterLoggingInAgain() {
+        client.session().logout(world, true);
+        client.login(world, world.characters.create(ACC.id(), "Arcanist", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr).guid);
+        p = client.session().player();
+        int before = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        passive(TALENT, AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT, 50, 0, ALL, 0, 0);
+        run(200);
+        int max = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        assertTrue(max > before, "the talent gives mana");
+        p.setInt(UpdateFields.UNIT_FIELD_POWER1, max);
+
+        relog();
+
+        assertEquals(max, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));
+        assertEquals(max, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
+    }
+
     private void relog() {
         client.session().logout(world, true);
         client.login(world, p.guid);

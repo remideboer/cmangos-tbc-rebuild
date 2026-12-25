@@ -77,6 +77,7 @@ final class CharacterRowMapper {
         fieldBytes = (fieldBytes & ~(0xFF << shift)) | (actionBars << shift);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_BYTES, fieldBytes);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_HEALTH, Math.max(1, col(rs, "health", 50)));
+        p.rememberPools(p.health(), col(rs, "power1", 0));
         if ((flags & Player.PLAYER_FLAGS_GHOST) != 0) {
             p.setGhost(true);
         }

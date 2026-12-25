@@ -19,6 +19,7 @@ final class CharacterLoadSession {
     /** In-memory snapshot load (no SQL): copy, then the same post-load fixes as the SQL path. */
     static Player fromSnapshot(CharacterStore store, Player snap, ObjectMgr mgr) {
         Player copy = PlayerPersist.copy(snap);
+        copy.rememberPools();
         // Player::_LoadSkills: MONO -> 1/1, LEVEL max from current level, not the stored max.
         copy.applySkillRangesOnLoad();
         CharacterStore.applyOfflineRest(copy);

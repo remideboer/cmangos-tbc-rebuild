@@ -1516,6 +1516,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-264` — an enemy that was held up on its way fights on once the player stands beside it; it goes on with the chase as soon as there is a way. (**p0_junit** `NpcTacticsTest`, `MotionMasterTest`; not client-tested)
 - [x] `TP-SL34-265` — an enemy that cannot get to the player still gives up after ten seconds and heals. (**p0_junit** `NpcTacticsTest`; not client-tested)
 - [x] `TP-SL34-266` — with more than one attacker an enemy that cannot get to its victim turns to the next on its list and does not heal; whoever then raises its own threat counts again. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-267` — a character logs in with the mana it logged out with, also when gear and talents raise it above what the level gives, and also after a restart of the server. (**p0_junit** `PassivesTest`, `CharacterStoreTalentResetTest`; not client-tested)
 
 ## Slice 35
 

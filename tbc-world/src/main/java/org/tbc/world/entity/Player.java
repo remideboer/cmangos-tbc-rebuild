@@ -1907,10 +1907,25 @@ public final class Player extends Unit {
         applyEquippedVisuals();
     }
 
-    /** Before {@link #applyCreateFields}, which cuts health and mana down to what the level alone gives. */
+    /**
+     * Before {@link #applyCreateFields}, which cuts health and mana down to what the level alone gives. What was
+     * remembered while loading stands: it has been cut down since.
+     */
     public void rememberPools() {
-        savedHealth = health();
-        savedMana = getInt(UpdateFields.UNIT_FIELD_POWER1);
+        if (savedHealth == 0) {
+            rememberPools(health(), getInt(UpdateFields.UNIT_FIELD_POWER1));
+        }
+    }
+
+    /** What the character had when it was saved, until {@link #restorePools}. */
+    public void rememberPools(int health, int mana) {
+        savedHealth = health;
+        savedMana = mana;
+    }
+
+    /** A copy made between loading and logging in still has to get them back. */
+    public void rememberPoolsOf(Player other) {
+        rememberPools(other.savedHealth, other.savedMana);
     }
 
     /** Gear, auras and talents have raised the maximum again. */
