@@ -1504,6 +1504,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-252` — free talent points are level minus 9 minus what is spent, also after logging in again; learning a rank sends the new points and takes the lower rank out of the book, and a talent such as Mangle teaches its abilities. (**p0_junit** `TalentResetTest`; not client-tested)
 - [x] `TP-SL34-253` — a trainer of the player's own class, from level 10, takes all talents back with what they taught, the trained higher ranks and their buffs; too little money changes nothing. (**p0_junit** `TalentResetTest`; not client-tested)
 - [x] `TP-SL34-254` — the price is 1, 5, 10 gold and 5 more each time up to 50, falls 5 a month to 10, and is still known after a restart. (**p0_junit** `TalentResetTest`, `TalentsTest`, `CharacterStoreTalentResetTest`; not client-tested)
+- [x] `TP-SL34-255` — a druid form shows its model, of the Horde for a tauren, and energy for a cat or rage for a bear; the own body and mana come back with the end of the form, and mana grows underneath. (**p0_junit** `FormsTest`; not client-tested)
+- [x] `TP-SL34-256` — claws replace the weapon: 1.0 s for a cat and 2.5 s for a bear, damage by level and attack power, always fully skilled, without weapon enchants. (**p0_junit** `FormsTest`, `MeleeTableTest`; not client-tested)
+- [x] `TP-SL34-257` — every form and stance has its passive spells: armor and stamina of a bear, speed of the travel, aquatic and flight forms, damage dealt and taken and crit of the stances; attack power of the forms grows with the level. (**p0_junit** `FormsTest`; not client-tested)
+- [x] `TP-SL34-258` — base armor percentages (bear, Toughness, Thick Hide) multiply the armor of items, not that of agility or buffs. (**p0_junit** `AuraEngineModBaseResistancePctTest`; not client-tested)
+- [x] `TP-SL34-259` — an animal form takes off roots and snares but not a daze; Tiger's Fury and the like end with the form. (**p0_junit** `FormsTest`; not client-tested)
+- [x] `TP-SL34-260` — Furor, Heart of the Wild, Leader of the Pack and Tree of Life work through the form. (**p0_junit** `FormsTest` for the first two; the others on a copy of the database; not client-tested)
+- [x] `TP-SL34-261` — another stance leaves a warrior the rage of Tactical Mastery and Stance Mastery; a Hero keeps the mana bar and all rage in every form. (**p0_junit** `FormsTest`; not client-tested)
+- [x] `TP-SL34-262` — whoever logs out in a form is still in it after logging in. (**p0_junit** `FormsTest`; not client-tested)
+- [x] `TP-SL34-263` — the character list and the login do not save a character that is only half loaded: one without items keeps its spells, skills, quests and buffs. (**p0_junit** `CharacterStoreTalentResetTest`; not client-tested)
 
 ## Slice 35
 

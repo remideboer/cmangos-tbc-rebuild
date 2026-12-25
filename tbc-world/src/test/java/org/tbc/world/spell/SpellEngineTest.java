@@ -248,6 +248,17 @@ class SpellEngineTest {
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_START));
     }
 
+    /** D-30: the client counts its presses; what the server casts by itself has count 0. */
+    @Test
+    void aSecondPressDuringTheCastBarShouldBeRefused() {
+        engine.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
+        engine.cast(p, map, 5_000, SpellEngine.FIREBALL, 2, unitTarget(c.guid), this::capture);
+        assertEquals(SpellCastBar.SPELL_FAILED_SPELL_IN_PROGRESS, lastCastResult[4] & 0xFF);
+        ops.clear();
+        engine.cast(p, map, 5_000, SpellEngine.FROST_NOVA, 0, unitTarget(c.guid), this::capture);
+        assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
+    }
+
     /** TP-SL07-005 — CheckCast HasGCD → SPELL_FAILED_NOT_READY; the second cast is not started. */
     @Test
     void castLesserHealDuringFrostNovaGcdShouldFailNotReady() {

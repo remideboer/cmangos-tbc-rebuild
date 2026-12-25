@@ -338,6 +338,9 @@ public final class MeleeTable {
         if (!(attacker instanceof Player p)) {
             return attacker.level * 5;
         }
+        if (p.attackTimes.claws()) {
+            return p.level * 5;
+        }
         return skill(p, p.weaponSkillIdForAttack(hand), victim instanceof Player)
                 + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL)
                 + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL_MAINHAND + hand);

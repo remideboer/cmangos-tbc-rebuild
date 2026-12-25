@@ -408,7 +408,7 @@ public final class DeathHandler {
         int hp = p.resurrectHealth;
         p.setHealth(hp > 0 && hp < max ? hp : max);
         if (p.resurrectMana > 0) {
-            p.setPower(p.resurrectMana);
+            p.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.min(p.resurrectMana, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)));
         }
         clearResurrectRequest(p);
     }

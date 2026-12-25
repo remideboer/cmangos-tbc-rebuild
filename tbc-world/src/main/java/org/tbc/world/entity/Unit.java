@@ -87,11 +87,18 @@ public class Unit extends Entity {
     /** SpellDefines.h ShapeshiftForm — UNIT_FIELD_BYTES_2 byte 3. */
     public static final int FORM_NONE = 0;
     public static final int FORM_CAT = 0x01;
+    public static final int FORM_TREE = 0x02;
+    public static final int FORM_TRAVEL = 0x03;
+    public static final int FORM_AQUA = 0x04;
     public static final int FORM_BEAR = 0x05;
     public static final int FORM_DIREBEAR = 0x08;
+    public static final int FORM_GHOSTWOLF = 0x10;
     public static final int FORM_BATTLESTANCE = 0x11;
     public static final int FORM_DEFENSIVESTANCE = 0x12;
     public static final int FORM_BERSERKERSTANCE = 0x13;
+    public static final int FORM_FLIGHT_EPIC = 0x1B;
+    public static final int FORM_FLIGHT = 0x1D;
+    public static final int FORM_MOONKIN = 0x1F;
 
     /** Unit.cpp baseMoveSpeed[MOVE_RUN]. */
     public static final float BASE_RUN_SPEED = 7.0f;
@@ -2821,6 +2828,11 @@ public class Unit extends Entity {
             setInt(UpdateFields.UNIT_FIELD_DISPLAYID, displayId);
             return;
         }
+        ownShape();
+    }
+
+    /** RestoreDisplayId: what the unit looks like without a transform. */
+    void ownShape() {
         setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
     }
 

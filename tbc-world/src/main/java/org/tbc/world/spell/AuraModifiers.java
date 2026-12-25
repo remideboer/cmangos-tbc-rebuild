@@ -71,6 +71,9 @@ final class AuraModifiers {
         }
         boolean fighting = target instanceof Player p && p.inCombat;
         engine.auras().apply(caster, target, sp);
+        if (sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
+            engine.rules.forms.enter(engine, target, caster != null);
+        }
         // Feign Death that is not resisted.
         if (fighting && sp.aura() == AuraEngine.SPELL_AURA_FEIGN_DEATH && !((Player) target).inCombat) {
             engine.rules.scripts.leaveFight((Player) target);

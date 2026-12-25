@@ -86,6 +86,7 @@ public final class SpellRules {
     public final SpellTraits traits = new SpellTraits();
     public final SpellMods mods = new SpellMods(this);
     public final Passives passives = new Passives();
+    public final Forms forms = new Forms();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -307,6 +308,7 @@ public final class SpellRules {
         chanceOnHit.load(c);
         mods.load(c);
         passives.load(c);
+        forms.load(c);
         learnsWith.load(c);
         procRules.load(c, mods);
         shots.load(c);

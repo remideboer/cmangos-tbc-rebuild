@@ -106,7 +106,11 @@ public final class TriggeredSpells {
 
     /** CastCustomSpell: {@code spell} with another value, or as it is for 0. */
     public static SpellInfo worth(SpellInfo spell, int value) {
-        return value <= 0 ? spell : new SpellInfo(spell.id(), spell.effect(), spell.aura(), spell.school(), spell.mana(),
+        return value <= 0 ? spell : exactly(spell, value);
+    }
+
+    static SpellInfo exactly(SpellInfo spell, int value) {
+        return new SpellInfo(spell.id(), spell.effect(), spell.aura(), spell.school(), spell.mana(),
                 value, value, spell.maxRange(), spell.misc(), spell.equippedItemClass(), spell.castTimeMs(),
                 spell.gcdMs(), spell.recoveryMs(), spell.durationMs(), spell.amplitudeMs(), spell.powerType(),
                 spell.miscB(), spell.costPercent(), 0f, 0f, spell.maxLevel(), spell.spellLevel());

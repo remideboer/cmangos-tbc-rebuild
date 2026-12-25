@@ -33,7 +33,9 @@ class PassivesLoadTest {
                 + "Attributes INT DEFAULT 64, Stances BIGINT DEFAULT 0, EquippedItemClass INT DEFAULT -1, "
                 + "EquippedItemSubClassMask INT DEFAULT 0, EffectApplyAuraName1 INT, EffectApplyAuraName2 INT DEFAULT 0, "
                 + "EffectApplyAuraName3 INT DEFAULT 0, EffectMiscValueB1 INT DEFAULT 0, EffectMiscValueB2 INT DEFAULT 0, "
-                + "EffectMiscValueB3 INT DEFAULT 0)");
+                + "EffectMiscValueB3 INT DEFAULT 0, SpellLevel INT DEFAULT 0, MaxLevel INT DEFAULT 0, "
+                + "EffectRealPointsPerLevel1 FLOAT DEFAULT 0, EffectRealPointsPerLevel2 FLOAT DEFAULT 0, "
+                + "EffectRealPointsPerLevel3 FLOAT DEFAULT 0)");
         player.setHealth(100);
     }
 

@@ -810,6 +810,8 @@ public final class Player extends Unit {
     private int savedMana;
     /** What they were chosen by. */
     public int passivesState;
+    /** The level that their amounts were counted for. */
+    public int passivesLevel;
     /** Spells whose cooldown begins in this step, because their aura ended. */
     public final java.util.Set<Integer> endedNow = new java.util.LinkedHashSet<>();
 
@@ -1202,8 +1204,7 @@ public final class Player extends Unit {
      * or under the five-second rule (TakePower / noteManaUse).
      */
     private boolean regenerateMana(int diff) {
-        int cur = power();
-        if (cur >= maxPower()) {
+        if (getInt(UpdateFields.UNIT_FIELD_POWER1) >= getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)) {
             return false;
         }
         boolean interrupted = lastManaUseTimerMs > 0 || inCombat;
@@ -1216,7 +1217,7 @@ public final class Player extends Unit {
         if (gain == 0) {
             return false;
         }
-        setPower(cur + gain);
+        gainMana(gain);
         return true;
     }
 
@@ -1415,13 +1416,18 @@ public final class Player extends Unit {
         updateOffhandDamage();
     }
 
-    /** What the main-hand weapon itself does, without attack power and auras. */
+    /** What the main-hand weapon, or the claws of a form, does without attack power and auras. */
     public float baseMainhandMinDamage() {
-        return baseMainhandMinDamage;
+        return attackTimes.claws() ? clawDamage(0.85f) : baseMainhandMinDamage;
     }
 
     public float baseMainhandMaxDamage() {
-        return baseMainhandMaxDamage;
+        return attackTimes.claws() ? clawDamage(1.25f) : baseMainhandMaxDamage;
+    }
+
+    /** Player::CalculateMinMaxDamage: claws grow until level 60. */
+    private float clawDamage(float share) {
+        return Math.min(level, 60) * share * attackTimes.weapon(BASE_ATTACK) / 1000.0f;
     }
 
     /** Both hands and the ranged weapon, after attack power changed. */
@@ -1493,11 +1499,11 @@ public final class Player extends Unit {
     public void updateMainhandDamage() {
         float attackTimeSeconds = attackTimes.weapon(BASE_ATTACK) / 1000.0f;
         float attackPowerDamage = totalAttackPowerValue() / 14.0f * attackTimeSeconds
-                + gear.weaponDamage(EQUIPMENT_SLOT_MAINHAND);
+                + (attackTimes.claws() ? 0f : gear.weaponDamage(EQUIPMENT_SLOT_MAINHAND));
         setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE,
-                Math.max(0f, baseMainhandMinDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
+                Math.max(0f, baseMainhandMinDamage() + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
         setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                Math.max(0f, baseMainhandMaxDamage + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
+                Math.max(0f, baseMainhandMaxDamage() + attackPowerDamage + mainhandDamageFlat) * mainhandDamageMultiplier);
     }
 
     /**
@@ -1648,11 +1654,28 @@ public final class Player extends Unit {
         base(UpdateFields.UNIT_FIELD_STAT2, createStats[2] + stamina);
         base(UpdateFields.UNIT_FIELD_STAT3, createStats[3] + intellect);
         base(UpdateFields.UNIT_FIELD_STAT4, createStats[4] + spirit);
-        base(UpdateFields.UNIT_FIELD_RESISTANCES, (createStats[1] + agility) * 2 + armor);
+        armorOfAgility = (createStats[1] + agility) * 2;
+        armorOfItems = armor;
+        updateArmor();
         gearHealth = itemHealth;
         gearMana = itemMana;
         recalculateMaxHealthFromStamina();
         recalculateMaxManaFromIntellect();
+    }
+
+    private int armorOfAgility;
+    private int armorOfItems;
+    private float itemArmorFactor = 1f;
+
+    /** UNIT_MOD_ARMOR BASE_PCT: Toughness and the hide of a bear multiply the armor of items, not of agility. */
+    public void modifyItemArmorPercent(int amount, boolean apply) {
+        float factor = (100f + amount) / 100f;
+        itemArmorFactor *= apply ? factor : 1f / factor;
+        updateArmor();
+    }
+
+    private void updateArmor() {
+        base(UpdateFields.UNIT_FIELD_RESISTANCES, armorOfAgility + Math.round(armorOfItems * itemArmorFactor));
     }
 
     /** What level and gear give a field; the auras on it stay. */
@@ -1934,6 +1957,39 @@ public final class Player extends Unit {
             flags &= ~PLAYER_FLAGS_GHOST;
         }
         setInt(UpdateFields.PLAYER_FLAGS, flags);
+    }
+
+    private int formModel;
+
+    /** The model of a druid form or Ghost Wolf; 0 is the own body. */
+    public void showForm(int model) {
+        formModel = model;
+        ownShape();
+    }
+
+    @Override
+    void ownShape() {
+        super.ownShape();
+        if (formModel != 0) {
+            setInt(UpdateFields.UNIT_FIELD_DISPLAYID, formModel);
+        }
+    }
+
+    /** Unit::SetPowerType: the bar of a form starts empty. The mana of a druid stays underneath it. */
+    public void usePower(int type) {
+        for (int bar : new int[] {POWER_RAGE, POWER_ENERGY}) {
+            setInt(UpdateFields.UNIT_FIELD_POWER1 + bar, 0);
+            setInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + bar, bar != type ? 0
+                    : bar == POWER_RAGE ? POWER_RAGE_MAX : POWER_ENERGY_MAX);
+        }
+        powerType = type;
+        setInt(UpdateFields.UNIT_FIELD_BYTES_0, getInt(UpdateFields.UNIT_FIELD_BYTES_0) & 0xFFFFFF | type << 24);
+    }
+
+    /** ModifyPower(POWER_MANA), also under the rage or energy of a form. */
+    public void gainMana(int amount) {
+        int mana = getInt(UpdateFields.UNIT_FIELD_POWER1) + amount;
+        setInt(UpdateFields.UNIT_FIELD_POWER1, Math.min(mana, getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)));
     }
 
     @Override
@@ -3030,6 +3086,9 @@ public final class Player extends Unit {
 
     /** CMaNGOS UpdateWeaponSkill — gain on equipped weapon skill or unarmed. */
     public boolean updateWeaponSkill(int hand) {
+        if (attackTimes.claws()) {
+            return false;
+        }
         Item weapon = usable(EQUIPMENT_SLOT_MAINHAND + hand);
         if (weapon != null) {
             if (weapon.subClass == WeaponSkills.ITEM_SUBCLASS_WEAPON_FISHING_POLE) {

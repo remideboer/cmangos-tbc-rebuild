@@ -10,6 +10,7 @@ import org.tbc.world.content.WeaponSkills;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MeleeTableTest {
@@ -479,6 +480,26 @@ class MeleeTableTest {
         v.level = 11;
         assertEquals(55, MeleeTable.weaponSkill(a, v, false));
         assertEquals(55, MeleeTable.defenseSkill(a, v));
+    }
+
+    /** The claws of a druid need no practice: the staff in the hands does not count. */
+    @Test
+    void clawsShouldAlwaysBeFullySkilled() {
+        Player a = new Player();
+        a.level = 40;
+        a.setSkill(0, org.tbc.world.content.WeaponSkills.SKILL_UNARMED, 1, 200);
+        Creature v = new Creature();
+        assertEquals(1, MeleeTable.weaponSkill(a, v, false));
+        a.attackTimes.form(2_500);
+        assertEquals(200, MeleeTable.weaponSkill(a, v, false));
+    }
+
+    @Test
+    void aBlowTouchesItsVictimAlsoThroughAShield() {
+        MeleeTable.Result hit = new MeleeTable.Result(MeleeTable.Outcome.HIT, 10, 10, 0);
+        assertTrue(hit.struck());
+        assertTrue(hit.after(0, 10).struck());
+        assertFalse(hit.after(0, 0).struck());
     }
 
     /** PvP uses max(skill, skillMax) for both weapon and defense. */

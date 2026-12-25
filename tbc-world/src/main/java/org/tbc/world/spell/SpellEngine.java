@@ -1020,7 +1020,7 @@ public final class SpellEngine {
             SpellMeleeProcs.dropSeal(target);
         }
         if (sp.aura == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
-            AuraRemoval.leaveOtherForms(this, target, sp.id, effectSend);
+            rules.forms.change(this, target, sp, effectSend);
         }
         AuraHolderRefresh.addOrRefresh(this, target, caster, sp, nowMs);
         AuraModifiers.apply(this, caster, target, sp);
@@ -1121,8 +1121,8 @@ public final class SpellEngine {
         if (caster == null || target == null || !target.alive() || amount <= 0) {
             return 0;
         }
-        int taken = Math.min(amount, target.power());
-        target.setPower(target.power() - taken);
+        int taken = Math.min(amount, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
+        target.setInt(UpdateFields.UNIT_FIELD_POWER1, target.getInt(UpdateFields.UNIT_FIELD_POWER1) - taken);
         if (caster != target) {
             caster.setPower(caster.power() + taken);
         }
@@ -1243,7 +1243,7 @@ public final class SpellEngine {
         }
         int maxHp = p.maxHealth();
         int health = maxHp * damagePct / 100;
-        int mana = p.maxPower() * damagePct / 100;
+        int mana = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) * damagePct / 100;
         p.addResurrectRequest(caster.guid, caster.mapId, caster.x, caster.y, caster.z, health, mana);
     }
 

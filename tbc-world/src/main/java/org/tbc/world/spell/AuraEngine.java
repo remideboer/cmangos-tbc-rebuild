@@ -1826,7 +1826,7 @@ public final class AuraEngine {
 
     /**
      * Aura 36 — CMaNGOS HandleAuraModShapeshift: misc = ShapeshiftForm → UNIT_FIELD_BYTES_2 byte 3.
-     * Display / power-type / stance-rage stay later; form byte is the player-visible contract.
+     * {@link Forms} does the rest: model, power, claws and passive spells.
      */
     private static void modShapeshift(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         if (apply) {
@@ -1906,6 +1906,10 @@ public final class AuraEngine {
         }
         for (int i = 0; i < MAX_SPELL_SCHOOL; i++) {
             if ((mask & (1 << i)) == 0) {
+                continue;
+            }
+            if (i == 0 && target instanceof Player p) {
+                p.modifyItemArmorPercent(amount, apply);
                 continue;
             }
             target.applied.scaled.percent(target, UpdateFields.UNIT_FIELD_RESISTANCES + i, amount, apply);

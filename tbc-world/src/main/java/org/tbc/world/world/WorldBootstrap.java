@@ -77,6 +77,7 @@ public final class WorldBootstrap {
         spells.rules.enchants.load(dataDir);
         spells.rules.gems.load(dataDir);
         spells.rules.locks.load(dataDir);
+        spells.rules.forms.load(dataDir);
         spells.rules.sets.load(dataDir);
         Factions factions = Factions.seeded();
         factions.loadFromDataDir(dataDir);

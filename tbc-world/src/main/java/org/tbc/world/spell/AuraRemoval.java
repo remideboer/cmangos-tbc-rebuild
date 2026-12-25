@@ -22,6 +22,13 @@ final class AuraRemoval {
         }
         engine.rules.sheets.touch(target);
         endCompanions(engine, target, spellId);
+        undo(engine, target, spellId);
+        if (isForm(engine, spellId)) {
+            engine.rules.forms.leave(engine, target);
+        }
+    }
+
+    private static void undo(SpellEngine engine, Unit target, int spellId) {
         List<SpellInfo> held = target.applied.of(spellId);
         if (held != null) {
             target.applied.end(spellId);

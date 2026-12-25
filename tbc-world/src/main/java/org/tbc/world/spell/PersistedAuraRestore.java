@@ -47,6 +47,10 @@ final class PersistedAuraRestore {
         }
         target.auras.clear();
         for (Unit.Aura a : kept) {
+            if (target.hasAura(a.spellId())) {
+                // The form has already brought it.
+                continue;
+            }
             target.auras.add(a);
             target.applied.begin(a.spellId());
             SpellEngine.SpellInfo sp = eng.info(a.spellId());

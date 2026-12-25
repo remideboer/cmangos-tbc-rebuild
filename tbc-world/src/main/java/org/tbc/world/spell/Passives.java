@@ -69,7 +69,11 @@ public final class Passives {
             AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK,
             AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
             AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, AuraEngine.SPELL_AURA_MOD_EXPERTISE,
-            AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE);
+            AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE,
+            // Of druid forms.
+            AuraEngine.SPELL_AURA_MOD_PACIFY, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED,
+            AuraEngine.SPELL_AURA_MOD_INCREASE_SWIM_SPEED, AuraEngine.SPELL_AURA_MOD_POWER_REGEN_PERCENT,
+            AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_STACKING);
     /** Their second number is a stat. */
     private static final Set<Integer> OF_STAT = Set.of(AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT,
             AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT);
@@ -81,10 +85,23 @@ public final class Passives {
     public record Row(String line, int rank, int itemClass, int subClasses, int stances, int... stats) {
     }
 
+    /** EffectRealPointsPerLevel of each effect, from {@code spellLevel} up to {@code maxLevel} (0 is no limit). */
+    public record Growth(int spellLevel, int maxLevel, float... perLevel) {
+        private int at(int level, int effect) {
+            int counted = maxLevel > 0 ? Math.min(level, maxLevel) : level;
+            return effect < perLevel.length ? (int) (perLevel[effect] * Math.max(0, counted - spellLevel)) : 0;
+        }
+    }
+
     private final Map<Integer, Row> rows = new HashMap<>();
+    private final Map<Integer, Growth> growth = new HashMap<>();
 
     public void put(int spell, Row row) {
         rows.put(spell, row);
+    }
+
+    public void grow(int spell, Growth more) {
+        growth.put(spell, more);
     }
 
     /** Puts on what the player should have now and takes off what no longer fits: a form, a weapon, a lost talent. */
@@ -96,19 +113,21 @@ public final class Passives {
         List<Item> worn = p.items.values().stream().filter(i -> i.bag == 0 && i.slot < Player.EQUIPMENT_SLOT_END)
                 .map(i -> p.usable(i.slot)).filter(Objects::nonNull).toList();
         int state = Objects.hash(p.spells, p.gear.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
-                .toList());
+                .toList(), growth.isEmpty() ? 0 : p.level);
         if (state == p.passivesState) {
             return;
         }
         p.passivesState = state;
         Map<Integer, Integer> due = due(p, worn);
         for (int gone : List.copyOf(p.passives.keySet())) {
-            if (!p.passives.get(gone).equals(due.get(gone))) {
+            if (!p.passives.get(gone).equals(due.get(gone)) || p.passivesLevel != p.level && growth.containsKey(gone)
+                    || Forms.isHeartOfTheWild(gone)) {
                 e.rules.sheets.touch(p);
                 e.unapplyAura(p, gone);
                 p.passives.remove(gone);
             }
         }
+        p.passivesLevel = p.level;
         due.forEach((spell, weapons) -> {
             if (p.passives.putIfAbsent(spell, weapons) == null) {
                 e.rules.sheets.touch(p);
@@ -130,6 +149,11 @@ public final class Passives {
         }
         Map<Integer, Integer> due = new TreeMap<>();
         best.values().forEach(spell -> due.put(spell, weapons(rows.get(spell), worn)));
+        for (int spell : Forms.passives(p)) {
+            if (rows.containsKey(spell)) {
+                due.put(spell, 0);
+            }
+        }
         for (int spell : p.gear.spells) {
             if (rows.containsKey(spell) && fits(rows.get(spell), p, worn)) {
                 due.put(spell, weapons(rows.get(spell), worn));
@@ -159,7 +183,7 @@ public final class Passives {
 
     /** What gear adds up by itself is left out for a spell that only gear gives. */
     private List<SpellInfo> effects(SpellEngine e, Player p, int spell) {
-        boolean known = p.spells.contains(spell);
+        boolean known = p.spells.contains(spell) || Forms.passives(p).contains(spell);
         List<SpellInfo> all = new ArrayList<>();
         Row row = rows.get(spell);
         List<SpellInfo> extras = Objects.requireNonNullElse(e.extraEffectsOf(spell), List.of());
@@ -168,6 +192,12 @@ public final class Passives {
             if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AURA || !KINDS.contains(sp.aura())
                     || !known && EquipSpells.SUMMED.contains(sp.aura())) {
                 continue;
+            }
+            if (growth.containsKey(spell)) {
+                sp = TriggeredSpells.exactly(sp, (sp.minDmg() + sp.maxDmg()) / 2 + growth.get(spell).at(p.level, i));
+            }
+            if (Forms.isHeartOfTheWild(spell)) {
+                sp = TriggeredSpells.exactly(sp, Forms.heartOfTheWild(e, p, spell));
             }
             all.add(sp.aura() == AuraEngine.SPELL_AURA_MOD_EXPERTISE ? sp.withMiscB(row.subClasses())
                     : OF_STAT.contains(sp.aura()) && i < row.stats().length ? sp.withMiscB(row.stats()[i]) : sp);
@@ -180,12 +210,18 @@ public final class Passives {
              ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE EffectApplyAuraName1 <> 0 "
                      + "OR EffectApplyAuraName2 <> 0 OR EffectApplyAuraName3 <> 0")) {
             while (rs.next()) {
-                if ((SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0 && applies(rs)) {
+                if (((SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0 || Forms.isHeartOfTheWild(rs.getInt("Id")))
+                        && applies(rs)) {
                     put(rs.getInt("Id"), new Row(rs.getString("SpellName") + ":" + rs.getInt("SpellFamilyName"),
                             ProcRules.rank(rs.getString("Rank1")), rs.getInt("EquippedItemClass"),
                             SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
                             SpellTemplateLoader.sqlInt(rs, "Stances"), rs.getInt("EffectMiscValueB1"),
                             rs.getInt("EffectMiscValueB2"), rs.getInt("EffectMiscValueB3")));
+                    float[] perLevel = {rs.getFloat("EffectRealPointsPerLevel1"),
+                        rs.getFloat("EffectRealPointsPerLevel2"), rs.getFloat("EffectRealPointsPerLevel3")};
+                    if (perLevel[0] != 0 || perLevel[1] != 0 || perLevel[2] != 0) {
+                        grow(rs.getInt("Id"), new Growth(rs.getInt("SpellLevel"), rs.getInt("MaxLevel"), perLevel));
+                    }
                 }
             }
         } catch (Exception e) {

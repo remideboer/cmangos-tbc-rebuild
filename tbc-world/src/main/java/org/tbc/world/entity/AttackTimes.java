@@ -11,6 +11,8 @@ public final class AttackTimes {
 
     private final Player player;
     private final int[] weapon = {UNARMED, UNARMED, UNARMED};
+    /** The claws of a cat or a bear; 0 when the weapons count. */
+    private int claws;
     private final float[] auras = {1f, 1f, 1f};
     private final float[] gear = new float[3];
 
@@ -19,7 +21,19 @@ public final class AttackTimes {
     }
 
     public int weapon(int hand) {
-        return weapon[hand];
+        return claws > 0 && hand != Unit.RANGED_ATTACK ? claws : weapon[hand];
+    }
+
+    /** Whether the player fights as an animal, which its weapons do not help. */
+    public boolean claws() {
+        return claws > 0;
+    }
+
+    /** {@code ms} 0: out of the form. */
+    public void form(int ms) {
+        claws = ms;
+        show(Unit.BASE_ATTACK);
+        show(Unit.OFF_ATTACK);
     }
 
     /** {@code ms} 0 is an empty hand. */
@@ -55,6 +69,6 @@ public final class AttackTimes {
 
     private void show(int hand) {
         player.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand,
-                Math.max(1, Math.round(weapon[hand] * factor(hand))));
+                Math.max(1, Math.round(weapon(hand) * factor(hand))));
     }
 }

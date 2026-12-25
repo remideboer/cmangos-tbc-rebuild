@@ -1,4 +1,4 @@
-# Fishing and talents. Login tester12, same password as tester.
+# Fishing, talents, druid forms and stances. Login tester12, same password as tester.
 account: tester12
 characters:
   - name: Angler
@@ -23,3 +23,25 @@ characters:
     zone: 493
     money: 1000000                                        # 100 gold
     bar: [6603]                                           # Attack
+
+  - name: Shifter
+    tests: "6.170 - 6.173"
+    race: tauren
+    class: druid
+    level: 70
+    near: {npc: 4952, distance: 4}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [24894, 17007, 17061]                         # Heart of the Wild, Leader of the Pack, Furor
+    items: [25689, 25690, 25691, 29171]                   # Heavy Clefthoof Vest, Leggings, Boots, Earthwarden
+    bar: [9634, 768, 783, 1066, 9846, 27002, 26996, 6603] # Dire Bear, Cat, Travel, Aquatic, Tiger's Fury, Shred, Maul, Attack
+
+  - name: Stances
+    tests: "6.174"
+    race: orc
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [197]                                         # Two-Handed Axes
+    items: [28773]                                        # Gorehowl
+    bar: [2457, 71, 2458, 2687, 6603]                     # Battle, Defensive, Berserker, Bloodrage, Attack

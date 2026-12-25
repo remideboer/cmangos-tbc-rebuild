@@ -522,6 +522,45 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En ben ik 1 gold kwijt
       En vraagt de trainer de volgende keer 5 gold
 
+  Regel: Een druïdevorm en een houding veranderen het personage
+
+    @TC-6.170 @handmatig
+    Scenario: Berenvorm
+      Gegeven ik ben ingelogd als "Shifter" op tester12, een tauren druid van level 70
+      Als ik Dire Bear Form gebruik en het karaktervenster open
+      Dan zie ik een beer van de Horde en een ragebalk met 10 rage
+      En stijgt het pantser van 2027 naar 9615 en de maximale health van 6042 naar 7260
+      En is de aanvalssnelheid 2.50
+
+    @TC-6.171 @handmatig
+    Scenario: Kattenvorm
+      Gegeven "Shifter" op tester12 staat bij een Theramore Combat Dummy
+      Als ik Cat Form gebruik en de dummy aanval
+      Dan zie ik een kat en een energiebalk die met 40 begint en vanzelf volloopt
+      En is de aanvalssnelheid 1.00 en werkt Shred achter het doelwit
+      En is Tiger's Fury weg zodra ik een andere vorm kies
+
+    @TC-6.172 @handmatig
+    Scenario: Reizen als dier en terug naar de eigen vorm
+      Gegeven "Shifter" op tester12 loopt buiten
+      Als ik Travel Form gebruik, een stuk ren en de vorm daarna opzeg
+      Dan ren ik als cheetah 40 procent sneller
+      En ben ik daarna weer een tauren met een manabalk en de gewone snelheid
+
+    @TC-6.173 @handmatig
+    Scenario: Opnieuw inloggen als kat
+      Gegeven "Shifter" op tester12 is in Cat Form uitgelogd
+      Als ik weer inlog
+      Dan ben ik nog steeds een kat met een energiebalk en aanvalssnelheid 1.00
+
+    @TC-6.174 @handmatig
+    Scenario: Houdingen van de warrior
+      Gegeven ik ben ingelogd als "Stances" op tester12 en heb met Bloodrage meer dan 10 rage opgebouwd
+      Als ik van Battle Stance naar Defensive Stance en Berserker Stance wissel
+      Dan houd ik hoogstens 10 rage over
+      En is de schade in het karaktervenster in Defensive Stance 10 procent lager
+      En is de kans op een kritieke slag in Berserker Stance 3 procent hoger
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto
