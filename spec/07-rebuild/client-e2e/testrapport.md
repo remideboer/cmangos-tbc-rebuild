@@ -11,7 +11,7 @@ Laatste resultaat: 2026-12-25.
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 9 | 0 | 0 | 0 | 2 |
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
-| Spells van rogue, mage, hunter en druid | 26 | 12 | 1 | 1 | 3 | 9 |
+| Spells van rogue, mage, hunter en druid | 26 | 12 | 0 | 2 | 3 | 9 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 9 | 0 | 0 | 2 | 13 |
@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 31 | 13 | 2 | 0 | 2 | 14 |
-| **Totaal** | 204 | 85 | 3 | 1 | 10 | 105 |
+| Overig werk zonder eigen testpersonage | 66 | 13 | 0 | 2 | 2 | 49 |
+| **Totaal** | 239 | 85 | 0 | 4 | 10 | 140 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -294,7 +294,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 | TC-6.66 | Arcane Missiles | automatisch | ✅ pass | e64441f | 5,0 s, vijf projectielen, geen eigen schade, een stap stopt de balk na 0,1 s |  |
 | TC-6.67 | Blizzard en Flamestrike op een gekozen plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.69 | Klappen vertragen een cast | automatisch | ❔ onbeslist | e64441f | Fireball: 5 klappen, 4 keer terug, eerst 0,8 s, dan minder | Het personage begon met 320 van 3723 health, de wonden van de eerste run, en stierf voor Arcane Missiles en Hearthstone. Script wacht nu op herstel |
-| TC-6.112 | Nog eens drukken tijdens een cast | handmatig | ❌ fail | e64441f | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code. D-30: open |
+| TC-6.143 | Nog eens drukken tijdens een cast | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code. D-30: hersteld in `8594699c` |
 
 ### Casts onderbreken, buffs en debuffs
 
@@ -655,6 +655,76 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.110 | Thunderfury | automatisch | ✅ pass | e64441f | 5 keer per minuut 300 schade, met de debuff |  |
 | TC-6.111 | Flurry Axe en Skullforge Reaver | automatisch | ✅ pass | e64441f | 5 extra klappen op 76 gewone in twee minuten |  |
 
+**Trinkets, talenten, seals en schilden reageren op een treffer**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.112 | Flurry en Deep Wounds | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.113 | Trinkets met een kans per treffer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.114 | Lightning Shield slaat drie keer terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.115 | Seal of Command | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Talenten en buffs veranderen alleen hun eigen spells**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.116 | Improved Fireball | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.117 | Clearcasting en Presence of Mind gelden voor één spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.118 | Improved Heroic Strike | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.119 | Langere pijn, sterker schild en Inner Focus | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.120 | Cold Blood | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.121 | De cooldown van Stealth begint aan het einde | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Talenten en rassentrekken veranderen de eigen waarden**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.123 | Demonic Embrace geeft stamina en health | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.124 | Health uit een talent blijft na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Gems en sets geven hun bonus**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.126 | Een meta gem wacht op genoeg blauwe gems | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.128 | De tooltip toont sockets en de set | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Bazen, kisten en aders geven hun eigen buit**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.129 | Een baas laat een van zijn eigen voorwerpen vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.130 | Een ader geeft vaker dan een keer erts | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.131 | Wat in een ader achterblijft, ligt er nog | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.132 | Een groen voorwerp met een achtervoegsel geeft zijn stats | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.133 | Health per vijf seconden, ook in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een slot vraagt om een sleutel of om vaardigheid**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.134 | Een deur op slot openen met de sleutel en met Pick Lock | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.135 | Een kistje in de tas openbreken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.136 | Een schelp openen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.137 | Erts vraagt om genoeg mining | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.138 | Weglopen breekt het mijnen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Beroepen en zakkenrollen geven hun eigen buit**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.140 | Een voorwerp disenchanten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.141 | Erts prospecten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.142 | Villen vraagt om genoeg skinning | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.144 | Vissen vanaf de kant | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.145 | Te vroeg of te laat klikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.146 | Vissen in een school | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.147 | Hengel en aas verhogen de vaardigheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 **Wie uitlogt, is van de kaart**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -671,8 +741,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.113 | Een companion loopt naar een vijand achter een heuvel | handmatig | ❌ fail | e64441f | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver. D-31: open |
-| TC-6.114 | De dood van een companion beëindigt het gevecht niet | handmatig | ❌ fail | e64441f | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code. D-32: open |
+| TC-6.149 | Een companion loopt naar een vijand achter een heuvel | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver. D-31: hersteld in `eb1777ce` |
+| TC-6.148 | De dood van een companion beëindigt het gevecht niet | handmatig | 🔁 fail, hersteld, hertest nodig | e64441f | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code. D-32: hersteld in `eb1777ce` |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -720,9 +790,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-27 | TC-6.78 | De server breekt een tick af met een NullPointerException in MovementHandler (regel 122) als een speler zonder sessie nog op de kaart staat | 024838b | 08a87d5c | bevestigd in de client |
 | D-28 | TC-6.60 | Blink kost mana maar verplaatst de mage niet | 024838b | 08a87d5c | bevestigd in de client |
 | D-29 | TC-6.21a | De server stuurt de vlag voor Stealth (UNIT_FIELD_BYTES_1) niet na het aangaan van Stealth, zodat de client Sap weigert. Dezelfde controle geldt voor Cheap Shot, Garrote en Ambush | 024838b | 08a87d5c | hersteld, nog niet bevestigd |
-| D-30 | TC-6.112 | Een tweede druk op een spell tijdens het casten begint de cast opnieuw. CMaNGOS weigert die met SPELL_FAILED_SPELL_IN_PROGRESS (Spell::CheckCast) | e64441f |  | open |
-| D-31 | TC-6.113 | Een companion valt niet aan zolang de rechte lijn naar de vijand geblokkeerd is, ook niet als hij erheen kan lopen (LineOfSight.canEngage in CompanionBehavior) | e64441f |  | open |
-| D-32 | TC-6.114 | Doodt een vijand een companion, dan geeft hij het gevecht altijd op en geneest hij volledig, ook als de speler nog met hem vecht (KillRewardService.onCreatureKilledByNpc) | e64441f |  | open |
+| D-30 | TC-6.143 | Een tweede druk op een spell tijdens het casten begint de cast opnieuw. CMaNGOS weigert die met SPELL_FAILED_SPELL_IN_PROGRESS (Spell::CheckCast) | e64441f | 8594699c | hersteld, nog niet bevestigd |
+| D-31 | TC-6.149 | Een companion valt niet aan zolang de rechte lijn naar de vijand geblokkeerd is, ook niet als hij erheen kan lopen (LineOfSight.canEngage in CompanionBehavior) | e64441f | eb1777ce | hersteld, nog niet bevestigd |
+| D-32 | TC-6.148 | Doodt een vijand een companion, dan geeft hij het gevecht altijd op en geneest hij volledig, ook als de speler nog met hem vecht (KillRewardService.onCreatureKilledByNpc) | e64441f | eb1777ce | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
@@ -929,9 +999,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-8.1 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De poort van Karazhan is op slot (The Master's Key). Het personage begint voortaan erachter | 20261225-135604-8.1-1 |
 | TC-8.2 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | De chat meldt "Dungeon Difficulty set to Heroic", daarna Normal |  | 20261225-135604-8.1-1 |
 | TC-6.69 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist | Fireball: 5 klappen, 4 keer terug, eerst 0,8 s, dan minder | Het personage begon met 320 van 3723 health, de wonden van de eerste run, en stierf voor Arcane Missiles en Hearthstone. Script wacht nu op herstel | 20261225-135823-6.69-1 |
-| TC-6.112 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code | 20261225-123006-6.69-1 |
-| TC-6.113 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver | 20261225-121603-4.1-1 |
-| TC-6.114 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code | 20261225-123901-6.77-1 |
+| TC-6.143 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af | Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code | 20261225-123006-6.69-1 |
+| TC-6.149 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | De companion bleef het hele gevecht op 1,5 yard staan | Gezien in de opname van TC-4.1 en nagespeeld op de testserver | 20261225-121603-4.1-1 |
+| TC-6.148 | 2026-12-25 | e64441f | handmatig | 1 | ❌ fail | De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte | Gezien in de opname van TC-6.77, en nagelezen in de code | 20261225-123901-6.77-1 |
 | TC-6.99 | 2026-12-25 | e64441f | automatisch | 1 | ⛔ geblokkeerd |  | Het personage stond door de eerste run niet meer op zijn startplek | 20261225-140042-6.99-1 |
 | TC-6.110 | 2026-12-25 | e64441f | automatisch | 1 | ✅ pass | 5 keer per minuut 300 schade, met de debuff |  | 20261225-140237-6.110-1 |
 | TC-6.111 | 2026-12-25 | e64441f | automatisch | 1 | ❔ onbeslist |  | De client vroeg eerst of de bijl soulbound mocht worden, dus het zwaard bleef in de hand. Script hersteld | 20261225-140540-6.111-1 |
