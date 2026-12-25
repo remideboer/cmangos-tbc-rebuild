@@ -17,6 +17,7 @@ public final class AuraTargets {
 
     private static final int EFFECTS = 3;
     private static final int TARGET_UNIT_CASTER = 1;
+    private static final int TARGET_UNIT_ENEMY = 6;
     /** TARGET_ENUM_UNITS_SCRIPT_AOE_AT_SRC_LOC. */
     private static final int TARGET_SCRIPT_AROUND_SOURCE = 7;
     /** SpellTargetDefines.h entries that SpellTargets.cpp marks TARGET_HARMFUL. */
@@ -80,6 +81,12 @@ public final class AuraTargets {
     public boolean harmful(int spell) {
         Row row = rows.get(spell);
         return row != null && java.util.stream.IntStream.range(0, row.a.length).anyMatch(row::harms);
+    }
+
+    /** Its first effect is for the one enemy the player chose, so it cannot do without. */
+    boolean needsEnemy(int spell) {
+        Row row = rows.get(spell);
+        return row != null && row.a[0] == TARGET_UNIT_ENEMY;
     }
 
     /** Its first effect looks for units around the caster: enemies, or those of spell_script_target. */

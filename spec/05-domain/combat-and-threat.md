@@ -31,6 +31,8 @@ When auto-attack is on and victim is in melee range (with leeway if moving) **an
 
 Range: `ATTACK_DISTANCE` 5 yd + combat reach + `MELEE_LEEWAY` when moving. Damage: `frand(UNIT_FIELD_MINDAMAGE, UNIT_FIELD_MAXDAMAGE)` (offhand/ranged fields for those attacks).
 
+Armor (`Player::UpdateArmor`) counts two for each point of agility, buffs and curses included.
+
 Attack power (`Player::UpdateAttackPowerAndDamage`, here `SheetAttackPower`): per class from level, strength and agility, per form for druids; every 14 points add 1 damage per second of weapon speed to `UNIT_FIELD_MINDAMAGE`/`MAXDAMAGE`. The off hand deals half (`UNIT_MOD_DAMAGE_OFFHAND` starts at 0.5). Shots use the ranged attack power with the bow's speed. Class 6 (Hero, custom) has no rule and gets none.
 
 Helpless: a player, companion or pet that is stunned, confused, feared or pacified deals no blow, and a player loses the swing that was due (`AttackerStateUpdate`, `UNIT_STAT_CAN_NOT_REACT`). `Unit::CastStop` at the start of such a state also ends Auto Shot and Shoot.

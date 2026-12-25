@@ -789,7 +789,7 @@ public final class SpellEngine {
         }
         SpellCastTargets targets = SpellCastTargets.read(rest, fromItem ? caster.castItemGuid : 0L);
         Unit target = rules.scriptTargets.aim(map, caster, sp, resolve(caster, map, targets.unitGuid));
-        if (target == null) {
+        if (target == null || target == caster && rules.auraTargets.needsEnemy(spellId)) {
             sendFail(send, spellId, SPELL_FAILED_BAD_TARGETS, castCount);
             return false;
         }

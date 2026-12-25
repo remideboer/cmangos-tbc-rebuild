@@ -8,7 +8,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import java.util.function.BiConsumer;
 
 /**
- * Attack power that level, strength and agility give, and the weapon damage that follows from it.
+ * Attack power and armor that level, strength and agility give, and the weapon damage that follows from it.
  * CMaNGOS StatSystem.cpp Player::UpdateAttackPowerAndDamage. The Hero class has no rule there and gets none here.
  */
 public final class SheetAttackPower {
@@ -26,6 +26,10 @@ public final class SheetAttackPower {
         int strength = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
         int agility = p.getInt(UpdateFields.UNIT_FIELD_STAT1);
         formBonus(p, send);
+        if (p.refreshArmor() && send != null) {
+            var armor = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_RESISTANCES));
+            send.accept(armor.opcode(), armor.payload());
+        }
         int melee = Math.max(0, melee(p.clazz, p.level, strength, agility, p.shapeshiftForm()));
         int ranged = Math.max(0, ranged(p.clazz, p.level, agility, p.shapeshiftForm()));
         if (melee == p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER)

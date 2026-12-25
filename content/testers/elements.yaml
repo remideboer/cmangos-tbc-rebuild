@@ -1,0 +1,33 @@
+# Falls, lava and resistance to magic. Login tester14, same password as tester.
+account: tester14
+characters:
+  - name: Cinder
+    tests: "6.191, 6.192"
+    race: human
+    class: mage
+    level: 70
+    # Burning Steppes: a ledge with a drop of 40 yards right ahead, and a lake of lava at the foot of it.
+    at: {map: 0, x: -7849.0, y: -1233.0, z: 187.0, o: 0.0}
+    zone: 46
+    items: [{id: 17056, count: 10}]                       # Light Feather
+    bar: [130, 27128, 133]                                # Slow Fall, Fire Ward, Fireball
+
+  - name: Kindler
+    tests: "6.195"
+    race: human
+    class: mage
+    level: 70
+    # Hellfire Peninsula, among the Heckling Fel Sprites (level 57 to 58, 186 fire resistance).
+    at: {map: 530, x: 213.0, y: 2090.0, z: 39.5, o: 1.57}
+    zone: 3483
+    bar: [27070, 27072]                                   # Fireball, Frostbolt
+
+  - name: Stoker
+    tests: "6.196, 6.197"
+    race: human
+    class: mage
+    level: 30
+    # Stranglethorn Vale, 25 yards from a Lesser Water Elemental (level 36 to 37, hits with frost).
+    at: {map: 0, x: -12062.0, y: 930.0, z: 4.2, o: 3.3}
+    zone: 33
+    bar: [8401, 6143]                                     # Fireball, Frost Ward

@@ -1292,7 +1292,8 @@ public final class Player extends Unit {
         for (int i = 0; i < 5; i++) {
             base(UpdateFields.UNIT_FIELD_STAT0 + i, createStats[i]);
         }
-        base(UpdateFields.UNIT_FIELD_RESISTANCES, createStats[1] * 2);
+        armorOfAgility = agilityArmor();
+        base(UpdateFields.UNIT_FIELD_RESISTANCES, armorOfAgility);
         gearHealth = 0;
         gearMana = 0;
         // Unit::UpdateMaxPower(POWER_MANA): create mana + intellect bonus; basemana 0 keeps the bar hidden.
@@ -1640,8 +1641,8 @@ public final class Player extends Unit {
      * CMaNGOS Player::_ApplyItemBonuses (primary stats + armor) then UpdateStats
      * STAT_STAMINA → Unit::UpdateMaxHealth and STAT_INTELLECT → UpdateMaxPower(POWER_MANA).
      * STAT0–4, RESISTANCES, MAXHEALTH, and MAXPOWER1 from create stats plus the equipped-item
-     * totals. Idempotent; the caller recomputes the extras. Armor is create-and-gear
-     * agility ×2 plus item armor. Mana classes only (createMana 0 keeps the bar hidden).
+     * totals. Idempotent; the caller recomputes the extras. Armor is twice the
+     * agility, buffs included, plus item armor. Mana classes only (createMana 0 keeps the bar hidden).
      */
     public void applyGearBonuses(int stamina, int armor, int agility, int strength, int intellect, int spirit) {
         applyGearBonuses(stamina, armor, agility, strength, intellect, spirit, 0, 0);
@@ -1658,13 +1659,28 @@ public final class Player extends Unit {
         base(UpdateFields.UNIT_FIELD_STAT2, createStats[2] + stamina);
         base(UpdateFields.UNIT_FIELD_STAT3, createStats[3] + intellect);
         base(UpdateFields.UNIT_FIELD_STAT4, createStats[4] + spirit);
-        armorOfAgility = (createStats[1] + agility) * 2;
+        armorOfAgility = agilityArmor();
         armorOfItems = armor;
         updateArmor();
         gearHealth = itemHealth;
         gearMana = itemMana;
         recalculateMaxHealthFromStamina();
         recalculateMaxManaFromIntellect();
+    }
+
+    private int agilityArmor() {
+        return Math.max(0, getInt(UpdateFields.UNIT_FIELD_STAT1)) * 2;
+    }
+
+    /** Player::UpdateArmor after a buff or a curse on agility. True when the armor changed. */
+    public boolean refreshArmor() {
+        int now = agilityArmor();
+        if (createHealth == 0 || now == armorOfAgility) {
+            return false;
+        }
+        armorOfAgility = now;
+        updateArmor();
+        return true;
     }
 
     private int armorOfAgility;

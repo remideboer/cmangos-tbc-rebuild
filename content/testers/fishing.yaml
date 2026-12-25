@@ -25,7 +25,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Shifter
-    tests: "6.170 - 6.173"
+    tests: "6.170 - 6.173, 6.198"
     race: tauren
     class: druid
     level: 70

@@ -384,6 +384,11 @@ class SpellEngineTest {
         ops.clear();
         engine.cast(p, map, 0, SpellEngine.FIREBALL, 1, unitTarget(99), this::capture);
         assertEquals(SpellEngine.SPELL_FAILED_BAD_TARGETS, result());
+        ops.clear();
+        engine.rules.auraTargets.put(SpellEngine.FIREBALL, new AuraTargets.Row(0, 0, 0,
+                new int[] {SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0}, new int[] {6, 0, 0}, new int[3]));
+        engine.cast(p, map, 0, SpellEngine.FIREBALL, 1, empty(), this::capture);
+        assertEquals(SpellEngine.SPELL_FAILED_BAD_TARGETS, result());
     }
 
     @Test

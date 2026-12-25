@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 99 | 34 | 1 | 0 | 6 | 58 |
-| **Totaal** | 272 | 122 | 2 | 0 | 8 | 140 |
+| Overig werk zonder eigen testpersonage | 100 | 34 | 1 | 0 | 6 | 59 |
+| **Totaal** | 273 | 122 | 2 | 0 | 8 | 141 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -836,6 +836,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.195 | Fireball op een vijand met vuurweerstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.196 | Spells op een veel hogere vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.197 | Een vijand die met vorst slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.198 | Agility uit een buff geeft armor | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

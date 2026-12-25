@@ -698,7 +698,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.191 @handmatig
     Scenario: Van een klif springen
-      Gegeven "Cinder" op tester13 staat in de Burning Steppes op een richel van ruim 40 yard hoog
+      Gegeven "Cinder" op tester14 staat in de Burning Steppes op een richel van ruim 40 yard hoog
       Als ik recht vooruit van de richel spring en op de rots eronder land
       Dan verlies ik ruim de helft van mijn health en staat de val in het gevechtslog
       Als ik terug ben op de richel, Slow Fall gebruik en weer spring
@@ -739,14 +739,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.195 @handmatig
     Scenario: Fireball op een vijand met vuurweerstand
-      Gegeven "Kindler" op tester13 staat in Hellfire Peninsula tussen de Heckling Fel Sprites
+      Gegeven "Kindler" op tester14 staat in Hellfire Peninsula tussen de Heckling Fel Sprites
       Als ik enkele keren Fireball op een Fel Sprite gebruik
       Dan staat bij de meeste treffers in het gevechtslog een deel als "resisted"
       En doet Frostbolt altijd de volle schade
 
     @TC-6.196 @handmatig
     Scenario: Spells op een veel hogere vijand
-      Gegeven "Stoker" (level 30) op tester13 staat in Stranglethorn Vale bij een Lesser Water Elemental van level 36 of 37
+      Gegeven "Stoker" (level 30) op tester14 staat in Stranglethorn Vale bij een Lesser Water Elemental van level 36 of 37
       Als ik enkele keren Fireball op de elemental gebruik
       Dan verschijnt bij ongeveer de helft van de casts "Resist" boven het doelwit
       En valt de elemental ook na een weerstane Fireball aan
@@ -757,6 +757,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik mij door de Lesser Water Elemental laat slaan
       Dan neemt Frost Ward de eerste klappen op
       En staan de klappen daarna als Frost in het gevechtslog
+
+    @TC-6.198 @handmatig
+    Scenario: Agility uit een buff geeft armor
+      Gegeven "Shifter" heeft geen vorm en geen buffs, en ik lees de armor op het karakterscherm
+      Als ik de hoogste rang van Mark of the Wild op mijzelf gebruik
+      Dan stijgt de armor met 368: 340 van de spell en 28 van 14 Agility
+      En is de armor weer als eerst zodra ik de buff wegklik
 
   Regel: Een andere speler verstoort de wereld niet
 
