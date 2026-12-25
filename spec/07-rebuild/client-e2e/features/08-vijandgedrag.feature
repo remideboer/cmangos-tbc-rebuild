@@ -65,7 +65,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
 
   Regel: Vijanden roepen of krijgen hulp
 
-    @TC-6.43 @handmatig
+    @TC-6.43 @auto
     Scenario: Een Screecher roept een soortgenoot
       Gegeven personage "Screech" vecht met een van twee Sunscale Screechers
       Als die onder 30% health komt
@@ -106,7 +106,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
 
   Regel: NPC's leven zichtbaar in de wereld
 
-    @TC-6.40 @handmatig
+    @TC-6.40 @auto
     Scenario: Een generaal reageert op emotes
       Gegeven personage "Salute" heeft General Marcus Jonathan geselecteerd
       Als ik "/salute" typ

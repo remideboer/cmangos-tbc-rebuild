@@ -112,7 +112,7 @@ function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
 function IsAutoRepeatAction() return sheet.repeats end
 function CreateFrame(kind, name)
     if kind == "GameTooltip" then
-        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 17 or slot == 18)) end,
+        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18)) end,
             NumLines = function() return #frames.tip end }
     end
     return { RegisterEvent = function() end,
@@ -603,6 +603,34 @@ do
     assert(macros.ClientE2EF2 == "/cast Disenchant\n/use 1 1")
     bags = {}; tick(2)
     assert(macros.ClientE2EF2 == "/cast Disenchant\n/use item:25110")
+end
+
+-- The world itself: a fall, breath, fear, the skills, and what of a spell was resisted.
+do
+    local skills, bar, control = { { "Class Skills", 1 }, { "Fishing", nil, 1, 100, 0, 45 } }, nil, true
+    GetNumSkillLines = function() return #skills end
+    GetSkillLineInfo = function(i) return unpack(skills[i], 1, 6) end
+    HasFullControl = function() return control end
+    GetMirrorTimerInfo = function(i) if i == 1 and bar then return bar[1], bar[2], 60000, -1, 0, "Breath" end return "UNKNOWN", 0, 0, 0, 0, "" end
+    GetMirrorTimerProgress = function(name) assert(name == bar[1]); return bar[2] end
+    run(plan({ { name = "dive", cond = "timer", timer = "BREATH", on = true, seconds = 9 }, { name = "hurt", cond = "env", type = "DROWNING", count = 2, seconds = 9 },
+        { name = "up", cond = "timer", timer = "BREATH", on = false, seconds = 9 }, { name = "afraid", cond = "control", on = false, seconds = 9 },
+        { name = "free", cond = "control", on = true, seconds = 9 } }, { skill = "Fishing", control = true, timers = true, log = true }))
+    tick(3); assert(has("skill|name=Fishing;rank=100;bonus=45") and has("control|on=1") and has("timers|names=") and not has("met|dive"))
+    bar = { "BREATH", 59400 }; tick(3); assert(has("met|dive") and has("timers|names=BREATH;seconds=59"))
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "ENVIRONMENTAL_DAMAGE", nil, nil, 0, "P", unit.player.name, 0, "DROWNING", 900, 1, 0, 0, 0)
+    tick(2); assert(has("env|type=DROWNING;amount=900") and not has("met|hurt"))
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "ENVIRONMENTAL_DAMAGE", nil, nil, 0, "E", "Boar", 0, "DROWNING", 1, 1, 0, 0, 0)
+    tick(2); assert(not has("amount=1") and not has("met|hurt"), "somebody else")
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "ENVIRONMENTAL_DAMAGE", nil, nil, 0, "P", unit.player.name, 0, "DROWNING", 900, 1, 0, 0, 0)
+    tick(2); assert(has("met|hurt") and not has("met|up"))
+    bar = nil; tick(2); assert(has("met|up")); control = false; tick(2); assert(has("met|afraid") and has("control|on=0")); control = true; tick(2); assert(has("met|free"))
+    -- Absorbed whole: no damage, and still a line.
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "ENVIRONMENTAL_DAMAGE", nil, nil, 0, "P", unit.player.name, 0, "LAVA", 0, 4, 0, 0, 600)
+    assert(has("env|type=LAVA;amount=0;absorbed=600"))
+    log("SPELL_DAMAGE", unit.player.name, "Boar", 133, "Fireball", 4, 90, 4, 30, 0, 0, nil); assert(has("amount=90;crit=0;resisted=30"))
+    log("SWING_DAMAGE", "Boar", unit.player.name, 12, 16, 0, 0, 0, nil); assert(has("amount=12;crit=0;school=16"))
+    log("SWING_DAMAGE", "Boar", unit.player.name, 13, 1, 0, 0, 0, nil); assert(has("amount=13;crit=0") and not has("amount=13;crit=0;"))
 end
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.

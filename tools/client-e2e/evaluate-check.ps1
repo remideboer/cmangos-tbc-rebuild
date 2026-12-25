@@ -1720,6 +1720,298 @@ ExpectFail 'with three' (Verdict ($good -replace 'stamina=454', 'stamina=436')) 
 ExpectFail 'tooltip names' (Verdict ($good -replace '\(5/5\)', '(4/5)')) 'the set is not whole'
 ExpectSetup 'not all in the bags' (Verdict ($good -replace 'i24027=2', 'i24027=0')) 'second run on one world'
 
+# --- Round 10. A step that was met, and one that ran out of time.
+function Met([string] $name, [double] $from, [double] $to) { "$from|step|$name", "$to|met|$name" }
+function Late([string] $name, [double] $from, [double] $to) { "$from|step|$name", "$to|timeout|$name" }
+
+# --- 6.48 attack power and a hammer
+$test = '6.48'
+$good = @('0.00|ready|Bulwark', '0.50|sheet|attack=400;low=250;high=330', '0.50|hand|item=12784') + (Met 'armed' 0.1 14) + '14.50|hand|item=none' + '14.50|sheet|attack=390;low=57;high=59' + (Met 'bare' 14.1 17) +
+    '17.50|hand|item=12784' + '17.50|sheet|attack=400;low=250;high=330' + (Met 'again' 17.1 20) + '20.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'far above 0' (Verdict ($good -replace 'attack=400', 'attack=0')) 'no attack power'
+ExpectFail 'Less damage' (Verdict ($good -replace 'low=57;high=59', 'low=250;high=330')) 'the hammer counts for nothing'
+ExpectFail 'The same damage' (Verdict ($good -replace '^17.50\|sheet.*', '17.50|sheet|attack=400;low=57;high=59')) 'the hammer does not come back'
+ExpectSetup 'stayed in the hand' (Verdict (Without $good '14.50*')) 'the key did nothing'
+
+# --- 6.91 rings with spell damage
+$test = '6.91'
+$good = @('0.00|ready|Spellpower', '0.50|sheet|fire=1033') + (Met 'both' 0.1 14) + '14.50|sheet|fire=33' + (Met 'one' 14.1 17) + '17.50|sheet|fire=1033' + (Met 'both again' 17.1 20) + (Met 'select' 20.1 21) + '21.00|step|blast' +
+    '22.00|log|SPELL_DAMAGE;spell=Fire Blast;by=Spellpower;to=Theramore Combat Dummy;amount=1150;crit=0;school=4' + '22.00|met|blast' + (Met 'end' 22.1 24) + '24.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'amount=1150;crit=0', 'amount=1725;crit=1')) 'a critical one'
+ExpectFail 'Bonus damage 1033' (Verdict ($good -replace 'fire=1033', 'fire=0')) 'the rings do not count'
+ExpectFail 'Bonus damage 33: one' (Verdict (Without $good '14.50*')) 'the ring stays'
+ExpectFail '1100 to 1230' (Verdict ($good -replace 'amount=1150', 'amount=710')) 'the bonus is not in the spell'
+ExpectSetup 'did not hit' (Verdict (@($good -notlike '22.*' -notlike '24.*') + '40.00|setup|Fire Blast did not hit' + '40.10|done|hits=0')) 'out of range'
+
+# --- 6.92 Crusader, 6.93 a stone
+$test = '6.92'
+$good = @('0.00|ready|Crusader', '0.50|tip16|text=Grand Marshal''s Longsword/Durability 90 / 90', '0.50|sheet|strength=150;low=300;high=400', '0.50|buffs|names=') + (Met 'plain' 0.1 14) + (Met 'enchant' 14.1 20) +
+    '20.50|tip16|text=Grand Marshal''s Longsword/Crusader/Durability 90 / 90' + (Met 'enchanted' 20.1 22) + '26.00|sheet|strength=150;low=312;high=412' + (Met 'sharp' 22.1 28) + (Met 'select' 28.1 29) +
+    '60.00|buffs|names=Holy Strength' + '60.40|sheet|strength=250;low=330;high=430' + (Met 'holy' 29.1 60.2) + '75.10|buffs|names=' + '75.30|sheet|strength=150;low=312;high=412' + (Met 'gone' 60.3 75.2) + (Met 'end' 75.3 77) + '77.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'says Crusader' (Verdict ($good -replace '/Crusader/', '/')) 'no line in the tooltip'
+ExpectFail '12 damage' (Verdict ($good -replace 'low=312;high=412', 'low=300;high=400')) 'the stone does nothing'
+ExpectFail '100 strength' (Verdict ($good -replace 'strength=250', 'strength=150')) 'an empty buff'
+ExpectFail '15 seconds' (Verdict ($good -replace '^75.10', '66.00')) 'gone too early'
+ExpectSetup 'no Holy Strength' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 60 -and $_ -notlike '*met|holy' }) + '270.00|setup|no Holy Strength in four minutes' + '270.10|done|hits=0')) 'bad luck'
+
+$test = '6.93'
+$good = @('0.00|ready|Crusader', '0.10|previous|character=Crusader;minutes=2', '0.50|tip16|text=Grand Marshal''s Longsword/Crusader/Sharpened (Weapon Damage +12) (56 min)/Durability 90 / 90') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Crusader is still' (Verdict ($good -replace '/Crusader/', '/')) 'the enchant is lost'
+ExpectFail 'still runs' (Verdict ($good -replace '/Sharpened[^/]*', '')) 'the stone is lost'
+ExpectSetup 'run 6.92 first' (Verdict ($good -replace 'character=Crusader', 'character=Mending')) 'another login in between'
+
+# --- 6.95 spell haste
+$test = '6.95'
+$good = @('0.00|ready|Spellhaste') + (Met 'select' 0.1 14) + '14.10|step|first' + '15.00|cast|start;spell=Fireball' + '15.00|bars|spell=Fireball;channel=0;ends=1820' + '18.20|cast|succeeded;spell=Fireball' + '18.20|bars|spell=none' + '18.20|met|first' +
+    '18.30|step|second' + '20.00|cast|start;spell=Fireball' + '20.00|bars|spell=Fireball;channel=0;ends=2320' + '23.20|cast|succeeded;spell=Fireball' + '23.20|bars|spell=none' + '23.20|met|second' + '25.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'takes 3.2' (Verdict ($good -replace '^18.20', '18.50' -replace '^18.30', '18.60')) 'the server knows no haste'
+ExpectFail 'bar says so' (Verdict ($good -replace 'ends=1820', 'ends=1850')) 'the bar is too long'
+ExpectSetup 'no dummy' (Verdict @('0.00|ready|Spellhaste', '30.00|setup|no dummy in range', '30.10|done|hits=0')) 'too far'
+
+# --- 6.96 a quiver
+$test = '6.96'
+$shots = { param([double] $every) 0..9 | ForEach-Object { "$([math]::Round(20 + $_ * $every, 2))|log|RANGE_DAMAGE;spell=Auto Shot;by=Longshot;to=Theramore Combat Dummy;amount=300;crit=0" } }
+$frame = @('0.00|ready|Longshot', '0.50|sheet|ranged=252') + (Met 'select' 0.1 18) + (Met 'first' 18.1 20) + (Met 'shoot' 20.1 46) + '46.10|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (& $shots 2.6))) 'good record'
+ExpectFail 'window says' (Verdict (($frame -replace 'ranged=252', 'ranged=290') + (& $shots 2.6))) 'the quiver does not count'
+ExpectFail 'A shot every' (Verdict ($frame + (& $shots 2.9))) 'only the window changes'
+ExpectSetup 'no Auto Shot' (Verdict @('0.00|ready|Longshot', '30.00|setup|no Auto Shot', '30.10|done|hits=0')) 'no shot'
+
+# --- 6.97 defense
+$test = '6.97'
+$good = @('0.00|ready|Defender', '0.50|sheet|dodge=790;parry=740;block=1830;defense=410') + (Met 'dressed' 0.1 14) + '14.50|sheet|dodge=700;parry=655;block=1750;defense=390' + (Met 'less' 14.1 17) + '17.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '350 \+ 60' (Verdict ($good -replace 'defense=410', 'defense=350')) 'the rating does not count'
+ExpectFail 'dodge is 7.9' (Verdict ($good -replace 'dodge=790', 'dodge=500')) 'no dodge from defense'
+ExpectFail 'block is 18.3' (Verdict ($good -replace 'block=1830', 'block=500')) 'no block'
+ExpectFail 'less defense' (Verdict (Without $good '14.50*')) 'nothing changes without the greaves'
+
+# --- 6.113 trinkets with a chance
+$test = '6.113'
+$haste = { param($at) "$at|buffs|names=Haste"; "$($at + 0.5)|sheet|speed=200"; "$($at + 10)|buffs|names="; "$($at + 10.5)|sheet|speed=260" }
+$frame = @('0.00|ready|Trinketeer', '0.50|sheet|speed=260', '0.50|buffs|names=') + (Met 'select' 0.1 14) + (Met 'first' 14.1 16) + (Met 'fight' 16.1 256) + '256.10|done|hits=0' + '40.00|log|SPELL_DAMAGE;spell=Romulo''s Poison;by=Trinketeer;to=Theramore Combat Dummy;amount=280;crit=0'
+$good = $frame + (& $haste 50) + (& $haste 90)
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Romulo' (Verdict (Without $good '*Romulo*')) 'the vial does nothing'
+ExpectFail 'Haste comes' (Verdict $frame) 'the trophy does nothing'
+ExpectFail 'Never twice' (Verdict ($frame + (& $haste 50) + (& $haste 62))) 'no pause'
+ExpectFail 'for 10 seconds' (Verdict ($good -replace '^60\|buffs', '70|buffs')) 'too long'
+ExpectFail 'strikes faster' (Verdict ($good -replace 'speed=200', 'speed=260')) 'an empty buff'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (& $haste 50))) 'only once: the pause was not seen'
+
+# --- 6.122 a talent for daggers
+$test = '6.122'
+$good = @('0.00|ready|Weaponwise', '0.50|sheet|crit=400;expertise=8', '0.50|hand|item=28189') + (Met 'sword' 0.1 14) + '14.50|hand|item=25110' + '14.50|sheet|crit=870;expertise=0' + (Met 'dagger' 14.1 17) + '17.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'and 0 with' (Verdict ($good -replace 'expertise=0', 'expertise=8')) 'expertise for every weapon'
+ExpectFail '4.7% critical' (Verdict ($good -replace 'crit=870', 'crit=400')) 'no critical strike'
+ExpectSetup 'did not come' (Verdict ($good -replace 'item=25110', 'item=28189')) 'the sword stays'
+
+# --- 6.123 and 6.124 Demonic Embrace
+$test = '6.123'
+$good = @('0.00|ready|Embraced', '0.50|sheet|health=4180;stamina=87', '0.50|own|health=4180') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '87 stamina' (Verdict ($good -replace 'stamina=87', 'stamina=76')) 'the talent does nothing'
+ExpectFail '4180 health' (Verdict ($good -replace 'health=4180;', 'health=4070;')) 'no health for it'
+ExpectFail 'All of it' (Verdict ($good -replace 'own\|health=4180', 'own|health=4070')) 'not healed up'
+$test = '6.124'
+$good = @('0.00|ready|Embraced', '0.05|previous|character=Embraced;minutes=1', '0.50|sheet|health=4180;stamina=87', '0.50|own|health=4180') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'first moment' (Verdict (($good -replace 'own\|health=4180', 'own|health=4070') + '4.00|own|health=4180')) 'it comes a moment later'
+ExpectSetup 'run 6.123 first' (Verdict ($good -replace 'character=Embraced', 'character=Gladiator')) 'another login in between'
+
+# --- 6.127 four parts of a set
+$test = '6.127'
+$good = @('0.00|ready|Gladiator', '0.50|tip1|text=Gladiator''s Plate Helm/Gladiator''s Battlegear (5/5)', '0.50|cooldown3|tenths=0') + (Met 'stance' 0.1 14) + (Met 'rage' 14.1 16) + (Met 'select' 16.1 17) + '19.00|cooldown3|tenths=250' + (Met 'intercept' 17.1 19.1) + (Met 'end' 19.2 21.7) + '21.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '25 seconds' (Verdict ($good -replace 'tenths=250', 'tenths=300')) 'the set does nothing'
+ExpectSetup 'less than four' (Verdict ($good -replace '\(5/5\)', '(3/5)')) 'not all worn'
+
+# --- 6.132 a random suffix
+$test = '6.132'
+$good = @('0.00|ready|Prospector', '0.50|tip1|text=Helm of the Champion/+24 Strength/+37 Stamina/+24 Defense Rating', '0.50|sheet|strength=171;stamina=170') + (Met 'worn' 0.1 14) + '14.50|tip1|text=' + '14.50|sheet|strength=147;stamina=133' + (Met 'off' 14.1 17) + '17.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'tooltip says \+37' (Verdict ($good -replace '/\+37 Stamina', '')) 'a bonus is not named'
+ExpectFail '24 strength less' (Verdict ($good -replace 'strength=171', 'strength=147')) 'named and not counted'
+ExpectFail '37 stamina' (Verdict ($good -replace 'stamina=133', 'stamina=170')) 'stamina stays'
+
+# --- 6.147 a pole and a lure
+$test = '6.147'
+$good = @('0.00|ready|Angler', '0.50|hand|item=6365', '0.50|skill|name=Fishing;rank=100;bonus=20') + (Met 'pole' 0.1 14) + '20.00|skill|name=Fishing;rank=100;bonus=45' + (Met 'lure' 14.1 22) + '22.50|hand|item=none' + '22.50|skill|name=Fishing;rank=100;bonus=0' + (Met 'bare' 22.1 25) +
+    '25.10|step|refused' + '26.00|error|Must have a Fishing Pole equipped' + '26.00|met|refused' + (Met 'end' 26.1 28) + '28.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'pole gives 20' (Verdict ($good -replace 'bonus=20', 'bonus=0')) 'the pole does nothing'
+ExpectFail 'With the lure 45' (Verdict ($good -replace 'bonus=45', 'bonus=20')) 'the lure does nothing'
+ExpectFail 'No fishing' (Verdict ($good + '25.50|cast|start;spell=Fishing')) 'it fishes with bare hands'
+ExpectSetup 'stayed in the hand' (Verdict ($good -replace 'item=none', 'item=6365')) 'the pole stays'
+
+# --- 6.191 a fall
+$test = '6.191'
+$good = @('0.00|ready|Plummet', '0.50|sheet|health=3400', '0.50|own|health=3400', '0.50|position|x=100000;y=100000') + (Met 'load' 0.1 14) + '15.00|position|x=100000;y=102500' + '17.50|env|type=FALLING;amount=1710' + '17.60|own|health=1690' + '17.60|position|x=100000;y=106000' + (Met 'fall' 14.1 17.6) + (Met 'end' 17.7 20.2) + '20.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'half of the health' (Verdict ($good -replace 'amount=1710', 'amount=500')) 'too little'
+ExpectFail 'health bar' (Verdict (Without $good '17.60|own*')) 'only in the log'
+ExpectFail 'Once' (Verdict ($good + '18.50|env|type=FALLING;amount=300')) 'twice'
+$none = @(Without (Without (Without $good '*env*') '17.60|own*') '*met|fall') + '26.00|timeout|fall' + '26.10|done|hits=0' | Where-Object { $_ -notlike '20.30*' -and $_ -notlike '*end' }
+ExpectFail 'The fall hurts' (Verdict $none) 'no harm'
+ExpectSetup 'over the edge' (Verdict ($none -replace 'y=106000', 'y=102600')) 'it did not run'
+
+$test = '6.191-slow'
+$good = @('0.00|ready|Drifter', '0.50|sheet|health=3400', '0.50|own|health=3400', '0.50|position|x=100000;y=100000', '14.00|buffs|names=Slow Fall') + (Met 'light' 0.1 14.1) + '17.60|position|x=100000;y=106000' + (Met 'float' 14.2 28.2) + '28.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'No harm' (Verdict ($good + '24.00|env|type=FALLING;amount=1710' + '24.10|own|health=1690')) 'Slow Fall does not help'
+ExpectSetup 'over the edge' (Verdict (Without $good '17.60*')) 'it did not run'
+ExpectSetup 'gone on the way' (Verdict ($good + '18.00|buffs|names=')) 'the buff was lost'
+
+# --- 6.192 lava
+$test = '6.192'
+$good = @('0.00|ready|Ember', '0.50|sheet|health=3400', '0.50|position|x=1;y=1', '14.00|buffs|names=Fire Ward') + (Met 'ward' 0.1 14.1) + '15.00|position|x=9;y=1' + '16.00|env|type=LAVA;amount=0;absorbed=607' + '18.00|env|type=LAVA;amount=90;absorbed=518' + '20.00|env|type=LAVA;amount=606' + '22.00|env|type=LAVA;amount=609' +
+    (Met 'burn' 14.2 22) + (Met 'out' 22.1 31.1) + (Met 'dry' 31.2 36.2) + '36.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Fire Ward takes' (Verdict ($good -replace 'amount=0;absorbed=607', 'amount=607')) 'the ward does nothing'
+ExpectFail 'Later about 600' (Verdict ($good -replace 'amount=609', 'amount=60')) 'too little'
+ExpectFail 'Every 2 seconds' (Verdict ($good -replace '^18.00', '17.00' -replace '^20.00', '18.00' -replace '^22.00\|env', '19.00|env')) 'every second'
+ExpectFail 'Lava burns' (Verdict (@(Without (Without $good '*env*') '*met|burn') + '34.20|timeout|burn')) 'cold lava'
+Expect 'INCONCLUSIVE' (Verdict ($good + '33.00|env|type=LAVA;amount=606')) 'it did not come out'
+ExpectSetup 'did not walk' (Verdict (@(Without (Without (Without $good '*env*') '*met|burn') '15.00*') + '34.20|timeout|burn')) 'no key arrived'
+
+# --- 6.193 breath
+$test = '6.193'
+$good = @('0.00|ready|Diver', '0.50|sheet|health=5000', '1.00|timers|names=BREATH;seconds=60') + (Met 'dive' 0.1 1) + '61.00|timers|names=BREATH;seconds=0' + '61.00|env|type=DROWNING;amount=1030' + '63.00|env|type=DROWNING;amount=1015' + (Met 'drown' 1.1 63) + '70.00|timers|names=;seconds=0' + (Met 'up' 63.1 70) + (Met 'air' 70.1 73) + '73.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'The bar comes' (Verdict (@('0.00|ready|Diver', '0.50|sheet|health=5000') + (Late 'dive' 0.1 25) + '25.10|done|hits=0')) 'no bar'
+ExpectFail 'empty in a minute' (Verdict ($good -replace '^1.00\|timers', '31.00|timers')) 'half a minute'
+ExpectFail 'a fifth' (Verdict ($good -replace 'amount=1030', 'amount=100')) 'too little'
+ExpectFail 'after 2 seconds' (Verdict ($good -replace '^63.00\|env', '62.00|env')) 'every second'
+ExpectFail 'fills and goes' (Verdict (@(Without $good '*met|up') + '83.10|timeout|up')) 'the bar stays'
+Expect 'INCONCLUSIVE' (Verdict (@(Without $good '*met|up') + '83.10|timeout|up' + '75.00|env|type=DROWNING;amount=1015')) 'the swimmer did not come up'
+
+# --- 6.200 fear
+$test = '6.200'
+$walk = @('0.00|ready|Trembler', '0.50|control|on=1', '0.50|debuffs|names=', '0.50|enemy|health=100;dead=0') + (Met 'fight' 20 30)
+$run = 0..6 | ForEach-Object { "$(40.5 + $_ * 0.5)|position|x=$($_ * 900);y=5" }
+$good = $walk + '40.00|debuffs|names=Terrify' + '40.00|control|on=0' + (Met 'fear' 30.1 40.1) + $run + '44.00|debuffs|names=' + '44.00|control|on=1' + (Met 'free' 40.2 44.1) + '44.50|position|x=1;y=5' + '44.80|position|x=9;y=5' + (Met 'steer' 44.2 46.2) + (Met 'finish' 46.3 60) + '60.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'takes the control' (Verdict (@($walk) + '40.00|debuffs|names=Terrify' + '44.00|debuffs|names=' + (Late 'fear' 30.1 75.1) + '75.20|done|hits=0')) 'only an icon'
+ExpectFail 'for 4 seconds' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 44 }) + '54.20|timeout|free' + '54.30|done|hits=0')) 'the control stays away'
+ExpectFail 'runs around' (Verdict (Without $good '4[0-3]*position*')) 'it stands still'
+ExpectFail 'not strike meanwhile' (Verdict ($good + '42.00|log|SWING_DAMAGE;spell=Attack;by=Trembler;to=Scorpid Terror;amount=50;crit=0')) 'a blow in fear'
+ExpectFail 'keys work again' (Verdict (Without $good '44.*position*')) 'the keys do nothing afterwards'
+ExpectSetup 'did not frighten' (Verdict (@($walk) + (Late 'fear' 30.1 75.1) + '75.20|done|hits=0')) 'no Terrify'
+
+# --- 6.201 Spell Reflection
+$test = '6.201'
+$good = @('0.00|ready|Mirror', '0.50|buffs|names=', '0.50|enemy|health=100;dead=0') + (Met 'rage' 20 30) + (Met 'cast' 30.1 33) + '33.50|buffs|names=Spell Reflection' + (Met 'mirror' 33.1 33.6) + '34.60|log|SPELL_MISSED;spell=Fireball;by=Bonechewer Evoker;to=Mirror;how=REFLECT' + '34.70|buffs|names=' + (Met 'back' 33.7 34.6) +
+    '35.20|log|SPELL_DAMAGE;spell=Fireball;by=Mirror;to=Bonechewer Evoker;amount=400;crit=0;school=4' + '41.00|log|SPELL_DAMAGE;spell=Fireball;by=Bonechewer Evoker;to=Mirror;amount=380;crit=0;school=4' + (Met 'next' 34.7 41) + (Met 'finish' 41.1 60) + '60.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'is reflected' (Verdict ($good -replace 'SPELL_MISSED;spell=Fireball;by=Bonechewer Evoker;to=Mirror;how=REFLECT', 'SPELL_DAMAGE;spell=Fireball;by=Bonechewer Evoker;to=Mirror;amount=380;crit=0')) 'it hits the warrior'
+ExpectFail 'hits the Evoker' (Verdict (Without $good '35.20*')) 'the bolt disappears'
+ExpectFail 'is used up' (Verdict ($good -replace '^34.70', '38.50')) 'it reflects everything'
+ExpectSetup 'over before the Fireball' (Verdict ($good -replace '^34.70', '38.55' -replace '^34.60\|log', '40.00|log' -replace '^35.20', '40.50')) 'too early'
+ExpectSetup 'missed' (Verdict ($good -replace 'how=REFLECT', 'how=RESIST')) 'the bolt was resisted'
+
+# --- 6.195 fire resistance
+$test = '6.195'
+$bolts = { param($at, $spell, $amount, $resisted) 0..5 | ForEach-Object { "$($at + $_ * 3)|log|SPELL_DAMAGE;spell=$spell;by=Kindler;to=Heckling Fel Sprite;amount=$amount;crit=0$(if ($resisted -and $_ -lt 4) { ";resisted=$resisted" });school=4" } }
+$frame = @('0.00|ready|Kindler') + (Met 'select' 0.1 14) + (Met 'fire' 14.1 56.1) + (Met 'frost' 56.2 78.2) + '80.00|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150) + (& $bolts 58 'Frostbolt' 600 0))) 'good record'
+ExpectFail 'Most Fireballs' (Verdict ($frame + (& $bolts 16 'Fireball' 600 0) + (& $bolts 58 'Frostbolt' 600 0))) 'no resistance'
+ExpectFail 'A quarter' (Verdict ($frame + (& $bolts 16 'Fireball' 500 100) + (& $bolts 58 'Frostbolt' 600 0))) 'an odd part'
+ExpectFail 'No Frostbolt' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150) + (& $bolts 58 'Frostbolt' 450 150))) 'the wrong school'
+ExpectSetup 'only 0 Frostbolts' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150))) 'nothing left to hit'
+
+# --- 6.196 a much higher enemy, 6.197 blows of frost
+$test = '6.196'
+$try = { param($hits, $misses) $at = 18; foreach ($i in 1..($hits + $misses)) { if ($i -le $hits) { "$at|log|SPELL_DAMAGE;spell=Scorch;by=Stoker;to=Lesser Water Elemental;amount=200;crit=0;school=4" } else { "$at|log|SPELL_MISSED;spell=Scorch;by=Stoker;to=Lesser Water Elemental;how=RESIST" }; $at += 3 } }
+$frame = @('0.00|ready|Stoker') + (Met 'ward' 0.1 14) + (Met 'select' 14.1 15) + (Met 'burn' 15.1 49.1) + '49.20|done|hits=0'
+$blows = '25.00|log|SWING_MISSED;spell=Attack;by=Lesser Water Elemental;to=Stoker;how=ABSORB', '27.00|log|SWING_DAMAGE;spell=Attack;by=Lesser Water Elemental;to=Stoker;amount=60;crit=0;school=16'
+Expect 'PASS' (Verdict ($frame + (& $try 4 4) + $blows)) 'good record'
+ExpectFail 'part of the spells' (Verdict ($frame + (& $try 8 0) + $blows)) 'nothing is resisted'
+ExpectFail 'elemental attacks' (Verdict ($frame + (& $try 4 4))) 'it stands there'
+ExpectFail 'Frost Ward takes' (Verdict ($frame + (& $try 4 4) + $blows[1])) 'the ward does nothing'
+ExpectFail 'blows are frost' (Verdict ($frame + (& $try 4 4) + $blows[0] + ($blows[1] -replace ';school=16', ''))) 'ordinary blows'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (& $try 6 0) + $blows)) 'six in a row can be luck'
+ExpectSetup 'only 3' (Verdict ($frame + (& $try 2 1) + $blows)) 'too few'
+
+# --- 6.198 agility and armor
+$test = '6.198'
+$good = @('0.00|ready|Shifter', '0.50|sheet|armor=5000') + (Met 'no form' 0.1 1) + (Met 'plain' 1.1 17) + '18.00|sheet|armor=5368' + (Met 'mark' 17.1 18) + (Met 'with' 18.1 20.6) + '21.00|sheet|armor=5000' + (Met 'off' 20.7 21) + (Met 'without' 21.1 23.6) + '23.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '368 armor' (Verdict ($good -replace 'armor=5368', 'armor=5340')) 'agility without armor'
+ExpectFail 'as before' (Verdict ($good -replace '^21.00\|sheet\|armor=5000', '21.00|sheet|armor=5028')) 'some stays'
+
+# --- 6.202 Leader of the Pack
+$test = '6.202'
+$icon = '|buffs|names=Leader of the Pack'
+$good = @('0.00|ready|Shifter', '0.50|buffs|names=') + (Met 'no form' 0.1 1) + "14.00$icon" + (Met 'bear' 1.1 14) + (Met 'as bear' 14.1 17.1) + '17.50|buffs|names=' + "18.00$icon/Track" + (Met 'cat' 17.2 18) + (Met 'as cat' 18.1 21.1) + "22.00$icon" + (Met 'bear again' 21.2 22) + (Met 'as bear again' 22.1 25.1) + '26.00|buffs|names=' + (Met 'tauren' 25.2 26) + (Met 'end' 26.1 28.1) + '28.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'as cat' (Verdict (Without $good '18.00|buffs*')) 'D-40, the icon is gone'
+ExpectFail 'It is gone: end' (Verdict (Without $good '26.00|buffs*')) 'it stays without a form'
+
+# --- 6.172 Travel Form, 6.173 a login as a cat
+$test = '6.172'
+$stretch = { param([double] $at, [double] $speed) 0..10 | ForEach-Object { "$($at + $_ / 10)|position|x=$([math]::Round(500000 + $_ * $speed * 100000 / 5250));y=500000" } }
+$frame = @('0.00|ready|Shifter', '0.50|powertype|kind=0') + (Met 'no form' 0.1 1) + (Met 'load' 1.1 15) + (Met 'walk' 15.1 17.6) + (Met 'travel' 17.7 19) + (Met 'run' 19.1 21.6) + (Met 'self' 21.7 23) + (Met 'walk again' 23.1 25.6) + '26.00|powertype|kind=3' + (Met 'cat' 25.7 26) + '28.00|done|hits=0'
+$good = $frame + (& $stretch 15.5 7) + (& $stretch 19.5 9.8) + (& $stretch 23.5 7)
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '40% faster' (Verdict ($frame + (& $stretch 15.5 7) + (& $stretch 19.5 7) + (& $stretch 23.5 7))) 'not faster'
+ExpectFail 'own speed' (Verdict ($frame + (& $stretch 15.5 7) + (& $stretch 19.5 9.8) + (& $stretch 23.5 9.8))) 'it stays fast'
+$test = '6.173'
+$good = @('0.00|ready|Shifter', '0.05|previous|character=Shifter;minutes=1', '0.50|powertype|kind=3', '0.50|sheet|speed=100', '0.50|rage|now=100') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'energy bar' (Verdict ($good -replace 'kind=3', 'kind=0')) 'a tauren again'
+ExpectFail 'every second' (Verdict ($good -replace 'speed=100', 'speed=360')) 'a cat with the speed of a staff'
+ExpectSetup 'run 6.172 first' (Verdict ($good -replace 'character=Shifter', 'character=Angler')) 'another login in between'
+
+# --- 6.40 a general who answers
+$test = '6.40'
+$good = @('0.00|ready|Salute') + (Met 'select' 0.1 14) + (Met 'salute' 14.1 16.1) + '17.00|said|by=General Marcus Jonathan;text=Greetings citizen!' + (Met 'wave' 16.2 17) + (Met 'end' 17.1 19) + '19.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'answers the wave' (Verdict (@(Without (Without $good '*said*') '*met|wave') + '24.20|timeout|wave')) 'not a word'
+ExpectFail 'nothing to a salute' (Verdict ($good + '15.00|said|by=General Marcus Jonathan;text=Greetings citizen!')) 'the wrong answer'
+
+# --- 4.4 and 4.5 the threat list
+$test = '4.4'
+$list = { param($at) "$at|chat|Threat on Theramore Combat Dummy:"; "$at|chat|1. Heroics 900 (100%) - has aggro"; "$at|chat|2. You 300 (33%)" }
+$frame = @('0.00|ready|Commander') + (Met 'summon' 0.1 14) + (Met 'ally' 14.1 25) + (Met 'list' 25.1 26.1) + (Met 'read' 26.2 28) + (Met 'companion' 28.1 29) + (Met 'list again' 29.1 30.1) + (Met 'end' 30.2 32) + '32.10|done|hits=0'
+$good = $frame + (& $list 26) + (& $list 30)
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($frame + '26|chat|Threat on Theramore Combat Dummy:\n1. You 900 (100%) - has aggro\n2. Heroics 300 (33%)' + (& $list 30))) 'one message of three lines'
+ExpectFail '4.4 You and the companion' (Verdict (Without $good '26|chat|2*')) 'the player is missing'
+ExpectFail '4.4 One has the aggro' (Verdict ($frame + ((& $list 26) -replace ' - has aggro') + (& $list 30))) 'nobody has it'
+ExpectFail '4.5 It is about the dummy' (Verdict ($frame + (& $list 26) + ((& $list 30) -replace 'on Theramore Combat Dummy', 'on Heroics'))) 'the list of the companion'
+ExpectFail '4.5 The list comes' (Verdict (@(Without $frame '*met|list again') + '37.10|timeout|list again' + (& $list 26))) 'no answer with the companion selected'
+
+# --- 6.43 a call for help
+$test = '6.43'
+$good = @('0.00|ready|Shrill', '0.50|enemy|health=100;dead=0') + (Met 'fight' 20 30) + '30.00|foe|n=1;guid=A' + '45.00|enemy|health=28;dead=0' + (Met 'low' 30.1 45) + '49.00|foe|n=2;guid=B' + (Met 'help' 45.1 49) + (Met 'finish' 49.1 70) + '70.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'second Screecher' (Verdict (@(Without (Without $good '49.00|foe*') '*met|help') + '60.10|timeout|help')) 'nobody comes'
+ExpectSetup 'joined before' (Verdict ($good -replace '^49.00\|foe', '35.00|foe')) 'two from the start'
+
+# --- 6.150 an enemy that comes
+$test = '6.150'
+$good = @('0.00|ready|Rare', '0.50|enemy|health=100;dead=0', '14.00|combat|on=1') + (Met 'select' 0.1 14) + '16.00|log|RANGE_DAMAGE;spell=Auto Shot;by=Rare;to=Blackmoss the Fetid;amount=20;crit=0' + '16.10|enemy|health=95;dead=0' + (Met 'shot' 14.1 16) + '21.00|log|SWING_DAMAGE;spell=Attack;by=Blackmoss the Fetid;to=Rare;amount=20;crit=0' + (Met 'comes' 16.1 21) + '21.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'reaches the hunter' (Verdict (@($good -notlike '21.*') + '41.10|timeout|comes' + '41.20|done|hits=0')) 'he hangs behind the root'
+ExpectFail 'does not heal' (Verdict ($good + '19.00|enemy|health=100;dead=0')) 'he heals'
+ExpectFail 'fight goes on' (Verdict ($good + '19.00|combat|on=0')) 'he gives up on the way'
+ExpectSetup 'attacked too' (Verdict ($good + '18.00|log|SWING_DAMAGE;spell=Attack;by=Elder Timberling;to=Rare;amount=20;crit=0')) 'a second enemy'
+
+# --- 6.185 food
+$test = '6.185'
+$good = @('0.00|ready|Skulker', '0.50|bag|i27854=5', '0.50|buffs|names=', '0.50|position|x=1;y=1', '14.00|buffs|names=Food', '14.10|bag|i27854=4') + (Met 'eat' 0.1 14) + (Met 'sit' 14.1 18.1) + '18.50|position|x=9;y=1' + '18.70|buffs|names=' + (Met 'up' 18.2 18.8) + (Met 'end' 18.9 21) + '21.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gives the buff' (Verdict (@('0.00|ready|Skulker', '0.50|bag|i27854=5', '0.50|buffs|names=') + (Late 'eat' 0.1 35) + '35.10|done|hits=0')) 'nothing happens'
+ExpectFail 'while the rogue sits' (Verdict ($good + '15.00|buffs|names=')) 'gone at once'
+ExpectFail 'first step' (Verdict (@(Without (Without $good '18.70*') '*met|up') + '24.20|timeout|up')) 'eating on the run'
+ExpectFail 'One piece' (Verdict ($good -replace 'i27854=4', 'i27854=5')) 'free food'
+
 $test = '2.11'
 $good = '0.00|ready|Knocked', '1.00|done|hits=0'
 # --- Lua errors of the client are reported beside the verdict.
@@ -1757,7 +2049,7 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     foreach ($step in $definition.Steps) {
         if ($observer -notmatch "(?m)^    $($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
         foreach ($key in $step.Keys) {
-            if ($key -notmatch '^(\d|F\d+|[WASDQE]:\d+)$') { throw "$test : unknown key $key" }
+            if ($key -notmatch '^(\d|F\d+|([WASDQEX]|SPACE):\d+)$') { throw "$test : unknown key $key" }
             if ($key -match '^F([2-9]|\d\d)$' -and !$definition.Helpers.ContainsKey($key)) { throw "$test : no helper on $key" }
         }
     }

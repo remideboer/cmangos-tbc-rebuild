@@ -55,7 +55,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Bonussen en enchants van gedragen items tellen mee
 
-    @TC-6.91 @handmatig @mage
+    @TC-6.91 @auto @mage
     Scenario: Spell damage van een ring
       Gegeven personage "Spellpower" draagt een ring met 1000 en een ring met 33 spell damage
       En heeft een Theramore Combat Dummy als doelwit
@@ -66,7 +66,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan toont het karaktervenster 33 Bonus Damage
       En doet Fire Blast ongeveer 680 tot 800 schade
 
-    @TC-6.92 @handmatig @warrior
+    @TC-6.92 @auto @warrior
     Scenario: Crusader op een zwaard
       Gegeven personage "Crusader" draagt Grand Marshal's Longsword
       Als ik Enchant Weapon - Crusader op het zwaard gebruik
@@ -74,7 +74,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een paar minuten op een dummy sla
       Dan krijg ik af en toe 15 seconden de buff Holy Strength met 100 strength
 
-    @TC-6.93 @handmatig @warrior
+    @TC-6.93 @auto @warrior
     Scenario: Een slijpsteen en een enchant na uitloggen
       Gegeven het zwaard van "Crusader" heeft de enchant Crusader
       Als ik Adamantite Sharpening Stone op het zwaard gebruik
@@ -92,21 +92,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Fire Blast blijf gebruiken op de dummy
       Dan geeft ongeveer een op de twaalf een critical hit van anderhalf keer de gewone schade
 
-    @TC-6.95 @handmatig @mage
+    @TC-6.95 @auto @mage
     Scenario: Spell haste verkort de casttijd
       Gegeven ik ben ingelogd als "Spellhaste" op tester9
       Als ik Fireball gebruik
       Dan duurt de castbalk ongeveer 3,2 seconden in plaats van 3,5
       En klopt de casttijd in de tooltip daarmee
 
-    @TC-6.96 @handmatig @hunter
+    @TC-6.96 @auto @hunter
     Scenario: Een boog schiet op zijn eigen snelheid
       Gegeven ik ben ingelogd als "Longshot" op tester9 met een boog van 2,9 seconden en een quiver
       Dan toont het karaktervenster bij Ranged een snelheid van 2,52
       Als ik Auto Shot aanzet
       Dan zit er ongeveer tweeenhalve seconde tussen twee schoten
 
-    @TC-6.97 @handmatig @warrior
+    @TC-6.97 @auto @warrior
     Scenario: Defense, dodge en parry rating
       Gegeven ik ben ingelogd als "Defender" op tester9
       Dan toont het karaktervenster bij Defenses 350 + 60 defense
@@ -209,7 +209,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En verdwijnt Flurry na drie slagen zonder kritieke treffer
       En krijgt de dummy de debuff Deep Wound, die elke paar seconden schade doet
 
-    @TC-6.113 @handmatig @rogue
+    @TC-6.113 @auto @rogue
     Scenario: Trinkets met een kans per treffer
       Gegeven "Trinketeer" op tester10 draagt Dragonspine Trophy en Romulo's Poison Vial
       Als ik vijf minuten op een Theramore Combat Dummy sla
@@ -278,19 +278,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Talenten en rassentrekken veranderen de eigen waarden
 
-    @TC-6.122 @handmatig @rogue
+    @TC-6.122 @auto @rogue
     Scenario: Wapenspecialisatie telt alleen voor het eigen wapen
       Gegeven "Weaponwise" op tester11 draagt Latro's Shifting Sword en het karaktervenster toont expertise 8
       Als ik Sharp Bowie Knife in de rechterhand neem
       Dan is de expertise 0 en stijgt de kritieke kans van circa 4,0% naar circa 8,7%
 
-    @TC-6.123 @handmatig @warlock
+    @TC-6.123 @auto @warlock
     Scenario: Demonic Embrace geeft stamina en health
       Gegeven "Lifetap" op tester heeft hoogstens 4070 health
       Als ik met "Embraced" op tester11 inlog
       Dan toont het karaktervenster 87 stamina en is de health hoogstens 4180
 
-    @TC-6.124 @handmatig @warlock
+    @TC-6.124 @auto @warlock
     Scenario: Health uit een talent blijft na opnieuw inloggen
       Gegeven "Embraced" op tester11 heeft 4180 van 4180 health
       Als ik uitlog en meteen weer inlog
@@ -311,7 +311,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik ook twee keer Solid Star of Elune in de schouders plaats
       Dan stijgt de stamina bij de laatste gem met 30, namelijk 12 van de gem en 18 van de meta gem
 
-    @TC-6.127 @handmatig @warrior
+    @TC-6.127 @auto @warrior
     Scenario: Vier delen van Gladiator's Battlegear verkorten Intercept
       Gegeven "Gladiator" op tester11 draagt de vijf delen van Gladiator's Battlegear
       Als ik Intercept op een Theramore Combat Dummy gebruik
@@ -346,7 +346,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het venster sluit zonder iets te pakken en opnieuw mijn
       Dan ligt er precies hetzelfde in
 
-    @TC-6.132 @handmatig @warrior
+    @TC-6.132 @auto @warrior
     Scenario: Een groen voorwerp met een achtervoegsel geeft zijn stats
       Gegeven "Prospector" op tester11 draagt Blood Knight Helm of the Champion
       Als ik de muis op de helm houd en hem daarna uittrek
@@ -451,7 +451,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daar een aantal keer vis
       Dan komt er Raw Sagefish uit en verdwijnt de school na enkele vangsten
 
-    @TC-6.147 @handmatig
+    @TC-6.147 @auto
     Scenario: Hengel en aas verhogen de vaardigheid
       Gegeven "Angler" op tester12 heeft Fishing 100, een hengel met +20 en Shiny Bauble
       Als ik Shiny Bauble op de hengel gebruik en het venster Skills open
@@ -493,7 +493,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een vijand loopt over of om wat in de weg ligt
 
-    @TC-6.150 @handmatig
+    @TC-6.150 @auto
     Scenario: Een vijand bereikt mij achter een boomwortel
       Gegeven ik ben ingelogd als "Rare" op tester2 zonder companion en sta op de beginplek
       Als ik een keer op Blackmoss the Fetid schiet en blijf staan
@@ -555,7 +555,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En is de aanvalssnelheid 1.00 en werkt Shred achter het doelwit
       En is Tiger's Fury weg zodra ik een andere vorm kies
 
-    @TC-6.172 @handmatig
+    @TC-6.172 @auto
     Scenario: Reizen als dier en terug naar de eigen vorm
       Gegeven "Shifter" op tester12 loopt buiten
       Als ik Travel Form gebruik, een stuk ren en de vorm daarna opzeg
@@ -568,7 +568,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog naar het karakterscherm en meteen weer inlog
       Dan is de manabalk nog steeds vol
 
-    @TC-6.173 @handmatig
+    @TC-6.173 @auto
     Scenario: Opnieuw inloggen als kat
       Gegeven "Shifter" op tester12 is in Cat Form uitgelogd
       Als ik weer inlog
@@ -636,7 +636,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan ben ik direct weer zichtbaar en verdwijnt het icoon van Stealth
       En gebeurt hetzelfde als ik in Stealth een potion drink of een NPC aanspreek
 
-    @TC-6.185 @handmatig
+    @TC-6.185 @auto
     Scenario: Eten, opstaan en te paard het water in
       Gegeven "Skulker" is gewond
       Als ik Smoked Talbuk Venison eet
@@ -697,7 +697,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: De wereld zelf kan pijn doen
 
-    @TC-6.191 @handmatig
+    @TC-6.191 @auto
     Scenario: Van een klif springen
       Gegeven "Cinder" op tester14 staat in de Burning Steppes op een richel van ruim 40 yard hoog
       Als ik recht vooruit van de richel spring en op de rots eronder land
@@ -705,14 +705,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik terug ben op de richel, Slow Fall gebruik en weer spring
       Dan zweef ik omlaag en verlies ik niets
 
-    @TC-6.192 @handmatig
+    @TC-6.192 @auto
     Scenario: In de lava
       Gegeven "Cinder" staat onder aan de klif naast het lavameer en gebruikt Fire Ward
       Als ik de lava in loop
       Dan houdt Fire Ward de eerste schade tegen
       En verlies ik daarna elke twee seconden ongeveer 600 health tot ik eruit ben
 
-    @TC-6.193 @handmatig
+    @TC-6.193 @auto
     Scenario: Adem onder water
       Gegeven "Skulker" op tester13 zwemt in de zee bij Theramore
       Als ik onder water duik en daar blijf
@@ -736,7 +736,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan werpt Arugal zijn Void Bolts op mij
       En krijgt hij zijn health niet terug
 
-    @TC-6.200 @handmatig
+    @TC-6.200 @auto
     Scenario: Een bange speler rent rond en krijgt daarna de besturing terug
       Gegeven "Trembler" valt de Scorpid Terror aan die westelijk op de vlakte loopt
       Als het dier na zes tot negen seconden Terrify gebruikt
@@ -744,7 +744,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En slaat het in die tijd niet
       En kan ik daarna meteen weer lopen en vechten
 
-    @TC-6.201 @handmatig
+    @TC-6.201 @auto
     Scenario: Spell Reflection kaatst een Fireball terug
       Gegeven "Mirror" staat met een schild voor twee Bonechewer Evokers en heeft genoeg rage
       Als ik Spell Reflection gebruik terwijl een van hen Fireball voorbereidt
@@ -754,35 +754,35 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Weerstand houdt magie geheel of deels tegen
 
-    @TC-6.195 @handmatig
+    @TC-6.195 @auto
     Scenario: Fireball op een vijand met vuurweerstand
       Gegeven "Kindler" op tester14 staat in Hellfire Peninsula tussen de Heckling Fel Sprites
       Als ik enkele keren Fireball op een Fel Sprite gebruik
       Dan staat bij de meeste treffers in het gevechtslog een deel als "resisted"
       En doet Frostbolt altijd de volle schade
 
-    @TC-6.196 @handmatig
+    @TC-6.196 @auto
     Scenario: Spells op een veel hogere vijand
       Gegeven "Stoker" (level 30) op tester14 staat in Stranglethorn Vale bij een Lesser Water Elemental van level 36 of 37
-      Als ik enkele keren Fireball op de elemental gebruik
+      Als ik enkele keren Fireball of Scorch op de elemental gebruik
       Dan verschijnt bij ongeveer de helft van de casts "Resist" boven het doelwit
-      En valt de elemental ook na een weerstane Fireball aan
+      En valt de elemental ook na een weerstane spell aan
 
-    @TC-6.197 @handmatig
+    @TC-6.197 @auto
     Scenario: Een vijand die met vorst slaat
       Gegeven "Stoker" gebruikt Frost Ward
       Als ik mij door de Lesser Water Elemental laat slaan
       Dan neemt Frost Ward de eerste klappen op
       En staan de klappen daarna als Frost in het gevechtslog
 
-    @TC-6.198 @handmatig
+    @TC-6.198 @auto
     Scenario: Agility uit een buff geeft armor
       Gegeven "Shifter" heeft geen vorm en geen buffs, en ik lees de armor op het karakterscherm
       Als ik de hoogste rang van Mark of the Wild op mijzelf gebruik
       Dan stijgt de armor met 368: 340 van de spell en 28 van 14 Agility
       En is de armor weer als eerst zodra ik de buff wegklik
 
-    @TC-6.202 @handmatig
+    @TC-6.202 @auto
     Scenario: Leader of the Pack blijft zichtbaar in elke vorm
       Gegeven "Shifter" op tester12 is in Dire Bear Form en heeft het icoon van Leader of the Pack
       Als ik naar Cat Form wissel en daarna terug naar Dire Bear Form

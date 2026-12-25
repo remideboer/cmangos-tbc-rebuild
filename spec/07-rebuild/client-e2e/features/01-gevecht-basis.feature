@@ -27,7 +27,7 @@ Functionaliteit: Basisregels van gevechten
 
   Regel: Aanvalskracht volgt uit level, strength en agility
 
-    @TC-6.48 @handmatig
+    @TC-6.48 @auto
     Scenario: Attack Power staat op het karakterscherm
       Gegeven personage "Bulwark" heeft het karakterscherm open
       Als ik de hamer uittrek en weer aandoe

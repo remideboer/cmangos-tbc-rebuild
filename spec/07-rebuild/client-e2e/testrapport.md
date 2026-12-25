@@ -43,7 +43,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.48 | Attack Power staat op het karakterscherm | handmatig | ⬜ niet uitgevoerd |  |  | D-15: hersteld in `21ce588a` |
+| TC-6.48 | Attack Power staat op het karakterscherm | automatisch | ⬜ niet uitgevoerd |  |  | D-15: hersteld in `21ce588a` |
 
 **De gevechtsstatus volgt de vijanden die nog vechten**
 
@@ -333,8 +333,8 @@ Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.4 | Dreigingslijst van een vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.5 | Dreigingslijst via een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.4 | Dreigingslijst van een vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.5 | Dreigingslijst via een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Genezing geeft de helft van de echte winst als dreiging**
 
@@ -378,7 +378,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.43 | Een Screecher roept een soortgenoot | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.43 | Een Screecher roept een soortgenoot | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ✅ pass | a4bda20 | Drie lijfwachten na 3,3, 3,3 en 3,5 s |  |
 | TC-6.46b | De lijfwachten verdwijnen weer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -394,7 +394,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.40 | Een generaal reageert op emotes | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.40 | Een generaal reageert op emotes | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.47 | Een groep loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -612,18 +612,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.91 | Spell damage van een ring | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.92 | Crusader op een zwaard | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.93 | Een slijpsteen en een enchant na uitloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.91 | Spell damage van een ring | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.92 | Crusader op een zwaard | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Ratings veranderen het gevecht**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.94 | Een spell geeft een critical hit | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.95 | Spell haste verkort de casttijd | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.96 | Een boog schiet op zijn eigen snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.97 | Defense, dodge en parry rating | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.95 | Spell haste verkort de casttijd | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.96 | Een boog schiet op zijn eigen snelheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.97 | Defense, dodge en parry rating | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Schoten en werpwapens gebruiken het afstandswapen**
 
@@ -660,7 +660,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.112 | Flurry en Deep Wounds | automatisch | ✅ pass | dfefc3c | Met Flurry 2,9 s per klap, zonder 3,6 s; na drie klappen weg; Deep Wounds bloedt |  |
-| TC-6.113 | Trinkets met een kans per treffer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.113 | Trinkets met een kans per treffer | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.114 | Lightning Shield slaat drie keer terug | automatisch | ✅ pass | 639c921 | 3 keer 29 schade terug, daarna weg |  |
 | TC-6.115 | Seal of Command | automatisch | ✅ pass | 639c921 | 9 keer in een minuut, 378 tot 890 schade |  |
 
@@ -679,9 +679,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.123 | Demonic Embrace geeft stamina en health | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.124 | Health uit een talent blijft na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.123 | Demonic Embrace geeft stamina en health | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.124 | Health uit een talent blijft na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Gems en sets geven hun bonus**
 
@@ -689,7 +689,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | automatisch | ⛔ geblokkeerd | dfefc3c |  | Er ging maar een gem in de Chestpiece: fout in het script, hersteld |
 | TC-6.126 | Een meta gem wacht op genoeg blauwe gems | automatisch | ⛔ geblokkeerd | dfefc3c |  | Niet bereikt door dezelfde fout in het script |
-| TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.128 | De tooltip toont sockets en de set | automatisch | ⛔ geblokkeerd | dfefc3c | Sockets en socketbonus staan in de tooltip, de set staat op 4/5 | De broek zat niet aan: fout in de opstelling, hersteld |
 
 **Bazen, kisten en aders geven hun eigen buit**
@@ -699,7 +699,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.129 | Een baas laat een van zijn eigen voorwerpen vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.130 | Een ader geeft vaker dan een keer erts | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.131 | Wat in een ader achterblijft, ligt er nog | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.132 | Een groen voorwerp met een achtervoegsel geeft zijn stats | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.132 | Een groen voorwerp met een achtervoegsel geeft zijn stats | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.133 | Health per vijf seconden, ook in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een slot vraagt om een sleutel of om vaardigheid**
@@ -723,7 +723,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.144 | Vissen vanaf de kant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.145 | Te vroeg of te laat klikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.146 | Vissen in een school | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.147 | Hengel en aas verhogen de vaardigheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.147 | Hengel en aas verhogen de vaardigheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wie uitlogt, is van de kaart**
 
@@ -748,7 +748,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.150 | Een vijand bereikt mij achter een boomwortel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.150 | Een vijand bereikt mij achter een boomwortel | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.175 | Een vijand die even niet bij mij kon, vecht door | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.176 | Een vijand die niet bij mij kan, valt mijn companion aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -766,9 +766,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.170 | Berenvorm | automatisch | ✅ pass | dfefc3c | Pantser 1029 naar 4625, health 5223 naar 6031, 10 rage, 2,5 s per klap | Broek en schoenen uit de lijst zaten niet aan (opstelling, hersteld): vandaar niet 2027 en 6042 |
 | TC-6.171 | Kattenvorm | automatisch | ✅ pass | dfefc3c | 40 energie, na 7 s 100, 1,0 s per klap, Tiger's Fury weg met een andere vorm | Shred niet gedaan. Het icoon van Leader of the Pack verdwijnt bij de wissel: D-40 |
-| TC-6.172 | Reizen als dier en terug naar de eigen vorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.172 | Reizen als dier en terug naar de eigen vorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.177 | Volle mana na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.173 | Opnieuw inloggen als kat | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.173 | Opnieuw inloggen als kat | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.174 | Houdingen van de warrior | automatisch | ✅ pass | dfefc3c | Rage naar 10; schade 495-668 naar 446-601; critical strike 5,26% naar 8,26% |  |
 
 **Een veiling brengt het item bij de koper en het geld bij de verkoper**
@@ -787,7 +787,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.184 | Stealth van een hogere rang verbreken | automatisch | ✅ pass | dfefc3c | Het paard komt na 3,0 s en is twee keer zo snel; in gevecht geweigerd |  |
-| TC-6.185 | Eten, opstaan en te paard het water in | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.185 | Eten, opstaan en te paard het water in | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een rijdier is te zien en eindigt overal waar het hoort**
 
@@ -818,9 +818,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.191 | Van een klif springen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.192 | In de lava | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.193 | Adem onder water | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.191 | Van een klif springen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.192 | In de lava | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.193 | Adem onder water | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.194 | Te ver de zee op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In een dungeon eindigt een gevecht niet door afstand**
@@ -828,18 +828,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
-| TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.201 | Spell Reflection kaatst een Fireball terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Weerstand houdt magie geheel of deels tegen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.195 | Fireball op een vijand met vuurweerstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.196 | Spells op een veel hogere vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.197 | Een vijand die met vorst slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.198 | Agility uit een buff geeft armor | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.202 | Leader of the Pack blijft zichtbaar in elke vorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.196 | Spells op een veel hogere vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.197 | Een vijand die met vorst slaat | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.198 | Agility uit een buff geeft armor | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.202 | Leader of the Pack blijft zichtbaar in elke vorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **De geldbuidel volgt het geld van het personage**
 

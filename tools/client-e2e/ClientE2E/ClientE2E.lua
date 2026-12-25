@@ -259,7 +259,35 @@ function ClientE2E_Gem(item, socket)
     end
 end
 
+-- The bars for breath, fatigue and the like that are on the screen now.
+local function timers()
+    local names, seconds = {}, 0
+    for i = 1, 3 do
+        local name = GetMirrorTimerInfo(i)
+        if name and name ~= "UNKNOWN" then
+            names[#names + 1] = name
+            seconds = GetMirrorTimerProgress(name) / 1000
+        end
+    end
+    return names, seconds
+end
+
 local conditions = {
+    -- Hurt by a fall, lava or water, so many times.
+    env = function(s)
+        local times = 0
+        for _, entry in ipairs(seen) do
+            if entry.kind == "env" and string.find(entry.text, "type=" .. s.type .. ";", 1, true) then times = times + 1 end
+        end
+        return times >= (s.count or 1)
+    end,
+    timer = function(s)
+        local found = false
+        for _, name in ipairs((timers())) do found = found or name == s.timer end
+        return found == s.on
+    end,
+    -- Not while the server moves the character, as in fear.
+    control = function(s) return (HasFullControl() ~= nil and HasFullControl() ~= false) == s.on end,
     loot = function() return happened("loot") end,
     closed = function() return shut end, -- the last window, also when auto loot was faster than the step
     -- 0 mana, 1 rage, 3 energy.
@@ -478,6 +506,17 @@ local function sample(now)
         for i, item in ipairs(watch.bag) do counts[i] = string.format("i%d=%d", item, GetItemCount(item)) end
         fact("bag", table.concat(counts, ";"))
     end
+    if watch.skill then
+        for i = 1, GetNumSkillLines() do
+            local name, _, _, rank, extra, bonus = GetSkillLineInfo(i)
+            if name == watch.skill then fact("skill", string.format("name=%s;rank=%d;bonus=%d", name, rank, extra + bonus)) end
+        end
+    end
+    if watch.control then fact("control", "on=" .. flag(HasFullControl())) end
+    if watch.timers then
+        local names, seconds = timers()
+        fact("timers", string.format("names=%s;seconds=%.0f", table.concat(names, "/"), seconds))
+    end
     if watch.money then fact("money", "copper=" .. GetMoney()) end
     -- 0 mana, 1 rage, 3 energy.
     if watch.powerType then fact("powertype", "kind=" .. (UnitPowerType("player"))) end
@@ -641,6 +680,11 @@ local function combat(kind, source, sourceName, target, targetName, ...)
     end
     -- The client drops a target that dies (D-25), often before the add-on can see it dead.
     if kind == "UNIT_DIED" and target == prey then fact("enemy", "health=0;dead=1") end
+    -- A fall, lava or water: no source either.
+    if kind == "ENVIRONMENTAL_DAMAGE" and target == me then
+        local type, amount, _, _, _, absorbed = ...
+        event("env", string.format("type=%s;amount=%d%s", tostring(type), amount, (absorbed or 0) > 0 and ";absorbed=" .. absorbed or ""))
+    end
     -- A death has no source.
     if plan.watch.deaths and kind == "UNIT_DIED" then
         event("death", tostring(targetName))
@@ -670,9 +714,12 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0
         avoided = avoided or target == me and swing and blocked > 0
         local absorbed = kind ~= "SPELL_HEAL" and select(from + 4, ...) or 0
-        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s%s%s", kind, tostring(spell), tostring(sourceName),
+        local school = swing and select(from + 1, ...) or 1
+        local resisted = kind ~= "SPELL_HEAL" and select(from + 2, ...) or 0
+        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s%s%s%s%s", kind, tostring(spell), tostring(sourceName),
             tostring(targetName), select(from, ...), flag((select(from + (CRITICAL[kind] or 6) - 1, ...))),
-            blocked > 0 and ";blocked=" .. blocked or "", absorbed > 0 and ";absorbed=" .. absorbed or "", where))
+            blocked > 0 and ";blocked=" .. blocked or "", absorbed > 0 and ";absorbed=" .. absorbed or "",
+            resisted > 0 and ";resisted=" .. resisted or "", school ~= 1 and ";school=" .. school or "", where))
     elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "RANGE_MISSED" or kind == "SPELL_AURA_APPLIED" then
         local how = kind ~= "SPELL_AURA_APPLIED" and select(from, ...)
         avoided = avoided or target == me and swing and (how == "DODGE" or how == "PARRY" or how == "BLOCK")

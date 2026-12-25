@@ -116,6 +116,37 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.174` | At most 10 rage after a change of stance; damage and critical strike of each stance | 95 | yes, after a minute |
 | `6.184` | Rows 6.186 and 6.184: a mount, `/dismount`, and what ends Stealth | 125 | after a minute |
 | `6.189` | Rows 6.189 and 6.190: Divine Shield, Forbearance, Blessing of Protection | 185 | after 5 minutes |
+| `4.4` | Rows 4.4 and 4.5: `.threat` names the player and the companion with a share, also with the companion selected | 130 | after a minute |
+| `6.40` | General Marcus Jonathan answers a wave | 55 | yes |
+| `6.43` | A Sunscale Screecher below 30% health calls the other one | 180 | after the respawn |
+| `6.48` | Attack power, and the damage with and without the hammer | 70 | yes |
+| `6.91` | The spell damage of two rings in the character window and in Fire Blast | 110 | after a minute |
+| `6.92` | Crusader on a sword: the tooltip, 100 strength for 15 seconds. Row 6.93: a sharpening stone gives 12 damage | 330 | no, the sword is enchanted |
+| `6.93` | The enchant and the stone are there after a new login | 45 | only right after `6.92` |
+| `6.95` | Spell haste: Fireball and its bar take 3.2 seconds | 95 | after a minute |
+| `6.96` | A quiver: a shot every 2.52 seconds | 110 | after a minute |
+| `6.97` | Defense, dodge, parry and block, and less of it without the greaves | 55 | when the greaves are on again |
+| `6.113` | Romulo's Poison and Haste of two trinkets, Haste not twice in 20 seconds | 320 | after a minute |
+| `6.122` | A talent for daggers counts only with a dagger | 55 | when the sword is back |
+| `6.123` | Demonic Embrace: 87 stamina, 4180 health | 50 | yes |
+| `6.124` | The health of the talent is there at once after a new login | 50 | only right after `6.123` |
+| `6.127` | Four parts of Gladiator's Battlegear: Intercept waits 25 seconds | 110 | after a minute |
+| `6.132` | A helm "of the Champion": the tooltip, and what is lost without it | 55 | when the helm is on again |
+| `6.147` | A pole and a lure raise Fishing to 145; without a pole it refuses | 65 | after 10 minutes, with the pole back |
+| `6.150` | Blackmoss comes to a hunter who shoots once and stands still, and does not heal | 110 | after the respawn |
+| `6.172` | Travel Form is 40% faster, and gives the own speed and the mana bar back | 75 | yes |
+| `6.173` | A druid that logs out as a cat comes back as one | 50 | only right after `6.172` |
+| `6.185` | The buff of food goes with the first step | 60 | yes |
+| `6.191` | A fall of 41 yards takes half of the health | 60 | no, it moves the character |
+| `6.191-slow` | The same fall with Slow Fall takes nothing | 70 | no, it moves the character |
+| `6.192` | Lava burns for 600 every 2 seconds; Fire Ward takes the first burns | 75 | no, it moves the character |
+| `6.193` | The bar for the breath, a fifth of the health when it is empty, and air at the surface | 120 | no, it moves the character |
+| `6.195` | A Heckling Fel Sprite resists parts of Fireball, and nothing of Frostbolt | 95 | after the respawn |
+| `6.196` | Row 6.196: an enemy six levels higher resists about half of the spells. Row 6.197: its blows are frost, and Frost Ward takes them | 110 | no, the character can die |
+| `6.198` | Mark of the Wild gives 368 armor, 28 of it from agility | 65 | yes |
+| `6.200` | Terrify: 4 seconds without control, without blows, and then the keys work again | 200 | no, it moves the character |
+| `6.201` | Spell Reflection sends one Fireball back | 200 | no, it moves the character |
+| `6.202` | The icon of Leader of the Pack stays in every form (D-40) | 70 | yes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
@@ -175,18 +206,21 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### The next round
 
-Seven tests, about 13 minutes, after a new start of the world with these scripts and characters. The column `round` of
-`scenarios.csv` is the order:
+34 tests, about 57 minutes, after a new start of the world with these scripts and characters. The column `round` of
+`scenarios.csv` is the order. What a player notices most comes first, so a round that is stopped halfway has shown that:
 
-1. `6.99`, `6.125` with rows 6.126 and 6.128, `6.135` and `6.136`: no verdict on 25 December. The mistakes were in the characters and
-   scripts: no mana left for Arcane Shot, the trousers of the creation stayed on, Thieves' Tools were missing, not every gem was set,
-   and auto loot was too fast.
-2. `6.139` (D-39, the money of a window with loot) and `3.10` (D-38, the two Blackguards of VanCleef): only after a repair, they fail on
-   dfefc3c5. `6.170` passes, but the icon of Leader of the Pack is gone after a change of form (D-40); no check looks at it yet.
+1. The repairs of 6aa3d065: `3.10` (D-38, the two Blackguards of VanCleef), `6.139` (D-39, the money of a window with loot) and `6.202`
+   (D-40, the icon of Leader of the Pack).
+2. The world hurts: `6.191` and `6.191-slow` (a fall), `6.192` (lava), `6.193` (breath). Then `6.200` (fear) and `6.201` (Spell Reflection).
+3. Enemies and people: `6.43`, `6.150`, `4.4`, `6.40`; food (`6.185`); a druid that travels and logs in as a cat (`6.172`, `6.173`).
+4. Resistance and armor: `6.196`, `6.195`, `6.170`, `6.198`.
+5. No verdict on 25 December because of the script or character: `6.135`, `6.136`, `6.125` with rows 6.126 and 6.128, `6.99`.
+6. Equipment, talents and the character window: `6.92` and `6.93`, `6.91`, `6.95`, `6.97`, `6.132`, `6.147`, `6.122`, `6.123` and
+   `6.124`.
 
-`6.199` was not seen in `7.11`: Arugal did not jump further than 30 yards. After the round, on the same world: `6.7`, and at least
-5 minutes later `6.14`, which needs the enemy that `6.7` killed.
-In reserve: `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
+`6.93`, `6.124` and `6.173` need the test before them. `6.199` was not seen in `7.11`: Arugal did not jump further than 30 yards. After the
+round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
+In reserve, with a script that never ran: `6.96`, `6.48`, `6.127`, `6.113`; they do not fit in the hour. Also `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
 
 A character of level 10 or higher has free talent points after a login, so the talent button of the client lights up.
 
@@ -272,21 +306,29 @@ does not spoil the test.
 
 ## The cases that never ran
 
-133 of the 265 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+145 of the 277 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Possible with the add-on and runner as they were | 42 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.44b`, `6.90`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `4.4`, `4.5`, `6.34`, `6.35`, `6.38`, `6.43`, `6.40`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.92`, `6.94-96`, `6.113`, `6.127`, `6.133`, `6.150`, `6.175-176`, `6.177`, `6.185`, `6.199` |
-| Possible with a small general addition | 15 | `6.23b`, `6.48`, `6.91`, `6.93`, `6.97`, `6.122-124`, `6.132`, `6.147`, `6.151-152`, `6.172-173`, `O.9` |
-| By hand: a mouse click on somebody, an object, a corpse or the ground | 41 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `7.2-4` |
+| Script ready, waits for a round | 32 | `4.4`, `4.5`, `6.40`, `6.43`, `6.48`, `6.91-93`, `6.95-97`, `6.113`, `6.122-124`, `6.127`, `6.132`, `6.147`, `6.150`, `6.172`, `6.173`, `6.185`, `6.191-193`, `6.195-198`, `6.200-202` |
+| Possible, no script yet | 35 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.23b`, `6.44b`, `6.90`, `6.94`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `O.9`, `6.34`, `6.35`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.133`, `6.151-152`, `6.175-177`, `6.199` |
+| By hand: a mouse click on somebody, an object, a corpse or the ground | 42 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
-| By hand: a restart, another setting, or a wait or a road too long for a round | 12 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `7.13`, `7.14` |
+| By hand: a restart, another setting, or a wait or a road too long for a round | 13 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `7.13`, `7.14` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |
 
-The addition reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags
-(`bag`), money and the kind of power, and records the window with loot. A helper key takes the loot (`LootSlot`), sets gems or uses
-one item on another (`/cast Pick Lock` and `/use`). `6.147` and `O.9` also need the skills of the character, which it does not read yet.
+The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags
+(`bag`), money, the kind of power, a skill (`skill`), the bars for breath and fatigue (`timers`) and whether the player has the control
+(`control`), and records the window with loot, a fall, lava and drowning (`env`), and what of a blow was resisted. A helper key takes
+the loot (`LootSlot`), sets gems or uses one item on another (`/cast Pick Lock` and `/use`).
 Most cases that are left ask for a character or a place of their own; `6.6`, `2.9` and `6.31` have the notes below.
+
+Some scripts show a part of their case, which stands in `NotProven`: `6.127` not the 30 seconds with less of the set, `6.185` not the horse
+in the sea, `6.40` not that the general salutes back, `6.91` not Fire Blast with one ring, `6.93` not a restart of the server.
+The money of a corpse (`6.203`) needs a click on the corpse. `6.139` and `6.135` take money from another window with loot, which goes
+through the same code of the server (D-39).
+The two Blackguards of VanCleef have no script with a character of their own level: he, two guards at his side and the crew stand within
+reach of every place on the ship, so such a character dies before he is at half his health.
 
 **Why a click is not possible:** the client takes the place of the real mouse for every mouse message and ignores the place in the
 message, so a click that is sent to the window lands where the mouse of the user is. The client has no command for an add-on

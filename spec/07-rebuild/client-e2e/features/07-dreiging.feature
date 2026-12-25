@@ -5,7 +5,7 @@ Functionaliteit: Dreiging (threat)
 
   Regel: ".threat" toont elke aanvaller
 
-    @TC-4.4 @handmatig
+    @TC-4.4 @auto
     Scenario: Dreigingslijst van een vijand
       Gegeven ik vecht samen met een companion en heb de vijand geselecteerd
       Als ik ".threat" typ
@@ -13,7 +13,7 @@ Functionaliteit: Dreiging (threat)
       En staat "has aggro" bij het doelwit van de vijand
       En heet mijn eigen regel "You"
 
-    @TC-4.5 @handmatig
+    @TC-4.5 @auto
     Scenario: Dreigingslijst via een companion
       Gegeven mijn companion vecht met een vijand en ik heb de companion geselecteerd
       Als ik ".threat" typ
