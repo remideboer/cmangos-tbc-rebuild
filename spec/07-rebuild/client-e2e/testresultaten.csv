@@ -200,9 +200,9 @@ TC-6.111;2026-12-25;e64441f;automatisch;1;inconclusive;;Zelfde scriptfout als TC
 TC-8.1;2026-12-25;e64441f;automatisch;1;inconclusive;;De poort van Karazhan is op slot (The Master's Key). Het personage begint voortaan erachter;20261225-135604-8.1-1
 TC-8.2;2026-12-25;e64441f;automatisch;1;pass;"De chat meldt ""Dungeon Difficulty set to Heroic"", daarna Normal";;20261225-135604-8.1-1
 TC-6.69;2026-12-25;e64441f;automatisch;1;inconclusive;Fireball: 5 klappen, 4 keer terug, eerst 0,8 s, dan minder;Het personage begon met 320 van 3723 health, de wonden van de eerste run, en stierf voor Arcane Missiles en Hearthstone. Script wacht nu op herstel;20261225-135823-6.69-1
-TC-6.112;2026-12-25;e64441f;handmatig;1;fail;Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af;Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code;20261225-123006-6.69-1
-TC-6.113;2026-12-25;e64441f;handmatig;1;fail;De companion bleef het hele gevecht op 1,5 yard staan;Gezien in de opname van TC-4.1 en nagespeeld op de testserver;20261225-121603-4.1-1
-TC-6.114;2026-12-25;e64441f;handmatig;1;fail;De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte;Gezien in de opname van TC-6.77, en nagelezen in de code;20261225-123901-6.77-1
+TC-6.143;2026-12-25;e64441f;handmatig;1;fail;Fireball en Aimed Shot beginnen bij elke druk opnieuw en komen niet af;Gezien in de opnames van TC-6.69 en TC-6.99, en nagelezen in de code;20261225-123006-6.69-1
+TC-6.149;2026-12-25;e64441f;handmatig;1;fail;De companion bleef het hele gevecht op 1,5 yard staan;Gezien in de opname van TC-4.1 en nagespeeld op de testserver;20261225-121603-4.1-1
+TC-6.148;2026-12-25;e64441f;handmatig;1;fail;De Dockworker ging van 14% naar 100% toen de companion stierf en het gevecht stopte;Gezien in de opname van TC-6.77, en nagelezen in de code;20261225-123901-6.77-1
 TC-6.99;2026-12-25;e64441f;automatisch;1;blocked;;Het personage stond door de eerste run niet meer op zijn startplek;20261225-140042-6.99-1
 TC-6.110;2026-12-25;e64441f;automatisch;1;pass;5 keer per minuut 300 schade, met de debuff;;20261225-140237-6.110-1
 TC-6.111;2026-12-25;e64441f;automatisch;1;inconclusive;;De client vroeg eerst of de bijl soulbound mocht worden, dus het zwaard bleef in de hand. Script hersteld;20261225-140540-6.111-1

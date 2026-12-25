@@ -1497,6 +1497,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-245` — the bobber splashes, a click within five seconds opens the catch of the area or its zone, and an early or late click sends `SMSG_FISH_NOT_HOOKED`. (**p0_junit** `FishingTest`; not client-tested)
 - [x] `TP-SL34-246` — skill with the bonus of poles and lures decides against `skill_fishing_base_level`; a miss sends `SMSG_FISH_ESCAPED`, and both raise the skill. (**p0_junit** `FishingTest`; not client-tested)
 - [x] `TP-SL34-247` — a school near the bobber gives its own fish whatever the skill, and is gone after a few catches. (**p0_junit** `FishingTest`; not client-tested)
+- [x] `TP-SL34-248` — an enemy that kills a companion, by a swing or by a damage over time, goes on with the next living one on its threat list and keeps its health; so do the others on that companion. With nobody left it goes home (D-32). (**p0_junit** `CompanionFallsTest`; not client-tested)
+- [x] `TP-SL34-249` — a companion that is dismissed in a fight leaves the enemy with the player. (**p0_junit** `CompanionFallsTest`; not client-tested)
+- [x] `TP-SL34-250` — a companion walks around the hill or wall that hides the enemy, at most 100 yards, and stays with its owner when no way leads there (D-31). (**p0_junit** `CompanionApproachTest`; not client-tested)
+- [x] `TP-SL34-251` — a companion that chases along the navmesh passes a root or stone that the mesh walks over; a building still stops it. (**p0_junit** `MotionMasterTest`; not client-tested)
 
 ## Slice 35
 

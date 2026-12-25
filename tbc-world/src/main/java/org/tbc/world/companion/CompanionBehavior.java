@@ -238,17 +238,21 @@ public final class CompanionBehavior {
         }
 
         long target = assistTarget(world, owner);
+        boolean detour = false;
         if (target != 0) {
             Creature sight = world.map(owner.mapId, owner.instanceId).creatures.get(target);
             LineOfSight los = world.surfaces() == null ? null : world.surfaces().lineOfSight();
             if (sight != null && sight.alive() && !sight.evading && !mayChase(los, body, sight)
                     && !sameFloorIgnoreLosCast(los, world, owner, body, sight)) {
-                owner.pet.victim = 0;
-                if (body.motion.type() == MotionMaster.CHASE && body.motion.target() == sight) {
-                    body.chaseUnreachable = true;
-                    body.motion.moveIdle();
+                detour = CompanionApproach.walksTo(world, companion, body, sight, los);
+                if (!detour) {
+                    owner.pet.victim = 0;
+                    if (body.motion.type() == MotionMaster.CHASE && body.motion.target() == sight) {
+                        body.chaseUnreachable = true;
+                        body.motion.moveIdle();
+                    }
+                    target = 0;
                 }
-                target = 0;
             }
         }
         if (target == 0) {
@@ -294,6 +298,12 @@ public final class CompanionBehavior {
         markCombatTarget(body, prey);
         if (companion.isCasting()) {
             updatePendingCast(world, owner, body, prey, diff);
+            return;
+        }
+        if (detour) {
+            // Nothing can be shot, cast or swung through the obstacle: first around it.
+            ensureChasing(body, prey, Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f));
+            advanceChase(world, owner, body, diff);
             return;
         }
         // Armed hunter: Auto Shot from 5–35 yd. Raptor Strike must not close to melee first.

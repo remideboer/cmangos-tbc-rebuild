@@ -107,6 +107,8 @@ public final class MotionMaster {
     private PathFinder pathFinder = PathFinder.straightLine();
     /** Null in tests that have no vmaps: shortcut stays allowed (LOS calc disabled). */
     private LineOfSight lineOfSight;
+    /** The route comes from the navmesh, which already leads around or over every doodad. */
+    private boolean meshRoute;
     private final List<Waypoint> pathRest = new ArrayList<>();
     /** Polyline from the position at launch through each waypoint. Empty when idle. */
     private final List<Waypoint> route = new ArrayList<>();
@@ -1128,7 +1130,16 @@ public final class MotionMaster {
         }
         float fromZ = standZ(sq, c, c.x, c.y, c.z);
         float toZ = standZ(sq, c, nx, ny, nz);
-        return !lineOfSight.clearMove(c.mapId, c.x, c.y, fromZ, nx, ny, toZ);
+        return !passes(c, c.x, c.y, fromZ, nx, ny, toZ);
+    }
+
+    /**
+     * The ray at chest height also strikes a root or a stone that the mesh walks over (D-31), so on a mesh route only
+     * a building stops a companion. Other creatures still stop at a doodad.
+     */
+    private boolean passes(Creature c, float x1, float y1, float z1, float x2, float y2, float z2) {
+        return meshRoute && c.playerControlledPet ? lineOfSight.clear(c.mapId, x1, y1, z1, x2, y2, z2)
+                : lineOfSight.clearMove(c.mapId, x1, y1, z1, x2, y2, z2);
     }
 
     /**
@@ -1146,6 +1157,7 @@ public final class MotionMaster {
     private boolean applyNavPath(Creature c, float tx, float ty, float tz, boolean forceDest,
             boolean straightLine, SurfaceQuery sq) {
         pathRest.clear();
+        meshRoute = false;
         if (CreatureGrounding.canFly(c.inhabitType)) {
             destX = tx;
             destY = ty;
@@ -1156,6 +1168,7 @@ public final class MotionMaster {
         if (r.nopath() || !r.usable() || r.points().isEmpty()) {
             return false;
         }
+        meshRoute = (r.type() & PathType.NORMAL) != 0;
         Waypoint first = r.points().get(0);
         if ((r.type() & PathType.SHORTCUT) != 0 && lineOfSight != null
                 && !lineOfSight.canEngage(c.mapId, c.x, c.y, standZ(sq, c, c.x, c.y, c.z),
@@ -1175,7 +1188,7 @@ public final class MotionMaster {
         return true;
     }
 
-    /** Drop the point that starts a chord through a WMO or doodad, and everything after it. */
+    /** Drop the point that starts a chord through an obstacle, and everything after it. */
     private List<Waypoint> trimBlocked(Creature c, List<Waypoint> points, SurfaceQuery sq) {
         if (lineOfSight == null) {
             return points;
@@ -1186,7 +1199,7 @@ public final class MotionMaster {
         float z = standZ(sq, c, c.x, c.y, c.z);
         for (Waypoint w : points) {
             float wz = standZ(sq, c, w.x(), w.y(), w.z());
-            if (!lineOfSight.clearMove(c.mapId, x, y, z, w.x(), w.y(), wz)) {
+            if (!passes(c, x, y, z, w.x(), w.y(), wz)) {
                 break;
             }
             kept.add(w);
@@ -1235,6 +1248,7 @@ public final class MotionMaster {
     }
 
     private boolean pickDest(Creature c, SurfaceQuery sq) {
+        meshRoute = false;
         float aroundX = wanderAroundPoint ? wanderX : c.spawnX;
         float aroundY = wanderAroundPoint ? wanderY : c.spawnY;
         float aroundZ = wanderAroundPoint ? wanderZ : c.spawnZ;
@@ -1245,6 +1259,7 @@ public final class MotionMaster {
                 return false;
             }
             if (r.usable() && !r.points().isEmpty()) {
+                meshRoute = (r.type() & PathType.NORMAL) != 0;
                 Waypoint first = r.points().get(0);
                 SurfaceResult ground = sq.query(c.mapId, first.x(), first.y(), first.z(), c.inhabitType);
                 if (ground.blocksGroundMove()) {

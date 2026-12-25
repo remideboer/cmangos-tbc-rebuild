@@ -1,0 +1,15 @@
+# Fishing. Login tester12, same password as tester.
+account: tester12
+characters:
+  - name: Angler
+    tests: "6.144 - 6.147"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -806.9, y: -733.5, z: 7.3, o: 1.57}   # Southshore, a Sagefish School 18 yards ahead
+    zone: 267
+    skills: {356: 100}                                    # Fishing: the shore asks for 55
+    items:
+      - 6367                                              # Big Iron Fishing Pole, +20
+      - {id: 6529, count: 5}                              # Shiny Bauble, +25 for ten minutes
+    bar: [7620, 6603]                                     # Fishing, Attack

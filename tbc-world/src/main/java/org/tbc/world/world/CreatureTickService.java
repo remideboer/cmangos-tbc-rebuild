@@ -88,7 +88,10 @@ public final class CreatureTickService {
         }
         if (c.inCombat && !CrowdControl.helpless(c)) {
             Unit leashVictim = world.unitByGuid(m, c.victim);
-            if (world.combat.shouldEvade(c, leashVictim, world.nowMs())) {
+            if (leashVictim == null) {
+                // Whoever it fought is gone (a companion that was sent away): on to the next it hates.
+                world.retargetOrEvadeAfterLostUnit(m, c, null, sink);
+            } else if (world.combat.shouldEvade(c, leashVictim, world.nowMs())) {
                 world.enterEvadeMode(m, c, sink);
             } else if (!c.rooted() && !c.busyCasting() && world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
                 world.enterEvadeMode(m, c, sink);

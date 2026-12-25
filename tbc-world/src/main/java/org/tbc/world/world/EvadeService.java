@@ -9,6 +9,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
+import java.util.List;
+
 /** CMaNGOS UnitAI::EnterEvadeMode and retarget-after-lost-unit. */
 public final class EvadeService {
     private EvadeService() {}
@@ -36,8 +38,8 @@ public final class EvadeService {
     }
 
     /**
-     * Drop a dead player's threat and keep fighting a living companion (or other unit) still on
-     * the list. Evade only when nothing living remains to hate.
+     * Drop the threat of whoever died or left and keep fighting the next living one on the list.
+     * Evade only when nothing living remains to hate.
      */
     public static void retargetOrEvadeAfterLostUnit(World world, GameMap m, Creature c, Unit lost,
                                                     EventAi.SpellCast sink) {
@@ -47,9 +49,8 @@ public final class EvadeService {
         if (lost != null) {
             c.threatManager.modifyThreatPercent(lost, -101);
         }
-        long next = c.threatManager.highestGuid();
-        Unit living = world.unitByGuid(m, next);
-        if (living != null && living.alive() && living != c) {
+        Unit living = nextLiving(world, m, c);
+        if (living != null) {
             c.inCombat = true;
             c.evading = false;
             c.victim = living.guid;
@@ -62,5 +63,31 @@ public final class EvadeService {
             return;
         }
         enterEvadeMode(world, m, c, sink);
+    }
+
+    /** Everyone who was fighting the dead one turns to the next on its own list, or goes home. */
+    static void hatersMoveOn(World world, GameMap m, Creature dead, EventAi.SpellCast sink) {
+        for (Creature hater : List.copyOf(m.creatures.values())) {
+            if (hater == dead || !hater.alive()) {
+                continue;
+            }
+            if (hater.victim == dead.guid) {
+                retargetOrEvadeAfterLostUnit(world, m, hater, dead, sink);
+            } else {
+                hater.threatManager.forget(dead.guid);
+            }
+        }
+    }
+
+    /** The most hated one that still lives here; the dead and the departed leave the list on the way. */
+    private static Unit nextLiving(World world, GameMap m, Creature c) {
+        for (long guid = c.threatManager.highestGuid(); guid != 0; guid = c.threatManager.highestGuid()) {
+            Unit next = world.unitByGuid(m, guid);
+            if (next != null && next.alive() && next != c) {
+                return next;
+            }
+            c.threatManager.forget(guid);
+        }
+        return null;
     }
 }

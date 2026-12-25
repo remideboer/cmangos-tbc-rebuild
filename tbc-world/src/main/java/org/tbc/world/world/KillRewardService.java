@@ -73,6 +73,8 @@ public final class KillRewardService {
             Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);
         }
         DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, c.entry, c, killer);
+        world.companions.onWorldBodyDied(world, c);
+        EvadeService.hatersMoveOn(world, m, c, new CreatureCasts(world, m));
     }
 
     /** Non-melee kill: Combat death bookkeeping, then {@link #onCreatureKilled}. */
@@ -106,15 +108,10 @@ public final class KillRewardService {
         sendCorpseValues(m, victim);
         DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null);
         org.tbc.world.ai.EventAi.SpellCast sink = new CreatureCasts(world, m);
-        EvadeService.enterEvadeMode(world, m, killer, sink);
-        for (Creature other : m.creatures.values()) {
-            if (other == killer || !other.alive()) {
-                continue;
-            }
-            if (other.victim == victim.guid || other.threatManager.threatOf(victim) > 0f) {
-                EvadeService.enterEvadeMode(world, m, other, sink);
-            }
+        if (killer.victim == 0) {
+            EvadeService.retargetOrEvadeAfterLostUnit(world, m, killer, victim, sink);
         }
+        EvadeService.hatersMoveOn(world, m, victim, sink);
     }
 
     /** Unit::Kill — SMSG_PARTYKILLLOG raw responsible player + raw victim. */

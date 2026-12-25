@@ -85,6 +85,11 @@ public final class ThreatManager {
         }
     }
 
+    /** Off the list for good, for someone who left the map. */
+    public void forget(long guid) {
+        byGuid.remove(guid);
+    }
+
     /** Everyone on the list, in no particular order. */
     public Set<Long> guids() {
         return Set.copyOf(byGuid.keySet());

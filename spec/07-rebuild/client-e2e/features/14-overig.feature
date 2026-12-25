@@ -431,34 +431,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt er een balk en krijg ik leer
       En weigert een Stranglethorn Tiger van level 32 of 33
 
-    @TC-6.143 @handmatig
-    Scenario: Nog eens drukken tijdens het casten
-      Gegeven "Blinker" op tester7 heeft een Theramore Combat Dummy als doelwit
-      Als ik Fireball drie keer snel na elkaar indruk
-      Dan loopt de eerste balk door en gaat er één Fireball weg
-
     @TC-6.144 @handmatig
     Scenario: Vissen vanaf de kant
-      Gegeven "Angler" op tester11 staat bij Southshore aan het water met een Big Iron Fishing Pole
+      Gegeven "Angler" op tester12 staat bij Southshore aan het water met een Big Iron Fishing Pole
       Als ik Fishing gebruik en op de dobber klik zodra die spettert
       Dan ligt de dobber op het water, loopt er een kanaalbalk en opent het visvenster met vis
       En verdwijnt de dobber als het venster sluit
 
     @TC-6.145 @handmatig
     Scenario: Te vroeg of te laat klikken
-      Gegeven "Angler" op tester11 heeft een dobber in het water
+      Gegeven "Angler" op tester12 heeft een dobber in het water
       Als ik klik voordat de dobber spettert, en een volgende keer niet klik
       Dan meldt de client beide keren dat er geen vis aan de haak zit en verdwijnt de dobber
 
     @TC-6.146 @handmatig
     Scenario: Vissen in een school
-      Gegeven "Angler" op tester11 kijkt naar de Sagefish School voor de kant
+      Gegeven "Angler" op tester12 kijkt naar de Sagefish School voor de kant
       Als ik daar een aantal keer vis
       Dan komt er Raw Sagefish uit en verdwijnt de school na enkele vangsten
 
     @TC-6.147 @handmatig
     Scenario: Hengel en aas verhogen de vaardigheid
-      Gegeven "Angler" op tester11 heeft Fishing 100, een hengel met +20 en Shiny Bauble
+      Gegeven "Angler" op tester12 heeft Fishing 100, een hengel met +20 en Shiny Bauble
       Als ik Shiny Bauble op de hengel gebruik en het venster Skills open
       Dan toont Fishing een bonus van 45
       En weigert Fishing zonder hengel in de hand
@@ -482,14 +476,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een companion vecht mee en zijn dood beëindigt het gevecht niet
 
-    @TC-6.113 @handmatig @companion
+    @TC-6.149 @handmatig @companion
     Scenario: Een companion loopt naar een vijand achter een heuvel
       Gegeven ik ben ingelogd als "Rare" en Blackmoss the Fetid staat ongeveer 30 yard verderop, achter een heuvel
       En ik heb met ".companion Helper" een companion opgeroepen
       Als ik met Auto Shot het gevecht begin
       Dan loopt de companion binnen een paar seconden naar de vijand en slaat hij
 
-    @TC-6.114 @handmatig @companion
+    @TC-6.148 @handmatig @companion
     Scenario: De dood van een companion beëindigt het gevecht niet
       Gegeven ik vecht samen met een companion tegen een vijand die de companion slaat
       Als de vijand de companion doodt terwijl ik hem al schade heb gedaan

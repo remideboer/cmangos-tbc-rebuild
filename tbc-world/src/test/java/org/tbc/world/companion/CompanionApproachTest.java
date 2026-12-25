@@ -1,0 +1,230 @@
+package org.tbc.world.companion;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.tbc.common.Conf;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.ai.NavQuery;
+import org.tbc.world.ai.PathFinder;
+import org.tbc.world.ai.Waypoint;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.PacketSink;
+import org.tbc.world.session.TaxiHandler;
+import org.tbc.world.session.WorldSession;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.vmap.VMapFixture;
+import org.tbc.world.world.World;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** TP-SL34-250 (D-31): a companion walks around the hill or wall that hides the enemy. */
+class CompanionApproachTest {
+    private static final World.Account ACC =
+            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final float X = -100f;
+    private static final float Y = 200f;
+    private static final float WALL = X + 4f;
+    private static final float PREY = X + 8f;
+    private static final float[] LO = {-1e5f, -1e5f, -1e5f};
+    private static final float[] HI = {1e5f, 1e5f, 1e5f};
+
+    @TempDir
+    Path dataDir;
+
+    private World world;
+    private Sink sink;
+    private Player owner;
+    private Creature body;
+    private Creature mob;
+    private int searches;
+
+    @BeforeEach
+    void aWallBetween() throws IOException {
+        writeWmo();
+        Path conf = dataDir.resolve("test.conf");
+        Files.writeString(conf, "DataDir = \"" + dataDir.toString().replace('\\', '/') + "\"\n");
+        world = new World(Conf.load(conf, null), null, null, null);
+        sink = login();
+        owner = sink.session.player();
+        owner.relocate(X, Y, 0f, 0f);
+    }
+
+    @Test
+    void theWarriorWalksAroundAndSwings() {
+        summon(Player.CLASS_WARRIOR, 0);
+        way(around(7f));
+        think(200);
+        assertTrue(sink.count(TaxiHandler.MONSTER_MOVE_NORMAL) > 0, "the client sees it run");
+        assertTrue(body.x > WALL, "it stands on the enemy's side: x=" + body.x);
+        assertTrue(mob.health() < mob.maxHealth(), "and it hits");
+    }
+
+    @Test
+    void theMageCastsAsSoonAsItSeesTheEnemy() {
+        summon(Player.CLASS_MAGE, SpellEngine.FIREBALL);
+        way(around(7f));
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(sink.ops.contains(Opcodes.SMSG_SPELL_START), "not through the wall");
+        think(200);
+        assertTrue(sink.ops.contains(Opcodes.SMSG_SPELL_START));
+        assertTrue(body.distance2d(mob) > 3f, "it stopped where it could see the enemy");
+    }
+
+    @Test
+    void withoutAWayItStaysWithItsOwner() {
+        summon(Player.CLASS_WARRIOR, 0);
+        way(List.of());
+        think(20);
+        assertStays();
+        assertTrue(searches <= 4, "it does not search on every step: " + searches);
+    }
+
+    @Test
+    void aWayThatEndsTooEarlyIsNotTaken() {
+        summon(Player.CLASS_WARRIOR, 0);
+        way(List.of(new Waypoint(X, Y + 7f, 0f)));
+        think(20);
+        assertStays();
+    }
+
+    @Test
+    void anExpeditionIsNotUndertaken() {
+        summon(Player.CLASS_WARRIOR, 0);
+        way(around(60f));
+        think(20);
+        assertStays();
+    }
+
+    private void assertStays() {
+        assertEquals(0L, body.victim);
+        assertTrue(body.x < WALL && Math.abs(body.y - Y) < 5f, "it stays: " + body.x + ", " + body.y);
+    }
+
+    private static List<Waypoint> around(float aside) {
+        return List.of(new Waypoint(X, Y + aside, 0f), new Waypoint(PREY, Y + aside, 0f), new Waypoint(PREY, Y, 0f));
+    }
+
+    /** The mesh leads along {@code points}; from beyond the first corner the rest of them is left. */
+    private void way(List<Waypoint> points) {
+        world.pathFinder(PathFinder.requiring(new NavQuery() {
+            @Override
+            public boolean available(int mapId) {
+                return true;
+            }
+
+            @Override
+            public List<Waypoint> findPath(int mapId, float sx, float sy, float sz, float dx, float dy, float dz,
+                    boolean straightLine) {
+                searches++;
+                if (sx > WALL && dx > WALL) {
+                    return List.of(new Waypoint(dx, dy, dz));
+                }
+                return points;
+            }
+
+            @Override
+            public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius, double angle01,
+                    double dist01) {
+                return List.of();
+            }
+        }));
+    }
+
+    private void think(int steps) {
+        for (int i = 0; i < steps; i++) {
+            world.advanceMs(50);
+            CompanionBehavior.tick(world, owner, 50);
+        }
+    }
+
+    private void writeWmo() throws IOException {
+        float[] a = VMapFixture.internal(WALL, Y - 5f, -2f);
+        float[] b = VMapFixture.internal(WALL, Y + 5f, -2f);
+        float[] c = VMapFixture.internal(WALL, Y, 8f);
+        Path dir = Files.createDirectories(dataDir.resolve("vmaps"));
+        Files.write(dir.resolve("wall.wmo.vmo"), VMapFixture.model(
+                new float[]{a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]}, new int[]{0, 1, 2}));
+        VMapFixture.tree(false, 1)
+                .spawn(VMapFixture.HAS_BOUND, 1, new float[3], 1f, LO, HI, "wall.wmo").u32(0)
+                .write(dir.resolve("000.vmtree"));
+    }
+
+    private void summon(int playerClass, int spell) {
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, playerClass, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        if (spell != 0) {
+            alt.spells.add(spell);
+            alt.actionButtons[0] = spell;
+            alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 2000);
+            alt.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 2000);
+        }
+        world.characters.save(alt);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        body = owner.companion.worldBody();
+        body.relocate(X, Y, 0f, 0f);
+        mob = new Creature();
+        mob.guid = 0xF1300000000000A1L;
+        mob.applyTemplate(6, "Prey", 1, 7, 5000, 1);
+        mob.applyCombatStats(5f, 5f, 2000, 1.5f);
+        mob.mapId = owner.mapId;
+        mob.x = PREY;
+        mob.y = Y;
+        world.map(owner.mapId, owner.instanceId).creatures.put(mob.guid, mob);
+        owner.victim = mob.guid;
+        sink.ops.clear();
+        sink.moves.clear();
+    }
+
+    private Sink login() {
+        Sink s = new Sink();
+        WorldSession session = new WorldSession(s, ACC.id());
+        session.injectAccount(ACC);
+        Player created = world.characters.create(ACC.id(), "Owner", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        WowBuffer g = new WowBuffer(8);
+        g.putU64(created.guid);
+        session.handle(world, Opcodes.CMSG_PLAYER_LOGIN, g.array());
+        s.session = session;
+        return s;
+    }
+
+    private static final class Sink implements PacketSink {
+        final List<Integer> ops = new ArrayList<>();
+        final List<byte[]> moves = new ArrayList<>();
+        WorldSession session;
+
+        @Override
+        public void send(int opcode, byte[] payload) {
+            ops.add(opcode);
+            if (opcode == Opcodes.SMSG_MONSTER_MOVE) {
+                moves.add(payload);
+            }
+        }
+
+        @Override
+        public void close() {
+        }
+
+        /** Packed guid, position and spline id come before the kind of move. */
+        long count(int kind) {
+            return moves.stream().filter(m -> {
+                WowBuffer b = new WowBuffer(m);
+                b.getPackedGuid();
+                for (int i = 0; i < 4; i++) {
+                    b.getU32();
+                }
+                return b.getU8() == kind;
+            }).count();
+        }
+    }
+}

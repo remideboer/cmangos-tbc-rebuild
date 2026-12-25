@@ -28,6 +28,8 @@ public final class Companion {
     public long followBlockedSinceMs;
     /** Global GCD-style gate for companion auto-cast (ms remaining). */
     public int castCooldownMs;
+    /** World ms until which no way around an obstacle to the enemy is searched again. */
+    public long noWayUntilMs;
     /** Near-death escape: already launched flee motion. */
     public boolean fleeing;
     /** Low mana / health / ammo warnings to the owner (CompanionCallouts). */
