@@ -193,6 +193,11 @@ Swing apps for this machine. They talk to the same MySQL catalogs as auth and wo
 4. Copy `conf/realmd.conf.dist` → `conf/realmd.conf` and `conf/mangosd.conf.dist` → `conf/mangosd.conf`. Connection string: `host;port;user;password;database`.
 5. Client `realmlist.wtf`: `SET realmlist <auth-ip>`.
 
+## Run in Docker
+
+`docker compose up -d --build` starts MySQL, auth and world together and fills the databases the first time.
+Settings, taking over existing characters, and daily commands: [docker/README.md](docker/README.md).
+
 ## Build and run
 
 From this directory:

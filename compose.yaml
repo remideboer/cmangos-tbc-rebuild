@@ -1,0 +1,85 @@
+# MySQL, auth and world. How to use it: docker/README.md. Settings: .env (copy .env.example).
+services:
+  db:
+    build: docker/db
+    image: tbc-db
+    # No restart: a restart would hide a failed install.
+    restart: "no"
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env and fill it in}
+      MYSQL_USER: mangos
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env and fill it in}
+    command: ["--skip-log-bin", "--innodb-buffer-pool-size=512M"]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${DB_PORT:-3307}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+      # Read on the first start only.
+      - ${MANGOS_SQL_DIR:-../mangos-tbc/sql}:/sql/mangos:ro
+      - ${TBC_DB_DIR:-../tbc-db}:/sql/tbc-db:ro
+      - ./docker/import:/import:ro
+
+  # Runs once per start: tells the client where the world is.
+  realm:
+    image: tbc-db
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["set-realm"]
+    # Otherwise the MySQL image leaves an empty volume behind for every container of this step.
+    tmpfs: /var/lib/mysql
+    healthcheck:
+      disable: true
+    environment:
+      MYSQL_USER: mangos
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      REALM_NAME: ${REALM_NAME:-MaNGOS}
+      REALM_ADDRESS: ${REALM_ADDRESS:-127.0.0.1}
+      REALM_PORT: ${WORLD_PORT:-8085}
+
+  auth:
+    build:
+      context: .
+      target: auth
+    image: tbc-auth
+    restart: on-failure
+    depends_on:
+      realm:
+        condition: service_completed_successfully
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      Realmd_LoginDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbcrealmd
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${AUTH_PORT:-3724}:3724"
+
+  world:
+    build:
+      context: .
+      target: world
+    image: tbc-world
+    restart: on-failure
+    # The world saves every character when it stops.
+    stop_grace_period: 1m
+    depends_on:
+      realm:
+        condition: service_completed_successfully
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      JDK_JAVA_OPTIONS: ${WORLD_JVM_OPTS:-}
+      # These win over the conf file, so a conf made for Windows works here too.
+      Mangosd_DataDir: /data
+      Mangosd_LoginDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbcrealmd
+      Mangosd_WorldDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbcmangos
+      Mangosd_CharacterDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbccharacters
+      Mangosd_LogsDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbclogs
+      Mangosd_WorldServerPort: "8085"
+      Mangosd_BindIP: 0.0.0.0
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WORLD_PORT:-8085}:8085"
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in .env to the folder with dbc, maps, vmaps and mmaps}:/data:ro
+      - ${WORLD_CONF:-./conf/mangosd.conf.dist}:/app/conf/mangosd.conf:ro
+
+volumes:
+  db-data:

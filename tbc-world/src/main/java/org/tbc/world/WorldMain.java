@@ -47,6 +47,8 @@ public final class WorldMain {
         Thread tick = new Thread(world, "WorldRunnable");
         tick.setDaemon(false);
         tick.start();
+        Thread stopHook = stopHook(world);
+        Runtime.getRuntime().addShutdownHook(stopHook);
         int port = conf.getInt("WorldServerPort", 8085);
         String bind = conf.get("BindIP", "0.0.0.0");
         NioEventLoopGroup boss = new NioEventLoopGroup(1);
@@ -65,6 +67,7 @@ public final class WorldMain {
             log.info("tbc-world listening {}:{} tick {}ms", bind, port, World.TICK_MS);
             b.bind(bind, port).sync().channel().closeFuture().sync();
         } finally {
+            Runtime.getRuntime().removeShutdownHook(stopHook);
             DebugMcpHost.stop();
             world.stop();
             tick.interrupt();
@@ -75,5 +78,14 @@ public final class WorldMain {
             chars.close();
             logs.close();
         }
+    }
+
+    /** SIGTERM, as from {@code docker compose stop}, skips the finally block above: save the players here. */
+    static Thread stopHook(World world) {
+        return new Thread(() -> {
+            log.info("tbc-world stopping");
+            world.stop();
+            log.info("tbc-world stopped, characters saved");
+        }, "world-stop");
     }
 }

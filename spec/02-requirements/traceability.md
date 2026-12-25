@@ -39,7 +39,7 @@ User story → requirements → spec files → CMaNGOS sources. Results in the r
 | US-032 | FR-CNT-003–004, FR-ECO-004 | [quests-loot-inventory.md](../05-domain/quests-loot-inventory.md); [inventory.md](../03-protocol/packets/inventory.md), [trainer.md](../03-protocol/packets/trainer.md) | `ItemHandler`, `NPCHandler` trainer |
 | (slice 14) | FR-MOV-005, FR-WLD-007 | [taxi.md](../03-protocol/packets/taxi.md), [weather.md](../03-protocol/packets/weather.md), [talents.md](../03-protocol/packets/talents.md), [world-loop.md](../05-domain/world-loop.md) | `TaxiHandler`, `Weather.cpp`, `GameEventMgr`, `SkillHandler` |
 | US-040 | FR-PER-001–002, NFR-008 | [05-domain/player-persistence.md](../05-domain/player-persistence.md), [04-persistence/](../04-persistence/) | `SaveToDB`, `characters.sql` |
-| US-050 | FR-WLD-008, NFR-018 | [01-architecture/deployment.md](../01-architecture/deployment.md) | `Master.cpp` |
+| US-050 | FR-WLD-008, NFR-018, NFR-021 | [01-architecture/deployment.md](../01-architecture/deployment.md) | `Master.cpp` |
 | US-051 | FR-AUTH-002, NFR-015 | [04-persistence/tables/account.md](../04-persistence/tables/account.md) | `account` + SRP6 verifier |
 | US-060 | FR-GM-001 | [gm-commands.md](../05-domain/gm-commands.md) | `Chat.cpp` `getCommandTable`, Level0–3, `command` SQL |
 

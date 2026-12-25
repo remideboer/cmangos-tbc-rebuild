@@ -94,4 +94,36 @@ Extract with contrib tools against a 2.4.3 `Data/` MPQ tree (`BUILD_EXTRACTORS=O
 
 ## Rebuild deployment sketch (Java)
 
-Two JARs or two Spring Boot apps, one MySQL, one DataDir. Same ports and connection strings. No need to clone CMake; extractors remain C++ tools from CMaNGOS if new maps are needed.
+Two JARs, one MySQL, one DataDir. Same ports and connection strings. No need to clone CMake; extractors remain C++ tools from CMaNGOS if new maps are needed.
+
+## Containers (Java rebuild)
+
+Deployment is containerized: `docker compose up` from `tbc-server` gives a complete server, database included. How to
+use it: [docker/README.md](../../docker/README.md). Running the jars directly stays possible for development.
+
+| Service | Image | Role |
+|---------|-------|------|
+| `db` | `docker/db/Dockerfile`, on `mysql:8.4` | The four databases, on the named volume `db-data` |
+| `realm` | same as `db` | Runs once per start: writes `realmlist` name, address and port |
+| `auth` | `Dockerfile`, target `auth` | `tbc-auth`, port 3724 in the container |
+| `world` | `Dockerfile`, target `world` | `tbc-world` with the Detour library, port 8085 in the container |
+
+Rules:
+
+1. **Order.** `db` is healthy only after the whole install; `realm` waits for that, auth and world wait for `realm`.
+   Auth and world still share only `account.sessionkey`.
+2. **First start.** An empty volume is filled in the order of
+   [content-vs-schema.md](../04-persistence/content-vs-schema.md), without locales. An export in `docker/import`
+   replaces the standard content of that one database. Later starts never touch the content.
+3. **Failed install.** A half-filled database never becomes healthy, and nothing is deleted by itself.
+4. **Stop.** SIGTERM saves every player in the world and sets the realm offline before the process ends.
+5. **Settings.** The conf file sets the game rules. Compose sets DataDir, databases, address and port through the
+   `Mangosd_` / `Realmd_` variables, which win over the file.
+6. **Not in an image or in git.** DataDir (mounted read-only), passwords (`.env`) and database exports.
+7. **Reach.** Ports open on 127.0.0.1 only, unless `BIND_ADDRESS` says otherwise. The world port on the host may differ
+   from 8085: `realmlist.port` follows it.
+8. **Health.** Auth listens on its port. World accepts a connection and sends `SMSG_AUTH_CHALLENGE`.
+
+The client, the launcher, the admin tool and the editor run outside the containers.
+
+Checks: `TP-DEP-001` to `TP-DEP-004` in [test-cases.yaml](../07-rebuild/test-cases.yaml).

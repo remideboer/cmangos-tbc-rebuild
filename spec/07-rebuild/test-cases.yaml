@@ -12988,3 +12988,61 @@ cases:
       - "When the guard on duty dies the other takes over"
       - "Without a player in sight the shift changes without a walk"
     automation: "WorldSimGuardPostTest"
+
+  # ---------------------------------------------------------------------------
+  # Deployment in containers (NFR-021)
+  # ---------------------------------------------------------------------------
+
+  - id: TP-DEP-001
+    slice: dep
+    severity: P0
+    method: [client]
+    fr: [NFR-021]
+    us: [US-050]
+    spec: [01-architecture/deployment.md]
+    preconditions: ["An empty database volume", ".env filled in"]
+    steps: ["docker compose up -d --build", "Log in, choose the realm and enter the world"]
+    expect:
+      - "db, auth and world become healthy without a manual step"
+      - "The realm list names the address and port from .env, and the character enters the world there"
+    automation: "LiveWorldCommandMatrixTest against the containers (TBC_AUTH_PORT, TBC_WORLD_PORT, TBC_ACCOUNT)"
+
+  - id: TP-DEP-002
+    slice: dep
+    severity: P0
+    method: [client]
+    fr: [NFR-021]
+    us: [US-050]
+    spec: [01-architecture/deployment.md]
+    preconditions: ["A character created in the containers"]
+    steps: ["docker compose down", "docker compose up -d"]
+    expect:
+      - "The account and the character are still there"
+    automation: "manual, docker/README.md"
+
+  - id: TP-DEP-003
+    slice: dep
+    severity: P0
+    method: [client]
+    fr: [NFR-021]
+    us: [US-050]
+    spec: [01-architecture/deployment.md]
+    preconditions: ["A player in the world who moved since the last save"]
+    steps: ["docker compose stop world"]
+    expect:
+      - "The character is saved where the player stood and is offline"
+      - "The realm shows offline"
+    automation: "WorldMainStopTest; the SIGTERM itself by hand"
+
+  - id: TP-DEP-004
+    slice: dep
+    severity: P1
+    method: [client]
+    fr: [NFR-021]
+    us: [US-050]
+    spec: [01-architecture/deployment.md]
+    preconditions: ["docker/import/tbccharacters.sql from another server, an empty volume"]
+    steps: ["docker compose up -d"]
+    expect:
+      - "The exported characters are there; the databases without an export have the standard content"
+    automation: "manual, docker/README.md"

@@ -118,6 +118,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **WorldSim habitat (custom, off by default):** `WorldSim.Enable = 1`: 25 Gray Forest Wolves in Elwynn share one recovery clock, return one per 10 minutes, and the stand survives a restart (`.habitat`, `content/worldsim`, `WorldSimHabitatTest`, `TP-SL35-070`, JUnit only).
 - **WorldSim wolves and guards (custom, off by default):** the habitat wolves keep 15 yards apart while wandering; two guards beside Marshal Dughan relieve each other every 10 minutes (`.guardpost`, `content/worldsim/posts`, `WorldSimGuardPostTest`, `TP-SL35-071`, `TP-SL35-072`, JUnit only).
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
+- **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-004`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.
 
 ## Loop B — official 8606 two-client lab

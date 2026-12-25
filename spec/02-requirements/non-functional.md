@@ -22,3 +22,4 @@
 | NFR-018 | A single-host lab (1 auth, 1 world, 1 MySQL) shall be a supported deployment. |
 | NFR-019 | Time values on the wire are little-endian integers unless a field is documented as big-endian (header size). |
 | NFR-020 | Endianness: world opcode in client header is uint32 LE; size is uint16 BE (`EndianConvertReverse` on size). |
+| NFR-021 | Deployment shall be containerized: Docker images for auth and world and a Docker Compose setup that includes the database ([deployment.md](../01-architecture/deployment.md#containers-java-rebuild)). |

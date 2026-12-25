@@ -45,11 +45,13 @@ public final class Terrain {
     }
 
     public Terrain(Path dataDir) {
-        this.mapsDir = dataDir == null ? null : dataDir.resolve("maps");
+        // Checked once: every creature step asks a height, and a folder mounted in a container answers slowly.
+        Path dir = dataDir == null ? null : dataDir.resolve("maps");
+        this.mapsDir = dir != null && Files.isDirectory(dir) ? dir : null;
     }
 
     public float at(int mapId, float x, float y, float hint) {
-        if (mapsDir == null || !Files.isDirectory(mapsDir)) {
+        if (mapsDir == null) {
             return hint;
         }
         int gx = (int) (32 - x / SIZE_OF_GRIDS);
@@ -74,7 +76,7 @@ public final class Terrain {
 
     /** GridMap::getArea. 0 if the tile or AREA chunk is missing. */
     public int area(int mapId, float x, float y) {
-        if (mapsDir == null || !Files.isDirectory(mapsDir)) {
+        if (mapsDir == null) {
             return 0;
         }
         int gx = (int) (32 - x / SIZE_OF_GRIDS);

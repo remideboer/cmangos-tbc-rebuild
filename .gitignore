@@ -24,3 +24,8 @@ tbc-tests/src/main/resources/client-paths/drafts/*
 !tbc-tests/src/main/resources/client-paths/drafts/.gitkeep
 
 
+
+# Docker deployment: passwords and database exports
+.env
+docker/import/*
+!docker/import/README.md

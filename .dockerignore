@@ -1,0 +1,17 @@
+# Tracked files stay in the context: the build stage reads .git for the "Build:" line,
+# and a missing tracked file would mark that build as dirty.
+**/target
+logs
+**/*.log
+**/*.class
+**/*.jar
+**/*.exe
+.env
+conf/local-*.conf
+content/out
+docker/import/*
+!docker/import/README.md
+native/tbc-nav/build
+native/tbc-nav/*.dll*
+native/tbc-nav/*.so
+DataDir
