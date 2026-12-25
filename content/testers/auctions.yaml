@@ -12,7 +12,7 @@ characters:
     bar: [133]                                            # Fireball, rank 1
 
   - name: Skulker
-    tests: "6.184 - 6.186"
+    tests: "6.184 - 6.186, 6.193, 6.194"
     race: human
     class: rogue
     level: 70
@@ -43,3 +43,14 @@ characters:
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces
     bar: [6603, 642, 1022, 635]                           # Attack, Divine Shield, Blessing of Protection, Holy Light
+
+  - name: Cinder
+    tests: "6.191, 6.192"
+    race: human
+    class: mage
+    level: 70
+    # Burning Steppes: a ledge with a drop of 40 yards right ahead, and a lake of lava at the foot of it.
+    at: {map: 0, x: -7849.0, y: -1233.0, z: 187.0, o: 0.0}
+    zone: 46
+    items: [{id: 17056, count: 10}]                       # Light Feather
+    bar: [130, 27128, 133]                                # Slow Fall, Fire Ward, Fireball

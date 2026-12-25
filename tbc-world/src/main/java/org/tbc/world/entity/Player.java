@@ -266,6 +266,8 @@ public final class Player extends Unit {
     public long ghostTimeMs;
     /** CMaNGOS IsBeingTeleportedFar: SMSG_NEW_WORLD sent, MSG_MOVE_WORLDPORT_ACK not yet received. */
     public boolean teleportPending;
+    public final FallHeight fall = new FallHeight();
+    public final MirrorTimers bars = new MirrorTimers();
     /** World clock of the next look at what came into view and what left it. */
     public long nextLookMs;
     /** 0 = inactive; else wall clock when KillPlayer timer forces repop. */

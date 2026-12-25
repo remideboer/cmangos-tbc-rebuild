@@ -7,6 +7,7 @@ import org.tbc.world.map.MapCoords;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.FallOutOfWorld;
+import org.tbc.world.world.Falling;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -109,7 +110,7 @@ public final class MovementHandler {
         float ox = player.x;
         float oy = player.y;
         float oz = player.z;
-        if (apply(world, player, m)) {
+        if (apply(world, player, opcode, m)) {
             return;
         }
         if (player.x != ox || player.y != oy || player.z != oz) {
@@ -167,7 +168,7 @@ public final class MovementHandler {
         if (!acceptsMovement(player, m)) {
             return;
         }
-        apply(world, player, m);
+        apply(world, player, 0, m);
     }
 
     /**
@@ -185,7 +186,7 @@ public final class MovementHandler {
         if (!acceptsMovement(player, m)) {
             return;
         }
-        if (apply(world, player, m)) {
+        if (apply(world, player, 0, m)) {
             return;
         }
         m.stime = (int) world.nowMs();
@@ -215,7 +216,7 @@ public final class MovementHandler {
         if (!acceptsMovement(player, m)) {
             return;
         }
-        if (apply(world, player, m)) {
+        if (apply(world, player, 0, m)) {
             return;
         }
         m.stime = (int) world.nowMs();
@@ -234,7 +235,7 @@ public final class MovementHandler {
         if (!acceptsMovement(player, m)) {
             return;
         }
-        apply(world, player, m);
+        apply(world, player, 0, m);
     }
 
     /** CMaNGOS-tbc movement ACKs: {@code >> ObjectGuid} is a raw u64 (movement.md). */
@@ -254,8 +255,11 @@ public final class MovementHandler {
         return !player.teleportPending && player.taxiRide == null && MapCoords.valid(m.x, m.y, m.z, m.o);
     }
 
-    /** Relocate on the map grid and keep the last MovementInfo. True when the position is dealt with: under the world. */
-    private static boolean apply(World world, Player player, MovementInfo m) {
+    /**
+     * Relocate on the map grid and keep the last MovementInfo. True when the position is dealt with: under the world.
+     * {@code opcode}: 0 for an acknowledgement.
+     */
+    private static boolean apply(World world, Player player, int opcode, MovementInfo m) {
         float ox = player.x;
         float oy = player.y;
         float oz = player.z;
@@ -267,6 +271,7 @@ public final class MovementHandler {
         world.spells.rules.endings.moved(world.spells, player, ox, oy, oz, oo, before, m);
         // CheckAreaExploreAndOutdoor leave-inn (outdoor + outside leave radius).
         player.leaveTavernIfOutside(true);
+        Falling.moved(world, player, new Falling.Step(ox, oy, oz, m, opcode == Opcodes.MSG_MOVE_FALL_LAND));
         return FallOutOfWorld.caught(world, player);
     }
 

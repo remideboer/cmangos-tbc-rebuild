@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.LinkedHashMap;
@@ -28,6 +29,14 @@ public final class Broadcaster {
     public static void nearby(GameMap m, Unit u, double range, int opcode, byte[] payload) {
         for (Player pl : m.nearbyPlayers(u, range)) {
             toPlayer(pl, opcode, payload);
+        }
+    }
+
+    /** The client of {@code p} hears its own {@code fields}; nothing without any. */
+    public static void ownValues(Player p, int... fields) {
+        if (fields.length > 0) {
+            var values = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, fields));
+            toPlayer(p, values.opcode(), values.payload());
         }
     }
 

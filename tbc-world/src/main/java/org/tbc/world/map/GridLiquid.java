@@ -54,12 +54,17 @@ final class GridLiquid {
 
     /** The surface at a point, in cells of the tile (0 to 127); NaN where it is dry. */
     float surface(int cellX, int cellY) {
-        int here = kinds == null ? kind : kinds[(cellX >> 3) * AREAS + (cellY >> 3)];
+        int here = kindAt(cellX, cellY);
         int row = cellX - offY;
         int column = cellY - offX;
         if (here == 0 || row < 0 || row >= height || column < 0 || column >= width) {
             return Float.NaN;
         }
         return levels == null ? level : levels[row * width + column];
+    }
+
+    /** MAP_LIQUID_TYPE flags at a point. */
+    int kindAt(int cellX, int cellY) {
+        return (kinds == null ? kind : kinds[(cellX >> 3) * AREAS + (cellY >> 3)]) & 0xFF;
     }
 }

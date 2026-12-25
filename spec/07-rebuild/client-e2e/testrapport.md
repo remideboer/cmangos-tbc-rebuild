@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 92 | 34 | 1 | 0 | 6 | 51 |
-| **Totaal** | 265 | 122 | 2 | 0 | 8 | 133 |
+| Overig werk zonder eigen testpersonage | 96 | 34 | 1 | 0 | 6 | 55 |
+| **Totaal** | 269 | 122 | 2 | 0 | 8 | 137 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -813,6 +813,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.189 | Divine Shield tegen een Defias Rogue Wizard | automatisch | ✅ pass | dfefc3c | Geen schade onder Divine Shield, Holy Light werkt |  |
 | TC-6.190 | Geen tweede schild tijdens Forbearance | automatisch | ✅ pass | dfefc3c | Forbearance duurt 59,9 s, daarna houdt Blessing of Protection de klappen tegen |  |
+
+**De wereld zelf kan pijn doen**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.191 | Van een klif springen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.192 | In de lava | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.193 | Adem onder water | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.194 | Te ver de zee op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In een dungeon eindigt een gevecht niet door afstand**
 

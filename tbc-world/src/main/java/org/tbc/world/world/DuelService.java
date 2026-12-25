@@ -25,6 +25,18 @@ public final class DuelService {
         completeWon(world, world.combat, forfeiter);
     }
 
+    /** DuelComplete(DUEL_INTERRUPTED): it ends without a winner. */
+    public static void interrupt(Player p) {
+        Player opponent = p.duelOpponent;
+        if (opponent == null) {
+            return;
+        }
+        byte[] complete = {0};
+        Broadcaster.toPlayer(p, Opcodes.SMSG_DUEL_COMPLETE, complete);
+        Broadcaster.toPlayer(opponent, Opcodes.SMSG_DUEL_COMPLETE, complete);
+        p.completeDuel();
+    }
+
     /** Player::DuelComplete(DUEL_WON) — COMPLETE 1, WINNER 0 + names. */
     public static void completeWon(World world, Combat combat, Player loser) {
         if (loser == null) {

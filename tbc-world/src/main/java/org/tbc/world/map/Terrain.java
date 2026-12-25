@@ -93,19 +93,27 @@ public final class Terrain {
 
     /** The surface of the water at a point; {@link Float#NaN} on dry land and without maps. */
     public float water(int mapId, float x, float y) {
+        Liquid liquid = liquid(mapId, x, y);
+        return liquid == null ? Float.NaN : liquid.surface();
+    }
+
+    /** Null on dry land and without maps. What stands inside a building is not known. */
+    public Liquid liquid(int mapId, float x, float y) {
         int gx = (int) (32 - x / SIZE_OF_GRIDS);
         int gy = (int) (32 - y / SIZE_OF_GRIDS);
         if (mapsDir == null || gx < 0 || gx > 63 || gy < 0 || gy > 63) {
-            return Float.NaN;
+            return null;
         }
         GridLiquid liquid = waters.computeIfAbsent((((long) mapId) << 16) | (gx << 8) | gy,
                 k -> loadWater(mapId, gx, gy)).orElse(null);
         if (liquid == null) {
-            return Float.NaN;
+            return null;
         }
-        float surface = liquid.surface((int) (MAP_RESOLUTION * (32 - x / SIZE_OF_GRIDS)) & MAP_RESOLUTION - 1,
-                (int) (MAP_RESOLUTION * (32 - y / SIZE_OF_GRIDS)) & MAP_RESOLUTION - 1);
-        return surface < at(mapId, x, y, INVALID) ? Float.NaN : surface;
+        int cellX = (int) (MAP_RESOLUTION * (32 - x / SIZE_OF_GRIDS)) & MAP_RESOLUTION - 1;
+        int cellY = (int) (MAP_RESOLUTION * (32 - y / SIZE_OF_GRIDS)) & MAP_RESOLUTION - 1;
+        float surface = liquid.surface(cellX, cellY);
+        float ground = at(mapId, x, y, INVALID);
+        return surface >= ground ? new Liquid(liquid.kindAt(cellX, cellY), surface, ground) : null;
     }
 
     private Optional<GridLiquid> loadWater(int mapId, int gx, int gy) {

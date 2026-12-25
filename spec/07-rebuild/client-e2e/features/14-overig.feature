@@ -694,6 +694,37 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als Forbearance voorbij is
       Dan lukt Blessing of Protection wel, en houdt die klappen tegen maar Frostbolts niet
 
+  Regel: De wereld zelf kan pijn doen
+
+    @TC-6.191 @handmatig
+    Scenario: Van een klif springen
+      Gegeven "Cinder" op tester13 staat in de Burning Steppes op een richel van ruim 40 yard hoog
+      Als ik recht vooruit van de richel spring en op de rots eronder land
+      Dan verlies ik ruim de helft van mijn health en staat de val in het gevechtslog
+      Als ik terug ben op de richel, Slow Fall gebruik en weer spring
+      Dan zweef ik omlaag en verlies ik niets
+
+    @TC-6.192 @handmatig
+    Scenario: In de lava
+      Gegeven "Cinder" staat onder aan de klif naast het lavameer en gebruikt Fire Ward
+      Als ik de lava in loop
+      Dan houdt Fire Ward de eerste schade tegen
+      En verlies ik daarna elke twee seconden ongeveer 600 health tot ik eruit ben
+
+    @TC-6.193 @handmatig
+    Scenario: Adem onder water
+      Gegeven "Skulker" op tester13 zwemt in de zee bij Theramore
+      Als ik onder water duik en daar blijf
+      Dan verschijnt een adembalk die in een minuut leegloopt
+      En verlies ik daarna elke twee seconden ongeveer een vijfde van mijn health
+      Als ik bovenkom
+      Dan loopt de balk in enkele seconden vol en verdwijnt hij
+
+    @TC-6.194 @handmatig
+    Scenario: Te ver de zee op
+      Gegeven "Skulker" zwemt van Theramore recht de open zee op
+      Als ik in het diepe water kom
+      Dan verschijnt de vermoeidheidsbalk, en die loopt terug vol zodra ik naar de kust terugkeer
   Regel: In een dungeon eindigt een gevecht niet door afstand
 
     @TC-6.199 @handmatig @companion

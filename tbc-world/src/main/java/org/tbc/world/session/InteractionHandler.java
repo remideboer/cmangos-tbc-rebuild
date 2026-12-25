@@ -8,6 +8,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.DuelService;
 import org.tbc.world.world.World;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.pvp.AbBattlefield;
@@ -322,12 +323,7 @@ public final class InteractionHandler {
             world.forfeitDuel(player);
             return;
         }
-        byte[] complete = new byte[] {0};
-        s.send(Opcodes.SMSG_DUEL_COMPLETE, complete);
-        if (opponent.session != null) {
-            opponent.session.send(Opcodes.SMSG_DUEL_COMPLETE, complete);
-        }
-        player.completeDuel();
+        DuelService.interrupt(player);
     }
 
     /** MiscHandler HandleTogglePvP — PLAYER_FLAGS_PVP_DESIRED + UpdatePvP(true). */

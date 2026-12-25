@@ -19,6 +19,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.BgQueueState;
+import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.Hazards;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -204,21 +206,17 @@ public final class WorldSession {
         if (player.alive()) {
             int[] regen = player.regenerateAll(diff);
             if (regen.length > 0) {
-                var v = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, regen));
-                send(v.opcode(), v.payload());
+                Broadcaster.ownValues(player, regen);
                 org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(this, regen);
             }
-            int[] restChanged = player.updateRestBonus(world.nowMs() / 1000);
-            if (restChanged.length > 0) {
-                var v = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, restChanged));
-                send(v.opcode(), v.payload());
-            }
+            Broadcaster.ownValues(player, player.updateRestBonus(world.nowMs() / 1000));
         }
         if (player.duelCountdownStartMs != 0 && world.nowMs() >= player.duelCountdownStartMs + 3000) {
             player.promoteDuel(world.nowMs());
         }
         PlayerCombatTick.swings(this, world);
         NearbyReveal.lookAround(this, world);
+        Hazards.step(world, this, diff);
         if (player.mapId == 529) {
             world.ab.advance(world.nowMs());
             flushWorldStates(world.ab.drainWorldStates());
@@ -463,8 +461,7 @@ public final class WorldSession {
         if (field < 0) {
             return;
         }
-        var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(player, field));
-        send(upd.opcode(), upd.payload());
+        Broadcaster.ownValues(player, field);
     }
 
     void handleWorldportAck(World world) {

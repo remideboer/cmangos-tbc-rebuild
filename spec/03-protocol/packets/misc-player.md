@@ -64,6 +64,29 @@ Tutorial clear `0x0FF` / reset `0x100`: empty; 8 × uint32 `0xFFFFFFFF` / `0`.
 
 `CMSG_MEETINGSTONE_INFO` (`0x296`): empty handler.
 
+## Mirror timers
+
+`Player::SendMirrorTimerStart` / `SendMirrorTimerStop`, to the player only. The client counts by itself between two packets.
+
+`SMSG_START_MIRROR_TIMER` (`0x1D9`):
+
+| Field | Type | Notes |
+|-------|------|-------|
+| type | uint32 | 0 fatigue, 1 breath, 2 Feign Death. Lava has a timer on the server only |
+| remaining | uint32 | ms |
+| duration | uint32 | ms of the full bar: 60 000 for fatigue and breath |
+| scale | int32 | −1 runs out, 10 fills ten times as fast |
+| paused | uint8 | |
+| spell | uint32 | the Feign Death, else 0 |
+
+`SMSG_STOP_MIRROR_TIMER` (`0x1DB`): `uint32` type.
+
+`SMSG_PAUSE_MIRROR_TIMER` (`0x1DA`) is not sent: the interface of the client mixes up its arguments (note in `Player.cpp`), so CMaNGOS sends a full start instead.
+
+An empty bar bites at once and then every 2 seconds. Leaving the water ends the bar; a head above water fills it.
+
+The layout is that of the CMaNGOS sender. The reader of the client (`004a3010`) was not decompiled for it.
+
 ## Source
 
 `GMTicketHandler.cpp`, `RafHandler.cpp`, `QueryHandler.cpp`, `ItemHandler.cpp`, `MailHandler.cpp`, `NPCHandler.cpp`, `CharacterHandler.cpp`, `MiscHandler.cpp`

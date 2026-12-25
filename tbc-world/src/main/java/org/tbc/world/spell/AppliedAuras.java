@@ -93,7 +93,7 @@ public final class AppliedAuras {
         return held == null || held.contains(effect);
     }
 
-    boolean has(int aura) {
+    public boolean has(int aura) {
         return bySpell.values().stream().flatMap(List::stream).anyMatch(h -> h.effect().aura() == aura);
     }
 

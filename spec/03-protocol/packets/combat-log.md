@@ -234,7 +234,7 @@ Per-effect target payloads vary (`SpellEffects.cpp`). Slice 7 may omit this opco
 | absorbed | uint32 | |
 | resisted | int32 | |
 
-Sent by this server only for a fall out of the world (z below −500): damage is the full health, without durability loss.
+A fall hurts from 14.57 yards by `0.018 × (yards − Safe Fall) − 0.2426` of the full health; Feather Fall, hover, flight, transports and physical immunity take it away. Drowning and exhaustion cost a fifth of the full health plus up to a point per level. Lava costs 605 to 610, less fire absorption. A deadly fall wears the gear by 10 %; the others, and a fall out of the world (z below −500, full health), do not.
 
 ## Source
 

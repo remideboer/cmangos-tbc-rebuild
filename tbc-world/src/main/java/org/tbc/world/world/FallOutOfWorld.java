@@ -1,9 +1,7 @@
 package org.tbc.world.world;
 
-import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.DeathHandler;
 
 /**
@@ -12,8 +10,6 @@ import org.tbc.world.session.DeathHandler;
  */
 public final class FallOutOfWorld {
     private static final float LIMIT = -500f;
-    /** EnviromentalDamage DAMAGE_FALL. SendEnvironmentalDamageLog hides the server's own FALL_TO_VOID from the client. */
-    private static final int DAMAGE_FALL = 2;
 
     private FallOutOfWorld() {
     }
@@ -34,13 +30,7 @@ public final class FallOutOfWorld {
 
     private static void die(World world, Player p) {
         GameMap map = world.map(p.mapId, p.instanceId);
-        WowBuffer log = new WowBuffer(21);
-        log.putU64(p.guid);
-        log.putU8(DAMAGE_FALL);
-        log.putU32(p.maxHealth());
-        log.putU32(0); // absorbed
-        log.putU32(0); // resisted
-        Broadcaster.nearbyAndSelf(map, p, GameMap.VISIBILITY, Opcodes.SMSG_ENVIRONMENTALDAMAGELOG, log.array());
+        EnvironmentalDamage.log(map, p, EnvironmentalDamage.FALL, p.maxHealth(), 0);
         DeathHandler.killPlayer(p.session, world, false);
         MeleeHitService.haterLoses(world, map, null, p);
     }
