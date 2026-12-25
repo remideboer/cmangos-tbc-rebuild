@@ -694,6 +694,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als Forbearance voorbij is
       Dan lukt Blessing of Protection wel, en houdt die klappen tegen maar Frostbolts niet
 
+  Regel: In een dungeon eindigt een gevecht niet door afstand
+
+    @TC-6.199 @handmatig @companion
+    Scenario: Arugal vecht door na de dood van de companion
+      Gegeven "Shadowport" heeft companion "Packmate" opgeroepen en wij vechten met Arugal
+      Als Arugal ver weg teleporteert, de companion hem volgt en daar sterft
+      En ik een halve minuut blijf staan waar ik sta
+      Dan werpt Arugal zijn Void Bolts op mij
+      En krijgt hij zijn health niet terug
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

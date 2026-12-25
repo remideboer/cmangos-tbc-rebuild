@@ -265,6 +265,38 @@ class ShadowfangKeepInstanceTest {
         assertTrue(client.saw(Opcodes.SMSG_MONSTER_MOVE));
     }
 
+    /** TP-SL34-344: a jump of more than 30 yards ended the fight 15 seconds after the last blow, with full health. */
+    @Test
+    void arugalWhenTheCompanionFallsFarAwayShouldGoOnWithThePlayer() {
+        Creature arugal = arugalFight();
+        spell(VOID_BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 5, 100f, 1_000, 0, 0);
+        Creature body = helper(arugal);
+        arugal.threatManager.add(body, 10_000f);
+        arugal.victim = body.guid;
+        arugal.setHealth(500_000);
+        for (int port : SHADOW_PORT) {
+            world.spells.rules.destinations.put(port, new SpellDestinations.Place(33, p.x + 40, p.y, p.z, 0f));
+        }
+        world.creatureCast(arugal, arugal, SHADOW_PORT[0]);
+        assertTrue(arugal.distance2d(p) > 33);
+        body.relocate(arugal.x - 1, arugal.y, arugal.z, 0f);
+        body.meleeCooldownMs = 0;
+        world.companionAssistMelee(p, body, arugal);
+        assertTrue(arugal.health() < 500_000, "the companion followed him and hits him there");
+        body.setHealth(1);
+        for (int i = 0; i < 400 && body.alive(); i++) {
+            ticks(50);
+        }
+        assertFalse(body.alive());
+        client.clear();
+        ticks(20_000);
+        assertTrue(arugal.inCombat);
+        assertEquals(p.guid, arugal.victim);
+        assertEquals((int) p.guid, arugal.getInt(UpdateFields.UNIT_FIELD_TARGET));
+        assertTrue(arugal.health() <= 500_000, "no full health");
+        assertTrue(started(VOID_BOLT));
+    }
+
     /** TP-SL10-037 */
     @Test
     void arugalWhenThePlayerStandsNextToHimShouldThundershock() {

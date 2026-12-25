@@ -9,7 +9,7 @@ Actors: players and creatures; A-SYSTEM for corpse decay.
 ## Invariants
 
 - A unit in combat has a threat list **or** a player victim; leaving combat clears it (except forced flags).
-- Creatures evade if leashed / timed out (`creature_template` Leash, Pursuit). CMaNGOS `CombatManager`: pursuit (default 15 s, reset on direct damage) then `LeashRadius` 30 yd from last refresh; template Leash is from combat-start. Outdoor template Leash **0** still hard-leashes at **90** yd from combat-start (CMaNGOS comment “drop combat”; a hitting chase cannot cross the map). Unreachable chase (`SelectHostileTarget`) starts a 10 s evade timer — incoming melee is `MELEE_HIT_EVADE` — then `EnterEvadeMode`. Evading creatures do not `MoveInLineOfSight` re-aggro until they finish home.
+- Creatures evade if leashed / timed out (`creature_template` Leash, Pursuit). CMaNGOS `CombatManager`: pursuit (default 15 s, reset on direct damage) then `LeashRadius` 30 yd from last refresh, but not in dungeons and raids; template Leash is from combat-start. Outdoor template Leash **0** still hard-leashes at **90** yd from combat-start (CMaNGOS comment “drop combat”; a hitting chase cannot cross the map). Unreachable chase (`SelectHostileTarget`) starts a 10 s evade timer — incoming melee is `MELEE_HIT_EVADE` — then `EnterEvadeMode`. Evading creatures do not `MoveInLineOfSight` re-aggro until they finish home.
 - Aggro, evade, and death can fire EventAI ([scripting-plugin-contract.md](scripting-plugin-contract.md)).
 - Only the tagging player/group may loot (except FFA rules, skinning).
 - Players do not “evade”; they leave combat when no hostiles and no recent damage.

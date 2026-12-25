@@ -493,6 +493,7 @@ class CombatTest {
         p.relocate(31, 0, 0, 0);
         assertFalse(combat.shouldEvade(c, p, 0));
         assertTrue(combat.shouldEvade(c, p, Combat.PURSUIT_MS));
+        assertFalse(combat.shouldEvade(c, p, Combat.PURSUIT_MS, true), "not in a dungeon");
     }
 
     @Test

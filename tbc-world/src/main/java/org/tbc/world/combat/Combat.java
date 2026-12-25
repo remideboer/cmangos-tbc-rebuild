@@ -682,6 +682,11 @@ public final class Combat {
     }
 
     public boolean shouldEvade(Creature c, Unit victim, long nowMs) {
+        return shouldEvade(c, victim, nowMs, false);
+    }
+
+    /** CombatManager::Update: in a dungeon distance alone ends no fight, so a boss may change place. */
+    public boolean shouldEvade(Creature c, Unit victim, long nowMs, boolean dungeon) {
         if (!c.inCombat || !c.alive()) {
             return false;
         }
@@ -696,7 +701,7 @@ public final class Combat {
             }
         }
         int pursuit = c.pursuitMs > 0 ? c.pursuitMs : PURSUIT_MS;
-        if (nowMs - c.lastHitMs < pursuit) {
+        if (dungeon || nowMs - c.lastHitMs < pursuit) {
             return false;
         }
         return Math.hypot(victim.x - c.lastRefreshX, victim.y - c.lastRefreshY) > LEASH_RADIUS;
