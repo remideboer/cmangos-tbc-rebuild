@@ -38,7 +38,7 @@ public final class WandShot {
         }
         int[] absorbed = {0};
         int dealt = SchoolAbsorbs.deal(target, sp.school(), amount, a -> absorbed[0] = a);
-        Pushback.hit(e, shooter, target, dealt);
+        Pushback.hit(e, shooter, target, dealt, sp.id());
         return new MeleeAbility.Hit(0, dealt, absorbed[0], 0, crit);
     }
 }

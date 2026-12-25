@@ -1,4 +1,4 @@
-# The other side of an auction. Login tester13, same password as tester; Haggler on tester12 sells.
+# The other side of an auction (Haggler on tester12 sells), and what ends a buff. Login tester13, same password as tester.
 account: tester13
 characters:
   - name: Bidder
@@ -10,3 +10,14 @@ characters:
     zone: 1519
     money: 1000000                                        # 100 gold
     bar: [133]                                            # Fireball, rank 1
+
+  - name: Skulker
+    tests: "6.184, 6.185"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 8}                        # Theramore Combat Dummy
+    zone: 15
+    skills: {762: 300}                                    # Riding
+    items: [28189, {id: 27854, count: 5}, {id: 22829, count: 5}, 18776]  # Latro's Shifting Sword, Smoked Talbuk Venison, Super Healing Potion, Swift Palomino
+    bar: [6603, 1787, 11305, 26862]                       # Attack, Stealth, Sprint, Sinister Strike

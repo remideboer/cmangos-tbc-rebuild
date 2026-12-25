@@ -64,6 +64,7 @@ public final class SpellRules {
     public final NpcSpellRules npc = new NpcSpellRules();
     public final SpellImmunity immunity = new SpellImmunity();
     public final AuraBreaks breaks = new AuraBreaks();
+    public final AuraEndings endings = new AuraEndings();
     public final SpellInterrupts interrupts = new SpellInterrupts();
     public final SpellThreats threats = new SpellThreats();
     public final ThreatModifiers threatModifiers = new ThreatModifiers(this);
@@ -187,11 +188,12 @@ public final class SpellRules {
         teleports.update(engine);
         sheets.send(scripts);
         objects.update(nowMs);
+        endings.stepped(nowMs);
     }
 
     /** A blow of a weapon reached {@code victim}: see {@link Pushback}. Spells report theirs themselves. */
     public void struck(SpellEngine engine, Unit from, Unit victim, int damage) {
-        Pushback.hit(engine, from, victim, damage);
+        Pushback.hit(engine, from, victim, damage, 0);
     }
 
     public boolean channeled(int spell) {

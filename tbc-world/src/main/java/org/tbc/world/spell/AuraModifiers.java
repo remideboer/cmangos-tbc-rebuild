@@ -71,6 +71,7 @@ final class AuraModifiers {
         }
         boolean fighting = target instanceof Player p && p.inCombat;
         engine.auras().apply(caster, target, sp);
+        engine.rules.endings.changed(engine, target, sp);
         if (sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
             engine.rules.forms.enter(engine, target, caster != null);
         }

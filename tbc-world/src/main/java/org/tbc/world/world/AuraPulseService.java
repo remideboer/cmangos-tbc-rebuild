@@ -13,6 +13,8 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.WeaponEnchants;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
@@ -96,6 +98,7 @@ public final class AuraPulseService {
     static void pulseUnit(GameMap m, Unit u, long now, SpellEngine spells, World world) {
         boolean wasAlive = u.alive();
         Unit[] killer = new Unit[1];
+        Map<Integer, Integer> lost = new HashMap<>();
         AuraSlots.pulsePeriodic(u, now, a -> {
             SpellEngine.SpellInfo sp = spells.info(a.spellId());
             if (spells.eatDrinkRegen(sp)) {
@@ -114,6 +117,7 @@ public final class AuraPulseService {
             }
             var sink = Broadcaster.messageToSetSink(m, caster, u, GameMap.VISIBILITY);
             spells.bindEffectMap(m);
+            int before = u.health();
             spells.tickPeriodic(caster, u, sp, sink);
             var extras = spells.extraEffectsOf(a.spellId());
             if (extras != null) {
@@ -126,8 +130,10 @@ public final class AuraPulseService {
             if (wasAlive && !u.alive()) {
                 killer[0] = caster;
             }
+            lost.merge(a.spellId(), before - u.health(), Integer::sum);
             return false;
         });
+        lost.forEach((spell, damage) -> spells.rules.endings.hurt(spells, u, damage, spell));
         if (world != null && wasAlive && u instanceof Creature c && !c.alive()) {
             KillRewardService.finishEffectDeath(world, m, c, killer[0]);
         }

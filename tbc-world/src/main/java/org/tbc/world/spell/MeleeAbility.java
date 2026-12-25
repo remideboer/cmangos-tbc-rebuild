@@ -115,7 +115,7 @@ public final class MeleeAbility {
         }
         int[] absorbed = {0};
         int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked, a -> absorbed[0] = a);
-        Pushback.hit(e, caster, target, dealt);
+        Pushback.hit(e, caster, target, dealt, sp.id());
         return new Hit(0, dealt, absorbed[0], blocked, crit);
     }
 
@@ -218,7 +218,7 @@ public final class MeleeAbility {
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
         int[] absorbed = {0};
         int dealt = SchoolAbsorbs.deal(target, 1, Armor.reduce(from, target, amount), a -> absorbed[0] = a);
-        Pushback.hit(e, from, target, dealt);
+        Pushback.hit(e, from, target, dealt, 0);
         return new Hit(0, dealt, absorbed[0], 0, crit);
     }
 

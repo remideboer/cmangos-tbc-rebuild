@@ -44,6 +44,8 @@ public final class SpellHits {
     }
 
     public static void landed(World world, GameMap map, Unit caster, Unit target, int spellId) {
+        world.spells.rules.endings.hitBy(world.spells, target, spellId,
+                Broadcaster.nearbyAndSelfSink(map, target, GameMap.VISIBILITY));
         if (!(target instanceof Creature c) || c.eventAi == null || !c.alive()) {
             return;
         }

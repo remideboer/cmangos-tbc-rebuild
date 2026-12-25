@@ -1528,6 +1528,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-276` — a letter costs 30 copper and so does each item; money and cash on delivery do not go together, and conjured or temporary items cannot be sent. (**p0_junit** `ParcelTest`; not client-tested)
 - [x] `TP-SL34-277` — a parcel for a character of another account is an hour on its way; one for your own account is there at once. (**p0_junit** `ParcelTest`; not client-tested)
 - [x] `TP-SL34-278` — a letter reaches someone who was not online since the server started. (**p0_junit** `ParcelTest`; not client-tested)
+- [x] `TP-SL34-279` — a cast ends every rank of Stealth; a spell that may be used while stealthed, such as Sprint, does not. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-280` — a swing of the weapon and a potion end Stealth. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-281` — a meal of any rank makes the player sit, pays out gradually and ends when the player stands up. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-282` — Shadowmeld ends at the first step, not at a turn on the spot. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-283` — a mount ends in water deep enough to swim, and mounting ends a disguise. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-284` — spell damage and damage over time end Polymorph on a player. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-285` — a harmful spell ends a disguise, also when it does no damage. (**p0_junit** `AuraEndingsTest`; not client-tested)
+- [x] `TP-SL34-286` — talking to an NPC and looting end Stealth. (**p0_junit** `AuraEndingsTest`; not client-tested)
 
 ## Slice 35
 

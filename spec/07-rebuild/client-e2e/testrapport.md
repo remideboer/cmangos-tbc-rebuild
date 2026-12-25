@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 84 | 20 | 1 | 1 | 4 | 58 |
-| **Totaal** | 257 | 101 | 3 | 1 | 6 | 146 |
+| Overig werk zonder eigen testpersonage | 86 | 20 | 1 | 1 | 4 | 60 |
+| **Totaal** | 259 | 101 | 3 | 1 | 6 | 148 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -781,6 +781,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.181 | Zoeken in het veilinghuis | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.182 | Een brief met tekst lezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.183 | Een pakket onder rembours | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een buff eindigt wanneer de tooltip dat zegt**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.184 | Stealth van een hogere rang verbreken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.185 | Eten, opstaan en te paard het water in | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

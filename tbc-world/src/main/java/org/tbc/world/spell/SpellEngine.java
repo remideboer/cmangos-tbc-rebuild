@@ -453,7 +453,7 @@ public final class SpellEngine {
 
     private final Map<Integer, SpellInfo> spells = new HashMap<>();
     /** Spell.dbc AuraInterruptFlags by spell id (CMaNGOS RemoveAurasWithInterruptFlags). */
-    private final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
+    final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
     /** Spell.dbc RequiresSpellFocus (SpellFocusObject.dbc); 0 = none. */
     private final Map<Integer, Integer> requiresSpellFocus = new HashMap<>();
     final SpellReagents reagents = new SpellReagents();
@@ -831,6 +831,7 @@ public final class SpellEngine {
         if (HunterTame.refuseCast(this, caster, target, sp, castCount, send)) {
             return false;
         }
+        rules.endings.castBegins(this, caster, sp, fromItem, send);
         if (org.tbc.world.combat.AutoShot.begin(this, caster, map, sp, castCount, targets, send, onFinished)) {
             return true;
         }
@@ -1047,7 +1048,7 @@ public final class SpellEngine {
         }
         dmg = rules.traits.damage(this, caster, victim, sp, dmg);
         int dealt = SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school), a -> lastAbsorb = a);
-        Pushback.hit(this, caster, victim, dealt);
+        Pushback.hit(this, caster, victim, dealt, sp.id);
         return dealt;
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
@@ -2386,8 +2387,7 @@ public final class SpellEngine {
                 && sp.aura != AuraEngine.SPELL_AURA_MOD_POWER_REGEN)) {
             return false;
         }
-        int flags = auraInterruptFlags.getOrDefault(sp.id, 0);
-        return (flags & AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0;
+        return (auraInterruptFlags(sp.id) & AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0;
     }
 
     /**

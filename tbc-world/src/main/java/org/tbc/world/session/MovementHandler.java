@@ -258,9 +258,13 @@ public final class MovementHandler {
     private static boolean apply(World world, Player player, MovementInfo m) {
         float ox = player.x;
         float oy = player.y;
+        float oz = player.z;
+        float oo = player.o;
+        MovementInfo before = player.movement;
         player.relocate(m.x, m.y, m.z, m.o);
         world.map(player.mapId, player.instanceId).reindex(player, ox, oy);
         player.movement = m;
+        world.spells.rules.endings.moved(world.spells, player, ox, oy, oz, oo, before, m);
         // CheckAreaExploreAndOutdoor leave-inn (outdoor + outside leave radius).
         player.leaveTavernIfOutside(true);
         return FallOutOfWorld.caught(world, player);

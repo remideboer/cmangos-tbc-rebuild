@@ -624,6 +624,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan vraagt de client om de betaling en is Bidder 50 silver kwijt
       En vindt Haggler 50 silver in de brievenbus
 
+  Regel: Een buff eindigt wanneer de tooltip dat zegt
+
+    @TC-6.184 @handmatig
+    Scenario: Stealth van een hogere rang verbreken
+      Gegeven "Skulker" op tester13 staat bij de Theramore Combat Dummy en gebruikt Stealth
+      Als ik Sprint gebruik
+      Dan blijf ik onzichtbaar
+      Als ik daarna Sinister Strike gebruik op de dummy
+      Dan ben ik direct weer zichtbaar en verdwijnt het icoon van Stealth
+      En gebeurt hetzelfde als ik in Stealth een potion drink of een NPC aanspreek
+
+    @TC-6.185 @handmatig
+    Scenario: Eten, opstaan en te paard het water in
+      Gegeven "Skulker" is gewond
+      Als ik Smoked Talbuk Venison eet
+      Dan ga ik zitten en loopt mijn health geleidelijk op
+      Als ik opsta
+      Dan stopt het eten en verdwijnt het icoon
+      Als ik op Swift Palomino de zee bij Theramore in rijd tot ik zwem
+      Dan stap ik van het paard
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

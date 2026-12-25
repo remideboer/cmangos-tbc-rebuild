@@ -32,6 +32,7 @@ final class SpellCastFinish {
         engine.satFromStandingCancel = false;
         SpellEngine.takePower(caster, sp, send);
         engine.rules.shots.spend(engine, caster, sp, send);
+        engine.rules.endings.castDone(engine, caster, sp, send);
         land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
         engine.rules.mods.spend(caster, used, nowMs);
     }

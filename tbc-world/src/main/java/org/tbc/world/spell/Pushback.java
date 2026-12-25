@@ -23,12 +23,13 @@ final class Pushback {
         return chance >= 100 || chance > 0 && e.missRoll.getAsDouble() * 100 < chance;
     }
 
-    /** {@code damage} of a direct hit reached {@code victim}. Damage over time does not count. */
-    static void hit(SpellEngine e, Unit from, Unit victim, int damage) {
+    /** {@code damage} of a direct hit of {@code spell} (0: a weapon) reached {@code victim}. Damage over time does not count. */
+    static void hit(SpellEngine e, Unit from, Unit victim, int damage, int spell) {
         if (damage <= 0 || victim == from) {
             return;
         }
         e.rules.wear.blow(from, victim);
+        e.rules.endings.hurt(e, victim, damage, spell);
         if (victim instanceof Player p && p.alive()) {
             e.castBar.struck(e, p);
             e.rules.channels.struck(e, p);
