@@ -1,0 +1,143 @@
+package org.tbc.world.persist;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** TP-SL34-374: character_pet keeps the pet of a hunter and a warlock over a restart. */
+class PetPersistTest {
+    private static final int IMP = 416;
+    private static final int TIGER = 681;
+    private static final int FIREBOLT = 3110;
+    private Connection db;
+
+    @BeforeEach
+    void table() throws Exception {
+        db = DriverManager.getConnection("jdbc:h2:mem:pet_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL", "sa", "");
+        try (Statement st = db.createStatement()) {
+            st.execute("CREATE TABLE character_pet (id INT PRIMARY KEY, entry INT, owner INT, modelid INT, "
+                    + "CreatedBySpell INT, PetType INT, level INT, exp INT, Reactstate INT, loyaltypoints INT, "
+                    + "loyalty INT, xpForNextLoyalty INT, trainpoint INT, name VARCHAR(100), renamed INT, slot INT, "
+                    + "curhealth INT, curmana INT, curhappiness INT, savetime BIGINT, resettalents_cost INT, "
+                    + "resettalents_time BIGINT, abdata VARCHAR(1000), teachspelldata VARCHAR(1000))");
+        }
+    }
+
+    @AfterEach
+    void close() throws Exception {
+        db.close();
+    }
+
+    private static Player owner(int guid, int clazz) {
+        Player p = new Player();
+        p.guid = guid;
+        p.clazz = clazz;
+        return p;
+    }
+
+    private static Pet pet(Player p, int entry, int type) {
+        Pet pet = new Pet();
+        pet.entry = entry;
+        pet.petType = type;
+        pet.level = 36;
+        pet.summoned = true;
+        pet.savedHealth = 321;
+        pet.savedPower = 45;
+        p.pet = pet;
+        return pet;
+    }
+
+    private Pet saveAndLoad(Player p) throws Exception {
+        PetPersist.write(db, p);
+        Player again = owner((int) p.guid, p.clazz);
+        PetPersist.load(db, again);
+        return again.pet;
+    }
+
+    @Test
+    void demonThatIsOutShouldComeBackWithItsBar() throws Exception {
+        Player p = owner(7, Player.CLASS_WARLOCK);
+        Pet imp = pet(p, IMP, Pet.SUMMON_PET);
+        imp.actionBar[0] = 2 | 7 << 24;
+        imp.actionBar[3] = FIREBOLT | 0xC1 << 24;
+        imp.reactState = 0;
+        Pet again = saveAndLoad(p);
+        assertTrue(again.returns);
+        assertFalse(again.summoned);
+        assertEquals(IMP, again.entry);
+        assertEquals(321, again.savedHealth);
+        assertEquals(45, again.savedPower);
+        assertEquals(0, again.reactState);
+        assertArrayEquals(imp.actionBar, again.actionBar);
+    }
+
+    @Test
+    void dismissedOrDeadBeastShouldWaitForItsCall() throws Exception {
+        Player p = owner(7, Player.CLASS_HUNTER);
+        Pet tiger = pet(p, TIGER, Pet.HUNTER_PET);
+        tiger.summoned = false;
+        Pet again = saveAndLoad(p);
+        assertTrue(again.alive);
+        assertFalse(again.returns);
+
+        tiger.summoned = true;
+        tiger.alive = false;
+        again = saveAndLoad(p);
+        assertFalse(again.alive);
+        assertFalse(again.returns);
+    }
+
+    @Test
+    void petsOfTwoOwnersShouldNotTakeEachOthersRow() throws Exception {
+        Player a = owner(7, Player.CLASS_HUNTER);
+        pet(a, TIGER, Pet.HUNTER_PET).guid = 1;
+        Player b = owner(8, Player.CLASS_HUNTER);
+        pet(b, TIGER + 1, Pet.HUNTER_PET).guid = 1;
+        assertEquals(TIGER, saveAndLoad(a).entry);
+        assertEquals(TIGER + 1, saveAndLoad(b).entry);
+        a.pet = null;
+        assertNull(saveAndLoad(a));
+        try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SELECT owner FROM character_pet")) {
+            assertTrue(rs.next());
+            assertEquals(8, rs.getInt(1));
+            assertFalse(rs.next());
+        }
+    }
+
+    @Test
+    void elementalOfAMageShouldNotBeKept() throws Exception {
+        Player p = owner(7, Player.CLASS_MAGE);
+        pet(p, 510, Pet.SUMMON_PET);
+        assertNull(saveAndLoad(p));
+    }
+
+    @Test
+    void hurtPetShouldNotComeBackInFull() {
+        Pet pet = new Pet();
+        pet.asUnit().setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 700);
+        pet.asUnit().setHealth(700);
+        pet.restore();
+        assertEquals(700, pet.asUnit().health());
+        pet.asUnit().setHealth(120);
+        pet.remember();
+        pet.asUnit().setHealth(700);
+        pet.restore();
+        assertEquals(120, pet.asUnit().health());
+    }
+}

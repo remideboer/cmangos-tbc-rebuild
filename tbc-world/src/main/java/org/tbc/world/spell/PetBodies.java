@@ -39,6 +39,17 @@ public final class PetBodies {
         return Guid.HIGH_CREATURE | (CREATURE_LOWS.getAndIncrement() & 0xFFFFFFL);
     }
 
+    /** Player::LoadPet: the pet that was out at the last logout. */
+    public static void comeBack(SpellEngine engine, Player owner) {
+        Pet pet = owner.pet;
+        pet.returns = false;
+        if (pet.petType == Pet.HUNTER_PET) {
+            HunterTame.resummon(engine, owner);
+        } else {
+            placeWarlockPet(engine, owner, pet);
+        }
+    }
+
     /** PET_FOLLOW_ANGLE: at the left hand of its owner, not inside. */
     static void beside(Creature body, Player owner) {
         body.relocate(owner.x - FOLLOW_DISTANCE * (float) Math.sin(owner.o),
@@ -57,6 +68,7 @@ public final class PetBodies {
         placeControlled(map, engine.wiring().objectMgr(), null, owner, pet);
         Creature body = map.creatures.get(pet.guid);
         engine.rules.pets.apply(body, pet, owner.level);
+        pet.restore();
         beside(body, owner);
         map.reindex(body, owner.x, owner.y);
         engine.wiring().visibilityUpdater().accept(body);

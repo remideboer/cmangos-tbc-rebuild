@@ -6,6 +6,8 @@ public final class Pet {
     /** Pet.h PetType */
     public static final int SUMMON_PET = 0;
     public static final int HUNTER_PET = 1;
+    private static final int POWER_FOCUS = 2;
+    private static final int MAX_POWER_OFFSET = UpdateFields.UNIT_FIELD_MAXPOWER1 - UpdateFields.UNIT_FIELD_POWER1;
     /** ObjectMgr.h MAX_PET_NAME; World.cpp MinPetName default. */
     public static final int MAX_PET_NAME = 12;
     public static final int MIN_PET_NAME = 2;
@@ -30,6 +32,11 @@ public final class Pet {
     public int nameTimestamp;
     public final int[] actionBar = new int[10];
     public boolean summoned;
+    /** It stood beside its owner at the last logout, so it is there again after login. */
+    public boolean returns;
+    /** Health and mana or focus of the last time it stood in the world; health 0 = never yet, it comes in full. */
+    public int savedHealth;
+    public int savedPower;
     /** CharmInfo command/react state encoded in SMSG_PET_SPELLS. */
     public int commandState = 1;
     public int reactState = 1;
@@ -63,6 +70,26 @@ public final class Pet {
         }
         body.guid = guid;
         return body;
+    }
+
+    /** Before its body leaves the world: a hurt pet does not come back in full. */
+    public void remember() {
+        if (body != null) {
+            savedHealth = body.health();
+            savedPower = body.getInt(powerField());
+        }
+    }
+
+    /** The counterpart of {@link #remember}, on a body that has the values of its level. */
+    public void restore() {
+        if (body != null && savedHealth > 0) {
+            body.setHealth(Math.min(body.maxHealth(), savedHealth));
+            body.setInt(powerField(), Math.min(body.getInt(powerField() + MAX_POWER_OFFSET), savedPower));
+        }
+    }
+
+    private int powerField() {
+        return UpdateFields.UNIT_FIELD_POWER1 + (petType == HUNTER_PET ? POWER_FOCUS : 0);
     }
 
     /** Bind a live map Creature (or Unit) so combat/AI share the visible body. */

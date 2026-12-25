@@ -109,6 +109,7 @@ public final class PetHandler {
                 }
                 return;
             }
+            org.tbc.world.world.StockPets.dismiss(world, p);
             p.pet = null;
             WowBuffer hide = new WowBuffer(8);
             hide.putU64(0);

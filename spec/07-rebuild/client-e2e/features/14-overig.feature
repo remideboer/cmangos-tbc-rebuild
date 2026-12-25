@@ -840,6 +840,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan zie ik een klap die ik blok
       En is het icoon van Shield Block daarna meteen weg, ook binnen vijf seconden
 
+    @TC-6.208 @handmatig
+    Scenario: De pet is terug na opnieuw inloggen
+      Gegeven de voidwalker van "Demonist" staat naast mij
+      Als ik uitlog en weer inlog
+      Dan staat de voidwalker weer naast mij met zijn actiebalk
+      Als ik hem met Dismiss wegstuur en opnieuw uitlog en inlog
+      Dan is er geen pet
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -14,6 +14,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
@@ -317,9 +318,14 @@ public final class StockPets {
 
     /**
      * What its own update cannot see. Its owner went to another map to another copy of the same dungeon, or out of
-     * sight: it comes along. It died: a demon is gone at once, a beast waits to be revived.
+     * sight: it comes along, as it does after login. It died: a demon is gone at once, a beast waits to be revived.
      */
     public static void attend(World world, Player owner) {
+        if (owner != null && owner.pet != null && owner.pet.returns && owner.companion == null
+                && owner.alive() && !owner.teleportPending) {
+            world.spells.bindEffectMap(world.map(owner.mapId, owner.instanceId));
+            PetBodies.comeBack(world.spells, owner);
+        }
         Creature body = bodyOf(owner);
         if (body == null || owner.teleportPending) {
             return;
@@ -357,6 +363,8 @@ public final class StockPets {
         for (GameMap map : world.maps()) {
             if (map.creatures.get(body.guid) == body) {
                 vanish(map, body);
+                owner.pet.remember();
+                owner.pet.returns = body.alive();
                 owner.pet.summoned = false;
                 return;
             }
@@ -364,7 +372,8 @@ public final class StockPets {
     }
 
     private static Creature bodyOf(Player owner) {
-        return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned && owner.pet.asUnit() instanceof Creature body
+        return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned
+                && owner.pet.asUnit() instanceof Creature body
                 && body.playerControlledPet ? body : null;
     }
 
@@ -390,7 +399,15 @@ public final class StockPets {
         map.remove(body);
     }
 
-    /** Pet::Unsummon of a demon that died. */
+    /** The Dismiss button of a demon. */
+    public static void dismiss(World world, Player owner) {
+        Creature body = bodyOf(owner);
+        if (body != null) {
+            gone(world, owner, body);
+        }
+    }
+
+    /** Pet::Unsummon of a demon that died or is sent away. */
     private static void gone(World world, Player owner, Creature body) {
         world.maps().stream().filter(m -> m.creatures.get(body.guid) == body).toList().forEach(m -> vanish(m, body));
         owner.pet = null;

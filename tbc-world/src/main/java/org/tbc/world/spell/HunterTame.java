@@ -46,7 +46,6 @@ final class HunterTame {
     static final int POWER_HAPPINESS_DEFAULT = 1_000_000;
     static final int GENDER_NONE = 2;
     static final int SHEATH_STATE_MELEE = 1;
-    private static final AtomicInteger PET_IDS = new AtomicInteger(1);
 
     private HunterTame() {
     }
@@ -199,8 +198,7 @@ final class HunterTame {
             }
         }
         Pet pet = new Pet();
-        int petId = PET_IDS.getAndIncrement();
-        pet.guid = Guid.pet(petId, petId);
+        pet.guid = PetBodies.nextPetGuid();
         pet.entry = beast.entry;
         pet.happiness = PET_HAPPINESS;
         pet.level = beast.level;
@@ -258,6 +256,9 @@ final class HunterTame {
             return;
         }
         Pet pet = hunter.pet;
+        if (pet.summoned) {
+            pet.remember();
+        }
         pet.summoned = false;
         despawnPetBody(engine, hunter, pet);
         hunter.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
@@ -297,6 +298,7 @@ final class HunterTame {
             despawnPetBody(engine, hunter, pet);
         }
         pet.alive = true;
+        pet.savedHealth = 0;
         spawnSavedBody(engine, hunter, pet);
         assignCurrent(hunter, pet, sendOf(engine, hunter));
         if (pet.asUnit() instanceof Creature body) {
@@ -385,6 +387,9 @@ final class HunterTame {
         if (map == null) {
             return;
         }
+        if (pet.guid == 0) {
+            pet.guid = PetBodies.nextPetGuid();
+        }
         if (map.creatures.containsKey(pet.guid)) {
             return;
         }
@@ -406,6 +411,7 @@ final class HunterTame {
         engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
         map.add(body);
         pet.bindBody(body);
+        pet.restore();
         engine.wiring().visibilityUpdater().accept(body);
     }
 

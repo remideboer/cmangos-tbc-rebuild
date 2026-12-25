@@ -278,4 +278,43 @@ class StockPetTest extends NpcScriptFixture {
         assertEquals(LEVEL, again.level);
         assertTrue(client.sawCreateObject(pet.guid));
     }
+
+    /** TP-SL34-372 */
+    @Test
+    void petShouldBeBackAfterLoginAsHurtAsItWas() {
+        Creature pet = summon(SUMMON_VOIDWALKER);
+        pet.setHealth(200);
+        relog();
+        StockPets.attend(world, p);
+        Creature again = map.creatures.get(p.pet.guid);
+        assertEquals(VOIDWALKER, again.entry);
+        assertEquals(LEVEL, again.level);
+        assertEquals(200, again.health());
+        assertTrue(client.sawCreateObject(again.guid));
+        assertEquals(TORMENT | PetHandler.ACT_ENABLED << 24,
+                WowClientDouble.u32le(client.payload(Opcodes.SMSG_PET_SPELLS), 16 + 3 * 4));
+        assertEquals(1, map.creatures.values().stream().filter(c -> c.playerControlledPet).count());
+    }
+
+    /** TP-SL34-373 */
+    @Test
+    void dismissedDemonShouldLeaveAndStayAwayAfterLogin() {
+        Creature pet = summon(SUMMON_IMP);
+        order(PetHandler.COMMAND_DISMISS, PetHandler.ACT_COMMAND, 0);
+        assertFalse(map.creatures.containsKey(pet.guid));
+        relog();
+        StockPets.attend(world, p);
+        assertNull(p.pet);
+        assertFalse(map.creatures.values().stream().anyMatch(c -> c.playerControlledPet));
+    }
+
+    private void relog() {
+        long guid = p.guid;
+        client.session().logout(world, true);
+        client.clear();
+        client.login(world, guid);
+        p = client.session().player();
+        map = world.map(p.mapId, p.instanceId);
+        client.clear();
+    }
 }

@@ -2,7 +2,7 @@
 account: tester15
 characters:
   - name: Demonist
-    tests: "6.204, 6.205"
+    tests: "6.204, 6.205, 6.208"
     race: human
     class: warlock
     level: 36

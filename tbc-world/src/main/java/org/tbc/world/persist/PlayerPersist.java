@@ -107,6 +107,9 @@ public final class PlayerPersist {
         copyExploredZones(src, d);
         copyAuras(src, d);
         d.pet = copyPet(src.pet);
+        if (d.pet != null) {
+            d.pet.returns = PetPersist.stands(src);
+        }
         return d;
     }
 
@@ -125,7 +128,11 @@ public final class PlayerPersist {
         d.canRename = src.canRename;
         d.nameTimestamp = src.nameTimestamp;
         System.arraycopy(src.actionBar, 0, d.actionBar, 0, src.actionBar.length);
-        d.summoned = src.summoned;
+        if (src.summoned) {
+            src.remember();
+        }
+        d.savedHealth = src.savedHealth;
+        d.savedPower = src.savedPower;
         d.commandState = src.commandState;
         d.reactState = src.reactState;
         d.alive = src.alive;

@@ -8,29 +8,41 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-/** character_pet current hunter pet (slot 0). CMaNGOS Pet::SavePetToDB / LoadPetFromDB. */
+/** character_pet: the pet of a hunter or a warlock. CMaNGOS Pet::SavePetToDB / LoadPetFromDB. */
 final class PetPersist {
+    /** PET_SAVE_AS_CURRENT and PET_SAVE_NOT_IN_SLOT. */
+    private static final int CURRENT = 0;
+    private static final int NOT_IN_SLOT = 100;
+
     private PetPersist() {
     }
 
+    /** Pet::SavePetToDB keeps a living pet that is out as the current one; a dead or dismissed one waits for its call. */
+    static boolean stands(Player p) {
+        return p.companion == null && ownsPet(p) && p.pet.alive && (p.pet.summoned || p.pet.returns);
+    }
+
+    /** Not the elemental of a mage nor the shadowfiend of a priest: those last for a while only. */
+    private static boolean ownsPet(Player p) {
+        return p.pet != null && p.pet.entry > 0 && (p.clazz == Player.CLASS_HUNTER && p.pet.petType == Pet.HUNTER_PET
+                || p.clazz == Player.CLASS_WARLOCK);
+    }
+
     static void write(Connection c, Player p) throws Exception {
-        if (p == null) {
+        // While a companion is out its pet stands in for the own one: that row stays as it was.
+        if (p == null || p.companion != null) {
             return;
         }
         int owner = Guid.low(p.guid);
-        PreparedStatement del = c.prepareStatement(
-                "DELETE FROM character_pet WHERE owner = ? AND slot = ?");
+        PreparedStatement del = c.prepareStatement("DELETE FROM character_pet WHERE owner = ?");
         del.setInt(1, owner);
-        del.setInt(2, 0);
         del.executeUpdate();
-        Pet pet = p.pet;
-        if (pet == null || pet.petType != Pet.HUNTER_PET || pet.entry <= 0) {
+        if (!ownsPet(p)) {
             return;
         }
-        int id = Guid.low(pet.guid);
-        if (id == 0) {
-            id = owner;
-        }
+        Pet pet = p.pet;
+        // One pet for each owner: a number that no other character has, also after a restart.
+        int id = owner;
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO character_pet (id, entry, owner, modelid, CreatedBySpell, PetType, level, exp, "
                         + "Reactstate, loyaltypoints, loyalty, xpForNextLoyalty, trainpoint, name, renamed, slot, "
@@ -51,45 +63,65 @@ final class PetPersist {
         ins.setInt(13, 0);
         ins.setString(14, pet.name == null ? "" : pet.name);
         ins.setInt(15, pet.canRename ? 0 : 1);
-        ins.setInt(16, 0);
-        ins.setInt(17, 1);
-        ins.setInt(18, 0);
+        ins.setInt(16, stands(p) ? CURRENT : NOT_IN_SLOT);
+        ins.setInt(17, pet.alive ? Math.max(1, pet.savedHealth) : 0);
+        ins.setInt(18, pet.savedPower);
         ins.setInt(19, pet.happiness);
         ins.setLong(20, System.currentTimeMillis() / 1000L);
         ins.setInt(21, 0);
         ins.setLong(22, 0);
-        ins.setString(23, "");
+        ins.setString(23, bar(pet));
         ins.setString(24, "");
         ins.executeUpdate();
     }
 
     static void load(Connection c, Player p) throws Exception {
-        if (p == null || p.clazz != Player.CLASS_HUNTER) {
+        if (p == null || p.clazz != Player.CLASS_HUNTER && p.clazz != Player.CLASS_WARLOCK) {
             return;
         }
         PreparedStatement ps = c.prepareStatement(
-                "SELECT id, entry, PetType, level, Reactstate, name, renamed, curhappiness "
-                        + "FROM character_pet WHERE owner = ? AND slot = ?");
+                "SELECT entry, PetType, level, Reactstate, name, renamed, curhappiness, slot, curhealth, curmana, abdata "
+                        + "FROM character_pet WHERE owner = ? ORDER BY slot");
         ps.setInt(1, Guid.low(p.guid));
-        ps.setInt(2, 0);
         ResultSet rs = ps.executeQuery();
         if (!rs.next()) {
             return;
         }
         Pet pet = new Pet();
-        pet.guid = Guid.HIGH_PET | (rs.getInt(1) & 0xFFFFFFFFL);
-        pet.entry = rs.getInt(2);
-        pet.petType = rs.getInt(3);
-        pet.level = Math.max(1, rs.getInt(4));
-        pet.reactState = rs.getInt(5);
-        pet.name = rs.getString(6);
+        pet.entry = rs.getInt(1);
+        pet.petType = rs.getInt(2);
+        pet.level = Math.max(1, rs.getInt(3));
+        pet.reactState = rs.getInt(4);
+        pet.name = rs.getString(5);
         if (pet.name == null) {
             pet.name = "";
         }
-        pet.canRename = rs.getInt(7) == 0;
-        pet.happiness = rs.getInt(8);
-        pet.summoned = false;
-        pet.slot = 0;
+        pet.canRename = rs.getInt(6) == 0;
+        pet.happiness = rs.getInt(7);
+        pet.savedHealth = rs.getInt(9);
+        pet.savedPower = rs.getInt(10);
+        pet.alive = pet.savedHealth > 0;
+        pet.returns = pet.alive && rs.getInt(8) == CURRENT;
+        readBar(rs.getString(11), pet);
         p.pet = pet;
+    }
+
+    /** abdata: kind and spell or command of each of the ten buttons. */
+    private static String bar(Pet pet) {
+        StringBuilder sb = new StringBuilder();
+        for (int button : pet.actionBar) {
+            sb.append(button >>> 24).append(' ').append(button & 0xFFFFFF).append(' ');
+        }
+        return sb.toString();
+    }
+
+    /** What is not a whole bar is left out: the pet then gets the first one of its kind. */
+    private static void readBar(String data, Pet pet) {
+        String[] words = data == null ? new String[0] : data.trim().split(" ");
+        if (words.length == pet.actionBar.length * 2) {
+            for (int i = 0; i < pet.actionBar.length; i++) {
+                pet.actionBar[i] = Integer.parseInt(words[i * 2]) << 24 | Integer.parseInt(words[i * 2 + 1]);
+            }
+        }
     }
 }
