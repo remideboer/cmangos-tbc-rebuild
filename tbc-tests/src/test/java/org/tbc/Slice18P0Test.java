@@ -124,6 +124,7 @@ class Slice18P0Test {
         act.putU32(PetHandler.COMMAND_ATTACK | (PetHandler.ACT_COMMAND << 24));
         act.putU64(prey.guid);
         client.handle(world, Opcodes.CMSG_PET_ACTION, act.array());
+        live(world, 500);
         assertTrue(client.saw(Opcodes.SMSG_ATTACKSTART));
         assertTrue(client.saw(Opcodes.SMSG_ATTACKERSTATEUPDATE));
         byte[] pkt = lastPayload(client, Opcodes.SMSG_ATTACKERSTATEUPDATE);
@@ -434,6 +435,7 @@ class Slice18P0Test {
         client.handle(world, Opcodes.CMSG_PET_CAST_SPELL, guidOnly.array());
         assertFalse(client.saw(Opcodes.SMSG_SPELL_START));
 
+        live(world, 4_000);
         p.pet.learnSpell(SpellEngine.FROST_NOVA);
         client.clear();
         client.handle(world, Opcodes.CMSG_PET_CAST_SPELL,
@@ -657,5 +659,13 @@ class Slice18P0Test {
             }
         }
         throw new AssertionError("missing opcode " + opcode);
+    }
+
+    /** The pet acts in its own update, not on the click. */
+    private static void live(World world, int ms) {
+        for (int t = 0; t < ms; t += 100) {
+            world.advanceMs(100);
+            world.tick(100);
+        }
     }
 }

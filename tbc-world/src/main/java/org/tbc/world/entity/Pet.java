@@ -48,6 +48,11 @@ public final class Pet {
      */
     public long holdAssistGuid;
     public boolean alive = true;
+    /** The spell it was told to cast and is still too far away for; 0 = none. */
+    public int opener;
+    /** World time from which it can cast again, for all spells and per spell. */
+    public long globalUntilMs;
+    public final java.util.Map<Integer, Long> readyAt = new java.util.HashMap<>();
     public final java.util.List<Integer> spells = new java.util.ArrayList<>();
     private Unit body;
 

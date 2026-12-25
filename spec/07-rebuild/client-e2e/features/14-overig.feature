@@ -797,6 +797,42 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een verslagen vijand met geld plunder en een quest met een geldbeloning inlever
       Dan stijgt het bedrag in de rugzak beide keren meteen, zonder opnieuw in te loggen
 
+    @TC-6.204 @handmatig
+    Scenario: De imp volgt, vecht mee en tovert zelf
+      Gegeven ik sta met "Demonist" op tester15 in Stranglethorn Vale
+      Als ik Imp cast
+      Dan staat de imp naast mij, op level 36 en met een eigen actiebalk met Firebolt
+      Als ik een stuk loop
+      Dan loopt de imp achter mij aan
+      Als ik de tijger voor mij selecteer en op Attack van de petbalk klik
+      Dan tovert de imp van een afstand Firebolt met een castbalk
+      En valt de tijger de imp aan en niet mij
+
+    @TC-6.205 @handmatig
+    Scenario: De voidwalker loopt naar zijn vijand en komt terug
+      Gegeven ik heb met "Demonist" de imp opgeroepen
+      Als ik Voidwalker cast
+      Dan verdwijnt de imp en staat de voidwalker naast mij
+      Als ik hem op een tijger afstuur
+      Dan loopt hij er eerst naartoe en slaat hij pas van dichtbij
+      Als de tijger dood is of ik op Follow klik
+      Dan komt de voidwalker naar mij terug
+
+    @TC-6.206 @handmatig
+    Scenario: Een getemd dier vecht mee
+      Gegeven ik sta met "Tamer" op tester15 in Stranglethorn Vale
+      Als ik Tame Beast op de tijger cast en het kanaal volmaak
+      Dan is de tijger mijn pet, met de volle health van zijn level
+      En volgt hij mij en valt hij aan wat ik aanval
+
+    @TC-6.207 @handmatig
+    Scenario: Een dood dier komt pas terug na Revive Pet
+      Gegeven de getemde tijger van "Tamer" is in een gevecht gestorven
+      Als ik Call Pet cast
+      Dan meldt het spel dat mijn pet dood is
+      Als ik Revive Pet cast
+      Dan staat de tijger naast mij met een klein deel van zijn health
+
     @TC-6.211 @auto
     Scenario: Shield Block houdt op na een geblokkeerde klap
       Gegeven ik speel Revenge en sta in Defensive Stance tegenover een vijand

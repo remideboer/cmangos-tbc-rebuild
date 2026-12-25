@@ -56,6 +56,8 @@ public final class Creature extends Unit {
     public Player representedCharacter;
     public boolean charmer;
     public boolean temporarySummon;
+    /** Speed of the owner it runs after; 0 = it runs at its own. */
+    public float keepsUpWith;
     /** An NPC summoned it to fight beside it. */
     public boolean guardian;
     /** TemporarySpawn::GetSpawnerGuid: the creature whose script called this one. The client is not told. */
@@ -271,6 +273,11 @@ public final class Creature extends Unit {
         setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, hp);
         setInt(UpdateFields.UNIT_FIELD_HEALTH, hp);
         applyCombatStats(1f, 3f, 2000, 1.5f);
+    }
+
+    @Override
+    public float runSpeed() {
+        return Math.max(super.runSpeed(), keepsUpWith);
     }
 
     /** CMaNGOS RestoreOriginalFaction for non-pet creature → creature_template.Faction. */

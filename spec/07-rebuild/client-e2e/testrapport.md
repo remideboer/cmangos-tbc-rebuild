@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 105 | 68 | 0 | 0 | 3 | 34 |
-| **Totaal** | 278 | 162 | 0 | 0 | 6 | 110 |
+| Overig werk zonder eigen testpersonage | 109 | 68 | 0 | 0 | 3 | 38 |
+| **Totaal** | 282 | 162 | 0 | 0 | 6 | 114 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -846,6 +846,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.204 | De imp volgt, vecht mee en tovert zelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.205 | De voidwalker loopt naar zijn vijand en komt terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.206 | Een getemd dier vecht mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.207 | Een dood dier komt pas terug na Revive Pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ✅ pass | 9523c11 | Twee keer meteen weg na de geblokkeerde klap |  |
 
 **Een andere speler verstoort de wereld niet**

@@ -1,0 +1,24 @@
+# Pets of warlocks and hunters. Login tester15, same password as tester.
+account: tester15
+characters:
+  - name: Demonist
+    tests: "6.204, 6.205"
+    race: human
+    class: warlock
+    level: 36
+    # Stranglethorn Vale, 26 yards from a Young Stranglethorn Tiger (level 30 to 31).
+    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    zone: 33
+    items: [{id: 6265, count: 5}]                         # Soul Shard
+    bar: [688, 697, 5784]                                 # Imp, Voidwalker, Felsteed
+
+  - name: Tamer
+    tests: "6.206, 6.207"
+    race: nightelf
+    class: hunter
+    level: 36
+    # The same place: the tiger ahead is the one to tame, the next ones are 40 yards on.
+    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    zone: 33
+    spells: [1515, 883, 2641]                             # Tame Beast, Call Pet, Dismiss Pet
+    bar: [1515, 883, 982, 2641]                           # Tame Beast, Call Pet, Revive Pet, Dismiss Pet

@@ -37,6 +37,7 @@ final class HunterTame {
     static final int PETTAME_ANOTHERSUMMONACTIVE = 5;
     static final int PETTAME_UNITSCANTTAME = 6;
     static final int PETTAME_TOOHIGHLEVEL = 9;
+    static final int PETTAME_DEAD = 10;
     /** CMaNGOS Pet::CreateBaseAtCreature starting happiness. */
     static final int PET_HAPPINESS = 166500;
     /** SharedDefines.h POWER_FOCUS / POWER_HAPPINESS; Unit.h create defaults. */
@@ -78,7 +79,15 @@ final class HunterTame {
      */
     static boolean refuseCast(SpellEngine engine, Player caster, Unit target, SpellEngine.SpellInfo sp,
                               int castCount, BiConsumer<Integer, byte[]> send) {
-        if (engine == null || caster == null || sp == null || sp.id() != TAME_BEAST) {
+        if (engine == null || caster == null || sp == null) {
+            return false;
+        }
+        if (sp.id() == org.tbc.world.HunterBeastControl.CALL_PET && caster.pet != null && !caster.pet.alive) {
+            fail(caster, send, PETTAME_DEAD);
+            engine.sendFail(send, sp.id(), SPELL_FAILED_DONT_REPORT, castCount);
+            return true;
+        }
+        if (sp.id() != TAME_BEAST) {
             return false;
         }
         if (target != null && target.level > caster.level) {
@@ -236,6 +245,13 @@ final class HunterTame {
         owner.pet = null;
     }
 
+    /** The next demon takes the place of the first. A companion stands apart from that. */
+    static void makeRoom(SpellEngine engine, Player owner) {
+        if (owner.companion == null) {
+            unsummonKeep(engine, owner);
+        }
+    }
+
     /** Dismiss Pet: unsummon the body, keep the saved hunter pet for Call Pet. */
     static void unsummonKeep(SpellEngine engine, Player hunter) {
         if (hunter == null || hunter.pet == null) {
@@ -269,6 +285,24 @@ final class HunterTame {
         Pet pet = hunter.pet;
         spawnSavedBody(engine, hunter, pet);
         assignCurrent(hunter, pet, sendOf(engine, hunter));
+    }
+
+    /** CMaNGOS EffectSummonDeadPet: the beast stands up beside its hunter with a part of its health. */
+    static void revive(SpellEngine engine, Unit caster, int healthPct) {
+        if (!(caster instanceof Player hunter) || hunter.pet == null || hunter.pet.summoned && hunter.pet.alive) {
+            return;
+        }
+        Pet pet = hunter.pet;
+        if (pet.summoned) {
+            despawnPetBody(engine, hunter, pet);
+        }
+        pet.alive = true;
+        spawnSavedBody(engine, hunter, pet);
+        assignCurrent(hunter, pet, sendOf(engine, hunter));
+        if (pet.asUnit() instanceof Creature body) {
+            body.setHealth(Math.max(1, body.maxHealth() * healthPct / 100));
+            engine.wiring().visibilityUpdater().accept(body);
+        }
     }
 
     private static int tameFailure(SpellEngine engine, Player hunter, Creature beast) {
@@ -340,6 +374,7 @@ final class HunterTame {
         body.relocate(beast.x, beast.y, beast.z, hunter.o);
         body.setHealth(Math.max(1, beast.maxHealth() > 0 ? beast.maxHealth() : 1));
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
+        engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
         map.add(body);
         pet.bindBody(body);
         engine.wiring().visibilityUpdater().accept(body);
@@ -365,9 +400,10 @@ final class HunterTame {
         int hp = Math.max(1, pet.level * 40);
         body.applyTemplate(pet.entry, pet.name, display, hunter.faction, hp, Math.max(1, pet.level));
         body.mapId = hunter.mapId;
-        body.relocate(hunter.x, hunter.y, hunter.z, hunter.o);
+        PetBodies.beside(body, hunter);
         body.setHealth(hp);
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
+        engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
         map.add(body);
         pet.bindBody(body);
         engine.wiring().visibilityUpdater().accept(body);
@@ -382,10 +418,15 @@ final class HunterTame {
             }
         }
         BiConsumer<Integer, byte[]> send = sendOf(engine, hunter);
-        if (send != null && pet.guid != 0) {
+        if (pet.guid != 0) {
             WowBuffer gone = new WowBuffer(8);
             gone.putU64(pet.guid);
-            send.accept(Opcodes.SMSG_DESTROY_OBJECT, gone.array());
+            if (hunter.session != null) {
+                // Forgets it as well, so that the client gets it anew when it is called back.
+                hunter.session.destroyObject(pet.guid, gone.array());
+            } else if (send != null) {
+                send.accept(Opcodes.SMSG_DESTROY_OBJECT, gone.array());
+            }
         }
     }
 
@@ -404,9 +445,12 @@ final class HunterTame {
             }
         }
         PetHandlerBar.seedDefaults(pet.actionBar);
+        for (int i = 0; i < pet.spells.size() && i < PetHandlerBar.SPELL_SLOT_END - PetHandlerBar.SPELL_SLOT_START; i++) {
+            pet.actionBar[PetHandlerBar.SPELL_SLOT_START + i] = pet.spells.get(i) | PetHandlerBar.ACT_ENABLED << 24;
+        }
     }
 
-    /** SMSG_PET_SPELLS — pet.md raw guid; empty known-spell list until pet spells load. */
+    /** SMSG_PET_SPELLS — pet.md raw guid. */
     private static byte[] encodeBar(Pet pet) {
         WowBuffer b = new WowBuffer(64);
         b.putU64(pet.guid);
@@ -417,7 +461,10 @@ final class HunterTame {
         for (int i = 0; i < 10; i++) {
             b.putU32(pet.actionBar[i]);
         }
-        b.putU8(0);
+        b.putU8(pet.spells.size());
+        for (int spell : pet.spells) {
+            b.putU32(spell | PetHandlerBar.ACT_ENABLED << 24);
+        }
         b.putU8(0);
         return b.array();
     }

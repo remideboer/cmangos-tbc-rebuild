@@ -68,6 +68,7 @@ public final class CombatLeaveService {
         world.combat.stopAttack(p);
         p.combatShown = false;
         forget(world, p);
+        StockPets.leaveWorld(world, p);
     }
 
     /** HostileRefManager::deleteReferences: every enemy of {@code p} turns to somebody else or goes home. */

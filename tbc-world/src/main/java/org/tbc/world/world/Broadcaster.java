@@ -40,6 +40,12 @@ public final class Broadcaster {
         }
     }
 
+    /** Everybody near {@code u} sees its {@code fields} change. */
+    static void fields(GameMap m, Unit u, int... fields) {
+        var values = UpdateBuilder.maybeCompress(UpdateBuilder.values(u, fields));
+        nearby(m, u, GameMap.VISIBILITY, values.opcode(), values.payload());
+    }
+
     /** {@link #nearby} plus {@code u} itself when it is an online player. */
     public static void nearbyAndSelf(GameMap m, Unit u, double range, int opcode, byte[] payload) {
         if (u instanceof Player self) {

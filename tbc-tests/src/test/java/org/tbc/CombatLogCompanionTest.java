@@ -66,6 +66,7 @@ class CombatLogCompanionTest {
         hunterClient.clear();
         watch.clear();
         petAction(hunterClient, world, petGuid, PetHandler.COMMAND_ATTACK, prey.guid);
+        live(world, 500);
 
         assertAttacker(hunterClient, petGuid, "owner");
         assertAttacker(watch, petGuid, "nearby");
@@ -85,6 +86,7 @@ class CombatLogCompanionTest {
         watch.clear();
         hunterClient.handle(world, Opcodes.CMSG_PET_CAST_SPELL,
                 petCastPayload(petGuid, SpellEngine.FIREBALL, prey.guid));
+        live(world, 4_000);
 
         assertDamageLog(hunterClient, petGuid, prey.guid, SpellEngine.FIREBALL, "owner");
         assertDamageLog(watch, petGuid, prey.guid, SpellEngine.FIREBALL, "nearby");
@@ -208,14 +210,14 @@ class CombatLogCompanionTest {
     }
 
     @Test
-    void warlockImpWhenSummonedShouldMeleeAndLogForOwnerAndNearby() {
+    void warlockVoidwalkerWhenSummonedShouldMeleeAndLogForOwnerAndNearby() {
         World world = World.inMemory();
         WowClientDouble lockClient = login(world, ACC, "Lock", 1, Player.CLASS_WARLOCK);
         Player lock = lockClient.session().player();
-        SpellEngine.SpellInfo imp = new SpellEngine.SpellInfo(
-                688, SpellEngine.EFFECT_SUMMON_PET, 0, 0, 0, 0, 0, 0f, 416);
+        SpellEngine.SpellInfo voidwalker = new SpellEngine.SpellInfo(
+                697, SpellEngine.EFFECT_SUMMON_PET, 0, 0, 0, 0, 0, 0f, 1860);
         world.spells.bindEffectMap(world.map(lock.mapId, lock.instanceId));
-        world.spells.apply(lock, lock, imp);
+        world.spells.apply(lock, lock, voidwalker);
         assertNotNull(lock.pet);
         assertTrue(lock.pet.guid != 0, "warlock pet needs a GUID");
         Creature body = world.map(lock.mapId, lock.instanceId).creatures.get(lock.pet.guid);
@@ -227,6 +229,7 @@ class CombatLogCompanionTest {
         lockClient.clear();
         watch.clear();
         petAction(lockClient, world, lock.pet.guid, PetHandler.COMMAND_ATTACK, prey.guid);
+        live(world, 500);
 
         assertAttacker(lockClient, lock.pet.guid, "owner");
         assertAttacker(watch, lock.pet.guid, "nearby");
@@ -354,6 +357,14 @@ class CombatLogCompanionTest {
         summon.putU32(PetHandler.COMMAND_ATTACK | (PetHandler.ACT_COMMAND << 24));
         summon.putU64(0);
         client.handle(world, Opcodes.CMSG_PET_ACTION, summon.array());
+    }
+
+    /** The pet acts in its own update, not on the click. */
+    private static void live(World world, int ms) {
+        for (int t = 0; t < ms; t += 100) {
+            world.advanceMs(100);
+            world.tick(100);
+        }
     }
 
     private static void petAction(WowClientDouble client, World world, long petGuid, int cmd, long target) {

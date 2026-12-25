@@ -10,7 +10,7 @@ public final class PetHandlerBar {
     public static final int SPELL_SLOT_END = 7;
     static final int ACT_COMMAND = PetHandler.ACT_COMMAND;
     static final int ACT_REACTION = PetHandler.ACT_REACTION;
-    static final int ACT_ENABLED = PetHandler.ACT_ENABLED;
+    public static final int ACT_ENABLED = PetHandler.ACT_ENABLED;
     static final int ACT_DISABLED = PetHandler.ACT_DISABLED;
     /** Unit.h CommandStates — Attack / Follow / Stay. */
     static final int COMMAND_STAY = PetHandler.COMMAND_STAY;

@@ -1,0 +1,403 @@
+package org.tbc.world.world;
+
+import org.tbc.common.WowBuffer;
+import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.Helpless;
+import org.tbc.world.combat.Relations;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellEngine;
+
+import java.util.Comparator;
+
+/**
+ * PetAI::UpdateAI for the demon of a warlock and the beast of a hunter: it follows, picks its enemy by its stance,
+ * walks up to it, and casts what stands on automatic. Companions have an AI of their own.
+ */
+public final class StockPets {
+    private static final float FOLLOW_DISTANCE = 1.5f;
+    /** A pet that was called back fights again once it is this near. PET_FOLLOW_DIST * 2. */
+    private static final float BACK = 2f;
+    private static final float HELP_RANGE = 50f;
+    private static final float SIGHT = 20f;
+    /** The imp fights from a distance and never with its hands. */
+    private static final int IMP = 416;
+    private static final float IMP_DISTANCE = 25f;
+    private static final int POWER_MANA = 0;
+    private static final int POWER_FOCUS = 2;
+    private static final int REGEN_MS = 2_000;
+    private static final int MANA_PAUSE_MS = 5_000;
+    private static final int FOCUS_PER_REGEN = 12;
+    private static final float HEALTH_PER_REGEN = 0.13f;
+    private static final int CLASS_WARLOCK = 9;
+    private static final int STAT_INTELLECT = 3;
+    private static final int STAT_SPIRIT = 4;
+    /** Spell::CheckCast: the pet is stunned, confused or feared. */
+    private static final int SPELL_FAILED_STUNNED = 0x67;
+
+    private StockPets() {
+    }
+
+    static void tick(World world, GameMap map, Player owner, Creature body, int diff) {
+        Pet pet = owner.pet;
+        pet.alive = true;
+        if (pet.petType != Pet.HUNTER_PET && body.level != owner.level) {
+            world.spells.rules.pets.apply(body, pet, owner.level);
+            Broadcaster.fields(map, body, UpdateFields.UNIT_FIELD_LEVEL, UpdateFields.UNIT_FIELD_MAXHEALTH,
+                    UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1);
+        }
+        regenerate(world, map, body, diff);
+        if (pet.retreating && body.distance2d(owner) <= BACK) {
+            pet.retreating = false;
+        }
+        Creature foe = foe(world, map, owner, body);
+        body.inCombat = foe != null;
+        body.victim = foe == null ? 0 : foe.guid;
+        if (casting(world, map, owner, body)) {
+            return;
+        }
+        if (foe != null) {
+            use(world, map, owner, body, foe);
+        }
+        walk(world, map, owner, body, foe, diff);
+        body.meleeCooldownMs = Math.max(0, body.meleeCooldownMs - diff);
+        if (foe != null && body.casting == null && body.entry != IMP && body.meleeCooldownMs == 0) {
+            if (Combat.canReachWithMeleeAttack(body, foe) && Combat.hasMeleeFacing(body, foe)) {
+                PetCombat.melee(world, owner, pet, foe);
+            } else {
+                body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
+            }
+        }
+    }
+
+    /** What it fights: the enemy it was sent to, else by stance the one of its owner, or whoever comes near. */
+    private static Creature foe(World world, GameMap map, Player owner, Creature body) {
+        Pet pet = owner.pet;
+        Creature now = map.creatures.get(pet.victim);
+        if (now != null && now.alive() && !now.evading && Relations.canAttack(body, now, world.factions)) {
+            return now;
+        }
+        pet.victim = 0;
+        pet.opener = 0;
+        if (pet.retreating || pet.reactState == PetHandler.REACT_PASSIVE) {
+            return null;
+        }
+        Creature next = null;
+        if (pet.commandState != PetHandler.COMMAND_STAY && owner.inCombat) {
+            next = map.creatures.get(owner.victim);
+        }
+        if (next == null || !next.alive() || next.evading || !Relations.canAttack(body, next, world.factions)) {
+            next = map.nearbyCreatures(body, HELP_RANGE).stream()
+                    .filter(c -> c.alive() && !c.evading && c.inCombat && (c.victim == body.guid
+                            || c.victim == owner.guid && pet.commandState != PetHandler.COMMAND_STAY))
+                    .min(Comparator.comparingDouble(body::distance2d)).orElse(null);
+        }
+        if (next == null && pet.reactState == PetHandler.REACT_AGGRESSIVE) {
+            next = map.nearbyCreatures(body, SIGHT).stream()
+                    .filter(c -> c.alive() && Relations.canAttackOnSight(body, c, world.factions)
+                            && world.surfaces().lineOfSight().canEngage(body, c))
+                    .min(Comparator.comparingDouble(body::distance2d)).orElse(null);
+        }
+        pet.victim = next == null ? 0 : next.guid;
+        return next;
+    }
+
+    private static void walk(World world, GameMap map, Player owner, Creature body, Creature foe, int diff) {
+        boolean stays = foe == null && owner.pet.commandState == PetHandler.COMMAND_STAY;
+        Unit to = stays || body.casting != null ? null : foe != null ? foe : owner;
+        MotionMaster motion = body.motion;
+        if (to == null) {
+            if (motion.type() == MotionMaster.CHASE) {
+                CrowdControl.stand(world, map, body);
+                motion.moveIdle();
+            }
+            return;
+        }
+        if (motion.type() != MotionMaster.CHASE || motion.target() != to) {
+            motion.moveChase(to, to == owner ? FOLLOW_DISTANCE : body.entry == IMP ? IMP_DISTANCE : -1f);
+        }
+        body.keepsUpWith = to == owner ? owner.runSpeed() : 0f;
+        float x = body.x;
+        float y = body.y;
+        motion.bindNavigation(world.pathFinder(), world.surfaces().lineOfSight());
+        byte[] spline = motion.update(body, diff, world.surfaces());
+        map.reindex(body, x, y);
+        if (spline != null) {
+            Broadcaster.nearby(map, body, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, spline);
+        }
+    }
+
+    /** The spell it was told to cast first, then what stands on automatic. */
+    private static void use(World world, GameMap map, Player owner, Creature body, Creature foe) {
+        Pet pet = owner.pet;
+        if (pet.opener != 0) {
+            int result = check(world, body, foe, pet, pet.opener);
+            if (result != SpellEngine.SPELL_FAILED_OUT_OF_RANGE) {
+                int spell = pet.opener;
+                pet.opener = 0;
+                if (result == 0) {
+                    start(world, map, owner, body, SpellCastTargets.unit(foe.guid), spell);
+                }
+            }
+            return;
+        }
+        for (int packed : pet.actionBar) {
+            int spell = packed & 0xFFFFFF;
+            if (packed >>> 24 == PetHandler.ACT_ENABLED && pet.spells.contains(spell) && forEnemies(world, spell)
+                    && !foe.hasAura(spell) && check(world, body, foe, pet, spell) == 0) {
+                start(world, map, owner, body, SpellCastTargets.unit(foe.guid), spell);
+                return;
+            }
+        }
+    }
+
+    private static boolean forEnemies(World world, int spell) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        return sp != null && (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE || sp.effect() == SpellEngine.EFFECT_THREAT
+                || !world.spells.rules.auraTargets.positive(spell));
+    }
+
+    /** A spell on the bar of the pet, clicked by its owner: at once, or as soon as it is near enough. A refusal is shown. */
+    public static void order(World world, Player owner, Creature body, int spell, SpellCastTargets targets) {
+        GameMap map = world.map(owner.mapId, owner.instanceId);
+        Pet pet = owner.pet;
+        Unit target = targets.unitGuid == 0 ? body : world.unitByGuid(map, targets.unitGuid);
+        if (target == null) {
+            return;
+        }
+        int result = check(world, body, target, pet, spell);
+        if (target instanceof Creature foe && foe != body && Relations.canAttackNow(body, foe, world.factions)) {
+            pet.retreating = false;
+            pet.victim = foe.guid;
+            if (result == SpellEngine.SPELL_FAILED_OUT_OF_RANGE) {
+                pet.opener = spell;
+                return;
+            }
+        }
+        if (result == 0) {
+            start(world, map, owner, body, targets, spell);
+        } else {
+            WowBuffer b = new WowBuffer(5);
+            b.putU32(spell);
+            b.putU8(result);
+            Broadcaster.toPlayer(owner, Opcodes.SMSG_PET_CAST_FAILED, b.array());
+        }
+    }
+
+    private static int check(World world, Creature body, Unit target, Pet pet, int spell) {
+        if (Helpless.is(body)) {
+            return SPELL_FAILED_STUNNED;
+        }
+        if (body.casting != null || world.nowMs() < Math.max(pet.globalUntilMs, pet.readyAt.getOrDefault(spell, 0L))) {
+            return SpellEngine.SPELL_FAILED_NOT_READY;
+        }
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        if (cost(world, body, sp) > body.getInt(UpdateFields.UNIT_FIELD_POWER1 + sp.powerType())) {
+            return SpellEngine.SPELL_FAILED_NO_POWER;
+        }
+        if (NpcCastCheck.prevented(world, body, spell)) {
+            return SpellEngine.SPELL_FAILED_INTERRUPTED;
+        }
+        return target == body || NpcCastCheck.reaches(world, body, target, spell)
+                && world.surfaces().lineOfSight().canEngage(body, target) ? 0 : SpellEngine.SPELL_FAILED_OUT_OF_RANGE;
+    }
+
+    private static int cost(World world, Creature body, SpellEngine.SpellInfo sp) {
+        int all = body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + sp.powerType());
+        return all <= 0 ? 0 : world.spells.rules.npc.manaCost(sp, body.level, all);
+    }
+
+    private static void start(World world, GameMap map, Player owner, Creature body, SpellCastTargets targets, int spell) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        owner.pet.globalUntilMs = world.nowMs() + sp.gcdMs();
+        if (sp.castTimeMs() <= 0) {
+            finish(world, map, owner, body, targets, spell, true);
+            return;
+        }
+        CrowdControl.stand(world, map, body);
+        body.motion.moveIdle();
+        NpcCastBar.start(world, map, body, targets.unitGuid == 0 ? null : world.unitByGuid(map, targets.unitGuid), spell,
+                sp.castTimeMs());
+    }
+
+    /** @return true while it stands behind its cast bar */
+    private static boolean casting(World world, GameMap map, Player owner, Creature body) {
+        Creature.Casting cast = body.casting;
+        if (cast == null) {
+            body.castInterrupted = false;
+            return false;
+        }
+        Unit target = cast.target() == 0 ? body : world.unitByGuid(map, cast.target());
+        boolean broken = body.castInterrupted || target == null || !target.alive() || owner.pet.retreating
+                || NpcCastCheck.prevented(world, body, cast.spell());
+        body.castInterrupted = false;
+        if (broken) {
+            NpcCastBar.stop(world, map, body);
+            return false;
+        }
+        if (world.nowMs() < cast.untilMs()) {
+            return true;
+        }
+        if (NpcCastCheck.finish(world, body, target, cast.spell()) != EventAi.CastResult.OK) {
+            NpcCastBar.stop(world, map, body);
+            return false;
+        }
+        body.casting = null;
+        finish(world, map, owner, body, target == body ? new SpellCastTargets() : SpellCastTargets.unit(target.guid),
+                cast.spell(), false);
+        return false;
+    }
+
+    private static void finish(World world, GameMap map, Player owner, Creature body, SpellCastTargets targets, int spell,
+            boolean instant) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        int field = UpdateFields.UNIT_FIELD_POWER1 + sp.powerType();
+        int cost = cost(world, body, sp);
+        if (cost > 0) {
+            body.setInt(field, Math.max(0, body.getInt(field) - cost));
+            body.manaPauseMs = MANA_PAUSE_MS;
+            Broadcaster.fields(map, body, field);
+        }
+        // Growl and Torment have no cooldown of their own, only the one of their category.
+        int recovery = Math.max(sp.recoveryMs(), world.spells.categories.categoryRecoveryMs(spell));
+        if (recovery > 0) {
+            owner.pet.readyAt.put(spell, world.nowMs() + recovery);
+            WowBuffer b = new WowBuffer(17);
+            b.putU64(body.guid);
+            b.putU8(0);
+            b.putU32(spell);
+            b.putU32(recovery);
+            Broadcaster.toPlayer(owner, Opcodes.SMSG_SPELL_COOLDOWN, b.array());
+        }
+        if (instant) {
+            PetCombat.cast(world, owner, owner.pet, spell, targets);
+        } else {
+            PetCombat.land(world, owner, owner.pet, spell, targets);
+        }
+    }
+
+    /** Creature::RegenerateHealth and RegeneratePower for a pet. */
+    private static void regenerate(World world, GameMap map, Creature body, int diff) {
+        body.manaPauseMs = Math.max(0, body.manaPauseMs - diff);
+        body.manaRegenMs += diff;
+        if (body.manaRegenMs < REGEN_MS) {
+            return;
+        }
+        body.manaRegenMs -= REGEN_MS;
+        int health = body.health();
+        if (!body.inCombat && health < body.maxHealth()) {
+            body.setHealth(Math.min(body.maxHealth(), health + (int) (body.maxHealth() * HEALTH_PER_REGEN)));
+            Broadcaster.fields(map, body, UpdateFields.UNIT_FIELD_HEALTH);
+        }
+        int intellect = body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_INTELLECT);
+        int mana = body.manaPauseMs > 0 ? 0 : (int) (Math.sqrt(intellect) * world.objectMgr.levelStats.manaRegenPerSpirit(
+                CLASS_WARLOCK, body.level, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_SPIRIT)) * REGEN_MS / 5_000);
+        gain(map, body, POWER_MANA, mana);
+        gain(map, body, POWER_FOCUS, FOCUS_PER_REGEN);
+    }
+
+    private static void gain(GameMap map, Creature body, int power, int amount) {
+        int field = UpdateFields.UNIT_FIELD_POWER1 + power;
+        int now = body.getInt(field);
+        int all = body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + power);
+        if (amount > 0 && now < all) {
+            body.setInt(field, Math.min(all, now + amount));
+            Broadcaster.fields(map, body, field);
+        }
+    }
+
+    /**
+     * What its own update cannot see. Its owner went to another map to another copy of the same dungeon, or out of
+     * sight: it comes along. It died: a demon is gone at once, a beast waits to be revived.
+     */
+    public static void attend(World world, Player owner) {
+        Creature body = bodyOf(owner);
+        if (body == null || owner.teleportPending) {
+            return;
+        }
+        if (!body.alive()) {
+            owner.pet.alive = false;
+            owner.pet.victim = 0;
+            body.casting = null;
+            if (owner.pet.petType != Pet.HUNTER_PET) {
+                gone(world, owner, body);
+            }
+            return;
+        }
+        GameMap here = world.map(owner.mapId, owner.instanceId);
+        if (here.creatures.get(body.guid) == body) {
+            if (body.distance2d(owner) > GameMap.VISIBILITY) {
+                place(world, here, here, owner, body);
+            }
+            return;
+        }
+        for (GameMap there : world.maps()) {
+            if (there.creatures.get(body.guid) == body) {
+                place(world, there, here, owner, body);
+                return;
+            }
+        }
+    }
+
+    /** Logging out: it does not stay behind. */
+    static void leaveWorld(World world, Player owner) {
+        Creature body = bodyOf(owner);
+        if (body == null) {
+            return;
+        }
+        for (GameMap map : world.maps()) {
+            if (map.creatures.get(body.guid) == body) {
+                vanish(map, body);
+                owner.pet.summoned = false;
+                return;
+            }
+        }
+    }
+
+    private static Creature bodyOf(Player owner) {
+        return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned && owner.pet.asUnit() instanceof Creature body
+                && body.playerControlledPet ? body : null;
+    }
+
+    private static void place(World world, GameMap from, GameMap to, Player owner, Creature body) {
+        vanish(from, body);
+        owner.pet.victim = 0;
+        body.casting = null;
+        body.motion.moveIdle();
+        body.mapId = owner.mapId;
+        body.relocate(owner.x, owner.y, owner.z, owner.o);
+        to.add(body);
+        world.updateObjectVisibility(body);
+    }
+
+    private static void vanish(GameMap map, Creature body) {
+        WowBuffer b = new WowBuffer(8);
+        b.putU64(body.guid);
+        for (Player p : map.players.values()) {
+            if (p.session != null) {
+                p.session.destroyObject(body.guid, b.array());
+            }
+        }
+        map.remove(body);
+    }
+
+    /** Pet::Unsummon of a demon that died. */
+    private static void gone(World world, Player owner, Creature body) {
+        world.maps().stream().filter(m -> m.creatures.get(body.guid) == body).toList().forEach(m -> vanish(m, body));
+        owner.pet = null;
+        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
+        owner.setControllingPet(false);
+        Broadcaster.toPlayer(owner, Opcodes.SMSG_PET_SPELLS, new byte[8]);
+        Broadcaster.ownValues(owner, UpdateFields.UNIT_FIELD_SUMMON, UpdateFields.UNIT_FIELD_SUMMON + 1,
+                UpdateFields.PLAYER_FIELD_BYTES);
+    }
+}

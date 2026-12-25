@@ -24,6 +24,7 @@ public final class PetBodies {
     private static final AtomicInteger PET_IDS = new AtomicInteger(10_000);
     private static final int MAX_SUMMONS = 10;
     private static final float SUMMON_DISTANCE = 2f;
+    private static final float FOLLOW_DISTANCE = 1.5f;
     private static final AtomicInteger CREATURE_LOWS = new AtomicInteger(0x00F00000);
 
     private PetBodies() {
@@ -38,12 +39,28 @@ public final class PetBodies {
         return Guid.HIGH_CREATURE | (CREATURE_LOWS.getAndIncrement() & 0xFFFFFFL);
     }
 
+    /** PET_FOLLOW_ANGLE: at the left hand of its owner, not inside. */
+    static void beside(Creature body, Player owner) {
+        body.relocate(owner.x - FOLLOW_DISTANCE * (float) Math.sin(owner.o),
+                owner.y + FOLLOW_DISTANCE * (float) Math.cos(owner.o), owner.z, owner.o);
+    }
+
     static void placeWarlockPet(SpellEngine engine, Player owner, Pet pet) {
         GameMap map = engine.effectMap;
         if (map == null || owner == null || pet == null) {
             return;
         }
-        placeControlled(map, engine.wiring().objectMgr(), engine.wiring().visibilityUpdater(), owner, pet);
+        pet.level = owner.level;
+        for (int spell : engine.rules.pets.spellsOf(pet.entry)) {
+            pet.learnSpell(spell);
+        }
+        placeControlled(map, engine.wiring().objectMgr(), null, owner, pet);
+        Creature body = map.creatures.get(pet.guid);
+        engine.rules.pets.apply(body, pet, owner.level);
+        beside(body, owner);
+        map.reindex(body, owner.x, owner.y);
+        engine.wiring().visibilityUpdater().accept(body);
+        HunterTame.assignCurrent(owner, pet, owner.session == null ? null : owner.session::send);
     }
 
     /** Slice 18 dummy / command-summoned pet: HIGH_PET body with owner fields. */

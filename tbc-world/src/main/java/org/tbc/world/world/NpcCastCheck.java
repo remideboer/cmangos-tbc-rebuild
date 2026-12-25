@@ -47,6 +47,11 @@ final class NpcCastCheck {
         return affords(world, c, target, spell, slack);
     }
 
+    /** {@code target} is in range of {@code spell}. */
+    static boolean reaches(World world, Creature c, Unit target, int spell) {
+        return range(c, target, world.spells.info(spell), world.spells.rules.npc.of(spell), 0f) == CastResult.OK;
+    }
+
     private static CastResult affords(World world, Creature c, Unit target, int spell, float slack) {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
         if (sp == null) {

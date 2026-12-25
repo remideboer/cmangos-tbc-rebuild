@@ -17,6 +17,7 @@ final class SessionTicks {
             each.run(() -> s.processQueue(world));
             each.run(() -> s.tick(world, diff));
             each.run(() -> companion(world, s.player(), diff));
+            each.run(() -> StockPets.attend(world, s.player()));
         }
         each.rethrow();
     }

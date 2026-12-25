@@ -2018,13 +2018,10 @@ public final class SpellEngine {
 
     /**
      * Effect 109 — SPELL_EFFECT_SUMMON_DEAD_PET. CMaNGOS revive existing dead pet.
-     * Revive Pet 982. summoned maps IsAlive; missing/living no-op (LoadPetFromDB later).
+     * Revive Pet 982. A living one stays as it is.
      */
-    public void summonDeadPet(Unit caster) {
-        if (!(caster instanceof Player p) || p.pet == null || p.pet.summoned) {
-            return;
-        }
-        p.pet.summoned = true;
+    public void summonDeadPet(Unit caster, int healthPct) {
+        HunterTame.revive(this, caster, healthPct);
     }
 
     /**
@@ -2064,6 +2061,7 @@ public final class SpellEngine {
         if (petEntry <= 0) {
             return;
         }
+        HunterTame.makeRoom(this, p);
         Pet pet = new Pet();
         pet.entry = petEntry;
         pet.summoned = true;

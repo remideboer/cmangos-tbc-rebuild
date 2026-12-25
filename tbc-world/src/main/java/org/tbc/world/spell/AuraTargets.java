@@ -64,7 +64,7 @@ public final class AuraTargets {
     }
 
     /** SpellAuraHolder::IsPositive: one harmful aura makes the whole icon a debuff. A spell without a row is a buff. */
-    boolean positive(int spell) {
+    public boolean positive(int spell) {
         Row row = rows.get(spell);
         if (row == null) {
             return true;

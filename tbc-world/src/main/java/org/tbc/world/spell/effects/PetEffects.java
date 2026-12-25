@@ -20,7 +20,7 @@ final class PetEffects {
 
     static void register(EffectTable t) {
         t.register(EFFECT_SUMMON_DEAD_PET, (e, caster, target, sp, now) -> {
-            e.summonDeadPet(caster);
+            e.summonDeadPet(caster, sp.minDmg());
             return 0;
         });
         t.register(EFFECT_CREATE_PET, (e, caster, target, sp, now) -> {

@@ -135,7 +135,7 @@ public final class PetHandler {
                 if (p.companion != null && p.companion.worldBody() != null) {
                     // Companion: first swing via World.companionAssistMelee on next tick — no raw setHealth.
                     world.companionAssistMelee(p, p.companion.worldBody(), prey);
-                } else {
+                } else if (org.tbc.world.world.PetCombat.body(world, p, p.pet) == null) {
                     org.tbc.world.world.PetCombat.melee(world, p, p.pet, prey);
                 }
             }
@@ -424,7 +424,12 @@ public final class PetHandler {
             }
             SpellEngine.takePower(snap, sp, null);
         }
-        org.tbc.world.world.PetCombat.cast(world, p, pet, spellId, targets);
+        var body = org.tbc.world.world.PetCombat.body(world, p, pet);
+        if (p.companion == null && body != null) {
+            org.tbc.world.world.StockPets.order(world, p, body, spellId, targets);
+        } else {
+            org.tbc.world.world.PetCombat.cast(world, p, pet, spellId, targets);
+        }
     }
 
     public static void abandon(WorldSession s, WowBuffer in) {
