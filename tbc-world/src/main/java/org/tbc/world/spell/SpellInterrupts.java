@@ -49,6 +49,20 @@ public final class SpellInterrupts {
         return (row.flags() & BY_COMBAT) != 0 && row.prevention() == NpcSpellRules.PREVENTED_BY_SILENCE;
     }
 
+    /** The aura {@code spell} of {@code owner} ends; see {@link SpellCastFinish#startWaiting}. */
+    void ended(Unit owner, int spell) {
+        if (of(spell).cooldownOnEvent() && owner instanceof Player p && p.spells.contains(spell)) {
+            p.endedNow.add(spell);
+        }
+    }
+
+    /** Once per step: the cooldowns that begin now. */
+    public void startWaiting(SpellEngine e, Player p, long nowMs) {
+        if (p.session != null) {
+            SpellCastFinish.startWaiting(e, p, nowMs);
+        }
+    }
+
     /** The caster has to stand still for it. */
     public boolean rooted(int spell) {
         return (of(spell).flags() & BY_MOVEMENT) != 0;

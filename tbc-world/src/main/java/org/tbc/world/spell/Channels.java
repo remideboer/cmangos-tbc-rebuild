@@ -47,13 +47,13 @@ public final class Channels {
         private final Point from;
         private long nowMs;
 
-        private Running(GameMap map, SpellInfo spell, Unit target, Point from, long nowMs) {
+        private Running(GameMap map, SpellInfo spell, Unit target, Point from, long nowMs, int lastsMs) {
             this.map = map;
             this.spell = spell;
             this.target = target;
             this.from = from;
             this.nowMs = nowMs;
-            this.untilMs = nowMs + SpellEngine.auraDurationMs(spell);
+            this.untilMs = nowMs + lastsMs;
         }
     }
 
@@ -74,7 +74,8 @@ public final class Channels {
         caster.channeling = true;
         caster.channelSpell = spell.id();
         HunterTame.noteChannel(caster, target);
-        running.put(caster, new Running(map, spell, target, Point.of(caster), nowMs));
+        running.put(caster, new Running(map, spell, target, Point.of(caster), nowMs,
+                e.combo.durationMs(e, spell, caster)));
         long patch = e.rules.ground.guidOf(caster, spell.id());
         pose(map, caster, patch != 0L ? patch : target.guid, spell.id());
     }
@@ -172,7 +173,7 @@ public final class Channels {
 
     private static boolean lost(Player caster, Running channel) {
         return channel.target != caster && channel.spell.maxRange() > 0f
-                && caster.distance2d(channel.target) > channel.spell.maxRange() * RANGE_LEEWAY;
+                && caster.distance2d(channel.target) > SpellMods.range(caster, channel.spell) * RANGE_LEEWAY;
     }
 
     /**

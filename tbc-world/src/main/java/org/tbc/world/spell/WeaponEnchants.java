@@ -438,10 +438,13 @@ public final class WeaponEnchants {
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
             toSet.accept(hp.opcode(), hp.payload());
         } else if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {
-            if (!refreshed(victim, sp, nowMs)) {
+            // The first aura of a spell has the clock; the others only add what they do.
+            boolean leads = AuraModifiers.leads(e, sp);
+            if (!leads || !refreshed(victim, sp, nowMs)) {
                 e.apply(attacker, victim, sp, nowMs);
             }
-            AuraSlots.sendApply(victim, attacker, sp.id(), sp.durationMs(), sp.durationMs(), toSet);
+            victim.auras.stream().filter(a -> leads && a.spellId() == sp.id()).findFirst().ifPresent(a ->
+                    AuraSlots.sendApply(victim, attacker, sp.id(), a.durationMs(), a.durationMs(), toSet));
         } else {
             e.apply(attacker, victim, sp, nowMs);
         }
@@ -457,7 +460,7 @@ public final class WeaponEnchants {
                         ? stackLimit(sp.id()) : 1;
                 int stacks = Math.min(limit, a.stacks() + 1);
                 victim.auras.set(i, new Unit.Aura(a.spellId(), a.durationMs(), stacks, a.mechanic(),
-                        nowMs + sp.durationMs(), a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
+                        a.durationMs() > 0 ? nowMs + a.durationMs() : 0, a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
                 AuraSlots.setApplications(victim, sp.id(), stacks);
                 return true;
             }

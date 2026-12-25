@@ -52,15 +52,19 @@ final class AuraModifiers {
      */
     static void apply(SpellEngine engine, Unit caster, Unit target, SpellInfo template) {
         int index = index(engine, template);
-        SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template) : template;
+        SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template)
+                : caster == null || ticks(template) ? template : SpellMods.valued(caster, template, index);
+        if (SpellMods.isModifier(sp) && !engine.rules.mods.prepare(target, sp, index)) {
+            return;
+        }
         int held = target.applied.applications(sp.id(), index);
         if (held > 0 && held >= engine.rules.enchants.stackLimit(sp.id())) {
             engine.auras().unapply(target, target.applied.removeOne(sp.id(), index));
             held--;
         }
         target.applied.add(index, sp);
-        if (caster != null) {
-            target.applied.tickBonus(sp, SpellBonusScaling.tickBonus(caster, sp, target.applied.amount(sp)));
+        if (caster != null && ticks(sp)) {
+            target.applied.tickBonus(sp, SpellBonusScaling.tickBonus(caster, sp, index, target.applied.amount(sp)));
         }
         if (held > 0) {
             setStacks(target, sp.id(), held + 1);
@@ -92,6 +96,12 @@ final class AuraModifiers {
                 AuraSlots.setApplications(target, spell, stacks);
             }
         }
+    }
+
+    /** Its amount is counted at each tick, from the template. */
+    private static boolean ticks(SpellInfo sp) {
+        return sp.amplitudeMs() > 0 || sp.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
+                || sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_LEECH || sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL;
     }
 
     private static boolean isAura(SpellInfo sp) {

@@ -48,6 +48,9 @@ public final class AuraPulseService {
                         world.objectMgr.applyEquippedMelee(p);
                         GearFields.send(p, own);
                     }
+                    spells.rules.passives.refresh(spells, p);
+                    spells.rules.mods.tell(p);
+                    spells.rules.interrupts.startWaiting(spells, p, now);
                     SheetChances.refresh(p, world.objectMgr.levelStats, own);
                     SheetAttackPower.refresh(p, own);
                 }

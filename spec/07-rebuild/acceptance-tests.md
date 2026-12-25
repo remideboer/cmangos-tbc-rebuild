@@ -1453,7 +1453,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-201` — a talent waits for what `spell_proc_event` asks (a crit, a block, a weapon or shield in the hand), every rank of it alike, and only the best rank counts. (**p0_junit** `ProcsTest`, `ProcRulesTest`; not client-tested)
 - [x] `TP-SL34-202` — a buff with charges ends when they are used: Lightning Shield strikes back three times, also when two enemies strike in the same step, and Flurry covers three swings. (**p0_junit** `ProcsTest`; not client-tested)
 - [x] `TP-SL34-203` — spells, heals and spells of enemies set off what waits for them, limited to the spells that the proc names. (**p0_junit** `ProcsTest`; not client-tested)
-- [x] `TP-SL34-204` — what waits for a kill asks for a kill that is worth experience; a proc sets off no other proc, and a buff that would change every coming spell is not cast. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-204` — what waits for a kill asks for a kill that is worth experience; a proc sets off no other proc. (**p0_junit** `ProcsTest`; not client-tested)
+- [x] `TP-SL34-205` — a talent changes only the spells that `spell_affect` or its own mask names, within its class, each effect with its own mask and only the best rank. (**p0_junit** `SpellModsTest`, `SpellModsLoadTest`; not client-tested)
+- [x] `TP-SL34-206` — Improved Fireball shortens the cast bar of Fireball and not of Frostbolt; damage, crit, crit damage and range of a covered spell follow the talent. (**p0_junit** `SpellModsTest`; not client-tested)
+- [x] `TP-SL34-207` — damage over time is worth more and lasts longer with its talents, and a shield absorbs more. (**p0_junit** `SpellModsTest`; not client-tested)
+- [x] `TP-SL34-208` — the client gets the totals once, and zero when the talent is gone. (**p0_junit** `SpellModsTest`; not client-tested)
+- [x] `TP-SL34-209` — Clearcasting and its like cover one cast that they name, and stay for any other cast. (**p0_junit** `SpellModsTest`; not client-tested)
+- [x] `TP-SL34-210` — the cooldown of such a buff begins when it is used, with SMSG_COOLDOWN_EVENT. (**p0_junit** `SpellModsTest`; not client-tested)
+- [x] `TP-SL34-211` — a buff from a proc with two auras gives both for its whole time, also when it is renewed. (**p0_junit** `ProcsTest`; not client-tested)
 
 ## Slice 35
 

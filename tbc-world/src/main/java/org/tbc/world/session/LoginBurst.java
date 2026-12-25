@@ -161,6 +161,7 @@ public final class LoginBurst {
         world.objectMgr.applyEquippedMelee(p);
         world.spells.restorePersistedAuras(p, world.nowMs());
         world.spells.applyDefaultWarriorStance(p);
+        world.spells.rules.passives.refresh(world.spells, p);
         sendInventory(s, p, world);
         var upd = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(p, true, (int) world.nowMs()));
         s.send(upd.opcode(), upd.payload());

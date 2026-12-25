@@ -198,7 +198,8 @@ public final class ProcRules {
                 || blow.amount() > 0 || (blow.ex() & ABSORB) != 0;
     }
 
-    void load(Connection c) {
+    /** Buffs in {@code mods} end after a cast, not after a blow. */
+    void load(Connection c, SpellMods mods) {
         Map<Integer, Event> events = new HashMap<>();
         try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT * FROM spell_proc_event")) {
             while (rs.next()) {
@@ -227,7 +228,8 @@ public final class ProcRules {
              ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE ProcCharges > 0 AND ProcFlags <> 0")) {
             while (rs.next()) {
                 Rule rule = read(rs, events);
-                if (cast.contains(rule.id()) || rules.containsKey(rule.id())) {
+                boolean ofOneCast = mods.knows(rule.id());
+                if (!ofOneCast && (cast.contains(rule.id()) || rules.containsKey(rule.id()))) {
                     putSpent(rule);
                 }
             }
@@ -263,7 +265,7 @@ public final class ProcRules {
         });
     }
 
-    private static int rank(String text) {
+    static int rank(String text) {
         return text != null && text.matches("Rank \\d+") ? Integer.parseInt(text.substring(5)) : 0;
     }
 

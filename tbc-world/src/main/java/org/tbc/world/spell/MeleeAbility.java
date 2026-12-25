@@ -94,17 +94,19 @@ public final class MeleeAbility {
             return new Hit(miss, 0, 0, 0, false);
         }
         List<SpellInfo> effects = effects(e, sp);
-        int amount = damage(e, caster, shot, effects, offhand, shoots);
+        int amount = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE,
+                damage(e, caster, shot, effects, offhand, shoots));
         for (int i = 0; i < effects.size(); i++) {
             if (shot.has(i) && !damages(effects.get(i))) {
                 e.apply(caster, shot.unit(e, sp.id(), i, caster), effects.get(i), nowMs);
             }
         }
         boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0 && !enemy(caster)
-                && (shoots ? shotCrits(e, caster, target)
-                : e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand));
+                && (shoots ? shotCrits(e, caster, target, SpellMods.crit(caster, sp.id()))
+                : e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand)
+                        + SpellMods.crit(caster, sp.id()) / 100);
         int hit = Armor.reduce(caster, target, crit
-                ? CritRules.damage(caster, target, amount, 2f,
+                ? CritRules.damage(caster, target, amount, SpellMods.critMultiplier(caster, sp.id(), 2f),
                         shoots ? CritRules.Blow.RANGED : CritRules.Blow.MELEE, sp.school()) : amount, sp.school());
         int blocked = 0;
         if ((rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0
@@ -145,7 +147,8 @@ public final class MeleeAbility {
             if (!shot.has(i)) {
                 continue;
             }
-            int amount = i == 0 ? e.rules.amount(caster, sp) : (sp.minDmg() + sp.maxDmg()) / 2;
+            int amount = SpellMods.value(caster, sp.id(), i,
+                    i == 0 ? e.rules.amount(caster, sp) : (sp.minDmg() + sp.maxDmg()) / 2);
             switch (sp.effect()) {
                 case SpellEngine.EFFECT_WEAPON_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL,
                         SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG -> {
@@ -211,7 +214,7 @@ public final class MeleeAbility {
             return new Hit(miss, 0, 0, 0, false);
         }
         int amount = Math.max(1, (int) gear.ranged.damage(false, e.missRoll.getAsDouble()));
-        boolean crit = rangedCrit(e, gear, target);
+        boolean crit = rangedCrit(e, gear, target, 0);
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
         int[] absorbed = {0};
         int dealt = SchoolAbsorbs.deal(target, 1, Armor.reduce(from, target, amount), a -> absorbed[0] = a);
@@ -290,17 +293,17 @@ public final class MeleeAbility {
         }
     }
 
-    private static boolean shotCrits(SpellEngine e, Unit caster, Unit target) {
-        return caster instanceof Player player ? rangedCrit(e, player, target)
-                : crits(e, SpellTraits.CREATURE_CRIT, caster, target);
+    private static boolean shotCrits(SpellEngine e, Unit caster, Unit target, double extra) {
+        return caster instanceof Player player ? rangedCrit(e, player, target, extra)
+                : crits(e, SpellTraits.CREATURE_CRIT + extra, caster, target);
     }
 
     /** One roll of a shot against the ranged crit chance of the sheet. */
-    private static boolean rangedCrit(SpellEngine e, Player gear, Unit target) {
-        return crits(e, gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE), gear, target);
+    private static boolean rangedCrit(SpellEngine e, Player gear, Unit target, double extra) {
+        return crits(e, gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + extra, gear, target);
     }
 
-    private static boolean crits(SpellEngine e, float sheet, Unit shooter, Unit target) {
+    private static boolean crits(SpellEngine e, double sheet, Unit shooter, Unit target) {
         double chance = sheet + (shooter.level - target.level)
                 + CritRules.chance(target, CritRules.Blow.RANGED, 1);
         return e.missRoll.getAsDouble() * 100 < chance;

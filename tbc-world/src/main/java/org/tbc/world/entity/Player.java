@@ -799,6 +799,12 @@ public final class Player extends Unit {
     private final org.tbc.world.spell.SpellModifiers spellMods = new org.tbc.world.spell.SpellModifiers();
     private int lastManaUseTimerMs;
 
+    /** Passive spells that are in effect, and what they were chosen by. */
+    public final java.util.Set<Integer> passives = new java.util.HashSet<>();
+    public int passivesState;
+    /** Spells whose cooldown begins in this step, because their aura ended. */
+    public final java.util.Set<Integer> endedNow = new java.util.LinkedHashSet<>();
+
     public org.tbc.world.spell.SpellModifiers spellMods() {
         return spellMods;
     }

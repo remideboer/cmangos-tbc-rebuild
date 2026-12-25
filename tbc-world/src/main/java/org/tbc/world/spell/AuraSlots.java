@@ -200,7 +200,7 @@ public final class AuraSlots {
         }
         ArrayList<Unit.Aura> expired = new ArrayList<>(target.takeSpentShields());
         for (Unit.Aura a : target.auras) {
-            if (a.durationMs() > 0 && a.expireAtMs() > 0 && nowMs >= a.expireAtMs()) {
+            if (a.expireAtMs() > 0 && nowMs >= a.expireAtMs()) {
                 expired.add(a);
             }
         }

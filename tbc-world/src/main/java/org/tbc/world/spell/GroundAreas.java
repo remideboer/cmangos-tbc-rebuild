@@ -52,14 +52,15 @@ public final class GroundAreas {
         private final Set<Unit> inside = new LinkedHashSet<>();
         private final Set<Long> viewers = new HashSet<>();
 
-        private Area(DynamicObject patch, Unit caster, GameMap map, SpellInfo spell, boolean friendly, long nowMs) {
+        private Area(DynamicObject patch, Unit caster, GameMap map, SpellInfo spell, boolean friendly, long nowMs,
+                int lastsMs) {
             this.patch = patch;
             this.caster = caster;
             this.map = map;
             this.spell = spell;
             this.friendly = friendly;
             this.placedMs = nowMs;
-            this.untilMs = nowMs + SpellEngine.auraDurationMs(spell);
+            this.untilMs = nowMs + lastsMs;
         }
 
         private boolean by(Unit unit, int spellId) {
@@ -101,7 +102,7 @@ public final class GroundAreas {
         Point at = aim != null ? aim : Point.of(target == null || atCaster(effect.id()) ? caster : target);
         List<SpellInfo> extras = e.extraEffectsOf(effect.id());
         int index = extras == null ? 0 : Math.max(0, extras.indexOf(effect) + 1);
-        float radius = row == null ? 0f : row.radius()[index];
+        float radius = row == null ? 0f : SpellMods.radius(caster, effect.id(), row.radius()[index]);
         if (spell == null || row == null || e.effectMap == null || nowMs <= 0) {
             e.persistentAreaAura(caster, effect.id(), at.x(), at.y(), at.z(), radius);
             return;
@@ -113,7 +114,8 @@ public final class GroundAreas {
             DynamicObject patch = caster.lastDynObject();
             patch.guid = Guid.HIGH_DYNAMICOBJECT | nextGuid.incrementAndGet();
             patch.setInt(UpdateFields.DYNAMICOBJECT_CASTTIME, (int) nowMs);
-            area = new Area(patch, caster, e.effectMap, spell, row.friendly(), nowMs);
+            area = new Area(patch, caster, e.effectMap, spell, row.friendly(), nowMs,
+                    e.combo.durationMs(e, spell, caster));
             areas.add(area);
         }
         area.effects.add(effect);
@@ -176,7 +178,7 @@ public final class GroundAreas {
         int before = unit.health();
         int spell = area.spell.id();
         effects.forEach(effect -> e.applyAuraEffect(area.caster, unit, effect, nowMs));
-        int total = SpellEngine.auraDurationMs(area.spell);
+        int total = (int) (area.untilMs - area.placedMs);
         unit.auras.replaceAll(a -> a.spellId() != spell ? a : new Unit.Aura(spell, total, a.stacks(), a.mechanic(),
                 area.untilMs, a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
         AuraSlots.sendApply(unit, area.caster, spell, total, (int) (area.untilMs - nowMs),

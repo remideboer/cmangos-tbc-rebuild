@@ -19,13 +19,15 @@ final class SpellBonusScaling {
     }
 
     /** Aura::Aura: the caster's part of each tick of a damage or healing aura. */
-    static int tickBonus(Unit caster, SpellEngine.SpellInfo spell, int base) {
-        return switch (spell.aura()) {
+    static int tickBonus(Unit caster, SpellEngine.SpellInfo spell, int index, int template) {
+        int base = SpellMods.value(caster, spell.id(), index, template);
+        int bonus = switch (spell.aura()) {
             case SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, AuraEngine.SPELL_AURA_PERIODIC_LEECH ->
                     damageBonus(caster, spell);
             case AuraEngine.SPELL_AURA_PERIODIC_HEAL -> healingDone(caster, spell, base) - base;
             default -> 0;
         };
+        return SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DOT, base + bonus) - template;
     }
 
     static int healingAmount(Unit caster, Unit target, SpellEngine.SpellInfo spell) {
@@ -33,7 +35,8 @@ final class SpellBonusScaling {
         int doneBenefit = caster == null ? 0 : caster.spellBaseHealingBonusDone(spell.school());
         int heal = base + coefficientBonus(caster, spell, doneBenefit, true);
         if (caster != null) {
-            heal = (int) (heal * caster.healingDonePctMultiplier());
+            heal = SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DAMAGE,
+                    (int) (heal * caster.healingDonePctMultiplier()));
         }
         heal += coefficientBonus(caster, spell, target.healingTakenBonus(spell.school()), false);
         return Math.max(0, (int) (heal * target.healingTakenPctMultiplier()));
@@ -43,7 +46,9 @@ final class SpellBonusScaling {
         if (caster == null) {
             return 0;
         }
-        int bonus = (int) (benefit * spell.bonusCoefficient() * levelPenalty(caster, spell));
+        double coefficient = spell.bonusCoefficient() <= 0f ? 0.0 : SpellMods.apply(caster, spell.id(),
+                SpellModifiers.SPELLMOD_SPELL_BONUS_DAMAGE, spell.bonusCoefficient() * 100.0) / 100.0;
+        int bonus = (int) ((float) (benefit * coefficient) * levelPenalty(caster, spell));
         if (includeAp && spell.attackPowerCoefficient() > 0f) {
             bonus += (int) (attackPower(caster) * spell.attackPowerCoefficient());
         }

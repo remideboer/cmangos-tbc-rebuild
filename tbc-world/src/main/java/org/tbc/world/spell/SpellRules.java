@@ -79,6 +79,8 @@ public final class SpellRules {
     public final ProcRules procRules = new ProcRules();
     public final Procs procs = new Procs(procRules);
     public final SpellTraits traits = new SpellTraits();
+    public final SpellMods mods = new SpellMods(this);
+    public final Passives passives = new Passives();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -294,7 +296,9 @@ public final class SpellRules {
         loadAbilities(c);
         traits.load(c);
         chanceOnHit.load(c);
-        procRules.load(c);
+        mods.load(c);
+        passives.load(c);
+        procRules.load(c, mods);
         shots.load(c);
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, StackAmount FROM spell_template WHERE StackAmount > 1")) {

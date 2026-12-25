@@ -14,7 +14,6 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellModifiers;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CreatureCasts;
 
@@ -36,7 +35,6 @@ class ProcsTest extends NpcScriptFixture {
     private static final int MEND = 70_611;
     private static final int MANA = 70_612;
     private static final int POWER = 70_613;
-    private static final int FREE_CAST = 70_614;
     private static final int HEAL = 70_620;
     private static final int FOE = 6;
     private static final int SELF = 1;
@@ -57,8 +55,6 @@ class ProcsTest extends NpcScriptFixture {
         effect(MEND, SpellEngine.EFFECT_HEAL, 0, 55, SELF, 0);
         effect(MANA, SpellEngine.EFFECT_ENERGIZE, 0, 30, SELF, 0);
         effect(POWER, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 40, SELF, 0);
-        effect(FREE_CAST, SpellEngine.EFFECT_APPLY_AURA, SpellModifiers.SPELLMOD_PCT, -100, SELF,
-                SpellModifiers.SPELLMOD_COST);
         effect(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, FOE, 0);
         effect(HEAL, SpellEngine.EFFECT_HEAL, 0, 100, FRIEND, 0);
         p.spells.add(BOLT);
@@ -271,13 +267,27 @@ class ProcsTest extends NpcScriptFixture {
         assertEquals(1, casts(MANA));
     }
 
-    /** Clearcasting would make every spell free, because nothing ends it after the first one. */
     @Test
-    void whatChangesTheNextSpellIsNotCastYet() {
-        rule(LINE, ProcRules.DEAL_SWING, 100, FREE_CAST, NO_EVENT);
-        p.auras.add(new org.tbc.world.entity.Unit.Aura(LINE, 0, 1));
+    void aBuffWithTwoEffectsGivesBothForItsWholeTime() {
+        world.spells.putTemplate(POWER, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 1, 0, 40, 40, 100f,
+                0, 0, 0, 10_000, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 30, 30, 0, 0, 0, 0, 0, 0,
+                0, 1, 0);
+        world.spells.rules.auraTargets.put(POWER, new AuraTargets.Row(0, 0, 0, new int[] {
+                SpellEngine.EFFECT_APPLY_AURA, SpellEngine.EFFECT_APPLY_AURA, 0}, new int[] {SELF, SELF, 0}, new int[3]));
+        int strength = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
+        int agility = p.getInt(UpdateFields.UNIT_FIELD_STAT1);
+        rule(LINE, ProcRules.DEAL_SWING, 100, POWER, NO_EVENT);
+        wear(TRINKET_SLOT_1, TRINKET, LINE);
         world.meleeHit(p, foe);
-        assertFalse(p.hasAura(FREE_CAST));
+        run(5_000);
+        world.meleeHit(p, foe);
+        rule(LINE, 0, 100, POWER, NO_EVENT);
+        run(9_000);
+        assertEquals(strength + 40, p.getInt(UpdateFields.UNIT_FIELD_STAT0));
+        assertEquals(agility + 30, p.getInt(UpdateFields.UNIT_FIELD_STAT1));
+        run(2_000);
+        assertEquals(strength, p.getInt(UpdateFields.UNIT_FIELD_STAT0));
+        assertEquals(agility, p.getInt(UpdateFields.UNIT_FIELD_STAT1));
     }
 
     private long casts(int spell) {

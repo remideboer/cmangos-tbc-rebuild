@@ -32,7 +32,7 @@ public final class SpellPowerCost {
         boolean known = school < SCHOOLS;
         cost += known ? caster.getInt(UpdateFields.UNIT_FIELD_POWER_COST_MODIFIER + school) : 0;
         cost += sp.id() == SHIV ? caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1) / 100 : 0;
-        cost = caster.spellMods().apply(sp.id(), SpellModifiers.SPELLMOD_COST, cost);
+        cost = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_COST, cost);
         float part = known ? caster.getFloat(UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + school) : 0f;
         return Math.max(0, (int) (cost * (1f + part)));
     }

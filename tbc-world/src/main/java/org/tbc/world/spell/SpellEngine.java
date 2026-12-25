@@ -836,7 +836,7 @@ public final class SpellEngine {
         BiConsumer<Integer, byte[]> startToSet = SpellCleu.sink(map, caster, target, send);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
         if (rules.nextSwing(spellId)) {
-            int bonus = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
+            int bonus = Math.max(1, SpellMods.value(caster, spellId, 0, (sp.minDmg + sp.maxDmg) / 2));
             caster.queueNextMeleeSpell(spellId, castCount, bonus);
             startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
             return true;
@@ -1000,7 +1000,7 @@ public final class SpellEngine {
         rules.sheets.beforeEffect(caster, target, sp);
         EffectHandler handler = EFFECTS.get(sp.effect);
         if (handler != null) {
-            return handler.apply(this, caster, target, sp, nowMs);
+            return handler.apply(this, caster, target, SpellMods.direct(this, caster, sp), nowMs);
         }
         return 0;
     }
@@ -1033,7 +1033,7 @@ public final class SpellEngine {
 
     /** Effects 2/17/58 school/weapon damage; Effect 10 heal — CombatEffects. */
     public int applySchoolOrWeaponDamage(Unit caster, Unit target, SpellInfo sp) {
-        if (sp.effect == EFFECT_SCHOOL_DAMAGE && missRoll.getAsDouble() < magicMissChance(caster)) {
+        if (sp.effect == EFFECT_SCHOOL_DAMAGE && missRoll.getAsDouble() < magicMissChance(caster) - SpellMods.apply(caster, sp.id, SpellModifiers.SPELLMOD_RESIST_MISS_CHANCE, 0.0) / 100) {
             return 0;
         }
         Unit victim = SpellMagnets.selectVictim(sp, target);
@@ -2479,7 +2479,7 @@ public final class SpellEngine {
     }
 
     static boolean outOfRange(Unit caster, Unit target, SpellInfo sp) {
-        return target != caster && sp.maxRange > 0 && caster.distance2d(target) > sp.maxRange;
+        return target != caster && sp.maxRange > 0 && caster.distance2d(target) > SpellMods.range(caster, sp);
     }
 
     public static Unit resolve(Player caster, GameMap map, long guid) {

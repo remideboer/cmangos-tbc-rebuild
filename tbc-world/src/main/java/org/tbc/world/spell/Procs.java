@@ -208,13 +208,14 @@ public final class Procs {
         if (strikes && event.perMinute() > 0) {
             chance = owner.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) * event.perMinute() * PPM_TO_PERCENT;
         }
+        chance = (float) SpellMods.apply(owner, rule.id(), SpellModifiers.SPELLMOD_CHANCE_OF_SUCCESS, chance);
         return chance >= CERTAIN || e.missRoll.getAsDouble() * 100 < chance;
     }
 
     private static boolean cast(SpellEngine e, GameMap map, ProcTriggers.Cast cast, Player owner, Unit other,
             long nowMs) {
         SpellInfo sp = e.info(cast.spell());
-        if (sp == null || modifies(e, sp) || owner.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, sp)) {
+        if (sp == null || owner.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, sp)) {
             return false;
         }
         Unit target = cast.self() == null ? target(e, sp, owner, other) : cast.self() ? owner : other;
@@ -235,19 +236,6 @@ public final class Procs {
         return friend ? null : other;
     }
 
-    /**
-     * Clearcasting and the like change one coming spell. Which spells they cover, and that the first one ends them, is
-     * not known here, so they would make every spell free for as long as they last.
-     */
-    private static boolean modifies(SpellEngine e, SpellInfo sp) {
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
-        return modifies(sp) || extras != null && extras.stream().anyMatch(Procs::modifies);
-    }
-
-    private static boolean modifies(SpellInfo sp) {
-        return sp.aura() == SpellModifiers.SPELLMOD_FLAT || sp.aura() == SpellModifiers.SPELLMOD_PCT;
-    }
-
     /** Its last charge is spent or its time is up; the next tick takes it away. */
     private static boolean over(Unit.Aura aura, long nowMs) {
         return aura.expireAtMs() > 0 && aura.expireAtMs() <= nowMs;
@@ -264,14 +252,20 @@ public final class Procs {
                     || !ProcRules.answers(rule, 0, blow, flags, spell)) {
                 continue;
             }
-            Unit.Charges left = owner.charges.get(rule.id());
-            int before = left == null || left.expireAtMs() != aura.expireAtMs() ? rule.charges() : left.count();
-            owner.charges.put(rule.id(), new Unit.Charges(aura.expireAtMs(), before - 1));
-            if (before <= 1) {
-                owner.charges.remove(rule.id());
-                owner.auras.set(i, new Unit.Aura(aura.spellId(), aura.durationMs(), aura.stacks(), aura.mechanic(),
-                        Math.max(1, nowMs), aura.amplitudeMs(), aura.nextTickAtMs(), aura.casterGuid()));
-            }
+            spendCharge(owner, i, rule.charges(), nowMs);
+        }
+    }
+
+    /** One charge of the aura at place {@code at}, which began with {@code full}. */
+    static void spendCharge(Unit owner, int at, int full, long nowMs) {
+        Unit.Aura aura = owner.auras.get(at);
+        Unit.Charges left = owner.charges.get(aura.spellId());
+        int before = left == null || left.expireAtMs() != aura.expireAtMs() ? full : left.count();
+        owner.charges.put(aura.spellId(), new Unit.Charges(aura.expireAtMs(), before - 1));
+        if (before <= 1) {
+            owner.charges.remove(aura.spellId());
+            owner.auras.set(at, new Unit.Aura(aura.spellId(), aura.durationMs(), aura.stacks(), aura.mechanic(),
+                    Math.max(1, nowMs), aura.amplitudeMs(), aura.nextTickAtMs(), aura.casterGuid()));
         }
     }
 }

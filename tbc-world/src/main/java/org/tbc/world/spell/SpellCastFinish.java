@@ -27,13 +27,40 @@ final class SpellCastFinish {
 
     static void finish(SpellEngine engine, Player caster, GameMap map, Unit target, SpellInfo sp, int castCount,
             SpellCastTargets targets, long nowMs, BiConsumer<Integer, byte[]> send) {
-        // Spell::SendSpellCooldown -> Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime.
-        caster.cooldowns.add(engine.categories.forSpell(sp.id(),
-                sp.recoveryMs() + engine.rules.traits.weaponWaitMs(caster, sp)), nowMs);
+        cooldown(engine, caster, sp, nowMs);
+        List<SpellMods.Used> used = engine.rules.mods.used(caster, sp.id());
         engine.satFromStandingCancel = false;
         SpellEngine.takePower(caster, sp, send);
         engine.rules.shots.spend(engine, caster, sp, send);
         land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
+        engine.rules.mods.spend(caster, used, nowMs);
+    }
+
+    /** Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime. */
+    private static void cooldown(SpellEngine engine, Player caster, SpellInfo sp, long nowMs) {
+        SpellCategories.Cooldown wait = engine.categories.forSpell(sp.id(), sp.recoveryMs());
+        caster.cooldowns.add(new SpellCategories.Cooldown(sp.id(), waitMs(caster, sp, wait.recoveryMs())
+                + engine.rules.traits.weaponWaitMs(caster, sp), wait.category(),
+                waitMs(caster, sp, wait.categoryRecoveryMs()), wait.itemId()), nowMs);
+    }
+
+    /**
+     * Stealth, Presence of Mind and the like wait from the moment they end. The client keeps their button dark until
+     * SMSG_COOLDOWN_EVENT: spell id, raw player guid.
+     */
+    static void startWaiting(SpellEngine engine, Player caster, long nowMs) {
+        for (int spell : caster.endedNow) {
+            cooldown(engine, caster, engine.info(spell), nowMs);
+            WowBuffer b = new WowBuffer(12);
+            b.putU32(spell);
+            b.putU64(caster.guid);
+            caster.session.send(Opcodes.SMSG_COOLDOWN_EVENT, b.array());
+        }
+        caster.endedNow.clear();
+    }
+
+    private static int waitMs(Player caster, SpellInfo sp, int ms) {
+        return ms <= 0 ? ms : Math.max(0, SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_COOLDOWN, ms));
     }
 
     /** Who sees SMSG_SPELL_GO, and with which units on it. */
@@ -59,7 +86,7 @@ final class SpellCastFinish {
             WowBuffer bar = new WowBuffer(16);
             bar.putPackedGuid(caster.guid);
             bar.putU32(sp.id());
-            bar.putU32(SpellEngine.auraDurationMs(sp));
+            bar.putU32(engine.combo.durationMs(engine, sp, caster));
             toSet.accept(Opcodes.MSG_CHANNEL_START, bar.array());
         }
     }

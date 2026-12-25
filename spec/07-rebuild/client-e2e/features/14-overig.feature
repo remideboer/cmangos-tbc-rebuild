@@ -230,6 +230,52 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een minuut op een Theramore Combat Dummy sla en de seal op tijd vernieuw
       Dan staat Seal of Command ongeveer zeven keer met heilige schade in het gevechtslog
 
+  Regel: Talenten en buffs veranderen alleen hun eigen spells
+
+    @TC-6.116 @handmatig @mage
+    Scenario: Improved Fireball
+      Gegeven ik sta met "Pyromancer" op tester10 bij een Theramore Combat Dummy
+      Als ik Fireball en daarna Frostbolt gebruik
+      Dan duren beide castbalken 3 seconden
+      En noemt de tooltip van Fireball ook 3 seconden in plaats van 3,5
+      En heeft Fire Blast een cooldown van 6,5 seconden
+
+    @TC-6.117 @handmatig @mage
+    Scenario: Clearcasting en Presence of Mind gelden voor één spell
+      Gegeven "Pyromancer" gebruikt Fireball tot Clearcasting verschijnt
+      Als ik nog een Fireball gebruik
+      Dan kost die geen mana en is Clearcasting weg
+      Als ik Presence of Mind en daarna Fireball gebruik
+      Dan heeft die Fireball geen castbalk en duurt de volgende weer 3 seconden
+      En begint de cooldown van Presence of Mind pas na die Fireball
+
+    @TC-6.118 @handmatig @warrior
+    Scenario: Improved Heroic Strike
+      Gegeven ik sla met "Heroics" op tester10 op een Theramore Combat Dummy
+      Als ik Heroic Strike gebruik
+      Dan kost die 12 rage in plaats van 15
+
+    @TC-6.119 @handmatig @priest
+    Scenario: Langere pijn, sterker schild en Inner Focus
+      Gegeven ik sta met "Innerfocus" op tester10 bij een Theramore Combat Dummy
+      Als ik Shadow Word: Pain gebruik
+      Dan duurt de debuff 24 seconden in plaats van 18
+      Als ik Inner Focus en daarna twee keer een spell gebruik
+      Dan kost alleen de eerste geen mana
+
+    @TC-6.120 @handmatig @rogue
+    Scenario: Cold Blood
+      Gegeven "Coldblood" op tester10 heeft vijf combopunten op een Theramore Combat Dummy
+      Als ik Cold Blood en daarna Eviscerate gebruik
+      Dan is Eviscerate kritiek en is Cold Blood weg
+
+    @TC-6.121 @handmatig @rogue
+    Scenario: De cooldown van Stealth begint aan het einde
+      Gegeven "Vanisher" op tester7 is langer dan tien seconden in Stealth
+      Als ik Stealth uitzet
+      Dan loopt de cooldown op de knop vanaf dat moment
+      En kan ik Stealth daarna weer gebruiken
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

@@ -89,8 +89,14 @@ public final class SpellTraits {
         crit = was;
     }
 
-    /** Unit::RollSpellCritOutcome and CalculateCritAmount. Returns {@code damage}, or more after a critical hit. */
-    int damage(SpellEngine engine, Unit caster, Unit victim, SpellEngine.SpellInfo sp, int damage) {
+    /** SPELL_ATTR_EX3_IGNORE_CASTER_MODIFIERS. */
+    boolean ignoresCaster(int spellId) {
+        return (of(spellId).attributesEx3() & ATTR_EX3_IGNORE_CASTER_MODIFIERS) != 0;
+    }
+
+    /** Unit::RollSpellCritOutcome and CalculateCritAmount. Returns {@code base} with the talents of the caster, or more after a critical hit. */
+    int damage(SpellEngine engine, Unit caster, Unit victim, SpellEngine.SpellInfo sp, int base) {
+        int damage = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE, base);
         CritRules.Blow blow = ranged(sp.id()) ? CritRules.Blow.RANGED : CritRules.Blow.SPELL;
         float chance = chance(caster, sp);
         if (chance <= 0f) {
@@ -104,7 +110,8 @@ public final class SpellTraits {
             return damage;
         }
         crit = true;
-        return CritRules.damage(caster, victim, damage, blow == CritRules.Blow.RANGED ? 2f : 1.5f, blow, sp.school());
+        return CritRules.damage(caster, victim, damage, 
+                SpellMods.critMultiplier(caster, sp.id(), blow == CritRules.Blow.RANGED ? 2f : 1.5f), blow, sp.school());
     }
 
     /** Unit::GetCritChance: only players and what fights for them crit with spells. 0 when this spell never does. */
@@ -115,10 +122,10 @@ public final class SpellTraits {
             return 0f;
         }
         if (!(caster instanceof Player player)) {
-            return caster.playerControlled() ? CREATURE_CRIT : 0f;
+            return caster.playerControlled() ? CREATURE_CRIT + (float) SpellMods.crit(caster, sp.id()) : 0f;
         }
         if (trait.damageClass() == RANGED) {
-            return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE);
+            return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (float) SpellMods.crit(player, sp.id());
         }
         float best = 0f;
         for (int school = 0; school < SCHOOLS; school++) {
@@ -126,7 +133,7 @@ public final class SpellTraits {
                 best = Math.max(best, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + school));
             }
         }
-        return best;
+        return best + (float) SpellMods.crit(player, sp.id());
     }
 
     /** Player::AddCooldown: a shot or throw also waits for the weapon, unless it leaves the swing timers alone. */
@@ -139,7 +146,8 @@ public final class SpellTraits {
     /** GetSpellCastTime: haste and slows change the time of a spell; a shot goes with the speed of the bow. */
     public int castMs(Unit caster, SpellEngine.SpellInfo sp) {
         Trait trait = of(sp.id());
-        int base = sp.castTimeMs() + (trait.has(ATTR_USES_RANGED_SLOT) ? AIM_MS : 0);
+        int base = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_CASTING_TIME,
+                sp.castTimeMs() + (trait.has(ATTR_USES_RANGED_SLOT) ? AIM_MS : 0));
         if (!trait.has(ATTR_IS_ABILITY | ATTR_IS_TRADESKILL)
                 && (trait.attributesEx3() & ATTR_EX3_IGNORE_CASTER_MODIFIERS) == 0) {
             return Math.max(0, (int) (base * caster.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED)));

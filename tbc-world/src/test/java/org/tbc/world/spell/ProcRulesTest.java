@@ -48,7 +48,7 @@ class ProcRulesTest {
         talent(12319, "Flurry", 1, 100, 12966);
         talent(12974, "Flurry", 5, 100, 12970);
         event(12319, ProcRules.CRIT);
-        rules.load(db);
+        rules.load(db, new SpellRules().mods);
         assertEquals(ProcRules.CRIT, rules.of(12974).event().ex());
     }
 
@@ -61,7 +61,7 @@ class ProcRulesTest {
                     + "VALUES (" + (12965 + rank) + ", 'Flurry', 'Rank " + rank + "', 4, 4, 100, 3)");
         }
         event(12966, LANDED_BY_A_BUFF);
-        rules.load(db);
+        rules.load(db, new SpellRules().mods);
         assertEquals(LANDED_BY_A_BUFF, rules.spent(12970).event().ex());
         assertEquals(3, rules.spent(12970).charges());
     }
@@ -73,7 +73,7 @@ class ProcRulesTest {
         talent(13709, "Mace Specialization", 1, 1, 5530);
         talent(13800, "Mace Specialization", 2, 2, 5530);
         event(12284, ProcRules.CRIT);
-        rules.load(db);
+        rules.load(db, new SpellRules().mods);
         assertEquals(ProcRules.CRIT, rules.of(12704).event().ex());
         assertEquals(ProcRules.Event.NONE, rules.of(13800).event());
         assertEquals(2, rules.of(13800).chance());
@@ -83,7 +83,7 @@ class ProcRulesTest {
     void anItemWithoutRanksStandsAlone() throws SQLException {
         run("INSERT INTO spell_template (Id, SpellName, Rank1, SpellFamilyName, ProcFlags, ProcChance, "
                 + "EffectApplyAuraName1, EffectTriggerSpell1) VALUES (15600, 'Hand of Justice', '', 0, 20, 100, 42, 15601)");
-        rules.load(db);
+        rules.load(db, new SpellRules().mods);
         assertEquals(0, rules.of(15600).rank());
         assertEquals(ProcRules.Event.NONE, rules.of(15600).event());
     }

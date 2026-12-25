@@ -1,0 +1,44 @@
+# Talents and buffs that change some spells of their owner. Login tester10, same password as tester.
+account: tester10
+characters:
+  - name: Pyromancer
+    tests: "6.116, 6.117"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 20}                       # Theramore Combat Dummy
+    zone: 15
+    spells: [12341, 12342, 12353, 12577, 12043]           # Improved Fireball, Improved Fire Blast, Flame Throwing, Arcane Concentration, Presence of Mind
+    bar: [27070, 27072, 27079, 12043, 6603]               # Fireball, Frostbolt, Fire Blast, Presence of Mind, Attack
+
+  - name: Heroics
+    tests: "6.118"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [12664, 16494]                                # Improved Heroic Strike and Impale, highest rank
+    items: [28773]                                        # Gorehowl (3.6)
+    bar: [29707, 6603]                                    # Heroic Strike, Attack
+
+  - name: Innerfocus
+    tests: "6.119"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 20}                       # Theramore Combat Dummy
+    zone: 15
+    spells: [15317, 14769, 14751]                         # Improved Shadow Word: Pain, Improved Power Word: Shield, Inner Focus
+    bar: [25368, 25218, 14751, 6603]                      # Shadow Word: Pain, Power Word: Shield, Inner Focus, Attack
+
+  - name: Coldblood
+    tests: "6.120"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [14177]                                       # Cold Blood
+    items: [28189]                                        # Latro's Shifting Sword
+    bar: [26862, 26865, 14177, 6603]                      # Sinister Strike, Eviscerate, Cold Blood, Attack

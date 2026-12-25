@@ -224,7 +224,7 @@ public final class AreaTargets {
             return List.of(row.a[i] == UNIT_CASTER ? caster : chosen);
         }
         int target = Row.area(row.a[i]) ? row.a[i] : row.b[i];
-        float radius = row.radius[i] > 0f ? row.radius[i] : sp.maxRange();
+        float radius = row.radius[i] > 0f ? SpellMods.radius(caster, sp.id(), row.radius[i]) : sp.maxRange();
         double reach = radius >= UNLIMITED ? UNLIMITED_SEARCH : radius;
         List<Unit> units;
         if (FOES_AT_CASTER.contains(target)) {
