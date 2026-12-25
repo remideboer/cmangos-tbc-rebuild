@@ -75,6 +75,8 @@ public final class WorldBootstrap {
         objectMgr.load(worldDb, scripts, dataDir);
         SpellTemplateLoader.load(worldDb, dataDir, spells);
         spells.rules.enchants.load(dataDir);
+        spells.rules.gems.load(dataDir);
+        spells.rules.sets.load(dataDir);
         Factions factions = Factions.seeded();
         factions.loadFromDataDir(dataDir);
         objectMgr.factions = factions;

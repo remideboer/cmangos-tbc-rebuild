@@ -2102,6 +2102,9 @@ public final class Player extends Unit {
             setInt(base, item.entry);
             setInt(base + 1, item.enchant);
             setInt(base + 2, item.tempEnchant);
+            for (int i = Item.FIRST_SOCKET; i <= Item.FIRST_SOCKET + item.gems.length; i++) {
+                setInt(base + 1 + i, item.enchantIn(i));
+            }
         }
         int props = UpdateFields.PLAYER_VISIBLE_ITEM_1_PROPERTIES + slot * MAX_VISIBLE_ITEM_OFFSET;
         setInt(props, 0);

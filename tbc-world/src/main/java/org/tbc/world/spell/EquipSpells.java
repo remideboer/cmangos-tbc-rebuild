@@ -11,6 +11,7 @@ import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Reads the amounts out of the spells behind "Equip:" lines (CMaNGOS Player::ApplyEquipSpell). Only effects that are a
@@ -20,6 +21,14 @@ public final class EquipSpells {
     private static final Logger log = LoggerFactory.getLogger(EquipSpells.class);
     private static final int NORMAL = 1;
     private static final int STATS = 5;
+
+    /** The auras that {@link #add} makes a sum of. */
+    static final Set<Integer> SUMMED = Set.of(AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE,
+            AuraEngine.SPELL_AURA_MOD_HEALING_DONE, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER,
+            AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER, AuraEngine.SPELL_AURA_MOD_POWER_REGEN,
+            AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE, AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE,
+            AuraEngine.SPELL_AURA_MOD_RATING, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
+            AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, AuraEngine.SPELL_AURA_MOD_STAT);
 
     /** Spell id to the shapeshift mask it is limited to (spell_template Stances). */
     private final Map<Integer, Integer> forms = new HashMap<>();

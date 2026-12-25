@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Passive spells a player knows: talents and racial traits. CMaNGOS casts them on the player when they are learned and
+ * Passive spells a player knows, talents and racial traits, and those of worn items, gems and sets. CMaNGOS casts them on the player when they are learned and
  * at login; they have no icon. They are not among {@code Unit.auras}, so nothing saves, dispels or cancels them.
  *
  * <p>Only the effects in {@link #KINDS} are put on here. {@link Procs} and {@link ThreatModifiers} read their own from
@@ -94,7 +94,7 @@ public final class Passives {
         }
         List<Item> worn = p.items.values().stream().filter(i -> i.bag == 0 && i.slot < Player.EQUIPMENT_SLOT_END)
                 .map(i -> p.usable(i.slot)).filter(Objects::nonNull).toList();
-        int state = Objects.hash(p.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
+        int state = Objects.hash(p.spells, p.gear.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
                 .toList());
         if (state == p.passivesState) {
             return;
@@ -112,7 +112,7 @@ public final class Passives {
             if (p.passives.putIfAbsent(spell, weapons) == null) {
                 e.rules.sheets.touch(p);
                 p.applied.begin(spell);
-                effects(e, spell).forEach(effect -> AuraModifiers.apply(e, p, p, effect));
+                effects(e, p, spell).forEach(effect -> AuraModifiers.apply(e, p, p, effect));
             }
         });
     }
@@ -129,6 +129,11 @@ public final class Passives {
         }
         Map<Integer, Integer> due = new TreeMap<>();
         best.values().forEach(spell -> due.put(spell, weapons(rows.get(spell), worn)));
+        for (int spell : p.gear.spells) {
+            if (rows.containsKey(spell) && fits(rows.get(spell), p, worn)) {
+                due.put(spell, weapons(rows.get(spell), worn));
+            }
+        }
         return due;
     }
 
@@ -151,13 +156,16 @@ public final class Passives {
                         .mapToInt(i -> 1 << i.slot - Player.EQUIPMENT_SLOT_MAINHAND).sum();
     }
 
-    private List<SpellInfo> effects(SpellEngine e, int spell) {
+    /** What gear adds up by itself is left out for a spell that only gear gives. */
+    private List<SpellInfo> effects(SpellEngine e, Player p, int spell) {
+        boolean known = p.spells.contains(spell);
         List<SpellInfo> all = new ArrayList<>();
         Row row = rows.get(spell);
         List<SpellInfo> extras = Objects.requireNonNullElse(e.extraEffectsOf(spell), List.of());
         for (int i = 0; i <= extras.size(); i++) {
             SpellInfo sp = i == 0 ? e.info(spell) : extras.get(i - 1);
-            if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AURA || !KINDS.contains(sp.aura())) {
+            if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AURA || !KINDS.contains(sp.aura())
+                    || !known && EquipSpells.SUMMED.contains(sp.aura())) {
                 continue;
             }
             all.add(sp.aura() == AuraEngine.SPELL_AURA_MOD_EXPERTISE ? sp.withMiscB(row.subClasses())

@@ -843,7 +843,7 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL20-001` â€” Vendor: sell an item â†’ appears in buyback slots 74â€“85; `CMSG_BUYBACK_ITEM` restores it for `PLAYER_FIELD_BUYBACK_PRICE_*`. (**p0_junit**; not labbed)
 
-- [x] `TP-SL20-002` â€” `CMSG_SOCKET_GEMS`: matching color sets `BONUS_ENCHANTMENT_SLOT`; meta gem only in meta socket. (**p0_junit** enchant slot set; color matrix not fully simulated)
+- [x] `TP-SL20-002` â€” `CMSG_SOCKET_GEMS`: matching color sets `BONUS_ENCHANTMENT_SLOT`; meta gem only in meta socket. (**p0_junit** `GemsAndSetsTest`, see `TP-SL34-218`..`221`)
 
 - [x] `TP-SL20-003` â€” Repair NPC: `CMSG_REPAIR_ITEM` item guid 0 repairs equipped+bags; gold deducted. (**p0_junit**; not labbed)
 
@@ -1467,6 +1467,13 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-215` — a talent of a form waits for that form; the dead get their traits back with their life. (**p0_junit** `PassivesTest`; not client-tested)
 - [x] `TP-SL34-216` — the database says which weapon, form and stat a passive spell asks for; spell power follows that stat. (**p0_junit** `PassivesLoadTest`, `PassivesTest`; not client-tested)
 - [x] `TP-SL34-217` — health that comes from a talent is still there after logging in again. (**p0_junit** `PassivesTest`; not client-tested)
+- [x] `TP-SL34-218` — a gem in a socket counts at once, shows on the item and leaves the bags. (**p0_junit** `GemsAndSetsTest`, `InventoryPersistTest`; not client-tested)
+- [x] `TP-SL34-219` — gems that all match their socket give the socket bonus; another color takes it away. (**p0_junit** `GemsAndSetsTest`; not client-tested)
+- [x] `TP-SL34-220` — a meta gem works only while the other worn gems meet its demand. (**p0_junit** `GemsAndSetsTest`; not client-tested)
+- [x] `TP-SL34-221` — a gem without a fitting socket stays in the bags, and a unique gem is worn once. (**p0_junit** `GemsAndSetsTest`; not client-tested)
+- [x] `TP-SL34-222` — enough worn pieces give each set bonus once, sums and other auras alike, and a craft set asks for its skill. (**p0_junit** `GemsAndSetsTest`; not client-tested)
+- [x] `TP-SL34-223` — colors, demands and set bonuses come from the client tables; without them gear gives no such bonus. (**p0_junit** `GearTablesTest`; not client-tested)
+- [x] `TP-SL34-224` — the item query has sockets, set, requirements and page of the database. (**p0_junit** `ItemLoaderTest`; not client-tested)
 
 ## Slice 35
 

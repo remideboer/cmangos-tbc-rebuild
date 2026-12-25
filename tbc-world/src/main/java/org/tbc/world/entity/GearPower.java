@@ -17,6 +17,8 @@ public final class GearPower {
     private final List<int[]> spellDamage = new ArrayList<>();
     /** [shapeshift mask, amount]: attack power in cat, bear and moonkin form only. */
     private final List<int[]> formAttackPower = new ArrayList<>();
+    /** Every spell of an "Equip:" line, an enchant, a gem or a set, once for each time it is worn. */
+    public final List<Integer> spells = new ArrayList<>();
     private int attackPower;
     private int physical;
     public int rangedAttackPower;

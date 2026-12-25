@@ -15,6 +15,7 @@ import org.tbc.world.spell.SpellEngine;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /** Equipped-item melee/stat/aura sync (CMaNGOS _ApplyItemBonuses / ApplyItemEquipSpell). */
 final class EquippedItemBonuses {
@@ -88,8 +89,9 @@ final class EquippedItemBonuses {
                 mods[ITEM_MOD_AGILITY] += allowed.agility() - sum(t, ITEM_MOD_AGILITY);
                 classlessSpeedPenalty -= allowed.speedPenaltyPct() * 100f;
             }
-            addEnchants(p.itemAt(0, slot), slot, mods, gear);
+            addEnchants(p, p.itemAt(0, slot), mods, gear);
         }
+        addSets(p, gear);
         for (int slot = Player.INVENTORY_SLOT_BAG_START; slot < Player.INVENTORY_SLOT_BAG_END; slot++) {
             ItemTemplate quiver = equippedTemplate(p, slot);
             if (quiver != null) {
@@ -126,6 +128,7 @@ final class EquippedItemBonuses {
     }
 
     private void addSpell(int spellId, GearPower gear) {
+        gear.spells.add(spellId);
         if (spells != null && spells.info(spellId) != null) {
             spells.rules.equip.add(spells, spellId, gear);
         } else if (spellId == Content.SPELL_ATTACK_POWER_60) {
@@ -133,16 +136,29 @@ final class EquippedItemBonuses {
         }
     }
 
-    /** Player::ApplyEnchantment for the permanent and the temporary enchant. */
-    private void addEnchants(Item item, int slot, int[] mods, GearPower gear) {
+    /** Every set once, for all its worn pieces. */
+    private void addSets(Player p, GearPower gear) {
+        Map<Integer, Integer> pieces = new TreeMap<>();
+        for (int slot = 0; spells != null && slot < Player.EQUIPMENT_SLOT_END; slot++) {
+            ItemTemplate t = equippedTemplate(p, slot);
+            if (t != null && t.itemSet != 0) {
+                pieces.merge(t.itemSet, 1, Integer::sum);
+            }
+        }
+        pieces.forEach((set, worn) -> spells.rules.sets.spells(p, set, worn).forEach(id -> addSpell(id, gear)));
+    }
+
+    /** Player::ApplyEnchantment for the permanent and the temporary enchant, the gems and their bonus. */
+    private void addEnchants(Player p, Item item, int[] mods, GearPower gear) {
         if (spells == null) {
             return;
         }
-        for (int id : new int[] {item.enchant, item.tempEnchant}) {
+        for (int id : new int[] {item.enchant, item.tempEnchant, item.gems[0], item.gems[1], item.gems[2],
+            item.socketBonus}) {
             ItemTemplate gives = spells.rules.enchants.gear(id);
-            if (gives != null) {
+            if (gives != null && spells.rules.gems.active(p, id, templates::get)) {
                 add(gives, mods, gear);
-                gear.addWeaponDamage(slot, (int) gives.dmgMin[0]);
+                gear.addWeaponDamage(item.slot, (int) gives.dmgMin[0]);
             }
         }
     }

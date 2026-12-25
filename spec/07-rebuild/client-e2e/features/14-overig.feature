@@ -296,6 +296,34 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en meteen weer inlog
       Dan is de health nog steeds 4180 van 4180
 
+  Regel: Gems en sets geven hun bonus
+
+    @TC-6.125 @handmatig @warrior
+    Scenario: Gems in de juiste kleur geven ook de socketbonus
+      Gegeven "Gladiator" op tester11 heeft 288 strength en draagt Gladiator's Plate Chestpiece
+      Als ik twee keer Bold Living Ruby en een keer Smooth Dawnstone in de sockets van de Chestpiece plaats
+      Dan is de strength 304 en stijgt de critical strike rating met 12
+      En zijn de drie gems uit de tassen verdwenen
+
+    @TC-6.126 @handmatig @warrior
+    Scenario: Een meta gem wacht op genoeg blauwe gems
+      Gegeven "Gladiator" op tester11 heeft Powerful Earthstorm Diamond en een Solid Star of Elune in de helm geplaatst
+      Als ik ook twee keer Solid Star of Elune in de schouders plaats
+      Dan stijgt de stamina bij de laatste gem met 30, namelijk 12 van de gem en 18 van de meta gem
+
+    @TC-6.127 @handmatig @warrior
+    Scenario: Vier delen van Gladiator's Battlegear verkorten Intercept
+      Gegeven "Gladiator" op tester11 draagt de vijf delen van Gladiator's Battlegear
+      Als ik Intercept op een Theramore Combat Dummy gebruik
+      Dan duurt de cooldown 25 seconden
+      En na het uittrekken van twee delen duurt hij 30 seconden
+
+    @TC-6.128 @handmatig @warrior
+    Scenario: De tooltip toont sockets en de set
+      Gegeven "Gladiator" op tester11 is ingelogd
+      Als ik de muis op Gladiator's Plate Helm houd
+      Dan toont de tooltip een meta socket, een gele socket, de socketbonus en Gladiator's Battlegear (5/5)
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @auto @warrior @mage

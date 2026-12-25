@@ -21,8 +21,13 @@ public final class Item {
     public int subClass;
     /** The lasting enchant; on a charter the petition. */
     public int enchant;
-    /** Gems are not built yet: this only shows that something was put in a socket. */
+    /** Enchantment slots 2 to 4: the enchant of the gem in each socket. */
+    public final int[] gems = new int[3];
+    /** Enchantment slot 5: the enchant for gems that all match their socket. */
     public int socketBonus;
+    public static final int FIRST_SOCKET = 2;
+    /** Id, duration and charges per enchantment slot. */
+    public static final int ENCHANT_FIELDS = 3;
     public int tempEnchant;
     /** Full duration of the temporary enchant, and when it ends; 0 is no clock. */
     public int tempEnchantMs;
@@ -40,6 +45,12 @@ public final class Item {
     public Item(long guid, int entry) {
         this.guid = guid;
         this.entry = entry;
+    }
+
+    /** The lasting enchant of an enchantment slot, 0 for the others. */
+    public int enchantIn(int slot) {
+        return slot == 0 ? enchant : slot == FIRST_SOCKET + gems.length ? socketBonus
+                : slot >= FIRST_SOCKET && slot < FIRST_SOCKET + gems.length ? gems[slot - FIRST_SOCKET] : 0;
     }
 
     /** Item::IsBroken: it stays on, but gives nothing. */

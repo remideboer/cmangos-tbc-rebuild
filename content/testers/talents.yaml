@@ -21,3 +21,26 @@ characters:
     zone: 15
     spells: [18701]                                       # Demonic Embrace, rank 5
     bar: [27209, 6603]                                    # Shadow Bolt, Attack
+
+  - name: Gladiator
+    tests: "6.125 - 6.128"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 15}                       # Theramore Combat Dummy
+    zone: 15
+    items:                                                # Gladiator's Battlegear, a meta gem and six gems
+      - 28295                                             # Gladiator's Slicer
+      - 24544                                             # Gladiator's Plate Chestpiece (red, red, yellow)
+      - 24545                                             # Gladiator's Plate Helm (meta, yellow)
+      - 24546                                             # Gladiator's Plate Shoulders (red, yellow)
+      - 24547                                             # Gladiator's Plate Legguards
+      - 24549                                             # Gladiator's Plate Gauntlets
+      - 25896                                             # Powerful Earthstorm Diamond, asks for three blue gems
+      - 24027                                             # Bold Living Ruby
+      - 24027
+      - 24048                                             # Smooth Dawnstone
+      - 24033                                             # Solid Star of Elune
+      - 24033
+      - 24033
+    bar: [2457, 2458, 25275, 6603]                        # Battle and Berserker Stance, Intercept, Attack

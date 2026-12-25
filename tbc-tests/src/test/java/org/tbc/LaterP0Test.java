@@ -207,13 +207,6 @@ class LaterP0Test {
         back.putU32(74);
         c.client.handle(c.world, Opcodes.CMSG_BUYBACK_ITEM, back.array());
         assertTrue(p.items.containsKey((int) it.guid));
-        WowBuffer sock = new WowBuffer(32);
-        sock.putU64(it.guid);
-        sock.putU64(0);
-        sock.putU64(0);
-        sock.putU64(0);
-        c.client.handle(c.world, Opcodes.CMSG_SOCKET_GEMS, sock.array());
-        assertEquals(1, it.socketBonus);
         Creature smith = c.world.objectMgr.spawnCreature(Content.NPC_CORINA_STEELE,
                 0, p.x, p.y, p.z, p.o, c.world.scripts);
         smith.npcFlags |= Content.UNIT_NPC_FLAG_REPAIR;

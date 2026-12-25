@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 /**
  * SQL load of item_template: base rows with progressively shorter SELECT fallbacks, then the spell and
@@ -33,6 +34,7 @@ final class ItemLoader {
         l.loadItemRanged(c);
         l.loadWeaponSchool(c);
         l.loadItemBuyCount(c);
+        l.loadTooltip(c);
     }
     /**
      * item_template spellid_1..5 / spelltrigger_1..5 / spellcharges_1..5 — not in the base SELECT.
@@ -51,6 +53,49 @@ final class ItemLoader {
         } catch (Exception e) {
             log.debug("item startquest load skipped: {}", e.getMessage());
         }
+    }
+
+    /** What the client needs for the rest of the tooltip, the sockets of the item and the page of a book. */
+    private void loadTooltip(Connection c) {
+        String sql = "SELECT entry, RequiredSkill, RequiredSkillRank, requiredspell, requiredhonorrank, RequiredCityRank, "
+                + "RequiredReputationFaction, RequiredReputationRank, PageText, LanguageID, PageMaterial, Material, "
+                + "itemset, area, Map, BagFamily, socketColor_1, socketColor_2, socketColor_3, socketContent_1, "
+                + "socketContent_2, socketContent_3, socketBonus, GemProperties, ArmorDamageModifier FROM item_template";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt("entry"));
+                if (t != null) {
+                    tooltip(t, rs);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("item_template tooltip columns not loaded, items have no sockets and no set: {}", e.getMessage());
+        }
+    }
+
+    private static void tooltip(ItemTemplate t, ResultSet rs) throws SQLException {
+        t.requiredSkill = rs.getInt("RequiredSkill");
+        t.requiredSkillRank = rs.getInt("RequiredSkillRank");
+        t.requiredSpell = rs.getInt("requiredspell");
+        t.requiredHonorRank = rs.getInt("requiredhonorrank");
+        t.requiredCityRank = rs.getInt("RequiredCityRank");
+        t.requiredReputationFaction = rs.getInt("RequiredReputationFaction");
+        t.requiredReputationRank = rs.getInt("RequiredReputationRank");
+        t.pageText = rs.getInt("PageText");
+        t.languageId = rs.getInt("LanguageID");
+        t.pageMaterial = rs.getInt("PageMaterial");
+        t.material = rs.getInt("Material");
+        t.itemSet = rs.getInt("itemset");
+        t.area = rs.getInt("area");
+        t.map = rs.getInt("Map");
+        t.bagFamily = rs.getInt("BagFamily");
+        for (int i = 0; i < t.socketColor.length; i++) {
+            t.socketColor[i] = rs.getInt("socketColor_" + (i + 1));
+            t.socketContent[i] = rs.getInt("socketContent_" + (i + 1));
+        }
+        t.socketBonus = rs.getInt("socketBonus");
+        t.gemProperties = rs.getInt("GemProperties");
+        t.armorDamageModifier = rs.getFloat("ArmorDamageModifier");
     }
 
     private void loadProcsPerMinute(Connection c) {

@@ -54,40 +54,6 @@ class Slice20P0Test {
     }
 
     @Test
-    void tpSl20SocketBonusAndMetaReject() {
-        World world = World.inMemory();
-        WowClientDouble client = login(world, "Gemmer");
-        Player p = client.session().player();
-        Item gear = new Item(world.nextItemGuid(), 25);
-        gear.slot = 32;
-        p.items.put((int) gear.guid, gear);
-        Item gem = new Item(world.nextItemGuid(), 23094);
-        gem.slot = 33;
-        p.items.put((int) gem.guid, gem);
-        client.clear();
-        WowBuffer sock = new WowBuffer(32);
-        sock.putU64(gear.guid);
-        sock.putU64(gem.guid);
-        sock.putU64(0);
-        sock.putU64(0);
-        client.handle(world, Opcodes.CMSG_SOCKET_GEMS, sock.array());
-        assertEquals(1, gear.socketBonus);
-        Item metaGear = new Item(world.nextItemGuid(), 25);
-        metaGear.slot = 34;
-        p.items.put((int) metaGear.guid, metaGear);
-        Item meta = new Item(world.nextItemGuid(), InventoryHandler.META_GEM_SKYFIRE);
-        meta.slot = 35;
-        p.items.put((int) meta.guid, meta);
-        WowBuffer bad = new WowBuffer(32);
-        bad.putU64(metaGear.guid);
-        bad.putU64(meta.guid);
-        bad.putU64(0);
-        bad.putU64(0);
-        client.handle(world, Opcodes.CMSG_SOCKET_GEMS, bad.array());
-        assertEquals(0, metaGear.socketBonus);
-    }
-
-    @Test
     void tpSl20RepairDeductsGold() {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Smith");

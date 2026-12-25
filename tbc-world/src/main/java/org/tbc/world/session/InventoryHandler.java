@@ -48,7 +48,7 @@ public final class InventoryHandler {
                 .register(Opcodes.CMSG_SELL_ITEM, InventoryHandler::sellItem)
                 .register(Opcodes.CMSG_BUYBACK_ITEM, (s, w, in) -> buybackItem(s, in))
                 .register(Opcodes.CMSG_REPAIR_ITEM, InventoryHandler::repairItem)
-                .register(Opcodes.CMSG_SOCKET_GEMS, (s, w, in) -> socketGems(s, in))
+                .register(Opcodes.CMSG_SOCKET_GEMS, SocketHandler::socketGems)
                 .register(Opcodes.CMSG_USE_ITEM, InventoryHandler::useItem)
                 .register(Opcodes.CMSG_OPEN_ITEM, (s, w, in) -> openItem(s, in))
                 .register(Opcodes.CMSG_LIST_INVENTORY, InventoryHandler::listInventory)
@@ -352,7 +352,7 @@ public final class InventoryHandler {
     }
 
     /** SMSG_INVENTORY_CHANGE_FAILURE: result, two raw guids, bag. inventory.md */
-    private static void sendEquipErr(WorldSession s, int result) {
+    static void sendEquipErr(WorldSession s, int result) {
         WowBuffer b = new WowBuffer(18);
         b.putU8(result);
         b.putU64(0);
@@ -933,9 +933,7 @@ public final class InventoryHandler {
     public static final int SELL_ERR_CANT_SELL_ITEM = 2;
     public static final int SELL_ERR_CANT_FIND_VENDOR = 3;
     public static final int TEMP_ENCHANTMENT_SLOT = 1;
-    public static final int BONUS_ENCHANTMENT_SLOT = 5;
     public static final int ENCHANT_SLOT_FIELDS = 3;
-    public static final int META_GEM_SKYFIRE = 25890;
     /** loot.md clientLootType for item open / pickpocket / skin. */
     public static final int LOOT_PICKPOCKETING = 2;
     /** ItemPrototype.h ITEM_SPELLTRIGGER_ON_USE. */
@@ -1293,31 +1291,5 @@ public final class InventoryHandler {
                 UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_DURABILITY));
         s.send(itemUpd.opcode(), itemUpd.payload());
         return cost && lost > 0;
-    }
-
-    public static void socketGems(WorldSession s, WowBuffer in) {
-        Player p = s.player();
-        long itemGuid = in.remaining() >= 8 ? in.getU64() : 0;
-        long gem0 = in.remaining() >= 8 ? in.getU64() : 0;
-        if (in.remaining() >= 8) {
-            in.getU64();
-        }
-        if (in.remaining() >= 8) {
-            in.getU64();
-        }
-        Item it = p.items.get((int) itemGuid);
-        if (it == null) {
-            return;
-        }
-        Item gem = gem0 != 0 ? p.items.get((int) gem0) : null;
-        if (gem != null && gem.entry == META_GEM_SKYFIRE) {
-            return;
-        }
-        if (gem != null) {
-            p.items.remove((int) gem.guid);
-        }
-        it.socketBonus = 1;
-        var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid));
-        s.send(pkt.opcode(), pkt.payload());
     }
 }

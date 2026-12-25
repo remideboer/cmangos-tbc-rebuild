@@ -137,7 +137,7 @@ public final class RangedGear {
     }
 
     /** Bag icon drops by one. The last round clears the slot the client is showing. */
-    private static void publishGone(Player gear, Item stack, BiConsumer<Integer, byte[]> send) {
+    public static void publishGone(Player gear, Item stack, BiConsumer<Integer, byte[]> send) {
         if (send == null) {
             return;
         }

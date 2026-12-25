@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.Statement;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -119,6 +120,40 @@ class ItemLoaderTest {
             }
             assertEquals(200, m.items.get(2512).buyCount);
             assertEquals(200, m.items.get(2512).stackable);
+        }
+    }
+
+    /** Without these columns the client shows no sockets, no set and no requirements, and opens no book. */
+    @Test
+    void loadShouldReadSocketsSetAndRequirements() throws Exception {
+        String url = "jdbc:h2:mem:item_tooltip_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "item-tooltip-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE item_template (" + BASE_COLUMNS + ", RequiredSkill INT, RequiredSkillRank INT, "
+                        + "requiredspell INT, requiredhonorrank INT, RequiredCityRank INT, RequiredReputationFaction INT, "
+                        + "RequiredReputationRank INT, PageText INT, LanguageID INT, PageMaterial INT, Material INT, "
+                        + "itemset INT, area INT, Map INT, BagFamily INT, socketColor_1 INT, socketColor_2 INT, "
+                        + "socketColor_3 INT, socketContent_1 INT, socketContent_2 INT, socketContent_3 INT, "
+                        + "socketBonus INT, GemProperties INT, ArmorDamageModifier FLOAT)");
+                st.execute("INSERT INTO item_template VALUES (29021, 4, 4, 'Warbringer Battle-Helm', 1, 4, 0, 82, 16, 1, "
+                        + "1, -1, 120, 70, 0, 1, 0, 1000, 0, 1, '', 100, 0, -1, "
+                        + "165, 300, 9, 1, 2, 942, 6, 77, 7, 3, 6, 655, 14, 530, 32, 1, 2, 4, 0, 0, 5, 2927, 88, 1.5)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                ItemLoader.load(m, c);
+            }
+            ItemTemplate t = m.items.get(29021);
+            assertArrayEquals(new int[] {1, 2, 4}, t.socketColor);
+            assertArrayEquals(new int[] {0, 0, 5}, t.socketContent);
+            assertArrayEquals(new int[] {2927, 88, 655}, new int[] {t.socketBonus, t.gemProperties, t.itemSet});
+            assertArrayEquals(new int[] {165, 300, 9, 1, 2, 942, 6}, new int[] {t.requiredSkill, t.requiredSkillRank,
+                t.requiredSpell, t.requiredHonorRank, t.requiredCityRank, t.requiredReputationFaction,
+                t.requiredReputationRank});
+            assertArrayEquals(new int[] {77, 7, 3, 6, 14, 530, 32}, new int[] {t.pageText, t.languageId, t.pageMaterial,
+                t.material, t.area, t.map, t.bagFamily});
+            assertEquals(1.5f, t.armorDamageModifier);
         }
     }
 

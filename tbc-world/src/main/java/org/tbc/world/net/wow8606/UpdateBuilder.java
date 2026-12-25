@@ -120,11 +120,8 @@ public final class UpdateBuilder {
             v[UpdateFields.ITEM_FIELD_DURABILITY] = it.durability;
             v[UpdateFields.ITEM_FIELD_MAXDURABILITY] = it.maxDurability;
         }
-        if (it.enchant != 0) {
-            v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1] = it.enchant;
-        }
-        if (it.socketBonus != 0) {
-            v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + 5 * 3] = it.socketBonus;
+        for (int slot = 0; slot <= Item.FIRST_SOCKET + it.gems.length; slot++) {
+            v[UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1 + slot * Item.ENCHANT_FIELDS] = it.enchantIn(slot);
         }
         if (it.tempEnchant != 0) {
             v[ITEM_TEMP_ENCHANT] = it.tempEnchant;
@@ -302,14 +299,15 @@ public final class UpdateBuilder {
             if (f == UpdateFields.ITEM_FIELD_FLAGS) {
                 return it.dynamicFlags();
             }
-            if (f == UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1) {
-                return it.enchant;
-            }
             if (f == ITEM_TEMP_ENCHANT) {
                 return it.tempEnchant;
             }
             if (f == ITEM_TEMP_ENCHANT + 1) {
                 return it.tempEnchantMs;
+            }
+            int enchant = f - UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1;
+            if (enchant >= 0 && enchant % Item.ENCHANT_FIELDS == 0) {
+                return it.enchantIn(enchant / Item.ENCHANT_FIELDS);
             }
             return 0;
         }, fields);

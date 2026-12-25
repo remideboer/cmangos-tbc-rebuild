@@ -13,7 +13,7 @@ import org.tbc.world.entity.Player;
 final class InventoryPersist {
 
     private static final int ENCHANT_SLOTS = 11;
-    private static final int ENCHANT_FIELDS = 3;
+    private static final int ENCHANT_FIELDS = Item.ENCHANT_FIELDS;
     /** Place of the temporary enchant, slot 1. */
     private static final int TEMP_ENCHANT = ENCHANT_FIELDS;
 
@@ -59,7 +59,9 @@ final class InventoryPersist {
     /** item_instance.enchantments: id, milliseconds left and charges for each of the eleven enchantment slots. */
     static String enchants(Item it, long nowMs) {
         int[] slots = new int[ENCHANT_SLOTS * ENCHANT_FIELDS];
-        slots[0] = it.enchant;
+        for (int i = 0; i < ENCHANT_SLOTS; i++) {
+            slots[i * ENCHANT_FIELDS] = it.enchantIn(i);
+        }
         long left = it.tempEnchantUntilMs == 0 ? 0 : it.tempEnchantUntilMs - nowMs;
         if (it.tempEnchantUntilMs == 0 || left > 0) {
             slots[TEMP_ENCHANT] = it.tempEnchant;
@@ -72,6 +74,10 @@ final class InventoryPersist {
         int[] slots = new int[ENCHANT_SLOTS * ENCHANT_FIELDS];
         readNumbers(stored, slots);
         it.enchant = slots[0];
+        for (int i = 0; i < it.gems.length; i++) {
+            it.gems[i] = slots[(Item.FIRST_SOCKET + i) * ENCHANT_FIELDS];
+        }
+        it.socketBonus = slots[(Item.FIRST_SOCKET + it.gems.length) * ENCHANT_FIELDS];
         it.tempEnchant = slots[TEMP_ENCHANT];
         it.tempEnchantMs = slots[TEMP_ENCHANT + 1];
         it.tempEnchantUntilMs = it.tempEnchantMs == 0 ? 0 : nowMs + it.tempEnchantMs;

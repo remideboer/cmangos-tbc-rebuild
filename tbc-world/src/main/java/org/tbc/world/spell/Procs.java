@@ -21,8 +21,6 @@ import java.util.function.BiConsumer;
  * Specialization and most trinkets. Control flow from CMaNGOS Unit::ProcDamageAndSpell.
  */
 public final class Procs {
-    /** ItemPrototype.h ITEM_SPELLTRIGGER_ON_EQUIP. */
-    private static final int ON_EQUIP = 1;
     private static final float PPM_TO_PERCENT = 1 / 600f;
     private static final int CERTAIN = 100;
 
@@ -148,13 +146,9 @@ public final class Procs {
             }
         }
         all.addAll(talents.values());
-        for (int slot = 0; e.objectMgr() != null && slot < Player.EQUIPMENT_SLOT_END; slot++) {
-            Item item = p.usable(slot);
-            ItemTemplate t = item == null ? null : e.objectMgr().item(item.entry);
-            for (int i = 0; t != null && i < t.spellId.length; i++) {
-                if (t.spellTrigger[i] == ON_EQUIP && rules.of(t.spellId[i]) != null) {
-                    all.add(rules.of(t.spellId[i]));
-                }
+        for (int spell : p.gear.spells) {
+            if (rules.of(spell) != null) {
+                all.add(rules.of(spell));
             }
         }
         return all;
