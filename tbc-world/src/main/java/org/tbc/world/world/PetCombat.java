@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
@@ -40,6 +41,9 @@ public final class PetCombat {
             return;
         }
         Creature body = body(world, owner, pet);
+        if (body != null && Helpless.cannotStrike(body)) {
+            return;
+        }
         Unit attacker = body;
         MeleeTable.Result hit;
         if (body != null) {
@@ -179,6 +183,9 @@ public final class PetCombat {
             }
         }
         if (owner.companion != null && owner.companion.worldBody() == body) {
+            return;
+        }
+        if (CrowdControl.holdsPet(world, map, body)) {
             return;
         }
         tickStockPet(world, owner, diff);

@@ -88,6 +88,7 @@ Functionaliteit: Shadowfang Keep als eigen dungeon
     Scenario: Thundershock van dichtbij
       Als ik naast Arugal sta tijdens het gevecht
       Dan ben ik 5 seconden gestund, hooguit eens per 30 seconden
+      En deel ik in die 5 seconden geen klappen uit
 
     @TC-7.12 @auto @companion
     Scenario: Arugal's Curse

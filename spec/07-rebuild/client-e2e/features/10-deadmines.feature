@@ -51,6 +51,7 @@ Functionaliteit: De Deadmines als eigen dungeon
     Scenario: De fasen van Mr. Smite
       Als ik Mr. Smite onder 66% en later onder 33% health breng
       Dan ben ik beide keren gestund en loopt hij naar zijn kist, waar hij knielt
+      En deel ik geen klappen uit zolang ik gestund ben
       En vecht hij eerst met twee bijlen en later met een hamer
 
     @TC-3.9 @auto @companion
@@ -58,6 +59,7 @@ Functionaliteit: De Deadmines als eigen dungeon
       Gegeven ik heb companion "Execute" opgeroepen
       Als ik Mr. Smite onder 66% health breng
       Dan is ook de companion gestund en vecht die daarna verder
+      En staat de companion stil en deelt die geen klappen uit zolang de stun duurt
 
   Regel: VanCleef krijgt hulp
 

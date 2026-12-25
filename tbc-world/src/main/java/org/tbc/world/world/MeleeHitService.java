@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -30,7 +31,7 @@ public final class MeleeHitService {
      * Player auto-attack vs a player (duel). Unit::DealDamage clamps to 1 HP and DuelComplete(DUEL_WON).
      */
     public static void applyPlayerVsPlayer(World world, Player p, Player victim) {
-        if (p == null || victim == null || !victim.alive()) {
+        if (p == null || victim == null || !victim.alive() || Helpless.cannotStrike(p)) {
             return;
         }
         BiConsumer<Integer, byte[]> atkSend = Broadcaster.sinkOrNull(p);
@@ -79,6 +80,9 @@ public final class MeleeHitService {
     }
 
     public static void applyPlayerVsCreature(World world, Player p, Creature c, boolean offhand) {
+        if (Helpless.cannotStrike(p)) {
+            return;
+        }
         GameMap hitMap = world.map(p.mapId, p.instanceId);
         // CMaNGOS AttackerStateUpdate → RemoveAurasWithInterruptFlags(ATTACKING) (Stealth 1784).
         BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);

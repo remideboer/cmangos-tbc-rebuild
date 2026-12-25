@@ -1570,6 +1570,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-318` — Divine Shield and Blessing of Protection bring Forbearance; while it lasts the next shield is refused and its button is grey. (**p0_junit** `ImmunityTest`; not client-tested)
 - [x] `TP-SL34-319` — Power Word: Shield brings Weakened Soul to the one it protects. (**p0_junit** `ImmunityTest`; not client-tested)
 - [x] `TP-SL34-320` — a bandage brings Recently Bandaged, and a second bandage does nothing. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-339` — a player who is stunned, confused, feared or pacified deals no blows, and fights on without a new order when it is over (D-36). (**p0_junit** `HelplessFighterTest`; not client-tested)
+- [x] `TP-SL34-340` — a companion that is stunned, confused or feared stands still and deals no blows, the client sees the state, and a hold that breaks on damage ends at the first blow. (**p0_junit** `HelplessFighterTest`; not client-tested)
+- [x] `TP-SL34-341` — a stun ends Auto Shot, and its button stops flashing (`SMSG_CANCEL_AUTO_REPEAT`). (**p0_junit** `ShotTest`; not client-tested)
 
 ## Slice 35
 

@@ -28,6 +28,7 @@ import org.tbc.world.spell.TriggeredSpells;
 import org.tbc.world.spell.SpellLosRules;
 import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.CrowdControl;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -200,6 +201,12 @@ public final class CompanionBehavior {
         }
         if (companion.castCooldownMs > 0) {
             companion.castCooldownMs -= Math.max(0, diff);
+        }
+        if (CrowdControl.holdsPet(world, world.mapOf(body), body)) {
+            if (companion.isCasting()) {
+                interruptPendingCast(world, owner, body, null);
+            }
+            return;
         }
         if (org.tbc.world.spell.CreatureCharm.charmed(body)) {
             if (body.inCombat || companion.isCasting()) {

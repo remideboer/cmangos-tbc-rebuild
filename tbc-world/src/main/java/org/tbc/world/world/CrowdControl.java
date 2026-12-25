@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.combat.Helpless;
 import org.tbc.world.dbscript.UnitCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
@@ -18,7 +19,7 @@ import java.util.Set;
  * SetImmobilizedState stops the run and CanReactInCombat holds back blows and casts. A rooted creature still fights
  * whoever stands next to it; a confused one, a sheep for example, wanders about where it was.
  */
-final class CrowdControl {
+public final class CrowdControl {
     private static final int HELPLESS = Unit.UNIT_FLAG_STUNNED | Unit.UNIT_FLAG_CONFUSED;
     private static final Set<Integer> AURAS = Set.of(AuraEngine.SPELL_AURA_MOD_STUN, AuraEngine.SPELL_AURA_MOD_CONFUSE,
             AuraEngine.SPELL_AURA_MOD_FEAR, AuraEngine.SPELL_AURA_MOD_ROOT);
@@ -73,6 +74,24 @@ final class CrowdControl {
         if (!c.motion.frightened()) {
             stand(world, m, c);
         }
+    }
+
+    /**
+     * A pet or a companion that is stunned, confused or feared stands still and does nothing. It keeps its target.
+     *
+     * @return true while it is held
+     */
+    public static boolean holdsPet(World world, GameMap m, Creature body) {
+        damaged(world, m, body);
+        boolean held = body.alive() && Helpless.is(body);
+        if (held != (body.shownHold != 0)) {
+            body.shownHold = held ? HELPLESS : 0;
+            new CreatureCasts(world, m).show(body, UpdateFields.UNIT_FIELD_FLAGS);
+        }
+        if (held) {
+            stand(world, m, body);
+        }
+        return held;
     }
 
     /** Unit::StopMoving: it stays here, and keeps what it was doing. */

@@ -270,6 +270,11 @@ public final class AutoShot {
         if (!world.spells.hasAutoRepeat(shooter.guid)) {
             return;
         }
+        if (Helpless.is(shooter)) {
+            // Unit::CastStop when the stun, the fear or the confusion begins.
+            cancel(world, shooter, send);
+            return;
+        }
         boolean wand = !isAutoShot(shooter.repeat.spell()) && shooter.repeat.spell() != 0;
         boolean walking = (shooter.movement.moveFlags & NO_SHOT_WHILE) != 0;
         if (walking || world.spells.busy(shooter)) {

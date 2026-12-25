@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -53,7 +54,7 @@ public final class ThreatPullService {
         if (owner == null || body == null || prey == null || !prey.alive() || !body.alive()) {
             return;
         }
-        if (body.meleeCooldownMs > 0) {
+        if (body.meleeCooldownMs > 0 || Helpless.cannotStrike(body)) {
             return;
         }
         if (!Combat.canReachWithMeleeAttack(body, prey)) {

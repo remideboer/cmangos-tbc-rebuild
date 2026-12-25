@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellTraits;
@@ -39,6 +40,7 @@ class ShotTest extends NpcScriptFixture {
     private static final int AIM_MS = 600;
     private static final int NEXT_SHOT_MS = 3_000;
     private static final int DAZE = 70_414;
+    private static final int HAMMER = 70_415;
     private static final int ARROW_DISPLAY = 7_001;
     private static final int FAILED_EQUIPPED_ITEM = 0x1A;
     private static final int FAILED_NO_AMMO = 0x46;
@@ -211,6 +213,23 @@ class ShotTest extends NpcScriptFixture {
         assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
         walk(0);
         run(3_000);
+        assertEquals(0, shots());
+    }
+
+    /** TP-SL34-341 (D-36): Unit::CastStop. The button on the bar stops flashing. */
+    @Test
+    void aStunEndsAutoShot() {
+        Creature foe = rooted(10);
+        autoShot();
+        toggle(foe, AutoShot.SPELL_ID);
+        run(700);
+        assertEquals(1, shots());
+        client.clear();
+        spell(HAMMER, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 1);
+        world.creatureCast(foe, p, HAMMER);
+        run(100);
+        assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
+        run(4_000);
         assertEquals(0, shots());
     }
 
