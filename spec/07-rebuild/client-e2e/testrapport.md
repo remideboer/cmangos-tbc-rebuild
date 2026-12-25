@@ -818,7 +818,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -873,6 +873,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-34 | TC-6.118 | Heroic Strike en andere abilities op de volgende klap leveren zelf rage op (MeleeHitService.applyPlayerVsCreature). CMaNGOS geeft rage alleen voor gewone klappen (Unit::DealDamage, DIRECT_DAMAGE) | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
 | D-35 | TC-6.53 | Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS | 639c921 | 43c48a13 | hersteld, nog niet bevestigd |
 | D-36 | TC-3.8 | Een speler of companion die gestund is slaat gewoon door (nagespeeld zonder client bij Mr. Smite en Arugal): PlayerCombatTick.swings en CompanionBehavior kijken niet naar een stun. CMaNGOS: Unit::AttackerStateUpdate stopt bij UNIT_STAT_CAN_NOT_REACT | 260a714d | 5b8dc8c9 | hersteld, nog niet bevestigd |
+| D-37 | TC-6.199 | Arugal gaat na een teleport van ruim 30 yards naar huis met volle health als 15 seconden niemand hem raakt (nagespeeld zonder client): Combat.shouldEvade past de afstandsregel ook in dungeons toe. CMaNGOS: CombatManager::Update slaat die regel in dungeons over | a4ead35a | c9ffbaa2 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
