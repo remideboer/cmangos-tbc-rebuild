@@ -240,6 +240,27 @@ class NpcTacticsTest extends NpcScriptFixture {
         assertEquals(HEALTH, dockworker.health());
     }
 
+    /** TP-SL34-266: with another attacker beside it, it turns to that one and does not heal. */
+    @Test
+    void anEnemyThatCannotReachYouTurnsToTheNext() {
+        Creature dockworker = npc(MONSTER, 20);
+        Creature friend = quiet(12, 18);
+        world.pathFinder(PathFinder.requiring(new NoRoutes()));
+        world.engage(dockworker, p);
+        dockworker.threatManager.add(p, 100f);
+        dockworker.threatManager.add(friend, 1f);
+        dockworker.setHealth(HEALTH / 2);
+        run(9_000);
+        assertEquals(p.guid, dockworker.victim);
+        run(4_000);
+        assertEquals(friend.guid, dockworker.victim);
+        assertTrue(dockworker.inCombat);
+        assertTrue(dockworker.health() < HEALTH * 3 / 4, "it healed to " + dockworker.health());
+
+        dockworker.threatManager.add(p, 100f);
+        assertEquals(p.guid, dockworker.threatManager.highestGuid(), "who hurts it again counts again");
+    }
+
     /** A mesh on which nothing leads anywhere. */
     private static final class NoRoutes implements NavQuery {
         @Override

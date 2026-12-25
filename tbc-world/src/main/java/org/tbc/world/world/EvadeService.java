@@ -51,18 +51,33 @@ public final class EvadeService {
         }
         Unit living = nextLiving(world, m, c);
         if (living != null) {
-            c.inCombat = true;
-            c.evading = false;
-            c.victim = living.guid;
-            c.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.holdsBack ? 0L : living.guid);
-            c.setInt(UpdateFields.UNIT_FIELD_FLAGS,
-                    c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
-            if (c.chases()) {
-                c.motion.moveChase(living);
-            }
+            turnTo(c, living);
             return;
         }
         enterEvadeMode(world, m, c, sink);
+    }
+
+    /** Unit::EvadeTimerExpired: it could not get to its victim. It turns to the next on its list, or goes home. */
+    static void outOfReach(World world, GameMap m, Creature c, EventAi.SpellCast sink) {
+        long unreached = c.victim;
+        c.threatManager.suppress(unreached);
+        Unit next = nextLiving(world, m, c);
+        if (next == null || next.guid == unreached) {
+            enterEvadeMode(world, m, c, sink);
+        } else {
+            turnTo(c, next);
+        }
+    }
+
+    private static void turnTo(Creature c, Unit next) {
+        c.inCombat = true;
+        c.evading = false;
+        c.victim = next.guid;
+        c.setGuid(UpdateFields.UNIT_FIELD_TARGET, c.holdsBack ? 0L : next.guid);
+        c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
+        if (c.chases()) {
+            c.motion.moveChase(next);
+        }
     }
 
     /** Everyone who was fighting the dead one turns to the next on its own list, or goes home. */

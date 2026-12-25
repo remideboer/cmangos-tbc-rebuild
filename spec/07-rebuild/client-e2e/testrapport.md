@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-25.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 76 | 20 | 1 | 1 | 4 | 50 |
-| **Totaal** | 249 | 101 | 3 | 1 | 6 | 138 |
+| Overig werk zonder eigen testpersonage | 77 | 20 | 1 | 1 | 4 | 51 |
+| **Totaal** | 250 | 101 | 3 | 1 | 6 | 139 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -750,6 +750,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.150 | Een vijand bereikt mij achter een boomwortel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.175 | Een vijand die even niet bij mij kon, vecht door | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.176 | Een vijand die niet bij mij kan, valt mijn companion aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Talentpunten volgen het level en een trainer geeft ze terug**
 

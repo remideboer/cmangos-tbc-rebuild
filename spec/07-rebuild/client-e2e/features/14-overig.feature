@@ -506,6 +506,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan slaat hij door en geneest hij niet
       En staat er geen Evade in mijn gevechtstekst
 
+    @TC-6.176 @handmatig
+    Scenario: Een vijand die niet bij mij kan, valt mijn companion aan
+      Gegeven ik ben ingelogd als "Rare" op tester2 met "Helper" als companion en vecht met Blackmoss the Fetid
+      Als ik ergens sta waar hij niet kan komen terwijl Helper naast hem vecht
+      Dan keert hij zich na ongeveer tien seconden naar Helper
+      En geneest hij niet
+
   Regel: Talentpunten volgen het level en een trainer geeft ze terug
 
     @TC-6.151 @handmatig

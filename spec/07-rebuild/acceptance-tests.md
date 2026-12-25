@@ -1515,6 +1515,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-263` — the character list and the login do not save a character that is only half loaded: one without items keeps its spells, skills, quests and buffs. (**p0_junit** `CharacterStoreTalentResetTest`; not client-tested)
 - [x] `TP-SL34-264` — an enemy that was held up on its way fights on once the player stands beside it; it goes on with the chase as soon as there is a way. (**p0_junit** `NpcTacticsTest`, `MotionMasterTest`; not client-tested)
 - [x] `TP-SL34-265` — an enemy that cannot get to the player still gives up after ten seconds and heals. (**p0_junit** `NpcTacticsTest`; not client-tested)
+- [x] `TP-SL34-266` — with more than one attacker an enemy that cannot get to its victim turns to the next on its list and does not heal; whoever then raises its own threat counts again. (**p0_junit** `NpcTacticsTest`; not client-tested)
 
 ## Slice 35
 

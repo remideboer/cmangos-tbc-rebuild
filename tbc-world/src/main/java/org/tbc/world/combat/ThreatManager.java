@@ -18,12 +18,17 @@ public final class ThreatManager {
     private final Map<Long, Integer> tauntPriority = new HashMap<>();
     /** CMaNGOS HostileReference::iFadeoutThreadReduction per attacker guid. */
     private final Map<Long, Float> fadeoutByGuid = new HashMap<>();
+    /** STATE_SUPPRESSED: the one it could not get to comes after everyone else, until its threat changes. */
+    private long suppressed;
 
     public void add(Unit attacker, float threat) {
         if (attacker == null) {
             return;
         }
         byGuid.merge(attacker.guid, threat, Float::sum);
+        if (threat != 0f && suppressed == attacker.guid) {
+            suppressed = 0L;
+        }
         if (attacker instanceof Player p) {
             p.registerHostileThreatManager(this);
         }
@@ -85,6 +90,11 @@ public final class ThreatManager {
         }
     }
 
+    /** CMaNGOS ThreatManager::SetTargetSuppressed; only the last one stays suppressed. */
+    public void suppress(long guid) {
+        suppressed = guid;
+    }
+
     /** Off the list for good, for someone who left the map. */
     public void forget(long guid) {
         byGuid.remove(guid);
@@ -107,6 +117,7 @@ public final class ThreatManager {
         byGuid.clear();
         tauntPriority.clear();
         fadeoutByGuid.clear();
+        suppressed = 0L;
     }
 
     /**
@@ -153,6 +164,9 @@ public final class ThreatManager {
                 || tauntPriority.getOrDefault(top, 0) != tauntPriority.getOrDefault(current, 0).intValue()) {
             return top;
         }
+        if (current == suppressed) {
+            return top;
+        }
         boolean far = actor != null && actor.guid == top && !Combat.canReachWithMeleeAttack(self, actor);
         return threatOf(top) > threatOf(current) * (far ? RANGED_SWITCH : MELEE_SWITCH) ? top : current;
     }
@@ -160,11 +174,15 @@ public final class ThreatManager {
     public long highestGuid() {
         long guid = 0;
         float bestThreat = Float.NEGATIVE_INFINITY;
+        boolean bestHeldBack = true;
         int bestTaunt = Integer.MIN_VALUE;
         for (Map.Entry<Long, Float> e : byGuid.entrySet()) {
             int taunt = tauntPriority.getOrDefault(e.getKey(), 0);
-            if (taunt > bestTaunt || (taunt == bestTaunt && e.getValue() > bestThreat)) {
+            boolean heldBack = e.getKey() == suppressed;
+            boolean better = heldBack == bestHeldBack ? e.getValue() > bestThreat : bestHeldBack;
+            if (taunt > bestTaunt || taunt == bestTaunt && better) {
                 bestTaunt = taunt;
+                bestHeldBack = heldBack;
                 bestThreat = e.getValue();
                 guid = e.getKey();
             }

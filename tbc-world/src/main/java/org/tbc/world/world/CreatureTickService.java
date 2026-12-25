@@ -94,7 +94,7 @@ public final class CreatureTickService {
             } else if (world.combat.shouldEvade(c, leashVictim, world.nowMs())) {
                 world.enterEvadeMode(m, c, sink);
             } else if (!c.rooted() && !c.busyCasting() && world.combat.tickUnreachableEvade(c, leashVictim, diff)) {
-                world.enterEvadeMode(m, c, sink);
+                EvadeService.outOfReach(world, m, c, sink);
             }
         }
         if (c.inCombat) {
