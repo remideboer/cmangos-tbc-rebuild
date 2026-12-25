@@ -16,12 +16,12 @@ Laatste resultaat: 2026-12-25.
 | Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
 | Gedrag van vijanden en NPC's | 24 | 10 | 0 | 0 | 1 | 13 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
-| De Deadmines als eigen dungeon | 12 | 2 | 1 | 0 | 0 | 9 |
+| De Deadmines als eigen dungeon | 12 | 2 | 0 | 1 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 104 | 34 | 1 | 0 | 6 | 63 |
-| **Totaal** | 277 | 122 | 2 | 0 | 8 | 145 |
+| Overig werk zonder eigen testpersonage | 104 | 34 | 0 | 1 | 6 | 63 |
+| **Totaal** | 277 | 122 | 0 | 2 | 8 | 145 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -474,7 +474,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-3.10 | VanCleef onder 50% | automatisch | ❌ fail | dfefc3c | VanCleef roept, de twee Blackguards verschijnen maar vallen niet aan | D-38. Speler van level 70; een speler van hun eigen level is niet getest. D-38: open |
+| TC-3.10 | VanCleef onder 50% | automatisch | 🔁 fail, hersteld, hertest nodig | dfefc3c | VanCleef roept, de twee Blackguards verschijnen maar vallen niet aan | D-38. Speler van level 70; een speler van hun eigen level is niet getest. D-38: hersteld in `6aa3d065` |
 
 **De dungeon onthoudt zijn stand tot een reset**
 
@@ -716,7 +716,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | ❌ fail | dfefc3c | De zakken geven 3 zilver 50 koper, maar de geldbuidel blijft minstens 6 s op 0; Stealth blijft en een tweede keer zijn de zakken leeg | D-39. D-39: open |
+| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | 🔁 fail, hersteld, hertest nodig | dfefc3c | De zakken geven 3 zilver 50 koper, maar de geldbuidel blijft minstens 6 s op 0; Stealth blijft en een tweede keer zijn de zakken leeg | D-39. D-39: hersteld in `6aa3d065` |
 | TC-6.140 | Een voorwerp disenchanten | automatisch | ✅ pass | dfefc3c | Disenchant geeft 2 Greater Planar Essence en het mes is weg; de Skinning Knife wordt geweigerd | De eerste run faalde door een fout in het script |
 | TC-6.141 | Erts prospecten | automatisch | ✅ pass | dfefc3c | 12, 7, 2 ertsen; te weinig erts en Adamantite worden geweigerd | De eerste run faalde door een fout in het script |
 | TC-6.142 | Villen vraagt om genoeg skinning | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -901,9 +901,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-35 | TC-6.53 | Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS | 639c921 | 43c48a13 | bevestigd in de client |
 | D-36 | TC-3.8 | Een speler of companion die gestund is slaat gewoon door (nagespeeld zonder client bij Mr. Smite en Arugal): PlayerCombatTick.swings en CompanionBehavior kijken niet naar een stun. CMaNGOS: Unit::AttackerStateUpdate stopt bij UNIT_STAT_CAN_NOT_REACT | 260a714d | 5b8dc8c9 | bevestigd in de client |
 | D-37 | TC-6.199 | Arugal gaat na een teleport van ruim 30 yards naar huis met volle health als 15 seconden niemand hem raakt (nagespeeld zonder client): Combat.shouldEvade past de afstandsregel ook in dungeons toe. CMaNGOS: CombatManager::Update slaat die regel in dungeons over | a4ead35a | c9ffbaa2 | hersteld, nog niet bevestigd |
-| D-38 | TC-3.10 | De twee Defias Blackguards die VanCleef roept vallen een speler van level 70 niet aan: PetBodies.summon (PetBodies.java:100) geeft ze de vijand van hun eigenaar niet door, dus ze reageren alleen op wie dichtbij komt. CMaNGOS: PetAI valt aan wie de eigenaar bevecht | dfefc3c |  | open |
-| D-39 | TC-6.139 | Geld uit een buitvenster staat in de chat maar niet in de geldbuidel: LootHandler.lootMoney (LootHandler.java:182) boekt het en stuurt PLAYER_FIELD_COINAGE niet. Geld van een lijk loopt langs dezelfde code | dfefc3c |  | open |
-| D-40 | TC-6.171 | Het icoon van Leader of the Pack verdwijnt als een druid van beer naar kat gaat, de bonus blijft: AuraRemoval.drop (AuraRemoval.java:114) meldt de plek leeg, en dezelfde buff op dezelfde plek binnen een tick wordt niet opnieuw gemeld | dfefc3c |  | open |
+| D-38 | TC-3.10 | De twee Defias Blackguards die VanCleef roept vallen een speler van level 70 niet aan: PetBodies.summon (PetBodies.java:100) geeft ze de vijand van hun eigenaar niet door, dus ze reageren alleen op wie dichtbij komt. CMaNGOS: PetAI valt aan wie de eigenaar bevecht | dfefc3c | 6aa3d065 | hersteld, nog niet bevestigd |
+| D-39 | TC-6.139 | Geld uit een buitvenster staat in de chat maar niet in de geldbuidel: LootHandler.lootMoney (LootHandler.java:182) boekt het en stuurt PLAYER_FIELD_COINAGE niet. Geld van een lijk loopt langs dezelfde code | dfefc3c | 6aa3d065 | hersteld, nog niet bevestigd |
+| D-40 | TC-6.171 | Het icoon van Leader of the Pack verdwijnt als een druid van beer naar kat gaat, de bonus blijft: AuraRemoval.drop (AuraRemoval.java:114) meldt de plek leeg, en dezelfde buff op dezelfde plek binnen een tick wordt niet opnieuw gemeld | dfefc3c | 6aa3d065 | bevestigd in de client |
 
 ## Uitvoeringen
 
