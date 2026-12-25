@@ -182,6 +182,23 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met "Wornout" na de reparatie een minuut op een Theramore Combat Dummy sla
       Dan verliest het zwaard, schild, borststuk of de gordel af en toe een punt duurzaamheid, zichtbaar in de tooltip
 
+  Regel: Een wapen met "Chance on hit" doet wat de tooltip zegt
+
+    @TC-6.110 @handmatig @warrior
+    Scenario: Thunderfury
+      Gegeven ik ben ingelogd als "Proccer" op tester9 met Thunderfury in de hand
+      Als ik een minuut op een Theramore Combat Dummy sla
+      Dan staat Thunderfury ongeveer zes keer met natuurschade in het gevechtslog
+      En krijgt de dummy de debuff Thunderfury
+
+    @TC-6.111 @handmatig @warrior
+    Scenario: Flurry Axe en Skullforge Reaver
+      Gegeven "Proccer" heeft de Flurry Axe in de hand
+      Als ik twee minuten op een Theramore Combat Dummy sla
+      Dan volgt af en toe meteen een extra slag
+      Als ik daarna de Skullforge Reaver gebruik
+      Dan krijgt de dummy af en toe een schaduwdebuff en win ik daar health uit
+
   Regel: Wie uitlogt, is van de kaart
 
     @TC-6.106 @handmatig @warrior @mage

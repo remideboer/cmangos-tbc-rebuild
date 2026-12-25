@@ -27,6 +27,7 @@ final class ItemLoader {
         l.loadItemSpells(c);
         l.loadItemSpellCooldowns(c);
         l.loadItemSheath(c);
+        l.loadProcsPerMinute(c);
         l.loadItemTotemCategory(c);
         l.loadItemStartQuest(c);
         l.loadItemRanged(c);
@@ -49,6 +50,21 @@ final class ItemLoader {
             }
         } catch (Exception e) {
             log.debug("item startquest load skipped: {}", e.getMessage());
+        }
+    }
+
+    private void loadProcsPerMinute(Connection c) {
+        String sql = "SELECT entry, spellppmRate_1, spellppmRate_2, spellppmRate_3, spellppmRate_4, spellppmRate_5"
+                + " FROM item_template WHERE class = 2";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ItemTemplate t = m.items.get(rs.getInt(1));
+                for (int i = 0; t != null && i < t.spellPerMinute.length; i++) {
+                    t.spellPerMinute[i] = rs.getFloat(2 + i);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("procs per minute of weapons not loaded: {}", e.getMessage());
         }
     }
 

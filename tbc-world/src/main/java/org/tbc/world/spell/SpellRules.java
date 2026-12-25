@@ -75,6 +75,7 @@ public final class SpellRules {
     public final TriggeredSpells triggered = new TriggeredSpells();
     public final EquipSpells equip = new EquipSpells();
     public final WeaponEnchants enchants = new WeaponEnchants();
+    public final ChanceOnHit chanceOnHit = new ChanceOnHit();
     public final SpellTraits traits = new SpellTraits();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
@@ -290,6 +291,7 @@ public final class SpellRules {
         }
         loadAbilities(c);
         traits.load(c);
+        chanceOnHit.load(c);
         shots.load(c);
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, StackAmount FROM spell_template WHERE StackAmount > 1")) {

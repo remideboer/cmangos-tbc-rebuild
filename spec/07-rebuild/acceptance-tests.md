@@ -1438,6 +1438,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-194` — such an ability can raise the skill of the weapon like a swing does, and one of an enemy the defense of the player; a critter teaches nothing. (**p0_junit** `WornGearTest`, `CombatTest`; not client-tested)
 - [x] `TP-SL34-195` — an item at 0 durability gives no armor, stats, enchants or damage, a broken shield does not block and a broken offhand does not strike; a repair gives it all back at once. (**p0_junit** `WornGearTest`; not client-tested)
 - [x] `TP-SL34-196` — `DurabilityLossChance.Damage` (0.5%) of the blows cost the player who gives them, and the one who takes them, a point on one of the 19 slots, and the client is told; the spirit healer takes 25% of the maximum of what is worn and carried. (**p0_junit** `WornGearTest`; not client-tested)
+- [x] `TP-SL34-197` — a weapon casts its "Chance on hit" spell after a hit that did damage: procs per minute from `spellppmRate`, else `ProcChance`, else 1.8% per second of speed; an effect for the wielder lands on the wielder. (**p0_junit** `ChanceOnHitTest`; not client-tested)
+- [x] `TP-SL34-198` — effect 19 gives main-hand swings at once, for players and for enemies with Thrash; an extra attack does not earn the next one. (**p0_junit** `ChanceOnHitTest`; not client-tested)
 
 ## Slice 35
 

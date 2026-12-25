@@ -50,7 +50,7 @@ public final class WeaponEnchants {
     private static final int EFFECTS = 3;
     /** Id, duration and charges per enchantment slot of an item. */
     private static final int SLOT_FIELDS = 3;
-    private static final float WEAPON_PROC_PER_SECOND = 1.8f;
+    static final float WEAPON_PROC_PER_SECOND = 1.8f;
 
     /** {@code chance} in percent per landed hit; 0 leaves it to the speed of the weapon. */
     public record Proc(int spellId, int chance) {
@@ -342,10 +342,14 @@ public final class WeaponEnchants {
         if (weapon == null) {
             return;
         }
+        if (!always) {
+            e.rules.chanceOnHit.hit(e, attacker, map, victim, weapon, nowMs, send);
+        }
         // Shiv lets the poison go off, not the enchant of the enchanter.
         for (int enchant : always ? new int[] {weapon.tempEnchant} : new int[] {weapon.enchant, weapon.tempEnchant}) {
             for (Proc proc : of(enchant)) {
                 if (victim.alive() && e.info(proc.spellId()) != null
+                        && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
                         && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
                     land(e, attacker, map, gets, e.info(proc.spellId()), nowMs, send);
@@ -369,9 +373,10 @@ public final class WeaponEnchants {
                 && e.rules.auraTargets.positive(spellId);
     }
 
-    /** The triggered cast: SPELL_GO, then damage or the debuff, or a resist. */
-    private void land(SpellEngine e, Player attacker, GameMap map, Unit victim, SpellInfo sp, long nowMs,
+    /** The triggered cast: SPELL_GO, then damage or the debuff, or a resist. An effect can be meant for the attacker. */
+    void land(SpellEngine e, Player attacker, GameMap map, Unit chosen, SpellInfo sp, long nowMs,
             BiConsumer<Integer, byte[]> send) {
+        Unit victim = e.rules.auraTargets.unitFor(sp.id(), 0, attacker, chosen, null);
         BiConsumer<Integer, byte[]> toSet = map == null ? send : SpellCleu.sink(map, attacker, victim, send);
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
@@ -387,8 +392,9 @@ public final class WeaponEnchants {
         }
         effect(e, attacker, victim, sp, nowMs, toSet);
         List<SpellInfo> extras = e.extraEffectsOf(sp.id());
-        if (extras != null) {
-            extras.forEach(x -> effect(e, attacker, victim, x, nowMs, toSet));
+        for (int i = 0; extras != null && i < extras.size(); i++) {
+            effect(e, attacker, e.rules.auraTargets.unitFor(sp.id(), i + 1, attacker, chosen, null), extras.get(i), nowMs,
+                    toSet);
         }
     }
 
@@ -408,7 +414,7 @@ public final class WeaponEnchants {
             toSet.accept(hp.opcode(), hp.payload());
         } else if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {
             if (!refreshed(victim, sp, nowMs)) {
-                e.applyAuraEffect(attacker, victim, sp, nowMs);
+                e.apply(attacker, victim, sp, nowMs);
             }
             AuraSlots.sendApply(victim, attacker, sp.id(), sp.durationMs(), sp.durationMs(), toSet);
         } else {

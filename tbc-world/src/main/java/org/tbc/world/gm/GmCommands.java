@@ -154,6 +154,7 @@ public final class GmCommands {
                 }
                 int id = Integer.parseInt(parts[1]);
                 Item it = new Item(world.nextItemGuid(), id);
+                org.tbc.world.content.ItemStore.fill(it, world.objectMgr.item(id));
                 it.count = parts.length > 2 ? Integer.parseInt(parts[2]) : 1;
                 p.items.put((int) it.guid, it);
                 p.dirty = true;

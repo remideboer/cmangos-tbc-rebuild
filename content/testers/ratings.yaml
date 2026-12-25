@@ -98,3 +98,14 @@ characters:
     money: 1000000
     items: [{id: 28267, durability: 0}, 28825, {id: 28597, durability: 0}, 28566]   # Edge of the Cosmos, shield, breastplate, girdle
     bar: [6603]                                           # Attack
+
+  # Six procs a minute for Thunderfury, one or two for the others.
+  - name: Proccer
+    tests: "6.110, 6.111"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    items: [19019, 871, 13361]                            # Thunderfury, Flurry Axe, Skullforge Reaver
+    bar: [6603]                                           # Attack

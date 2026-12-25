@@ -3677,6 +3677,13 @@ public class Unit extends Entity {
         return extraAttacks;
     }
 
+    /** Unit::DoExtraAttacks: main-hand swings at once, until {@code swing} finds nobody left to hit. */
+    public void useExtraAttacks(java.util.function.BooleanSupplier swing) {
+        while (extraAttacks > 0) {
+            extraAttacks = swing.getAsBoolean() ? extraAttacks - 1 : 0;
+        }
+    }
+
     /** CMaNGOS m_extraAttacks += damage, cap 5. */
     public void addExtraAttacks(int count) {
         if (!alive() || count <= 0) {

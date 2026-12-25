@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-24.
 | Shadowfang Keep als eigen dungeon | 15 | 3 | 0 | 0 | 0 | 12 |
 | XP-progressie en de Hero-trainer | 8 | 2 | 0 | 0 | 1 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 0 | 0 | 0 | 0 | 13 |
-| Overig werk zonder eigen testpersonage | 25 | 3 | 0 | 0 | 0 | 22 |
-| **Totaal** | 197 | 65 | 2 | 0 | 10 | 120 |
+| Overig werk zonder eigen testpersonage | 27 | 3 | 0 | 0 | 0 | 24 |
+| **Totaal** | 199 | 65 | 2 | 0 | 10 | 122 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -646,6 +646,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.107 | Sinister Strike met een snel zwaard | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.108 | Kapotte uitrusting repareren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.109 | Vechten slijt de uitrusting | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een wapen met "Chance on hit" doet wat de tooltip zegt**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.110 | Thunderfury | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.111 | Flurry Axe en Skullforge Reaver | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wie uitlogt, is van de kaart**
 

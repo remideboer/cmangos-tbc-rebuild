@@ -73,6 +73,8 @@ public final class ItemTemplate {
     public final int[] spellId = new int[5];
     public final int[] spellTrigger = new int[5];
     public final int[] spellCharges = new int[5];
+    /** item_template spellppmRate_1..5: procs per minute of a "Chance on hit" line, 0 for the default. */
+    public final float[] spellPerMinute = new float[5];
     /** item_template spellcooldown_1..5 / spellcategory_1..5 / spellcategorycooldown_1..5 (-1 = use Spell.dbc). */
     public final int[] spellCooldown = {-1, -1, -1, -1, -1};
     public final int[] spellCategory = new int[5];

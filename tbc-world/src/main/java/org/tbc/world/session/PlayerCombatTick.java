@@ -11,6 +11,16 @@ final class PlayerCombatTick {
     private PlayerCombatTick() {
     }
 
+    private static void extraAttacks(WorldSession s, World world, Player player) {
+        Creature c = s.meleeTarget(world);
+        if (c != null && Combat.canReachWithMeleeAttack(player, c)) {
+            player.useExtraAttacks(() -> {
+                world.meleeHit(player, c);
+                return c.alive();
+            });
+        }
+    }
+
     static void swings(WorldSession s, World world) {
         Player player = s.player();
         if (player == null) {
@@ -20,6 +30,9 @@ final class PlayerCombatTick {
         if (player.channeling) {
             player.repeat.lower();
             return;
+        }
+        if (player.extraAttacks() > 0 && player.victim != 0) {
+            extraAttacks(s, world, player);
         }
         int range = AutoShot.switchRange(world, player, s::send);
         if (range != AutoShot.RANGE_SHOT && player.victim != 0 && s.isMainhandSwingDue(world.nowMs())) {

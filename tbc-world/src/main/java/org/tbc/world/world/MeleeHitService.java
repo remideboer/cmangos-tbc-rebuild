@@ -278,6 +278,12 @@ public final class MeleeHitService {
         if (c.ai == null || !c.ai.meleeEnabled() || !c.strikes() || victim == null || !victim.alive() || !c.alive() || c.evading) {
             return;
         }
+        if (c.extraAttacks() > 0 && org.tbc.world.combat.Combat.canReachWithMeleeAttack(c, victim)) {
+            c.useExtraAttacks(() -> {
+                swing(world, c, victim);
+                return victim.alive() && c.alive();
+            });
+        }
         c.meleeCooldownMs -= diff;
         if (c.meleeCooldownMs > 0) {
             return;
@@ -292,6 +298,10 @@ public final class MeleeHitService {
         }
         int swing = c.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
         c.meleeCooldownMs = swing > 0 ? swing : 2000;
+        swing(world, c, victim);
+    }
+
+    private static void swing(World world, Creature c, Unit victim) {
         if (victim instanceof Player p) {
             applyCreatureVsPlayer(world, c, p);
         } else if (victim instanceof Creature foe) {
