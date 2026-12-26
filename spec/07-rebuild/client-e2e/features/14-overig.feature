@@ -1606,6 +1606,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik naar hem toe loop, zonder zelf aan te vallen, en hem een halve minuut laat slaan
       Dan loopt mijn rage bij elke rake klap iets op, hoewel ik zelf niet sla
 
+    @TC-6.311 @handmatig
+    Scenario: Shamanistic Rage geeft mana terug
+      Gegeven "Chainbolt" op tester7 staat tussen de oefenpoppen van Theramore
+      Als ik eerst mana opmaak met Chain Lightning
+      En daarna Shamanistic Rage gebruik en een pop een kwart minuut sla
+      Dan krijg ik bij een deel van de klappen mana terug, zichtbaar in het gevechtslog en op de manabalk
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

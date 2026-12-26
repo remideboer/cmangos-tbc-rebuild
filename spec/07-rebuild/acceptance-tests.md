@@ -1915,6 +1915,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-663` — A warrior gets rage from a blow and from a spell, 30 percent more with Berserker Rage, never above 100, and the bar shows it. (**p0_junit** `DamageRageTest`)
 - [x] `TP-SL34-664` — Absorbed damage, own damage and a mana user get no rage; a Hero does. (**p0_junit** `DamageRageTest`)
 - [x] `TP-SL34-665` — A companion that is hit gets rage, and the player sees it on its bar. (**p0_junit** `DamageRageTest`)
+- [x] `TP-SL34-666` — Shamanistic Rage gives mana for 30 percent of the attack power, in the log and on the bar. (**p0_junit** `ProcScriptsTest`)
+- [x] `TP-SL34-667` — The Lightning Capacitor stores a charge for each critical spell and goes off at the third. (**p0_junit** `ProcScriptsTest`)
+- [x] `TP-SL34-668` — Earthfury pays 35 percent of a heal back, The Ten Storms puts a Lightning Shield on who was healed, Cheat Death of Plagueheart helps only when a blow brings the health below 20 percent, and the Pendant of the Violet Eye counts only spells that cost mana. (**p0_junit** `ProcScriptsTest`)
 
 ## Slice 35
 

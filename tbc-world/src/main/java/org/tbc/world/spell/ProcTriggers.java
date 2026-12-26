@@ -46,6 +46,22 @@ final class ProcTriggers {
     private static final int SCARAB_BROOCH = 26467;
     private static final int SCARAB_SHIELD = 26470;
     private static final int DRUID_TRINKET = 37336;
+    private static final int SHAMANISTIC_RAGE = 30823;
+    private static final int SHAMANISTIC_MANA = 30824;
+    private static final int LIGHTNING_CAPACITOR = 37657;
+    private static final int ELECTRICAL_CHARGE = 37658;
+    private static final int CAPACITOR_BOLT = 37661;
+    /** The Earthfury and The Ten Storms: raid sets of the shaman. */
+    private static final int EARTHFURY = 23572;
+    private static final int EARTHFURY_MANA = 23571;
+    private static final int EARTHFURY_PERCENT = 35;
+    private static final int TEN_STORMS = 23551;
+    private static final int TEN_STORMS_SHIELD = 23552;
+    private static final int TEN_STORMS_DAMAGE = 27635;
+    /** Plagueheart, a raid set of the warlock. */
+    private static final int CHEAT_DEATH = 28845;
+    private static final int CHEAT_DEATH_BELOW = 20;
+    private static final int ENLIGHTENMENT = 35095;
 
     private static final Map<Integer, Integer> OTHER_SPELL = Map.ofEntries(Map.entry(31641, 31643),
             Map.entry(31642, 31643), Map.entry(324, 26364), Map.entry(325, 26365), Map.entry(905, 26366),
@@ -106,13 +122,43 @@ final class ProcTriggers {
             case SCARAB_BROOCH -> List.of(new Cast(SCARAB_SHIELD, blow.amount() * 15 / 100, false));
             case DRUID_TRINKET -> DRUID_FORMS.containsKey(owner.shapeshiftForm())
                     ? List.of(new Cast(DRUID_FORMS.get(owner.shapeshiftForm()), 0, true)) : List.of();
-            default -> plain(effect);
+            case SHAMANISTIC_RAGE -> mana(SHAMANISTIC_MANA, (int) (owner.totalAttackPowerValue() * effect.amount() / 100));
+            case LIGHTNING_CAPACITOR -> capacitor(e, owner, effect.amount());
+            case EARTHFURY -> blow.spell() == null ? List.of()
+                    : mana(EARTHFURY_MANA, blow.spell().mana() * EARTHFURY_PERCENT / 100);
+            case TEN_STORMS -> List.of(new Cast(TEN_STORMS_SHIELD, 0, false));
+            case TEN_STORMS_SHIELD -> List.of(new Cast(TEN_STORMS_DAMAGE, 0, false));
+            case CHEAT_DEATH -> below(owner, CHEAT_DEATH_BELOW)
+                    && (owner.health() + blow.amount()) * 100L >= (long) owner.maxHealth() * CHEAT_DEATH_BELOW
+                    ? plain(effect) : List.of();
+            default -> effect.spell() == ENLIGHTENMENT && !costsMana(blow.spell()) ? List.of() : plain(effect);
         };
     }
 
     private static List<Cast> plain(ProcRules.Effect effect) {
         return effect.spell() == 0 || effect.spell() == DUMMY ? List.of() : List.of(new Cast(effect.spell(),
                 effect.aura() == AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE ? effect.amount() : 0, null));
+    }
+
+    private static List<Cast> mana(int spell, int amount) {
+        return amount <= 0 ? List.of() : List.of(new Cast(spell, amount, true));
+    }
+
+    private static boolean costsMana(SpellInfo sp) {
+        return sp != null && sp.powerType() == Player.POWER_MANA && (sp.mana() > 0 || sp.costPercent() > 0);
+    }
+
+    /** Every critical spell stores a charge; the last of them goes off as a bolt. */
+    private static List<Cast> capacitor(SpellEngine e, Unit owner, int full) {
+        int stored = owner.auras.stream().filter(a -> a.spellId() == ELECTRICAL_CHARGE)
+                .mapToInt(a -> Math.max(1, a.stacks())).sum();
+        if (stored + 1 < full) {
+            return List.of(new Cast(ELECTRICAL_CHARGE, 0, true));
+        }
+        if (stored > 0) {
+            AuraRemoval.drop(e, owner, ELECTRICAL_CHARGE, Procs.wire(owner));
+        }
+        return List.of(new Cast(CAPACITOR_BOLT, 0, false));
     }
 
     private static List<Cast> pyroclasm(SpellEngine e, float chance, Unit other, Procs.Blow blow) {
