@@ -138,7 +138,7 @@ public final class TaxiHandler {
             return;
         }
         if (world.objectMgr.taxiRoutes.between(from, to) != null) {
-            TaxiFlight.byNodes(world, p, List.of(from, to));
+            TaxiFlight.byNodes(world, p, npc, List.of(from, to));
             return;
         }
         TaxiHop hop = world.objectMgr.taxiPaths.get(ObjectMgr.taxiKey(from, to));
@@ -174,7 +174,7 @@ public final class TaxiHandler {
             s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, reply.array());
             return;
         }
-        TaxiFlight.byNodes(world, p, nodes);
+        TaxiFlight.byNodes(world, p, npc, nodes);
     }
 
     static byte[] monsterMove(Player p, TaxiHop hop) {

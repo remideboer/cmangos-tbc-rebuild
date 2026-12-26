@@ -63,7 +63,7 @@ final class Gossip {
             if ((c.npcFlags & UNIT_NPC_FLAG_VENDOR) == 0) {
                 return;
             }
-            send.accept(Opcodes.SMSG_LIST_INVENTORY, vendor.encodeVendorList(c));
+            send.accept(Opcodes.SMSG_LIST_INVENTORY, vendor.encodeVendorList(p, c));
         } else if (option == GOSSIP_OPTION_TRAINER) {
             TrainerHandler.sendList(p, c, mgr, send);
         } else if (TrainerHandler.selectHeroTier(option, p, c, mgr, send) || Stables.select(option, p, c, send)) {

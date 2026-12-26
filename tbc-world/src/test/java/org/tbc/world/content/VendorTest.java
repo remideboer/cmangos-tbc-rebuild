@@ -23,7 +23,7 @@ class VendorTest {
         c.guid = 0xF130000000000008L;
         c.entry = 424242;
 
-        byte[] out = vendor.encodeVendorList(c);
+        byte[] out = vendor.encodeVendorList(new Player(), c);
 
         WowBuffer expected = new WowBuffer(10);
         expected.putU64(c.guid);
@@ -41,7 +41,7 @@ class VendorTest {
         c.guid = 8;
         c.entry = Content.NPC_CORINA_STEELE;
 
-        WowBuffer b = new WowBuffer(vendor.encodeVendorList(c));
+        WowBuffer b = new WowBuffer(vendor.encodeVendorList(new Player(), c));
         b.getU64();
         int count = b.getU8();
         int slot = b.getU32();
@@ -57,7 +57,7 @@ class VendorTest {
         ObjectMgr mgr = ammoVendor();
         Vendor vendor = new Vendor(mgr, (p, map, entry, count, send) -> { });
         Creature c = vendorCreature();
-        WowBuffer b = new WowBuffer(vendor.encodeVendorList(c));
+        WowBuffer b = new WowBuffer(vendor.encodeVendorList(new Player(), c));
         b.getU64();
         b.getU8();
         b.getU32();

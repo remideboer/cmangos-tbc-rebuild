@@ -6,6 +6,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.InventoryHandler;
@@ -55,10 +56,21 @@ class Slice20P0Test {
 
     @Test
     void tpSl20RepairDeductsGold() {
+        assertEquals(2, goldLeftAfterRepair(ReputationMgr.REP_NEUTRAL));
+    }
+
+    /** TP-SL34-707 */
+    @Test
+    void repairShouldBeCheaperForAFriendOfTheSmith() {
+        assertEquals(4, goldLeftAfterRepair(ReputationMgr.EXALTED));
+    }
+
+    private int goldLeftAfterRepair(int rank) {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Smith");
         Player p = client.session().player();
         p.money = 10;
+        p.reputations.raise(ReputationMgr.FACTION_STORMWIND, rank);
         Creature smith = world.objectMgr.spawnCreature(Content.NPC_CORINA_STEELE,
                 0, p.x, p.y, p.z, p.o, world.scripts);
         smith.npcFlags |= Content.UNIT_NPC_FLAG_REPAIR;
@@ -75,8 +87,8 @@ class Slice20P0Test {
         repair.putU8(0);
         client.handle(world, Opcodes.CMSG_REPAIR_ITEM, repair.array());
         assertEquals(20, it.durability);
-        assertEquals(2, p.money);
-        assertEquals(2, p.getInt(UpdateFields.PLAYER_FIELD_COINAGE));
+        assertEquals(p.money, p.getInt(UpdateFields.PLAYER_FIELD_COINAGE));
+        return p.money;
     }
 
     @Test

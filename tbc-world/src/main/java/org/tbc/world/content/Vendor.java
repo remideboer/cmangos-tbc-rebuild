@@ -31,6 +31,9 @@ final class Vendor {
         void itemAdded(Player p, GameMap map, int entry, int count, BiConsumer<Integer, byte[]> send);
     }
 
+    /** Item.h BuyResult: the client says which reputation is missing. */
+    static final int BUY_ERR_REPUTATION_REQUIRE = 12;
+
     private final ObjectMgr mgr;
     private final ItemAddedHook onItemAdded;
 
@@ -48,7 +51,7 @@ final class Vendor {
         if (c == null || outOfRange(p, c) || (c.npcFlags & UNIT_NPC_FLAG_VENDOR) == 0) {
             return;
         }
-        send.accept(Opcodes.SMSG_LIST_INVENTORY, encodeVendorList(c));
+        send.accept(Opcodes.SMSG_LIST_INVENTORY, encodeVendorList(p, c));
     }
 
     void buy(Player p, GameMap map, WowBuffer in, boolean inSlot, LongSupplier nextItemGuid,
@@ -78,8 +81,16 @@ final class Vendor {
         if (t == null) {
             return;
         }
+        if (!ReputationPrices.earned(p, t)) {
+            WowBuffer refusal = new WowBuffer(13);
+            refusal.putU64(c.guid);
+            refusal.putU32(itemId);
+            refusal.putU8(BUY_ERR_REPUTATION_REQUIRE);
+            send.accept(Opcodes.SMSG_BUY_FAILED, refusal.array());
+            return;
+        }
         int amount = count * t.buyCount;
-        int price = t.buyPrice * count;
+        int price = ReputationPrices.price(mgr, p, c, t.buyPrice * count);
         if (p.money < price) {
             send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(EQUIP_ERR_NOT_ENOUGH_MONEY));
             return;
@@ -146,7 +157,7 @@ final class Vendor {
         onItemAdded.itemAdded(p, map, itemId, amount, send);
     }
 
-    byte[] encodeVendorList(Creature c) {
+    byte[] encodeVendorList(Player p, Creature c) {
         List<Integer> stock = mgr.itemsForVendor(c.entry);
         WowBuffer b = new WowBuffer(32 + stock.size() * 32);
         b.putU64(c.guid);
@@ -163,7 +174,7 @@ final class Vendor {
             b.putU32(itemId);
             b.putU32(t == null ? 0 : t.displayId);
             b.putU32(0xFFFFFFFF);
-            b.putU32(t == null ? 0 : t.buyPrice);
+            b.putU32(t == null ? 0 : ReputationPrices.price(mgr, p, c, t.buyPrice));
             b.putU32(t == null ? 0 : t.maxDurability);
             b.putU32(t == null ? 1 : t.buyCount);
             b.putU32(0);

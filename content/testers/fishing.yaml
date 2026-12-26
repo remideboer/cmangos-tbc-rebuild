@@ -69,7 +69,7 @@ characters:
 
   # Sells to Bidder on tester13: characters of one account cannot buy from each other.
   - name: Haggler
-    tests: "6.178 - 6.183"
+    tests: "6.178 - 6.183, 6.325"
     race: human
     class: warrior
     level: 70
@@ -101,3 +101,14 @@ characters:
     spells: [20925, 20911]                                # Holy Shield, Blessing of Sanctuary
     items: [28771, 28825]                                 # Light's Justice, Aldori Legacy Defender
     bar: [6603, 27179, 27168, 27136]                      # Attack, Holy Shield 4, Blessing of Sanctuary 5, Holy Light 11
+
+  # In front of Quartermaster Endarin in Shattrath; the Aldor do not know a human yet.
+  - name: Stranger
+    tests: "6.326"
+    race: human
+    class: paladin
+    level: 70
+    money: 1000000                                        # 100 gold
+    near: {npc: 19321, distance: 4}                       # Quartermaster Endarin, of the Aldor
+    zone: 3703
+    bar: [6603]                                           # Attack

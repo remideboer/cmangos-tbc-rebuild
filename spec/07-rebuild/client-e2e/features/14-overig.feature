@@ -1698,6 +1698,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog
       Dan toont het reputatievenster dezelfde standen als voor het uitloggen
 
+    @TC-6.325 @handmatig
+    Scenario: Een handelaar geeft korting aan wie bij zijn factie geliefd is
+      Gegeven "Haggler" op tester12 is Friendly bij Stormwind en loopt van het veilinghuis naar Gunther Weller ernaast
+      Als ik een Short Spear bij Gunther Weller koop
+      Dan staat hij te koop voor 96 zilver en 37 koper, vijf procent onder de volle prijs, en gaat precies dat bedrag van mijn geld af
+
+    @TC-6.326 @handmatig
+    Scenario: Een quartermaster weigert wie nog geen aanzien heeft
+      Gegeven "Stranger" op tester12 is Neutral bij The Aldor en staat bij Quartermaster Endarin in Shattrath
+      Als ik Plans: Flamebane Bracers probeer te kopen
+      Dan krijg ik een melding dat mijn reputatie te laag is, en houd ik mijn geld
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

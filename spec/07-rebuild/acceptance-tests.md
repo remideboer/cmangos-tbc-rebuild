@@ -1950,6 +1950,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-700` — Selecting somebody of a new faction shows it in the pane. (**p0_junit** `ReputationTest`)
 - [x] `TP-SL34-701` — A kill tells the client the standing with both factions. (**p0_junit** `ReputationTest`)
 - [x] `TP-SL34-702` — A quest that asks for a standing is done as soon as it is reached. (**p0_junit** `ContentQuestLoopTest`)
+- [x] `TP-SL34-703` — A vendor lists and sells its goods five percent cheaper for every rank above neutral that the player has with the vendor's faction. (**p0_junit** `ReputationPricesTest`)
+- [x] `TP-SL34-704` — A trainer gives the same discount; the custom prices of a Hero and of a classless player stay as they are. (**p0_junit** `ReputationPricesTest`)
+- [x] `TP-SL34-705` — An item that asks for a standing is neither sold to nor worn by a player below that rank, and the client gets the reason. (**p0_junit** `ReputationPricesTest`)
+- [x] `TP-SL34-706` — A flight costs less for a friend of the flight master. (**p0_junit** `DbScriptWorldCommandsTest`)
+- [x] `TP-SL34-707` — Repair costs less for a friend of the smith. (**p0_junit** `Slice20P0Test`)
 
 ## Slice 35
 

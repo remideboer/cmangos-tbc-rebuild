@@ -2,8 +2,10 @@ package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.content.TaxiNode;
 import org.tbc.world.content.TaxiRoutes;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.TaxiRide;
 import org.tbc.world.map.GameMap;
@@ -51,9 +53,10 @@ public final class TaxiFlight {
         return start(world, p, List.of(route), 0);
     }
 
-    /** A flight master sends the player along {@code nodes} for the price of each part. */
-    public static boolean byNodes(World world, Player p, List<Integer> nodes) {
+    /** A flight master sends the player along {@code nodes} for the price of each part; its friends pay less. */
+    public static boolean byNodes(World world, Player p, Creature master, List<Integer> nodes) {
         List<TaxiRoutes.Route> routes = new ArrayList<>();
+        float discount = ReputationPrices.rate(world.objectMgr, p, master);
         int price = 0;
         for (int i = 0; i + 1 < nodes.size(); i++) {
             TaxiRoutes.Route route = world.objectMgr.taxiRoutes.between(nodes.get(i), nodes.get(i + 1));
@@ -61,7 +64,7 @@ public final class TaxiFlight {
                 return refuse(p, NO_SUCH_PATH);
             }
             routes.add(route);
-            price += route.price();
+            price += (int) (route.price() * discount);
         }
         if (routes.isEmpty()) {
             return refuse(p, NO_SUCH_PATH);

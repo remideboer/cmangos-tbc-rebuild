@@ -5,6 +5,7 @@ import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.GossipMenuItem;
 import org.tbc.world.content.ProfessionSpells;
+import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.SpellChainNode;
@@ -129,7 +130,7 @@ public final class TrainerHandler {
             }
             b.putU32(s.spell());
             b.putU8(state);
-            b.putU32(copperCost(p, s, hero));
+            b.putU32(copperCost(p, c, s, hero, mgr));
             b.putU32(0);
             b.putU32(s.primaryProfessionFirstRank() ? 1 : 0);
             b.putU8(hero ? HeroTrainer.requiredLevel(s, mgr) : s.reqLevel());
@@ -144,9 +145,12 @@ public final class TrainerHandler {
     }
 
     /** An XP price is sent as 0 copper: the client disables Train when the purse is too small. */
-    private static int copperCost(Player p, TrainerSpell row, boolean heroXpRules) {
+    private static int copperCost(Player p, Creature npc, TrainerSpell row, boolean heroXpRules, ObjectMgr mgr) {
         if (!heroXpRules) {
-            return org.tbc.world.classless.ClasslessTrainerPolicy.effectiveCost(p, row.cost());
+            int full = org.tbc.world.classless.ClasslessTrainerPolicy.effectiveCost(p, row.cost());
+            // A Hero has prices of its own.
+            return org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)
+                    ? full : ReputationPrices.price(mgr, p, npc, full);
         }
         return HeroTrainerXp.paysXp(p) ? 0 : Math.max(0, row.cost());
     }
@@ -260,7 +264,7 @@ public final class TrainerHandler {
             return;
         }
         boolean hero = HeroTrainer.active(p, npc, world.objectMgr);
-        int cost = copperCost(p, row, hero);
+        int cost = copperCost(p, npc, row, hero, world.objectMgr);
         int xpPrice = hero && HeroTrainerXp.paysXp(p) ? HeroTrainer.spellPrice(row, world.objectMgr) : 0;
         if (p.money < cost || p.xp < xpPrice) {
             return;

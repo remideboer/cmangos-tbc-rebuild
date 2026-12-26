@@ -27,6 +27,7 @@ public final class EquipRules {
     public static final int DEAD = 38;
     public static final int ONE_AMMO_POUCH = 42;
     public static final int IN_COMBAT = 60;
+    public static final int REPUTATION = 64;
     public static final int UNIQUE = 67;
 
     private static final int MAIN_HAND = Player.EQUIPMENT_SLOT_MAINHAND;
@@ -134,7 +135,10 @@ public final class EquipRules {
         if (p.level < t.requiredLevel) {
             return LEVEL;
         }
-        return proficient(p, t) ? OK : PROFICIENCY;
+        if (!proficient(p, t)) {
+            return PROFICIENCY;
+        }
+        return ReputationPrices.earned(p, t) ? OK : REPUTATION;
     }
 
     /** Item::GetSkill: rings and relics ask for nothing. A mask of 0 means nobody told what the class can use. */

@@ -88,7 +88,7 @@ characters:
     tests: "6.227, 6.234, 6.248, 6.261, 6.320, 6.322"
     race: human
     class: mage
-    level: 40
+    level: 46                                             # what Six Demon Bag asks
     near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
     zone: 15
     spells: [12848, 29076, 11129, 12873]                  # 12873: Improved Scorch

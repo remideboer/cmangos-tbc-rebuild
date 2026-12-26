@@ -9,6 +9,7 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemBinding;
 import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.ItemTemplate;
+import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.combat.GearFields;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -1334,16 +1335,17 @@ public final class InventoryHandler {
                 || (npc.npcFlags & Content.UNIT_NPC_FLAG_REPAIR) == 0) {
             return;
         }
+        float discount = ReputationPrices.rate(world.objectMgr, p, npc);
         boolean charged = false;
         if (itemGuid != 0) {
             Item it = p.items.get(Guid.low(itemGuid));
-            charged = repairOne(s, world, p, it, true);
+            charged = repairOne(s, world, p, it, true, discount);
         } else {
             for (Item it : p.items.values()) {
                 if (!repairableSlot(it)) {
                     continue;
                 }
-                charged |= repairOne(s, world, p, it, true);
+                charged |= repairOne(s, world, p, it, true, discount);
             }
         }
         if (charged) {
@@ -1360,7 +1362,7 @@ public final class InventoryHandler {
         return it.bag == 0 && it.slot < Player.BANK_SLOT_ITEM_START;
     }
 
-    static boolean repairOne(WorldSession s, World world, Player p, Item it, boolean cost) {
+    static boolean repairOne(WorldSession s, World world, Player p, Item it, boolean cost, float discount) {
         if (it == null) {
             return false;
         }
@@ -1378,7 +1380,7 @@ public final class InventoryHandler {
                 return false;
             }
             int copper = DurabilityCosts.repairCopper(
-                    lost, t.itemLevel, t.itemClass, t.subClass, t.quality, 1.0f);
+                    lost, t.itemLevel, t.itemClass, t.subClass, t.quality, discount);
             if (copper <= 0) {
                 return false;
             }

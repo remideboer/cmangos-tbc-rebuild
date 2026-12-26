@@ -461,8 +461,8 @@ public final class Content {
         QuestGiver.writeLogField(p, slot);
     }
 
-    byte[] encodeVendorList(Creature c) {
-        return vendor.encodeVendorList(c);
+    byte[] encodeVendorList(Player p, Creature c) {
+        return vendor.encodeVendorList(p, c);
     }
 
     static byte[] encodePush(Player p, Item it, int count) {

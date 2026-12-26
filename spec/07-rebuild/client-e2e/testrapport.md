@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 224 | 92 | 1 | 0 | 6 | 125 |
-| **Totaal** | 397 | 190 | 1 | 0 | 10 | 196 |
+| Overig werk zonder eigen testpersonage | 226 | 92 | 1 | 0 | 6 | 127 |
+| **Totaal** | 399 | 190 | 1 | 0 | 10 | 198 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -966,6 +966,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.324 | Reputatie blijft na uitloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

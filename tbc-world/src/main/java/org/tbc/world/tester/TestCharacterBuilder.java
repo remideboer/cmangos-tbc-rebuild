@@ -3,16 +3,19 @@ package org.tbc.world.tester;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.RandomProperties;
+import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.EquipRules;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.persist.ReputationPersist;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.StartHeight;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -66,6 +69,7 @@ final class TestCharacterBuilder {
         world.spells.rules.proficiencies.login(p);
         maximizeSkills();
         items();
+        reputations();
         unfitGear();
         quests();
         bar();
@@ -183,6 +187,17 @@ final class TestCharacterBuilder {
         }
         if (AutoShot.shootsAmmo(world, p) && !AutoShot.canShoot(world, p)) {
             problem("no ammunition for its bow or gun");
+        }
+    }
+
+    /** The standing its items ask for. */
+    private void reputations() {
+        ReputationPersist.begin(p, mgr);
+        for (Item it : p.items.values()) {
+            ItemTemplate t = mgr.item(it.entry);
+            if (t != null && !ReputationPrices.earned(p, t)) {
+                p.reputations.raise(t.requiredReputationFaction, t.requiredReputationRank);
+            }
         }
     }
 

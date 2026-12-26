@@ -19,6 +19,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** TP-SL34-047..060: the script steps that reach AI events, mail, flights, map variables and spawn groups. */
 class DbScriptWorldCommandsTest {
     private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final int STORMWIND_GUARD = 12;
     private static final int NPC = 6;
     private static final int OTHER_NPC = 103;
     private static final int SCRIPT = 77_100;
@@ -291,6 +293,25 @@ class DbScriptWorldCommandsTest {
         client.handle(world, Opcodes.CMSG_ACTIVATETAXI, in.array());
         assertEquals(250, client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_COINAGE));
         assertTrue(client.saw(Opcodes.SMSG_MONSTER_MOVE));
+    }
+
+    /** TP-SL34-706 */
+    @Test
+    void aFriendOfTheFlightMasterShouldPayLess() {
+        route(150);
+        Creature master = npc(NPC, 2);
+        master.npcFlags |= Content.UNIT_NPC_FLAG_FLIGHTMASTER;
+        master.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, STORMWIND_GUARD);
+        p.reputations.raise(ReputationMgr.FACTION_STORMWIND, ReputationMgr.EXALTED);
+        p.learnTaxi(41);
+        p.learnTaxi(42);
+        p.setMoney(400);
+        WowBuffer in = new WowBuffer(16);
+        in.putU64(master.guid);
+        in.putU32(41);
+        in.putU32(42);
+        client.handle(world, Opcodes.CMSG_ACTIVATETAXI, in.array());
+        assertEquals(280, client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_COINAGE));
     }
 
     /** TP-SL34-055 */

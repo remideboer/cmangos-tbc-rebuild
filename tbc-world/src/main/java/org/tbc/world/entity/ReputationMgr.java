@@ -233,6 +233,15 @@ public final class ReputationMgr {
         return list;
     }
 
+    /** To the very beginning of {@code rank}, and into the pane. */
+    public void raise(int factionId, int rank) {
+        int least = ReputationRules.CAP + 1;
+        for (int i = EXALTED; i >= rank; i--) {
+            least -= POINTS_IN_RANK[i];
+        }
+        show(add(factionId, least - total(factionId)));
+    }
+
     /**
      * ReputationMgr::SetReputation: the faction and who shares in the gain.
      *
