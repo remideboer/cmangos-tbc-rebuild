@@ -1771,6 +1771,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna de grot in loop
       Dan meldt het spel dat het doel is bereikt en is de quest klaar
 
+    @TC-6.336 @handmatig
+    Scenario: Een kampvuur kost geen hout
+      Gegeven "Pathfinder" op tester16 heeft geen Simple Wood en geen Flint and Tinder bij zich
+      Als ik Basic Campfire cast en de cast uitkomt
+      Dan brandt er een kampvuur voor mij en komt er geen melding over een ontbrekend reagens
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

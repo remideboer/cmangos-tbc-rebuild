@@ -1981,6 +1981,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-731` — A place to find next to creatures to kill is an objective of its own: a visit is no kill, and both are needed. (**p0_junit** `QuestSpellCreditTest`)
 - [x] `TP-SL34-732` — A spell with a place as first target still reaches the creature that spell_script_target names. (**p0_junit** `QuestSpellCreditTest`)
 - [x] `TP-SL34-733` — An area for named creatures reaches all of them in range and nobody else. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-734` — Basic Campfire asks for no wood and no tinder on this server, also when `spell_template` names Simple Wood. (**p0_junit** `SpellReagentsLoadTest`)
 
 ## Slice 35
 

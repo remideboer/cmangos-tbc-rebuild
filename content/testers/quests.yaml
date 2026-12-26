@@ -15,11 +15,11 @@ characters:
 
   # Frostmane Hold in Dun Morogh, among the Frostmane Headhunters (9 and 10).
   - name: Pathfinder
-    tests: "6.335"
+    tests: "6.335, 6.336"
     race: dwarf
     class: warrior
     level: 20
     near: {npc: 1123, distance: 6}                        # Frostmane Headhunter
     zone: 1
     questsActive: [287]                                   # Frostmane Hold
-    bar: [6603]                                           # Attack
+    bar: [6603, 818]                                      # Attack, Basic Campfire

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -36,7 +37,10 @@ public final class SpellReagents {
         bySpell.computeIfAbsent(spellId, id -> new ArrayList<>()).add(new Need(itemId, count));
     }
 
-    /** spell_template Reagent1-8. Own query, so an export without these columns still loads every spell. */
+    /**
+     * spell_template Reagent1-8. Own query, so an export without these columns still loads every spell.
+     * Basic Campfire is free on this server, as content/spells/basic-campfire.yaml shows it in the client.
+     */
     void load(Connection c) {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE Reagent1 > 0 OR Reagent2 > 0"
@@ -45,6 +49,9 @@ public final class SpellReagents {
             while (rs.next()) {
                 int spellId = rs.getInt("Id");
                 bySpell.remove(spellId);
+                if (spellId == CreateSecondaries.SPELL_BASIC_CAMPFIRE) {
+                    continue;
+                }
                 for (int i = 1; i <= 8; i++) {
                     put(spellId, rs.getInt("Reagent" + i), (int) rs.getLong("ReagentCount" + i));
                 }

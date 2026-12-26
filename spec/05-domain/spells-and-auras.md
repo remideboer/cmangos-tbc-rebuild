@@ -29,7 +29,7 @@ Ids: [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.
 ## Cast pipeline
 
 1. **Prepare** — resolve caster, spell info, targets (`SpellCastTargets`).
-2. **Check** — range, LOS, facing, power, reagents, stance, silence, immunities, caster moving (if not instant), target hostile/friendly.
+2. **Check** — range, LOS, facing, power, reagents, stance, silence, immunities, caster moving (if not instant), target hostile/friendly. Custom: Basic Campfire (818) needs no Simple Wood and no Flint and Tinder, though its row in `spell_template` asks for wood (`content/spells/basic-campfire.yaml`, `SpellReagents.load`).
    Form, stealth and side (`spell/CastPosture.java`, `Spell::CheckCast` and `GetErrorAtShapeshiftedCast`):
 
    | Asked by the spell | Refusal |
