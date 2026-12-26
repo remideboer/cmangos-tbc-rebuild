@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.function.BiConsumer;
 
@@ -41,10 +40,6 @@ public final class GameObjectUse {
     /** SharedDefines.h GO_FLAG_LOCKED and GO_FLAG_NO_INTERACT. */
     public static final int GO_FLAG_LOCKED = 0x00000002;
     public static final int GO_FLAG_NO_INTERACT = 0x00000010;
-    /** GameObject.h GameObjectActions::OPEN / DESTROY. */
-    public static final int ACTION_OPEN = 8;
-    public static final int ACTION_DESTROY = 12;
-
     private GameObjectUse() {}
 
     public static boolean isChest(GameObject go) {
@@ -68,19 +63,6 @@ public final class GameObjectUse {
 
     public static boolean isMoTransport(GameObject go) {
         return go != null && go.type == TYPE_MO_TRANSPORT;
-    }
-
-    /**
-     * CMaNGOS GameObject::UseDoorOrButton — READY only; alternative is DESTROY.
-     */
-    public static boolean useDoorOrButton(GameObject go, boolean alternative) {
-        if (go == null || go.state != STATE_READY) {
-            return false;
-        }
-        go.setInt(UpdateFields.GAMEOBJECT_FLAGS,
-                go.getInt(UpdateFields.GAMEOBJECT_FLAGS) | GO_FLAG_IN_USE);
-        go.state = alternative ? STATE_ACTIVE_ALTERNATIVE : STATE_ACTIVE;
-        return true;
     }
 
     public static void sendCustomAnim(BiConsumer<Integer, byte[]> send, long guid, int animId) {

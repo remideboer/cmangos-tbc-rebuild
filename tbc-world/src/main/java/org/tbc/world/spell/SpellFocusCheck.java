@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
 import java.util.function.BiConsumer;
@@ -27,8 +28,13 @@ final class SpellFocusCheck {
     }
 
     static boolean nearby(Player p, GameMap map, int focusId) {
+        return nearest(p, map, focusId) != null;
+    }
+
+    /** The object that {@code focusId} asks for, null when none is in reach. */
+    static GameObject nearest(Unit p, GameMap map, int focusId) {
         if (p == null || map == null || focusId <= 0) {
-            return false;
+            return null;
         }
         for (GameObject go : map.gameObjects.values()) {
             if (go.type != GameObjectUse.TYPE_SPELL_FOCUS) {
@@ -39,9 +45,9 @@ final class SpellFocusCheck {
             }
             double reach = go.spellFocusDist > 0 ? go.spellFocusDist : Content.INTERACT_RANGE;
             if (p.distance2d(go) <= reach) {
-                return true;
+                return go;
             }
         }
-        return false;
+        return null;
     }
 }

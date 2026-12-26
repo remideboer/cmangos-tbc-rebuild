@@ -186,7 +186,7 @@ public final class SpawnCommands {
         ScriptSpace.destroy(map, go);
     }
 
-    private static void despawn(World world, GameMap map, GameObject go) {
+    static void despawn(World world, GameMap map, GameObject go) {
         if (go.spawned) {
             hide(map, go);
             go.respawnAtMs = world.nowMs() + go.respawnDelayMs;

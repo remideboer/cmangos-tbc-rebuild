@@ -11,8 +11,6 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SUMMON_OBJECT_SLOT2;
 import static org.tbc.world.spell.SpellEngine.EFFECT_SUMMON_OBJECT_WILD;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TRANS_DOOR;
 
-import org.tbc.world.entity.GameObject;
-import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine;
 
@@ -30,8 +28,7 @@ final class SummonEffects {
 
     static void register(EffectTable t) {
         t.register(EFFECT_ACTIVATE_OBJECT, (e, caster, target, sp, now) -> {
-            GameObject go = caster instanceof Player p ? p.spellGameObjectTarget() : null;
-            e.activateObject(go, sp.misc());
+            // SpellCastFinish does it once the cast is through, with the object that this effect is for.
             return 0;
         });
         t.register(EFFECT_DESTROY_ALL_TOTEMS, (e, caster, target, sp, now) -> {

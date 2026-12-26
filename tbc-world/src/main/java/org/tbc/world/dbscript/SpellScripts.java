@@ -3,6 +3,7 @@ package org.tbc.world.dbscript;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -73,6 +74,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     @Override
     public void despawn(GameMap map, Creature c, int delayMs) {
         SpawnCommands.forcedDespawn(world, map, c, delayMs);
+    }
+
+    @Override
+    public void activate(GameMap map, Unit caster, GameObject go, int action) {
+        ObjectActions.run(world, map, caster, go, action);
     }
 
     @Override

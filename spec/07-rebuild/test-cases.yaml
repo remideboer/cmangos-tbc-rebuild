@@ -6481,7 +6481,7 @@ cases:
     preconditions: ["Blow Zul'Farrak Door 11195"]
     steps: ["apply SPELL_EFFECT_ACTIVATE_OBJECT 86 DESTROY 12"]
     expect: ["GO_STATE_ACTIVE_ALTERNATIVE", "GO_FLAG_IN_USE"]
-    automation: "SpellEngineActivateObjectTest.applyActivateObjectWhenDestroyShouldSwitchDoorToAlternativeState"
+    automation: "ObjectActionTest.aDoorThatIsBlownUpShouldStayOpenForEveryone"
 
   - id: TP-SL26-079
     slice: 26

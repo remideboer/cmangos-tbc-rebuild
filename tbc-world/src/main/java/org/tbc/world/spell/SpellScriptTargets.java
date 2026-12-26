@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -119,13 +120,29 @@ public final class SpellScriptTargets {
             out.add(go);
         }
         for (int effect : nearObjects.getOrDefault(sp.id(), Set.of())) {
-            List<Wanted> rows = rows(sp.id(), effect, false);
-            map.gameObjects.values().stream()
-                    .filter(go -> go.spawned && rows.stream().anyMatch(w -> w.entry() == go.entry)
-                            && caster.distance2d(go) <= range(sp))
-                    .min(Comparator.comparingDouble(caster::distance2d)).ifPresent(out::add);
+            nearest(map, caster, sp, effect).ifPresent(out::add);
         }
         return List.copyOf(out);
+    }
+
+    private Optional<GameObject> nearest(GameMap map, Unit caster, SpellEngine.SpellInfo sp, int effect) {
+        List<Wanted> rows = rows(sp.id(), effect, false);
+        return map.gameObjects.values().stream()
+                .filter(go -> go.spawned && rows.stream().anyMatch(w -> w.entry() == go.entry)
+                        && caster.distance2d(go) <= range(sp))
+                .min(Comparator.comparingDouble(caster::distance2d));
+    }
+
+    /**
+     * The object that one effect is for: the nearest of a kind, for a spell without a kind the one it has to be cast
+     * at, and otherwise the one that was clicked. Null when there is none.
+     */
+    GameObject object(SpellEngine e, GameMap map, Unit caster, SpellEngine.SpellInfo sp, int effect, long clicked) {
+        if (!nearObjects.getOrDefault(sp.id(), Set.of()).contains(effect)) {
+            return clicked == 0 ? null : map.gameObjects.get(clicked);
+        }
+        return rows(sp.id(), effect, false).isEmpty() ? SpellFocusCheck.nearest(caster, map, e.requiresSpellFocus(sp.id()))
+                : nearest(map, caster, sp, effect).orElse(null);
     }
 
     /**

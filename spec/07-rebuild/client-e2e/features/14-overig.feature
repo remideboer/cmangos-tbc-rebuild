@@ -1800,6 +1800,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verliest de tijger ongeveer 500 health en valt hij mij aan
       En krijg ik zijn buit als een voorwerp hem doodt
 
+    @TC-6.340 @handmatig
+    Scenario: Een schrijn antwoordt op een drank
+      Gegeven "Caller" op tester16 staat naast de Shaman Shrine boven de Valley of Trials
+      Als ik de Earth Sapta uit mijn tas gebruik
+      Dan speelt de schrijn zijn animatie af
+      En krijg ik de buff Sapta Sight
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

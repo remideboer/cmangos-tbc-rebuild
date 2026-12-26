@@ -1707,23 +1707,6 @@ public final class SpellEngine {
     }
 
     /**
-     * Effect 86 — SPELL_EFFECT_ACTIVATE_OBJECT. CMaNGOS GameObjectActions.
-     * Blow Zul'Farrak Door 11195 is DESTROY (12) → UseDoorOrButton alternative.
-     */
-    public void activateObject(GameObject go, int action) {
-        if (go == null) {
-            return;
-        }
-        if (action == GameObjectUse.ACTION_DESTROY) {
-            GameObjectUse.useDoorOrButton(go, true);
-            return;
-        }
-        if (action == GameObjectUse.ACTION_OPEN) {
-            GameObjectUse.useDoorOrButton(go, false);
-        }
-    }
-
-    /**
      * Effects 104/105 — SPELL_EFFECT_SUMMON_OBJECT_SLOT1/2. CMaNGOS EffectSummonObject slots 0/1.
      * Freezing Trap 1499 misc GO 2561. Player SMSG_TOTEM_CREATED.
      */

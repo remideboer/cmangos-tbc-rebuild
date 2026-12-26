@@ -7,6 +7,7 @@ import org.tbc.world.combat.Reactives;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -157,6 +158,10 @@ public final class SpellRules {
 
         /** Creature::ForcedDespawn: gone after {@code delayMs}, back after its respawn time. */
         default void despawn(GameMap map, Creature c, int delayMs) {
+        }
+
+        /** Spell::EffectActivateObject; {@code action} is one of the GameObjectActions. */
+        default void activate(GameMap map, Unit caster, GameObject go, int action) {
         }
 
         /** The event of a quest happened, or went wrong. */

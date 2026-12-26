@@ -115,7 +115,8 @@ final class SpellTemplatePut {
                 .withAmplitude(amp).withPowerType(engine.powerTypeForTemplate(id, powerType))
                 .withBonusScaling(coefficient1, apCoefficient1, maxLevel, spellLevel));
         List<SpellInfo> extra = new ArrayList<>();
-        if (effect2 != 0) {
+        // An empty second effect keeps its place, because targets and amounts are noted by the number of the effect.
+        if (effect2 != 0 || effect3 != 0) {
             extra.add(new SpellInfo(id, effect2, aura2, school, 0, min2, max2, range, misc2, itemClass)
                     .withAmplitude(amp2)
                     .withBonusScaling(coefficient2, apSecond, maxLevel, spellLevel));

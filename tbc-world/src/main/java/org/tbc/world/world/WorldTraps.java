@@ -96,6 +96,22 @@ public final class WorldTraps {
         };
     }
 
+    /** GameObject::Use of a trap: somebody disturbs it on purpose. It has to be ready again. */
+    public static void use(World world, GameMap map, GameObject go, Unit user) {
+        GameObjectTemplate kind = world.objectMgr.gameObject(go.entry);
+        if (kind == null || kind.type != GameObjectUse.TYPE_TRAP) {
+            return;
+        }
+        ArmedTrap trap = map.traps.stream().filter(t -> t.host == go && !t.linked).findFirst().orElse(null);
+        if (trap == null) {
+            trap = new ArmedTrap(go, go.entry, false);
+            map.traps.add(trap);
+        }
+        if (world.nowMs() >= trap.readyAtMs) {
+            spring(world, map, trap, kind, user);
+        }
+    }
+
     private static float reach(GameObjectTemplate trap) {
         return trap.data[DIAMETER] > 0 ? trap.data[DIAMETER] / 2f : trap.data[COOLDOWN] == WAITS ? WAITS : 0f;
     }

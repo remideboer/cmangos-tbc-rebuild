@@ -361,7 +361,6 @@ public final class Player extends Unit {
     /** Slot-0 (left) companion; always equals {@code companions[0]}. */
     public org.tbc.world.companion.Companion companion;
     private Item spellItemTarget;
-    private GameObject spellGameObjectTarget;
     public Group group;
     public TradeData trade;
     public final List<Friend> friends = new ArrayList<>();
@@ -3551,17 +3550,6 @@ public final class Player extends Unit {
 
     public Item spellItemTarget() {
         return spellItemTarget;
-    }
-
-    /**
-     * CMaNGOS Spell::gameObjTarget — Blow Zul'Farrak Door 11195.
-     */
-    public void setSpellGameObjectTarget(GameObject go) {
-        spellGameObjectTarget = go;
-    }
-
-    public GameObject spellGameObjectTarget() {
-        return spellGameObjectTarget;
     }
 
     /**

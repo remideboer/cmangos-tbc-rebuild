@@ -40,3 +40,14 @@ characters:
       - {id: 6657, count: 10}                             # Savory Deviate Delight
       - {id: 20397, carried: true}                        # Hallowed Wand - Pirate
     bar: [6603]                                           # Attack
+
+  # Durotar, at the Shaman Shrine on the hill above the Valley of Trials.
+  - name: Caller
+    tests: "6.340"
+    race: orc
+    class: shaman
+    level: 20
+    at: {map: 1, x: -880.5, y: -4293.0, z: 72.6, o: 4.0}
+    zone: 14
+    items: [{id: 6635, count: 5}]                         # Earth Sapta
+    bar: [6603, 403]                                      # Attack, Lightning Bolt

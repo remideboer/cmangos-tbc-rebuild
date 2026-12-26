@@ -39,6 +39,26 @@ final class SpellCastFinish {
         for (GameObject struck : engine.rules.scriptTargets.objects(map, caster, sp, targets.gameObjectGuid)) {
             engine.rules.scripts.questCast(caster, map, struck, sp.id());
         }
+        activate(engine, caster, map, sp, targets.gameObjectGuid);
+    }
+
+    /** SPELL_EFFECT_ACTIVATE_OBJECT, for each effect with the object it is for. */
+    private static void activate(SpellEngine engine, Player caster, GameMap map, SpellInfo sp, long clicked) {
+        List<SpellInfo> effects = new ArrayList<>(List.of(sp));
+        List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
+        if (extras != null) {
+            effects.addAll(extras);
+        }
+        for (int i = 0; i < effects.size(); i++) {
+            if (effects.get(i).effect() != SpellEngine.EFFECT_ACTIVATE_OBJECT) {
+                continue;
+            }
+            GameObject go = engine.rules.scriptTargets.object(engine, map, caster, sp, i, clicked);
+            // An "Opening" effect already used the object that was clicked.
+            if (go != null && !(go.guid == clicked && Locks.opens(sp))) {
+                engine.rules.scripts.activate(map, caster, go, effects.get(i).misc());
+            }
+        }
     }
 
     /** Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime. */
