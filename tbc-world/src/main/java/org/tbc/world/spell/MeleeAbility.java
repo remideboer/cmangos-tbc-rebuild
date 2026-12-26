@@ -149,6 +149,7 @@ public final class MeleeAbility {
         List<SpellInfo> effects = effects(e, sp);
         int amount = e.rules.watchers.damage(e, caster, target, sp, SpellMods.apply(caster, sp.id(),
                 SpellModifiers.SPELLMOD_DAMAGE, damage(e, caster, shot, effects, offhand, shoots)));
+        amount = ScriptedAmounts.onVictim(e, target, sp, amount);
         for (int i = 0; i < effects.size(); i++) {
             if (shot.has(i) && !damages(effects.get(i))) {
                 e.apply(caster, shot.unit(e, sp.id(), i, caster), effects.get(i), nowMs);
@@ -203,7 +204,8 @@ public final class MeleeAbility {
             if (!shot.has(i)) {
                 continue;
             }
-            int amount = SpellMods.value(e, caster, sp, i, SpellMods.rolled(e, sp));
+            int amount = ScriptedAmounts.ofStrike(e, caster, shot.target(), sp, i,
+                    SpellMods.value(e, caster, sp, i, SpellMods.rolled(e, sp)));
             switch (sp.effect()) {
                 case SpellEngine.EFFECT_WEAPON_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL,
                         SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG -> {

@@ -138,7 +138,7 @@ public final class MeleeTable {
     }
 
     /** GetShieldBlockValue. */
-    private static int shieldBlock(Unit victim) {
+    public static int shieldBlock(Unit victim) {
         return victim instanceof Player p ? p.getInt(UpdateFields.PLAYER_SHIELD_BLOCK)
                 : victim.level / 2 + victim.getInt(UpdateFields.UNIT_FIELD_STAT0) / 20;
     }

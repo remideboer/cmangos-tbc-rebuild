@@ -139,7 +139,8 @@ public final class SpellMods {
     static SpellInfo direct(SpellEngine e, Unit caster, SpellInfo sp) {
         return sp.effect() == SpellEngine.EFFECT_APPLY_AURA || caster == null
                 || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()) ? sp
-                : settled(e, valued(e, caster, sp, AuraModifiers.index(e, sp)));
+                : settled(e, ScriptedAmounts.ofCaster(caster, valued(e, caster, sp, AuraModifiers.index(e, sp)),
+                        AuraModifiers.index(e, sp)));
     }
 
     /** WorldObject::CalculateSpellEffectValue rolls anew for each effect on each target. */

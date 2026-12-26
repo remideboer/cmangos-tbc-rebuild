@@ -136,7 +136,7 @@ final class PeriodicAuraTicks {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
                     cp, dmg, sp, eng.wiring().objectMgr());
         }
-        dmg = CritRules.tick(target, dmg * WeaponEnchants.stacks(target, sp.id()));
+        dmg = CritRules.tick(target, ScriptedAmounts.mangled(eng, target, sp, dmg) * WeaponEnchants.stacks(target, sp.id()));
         int[] absorbed = new int[1];
         int before = target.health();
         DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), dmg, eng.rules.resists.part(eng, caster, target, sp, true),

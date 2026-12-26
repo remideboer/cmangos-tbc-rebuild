@@ -1716,6 +1716,38 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een drankje gebruik, na de cooldown weer mana verbruik en nog een drankje gebruik
       Dan geeft elk drankje een bedrag van 700 tot 900 mana, en zijn de bedragen niet allemaal gelijk
 
+    @TC-6.328 @handmatig
+    Scenario: Mangle geeft een combo point en maakt Shred sterker
+      Gegeven "Shifter" op tester12 staat in Cat Form achter de Combat Dummy
+      Als ik Shred gebruik, daarna Mangle en dan weer Shred
+      Dan geeft Mangle een combo point, en doet een gewone Shred daarna ongeveer 30 procent meer schade
+
+    @TC-6.329 @handmatig
+    Scenario: Devastate legt Sunder Armor aan en Shield Slam rekent met het schild
+      Gegeven "Defender" op tester9 staat in Defensive Stance bij de Combat Dummy
+      Als ik zes keer Devastate gebruik
+      Dan heeft de dummy Sunder Armor met vijf stapels, en groeit de schade van Devastate mee
+      Als ik daarna Shield Slam gebruik
+      Dan doet die meer schade dan de tooltip zegt, door de block value van het schild
+
+    @TC-6.330 @handmatig
+    Scenario: Arcane Blast wordt sneller en duurder
+      Gegeven "Coldsnap" op tester kent Arcane Blast
+      Als ik vier keer achter elkaar Arcane Blast gebruik, zo nodig op een volgende vijand
+      Dan krijg ik een debuff tot drie stapels, en is elke volgende cast sneller en duurder
+
+    @TC-6.331 @handmatig
+    Scenario: Hemorrhage geeft een combo point
+      Gegeven "Shiv" op tester kent Hemorrhage en staat bij een vijand
+      Als ik Hemorrhage gebruik en die raakt
+      Dan krijg ik een combo point en heeft de vijand de debuff Hemorrhage
+
+    @TC-6.332 @handmatig
+    Scenario: Crusader is op level 70 zwakker dan op level 60
+      Gegeven "Crusader" op tester8 heeft de enchant Crusader op het wapen
+      Als ik sla tot de buff Holy Strength verschijnt
+      Dan stijgt mijn strength met 60 in plaats van 100
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

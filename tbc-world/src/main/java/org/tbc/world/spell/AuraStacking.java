@@ -115,6 +115,10 @@ public final class AuraStacking {
         return true;
     }
 
+    boolean passive(int spell) {
+        return pairs.passive(spell);
+    }
+
     /** Spell::CheckCast of an aura for one other unit. 0 when the cast may go on. */
     int castError(SpellEngine e, Player caster, Unit target, int spell) {
         if (target == null || target == caster || !pairs.canBounce(spell)) {

@@ -25,14 +25,15 @@ characters:
 
   # 144 defense rating, 29 dodge rating and 86 parry rating.
   - name: Defender
-    tests: "6.97"
+    tests: "6.97, 6.329"
     race: human
     class: warrior
     level: 70
     near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
     zone: 15
+    spells: [30022, 30356]                                # Devastate, Shield Slam
     items: [12584, 28825, 28621, 28518, 28597, 28566, 30031]   # Longsword, shield, greaves, gauntlets, breastplate, girdle, boots
-    bar: [6603]                                           # Attack
+    bar: [6603, 71, 30022, 30356]                         # Attack, Defensive Stance, Devastate, Shield Slam
 
   - name: Marksman
     tests: "6.99, 6.102, 6.235"

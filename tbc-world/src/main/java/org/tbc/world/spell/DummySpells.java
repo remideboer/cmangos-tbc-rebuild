@@ -77,6 +77,10 @@ public final class DummySpells {
     private static final int READINESS = 23989;
     private static final int PREPARATION = 14185;
     private static final int SOUL_LINK = TalentAuras.SOUL_LINK;
+    /** Of the bear: its first effect is rage over time, and the script takes armor. */
+    private static final int ENRAGE = 5229;
+    /** Of the troll with mana, energy and rage. */
+    private static final Set<Integer> BERSERKING = Set.of(20554, 26296, 26297);
     private static final long PREPARATION_FLAGS = 0x0000026000000860L;
     private static final int FAMILY_MAGE = 3;
     private static final int FAMILY_ROGUE = 8;
@@ -94,9 +98,9 @@ public final class DummySpells {
         return ClassScripts.isExecute(spellId) || LIFE_TAP.contains(spellId) || CHARGE.contains(spellId)
                 || ChargeMove.OTHER_CHARGES.contains(spellId)
                 || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId) || ShamanWeapons.rockbiter(spellId)
-                || ItemUses.handles(spellId) || switch (spellId) {
+                || ItemUses.handles(spellId) || BERSERKING.contains(spellId) || switch (spellId) {
                     case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, KILL_COMMAND, COLD_SNAP, READINESS,
-                            PREPARATION, SOUL_LINK -> true;
+                            PREPARATION, SOUL_LINK, ENRAGE -> true;
                     default -> false;
                 };
     }
@@ -174,6 +178,10 @@ public final class DummySpells {
         if (wornOut != 0) {
             return wornOut;
         }
+        int refused = Aftermath.castError(e, p, target, id);
+        if (refused != 0) {
+            return refused;
+        }
         int bounced = e.rules.stacking.castError(e, p, target, id);
         if (bounced != 0) {
             return bounced;
@@ -247,6 +255,8 @@ public final class DummySpells {
             ShamanWeapons.rockbiter(e, p, id, nowMs, wire);
         } else if (ItemUses.handles(id)) {
             ItemUses.run(e, p, target, id, nowMs, wire);
+        } else if (BERSERKING.contains(id)) {
+            e.rules.enchants.land(e, caster, e.effectMap, caster, e.info(ScriptedAmounts.BERSERKING_HASTE), nowMs, wire::toSet);
         } else {
             runSingle(e, caster, p, target, id, nowMs, wire);
         }
@@ -258,6 +268,8 @@ public final class DummySpells {
             case SOUL_LINK -> p.pet.soulLinked = true;
             case CANNIBALIZE -> selfAura(e, body, e.info(CANNIBALIZE_AURA), nowMs, wire);
             case SOULSHATTER -> soulshatter(e, body);
+            case ENRAGE -> e.rules.enchants.land(e, body, e.effectMap, body, e.info(ScriptedAmounts.ENRAGE_ARMOR), nowMs,
+                    wire::toSet);
             case RIGHTEOUS_DEFENSE -> righteousDefense(e, body, target, nowMs, wire);
             case SHIV -> shiv(e, body, p, target, nowMs, wire);
             case COLD_SNAP -> clearCooldowns(body, p, wire, s -> s != COLD_SNAP && family(e, s, FAMILY_MAGE)

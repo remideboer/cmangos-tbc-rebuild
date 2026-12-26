@@ -103,8 +103,9 @@ public final class SpellModifiers {
             byOp[mod.op()].add(new SpellModifier(mod.op(), mod.type(), mod.value(), mod.spellId(),
                     mod.mask() & scope.mask(mod.spellId())));
         } else {
-            byOp[mod.op()].removeIf(m -> m.spellId() == mod.spellId() && m.op() == mod.op()
-                    && m.type() == mod.type());
+            // One application: the other stacks of Arcane Blast hold on.
+            byOp[mod.op()].stream().filter(m -> m.spellId() == mod.spellId() && m.type() == mod.type()
+                    && m.value() == mod.value()).findFirst().ifPresent(byOp[mod.op()]::remove);
         }
     }
 

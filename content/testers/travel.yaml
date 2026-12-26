@@ -53,7 +53,7 @@ characters:
     bar: [27079, 27070]                                   # Fire Blast, Fireball
 
   - name: Crusader
-    tests: "6.92, 6.93"
+    tests: "6.92, 6.93, 6.332"
     race: human
     class: warrior
     level: 70

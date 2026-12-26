@@ -20,6 +20,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.Aftermath;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.SpellCastTargets;
@@ -878,6 +879,7 @@ public final class CompanionBehavior {
         }
         sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_GO, go);
         publishCompanionAuras(world, owner, body, prey, spellId, sp);
+        aftermath(world, owner, body, prey, sp);
         if (damageLog != null) {
             sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, damageLog);
             if (prey.alive() && hpPayload != null) {
@@ -893,6 +895,11 @@ public final class CompanionBehavior {
         }
     }
 
+    private static void aftermath(World world, Player owner, Creature body, Creature prey, SpellEngine.SpellInfo sp) {
+        Aftermath.landed(world.spells, body, world.mapOf(body), prey, sp, world.nowMs(),
+                (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
+    }
+
     /** A weapon ability of the body: SPELL_GO with a possible miss, then the hit, threat and the kill. */
     private static void finishStrike(World world, Player owner, Creature body, Creature prey,
             SpellEngine.SpellInfo sp, SpellCastTargets targets) {
@@ -904,6 +911,7 @@ public final class CompanionBehavior {
                 MeleeAbility.encodeGo(owner.pet.guid, prey.guid, sp.id(), world.nowMs(), targets, hit));
         if (hit.landed()) {
             publishCompanionAuras(world, owner, body, prey, sp.id(), sp);
+            aftermath(world, owner, body, prey, sp);
             float threat = world.combat.threat.ability(body, hit, sp);
             prey.threatManager.add(body, threat, owner);
             prey.threat += threat;

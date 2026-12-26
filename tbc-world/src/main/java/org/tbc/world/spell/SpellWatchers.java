@@ -207,7 +207,7 @@ public final class SpellWatchers {
     /** Improved Hunter's Mark: a part of the ranged attack power also counts in melee. And the wards of a mage. */
     SpellInfo marked(SpellEngine e, Unit caster, SpellInfo sp, int index) {
         if (index != MARK_MELEE || !HuntersMarks.is(rules, sp.id())) {
-            return ClassTalents.ward(e, caster, sp);
+            return ScriptedAmounts.ofCaster(caster, ClassTalents.ward(e, caster, sp), index);
         }
         for (Row row : of(caster)) {
             for (Effect effect : row.effects()) {

@@ -262,6 +262,7 @@ final class SpellCastFinish {
             int healed = target.heals.since(healsBefore);
             boolean critical = target.heals.critSince(healsBefore);
             engine.rules.watchers.landed(engine, caster, map, target, sp, nowMs, send);
+            Aftermath.landed(engine, caster, map, target, sp, nowMs, send);
             engine.rules.damageThreat.landed(caster, target, sp);
             if (scripted == null && healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,

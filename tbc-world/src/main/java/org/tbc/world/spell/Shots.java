@@ -42,7 +42,7 @@ public final class Shots {
         return bows.get(creatureEntry);
     }
 
-    /** A slow that Steady Shot counts as Dazed. */
+    /** A slow that Steady Shot and Heroic Strike count as Dazed. */
     public void putDaze(int spellId) {
         dazes.add(spellId);
     }
@@ -110,11 +110,15 @@ public final class Shots {
         }
         int bonus = caster instanceof Player player ? player.ranged.averagedWeapon(e.missRoll.getAsDouble()) : 0;
         List<SpellInfo> extras = e.extraEffectsOf(sp.id());
-        if (extras != null && target.auras.stream().anyMatch(aura -> dazes.contains(aura.spellId()))) {
+        if (extras != null && dazed(target)) {
             // The second effect carries the amount of the tooltip.
             bonus += extras.stream().mapToInt(extra -> (extra.minDmg() + extra.maxDmg()) / 2).sum();
         }
         return bonus;
+    }
+
+    boolean dazed(Unit target) {
+        return target.auras.stream().anyMatch(aura -> dazes.contains(aura.spellId()));
     }
 
     /** A shot of a magic school falls under the armor rule of the Hero, as a spell does. */

@@ -1957,6 +1957,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-707` — Repair costs less for a friend of the smith. (**p0_junit** `Slice20P0Test`)
 - [x] `TP-SL34-708` — A damage over time spell rolls its amount within the range when it lands, and every tick keeps that amount. (**p0_junit** `SpellAmountTest`)
 - [x] `TP-SL34-709` — A shield absorbs an amount rolled within its range. (**p0_junit** `SpellAmountTest`)
+- [x] `TP-SL34-710` — Mangle in cat form and Hemorrhage give a combo point. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-711` — A mangled enemy takes more damage from Shred and from every tick of a bleed. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-712` — Shield Slam adds the block value of the shield. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-713` — The last two ranks of Heroic Strike hit a dazed enemy harder. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-714` — Devastate adds a Sunder Armor up to five, and does more for each of them. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-715` — Mutilate does half as much more to a poisoned enemy. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-716` — Arcane Blast makes the next one faster and more expensive, up to three times, and stays so while it is renewed. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-717` — Berserking hastes by 10 to 30 percent, more when the troll is hurt; Enrage of a bear takes armor. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-718` — Expose Weakness is worth a quarter of the hunter's agility, and Crusader fades by four percent for each level above 60. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-719` — Consume Magic takes a priest buff and is refused without one; Power Infusion bounces off Arcane Power, and Misdirection off a second one or a rider. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-720` — Pain Suppression takes five percent of the threat of whoever it protects. (**p0_junit** `AftermathTest`)
 
 ## Slice 35
 

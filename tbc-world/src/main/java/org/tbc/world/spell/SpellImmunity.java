@@ -92,6 +92,10 @@ public final class SpellImmunity {
         auras.putPiercing(spell);
     }
 
+    int dispelOf(int spell) {
+        return auras.dispel(spell);
+    }
+
     /** The Dispel type of {@code spell}. */
     public void putDispel(int spell, int dispel) {
         auras.putDispel(spell, dispel);

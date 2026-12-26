@@ -512,6 +512,20 @@ public final class WeaponEnchants {
                     SpellCastPackets.encodeSpellLogMiss(sp.id(), attacker.guid, victim.guid, miss));
             return;
         }
+        reached(e, attacker, victim, chosen, sp, nowMs, toSet);
+    }
+
+    /** As {@link #land}, for a spell that cannot miss, such as the Sunder Armor of a Devastate that hit. */
+    void certain(SpellEngine e, Unit attacker, GameMap map, Unit victim, SpellInfo sp, long nowMs,
+            BiConsumer<Integer, byte[]> send) {
+        BiConsumer<Integer, byte[]> toSet = map == null ? send : SpellCleu.sink(map, attacker, victim, send);
+        toSet.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(attacker.guid, victim.guid, sp.id(), nowMs,
+                SpellCastTargets.unit(victim.guid), 0));
+        reached(e, attacker, victim, victim, sp, nowMs, toSet);
+    }
+
+    private void reached(SpellEngine e, Unit attacker, Unit victim, Unit chosen, SpellInfo sp, long nowMs,
+            BiConsumer<Integer, byte[]> toSet) {
         if (MeleeAbility.covers(e, sp)) {
             // Seal of Command strikes with the weapon.
             MeleeAbility.publish(attacker.guid, victim, sp, MeleeAbility.strike(e, attacker, victim, sp, nowMs), toSet);
