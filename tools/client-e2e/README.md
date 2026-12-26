@@ -149,7 +149,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.195` | A Heckling Fel Sprite resists parts of Fireball, and nothing of Frostbolt | 95 | after the respawn |
 | `6.196` | Row 6.196: an enemy six levels higher resists about half of the spells. Row 6.197: its blows are frost, and Frost Ward takes them | 110 | no, the character can die |
 | `6.198` | Mark of the Wild gives 368 armor, 28 of it from agility | 65 | yes |
-| `6.200` | Terrify: 4 seconds without control, without blows, and then the keys work again | 200 | no, it moves the character |
+| `6.200` | Terrify: 4 seconds without control, without blows, and then the keys work again | 520 | no, it moves the character |
 | `6.201` | Spell Reflection sends one Fireball back | 200 | no, it moves the character |
 | `6.202` | The icon of Leader of the Pack stays in every form (D-40) | 70 | yes |
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
@@ -172,16 +172,26 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
 | `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
 | `6.216` | A second Polymorph sets the first sheep free, which comes for the mage | 150 | after the respawn of the bear |
-| `6.217` | The voidwalker gains and loses the health of the gear of its warlock | 130 | yes |
+| `6.217` | The voidwalker gains and loses the health of the gear of its warlock | 145 | yes |
 | `6.218` | Rows 6.218 and 6.219: the imp learns from grimoires, and gives Blood Pact and Fire Shield | 245 | no, the books are used up |
 | `6.220` | A paladin has one aura and one blessing at a time | 90 | yes |
+| `6.227` | Combustion grows and ends after three critical spells, which burn on and give mana back | 150 | after its cooldown |
+| `6.228` | Shadow damage heals the priest and gives mana | 150 | after the respawn |
+| `6.230` | Judgement of Wisdom gives mana and stays while the paladin strikes; Judgement of Light takes its place | 200 | yes |
 | `6.231` | Seal of Blood costs a tenth of its damage; Holy Vengeance grows to five and the Judgement counts it | 270 | yes |
-| `6.234` | Fire Vulnerability grows to five, and Fire Blast does 15% more | 150 | yes |
+| `6.234` | Fire Vulnerability grows to five, and Fire Blast does 15% more | 190 | yes |
+| `6.235` | Hunter's Mark stays and makes Auto Shot stronger | 200 | yes |
+| `6.239` | Mind Blast does 15% more in Shadowform | 130 | after the respawn |
 | `6.240` | Master of Subtlety stays in Stealth and six seconds after it | 80 | yes |
+| `6.241` | Every Fireball (Rank 1) is within its tooltip, and they differ (D-50) | 130 | after the respawn of the bear |
+| `6.243-preparation` | Brings `Shifter` back beside the dummies after `O.7` or `6.303`; proves nothing by itself | 60 | yes |
 | `6.243` | Cyclone lasts 6, 3 and 1.5 seconds, then "Immune", and 6 again after a pause | 160 | yes |
-| `6.244` | Rows 6.244 and 6.284: three Lifebloom heal three times as much and end with a big heal; from bear to cat to Moonfire | 160 | yes |
+| `6.244` | Rows 6.244 and 6.284: three Lifebloom heal three times as much and end with a big heal; from bear to cat to Moonfire | 185 | yes |
 | `6.245` | Curse of Agony does more with every four ticks | 120 | after the respawn |
+| `6.248` | Conjure Water and Conjure Food put water and bread in the bag | 90 | yes |
+| `6.256` | Shadowfiend strikes, gives mana with every blow and leaves after 15 seconds | 130 | after its cooldown |
 | `6.258` | The Water Elemental has its bar, throws Waterbolts and leaves after 45 seconds | 140 | yes |
+| `6.282` | Charge and Hamstring are refused in Defensive Stance; in Battle Stance Hamstring works | 150 | yes |
 | `6.283` | A Fireball fails when the mage has turned away | 100 | yes |
 | `6.297` | The client draws the portrait of a companion again and again, and stays (D-46) | 110 | yes |
 | `6.300` | Half an hour of fighting beside a companion: the client stays (D-47) and the combat log goes on (row O.5) | 1930 | yes |
@@ -242,11 +252,40 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Order: the numbers in `scenarios.csv`, 24 runs, about 50 minutes. The crash tests go first. After the round, when there is time: `6.1b`
-(14 minutes) and `6.300` (33 minutes). The world must run 1a0cff16 or later; it was built before that, so it needs a new build and a new start.
-The runner refuses a character that `world.log` calls "yards under the ground" after the last start.
+Order: the numbers in `scenarios.csv`, 20 runs, about 50 minutes. After the round, when there is time: `6.1b` (14 minutes). The world needs a
+new start: the book of `6.218` is used up, and `Trembler` has another place. `6.231` waits for the repair of D-49 and `6.241` for that of D-50.
 
-These scripts have not run in a client yet: `6.216` to `6.303` above. `6.1b` and `O.7` changed.
+These scripts have not run in a client yet: `6.227`, `6.228`, `6.230`, `6.235`, `6.239`, `6.241`, `6.248`, `6.256`, `6.282`. Neither have the
+last changes of `6.200`, `6.217`, `6.218`, `6.244`, `6.245`, `6.303`, `O.7` and `6.1b`.
+
+### After the round of 26 December on 5d50b504
+
+24 runs: 12 passed, 7 failed and 5 gave no verdict. Four of them passed when repeated (`6.205`, `6.234`, `6.240`, `6.243`). The repairs of
+D-45 and D-46 are confirmed in the client. `6.1b` and `6.300` ran afterwards: the client stayed for half an hour beside a companion (D-47) and its combat log went on.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.231` | Seal of Blood and Seal of Vengeance were on together (D-49): a fault of the server. The script did not look at it | It does: failed |
+| `6.205` | The tiger fought the demon before the order, so nobody had to walk | No verdict then; passed the second time |
+| `O.7`, `6.303` | `/script TogglePetAutocast` does nothing: the client refuses protected functions there. `/petautocastoff` finds the spell in the book of the player first | `/click PetActionButton5 RightButton` |
+| `6.303` | Judged the empty bar after the logout | Judges the bar at the end of the last step |
+| `6.217` | The expected health was wrong: a pet has 1 health for each of its first 20 stamina and 10 for each more. The second time the voidwalker was out already, and the keys came too late | It reckons with the stamina of the warlock, and waits for the world to load |
+| `6.218` | The client itself refuses a book of a higher level, with "You can't use that item." | Expects that text; after a new start of the world |
+| `6.245` | The warlock stood 15 yards back since `6.204`, and then on the very edge of the range | Walks on while it casts |
+| `6.240` | The client hides Master of Subtlety (attribute 0x80 of 31665) | Measures the damage in the character window: passed |
+| `6.234` | A Fire Blast was resisted; and the last one before Scorch was not counted | More time: passed |
+| `6.243`, `6.244` | Shifter was left in Moonglade as a companion | `6.243-preparation` brings it back: `6.243` passed |
+| `6.244` | The server heals nobody who has all the health (as CMaNGOS), so there were no ticks to compare | The druid puts its gear off and on first |
+| `6.200` | The warrior walked beside the place where the scorpid wanders | A new start place, after a new start of the world |
+| `6.1b` | 1257 blows sent and 544 shown: other fights are sent too | Counts the packets by length, which follows from who strikes whom |
+
+`6.1b` showed 8 misses in 544 blows, where about 20 are expected, after none in 244 the round before; the dodges, parries and blocks are as
+expected. The blows come every 1.3 seconds without a gap, so the client hides none. A million rolls of the table of the server give 3.6%
+misses. Not explained; it runs once more.
+
+Traps that this round showed: `/script` cannot call a protected function, and `evaluate-check.ps1` now refuses a test that tries. A step that is
+met at once, because the pet is still out, ends before the first key: begin with a `load` step. After the logout the add-on writes empty bars, so
+judge with `Held ... $finished.At`. A character that was a companion is saved where its player stood.
 
 ### After the round of 26 December on f3b3ccdc
 
@@ -400,12 +439,12 @@ does not spoil the test.
 
 ## The cases that never ran
 
-196 of the 379 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+178 of the 379 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 19 | `6.208`, `6.216-220`, `6.231`, `6.234`, `6.240`, `6.243-245`, `6.258`, `6.283`, `6.284`, `6.297`, `6.300`, `6.303`, `O.5` |
-| New, not yet looked at for a script | 73 | `6.221-230`, `6.232`, `6.233`, `6.235-239`, `6.241`, `6.242`, `6.246-257`, `6.259-282`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.304`, `6.305` |
+| Script ready, waits for its round | 10 | `6.219`, `6.227`, `6.228`, `6.230`, `6.235`, `6.239`, `6.241`, `6.248`, `6.256`, `6.282` |
+| New, no script yet | 64 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.242`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.304`, `6.305` |
 | Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 43 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |

@@ -10,8 +10,10 @@ $enemy = 'Young Stranglethorn Tiger'
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 18 } }
         @{ Keys = @('F6'); Every = 3000; Observe = @{ name = 'alone'; cond = 'pet'; on = $false; seconds = 12; setup = 'the demon stays' } }
-        @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 5; seconds = 40; clear = 'F9'; setup = 'no tiger within the range of Curse of Agony' } }
-        @{ Keys = @('5'); Every = 3000; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 15; setup = 'no Curse of Agony on the tiger' } }
+        # 6.204 walks 15 yards back and the character stays there: towards the tiger until the curse reaches it.
+        @{ Keys = @('F9', 'W:500'); Every = 900; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 5; seconds = 40; clear = 'F9'; setup = 'no tiger within the range of Curse of Agony' } }
+        # On the edge of the range one step of the tiger is enough to be too far.
+        @{ Keys = @('W:600', '5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 15; setup = 'no Curse of Agony on the tiger' } }
         @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'ticks'; cond = 'wait'; wait = 25.5; seconds = 28 } }
     )
     NotProven = 'Other ranks', 'What Amplify Curse adds'

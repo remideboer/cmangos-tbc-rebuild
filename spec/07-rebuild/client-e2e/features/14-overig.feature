@@ -909,7 +909,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: De voidwalker wordt sterker met de gear van de warlock
       Gegeven "Demonist" op tester15 heeft de voidwalker opgeroepen en ik lees zijn maximale health
       Als ik de broek, de hoed, de mantel en het gewaad uit mijn tas aantrek
-      Dan stijgt de maximale health van de voidwalker met ongeveer 75, zonder hem opnieuw op te roepen
+      Dan stijgt de maximale health van de voidwalker met de health van 0,3 maal mijn extra stamina, zonder hem opnieuw op te roepen
       En daalt die weer als ik de stukken uittrek
 
     @TC-6.218 @auto
@@ -918,7 +918,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik in mijn tas op Grimoire of Firebolt (Rank 4) klik
       Dan is het boek weg en heeft de petbalk Firebolt rang 4 op de plaats van rang 1
       Als ik op Grimoire of Firebolt (Rank 5) klik
-      Dan zie ik dat ik level 38 moet zijn en blijft het boek in de tas
+      Dan zie ik "You can't use that item.", omdat ik nog geen level 38 ben, en blijft het boek in de tas
       Als ik de voidwalker oproep en daarna de imp weer
       Dan kent de imp Firebolt rang 4 nog
 
@@ -995,7 +995,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Rockbiter Weapon gebruik
       Dan stijgt de schade op mijn karaktervenster
 
-    @TC-6.227 @handmatig
+    @TC-6.227 @auto
     Scenario: Kritieke vuurspells branden na en geven mana terug
       Gegeven "Igniter" op tester15 staat bij een oefenpop
       Als ik Combustion gebruik en daarna steeds Fire Blast
@@ -1004,7 +1004,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En krijg ik na die treffer mana terug
       En is Combustion na drie kritieke treffers voorbij en begint dan pas de cooldown
 
-    @TC-6.228 @handmatig
+    @TC-6.228 @auto
     Scenario: Schaduwschade geneest de priest en geeft mana
       Gegeven "Embracer" op tester15 staat bij een tijger
       Als ik Vampiric Embrace, Vampiric Touch en Shadow Word: Pain op de tijger zet
@@ -1017,7 +1017,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt de tweede tijger bij elke klap dezelfde schade
       En is de buff na tien klappen op
 
-    @TC-6.230 @handmatig
+    @TC-6.230 @auto
     Scenario: Judgement of Light en Wisdom geven iets terug
       Gegeven "Commander" op tester10 slaat op een oefenpop
       Als ik Seal of Wisdom aanzet en Judgement gebruik
@@ -1034,7 +1034,8 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Seal of Blood aanzet
       Dan geeft elke klap extra heilige schade en verlies ik een tiende daarvan aan health
       Als ik Seal of Vengeance aanzet en blijf slaan
-      Dan loopt Holy Vengeance op de pop op tot vijf
+      Dan is Seal of Blood weg
+      En loopt Holy Vengeance op de pop op tot vijf
       En doet Judgement dan veel meer schade dan bij een stapel van een
 
     @TC-6.232 @handmatig
@@ -1060,7 +1061,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt Fire Vulnerability bij de debuffs van de pop op tot vijf
       En doet Fire Blast daarna ongeveer vijftien procent meer schade dan voor de eerste Scorch
 
-    @TC-6.235 @handmatig
+    @TC-6.235 @auto
     Scenario: Hunter's Mark maakt schoten sterker
       Gegeven "Marksman" op tester9 schiet met Auto Shot op een oefenpop en onthoudt de schade
       Als ik Hunter's Mark op de pop zet en twintig keer schiet
@@ -1094,7 +1095,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna een imp oproep
       Dan is Soul Link weg en heeft Master Demonologist een ander effect
 
-    @TC-6.239 @handmatig
+    @TC-6.239 @auto
     Scenario: Shadowform maakt schaduwspells sterker
       Gegeven "Embracer" op tester15 onthoudt de schade van Mind Blast op een tijger
       Als ik Shadowform aanzet en weer Mind Blast gebruik
@@ -1104,11 +1105,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: Master of Subtlety houdt aan na stealth
       Gegeven "Skulker" op tester13 staat bij een oefenpop
       Als ik Stealth gebruik
-      Dan staat Master of Subtlety bij mijn buffs
+      Dan stijgt de schade in mijn personagevenster met tien procent
       Als ik stealth verlaat
-      Dan loopt de buff in zes seconden af
+      Dan daalt die na zes seconden weer
 
-    @TC-6.241 @handmatig
+    @TC-6.241 @auto
     Scenario: Een spell doet wat de tooltip belooft
       Gegeven "Sheepish" op tester4 leest de schade van Fireball rang 1 in de tooltip
       Als ik tien keer Fireball op een beer gebruik zonder kritieke treffer
@@ -1160,7 +1161,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En krijgt de pet dan 8 seconden de buff Frenzy en slaat hij sneller
       En krijg ik zelf 10 seconden de buff Ferocious Inspiration
 
-    @TC-6.248 @handmatig
+    @TC-6.248 @auto
     Scenario: Conjure Water en Conjure Food maken voorwerpen
       Gegeven "Igniter" op tester15 heeft ruimte in de rugzak
       Als ik Conjure Water en daarna Conjure Food gebruik
@@ -1217,7 +1218,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan sta ik op dezelfde plek op met ongeveer 20 procent health
       En is de Ankh weg
 
-    @TC-6.256 @handmatig
+    @TC-6.256 @auto
     Scenario: Shadowfiend geeft mana terug
       Gegeven "Innerfocus" op tester10 mist mana en heeft de oefenpop als doelwit
       Als ik Shadowfiend gebruik
@@ -1398,7 +1399,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat er na een reeks Sinister Strikes een Eviscerate in het gevechtslog
       En gebruikt Shiv die niet eerder dan na vijf punten
 
-    @TC-6.282 @handmatig
+    @TC-6.282 @auto
     Scenario: Een ability in de verkeerde stance wordt geweigerd
       Gegeven "Execute" op tester staat in Defensive Stance bij een oefendummy
       Als ik Charge en daarna Hamstring gebruik

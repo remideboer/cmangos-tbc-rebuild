@@ -116,7 +116,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
 6.192;;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
 6.193;;Diver;;;;;none;1;120;;;;;yes;
-6.200;8;Trembler;;Scorpid Terror;55;45;meet;50;200;;;;yes;yes;
+6.200;3;Trembler;;Scorpid Terror;55;45;meet;50;520;;;;yes;yes;
 6.201;;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
 6.195;;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
 6.196;;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
@@ -137,35 +137,45 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.211;;Revenge;0 -9663 -9.6;Defias Bandit;30;12;meet;90;170;;;;yes;yes;
 6.212;;Outfitter;;;;;none;1;60;;8157*1/5240*1/1194*1;;;;
 6.213;;Outfitter;;Young Stranglethorn Tiger;45;12;meet;45;90;;1194*1;;;yes;
-6.204;1;Demonist;;Young Stranglethorn Tiger;45;12;leave;70;110;688*1;;;;yes;The pet is not played
-6.205;2;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;130;688*1/697*1;6265*1;;;yes;The pet is not played
-6.208-preparation;3;Demonist;any;;;;none;1;70;;;;;;
-6.208;4;Demonist;any;;;;none;1;60;;;;;;Right after 6.208-preparation
-6.208-gone;5;Demonist;any;;;;none;1;55;;;;;;Right after 6.208
+6.204;;Demonist;;Young Stranglethorn Tiger;45;12;leave;70;110;688*1;;;;yes;The pet is not played
+6.205;;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;130;688*1/697*1;6265*1;;;yes;The pet is not played
+6.208-preparation;;Demonist;any;;;;none;1;70;;;;;;
+6.208;;Demonist;any;;;;none;1;60;;;;;;Right after 6.208-preparation
+6.208-gone;;Demonist;any;;;;none;1;55;;;;;;Right after 6.208
 6.206;;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
 6.214;;Stormshield;;Razormane Defender;20;12;meet;45;140;403*1/325*1/974*1;;;;yes;Also judges 6.215
 6.44b;;Reaper;;Defias Bandit;30;12;leave;30;65;32996*1;;;yes;;
 6.133;;Regrown;;Theramore Combat Dummy;8;12;none;60;95;;;;;;
 6.35;;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;32996*5/25368*5;;;;;With Mender as companion
-O.7-preparation;9;Shifter;1 -3689.1 -4506.1;;;;none;1;50;26990*1;;;;;
-O.7;10;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-preparation
+O.7-preparation;4;Shifter;1 -3689.1 -4506.1;;;;none;1;50;26990*1;;;;;
+O.7;5;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-preparation
 6.23b;;Hallowed;;;;;none;1;50;;;;;;
-6.152;7;Mangler;;;;;none;1;120;;;;;;The talents stay learned
+6.152;;Mangler;;;;;none;1;120;;;;;;The talents stay learned
 6.1b;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;790;;;;;;500 blows take 13 minutes, so after the round
 6.94;;Spellhaste;;Theramore Combat Dummy;25;12;none;60;170;133*70;;;;;
-6.297;6;Readiness;;;;;none;60;110;;;;;;With Execute as companion
+6.297;;Readiness;;;;;none;60;110;;;;;;With Execute as companion
 6.300;;Readiness;;Theramore Combat Dummy;8;12;none;60;1930;;;;;;With Execute as companion. Half an hour, after the round
-6.217;13;Demonist;any;;;;none;1;130;697*1;6265*1;;;;
-6.218;14;Demonist;any;;;;none;1;245;688*1/697*1;16317*1/16318*1/16323*1/16326*1/6265*1;;;;Also judges 6.219. The books are used up. The second imp comes after a rest for mana
-6.220;16;Zealous;;;;;none;60;90;;;;;;
-6.231;17;Commander;;Theramore Combat Dummy;8;12;none;60;270;31892*3/31801*4/20271*2;;;;;
-6.234;18;Igniter;;Theramore Combat Dummy;20;12;none;60;150;8412*4/8446*8;;;;;
-6.240;19;Skulker;;;;;none;60;80;1787*1;;;;;
-6.243;20;Shifter;;Theramore Combat Dummy;20;12;none;60;160;33786*5;;;;;
-6.244;21;Shifter;;Theramore Combat Dummy;30;12;none;60;160;33763*4/9634*1/768*1;;;;;Also judges 6.284
-6.283;22;Spellhaste;;Theramore Combat Dummy;25;12;none;60;100;27070*2;;;;yes;
-6.245;15;Demonist;any;Young Stranglethorn Tiger;30;12;leave;60;120;6217*1;;;;;The pet is sent away
-6.216;24;Sheepish;0 -9862.2 703.2;Young Forest Bear/Longsnout;30;12;leave;40;150;118*2;;;;;
-6.258;23;Pyromancer;;Theramore Combat Dummy;25;12;none;60;140;31687*1;;;;;
-6.303-preparation;11;Shifter;;;;;none;30;40;;;;;;Right after O.7
-6.303;12;Respec;;;;;none;30;60;;;;;;With Shifter as companion. Right after 6.303-preparation
+6.217;10;Demonist;any;;;;none;1;145;697*1;6265*1;;;;
+6.218;2;Demonist;any;;;;none;1;245;688*1/697*1;16317*1/16318*1/16323*1/16326*1/6265*1;;;;Also judges 6.219. The books are used up. The second imp comes after a rest for mana
+6.220;;Zealous;;;;;none;60;90;;;;;;
+6.231;1;Commander;;Theramore Combat Dummy;8;12;none;60;270;31892*3/31801*4/20271*2;;;;;
+6.234;;Igniter;;Theramore Combat Dummy;20;12;none;60;190;8412*6/8446*8;;;;;
+6.240;;Skulker;;;;;none;60;80;1787*1;;;;;
+6.243-preparation;8;Stances;;;;;none;30;60;;;;;;Brings Shifter back from Moonglade. Only when O.7 or 6.303 ran since the last start of the world
+6.243;;Shifter;;Theramore Combat Dummy;20;12;none;60;160;33786*5;;;;;
+6.244;9;Shifter;;Theramore Combat Dummy;30;12;none;60;185;33763*4/9634*1/768*1;;;;;Also judges 6.284
+6.283;;Spellhaste;;Theramore Combat Dummy;25;12;none;60;100;27070*2;;;;yes;
+6.245;11;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;120;6217*1;;;;yes;The pet is sent away
+6.216;;Sheepish;0 -9862.2 703.2;Young Forest Bear/Longsnout;30;12;leave;40;150;118*2;;;;;
+6.258;;Pyromancer;;Theramore Combat Dummy;25;12;none;60;140;31687*1;;;;;
+6.303-preparation;6;Shifter;;;;;none;30;40;;;;;;Right after O.7
+6.303;7;Respec;;;;;none;30;60;;;;;;With Shifter as companion. Right after 6.303-preparation
+6.227;12;Igniter;;Theramore Combat Dummy;20;12;none;60;150;11129*1/8446*12;;;;;
+6.228;19;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;150;10893*1/34914*1/15286*1;;;;yes;Walks to the tiger
+6.230;13;Commander;;Theramore Combat Dummy;8;12;none;60;200;27166*1/27160*1/20271*2;;;;;
+6.235;14;Marksman;;Theramore Combat Dummy;25;12;none;60;200;14325*1;28056*60;;;;
+6.239;20;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;130;10945*2/15473*1;;;;yes;Walks to the tiger
+6.241;18;Sheepish;any;Young Forest Bear;30;12;leave;60;130;133*8;;;yes;;Kills the bear
+6.248;16;Igniter;;;;;none;60;90;10138*1/6129*1;;;;;
+6.256;15;Innerfocus;;Theramore Combat Dummy;25;12;none;60;130;25368*4/34433*1;;;;;
+6.282;17;Execute;;Theramore Combat Dummy;8;12;none;60;150;;;;;;

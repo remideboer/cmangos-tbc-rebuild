@@ -1,7 +1,7 @@
 # 6.217 The voidwalker has the health of the gear of its warlock, at once, and loses it again.
 @{
     Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '2d89c2a4'
-    Seconds = 130
+    Seconds = 145
     Patience = 40
     Casts = $false
     # The four pieces are in the bag. An empty slot gives nothing to put away.
@@ -10,6 +10,8 @@
         F8 = '/script PickupInventoryItem(7) PutItemInBackpack()'; F9 = '/script PickupInventoryItem(15) PutItemInBackpack()' }
     Watch = @{ pet = $true; petbar = $true; sheet = $true; bag = @(2277, 2955, 10581, 10776) }
     Steps = @(
+        # The voidwalker may be out already, and the keys come only when the world is loaded.
+        @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 18 } }
         @{ Keys = @('2'); Every = 13000; Observe = @{ name = 'voidwalker'; cond = 'petspell'; spell = 'Torment'; seconds = 45; setup = 'no voidwalker' } }
         @{ Keys = @(); Observe = @{ name = 'before'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F2', 'F3', 'F4', 'F5'); Every = 1200; Observe = @{ name = 'on'; cond = 'wait'; wait = 10; seconds = 12 } }
@@ -27,8 +29,10 @@
     }
     Judge = {
         $most = @('before', 'on', 'end' | ForEach-Object { $step = Step $_; if ($step) { (Held 'pet' $step.To).F.max } })
+        # It has 0.3 of the stamina of the warlock: 1 health for each of the first 20, 10 for each more (Pet::UpdateMaxHealth).
+        $own = @('before', 'on' | ForEach-Object { $step = Step $_; if ($step) { $s = [math]::Floor((Held 'sheet' $step.To).F.stamina * 0.3); [math]::Min($s, 20) + 10 * [math]::Max($s - 20, 0) } })
         $told = $most -join ', '
-        Check 'The gear gives the voidwalker about 75 health' $(if ($most.Count -ge 2 -and $most[0]) { [math]::Abs($most[1] - $most[0] - 75) -le 15 }) $told
+        Check 'The gear gives the voidwalker the health of the gear' $(if ($most.Count -ge 2 -and $most[0] -and $own[1] -gt $own[0]) { $most[1] - $most[0] -eq $own[1] - $own[0] }) "$told; expected $($own[1] - $own[0]) more"
         Check 'and it goes with the gear' $(if ($most.Count -eq 3 -and $most[0]) { $most[2] -eq $most[0] }) $told
     }
 }

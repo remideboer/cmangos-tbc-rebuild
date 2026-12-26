@@ -12,5 +12,5 @@
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1; seconds = 3 } }
     )
     NotProven = 'What the companion does with it: 6.303'
-    Judge = { Check 'The first button gives Rejuvenation' (Step 'given').Met "$((Last (Lines 'buffs')).F.names)" }
+    Judge = { Check 'The first button gives Rejuvenation' (Step 'given').Met "$((Held 'buffs' $finished.At).F.names)" }
 }

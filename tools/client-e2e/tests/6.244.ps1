@@ -3,12 +3,17 @@
 $enemy = 'Theramore Combat Dummy'
 @{
     Account = 'tester12'; Character = 'Shifter'; NeedsCommit = '0cd5583a'
-    Seconds = 160
+    Seconds = 185
     Patience = 5 # Moonfire begins a fight with the dummy: no logout, the client is closed
-    Helpers = @{ F2 = '/cast Dire Bear Form'; F3 = '/cast Cat Form'; F4 = '/cast [target=player] Lifebloom'; F5 = '/cancelform'; F6 = '/cast Moonfire'; F8 = '/cancelaura Lifebloom'; F9 = '/targetenemy' }
+    Helpers = @{ F2 = '/cast Dire Bear Form'; F3 = '/cast Cat Form'; F4 = '/cast [target=player] Lifebloom'; F5 = '/cancelform'; F6 = '/cast Moonfire'; F8 = '/cancelaura Lifebloom'; F9 = '/targetenemy'
+        F7 = '/script PickupInventoryItem(5) PutItemInBackpack()'; F10 = '/script PickupInventoryItem(7) PutItemInBackpack()'; F11 = '/script PickupInventoryItem(8) PutItemInBackpack()'
+        F12 = "/equip Heavy Clefthoof Vest`n/equip Heavy Clefthoof Leggings`n/equip Heavy Clefthoof Boots" }
     Watch = @{ log = $true; periodicHeal = $true; auras = $true; charges = @('Lifebloom'); powerType = $true; cast = $true }
     Steps = @(
         @{ Keys = @('F5'); Every = 2500; Observe = @{ name = 'no form'; cond = 'power'; kind = 0; seconds = 30; setup = 'the druid stays in a form' } }
+        # The server heals nobody who has all the health (SpellAuras.cpp:6866). Gear that is put on again brings no health with it.
+        @{ Keys = @('F7', 'F10', 'F11'); Every = 1200; Observe = @{ name = 'bare'; cond = 'wait'; wait = 17; seconds = 20 } }
+        @{ Keys = @('F12'); Every = 2500; Observe = @{ name = 'wounded'; cond = 'missing'; health = 800; seconds = 15; setup = 'the druid has all its health' } }
         @{ Keys = @('F4'); Every = 4000; Observe = @{ name = 'one'; cond = 'stacks'; spell = 'Lifebloom'; count = 1; seconds = 30; setup = 'no Lifebloom' } }
         @{ Keys = @(); Observe = @{ name = 'tick'; cond = 'wait'; wait = 2.3; seconds = 4 } }
         @{ Keys = @('F4'); Every = 1700; Observe = @{ name = 'three'; cond = 'stacks'; spell = 'Lifebloom'; count = 3; seconds = 15 } }

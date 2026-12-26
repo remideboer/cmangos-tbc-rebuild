@@ -13,7 +13,7 @@
     )
     NotProven = 'That the arrangement of the pet bar is kept after a restart: it is not', 'A spell that is dragged on the pet bar'
     Judge = {
-        $bar = "$((Last (Lines 'petauto')).F.names)" -split '/'
+        $bar = "$((Held 'petauto' $finished.At).F.names)" -split '/'
         Check 'Rejuvenation is the first spell of the companion' $(if (Step 'bar') { $bar[0] -match '^Rejuvenation ' }) ($bar -join ', ')
         # O.7 took it off.
         Check 'The second is still off autocast' $(if ($bar.Count -ge 2) { $bar[1] -match ' 0$' }) "$($bar[1])"

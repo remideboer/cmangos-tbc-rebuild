@@ -11,7 +11,8 @@
         @{ Keys = @('1'); Every = 13000; Observe = @{ name = 'imp'; cond = 'petspell'; spell = 'Firebolt'; seconds = 45; setup = 'no imp' } }
         @{ Keys = @(); Observe = @{ name = 'new'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @('F2'); Every = 3000; Observe = @{ name = 'learn'; cond = 'petrank'; spell = 'Firebolt'; rank = 'Rank 4'; seconds = 12 } }
-        @{ Keys = @('F3'); Every = 3000; Observe = @{ name = 'refuse'; cond = 'error'; text = '38'; seconds = 10 } }
+        # The client compares the level itself and sends nothing; it does not name the level (005e49b0).
+        @{ Keys = @('F3'); Every = 3000; Observe = @{ name = 'refuse'; cond = 'error'; text = 'use that item'; seconds = 10 } }
         @{ Keys = @('F4'); Every = 3000; Observe = @{ name = 'pact'; cond = 'buff'; who = 'player'; spell = 'Blood Pact'; seconds = 25 } }
         @{ Keys = @('F5'); Every = 3000; Observe = @{ name = 'shield'; cond = 'buff'; who = 'player'; spell = 'Fire Shield'; seconds = 25 } }
         @{ Keys = @('2'); Every = 13000; Observe = @{ name = 'voidwalker'; cond = 'petspell'; spell = 'Torment'; seconds = 45; setup = 'no voidwalker' } }
@@ -30,7 +31,7 @@
         $bag = (Last (Lines 'bag')).F
         Check 'The imp learns Firebolt rank 4' $learn.Met "$((Held 'petrank' $learn.From).F.rank) to $((Held 'petrank' $learn.To).F.rank)"
         Check 'and the book is gone' $(if ($learn.Met) { $bag.i16317 -eq 0 }) "$($bag.i16317)"
-        Check 'Rank 5 asks for level 38' $(if ($refuse) { $refuse.Met }) (((Lines 'error') | ForEach-Object Text | Select-Object -Unique) -join ', ')
+        Check 'Rank 5 is refused below level 38' $(if ($refuse) { $refuse.Met }) (((Lines 'error') | ForEach-Object Text | Select-Object -Unique) -join ', ')
         Check 'and that book stays' $(if ($refuse) { $bag.i16318 -eq 1 }) "$($bag.i16318)"
         $pact = First @(Spans 'buffs' 'Blood Pact'); $fire = First @(Spans 'buffs' 'Fire Shield')
         Check 'Blood Pact and Fire Shield come on the warlock' $(if ($shield) { [bool] ($pact -and $fire) } elseif ($timeouts -contains 'pact') { $false }) $(if ($shield) { "$((Held 'buffs' $shield.To).F.names)" })

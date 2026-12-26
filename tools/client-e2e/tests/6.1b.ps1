@@ -23,10 +23,12 @@ $enemy = 'Theramore Combat Dummy'
         Check 'What decides about a miss is known' $(if ($aim -and $skill -and $talents) { $true }) ("level $($aim.F.level) against $($aim.F.target), skill $($skill.F.rank)+$($skill.F.bonus), " +
             "hit rating $($aim.F.rating), talents [$($talents.F.names)], hand $($aim.F.hand): $counts")
         $all = @(Lines 'log' 'SWING_', 'by=Overpower').Count
-        $sent = if ($Packets -match 'server blows=(\d+) (.*)') { [int] $Matches[1]; $told = $Matches[2] }
+        # Guards beside the dummies strike too. The length of a packet follows from who strikes whom: one length is the own blows.
+        $lengths = if ($Packets -match 'server blows=\d+ lengths=(\S+) (.*)') { $Matches[1]; $told = $Matches[2] }
+        $sent = @("$lengths" -split ',' | Where-Object { $_ } | ForEach-Object { [int] ($_ -split 'x')[1] } | Sort-Object { [math]::Abs($_ - $all) })[0]
         Check 'The server says how large the chance is' $(if ($told) { $true }) "$told"
         # Two looks can hide a packet, and the first blow falls before the first look.
-        Check 'The client shows every blow that the server sends' $(if ($sent) { [math]::Abs($sent - $all) -le 0.03 * $all }) "$sent sent, $all shown"
+        Check 'The client shows every blow that the server sends' $(if ($sent) { [math]::Abs($sent - $all) -le 0.03 * $all }) "$sent sent, $all shown ($lengths)"
         foreach ($how in 'MISS', 'DODGE') {
             $n = @(Lines 'log' 'SWING_MISSED', 'by=Overpower' | Where-Object { $_.F.how -eq $how }).Count
             # With one in 28, none in 400 blows happens by chance once in two million times.

@@ -20,6 +20,9 @@ $enemy = 'Young Stranglethorn Tiger'
     NotProven = 'That it also comes back by itself when the tiger is dead', 'The look of the walk'
     Problem = {
         if ($timeouts -contains 'voidwalker' -and @(Lines 'error' 'mana').Count) { 'not enough mana for the voidwalker' }
+        # Round 13: the tiger came for the imp of the login, so nothing had to walk.
+        $order = Step 'strike'
+        if ($order -and @(Lines 'ally' 'SWING_' | Where-Object At -lt $order.From).Count) { 'the tiger fought before the order' }
     }
     Judge = {
         $void = Step 'voidwalker'

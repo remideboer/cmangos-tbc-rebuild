@@ -2,18 +2,17 @@
 $enemy = 'Scorpid Terror'
 @{
     Account = 'tester14'; Character = 'Trembler'; NeedsCommit = '676370af'
-    Seconds = 472
+    Seconds = 520
     Patience = 30
     Casts = $false
     Helpers = @{ F7 = '/startattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; marks = $true; auras = $true; control = $true; position = $true; plates = $true; near = $true; own = $true; combat = $true; enemy = $enemy }
     Steps = @(
-        # It walks a route of some 60 yards.
+        # It wanders 30 yards around.
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'comes'; cond = 'target'; unit = $enemy; full = 0; seconds = 150; clear = 'F9'; setup = 'the scorpid did not pass' } }
-        # After a new start of the world the warrior looks at its route, 45 yards away.
-        @{ Keys = @('W:3500'); Every = 60000; Observe = @{ name = 'ahead'; cond = 'wait'; wait = 4.5; seconds = 7 } }
+        # A circle around the middle of that place, after a new start of the world (round thirteen walked beside it).
         # It attacks by itself, and frightens 9 seconds later: no time to turn to it first, which failed in round eleven.
-        @{ Keys = @('A:250', 'W:1400'); Every = 1600; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 100; setup = 'the scorpid did not attack' } }
+        @{ Keys = @('A:250', 'W:1400'); Every = 1600; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 150; setup = 'the scorpid did not attack' } }
         # All the way round in six seconds, so that one blow lands: without any the check on blows says nothing.
         @{ Keys = @('A:250', 'F7'); Every = 700; Observe = @{ name = 'fear'; cond = 'control'; on = $false; seconds = 45 } }
         # Keys that must do nothing.

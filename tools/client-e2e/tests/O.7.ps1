@@ -6,17 +6,18 @@
     Seconds = 130
     Patience = 30
     Casts = $false
-    Helpers = @{ F2 = '/say .companion Shifter'; F3 = '/cancelaura Mark of the Wild'; F4 = '/script TogglePetAutocast(5)' }
+    Helpers = @{ F2 = '/say .companion Shifter'; F3 = '/cancelaura Mark of the Wild'; F4 = '/click PetActionButton5 RightButton' }
     Watch = @{ auras = $true; chat = $true; petAuto = $true }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @(); Observe = @{ name = 'given'; cond = 'buff'; who = 'player'; spell = 'Mark of the Wild'; seconds = 45 } }
         @{ Keys = @('F3'); Every = 800; Observe = @{ name = 'away'; cond = 'faded'; who = 'player'; spell = 'Mark of the Wild'; seconds = 10; setup = 'the buff could not be taken away' } }
         @{ Keys = @(); Observe = @{ name = 'again'; cond = 'buff'; who = 'player'; spell = 'Mark of the Wild'; seconds = 45 } }
+        # /script may not do this, and /petautocastoff finds the Cat Form of the player.
         @{ Keys = @('F4'); Every = 60000; Observe = @{ name = 'off'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1; seconds = 3 } }
     )
-    NotProven = 'That it buffs itself first', 'A click with the right mouse button on the icon'
+    NotProven = 'That it buffs itself first'
     Judge = {
         $given = Step 'given'; $again = Step 'again'
         Check 'The companion gives Mark of the Wild' $(if ($given) { $given.Met }) $(if ($given) { '{0:0.0} s' -f ($given.To - $given.From) })

@@ -33,6 +33,11 @@ $enemy = 'Theramore Combat Dummy'
             $lost = (First (Lines 'own')).F.health - (Held 'own' $bleed.To).F.health
             Check 'and costs a tenth of that in health' $(if ($dealt -ge 200) { [math]::Abs($lost / $dealt - 0.1) -le 0.025 }) "$lost health for $dealt damage"
         }
+        $new = Step 'vengeance'
+        if ($new) {
+            $worn = "$((Held 'buffs' ($new.To + 0.5)).F.names)"
+            Check 'Seal of Vengeance takes the place of Seal of Blood' $(if ($new.Met) { $worn -match 'Seal of Vengeance' -and $worn -notmatch 'Seal of Blood' }) $worn
+        }
         $five = Step 'five'
         $most = [int] (Lines 'markstacks' | ForEach-Object { $_.F.now } | Measure-Object -Maximum).Maximum
         Check 'Holy Vengeance grows to five' $(if ($five) { $five.Met } elseif ($timeouts -contains 'one') { $false }) "$most"

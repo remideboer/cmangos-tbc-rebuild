@@ -160,7 +160,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         if ($definition.Blows -and ((Get-Date) - $script:looked).TotalSeconds -ge 1.5) {
             $script:looked = Get-Date
             $rows = @((Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":64}" | ConvertFrom-Json).packets | ForEach-Object { "$($_.dir) $($_.name) $($_.len)" })
-            $script:blows += @(NewPackets $script:rows $rows | Where-Object { $_ -match 'SMSG_ATTACKERSTATEUPDATE' }).Count; $script:rows = $rows
+            $script:blows += @(NewPackets $script:rows $rows | Where-Object { $_ -match 'SMSG_ATTACKERSTATEUPDATE' } | ForEach-Object { ($_ -split ' ')[2] }); $script:rows = $rows
             if (((Get-Date) - $script:inspected).TotalSeconds -ge 20) {
                 $script:inspected = Get-Date; $p = Place
                 if ($null -ne $p.missOnVictim) { $script:aim += "hitBonus=$($p.hitBonus) missOnVictim=$([math]::Round($p.missOnVictim, 4))" }
@@ -177,7 +177,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 
 function OneRun([string] $id, [string] $dir) {
     $script:keys = 0; $script:focused = 0; $script:packets = ''
-    $script:rows = @(); $script:blows = 0; $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
+    $script:rows = @(); $script:blows = @(); $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
     $began = Get-Date; $ticks = BrokenTicks
     $before = [E2E.Win]::GetForegroundWindow()
     $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
@@ -233,7 +233,7 @@ function OneRun([string] $id, [string] $dir) {
         if (Test-Path -LiteralPath $addon) { Remove-Item -LiteralPath $addon -Recurse -Force }
     }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    if ($definition.Blows) { $script:packets += "`nserver blows=$($script:blows) $(@($script:aim | Select-Object -Unique) -join ', ')" }
+    if ($definition.Blows) { $script:packets += "`nserver blows=$($script:blows.Count) lengths=$(@($script:blows | Group-Object | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ',') $(@($script:aim | Select-Object -Unique) -join ', ')" }
     [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $script:packets)
     foreach ($f in @(NewFiles $shots $began) + @(NewFiles $errorsDir $began)) { Copy-Item -LiteralPath $f.FullName -Destination $dir }
     $crashed = @(NewFiles $errorsDir $began).Count -gt 0

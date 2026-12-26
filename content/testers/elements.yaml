@@ -37,8 +37,9 @@ characters:
     race: human
     class: warrior
     level: 40                                             # at 34 it died during the test
-    # Thousand Needles, the Shimmering Flats, 45 yards from a Scorpid Terror (level 33 to 34, casts Terrify).
-    at: {map: 1, x: -6274.0, y: -4181.0, z: -58.6, o: 3.14}
+    # Thousand Needles, the Shimmering Flats, 13 yards from the middle of where a Scorpid Terror wanders, 30 yards around
+    # (level 33 to 34, casts Terrify). It sees a level 40 from about 12 yards.
+    at: {map: 1, x: -6319.0, y: -4168.0, z: -58.6, o: 3.14}
     zone: 400
 
   - name: Mirror
