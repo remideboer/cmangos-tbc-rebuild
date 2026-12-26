@@ -905,6 +905,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan wordt de eerste weer zichzelf en valt hij mij aan
       En is de tweede een schaap
 
+    @TC-6.217 @handmatig
+    Scenario: De voidwalker wordt sterker met de gear van de warlock
+      Gegeven "Demonist" op tester15 heeft de voidwalker opgeroepen en ik lees zijn maximale health
+      Als ik de broek, de hoed, de mantel en het gewaad uit mijn tas aantrek
+      Dan stijgt de maximale health van de voidwalker met ongeveer 75, zonder hem opnieuw op te roepen
+      En daalt die weer als ik de stukken uittrek
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -1643,6 +1643,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-391` — the icon of a buff with charges shows how many are left, for everyone who sees the unit, and a relog keeps the number. (**p0_junit** `ProcsTest`, `AuraPersistTest`)
 - [x] `TP-SL34-392` — Earth Shield heals who carries it when a blow lands, with the shaman's healing, at most once in three seconds and six times in all. (**p0_junit** `ProcsTest`)
 - [x] `TP-SL34-393` — Polymorph, Fear, Hunter's Mark, Earth Shield and the like lie on one target of a caster at a time; the second ends the first, also with another rank or a pig for a sheep. (**p0_junit** `OneTargetTest`)
+- [x] `TP-SL34-394` — a demon gets 30% of the stamina, 35% of the armor and 57% of the spell damage (as attack power) of its warlock, loses it again with the gear, and a hurt demon is not healed by it. (**p0_junit** `StockPetTest`)
+- [x] `TP-SL34-395` — the spells of a demon hit harder by 15% of the spell damage of its warlock, and it gets half of the mana regeneration, also while it casts. (**p0_junit** `StockPetTest`)
+- [x] `TP-SL34-396` — a beast gets 25% of the ranged attack power of its hunter, half of that as spell damage, and 40% of the resistances; a pet keeps the health from the gear of its owner over a relog. (**p0_junit** `StockPetTest`)
 
 ## Slice 35
 

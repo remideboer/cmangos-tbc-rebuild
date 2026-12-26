@@ -63,6 +63,10 @@ public final class Pet {
     public long globalUntilMs;
     public final java.util.Map<Integer, Long> readyAt = new java.util.HashMap<>();
     public final java.util.List<Integer> spells = new java.util.ArrayList<>();
+    /** What its body got from its owner, see PetScaling. */
+    public int[] fromOwner = new int[11];
+    /** Its body has just come back with {@link #savedHealth}. */
+    public boolean restored;
     private Unit body;
 
     /** Map unit for pet auras / VALUES (pets are not continent creatures). */
@@ -86,6 +90,7 @@ public final class Pet {
     public void restore() {
         if (body != null && savedHealth > 0) {
             body.setHealth(Math.min(body.maxHealth(), savedHealth));
+            restored = true;
             body.setInt(powerField(), Math.min(body.getInt(powerField() + MAX_POWER_OFFSET), savedPower));
         }
     }
@@ -96,6 +101,9 @@ public final class Pet {
 
     /** Bind a live map Creature (or Unit) so combat/AI share the visible body. */
     public void bindBody(Unit u) {
+        if (u != body) {
+            fromOwner = new int[fromOwner.length];
+        }
         body = u;
         if (u != null) {
             u.guid = guid;

@@ -407,7 +407,7 @@ class HunterTameBeastTest {
         for (int i = 0; i < nblocks; i++) {
             mask[i] = in.getU32();
         }
-        int count = UpdateFields.PLAYER_END;
+        int count = Math.min(UpdateFields.PLAYER_END, nblocks * 32);
         long guid = 0;
         boolean sawLow = false;
         boolean sawHigh = false;

@@ -13,6 +13,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.PetScaling;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.SpellCastTargets;
@@ -56,7 +57,11 @@ public final class StockPets {
             Broadcaster.fields(map, body, UpdateFields.UNIT_FIELD_LEVEL, UpdateFields.UNIT_FIELD_MAXHEALTH,
                     UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1);
         }
-        regenerate(world, map, body, diff);
+        int[] changed = PetScaling.refresh(owner, pet, body);
+        if (changed.length > 0) {
+            Broadcaster.fields(map, body, changed);
+        }
+        regenerate(world, map, owner, body, diff);
         if (pet.retreating && body.distance2d(owner) <= BACK) {
             pet.retreating = false;
         }
@@ -287,7 +292,7 @@ public final class StockPets {
     }
 
     /** Creature::RegenerateHealth and RegeneratePower for a pet. */
-    private static void regenerate(World world, GameMap map, Creature body, int diff) {
+    private static void regenerate(World world, GameMap map, Player owner, Creature body, int diff) {
         body.manaPauseMs = Math.max(0, body.manaPauseMs - diff);
         body.manaRegenMs += diff;
         if (body.manaRegenMs < REGEN_MS) {
@@ -302,7 +307,7 @@ public final class StockPets {
         int intellect = body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_INTELLECT);
         int mana = body.manaPauseMs > 0 ? 0 : (int) (Math.sqrt(intellect) * world.objectMgr.levelStats.manaRegenPerSpirit(
                 CLASS_WARLOCK, body.level, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_SPIRIT)) * REGEN_MS / 5_000);
-        gain(map, body, POWER_MANA, mana);
+        gain(map, body, POWER_MANA, mana + PetScaling.manaPerFive(owner, owner.pet) * REGEN_MS / 5_000);
         gain(map, body, POWER_FOCUS, FOCUS_PER_REGEN);
     }
 

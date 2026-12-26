@@ -98,6 +98,112 @@ class StockPetTest extends NpcScriptFixture {
         assertEquals((int) imp.guid, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_SUMMON));
     }
 
+    /** TP-SL34-394 */
+    @Test
+    void demonGrowsWithTheStaminaAndTheSpellDamageOfItsWarlock() {
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 200);
+        p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 1_000);
+        p.applyFlatSpellDamageDoneMod(1 << 5, 700, true);
+        Creature demon = summon(SUMMON_VOIDWALKER);
+        float blow = demon.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
+        client.clear();
+        run(100);
+        assertEquals(700 + 400 + 20, demon.maxHealth(), "60 stamina: the first 20 give one health each");
+        assertEquals(demon.maxHealth(), demon.health());
+        assertEquals(demon.maxHealth(), client.valuesField(demon.guid, UpdateFields.UNIT_FIELD_MAXHEALTH));
+        assertEquals(500 + 350, demon.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
+        assertEquals(blow + 399 / 14f, demon.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.1f);
+        assertEquals(105, demon.spellBaseDamageBonusDone(1 << 5));
+
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 100);
+        p.applyFlatSpellDamageDoneMod(1 << 5, 700, false);
+        run(100);
+        assertEquals(700 + 100 + 20, demon.maxHealth(), "without the gear");
+        assertEquals(demon.maxHealth(), demon.health());
+        assertEquals(blow, demon.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.1f);
+        assertEquals(0, demon.spellBaseDamageBonusDone(1 << 5));
+    }
+
+    /** TP-SL34-394 */
+    @Test
+    void aStrongerOwnerDoesNotHealAHurtDemon() {
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 100);
+        Creature demon = summon(SUMMON_VOIDWALKER);
+        run(100);
+        demon.setHealth(300);
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 200);
+        run(100);
+        assertEquals(1_120, demon.maxHealth());
+        assertEquals(300, demon.health());
+    }
+
+    /** TP-SL34-395 */
+    @Test
+    void impShouldBurnHarderWithTheSpellDamageOfItsWarlock() {
+        p.applyFlatSpellDamageDoneMod(1 << 2, 1_000, true);
+        Creature imp = summon(SUMMON_IMP);
+        run(100);
+        Creature foe = npc(MONSTER, 10);
+        world.spells.apply(imp, foe, world.spells.info(FIREBOLT).withBonusScaling(1f, 0f, 0, 0), world.nowMs());
+        assertEquals(foe.maxHealth() - 50 - 150, foe.health());
+    }
+
+    /** TP-SL34-395 */
+    @Test
+    void demonShouldGetManaBackFromTheGearOfItsWarlockWhileItCasts() {
+        Creature demon = summon(SUMMON_VOIDWALKER);
+        p.setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, 20f);
+        demon.setPower(100);
+        demon.manaPauseMs = 5_000;
+        demon.manaRegenMs = 1_900;
+        run(100);
+        assertEquals(120, demon.power());
+    }
+
+    /** TP-SL34-396 */
+    @Test
+    void beastShouldGrowWithTheRangedAttackPowerOfItsHunter() {
+        beast(LEVEL);
+        spell(CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0, 0);
+        p.spells.add(CALL_PET);
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 100);
+        p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 2, 100);
+        Creature boar = summon(CALL_PET);
+        client.clear();
+        run(100);
+        assertEquals(484 + 100 + 20, client.valuesField(boar.guid, UpdateFields.UNIT_FIELD_MAXHEALTH));
+        assertEquals(40, client.valuesField(boar.guid, UpdateFields.UNIT_FIELD_RESISTANCES + 2));
+
+        int power = boar.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
+        int bite = boar.spellBaseDamageBonusDone(1 << 3);
+        float blow = boar.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
+        p.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
+                p.getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS) + 560);
+        run(100);
+        assertEquals(power + 140, client.valuesField(boar.guid, UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
+        assertEquals(blow + 10, boar.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.1f);
+        assertEquals(bite + 70, boar.spellBaseDamageBonusDone(1 << 3));
+        client.clear();
+        run(100);
+        assertFalse(client.opcodes.contains(Opcodes.SMSG_UPDATE_OBJECT), "nothing changed");
+    }
+
+    /** TP-SL34-396 */
+    @Test
+    void petShouldKeepTheHealthFromTheGearOfItsOwnerAfterLogin() {
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 200);
+        Creature pet = summon(SUMMON_VOIDWALKER);
+        run(100);
+        pet.setHealth(900);
+        relog();
+        p.setInt(UpdateFields.UNIT_FIELD_STAT2, 200);
+        StockPets.attend(world, p);
+        run(100);
+        Creature again = map.creatures.get(p.pet.guid);
+        assertEquals(1_120, again.maxHealth());
+        assertEquals(900, again.health());
+    }
+
     /** TP-SL34-363 */
     @Test
     void petShouldFollowItsOwnerAndStayWhenTold() {

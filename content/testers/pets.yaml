@@ -2,14 +2,15 @@
 account: tester15
 characters:
   - name: Demonist
-    tests: "6.204, 6.205, 6.208"
+    tests: "6.204, 6.205, 6.208, 6.217"
     race: human
     class: warlock
     level: 36
     # Stranglethorn Vale, 26 yards from a Young Stranglethorn Tiger (level 30 to 31).
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
-    items: [{id: 6265, count: 5}]                         # Soul Shard
+    # Soul Shard; to put on in 6.217: Necromancer Leggings, First Mate Hat, Death's Head Vestment, Silky Spider Cape.
+    items: [{id: 6265, count: 5}, {id: 2277, carried: true}, {id: 2955, carried: true}, {id: 10581, carried: true}, {id: 10776, carried: true}]
     bar: [688, 697, 5784]                                 # Imp, Voidwalker, Felsteed
 
   - name: Tamer

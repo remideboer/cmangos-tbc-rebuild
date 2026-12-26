@@ -85,6 +85,7 @@ public final class PetStats {
         if (row == null) {
             return;
         }
+        PetScaling.clear(pet, body);
         body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, row.health);
         body.setHealth(row.health);
         for (int i = 0; i < row.stats.length; i++) {
