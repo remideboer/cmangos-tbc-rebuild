@@ -501,8 +501,14 @@ public final class WeaponEnchants {
         } else if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {
             // The first aura of a spell has the clock; the others only add what they do.
             boolean leads = AuraModifiers.leads(e, sp);
-            if (!leads || !refreshed(victim, sp, nowMs)) {
+            boolean ticks = sp.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE;
+            boolean anew = !ticks && stackLimit(sp.id()) > 1;
+            int carried = leads && ticks ? RollingDamage.left(victim, sp.id(), nowMs) : 0;
+            if (!leads || anew || !refreshed(victim, sp, nowMs)) {
                 e.apply(attacker, victim, sp, nowMs);
+            }
+            if (leads && ticks && !sp.equals(e.info(sp.id()))) {
+                RollingDamage.put(victim, sp, carried, nowMs);
             }
             victim.auras.stream().filter(a -> leads && a.spellId() == sp.id()).findFirst().ifPresent(a ->
                     AuraSlots.sendApply(victim, attacker, sp.id(), a.durationMs(), a.durationMs(), toSet));
@@ -516,9 +522,7 @@ public final class WeaponEnchants {
         for (int i = 0; i < victim.auras.size(); i++) {
             Unit.Aura a = victim.auras.get(i);
             if (a.spellId() == sp.id()) {
-                // Only a tick reads the count back. A stat debuff would need its modifier once per application.
-                int limit = sp.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
-                        ? stackLimit(sp.id()) : 1;
+                int limit = stackLimit(sp.id());
                 int stacks = Math.min(limit, a.stacks() + 1);
                 victim.auras.set(i, new Unit.Aura(a.spellId(), a.durationMs(), stacks, a.mechanic(),
                         a.durationMs() > 0 ? nowMs + a.durationMs() : 0, a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));

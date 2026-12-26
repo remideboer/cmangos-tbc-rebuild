@@ -13,8 +13,12 @@ import java.util.Map;
  * value that follows the blow, or one more condition.
  */
 final class ProcTriggers {
-    /** What to cast; {@code value} 0 leaves the spell its own, and {@code self} null leaves the target to the spell. */
-    record Cast(int spell, int value, Boolean self) {
+    /** What to cast; {@code value} 0 leaves the spell its own, and {@code self} null leaves the target to the spell.
+     * {@code at} is somebody else than the two of the blow. */
+    record Cast(int spell, int value, Boolean self, Unit at) {
+        Cast(int spell, int value, Boolean self) {
+            this(spell, value, self, null);
+        }
     }
 
     private static final int DUMMY = 18350;

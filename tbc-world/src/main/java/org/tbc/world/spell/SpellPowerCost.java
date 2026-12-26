@@ -24,7 +24,7 @@ public final class SpellPowerCost {
         if (sp == null || caster == null) {
             return sp == null ? 0 : Math.max(0, sp.mana());
         }
-        int cost = sp.mana() + sp.costPercent() * base(caster, sp.powerType()) / 100;
+        int cost = byTheBook(caster, sp);
         if (cost <= 0) {
             return 0;
         }
@@ -35,6 +35,11 @@ public final class SpellPowerCost {
         cost = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_COST, cost);
         float part = known ? caster.getFloat(UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + school) : 0f;
         return Math.max(0, (int) (cost * (1f + part)));
+    }
+
+    /** Before auras and talents. */
+    static int byTheBook(Player caster, SpellEngine.SpellInfo sp) {
+        return sp.mana() + sp.costPercent() * base(caster, sp.powerType()) / 100;
     }
 
     /** What a percentage of the cost is taken from: base mana or health without gear, and otherwise the whole bar. */

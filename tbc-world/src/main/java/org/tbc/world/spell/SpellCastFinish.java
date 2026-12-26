@@ -312,7 +312,7 @@ final class SpellCastFinish {
             MeleeAbility.react(caster, target, melee, nowMs);
         }
         Procs.Blow blow = blow(engine, caster, target, sp, melee, schoolMiss, new Done(dmg, engine.lastAbsorb,
-                target.heals.since(healsBefore), crit, target.heals.critSince(healsBefore)),
+                target.heals.since(healsBefore), target.heals.gainedSince(healsBefore), crit, target.heals.critSince(healsBefore)),
                 prevCaster != null);
         if (blow != null) {
             engine.rules.procs.fire(engine, map, blow, nowMs);
@@ -320,7 +320,7 @@ final class SpellCastFinish {
         return !immune && !resisted;
     }
 
-    private record Done(int damage, int absorbed, int healed, boolean crit, boolean healCrit) {
+    private record Done(int damage, int absorbed, int healed, int gained, boolean crit, boolean healCrit) {
     }
 
     /** What talents and trinkets may answer. A potion or another item without a class family sets off nothing. */
@@ -337,10 +337,10 @@ final class SpellCastFinish {
                     : MeleeAbility.Hit.RESIST, second);
         }
         if (done.healed() > 0) {
-            return Procs.help(engine, caster, target, sp, done.healed(), done.healCrit(), second);
+            return Procs.help(engine, caster, target, sp, done.healed(), done.gained(), done.healCrit(), second);
         }
         return target == caster || engine.rules.friendly(caster, target)
-                ? Procs.help(engine, caster, target, sp, 0, false, second)
+                ? Procs.help(engine, caster, target, sp, 0, 0, false, second)
                 : Procs.harm(engine, caster, target, sp, done.damage(), done.absorbed(), done.crit(), second);
     }
 

@@ -141,6 +141,7 @@ final class PeriodicAuraTicks {
         send.accept(Opcodes.SMSG_PERIODICAURALOG, encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt,
                 SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, absorbed[0], eng.rules.resists.last()));
         eng.rules.damageThreat.hit(caster, target, dealt, sp, false);
+        eng.rules.procs.ticked(caster, target, sp, dealt, absorbed[0]);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }
@@ -224,6 +225,7 @@ final class PeriodicAuraTicks {
         }
         int beforeCaster = caster.health();
         caster.setHealth(beforeCaster + dealt);
+        eng.rules.procs.ticked(caster, target, sp, dealt, absorbed[0]);
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt, AuraEngine.SPELL_AURA_PERIODIC_LEECH,
                         absorbed[0], eng.rules.resists.last()));
@@ -308,6 +310,7 @@ final class PeriodicAuraTicks {
                 encodePeriodicHealLog(target.guid, caster.guid, sp.id(),
                         AuraEngine.SPELL_AURA_PERIODIC_HEAL, amount));
         eng.rules.healThreat.tick(caster, target, target.health() - before, sp);
+        eng.rules.procs.healingTicked(caster, target, sp, amount, target.health() - before);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(hp.opcode(), hp.payload());
     }

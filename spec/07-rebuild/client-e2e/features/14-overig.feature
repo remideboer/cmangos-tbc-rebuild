@@ -989,6 +989,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Rockbiter Weapon gebruik
       Dan stijgt de schade op mijn karaktervenster
 
+    @TC-6.227 @handmatig
+    Scenario: Kritieke vuurspells branden na en geven mana terug
+      Gegeven "Igniter" op tester15 staat bij een oefenpop
+      Als ik Combustion gebruik en daarna steeds Fire Blast
+      Dan stijgt het getal op de buff Combustion met elke treffer
+      En krijgt de oefenpop na een kritieke treffer de debuff Ignite, die twee keer schade doet
+      En krijg ik na die treffer mana terug
+      En is Combustion na drie kritieke treffers voorbij en begint dan pas de cooldown
+
+    @TC-6.228 @handmatig
+    Scenario: Schaduwschade geneest de priest en geeft mana
+      Gegeven "Embracer" op tester15 staat bij een tijger
+      Als ik Vampiric Embrace, Vampiric Touch en Shadow Word: Pain op de tijger zet
+      Dan krijg ik bij elke tik van de schade health en mana
+
+    @TC-6.229 @handmatig
+    Scenario: Sweeping Strikes raakt een tweede vijand
+      Gegeven "Outfitter" op tester15 vecht met twee tijgers tegelijk, dicht bij elkaar
+      Als ik Sweeping Strikes gebruik en doorsla
+      Dan krijgt de tweede tijger bij elke klap dezelfde schade
+      En is de buff na tien klappen op
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

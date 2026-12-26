@@ -8,26 +8,34 @@ package org.tbc.world.entity;
 public final class HealsTaken {
     private int total;
     private int crits;
+    private int gained;
 
-    public void add(int amount, boolean critical) {
+    /** {@code fitted}: the part that the unit still missed. */
+    public void add(int amount, int fitted, boolean critical) {
         total += amount;
+        gained += fitted;
         if (critical) {
             crits++;
         }
     }
 
     public Mark mark() {
-        return new Mark(total, crits);
+        return new Mark(total, crits, gained);
     }
 
     public int since(Mark mark) {
         return total - mark.total;
     }
 
+    /** Without overhealing. */
+    public int gainedSince(Mark mark) {
+        return gained - mark.gained;
+    }
+
     public boolean critSince(Mark mark) {
         return crits != mark.crits;
     }
 
-    public record Mark(int total, int crits) {
+    public record Mark(int total, int crits, int gained) {
     }
 }

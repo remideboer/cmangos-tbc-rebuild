@@ -24,6 +24,7 @@ final class AuraRemoval {
         endCompanions(engine, target, spellId);
         boolean rode = target.isMounted();
         undo(engine, target, spellId);
+        DummyProcs.endCombustion(target, spellId);
         if (rode && !target.isMounted()) {
             engine.rules.mounts.left(engine, target);
         }

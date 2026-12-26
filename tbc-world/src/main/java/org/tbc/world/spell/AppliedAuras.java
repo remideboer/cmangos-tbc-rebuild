@@ -31,6 +31,10 @@ public final class AppliedAuras {
         given.put(spell, amount);
     }
 
+    int given(int spell) {
+        return given.getOrDefault(spell, 0);
+    }
+
     int amount(SpellInfo effect) {
         return given.getOrDefault(effect.id(), (effect.minDmg() + effect.maxDmg()) / 2);
     }

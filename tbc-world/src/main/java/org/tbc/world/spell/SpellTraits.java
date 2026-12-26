@@ -74,6 +74,15 @@ public final class SpellTraits {
         }
     }
 
+    boolean magic(int spellId) {
+        return of(spellId).damageClass() == MAGIC;
+    }
+
+    /** SPELL_ATTR_IS_ABILITY: not a spell, such as First Aid. */
+    boolean isAbility(int spellId) {
+        return (of(spellId).attributes() & ATTR_IS_ABILITY) != 0;
+    }
+
     boolean ranged(int spellId) {
         return of(spellId).damageClass() == RANGED;
     }

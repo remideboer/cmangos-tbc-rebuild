@@ -136,6 +136,7 @@ public final class AuraPulseService {
             lost.merge(a.spellId(), before - u.health(), Integer::sum);
             return false;
         });
+        spells.rules.procs.fireTicks(spells, m, now);
         AuraSlots.sendCharges(u, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
         lost.forEach((spell, damage) -> spells.rules.endings.hurt(spells, u, damage, spell));
         if (world != null && wasAlive && u instanceof Creature c && !c.alive()) {

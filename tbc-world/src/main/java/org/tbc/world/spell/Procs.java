@@ -25,16 +25,17 @@ public final class Procs {
     private static final int CERTAIN = 100;
 
     /**
-     * What happened. {@code spell} is null for a swing. {@code amount} is the damage or healing done, {@code hand} the
-     * weapon that struck. {@code second}: another spell caused it, not the player.
+     * What happened. {@code spell} is null for a swing. {@code amount} is the damage or healing done, {@code gained}
+     * the healing that was still missing, {@code hand} the weapon that struck. {@code second}: another spell caused it, not the player.
      */
-    public record Blow(Unit from, Unit to, SpellInfo spell, int deals, int takes, int ex, int amount, int hand,
-                       boolean second) {
+    public record Blow(Unit from, Unit to, SpellInfo spell, int deals, int takes, int ex, int amount, int gained,
+                       int hand, boolean second) {
     }
 
     private final ProcRules rules;
     /** What a proc does sets off no other. */
     private boolean busy;
+    private final List<Blow> ticks = new java.util.ArrayList<>();
 
     Procs(ProcRules rules) {
         this.rules = rules;
@@ -56,7 +57,7 @@ public final class Procs {
             case BLOCK -> ProcRules.BLOCK | (r.damage() > 0 ? ProcRules.HIT : 0);
             default -> ProcRules.HIT;
         };
-        return new Blow(from, to, spell, deals, takes, ex | (r.absorbed() > 0 ? ProcRules.ABSORB : 0), r.damage(),
+        return new Blow(from, to, spell, deals, takes, ex | (r.absorbed() > 0 ? ProcRules.ABSORB : 0), r.damage(), 0,
                 offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, false);
     }
 
@@ -69,6 +70,7 @@ public final class Procs {
             case org.tbc.world.combat.AbilityTable.PARRY -> ProcRules.PARRY;
             case org.tbc.world.combat.AbilityTable.BLOCK -> ProcRules.BLOCK;
             case SpellEngine.SPELL_MISS_IMMUNE -> ProcRules.IMMUNE;
+            case SpellEngine.SPELL_MISS_RESIST -> ProcRules.RESIST;
             default -> ProcRules.MISS;
         };
         boolean offhand = MeleeAbility.offhand(e, sp);
@@ -77,7 +79,7 @@ public final class Procs {
                 cause.harms() | (!melee ? 0 : offhand ? ProcRules.OFF_HAND : ProcRules.MAIN_HAND),
                 cause.harmed() | (hit.damage() > 0 ? ProcRules.TAKE_ANY_DAMAGE : 0),
                 ex | (hit.blocked() > 0 ? ProcRules.BLOCK : 0) | (hit.absorbed() > 0 ? ProcRules.ABSORB : 0),
-                hit.damage(), melee ? offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK : Unit.RANGED_ATTACK,
+                hit.damage(), 0, melee ? offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK : Unit.RANGED_ATTACK,
                 second && !cause.notAProc());
     }
 
@@ -87,17 +89,37 @@ public final class Procs {
         ProcRules.Cause cause = e.rules.procRules.cause(e, sp.id());
         return new Blow(from, to, sp, cause.harms(), cause.harmed() | (damage > 0 ? ProcRules.TAKE_ANY_DAMAGE : 0),
                 (crit ? ProcRules.CRIT : ProcRules.HIT) | (absorbed > 0 ? ProcRules.ABSORB : 0), damage,
-                Unit.BASE_ATTACK, second && !cause.notAProc());
+                0, Unit.BASE_ATTACK, second && !cause.notAProc());
     }
 
-    static Blow help(SpellEngine e, Unit from, Unit to, SpellInfo sp, int healed, boolean crit, boolean second) {
+    /** {@code gained}: {@code healed} without the part that was too much. */
+    public static Blow help(SpellEngine e, Unit from, Unit to, SpellInfo sp, int healed, int gained, boolean crit,
+            boolean second) {
         ProcRules.Cause cause = e.rules.procRules.cause(e, sp.id());
-        return new Blow(from, to, sp, cause.helps(), 0, crit ? ProcRules.CRIT : ProcRules.HIT, healed,
-                Unit.BASE_ATTACK, second && !cause.notAProc());
+        return new Blow(from, to, sp, cause.helps(), cause.helped(), crit ? ProcRules.CRIT : ProcRules.HIT,
+                healed, gained, Unit.BASE_ATTACK, second && !cause.notAProc());
+    }
+
+    /** A tick of damage. It answers once all auras of {@code to} have ticked, see {@link #fireTicks}. */
+    void ticked(Unit from, Unit to, SpellInfo sp, int damage, int absorbed) {
+        ticks.add(new Blow(from, to, sp, ProcRules.DEAL_PERIODIC,
+                ProcRules.TAKE_PERIODIC | (damage > 0 ? ProcRules.TAKE_ANY_DAMAGE : 0),
+                ProcRules.HIT | (absorbed > 0 ? ProcRules.ABSORB : 0), damage, 0, Unit.BASE_ATTACK, false));
+    }
+
+    void healingTicked(Unit from, Unit to, SpellInfo sp, int healed, int gained) {
+        ticks.add(new Blow(from, to, sp, ProcRules.DEAL_PERIODIC, ProcRules.TAKE_PERIODIC,
+                ProcRules.HIT | ProcRules.HEALING_TICK, healed, gained, Unit.BASE_ATTACK, false));
+    }
+
+    public void fireTicks(SpellEngine e, GameMap map, long nowMs) {
+        List<Blow> now = List.copyOf(ticks);
+        ticks.clear();
+        now.forEach(blow -> fire(e, map, blow, nowMs));
     }
 
     public static Blow kill(Player killer, Unit dead) {
-        return new Blow(killer, dead, null, ProcRules.KILL, 0, 0, 0, Unit.BASE_ATTACK, false);
+        return new Blow(killer, dead, null, ProcRules.KILL, 0, 0, 0, 0, Unit.BASE_ATTACK, false);
     }
 
     /** The one who struck answers first, then the one who was struck. */
@@ -110,6 +132,7 @@ public final class Procs {
             side(e, map, blow, blow.from(), blow.to(), blow.deals(), nowMs);
             if (blow.to() != blow.from() && blow.to().alive()) {
                 side(e, map, blow, blow.to(), blow.from(), blow.takes(), nowMs);
+                VampiricBonds.answer(e, map, blow, nowMs);
             }
         } finally {
             busy = false;
@@ -167,7 +190,8 @@ public final class Procs {
         SpellRules.Row spell = blow.spell() == null ? null : e.rules.of(blow.spell().id());
         List<ProcRules.Effect> set = new java.util.ArrayList<>();
         for (int i = 0; i < rule.effects().size(); i++) {
-            if (rule.effects().get(i).casts() && ProcRules.answers(rule, i, blow, flags, spell)) {
+            if ((rule.effects().get(i).casts() || i == 0 && DummyProcs.handles(rule.id()))
+                    && ProcRules.answers(rule, i, blow, flags, spell)) {
                 set.add(rule.effects().get(i));
             }
         }
@@ -176,8 +200,17 @@ public final class Procs {
         }
         boolean acted = false;
         for (ProcRules.Effect effect : set) {
-            for (ProcTriggers.Cast cast : ProcTriggers.of(e, rule, effect, owner, other, blow)) {
+            for (ProcTriggers.Cast cast : DummyProcs.handles(rule.id())
+                    ? DummyProcs.of(e, map, rule, owner, other, blow)
+                    : ProcTriggers.of(e, rule, effect, owner, other, blow)) {
                 acted |= cast(e, map, cast, owner, other, nowMs);
+            }
+        }
+        if (acted && DummyProcs.countsItself(rule.id()) && DummyProcs.pays(rule.id(), blow)) {
+            for (int i = 0; i < owner.auras.size(); i++) {
+                if (owner.auras.get(i).spellId() == rule.id()) {
+                    spendCharge(owner, i, rule.charges(), nowMs);
+                }
             }
         }
         if (acted && rule.event().cooldownMs() > 0) {
@@ -213,13 +246,21 @@ public final class Procs {
         if (sp == null || owner.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, sp)) {
             return false;
         }
-        Unit target = cast.self() == null ? target(e, sp, owner, other) : cast.self() ? owner : other;
+        Unit target = cast.at() != null ? cast.at() : cast.self() == null ? target(e, sp, owner, other) : cast.self() ? owner : other;
         if (target == null || !target.alive()) {
             return false;
         }
-        BiConsumer<Integer, byte[]> send = owner.session == null ? (op, payload) -> { } : owner.session::send;
-        e.rules.enchants.land(e, owner, map, target, TriggeredSpells.worth(sp, cast.value()), nowMs, send);
+        int before = target.health();
+        e.rules.enchants.land(e, owner, map, target, TriggeredSpells.worth(sp, cast.value()), nowMs, wire(owner));
+        if (cast.at() instanceof org.tbc.world.entity.Creature c && !e.rules.friendly(owner, c)) {
+            // Who struck the blow only follows up on the one it was aimed at.
+            e.rules.scripts.struck(owner, c, before, sp.id());
+        }
         return true;
+    }
+
+    static BiConsumer<Integer, byte[]> wire(Player owner) {
+        return owner.session == null ? (op, payload) -> { } : owner.session::send;
     }
 
     /** What helps lands on the owner, or on the one it healed; what harms never lands on a friend. */
@@ -261,8 +302,8 @@ public final class Procs {
 
     /** HandleMechanicImmuneResistanceAuraProc: Fear Ward goes by the fear it stopped, not by any other spell. */
     private static boolean spends(SpellEngine e, ProcRules.Rule rule, Blow blow, int flags, SpellRules.Row spell) {
-        if (Reflection.sendsBack(e, rule.id())) {
-            // It counts what it sends back, see Reflection.
+        if (Reflection.sendsBack(e, rule.id()) || DummyProcs.countsItself(rule.id())) {
+            // It counts what it sends back, see Reflection, or what it answered.
             return false;
         }
         SpellInfo first = e.info(rule.id());

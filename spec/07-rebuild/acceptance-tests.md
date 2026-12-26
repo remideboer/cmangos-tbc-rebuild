@@ -1669,6 +1669,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-417` — Windfury Weapon strikes twice at once with the attack power of its rank, at most every three seconds. (**p0_junit** `ShamanWeaponsTest`)
 - [x] `TP-SL34-418` — Flametongue Weapon burns with every blow, more with a slow weapon. (**p0_junit** `ShamanWeaponsTest`)
 - [x] `TP-SL34-419` — Rockbiter Weapon adds damage to the character sheet of a shaman for half an hour. (**p0_junit** `ShamanWeaponsTest`)
+- [x] `TP-SL34-420` — Ignite: a critical fire spell leaves a burn worth 4 to 20% per tick; a second one carries the ticks that were left. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-421` — Master of Elements: a critical fire or frost spell gives 10 to 30% of its mana back. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-422` — Combustion: every fire hit adds 10% critical chance; the third critical hit ends the buff and the bonus. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-423` — Second Wind: a stun or root of another gives rage; another spell does not. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-424` — Magic Absorption: a resisted spell gives mana, one that lands does not. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-425` — Nightfall: a tick of Corruption can bring Shadow Trance, and one Shadow Bolt uses it up. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-426` — Vampiric Embrace and Vampiric Touch: shadow damage of the priest, ticks included, heals the party for 15% and gives it 5% as mana; fire does not. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-427` — Spiritual Attunement: a heal by another gives 8% of what fitted as mana, ticks included; a heal of its own does not. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-428` — Sweeping Strikes: a blow hits a second enemy within 5 yards for the same damage; without one no charge is spent; a kill counts. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-429` — Retaliation: strikes back at attackers in front, not at those behind. (**p0_junit** `DummyProcsTest`)
 
 ## Slice 35
 

@@ -25,6 +25,8 @@ import java.util.Map;
 public final class SpellMods {
     private static final Logger log = LoggerFactory.getLogger(SpellMods.class);
     private static final int EFFECTS = 3;
+    /** Shadow Trance, Netherwind Focus and Backlash: one cast, though the row does not say so. */
+    private static final java.util.Set<Integer> ONE_CAST = java.util.Set.of(17941, 22008, 34936);
     private static final int[] OF_EFFECT = {SpellModifiers.SPELLMOD_EFFECT1, SpellModifiers.SPELLMOD_EFFECT2,
             SpellModifiers.SPELLMOD_EFFECT3};
     /** SharedDefines.h: the SpellFamilyName of each class id. */
@@ -48,8 +50,8 @@ public final class SpellMods {
     public void put(int aura, int casts, long... covered) {
         loaded = true;
         masks.put(aura, java.util.Arrays.copyOf(covered, EFFECTS));
-        if (casts > 0) {
-            charges.put(aura, casts);
+        if (casts > 0 || ONE_CAST.contains(aura)) {
+            charges.put(aura, Math.max(1, casts));
         }
     }
 

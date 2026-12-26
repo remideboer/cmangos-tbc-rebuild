@@ -403,6 +403,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
             if (healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
                         spells.encodeHealLog(units.get(i).guid, cr.guid, spell, healed, false));
+                if (units.get(i) instanceof Player p && p.alive()) {
+                    spells.rules.procs.fire(spells, m, Procs.help(spells, cr, p, info, healed,
+                            p.heals.gainedSince(healsBefore.get(i)), false, false), world.nowMs());
+                }
             }
         }
         reached.forEach((unit, landed) -> {
@@ -453,11 +457,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
     private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellEngine.SpellInfo info,
             NpcCast.Landed landed) {
         if (!(unit instanceof Player p) || p.session == null || !p.alive() || !(cr instanceof Creature c) || !c.alive()
-                || landed.missed()
                 || landed.blow() != null && landed.blow().reflected() || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
             return;
         }
-        Procs.Blow blow = landed.blow() != null ? Procs.strike(world.spells, c, p, info, landed.blow(), false)
+        Procs.Blow blow = landed.blow() != null || landed.missed()
+                ? Procs.strike(world.spells, c, p, info, landed.missed() ? MeleeAbility.Hit.RESIST : landed.blow(), false)
                 : Procs.harm(world.spells, c, p, info, landed.damage(), 0, false, false);
         MeleeHitService.bySpell(world, m, p, c,
                 () -> world.spells.rules.procs.fire(world.spells, m, blow, world.nowMs()));

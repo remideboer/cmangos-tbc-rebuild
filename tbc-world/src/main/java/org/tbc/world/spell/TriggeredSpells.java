@@ -20,8 +20,6 @@ public final class TriggeredSpells {
     private static final int FAMILY_ROGUE = 8;
     private static final long FLAG_VANISH = 0x800L;
     private static final List<Integer> STEALTH = List.of(1784, 1785, 1786, 1787);
-    /** Combustion: its bonus grows per hit and ends after three crits, which nothing here counts. */
-    private static final int COMBUSTION_BONUS = 28682;
 
     /** Holy Nova: the half that hurts brings the half that heals, rank by rank (Spell::prepareDataForTriggerSystem). */
     private static final Map<Integer, Integer> PARTNERS = Map.of(15237, 23455, 15430, 23458, 15431, 23459,
@@ -69,7 +67,7 @@ public final class TriggeredSpells {
 
     public int trigger(SpellEngine e, Unit from, Unit target, SpellInfo by, long nowMs) {
         SpellInfo spell = e.info(by.misc());
-        if (spell == null || spell.id() == by.id() || spell.id() == COMBUSTION_BONUS || !armed(e, from, spell)) {
+        if (spell == null || spell.id() == by.id() || !armed(e, from, spell)) {
             return 0;
         }
         int damage = cast(e, from, e.rules.auraTargets.unitFor(spell.id(), firstEffect(spell), from, target, null),

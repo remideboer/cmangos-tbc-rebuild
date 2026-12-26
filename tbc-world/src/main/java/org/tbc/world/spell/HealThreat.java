@@ -47,7 +47,7 @@ public final class HealThreat {
     void land(Unit healer, Unit target, int amount, boolean critical, SpellEngine.SpellInfo sp) {
         int before = target.health();
         target.setHealth(before + amount);
-        target.heals.add(amount, critical);
+        target.heals.add(amount, target.health() - before, critical);
         raise(healer, target, target.health() - before, sp);
     }
 
