@@ -82,7 +82,7 @@ characters:
     bar: [6603, 5938, 26862, 26865, 14185, 11305, 26669, 26889]  # Attack, Shiv, Sinister Strike, Eviscerate, Preparation, Sprint, Evasion, Vanish
 
   - name: Coldsnap
-    tests: "2.8, 2.9"
+    tests: "2.8, 2.9, 6.298"
     race: undead
     class: mage
     level: 70
@@ -90,7 +90,8 @@ characters:
     near: {npc: 1535, distance: 12}                       # Scarlet Warrior, leaves a humanoid corpse
     zone: 85
     spells: [11958, 12472]                                # Cold Snap, Icy Veins
-    bar: [27072, 27088, 45438, 12472, 11958, 20577]       # Frostbolt, Frost Nova, Ice Block, Icy Veins, Cold Snap, Cannibalize
+    bar: [27072, 27085, 27088, 45438, 12472, 11958, 20577]
+    # Frostbolt, Blizzard, Frost Nova, Ice Block, Icy Veins, Cold Snap, Cannibalize
 
   - name: Readiness
     tests: "2.8"

@@ -279,7 +279,12 @@ public final class MeleeAbility {
 
     public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage, int resisted,
             boolean crit) {
-        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, 0, resisted, 0, crit);
+        return encodeDamageLog(target, attacker, sp, damage, 0, resisted, crit);
+    }
+
+    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage, int absorbed,
+            int resisted, boolean crit) {
+        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, absorbed, resisted, 0, crit);
     }
 
     /** What follows SPELL_GO: the miss, or the damage and the target's health. */

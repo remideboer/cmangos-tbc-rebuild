@@ -97,7 +97,7 @@ characters:
 
   # Shadow damage that heals the priest and gives mana back, both of them talents.
   - name: Embracer
-    tests: "6.228, 6.236, 6.239, 6.251, 6.265"
+    tests: "6.228, 6.236, 6.239, 6.251, 6.265, 6.299"
     race: human
     class: priest
     level: 50
@@ -106,9 +106,10 @@ characters:
     # 33205: Reflective Shield, 15473: Shadowform, 20711: Spirit of Redemption; Touch of Weakness and Shadowguard belong
     # to other races.
     spells: [15286, 34914, 33205, 15473, 20711, 19265, 19310]
-    # Vampiric Embrace, Vampiric Touch, Shadow Word: Pain, Power Word: Shield, Shadowform, Mind Blast, Flash Heal,
+    # Vampiric Embrace, Prayer of Healing, Vampiric Touch, Shadow Word: Pain, Power Word: Shield, Shadowform, Mind
+    # Blast, Flash Heal,
     # Touch of Weakness, Shadowguard
-    bar: [15286, 34914, 10893, 10899, 15473, 10945, 10915, 19265, 19310]
+    bar: [15286, 10960, 34914, 10893, 10899, 15473, 10945, 10915, 19265, 19310]
 
   # One Seed of Corruption among five Scarlet Paladins who practise in Hearthglen, 6 to 24 yards ahead.
   - name: Seeder

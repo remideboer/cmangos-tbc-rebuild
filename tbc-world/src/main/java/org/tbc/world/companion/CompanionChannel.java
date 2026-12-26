@@ -76,8 +76,11 @@ public final class CompanionChannel {
         return true;
     }
 
-    /** A tick of the aura that the companion wears for its channel: {@code second} is a cast of its own. */
-    public static void strike(World world, Player owner, Creature body, SpellEngine.SpellInfo second) {
+    /**
+     * A tick of the aura {@code channel} that the companion wears for its channel: {@code second} is a cast of its own.
+     * Blizzard falls on its patch, wherever the target went.
+     */
+    public static void strike(World world, Player owner, Creature body, int channel, SpellEngine.SpellInfo second) {
         GameMap map = world.mapOf(body);
         Unit target = NpcChannel.target(world, map, body);
         Companion companion = CompanionService.companionAt(owner, CompanionService.slotOfBody(owner, body));
@@ -85,6 +88,7 @@ public final class CompanionChannel {
             return;
         }
         CompanionBehavior.as(owner, companion,
-                () -> CompanionBehavior.finishCast(world, owner, body, prey, second.id(), second));
+                () -> CompanionBehavior.finishCast(world, owner, body, prey, second.id(), second,
+                        world.spells.rules.ground.aimedAt(body, channel)));
     }
 }

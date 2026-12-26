@@ -339,8 +339,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
         send(world, m, cr, t, spell, world.spells.info(spell), false);
     }
 
-    /** The spell of a trap that a companion laid down. */
-    static void trap(World world, GameMap m, Creature owner, Unit prey, SpellEngine.SpellInfo spell, SpellCastTargets at) {
+    /** A spell of a companion that reaches more than one unit, or that of a trap that it laid down. */
+    public static void area(World world, GameMap m, Creature owner, Unit prey, SpellEngine.SpellInfo spell, SpellCastTargets at) {
         send(world, m, owner, prey, spell.id(), spell, false, at);
     }
 
@@ -426,7 +426,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
             int healed = units.get(i).heals.since(healsBefore.get(i));
             if (healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                        spells.encodeHealLog(units.get(i).guid, cr.guid, spell, healed, false));
+                        spells.encodeHealLog(units.get(i).guid, cr.guid, spell, healed,
+                                units.get(i).heals.critSince(healsBefore.get(i))));
                 if (units.get(i) instanceof Player p && p.alive()) {
                     spells.rules.procs.fire(spells, m, Procs.help(spells, cr, p, info, healed,
                             p.heals.gainedSince(healsBefore.get(i)), false, false), world.nowMs());
@@ -446,7 +447,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 toSet.accept(Opcodes.SMSG_SPELLLOGMISS, spells.encodeSpellLogMiss(spell, cr.guid, unit.guid));
             } else if (landed.damage() > 0 || landed.absorbed() > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                        spells.encodeDamageLog(unit.guid, cr.guid, info, landed.damage(), landed.absorbed(), landed.resisted()));
+                        MeleeAbility.encodeDamageLog(unit.guid, cr.guid, info, landed.damage(), landed.absorbed(),
+                                landed.resisted(), landed.crit()));
             }
         });
         reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));
@@ -455,6 +457,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 ? KillRewardService.responsiblePlayer(world, cr) : null;
         if (shaman != null) {
             TotemCombat.hated(world, (Creature) cr, info, reached);
+            CompanionBlows.reached(world, m, (Creature) cr, info, reached);
         }
         // The slot is new, so the icon goes out before the duration that names the slot.
         for (Unit unit : reached.keySet()) {

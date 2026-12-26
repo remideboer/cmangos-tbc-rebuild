@@ -83,6 +83,25 @@ public final class GroundAreas {
         rows.put(spell, row);
     }
 
+    /** Blizzard, Consecration: a patch that is meant for enemies. */
+    public boolean covers(int spell) {
+        Row row = rows.get(spell);
+        return row != null && !row.friendly();
+    }
+
+    /** The enemies that a patch of this spell at {@code target} would lie under. */
+    public List<Unit> foes(SpellEngine e, GameMap map, Unit caster, Unit target, SpellInfo sp) {
+        if (!covers(sp.id())) {
+            return List.of();
+        }
+        float widest = 0f;
+        for (float yards : rows.get(sp.id()).radius()) {
+            widest = Math.max(widest, yards);
+        }
+        return e.rules.area.foes(e, map, caster, sp, Point.of(atCaster(sp.id()) ? caster : target),
+                SpellMods.radius(caster, sp.id(), widest));
+    }
+
     boolean atCaster(int spell) {
         Row row = rows.get(spell);
         return row != null && row.atCaster();

@@ -62,7 +62,8 @@ public final class CompanionOrders {
             long foe = target != 0 ? target : owner.pet.victim != 0 ? owner.pet.victim : owner.foeGuid();
             return CompanionBehavior.resolveCastUnit(world, owner, body, foe);
         }
-        if (targets.onlyCaster(sp.id()) || CompanionTools.needsNobody(world, sp)) {
+        boolean aroundItself = sp.maxRange() <= 0f && world.spells.rules.area.covers(sp.id());
+        if (targets.onlyCaster(sp.id()) || CompanionTools.needsNobody(world, sp) || aroundItself) {
             return body;
         }
         Unit chosen = CompanionBehavior.resolveCastUnit(world, owner, body, target);

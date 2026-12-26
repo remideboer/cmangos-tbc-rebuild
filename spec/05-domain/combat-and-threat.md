@@ -169,7 +169,23 @@ Goal: a companion does what the spells on its bar promise, and stops a cast when
 | A companion that flees (at or below 20 percent health) | still obeys an order for an instant spell on itself or a friend, such as Last Stand |
 | Refused | Life Tap that would kill, Righteous Defense for somebody nobody attacks, Cannibalize without a corpse |
 
-Not done: channels at a place (Blizzard, Volley); Holy Shock as a heal by itself.
+Not done: Holy Shock as a heal by itself.
+
+### Area spells (custom)
+
+Goal: an area spell of a companion reaches whom it would reach when a player casts it, and does not start fights that nobody asked for.
+
+| What | Rule |
+|------|------|
+| Reach | as for a player (`AreaTargets`): a blast, a cone, a chain, a patch of ground, the group; each enemy hates the companion for its own damage, each kill belongs to the player |
+| Channels at a place (Blizzard, Rain of Fire, Volley, Hurricane) | every tick falls on the patch, also when the target walks away |
+| Cleave | also strikes the enemy beside the target |
+| Group heals and shouts without a range | the target does not matter: they work around the companion |
+| By itself, never | when it would hit an enemy that is not in a fight, or one held by something that damage ends (Polymorph, Sap, Freezing Trap) |
+| By itself, a blast or a patch | only for two enemies or more; a tank uses it on one as well |
+| On order | always |
+
+Not done: by itself a companion uses a group heal without a range only when the wounded friend stands within 5 yards.
 
 ### Totems, traps and weapon enchants (custom)
 

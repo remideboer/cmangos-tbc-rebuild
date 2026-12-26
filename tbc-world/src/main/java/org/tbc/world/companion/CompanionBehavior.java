@@ -32,6 +32,7 @@ import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CrowdControl;
 import org.tbc.world.world.CompanionBlows;
+import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -784,10 +785,35 @@ public final class CompanionBehavior {
     /** The spell, then the ones it triggers, such as the stun of Intercept. */
     static void finishCast(World world, Player owner, Creature body, Creature prey,
             int spellId, SpellEngine.SpellInfo sp) {
+        finishCast(world, owner, body, prey, spellId, sp, null);
+    }
+
+    /** {@code spot}: where an area spell falls, or null for at {@code prey}. */
+    static void finishCast(World world, Player owner, Creature body, Creature prey,
+            int spellId, SpellEngine.SpellInfo sp, SpellCastTargets spot) {
+        if (world.spells.rules.area.covers(spellId) || world.spells.rules.ground.covers(spellId)) {
+            finishArea(world, owner, body, prey, sp, spot == null ? SpellCastTargets.unit(prey.guid) : spot);
+            return;
+        }
         for (TriggeredSpells.Later next : world.spells.rules.triggered.collect(
                 () -> finishOne(world, owner, body, prey, spellId, sp))) {
             if (next.target() == prey && next.from() != prey && prey.alive() && owner.companion != null) {
                 finishCast(world, owner, body, prey, next.spell().id(), next.spell());
+            }
+        }
+    }
+
+    /** An area spell lands on everyone in reach, a friend or an enemy, with threat and a kill for each. */
+    private static void finishArea(World world, Player owner, Creature body, Unit target, SpellEngine.SpellInfo sp,
+            SpellCastTargets at) {
+        Player snap = owner.companion.snapshot();
+        snap.cooldowns.add(world.spells.categories.forSpell(sp.id(), sp.recoveryMs()), world.nowMs());
+        CreatureCasts.area(world, world.mapOf(body), body, target, sp, at);
+        world.spells.rules.finished(world.spells, snap, sp, false);
+        if (target instanceof Creature prey && !prey.playerControlledPet) {
+            CompanionChannel.start(world, body, prey, sp);
+            if (!prey.alive()) {
+                leaveCombat(world, owner, body, prey.guid);
             }
         }
     }
@@ -1086,7 +1112,8 @@ public final class CompanionBehavior {
 
     /**
      * What a companion does not use unless told to: a kick on an enemy that casts nothing, a blast around itself from
-     * afar, a spell whose reagent it lacks (Shadowburn), or one that waits for a moment (Overpower).
+     * afar, an area spell that wakes others, a spell whose reagent it lacks (Shadowburn), or one that waits for a
+     * moment (Overpower).
      */
     private static boolean byItself(World world, Player owner, Creature prey, SpellEngine.SpellInfo sp) {
         if (sp.powerType() != 0 && sp.effect() == SpellEngine.EFFECT_INTERRUPT_CAST && prey.castingSpell() == 0) {
@@ -1096,7 +1123,8 @@ public final class CompanionBehavior {
             return false;
         }
         Player snap = owner.companion.snapshot();
-        return world.spells.missingReagent(snap, sp.id()) == 0
+        return CompanionAreas.wise(world, owner, prey, sp)
+                && world.spells.missingReagent(snap, sp.id()) == 0
                 && world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, prey, sp) == 0
                 && (snap.clazz == Player.CLASS_WARRIOR || snap.comboPoints() >= ENOUGH_POINTS
                         || !world.spells.rules.finishes(world.spells, sp.id()));
@@ -1385,6 +1413,10 @@ public final class CompanionBehavior {
             }
         };
         if (CompanionScripts.finish(world, owner, body, ally, sp, send)) {
+            return;
+        }
+        if (world.spells.rules.area.covers(spellId)) {
+            finishArea(world, owner, body, ally, sp, SpellCastTargets.unit(ally.guid));
             return;
         }
         SpellCastTargets targets = new SpellCastTargets();
@@ -1749,9 +1781,13 @@ public final class CompanionBehavior {
                 SpellCastTargets targets = new SpellCastTargets();
                 targets.mask = SpellCastTargets.UNIT;
                 targets.unitGuid = prey.guid;
-                byte[] go = world.spells.encodeGo(body.guid, prey.guid, spellId, world.nowMs(), targets);
-                Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
-                        Opcodes.SMSG_SPELL_GO, go, world::playerByGuid);
+                List<Runnable> others = new ArrayList<>();
+                List<Unit> struck = CompanionBlows.cleave(world, hitMap, owner, body, prey, sp, (op, payload) ->
+                        others.add(() -> Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY, op, payload,
+                                world::playerByGuid)));
+                Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
+                        world.spells.encodeGo(body.guid, struck, spellId, world.nowMs(), targets), world::playerByGuid);
+                others.forEach(Runnable::run);
                 if (r.damage() > 0) {
                     byte[] dmgLog = world.spells.encodeDamageLog(prey.guid, body.guid, sp, r.damage());
                     Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,

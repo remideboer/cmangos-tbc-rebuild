@@ -47,6 +47,11 @@ public final class AuraBreaks {
         return broken;
     }
 
+    /** Polymorph, Sap, Freezing Trap: whatever damage it takes ends the hold. */
+    public boolean endsWithAnyBlow(Unit target) {
+        return target.auras.stream().anyMatch(a -> always.contains(a.spellId()));
+    }
+
     /** Unit::HandleRemoveByDamageChanceProc. */
     static double chance(int level, int damage) {
         return damage / (double) (level > 8 ? 25 * level - 150 : 50);

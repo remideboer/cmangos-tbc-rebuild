@@ -9,9 +9,14 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.MeleeAbility;
+import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.Procs;
+import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
@@ -88,6 +93,43 @@ public final class CompanionBlows {
             boolean crit, boolean stopped) {
         answers(world, map, body, foe, stopped ? Procs.strike(world.spells, body, foe, sp, MeleeAbility.Hit.RESIST, false)
                 : Procs.harm(world.spells, body, foe, sp, damage, 0, crit, false));
+    }
+
+    /** Everyone an area spell of the companion reached. */
+    static void reached(World world, GameMap map, Creature body, SpellEngine.SpellInfo sp,
+            Map<Unit, NpcCast.Landed> reached) {
+        if (ownerOf(world, body) == null) {
+            return;
+        }
+        reached.forEach((unit, landed) -> {
+            if (unit instanceof Creature foe && foe.alive() && !foe.playerControlled()) {
+                world.combat.threat.landed(body, foe, sp);
+                if (landed.blow() != null) {
+                    answers(world, map, body, foe, Procs.strike(world.spells, body, foe, sp, landed.blow(), false));
+                } else if (landed.missed() || landed.damage() > 0) {
+                    cast(world, map, body, foe, sp, landed.damage(), landed.crit(), landed.missed());
+                }
+            }
+        });
+    }
+
+    /** Cleave: whom the swing at {@code prey} hits as well. Returns everyone it landed on. */
+    public static List<Unit> cleave(World world, GameMap map, Player owner, Creature body, Creature prey,
+            SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        List<Unit> struck = new ArrayList<>(List.of(prey));
+        if (!world.spells.rules.area.covers(sp.id())) {
+            return struck;
+        }
+        world.spells.rules.area.of(world.spells, map, body, prey, sp, SpellCastTargets.unit(prey.guid)).stream()
+                .filter(hit -> !hit.silent() && hit.unit() != prey && hit.unit() instanceof Creature)
+                .map(hit -> (Creature) hit.unit()).forEach(foe -> settle(world, owner, body, foe, () -> {
+                    MeleeAbility.Hit hit = MeleeAbility.strike(world.spells, body, foe, sp, world.nowMs());
+                    MeleeAbility.publish(body.guid, foe, sp, hit, send);
+                    if (hit.landed()) {
+                        struck.add(foe);
+                    }
+                }));
+        return struck;
     }
 
     /** The companion healed {@code ally}. */

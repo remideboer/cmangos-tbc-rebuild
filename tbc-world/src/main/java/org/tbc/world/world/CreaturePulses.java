@@ -36,7 +36,7 @@ final class CreaturePulses {
         if (c.playerControlledPet) {
             boolean channels = c.representedCharacter != null && c.castingSpell() == aura.id();
             if (channels && spells.info(second) != null) {
-                CompanionChannel.strike(world, KillRewardService.responsiblePlayer(world, c), c, spells.info(second));
+                CompanionChannel.strike(world, KillRewardService.responsiblePlayer(world, c), c, aura.id(), spells.info(second));
             }
             return channels;
         }

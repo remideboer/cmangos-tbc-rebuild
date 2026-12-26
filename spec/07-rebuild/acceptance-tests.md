@@ -1887,6 +1887,13 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-635` — The client gets both halves of the GUID of a companion; with one half it crashes at `0055DD41` when it draws PetFrame. (**p0_junit** `PetWindowTest`)
 - [x] `TP-SL34-636` — A name query for a GUID that is nobody gets no answer. (**p0_junit** `PetWindowTest`)
 - [x] `TP-SL34-637` — A name query for a character that is not online gets its name, race, gender and class from the database. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-638` — A blast of a companion hits every enemy around it; each hates the companion and gives the player experience. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-639` — Blizzard of a companion keeps falling on its patch, not on a target that walked out. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-640` — Cleave of a companion also hits the enemy beside the target. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-641` — Prayer of Healing of a companion heals the whole group, whoever is selected. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-642` — By itself a companion uses no area spell that would hit an enemy that does not fight. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-643` — By itself a companion uses no area spell near a polymorphed enemy; an order goes through. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-644` — By itself a companion uses Consecration for two enemies or more; a tank for one as well. (**p0_junit** `CompanionAreaTest`)
 
 ## Slice 35
 

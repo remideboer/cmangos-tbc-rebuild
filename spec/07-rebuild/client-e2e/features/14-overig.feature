@@ -1509,6 +1509,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft de client draaien
       En toont het petvenster linksboven het portret van Execute
 
+    @TC-6.298 @handmatig
+    Scenario: Blizzard van een companion raakt elke vijand in het gebied
+      Gegeven "Holyshock" op tester roept "Coldsnap" op als companion
+      En twee vijanden vlak bij elkaar vechten met mij
+      Als ik een van hen selecteer en op de balk van Coldsnap op Blizzard klik
+      Dan ligt de sneeuwstorm op de grond bij die vijand
+      En toont het gevechtslog schade van Coldsnap bij beide vijanden
+
+    @TC-6.299 @handmatig
+    Scenario: Prayer of Healing van een companion geneest de hele groep
+      Gegeven "Reaper" op tester15 roept "Embracer" op als companion
+      En Prayer of Healing staat op zijn balk
+      Als wij allebei gewond zijn en ik op Prayer of Healing klik
+      Dan stijgt de health van ons allebei
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

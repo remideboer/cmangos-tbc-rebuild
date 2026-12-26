@@ -15,18 +15,18 @@ public final class NpcCast {
     private NpcCast() {}
 
     /** The damage at one unit; {@code blow} is null for anything but a weapon ability. */
-    public record Landed(int damage, int absorbed, int resisted, boolean missed, MeleeAbility.Hit blow) {
+    public record Landed(int damage, int absorbed, int resisted, boolean missed, MeleeAbility.Hit blow, boolean crit) {
         private static Landed of(int damage) {
-            return new Landed(damage, 0, 0, false, null);
+            return new Landed(damage, 0, 0, false, null, false);
         }
 
         private static Landed of(MeleeAbility.Hit hit) {
-            return new Landed(hit.damage(), hit.absorbed(), hit.resisted(), false, hit);
+            return new Landed(hit.damage(), hit.absorbed(), hit.resisted(), false, hit, hit.crit());
         }
 
         private Landed plus(Landed more) {
             return new Landed(damage + more.damage, absorbed + more.absorbed, resisted + more.resisted, missed || more.missed,
-                    blow == null ? more.blow : blow);
+                    blow == null ? more.blow : blow, crit || more.crit);
         }
 
         /** SpellMissInfo; 0 when it landed. */
@@ -137,10 +137,11 @@ public final class NpcCast {
         int outer = engine.lastAbsorb;
         engine.lastAbsorb = 0;
         engine.rules.resists.last(0);
+        engine.rules.traits.takeCrit();
         int damage = engine.apply(caster, target, sp, nowMs);
         int absorbed = engine.lastAbsorb;
         engine.lastAbsorb = outer;
         return new Landed(damage, absorbed, engine.rules.resists.last(),
-                sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && damage == 0 && absorbed == 0, null);
+                sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && damage == 0 && absorbed == 0, null, engine.rules.traits.takeCrit());
     }
 }

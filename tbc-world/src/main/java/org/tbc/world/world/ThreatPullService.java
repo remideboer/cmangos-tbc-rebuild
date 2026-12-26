@@ -26,7 +26,7 @@ public final class ThreatPullService {
         world.spells.rules.damageThreat.hate = (dealer, target, threat, fights) ->
                 hate(world, dealer, target, threat, fights);
         world.spells.rules.traps.ofCompanion = (map, owner, prey, sp, at) ->
-                CreatureCasts.trap(world, map, owner, prey, sp, at);
+                CreatureCasts.area(world, map, owner, prey, sp, at);
     }
 
     private static void hate(World world, Unit dealer, Creature c, float threat, boolean fights) {
