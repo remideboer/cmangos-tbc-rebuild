@@ -1894,6 +1894,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-642` — By itself a companion uses no area spell that would hit an enemy that does not fight. (**p0_junit** `CompanionAreaTest`)
 - [x] `TP-SL34-643` — By itself a companion uses no area spell near a polymorphed enemy; an order goes through. (**p0_junit** `CompanionAreaTest`)
 - [x] `TP-SL34-644` — By itself a companion uses Consecration for two enemies or more; a tank for one as well. (**p0_junit** `CompanionAreaTest`)
+- [x] `TP-SL34-645` — An answer from the network thread does not overtake a packet of the world; the client reads both opcodes. (**p0_junit** `WorldSocketSendOrderTest`)
+- [x] `TP-SL34-646` — A refusal still reaches the client before the connection closes. (**p0_junit** `WorldSocketSendOrderTest`)
 
 ## Slice 35
 

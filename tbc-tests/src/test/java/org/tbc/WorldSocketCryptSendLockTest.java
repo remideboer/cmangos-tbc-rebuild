@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -72,8 +73,11 @@ class WorldSocketCryptSendLockTest {
 
             AuthCrypt client = new AuthCrypt();
             client.init(key);
+            ch.runPendingTasks();
+            int received = 0;
             ByteBuf out;
             while ((out = ch.readOutbound()) != null) {
+                received++;
                 try {
                     byte[] pkt = new byte[out.readableBytes()];
                     out.readBytes(pkt);
@@ -88,6 +92,7 @@ class WorldSocketCryptSendLockTest {
                     out.release();
                 }
             }
+            assertEquals(128, received, "every packet arrived");
         } finally {
             ch.finishAndReleaseAll();
         }

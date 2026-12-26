@@ -57,7 +57,7 @@ characters:
     bar: [27222, 27230, 29858, 27209, 697, 688]           # Life Tap, Healthstone, Soulshatter, Shadow Bolt, Voidwalker, Imp
 
   - name: Holyshock
-    tests: "2.6, 6.276, 6.290, 6.292, 6.293, 6.297"
+    tests: "2.6, 6.276, 6.290, 6.292, 6.293, 6.297, 6.300"
     race: human
     class: paladin
     level: 70

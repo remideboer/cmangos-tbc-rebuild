@@ -1524,6 +1524,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als wij allebei gewond zijn en ik op Prayer of Healing klik
       Dan stijgt de health van ons allebei
 
+    @TC-6.300 @handmatig
+    Scenario: De client blijft draaien tijdens een lang gevecht
+      Gegeven "Holyshock" op tester roept "Execute" op als companion
+      Als wij minstens een half uur achter elkaar vijanden bevechten
+      Dan blijft de client draaien
+      En komt er geen nieuw bestand bij in de map Errors van de client
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

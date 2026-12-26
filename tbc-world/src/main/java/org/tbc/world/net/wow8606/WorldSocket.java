@@ -14,7 +14,10 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class WorldSocket extends ChannelInboundHandlerAdapter implements PacketSink {
     private final World world;
     private final AuthCrypt crypt = new AuthCrypt();
-    /** CMaNGOS WorldSocket.cpp SendPacket: encrypt is thread-unsafe under map/Netty races. */
+    /**
+     * CMaNGOS WorldSocket.cpp SendPacket: encrypt is thread-unsafe under map/Netty races.
+     * Encrypting and queueing happen under this lock, so packets leave in the order of their encryption.
+     */
     private final Object sendLock = new Object();
     private WorldSession session;
     private ChannelHandlerContext ctx;
@@ -93,7 +96,9 @@ public final class WorldSocket extends ChannelInboundHandlerAdapter implements P
             if (crypt.isInitialized()) {
                 crypt.encryptSend(pkt);
             }
-            ctx.writeAndFlush(ctx.alloc().buffer(pkt.length).writeBytes(pkt));
+            // Always through the queue: Netty would let a write from its own thread (SMSG_PONG) overtake
+            // the queued writes of the world thread, and the client would then decrypt garbage opcodes.
+            ctx.executor().execute(() -> ctx.writeAndFlush(ctx.alloc().buffer(pkt.length).writeBytes(pkt)));
         }
     }
 
@@ -106,8 +111,9 @@ public final class WorldSocket extends ChannelInboundHandlerAdapter implements P
 
     @Override
     public void close() {
-        if (ctx != null) {
-            ctx.close();
+        if (ctx != null && ctx.channel().isActive()) {
+            // Behind the packets that are still queued, such as the refusal that explains the hang-up.
+            ctx.executor().execute(ctx::close);
         }
     }
 

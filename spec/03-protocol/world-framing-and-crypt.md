@@ -43,6 +43,12 @@ Payload is **not** encrypted. Only the header bytes listed below are.
 
 If `AuthCrypt` is not initialized, encrypt/decrypt are no-ops. That covers `SMSG_AUTH_CHALLENGE` and `CMSG_AUTH_SESSION`.
 
+## Send order
+
+Each encrypted header depends on the one before it (`send_j`), so packets must reach the client in the order in which they were encrypted. A lock around the encryption alone is not enough: Netty queues a write from the world thread, but performs a write from its own thread at once. An `SMSG_PONG` could overtake queued packets that way. `WorldSocket.send` therefore encrypts and queues under one lock, and never writes directly; `close` waits behind the queue as well.
+
+What client 8606 does with a swapped header: it uses the opcode as an index in its handler table without checking it against `0x424` (read `0055F463`-`0055F46B`, `[ecx+edi*4+0x74]`), and calls whatever it finds there. The crash is an `ACCESS_VIOLATION` at a random address, with `0055F9F5` and `0055FF41` below it on the stack and the garbage opcode in `EDI`. Nine crash logs between 2026-09-11 and 2026-12-26 look like that.
+
 ## AuthCrypt algorithm (TBC)
 
 Not RC4. Custom byte mixer keyed by HMAC-SHA1.
