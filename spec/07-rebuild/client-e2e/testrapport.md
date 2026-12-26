@@ -982,7 +982,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.338 | De Shrink Ray krimpt meestal het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.339 | Schade van een voorwerp begint het gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.340 | Een schrijn antwoordt op een drank | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.341 | Een geest krijgt geen valschade | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.341 | Een geest krijgt geen valschade | handmatig | ⬜ niet uitgevoerd |  |  | D-51: hersteld in `ce9399c` |
 | TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -991,7 +991,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | handmatig | ⬜ niet uitgevoerd |  |  | D-52: hersteld in `e2f1c57` |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -1060,8 +1060,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-48 | TC-6.312 | Een demon van een warlock heet in de client Unknown, en de client vraagt zijn naam elke seconde opnieuw: SpellEngine.summonPet geeft hem geen naam en QueryHandler.petName (QueryHandler.java:287) stuurt dan een lege. CMaNGOS maakt een naam met GeneratePetName (SpellEffects.cpp:5054) uit pet_name_generation. De testcase (TC-6.312) komt met de reparatie mee | 5d50b50 | 0902929 | bevestigd in de client |
 | D-49 | TC-6.231 | Seal of Vengeance (31801) gaat samen met een ander zegel, en Judgement gebruikt dan het eerste: 31801 ontbreekt in groep 5 van spell_group_spell, waar AuraStacking op let | 5d50b50 | 0902929 | bevestigd in de client |
 | D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | hersteld, nog niet bevestigd |
-| D-51 | nog geen | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 |  | open |
-| D-52 | TC-6.231 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e |  | open |
+| D-51 | TC-6.341 | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 | ce9399c | hersteld, nog niet bevestigd |
+| D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
