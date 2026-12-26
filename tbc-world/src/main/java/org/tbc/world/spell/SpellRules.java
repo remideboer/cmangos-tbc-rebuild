@@ -97,6 +97,7 @@ public final class SpellRules {
     public final Forms forms = new Forms();
     public final SummonProperties summons = new SummonProperties();
     public final PetStats pets = new PetStats();
+    public final Totems totems = new Totems();
     public final PetSpells petSpells = new PetSpells();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
@@ -198,6 +199,7 @@ public final class SpellRules {
         teleports.update(engine);
         sheets.send(scripts);
         objects.update(nowMs);
+        totems.update(engine, nowMs);
         endings.stepped(nowMs);
     }
 
@@ -325,6 +327,7 @@ public final class SpellRules {
         stacking.load(c);
         forms.load(c);
         summons.load(c);
+        totems.load(c);
         pets.load(c);
         petSpells.load(c);
         learnsWith.load(c);

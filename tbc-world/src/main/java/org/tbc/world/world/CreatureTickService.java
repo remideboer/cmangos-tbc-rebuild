@@ -25,10 +25,7 @@ public final class CreatureTickService {
             return;
         }
         if (c.totem) {
-            PetCombat.pulseTotem(world, m, c);
-            if (c.meleeCooldownMs > 0) {
-                c.meleeCooldownMs -= diff;
-            }
+            TotemCombat.tick(world, m, c, diff);
             return;
         }
         if (c.playerControlledPet) {

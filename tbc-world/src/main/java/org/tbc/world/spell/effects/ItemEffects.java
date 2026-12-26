@@ -56,6 +56,7 @@ final class ItemEffects {
         });
         t.register(EFFECT_ENCHANT_HELD_ITEM, (e, caster, target, sp, now) -> {
             e.enchantHeldItem(target, sp.misc());
+            WeaponEnchants.held(target, sp, now);
             return 0;
         });
         t.register(EFFECT_ENCHANT_ITEM, (e, caster, target, sp, now) -> {

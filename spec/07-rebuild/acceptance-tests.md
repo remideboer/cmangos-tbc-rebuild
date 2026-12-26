@@ -1658,6 +1658,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-406` — on an enemy it takes a magic buff and leaves the debuffs of the player. (**p0_junit** `DispelTest`)
 - [x] `TP-SL34-407` — a cure of a mechanic ends fear with all it did, and nothing else. (**p0_junit** `DispelTest`)
 - [x] `TP-SL34-408` — Spellsteal moves one magic buff to the thief for two minutes at most. (**p0_junit** `DispelTest`)
+- [x] `TP-SL34-409` — a totem stands beside the shaman with its button, its clock and five health, and goes when its time is up. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-410` — one totem of each element: a second earth totem takes the place of the first. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-411` — the group within reach has the aura of a totem, and loses it by walking away or when the shaman clicks the totem away. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-412` — Healing Stream heals every two seconds. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-413` — Magma, Searing and Earthbind reach the enemies around, a kill belongs to the shaman, and area spells do not hurt a totem. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-414` — a Grounding Totem takes one spell meant for the shaman and is gone. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-415` — Flametongue and Windfury Totem put their enchant on the weapon in the main hand for ten seconds. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-416` — totems go with the death of the shaman, and Totemic Call takes them all back. (**p0_junit** `TotemTest`)
 
 ## Slice 35
 

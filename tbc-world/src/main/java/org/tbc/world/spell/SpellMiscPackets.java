@@ -27,13 +27,18 @@ final class SpellMiscPackets {
         return b.array();
     }
 
-    /** SMSG_TOTEM_CREATED 0x412: slot, GO guid, extra 0, duration 0. */
+    /** SMSG_TOTEM_CREATED 0x412 for a trap: no duration and no spell. */
     static byte[] encodeTotemCreated(int slot, long guid) {
+        return encodeTotemCreated(slot, guid, 0, 0);
+    }
+
+    /** SMSG_TOTEM_CREATED 0x412: slot, raw guid, duration in ms, spell. */
+    static byte[] encodeTotemCreated(int slot, long guid, int durationMs, int spell) {
         WowBuffer b = new WowBuffer(17);
         b.putU8(slot);
         b.putU64(guid);
-        b.putU32(0);
-        b.putU32(0);
+        b.putU32(durationMs);
+        b.putU32(spell);
         return b.array();
     }
 

@@ -38,6 +38,19 @@ characters:
     items: [4765, 2129, {id: 1194, carried: true}, {id: 2131, carried: true}, {id: 8157, carried: true}, {id: 5240, carried: true}]
     bar: [6603]                                           # Attack
 
+  # Totems with an enemy near: buffs, healing, fire and the wind on the weapon.
+  - name: Totemic
+    tests: "6.221 to 6.224"
+    race: tauren
+    class: shaman
+    level: 36
+    # The place of the others: a Young Stranglethorn Tiger 26 yards ahead.
+    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    zone: 33
+    # Viking Warhammer; the four totem tools the client asks for.
+    items: [1721, 5175, 5176, 5177, 5178]
+    bar: [6603, 8155, 6364, 6375, 8512, 10585, 8227, 8177, 2484] # Attack, Stoneskin, Searing, Healing Stream, Windfury, Magma, Flametongue, Grounding, Earthbind
+
   # Kills a bandit with one Shadow Word: Death, so that nothing comes back to the priest.
   - name: Reaper
     tests: "6.44b"

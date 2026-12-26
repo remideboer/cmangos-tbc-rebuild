@@ -112,6 +112,9 @@ public final class AuraPulseService {
             if (caster == null) {
                 return false;
             }
+            if (caster == u && world != null && u instanceof Creature c && TotemCombat.trigger(world, m, c, sp)) {
+                return false;
+            }
             if (caster == u && u instanceof Creature c && burnsAround(m, c, sp, spells, world)) {
                 return false;
             }

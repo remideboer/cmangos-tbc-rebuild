@@ -126,9 +126,12 @@ public final class PetBodies {
      * Effect 28. A player and a companion get a guardian; an NPC gets creatures of their own template and faction,
      * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner.
      */
-    public static void summon(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
+    public static void summon(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
         GameMap map = engine.effectMap;
         boolean npc = caster instanceof Creature c && !c.playerControlledPet && !c.pet;
+        if (!npc && caster != null && engine.rules.totems.summon(engine, caster, sp, nowMs)) {
+            return;
+        }
         if (!npc || map == null || sp.misc() <= 0) {
             engine.summon(caster, sp.misc());
             return;
@@ -156,7 +159,7 @@ public final class PetBodies {
     /** Effect 56. The pet of an NPC is a creature of its own that fights beside it; count and lifetime as in effect 28. */
     public static void summonPet(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
         if (caster instanceof Creature c && !c.playerControlledPet && !c.pet) {
-            summon(engine, caster, sp);
+            summon(engine, caster, sp, 0L);
         } else {
             engine.summonPet(caster, sp.misc());
         }

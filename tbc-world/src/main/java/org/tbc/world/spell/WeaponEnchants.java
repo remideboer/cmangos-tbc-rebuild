@@ -46,6 +46,8 @@ public final class WeaponEnchants {
     static final int SPELL_FAILED_ITEM_NOT_FOUND = 0x29;
     static final int SPELL_FAILED_LOWLEVEL = 0x2D;
     private static final int DEFAULT_SECONDS = 3600;
+    /** An enchant of a totem without a duration of its own. */
+    private static final int HELD_SECONDS = 10;
     private static final int VISIBLE_ITEM_SIZE = 16;
     /** Columns of one enchant effect: type at 1..3, amount at 4..6, spell at 10..12. */
     private static final int EFFECTS = 3;
@@ -283,7 +285,20 @@ public final class WeaponEnchants {
             return;
         }
         // CMaNGOS reads 0 as "no duration given"; the 8606 rows carry base points 0 plus one die.
-        int seconds = sp.maxDmg() > 1 ? sp.maxDmg() : DEFAULT_SECONDS;
+        run(owner, item, sp.maxDmg() > 1 ? sp.maxDmg() : DEFAULT_SECONDS, nowMs, send);
+    }
+
+    /** A Flametongue or Windfury Totem put its enchant on the weapon in the main hand of {@code target}. */
+    public static void held(Unit target, SpellInfo sp, long nowMs) {
+        Item item = target instanceof Player p ? p.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND) : null;
+        if (item != null && item.tempEnchant == sp.misc()) {
+            Player owner = (Player) target;
+            run(owner, item, sp.durationMs() > 0 ? sp.durationMs() / 1000 : HELD_SECONDS, nowMs,
+                    owner.session == null ? null : owner.session::send);
+        }
+    }
+
+    private static void run(Player owner, Item item, int seconds, long nowMs, BiConsumer<Integer, byte[]> send) {
         item.tempEnchantMs = seconds * 1000;
         item.tempEnchantUntilMs = nowMs + item.tempEnchantMs;
         publish(owner, item, TEMP_ENCHANTMENT_SLOT, item.tempEnchant, send);
@@ -373,7 +388,7 @@ public final class WeaponEnchants {
                         && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
                         && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
-                    land(e, attacker, map, gets, e.info(proc.spellId()), nowMs, send);
+                    land(e, attacker, map, gets, Flametongue.blow(e, weapon, e.info(proc.spellId())), nowMs, send);
                 }
             }
         }

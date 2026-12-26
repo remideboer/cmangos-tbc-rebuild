@@ -27,6 +27,7 @@ import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.Totems;
 import org.tbc.world.spell.TriggeredSpells;
 
 import java.util.ArrayList;
@@ -340,8 +341,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
         if (target == null) {
             return;
         }
-        Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
         boolean area = info != null && spells.rules.area.covers(spell);
+        Unit meant = target;
+        target = area ? target : Totems.magnet(spells, cr, target, info);
+        Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
         List<AreaTargets.Hit> hits = !area ? List.of() : spells.rules.area.of(spells, m, cr,
                 target == cr && foe != null && spells.rules.auraTargets.harmful(spell) ? foe : target, info,
                 new SpellCastTargets());
@@ -349,6 +352,9 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 : hits.stream().filter(h -> !h.silent()).map(AreaTargets.Hit::unit).findFirst().orElse(cr);
         List<TriggeredSpells.Later> more = spells.rules.triggered.collect(
                 () -> land(world, m, cr, hit, foe, spell, info, showStart, hits));
+        if (target != meant) {
+            Totems.spent(target);
+        }
         List<Unit> units = area ? reached(hits) : List.of(hit);
         units.forEach(unit -> SpellHits.landed(world, m, cr, unit, spell));
         SpellHits.sent(world, m, cr, hit, spell);
@@ -416,6 +422,10 @@ public final class CreatureCasts implements EventAi.SpellCast {
             }
         });
         reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));
+        Player shaman = cr instanceof Creature totem && totem.totemOf != null ? KillRewardService.responsiblePlayer(world, cr) : null;
+        if (shaman != null) {
+            TotemCombat.hated(world, (Creature) cr, info, reached);
+        }
         // The slot is new, so the icon goes out before the duration that names the slot.
         for (Unit unit : reached.keySet()) {
             unit.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(a ->
@@ -430,6 +440,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
             if (!unit.alive() && cr instanceof Creature killer && unit != cr) {
                 if (unit instanceof Player p) {
                     MeleeHitService.playerDied(world, m, killer, p);
+                } else if (unit instanceof Creature dead && shaman != null) {
+                    world.onCreatureKilledBySpell(shaman, dead);
                 } else if (unit instanceof Creature dead) {
                     world.onCreatureKilledByNpc(killer, dead, m);
                 }

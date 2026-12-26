@@ -161,6 +161,11 @@ public final class AuraEndings {
         steppedMs = nowMs;
     }
 
+    /** The time of the last world step. */
+    long steppedMs() {
+        return steppedMs;
+    }
+
     private static BiConsumer<Integer, byte[]> sink(Player p) {
         return p.session == null ? null : p.session::send;
     }

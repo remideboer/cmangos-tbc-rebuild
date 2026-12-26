@@ -16,6 +16,9 @@ public final class PartyAreaAuraService {
             for (Player p : m.players()) {
                 spells.updatePartyAreaAuras(p, m);
             }
+            for (Creature totem : spells.rules.totems.on(m)) {
+                spells.updatePartyAreaAuras(totem, m);
+            }
             if (m.players().isEmpty() && m.controlledPets().isEmpty()) {
                 continue;
             }

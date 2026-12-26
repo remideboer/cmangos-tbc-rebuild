@@ -33,7 +33,7 @@ final class PartyAreaAuraUpdate {
         dropOrphans(eng, caster, map);
         if (caster instanceof Player paladin) {
             updatePlayer(eng, paladin, map);
-        } else if (caster instanceof Creature body && body.playerControlledPet) {
+        } else if (caster instanceof Creature body && (body.playerControlledPet || body.totemOf != null)) {
             updateCompanion(eng, body, map);
         }
     }
@@ -102,10 +102,30 @@ final class PartyAreaAuraUpdate {
         if (member.hasAura(sp.id())) {
             return;
         }
-        eng.apply(caster, member, sp, 0L);
+        long nowMs = eng.rules.endings.steppedMs();
+        eng.apply(caster, member, sp, nowMs);
         if (member.hasAura(sp.id())) {
+            others(eng, caster, member, sp, nowMs);
+            asLongAs(caster, member, sp.id());
             publishApply(map, caster, member, sp);
         }
+    }
+
+    /** The other party auras of the same spell, such as the crit of Totem of Wrath next to its hit. */
+    static void others(SpellEngine eng, Unit caster, Unit member, SpellEngine.SpellInfo sp, long nowMs) {
+        List<SpellEngine.SpellInfo> extras = eng.extraEffectsOf(sp.id());
+        for (int i = 0; extras != null && i < extras.size(); i++) {
+            if (extras.get(i).effect() == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
+                eng.apply(caster, member, extras.get(i), nowMs);
+            }
+        }
+    }
+
+    /** The copy ends when the aura of the caster does, not after a time of its own. */
+    private static void asLongAs(Unit caster, Unit member, int spell) {
+        caster.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(own ->
+                member.auras.replaceAll(a -> a.spellId() != spell ? a : new Unit.Aura(spell, own.durationMs(), a.stacks(),
+                        a.mechanic(), own.expireAtMs(), a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid())));
     }
 
     /** AreaAura::Update on a copy: it ends when its caster is gone or no longer has the aura. */

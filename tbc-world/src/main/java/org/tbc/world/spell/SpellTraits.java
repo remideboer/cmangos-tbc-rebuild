@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.CritRules;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -124,6 +125,9 @@ public final class SpellTraits {
         if (caster == null || (trait.attributesEx2() & ATTR_EX2_CANT_CRIT) != 0
                 || trait.damageClass() != MAGIC && trait.damageClass() != RANGED) {
             return 0f;
+        }
+        if (caster instanceof Creature c && c.totemOf != null) {
+            return chance(c.totemOf, sp);
         }
         if (!(caster instanceof Player player)) {
             return caster.playerControlled() ? CREATURE_CRIT + (float) SpellMods.crit(caster, sp.id()) : 0f;

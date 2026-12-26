@@ -1354,17 +1354,6 @@ public final class SpellEngine {
     }
 
     /**
-     * Effect 110 — SPELL_EFFECT_DESTROY_ALL_TOTEMS. CMaNGOS UnSummon all caster totem slots.
-     * Totemic Call 36936.
-     */
-    public void destroyAllTotems(Unit caster) {
-        if (!(caster instanceof Player p)) {
-            return;
-        }
-        p.destroyAllTotems();
-    }
-
-    /**
      * Effect 111 — SPELL_EFFECT_DURABILITY_DAMAGE. CMaNGOS DurabilityPointsLoss on
      * player slot (misc). Melt Weapon 21388 is mainhand.
      */

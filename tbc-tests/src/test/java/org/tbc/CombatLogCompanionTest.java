@@ -6,6 +6,7 @@ import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
@@ -271,11 +272,15 @@ class CombatLogCompanionTest {
         world.map(shaman.mapId, shaman.instanceId).add(totem);
         shaman.totems[0] = totem.guid;
         totem.totemSpell = SpellEngine.FIREBALL;
+        totem.setFaction(shaman.faction);
+        totem.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_PLAYER_CONTROLLED);
         assertEquals(shaman.guid, totem.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
         WowClientDouble watch = nearbyWatcher(world, shaman);
         prey(world, shaman);
         shamanClient.clear();
         watch.clear();
+        world.tick(50);
+        world.advanceMs(4_000);
         world.tick(50);
 
         assertDamageLog(shamanClient, totem.guid, SpellEngine.FIREBALL, "owner");

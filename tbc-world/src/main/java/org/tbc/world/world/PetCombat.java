@@ -232,30 +232,6 @@ public final class PetCombat {
         }
     }
 
-    public static void pulseTotem(World world, GameMap map, Creature totem) {
-        if (world == null || map == null || totem == null || !totem.totem || totem.totemSpell == 0
-                || !totem.alive()) {
-            return;
-        }
-        if (totem.meleeCooldownMs > 0) {
-            return;
-        }
-        Creature prey = null;
-        for (Creature other : map.nearbyCreatures(totem, GameMap.VISIBILITY)) {
-            if (other == null || other == totem || !other.alive() || other.totem || other.pet
-                    || other.playerControlledPet) {
-                continue;
-            }
-            prey = other;
-            break;
-        }
-        if (prey == null) {
-            return;
-        }
-        totem.meleeCooldownMs = 2000;
-        world.sendEventAiCast(map, totem, prey, totem.totemSpell);
-    }
-
     private static Unit resolve(World world, Player owner, long guid) {
         if (guid == owner.guid) {
             return owner;

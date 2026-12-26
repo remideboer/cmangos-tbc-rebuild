@@ -1,0 +1,92 @@
+package org.tbc.world.world;
+
+import org.tbc.world.combat.Relations;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.AreaTargets;
+import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.NpcCast;
+import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.Totems;
+
+import java.util.Comparator;
+import java.util.Map;
+
+/** TotemAI, and what a totem does every few seconds. Whom it kills, its shaman killed. */
+final class TotemCombat {
+    private static final int MANA_TIDE = 39610;
+    private static final int PAUSE_MS = 2_000;
+
+    private TotemCombat() {
+    }
+
+    /** A totem with a spell of its own, such as Searing Totem, keeps casting at the nearest enemy. */
+    static void tick(World world, GameMap map, Creature totem, int diff) {
+        SpellEngine.SpellInfo sp = totem.totemSpell == 0 || !totem.alive() ? null : world.spells.info(totem.totemSpell);
+        if (sp == null) {
+            return;
+        }
+        NpcCastBar.tick(world, map, totem);
+        totem.meleeCooldownMs = Math.max(0, totem.meleeCooldownMs - diff);
+        if (totem.casting != null || totem.meleeCooldownMs > 0) {
+            return;
+        }
+        Creature prey = map.nearbyCreatures(totem, GameMap.VISIBILITY).stream()
+                .filter(c -> !c.totem && Relations.canAttackOnSight(totem, c, world.factions)
+                        && NpcCastCheck.reaches(world, totem, c, sp.id())
+                        && world.surfaces().lineOfSight().canEngage(totem, c))
+                .min(Comparator.comparingDouble(totem::distance2d)).orElse(null);
+        if (prey == null) {
+            return;
+        }
+        if (sp.castTimeMs() > 0) {
+            NpcCastBar.start(world, map, totem, prey, sp.id(), world.spells.rules.traits.castMs(totem, sp));
+        } else {
+            totem.meleeCooldownMs = PAUSE_MS;
+            world.sendEventAiCast(map, totem, prey, sp.id());
+        }
+    }
+
+    /** One tick of the aura that a totem wears. False when that aura does its own work, as Healing Stream does. */
+    static boolean trigger(World world, GameMap map, Creature totem, SpellEngine.SpellInfo aura) {
+        if (totem.totemOf == null || aura == null || aura.aura() != AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL) {
+            return false;
+        }
+        SpellEngine spells = world.spells;
+        int spell = spells.triggerSpellId(aura.id());
+        SpellEngine.SpellInfo sp = spells.info(spell);
+        if (sp == null) {
+            return true;
+        }
+        CreatureCasts.finish(world, map, totem, totem, spell);
+        if (spell == MANA_TIDE) {
+            spells.bindEffectMap(map);
+            for (AreaTargets.Hit hit : spells.rules.area.of(spells, map, totem, totem, sp, new SpellCastTargets())) {
+                if (!hit.silent()) {
+                    Totems.manaTide(spells, totem, hit.unit(), spell, (aura.minDmg() + aura.maxDmg()) / 2);
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Whoever a spell of the totem hurt, slowed or taunted fights it, and its shaman too. */
+    static void hated(World world, Creature totem, SpellEngine.SpellInfo sp, Map<Unit, NpcCast.Landed> reached) {
+        Player owner = KillRewardService.responsiblePlayer(world, totem);
+        reached.forEach((unit, landed) -> {
+            if (!(unit instanceof Creature prey) || !prey.alive() || prey == totem || prey.evading
+                    || !Relations.canAttack(totem, prey, world.factions)) {
+                return;
+            }
+            if (landed.damage() > 0) {
+                world.combat.threat.hit(totem, prey, landed.damage(), sp, true);
+            } else if (world.spells.rules.startsFight(sp.id(), !landed.missed())) {
+                prey.threatManager.add(totem, 0f, owner);
+                world.pullOrRetarget(totem, prey, owner);
+            }
+        });
+    }
+}

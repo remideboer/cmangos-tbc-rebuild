@@ -72,6 +72,8 @@ public final class Creature extends Unit {
     public record Post(float x, float y, float z, float o) {
     }
     public boolean totem;
+    /** The shaman whose totem this is, whose spell power, hit and crit it has; null for anything else. */
+    public Unit totemOf;
     /** Spell the totem pulses (CMaNGOS Totem::GetSpell). 0 = no pulse. */
     public int totemSpell;
     public int extraFlags;
@@ -273,6 +275,26 @@ public final class Creature extends Unit {
         setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, hp);
         setInt(UpdateFields.UNIT_FIELD_HEALTH, hp);
         applyCombatStats(1f, 3f, 2000, 1.5f);
+    }
+
+    @Override
+    public int spellBaseDamageBonusDone(int schoolMask) {
+        return totemOf == null ? super.spellBaseDamageBonusDone(schoolMask) : totemOf.spellBaseDamageBonusDone(schoolMask);
+    }
+
+    @Override
+    public int spellBaseHealingBonusDone(int schoolMask) {
+        return totemOf == null ? super.spellBaseHealingBonusDone(schoolMask) : totemOf.spellBaseHealingBonusDone(schoolMask);
+    }
+
+    @Override
+    public float spellHitChance() {
+        return totemOf == null ? super.spellHitChance() : totemOf.spellHitChance();
+    }
+
+    @Override
+    public float healingDonePctMultiplier() {
+        return totemOf == null ? super.healingDonePctMultiplier() : totemOf.healingDonePctMultiplier();
     }
 
     @Override

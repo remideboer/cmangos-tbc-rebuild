@@ -27,7 +27,7 @@ final class SummonEffects {
             return 0;
         });
         t.register(EFFECT_DESTROY_ALL_TOTEMS, (e, caster, target, sp, now) -> {
-            e.destroyAllTotems(caster);
+            e.rules.totems.recall(e, caster, sp);
             return 0;
         });
         t.register(EFFECT_SPAWN, (e, caster, target, sp, now) -> {
@@ -51,7 +51,7 @@ final class SummonEffects {
             return 0;
         });
         t.register(EFFECT_SUMMON, (e, caster, target, sp, now) -> {
-            org.tbc.world.spell.PetBodies.summon(e, caster, sp);
+            org.tbc.world.spell.PetBodies.summon(e, caster, sp, now);
             return 0;
         });
         t.register(EFFECT_PERSISTENT_AREA_AURA, (e, caster, target, sp, now) -> {

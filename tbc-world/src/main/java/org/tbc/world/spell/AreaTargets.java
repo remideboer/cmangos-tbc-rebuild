@@ -315,7 +315,8 @@ public final class AreaTargets {
         double range = Math.hypot(center.x() - caster.x, center.y() - caster.y) + radius + LARGEST_REACH;
         List<Unit> out = new ArrayList<>(map.nearbyCreatures(caster, range));
         out.addAll(map.nearbyPlayers(caster, range));
-        out.removeIf(u -> u == caster || !u.alive());
+        // SetAOEImmune: totems are left out.
+        out.removeIf(u -> u == caster || !u.alive() || u instanceof Creature c && c.totem);
         return out;
     }
 

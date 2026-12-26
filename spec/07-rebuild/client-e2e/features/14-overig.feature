@@ -946,6 +946,39 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verdwijnt het icoon van Frostbolt en loop ik weer op volle snelheid
       En staat Blessing of Might nog bij mijn buffs
 
+    @TC-6.221 @handmatig
+    Scenario: Vier totems, een per element
+      Gegeven "Totemic" op tester15 staat bij de tijger in Stranglethorn Vale
+      Als ik Stoneskin Totem, Searing Totem, Healing Stream Totem en Windfury Totem neerzet
+      Dan staan er vier totems naast mij, elk met een icoon en een aflopende klok onder mijn portret
+      Als ik Earthbind Totem neerzet
+      Dan verdwijnt Stoneskin Totem en blijven de andere drie staan
+
+    @TC-6.222 @handmatig
+    Scenario: De aura van een totem hoort bij de plaats
+      Gegeven "Totemic" heeft Stoneskin Totem neergezet en ziet het icoon bij zijn buffs
+      Als ik veertig yard wegloop
+      Dan verdwijnt het icoon
+      Als ik terugloop en de totem met rechts wegklik bij mijn portret
+      Dan verdwijnen de totem en het icoon
+
+    @TC-6.223 @handmatig
+    Scenario: Vuurtotems doen schade
+      Gegeven "Totemic" vecht met een Young Stranglethorn Tiger
+      Als ik Searing Totem neerzet
+      Dan schiet de totem om de paar seconden op de tijger en zie ik de schade
+      Als ik Magma Totem neerzet
+      Dan krijgt elke vijand vlak bij de totem om de twee seconden schade
+      En krijg ik de ervaring als de tijger door een totem sterft
+
+    @TC-6.224 @handmatig
+    Scenario: Wind en vuur op het wapen
+      Gegeven "Totemic" vecht met zijn hamer tegen een tijger
+      Als ik Windfury Totem neerzet en een minuut doorsla
+      Dan slaat hij af en toe direct nog een keer
+      Als ik Flametongue Totem neerzet en Windfury Totem wegklik
+      Dan doet na tien seconden elke klap ook vuurschade
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

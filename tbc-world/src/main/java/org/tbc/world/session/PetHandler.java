@@ -56,7 +56,7 @@ public final class PetHandler {
                 .register(Opcodes.CMSG_REQUEST_PET_INFO, (s, w, in) -> requestPetInfo(s))
                 .register(Opcodes.CMSG_PET_RENAME, (s, w, in) -> rename(s, in))
                 .register(Opcodes.CMSG_PET_ABANDON, (s, w, in) -> abandon(s, in))
-                .register(Opcodes.CMSG_TOTEM_DESTROYED, (s, w, in) -> destroyTotem(s, in))
+                .register(Opcodes.CMSG_TOTEM_DESTROYED, PetHandler::destroyTotem)
                 .register(Opcodes.CMSG_STABLE_PET, (s, w, in) -> stablePet(s))
                 .register(Opcodes.CMSG_UNSTABLE_PET, (s, w, in) -> unstablePet(s))
                 .register(Opcodes.CMSG_BUY_STABLE_SLOT, (s, w, in) -> buyStableSlot(s));
@@ -452,10 +452,13 @@ public final class PetHandler {
         s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(pet));
     }
 
-    public static void destroyTotem(WorldSession s, WowBuffer in) {
+    public static void destroyTotem(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         int slot = in.remaining() > 0 ? in.getU8() : 0;
         if (slot < 0 || slot >= p.totems.length) {
+            return;
+        }
+        if (world.spells.rules.totems.dismiss(world.spells, p, slot)) {
             return;
         }
         long guid = p.totems[slot];

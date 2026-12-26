@@ -111,7 +111,7 @@ public final class SpellImmunity {
 
     /** This one effect does nothing to this target. */
     boolean stops(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
-        return !ignored(sp.id()) && (toSpell(caster, target, sp) || auras.toEffect(e, target, sp)
+        return Totems.refuses(e, caster, target, sp) || !ignored(sp.id()) && (toSpell(caster, target, sp) || auras.toEffect(e, target, sp)
                 || caster != target && target instanceof Creature c
                         && mechanicsOf(sp).anyMatch(x -> mechanic(c.entry, x)));
     }
