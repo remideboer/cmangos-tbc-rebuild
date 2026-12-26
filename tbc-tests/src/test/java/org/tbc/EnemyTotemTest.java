@@ -82,13 +82,16 @@ class EnemyTotemTest extends NpcScriptFixture {
         put(WARD_AURA, AURA, TICK, 1, 0, 3_000, WARD_HEAL, SELF, 0);
         put(WARD_HEAL, SpellEngine.EFFECT_HEAL, 0, HEAL, 0, 0, 0, AROUND, FRIENDS);
         put(SCORCH, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 40, 1_000, 0, 0, ENEMY, 0);
-        world.spells.rules.resists.put(GRAB, 0, 0, 0, 0, 0);
+        // A resisted spell would leave nothing to see.
+        for (int spell : new int[] {SCORCH, GRAB, CLAW_STUN}) {
+            world.spells.rules.resists.put(spell, 0, 0, 0, 0, 0);
+        }
         put(GRAB, AURA, AuraEngine.SPELL_AURA_MOD_ROOT, 0, 0, 0, 0, AROUND, FOES);
         put(STRONG, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 50, 0, 0, 0, SELF, 0);
         world.spells.rules.area.putPartyAura(STRONG, 20f);
         put(CLAW_AURA, AURA, TICK, 1, 0, 60_000, CLAW_STUN, SELF, 0);
         put(CLAW_STUN, AURA, AuraEngine.SPELL_AURA_MOD_STUN, 0, 0, 0, 0, ENEMY, 0);
-        world.spells.rules.procRules.put(new ProcRules.Rule(CLAW_AURA, "Stoneclaw", 1, true, TAKE_ANY_DAMAGE, 50, 0, 0, 0,
+        world.spells.rules.procRules.put(new ProcRules.Rule(CLAW_AURA, "Stoneclaw", 1, true, TAKE_ANY_DAMAGE, 100, 0, 0, 0,
                 0, List.of(new ProcRules.Effect(SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL, CLAW_STUN, 0, 0L)),
                 ProcRules.Event.NONE));
     }
