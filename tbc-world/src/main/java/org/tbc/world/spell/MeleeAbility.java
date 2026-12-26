@@ -167,8 +167,8 @@ public final class MeleeAbility {
             blocked = Math.min(hit, target.getInt(UpdateFields.PLAYER_SHIELD_BLOCK));
         }
         int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(target, sp.school(), hit - blocked,
-                e.rules.resists.part(e, caster, target, sp, false), a -> absorbed[0] = a);
+        int dealt = DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), hit - blocked,
+                e.rules.resists.part(e, caster, target, sp, false), a -> absorbed[0] = a));
         Pushback.hit(e, caster, target, dealt, sp.id());
         return new Hit(0, dealt, absorbed[0], blocked, crit, e.rules.resists.last());
     }
@@ -288,7 +288,7 @@ public final class MeleeAbility {
         boolean crit = rangedCrit(e, gear, target, 0);
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
         int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(target, 1, Armor.reduce(from, target, amount), a -> absorbed[0] = a);
+        int dealt = DamageRage.taken(from, target, SchoolAbsorbs.deal(target, 1, Armor.reduce(from, target, amount), a -> absorbed[0] = a));
         Pushback.hit(e, from, target, dealt, 0);
         return new Hit(0, dealt, absorbed[0], 0, crit);
     }

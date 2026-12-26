@@ -502,8 +502,9 @@ public final class WeaponEnchants {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = victim.guid;
-        int miss = victim == attacker ? 0 : e.rules.immunity.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_IMMUNE
-                : e.rules.resists.whole(e, attacker, victim, sp) ? SpellEngine.SPELL_MISS_RESIST : 0;
+        // The Rend of a Bloodrazor can miss too.
+        MeleeAbility.Hit stopped = victim == attacker ? null : MeleeAbility.stopped(e, attacker, victim, sp);
+        int miss = stopped == null ? 0 : stopped.missInfo();
         toSet.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(attacker.guid, victim.guid, sp.id(), nowMs,
                 targets, miss));
         if (miss != 0) {
@@ -553,8 +554,8 @@ public final class WeaponEnchants {
             amount = e.rules.traits.damage(e, attacker, victim, sp, amount);
             boolean crit = e.rules.traits.takeCrit();
             e.rules.traits.keepCrit(outer);
-            int dealt = SchoolAbsorbs.deal(victim, sp.school(), amount,
-                    e.rules.resists.part(e, attacker, victim, sp, false), a -> absorbed[0] = a);
+            int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(victim, sp.school(), amount,
+                    e.rules.resists.part(e, attacker, victim, sp, false), a -> absorbed[0] = a));
             toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                     SpellCastPackets.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorbed[0],
                             e.rules.resists.last(), 0, crit));

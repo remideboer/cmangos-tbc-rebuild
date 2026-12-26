@@ -26,8 +26,8 @@ final class SpellCleu {
         int[] absorb = {0};
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
                 spellId, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, dmg, dmg, 0f);
-        int dealt = SchoolAbsorbs.deal(victim, school, Armor.reduce(attacker, victim, dmg, school),
-                eng.rules.resists.part(eng, attacker, victim, sp, false), a -> absorb[0] = a);
+        int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(victim, school, Armor.reduce(attacker, victim, dmg, school),
+                eng.rules.resists.part(eng, attacker, victim, sp, false), a -> absorb[0] = a));
         BiConsumer<Integer, byte[]> toSet = sink(map, attacker, victim, send);
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                 eng.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], eng.rules.resists.last()));

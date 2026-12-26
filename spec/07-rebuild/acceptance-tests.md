@@ -1911,6 +1911,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-659` — The cloud or fire shield of a hostile creature hurts a player who comes too close and starts the fight; nobody else is touched. (**p0_junit** `CreatureChannelTest`)
 - [x] `TP-SL34-660` — The gas of a trigger that nobody can attack hurts, and kills, without a fight. (**p0_junit** `CreatureChannelTest`)
 - [x] `TP-SL34-661` — The patch that a trigger lays on the ground is there before anyone comes, and both slows and hurts who steps on it. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-662` — The bleed or armor debuff that a weapon casts on hit can miss or be resisted, while the blow itself lands. (**p0_junit** `ChanceOnHitTest`)
+- [x] `TP-SL34-663` — A warrior gets rage from a blow and from a spell, 30 percent more with Berserker Rage, never above 100, and the bar shows it. (**p0_junit** `DamageRageTest`)
+- [x] `TP-SL34-664` — Absorbed damage, own damage and a mana user get no rage; a Hero does. (**p0_junit** `DamageRageTest`)
+- [x] `TP-SL34-665` — A companion that is hit gets rage, and the player sees it on its bar. (**p0_junit** `DamageRageTest`)
 
 ## Slice 35
 

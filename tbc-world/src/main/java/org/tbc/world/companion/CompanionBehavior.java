@@ -1862,13 +1862,19 @@ public final class CompanionBehavior {
         if (snap == null || !body.alive()) {
             return;
         }
+        int shown = snap.rage();
         syncBodyPowersToSnapshot(body, snap);
+        // A blow made it angry since the last tick.
+        boolean angrier = snap.rage() > shown;
         snap.inCombat = body.inCombat;
         int[] changed = snap.regenerateAll(diff);
-        if (changed.length == 0) {
+        if (changed.length == 0 && !angrier) {
             return;
         }
         List<Integer> bodyFields = new ArrayList<>();
+        if (angrier) {
+            bodyFields.add(UpdateFields.UNIT_FIELD_POWER2);
+        }
         for (int field : changed) {
             if (field == UpdateFields.UNIT_FIELD_HEALTH) {
                 body.setHealth(snap.health());

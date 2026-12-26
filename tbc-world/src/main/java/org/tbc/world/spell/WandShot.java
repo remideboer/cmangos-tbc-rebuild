@@ -37,8 +37,8 @@ public final class WandShot {
             amount = CritRules.damage(shooter, target, amount, 1.5f, CritRules.Blow.SPELL, sp.school());
         }
         int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(target, sp.school(), amount,
-                e.rules.resists.part(e, shooter, target, sp, false), a -> absorbed[0] = a);
+        int dealt = DamageRage.taken(shooter, target, SchoolAbsorbs.deal(target, sp.school(), amount,
+                e.rules.resists.part(e, shooter, target, sp, false), a -> absorbed[0] = a));
         Pushback.hit(e, shooter, target, dealt, sp.id());
         return new MeleeAbility.Hit(0, dealt, absorbed[0], 0, crit, e.rules.resists.last());
     }

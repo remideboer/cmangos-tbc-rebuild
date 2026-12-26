@@ -10,6 +10,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.DamageRage;
 import org.tbc.world.spell.DamageShields;
 import org.tbc.world.spell.DamageThreat;
 import org.tbc.world.spell.SchoolAbsorbs;
@@ -662,13 +663,14 @@ public final class Combat {
 
     /** Unit::CalculateAbsorbAndResist and DealDamage for a white swing: shields first, then health. */
     private MeleeTable.Result land(Unit attacker, Unit victim, MeleeTable.Result r) {
+        DamageRage.taken(attacker, victim, r.blocked());
         if (r.damage() <= 0) {
             return r;
         }
         int[] taken = {0, 0};
         int school = MeleeTable.school(attacker);
-        int dealt = SchoolAbsorbs.deal(victim, school, r.damage(),
-                d -> taken[1] = table.resisted(attacker, victim, d), a -> taken[0] = a);
+        int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(victim, school, r.damage(),
+                d -> taken[1] = table.resisted(attacker, victim, d), a -> taken[0] = a));
         return r.after(dealt, taken[0], taken[1], school);
     }
 

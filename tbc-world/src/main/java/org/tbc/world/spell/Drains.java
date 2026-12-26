@@ -133,8 +133,8 @@ public final class Drains {
         if (damage <= 0) {
             return 0;
         }
-        return SchoolAbsorbs.deal(target, sp.school(), e.rules.traits.damage(e, caster, target, sp, damage),
-                e.rules.resists.part(e, caster, target, sp, false), a -> e.lastAbsorb = a);
+        return DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), e.rules.traits.damage(e, caster, target, sp, damage),
+                e.rules.resists.part(e, caster, target, sp, false), a -> e.lastAbsorb = a));
     }
 
     private static int powerOf(Unit u) {

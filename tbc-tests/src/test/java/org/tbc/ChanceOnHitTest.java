@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CreatureCasts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,6 +28,7 @@ class ChanceOnHitTest extends NpcScriptFixture {
     private static final int THRASH = 70_523;
     private static final int FOE = 6;
     private static final int SELF = 1;
+    private static final int BLEEDING = 15;
 
     private Creature foe;
 
@@ -51,6 +53,26 @@ class ChanceOnHitTest extends NpcScriptFixture {
         assertEquals(WOUND, log.getU32());
         assertEquals(95, log.getU32());
         assertEquals(foe.health(), client.valuesField(foe.guid, UpdateFields.UNIT_FIELD_HEALTH));
+    }
+
+    /** TP-SL34-662: the Rend of a Bloodrazor always bled, also on an enemy that resists bleeding. */
+    @Test
+    void theBleedOfAWeaponCanBeResistedWhileTheBlowLands() {
+        effect(WOUND, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 20, FOE);
+        world.spells.rules.putAbility(WOUND, new SpellRules.Ability(true, 0, 0, 0, 0, 2, 0, false));
+        world.spells.rules.resists.put(WOUND, 2, 0, BLEEDING, 0, 0);
+        wield(WOUND, 60);
+        foe.applyMechanicResistanceMod(BLEEDING, 200, true);
+        client.clear();
+        int before = foe.health();
+        world.meleeHit(p, foe);
+        assertTrue(foe.health() < before);
+        assertFalse(foe.hasAura(WOUND));
+        byte[] miss = client.payload(Opcodes.SMSG_SPELLLOGMISS);
+        assertEquals(SpellEngine.SPELL_MISS_RESIST, miss[miss.length - 1]);
+        foe.applyMechanicResistanceMod(BLEEDING, 200, false);
+        world.meleeHit(p, foe);
+        assertTrue(foe.hasAura(WOUND));
     }
 
     @Test

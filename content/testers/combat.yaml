@@ -96,7 +96,7 @@ characters:
 
   # A Servant stops at 1 health; only the Stone of Binding a few yards away ends it (EventAI action 42).
   - name: Shackle
-    tests: "6.13"
+    tests: "6.13, 6.310"
     race: human
     class: warrior
     level: 70

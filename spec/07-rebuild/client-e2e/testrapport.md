@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 210 | 92 | 1 | 0 | 6 | 111 |
-| **Totaal** | 383 | 190 | 1 | 0 | 10 | 182 |
+| Overig werk zonder eigen testpersonage | 211 | 92 | 1 | 0 | 6 | 112 |
+| **Totaal** | 384 | 190 | 1 | 0 | 10 | 183 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -952,6 +952,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.309 | Giftig gas zonder vijand doet schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.310 | Klappen incasseren geeft rage | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

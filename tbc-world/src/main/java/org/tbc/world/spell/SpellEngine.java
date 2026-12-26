@@ -1037,8 +1037,8 @@ public final class SpellEngine {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
         dmg = rules.traits.damage(this, caster, victim, sp, dmg);
-        int dealt = SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school),
-                rules.resists.part(this, caster, victim, sp, false), a -> lastAbsorb = a);
+        int dealt = DamageRage.taken(caster, victim, SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school),
+                rules.resists.part(this, caster, victim, sp, false), a -> lastAbsorb = a));
         Pushback.hit(this, caster, victim, dealt, sp.id);
         return dealt;
     }

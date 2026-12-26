@@ -1600,6 +1600,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En kom ik daardoor niet in gevecht
       En sterf ik daar binnen een minuut aan
 
+    @TC-6.310 @handmatig
+    Scenario: Klappen incasseren geeft rage
+      Gegeven "Shackle" op tester3 staat 14 yard van een Servant of Allistarj, met nul rage
+      Als ik naar hem toe loop, zonder zelf aan te vallen, en hem een halve minuut laat slaan
+      Dan loopt mijn rage bij elke rake klap iets op, hoewel ik zelf niet sla
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

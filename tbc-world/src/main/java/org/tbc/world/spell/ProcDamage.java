@@ -51,8 +51,8 @@ final class ProcDamage {
         boolean crit = e.rules.traits.takeCrit();
         e.rules.traits.keepCrit(outer);
         int[] absorbed = {0};
-        int dealt = SchoolAbsorbs.deal(other, sp.school(), Armor.reduce(owner, other, amount, sp.school()),
-                e.rules.resists.part(e, owner, other, sp, false), a -> absorbed[0] = a);
+        int dealt = DamageRage.taken(owner, other, SchoolAbsorbs.deal(other, sp.school(), Armor.reduce(owner, other, amount, sp.school()),
+                e.rules.resists.part(e, owner, other, sp, false), a -> absorbed[0] = a));
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(other.guid, owner.guid, sp,
                 dealt, absorbed[0], e.rules.resists.last(), 0, crit));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(other, UpdateFields.UNIT_FIELD_HEALTH));
