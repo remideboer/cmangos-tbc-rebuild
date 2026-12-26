@@ -119,6 +119,8 @@ Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `Hosti
 
 ## Companions answer blows (custom)
 
+**Why:** a companion is one of the player's own characters, so it should be worth what that character is worth. **What stays as it was:** players, enemies and the own pets of hunters and warlocks follow the CMaNGOS rules without exception; without a companion out nothing of this section applies. **What the player notices:** a companion does more damage and healing than before, and its heals feed the Spiritual Attunement of the player. A companion still chooses no stance, no Righteous Fury and no target by itself.
+
 A companion is a character, so its blows follow the rules of a player, and its body is the one who acts.
 
 | What | Rule |
@@ -147,7 +149,9 @@ Unlike a player, a companion is not pushed back while casting.
 | Held back until ordered | a kick on an enemy that casts nothing (rage or energy), a blast around itself from more than 5 yards, a missing reagent, Execute above 20 percent |
 | Finishing moves | a companion earns combo points; by itself it finishes at five, a warrior uses Overpower after a dodge |
 
-Not done: stances, stealth and standing behind the target are not checked for a companion; dummy spells (Execute, Bloodthirst) and stuns or fears are only cast on order.
+A companion uses Backstab only from behind and does something else in front. It cannot hide, so Ambush is always refused. Its stance is not checked, because it cannot change that.
+
+Not done: dummy spells (Execute, Bloodthirst) and stuns or fears are only cast on order.
 
 ## Death
 

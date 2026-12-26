@@ -99,6 +99,10 @@ public final class DummySpells {
     /** SpellScript::OnCheckCast. 0 when the cast may go on. */
     static int castError(SpellEngine e, Player p, org.tbc.world.map.GameMap map, Unit target, SpellInfo sp) {
         int id = sp.id();
+        int points = e.combo.castError(p, target, sp);
+        if (points != 0) {
+            return points;
+        }
         int alive = Rebirth.castError(target, sp);
         if (alive != 0) {
             return alive;

@@ -1392,6 +1392,26 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat er na een reeks Sinister Strikes een Eviscerate in het gevechtslog
       En gebruikt Shiv die niet eerder dan na vijf punten
 
+    @TC-6.282 @handmatig
+    Scenario: Een ability in de verkeerde stance wordt geweigerd
+      Gegeven "Execute" op tester staat in Defensive Stance bij een oefendummy
+      Als ik Charge en daarna Hamstring gebruik
+      Dan weigert het spel beide met een melding over de stance
+      En werkt Hamstring wel in Battle Stance
+
+    @TC-6.283 @handmatig
+    Scenario: Een spell met de rug naar de vijand mislukt
+      Gegeven "Spellhaste" op tester9 heeft een oefendummy als doelwit
+      Als ik een spell met een castbalk begin en me omdraai voordat de balk vol is
+      Dan mislukt de spell met de melding dat het doelwit voor mij moet staan
+
+    @TC-6.284 @handmatig
+    Scenario: Een druid wisselt rechtstreeks van vorm
+      Gegeven "Shifter" op tester12 is in Dire Bear Form
+      Als ik Cat Form gebruik en daarna Moonfire
+      Dan word ik meteen een kat
+      En verlaat ik de kattenvorm vanzelf en wordt Moonfire gebruikt
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

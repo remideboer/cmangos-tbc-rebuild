@@ -25,7 +25,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Shifter
-    tests: "6.170 - 6.173, 6.198, 6.243, 6.244, 6.257, companion of O.7"
+    tests: "6.170 - 6.173, 6.198, 6.243, 6.244, 6.257, 6.284, companion of O.7"
     race: tauren
     class: druid
     level: 70

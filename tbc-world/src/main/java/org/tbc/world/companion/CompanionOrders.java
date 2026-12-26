@@ -90,7 +90,7 @@ public final class CompanionOrders {
         if (harms(world, sp) && world.spells.missingReagent(snap, sp.id()) != 0) {
             return SpellEngine.SPELL_FAILED_REAGENTS;
         }
-        int state = harms(world, sp) ? world.spells.rules.stateError(world.spells, snap, unit, sp) : 0;
+        int state = harms(world, sp) ? world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, unit, sp) : 0;
         if (state != 0) {
             return state;
         }

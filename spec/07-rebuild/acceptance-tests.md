@@ -1831,6 +1831,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-579` — A kick waits for an enemy that casts, unless it is ordered. (**p0_junit** `CompanionOrdersTest`)
 - [x] `TP-SL34-580` — A harmful spell with a reagent uses it up, and is refused without. (**p0_junit** `CompanionOrdersTest`)
 - [x] `TP-SL34-581` — A rogue companion earns combo points and finishes at five; without points a finishing move is refused. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-582` — Backstab is refused from the front and when the rogue looks the other way. (**p0_junit** `CastPostureTest`)
+- [x] `TP-SL34-583` — Gouge needs the face of the target. (**p0_junit** `CastPostureTest`)
+- [x] `TP-SL34-584` — Ambush needs stealth. (**p0_junit** `CastPostureTest`)
+- [x] `TP-SL34-585` — A spell keeps to its forms: no caster's spell as a bear, no Overpower in Defensive Stance; a stance is no shape. (**p0_junit** `CastPostureTest`)
+- [x] `TP-SL34-586` — A spell needs the enemy in front of the caster, also when the cast bar is full. (**p0_junit** `CastPostureTest`)
+- [x] `TP-SL34-587` — A companion uses Backstab from behind only, and never what needs stealth. (**p0_junit** `CastPostureTest`)
 
 ## Slice 35
 

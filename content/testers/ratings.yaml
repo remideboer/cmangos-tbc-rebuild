@@ -3,7 +3,7 @@ account: tester9
 characters:
   # 171 spell haste rating and 78 spell crit rating.
   - name: Spellhaste
-    tests: "6.94, 6.95"
+    tests: "6.94, 6.95, 6.283"
     race: human
     class: mage
     level: 70

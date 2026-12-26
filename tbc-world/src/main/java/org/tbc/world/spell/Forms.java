@@ -32,6 +32,9 @@ import java.util.function.BiConsumer;
 public final class Forms {
     private static final Logger log = LoggerFactory.getLogger(Forms.class);
     private static final int SPIRIT = 4;
+    private static final int FLAGS = 19;
+    /** SpellShapeshiftForm.dbc m_flags: spells work as without a form. */
+    private static final int LIKE_NORMAL = 1;
     private static final int ATTACK_SPEED = 22;
     private static final int MODEL = 23;
 
@@ -100,7 +103,7 @@ public final class Forms {
     }
 
     /** Without the file a form keeps the shape and the weapon of the player. */
-    public void load(Path dataDir) {
+    public void load(Path dataDir, CastPosture posture) {
         Path file = dataDir == null ? null : dataDir.resolve("dbc").resolve("SpellShapeshiftForm.dbc");
         if (file == null || !Files.isRegularFile(file)) {
             log.warn("SpellShapeshiftForm.dbc not found: druids keep their own shape in every form");
@@ -109,6 +112,9 @@ public final class Forms {
         try {
             for (int[] row : DbcFile.load(file).records) {
                 put(row[0], new Form(row[ATTACK_SPEED], row[MODEL]));
+                if ((row[FLAGS] & LIKE_NORMAL) != 0) {
+                    posture.likeNormal(row[0]);
+                }
             }
         } catch (Exception e) {
             log.warn("SpellShapeshiftForm.dbc not loaded: {}", e.getMessage());

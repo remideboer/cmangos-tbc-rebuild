@@ -1068,7 +1068,7 @@ public final class CompanionBehavior {
         }
         Player snap = owner.companion.snapshot();
         return world.spells.missingReagent(snap, sp.id()) == 0
-                && world.spells.rules.stateError(world.spells, snap, prey, sp) == 0
+                && world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, prey, sp) == 0
                 && (snap.clazz == Player.CLASS_WARRIOR || snap.comboPoints() >= ENOUGH_POINTS
                         || !world.spells.rules.finishes(world.spells, sp.id()));
     }

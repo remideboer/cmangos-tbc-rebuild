@@ -30,6 +30,17 @@ Ids: [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.
 
 1. **Prepare** — resolve caster, spell info, targets (`SpellCastTargets`).
 2. **Check** — range, LOS, facing, power, reagents, stance, silence, immunities, caster moving (if not instant), target hostile/friendly.
+   Form, stealth and side (`spell/CastPosture.java`, `Spell::CheckCast` and `GetErrorAtShapeshiftedCast`):
+
+   | Asked by the spell | Refusal |
+   |---|---|
+   | a form of `Stances`, or none of `StancesNot` | `ONLY_SHAPESHIFT`, `NOT_SHAPESHIFT`; the stances, Stealth, Shadowform, Moonkin and Tree of Life count as no form (`SpellShapeshiftForm.dbc` flag 1) |
+   | stealth (`Attributes` `0x20000`: Ambush, Sap) | `ONLY_STEALTHED` |
+   | the back of the target (Backstab, Shred, Ravage; not Pounce) | `NOT_BEHIND` |
+   | its face (Gouge) | `NOT_INFRONT` |
+   | the target in front of the caster (`FacingCasterFlags` 1), at the start and at the end of the cast bar | `UNIT_NOT_INFRONT` |
+
+   A Hero (custom) has no class forms to keep to, so only the sides count for it.
 3. **Start** — `SMSG_SPELL_START`; consume reagents if required at start; lock facing.
 4. **Cast time** — wait `CastingTime` modified by haste (`UNIT_MOD_CAST_SPEED`) unless instant (`cast_count` still sent).
 5. **Go** — `SMSG_SPELL_GO`; spend power; run each effect slot 0..2 if `Effect[i] != NONE`.

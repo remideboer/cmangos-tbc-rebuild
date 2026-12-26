@@ -245,6 +245,8 @@ Slice 7 starters commonly hit `OUT_OF_RANGE`, `NO_POWER`, `NOT_READY`, `LINE_OF_
 | `CMSG_CANCEL_AURA` | `0x136` | `uint32` spellId |
 | `CMSG_CANCEL_AUTO_REPEAT_SPELL` | `0x26D` | empty |
 
+A client in a form sends `CMSG_CANCEL_AURA` for that form by itself before `CMSG_CAST_SPELL` (`006f9916` checks the form, `006f9932` calls `0060f610`), unless the spell needs another form (`ONLY_SHAPESHIFT`) or the form does not allow it (`0060aac0`). So Cat Form from Bear Form arrives as two packets, and the server may refuse a cast in the wrong form.
+
 Interrupt also sends [combat-log.md](combat-log.md) `SMSG_SPELL_FAILURE` + `SMSG_SPELL_FAILED_OTHER`.
 
 ### `CMSG_CANCEL_CHANNELLING` (`0x13B`)

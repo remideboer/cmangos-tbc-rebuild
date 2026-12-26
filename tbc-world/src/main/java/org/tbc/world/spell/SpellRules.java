@@ -99,6 +99,7 @@ public final class SpellRules {
     public final Diminishing diminishing = new Diminishing();
     public final AuraStacking stacking = new AuraStacking(auraTargets);
     public final Forms forms = new Forms();
+    public final CastPosture posture = new CastPosture();
     public final SummonProperties summons = new SummonProperties();
     public final PetStats pets = new PetStats();
     public final Totems totems = new Totems();
@@ -305,10 +306,19 @@ public final class SpellRules {
         return Reactives.tracks(state) && !caster.hasAuraState(state);
     }
 
-    /** Execute on a healthy enemy, Revenge without a block, a finishing move without points; 0 when it can be used. */
-    public int stateError(SpellEngine e, Player companion, Unit target, SpellEngine.SpellInfo sp) {
+    /**
+     * What keeps a companion from a spell: Execute on a healthy enemy, Revenge without a block, a finishing move without
+     * points, Backstab from the front, Ambush at all (it cannot hide). 0 when it can be used. Its stance is left out,
+     * because it cannot change that.
+     */
+    public int stateError(SpellEngine e, Unit body, Player companion, Unit target, SpellEngine.SpellInfo sp) {
         if (targetStateMissing(companion, target, sp.id())) {
             return DummySpells.SPELL_FAILED_TARGET_AURASTATE;
+        }
+        int side = posture.stealthOnly(sp.id()) ? CastPosture.SPELL_FAILED_ONLY_STEALTHED
+                : posture.sideError(body, target, sp.id());
+        if (side != 0) {
+            return side;
         }
         return casterStateMissing(companion, sp.id()) ? DummySpells.SPELL_FAILED_CASTER_AURASTATE
                 : e.combo.castError(companion, target, sp);
@@ -369,6 +379,7 @@ public final class SpellRules {
         diminishing.load(c);
         drains.load(c);
         forms.load(c);
+        posture.load(c);
         summons.load(c);
         totems.load(c);
         pets.load(c);

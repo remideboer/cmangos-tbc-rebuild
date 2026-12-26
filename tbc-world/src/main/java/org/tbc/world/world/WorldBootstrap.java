@@ -77,7 +77,7 @@ public final class WorldBootstrap {
         spells.rules.enchants.load(dataDir);
         spells.rules.gems.load(dataDir);
         spells.rules.locks.load(dataDir);
-        spells.rules.forms.load(dataDir);
+        spells.rules.forms.load(dataDir, spells.rules.posture);
         spells.rules.summons.load(dataDir);
         spells.rules.pets.load(dataDir);
         spells.rules.petPassives.load(dataDir);
