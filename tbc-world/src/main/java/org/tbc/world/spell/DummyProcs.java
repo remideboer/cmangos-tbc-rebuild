@@ -75,6 +75,9 @@ final class DummyProcs {
     private static final Set<Integer> THRILL_OF_THE_HUNT = Set.of(34497, 34498, 34499);
     private static final Set<Integer> SPIRITUAL_ATTUNEMENT = Set.of(31785, 33776);
     private static final Set<Integer> LIGHTNING_OVERLOAD = Set.of(30675, 30678, 30679, 30680, 30681);
+    /** Its first number is the chance, for each tick of Mend Pet. */
+    private static final Set<Integer> IMPROVED_MEND_PET = Set.of(19572, 19573);
+    private static final int MEND_PET_CURES = 24406;
     private static final Set<Integer> EYES = Set.of(9799, 25988);
     private static final Set<Integer> SWEEPING_STRIKES = Set.of(12328, 18765, 35429);
     private static final Set<Integer> BLADE_FLURRIES = Set.of(13877, 33735);
@@ -100,7 +103,7 @@ final class DummyProcs {
     private static Set<Integer> all() {
         Set<Integer> all = new HashSet<>(Set.of(SEAL_OF_VENGEANCE, PET_HEALING, SHADOWEAVE, ORACLE, DREAMWALKER, ACUMEN));
         List.of(MASTER_OF_ELEMENTS, MAGIC_ABSORPTION, SOUL_LEECH, QUICK_RECOVERY, THRILL_OF_THE_HUNT,
-                SPIRITUAL_ATTUNEMENT, LIGHTNING_OVERLOAD, EYES, BLADE_FLURRIES, COUNTS).forEach(all::addAll);
+                SPIRITUAL_ATTUNEMENT, LIGHTNING_OVERLOAD, IMPROVED_MEND_PET, EYES, BLADE_FLURRIES, COUNTS).forEach(all::addAll);
         List.of(IGNITE, SECOND_WIND, ON_SELF, ON_OTHER).forEach(m -> all.addAll(m.keySet()));
         return Set.copyOf(all);
     }
@@ -154,6 +157,9 @@ final class DummyProcs {
         if (SPIRITUAL_ATTUNEMENT.contains(id)) {
             // Not for First Aid, and not for a heal that came too late.
             return e.rules.traits.isAbility(by.id()) ? List.of() : worth(ATTUNED, blow.gained() * amount / 100, true);
+        }
+        if (IMPROVED_MEND_PET.contains(id)) {
+            return e.missRoll.getAsDouble() * 100 < amount ? List.of(new Cast(MEND_PET_CURES, 0, false)) : List.of();
         }
         if (LIGHTNING_OVERLOAD.contains(id)) {
             return by != null && OVERLOADS.containsKey(by.id()) ? List.of(new Cast(OVERLOADS.get(by.id()), 0, false))

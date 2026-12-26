@@ -284,7 +284,8 @@ class MeleeAbilityTest {
         offhand(INSTANT_ENCHANT);
         cast(SHIV);
         assertEquals(20, damage(INSTANT_POISON_HIT).amount());
-        assertEquals(51, damage(SHIV_HIT).amount());
+        // The 1 of Shiv itself is halved in the off hand, as its weapon damage already is.
+        assertEquals(50, damage(SHIV_HIT).amount());
         assertEquals(1, rogue.comboPoints());
     }
 

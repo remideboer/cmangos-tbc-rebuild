@@ -267,7 +267,7 @@ final class PartyAreaAuraUpdate {
         }
     }
 
-    private static void dropCopy(SpellEngine eng, GameMap map, Unit caster, Unit target, int spellId) {
+    static void dropCopy(SpellEngine eng, GameMap map, Unit caster, Unit target, int spellId) {
         int slot = AuraSlots.slotOf(target, spellId);
         eng.unapplyAura(target, spellId);
         target.auras.removeIf(a -> a.spellId() == spellId);
@@ -278,7 +278,7 @@ final class PartyAreaAuraUpdate {
     }
 
     /** Aura slot plus the sheet fields the copy changed, to the owner and nearby players. */
-    private static void publishApply(GameMap map, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    static void publishApply(GameMap map, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
         BiConsumer<Integer, byte[]> send = viewers(map, caster, target);
         int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : SpellEngine.auraDurationMs(sp);
         AuraSlots.sendApply(target, caster, sp.id(), dur, dur, send);

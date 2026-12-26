@@ -26,7 +26,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 /** What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell. */
 public final class PetSpells {
     private static final Logger log = LoggerFactory.getLogger(PetSpells.class);
-    private static final int TARGET_UNIT_CASTER_PET = 5;
+    static final int TARGET_UNIT_CASTER_PET = 5;
     private static final int ATTR_PASSIVE = 0x40;
     private static final int ATTR_EX_NO_AUTOCAST_AI = 0x20000;
     private static final int ACTIVE_SPELLS_MAX = 4;
@@ -66,11 +66,31 @@ public final class PetSpells {
         }
     }
 
-    /** Spell::CheckCast for a spell that teaches the pet; 0 = go ahead. */
+    /** The demon or beast of {@code owner}, alive or not; null for a companion, which has an AI of its own. */
+    public static Creature bodyOf(Player owner) {
+        return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned
+                && owner.pet.asUnit() instanceof Creature body
+                && body.playerControlledPet ? body : null;
+    }
+
+    /** An aura of the pet that is over. */
+    public static void used(SpellEngine e, Player owner, Creature body, int spell) {
+        AuraRemoval.drop(e, body, spell, Procs.wire(owner));
+    }
+
+    /** TARGET_UNIT_CASTER_PET: Mend Pet and Bestial Wrath go to the pet, whatever is selected. */
+    static Unit aim(SpellEngine e, Player owner, SpellEngine.SpellInfo sp, Unit chosen) {
+        Creature body = e.rules.auraTargets.forPet(sp.id(), 0) ? bodyOf(owner) : null;
+        return body == null ? chosen : body;
+    }
+
+    /** Spell::CheckCast for a spell for the pet, or one that teaches it; 0 = go ahead. */
     int castError(SpellEngine e, Player owner, int grimoire) {
         Integer spell = taught.get(grimoire);
         if (spell == null) {
-            return 0;
+            Creature body = bodyOf(owner);
+            return !e.rules.auraTargets.forPet(grimoire, 0) ? 0 : body == null ? SPELL_FAILED_NO_PET
+                    : body.alive() ? 0 : SPELL_FAILED_TARGETS_DEAD;
         }
         Pet pet = owner.pet;
         if (pet == null || !pet.summoned || owner.companion != null) {

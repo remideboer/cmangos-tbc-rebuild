@@ -65,6 +65,10 @@ public final class Pet {
     public final java.util.List<Integer> spells = new java.util.ArrayList<>();
     /** What its body got from its owner, see PetScaling. */
     public int[] fromOwner = new int[11];
+    /** Soul Link was cast on it; it lasts until another pet comes. */
+    public boolean soulLinked;
+    /** The auras it has from the talents of its owner, each with what the amount was counted from. */
+    public final java.util.Map<Integer, Integer> talents = new java.util.HashMap<>();
     /** Its body has just come back with {@link #savedHealth}. */
     public boolean restored;
     private Unit body;

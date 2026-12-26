@@ -21,6 +21,10 @@ final class JudgementAuras {
     private static final Set<Integer> JUSTICE_AND_CRUSADER = Set.of(20184, 31896, 21183, 20188, 20300, 20301, 20302,
             20303, 27159);
     private static final int CRUSADER_STRIKE = 35395;
+    /** Best rank first. */
+    private static final List<Integer> SANCTIFIED = List.of(31878, 31877, 31876);
+    private static final int MANA_OF_SEAL = 31930;
+    private static final int MANA_PERCENT = 80;
 
     private JudgementAuras() {
     }
@@ -46,6 +50,20 @@ final class JudgementAuras {
                 e.rules.enchants.land(e, striker, map, striker, e.info(gift), nowMs, Procs.wire(striker));
             }
             renew(blow, striker, aura, nowMs);
+        }
+    }
+
+    /** Sanctified Judgement: a chance on most of the mana that the seal cost. */
+    static void sanctified(SpellEngine e, Unit caster, SpellInfo seal, long nowMs) {
+        if (!(caster instanceof Player p) || seal == null || e.info(MANA_OF_SEAL) == null) {
+            return;
+        }
+        int chance = SANCTIFIED.stream().filter(p.spells::contains).findFirst().map(e::info).map(TriggeredSpells::worth)
+                .orElse(0);
+        int mana = SpellMods.apply(p, seal.id(), SpellModifiers.SPELLMOD_COST, seal.mana()) * MANA_PERCENT / 100;
+        if (mana > 0 && chance > 0 && (chance >= 100 || e.missRoll.getAsDouble() * 100 < chance)) {
+            e.rules.enchants.land(e, p, e.effectMap, p, TriggeredSpells.exactly(e.info(MANA_OF_SEAL), mana), nowMs,
+                    Procs.wire(p));
         }
     }
 

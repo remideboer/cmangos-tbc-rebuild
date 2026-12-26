@@ -238,6 +238,8 @@ public class Unit extends Entity {
     private int regenDuringCombat;
     /** SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN — GetTotalAuraMultiplierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
+    /** SPELL_AURA_MOD_DAMAGE_PERCENT_DONE — [schoolMask, amount], for spells of anyone and blows of a creature. */
+    private final java.util.ArrayList<int[]> damageDonePctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALTH_REGEN_PERCENT — product (100+amount)/100 in RegenerateHealth. */
     private final java.util.ArrayList<Integer> healthRegenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_DETECT_RANGE — GetTotalAuraModifier in GetAttackDistance. */
@@ -1611,6 +1613,30 @@ public class Unit extends Entity {
         return mult;
     }
 
+    /** SPELL_AURA_MOD_DAMAGE_PERCENT_DONE without a weapon that it asks for. */
+    public void applyDamageDonePctMod(int schoolMask, int amount, boolean apply) {
+        int[] mod = {schoolMask, amount};
+        if (apply) {
+            damageDonePctMods.add(mod);
+            return;
+        }
+        for (int i = 0; i < damageDonePctMods.size(); i++) {
+            if (java.util.Arrays.equals(damageDonePctMods.get(i), mod)) {
+                damageDonePctMods.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** Unit::SpellDamageBonusDone, and for a creature also UNIT_MOD_DAMAGE_MAINHAND TOTAL_PCT. */
+    public float damageDonePctMultiplier(int schoolMask) {
+        float mult = 1f;
+        for (int[] m : damageDonePctMods) {
+            mult *= (m[0] & schoolMask) != 0 ? Math.max(0f, (100f + m[1]) / 100f) : 1f;
+        }
+        return mult;
+    }
+
     /** CMaNGOS SPELL_AURA_MOD_HEALTH_REGEN_PERCENT apply/unapply. */
     public void applyHealthRegenPctMod(int amount, boolean apply) {
         if (amount == 0) {
@@ -2700,7 +2726,7 @@ public class Unit extends Entity {
         for (int i = 0; i < splitDamagePcts.size(); i++) {
             SplitDamagePct s = splitDamagePcts.get(i);
             if (s.spellId() == spellId && s.pct() == pct && s.schoolMask() == schoolMask
-                    && s.caster() == caster) {
+                    && (caster == null || s.caster() == caster)) {
                 splitDamagePcts.remove(i);
                 return;
             }
@@ -2723,7 +2749,7 @@ public class Unit extends Entity {
         for (int i = 0; i < splitDamageFlats.size(); i++) {
             SplitDamageFlat s = splitDamageFlats.get(i);
             if (s.spellId() == spellId && s.amount() == amount && s.schoolMask() == schoolMask
-                    && s.caster() == caster) {
+                    && (caster == null || s.caster() == caster)) {
                 splitDamageFlats.remove(i);
                 return;
             }

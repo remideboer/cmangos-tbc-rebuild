@@ -57,6 +57,8 @@ public final class Forms {
     private static final int HEART_OF_THE_WILD_BEAR = 24899;
     private static final int HEART_OF_THE_WILD_CAT = 24900;
     private static final List<Integer> HEART_OF_THE_WILD = List.of(24894, 17006, 17005, 17004, 17003);
+    private static final List<Integer> PREDATORY_STRIKES = List.of(16975, 16974, 16972);
+    private static final Set<Integer> ATTACK_POWER_OF_FORMS = Set.of(1178, 3025, 9635, 24905);
     private static final int LEADER_OF_THE_PACK = 17007;
     private static final int LEADER_OF_THE_PACK_AURA = 24932;
     private static final int TREE_OF_LIFE_AURA = 34123;
@@ -153,6 +155,14 @@ public final class Forms {
         SpellInfo talent = e.info(heart(p));
         int percent = talent == null ? 0 : TriggeredSpells.worth(talent);
         return spell == HEART_OF_THE_WILD_CAT ? percent / 2 : percent;
+    }
+
+    /** Predatory Strikes adds a part of the level to the attack power of an animal or a moonkin. */
+    static SpellInfo predatory(SpellEngine e, Player p, SpellInfo sp) {
+        SpellInfo talent = !ATTACK_POWER_OF_FORMS.contains(sp.id()) || sp.aura() != AuraEngine.SPELL_AURA_MOD_ATTACK_POWER
+                ? null : e.info(best(PREDATORY_STRIKES, p));
+        return talent == null ? sp : TriggeredSpells.exactly(sp, (sp.minDmg() + sp.maxDmg()) / 2
+                + p.level * TriggeredSpells.worth(talent) / 100);
     }
 
     private static int heart(Player p) {

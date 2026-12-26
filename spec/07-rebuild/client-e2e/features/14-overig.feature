@@ -1068,6 +1068,40 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan meldt het gevechtslog bij elke klap schade van Reflective Shield aan de tijger
       En is die schade de helft van wat het schild opving
 
+    @TC-6.237 @handmatig
+    Scenario: Spells voor de pet bereiken de pet
+      Gegeven "Tamer" op tester15 heeft een getemde tijger die gewond is
+      Als ik Mend Pet gebruik terwijl een vijand geselecteerd is
+      Dan stijgt de health van de tijger elke tik en die van mij niet
+      Als ik Bestial Wrath gebruik
+      Dan wordt de tijger rood en groter en staat The Beast Within bij mijn buffs
+      En verdwijnen beide tegelijk na achttien seconden
+      Als ik Intimidation gebruik en de tijger laat aanvallen
+      Dan is de vijand na de eerstvolgende gewone klap van de tijger drie seconden verdoofd
+
+    @TC-6.238 @handmatig
+    Scenario: Soul Link en de talenten van een demon
+      Gegeven "Demonist" op tester15 heeft een voidwalker opgeroepen
+      Dan staan Master Demonologist en Demonic Knowledge bij mijn buffs en bij die van de voidwalker
+      Als ik Soul Link gebruik en een tijger mij slaat
+      Dan verliest de voidwalker een vijfde van de schade
+      Als ik daarna een imp oproep
+      Dan is Soul Link weg en heeft Master Demonologist een ander effect
+
+    @TC-6.239 @handmatig
+    Scenario: Shadowform maakt schaduwspells sterker
+      Gegeven "Embracer" op tester15 onthoudt de schade van Mind Blast op een tijger
+      Als ik Shadowform aanzet en weer Mind Blast gebruik
+      Dan ligt de schade ongeveer vijftien procent hoger
+
+    @TC-6.240 @handmatig
+    Scenario: Master of Subtlety houdt aan na stealth
+      Gegeven "Skulker" op tester13 staat bij een oefenpop
+      Als ik Stealth gebruik
+      Dan staat Master of Subtlety bij mijn buffs
+      Als ik stealth verlaat
+      Dan loopt de buff in zes seconden af
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -150,6 +150,26 @@ class SealsTest extends NpcScriptFixture {
         assertEquals(before - 150, foe.health());
     }
 
+    /** TP-SL34-464: Sanctified Judgement. */
+    @Test
+    void sanctifiedJudgementGivesMostOfTheManaOfTheSealBack() {
+        int mana = 31930;
+        effect(mana, SpellEngine.EFFECT_ENERGIZE, 0, 1, 0, SELF, 0);
+        effect(LIGHT, SpellEngine.EFFECT_APPLY_AURA, PROC, 0, 20_000, FOE, 0);
+        world.spells.putTemplate(SEAL_OF_LIGHT, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 2, 100, 0, 0, 0f, 0, 0, 0, 30_000,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.apply(p, p, world.spells.info(SEAL_OF_LIGHT), world.nowMs());
+        p.setInt(UpdateFields.UNIT_FIELD_POWER1, 200);
+        client.castSpell(world, JUDGEMENT, 1, foe.guid);
+        int without = p.getInt(UpdateFields.UNIT_FIELD_POWER1);
+        run(1_600);
+        effect(31878, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 100, 0, SELF, 0);
+        p.spells.add(31878);
+        p.setInt(UpdateFields.UNIT_FIELD_POWER1, 200);
+        client.castSpell(world, JUDGEMENT, 1, foe.guid);
+        assertEquals(without + 80, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
+    }
+
     private void judge(int seal) {
         effect(seal, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 0, 30_000, SELF, 0);
         p.auras.removeIf(a -> a.spellId() == SEAL_OF_LIGHT);

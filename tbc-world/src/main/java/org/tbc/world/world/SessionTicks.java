@@ -18,8 +18,15 @@ final class SessionTicks {
             each.run(() -> s.tick(world, diff));
             each.run(() -> companion(world, s.player(), diff));
             each.run(() -> StockPets.attend(world, s.player()));
+            each.run(() -> talents(world, s.player()));
         }
         each.rethrow();
+    }
+
+    private static void talents(World world, Player p) {
+        if (p != null && !p.teleportPending) {
+            world.spells.rules.talentAuras.tick(world.spells, world.map(p.mapId, p.instanceId), p, world.nowMs());
+        }
     }
 
     private static void companion(World world, Player owner, int diff) {

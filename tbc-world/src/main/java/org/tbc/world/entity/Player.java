@@ -278,6 +278,8 @@ public final class Player extends Unit {
     public int restFlags;
     public final int[] actionButtons = new int[132];
     public final List<Integer> spells = new ArrayList<>();
+    /** Cheat Death: how much of a deadly blow does not reach the player; null without the talent. */
+    public java.util.function.IntUnaryOperator deathWard;
     /** WorldObject::m_GCDCatMap / m_cooldownMap — not persisted across the in-memory snapshot (GCD is 1.5 s). */
     public final org.tbc.world.spell.SpellCooldowns cooldowns = new org.tbc.world.spell.SpellCooldowns();
     private final java.util.Set<Integer> unlearnableSkills = new java.util.HashSet<>();
@@ -1480,6 +1482,12 @@ public final class Player extends Unit {
             float factor = (100.0f + amount) / 100.0f;
             ranged.scale(apply ? factor : 1.0f / factor);
         }
+    }
+
+    /** What {@link #modifyWeaponDamagePercent} made of a weapon, in the off hand half of it. */
+    public float weaponDamagePercent(int hand) {
+        return hand == RANGED_ATTACK ? ranged.percent() : hand == OFF_ATTACK ? offhandDamageMultiplier
+                : mainhandDamageMultiplier;
     }
 
     /** UNIT_MOD_DAMAGE_MAINHAND and UNIT_MOD_DAMAGE_RANGED TOTAL_VALUE. */

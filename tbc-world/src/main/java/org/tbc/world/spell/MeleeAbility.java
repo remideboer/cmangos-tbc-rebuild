@@ -178,10 +178,11 @@ public final class MeleeAbility {
                     weapon = true;
                 }
                 case SpellEngine.EFFECT_SCHOOL_DAMAGE -> direct += ofAttackPower(row, sp.id())
-                        ? (int) (amount * caster.totalAttackPowerValue() / 100f)
-                        : e.rules.shots.scaled(e, caster, sp, amount + SpellBonusScaling.damageBonus(e, caster, shot.target(), sp)
+                        ? ownPercent(caster, sp, amount * caster.totalAttackPowerValue() / 100f)
+                        : ownPercent(caster, sp, e.rules.shots.scaled(e, caster, sp, amount
+                                + SpellBonusScaling.damageBonus(e, caster, shot.target(), sp)
                                 + e.combo.bonusDamage(caster, shot.target(), sp)
-                                + e.rules.shots.steady(e, caster, shot.target(), sp));
+                                + e.rules.shots.steady(e, caster, shot.target(), sp)));
                 default -> {
                 }
             }
@@ -191,7 +192,14 @@ public final class MeleeAbility {
         int swing = (int) (blow * percent);
         float seconds = !weapon ? 0f : seconds(caster, shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK
                 : Unit.BASE_ATTACK, normalized);
-        return Math.max(1, Versus.blow(caster, shot.target(), shoots, seconds, direct + fixed + swing));
+        int hand = shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK;
+        int extra = caster instanceof Player player ? (int) (fixed * player.weaponDamagePercent(hand)) : fixed;
+        return Math.max(1, Versus.blow(caster, shot.target(), shoots, seconds, direct + extra + swing));
+    }
+
+    /** For a player; {@link Versus#blow} adds it to all that a creature does. */
+    private static int ownPercent(Unit caster, SpellInfo sp, float damage) {
+        return (int) (caster instanceof Player ? damage * caster.damageDonePctMultiplier(sp.school()) : damage);
     }
 
     private static float seconds(Unit caster, int hand, boolean normalized) {

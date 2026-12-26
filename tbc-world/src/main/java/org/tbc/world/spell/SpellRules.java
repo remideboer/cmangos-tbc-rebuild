@@ -100,6 +100,7 @@ public final class SpellRules {
     public final PetStats pets = new PetStats();
     public final Totems totems = new Totems();
     public final PetSpells petSpells = new PetSpells();
+    public final TalentAuras talentAuras = new TalentAuras();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -331,6 +332,7 @@ public final class SpellRules {
         totems.load(c);
         pets.load(c);
         petSpells.load(c);
+        talentAuras.load(c);
         learnsWith.load(c);
         procRules.load(c, mods);
         shots.load(c);

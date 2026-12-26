@@ -1703,6 +1703,21 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-451` — Attack power, weapon damage and spell damage against a kind of creature count against that kind alone. (**p0_junit** `VersusTest`)
 - [x] `TP-SL34-452` — Stoneskin Totem and a buff against blows take damage off a blow. (**p0_junit** `VersusTest`)
 - [x] `TP-SL34-453` — Elemental Precision makes fire and frost spells miss less. (**p0_junit** `SpellResistTest`)
+- [x] `TP-SL34-454` — Mend Pet and Bestial Wrath reach the pet whatever is selected, and are refused without a pet. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-455` — The next blow of a pet with Intimidation stuns its target. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-456` — Master Demonologist is for the pet and its owner, goes by the kind of demon and by the best rank. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-457` — Soul Link gives a fifth of the damage to the demon that it was cast on, and to no other. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-458` — Demonic Knowledge follows the stamina and intellect of the demon. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-459` — The Beast Within lasts as long as Bestial Wrath on the pet. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-460` — Master of Subtlety holds in stealth and for six seconds after it. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-461` — Cheat Death leaves a tenth of the health, once a minute. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-462` — Nature's Guardian and Leader of the Pack heal for a part of the health of the player. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-463` — Improved Mend Pet takes a debuff off the pet. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-464` — Sanctified Judgement gives 80 percent of the mana of the seal back. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-465` — Predatory Strikes adds a part of the level to the attack power of the cat. (**p0_junit** `FormsTest`)
+- [x] `TP-SL34-466` — More damage in percent counts for blows and spells of a pet and an enemy. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-467` — Shadowform and Avenging Wrath raise the spells of their schools and no others. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-468` — An aura with a flat amount raises or lowers the blows of an enemy. (**p0_junit** `TalentAurasTest`)
 
 ## Slice 35
 

@@ -200,6 +200,18 @@ class FormsTest extends NpcScriptFixture {
         assertEquals(atTwenty + 20, field(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
     }
 
+    /** TP-SL34-465: Predatory Strikes. */
+    @Test
+    void predatoryStrikesShouldAddHalfOfTheLevelToTheAttackPowerOfTheCat() {
+        cast(CAT_FORM);
+        int without = field(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
+        end(CAT_FORM);
+        aura(16975, 4, 50, 0);
+        p.spells.add(16975);
+        cast(CAT_FORM);
+        assertEquals(without + 10, field(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
+    }
+
     @Test
     void heartOfTheWildShouldGiveTheBearStamina() {
         passive(24899, AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, 0, STAMINA);

@@ -206,6 +206,7 @@ public final class Passives {
             if (Forms.isHeartOfTheWild(spell)) {
                 sp = TriggeredSpells.exactly(sp, Forms.heartOfTheWild(e, p, spell));
             }
+            sp = Forms.predatory(e, p, sp);
             all.add(sp.aura() == AuraEngine.SPELL_AURA_MOD_EXPERTISE ? sp.withMiscB(row.subClasses())
                     : OF_STAT.contains(sp.aura()) && i < row.stats().length ? sp.withMiscB(row.stats()[i]) : sp);
         }

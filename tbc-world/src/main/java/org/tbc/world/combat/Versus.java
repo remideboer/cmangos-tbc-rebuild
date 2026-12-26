@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
  */
 public final class Versus {
     private static final int HUMANOID = 7;
+    private static final int PHYSICAL = 1;
     private static final float POWER_PER_DAMAGE = 14f;
 
     private Versus() {
@@ -34,6 +35,11 @@ public final class Versus {
         return (100 + attacker.damageDoneVersusBonus(kind(victim))) / 100f;
     }
 
+    /** Also what the attacker adds to every spell of this school: Shadowform, Avenging Wrath, Bestial Wrath. */
+    public static float multiplier(Unit attacker, Unit victim, int schoolMask) {
+        return multiplier(attacker, victim) * attacker.damageDonePctMultiplier(schoolMask);
+    }
+
     /** A swing: {@code damage} from the range on the sheet, before armor. */
     static int swing(Unit attacker, Unit victim, boolean offhand, int damage) {
         int hand = offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK;
@@ -45,7 +51,11 @@ public final class Versus {
     public static int blow(Unit attacker, Unit victim, boolean ranged, float seconds, int damage) {
         int flat = seconds <= 0f ? 0 : attacker.damageDoneCreatureBonus(kind(victim))
                 + (int) (power(attacker, victim, ranged) / POWER_PER_DAMAGE * seconds);
-        int done = (int) ((damage + flat) * multiplier(attacker, victim));
+        // The sheet of a player already has both.
+        flat += attacker instanceof Player || seconds <= 0f ? 0 : attacker.spellBaseDamageBonusDone(PHYSICAL);
+        float percent = attacker instanceof Player ? multiplier(attacker, victim)
+                : multiplier(attacker, victim, PHYSICAL);
+        int done = (int) (Math.max(0, damage + flat) * percent);
         int taken = done + (ranged ? victim.rangedDamageTakenBonus() : victim.meleeDamageTakenBonus());
         return Math.max(0, Math.round(taken * (ranged ? victim.rangedDamageTakenPctMultiplier()
                 : victim.meleeDamageTakenPctMultiplier())));

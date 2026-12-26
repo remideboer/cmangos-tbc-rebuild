@@ -35,7 +35,8 @@ final class SpellBonusScaling {
         int tick = SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DOT, base + bonus);
         return (spell.aura() != SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
                 && spell.aura() != AuraEngine.SPELL_AURA_PERIODIC_LEECH ? tick
-                : (int) (e.rules.watchers.damage(e, caster, target, spell, tick) * Versus.multiplier(caster, target))) - template;
+                : (int) (e.rules.watchers.damage(e, caster, target, spell, tick) 
+                        * Versus.multiplier(caster, target, spell.school()))) - template;
     }
 
     private static int healingPower(SpellEngine e, Unit caster, SpellEngine.SpellInfo spell) {

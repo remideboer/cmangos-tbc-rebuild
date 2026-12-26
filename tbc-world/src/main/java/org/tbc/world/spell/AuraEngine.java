@@ -2450,7 +2450,7 @@ public final class AuraEngine {
     /** HandleNoImmediateEffect SPLIT_DAMAGE_PCT — store pct + school mask + caster. */
     private static void modSplitDamagePct(Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                           boolean apply) {
-        if (!target.alive() || caster == null) {
+        if (apply && (!target.alive() || caster == null)) {
             return;
         }
         int pct = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -2468,7 +2468,7 @@ public final class AuraEngine {
     /** HandleNoImmediateEffect SPLIT_DAMAGE_FLAT — store flat + school mask + caster. */
     private static void modSplitDamageFlat(Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                            boolean apply) {
-        if (!target.alive() || caster == null) {
+        if (apply && (!target.alive() || caster == null)) {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -2714,16 +2714,11 @@ public final class AuraEngine {
      * Aura 13 — CMaNGOS HandleModDamageDone client fields only:
      * NORMAL → PLAYER_FIELD_MOD_DAMAGE_DONE_POS (or NEG if amount negative);
      * magic schools when EquippedItemClass −1 → POS/NEG+i for bits in misc mask.
-     * A companion body records that magic-school flat bonus for its spell damage.
-     * Other creatures stay unchanged (no PLAYER_FIELD writes).
+     * A creature has no fields for it, and adds the flat bonus to its blows and spells.
      */
     private static void modDamageDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
-            return;
-        }
-        boolean companion = target instanceof Creature creature && creature.playerControlledPet;
-        if (!(target instanceof Player) && !companion) {
             return;
         }
         int mask = sp.misc();
@@ -2755,10 +2750,10 @@ public final class AuraEngine {
             }
             return;
         }
-        if ((mask & 0x7E) != 0 && sp.equippedItemClass() == -1) {
-            target.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
-        }
+        target.applyFlatSpellDamageDoneMod(mask, amount, apply);
     }
+
+    private static final int ITEM_CLASS_WEAPON = 2;
 
     /**
      * Aura 79 — CMaNGOS HandleModDamagePercentDone EquippedItemClass −1:
@@ -2766,19 +2761,23 @@ public final class AuraEngine {
      * magic schools → DONE_PCT+i for bits in misc mask.
      */
     private static void modDamagePercentDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
         int mask = sp.misc();
+        if (!(target instanceof Player)) {
+            target.applyDamageDonePctMod(mask, amount, apply);
+            return;
+        }
         int weapons = ((Player) target).passives.getOrDefault(sp.id(), 0);
         if (weapons != 0) {
             // A specialization: only what it names, also a wand of any school.
             ((Player) target).modifyWeaponDamagePercent(amount, apply, weapons);
             return;
+        }
+        if (sp.equippedItemClass() != ITEM_CLASS_WEAPON) {
+            target.applyDamageDonePctMod(mask, amount, apply);
         }
         float delta = (apply ? amount : -amount) / 100.0f;
         if ((mask & 1) != 0) {

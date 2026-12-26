@@ -277,8 +277,8 @@ class Slice34P0Test {
         p.setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, 50f);
         client.clear();
         client.castSpell(world, 5938, 2, c.guid);
-        assertEquals(51, damageLogged(5940));
-        assertEquals(4_949, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_HEALTH));
+        assertEquals(50, damageLogged(5940));
+        assertEquals(4_950, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_HEALTH));
         assertEquals(1, p.comboPoints);
     }
 

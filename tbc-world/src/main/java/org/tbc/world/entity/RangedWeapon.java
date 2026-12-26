@@ -45,6 +45,10 @@ public final class RangedWeapon {
         show();
     }
 
+    float percent() {
+        return percent;
+    }
+
     void scale(float factor) {
         percent *= factor;
         show();

@@ -12,9 +12,12 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.MeleeAbility;
+import org.tbc.world.spell.PetSpells;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 
 /**
@@ -22,6 +25,9 @@ import java.util.function.BiConsumer;
  * attacker GUID is the pet (not the owner).
  */
 public final class PetCombat {
+    private static final int INTIMIDATION = 19577;
+    private static final int INTIMIDATION_STUNS = 24394;
+
     private PetCombat() {
     }
 
@@ -78,6 +84,16 @@ public final class PetCombat {
         world.pullOrRetarget(body, prey, owner);
         if (wasAlive && !prey.alive()) {
             world.onCreatureKilled(owner, prey);
+        } else if (hit.damage() > 0) {
+            intimidate(world, owner, body, prey);
+        }
+    }
+
+    /** Intimidation waits on the beast for its next blow. */
+    private static void intimidate(World world, Player owner, Creature body, Creature prey) {
+        if (body.hasAura(INTIMIDATION) && world.spells.info(INTIMIDATION_STUNS) != null) {
+            PetSpells.used(world.spells, owner, body, INTIMIDATION);
+            land(world, owner, owner.pet, INTIMIDATION_STUNS, SpellCastTargets.unit(prey.guid));
         }
     }
 
@@ -136,6 +152,13 @@ public final class PetCombat {
         var healsBefore = hit.heals.mark();
         world.spells.rules.traits.takeCrit();
         int applied = world.spells.apply(caster, hit, sp, world.nowMs());
+        List<SpellEngine.SpellInfo> more = Objects.requireNonNullElse(world.spells.extraEffectsOf(spellId), List.of());
+        for (int i = 0; i < more.size(); i++) {
+            Unit unit = world.spells.rules.auraTargets.unitFor(spellId, i + 1, caster, hit, null);
+            if (unit.alive()) {
+                world.spells.apply(caster, unit, more.get(i), world.nowMs());
+            }
+        }
         world.combat.threat.hit(caster, hit, sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE ? applied : 0, sp, true);
         world.combat.threat.landed(caster, hit, sp);
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
@@ -160,7 +183,7 @@ public final class PetCombat {
         if (wasAlive && !hit.alive() && body != null && hit instanceof Creature prey) {
             world.onCreatureKilledBySpell(owner, prey);
         }
-        if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA) {
+        if (hit.hasAura(spellId)) {
             int dur = sp.durationMs() > 0 ? sp.durationMs() : 0;
             Unit finalHit = hit;
             AuraSlots.sendApply(finalHit, caster, spellId, dur, dur, (op, payload) ->

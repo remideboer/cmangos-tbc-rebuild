@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 import java.sql.Connection;
@@ -102,6 +103,12 @@ public final class AuraTargets {
         return row != null && row.a[0] == TARGET_UNIT_CASTER;
     }
 
+    /** Effect {@code index} is for the pet of the caster. */
+    boolean forPet(int spell, int index) {
+        Row row = rows.get(spell);
+        return row != null && index < row.a.length && row.a[index] == PetSpells.TARGET_UNIT_CASTER_PET;
+    }
+
     /** SPELL_ATTR_NOT_IN_COMBAT_ONLY_PEACEFUL. */
     public boolean onlyInPeace(int spell) {
         Row row = rows.get(spell);
@@ -131,6 +138,10 @@ public final class AuraTargets {
         }
         if (row.a[index] == TARGET_UNIT_CASTER) {
             return caster;
+        }
+        if (row.a[index] == PetSpells.TARGET_UNIT_CASTER_PET && caster instanceof Player owner
+                && PetSpells.bodyOf(owner) != null) {
+            return PetSpells.bodyOf(owner);
         }
         return chosen == caster && foe != null && row.harms(index) ? foe : chosen;
     }

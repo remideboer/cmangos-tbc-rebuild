@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -22,6 +23,19 @@ final class ProcTriggers {
     }
 
     private static final int DUMMY = 18350;
+    private static final Map<Integer, Float> PYROCLASM = Map.of(18096, 13f, 18073, 26f);
+    private static final int PYROCLASM_STUNS = 18093;
+    /** The chance of the talent is for the whole of Rain of Fire and Hellfire, not for each of their ticks. */
+    private static final long RAIN_OF_FIRE = 0x20L;
+    private static final long HELLFIRE = 0x40L;
+    private static final int RAIN_OF_FIRE_TICKS = 4;
+    private static final int HELLFIRE_TICKS = 15;
+    private static final List<Integer> NATURES_GUARDIAN = List.of(30881, 30883, 30884, 30885, 30886);
+    private static final int GUARDIAN_HEALS = 31616;
+    private static final int GUARDIAN_BELOW = 30;
+    private static final int GUARDIAN_THREAT = -10;
+    private static final int LEADER_OF_THE_PACK = 24932;
+    private static final int LEADER_HEALS = 34299;
     private static final int DEEP_WOUND = 12721;
     private static final int DEEP_WOUND_TICKS = 6;
     private static final int ILLUMINATION = 20272;
@@ -72,7 +86,14 @@ final class ProcTriggers {
         if (MANA_THIEVES.contains(id)) {
             return List.of(new Cast(MANA_BACK, 0, true), new Cast(MANA_DRAIN, 0, false));
         }
+        if (PYROCLASM.containsKey(id)) {
+            return pyroclasm(e, PYROCLASM.get(id), other, blow);
+        }
+        if (NATURES_GUARDIAN.contains(id)) {
+            return guardian(owner, other, effect.amount());
+        }
         return switch (id) {
+            case LEADER_OF_THE_PACK -> leader(owner);
             case EVASIVE_MANEUVERS -> below(owner, effect.amount()) ? plain(effect) : List.of();
             case CRYSTAL_SPIRE -> below(other, effect.amount()) ? plain(effect) : List.of();
             case SCARAB_BROOCH -> List.of(new Cast(SCARAB_SHIELD, blow.amount() * 15 / 100, false));
@@ -85,6 +106,34 @@ final class ProcTriggers {
     private static List<Cast> plain(ProcRules.Effect effect) {
         return effect.spell() == 0 || effect.spell() == DUMMY ? List.of() : List.of(new Cast(effect.spell(),
                 effect.aura() == AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE ? effect.amount() : 0, null));
+    }
+
+    private static List<Cast> pyroclasm(SpellEngine e, float chance, Unit other, Procs.Blow blow) {
+        long by = blow.spell() == null ? 0 : e.rules.of(blow.spell().id()).familyFlags();
+        int ticks = (by & HELLFIRE) != 0 ? HELLFIRE_TICKS : (by & RAIN_OF_FIRE) != 0 ? RAIN_OF_FIRE_TICKS : 1;
+        return other == null || !other.alive() || e.missRoll.getAsDouble() * 100 >= chance / ticks ? List.of()
+                : List.of(new Cast(PYROCLASM_STUNS, 0, false));
+    }
+
+    /** The blow has landed: health back for who is left with less than 30 percent, and a little less threat. */
+    private static List<Cast> guardian(Player owner, Unit other, int percent) {
+        if (!below(owner, GUARDIAN_BELOW)) {
+            return List.of();
+        }
+        if (other instanceof Creature foe && foe.alive()) {
+            foe.threatManager.modifyThreatPercent(owner, GUARDIAN_THREAT);
+        }
+        return List.of(new Cast(GUARDIAN_HEALS, owner.maxHealth() * percent / 100, true));
+    }
+
+    /** Improved Leader of the Pack of the druid whose aura it is. */
+    private static List<Cast> leader(Player owner) {
+        long from = owner.auras.stream().filter(a -> a.spellId() == LEADER_OF_THE_PACK).mapToLong(Unit.Aura::casterGuid)
+                .findFirst().orElse(0L);
+        Player druid = from == 0 || owner.group == null ? owner : owner.group.members.stream()
+                .filter(m -> m.guid == from).findFirst().orElse(owner);
+        int percent = SpellMods.value(druid, LEADER_OF_THE_PACK, 1, 0);
+        return percent <= 0 ? List.of() : List.of(new Cast(LEADER_HEALS, owner.maxHealth() * percent / 100, true));
     }
 
     /** Mana back for a part of what the heal costs by the book. */

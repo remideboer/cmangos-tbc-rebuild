@@ -147,10 +147,12 @@ public final class Judgement {
             return 0;
         }
         int judged = 0;
+        int seal = 0;
         for (Unit.Aura aura : caster.auras) {
             int spell = SEAL_TO_JUDGEMENT.getOrDefault(aura.spellId(), 0);
             if (spell != 0) {
                 judged = spell;
+                seal = aura.spellId();
                 break;
             }
         }
@@ -168,6 +170,7 @@ public final class Judgement {
             }
             return 0;
         }
+        JudgementAuras.sanctified(engine, caster, engine.info(seal), nowMs);
         if (judgement.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
             if (JUDGEMENT_OF_COMMAND.contains(judged)
                     && (target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) == 0) {

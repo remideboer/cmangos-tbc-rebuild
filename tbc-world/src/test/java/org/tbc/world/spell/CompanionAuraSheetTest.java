@@ -127,7 +127,7 @@ class CompanionAuraSheetTest {
         eng.apply(new Player(), mob, FLAT_MAGIC, 1_000L);
 
         assertEquals(35, body.spellBaseDamageBonusDone(126));
-        assertEquals(0, mob.spellBaseDamageBonusDone(126));
+        assertEquals(35, mob.spellBaseDamageBonusDone(126), "an enemy as well");
 
         eng.auras().unapply(body, FLAT_MAGIC);
         assertEquals(0, body.spellBaseDamageBonusDone(126));

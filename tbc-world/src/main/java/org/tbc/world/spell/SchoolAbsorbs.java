@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 import java.util.function.IntConsumer;
@@ -27,7 +28,9 @@ public final class SchoolAbsorbs {
             return 0;
         }
         int school = victim.absorbSchoolDamage(schoolMask, damage);
-        return school + victim.absorbManaShieldDamage(schoolMask, damage - school);
+        int absorbed = school + victim.absorbManaShieldDamage(schoolMask, damage - school);
+        return victim instanceof Player p && p.deathWard != null && damage - absorbed >= p.health()
+                ? absorbed + p.deathWard.applyAsInt(damage - absorbed) : absorbed;
     }
 
     /**
@@ -48,7 +51,7 @@ public final class SchoolAbsorbs {
             return 0;
         }
         int mask = schoolMaskOrNormal(school);
-        int scaled = Math.max(0, Math.round(damage * victim.damageTakenPctMultiplier(mask)));
+        int scaled = Math.max(0, Math.round(damage * victim.damageTakenPctMultiplier(mask) * TalentAuras.cheating(victim)));
         scaled -= resisted.applyAsInt(scaled);
         int absorb = consume(victim, mask, scaled);
         if (absorbed != null) {

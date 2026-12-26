@@ -75,6 +75,7 @@ public final class DummySpells {
     private static final int COLD_SNAP = 11958;
     private static final int READINESS = 23989;
     private static final int PREPARATION = 14185;
+    private static final int SOUL_LINK = TalentAuras.SOUL_LINK;
     private static final long PREPARATION_FLAGS = 0x0000026000000860L;
     private static final int FAMILY_MAGE = 3;
     private static final int FAMILY_ROGUE = 8;
@@ -90,7 +91,7 @@ public final class DummySpells {
                 || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId) || ShamanWeapons.rockbiter(spellId)
                 || switch (spellId) {
                     case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, KILL_COMMAND, COLD_SNAP, READINESS,
-                            PREPARATION -> true;
+                            PREPARATION, SOUL_LINK -> true;
                     default -> false;
                 };
     }
@@ -188,6 +189,7 @@ public final class DummySpells {
     private static void runSingle(SpellEngine e, Player p, Unit target, int id, long nowMs, CastWire wire) {
         switch (id) {
             case LAST_STAND -> lastStand(e, p, nowMs, wire);
+            case SOUL_LINK -> p.pet.soulLinked = true;
             case CANNIBALIZE -> selfAura(e, p, e.info(CANNIBALIZE_AURA), nowMs, wire);
             case SOULSHATTER -> soulshatter(e, p);
             case RIGHTEOUS_DEFENSE -> righteousDefense(e, p, target, nowMs, wire);

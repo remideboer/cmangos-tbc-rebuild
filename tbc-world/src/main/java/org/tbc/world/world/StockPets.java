@@ -14,6 +14,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.PetScaling;
+import org.tbc.world.spell.PetSpells;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.SpellCastTargets;
@@ -421,9 +422,7 @@ public final class StockPets {
     }
 
     static Creature bodyOf(Player owner) {
-        return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned
-                && owner.pet.asUnit() instanceof Creature body
-                && body.playerControlledPet ? body : null;
+        return PetSpells.bodyOf(owner);
     }
 
     private static void place(World world, GameMap from, GameMap to, Player owner, Creature body) {

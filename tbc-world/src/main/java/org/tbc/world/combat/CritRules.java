@@ -55,6 +55,11 @@ public final class CritRules {
         return damage - (int) (damage * Math.min(100f, resilience(victim, Blow.SPELL)) / 100f);
     }
 
+    /** Percent of resilience against melee. */
+    public static float meleeResilience(Unit victim) {
+        return resilience(victim, Blow.MELEE);
+    }
+
     private static float resilience(Unit victim, Blow blow) {
         return victim instanceof Player p ? p.ratingBonus(blow.rating) : 0f;
     }

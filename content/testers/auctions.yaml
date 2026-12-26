@@ -12,7 +12,7 @@ characters:
     bar: [133]                                            # Fireball, rank 1
 
   - name: Skulker
-    tests: "6.184 - 6.186, 6.193, 6.194"
+    tests: "6.184 - 6.186, 6.193, 6.194, 6.240"
     race: human
     class: rogue
     level: 70
@@ -20,6 +20,7 @@ characters:
     zone: 15
     skills: {762: 300}                                    # Riding
     items: [28189, {id: 27854, count: 5}, {id: 22829, count: 5}, 18776]  # Latro's Shifting Sword, Smoked Talbuk Venison, Super Healing Potion, Swift Palomino
+    spells: [31223]                                       # Master of Subtlety, a talent
     bar: [6603, 1787, 11305, 26862]                       # Attack, Stealth, Sprint, Sinister Strike
 
   - name: Lookout

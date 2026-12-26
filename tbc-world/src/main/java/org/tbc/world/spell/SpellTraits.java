@@ -113,7 +113,7 @@ public final class SpellTraits {
     int damage(SpellEngine engine, Unit caster, Unit victim, SpellEngine.SpellInfo sp, int base) {
         int damage = engine.rules.watchers.damage(engine, caster, victim, sp,
                 SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE, base));
-        damage = caster == null ? damage : (int) (damage * Versus.multiplier(caster, victim));
+        damage = caster == null ? damage : (int) (damage * Versus.multiplier(caster, victim, sp.school()));
         CritRules.Blow blow = ranged(sp.id()) ? CritRules.Blow.RANGED : CritRules.Blow.SPELL;
         float chance = chance(caster, sp);
         if (chance <= 0f) {
