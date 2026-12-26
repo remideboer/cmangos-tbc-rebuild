@@ -66,6 +66,7 @@ public final class DeathHandler {
             return;
         }
         p.setHealth(0);
+        p.laidDown = true;
         if (gearSuffers) {
             gearSuffers(s, p);
         }

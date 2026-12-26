@@ -270,6 +270,8 @@ public final class Player extends Unit {
     public final java.util.Set<Integer> wornAuras = new java.util.HashSet<>();
     /** The killer has had its kill; it ends with the first health this player gets back. */
     public boolean laidDown;
+    /** Alive when the world last looked. */
+    public boolean breathed;
     public long ghostTimeMs;
     /** CMaNGOS IsBeingTeleportedFar: SMSG_NEW_WORLD sent, MSG_MOVE_WORLDPORT_ACK not yet received. */
     public boolean teleportPending;

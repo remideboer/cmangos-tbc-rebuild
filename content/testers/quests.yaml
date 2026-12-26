@@ -65,14 +65,15 @@ characters:
 
   # Netherwing Ledge, beside Overlord Mor'ghor. Only the disguise keeps the camp friendly.
   - name: Infiltrator
-    tests: "6.343"
+    tests: "6.343, 6.348"
     race: human
     class: paladin
     level: 70
     near: {npc: 23139, distance: 4}                       # Overlord Mor'ghor
     zone: 3520
     questsActive: [11013]                                 # In Service of the Illidari
-    bar: [6603, 642]                                      # Attack, Divine Shield
+    items: [{id: 17033, count: 5}]                        # Symbol of Divinity
+    bar: [6603, 642, 19752]                               # Attack, Divine Shield, Divine Intervention
 
   # Caer Darrow, the island outside Scholomance, among citizens that only the Spectral Essence shows.
   - name: Medium

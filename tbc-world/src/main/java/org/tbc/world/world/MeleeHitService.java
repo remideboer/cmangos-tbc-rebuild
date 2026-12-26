@@ -256,6 +256,15 @@ public final class MeleeHitService {
         haterLoses(world, hitMap, c, p);
     }
 
+    /** Player::Update: a death that no enemy reported, such as Divine Intervention or the price of a spell. */
+    static void notice(World world, GameMap map, Player p) {
+        boolean died = p.breathed && p.health() == 0 && !p.ghost;
+        p.breathed = p.alive();
+        if (died) {
+            playerDied(world, map, null, p);
+        }
+    }
+
     /** Whoever hated the dead player turns to the next one or goes home; {@code c}, the killer, first. */
     static void haterLoses(World world, GameMap hitMap, Creature c, Player p) {
         EventAi.SpellCast sink = new CreatureCasts(world, hitMap);

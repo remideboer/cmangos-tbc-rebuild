@@ -1858,6 +1858,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt de buff Holy Energy op
       En als ik daarna het sieraad gebruik, krijg ik 100 health per stapel terug en is de buff weg
 
+    @TC-6.348 @handmatig @companion
+    Scenario: Divine Intervention beëindigt het gevecht van de paladin
+      Gegeven "Infiltrator" op tester16 roept "Trancer" op als companion en vecht met een vijand
+      Als ik Divine Intervention op de companion gebruik
+      Dan ga ik dood en kan ik mijn geest vrijlaten, met een aflopende timer
+      En slaat mijn personage niet meer en keert de vijand zich niet meer tegen mij
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

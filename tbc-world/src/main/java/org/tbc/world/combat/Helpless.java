@@ -20,7 +20,7 @@ public final class Helpless {
 
     /** Unit::AttackerStateUpdate: no blow lands from a unit in this state, and the swing is lost. */
     public static boolean cannotStrike(Unit u) {
-        return is(u) || (flags(u) & Unit.UNIT_FLAG_PACIFIED) != 0;
+        return !u.alive() || is(u) || (flags(u) & Unit.UNIT_FLAG_PACIFIED) != 0;
     }
 
     private static int flags(Unit u) {

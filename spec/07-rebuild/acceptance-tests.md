@@ -2011,6 +2011,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-761` — The Vial of the Sunwell heals for 100 per stored Holy Energy and is empty afterwards. (**p0_junit** `EncoreTest`)
 - [x] `TP-SL34-762` — Corruptor (4): a Shadow Bolt makes the ticks of Corruption of that warlock 10 percent worse, not those of Immolate. (**p0_junit** `EncoreTest`)
 - [x] `TP-SL34-763` — Dreamwalker: Regrowth leaves Blessing of the Claw on the one it heals. (**p0_junit** `EncoreTest`)
+- [x] `TP-SL34-764` — A player who dies by a spell of its own (Divine Intervention) lies down like any other: the fight ends, the release timer runs, the dead strike no blow, and who logs in dead does not die again. (**p0_junit** `OwnDeathTest`)
 
 ## Slice 35
 
