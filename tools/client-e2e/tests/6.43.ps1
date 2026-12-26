@@ -8,7 +8,7 @@ $enemy = 'Sunscale Screecher'
     Helpers = @{ F7 = '/startattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; plates = $true; near = $true; own = $true; combat = $true; emote = $true; foes = $enemy; enemy = $enemy }
     Steps = @(
-        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy
+        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Star -Far
         @{ Keys = @('W:200', 'F7'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 40; setup = 'the Screecher did not strike back' } }
         @{ Keys = @('F7'); Every = 2000; Observe = @{ name = 'low'; cond = 'low'; at = 30; seconds = 60; setup = 'it did not come below 30%' } }
         @{ Keys = @(); Observe = @{ name = 'help'; cond = 'foes'; count = 2; seconds = 15 } }

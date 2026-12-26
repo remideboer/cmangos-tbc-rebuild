@@ -1755,6 +1755,8 @@ ExpectFail 'says Crusader' (Verdict ($good -replace '/Crusader/', '/')) 'no line
 ExpectFail '12 damage' (Verdict ($good -replace 'low=312;high=412', 'low=300;high=400')) 'the stone does nothing'
 ExpectFail '100 strength' (Verdict ($good -replace 'strength=250', 'strength=150')) 'an empty buff'
 ExpectFail '15 seconds' (Verdict ($good -replace '^75.10', '66.00')) 'gone too early'
+Expect 'PASS' (Verdict ($good -replace '^60.40', '60.00')) 'the sheet changes at the same moment, from round eleven'
+ExpectFail '100 strength' (Verdict (Without $good '60.40*')) 'the sheet does not change'
 ExpectSetup 'no Holy Strength' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 60 -and $_ -notlike '*met|holy' }) + '270.00|setup|no Holy Strength in four minutes' + '270.10|done|hits=0')) 'bad luck'
 
 $test = '6.93'
@@ -1895,7 +1897,7 @@ Expect 'INCONCLUSIVE' (Verdict (@(Without $good '*met|up') + '83.10|timeout|up' 
 
 # --- 6.200 fear
 $test = '6.200'
-$walk = @('0.00|ready|Trembler', '0.50|control|on=1', '0.50|debuffs|names=', '0.50|enemy|health=100;dead=0') + (Met 'fight' 20 30)
+$walk = @('0.00|ready|Trembler', '0.50|control|on=1', '0.50|debuffs|names=', '0.50|enemy|health=100;dead=0') + (Met 'pull' 20 30) + '35.00|log|SWING_DAMAGE;spell=Attack;by=Trembler;to=Scorpid Terror;amount=50;crit=0'
 $run = 0..6 | ForEach-Object { "$(40.5 + $_ * 0.5)|position|x=$($_ * 900);y=5" }
 $good = $walk + '40.00|debuffs|names=Terrify' + '40.00|control|on=0' + (Met 'fear' 30.1 40.1) + $run + '44.00|debuffs|names=' + '44.00|control|on=1' + (Met 'free' 40.2 44.1) + '44.50|position|x=1;y=5' + '44.80|position|x=9;y=5' + (Met 'steer' 44.2 46.2) + (Met 'finish' 46.3 60) + '60.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
@@ -1904,6 +1906,7 @@ ExpectFail 'for 4 seconds' (Verdict (@($good | Where-Object { [double] $_.Split(
 ExpectFail 'runs around' (Verdict (Without $good '4[0-3]*position*')) 'it stands still'
 ExpectFail 'not strike meanwhile' (Verdict ($good + '42.00|log|SWING_DAMAGE;spell=Attack;by=Trembler;to=Scorpid Terror;amount=50;crit=0')) 'a blow in fear'
 ExpectFail 'keys work again' (Verdict (Without $good '44.*position*')) 'the keys do nothing afterwards'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '35.00|log*')) 'it never struck, so its rest proves nothing'
 ExpectSetup 'did not frighten' (Verdict (@($walk) + (Late 'fear' 30.1 75.1) + '75.20|done|hits=0')) 'no Terrify'
 
 # --- 6.201 Spell Reflection
@@ -1916,6 +1919,10 @@ ExpectFail 'hits the Evoker' (Verdict (Without $good '35.20*')) 'the bolt disapp
 ExpectFail 'is used up' (Verdict ($good -replace '^34.70', '38.50')) 'it reflects everything'
 ExpectSetup 'over before the Fireball' (Verdict ($good -replace '^34.70', '38.55' -replace '^34.60\|log', '40.00|log' -replace '^35.20', '40.50')) 'too early'
 ExpectSetup 'missed' (Verdict ($good -replace 'how=REFLECT', 'how=RESIST')) 'the bolt was resisted'
+$real = (Without $good '34.60*') -replace '^35.20\|log\|SPELL_DAMAGE;spell=Fireball;by=Mirror', '34.65|log|SPELL_DAMAGE;spell=Fireball;by=Bonechewer Evoker'
+Expect 'PASS' (Verdict $real) 'as the client writes it, from round eleven'
+ExpectFail 'is used up' (Verdict ($real -replace '^34.70', '38.50')) 'it stays after the reflection'
+ExpectFail 'is reflected' (Verdict (Without $real '34.65*')) 'it is gone and nothing came back'
 
 # --- 6.195 fire resistance
 $test = '6.195'

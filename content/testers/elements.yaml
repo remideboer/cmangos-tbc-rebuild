@@ -36,7 +36,7 @@ characters:
     tests: "6.200"
     race: human
     class: warrior
-    level: 34
+    level: 40                                             # at 34 it died during the test
     # Thousand Needles, the Shimmering Flats, 45 yards from a Scorpid Terror (level 33 to 34, casts Terrify).
     at: {map: 1, x: -6274.0, y: -4181.0, z: -58.6, o: 3.14}
     zone: 400

@@ -12,9 +12,9 @@ $enemy = 'Scorpid Terror'
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'comes'; cond = 'target'; unit = $enemy; full = 0; seconds = 150; clear = 'F9'; setup = 'the scorpid did not pass' } }
         # After a new start of the world the warrior looks at its route, 45 yards away.
         @{ Keys = @('W:3500'); Every = 60000; Observe = @{ name = 'ahead'; cond = 'wait'; wait = 4.5; seconds = 7 } }
-        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Far -Wide
-        @{ Keys = @('W:200', 'F7'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Trembler'; seconds = 40; setup = 'no blow on the scorpid' } }
-        @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'fear'; cond = 'control'; on = $false; seconds = 45 } }
+        # It attacks by itself, and frightens 9 seconds later: no time to turn to it first, which failed in round eleven.
+        @{ Keys = @('A:250', 'W:1400'); Every = 1600; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 100; setup = 'the scorpid did not attack' } }
+        @{ Keys = @('A:100', 'F7'); Every = 700; Observe = @{ name = 'fear'; cond = 'control'; on = $false; seconds = 45 } }
         # Keys that must do nothing.
         @{ Keys = @('W:300', 'F7'); Every = 700; Observe = @{ name = 'free'; cond = 'control'; on = $true; seconds = 14 } }
         @{ Keys = @('S:800'); Every = 60000; Observe = @{ name = 'steer'; cond = 'wait'; wait = 2; seconds = 4 } }
@@ -39,7 +39,7 @@ $enemy = 'Scorpid Terror'
         $path = @(Lines 'position' | Where-Object { $_.At -gt $lost.At + 0.3 -and $_.At -lt $end })
         Check 'The character runs around' $(if ($path.Count -ge 3) { $true } elseif ($long -ge 3) { $false }) "$($path.Count) places"
         $blows = @(Lines 'log' 'SWING_', 'by=Trembler' | Where-Object { $_.At -gt $lost.At + 0.3 -and $_.At -lt $end - 0.1 })
-        Check 'It does not strike meanwhile' $(if ($blows.Count) { $false } elseif ($long -ge 3) { $true }) "$($blows.Count) blows"
+        Check 'It does not strike meanwhile' $(if ($blows.Count) { $false } elseif ($long -ge 3 -and @(Lines 'log' 'SWING_', 'by=Trembler').Count) { $true }) "$($blows.Count) blows"
         $own = @(Lines 'position' | Where-Object { $steer -and $_.At -gt $steer.From + 0.1 -and $_.At -le $steer.To })
         Check 'After it the keys work again' $(if ($steer -and $free.Met) { $own.Count -ge 2 }) "$($own.Count) places"
     }

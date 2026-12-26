@@ -116,7 +116,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
 6.192;6;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
 6.193;;Diver;;;;;none;1;120;;;;;yes;
-6.200;5;Trembler;;Scorpid Terror;45;45;meet;50;200;;;;yes;yes;
+6.200;5;Trembler;;Scorpid Terror;55;45;meet;50;200;;;;yes;yes;
 6.201;1;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
 6.195;20;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
 6.196;8;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
@@ -129,7 +129,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.43;7;Shrill;;Sunscale Screecher;40;12;meet;60;180;;;;yes;yes;
 6.150;;Rare;;Blackmoss the Fetid;40;12;leave;60;110;;2512*20;;;;
 6.185;;Skulker;1 -3693.1 -4506;;;;none;1;60;;27854*1;;;yes;
-6.90;11;Mending;;Servant of Allistarj/Shadowsworn Cultist;30;12;leave;45;120;33076*1;;;;;With Traveller as companion
+6.90;11;Mending;;Servant of Allistarj/Shadowsworn Cultist/Shadowsworn Thug/Shadowsworn Adept;30;12;leave;45;120;33076*1;;;;;With Traveller as companion
 6.177-preparation;12;Spellpower;;;;;none;1;50;;;;;;
 6.177;13;Spellpower;;;;;none;1;50;;;;;;
 6.151-preparation;14;Respec;;;;;none;1;65;;;;;;

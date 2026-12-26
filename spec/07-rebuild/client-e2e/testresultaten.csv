@@ -308,3 +308,22 @@ TC-6.147;2026-12-26;fc811cd;automatisch;1;pass;"100 + 20 met de hengel, + 45 met
 TC-6.122;2026-12-26;fc811cd;automatisch;2;blocked;Expertise 8 met het zwaard;D-43: /equipslot doet niets, dus de dolk kwam niet in de hand;20261226-022203-6.122-1
 TC-6.123;2026-12-26;fc811cd;automatisch;1;pass;87 stamina, 4180 van 4180 health;;20261226-020008-6.123-1
 TC-6.124;2026-12-26;fc811cd;automatisch;1;pass;Meteen na het inloggen 4180 van 4180 health;;20261226-020139-6.124-1
+TC-6.201;2026-12-26;9523c11;automatisch;4;inconclusive;"Spell Reflection verdwijnt 2,9 s na het begin, tegelijk met de eerste Fireball; de Evoker verliest 3% health en de warrior niets door vuur";"Spreekt niet tegen dat D-41 hersteld is. Het script zag de klap van de Evoker op zichzelf niet; hersteld. Bij de herhaling was het personage al dood; geldt na een nieuwe start van de server";20261226-030406-6.201-1
+TC-6.135;2026-12-26;9523c11;automatisch;2;pass;Item is locked., daarna opent Pick Lock het kistje: 2 zilver 8 koper en een Essence of Agony. Het Reinforced Steel Lockbox weigert: Skill not high enough;D-44 bevestigd in de client;20261226-030827-6.135-1
+TC-6.122;2026-12-26;9523c11;automatisch;3;pass;"Expertise 8 met het zwaard, 0 met de dolk; critical strike 4,03 naar 8,93%";D-43 bevestigd in de client;20261226-031006-6.122-1
+TC-6.211;2026-12-26;9523c11;automatisch;1;pass;Twee keer meteen weg na de geblokkeerde klap;;20261226-031136-6.211-1
+TC-6.200;2026-12-26;9523c11;automatisch;3;inconclusive;Terrify nam twee keer 4,0 s de besturing weg;"De schorpioen viel aan terwijl het script nog draaide, en het personage stierf voor de beoordeelde stap; script en level aangepast, geldt na een nieuwe start van de server";20261226-031412-6.200-1
+TC-6.192;2026-12-26;9523c11;automatisch;2;inconclusive;"Fire Ward vangt de eerste 607 op, daarna 605 tot 609 per 2,0 s; 4 s lopen brengt het personage uit de lava en het branden stopt";"Het script liep een tweede keer achteruit, van een klif af; hersteld, geldt na een nieuwe start van de server";20261226-031809-6.192-1
+TC-6.43;2026-12-26;9523c11;automatisch;3;pass;De tweede Screecher valt aan, 2,6 s nadat de eerste onder 30% is;"Eerst kon het script zich niet naar de vijand draaien; hersteld";20261226-035558-6.43-1
+TC-6.196;2026-12-26;9523c11;automatisch;3;pass;"6 van de 9 spreuken geweerd; het elemental slaat 11 keer";;20261226-032401-6.196-1
+TC-6.197;2026-12-26;9523c11;automatisch;3;pass;Frost Ward vangt de eerste klap op, daarna 9 klappen met vorst;;20261226-032401-6.196-1
+TC-6.92;2026-12-26;9523c11;automatisch;3;pass;"De tooltip noemt Crusader; kracht 145 naar 245, 15,0 s lang";Opname opnieuw beoordeeld na een scriptfout: de kracht steeg op hetzelfde moment als het icoon verscheen, en die regel telde niet mee;20261226-032632-6.92-1
+TC-6.93;2026-12-26;9523c11;automatisch;3;pass;"De steen geeft 243-312 naar 255-324; Crusader en Sharpened staan na een nieuwe login nog in de tooltip";;20261226-033021-6.93-1
+TC-6.177;2026-12-26;9523c11;automatisch;1;pass;Uitgelogd met 4226 van 4226 mana, na het inloggen meteen 4226 van 4226;;20261226-033541-6.177-1
+TC-6.151;2026-12-26;9523c11;automatisch;1;pass;"61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij";;20261226-033847-6.151-1
+TC-6.96;2026-12-26;9523c11;automatisch;1;pass;2,52 in het karaktervenster, 13 schoten met 2,56 s ertussen;;20261226-034017-6.96-1
+TC-6.48;2026-12-26;9523c11;automatisch;1;pass;"Attack Power 480; schade 102-104, zonder hamer 70-72, daarna weer 102-104";;20261226-034242-6.48-1
+TC-6.127;2026-12-26;9523c11;automatisch;1;pass;Cooldown van Intercept 25 s;De 30 seconden zonder twee delen is niet getest;20261226-034417-6.127-1
+TC-6.113;2026-12-26;9523c11;automatisch;1;pass;"Romulo's Poison 6 keer, Haste 4 keer 10,0 s; nooit binnen 20 s, slag van 1,4 naar 1,16 s";;20261226-034621-6.113-1
+TC-6.195;2026-12-26;9523c11;automatisch;4;pass;"10 van 10 Fireballs verliezen een of twee vijfde, 0 van 8 Frostbolts; Fire Shield een keer per 3,0 s";"D-42 bevestigd in de client. In de eerste van de twee opnamen had de sprite 50 s lang geen Fire Shield; oorzaak onbekend";20261226-035221-6.195-1, 20261226-040202-6.195-1
+TC-6.90;2026-12-26;9523c11;automatisch;3;inconclusive;Vijf ladingen, en de eerste klap geneest 800, een keer;De sprong naar de companion is nog niet gezien: het script wachtte op een regel die de client niet schrijft, en daarna had de priest te weinig mana. Script hersteld;20261226-035940-6.90-1

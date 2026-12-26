@@ -38,7 +38,7 @@ characters:
     race: human
     class: priest
     level: 70
-    near: {npc: 7670, distance: 25}                       # Servant of Allistarj, alone and hostile
+    near: {npc: 7670, distance: 25}                       # Servant of Allistarj; a Shadowsworn Cultist, Adept or Thug may join
     bar: [33076, 6603]                                    # Prayer of Mending, Attack
 
   # Wears two rings with spell damage; both are visible on the character sheet (Spell, Bonus Damage).

@@ -7,21 +7,21 @@ Laatste resultaat: 2026-12-26.
 
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
-| Basisregels van gevechten | 9 | 4 | 0 | 0 | 0 | 5 |
+| Basisregels van gevechten | 9 | 5 | 0 | 0 | 0 | 4 |
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 9 | 0 | 0 | 0 | 2 |
-| Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
+| Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 1 | 1 |
 | Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 0 | 1 | 6 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
 | Dreiging (threat) | 8 | 5 | 0 | 0 | 0 | 3 |
-| Gedrag van vijanden en NPC's | 24 | 11 | 0 | 0 | 2 | 11 |
+| Gedrag van vijanden en NPC's | 24 | 12 | 0 | 0 | 1 | 11 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 105 | 55 | 0 | 1 | 9 | 40 |
-| **Totaal** | 278 | 147 | 0 | 1 | 12 | 118 |
+| Overig werk zonder eigen testpersonage | 105 | 68 | 0 | 0 | 3 | 34 |
+| **Totaal** | 278 | 162 | 0 | 0 | 6 | 110 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -43,7 +43,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.48 | Attack Power staat op het karakterscherm | automatisch | ⬜ niet uitgevoerd |  |  | D-15: hersteld in `21ce588a` |
+| TC-6.48 | Attack Power staat op het karakterscherm | automatisch | ✅ pass | 9523c11 | Attack Power 480; schade 102-104, zonder hamer 70-72, daarna weer 102-104 |  |
 
 **De gevechtsstatus volgt de vijanden die nog vechten**
 
@@ -199,7 +199,7 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.90 | Prayer of Mending springt naar een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.90 | Prayer of Mending springt naar een companion | automatisch | ❔ onbeslist | 9523c11 | Vijf ladingen, en de eerste klap geneest 800, een keer | De sprong naar de companion is nog niet gezien: het script wachtte op een regel die de client niet schrijft, en daarna had de priest te weinig mana. Script hersteld |
 
 ### Spells van rogue, mage, hunter en druid
 
@@ -378,7 +378,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.43 | Een Screecher roept een soortgenoot | automatisch | ❔ onbeslist | fc811cd |  | Een kritieke klap doodde de Screecher vanaf 33% en een Kolkar Packhound kwam erbij; rustiger plek en lager level gekozen |
+| TC-6.43 | Een Screecher roept een soortgenoot | automatisch | ✅ pass | 9523c11 | De tweede Screecher valt aan, 2,6 s nadat de eerste onder 30% is | Eerst kon het script zich niet naar de vijand draaien; hersteld |
 | TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ✅ pass | a4bda20 | Drie lijfwachten na 3,3, 3,3 en 3,5 s |  |
 | TC-6.46b | De lijfwachten verdwijnen weer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -613,8 +613,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.91 | Spell damage van een ring | automatisch | ✅ pass | fc811cd | 1033 met beide ringen, 33 met een; Fire Blast 1168 |  |
-| TC-6.92 | Crusader op een zwaard | automatisch | ❔ onbeslist | fc811cd |  | Het personage had het beroep Enchanting niet; hersteld, geldt na een nieuwe start van de server |
-| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ❔ onbeslist | fc811cd |  | Er zat geen Crusader op het zwaard, zie TC-6.92 |
+| TC-6.92 | Crusader op een zwaard | automatisch | ✅ pass | 9523c11 | De tooltip noemt Crusader; kracht 145 naar 245, 15,0 s lang | Opname opnieuw beoordeeld na een scriptfout: de kracht steeg op hetzelfde moment als het icoon verscheen, en die regel telde niet mee |
+| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ✅ pass | 9523c11 | De steen geeft 243-312 naar 255-324; Crusader en Sharpened staan na een nieuwe login nog in de tooltip |  |
 
 **Ratings veranderen het gevecht**
 
@@ -622,7 +622,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.94 | Een spell geeft een critical hit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.95 | Spell haste verkort de casttijd | automatisch | ✅ pass | fc811cd | 3,14 s, de castbalk zegt 3,12 s |  |
-| TC-6.96 | Een boog schiet op zijn eigen snelheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.96 | Een boog schiet op zijn eigen snelheid | automatisch | ✅ pass | 9523c11 | 2,52 in het karaktervenster, 13 schoten met 2,56 s ertussen |  |
 | TC-6.97 | Defense, dodge en parry rating | automatisch | ✅ pass | fc811cd | Defense 410, dodge 7,88%, parry 7,4%, block 18,31%; zonder de beenstukken 399 en 5,91% |  |
 
 **Schoten en werpwapens gebruiken het afstandswapen**
@@ -660,7 +660,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.112 | Flurry en Deep Wounds | automatisch | ✅ pass | dfefc3c | Met Flurry 2,9 s per klap, zonder 3,6 s; na drie klappen weg; Deep Wounds bloedt |  |
-| TC-6.113 | Trinkets met een kans per treffer | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.113 | Trinkets met een kans per treffer | automatisch | ✅ pass | 9523c11 | Romulo's Poison 6 keer, Haste 4 keer 10,0 s; nooit binnen 20 s, slag van 1,4 naar 1,16 s |  |
 | TC-6.114 | Lightning Shield slaat drie keer terug | automatisch | ✅ pass | 639c921 | 3 keer 29 schade terug, daarna weg |  |
 | TC-6.115 | Seal of Command | automatisch | ✅ pass | 639c921 | 9 keer in een minuut, 378 tot 890 schade |  |
 
@@ -679,7 +679,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | automatisch | ⛔ geblokkeerd | fc811cd | Expertise 8 met het zwaard | D-43: /equipslot doet niets, dus de dolk kwam niet in de hand |
+| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | automatisch | ✅ pass | 9523c11 | Expertise 8 met het zwaard, 0 met de dolk; critical strike 4,03 naar 8,93% | D-43 bevestigd in de client |
 | TC-6.123 | Demonic Embrace geeft stamina en health | automatisch | ✅ pass | fc811cd | 87 stamina, 4180 van 4180 health |  |
 | TC-6.124 | Health uit een talent blijft na opnieuw inloggen | automatisch | ✅ pass | fc811cd | Meteen na het inloggen 4180 van 4180 health |  |
 
@@ -689,7 +689,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | automatisch | ✅ pass | fc811cd | Kracht 288 naar 304, critical strike rating 158 naar 170, de drie gems zijn uit de tassen |  |
 | TC-6.126 | Een meta gem wacht op genoeg blauwe gems | automatisch | ✅ pass | fc811cd | Met een blauwe gem niets extra, met drie 409 naar 451 stamina |  |
-| TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | automatisch | ✅ pass | 9523c11 | Cooldown van Intercept 25 s | De 30 seconden zonder twee delen is niet getest |
 | TC-6.128 | De tooltip toont sockets en de set | automatisch | ✅ pass | fc811cd | De tooltip noemt de sockets, de socketbonus en de set |  |
 
 **Bazen, kisten en aders geven hun eigen buit**
@@ -707,7 +707,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.134 | Een deur op slot openen met de sleutel en met Pick Lock | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.135 | Een kistje in de tas openbreken | automatisch | 🔁 fail, hersteld, hertest nodig | fc811cd | Pick Lock wordt niet verstuurd: het kistje blijft na Item is locked. vergrendeld in de client | D-44. D-44: hersteld in `a0b7e1be` |
+| TC-6.135 | Een kistje in de tas openbreken | automatisch | ✅ pass | 9523c11 | Item is locked., daarna opent Pick Lock het kistje: 2 zilver 8 koper en een Essence of Agony. Het Reinforced Steel Lockbox weigert: Skill not high enough | D-44 bevestigd in de client |
 | TC-6.136 | Een schelp openen | automatisch | ✅ pass | fc811cd | Een Zesty Clam Meat, de clam is weg |  |
 | TC-6.137 | Erts vraagt om genoeg mining | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.138 | Weglopen breekt het mijnen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -756,7 +756,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ✅ pass | 9523c11 | 61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij |  |
 | TC-6.152 | Mangle geeft de aanval voor beer en kat | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.153 | De trainer zet de talenten terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -767,7 +767,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.170 | Berenvorm | automatisch | ✅ pass | fc811cd | Pantser 2027 naar 9615, health 6042 naar 7260, 10 rage, 2,5 s per klap | De eerste run stond op de verkeerde plek |
 | TC-6.171 | Kattenvorm | automatisch | ✅ pass | fc811cd | Energie loopt op tot 100 in 7 s, 1,0 s per klap, Tiger's Fury weg met een andere vorm |  |
 | TC-6.172 | Reizen als dier en terug naar de eigen vorm | automatisch | ✅ pass | fc811cd | 7,1 naar 10,0 en terug naar 7,1 yard per seconde, daarna weer een manabalk |  |
-| TC-6.177 | Volle mana na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.177 | Volle mana na opnieuw inloggen | automatisch | ✅ pass | 9523c11 | Uitgelogd met 4226 van 4226 mana, na het inloggen meteen 4226 van 4226 |  |
 | TC-6.173 | Opnieuw inloggen als kat | automatisch | ✅ pass | fc811cd | Energiebalk met 100, 1,0 s per klap |  |
 | TC-6.174 | Houdingen van de warrior | automatisch | ✅ pass | dfefc3c | Rage naar 10; schade 495-668 naar 446-601; critical strike 5,26% naar 8,26% |  |
 
@@ -819,7 +819,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.191 | Van een klif springen | automatisch | ✅ pass | fc811cd | Zonder Slow Fall 1873 van 3723 health kwijt (50%), met Slow Fall niets |  |
-| TC-6.192 | In de lava | automatisch | ❔ onbeslist | fc811cd | Fire Ward vangt de eerste 610 op, daarna 605 tot 610 per 2,0 s | Het personage gleed langs steile rots terug en stierf in de lava; andere plek gekozen voor de volgende ronde |
+| TC-6.192 | In de lava | automatisch | ❔ onbeslist | 9523c11 | Fire Ward vangt de eerste 607 op, daarna 605 tot 609 per 2,0 s; 4 s lopen brengt het personage uit de lava en het branden stopt | Het script liep een tweede keer achteruit, van een klif af; hersteld, geldt na een nieuwe start van de server |
 | TC-6.193 | Adem onder water | automatisch | ✅ pass | fc811cd | Adem 59,8 s, daarna 1174 van 5594 health per 2,1 s; boven water loopt de balk in 19,2 s vol |  |
 | TC-6.194 | Te ver de zee op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -828,16 +828,16 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
-| TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | automatisch | ❔ onbeslist | fc811cd |  | De schorpioen kwam niet in beeld; hij staat 45 yard verder. Looproute aangepast, geldt na een nieuwe start van de server |
-| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ❔ onbeslist | fc811cd | De Fireball raakt de Evoker (96 naar 94%) en niet de warrior | D-41: de buff bleef 5,05 s staan. In het gevechtslog van de client staat geen REFLECT-regel. D-41: hersteld in `a0b7e1be` |
+| TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | automatisch | ❔ onbeslist | 9523c11 | Terrify nam twee keer 4,0 s de besturing weg | De schorpioen viel aan terwijl het script nog draaide, en het personage stierf voor de beoordeelde stap; script en level aangepast, geldt na een nieuwe start van de server |
+| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ❔ onbeslist | 9523c11 | Spell Reflection verdwijnt 2,9 s na het begin, tegelijk met de eerste Fireball; de Evoker verliest 3% health en de warrior niets door vuur | Spreekt niet tegen dat D-41 hersteld is. Het script zag de klap van de Evoker op zichzelf niet; hersteld. Bij de herhaling was het personage al dood; geldt na een nieuwe start van de server. D-41: hersteld in `a0b7e1be` |
 
 **Weerstand houdt magie geheel of deels tegen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ❔ onbeslist | fc811cd | 4 van 4 Fireballs verliezen 143 of 287 van 719, dus een of twee vijfde | Geen Frostbolt gedaan: de volgende vijand stond te ver weg; script hersteld. Gevonden: D-42. D-42: hersteld in `a0b7e1be` |
-| TC-6.196 | Spells op een veel hogere vijand | automatisch | ❔ onbeslist | fc811cd |  | Elke Scorch gaf Out of range: het script koos op het laatst een ander, verder elemental; hersteld |
-| TC-6.197 | Een vijand die met vorst slaat | automatisch | ❔ onbeslist | fc811cd |  | Het elemental sloeg niet, zie TC-6.196 |
+| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ✅ pass | 9523c11 | 10 van 10 Fireballs verliezen een of twee vijfde, 0 van 8 Frostbolts; Fire Shield een keer per 3,0 s | D-42 bevestigd in de client. In de eerste van de twee opnamen had de sprite 50 s lang geen Fire Shield; oorzaak onbekend |
+| TC-6.196 | Spells op een veel hogere vijand | automatisch | ✅ pass | 9523c11 | 6 van de 9 spreuken geweerd; het elemental slaat 11 keer |  |
+| TC-6.197 | Een vijand die met vorst slaat | automatisch | ✅ pass | 9523c11 | Frost Ward vangt de eerste klap op, daarna 9 klappen met vorst |  |
 | TC-6.198 | Agility uit een buff geeft armor | automatisch | ✅ pass | fc811cd | Pantser 2027 naar 2395 met Mark of the Wild en terug | De eerste run stond op de verkeerde plek |
 | TC-6.202 | Leader of the Pack blijft zichtbaar in elke vorm | automatisch | ✅ pass | fc811cd | Het icoon staat er als beer, als kat en weer als beer, en is weg zonder vorm | D-40 bevestigd in de client |
 
@@ -846,7 +846,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ✅ pass | 9523c11 | Twee keer meteen weg na de geblokkeerde klap |  |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -880,7 +880,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-17 | TC-A.2 | Personages staan niet in volgorde van aanmaken | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
 | D-13 | TC-6.39a | Een stancewissel bereikt de client niet | 923ff86 | 21ce588a | bevestigd in de client |
 | D-14 | TC-6.49 | Schilden houden gewone klappen niet tegen | 923ff86 | 21ce588a | bevestigd in de client |
-| D-15 | TC-6.48 | Spelers krijgen geen attack power van strength, agility en level | 923ff86 | 21ce588a | hersteld, nog niet bevestigd |
+| D-15 | TC-6.48 | Spelers krijgen geen attack power van strength, agility en level | 923ff86 | 21ce588a | bevestigd in de client |
 | D-16 | TC-6.50 | De speler gaat uit gevecht terwijl een tweede vijand nog slaat | 923ff86 | 0e714b1b | bevestigd in de client |
 | D-18 | TC-6.7 | Een Razormane Water Seeker vlucht niet onder 15% health, AI-regel 326702 ontbrak in de database | 4b68f28 | database | bevestigd in de client |
 | D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
@@ -906,9 +906,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-39 | TC-6.139 | Geld uit een buitvenster staat in de chat maar niet in de geldbuidel: LootHandler.lootMoney (LootHandler.java:182) boekt het en stuurt PLAYER_FIELD_COINAGE niet. Geld van een lijk loopt langs dezelfde code | dfefc3c | 6aa3d065 | bevestigd in de client |
 | D-40 | TC-6.171 | Het icoon van Leader of the Pack verdwijnt als een druid van beer naar kat gaat, de bonus blijft: AuraRemoval.drop (AuraRemoval.java:114) meldt de plek leeg, en dezelfde buff op dezelfde plek binnen een tick wordt niet opnieuw gemeld | dfefc3c | 6aa3d065 | bevestigd in de client |
 | D-41 | TC-6.201 | Spell Reflection kaatst meer dan een spreuk terug: ProcRules.load (ProcRules.java:226) leest een spreuk met ladingen alleen als een andere regel hem roept of als hij al een regel heeft. 23920 heeft ProcCharges 1 en valt erbuiten, dus Reflection vindt geen regel en er gaat geen lading af | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
-| D-42 | TC-6.195 | Een periodieke aura van een vijand haalt gemiste tikken in: AuraPulseService.tickMaps (AuraPulseService.java:63) werkt vijanden alleen bij met een speler in de buurt, en AuraSlots.pulsePeriodic (AuraSlots.java:256) telt per servertik een periode op. Na 40 minuten zonder speler trof Fire Shield van een Heckling Fel Sprite 20 keer per seconde. CMaNGOS telt alleen de tijd waarin de vijand wordt bijgewerkt | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
-| D-43 | TC-6.122 | /equipslot doet niets: CMSG_AUTOEQUIP_ITEM_SLOT (0x10F, Opcodes.java:278) heeft geen afhandeling. CMaNGOS: ItemHandler.cpp:92 ruilt het voorwerp naar dat vak | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
-| D-44 | TC-6.135 | Een kistje blijft na Item is locked. vergrendeld in de client, en Pick Lock werkt er dan niet op: InventoryHandler.sendEquipErr (InventoryHandler.java:358) stuurt SMSG_INVENTORY_CHANGE_FAILURE zonder het nummer van het voorwerp. CMaNGOS stuurt het mee (SpellHandler.cpp:223 en 231); de client geeft alleen dat voorwerp vrij. Oorzaak gelezen in de client, bewijs volgt na de reparatie | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
+| D-42 | TC-6.195 | Een periodieke aura van een vijand haalt gemiste tikken in: AuraPulseService.tickMaps (AuraPulseService.java:63) werkt vijanden alleen bij met een speler in de buurt, en AuraSlots.pulsePeriodic (AuraSlots.java:256) telt per servertik een periode op. Na 40 minuten zonder speler trof Fire Shield van een Heckling Fel Sprite 20 keer per seconde. CMaNGOS telt alleen de tijd waarin de vijand wordt bijgewerkt | fc811cd | a0b7e1be | bevestigd in de client |
+| D-43 | TC-6.122 | /equipslot doet niets: CMSG_AUTOEQUIP_ITEM_SLOT (0x10F, Opcodes.java:278) heeft geen afhandeling. CMaNGOS: ItemHandler.cpp:92 ruilt het voorwerp naar dat vak | fc811cd | a0b7e1be | bevestigd in de client |
+| D-44 | TC-6.135 | Een kistje blijft na Item is locked. vergrendeld in de client, en Pick Lock werkt er dan niet op: InventoryHandler.sendEquipErr (InventoryHandler.java:358) stuurt SMSG_INVENTORY_CHANGE_FAILURE zonder het nummer van het voorwerp. CMaNGOS stuurt het mee (SpellHandler.cpp:223 en 231); de client geeft alleen dat voorwerp vrij. Oorzaak gelezen in de client, bewijs volgt na de reparatie | fc811cd | a0b7e1be | bevestigd in de client |
 
 ## Uitvoeringen
 
@@ -1223,3 +1223,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.122 | 2026-12-26 | fc811cd | automatisch | 2 | ⛔ geblokkeerd | Expertise 8 met het zwaard | D-43: /equipslot doet niets, dus de dolk kwam niet in de hand | 20261226-022203-6.122-1 |
 | TC-6.123 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 87 stamina, 4180 van 4180 health |  | 20261226-020008-6.123-1 |
 | TC-6.124 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Meteen na het inloggen 4180 van 4180 health |  | 20261226-020139-6.124-1 |
+| TC-6.201 | 2026-12-26 | 9523c11 | automatisch | 4 | ❔ onbeslist | Spell Reflection verdwijnt 2,9 s na het begin, tegelijk met de eerste Fireball; de Evoker verliest 3% health en de warrior niets door vuur | Spreekt niet tegen dat D-41 hersteld is. Het script zag de klap van de Evoker op zichzelf niet; hersteld. Bij de herhaling was het personage al dood; geldt na een nieuwe start van de server | 20261226-030406-6.201-1 |
+| TC-6.135 | 2026-12-26 | 9523c11 | automatisch | 2 | ✅ pass | Item is locked., daarna opent Pick Lock het kistje: 2 zilver 8 koper en een Essence of Agony. Het Reinforced Steel Lockbox weigert: Skill not high enough | D-44 bevestigd in de client | 20261226-030827-6.135-1 |
+| TC-6.122 | 2026-12-26 | 9523c11 | automatisch | 3 | ✅ pass | Expertise 8 met het zwaard, 0 met de dolk; critical strike 4,03 naar 8,93% | D-43 bevestigd in de client | 20261226-031006-6.122-1 |
+| TC-6.211 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | Twee keer meteen weg na de geblokkeerde klap |  | 20261226-031136-6.211-1 |
+| TC-6.200 | 2026-12-26 | 9523c11 | automatisch | 3 | ❔ onbeslist | Terrify nam twee keer 4,0 s de besturing weg | De schorpioen viel aan terwijl het script nog draaide, en het personage stierf voor de beoordeelde stap; script en level aangepast, geldt na een nieuwe start van de server | 20261226-031412-6.200-1 |
+| TC-6.192 | 2026-12-26 | 9523c11 | automatisch | 2 | ❔ onbeslist | Fire Ward vangt de eerste 607 op, daarna 605 tot 609 per 2,0 s; 4 s lopen brengt het personage uit de lava en het branden stopt | Het script liep een tweede keer achteruit, van een klif af; hersteld, geldt na een nieuwe start van de server | 20261226-031809-6.192-1 |
+| TC-6.43 | 2026-12-26 | 9523c11 | automatisch | 3 | ✅ pass | De tweede Screecher valt aan, 2,6 s nadat de eerste onder 30% is | Eerst kon het script zich niet naar de vijand draaien; hersteld | 20261226-035558-6.43-1 |
+| TC-6.196 | 2026-12-26 | 9523c11 | automatisch | 3 | ✅ pass | 6 van de 9 spreuken geweerd; het elemental slaat 11 keer |  | 20261226-032401-6.196-1 |
+| TC-6.197 | 2026-12-26 | 9523c11 | automatisch | 3 | ✅ pass | Frost Ward vangt de eerste klap op, daarna 9 klappen met vorst |  | 20261226-032401-6.196-1 |
+| TC-6.92 | 2026-12-26 | 9523c11 | automatisch | 3 | ✅ pass | De tooltip noemt Crusader; kracht 145 naar 245, 15,0 s lang | Opname opnieuw beoordeeld na een scriptfout: de kracht steeg op hetzelfde moment als het icoon verscheen, en die regel telde niet mee | 20261226-032632-6.92-1 |
+| TC-6.93 | 2026-12-26 | 9523c11 | automatisch | 3 | ✅ pass | De steen geeft 243-312 naar 255-324; Crusader en Sharpened staan na een nieuwe login nog in de tooltip |  | 20261226-033021-6.93-1 |
+| TC-6.177 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | Uitgelogd met 4226 van 4226 mana, na het inloggen meteen 4226 van 4226 |  | 20261226-033541-6.177-1 |
+| TC-6.151 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | 61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij |  | 20261226-033847-6.151-1 |
+| TC-6.96 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | 2,52 in het karaktervenster, 13 schoten met 2,56 s ertussen |  | 20261226-034017-6.96-1 |
+| TC-6.48 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | Attack Power 480; schade 102-104, zonder hamer 70-72, daarna weer 102-104 |  | 20261226-034242-6.48-1 |
+| TC-6.127 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | Cooldown van Intercept 25 s | De 30 seconden zonder twee delen is niet getest | 20261226-034417-6.127-1 |
+| TC-6.113 | 2026-12-26 | 9523c11 | automatisch | 1 | ✅ pass | Romulo's Poison 6 keer, Haste 4 keer 10,0 s; nooit binnen 20 s, slag van 1,4 naar 1,16 s |  | 20261226-034621-6.113-1 |
+| TC-6.195 | 2026-12-26 | 9523c11 | automatisch | 4 | ✅ pass | 10 van 10 Fireballs verliezen een of twee vijfde, 0 van 8 Frostbolts; Fire Shield een keer per 3,0 s | D-42 bevestigd in de client. In de eerste van de twee opnamen had de sprite 50 s lang geen Fire Shield; oorzaak onbekend | 20261226-035221-6.195-1, 20261226-040202-6.195-1 |
+| TC-6.90 | 2026-12-26 | 9523c11 | automatisch | 3 | ❔ onbeslist | Vijf ladingen, en de eerste klap geneest 800, een keer | De sprong naar de companion is nog niet gezien: het script wachtte op een regel die de client niet schrijft, en daarna had de priest te weinig mana. Script hersteld | 20261226-035940-6.90-1 |

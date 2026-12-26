@@ -714,7 +714,9 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
         event("ally", string.format("%s;spell=%s;by=%s;to=%s", kind, tostring(spell), tostring(sourceName), tostring(targetName)))
     end
-    if not plan.watch.log or (source ~= me and target ~= me) then return end
+    -- A spell that the player sends back: the client writes it as a blow of the enemy on itself.
+    local back = kind == "SPELL_DAMAGE" and source == target and sourceName and sourceName == plan.watch.enemy
+    if not plan.watch.log or (source ~= me and target ~= me and not back) then return end
     local where = plan.watch.units and ";unit=" .. tostring(target) or ""
     if CRITICAL[kind] or plan.watch.periodic and kind == "SPELL_PERIODIC_DAMAGE" then
         local blocked = kind ~= "SPELL_HEAL" and select(from + 3, ...) or 0

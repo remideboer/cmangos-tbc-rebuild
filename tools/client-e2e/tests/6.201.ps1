@@ -17,22 +17,22 @@ $enemy = 'Bonechewer Evoker'
         # Not judged: a dead Evoker lets the character log out.
         @{ Keys = @('F7', 'W:150', 'F9'); Every = 1200; Observe = @{ name = 'finish'; cond = 'over'; spare = $true; seconds = 50 } }
     )
-    NotProven = 'The flight of the bolt back; see the pictures', 'A debuff that is sent back'
+    NotProven = 'The word Reflect on the screen: the client writes no line for it', 'The flight of the bolt back; see the pictures', 'A debuff that is sent back'
     Problem = {
         $mirror = First @(Spans 'buffs' 'Spell Reflection')
-        $first = First @(Lines 'log' 'spell=Fireball' | Where-Object { $mirror -and $_.At -ge $mirror.From -and $_.F.to -eq 'Mirror' })
+        $first = First @(Lines 'log' 'spell=Fireball' | Where-Object { $mirror -and $_.At -ge $mirror.From })
         if ($mirror -and $mirror.To -and (!$first -or $first.At -gt $mirror.To + 0.7) -and $mirror.To - $mirror.From -gt 4.5) { 'the 5 seconds were over before the Fireball' }
         elseif ($first -and $first.Text -match 'how=(RESIST|MISS)') { 'the Fireball missed' }
     }
     Judge = {
         $mirror = First @(Spans 'buffs' 'Spell Reflection')
         if (!$mirror) { return }
-        $first = First @(Lines 'log' 'spell=Fireball' | Where-Object { $_.At -ge $mirror.From -and $_.F.to -eq 'Mirror' })
-        Check 'The Fireball is reflected' $(if ($first) { $first.Text -like 'SPELL_MISSED*' -and $first.F.how -eq 'REFLECT' }) $first.Text
+        $first = First @(Lines 'log' 'spell=Fireball' | Where-Object { $_.At -ge $mirror.From })
+        Check 'The Fireball is reflected' $(if ($first) { $first.F.how -eq 'REFLECT' -or $first.F.to -eq 'Bonechewer Evoker' }) $first.Text
         if (!$first) { return }
         $burned = First @(Lines 'log' 'SPELL_DAMAGE', 'spell=Fireball', 'to=Bonechewer Evoker' | Where-Object At -ge ($first.At - 0.2))
         Check 'It hits the Evoker' $(if ($burned) { $burned.At - $first.At -le 3 } elseif ($finished.At - $first.At -gt 4) { $false }) $(if ($burned) { "$($burned.F.amount)" } else { 'no damage' })
-        Check 'Spell Reflection is used up' $(if ($mirror.To) { $mirror.To - $first.At -le 0.7 } elseif ($finished.At - $first.At -gt 1) { $false }) $(if ($mirror.To) { '{0:0.0} s later' -f ($mirror.To - $first.At) } else { 'it stayed' })
+        Check 'Spell Reflection is used up' $(if ($mirror.To) { [math]::Abs($mirror.To - $first.At) -le 0.7 } elseif ($finished.At - $first.At -gt 1) { $false }) $(if ($mirror.To) { '{0:0.0} s later' -f ($mirror.To - $first.At) } else { 'it stayed' })
         $next = Step 'next'
         Check 'The next Fireball hits the warrior' $(if ($next -and $next.Met) { $true }) $(if ($next -and $next.Met) { 'yes' } else { 'none seen' })
     }

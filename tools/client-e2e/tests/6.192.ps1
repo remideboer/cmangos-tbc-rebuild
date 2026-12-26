@@ -9,8 +9,8 @@
     Steps = @(
         @{ Keys = @('1'); Every = 2500; Observe = @{ name = 'ward'; cond = 'buff'; who = 'player'; spell = 'Fire Ward'; seconds = 30; setup = 'no Fire Ward' } }
         @{ Keys = @('W:2000'); Every = 60000; Observe = @{ name = 'burn'; cond = 'env'; type = 'LAVA'; count = 4; seconds = 20 } }
-        # The lava is shallow; backwards is slower.
-        @{ Keys = @('S:4000'); Every = 4300; Observe = @{ name = 'out'; cond = 'wait'; wait = 9; seconds = 12 } }
+        # The lava is shallow; backwards is slower. Once: twice as far back is a cliff, a deadly fall in round eleven.
+        @{ Keys = @('S:4000'); Every = 60000; Observe = @{ name = 'out'; cond = 'wait'; wait = 6; seconds = 8 } }
         @{ Keys = @(); Observe = @{ name = 'dry'; cond = 'wait'; wait = 5; seconds = 7 } }
     )
     NotProven = 'Fire resistance against lava'

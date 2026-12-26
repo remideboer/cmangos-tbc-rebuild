@@ -208,6 +208,26 @@ Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healths
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
+### After the round of 26 December on 9523c115
+
+20 tests ran, and 4 of them again: 16 passed, none failed and 4 gave no verdict. D-42, D-43 and D-44 are confirmed in the client.
+For D-41 the first Fireball ends Spell Reflection, but the test itself has no verdict yet.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.201` | The client writes no line for a reflection: the Evoker hits itself, and the add-on left that out | The add-on writes it; needs a new start of the world, the warrior is dead |
+| `6.200` | The scorpid attacked during the turning, and the warrior died before the step that counts | It waits for the attack; level 40, after a new start of the world |
+| `6.192` | The second walk back went over a cliff | One walk back; after a new start of the world |
+| `6.43` | The Screecher was too far for a nameplate | It walks up in the form of a star: passed |
+| `6.92` | The strength changed at the same moment as the icon, and the check skipped that line | The sheet of that moment counts: passed |
+| `6.90` | The chat was not recorded, and the log has no caster for an aura | `write-plan.ps1` records what a step waits for; the pull ends with the cast |
+
+In the first run of `6.195` the sprite had no Fire Shield for 50 seconds, in the second it struck every 3.0 seconds. In memory every
+sprite has it. Not explained.
+
+`6.54` has no script: the check before a round finds no Scarshield Sentry near `Gatekeeper` after 12 seconds, although spawn 3341 is 7 yards
+away.
+
 ### After the round of 26 December on fc811cd9
 
 34 tests ran: 24 passed, 1 failed (`6.135`, D-44) and 9 gave no verdict. D-38, D-39 and D-40 are confirmed in the client.
@@ -230,7 +250,7 @@ A partly resisted spell loses fifths, not quarters. `6.93`, `6.124` and `6.173` 
 the world. A round that comes back to a place after a long time without a player there can show D-42: a shield of an enemy that
 strikes many times a second.
 
-In reserve, with a script that never ran: `6.96`, `6.48`, `6.127`, `6.113`. Also `6.7` and at least 5 minutes later `6.14`, which needs the
+In reserve: `6.7` and at least 5 minutes later `6.14`, which needs the
 enemy that `6.7` killed, and `6.103`, `2.11`, `6.30`, `6.16`, `6.41`. `6.199` was not seen in `7.11`: Arugal did not jump further than 30 yards.
 
 A character of level 10 or higher has free talent points after a login, so the talent button of the client lights up.
@@ -317,11 +337,10 @@ does not spoil the test.
 
 ## The cases that never ran
 
-118 of the 278 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+110 of the 278 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for a round | 8 | `6.48`, `6.90`, `6.96`, `6.113`, `6.127`, `6.151`, `6.177`, `6.211` |
 | Possible, no script yet | 32 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.23b`, `6.44b`, `6.94`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `O.9`, `6.34`, `6.35`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.133`, `6.152`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 42 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |

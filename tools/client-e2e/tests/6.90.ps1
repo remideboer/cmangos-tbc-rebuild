@@ -11,7 +11,7 @@ $enemy = 'Servant of Allistarj'
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 35; setup = 'companion was not summoned' } }
         @{ Keys = @('F3'); Every = 2500; Observe = @{ name = 'pray'; cond = 'buff'; who = 'player'; spell = 'Prayer of Mending'; seconds = 15; setup = 'no Prayer of Mending on the priest' } }
         @{ Keys = @(); Observe = @{ name = 'five'; cond = 'stacks'; spell = 'Prayer of Mending'; count = 5; seconds = 3 } }
-        @{ Keys = @('F8'); Every = 1700; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SPELL_AURA_APPLIED'; spell = 'spell=Shadow Word: Pain'; by = 'by=Mending'; seconds = 25; setup = 'Shadow Word: Pain did not reach the Servant' } }
+        @{ Keys = @('F8'); Every = 1700; Observe = @{ name = 'pull'; cond = 'cast'; spell = 'Shadow Word: Pain'; seconds = 25; setup = 'Shadow Word: Pain was not cast' } }
         @{ Keys = @('F4'); Every = 1000; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_DAMAGE'; to = 'to=Mending'; seconds = 25; setup = 'nobody struck the priest' } }
         @{ Keys = @('F4'); Every = 1000; Observe = @{ name = 'jump'; cond = 'stacks'; who = 'target'; spell = 'Prayer of Mending'; count = 4; seconds = 6 } }
     )
