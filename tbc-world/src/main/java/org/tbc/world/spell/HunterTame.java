@@ -366,6 +366,7 @@ final class HunterTame {
         if (map == null) {
             return;
         }
+        PetBodies.named(engine.wiring().objectMgr(), pet);
         Creature body = new Creature();
         body.guid = pet.guid;
         body.pet = true;
@@ -399,6 +400,7 @@ final class HunterTame {
         if (map.creatures.containsKey(pet.guid)) {
             return;
         }
+        PetBodies.named(engine.wiring().objectMgr(), pet);
         Creature body = new Creature();
         body.guid = pet.guid;
         body.pet = true;

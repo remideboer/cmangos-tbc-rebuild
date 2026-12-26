@@ -5,6 +5,7 @@ import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-634 to 637: what client 8606 needs before it can draw the window of a pet. It crashes without. */
+/** TP-SL34-634 to 637, 669, 670 and 673: what client 8606 needs before it can draw the window of a pet. It crashes without. */
 class PetWindowTest extends NpcScriptFixture {
     private static final int IMP = 416;
     private static final int FELHUNTER = 417;
@@ -113,6 +114,72 @@ class PetWindowTest extends NpcScriptFixture {
             assertEquals(FEMALE, b.getU32());
             assertEquals(WARLOCK, b.getU32());
         }
+    }
+
+    /** TP-SL34-669: without a name the client writes "Unknown" and asks again every second. */
+    @Test
+    void aDemonGetsANameOfItsOwnAndKeepsIt() {
+        p.clazz = WARLOCK;
+        world.objectMgr.models.petNames.put(IMP, false, "Zig");
+        world.objectMgr.models.petNames.put(IMP, true, "tik");
+        Creature imp = summon(IMP);
+        assertEquals("Zigtik", nameOf(imp));
+        assertEquals("Zigtik", imp.name, "in the combat log and for somebody else");
+        world.objectMgr.models.petNames.put(IMP, false, "Bel");
+        assertEquals("Demon", nameOf(summon(FELHUNTER)), "no halves: the name of its kind");
+        assertEquals("Zigtik", nameOf(summon(IMP)));
+        long guid = p.guid;
+        client.session().logout(world, true);
+        client.login(world, guid);
+        p = client.session().player();
+        map = world.map(p.mapId, p.instanceId);
+        StockPets.attend(world, p);
+        assertEquals("Zigtik", nameOf(map.creatures.get(p.pet.guid)));
+    }
+
+    /** TP-SL34-670: demons that were saved before they got names. */
+    @Test
+    void aDemonThatWasSavedWithoutANameGetsOne() {
+        p.clazz = WARLOCK;
+        Pet old = new Pet();
+        old.entry = IMP;
+        old.name = "";
+        p.demons.put(IMP, old);
+        assertEquals("Demon", nameOf(summon(IMP)));
+    }
+
+    /** TP-SL34-673: the name that its hunter gave it, with a time that the client has not seen before. */
+    @Test
+    void aSavedBeastComesBackUnderItsOwnName() {
+        p.clazz = Player.CLASS_HUNTER;
+        Pet cat = new Pet();
+        cat.entry = TREANT;
+        cat.petType = Pet.HUNTER_PET;
+        cat.level = 1;
+        cat.name = "Mittens";
+        p.pet = cat;
+        world.spells.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        p.spells.add(SUMMON);
+        client.castSpell(world, SUMMON, 1, p.guid);
+        assertEquals("Mittens", nameOf(map.creatures.get(cat.guid)));
+    }
+
+    /** What the client is told when it asks as it does: with the number and the time from the fields of the pet. */
+    private String nameOf(Creature pet) {
+        int number = pet.getInt(UpdateFields.UNIT_FIELD_PETNUMBER);
+        client.clear();
+        WowBuffer query = new WowBuffer(12);
+        query.putU32(number);
+        query.putU64(pet.guid);
+        client.session().handle(world, Opcodes.CMSG_PET_NAME_QUERY, query.array());
+        WowBuffer b = new WowBuffer(client.payload(Opcodes.SMSG_PET_NAME_QUERY_RESPONSE));
+        assertEquals(number, b.getU32());
+        String name = b.getCString();
+        int time = pet.getInt(UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP);
+        assertTrue(time > 0, "a new time, or the client uses a name it remembers from before a restart");
+        assertEquals(time, b.getU32());
+        return name;
     }
 
     private static int classOf(Creature c) {

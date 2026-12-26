@@ -1613,6 +1613,24 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En daarna Shamanistic Rage gebruik en een pop een kwart minuut sla
       Dan krijg ik bij een deel van de klappen mana terug, zichtbaar in het gevechtslog en op de manabalk
 
+    @TC-6.312 @handmatig
+    Scenario: Een demon heeft een eigen naam
+      Gegeven "Demonist" op tester15 staat in Stranglethorn Vale
+      Als ik Summon Imp gebruik
+      Dan staat in het petvenster een eigen naam, zoals Zigtik, en niet "Unknown" of "Imp"
+      Als ik een Voidwalker oproep en daarna weer de Imp
+      Dan heeft de Imp dezelfde naam als eerst
+      Als ik uitlog en weer inlog
+      Dan heeft de Imp nog steeds die naam
+
+    @TC-6.313 @handmatig
+    Scenario: Een nieuw zegel neemt de plaats in van het vorige
+      Gegeven "Commander" op tester10 staat bij een oefenpop
+      Als ik na elkaar Seal of Blood, Seal of Vengeance, Seal of Command en Seal of Light aanzet
+      Dan staat na elke cast alleen het laatste zegel bij mijn buffs
+      Als ik Seal of Vengeance aanzet, daarna Seal of Blood, en Judgement gebruik
+      Dan toont het gevechtslog Judgement of Blood
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

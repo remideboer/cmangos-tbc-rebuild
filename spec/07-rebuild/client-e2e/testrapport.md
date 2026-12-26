@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 212 | 92 | 1 | 0 | 6 | 113 |
-| **Totaal** | 385 | 190 | 1 | 0 | 10 | 184 |
+| Overig werk zonder eigen testpersonage | 214 | 92 | 1 | 0 | 6 | 115 |
+| **Totaal** | 387 | 190 | 1 | 0 | 10 | 186 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -954,6 +954,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.309 | Giftig gas zonder vijand doet schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.310 | Klappen incasseren geeft rage | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.311 | Shamanistic Rage geeft mana terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.312 | Een demon heeft een eigen naam | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

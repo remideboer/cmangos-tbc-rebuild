@@ -114,23 +114,37 @@ public final class PetBodies {
         if (pet.guid == 0) {
             pet.guid = nextPetGuid();
         }
+        named(mgr, pet);
         Creature body = new Creature();
         body.guid = pet.guid;
         body.pet = true;
         body.playerControlledPet = true;
-        applyEntry(mgr, body, pet.entry, pet.name == null || pet.name.isEmpty() ? "Pet" : pet.name,
-                owner.faction, Math.max(1, pet.level > 0 ? pet.level : owner.level));
+        applyEntry(mgr, body, pet.entry, pet.name, owner.faction, Math.max(1, pet.level > 0 ? pet.level : owner.level));
         body.mapId = owner.mapId;
         body.relocate(owner.x, owner.y, owner.z, owner.o);
         body.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner.guid);
         body.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, owner.guid);
         body.setInt(UpdateFields.UNIT_FIELD_PETNUMBER, Guid.petNumber(pet.guid));
+        body.setInt(UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, pet.nameTimestamp);
         body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_PLAYER_CONTROLLED);
         FactorySelector.selectAI(body, null);
         map.add(body);
         pet.bindBody(body);
         return body;
+    }
+
+    /**
+     * A demon that comes for the first time gets a name that it keeps. The client asks on and on for the name of a pet
+     * that has none. It remembers names by pet number, and those start anew with the server: hence the new time.
+     */
+    static void named(ObjectMgr mgr, Pet pet) {
+        if (pet.name == null || pet.name.isEmpty()) {
+            CreatureTemplate t = mgr == null ? null : mgr.creature(pet.entry);
+            String kind = t == null || t.name() == null || t.name().isEmpty() ? "Pet" : t.name();
+            pet.name = mgr == null ? kind : mgr.models.petNames.pick(pet.entry, kind);
+        }
+        pet.nameTimestamp = (int) (System.currentTimeMillis() / 1000L);
     }
 
     /**
@@ -215,7 +229,6 @@ public final class PetBodies {
         CreatureTemplate t = mgr == null ? null : mgr.creature(entry);
         if (t != null) {
             display = t.display();
-            name = t.name() != null && !t.name().isEmpty() ? t.name() : name;
         }
         body.applyTemplate(entry, name, display, faction, hp, level);
         if (mgr != null) {

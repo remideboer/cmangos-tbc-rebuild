@@ -33,6 +33,8 @@ public final class AuraStacking {
     /** SpellGroupRule: one of each caster. Rule 1 is one on the unit. */
     private static final int UNIQUE_PER_CASTER = 2;
     private static final int WELL_FED = 3;
+    /** The seals of a paladin: spell_group has them too, but without 31801 (Vengeance) and 38008 (Blood). */
+    private static final int SEALS = 64;
     /** For a database from before spell_group. */
     private static final String BUNDLED = "/spell-groups.txt";
 
@@ -61,6 +63,11 @@ public final class AuraStacking {
     AuraStacking(AuraTargets targets) {
         pairs = new AuraPairs(targets);
         bundled();
+        seals();
+    }
+
+    private void seals() {
+        Judgement.seals().forEach(seal -> putGroup(SEALS, 1, seal));
     }
 
     public void putGroup(int group, int rule, int spell) {
@@ -240,6 +247,7 @@ public final class AuraStacking {
             if (groups.isEmpty()) {
                 groups.putAll(own);
             }
+            seals();
         } catch (Exception e) {
             log.info("no spell_group in this database, using the bundled groups: {}", e.getMessage());
         }

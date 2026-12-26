@@ -35,6 +35,7 @@ final class CreatureLoader {
         CreatureArmorLoader.load(c, m.models.armor);
         m.models.addons.load(c);
         m.models.elements.load(c);
+        m.models.petNames.load(c);
         LootLoader.load(m, c);
         l.loadSkinningLootIds(c);
     }

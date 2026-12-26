@@ -23,6 +23,8 @@ public final class CreatureModels {
     public final CreatureAddons addons = new CreatureAddons();
     /** Magic resistances and the school of white blows. */
     public final CreatureElements elements = new CreatureElements();
+    /** Names for demons. */
+    public final PetNames petNames = new PetNames();
     /** Armor by entry, before {@link #armorRate} (non-zero only). */
     public final Map<Integer, Integer> armor = new HashMap<>();
     /** mangosd.conf Rate.Creature.Armor: 1 is the CMaNGOS value, 0 takes armor off every creature. */

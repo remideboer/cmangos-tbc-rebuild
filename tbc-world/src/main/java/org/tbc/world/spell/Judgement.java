@@ -88,6 +88,10 @@ public final class Judgement {
         return spellId == SPELL || spellId == TRAINER_SPELL;
     }
 
+    static Set<Integer> seals() {
+        return SEAL_TO_JUDGEMENT.keySet();
+    }
+
     public static boolean isSeal(int spellId) {
         return SEAL_TO_JUDGEMENT.containsKey(spellId);
     }

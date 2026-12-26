@@ -111,7 +111,7 @@ Else:
 |-------|------|
 | petNumber | uint32 |
 | name | string |
-| timestamp | uint32 | `UNIT_FIELD_PET_NAME_TIMESTAMP` |
+| timestamp | uint32 | `UNIT_FIELD_PET_NAME_TIMESTAMP`, never 0: set anew whenever the pet gets a body |
 | declined | uint8 | 1 → five declined-name strings |
 
 ### `CMSG_PET_RENAME` (`0x177`)

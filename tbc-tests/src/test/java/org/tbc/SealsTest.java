@@ -8,16 +8,18 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraTargets;
+import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-430 to 434: judging every seal, and what Seal of Blood and Seal of Vengeance do. */
+/** TP-SL34-430 to 434, 671 and 672: judging every seal, and what Seal of Blood and Seal of Vengeance do. */
 class SealsTest extends NpcScriptFixture {
     private static final int JUDGEMENT = 20271;
     private static final int SEAL_OF_LIGHT = 20165;
@@ -177,6 +179,35 @@ class SealsTest extends NpcScriptFixture {
         client.clear();
         client.castSpell(world, JUDGEMENT, 1, foe.guid);
         run(1_600);
+    }
+
+    /** TP-SL34-671: Judgement would take the wrong one of two. */
+    @Test
+    void aSealTakesThePlaceOfEveryOther() {
+        List<Integer> seals = IntStream.range(20_000, 39_000).filter(Judgement::isSeal).boxed().toList();
+        assertEquals(37, seals.size());
+        seals.forEach(id -> effect(id, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 0, 30_000, SELF, 0));
+        p.spells.addAll(seals);
+        for (int first : seals) {
+            for (int second : seals) {
+                world.spells.apply(p, p, world.spells.info(first), world.nowMs());
+                world.spells.apply(p, p, world.spells.info(second), world.nowMs());
+                assertEquals(List.of(second), p.auras.stream().map(Unit.Aura::spellId).filter(Judgement::isSeal).toList(),
+                        first + " and then " + second);
+            }
+        }
+    }
+
+    /** TP-SL34-672 */
+    @Test
+    void judgementUsesTheSealThatWasCastLast() {
+        seal(SEAL_OF_VENGEANCE, 0);
+        seal(SEAL_OF_BLOOD, 0);
+        effect(JUDGEMENT_OF_BLOOD, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 300, 0, FOE, 0);
+        effect(JUDGEMENT_OF_VENGEANCE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 100, 0, FOE, 0);
+        int before = foe.health();
+        client.castSpell(world, JUDGEMENT, 1, foe.guid);
+        assertEquals(before - 300, foe.health());
     }
 
     private void seal(int id, float chance) {

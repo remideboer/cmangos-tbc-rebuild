@@ -1918,6 +1918,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-666` — Shamanistic Rage gives mana for 30 percent of the attack power, in the log and on the bar. (**p0_junit** `ProcScriptsTest`)
 - [x] `TP-SL34-667` — The Lightning Capacitor stores a charge for each critical spell and goes off at the third. (**p0_junit** `ProcScriptsTest`)
 - [x] `TP-SL34-668` — Earthfury pays 35 percent of a heal back, The Ten Storms puts a Lightning Shield on who was healed, Cheat Death of Plagueheart helps only when a blow brings the health below 20 percent, and the Pendant of the Violet Eye counts only spells that cost mana. (**p0_junit** `ProcScriptsTest`)
+- [x] `TP-SL34-669` — A demon that is summoned for the first time gets a name from `pet_name_generation`, the client is told it with the time in `UNIT_FIELD_PET_NAME_TIMESTAMP`, and the demon keeps it when it is summoned again and after a login. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-670` — A demon that was saved without a name gets one. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-671` — Of all 37 seals of a paladin only the last one stays. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-672` — Judgement uses the seal that was cast last. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-673` — A saved pet of a hunter comes back under its own name, with a new time. (**p0_junit** `PetWindowTest`)
 
 ## Slice 35
 
