@@ -1777,6 +1777,29 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Basic Campfire cast en de cast uitkomt
       Dan brandt er een kampvuur voor mij en komt er geen melding over een ontbrekend reagens
 
+    @TC-6.337 @handmatig
+    Scenario: Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets
+      Gegeven "Tinkerer" op tester16 heeft Noggenfogger Elixir, Savory Deviate Delight en de Hallowed Wand - Pirate in de tas
+      Als ik enkele keren van de Noggenfogger Elixir drink
+      Dan word ik een skelet, word ik klein of val ik langzaam, per keer een van de drie
+      Als ik Savory Deviate Delight eet
+      Dan verander ik in een piraat of een ninja
+      En maakt de Hallowed Wand een piraat van mij
+
+    @TC-6.338 @handmatig
+    Scenario: De Shrink Ray krimpt meestal het doelwit
+      Gegeven "Tinkerer" op tester16 draagt de Gnomish Shrink Ray en staat bij een tijger
+      Als ik de tijger selecteer en de Shrink Ray gebruik
+      Dan wordt de tijger kleiner en krijgt hij de debuff Shrink Ray
+      En krimp of groei ik in ongeveer een op de vijf keren zelf
+
+    @TC-6.339 @handmatig
+    Scenario: Schade van een voorwerp begint het gevecht
+      Gegeven "Tinkerer" op tester16 draagt The Decapitator en staat op afstand van een tijger
+      Als ik de tijger selecteer en de bijl in het karaktervenster gebruik
+      Dan verliest de tijger ongeveer 500 health en valt hij mij aan
+      En krijg ik zijn buit als een voorwerp hem doodt
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

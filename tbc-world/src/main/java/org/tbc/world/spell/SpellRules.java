@@ -155,6 +155,10 @@ public final class SpellRules {
         default void questKill(Player who, int creature) {
         }
 
+        /** Creature::ForcedDespawn: gone after {@code delayMs}, back after its respawn time. */
+        default void despawn(GameMap map, Creature c, int delayMs) {
+        }
+
         /** The event of a quest happened, or went wrong. */
         default void questEvent(Player who, int quest, boolean ok) {
         }

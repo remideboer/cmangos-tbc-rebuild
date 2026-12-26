@@ -23,3 +23,20 @@ characters:
     zone: 1
     questsActive: [287]                                   # Frostmane Hold
     bar: [6603, 818]                                      # Attack, Basic Campfire
+
+  # Stranglethorn Vale, 26 yards from a Young Stranglethorn Tiger (level 30 to 31).
+  - name: Tinkerer
+    tests: "6.337 - 6.339"
+    race: gnome
+    class: warrior
+    level: 70
+    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    zone: 33
+    skills: {202: 375}                                    # Engineering: the Shrink Ray asks for 205
+    items:
+      - 28767                                             # The Decapitator
+      - 10716                                             # Gnomish Shrink Ray
+      - {id: 8529, count: 10}                             # Noggenfogger Elixir
+      - {id: 6657, count: 10}                             # Savory Deviate Delight
+      - {id: 20397, carried: true}                        # Hallowed Wand - Pirate
+    bar: [6603]                                           # Attack

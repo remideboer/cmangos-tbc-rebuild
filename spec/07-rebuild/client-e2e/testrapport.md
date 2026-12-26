@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 236 | 116 | 0 | 0 | 4 | 116 |
-| **Totaal** | 409 | 216 | 0 | 0 | 6 | 187 |
+| Overig werk zonder eigen testpersonage | 239 | 116 | 0 | 0 | 4 | 119 |
+| **Totaal** | 412 | 216 | 0 | 0 | 6 | 190 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -978,6 +978,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.334 | De fakkel van een quest telt op de juiste lijken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.335 | Een plek ontdekken is geen gedode vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.336 | Een kampvuur kost geen hout | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.337 | Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.338 | De Shrink Ray krimpt meestal het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.339 | Schade van een voorwerp begint het gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

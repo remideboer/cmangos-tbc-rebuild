@@ -71,6 +71,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     }
 
     @Override
+    public void despawn(GameMap map, Creature c, int delayMs) {
+        SpawnCommands.forcedDespawn(world, map, c, delayMs);
+    }
+
+    @Override
     public void questEvent(Player who, int quest, boolean ok) {
         world.content.questEvent(who, mapOf(who), quest, ok, Broadcaster.sink(who));
     }

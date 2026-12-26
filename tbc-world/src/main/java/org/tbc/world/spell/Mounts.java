@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -46,6 +47,12 @@ public final class Mounts {
     /** The forms that a rider may have. */
     private static final Set<Integer> RIDES_IN = Set.of(0, Unit.FORM_BATTLESTANCE, Unit.FORM_DEFENSIVESTANCE,
             Unit.FORM_BERSERKERSTANCE, FORM_SHADOW, FORM_STEALTH);
+
+    private static final int REINDEER = 25858;
+    private static final int REINDEER_FAST = 25859;
+    private static final int REINDEER_FLYING = 44824;
+    private static final int REINDEER_FLYING_280 = 44825;
+    private static final int REINDEER_FLYING_310 = 44827;
 
     private final Set<Integer> onFootOnly = new HashSet<>();
     private final Set<Integer> flies = new HashSet<>();
@@ -97,6 +104,38 @@ public final class Mounts {
     /** SpellMgr::GetSpellAllowedInLocationError: the continent of Outland, or a game master. */
     private static boolean canFly(Player p) {
         return p.gmMode || p.mapId == OUTLAND && !AZEROTH_ON_530.contains(p.zoneId);
+    }
+
+    /** Spell::SelectMountByAreaAndSkill: {@code spells} for riding 75, 150, 225 and 300. 0 for who cannot ride. */
+    int bySkill(SpellEngine e, Player p, int[] spells) {
+        int skill = p.skillValue(CreateSecondaries.SKILL_RIDING);
+        if (skill <= 0) {
+            return 0;
+        }
+        dismount(e, p);
+        int flying = spells[skill >= 300 ? 3 : 2];
+        if (skill >= 225 && (!flies.contains(flying) || canFly(p))) {
+            return flying;
+        }
+        return skill >= 150 ? spells[1] : spells[0];
+    }
+
+    /** The reindeer as fast as the mount that {@code p} sits on; 0 on foot. */
+    int reindeer(SpellEngine e, Player p) {
+        int running = 0;
+        int flying = 0;
+        for (Unit.Aura a : p.auras) {
+            List<SpellInfo> extras = e.extraEffectsOf(a.spellId());
+            for (int i = 0; carries(e, a.spellId()) && extras != null && i < extras.size(); i++) {
+                SpellInfo x = extras.get(i);
+                running = Math.max(running, x.aura() == AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED ? x.minDmg() : 1);
+                flying = Math.max(flying, x.aura() == AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED ? x.minDmg() : 0);
+            }
+        }
+        if (flying > 0) {
+            return flying >= 310 ? REINDEER_FLYING_310 : flying >= 280 ? REINDEER_FLYING_280 : REINDEER_FLYING;
+        }
+        return running == 0 ? 0 : running >= 100 ? REINDEER_FAST : REINDEER;
     }
 
     private static boolean carries(SpellEngine e, int spell) {

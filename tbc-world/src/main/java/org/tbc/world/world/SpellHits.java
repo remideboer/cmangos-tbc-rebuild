@@ -14,7 +14,8 @@ public final class SpellHits {
 
     /** A spell of a player landed on {@code target}: the kill, or the fight and its threat, then the target's script. */
     public static void struck(World world, GameMap map, Player caster, Creature target, int before, int spellId) {
-        if (before <= 0) {
+        // A script may have taken the creature away, which is no kill.
+        if (before <= 0 || target.corpseRemoved) {
             return;
         }
         if (!caster.alive() && world.spells.rules.resists.refused(target, spellId)) {

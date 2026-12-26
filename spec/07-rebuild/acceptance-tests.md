@@ -1982,6 +1982,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-732` — A spell with a place as first target still reaches the creature that spell_script_target names. (**p0_junit** `QuestSpellCreditTest`)
 - [x] `TP-SL34-733` — An area for named creatures reaches all of them in range and nobody else. (**p0_junit** `QuestSpellCreditTest`)
 - [x] `TP-SL34-734` — Basic Campfire asks for no wood and no tinder on this server, also when `spell_template` names Simple Wood. (**p0_junit** `SpellReagentsLoadTest`)
+- [x] `TP-SL34-735` — An item that picks one of several spells gives each its share of the chance, and the spell comes after that of the item. (**p0_junit** `ItemTricksTest`)
+- [x] `TP-SL34-736` — A costume follows the gender of who wears it, a tribute the race; a creature wears none. (**p0_junit** `ItemTricksTest`)
+- [x] `TP-SL34-737` — The Shrink Ray, the Net-o-Matic, the Mind Control Cap and the Poultryizer may backfire. (**p0_junit** `ItemTricksTest`)
+- [x] `TP-SL34-738` — A Magic Broom follows the riding skill and flies where flying is allowed; Fresh Holly makes a reindeer as fast as the mount. (**p0_junit** `ItemTricksTest`)
+- [x] `TP-SL34-739` — A creature that burns or is blown up by the item of a quest counts once, disappears and gives no experience. (**p0_junit** `ItemTricksClientTest`)
+- [x] `TP-SL34-740` — A creature that is caught, fed or converted leaves the world and comes back after its respawn time. (**p0_junit** `ItemTricksClientTest`)
+- [x] `TP-SL34-741` — Items that depend on the creature, make another item, lift a curse or change the model do so for the client. (**p0_junit** `ItemTricksClientTest`)
+- [x] `TP-SL34-742` — An item that hurts its target starts the fight, and a kill with it gives experience and loot. (**p0_junit** `ItemTricksClientTest`)
 
 ## Slice 35
 

@@ -1111,6 +1111,7 @@ public final class InventoryHandler {
             }
             Unit target = world.spells.rules.scriptTargets.aim(map, p, world.spells.info(spellId),
                     SpellEngine.resolve(p, map, aimedAt.unitGuid));
+            int before = target == null ? 0 : target.health();
             p.castItemGuid = itemGuid;
             world.spells.castFromItem(p, map, world.nowMs(), spellId, castCount,
                     new WowBuffer(targets), s::send, () -> {
@@ -1124,7 +1125,11 @@ public final class InventoryHandler {
                         p.cooldowns.add(world.spells.categories.forItem(proto, spellId,
                                 used == null ? 0 : used.recoveryMs()), world.nowMs());
                         takeCastItem(s, world, it, proto, spellSlot);
-                        SpellHits.landed(world, map, p, target, spellId);
+                        if (target instanceof Creature struck) {
+                            SpellHits.struck(world, map, p, struck, before, spellId);
+                        } else {
+                            SpellHits.landed(world, map, p, target, spellId);
+                        }
                     });
             p.castItemGuid = 0L;
             return;
