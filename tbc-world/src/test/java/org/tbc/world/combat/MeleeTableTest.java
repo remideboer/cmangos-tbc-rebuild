@@ -104,6 +104,28 @@ class MeleeTableTest {
         assertEquals(MeleeTable.Outcome.DODGE, table(0.26).rollOne(a, v, 2, 2).outcome());
     }
 
+    /** TP-SL34-498: Ferocity and Catlike Reflexes give a pet more than the five percent of every creature. */
+    @Test
+    void rollOneWhenACreatureHasMoreCritOrDodgeShouldUseIt() {
+        Creature pet = new Creature();
+        pet.level = 1;
+        pet.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
+        assertEquals(MeleeTable.Outcome.CRIT, table(0.22).rollOne(pet, pet(), 2, 2).outcome());
+        assertEquals(MeleeTable.Outcome.HIT, table(0.27).rollOne(pet, pet(), 2, 2).outcome());
+        pet.adjustCritChance(10);
+        assertEquals(MeleeTable.Outcome.CRIT, table(0.27).rollOne(pet, pet(), 2, 2).outcome());
+        Creature quick = pet();
+        quick.adjustDodge(9);
+        assertEquals(MeleeTable.Outcome.DODGE, table(0.18).rollOne(pet, quick, 2, 2).outcome());
+    }
+
+    private static Creature pet() {
+        Creature c = new Creature();
+        c.level = 1;
+        c.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
+        return c;
+    }
+
     @Test
     void rollOneWhenNextMeleeSwingQueuedShouldSkipDualWieldMissPenalty() {
         Player a = new Player();

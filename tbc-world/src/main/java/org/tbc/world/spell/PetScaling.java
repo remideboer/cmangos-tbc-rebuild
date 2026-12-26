@@ -17,6 +17,9 @@ public final class PetScaling {
     private static final int STAMINA = 2;
     private static final int INTELLECT = 3;
     private static final int SCHOOLS = 7;
+    /** What its health and mana were counted from, in {@code Pet.fromOwner}. */
+    private static final int STAMINA_MORE = 4 + SCHOOLS;
+    private static final int INTELLECT_MORE = STAMINA_MORE + 1;
     /** Schools 0 (armor), 2 to 6; a pet gets no holy resistance. */
     private static final int HOLY = 1;
     /** Set bonuses for the pets of a hunter and of a warlock. */
@@ -35,26 +38,34 @@ public final class PetScaling {
     private PetScaling() {
     }
 
-    /** Makes up the difference with what the pet already had; the changed fields, or none when nothing did. */
-    public static int[] refresh(Player owner, Pet pet, Creature body) {
+    /**
+     * Makes up the difference with what the pet already had; the changed fields, or none when nothing did.
+     * {@code talents}: its passive spells are worth something else since the last time.
+     */
+    public static int[] refresh(Player owner, Pet pet, Creature body, boolean talents) {
         int[] due = due(owner, pet);
         int[] had = pet.fromOwner;
         boolean restored = pet.restored;
         pet.restored = false;
-        if (Arrays.equals(due, had)) {
+        due[STAMINA_MORE] = had[STAMINA_MORE];
+        due[INTELLECT_MORE] = had[INTELLECT_MORE];
+        if (!talents && Arrays.equals(due, had)) {
             return new int[0];
         }
         boolean first = Arrays.stream(had).allMatch(v -> v == 0);
         pet.fromOwner = due;
         add(body, UpdateFields.UNIT_FIELD_STAT0 + STAMINA, due[0] - had[0]);
         add(body, UpdateFields.UNIT_FIELD_STAT0 + INTELLECT, due[3] - had[3]);
-        int max = Math.max(1, body.maxHealth() + health(due[0]) - health(had[0]));
-        int now = restored ? pet.savedHealth : first && body.health() == body.maxHealth() ? max : body.health();
-        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, max);
-        body.setHealth(Math.min(max, now));
+        // Pet::UpdateMaxHealth and UpdateMaxPower count all that is on top of the stats of its level.
+        due[STAMINA_MORE] = more(pet, body, STAMINA, due[0]);
+        due[INTELLECT_MORE] = more(pet, body, INTELLECT, due[3]);
+        boolean whole = first && body.health() == body.maxHealth();
+        add(body, UpdateFields.UNIT_FIELD_MAXHEALTH, health(due[STAMINA_MORE]) - health(had[STAMINA_MORE]));
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(1, body.maxHealth()));
+        body.setHealth(Math.min(body.maxHealth(), restored ? pet.savedHealth : whole ? body.maxHealth() : body.health()));
         if (pet.petType != Pet.HUNTER_PET) {
             int full = body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
-            int most = full + mana(due[3]) - mana(had[3]);
+            int most = full + mana(due[INTELLECT_MORE]) - mana(had[INTELLECT_MORE]);
             int left = restored ? pet.savedPower : first && body.power() == full ? most : body.power();
             body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, most);
             body.setPower(Math.min(most, left));
@@ -92,7 +103,7 @@ public final class PetScaling {
     /** Stamina, attack power, spell damage, intellect, and the resistances from armor on. */
     private static int[] due(Player owner, Pet pet) {
         boolean beast = pet.petType == Pet.HUNTER_PET;
-        int[] due = new int[4 + SCHOOLS];
+        int[] due = new int[INTELLECT_MORE + 1];
         due[0] = (int) (owner.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAMINA) * 0.3f);
         if (beast) {
             float ranged = owner.totalRangedAttackPowerValue();
@@ -118,6 +129,12 @@ public final class PetScaling {
         return due;
     }
 
+    /** Without a row for its level only what the owner gives counts. */
+    private static int more(Pet pet, Creature body, int stat, int fromOwner) {
+        int born = pet.born[stat - STAMINA];
+        return born == 0 ? fromOwner : body.getInt(UpdateFields.UNIT_FIELD_STAT0 + stat) - born;
+    }
+
     /** Pet::UpdateMaxHealth. */
     private static int health(int stamina) {
         return Math.max((stamina - 20) * 10, 0) + Math.min(20, stamina);
@@ -129,6 +146,6 @@ public final class PetScaling {
     }
 
     private static void add(Creature body, int field, int amount) {
-        body.setInt(field, body.getInt(field) + amount);
+        body.applied.scaled.add(body, field, amount);
     }
 }

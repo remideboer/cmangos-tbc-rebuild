@@ -64,7 +64,12 @@ public final class Pet {
     public final java.util.Map<Integer, Long> readyAt = new java.util.HashMap<>();
     public final java.util.List<Integer> spells = new java.util.ArrayList<>();
     /** What its body got from its owner, see PetScaling. */
-    public int[] fromOwner = new int[11];
+    public int[] fromOwner = new int[13];
+    /** Stamina and intellect of its level, without anything on top. */
+    public int[] born = new int[2];
+    /** The passive spells of its kind and what they are worth, see PetPassives; and the body that has them. */
+    public java.util.Map<Integer, java.util.List<org.tbc.world.spell.SpellEngine.SpellInfo>> passives = java.util.Map.of();
+    public Unit passivesOn;
     /** Soul Link was cast on it; it lasts until another pet comes. */
     public boolean soulLinked;
     /** The auras it has from the talents of its owner, each with what the amount was counted from. */

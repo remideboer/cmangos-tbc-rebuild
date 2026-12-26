@@ -376,7 +376,7 @@ final class HunterTame {
         body.relocate(beast.x, beast.y, beast.z, hunter.o);
         body.setHealth(Math.max(1, beast.maxHealth() > 0 ? beast.maxHealth() : 1));
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
-        engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
+        engine.rules.pets.apply(engine, body, pet, Math.max(1, pet.level));
         engine.rules.pets.spellsOf(pet.entry).forEach(pet::learnSpell);
         map.add(body);
         pet.bindBody(body);
@@ -409,7 +409,7 @@ final class HunterTame {
         PetBodies.beside(body, hunter);
         body.setHealth(hp);
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
-        engine.rules.pets.apply(body, pet, Math.max(1, pet.level));
+        engine.rules.pets.apply(engine, body, pet, Math.max(1, pet.level));
         engine.rules.pets.spellsOf(pet.entry).forEach(pet::learnSpell);
         map.add(body);
         pet.bindBody(body);

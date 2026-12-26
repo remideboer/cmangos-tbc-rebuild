@@ -94,6 +94,11 @@ final class AuraModifiers {
         }
     }
 
+    /** An effect whose amount is already known, at its own place: two of one spell can be of the same kind. */
+    static void fixed(SpellEngine engine, Unit target, SpellInfo sp, int index) {
+        put(engine, null, target, sp, index);
+    }
+
     private static void put(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, int index) {
         if (SpellMods.isModifier(sp) && !engine.rules.mods.prepare(target, sp, index)) {
             return;

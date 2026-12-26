@@ -42,6 +42,8 @@ public final class Item {
     /** Full duration of the temporary enchant, and when it ends; 0 is no clock. */
     public int tempEnchantMs;
     public long tempEnchantUntilMs;
+    /** Improved Weapon Totems: percent more from the enchant that a totem put on it. */
+    public int totemBonus;
     public int quality;
     public int flags;
     /** What is left in a clam or a lockbox, or what this turns into; null until someone looks. */

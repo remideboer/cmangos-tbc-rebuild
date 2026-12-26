@@ -511,6 +511,7 @@ final class PeriodicAuraTicks {
         if (gain > 0) {
             var casPwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(caster, field));
             send.accept(casPwr.opcode(), casPwr.payload());
+            ClassTalents.feed(eng, caster, sp, gain, ClassTalents.FED_BY_DRAIN, send);
         }
     }
 

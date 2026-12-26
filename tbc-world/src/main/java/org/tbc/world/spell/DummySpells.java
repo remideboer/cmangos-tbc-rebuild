@@ -244,6 +244,7 @@ public final class DummySpells {
         p.setInt(UpdateFields.UNIT_FIELD_POWER1,
                 Math.min(p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1), p.getInt(UpdateFields.UNIT_FIELD_POWER1) + mana));
         energized(p, LIFE_TAP_ENERGIZE, Player.POWER_MANA, mana, wire);
+        ClassTalents.feed(e, p, sp, mana, ClassTalents.FED_BY_TAP, wire::toSet);
     }
 
     private static void lastStand(SpellEngine e, Player p, long nowMs, CastWire wire) {

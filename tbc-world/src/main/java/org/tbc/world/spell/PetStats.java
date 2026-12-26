@@ -25,6 +25,8 @@ public final class PetStats {
     /** pet_levelstats has one row per level for all beasts. */
     public static final int BEAST = 1;
     private static final int SPELL_SLOTS = 4;
+    private static final int STAMINA = 2;
+    private static final int INTELLECT = 3;
     private static final int SWING_MS = 2_000;
     private static final float REACH = 1.5f;
     private static final float SPREAD = 1.5f;
@@ -77,7 +79,8 @@ public final class PetStats {
     }
 
     /** Full health and mana at {@code level}. Without a row the body keeps what it had. */
-    public void apply(Creature body, Pet pet, int level) {
+    public void apply(SpellEngine e, Creature body, Pet pet, int level) {
+        e.rules.petPassives.takeOff(e, pet, body);
         pet.level = level;
         body.level = level;
         body.setInt(UpdateFields.UNIT_FIELD_LEVEL, level);
@@ -86,6 +89,7 @@ public final class PetStats {
             return;
         }
         PetScaling.clear(pet, body);
+        pet.born = new int[] {row.stats[STAMINA], row.stats[INTELLECT]};
         body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, row.health);
         body.setHealth(row.health);
         for (int i = 0; i < row.stats.length; i++) {

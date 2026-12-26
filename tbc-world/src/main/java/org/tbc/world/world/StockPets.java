@@ -56,11 +56,12 @@ public final class StockPets {
         Pet pet = owner.pet;
         pet.alive = true;
         if (pet.petType != Pet.HUNTER_PET && body.level != owner.level) {
-            world.spells.rules.pets.apply(body, pet, owner.level);
+            world.spells.rules.pets.apply(world.spells, body, pet, owner.level);
             Broadcaster.fields(map, body, UpdateFields.UNIT_FIELD_LEVEL, UpdateFields.UNIT_FIELD_MAXHEALTH,
                     UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1);
         }
-        int[] changed = PetScaling.refresh(owner, pet, body);
+        int[] changed = PetScaling.refresh(owner, pet, body,
+                world.spells.rules.petPassives.refresh(world.spells, owner, pet, body));
         if (changed.length > 0) {
             Broadcaster.fields(map, body, changed);
         }
@@ -353,7 +354,7 @@ public final class StockPets {
         int mana = body.manaPauseMs > 0 ? 0 : (int) (Math.sqrt(intellect) * world.objectMgr.levelStats.manaRegenPerSpirit(
                 CLASS_WARLOCK, body.level, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_SPIRIT)) * REGEN_MS / 5_000);
         gain(map, body, POWER_MANA, mana + PetScaling.manaPerFive(owner, owner.pet) * REGEN_MS / 5_000);
-        gain(map, body, POWER_FOCUS, FOCUS_PER_REGEN);
+        gain(map, body, POWER_FOCUS, (int) (FOCUS_PER_REGEN * body.powerRegenPctMultiplier(POWER_FOCUS)));
     }
 
     private static void gain(GameMap map, Creature body, int power, int amount) {

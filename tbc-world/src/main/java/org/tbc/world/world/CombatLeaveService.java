@@ -65,6 +65,7 @@ public final class CombatLeaveService {
      */
     static void leaveWorld(World world, Player p) {
         GameMap m = world.map(p.mapId, p.instanceId);
+        SpiritOfRedemption.leaveWorld(world, p);
         world.combat.stopAttack(p);
         p.combatShown = false;
         forget(world, p);

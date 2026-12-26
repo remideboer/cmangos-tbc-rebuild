@@ -1,5 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.XpFormulas;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
@@ -8,6 +10,9 @@ import org.tbc.world.entity.Unit;
  * (CMaNGOS Aura::HandleChannelDeathItem).
  */
 public final class ChannelDeathItems {
+    private static final int SOUL_SHARD = 6265;
+    private static final long DRAIN_SOUL = 0x4000L;
+
     private ChannelDeathItems() {
     }
 
@@ -29,16 +34,25 @@ public final class ChannelDeathItems {
             if (!(caster instanceof Player p) || !p.alive()) {
                 continue;
             }
-            if (cdi.itemId() == 6265) {
-                if (!awardedShardCasters.add(p.guid)) {
+            if (cdi.itemId() == SOUL_SHARD) {
+                if (eng.rules.of(cdi.spellId()).familyFlags() == DRAIN_SOUL) {
+                    ClassTalents.soulDrained(eng, p);
+                }
+                if (!worthy(p, victim) || !awardedShardCasters.add(p.guid)) {
                     continue;
                 }
             }
-            if (eng.createItem(p, cdi.itemId(), cdi.count(), 0L) != null) {
+            if (eng.createItem(p, cdi.itemId(), cdi.count(), 0L, p.session == null ? null : p.session::send) != null) {
                 granted++;
             }
         }
         victim.clearChannelDeathItems();
         return granted;
+    }
+
+    /** A shard asks for a soul that is worth something, of an enemy that nobody else fought first. */
+    private static boolean worthy(Player p, Unit victim) {
+        return XpFormulas.worth(p.level, victim.level)
+                && (!(victim instanceof Creature c) || c.taggedBy == 0 || c.taggedBy == p.guid);
     }
 }

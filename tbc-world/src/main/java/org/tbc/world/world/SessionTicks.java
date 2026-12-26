@@ -25,6 +25,7 @@ final class SessionTicks {
 
     private static void talents(World world, Player p) {
         if (p != null && !p.teleportPending) {
+            SpiritOfRedemption.step(world, p);
             world.spells.rules.talentAuras.tick(world.spells, world.map(p.mapId, p.instanceId), p, world.nowMs());
         }
     }

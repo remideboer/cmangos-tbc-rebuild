@@ -122,6 +122,8 @@ public class Unit extends Entity {
     private float modSpellHitChance;
     /** CMaNGOS m_modSpellCritChance[MAX_SPELL_SCHOOL] — SPELL_AURA_MOD_SPELL_CRIT_CHANCE. */
     private final float[] modSpellCritChance = new float[7];
+    private float critChanceBonus;
+    private float dodgeBonus;
     private boolean rooted;
     /** Active SPELL_AURA_MOD_ROOT holders — SetImmobilizedState stacking. */
     private int rootAuraCount;
@@ -3212,6 +3214,24 @@ public class Unit extends Entity {
     /** CMaNGOS HandleModSpellHitChance creature path / UpdateSpellHitChances aura sum. */
     public void adjustSpellHitChance(float delta) {
         modSpellHitChance += delta;
+    }
+
+    /** Aura 52 on a creature: percent points of critical strikes on top of its own five. */
+    public float critChanceBonus() {
+        return critChanceBonus;
+    }
+
+    public void adjustCritChance(float delta) {
+        critChanceBonus += delta;
+    }
+
+    /** Aura 49 on a creature. */
+    public float dodgeBonus() {
+        return dodgeBonus;
+    }
+
+    public void adjustDodge(float delta) {
+        dodgeBonus += delta;
     }
 
     /** CMaNGOS m_modSpellCritChance[school]. */

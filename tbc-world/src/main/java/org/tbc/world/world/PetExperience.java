@@ -33,7 +33,7 @@ final class PetExperience {
         body.setInt(UpdateFields.UNIT_FIELD_PETEXPERIENCE, pet.experience);
         body.setInt(UpdateFields.UNIT_FIELD_PETNEXTLEVELEXP, next);
         if (level > body.level) {
-            world.spells.rules.pets.apply(body, pet, level);
+            world.spells.rules.pets.apply(world.spells, body, pet, level);
             Broadcaster.fields(world.map(owner.mapId, owner.instanceId), body, UpdateFields.UNIT_FIELD_LEVEL,
                     UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_HEALTH);
         }

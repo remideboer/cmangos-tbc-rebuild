@@ -311,10 +311,11 @@ public final class WeaponEnchants {
     }
 
     /** A Flametongue or Windfury Totem put its enchant on the weapon in the main hand of {@code target}. */
-    public static void held(Unit target, SpellInfo sp, long nowMs) {
+    public static void held(SpellEngine e, Unit totem, Unit target, SpellInfo sp, long nowMs) {
         Item item = target instanceof Player p ? p.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND) : null;
         if (item != null && item.tempEnchant == sp.misc()) {
             Player owner = (Player) target;
+            item.totemBonus = ShamanWeapons.totemBonus(e, e.rules.totems.shaman(totem), sp.misc());
             run(owner, item, sp.durationMs() > 0 ? sp.durationMs() / 1000 : HELD_SECONDS, nowMs,
                     owner.session == null ? null : owner.session::send);
         }

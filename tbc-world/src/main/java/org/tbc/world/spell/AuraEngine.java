@@ -3323,7 +3323,7 @@ public final class AuraEngine {
 
     /** HandleModPowerRegenPCT — misc = Powers; amount is percent points. */
     private static void modPowerRegenPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player) || !target.alive()) {
+        if (!target.alive()) {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -3559,14 +3559,15 @@ public final class AuraEngine {
      * Flat add to PLAYER_DODGE_PERCENTAGE; creature m_modDodgeChance later.
      */
     private static void modDodgePercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
         float delta = apply ? amount : -amount;
+        if (!(target instanceof Player)) {
+            target.adjustDodge(delta);
+            return;
+        }
         target.setFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE,
                 target.getFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE) + delta);
     }
@@ -3577,14 +3578,15 @@ public final class AuraEngine {
      * Weapon-class masks and creature m_modCritChance later.
      */
     private static void modCritPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
         float delta = apply ? amount : -amount;
+        if (!(target instanceof Player)) {
+            target.adjustCritChance(delta);
+            return;
+        }
         int[] fields = {UpdateFields.PLAYER_CRIT_PERCENTAGE, UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE,
             UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE};
         for (int attack = 0; attack < fields.length; attack++) {

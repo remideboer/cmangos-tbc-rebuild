@@ -140,7 +140,7 @@ public final class AuraPulseService {
         AuraSlots.sendCharges(u, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
         lost.forEach((spell, damage) -> spells.rules.endings.hurt(spells, u, damage, spell));
         if (world != null && wasAlive && u instanceof Creature c && !c.alive()) {
-            KillRewardService.finishEffectDeath(world, m, c, killer[0]);
+            SpellHits.diedByScript(world, m, c, killer[0]);
         }
         if (world != null) {
             Seeds.tick(world, m, u);

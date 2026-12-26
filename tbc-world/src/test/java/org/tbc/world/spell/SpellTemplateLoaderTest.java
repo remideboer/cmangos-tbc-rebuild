@@ -219,6 +219,27 @@ class SpellTemplateLoaderTest {
         }
     }
 
+    /** TP-SL34-505: what a spell makes stands in EffectItemType: Conjure Water, a recipe, and the shard of Drain Soul. */
+    @Test
+    void loadWhenASpellMakesAnItemShouldKeepTheEntryOfTheItem() throws Exception {
+        String url = "jdbc:h2:mem:spell_template_item_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "spell-template-item")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE spell_template (" + tableColumns(false) + ")");
+                st.execute("INSERT INTO spell_template (Id, Effect1, EffectApplyAuraName1, EffectMiscValue1, EffectItemType1) "
+                        + "VALUES (5504, 24, 0, 0, 5350), (1120, 6, 86, 0, 6265), (21180, 34, 0, 0, 17223), "
+                        + "(11189, 6, 108, 8, 256)");
+            }
+            SpellEngine spells = SpellEngine.alwaysHit();
+            SpellTemplateLoader.load(worldDb, null, spells);
+            assertEquals(5350, spells.info(5504).misc());
+            assertEquals(6265, spells.info(1120).misc());
+            assertEquals(17223, spells.info(21180).misc());
+            assertEquals(8, spells.info(11189).misc(), "a mask of spells is no item");
+        }
+    }
+
     private static WowBuffer unitTarget(long guid) {
         WowBuffer b = new WowBuffer(16);
         b.putU32(SpellCastTargets.UNIT);
@@ -227,7 +248,8 @@ class SpellTemplateLoaderTest {
     }
 
     private static String tableColumns(boolean unsignedAttributesEx2) {
-        String columns = COLUMNS.replace(", ", " INT, ") + " INT, EquippedItemClass INT DEFAULT -1";
+        String columns = COLUMNS.replace(", ", " INT, ") + " INT, EquippedItemClass INT DEFAULT -1, "
+                + "EffectItemType1 INT DEFAULT 0, EffectItemType2 INT DEFAULT 0, EffectItemType3 INT DEFAULT 0";
         columns = columns
                 .replace("EffectBonusCoefficient1 INT", "EffectBonusCoefficient1 FLOAT")
                 .replace("EffectBonusCoefficient2 INT", "EffectBonusCoefficient2 FLOAT")

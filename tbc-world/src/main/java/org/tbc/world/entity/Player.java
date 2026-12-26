@@ -278,7 +278,11 @@ public final class Player extends Unit {
     public int restFlags;
     public final int[] actionButtons = new int[132];
     public final List<Integer> spells = new ArrayList<>();
-    /** Cheat Death: how much of a deadly blow does not reach the player; null without the talent. */
+    /** Spirit of Redemption: a deadly blow fell in this step, or the priest is a spirit now. */
+    public enum Redemption { NONE, STRUCK, SPIRIT }
+
+    public Redemption redemption = Redemption.NONE;
+    /** Cheat Death and Spirit of Redemption: how much of a deadly blow does not reach the player; null without them. */
     public java.util.function.IntUnaryOperator deathWard;
     /** WorldObject::m_GCDCatMap / m_cooldownMap — not persisted across the in-memory snapshot (GCD is 1.5 s). */
     public final org.tbc.world.spell.SpellCooldowns cooldowns = new org.tbc.world.spell.SpellCooldowns();

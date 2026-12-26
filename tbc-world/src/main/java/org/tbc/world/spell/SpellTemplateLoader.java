@@ -39,6 +39,7 @@ public final class SpellTemplateLoader {
                              + "EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, "
                              + "EffectAmplitude1, EffectAmplitude2, EffectAmplitude3, "
                              + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, "
+                             + "EffectItemType1, EffectItemType2, EffectItemType3, "
                              + "ProcFlags, EffectTriggerSpell1, EffectTriggerSpell2, EffectTriggerSpell3, "
                              + "SchoolMask, EquippedItemClass, AttributesEx2, MaxLevel, SpellLevel, "
                              + "EffectBonusCoefficient1, EffectBonusCoefficient2, EffectBonusCoefficient3, "
@@ -147,10 +148,20 @@ public final class SpellTemplateLoader {
             SpellEngine.EFFECT_TRIGGER_MISSILE, SpellEngine.EFFECT_FORCE_CAST, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE,
             SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE);
 
-    /** EffectMiscValue. An effect that casts another spell keeps the id of that spell there. */
+    /** Effects that make an item: conjured water, everything a craftsman makes, the arrow that turns into another. */
+    private static final Set<Integer> MAKES_ITEM = Set.of(SpellEngine.EFFECT_CREATE_ITEM,
+            SpellEngine.EFFECT_SUMMON_CHANGE_ITEM);
+
+    /**
+     * EffectMiscValue. An effect that casts another spell keeps the id of that spell there, and one that makes an item
+     * the entry of the item, just as the soul shard of Drain Soul.
+     */
     static int misc(ResultSet rs, int effect) throws SQLException {
-        return sqlInt(rs, (CASTS_ANOTHER.contains(sqlInt(rs, "Effect" + effect))
-                ? "EffectTriggerSpell" : "EffectMiscValue") + effect);
+        int kind = sqlInt(rs, "Effect" + effect);
+        boolean item = MAKES_ITEM.contains(kind) || kind == SpellEngine.EFFECT_APPLY_AURA
+                && sqlInt(rs, "EffectApplyAuraName" + effect) == AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM;
+        return sqlInt(rs, (CASTS_ANOTHER.contains(kind) ? "EffectTriggerSpell"
+                : item ? "EffectItemType" : "EffectMiscValue") + effect);
     }
 
     /** First non-zero EffectTriggerSpell — Tame Beast 1515 stores 13481 on effect 2. */

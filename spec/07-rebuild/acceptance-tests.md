@@ -1744,6 +1744,20 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-492` — Whoever dispels Unstable Affliction is struck for nine ticks and silenced. (**p0_junit** `AuraFarewellsTest`)
 - [x] `TP-SL34-493` — Curse of Agony starts at half and ends at one and a half times its tick. (**p0_junit** `AuraFarewellsTest`)
 - [x] `TP-SL34-494` — A buff of someone else, both applications of a debuff and the rest of a shield are worth the same after logging in. (**p0_junit** `AuraFarewellsTest`)
+- [x] `TP-SL34-495` — A talent of the owner makes the pet stronger until it is unlearned. (**p0_junit** `PetTalentsTest`)
+- [x] `TP-SL34-496` — Both halves of Unholy Power count: the blows and the shadow spells of the demon. (**p0_junit** `PetTalentsTest`)
+- [x] `TP-SL34-497` — More health from a talent goes with every pet, and a pet that was whole stays whole. (**p0_junit** `PetTalentsTest`)
+- [x] `TP-SL34-498` — A critical blow of the pet drives it and the group of its owner on, with the chance of the talent. (**p0_junit** `PetTalentsTest`)
+- [x] `TP-SL34-499` — An enemy that dies of a spell that ticks gives experience and loot, once. (**p0_junit** `ClassTalentsTest`)
+- [x] `TP-SL34-500` — Drain Soul gives a Soul Shard when the target dies, with the talent also mana, and nothing for a gray enemy. (**p0_junit** `ClassTalentsTest`)
+- [x] `TP-SL34-501` — With Mana Feed the demon gets a part of the mana of Life Tap. (**p0_junit** `ClassTalentsTest`)
+- [x] `TP-SL34-502` — With the talent a ward of a mage sends back spells of its own school. (**p0_junit** `ClassTalentsTest`)
+- [x] `TP-SL34-503` — The weapon totem of a shaman with the talent burns more, whoever holds the weapon. (**p0_junit** `ClassTalentsTest`)
+- [x] `TP-SL34-504` — Rampage adds attack power on critical blows only. (**p0_junit** `ClassTalentsTest`)
+- [x] `TP-SL34-505` — Conjured food and water, recipes and the shard of Drain Soul name the item they make. (**p0_junit** `SpellTemplateLoaderTest`)
+- [x] `TP-SL34-506` — A deadly blow leaves a priest with Spirit of Redemption as a spirit that nobody can hurt, and death follows fifteen seconds later. (**p0_junit** `SpiritOfRedemptionTest`)
+- [x] `TP-SL34-507` — Without the talent the blow kills. (**p0_junit** `SpiritOfRedemptionTest`)
+- [x] `TP-SL34-508` — Whoever logs out as a spirit is a ghost after logging in. (**p0_junit** `SpiritOfRedemptionTest`)
 
 ## Slice 35
 

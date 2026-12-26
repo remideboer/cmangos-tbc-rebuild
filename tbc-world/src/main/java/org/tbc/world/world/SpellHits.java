@@ -75,11 +75,11 @@ public final class SpellHits {
     }
 
     /**
-     * Unit::Suicide. Whoever hit the creature first gets the kill, as with a killing blow; {@code last} only closes the
-     * fight of a creature nobody claimed.
+     * Unit::Suicide, and the last tick of a spell. Whoever hit the creature first gets the kill, as with a killing blow;
+     * {@code last} only closes the fight of a creature nobody claimed.
      */
     static void diedByScript(World world, GameMap map, Creature c, Unit last) {
-        Player tapper = c.taggedBy == 0 ? null : map.players.get(c.taggedBy);
+        Player tapper = c.taggedBy != 0 ? map.players.get(c.taggedBy) : last instanceof Player p ? p : null;
         if (tapper != null && !c.playerControlledPet) {
             KillRewardService.onCreatureKilledBySpell(world, tapper, c);
         } else {

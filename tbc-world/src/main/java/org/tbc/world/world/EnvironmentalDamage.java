@@ -31,6 +31,9 @@ final class EnvironmentalDamage {
                 1 - world.spells.missRoll.getAsDouble(), true) : 0;
         int absorbed = type == LAVA ? SchoolAbsorbs.consume(p, FIRE, amount - resisted) : 0;
         int damage = amount - resisted - absorbed;
+        if (type != LAVA && damage >= p.health()) {
+            damage -= SpiritOfRedemption.spared(p, damage);
+        }
         GameMap map = world.map(p.mapId, p.instanceId);
         if (!p.isStanding()) {
             p.stand();

@@ -167,7 +167,8 @@ public final class SpellTraits {
             return chance(c.totemOf, sp);
         }
         if (!(caster instanceof Player player)) {
-            return caster.playerControlled() ? CREATURE_CRIT + (float) SpellMods.crit(caster, sp.id()) : 0f;
+            return caster.playerControlled() ? CREATURE_CRIT + schoolCrit(caster, sp)
+                    + (float) SpellMods.crit(caster, sp.id()) : 0f;
         }
         if (trait.damageClass() == RANGED) {
             return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (float) SpellMods.crit(player, sp.id());
@@ -179,6 +180,17 @@ public final class SpellTraits {
             }
         }
         return best + (float) SpellMods.crit(player, sp.id());
+    }
+
+    /** Aura 57 on a pet, such as Demonic Tactics. */
+    private static float schoolCrit(Unit caster, SpellEngine.SpellInfo sp) {
+        float best = 0f;
+        for (int school = 0; school < SCHOOLS; school++) {
+            if ((sp.school() & 1 << school) != 0) {
+                best = Math.max(best, caster.spellCritChance(school));
+            }
+        }
+        return best;
     }
 
     /** Player::AddCooldown: a shot or throw also waits for the weapon, unless it leaves the swing timers alone. */

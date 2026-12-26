@@ -1146,6 +1146,57 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan stijgt de health van de voidwalker elke seconde
       En daalt mijn health elke seconde tot het kanaliseren stopt
 
+    @TC-6.247 @handmatig
+    Scenario: Talenten van een hunter maken de pet sterker
+      Gegeven "Tamer" op tester15 heeft de tijger in Stranglethorn Vale getemd
+      Als ik de pet op een andere tijger afstuur
+      Dan slaat de pet geregeld kritiek
+      En krijgt de pet dan 8 seconden de buff Frenzy en slaat hij sneller
+      En krijg ik zelf 10 seconden de buff Ferocious Inspiration
+
+    @TC-6.248 @handmatig
+    Scenario: Conjure Water en Conjure Food maken voorwerpen
+      Gegeven "Igniter" op tester15 heeft ruimte in de rugzak
+      Als ik Conjure Water en daarna Conjure Food gebruik
+      Dan komen er water en eten in de rugzak
+      En meldt de chat welke voorwerpen ik heb gemaakt
+
+    @TC-6.249 @handmatig
+    Scenario: Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana
+      Gegeven "Demonist" op tester15 vecht zonder demon met een tijger die bijna dood is
+      Als ik Drain Soul gebruik en de tijger sterft tijdens het kanaliseren
+      Dan krijg ik XP en is de tijger te plunderen
+      En komt er een Soul Shard in de rugzak
+      En krijg ik 15 procent van mijn maximale mana
+
+    @TC-6.250 @handmatig
+    Scenario: Mana Feed geeft de demon mana
+      Gegeven "Demonist" op tester15 heeft een voidwalker die mana mist
+      Als ik Life Tap gebruik
+      Dan krijgen de voidwalker en ik evenveel mana
+
+    @TC-6.251 @handmatig
+    Scenario: Spirit of Redemption na een dodelijke klap
+      Gegeven "Embracer" op tester15 vecht met een tijger zonder zichzelf te genezen
+      Als de tijger de dodelijke klap geeft
+      Dan verander ik in een engel met volle health en mana die niet kan lopen
+      En laat de tijger mij met rust
+      En kost Flash Heal geen mana
+      En ben ik na 15 seconden dood en kan ik mijn geest vrijlaten
+
+    @TC-6.252 @handmatig
+    Scenario: Improved Weapon Totems versterkt Windfury Totem
+      Gegeven "Totemic" op tester15 vecht naast een Windfury Totem met een tijger
+      Als Windfury Totem een extra klap geeft
+      Dan toont het karaktervenster kort 158 attack power meer in plaats van 122
+
+    @TC-6.253 @handmatig
+    Scenario: Rampage groeit met kritieke klappen
+      Gegeven "Outfitter" op tester15 heeft net een kritieke klap gegeven
+      Als ik Rampage gebruik en doorvecht
+      Dan verschijnt de buff Rampage
+      En stijgt het getal op de buff bij elke volgende kritieke klap, tot hoogstens 5
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

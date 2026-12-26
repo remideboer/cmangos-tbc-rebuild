@@ -29,6 +29,9 @@ final class ShamanWeapons {
     private static final int FAMILY_SHAMAN = 11;
     private static final long FLAMETONGUE_WEAPON = 0x200000L;
     private static final long FLAMETONGUE_TOTEM = 0x400000000L;
+    private static final long WINDFURY_TOTEM = 0x200000000L;
+    /** Best rank first. */
+    private static final List<Integer> IMPROVED_TOTEMS = List.of(29193, 29192);
     private static final int FLAMETONGUE_ATTACK = 10444;
     private static final int FLAMETONGUE_TOTEM_ATTACK = 16368;
 
@@ -113,9 +116,17 @@ final class ShamanWeapons {
         return null;
     }
 
+    /** Improved Weapon Totems of the {@code shaman}: percent more attack power from Windfury, or damage from Flametongue. */
+    static int totemBonus(SpellEngine e, Player shaman, int enchant) {
+        return shaman == null ? 0 : ClassTalents.effect(e, shaman, IMPROVED_TOTEMS,
+                e.rules.enchants.of(enchant).stream().anyMatch(proc -> is(e, proc.spellId(), FLAMETONGUE_TOTEM)) ? 1 : 0);
+    }
+
     /** The enchant of a Flametongue Totem hits through another spell; {@code sp} itself when it is something else. */
     static SpellInfo blow(SpellEngine e, Player p, Item weapon, SpellInfo sp) {
-        return is(e, sp.id(), FLAMETONGUE_TOTEM) ? fire(e, p, weapon, sp, FLAMETONGUE_TOTEM_ATTACK) : sp;
+        SpellInfo blow = is(e, sp.id(), FLAMETONGUE_TOTEM) ? fire(e, p, weapon, sp, FLAMETONGUE_TOTEM_ATTACK) : sp;
+        return weapon.totemBonus == 0 || blow == sp && !is(e, sp.id(), WINDFURY_TOTEM) ? blow
+                : TriggeredSpells.exactly(blow, TriggeredSpells.worth(blow) * (100 + weapon.totemBonus) / 100);
     }
 
     /** A slow weapon burns more: the number of the spell is a hundredth of the damage for each second. */

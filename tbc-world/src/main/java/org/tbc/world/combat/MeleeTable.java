@@ -249,7 +249,8 @@ public final class MeleeTable {
 
     /** Base then (defense − skill) × factor. NPC positive difference: dodge 0.1; parry 0.1 or 0.6 if > 10. */
     static double skillAvoid(Unit attacker, Unit victim, int playerField, double npcPos, double npcHigh, boolean offhand) {
-        double pct = victim instanceof Player p ? p.getFloat(playerField) - p.defenseShown : 5.0;
+        double pct = victim instanceof Player p ? p.getFloat(playerField) - p.defenseShown
+                : 5.0 + (playerField == UpdateFields.PLAYER_DODGE_PERCENTAGE ? victim.dodgeBonus() : 0);
         if (pct < 0.005) {
             return 0;
         }
@@ -273,7 +274,7 @@ public final class MeleeTable {
                 ? attacker.getFloat(offhand
                         ? UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE
                         : UpdateFields.PLAYER_CRIT_PERCENTAGE)
-                : 5.0;
+                : 5.0 + attacker.critChanceBonus();
         // Vs NPC: GetSkillMaxForLevel (weapon skill does not raise crit). Vs player: weapon skill (PvP max).
         int skill = victim instanceof Creature
                 ? attacker.level * 5

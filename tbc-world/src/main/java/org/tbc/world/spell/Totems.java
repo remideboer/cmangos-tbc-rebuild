@@ -155,6 +155,12 @@ public final class Totems {
         }
     }
 
+    /** Whose totem {@code body} is, or null. A companion has talents of its own. */
+    Player shaman(Unit body) {
+        return standing.stream().filter(it -> it.body == body).findFirst()
+                .map(it -> ThreatModifiers.characterOf(it.owner)).orElse(null);
+    }
+
     /** The totems on {@code map}. */
     public List<Creature> on(GameMap map) {
         return standing.stream().filter(it -> it.map == map).map(Standing::body).toList();

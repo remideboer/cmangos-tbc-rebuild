@@ -24,7 +24,8 @@ import java.util.TreeMap;
 
 /**
  * Talents that give an aura for as long as something else lasts: a pet at your side (spell_pet_auras, Pet::CastPetAuras),
- * the Bestial Wrath of that pet, or stealth. And Cheat Death, which waits for a deadly blow.
+ * the Bestial Wrath of that pet, or stealth. And Cheat Death and Spirit of Redemption, which wait for a
+ * deadly blow.
  */
 public final class TalentAuras {
     private static final Logger log = LoggerFactory.getLogger(TalentAuras.class);
@@ -49,6 +50,10 @@ public final class TalentAuras {
     private static final int CHEAT_DEATH_PAUSE_MS = 60_000;
     private static final int CHEATING_DEATH_MOST = 90;
     private static final float PER_RESILIENCE = 8f;
+
+    public static final int SPIRIT_OF_REDEMPTION = 20711;
+    /** What the priest becomes for fifteen seconds. */
+    public static final int SPIRIT = 27827;
 
     /** {@code pet} 0 is every kind of pet; {@code line} is the same for all ranks. */
     private record Row(String line, int spell, int pet, int aura) {
@@ -80,7 +85,8 @@ public final class TalentAuras {
         subtlety(e, map, p, nowMs);
         int chance = CHEAT_DEATH.stream().filter(p.spells::contains).findFirst().map(e::info).map(TriggeredSpells::worth)
                 .orElse(0);
-        p.deathWard = chance == 0 ? null : left -> cheatDeath(e, map, p, left, chance);
+        p.deathWard = chance > 0 ? left -> cheatDeath(e, map, p, left, chance)
+                : p.spells.contains(SPIRIT_OF_REDEMPTION) && e.info(SPIRIT) != null ? left -> redeemed(p, left) : null;
     }
 
     /** The pet has the aura, and its owner a copy of the effects that are for both. */
@@ -191,13 +197,22 @@ public final class TalentAuras {
         return left - Math.max(0, p.health() - p.maxHealth() / 10);
     }
 
+    /** The blow leaves one health; the end of the step makes a spirit of the priest. */
+    private static int redeemed(Player p, int left) {
+        if (!p.alive() || p.ghost || p.duelOpponent != null) {
+            return 0;
+        }
+        p.redemption = p.redemption == Player.Redemption.NONE ? Player.Redemption.STRUCK : p.redemption;
+        return left - Math.max(0, p.health() - 1);
+    }
+
     /** Cheating Death: eight percent less damage for each percent of resilience. */
     static float cheating(Unit victim) {
         return !victim.hasAura(CHEATING_DEATH) ? 1f
                 : 1f - Math.min(CHEATING_DEATH_MOST, PER_RESILIENCE * CritRules.meleeResilience(victim)) / 100f;
     }
 
-    private static void give(SpellEngine e, GameMap map, Player p, int spell, int amount, long nowMs) {
+    public static void give(SpellEngine e, GameMap map, Player p, int spell, int amount, long nowMs) {
         if (e.info(spell) != null) {
             e.rules.enchants.land(e, p, map, p, TriggeredSpells.worth(e.info(spell), amount), nowMs, Procs.wire(p));
         }

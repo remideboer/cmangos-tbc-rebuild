@@ -204,10 +204,10 @@ public final class SpellWatchers {
         return more;
     }
 
-    /** Improved Hunter's Mark: a part of the ranged attack power also counts in melee. */
+    /** Improved Hunter's Mark: a part of the ranged attack power also counts in melee. And the wards of a mage. */
     SpellInfo marked(SpellEngine e, Unit caster, SpellInfo sp, int index) {
         if (index != MARK_MELEE || !HuntersMarks.is(rules, sp.id())) {
-            return sp;
+            return ClassTalents.ward(e, caster, sp);
         }
         for (Row row : of(caster)) {
             for (Effect effect : row.effects()) {

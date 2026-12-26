@@ -82,10 +82,22 @@ public final class PetCombat {
             prey.threatManager.ensurePetOwner(owner, body);
         }
         world.pullOrRetarget(body, prey, owner);
+        if (hit.outcome() == MeleeTable.Outcome.CRIT) {
+            critical(world, owner, body);
+        }
         if (wasAlive && !prey.alive()) {
             world.onCreatureKilled(owner, prey);
         } else if (hit.damage() > 0) {
             intimidate(world, owner, body, prey);
+        }
+    }
+
+    /** Frenzy and Ferocious Inspiration answer a critical hit of the pet. */
+    private static void critical(World world, Player owner, Creature body) {
+        int frenzy = world.spells.rules.petPassives.crit(world.spells, world.map(owner.mapId, owner.instanceId), owner,
+                body, world.nowMs());
+        if (frenzy != 0) {
+            land(world, owner, owner.pet, frenzy, SpellCastTargets.unit(body.guid));
         }
     }
 
@@ -164,9 +176,13 @@ public final class PetCombat {
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
                 world.spells.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
+            boolean crit = world.spells.rules.traits.takeCrit();
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                     MeleeAbility.encodeDamageLog(hitGuid, pet.guid, sp, applied,
-                            world.spells.rules.resists.last(), world.spells.rules.traits.takeCrit()), world::playerByGuid);
+                            world.spells.rules.resists.last(), crit), world::playerByGuid);
+            if (crit && body != null) {
+                critical(world, owner, body);
+            }
         } else {
             int healed = hit.heals.since(healsBefore);
             if (healed > 0) {
@@ -221,6 +237,9 @@ public final class PetCombat {
         toSet.accept(Opcodes.SMSG_SPELL_GO,
                 MeleeAbility.encodeGo(body.guid, prey.guid, sp.id(), world.nowMs(), targets, hit));
         MeleeAbility.publish(body.guid, prey, sp, hit, toSet);
+        if (hit.crit()) {
+            critical(world, owner, body);
+        }
         prey.threatManager.add(body, world.combat.threat.ability(body, hit, sp), owner);
         world.pullOrRetarget(body, prey, owner);
         if (wasAlive && !prey.alive()) {

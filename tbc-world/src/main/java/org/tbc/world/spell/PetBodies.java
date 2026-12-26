@@ -66,7 +66,7 @@ public final class PetBodies {
         engine.rules.petSpells.born(engine, pet);
         placeControlled(map, engine.wiring().objectMgr(), null, owner, pet);
         Creature body = map.creatures.get(pet.guid);
-        engine.rules.pets.apply(body, pet, owner.level);
+        engine.rules.pets.apply(engine, body, pet, owner.level);
         pet.restore();
         engine.rules.petSpells.passives(engine, pet, pet.spells);
         beside(body, owner);

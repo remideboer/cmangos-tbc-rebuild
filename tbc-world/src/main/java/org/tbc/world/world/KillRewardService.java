@@ -57,7 +57,7 @@ public final class KillRewardService {
     }
 
     /**
-     * DoT or EventAI ACTION_DIE: same decay timer and MonsterMoveStop as a melee kill,
+     * The death of a creature that no player has claimed: same decay timer and MonsterMoveStop as a melee kill,
      * without XP. A second call (death script that dies again) is ignored.
      */
     public static void finishEffectDeath(World world, GameMap m, Creature c, Unit killer) {
