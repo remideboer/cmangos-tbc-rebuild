@@ -24,11 +24,9 @@ final class QuestEvents {
                          BiConsumer<Integer, byte[]> send) {
         int slot = Content.slotOf(p, questId);
         QuestTemplate q = mgr.quest(questId);
-        if (slot < 0 || q == null || p.questLogState[slot] != 0 || p.questLogCounts[slot][0] > 0) {
-            return;
+        if (slot >= 0 && q != null) {
+            quests.eventHappened(p, map, slot, q, send);
         }
-        p.questLogCounts[slot][0] = 1;
-        quests.finishObjective(p, map, slot, q, questId, send);
     }
 
     private static void failed(QuestGiver quests, Player p, int questId, BiConsumer<Integer, byte[]> send) {

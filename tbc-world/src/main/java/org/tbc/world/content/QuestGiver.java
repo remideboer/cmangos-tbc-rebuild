@@ -12,6 +12,7 @@ import java.util.function.LongSupplier;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -29,10 +30,13 @@ import org.tbc.world.session.WorldSession;
 final class QuestGiver {
 
     private final ObjectMgr mgr;
+    private final QuestCredits credits;
 
     QuestGiver(ObjectMgr mgr) {
         this.mgr = mgr;
+        this.credits = new QuestCredits(mgr, this);
     }
+
     public void queryQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         if (in.remaining() < 12) {
             return;
@@ -310,11 +314,14 @@ final class QuestGiver {
         if (extra == null) {
             return true;
         }
-        boolean event = extra.reqSpell1() > 0 || extra.exploreOrEvent() || q.type() == QUEST_TYPE_ESCORT;
-        if (!event) {
-            return true;
-        }
-        return p.questLogCounts[slot][0] >= 1;
+        boolean event = extra.reqSpell1() > 0 && q.reqCreatureOrGOId(0) == 0 || extra.exploreOrEvent()
+                || q.type() == QUEST_TYPE_ESCORT;
+        return !event || happened(p, slot, q);
+    }
+
+    /** The place was found, the escort arrived or the script is over. */
+    static boolean happened(Player p, int slot, QuestTemplate q) {
+        return q.reqCreatureOrGOId(0) == 0 ? p.questLogCounts[slot][0] >= 1 : p.questLogEvent[slot];
     }
 
     public void acceptQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
@@ -1080,7 +1087,7 @@ final class QuestGiver {
         if (go == null || p.distance2d(go) > INTERACT_RANGE) {
             return false;
         }
-        boolean credited = creditGameObject(p, map, go, send);
+        boolean credited = credits.count(p, map, -go.entry, go.guid, 0, true, send);
         List<Integer> offered = mgr.goQuestGivers.get(go.entry);
         if (offered == null) {
             return credited;
@@ -1112,29 +1119,29 @@ final class QuestGiver {
         if (extra == null || !extra.exploreOrEvent()) {
             return;
         }
-        if (p.questLogCounts[slot][0] > 0) {
-            return;
-        }
-        p.questLogCounts[slot][0] = 1;
-        finishObjective(p, map, slot, q, q.id(), send);
+        eventHappened(p, map, slot, q, send);
     }
 
-    public void spellCastCredit(Player p, GameMap map, int spellId, BiConsumer<Integer, byte[]> send) {
+    /**
+     * A spell of the player, or of somebody in the group when it is not the {@code own} one, reached {@code target}. A
+     * few quests ask only for the spell.
+     */
+    public void spellCastCredit(Player p, GameMap map, Entity target, int spellId, boolean own,
+                                BiConsumer<Integer, byte[]> send) {
+        credits.struck(p, map, target, spellId, own, send);
+        if (!own) {
+            return;
+        }
         for (int slot = 0; slot < p.questLogId.length; slot++) {
             int questId = p.questLogId[slot];
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
                 continue;
             }
             QuestExtras extra = mgr.questExtras.get(questId);
-            if (extra == null || extra.reqSpell1() != spellId || p.questLogCounts[slot][0] > 0) {
-                continue;
+            QuestTemplate q = extra == null || extra.reqSpell1() != spellId ? null : mgr.quest(questId);
+            if (q != null && q.reqCreatureOrGOId(0) == 0) {
+                eventHappened(p, map, slot, q, send);
             }
-            QuestTemplate q = mgr.quest(questId);
-            if (q == null) {
-                continue;
-            }
-            p.questLogCounts[slot][0] = 1;
-            finishObjective(p, map, slot, q, spellId, send);
         }
     }
 
@@ -1146,7 +1153,7 @@ final class QuestGiver {
             }
             QuestTemplate q = mgr.quest(questId);
             QuestExtras extra = mgr.questExtras.get(questId);
-            if (q == null || q.type() != QUEST_TYPE_ESCORT || extra == null || p.questLogCounts[slot][0] > 0) {
+            if (q == null || q.type() != QUEST_TYPE_ESCORT || extra == null) {
                 continue;
             }
             double dx = p.x - extra.pointX();
@@ -1154,8 +1161,7 @@ final class QuestGiver {
             if (dx * dx + dy * dy > 25) {
                 continue;
             }
-            p.questLogCounts[slot][0] = 1;
-            finishObjective(p, map, slot, q, questId, send);
+            eventHappened(p, map, slot, q, send);
         }
     }
 
@@ -1182,52 +1188,28 @@ final class QuestGiver {
         p.dailyQuestDone.clear();
     }
 
-    private boolean creditGameObject(Player p, GameMap map, GameObject go, BiConsumer<Integer, byte[]> send) {
-        boolean credited = false;
-        for (int slot = 0; slot < p.questLogId.length; slot++) {
-            int questId = p.questLogId[slot];
-            if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
-                continue;
-            }
-            QuestTemplate q = mgr.quest(questId);
-            if (q == null) {
-                continue;
-            }
-            for (int i = 0; i < 4; i++) {
-                int req = q.reqCreatureOrGOId(i);
-                if (req >= 0 || req != -go.entry) {
-                    continue;
-                }
-                int have = p.questLogCounts[slot][i];
-                int need = q.reqCreatureOrGOCount(i);
-                if (have >= need) {
-                    continue;
-                }
-                p.questLogCounts[slot][i] = have + 1;
-                finishObjective(p, map, slot, q, req, send);
-                credited = true;
-            }
+    /** Player::AreaExploredOrEventHappens. The client says that an objective is done, also when others are still open. */
+    void eventHappened(Player p, GameMap map, int slot, QuestTemplate q, BiConsumer<Integer, byte[]> send) {
+        if (p.questLogState[slot] != 0 || happened(p, slot, q)) {
+            return;
         }
-        return credited;
+        if (q.reqCreatureOrGOId(0) == 0) {
+            p.questLogCounts[slot][0] = 1;
+        } else {
+            p.questLogEvent[slot] = true;
+        }
+        progressed(p, map, slot, q, send);
+        if (p.questLogState[slot] == 0) {
+            send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(q.id()));
+        }
     }
 
-    void finishObjective(Player p, GameMap map, int slot, QuestTemplate q, int objectiveId,
-                                 BiConsumer<Integer, byte[]> send) {
-        WowBuffer add = new WowBuffer(24);
-        add.putU32(q.id());
-        add.putU32(objectiveId);
-        add.putU32(p.questLogCounts[slot][0]);
-        add.putU32(1);
-        add.putU64(0);
-        send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_KILL, add.array());
-        writeLogField(p, slot);
-        sendLogUpdate(p, slot, send);
+    /** The log of the client after a step, and Player::CompleteQuest when that was the last one. */
+    void progressed(Player p, GameMap map, int slot, QuestTemplate q, BiConsumer<Integer, byte[]> send) {
         if (objectivesMet(p, slot, q)) {
-            p.questLogState[slot] = QUEST_STATE_COMPLETE;
-            writeLogField(p, slot);
-            sendLogUpdate(p, slot, send);
-            send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(q.id()));
-            questGiverStatusMultiple(p, map, send);
+            markQuestObjectivesComplete(p, map, slot, q.id(), send);
+        } else {
+            sendLogSlot(p, slot, send);
         }
     }
 
@@ -1253,7 +1235,6 @@ final class QuestGiver {
 
     /**
      * Player.cpp KilledMonsterCredit / SendQuestUpdateAddCreatureOrGo.
-     * Creature objective slots 1–4. Game-object objectives (negative ids) are later.
      */
     public void killedMonsterCredit(Player p, GameMap map, Creature victim, BiConsumer<Integer, byte[]> send) {
         if (victim == null) {
@@ -1262,40 +1243,7 @@ final class QuestGiver {
         if (reputationCheck(p, send)) {
             questGiverStatusMultiple(p, map, send);
         }
-        for (int slot = 0; slot < p.questLogId.length; slot++) {
-            int questId = p.questLogId[slot];
-            if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
-                continue;
-            }
-            QuestTemplate q = mgr.quest(questId);
-            if (q == null) {
-                continue;
-            }
-            int objective = creditCreature(p, slot, q, victim.entry);
-            if (objective < 0) {
-                continue;
-            }
-            int cur = p.questLogCounts[slot][objective];
-            int reqCount = q.reqCreatureOrGOCount(objective);
-            WowBuffer add = new WowBuffer(24);
-            add.putU32(questId);
-            add.putU32(q.reqCreatureOrGOId(objective));
-            add.putU32(cur);
-            add.putU32(reqCount);
-            add.putU64(victim.guid);
-            send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_KILL, add.array());
-            writeLogField(p, slot);
-            boolean done = objectivesMet(p, slot, q);
-            if (done) {
-                p.questLogState[slot] = QUEST_STATE_COMPLETE;
-                writeLogField(p, slot);
-                send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
-            }
-            sendLogUpdate(p, slot, send);
-            if (done) {
-                questGiverStatusMultiple(p, map, send);
-            }
-        }
+        credits.count(p, map, victim.entry, victim.guid, 0, true, send);
     }
 
     /**
@@ -1404,24 +1352,6 @@ final class QuestGiver {
         return null;
     }
 
-    /** First matching creature slot that still needs a kill, or -1. */
-    private static int creditCreature(Player p, int slot, QuestTemplate q, int entry) {
-        for (int i = 0; i < 4; i++) {
-            int reqId = q.reqCreatureOrGOId(i);
-            int reqCount = q.reqCreatureOrGOCount(i);
-            if (reqId <= 0 || reqId != entry) {
-                continue;
-            }
-            int cur = p.questLogCounts[slot][i];
-            if (cur >= reqCount) {
-                continue;
-            }
-            p.questLogCounts[slot][i] = cur + 1;
-            return i;
-        }
-        return -1;
-    }
-
     /** Player::ReputationChanged: true when a quest that asks for a standing is done now. */
     private boolean reputationCheck(Player p, BiConsumer<Integer, byte[]> send) {
         boolean done = false;
@@ -1504,6 +1434,7 @@ final class QuestGiver {
         p.questLogCounts[slot][1] = 0;
         p.questLogCounts[slot][2] = 0;
         p.questLogCounts[slot][3] = 0;
+        p.questLogEvent[slot] = false;
         p.questLogItemCount[slot][0] = 0;
         p.questLogItemCount[slot][1] = 0;
         p.questExpiry[slot] = 0;
@@ -1570,6 +1501,7 @@ final class QuestGiver {
 
     private static void copyQuestProgress(Player from, int fromSlot, Player to, int toSlot) {
         to.questLogState[toSlot] = from.questLogState[fromSlot];
+        to.questLogEvent[toSlot] = from.questLogEvent[fromSlot];
         to.questExpiry[toSlot] = from.questExpiry[fromSlot];
         System.arraycopy(from.questLogCounts[fromSlot], 0, to.questLogCounts[toSlot], 0, 4);
         System.arraycopy(from.questLogItemCount[fromSlot], 0, to.questLogItemCount[toSlot], 0, 4);

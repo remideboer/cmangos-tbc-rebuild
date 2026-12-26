@@ -47,6 +47,11 @@ public final class AreaTargets {
     private static final Set<Integer> FOES_AT_CASTER = Set.of(15, 36);
     private static final Set<Integer> FOES_AT_DEST = Set.of(16);
     private static final Set<Integer> FOES_IN_CONE = Set.of(24, 54);
+    /** Every creature that spell_script_target names: around the caster, around the spot, and in a cone. */
+    private static final int NAMED_AT_CASTER = 7;
+    private static final int NAMED_AT_DEST = 8;
+    private static final int NAMED_IN_CONE = 60;
+    private static final Set<Integer> NAMED = Set.of(NAMED_AT_CASTER, NAMED_AT_DEST, NAMED_IN_CONE);
     private static final Set<Integer> PARTY = Set.of(20, 33, 34);
     /** Targets of one unit: the one the caster chose. */
     private static final Set<Integer> CHOSEN = Set.of(UNIT_ENEMY, 21, 25, 35, UNIT_CHAIN_HEAL, 57);
@@ -75,7 +80,7 @@ public final class AreaTargets {
 
         private static boolean area(int target) {
             return FOES_AT_CASTER.contains(target) || FOES_AT_DEST.contains(target) || FOES_IN_CONE.contains(target)
-                    || PARTY.contains(target) || target == FRIEND_AND_PARTY || target == RAID_AND_CLASS
+                    || NAMED.contains(target) || PARTY.contains(target) || target == FRIEND_AND_PARTY || target == RAID_AND_CLASS
                     || target == RAID || target == FRIENDS_AT_DEST || target == FRIENDS_AT_CASTER;
         }
     }
@@ -263,6 +268,10 @@ public final class AreaTargets {
         } else if (FOES_IN_CONE.contains(target)) {
             units = foes(e, map, caster, sp, Point.of(caster), reach);
             units.removeIf(u -> !inCone(caster, u, reach, cone(sp.id())));
+        } else if (NAMED.contains(target)) {
+            units = e.rules.scriptTargets.creatures(map, caster, sp.id(), i, target == NAMED_AT_DEST
+                    ? dest(e, sp, row.a[i], caster, chosen, at) : around(caster), reach);
+            units.removeIf(u -> target == NAMED_IN_CONE && !inCone(caster, u, reach, cone(sp.id())));
         } else if (target == FRIENDS_AT_CASTER) {
             units = friends(e, map, caster, around(caster), reach);
             units.removeIf(u -> u != caster && !assists(e, caster, u));
@@ -425,8 +434,13 @@ public final class AreaTargets {
         return u.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
     }
 
+    /** An area for named creatures without a name reaches nobody by itself. */
+    private static int[] known(int[] targets, boolean names) {
+        return names ? targets : IntStream.of(targets).map(t -> NAMED.contains(t) ? 0 : t).toArray();
+    }
+
     /** {@code radii} is SpellRadius.dbc: index to yards. Own query, so an export without these columns still loads. */
-    void load(Connection c, Map<Integer, Float> radii, GroundAreas ground, Leaps leaps) {
+    void load(Connection c, Map<Integer, Float> radii, GroundAreas ground, Leaps leaps, SpellScriptTargets named) {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT Id, EffectImplicitTargetA1, EffectImplicitTargetA2, "
                      + "Effect1, Effect2, Effect3, EffectImplicitTargetA3, EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3, "
@@ -451,7 +465,9 @@ public final class AreaTargets {
                     ground.put(rs.getInt("Id"), GroundAreas.Row.of(three(rs, "EffectImplicitTargetA")[patch],
                             three(rs, "EffectImplicitTargetB")[patch], radius));
                 }
-                put(rs.getInt("Id"), new Row(three(rs, "EffectImplicitTargetA"), three(rs, "EffectImplicitTargetB"),
+                boolean names = named.namesCreatures(rs.getInt("Id"));
+                put(rs.getInt("Id"), new Row(known(three(rs, "EffectImplicitTargetA"), names),
+                        known(three(rs, "EffectImplicitTargetB"), names),
                         radius, three(rs, "EffectChainTarget"), multiplier, rs.getInt("MaxAffectedTargets"),
                         (SpellTemplateLoader.sqlInt(rs, "AttributesEx2") & ATTR_EX2_CHAIN_FROM_CASTER) != 0,
                         rs.getInt("DmgClass") == DMG_CLASS_MELEE));

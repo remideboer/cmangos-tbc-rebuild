@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
@@ -13,43 +14,65 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
  * spell_script_target: spells that pick a creature of a fixed entry near the caster, whoever the caster has selected
- * (Spell::CheckScriptTargeting for TARGET_UNIT_SCRIPT_NEAR_CASTER). Only the first effect decides; game objects as
- * target are not handled here.
+ * (Spell::CheckScriptTargeting for TARGET_UNIT_SCRIPT_NEAR_CASTER). The first effect decides, or a later one when the first
+ * only needs a place or an object. {@link AreaTargets} asks here for the areas that strike such creatures only.
  */
 public final class SpellScriptTargets {
     private static final Logger log = LoggerFactory.getLogger(SpellScriptTargets.class);
     static final int TARGET_UNIT_SCRIPT_NEAR_CASTER = 38;
+    static final int TARGET_GAMEOBJECT_SCRIPT_NEAR_CASTER = 40;
+    /** Implicit targets that are a place or an object: such an effect does not mind which unit the others are for. */
+    private static final Set<Integer> NO_UNIT = Set.of(18, 22, 23, 32, 40, 46, 47);
+    static final int TYPE_OBJECT = 0;
     /** SpellTargetType. */
     public static final int TYPE_CREATURE = 1;
     public static final int TYPE_DEAD = 2;
-    private static final int FIRST_EFFECT = 1;
     /** SpellRange.dbc "unlimited"; CMaNGOS searches 200 yards then. */
     private static final float UNLIMITED = 50_000f;
     private static final double UNLIMITED_SEARCH = 200;
 
-    private record Wanted(int type, int entry) {
+    private record Wanted(int type, int entry, int inverseEffectMask) {
+        boolean creature() {
+            return type != TYPE_OBJECT;
+        }
+
+        boolean covers(int effect) {
+            return (inverseEffectMask & 1 << effect) == 0;
+        }
     }
 
-    private final Set<Integer> nearCaster = new HashSet<>();
+    /** Spell to the effect that picks the creature. */
+    private final Map<Integer, Integer> nearCaster = new HashMap<>();
+    private final Map<Integer, Set<Integer>> nearObjects = new HashMap<>();
     private final Map<Integer, List<Wanted>> wanted = new HashMap<>();
 
     /** EffectImplicitTargetA1 of a spell. */
     public void noteTarget(int spell, int implicitTarget) {
-        if (implicitTarget == TARGET_UNIT_SCRIPT_NEAR_CASTER) {
-            nearCaster.add(spell);
+        noteTargets(spell, implicitTarget, 0, 0);
+    }
+
+    /** EffectImplicitTargetA1 to 3 of a spell. */
+    public void noteTargets(int spell, int... implicit) {
+        for (int i = 0; i < implicit.length; i++) {
+            if (implicit[i] == TARGET_UNIT_SCRIPT_NEAR_CASTER && (i == 0 || NO_UNIT.contains(implicit[0]))) {
+                nearCaster.putIfAbsent(spell, i);
+            } else if (implicit[i] == TARGET_GAMEOBJECT_SCRIPT_NEAR_CASTER) {
+                nearObjects.computeIfAbsent(spell, k -> new HashSet<>()).add(i);
+            }
         }
     }
 
     /** One spell_script_target row. */
     public void add(int spell, int type, int entry, int inverseEffectMask) {
-        if ((type == TYPE_CREATURE || type == TYPE_DEAD) && (inverseEffectMask & FIRST_EFFECT) == 0) {
-            wanted.computeIfAbsent(spell, k -> new ArrayList<>()).add(new Wanted(type, entry));
+        if (type >= TYPE_OBJECT && type <= TYPE_DEAD) {
+            wanted.computeIfAbsent(spell, k -> new ArrayList<>()).add(new Wanted(type, entry, inverseEffectMask));
         }
     }
 
@@ -66,7 +89,43 @@ public final class SpellScriptTargets {
     }
 
     public boolean picksOwnTarget(int spell) {
-        return nearCaster.contains(spell) && wanted.containsKey(spell);
+        return nearCaster.containsKey(spell) && !rows(spell, nearCaster.get(spell), true).isEmpty();
+    }
+
+    private List<Wanted> rows(int spell, int effect, boolean creatures) {
+        return wanted.getOrDefault(spell, List.of()).stream()
+                .filter(w -> w.creature() == creatures && w.covers(effect)).toList();
+    }
+
+    /** An area of this spell strikes only the creatures it names. */
+    boolean namesCreatures(int spell) {
+        return wanted.getOrDefault(spell, List.of()).stream().anyMatch(Wanted::creature);
+    }
+
+    /** The named creatures within {@code yards} of a spot that effect {@code effect} is for. */
+    List<Unit> creatures(GameMap map, Unit caster, int spell, int effect, AreaTargets.Point center, double yards) {
+        List<Wanted> rows = rows(spell, effect, true);
+        double range = Math.hypot(center.x() - caster.x, center.y() - caster.y) + yards;
+        List<Unit> out = new ArrayList<>(map.creaturesNear(caster, range));
+        out.removeIf(u -> u == caster || !fits(rows, (Creature) u) || center.to(u) > yards);
+        out.sort(Comparator.comparingDouble(center::to));
+        return out;
+    }
+
+    /** The object that was clicked, and the nearest of each kind that the spell looks for by itself. */
+    List<GameObject> objects(GameMap map, Unit caster, SpellEngine.SpellInfo sp, long clicked) {
+        Set<GameObject> out = new LinkedHashSet<>();
+        if (clicked != 0 && map.gameObjects.get(clicked) instanceof GameObject go) {
+            out.add(go);
+        }
+        for (int effect : nearObjects.getOrDefault(sp.id(), Set.of())) {
+            List<Wanted> rows = rows(sp.id(), effect, false);
+            map.gameObjects.values().stream()
+                    .filter(go -> go.spawned && rows.stream().anyMatch(w -> w.entry() == go.entry)
+                            && caster.distance2d(go) <= range(sp))
+                    .min(Comparator.comparingDouble(caster::distance2d)).ifPresent(out::add);
+        }
+        return List.copyOf(out);
     }
 
     /**
@@ -77,7 +136,7 @@ public final class SpellScriptTargets {
         if (sp == null || !picksOwnTarget(sp.id())) {
             return chosen;
         }
-        List<Wanted> rows = wanted.get(sp.id());
+        List<Wanted> rows = rows(sp.id(), nearCaster.get(sp.id()), true);
         double range = range(sp);
         if (chosen instanceof Creature c && fits(rows, c) && caster.distance2d(c) <= range) {
             return c;

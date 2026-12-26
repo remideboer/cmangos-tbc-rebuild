@@ -1973,6 +1973,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-723` — A friendly guard strikes back at a player who is at war with its faction. (**p0_junit** `StandingReactionTest`)
 - [x] `TP-SL34-724` — Pets and companions are met by the standing of their player. (**p0_junit** `StandingReactionTest`)
 - [x] `TP-SL34-725` — The other team stays neutral with the cross-faction setting on, and goes by its standing with it off; a forced reaction goes first. (**p0_junit** `StandingReactionTest`)
+- [x] `TP-SL34-726` — A quest that names a spell counts that spell on the right creature, not a kill or another creature; the client gets the count of that objective. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-727` — The item of a quest counts like the spell in it. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-728` — An object counts when the spell is aimed at it, or looks for it near the caster; a click alone does not. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-729` — The spell of one member counts for the group within 74 yards when the quest can be shared. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-730` — Spells that credit a kill, complete a quest or fail it reach the quest log of the client. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-731` — A place to find next to creatures to kill is an objective of its own: a visit is no kill, and both are needed. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-732` — A spell with a place as first target still reaches the creature that spell_script_target names. (**p0_junit** `QuestSpellCreditTest`)
+- [x] `TP-SL34-733` — An area for named creatures reaches all of them in range and nobody else. (**p0_junit** `QuestSpellCreditTest`)
 
 ## Slice 35
 

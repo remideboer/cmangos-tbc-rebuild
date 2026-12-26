@@ -709,13 +709,48 @@ class ContentQuestLoopTest {
         assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
     }
 
+    /** TP-SL34-731 */
+    @Test
+    void anEventNextToAKillShouldBeAnObjectiveOfItsOwn() {
+        int quest = Content.QUEST_KOBOLD_CAMP_CLEANUP;
+        mgr.quests.put(quest, questTemplate(quest, Content.NPC_KOBOLD_VERMIN, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0));
+        mgr.questExtras.put(quest, QuestExtras.explore());
+        mgr.areaTriggerQuests.put(45, quest);
+        p.questLogId[0] = quest;
+        p.questLogState[0] = Content.QUEST_STATE_FAIL;
+        content.exploreAreaTrigger(p, map, 45, this::capture);
+        assertFalse(p.questLogEvent[0], "too late");
+        p.questLogState[0] = 0;
+        content.exploreAreaTrigger(p, map, 45, this::capture);
+        assertTrue(p.questLogEvent[0]);
+        assertEquals(0, p.questLogState[0]);
+        content.killedMonsterCredit(p, map, spawn(Content.NPC_KOBOLD_VERMIN), this::capture);
+        assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
+    }
+
+    /** TP-SL34-729 */
+    @Test
+    void theSpellOfAnotherShouldNotCountForAQuestThatOnlyAsksForTheSpell() {
+        int quest = Content.QUEST_BROTHERHOOD_OF_THIEVES;
+        mgr.quests.put(quest, questTemplate(quest, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
+        mgr.questExtras.put(quest, QuestExtras.spell(635));
+        p.questLogId[0] = quest;
+        content.spellCastCredit(p, map, p, 635, false, this::capture);
+        assertEquals(0, p.questLogState[0]);
+        mgr.quests.put(quest, questTemplate(quest, Content.NPC_KOBOLD_VERMIN, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0));
+        content.spellCastCredit(p, map, p, 635, true, this::capture);
+        assertEquals(0, p.questLogState[0], "not on a kobold");
+        content.spellCastCredit(p, map, spawn(Content.NPC_KOBOLD_VERMIN), 635, true, this::capture);
+        assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
+    }
+
     @Test
     void spellCastWhenRequiredShouldCreditObjective() {
         mgr.quests.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, questTemplate(
                 Content.QUEST_BROTHERHOOD_OF_THIEVES, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
         mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, QuestExtras.spell(635));
         p.questLogId[0] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
-        content.spellCastCredit(p, map, 635, this::capture);
+        content.spellCastCredit(p, map, p, 635, true, this::capture);
         assertEquals(1, p.questLogCounts[0][0]);
         assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
     }
@@ -902,13 +937,13 @@ class ContentQuestLoopTest {
         mgr.quests.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, questTemplate(
                 Content.QUEST_BROTHERHOOD_OF_THIEVES, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
         p.questLogId[1] = Content.QUEST_BROTHERHOOD_OF_THIEVES;
-        content.spellCastCredit(p, map, 635, this::capture);
+        content.spellCastCredit(p, map, p, 635, true, this::capture);
         mgr.questExtras.put(Content.QUEST_BROTHERHOOD_OF_THIEVES, QuestExtras.spell(635));
         p.questLogState[1] = Content.QUEST_STATE_COMPLETE;
-        content.spellCastCredit(p, map, 635, this::capture);
+        content.spellCastCredit(p, map, p, 635, true, this::capture);
         p.questLogState[1] = 0;
         p.questLogCounts[1][0] = 1;
-        content.spellCastCredit(p, map, 635, this::capture);
+        content.spellCastCredit(p, map, p, 635, true, this::capture);
         assertTrue(content.objectivesMet(p, 1, mgr.quests.get(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
 
         Creature willem = spawn(Content.NPC_DEPUTY_WILLEM);
@@ -929,7 +964,7 @@ class ContentQuestLoopTest {
         mgr.quests.put(99, null);
         mgr.questExtras.put(99, QuestExtras.spell(635));
         p.questLogId[4] = 99;
-        content.spellCastCredit(p, map, 635, this::capture);
+        content.spellCastCredit(p, map, p, 635, true, this::capture);
         content.tickEscort(p, map, this::capture);
 
         mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, questTemplate(

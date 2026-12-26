@@ -1756,6 +1756,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik in het reputatievenster At War aanzet bij Booty Bay
       Dan valt de wachter mij niet uit zichzelf aan, maar kan ik de wachter wel aanvallen en slaat die terug
 
+    @TC-6.334 @handmatig
+    Scenario: De fakkel van een quest telt op de juiste lijken
+      Gegeven "Torcher" op tester16 staat bij de dorpelingen van Sunspring Post en heeft de quest Stopping the Spread
+      Als ik naast een Sunspring Villager de Torch of Liquid Fire uit mijn tas gebruik
+      Dan verschijnt "Sunspring Villager" met 1/10 in beeld en in het questlog
+      En telt een gedode Murkblood niet mee voor die quest
+
+    @TC-6.335 @handmatig
+    Scenario: Een plek ontdekken is geen gedode vijand
+      Gegeven "Pathfinder" op tester16 staat bij de Frostmane Headhunters en heeft de quest Frostmane Hold
+      Als ik vijf Frostmane Headhunters dood zonder de grot Frostmane Hold te bezoeken
+      Dan staat het questlog op 5/5 en is de quest nog niet klaar
+      Als ik daarna de grot in loop
+      Dan meldt het spel dat het doel is bereikt en is de quest klaar
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

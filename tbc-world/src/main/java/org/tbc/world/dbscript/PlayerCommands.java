@@ -110,19 +110,25 @@ final class PlayerCommands {
     private static void killCredit(World world, GameMap map, Step step, Player p, Entity from) {
         Creature giver = from instanceof Creature c ? c : null;
         int entry = step.datalong() != 0 ? step.datalong() : giver == null ? 0 : giver.entry;
-        if (entry == 0) {
-            return;
+        if (entry != 0) {
+            killCredit(world, map, p, entry, giver, step.datalong2() != 0);
         }
+    }
+
+    static void killCredit(World world, GameMap map, Player p, int entry, Creature giver, boolean group) {
         Creature credit = new Creature();
         credit.entry = entry;
         credit.guid = giver == null ? 0 : giver.guid;
-        boolean group = step.datalong2() != 0 && p.group != null;
-        for (Player member : group ? List.copyOf(p.group.members) : List.of(p)) {
-            if (member == p || map.players.containsKey(member.guid)
-                    && ScriptSpace.distance(member, giver == null ? p : giver) <= GROUP_CREDIT_RANGE) {
-                world.content.killedMonsterCredit(member, map, credit, Broadcaster.sink(member));
-            }
+        for (Player member : credited(map, p, giver == null ? p : giver, group)) {
+            world.content.killedMonsterCredit(member, map, credit, Broadcaster.sink(member));
         }
+    }
+
+    /** The player, and with {@code group} everyone of the group who is near enough to {@code from}. */
+    static List<Player> credited(GameMap map, Player p, Entity from, boolean group) {
+        return !group || p.group == null ? List.of(p) : p.group.members.stream().filter(member -> member == p
+                || map.players.containsKey(member.guid)
+                && ScriptSpace.distance(member, from) <= GROUP_CREDIT_RANGE).toList();
     }
 
     private static void item(World world, GameMap map, Step step, Player p) {

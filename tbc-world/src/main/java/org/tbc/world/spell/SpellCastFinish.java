@@ -9,6 +9,7 @@ import java.util.function.BiConsumer;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Reactives;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -35,6 +36,9 @@ final class SpellCastFinish {
         engine.rules.endings.castDone(engine, caster, sp, send);
         land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
         engine.rules.mods.spend(caster, used, nowMs);
+        for (GameObject struck : engine.rules.scriptTargets.objects(map, caster, sp, targets.gameObjectGuid)) {
+            engine.rules.scripts.questCast(caster, map, struck, sp.id());
+        }
     }
 
     /** Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime. */
@@ -316,6 +320,7 @@ final class SpellCastFinish {
         if (blow != null) {
             engine.rules.procs.fire(engine, map, blow, nowMs);
         }
+        engine.rules.scripts.questCast(caster, map, target, sp.id());
         return stopped == null;
     }
 

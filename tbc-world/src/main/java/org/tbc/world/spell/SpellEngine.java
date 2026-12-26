@@ -1181,7 +1181,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p)) {
             return;
         }
-        p.areaExploredOrEventHappens(questId);
+        rules.scripts.questEvent(p, questId, true);
     }
 
     /**
@@ -1253,7 +1253,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p)) {
             return;
         }
-        p.failQuest(questId);
+        rules.scripts.questEvent(p, questId, false);
     }
 
     /**
@@ -1412,7 +1412,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p)) {
             return;
         }
-        p.killedMonsterCredit(creatureId);
+        rules.scripts.questKill(p, creatureId);
     }
 
     /**

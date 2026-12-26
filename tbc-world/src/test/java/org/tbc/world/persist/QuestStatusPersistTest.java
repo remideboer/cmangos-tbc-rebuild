@@ -32,6 +32,7 @@ class QuestStatusPersistTest {
             p.questLogId[3] = Content.QUEST_KOBOLD_CAMP_CLEANUP;
             p.questLogState[3] = Content.QUEST_STATE_COMPLETE;
             p.questLogCounts[3][1] = 6;
+            p.questLogEvent[3] = true;
             p.questLogItemCount[3][0] = 2;
             p.rewardedQuests.add(Content.QUEST_A_THREAT_WITHIN);
 
@@ -43,6 +44,7 @@ class QuestStatusPersistTest {
             assertEquals(Content.QUEST_KOBOLD_CAMP_CLEANUP, loaded.questLogId[0]);
             assertEquals(Content.QUEST_STATE_COMPLETE, loaded.questLogState[0]);
             assertEquals(6, loaded.questLogCounts[0][1]);
+            assertTrue(loaded.questLogEvent[0], "the place that was found");
             assertEquals(2, loaded.questLogItemCount[0][0]);
             assertTrue(loaded.rewardedQuests.contains(Content.QUEST_A_THREAT_WITHIN));
         }

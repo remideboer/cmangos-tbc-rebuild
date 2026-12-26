@@ -68,6 +68,7 @@ public final class PlayerPersist {
         d.reputationBackfillFromQuests = src.reputationBackfillFromQuests;
         System.arraycopy(src.questLogId, 0, d.questLogId, 0, src.questLogId.length);
         System.arraycopy(src.questLogState, 0, d.questLogState, 0, src.questLogState.length);
+        System.arraycopy(src.questLogEvent, 0, d.questLogEvent, 0, src.questLogEvent.length);
         for (int i = 0; i < src.questLogCounts.length; i++) {
             System.arraycopy(src.questLogCounts[i], 0, d.questLogCounts[i], 0, src.questLogCounts[i].length);
             System.arraycopy(src.questLogItemCount[i], 0, d.questLogItemCount[i], 0, src.questLogItemCount[i].length);

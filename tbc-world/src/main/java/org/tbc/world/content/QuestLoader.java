@@ -132,12 +132,14 @@ final class QuestLoader {
 
     private void loadQuestExtras(Connection c) {
         String sql = "SELECT entry, ReqSpellCast1, SpecialFlags, QuestFlags, LimitTime, PointMapId, PointX, PointY, "
-                + "RequiredMinRepFaction, RequiredMinRepValue, RewRepFaction1, RewRepValue1 FROM quest_template";
+                + "RequiredMinRepFaction, RequiredMinRepValue, RewRepFaction1, RewRepValue1, "
+                + "ReqSpellCast2, ReqSpellCast3, ReqSpellCast4 FROM quest_template";
         try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 m.questExtras.put(rs.getInt(1), new QuestExtras(
                         rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getInt(6),
-                        rs.getFloat(7), rs.getFloat(8), rs.getInt(9), rs.getInt(10), rs.getInt(11), rs.getInt(12)));
+                        rs.getFloat(7), rs.getFloat(8), rs.getInt(9), rs.getInt(10), rs.getInt(11), rs.getInt(12),
+                        java.util.List.of(rs.getInt(13), rs.getInt(14), rs.getInt(15))));
             }
         } catch (Exception ignored) {
         }

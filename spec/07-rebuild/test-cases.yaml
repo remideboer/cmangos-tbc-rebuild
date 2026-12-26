@@ -5761,7 +5761,7 @@ cases:
     preconditions: ["Player with quest 783 in log"]
     steps: ["apply SPELL_EFFECT_QUEST_COMPLETE 16 misc 783"]
     expect: ["questLogState COMPLETE", "stays in log", "missing quest / non-player no-op"]
-    automation: "SpellEngineQuestCompleteTest.applyQuestCompleteWhenQuestInLogShouldMarkComplete"
+    automation: "QuestSpellEffectsTest.applyWhenSpellNamesAQuestShouldTellThatPlayersQuests"
 
   - id: TP-SL26-019
     slice: 26
@@ -5881,7 +5881,7 @@ cases:
     preconditions: ["Player with quest 783 in log"]
     steps: ["apply SPELL_EFFECT_QUEST_FAIL 147 misc 783"]
     expect: ["questLogState FAIL 0x2", "stays in log", "missing/non-player no-op"]
-    automation: "SpellEngineQuestFailTest.applyQuestFailWhenQuestInLogShouldMarkFailed"
+    automation: "QuestSpellEffectsTest.applyWhenSpellNamesAQuestShouldTellThatPlayersQuests"
 
   - id: TP-SL26-029
     slice: 26
@@ -6097,7 +6097,7 @@ cases:
     preconditions: ["Player unitTarget"]
     steps: ["apply SPELL_EFFECT_KILL_CREDIT_GROUP 134 (Kill Credit Greater Diemetradon 37907 misc 21924)"]
     expect: ["KilledMonsterCredit 21924", "non-player no-op", "misc 0 no-op"]
-    automation: "SpellEngineKillCreditGroupTest.applyKillCreditGroupWhenPlayerTargetShouldCreditMiscEntry"
+    automation: "QuestSpellEffectsTest.applyWhenSpellNamesAQuestShouldTellThatPlayersQuests"
 
   - id: TP-SL26-047
     slice: 26

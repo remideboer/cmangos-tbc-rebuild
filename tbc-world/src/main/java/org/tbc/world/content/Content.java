@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -372,8 +373,8 @@ public final class Content {
         quests.exploreAreaTrigger(p, map, triggerId, send);
     }
 
-    public void spellCastCredit(Player p, GameMap map, int spellId, BiConsumer<Integer, byte[]> send) {
-        quests.spellCastCredit(p, map, spellId, send);
+    public void spellCastCredit(Player p, GameMap m, Entity on, int spell, boolean own, BiConsumer<Integer, byte[]> send) {
+        quests.spellCastCredit(p, m, on, spell, own, send);
     }
 
     public void tickEscort(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
@@ -459,10 +460,6 @@ public final class Content {
 
     static void writeLogField(Player p, int slot) {
         QuestGiver.writeLogField(p, slot);
-    }
-
-    byte[] encodeVendorList(Player p, Creature c) {
-        return vendor.encodeVendorList(p, c);
     }
 
     static byte[] encodePush(Player p, Item it, int count) {

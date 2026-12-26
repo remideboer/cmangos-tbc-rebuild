@@ -19,7 +19,7 @@ final class QuestStatusPersist {
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO character_queststatus (guid, quest, status, rewarded, explored, timer, "
                         + "mobcount1, mobcount2, mobcount3, mobcount4, itemcount1, itemcount2, itemcount3, itemcount4) "
-                        + "VALUES (?,?,?,?,0,0,?,?,?,?,?,?,?,?)");
+                        + "VALUES (?,?,?,?,?,0,?,?,?,?,?,?,?,?)");
         for (int slot = 0; slot < p.questLogId.length; slot++) {
             int quest = p.questLogId[slot];
             if (quest == 0) {
@@ -29,14 +29,15 @@ final class QuestStatusPersist {
             ins.setInt(2, quest);
             ins.setInt(3, dbQuestStatus(p.questLogState[slot]));
             ins.setInt(4, 0);
-            ins.setInt(5, p.questLogCounts[slot][0]);
-            ins.setInt(6, p.questLogCounts[slot][1]);
-            ins.setInt(7, p.questLogCounts[slot][2]);
-            ins.setInt(8, p.questLogCounts[slot][3]);
-            ins.setInt(9, p.questLogItemCount[slot][0]);
-            ins.setInt(10, p.questLogItemCount[slot][1]);
-            ins.setInt(11, p.questLogItemCount[slot][2]);
-            ins.setInt(12, p.questLogItemCount[slot][3]);
+            ins.setInt(5, p.questLogEvent[slot] ? 1 : 0);
+            ins.setInt(6, p.questLogCounts[slot][0]);
+            ins.setInt(7, p.questLogCounts[slot][1]);
+            ins.setInt(8, p.questLogCounts[slot][2]);
+            ins.setInt(9, p.questLogCounts[slot][3]);
+            ins.setInt(10, p.questLogItemCount[slot][0]);
+            ins.setInt(11, p.questLogItemCount[slot][1]);
+            ins.setInt(12, p.questLogItemCount[slot][2]);
+            ins.setInt(13, p.questLogItemCount[slot][3]);
             ins.addBatch();
         }
         for (int quest : p.rewardedQuests) {
@@ -47,7 +48,7 @@ final class QuestStatusPersist {
             ins.setInt(2, quest);
             ins.setInt(3, 1);
             ins.setInt(4, 1);
-            for (int i = 5; i <= 12; i++) {
+            for (int i = 5; i <= 13; i++) {
                 ins.setInt(i, 0);
             }
             ins.addBatch();
@@ -57,7 +58,7 @@ final class QuestStatusPersist {
 
     static void load(Connection c, Player p) throws Exception {
         PreparedStatement ps = c.prepareStatement(
-                "SELECT quest, status, rewarded, mobcount1, mobcount2, mobcount3, mobcount4, "
+                "SELECT quest, status, rewarded, explored, mobcount1, mobcount2, mobcount3, mobcount4, "
                         + "itemcount1, itemcount2, itemcount3, itemcount4 FROM character_queststatus WHERE guid = ?");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
@@ -73,6 +74,7 @@ final class QuestStatusPersist {
             }
             p.questLogId[slot] = quest;
             p.questLogState[slot] = logQuestState(rs.getInt("status"));
+            p.questLogEvent[slot] = rs.getInt("explored") != 0;
             p.questLogCounts[slot][0] = rs.getInt("mobcount1");
             p.questLogCounts[slot][1] = rs.getInt("mobcount2");
             p.questLogCounts[slot][2] = rs.getInt("mobcount3");

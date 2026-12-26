@@ -6,6 +6,7 @@ import org.tbc.world.combat.Practice;
 import org.tbc.world.combat.Reactives;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -144,6 +145,18 @@ public final class SpellRules {
 
         /** An aura of {@code killer} did it, without a cast. */
         default void felled(GameMap map, Creature killer, Unit victim) {
+        }
+
+        /** Player::RewardPlayerAndGroupAtCast: a quest may ask for this spell on this creature or object. */
+        default void questCast(Player caster, GameMap map, Entity target, int spellId) {
+        }
+
+        /** Player::RewardPlayerAndGroupAtEventCredit: as if {@code who} and the group killed one {@code creature}. */
+        default void questKill(Player who, int creature) {
+        }
+
+        /** The event of a quest happened, or went wrong. */
+        default void questEvent(Player who, int quest, boolean ok) {
         }
 
         /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */

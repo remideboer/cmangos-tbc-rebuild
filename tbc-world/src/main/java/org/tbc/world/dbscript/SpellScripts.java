@@ -2,6 +2,7 @@ package org.tbc.world.dbscript;
 
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -9,6 +10,7 @@ import org.tbc.world.map.LeapPath;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.PetCombat;
@@ -54,6 +56,23 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         } else if (caster instanceof Creature body) {
             CompanionBlows.alsoStruck(world, body, target, before);
         }
+    }
+
+    @Override
+    public void questCast(Player caster, GameMap map, Entity target, int spellId) {
+        for (Player p : PlayerCommands.credited(map, caster, target, true)) {
+            world.content.spellCastCredit(p, map, target, spellId, p == caster, Broadcaster.sink(p));
+        }
+    }
+
+    @Override
+    public void questKill(Player who, int creature) {
+        PlayerCommands.killCredit(world, mapOf(who), who, creature, null, true);
+    }
+
+    @Override
+    public void questEvent(Player who, int quest, boolean ok) {
+        world.content.questEvent(who, mapOf(who), quest, ok, Broadcaster.sink(who));
     }
 
     @Override

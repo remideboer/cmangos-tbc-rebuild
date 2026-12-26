@@ -251,7 +251,6 @@ public final class CombatHandler {
         if (unit instanceof Creature foe && ChargeMove.isCharge(world.spells.info(spellId))) {
             chargeAttack(s, world, foe, ChargeMove.travelMs(Math.hypot(player.x - fromX, player.y - fromY)));
         }
-        world.content.spellCastCredit(player, world.map(player.mapId, player.instanceId), spellId, s::send);
         if (unit instanceof Creature hit) {
             SpellHits.struck(world, world.map(player.mapId, player.instanceId), player, hit, wasAlive ? hpBefore : 0,
                     spellId);

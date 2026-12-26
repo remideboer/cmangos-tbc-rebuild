@@ -1,0 +1,25 @@
+# Quests that ask for a spell, an item or a place. Login tester16, same password as tester.
+account: tester16
+characters:
+  # Sunspring Post in Nagrand: the villagers lie on the ground, Murkblood Broken (67 to 69) walk between them.
+  - name: Torcher
+    tests: "6.334"
+    race: human
+    class: paladin
+    level: 70
+    near: {npc: 18240, distance: 6}                       # Sunspring Villager
+    zone: 3518
+    questsActive: [9874]                                  # Stopping the Spread
+    items: [{id: 24560, carried: true}]                   # Torch of Liquid Fire
+    bar: [6603, 27136, 642]                               # Attack, Holy Light, Divine Shield
+
+  # Frostmane Hold in Dun Morogh, among the Frostmane Headhunters (9 and 10).
+  - name: Pathfinder
+    tests: "6.335"
+    race: dwarf
+    class: warrior
+    level: 20
+    near: {npc: 1123, distance: 6}                        # Frostmane Headhunter
+    zone: 1
+    questsActive: [287]                                   # Frostmane Hold
+    bar: [6603]                                           # Attack

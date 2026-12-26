@@ -83,15 +83,16 @@ public final class SpellTemplateLoader {
                         durationMax.getOrDefault(sqlInt(rs, "DurationIndex"), 0));
                 spells.rules.noteChannel(id, sqlInt(rs, "AttributesEx"));
                 spells.rules.noteDuration(id, sqlInt(rs, "DurationIndex"));
-                spells.rules.scriptTargets.noteTarget(id, sqlInt(rs, "EffectImplicitTargetA1"));
+                spells.rules.scriptTargets.noteTargets(id, sqlInt(rs, "EffectImplicitTargetA1"),
+                        sqlInt(rs, "EffectImplicitTargetA2"), sqlInt(rs, "EffectImplicitTargetA3"));
                 spells.combo.noteTargets(id, sqlInt(rs, "EffectImplicitTargetA1"),
                         sqlInt(rs, "EffectImplicitTargetA2"), sqlInt(rs, "EffectImplicitTargetA3"));
                 n++;
             }
             log.info("loaded {} spell_template rows", n);
             loadCategories(c, spells.categories);
-            spells.rules.load(c);
             spells.rules.scriptTargets.load(c);
+            spells.rules.load(c);
             spells.rules.destinations.load(c);
             spells.rules.npc.load(c, dataDir);
             spells.rules.watchers.load(c);
@@ -107,7 +108,8 @@ public final class SpellTemplateLoader {
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
             spells.rules.exhaustion.load(c);
-            spells.rules.area.load(c, radii(dataDir), spells.rules.ground, spells.rules.leaps);
+            spells.rules.area.load(c, radii(dataDir), spells.rules.ground, spells.rules.leaps,
+                    spells.rules.scriptTargets);
             spells.rules.channels.load(c);
             spells.rules.auraTargets.load(c);
             spells.rules.threats.load(c);

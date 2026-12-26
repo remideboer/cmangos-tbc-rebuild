@@ -1,13 +1,31 @@
 package org.tbc.world.content;
 
-/** Columns beyond the kill/item row: spell, explore, reputation, timer, daily, escort point. */
+import java.util.List;
+
+/**
+ * Columns beyond the kill/item row: spell, explore, reputation, timer, daily, escort point. {@code laterSpells} are the
+ * spells for the second to fourth creature or object.
+ */
 public record QuestExtras(int reqSpell1, int specialFlags, int questFlags, int limitSeconds,
                           int pointMapId, float pointX, float pointY,
-                          int reqRepFaction, int reqRepValue, int rewRepFaction, int rewRepValue) {
+                          int reqRepFaction, int reqRepValue, int rewRepFaction, int rewRepValue,
+                          List<Integer> laterSpells) {
     public static final int EXPLORE = 0x002;
     /** QuestDef.h QUEST_FLAGS_SHARABLE — Player::CanShareQuest. */
     public static final int SHARABLE = 0x00000008;
     public static final int DAILY = 0x1000;
+
+    public QuestExtras(int reqSpell1, int specialFlags, int questFlags, int limitSeconds,
+                       int pointMapId, float pointX, float pointY,
+                       int reqRepFaction, int reqRepValue, int rewRepFaction, int rewRepValue) {
+        this(reqSpell1, specialFlags, questFlags, limitSeconds, pointMapId, pointX, pointY,
+                reqRepFaction, reqRepValue, rewRepFaction, rewRepValue, List.of(0, 0, 0));
+    }
+
+    /** ReqSpellCast1 to 4: the spell that objective {@code i} asks for, 0 for a kill or a click. */
+    public int cast(int i) {
+        return i == 0 ? reqSpell1 : laterSpells.get(i - 1);
+    }
 
     public static QuestExtras explore() {
         return new QuestExtras(0, EXPLORE, 0, 0, 0, 0f, 0f, 0, 0, 0, 0);
