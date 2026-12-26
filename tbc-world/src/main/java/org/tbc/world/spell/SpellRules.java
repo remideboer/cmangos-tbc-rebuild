@@ -305,6 +305,24 @@ public final class SpellRules {
         return Reactives.tracks(state) && !caster.hasAuraState(state);
     }
 
+    /** Execute on a healthy enemy, Revenge without a block, a finishing move without points; 0 when it can be used. */
+    public int stateError(SpellEngine e, Player companion, Unit target, SpellEngine.SpellInfo sp) {
+        if (targetStateMissing(companion, target, sp.id())) {
+            return DummySpells.SPELL_FAILED_TARGET_AURASTATE;
+        }
+        return casterStateMissing(companion, sp.id()) ? DummySpells.SPELL_FAILED_CASTER_AURASTATE
+                : e.combo.castError(companion, target, sp);
+    }
+
+    public boolean finishes(SpellEngine e, int spell) {
+        return e.combo.finishes(spell);
+    }
+
+    /** A finishing move of a companion uses up its points; a missed one keeps them. */
+    public void finished(SpellEngine e, Player companion, SpellEngine.SpellInfo sp, boolean missed) {
+        e.combo.consume(companion, sp, missed);
+    }
+
     /** Unit::CanAssistSpell, reduced to what a targeted spell can meet. */
     /** For whoever answers a blow: a companion is on the side of its character. */
     boolean friendly(Unit caster, Unit target) {

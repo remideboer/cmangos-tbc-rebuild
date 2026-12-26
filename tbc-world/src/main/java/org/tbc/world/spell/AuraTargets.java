@@ -19,6 +19,8 @@ public final class AuraTargets {
     private static final int EFFECTS = 3;
     private static final int TARGET_UNIT_CASTER = 1;
     private static final int TARGET_UNIT_ENEMY = 6;
+    /** TARGET_UNIT: a friend or an enemy, as with Holy Shock. */
+    private static final int TARGET_UNIT = 25;
     /** TARGET_ENUM_UNITS_SCRIPT_AOE_AT_SRC_LOC. */
     private static final int TARGET_SCRIPT_AROUND_SOURCE = 7;
     /** SpellTargetDefines.h entries that SpellTargets.cpp marks TARGET_HARMFUL. */
@@ -56,7 +58,7 @@ public final class AuraTargets {
         rows.put(spell, row);
     }
 
-    boolean known(int spell) {
+    public boolean known(int spell) {
         return rows.containsKey(spell);
     }
 
@@ -90,6 +92,12 @@ public final class AuraTargets {
     public boolean harmful(int spell) {
         Row row = rows.get(spell);
         return row != null && java.util.stream.IntStream.range(0, row.a.length).anyMatch(row::harms);
+    }
+
+    /** No effect is for an enemy, and the first one does not leave it to the caster. A spell without a row is not. */
+    public boolean forFriend(int spell) {
+        Row row = rows.get(spell);
+        return row != null && row.a[0] != TARGET_UNIT && !harmful(spell);
     }
 
     /** Its first effect is for the one enemy the player chose, so it cannot do without. */

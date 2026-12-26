@@ -14,6 +14,11 @@ public final class CompanionAbilityTags {
     /** Timed auras shorter than this are combat effects, not buffs. Duration 0 = permanent (auras, aspects). */
     public static final int MIN_BUFF_DURATION_MS = 60_000;
 
+    /** Damage over time of this length is worth waiting for. */
+    private static final int WORTH_KEEPING_MS = 12_000;
+    private static final Set<AbilityTag> ON_ENEMY = EnumSet.of(AbilityTag.SCHOOL_DAMAGE, AbilityTag.WEAPON_DAMAGE,
+            AbilityTag.PERIODIC_DAMAGE, AbilityTag.TAUNT, AbilityTag.THREAT);
+
     /** What the companion AI may do with a bar spell outside the hostile damage path. */
     public enum SpellClass {
         /** Missing-aura upkeep on self → owner → companions → subgroup ({@code CompanionBuffPolicy}). */
@@ -43,10 +48,13 @@ public final class CompanionAbilityTags {
         }
         if (effect == SpellEngine.EFFECT_WEAPON_DAMAGE
                 || effect == SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL
+                || effect == SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG
                 || effect == SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE) {
             out.add(AbilityTag.WEAPON_DAMAGE);
         }
-        if (aura == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE) {
+        // Siphon Life and Devouring Plague; Drain Life is a short channel.
+        if (aura == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
+                || aura == AuraEngine.SPELL_AURA_PERIODIC_LEECH && sp.durationMs() >= WORTH_KEEPING_MS) {
             out.add(AbilityTag.PERIODIC_DAMAGE);
         }
         if (effect == SpellEngine.EFFECT_ATTACK_ME || aura == AuraEngine.SPELL_AURA_MOD_TAUNT) {
@@ -58,6 +66,25 @@ public final class CompanionAbilityTags {
         }
         if (isBuff(sp)) {
             out.add(AbilityTag.BUFF);
+        }
+        return out;
+    }
+
+    /**
+     * What a spell does to an enemy counts for every effect: Frostbolt slows first and hits second. A short burn, as
+     * the 8 seconds of Fireball, does not make it damage over time.
+     *
+     * @param extras effects 2 and 3; may be null
+     */
+    public static Set<AbilityTag> tags(SpellEngine.SpellInfo sp, List<SpellEngine.SpellInfo> extras) {
+        Set<AbilityTag> out = tags(sp);
+        for (SpellEngine.SpellInfo extra : extras == null ? List.<SpellEngine.SpellInfo>of() : extras) {
+            Set<AbilityTag> more = tags(extra);
+            more.retainAll(ON_ENEMY);
+            if (sp.durationMs() < WORTH_KEEPING_MS) {
+                more.remove(AbilityTag.PERIODIC_DAMAGE);
+            }
+            out.addAll(more);
         }
         return out;
     }
@@ -139,7 +166,7 @@ public final class CompanionAbilityTags {
 
     /**
      * Aura types that never make a spell a buff: hostile control/damage, food/drink and
-     * resource ticks, and state auras that change what the unit is (stealth, forms, tracking).
+     * resource ticks, and state auras that change what the unit is (stealth, forms, a mount, tracking).
      */
     private static final Set<Integer> NOT_A_BUFF_AURAS = Set.of(
             SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
@@ -163,6 +190,7 @@ public final class CompanionAbilityTags {
             AuraEngine.SPELL_AURA_MOD_STEALTH,
             AuraEngine.SPELL_AURA_MOD_INVISIBILITY,
             AuraEngine.SPELL_AURA_MOD_SHAPESHIFT,
+            AuraEngine.SPELL_AURA_MOUNTED,
             AuraEngine.SPELL_AURA_TRACK_CREATURES,
             AuraEngine.SPELL_AURA_TRACK_RESOURCES,
             AuraEngine.SPELL_AURA_TRACK_STEALTHED,

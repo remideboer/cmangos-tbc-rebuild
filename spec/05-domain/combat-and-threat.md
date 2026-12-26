@@ -132,6 +132,23 @@ A companion is a character, so its blows follow the rules of a player, and its b
 
 Unlike a player, a companion is not pushed back while casting.
 
+## What a companion casts (custom)
+
+| What | Rule |
+|------|------|
+| Damage over time | not again while its own still runs, unless it can stack higher; a spell that also hits at once (Immolate) comes last meanwhile |
+| Armed hunter | shoots its spells between the automatic shots, and not from closer than the minimum range |
+| A click on its bar | cast at once or right after the global cooldown and the cast under way, also with autocast off |
+| Target of a click | harmful: the selected enemy, else the one being fought; helpful: the selected friend, else the player; self-only: the companion |
+| Refused (`SMSG_PET_CAST_FAILED`) | on cooldown, no power, no fitting target, target dead; the order does not come back later |
+| Spells with more effects | every effect lands, such as the healing over time of Regrowth and the stats of Mark of the Wild |
+| Mounts | never used as a buff |
+| What counts as an attack | every effect: Frostbolt and Moonfire put on an aura first and hit second; weapon abilities such as Mortal Strike too |
+| Held back until ordered | a kick on an enemy that casts nothing (rage or energy), a blast around itself from more than 5 yards, a missing reagent, Execute above 20 percent |
+| Finishing moves | a companion earns combo points; by itself it finishes at five, a warrior uses Overpower after a dodge |
+
+Not done: stances, stealth and standing behind the target are not checked for a companion; dummy spells (Execute, Bloodthirst) and stuns or fears are only cast on order.
+
 ## Death
 
 - Creature: generate loot if tagged, start corpse decay (`CorpseDecay` / type), grant XP/rep/kill credit, `dbscripts_on_creature_death` / EventAI death.

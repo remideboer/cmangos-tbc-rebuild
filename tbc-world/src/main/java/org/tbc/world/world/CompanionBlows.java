@@ -33,6 +33,11 @@ public final class CompanionBlows {
     static void swung(World world, GameMap map, Player owner, Creature body, Creature foe, MeleeTable.Result r, int spell) {
         SpellEngine spells = world.spells;
         BiConsumer<Integer, byte[]> send = (op, payload) -> { };
+        if (r.outcome() == MeleeTable.Outcome.DODGE) {
+            body.representedCharacter.reactives.targetDodged(foe, world.nowMs());
+        } else if (r.outcome() == MeleeTable.Outcome.CRIT) {
+            body.representedCharacter.reactives.landedCrit(world.nowMs());
+        }
         settle(world, owner, body, foe, () -> {
             if (r.damage() > 0) {
                 spells.procMelee(body, map, foe, false, send);
@@ -59,6 +64,9 @@ public final class CompanionBlows {
 
     /** A creature struck the companion, or missed it. */
     static void defended(World world, GameMap map, Creature foe, Creature body, MeleeTable.Result r) {
+        if (ownerOf(world, body) != null) {
+            body.representedCharacter.reactives.defended(r.outcome(), world.nowMs());
+        }
         answers(world, map, body, foe, Procs.swing(foe, body, r, false, null));
     }
 

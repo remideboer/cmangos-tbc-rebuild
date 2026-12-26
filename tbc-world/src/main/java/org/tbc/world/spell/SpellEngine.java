@@ -498,7 +498,7 @@ public final class SpellEngine {
     public void putCostPercent(int spell, int pct) { spells.computeIfPresent(spell, (id, sp) -> sp.withCostPercent(pct)); }
 
     /** The item that {@code player} lacks for the spell, or 0. */
-    int missingReagent(Player player, int spellId) {
+    public int missingReagent(Player player, int spellId) {
         return reagents.missing(player, spellId);
     }
 
@@ -1091,10 +1091,7 @@ public final class SpellEngine {
 
     /** Effect 80 — SPELL_EFFECT_ADD_COMBO_POINTS. CMaNGOS EffectAddComboPoints. */
     public void addComboPoints(Unit caster, Unit target, int count) {
-        if (!(caster instanceof Player p) || target == null || count <= 0) {
-            return;
-        }
-        p.addComboPoints(target, count);
+        ComboPoints.add(caster, target, count);
     }
 
     /** The spell behind the cast bar, or the one that is channeled; 0 = none. */

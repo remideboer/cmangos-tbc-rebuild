@@ -14,7 +14,7 @@ characters:
     bar: [27070, 27079]                                   # Fireball, Fire Blast
 
   - name: Longshot
-    tests: "6.96, 6.264"
+    tests: "6.96, 6.264, 6.280"
     race: nightelf
     class: hunter
     level: 70

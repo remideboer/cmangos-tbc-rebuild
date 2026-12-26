@@ -1366,6 +1366,32 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als wij een halve minuut stilstaan en daarna een tijger aanvallen
       Dan staat Vampiric Embrace niet als buff op Embracer of op mij
 
+    @TC-6.278 @handmatig
+    Scenario: Een priester laat zijn schade over tijd tikken
+      Gegeven "Outfitter" op tester15 heeft "Embracer" als companion bij zich
+      Als wij een halve minuut tegen een Young Stranglethorn Tiger vechten
+      Dan staat Shadow Word: Pain in het gevechtslog met tikken en wordt hij pas vernieuwd als hij is afgelopen
+
+    @TC-6.279 @handmatig
+    Scenario: Een klik op de balk van de companion wordt uitgevoerd
+      Gegeven "Outfitter" op tester15 vecht samen met "Embracer" tegen een tijger
+      Als ik op de balk van Embracer op Vampiric Embrace klik en, zodra dat is gebeurd, op Power Word: Shield
+      Dan krijgt de tijger de debuff Vampiric Embrace
+      En krijg ik kort daarna het schild met het icoon bij mijn buffs
+
+    @TC-6.280 @handmatig
+    Scenario: Een hunter als companion gebruikt zijn shots
+      Gegeven "Spellhaste" op tester9 roept "Longshot" op als companion
+      Als ik Longshot van een afstand een vijand laat aanvallen
+      Dan schiet Longshot naast Auto Shot ook Arcane Shot, telkens zodra de cooldown voorbij is
+
+    @TC-6.281 @handmatig
+    Scenario: Een rogue als companion spaart combo points
+      Gegeven "Holyshock" op tester roept "Shiv" op als companion
+      Als Shiv een halve minuut een vijand aanvalt
+      Dan staat er na een reeks Sinister Strikes een Eviscerate in het gevechtslog
+      En gebruikt Shiv die niet eerder dan na vijf punten
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

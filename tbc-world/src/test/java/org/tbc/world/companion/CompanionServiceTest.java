@@ -977,7 +977,17 @@ class CompanionServiceTest {
         cast.putU64(owner.pet.guid);
         cast.putU32(133);
         cast.putU32(0);
+        Creature mob = new Creature();
+        mob.guid = 0xF1300000000000F1L;
+        mob.setHealth(40);
+        mob.mapId = owner.mapId;
+        mob.x = owner.x + 5f;
+        mob.y = owner.y;
+        mob.z = owner.z;
+        world.map(owner.mapId, owner.instanceId).creatures.put(mob.guid, mob);
+        owner.victim = mob.guid;
         PetHandler.castSpell(sink.session, world, cast);
+        CompanionBehavior.tick(world, owner, 50);
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START));
         assertTrue(owner.companion.snapshot().getInt(UpdateFields.UNIT_FIELD_POWER1) < 200
                 || world.spells.info(133) == null

@@ -563,7 +563,7 @@ public final class WeaponEnchants {
     }
 
     /** StackAmount: how often a spell can lie on one unit at a time. */
-    int stackLimit(int spellId) {
+    public int stackLimit(int spellId) {
         return stackLimits.getOrDefault(spellId, 1);
     }
 

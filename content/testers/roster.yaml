@@ -69,7 +69,7 @@ characters:
     bar: [6603, 33072, 31789]                             # Attack, Holy Shock 5, Righteous Defense
 
   - name: Shiv
-    tests: "2.7"
+    tests: "2.7, 6.281"
     race: human
     class: rogue
     level: 70
@@ -79,7 +79,7 @@ characters:
     spells: [14185]                                       # Preparation
     # Alcor's Sunrazor, Gladiator's Shiv (off hand), Flash Powder; Instant, Deadly and Crippling Poison to apply by hand
     items: [14555, 28310, {id: 5140, count: 20}, {id: 21927, count: 10}, {id: 22054, count: 10}, {id: 3776, count: 10}]
-    bar: [6603, 5938, 26862, 14185, 11305, 26669, 26889]  # Attack, Shiv, Sinister Strike, Preparation, Sprint, Evasion, Vanish
+    bar: [6603, 5938, 26862, 26865, 14185, 11305, 26669, 26889]  # Attack, Shiv, Sinister Strike, Eviscerate, Preparation, Sprint, Evasion, Vanish
 
   - name: Coldsnap
     tests: "2.8, 2.9"

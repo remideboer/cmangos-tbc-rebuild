@@ -17,6 +17,7 @@ import org.tbc.world.world.World;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * Builds a {@link CompanionCombatContext} and delegates to the companion's role strategy.
@@ -58,11 +59,18 @@ public final class CompanionActionSelector {
 
     public static Optional<CompanionAction> decideDamage(World world, Player owner, Creature body,
                                                           Creature prey) {
+        return decideDamage(world, owner, body, prey, sp -> true);
+    }
+
+    /** @param usable whether the companion can use the spell from where it stands */
+    public static Optional<CompanionAction> decideDamage(World world, Player owner, Creature body, Creature prey,
+                                                          Predicate<SpellEngine.SpellInfo> usable) {
         CompanionCombatContext ctx = context(world, owner, body, prey);
         if (ctx == null) {
             return Optional.empty();
         }
-        return RoleStrategies.forRole(ctx.role()).decideDamage(ctx);
+        ctx.enabledSpells().removeIf(bs -> !usable.test(bs.spell()));
+        return RoleStrategies.forRole(ctx.role()).decideDamage(DotUpkeep.withoutRunning(ctx));
     }
 
     static CompanionCombatContext context(World world, Player owner, Creature body, Creature prey) {
@@ -80,20 +88,22 @@ public final class CompanionActionSelector {
         int hostiles = CompanionHealPolicy.countNearbyHostiles(body, owner,
                 map.nearbyCreatures(body, CompanionHealPolicy.HOSTILE_SCAN_YARDS));
         List<Player> mates = owner.group != null ? owner.group.members : List.of();
-        List<CompanionCombatContext.BarSpell> enabled = enabledSpells(world, owner);
+        List<CompanionCombatContext.BarSpell> enabled = enabledSpells(world, owner, prey);
         return new CompanionCombatContext(world, owner, body, prey, role, profile, mana, inCombat,
                 hostiles, mates, enabled, companion.requestedSpellId(), companion.requestedSpellTarget());
     }
 
-    private static List<CompanionCombatContext.BarSpell> enabledSpells(World world, Player owner) {
+    private static List<CompanionCombatContext.BarSpell> enabledSpells(World world, Player owner, Creature prey) {
         List<CompanionCombatContext.BarSpell> out = new ArrayList<>();
         Player snap = owner.companion.snapshot();
         long nowMs = world.nowMs();
+        int ordered = prey != null && owner.companion.requestedSpellTarget() == prey.guid
+                ? owner.companion.requestedSpellId() : 0;
         for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
             int packed = owner.pet.actionBar[i];
             int act = (packed >>> 24) & 0xFF;
             int spellId = packed & 0xFFFFFF;
-            if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
+            if (spellId == 0 || act != PetHandler.ACT_ENABLED && spellId != ordered || !owner.pet.spells.contains(spellId)) {
                 continue;
             }
             // Auto Shot 75 is the hunter ranged swing, not a pet-bar nuke.
@@ -116,7 +126,11 @@ public final class CompanionActionSelector {
             if (snap != null && !snap.cooldowns.isSpellReady(spellId, category, nowMs)) {
                 continue;
             }
-            out.add(new CompanionCombatContext.BarSpell(spellId, sp));
+            // Hellfire burns the one who casts it: only what is meant for an enemy counts beyond the first effect.
+            boolean meantForEnemy = !world.spells.rules.auraTargets.known(spellId)
+                    || world.spells.rules.auraTargets.harmful(spellId);
+            out.add(new CompanionCombatContext.BarSpell(spellId, sp, CompanionAbilityTags.tags(sp,
+                    meantForEnemy ? world.spells.extraEffectsOf(spellId) : null)));
         }
         return out;
     }

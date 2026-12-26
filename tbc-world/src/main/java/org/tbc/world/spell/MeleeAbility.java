@@ -317,7 +317,7 @@ public final class MeleeAbility {
     }
 
     /** Lights the player's reactive buttons: a dodge for Overpower, a crit for Kill Command and Rampage. */
-    static void react(Player caster, Unit target, Hit hit, long nowMs) {
+    public static void react(Player caster, Unit target, Hit hit, long nowMs) {
         if (hit.missInfo() == AbilityTable.DODGE) {
             caster.reactives.targetDodged(target, nowMs);
         } else if (hit.crit()) {

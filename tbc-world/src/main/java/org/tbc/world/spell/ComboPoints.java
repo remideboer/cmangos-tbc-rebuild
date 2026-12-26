@@ -111,7 +111,8 @@ final class ComboPoints {
 
     /** Effect value plus the eviscerate AP script. 0 when this hit is not the combo target. */
     int bonusDamage(Unit caster, Unit target, SpellInfo sp) {
-        if (!(caster instanceof Player player) || sp == null || player.comboPoints() <= 0) {
+        Player player = caster == null ? null : Procs.character(caster);
+        if (player == null || sp == null || player.comboPoints() <= 0) {
             return 0;
         }
         Row row = rows.get(sp.id());
@@ -149,7 +150,8 @@ final class ComboPoints {
             }
         }
         Row row = rows.get(sp.id());
-        if (row != null && row.maxDurationMs > explicit && caster instanceof Player player) {
+        Player player = caster == null ? null : Procs.character(caster);
+        if (row != null && row.maxDurationMs > explicit && player != null) {
             return explicit + (row.maxDurationMs - explicit) * player.comboPoints() / 5;
         }
         return SpellEngine.auraDurationMs(explicit == sp.durationMs() ? sp : sp.withDuration(explicit));
@@ -163,6 +165,19 @@ final class ComboPoints {
             return packetTarget;
         }
         return caster;
+    }
+
+    /** The points of a companion belong to the character it stands for. */
+    static void add(Unit caster, Unit target, int count) {
+        Player p = caster == null ? null : Procs.character(caster);
+        if (p != null && target != null && count > 0) {
+            p.addComboPoints(target, count);
+        }
+    }
+
+    boolean finishes(int spell) {
+        Row row = rows.get(spell);
+        return row != null && (row.attributesEx & (FINISHING_MOVE_DAMAGE | FINISHING_MOVE_DURATION)) != 0;
     }
 
     /** Clear after a successful finisher. A missed damage finisher keeps the points. */

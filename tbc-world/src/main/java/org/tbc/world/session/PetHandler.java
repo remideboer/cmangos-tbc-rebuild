@@ -146,12 +146,7 @@ public final class PetHandler {
                 targets.mask = SpellCastTargets.UNIT;
                 targets.unitGuid = target;
             }
-            if (p.companion != null && target != 0) {
-                p.companion.requestSpell(cmd, target);
-                p.pet.victim = target;
-            } else {
-                castKnownSpell(s, world, p, p.pet, cmd, targets);
-            }
+            castKnownSpell(s, world, p, p.pet, cmd, targets);
         }
         s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(p.pet));
         if (swappedCompanion) {
@@ -396,11 +391,17 @@ public final class PetHandler {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         int spellId = in.remaining() >= 4 ? in.getU32() : 0;
         SpellCastTargets targets = SpellCastTargets.read(in);
-        Pet pet = p.pet;
-        if (pet == null || pet.guid != guid) {
-            return;
+        Companion matched = CompanionService.companionByPetGuid(p, guid);
+        if (matched != null) {
+            Pet stockPet = p.pet;
+            Companion stockAlias = p.companion;
+            p.pet = matched.pet();
+            p.companion = matched;
+            castKnownSpell(s, world, p, p.pet, spellId, targets);
+            restoreStockPet(p, stockPet, stockAlias);
+        } else if (p.pet != null && p.pet.guid == guid) {
+            castKnownSpell(s, world, p, p.pet, spellId, targets);
         }
-        castKnownSpell(s, world, p, pet, spellId, targets);
     }
 
     private static void castKnownSpell(WorldSession s, World world, Player p, Pet pet, int spellId,
@@ -412,12 +413,9 @@ public final class PetHandler {
         if (sp == null) {
             return;
         }
-        if (p.companion != null) {
-            Player snap = p.companion.snapshot();
-            if (!SpellEngine.hasPower(snap, sp)) {
-                return;
-            }
-            SpellEngine.takePower(snap, sp, null);
+        if (p.companion != null && p.companion.pet() == pet) {
+            org.tbc.world.companion.CompanionOrders.give(world, p, spellId, targets.unitGuid);
+            return;
         }
         var body = org.tbc.world.world.PetCombat.body(world, p, pet);
         if (p.companion == null && body != null) {

@@ -1817,6 +1817,20 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-565` — Vampiric Embrace of a companion heals the player. (**p0_junit** `CompanionBlowsTest`)
 - [x] `TP-SL34-566` — Sweeping Strikes of a companion hits a second enemy, which then hates the companion. (**p0_junit** `CompanionBlowsTest`)
 - [x] `TP-SL34-567` — A companion never puts a spell meant for an enemy on itself or on the player. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-568` — A companion lets its damage over time tick, casts something else meanwhile and renews it once it has run out. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-569` — A spell that hits and burns comes last while its burn runs, but is used when there is nothing better. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-570` — A click on the companion bar during the global cooldown is cast right after it, also with autocast off. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-571` — An ordered heal goes to the selected friend, and to the player when an enemy or nothing is selected. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-572` — A short shield ordered from a companion shows its icon. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-573` — An order that cannot be cast is refused with the reason and does not come back later. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-574` — A harmful order without a target goes to the enemy of the player. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-575` — A hunter companion shoots its spells between its automatic shots, not from too close. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-576` — Every effect of a companion spell reaches the friend: the healing over time of Regrowth, the stats of Mark of the Wild. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-577` — A companion does not mount as if it were a buff. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-578` — A spell that puts on an aura first and hits second, such as Frostbolt, is used to attack, from a distance. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-579` — A kick waits for an enemy that casts, unless it is ordered. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-580` — A harmful spell with a reagent uses it up, and is refused without. (**p0_junit** `CompanionOrdersTest`)
+- [x] `TP-SL34-581` — A rogue companion earns combo points and finishes at five; without points a finishing move is refused. (**p0_junit** `CompanionOrdersTest`)
 
 ## Slice 35
 

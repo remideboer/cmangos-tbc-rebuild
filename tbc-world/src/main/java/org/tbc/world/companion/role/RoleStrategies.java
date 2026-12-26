@@ -213,7 +213,7 @@ public final class RoleStrategies {
         }
         for (AbilityTag tag : priority) {
             for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
-                if (CompanionAbilityTags.has(bs.spell(), tag) && !contains(out, bs.spellId())) {
+                if (bs.tags().contains(tag) && !contains(out, bs.spellId())) {
                     out.add(bs);
                 }
             }
