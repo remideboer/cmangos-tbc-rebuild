@@ -158,6 +158,24 @@ local function petBar()
     return table.concat(names, "/")
 end
 
+-- The four spells on the action bar of the pet, each with 1 when the pet casts it by itself.
+local function petAuto()
+    local spells = {}
+    for i = 4, UnitExists("pet") and 7 or 0 do
+        local name, _, _, _, _, _, by = GetPetActionInfo(i)
+        spells[#spells + 1] = (name or "none") .. " " .. (by and 1 or 0)
+    end
+    return table.concat(spells, "/")
+end
+
+-- The rank of a spell on the action bar of the pet, as the client writes it: "Rank 4".
+local function petRank(spell)
+    for i = 1, UnitExists("pet") and 10 or 0 do
+        local name, rank = GetPetActionInfo(i)
+        if name == spell then return rank or "" end
+    end
+end
+
 -- What the character itself casts or channels, and when that ends.
 local function ownCast()
     local spell, _, _, _, _, ends = UnitCastingInfo("player")
@@ -326,6 +344,8 @@ local conditions = {
     unit = function(s) return UnitName(s.who) == s.unit end,
     -- A pet with this name on its bar; the name of the pet itself is chosen by the server.
     petspell = function(s) return string.find("/" .. petBar() .. "/", "/" .. s.spell .. "/", 1, true) ~= nil end,
+    petauto = function(s) return string.find(petAuto(), s.spell, 1, true) == 1 end, -- the first spell
+    petrank = function(s) return petRank(s.spell) == s.rank end,
     pet = function(s) return (UnitExists("pet") ~= nil and UnitExists("pet") ~= false) == s.on end,
     petnear = function(s) return UnitExists("pet") and (CheckInteractDistance("pet", 3) ~= nil) == s.on end,
     -- The start of a test that uses up items.
@@ -565,7 +585,19 @@ local function sample(now)
     if watch.icon then fact("icon", "on=" .. flag(PlayerAttackIcon:IsVisible())) end
     -- Whom the selected enemy fights, and the own companion.
     if watch.victim then fact("victim", "name=" .. (UnitName("targettarget") or "none")) end
-    if watch.pet then fact("pet", string.format("name=%s;health=%d", UnitName("pet") or "none", percent("pet"))) end
+    if watch.pet then
+        fact("pet", string.format("name=%s;health=%d;max=%d", UnitName("pet") or "none", percent("pet"), UnitExists("pet") and UnitHealthMax("pet") or 0))
+    end
+    if watch.petAuto then fact("petauto", "names=" .. petAuto()) end
+    if watch.petRank then fact("petrank", string.format("spell=%s;rank=%s", watch.petRank, petRank(watch.petRank) or "none")) end
+    if watch.portrait then
+        fact("portrait", string.format("shown=%d;name=%s;drawn=%d", flag(PetFrame:IsVisible()), UnitName("pet") or "none", ClientE2EDrawn or 0))
+    end
+    -- What decides how often the own blows miss.
+    if watch.aim then
+        fact("aim", string.format("level=%d;target=%d;rating=%d;hand=%s", UnitLevel("player"), UnitLevel("target"), GetCombatRating(6),
+            string.match(GetInventoryItemLink("player", 16) or "", "item:(%d+)") or "none"))
+    end
     if watch.combo then fact("combo", "count=" .. GetComboPoints()) end
     if watch.who then fact("who", "name=" .. (UnitName("target") or "none")) end
     if watch.inside then fact("inside", string.format("on=%d;zone=%s", flag((IsInInstance())), tostring(GetRealZoneText()))) end
@@ -610,6 +642,7 @@ local function sample(now)
         fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks("player", watch.armor)))
     end
     if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
+    if watch.markStacks then fact("markstacks", "now=" .. stacks("target", watch.markStacks)) end
     if watch.rage then fact("rage", "now=" .. UnitMana("player")) end
     if watch.power then
         local base, plus, minus = UnitAttackPower("player")
@@ -752,7 +785,10 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d;crit=%d%s%s%s%s%s", kind, tostring(spell), tostring(sourceName),
             tostring(targetName), select(from, ...), flag((select(from + (CRITICAL[kind] or 6) - 1, ...))),
             blocked > 0 and ";blocked=" .. blocked or "", absorbed > 0 and ";absorbed=" .. absorbed or "",
-            resisted > 0 and ";resisted=" .. resisted or "", school ~= 1 and ";school=" .. school or "", where))
+            resisted > 0 and ";resisted=" .. resisted or "", school ~= 1 and ";school=" .. school or "",
+            (swing and select(from + 6, ...) and ";glancing=1" or "") .. where))
+    elseif plan.watch.periodicHeal and kind == "SPELL_PERIODIC_HEAL" then
+        event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d", kind, tostring(spell), tostring(sourceName), tostring(targetName), (select(from, ...))))
     elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "RANGE_MISSED" or kind == "SPELL_AURA_APPLIED" then
         local how = kind ~= "SPELL_AURA_APPLIED" and select(from, ...)
         avoided = avoided or target == me and swing and (how == "DODGE" or how == "PARRY" or how == "BLOCK")

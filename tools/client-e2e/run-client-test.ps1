@@ -116,6 +116,11 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 # Without it enemies stop at the first obstacle (the round of 24 December). The log says so from 32a2c66c on; the library must be there as well.
 . (Join-Path $PSScriptRoot 'navigation.ps1')
 . (Join-Path $PSScriptRoot 'tick-errors.ps1')
+. (Join-Path $PSScriptRoot 'blows.ps1')
+# The refresh at the start of the world says so; such a character can fall out of the world.
+$last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
+$low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
+if ($low.Count) { throw "Wrong start place: $($low[-1].Line)" }
 function BrokenTicks { TickErrors @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'World - tick' | ForEach-Object Line) }
 $navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
 if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
@@ -151,6 +156,16 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
             if ($key -match ':(\d+)$') { Key $window (KeyCode $key) ([int] $Matches[1]) } else { Key $window (KeyCode $key) }
             $due = (Get-Date).AddMilliseconds($Steps[$current].Every)
         }
+        # What the server says about the blows, for a test that counts them.
+        if ($definition.Blows -and ((Get-Date) - $script:looked).TotalSeconds -ge 1.5) {
+            $script:looked = Get-Date
+            $rows = @((Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":64}" | ConvertFrom-Json).packets | ForEach-Object { "$($_.dir) $($_.name) $($_.len)" })
+            $script:blows += @(NewPackets $script:rows $rows | Where-Object { $_ -match 'SMSG_ATTACKERSTATEUPDATE' }).Count; $script:rows = $rows
+            if (((Get-Date) - $script:inspected).TotalSeconds -ge 20) {
+                $script:inspected = Get-Date; $p = Place
+                if ($null -ne $p.missOnVictim) { $script:aim += "hitBonus=$($p.hitBonus) missOnVictim=$([math]::Round($p.missOnVictim, 4))" }
+            }
+        }
         # Only the last 200 packets are kept by the server, so look now and then.
         $until = if ($definition.PacketsUntil) { $definition.PacketsUntil } else { 'CMSG_CAST_SPELL' }
         if (((Get-Date) - $asked).TotalSeconds -ge 1.5 -and $script:packets -notmatch $until) {
@@ -162,6 +177,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 
 function OneRun([string] $id, [string] $dir) {
     $script:keys = 0; $script:focused = 0; $script:packets = ''
+    $script:rows = @(); $script:blows = 0; $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
     $began = Get-Date; $ticks = BrokenTicks
     $before = [E2E.Win]::GetForegroundWindow()
     $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
@@ -217,6 +233,7 @@ function OneRun([string] $id, [string] $dir) {
         if (Test-Path -LiteralPath $addon) { Remove-Item -LiteralPath $addon -Recurse -Force }
     }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    if ($definition.Blows) { $script:packets += "`nserver blows=$($script:blows) $(@($script:aim | Select-Object -Unique) -join ', ')" }
     [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $script:packets)
     foreach ($f in @(NewFiles $shots $began) + @(NewFiles $errorsDir $began)) { Copy-Item -LiteralPath $f.FullName -Destination $dir }
     $crashed = @(NewFiles $errorsDir $began).Count -gt 0

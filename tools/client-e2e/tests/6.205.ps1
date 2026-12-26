@@ -1,7 +1,7 @@
 # 6.205 The voidwalker takes the place of the imp, walks to the tiger, strikes from nearby and comes back.
 $enemy = 'Young Stranglethorn Tiger'
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '35d96bd4'
+    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '2d89c2a4'
     Seconds = 150
     Patience = 5 # the tiger can fight on: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy"; F7 = '/petattack'; F8 = "/petfollow`n/petpassive" }

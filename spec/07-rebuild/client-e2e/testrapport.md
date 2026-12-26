@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 204 | 77 | 1 | 1 | 2 | 123 |
-| **Totaal** | 377 | 175 | 1 | 1 | 6 | 194 |
+| Overig werk zonder eigen testpersonage | 206 | 77 | 1 | 1 | 2 | 125 |
+| **Totaal** | 379 | 175 | 1 | 1 | 6 | 196 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -586,7 +586,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-O.4 | Ertsaders wisselen van plek | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-O.5 | Het gevechtslog loopt door | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.5 | Het gevechtslog loopt door | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.10 | Geen haperingen met companions | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Het karakterscherm en de wereldgrens volgen CMaNGOS**
@@ -858,11 +858,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.213 | In gevecht wissel ik wel van wapen maar niet van kleren | automatisch | ✅ pass | f3b3ccd | You can't do that while in combat voor de broek; het andere zwaard is na 0,4 s in de hand |  |
 | TC-6.214 | Het icoon van een schild telt de ladingen af | automatisch | ✅ pass | f3b3ccd | Het icoon telt 3, 2, 1, met elke bliksem een minder |  |
 | TC-6.215 | Earth Shield geneest mij als ik geslagen word | automatisch | ✅ pass | f3b3ccd | Het icoon telt 6 tot 1; vijf keer 150 health, met 4,0 tot 4,2 s ertussen |  |
-| TC-6.216 | Een tweede schaap bevrijdt het eerste | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.217 | De voidwalker wordt sterker met de gear van de warlock | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.218 | De imp leert uit een grimoire | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.219 | Blood Pact en Fire Shield van de imp | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.220 | Een aura en een zegening per paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.216 | Een tweede schaap bevrijdt het eerste | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.217 | De voidwalker wordt sterker met de gear van de warlock | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.218 | De imp leert uit een grimoire | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.304 | De imp kent zijn spells nog na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.219 | Blood Pact en Fire Shield van de imp | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.220 | Een aura en een zegening per paladin | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.221 | Vier totems, een per element | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.222 | De aura van een totem hoort bij de plaats | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -873,21 +874,21 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.228 | Schaduwschade geneest de priest en geeft mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.230 | Judgement of Light en Wisdom geven iets terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.231 | Seal of Blood en Seal of Vengeance | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.231 | Seal of Blood en Seal of Vengeance | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.233 | Unleashed Rage werkt voor de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.234 | Improved Scorch stapelt Fire Vulnerability | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.234 | Improved Scorch stapelt Fire Vulnerability | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.235 | Hunter's Mark maakt schoten sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.236 | Reflective Shield geeft schade terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.239 | Shadowform maakt schaduwspells sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.240 | Master of Subtlety houdt aan na stealth | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.241 | Een spell doet wat de tooltip belooft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.242 | Een vijand van een laag level tovert zwakker | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.243 | Cyclone houdt een vijand steeds korter vast | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.244 | Lifebloom stapelt en geneest aan het einde | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.245 | Curse of Agony wordt steeds sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.246 | Health Funnel kost elke seconde health | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -900,7 +901,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.255 | Reincarnation kost een Ankh | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.256 | Shadowfiend geeft mana terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.257 | Force of Nature roept drie treants | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.258 | De Water Elemental vecht mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.258 | De Water Elemental vecht mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.259 | Fire en Earth Elemental Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.260 | Inferno roept een Infernal | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.261 | Een klein huisdier volgt en gaat weer weg | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -925,8 +926,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.280 | Een hunter als companion gebruikt zijn shots | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.281 | Een rogue als companion spaart combo points | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.282 | Een ability in de verkeerde stance wordt geweigerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.283 | Een spell met de rug naar de vijand mislukt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.284 | Een druid wisselt rechtstreeks van vorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.283 | Een spell met de rug naar de vijand mislukt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.284 | Een druid wisselt rechtstreeks van vorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.285 | Een companion staat stil voor Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.286 | Whirlwind van een vijand raakt wie blijft staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -939,13 +940,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.294 | Een shaman als companion zet totems neer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.295 | Een hunter als companion legt een val | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.296 | Een shaman als companion betovert het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.297 | Het petvenster met een companion laat de client niet crashen | handmatig | ⬜ niet uitgevoerd |  |  | D-46: hersteld in `2d89c2a` |
+| TC-6.297 | Het petvenster met een companion laat de client niet crashen | automatisch | ⬜ niet uitgevoerd |  |  | D-46: hersteld in `2d89c2a` |
+| TC-6.305 | Een andere venstergrootte met een companion laat de client niet crashen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.298 | Blizzard van een companion raakt elke vijand in het gebied | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.299 | Prayer of Healing van een companion geneest de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.300 | De client blijft draaien tijdens een lang gevecht | handmatig | ⬜ niet uitgevoerd |  |  | D-47: hersteld in `f218949` |
+| TC-6.300 | De client blijft draaien tijdens een lang gevecht | automatisch | ⬜ niet uitgevoerd |  |  | D-47: hersteld in `f218949` |
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

@@ -26,6 +26,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
 | `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
+| `blows.ps1` | Which packets are new since the last look, for a test that compares the combat log with the server |
 | `tick-errors.ps1` | Counts the ticks that the world broke off during a run. A test then gives no verdict; one with `Ticks` fails |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |
 
@@ -154,7 +155,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
-| `6.1b` | A character of level 8 misses now and then, and a dummy dodges now and then | 215 | yes |
+| `6.1b` | A character of level 8 misses now and then, and a dummy dodges now and then: 500 blows, counted by the client and by the server. The record keeps level, skill, hit rating, talents and what `inspect_player` says about the chance to miss | 790 | yes |
 | `6.23b` | Every aura of a paladin once in the book, and Holy Light eleven times | 50 | yes |
 | `6.35` | A companion that heals gets half of the health as threat | 130 | yes |
 | `6.44b` | Shadow Word: Death does nothing to the priest when the target dies of it | 65 | after the respawn |
@@ -169,7 +170,22 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.213` | In a fight the trousers stay on, but the weapon can be changed | 90 | no, it leaves another sword in the hand |
 | `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
 | `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
-| `O.7` | A companion gives its buff again after the player took it away | 95 | no, once per start of the world |
+| `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
+| `6.216` | A second Polymorph sets the first sheep free, which comes for the mage | 150 | after the respawn of the bear |
+| `6.217` | The voidwalker gains and loses the health of the gear of its warlock | 130 | yes |
+| `6.218` | Rows 6.218 and 6.219: the imp learns from grimoires, and gives Blood Pact and Fire Shield | 245 | no, the books are used up |
+| `6.220` | A paladin has one aura and one blessing at a time | 90 | yes |
+| `6.231` | Seal of Blood costs a tenth of its damage; Holy Vengeance grows to five and the Judgement counts it | 270 | yes |
+| `6.234` | Fire Vulnerability grows to five, and Fire Blast does 15% more | 150 | yes |
+| `6.240` | Master of Subtlety stays in Stealth and six seconds after it | 80 | yes |
+| `6.243` | Cyclone lasts 6, 3 and 1.5 seconds, then "Immune", and 6 again after a pause | 160 | yes |
+| `6.244` | Rows 6.244 and 6.284: three Lifebloom heal three times as much and end with a big heal; from bear to cat to Moonfire | 160 | yes |
+| `6.245` | Curse of Agony does more with every four ticks | 120 | after the respawn |
+| `6.258` | The Water Elemental has its bar, throws Waterbolts and leaves after 45 seconds | 140 | yes |
+| `6.283` | A Fireball fails when the mage has turned away | 100 | yes |
+| `6.297` | The client draws the portrait of a companion again and again, and stays (D-46) | 110 | yes |
+| `6.300` | Half an hour of fighting beside a companion: the client stays (D-47) and the combat log goes on (row O.5) | 1930 | yes |
+| `6.303-preparation`, `6.303` | A companion takes over the changed action bar, and a spell that stays keeps its autocast. Right after `O.7` | 100 | in this order |
 
 Times are estimates. In a client these passed: `2.1`, `2.4`, `2.6-alone`, `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness`, `6.3`,
 `6.15`, `6.16`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`, `6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.41`, `6.44`,
@@ -223,6 +239,14 @@ that Charge starts the attack. Blows push a cast back (bbce5674), so `2.11` asks
 Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, `2.5-threat`, `2.4`,
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
+
+### Ready for the next round
+
+Order: the numbers in `scenarios.csv`, 24 runs, about 50 minutes. The crash tests go first. After the round, when there is time: `6.1b`
+(14 minutes) and `6.300` (33 minutes). The world must run 1a0cff16 or later; it was built before that, so it needs a new build and a new start.
+The runner refuses a character that `world.log` calls "yards under the ground" after the last start.
+
+These scripts have not run in a client yet: `6.216` to `6.303` above. `6.1b` and `O.7` changed.
 
 ### After the round of 26 December on f3b3ccdc
 
@@ -376,12 +400,13 @@ does not spoil the test.
 
 ## The cases that never ran
 
-107 of the 290 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+196 of the 379 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for the repair of D-45 | 1 | `6.208` |
-| Possible, no script yet | 25 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.175-176`, `6.199`, `6.216` |
+| Script ready, waits for its round | 19 | `6.208`, `6.216-220`, `6.231`, `6.234`, `6.240`, `6.243-245`, `6.258`, `6.283`, `6.284`, `6.297`, `6.300`, `6.303`, `O.5` |
+| New, not yet looked at for a script | 73 | `6.221-230`, `6.232`, `6.233`, `6.235-239`, `6.241`, `6.242`, `6.246-257`, `6.259-282`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.304`, `6.305` |
+| Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 43 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 15 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |

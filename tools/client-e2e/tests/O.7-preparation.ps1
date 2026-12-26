@@ -1,6 +1,6 @@
 # Puts Mark of the Wild on the first button of Shifter: a companion only uses the first four spells of its bar. For O.7.
 @{
-    Account = 'tester12'; Character = 'Shifter'; NeedsCommit = '35d96bd4'
+    Account = 'tester12'; Character = 'Shifter'; NeedsCommit = '30d9bca8'
     Seconds = 40
     Patience = 30
     # The highest rank is the last one in the book.

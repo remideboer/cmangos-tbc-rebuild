@@ -1,6 +1,6 @@
 # 6.208 A pet that was dismissed is not there after a new login. Right after 6.208.
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '35d96bd4'
+    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '2d89c2a4'
     Seconds = 40
     Patience = 40
     Casts = $false

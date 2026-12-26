@@ -1,7 +1,7 @@
 # 6.204 The imp comes, follows, and throws Firebolt from a distance; the tiger fights the imp.
 $enemy = 'Young Stranglethorn Tiger'
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '35d96bd4'
+    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '2d89c2a4'
     Seconds = 130
     Patience = 5 # the tiger can fight on: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy"; F7 = '/petattack'; F8 = "/petfollow`n/petpassive" }

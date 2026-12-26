@@ -1,6 +1,6 @@
 # 6.208 The voidwalker is back after a new login, with its bar; Dismiss sends it away. Right after 6.208-preparation.
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '35d96bd4'
+    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '2d89c2a4'
     Seconds = 60
     Patience = 40
     Casts = $false

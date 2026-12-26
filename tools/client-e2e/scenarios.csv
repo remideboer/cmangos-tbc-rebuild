@@ -48,7 +48,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.3;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;200;;;;;;
 6.30;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;216;;;;;;
 6.33;;Mender;1 1270.4 -190.3;Venture Co. Logger;16;12;meet;90;160;25235*3;;25235;yes;yes;
-6.36;19;Bulwark;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;;;;;;
+6.36;;Bulwark;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;;;;;;
 6.37;;Zealous;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;120;33072*3/25780*1;;;;;
 6.39;;Bulwark;;;;;none;60;130;;;;;;
 6.39-relog;;Bulwark;;;;;none;30;60;;;;;;Right after 6.39
@@ -81,11 +81,11 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.77;;Targeter;0 -9920 -130;Defias Dockworker;50;12;leave;60;230;589*20/8104*5;;;yes;yes;
 6.98;;Comeback;0 -9236 -47;Young Wolf/Mangy Wolf;35;12;leave;200;360;992*2;;;yes;;Two enemies: the first is back after 3 minutes
 6.99;;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27065*1/34120*2/27019*1;;;;;
-7.1;24;Shadowfang;0 -233 1567.5;;;;none;30;130;;;;;yes;The check does not play the script of the instance
+7.1;;Shadowfang;0 -233 1567.5;;;;none;30;130;;;;;yes;The check does not play the script of the instance
 7.1-again;;Shadowfang;any;;;;none;30;80;;;;;;Inside the instance, right after 7.1
 7.10;;Shadowport;33 -75 2142;Archmage Arugal;45;12;leave;45;140;585*1;;;;yes;
 8.1;;Daredevil;1 -8418.0 1502.0;;;;none;60;205;;;;;yes;Also judges 8.2
-3.8;23;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
+3.8;;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
 3.10;;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
 7.11;;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
 6.189;;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
@@ -114,10 +114,10 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.147;;Angler;;;;;none;1;65;;6529*1;;;;
 6.191;;Plummet;1 -6118 -3248;;;;none;40;60;;;;;yes;
 6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
-6.192;17;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
+6.192;;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
 6.193;;Diver;;;;;none;1;120;;;;;yes;
-6.200;4;Trembler;;Scorpid Terror;55;45;meet;50;200;;;;yes;yes;
-6.201;1;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
+6.200;8;Trembler;;Scorpid Terror;55;45;meet;50;200;;;;yes;yes;
+6.201;;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
 6.195;;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
 6.196;;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
 6.198;;Shifter;1 -3689.1 -4506.1;;;;none;1;65;26990*1;;;;;
@@ -129,27 +129,43 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.43;;Shrill;;Sunscale Screecher;40;12;meet;60;180;;;;yes;yes;
 6.150;;Rare;;Blackmoss the Fetid;40;12;leave;60;110;;2512*20;;;;
 6.185;;Skulker;1 -3693.1 -4506;;;;none;1;60;;27854*1;;;yes;
-6.90;15;Mending;;Servant of Allistarj/Shadowsworn Cultist/Shadowsworn Thug/Shadowsworn Adept;30;12;leave;45;120;33076*1;;;;;With Traveller as companion
+6.90;;Mending;;Servant of Allistarj/Shadowsworn Cultist/Shadowsworn Thug/Shadowsworn Adept;30;12;leave;45;120;33076*1;;;;;With Traveller as companion
 6.177-preparation;;Spellpower;;;;;none;1;50;;;;;;
 6.177;;Spellpower;;;;;none;1;50;;;;;;
 6.151-preparation;;Respec;;;;;none;1;65;;;;;;
 6.151;;Respec;;;;;none;1;50;;;;;;
 6.211;;Revenge;0 -9663 -9.6;Defias Bandit;30;12;meet;90;170;;;;yes;yes;
-6.212;2;Outfitter;;;;;none;1;60;;8157*1/5240*1/1194*1;;;;
-6.213;7;Outfitter;;Young Stranglethorn Tiger;45;12;meet;45;90;;1194*1;;;yes;
-6.204;9;Demonist;;Young Stranglethorn Tiger;45;12;leave;70;110;688*1;;;;yes;The pet is not played
-6.205;10;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;130;688*1/697*1;6265*1;;;yes;The pet is not played
-6.208-preparation;11;Demonist;any;;;;none;1;70;;;;;;
-6.208;12;Demonist;any;;;;none;1;60;;;;;;Right after 6.208-preparation
-6.208-gone;13;Demonist;any;;;;none;1;55;;;;;;Right after 6.208
-6.206;21;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
-6.214;22;Stormshield;;Razormane Defender;20;12;meet;45;140;403*1/325*1/974*1;;;;yes;Also judges 6.215
-6.44b;8;Reaper;;Defias Bandit;30;12;leave;30;65;32996*1;;;yes;;
-6.133;14;Regrown;;Theramore Combat Dummy;8;12;none;60;95;;;;;;
-6.35;3;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;32996*5/25368*5;;;;;With Mender as companion
-O.7-preparation;;Shifter;1 -3689.1 -4506.1;;;;none;1;50;26990*1;;;;;
-O.7;6;Respec;;;;;none;30;95;;;;;;With Shifter as companion, after O.7-preparation, once per start of the world
-6.23b;5;Hallowed;;;;;none;1;50;;;;;;
-6.152;18;Mangler;;;;;none;1;120;;;;;;The talents stay learned
-6.1b;16;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;215;;;;;;
-6.94;20;Spellhaste;;Theramore Combat Dummy;25;12;none;60;170;133*70;;;;;
+6.212;;Outfitter;;;;;none;1;60;;8157*1/5240*1/1194*1;;;;
+6.213;;Outfitter;;Young Stranglethorn Tiger;45;12;meet;45;90;;1194*1;;;yes;
+6.204;1;Demonist;;Young Stranglethorn Tiger;45;12;leave;70;110;688*1;;;;yes;The pet is not played
+6.205;2;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;130;688*1/697*1;6265*1;;;yes;The pet is not played
+6.208-preparation;3;Demonist;any;;;;none;1;70;;;;;;
+6.208;4;Demonist;any;;;;none;1;60;;;;;;Right after 6.208-preparation
+6.208-gone;5;Demonist;any;;;;none;1;55;;;;;;Right after 6.208
+6.206;;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
+6.214;;Stormshield;;Razormane Defender;20;12;meet;45;140;403*1/325*1/974*1;;;;yes;Also judges 6.215
+6.44b;;Reaper;;Defias Bandit;30;12;leave;30;65;32996*1;;;yes;;
+6.133;;Regrown;;Theramore Combat Dummy;8;12;none;60;95;;;;;;
+6.35;;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;32996*5/25368*5;;;;;With Mender as companion
+O.7-preparation;9;Shifter;1 -3689.1 -4506.1;;;;none;1;50;26990*1;;;;;
+O.7;10;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-preparation
+6.23b;;Hallowed;;;;;none;1;50;;;;;;
+6.152;7;Mangler;;;;;none;1;120;;;;;;The talents stay learned
+6.1b;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;790;;;;;;500 blows take 13 minutes, so after the round
+6.94;;Spellhaste;;Theramore Combat Dummy;25;12;none;60;170;133*70;;;;;
+6.297;6;Readiness;;;;;none;60;110;;;;;;With Execute as companion
+6.300;;Readiness;;Theramore Combat Dummy;8;12;none;60;1930;;;;;;With Execute as companion. Half an hour, after the round
+6.217;13;Demonist;any;;;;none;1;130;697*1;6265*1;;;;
+6.218;14;Demonist;any;;;;none;1;245;688*1/697*1;16317*1/16318*1/16323*1/16326*1/6265*1;;;;Also judges 6.219. The books are used up. The second imp comes after a rest for mana
+6.220;16;Zealous;;;;;none;60;90;;;;;;
+6.231;17;Commander;;Theramore Combat Dummy;8;12;none;60;270;31892*3/31801*4/20271*2;;;;;
+6.234;18;Igniter;;Theramore Combat Dummy;20;12;none;60;150;8412*4/8446*8;;;;;
+6.240;19;Skulker;;;;;none;60;80;1787*1;;;;;
+6.243;20;Shifter;;Theramore Combat Dummy;20;12;none;60;160;33786*5;;;;;
+6.244;21;Shifter;;Theramore Combat Dummy;30;12;none;60;160;33763*4/9634*1/768*1;;;;;Also judges 6.284
+6.283;22;Spellhaste;;Theramore Combat Dummy;25;12;none;60;100;27070*2;;;;yes;
+6.245;15;Demonist;any;Young Stranglethorn Tiger;30;12;leave;60;120;6217*1;;;;;The pet is sent away
+6.216;24;Sheepish;0 -9862.2 703.2;Young Forest Bear/Longsnout;30;12;leave;40;150;118*2;;;;;
+6.258;23;Pyromancer;;Theramore Combat Dummy;25;12;none;60;140;31687*1;;;;;
+6.303-preparation;11;Shifter;;;;;none;30;40;;;;;;Right after O.7
+6.303;12;Respec;;;;;none;30;60;;;;;;With Shifter as companion. Right after 6.303-preparation

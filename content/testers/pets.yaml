@@ -36,7 +36,7 @@ characters:
     tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279"
     race: human
     class: warrior
-    level: 30
+    level: 35
     # The place of the others: an enemy 26 yards ahead for the test in combat.
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33

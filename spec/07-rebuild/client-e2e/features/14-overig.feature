@@ -10,7 +10,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een ader mijn
       Dan verschijnt de volgende ader op dezelfde of een andere plek
 
-    @TC-O.5 @handmatig @companion
+    @TC-O.5 @auto @companion
     Scenario: Het gevechtslog loopt door
       Als ik samen met een companion vecht
       Dan blijft het gevechtslog nieuwe regels tonen
@@ -898,31 +898,37 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan geneest Earth Shield mij, hoogstens eens per drie seconden
       En telt het icoon af van 6
 
-    @TC-6.216 @handmatig
+    @TC-6.216 @auto
     Scenario: Een tweede schaap bevrijdt het eerste
       Gegeven "Sheepish" op tester4 verandert een vijand in een schaap
       Als ik Polymorph op een andere vijand gebruik
       Dan wordt de eerste weer zichzelf en valt hij mij aan
       En is de tweede een schaap
 
-    @TC-6.217 @handmatig
+    @TC-6.217 @auto
     Scenario: De voidwalker wordt sterker met de gear van de warlock
       Gegeven "Demonist" op tester15 heeft de voidwalker opgeroepen en ik lees zijn maximale health
       Als ik de broek, de hoed, de mantel en het gewaad uit mijn tas aantrek
       Dan stijgt de maximale health van de voidwalker met ongeveer 75, zonder hem opnieuw op te roepen
       En daalt die weer als ik de stukken uittrek
 
-    @TC-6.218 @handmatig
+    @TC-6.218 @auto
     Scenario: De imp leert uit een grimoire
       Gegeven "Demonist" op tester15 heeft de imp opgeroepen
       Als ik in mijn tas op Grimoire of Firebolt (Rank 4) klik
       Dan is het boek weg en heeft de petbalk Firebolt rang 4 op de plaats van rang 1
       Als ik op Grimoire of Firebolt (Rank 5) klik
       Dan zie ik dat ik level 38 moet zijn en blijft het boek in de tas
-      Als ik de voidwalker oproep, uitlog, inlog en de imp weer oproep
+      Als ik de voidwalker oproep en daarna de imp weer
       Dan kent de imp Firebolt rang 4 nog
 
-    @TC-6.219 @handmatig
+    @TC-6.304 @handmatig
+    Scenario: De imp kent zijn spells nog na opnieuw inloggen
+      Gegeven de imp van "Demonist" heeft Firebolt rang 4 uit een boek geleerd
+      Als ik uitlog, inlog en de imp weer oproep
+      Dan kent de imp Firebolt rang 4 nog
+
+    @TC-6.219 @auto
     Scenario: Blood Pact en Fire Shield van de imp
       Gegeven de imp van "Demonist" heeft Blood Pact en Fire Shield uit de boeken in de tas geleerd
       Als ik enkele seconden wacht
@@ -930,7 +936,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de voidwalker oproep
       Dan is Blood Pact weg
 
-    @TC-6.220 @handmatig
+    @TC-6.220 @auto
     Scenario: Een aura en een zegening per paladin
       Gegeven "Zealous" heeft geen buffs behalve die van zijn gear
       Als ik Devotion Aura en daarna Retribution Aura gebruik
@@ -1022,7 +1028,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan maakt Judgement of Wisdom plaats voor Judgement of Light
       En meldt het gevechtslog genezing bij mijn klappen
 
-    @TC-6.231 @handmatig
+    @TC-6.231 @auto
     Scenario: Seal of Blood en Seal of Vengeance
       Gegeven "Commander" op tester10 slaat op een oefenpop
       Als ik Seal of Blood aanzet
@@ -1047,7 +1053,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat Unleashed Rage tien seconden bij mijn buffs
       En staat dezelfde buff bij de companion
 
-    @TC-6.234 @handmatig
+    @TC-6.234 @auto
     Scenario: Improved Scorch stapelt Fire Vulnerability
       Gegeven "Igniter" op tester15 staat voor een oefenpop
       Als ik vijf keer Scorch gebruik
@@ -1094,7 +1100,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Shadowform aanzet en weer Mind Blast gebruik
       Dan ligt de schade ongeveer vijftien procent hoger
 
-    @TC-6.240 @handmatig
+    @TC-6.240 @auto
     Scenario: Master of Subtlety houdt aan na stealth
       Gegeven "Skulker" op tester13 staat bij een oefenpop
       Als ik Stealth gebruik
@@ -1114,7 +1120,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de wizard Frostbolt op mij gebruikt
       Dan doet een gewone treffer ongeveer 17 tot 26 schade en niet 48 tot 64
 
-    @TC-6.243 @handmatig
+    @TC-6.243 @auto
     Scenario: Cyclone houdt een vijand steeds korter vast
       Gegeven "Shifter" op tester12 staat zonder vorm voor de Theramore Combat Dummy
       Als ik drie keer Cyclone gebruik, telkens zodra de vorige voorbij is
@@ -1123,7 +1129,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik twintig seconden wacht en opnieuw Cyclone gebruik
       Dan duurt de debuff weer 6 seconden
 
-    @TC-6.244 @handmatig
+    @TC-6.244 @auto
     Scenario: Lifebloom stapelt en geneest aan het einde
       Gegeven "Shifter" op tester12 heeft geen vorm aangenomen
       Als ik drie keer achter elkaar Lifebloom op mezelf gebruik
@@ -1132,7 +1138,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna Lifebloom gebruik en het icoon wegklik
       Dan volgt er geen grote genezing
 
-    @TC-6.245 @handmatig
+    @TC-6.245 @auto
     Scenario: Curse of Agony wordt steeds sterker
       Gegeven "Demonist" op tester15 staat bij een tijger in Stranglethorn Vale
       Als ik Curse of Agony op de tijger gebruik en 24 seconden wacht
@@ -1226,7 +1232,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verschijnen er drie treants die de pop aanvallen
       En zijn ze na 30 seconden weg
 
-    @TC-6.258 @handmatig
+    @TC-6.258 @auto
     Scenario: De Water Elemental vecht mee
       Gegeven "Pyromancer" op tester10 is zonder companion bij de oefenpop
       Als ik Summon Water Elemental gebruik en de pop aanval
@@ -1399,13 +1405,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan weigert het spel beide met een melding over de stance
       En werkt Hamstring wel in Battle Stance
 
-    @TC-6.283 @handmatig
+    @TC-6.283 @auto
     Scenario: Een spell met de rug naar de vijand mislukt
       Gegeven "Spellhaste" op tester9 heeft een oefendummy als doelwit
       Als ik een spell met een castbalk begin en me omdraai voordat de balk vol is
       Dan mislukt de spell met de melding dat het doelwit voor mij moet staan
 
-    @TC-6.284 @handmatig
+    @TC-6.284 @auto
     Scenario: Een druid wisselt rechtstreeks van vorm
       Gegeven "Shifter" op tester12 is in Dire Bear Form
       Als ik Cat Form gebruik en daarna Moonfire
@@ -1501,8 +1507,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan toont Totemic de spell zonder foutmelding
       En staat bij de volgende slagen Flametongue Attack in het gevechtslog
 
-    @TC-6.297 @handmatig
+    @TC-6.297 @auto
     Scenario: Het petvenster met een companion laat de client niet crashen
+      Gegeven "Readiness" op tester roept "Execute" op als companion
+      Als de client het portret in het petvenster vele keren opnieuw tekent, ook nadat Execute weg is
+      Dan blijft de client draaien
+      En hoort het petvenster bij Execute
+
+    @TC-6.305 @handmatig @companion
+    Scenario: Een andere venstergrootte met een companion laat de client niet crashen
       Gegeven de add-on CompanionPartyBar staat uit in de lijst met add-ons
       En "Holyshock" op tester roept "Execute" op als companion
       Als ik het venster van de client een paar keer groter en kleiner maak
@@ -1524,10 +1537,10 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als wij allebei gewond zijn en ik op Prayer of Healing klik
       Dan stijgt de health van ons allebei
 
-    @TC-6.300 @handmatig
+    @TC-6.300 @auto
     Scenario: De client blijft draaien tijdens een lang gevecht
-      Gegeven "Holyshock" op tester roept "Execute" op als companion
-      Als wij minstens een half uur achter elkaar vijanden bevechten
+      Gegeven "Readiness" op tester roept "Execute" op als companion
+      Als Execute minstens een half uur achter elkaar op de oefenpoppen vecht
       Dan blijft de client draaien
       En komt er geen nieuw bestand bij in de map Errors van de client
 
@@ -1547,7 +1560,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan gebruikt Embracer uit zichzelf Prayer of Healing
       En stijgt de health van ons allebei, ook als ik 20 yard verderop sta
 
-    @TC-6.303 @handmatig @companion
+    @TC-6.303 @auto @companion
     Scenario: Een companion neemt de nieuwe actiebalk van zijn personage over
       Gegeven "Respec" op tester12 heeft "Shifter" een keer als companion opgeroepen en weer weggestuurd
       Als ik inlog met "Shifter", Rejuvenation op de eerste knop van de actiebalk zet en weer uitlog

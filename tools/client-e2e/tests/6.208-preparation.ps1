@@ -1,6 +1,6 @@
 # A voidwalker stands beside the warlock at the logout. 6.208 looks if it is there after a new login.
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '35d96bd4'
+    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '2d89c2a4'
     Seconds = 60
     Patience = 40
     Helpers = @{}

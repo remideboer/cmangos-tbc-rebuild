@@ -34,6 +34,7 @@ function GetPlayerMapPosition() return position[1], position[2] end
 function SetMapToCurrentZone() end
 local swords
 PlayerAttackIcon = { IsVisible = function() return swords end }
+PetFrame = PlayerAttackIcon
 local dungeon, clock
 function IsInInstance() if dungeon then return 1, "party" end end
 function GetRealZoneText() return dungeon or "Silverpine Forest" end
@@ -93,7 +94,7 @@ function GetCritChance() return 4.04 end
 function GetParryChance() return 7.4 end
 function GetBlockChance() return 18.3 end
 function GetExpertise() return 8 end
-function GetCombatRating(id) assert(id == 9); return 12 end
+function GetCombatRating(id) assert(id == 9 or id == 6); return 12 end
 function GetSpellBonusDamage(school) assert(school == 3); return 1033 end
 function GetSpellCritChance() return 8.1 end
 function GetMoney() return 250 end
@@ -574,6 +575,22 @@ close = nil; items.off, worn.buff.player, worn.count = "2129", { "Lightning Shie
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "X", "Zam", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(2); assert(not has("met|bolt"), "the imp of somebody else")
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "Z", "Zim", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(12)
 assert(has("met|bolt") and has("ally|SPELL_DAMAGE;spell=Firebolt;by=Zim;to=Bear;amount=50") and not has("met|gone")); unit.pet = nil; tick(2); assert(has("met|gone"))
+
+-- 6.303 and 6.218: autocast and rank of the spells of a pet. 6.217 its health, 6.244 heals over time, 6.1b glancing blows.
+do
+    local spell = { "Cat Form", "Rank 1", "", nil, nil, 1, nil }
+    local old, log = GetPetActionInfo, function(...) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, ...) end
+    GetPetActionInfo = function(i) if i == 4 then return unpack(spell, 1, 7) end end
+    run(plan({ { name = "auto", cond = "petauto", spell = "Cat Form 1", seconds = 9 }, { name = "rank", cond = "petrank", spell = "Cat Form", rank = "Rank 2", seconds = 9 } },
+        { petAuto = true, petRank = "Cat Form", pet = true, log = true, periodicHeal = true, markStacks = "Holy Vengeance" }))
+    tick(2); assert(has("petauto|names=") and has("petrank|spell=Cat Form;rank=none") and has("markstacks|now=0"))
+    unit.pet = { name = "Helper", health = 50, max = 200, power = 0 }; tick(2); assert(has("petauto|names=Cat Form 0/none 0/none 0/none 0") and has("health=25;max=200") and not has("met|auto"))
+    spell[7] = 1; tick(12); assert(has("met|auto") and has("petrank|spell=Cat Form;rank=Rank 1") and not has("met|rank")); spell[2] = "Rank 2"; tick(2); assert(has("met|rank"))
+    log("SPELL_PERIODIC_HEAL", "P", "Execute", 0, "P", "Execute", 0, 33763, "Lifebloom", 8, 50, nil)
+    log("SWING_DAMAGE", "P", unit.player.name, 0, "E", "Bear", 0, 9, 1, 0, 0, 0, nil, 1)
+    assert(has("SPELL_PERIODIC_HEAL;spell=Lifebloom;by=Execute;to=Execute;amount=50") and has("amount=9;crit=0;glancing=1"))
+    unit.pet, GetPetActionInfo = nil, old
+end
 
 -- The character window, a tooltip, what is in the bags, the money and the kind of power.
 run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { sheet = true, tips = { 1 }, bag = { 7005, 4632 }, money = true, powerType = true }))
