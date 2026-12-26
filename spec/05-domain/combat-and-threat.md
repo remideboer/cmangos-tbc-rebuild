@@ -121,6 +121,10 @@ Modifiers (`spell/ThreatModifiers.java`, also for heals): first the `SPELLMOD_TH
 
 Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `HostileRefManager::threatAssist`): 0.5 × the health really gained × the `spell_threat` multiplier (rank 1 counts for its chain; paladin heals 0.5) × the modifiers above, divided over every enemy in combat that hates the healed unit, is not stunned, confused or fleeing, and can attack the healer. Heal-over-time ticks count only while the healer is in combat. `SPELL_ATTR_EX_NO_THREAT`, `EX2_NO_INITIAL_THREAT` and `EX4_NO_HELPFUL_THREAT` raise nothing. **Companions (custom):** the companion body gets the threat of its own heals, like the threat of its damage, and can draw the enemy; `Companion.HealThreat = 0` turns only that off. **Taunt** retargets via `ThreatManager::TauntUpdate` (highest-threat unless taunt/fixate). The current victim keeps the creature until another unit has 110% of its threat, or 130% out of melee reach (`ThreatManager.nextVictim`); on a switch the creature chases the new victim and clients get `SMSG_ATTACKSTART` plus `UNIT_FIELD_TARGET` (`VictimFollow`). Reset on evade. Players generate no threat list.
 
+## Judgement leaves the seal (custom)
+
+In 2.4.3 (CMaNGOS `spell_judgement`) a Judgement spends the seal. On this server the seal stays until it runs out or another seal takes its place, for a paladin, a Hero and a companion alike. This is a choice of the owner of the server (2026-12-26), not a gap. Covered by `JudgementTest`.
+
 ## Companions answer blows (custom)
 
 **Why:** a companion is one of the player's own characters, so it should be worth what that character is worth. **What stays as it was:** players, enemies and the own pets of hunters and warlocks follow the CMaNGOS rules without exception; without a companion out nothing of this section applies. **What the player notices:** a companion does more damage and healing than before, and its heals feed the Spiritual Attunement of the player. A companion still chooses no stance, no Righteous Fury and no target by itself.
