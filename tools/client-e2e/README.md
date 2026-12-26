@@ -51,7 +51,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.12` | Swords in the portrait with the first blow, no logout, and gone after the fight | 60 | after the respawn of the Logger |
 | `6.13` | Row 6.13a: the Servant of Allistarj stays at 1 health and strikes on | 100 | yes |
 | `6.14` | The same enemy runs away again in the next fight | 140 | only after `6.7` |
-| `6.15` | The wizard keeps its distance until its mana is gone, then walks up and strikes | 115 | after the respawn of the wizard |
+| `6.15` | The wizard keeps its distance until its mana is gone, then walks up and strikes. Row 6.242: its Frostbolt does 17 to 26 | 330 | after the respawn of the wizard |
 | `6.16` | Silence stops a cast, 5 seconds without a spell, the wizard walks up | 110 | after the respawn of the wizard |
 | `6.17` | A Mystic heals the wounded Enforcer for 129 or more | 120 | yes, if the Enforcer lives |
 | `6.18` | Hammer of Justice: 3 seconds without blows or steps, then the bear fights on | 130 | after the respawn of the bear |
@@ -123,7 +123,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.48` | Attack power, and the damage with and without the hammer | 70 | yes |
 | `6.91` | The spell damage of two rings in the character window and in Fire Blast | 110 | after a minute |
 | `6.90` | Prayer of Mending: five charges, 800 health at the first blow, and on to the companion with four | 120 | after the respawn |
-| `6.92` | Crusader on a sword: the tooltip, 100 strength for 15 seconds. Row 6.93: a sharpening stone gives 12 damage | 330 | no, the sword is enchanted |
+| `6.92` | Crusader on a sword: the tooltip, strength for 15 seconds, 60 at level 70 (row 6.332). Row 6.93: a sharpening stone gives 12 damage | 330 | no, the sword is enchanted |
 | `6.93` | The enchant and the stone are there after a new login | 45 | only right after `6.92` |
 | `6.95` | Spell haste: Fireball and its bar take 3.2 seconds | 95 | after a minute |
 | `6.96` | A quiver: a shot every 2.52 seconds | 110 | after a minute |
@@ -171,12 +171,25 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
 | `6.306` | Sunder Armor can miss or be dodged: no stack, and most of the rage back | 230 | yes |
 | `6.309` | Gas in Naxxramas hurts who only stands there, without a fight | 70 | no, the character dies |
+| `6.315` | Rupture lasts 8 seconds with one combo point and 16 with five; Envenom lights up with Deadly Poison and uses it up | 220 | yes, with poison left |
+| `6.316` | Conflagrate is dark without Immolate and takes it away | 85 | yes |
+| `6.317` | Rows 6.317 and 6.318: Swiftmend needs a Rejuvenation; Ferocious Bite takes all the energy | 200 | yes |
+| `6.321` | A Judgement leaves the Enduring Judgement of a trinket | 420 | after its mana |
+| `6.323` | A dead pirate brings reputation with Booty Bay and costs some with the Bloodsail Buccaneers | 150 | after the respawn |
+| `6.324` | The same reputation after a new login, right after `6.323` | 45 | yes |
+| `6.327` | A mana potion gives 700 to 900, not always the same | 420 | no, it takes three of the five |
+| `6.330` | Every Arcane Blast is faster and dearer, three times | 80 | yes |
 | `6.310` | A warrior gains rage from the blows he takes | 130 | yes, when he lives |
 | `6.311` | Shamanistic Rage gives mana back with some blows | 130 | after its cooldown |
 | `6.312`, `6.312-relog` | A demon has a name of its own, and keeps it, also after a login | 250 | in this order |
 | `6.313` | Rows 6.313 and 6.319: one seal at a time, and the Judgement of the last; Blessing of Light | 170 | yes |
 | `6.329` | Devastate brings Sunder Armor and grows with it; Shield Slam counts the shield | 210 | yes |
 | `6.331` | Hemorrhage gives a combo point and leaves its debuff | 80 | yes |
+| `6.336` | Basic Campfire asks for no wood | 90 | yes |
+| `6.340` | Earth Sapta at the Shaman Shrine gives Sapta Sight | 60 | yes, five times |
+| `6.343` | The Dragonmaw disguise on Netherwing Ledge; nobody attacks | 60 | yes |
+| `6.344` | The citizens of Caer Darrow only show with the Spectral Essence | 90 | yes |
+| `6.350` | The combat log names each Judgement after its seal | 400 | after its mana |
 | `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
 | `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
 | `6.216` | A second Polymorph sets the first sheep free, which comes for the mage | 150 | after the respawn of the bear |
@@ -262,9 +275,15 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-After a new start of the world: `6.309`, `6.239` (without `6.228` before it), `6.241`. `6.306` needs another character: the dummies are of
-level 1, and a warrior of level 70 never misses those. An enemy of about the own level can be dodging and parrying one blow in seven. All
-150 places for test characters are taken, so one has to make room.
+Round fifteen: the numbers in `scenarios.csv`, 19 runs, 57 minutes at most, on a world that has just started and has e2f1c571.
+`Gassed` goes first, because it dies. `6.324` comes right after `6.323`. `6.350` and `6.321` both ask for the mana of `Commander`, so they
+are apart.
+
+Without a verdict so far: `6.239`, `6.241`, `6.306`, `6.309`. `6.306` has a character of its own now, `Sunderer`, beside an enemy of about
+its level: the dummies are of level 1, and a warrior of level 70 never misses those. That is also why `6.307` has no script. Shred
+(`6.328`) asks for a place behind the dummy, which turns along.
+
+`6.15` now also judges row 6.242 and `6.92` row 6.332.
 
 ### After the second half of round fourteen, 26 December on 45fbb0e7
 
@@ -479,14 +498,15 @@ does not spoil the test.
 
 ## The cases that never ran
 
-184 of the 406 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+201 of the 423 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| New, no script yet | 77 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.242`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.315-318`, `6.320`, `6.321`, `6.323`, `6.324`, `6.327`, `6.328`, `6.330`, `6.332`, `6.333` |
+| Script ready, waits for its round | 16 | `6.242`, `6.315-318`, `6.321`, `6.323`, `6.324`, `6.327`, `6.330`, `6.332`, `6.336`, `6.340`, `6.343`, `6.344`, `6.350` |
+| New, no script yet | 77 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.320`, `6.328`, `6.333-335`, `6.337-339`, `6.341`, `6.342`, `6.345`, `6.347-349` |
 | Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
-| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
+| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 23 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 15 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |
 

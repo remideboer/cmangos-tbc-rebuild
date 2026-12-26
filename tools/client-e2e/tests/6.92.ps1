@@ -1,7 +1,7 @@
-# 6.92 Crusader on a sword: in its tooltip, and now and then 100 strength for 15 seconds. First half of 6.93: a sharpening stone gives 12 damage.
+# 6.92 Crusader on a sword: in its tooltip, and now and then strength for 15 seconds: 100 up to level 60, 60 at level 70 (6.332). First half of 6.93: a sharpening stone gives 12 damage.
 $enemy = 'Theramore Combat Dummy'
 @{
-    Account = 'tester8'; Character = 'Crusader'; NeedsCommit = '676370af'
+    Account = 'tester8'; Character = 'Crusader'; NeedsCommit = '046f4d30'
     Seconds = 365
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Helpers = @{ F2 = '/cast Enchanting'; F4 = "/script for i = 1, GetNumCrafts() do if GetCraftInfo(i) == 'Enchant Weapon - Crusader' then DoCraft(i) end end`n/use 16"; F3 = "/use Adamantite Sharpening Stone`n/use 16"; F7 = '/startattack'; F9 = '/targetenemy' }
@@ -29,7 +29,7 @@ $enemy = 'Theramore Combat Dummy'
         if (!$holy) { return }
         # The sheet is only written when it changes.
         $during = Held 'sheet' ($holy.From + 5)
-        Check '6.92 Holy Strength gives 100 strength' $(if ($during -and $a) { $during.F.strength - $a.strength -eq 100 }) "$($a.strength) to $($during.F.strength)"
+        Check '6.332 Holy Strength gives 60 strength at level 70' $(if ($during -and $a) { $during.F.strength - $a.strength -eq 60 }) "$($a.strength) to $($during.F.strength)"
         # A second time during the first one makes it longer.
         Check '6.92 It lasts 15 seconds' $(if ($holy.To) { $holy.To - $holy.From -ge 14 }) $(if ($holy.To) { '{0:0.0} s' -f ($holy.To - $holy.From) } else { 'it stayed to the end' })
     }

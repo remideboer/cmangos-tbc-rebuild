@@ -842,6 +842,7 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'keeps its distance' (Verdict ($good -replace '^49.00', '23.00')) 'it walks up at once'
 ExpectFail 'shoots Frostbolts' (Verdict (Without $good '*spell=Frostbolt*')) 'it never shoots'
 ExpectFail 'then walks|Then it walks' (Verdict ($good[0..10] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it stands there without mana'
+ExpectFail '17 to 26' (Verdict ($good -replace 'spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=20', 'spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=52')) '6.242 as strong as from a level 20'
 ExpectFail 'cost mana' (Verdict ((Without $good '*|mana|*') + '14.00|mana|percent=100')) 'the mana stays'
 Expect 'INCONCLUSIVE' (Verdict ($good[0..9] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it had mana left at the end'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace '^14.00.near.ten=0', '14.00|near|ten=1')) 'it stood close by'
@@ -1750,14 +1751,15 @@ ExpectSetup 'did not hit' (Verdict (@($good -notlike '22.*' -notlike '24.*') + '
 $test = '6.92'
 $good = @('0.00|ready|Crusader', '0.50|tip16|text=Grand Marshal''s Longsword/Durability 90 / 90', '0.50|sheet|strength=150;low=300;high=400', '0.50|buffs|names=') + (Met 'plain' 0.1 14) + (Met 'enchant' 14.1 20) +
     '20.50|tip16|text=Grand Marshal''s Longsword/Crusader/Durability 90 / 90' + (Met 'enchanted' 20.1 22) + '26.00|sheet|strength=150;low=312;high=412' + (Met 'sharp' 22.1 28) + (Met 'select' 28.1 29) +
-    '60.00|buffs|names=Holy Strength' + '60.40|sheet|strength=250;low=330;high=430' + (Met 'holy' 29.1 60.2) + '75.10|buffs|names=' + '75.30|sheet|strength=150;low=312;high=412' + (Met 'gone' 60.3 75.2) + (Met 'end' 75.3 77) + '77.10|done|hits=0'
+    '60.00|buffs|names=Holy Strength' + '60.40|sheet|strength=210;low=330;high=430' + (Met 'holy' 29.1 60.2) + '75.10|buffs|names=' + '75.30|sheet|strength=150;low=312;high=412' + (Met 'gone' 60.3 75.2) + (Met 'end' 75.3 77) + '77.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'says Crusader' (Verdict ($good -replace '/Crusader/', '/')) 'no line in the tooltip'
 ExpectFail '12 damage' (Verdict ($good -replace 'low=312;high=412', 'low=300;high=400')) 'the stone does nothing'
-ExpectFail '100 strength' (Verdict ($good -replace 'strength=250', 'strength=150')) 'an empty buff'
+ExpectFail '60 strength' (Verdict ($good -replace 'strength=210', 'strength=150')) 'an empty buff'
+ExpectFail '60 strength' (Verdict ($good -replace 'strength=210', 'strength=250')) 'as strong as at level 60'
 ExpectFail '15 seconds' (Verdict ($good -replace '^75.10', '66.00')) 'gone too early'
 Expect 'PASS' (Verdict ($good -replace '^60.40', '60.00')) 'the sheet changes at the same moment, from round eleven'
-ExpectFail '100 strength' (Verdict (Without $good '60.40*')) 'the sheet does not change'
+ExpectFail '60 strength' (Verdict (Without $good '60.40*')) 'the sheet does not change'
 ExpectSetup 'no Holy Strength' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 60 -and $_ -notlike '*met|holy' }) + '270.00|setup|no Holy Strength in four minutes' + '270.10|done|hits=0')) 'bad luck'
 
 $test = '6.93'
@@ -2625,15 +2627,15 @@ Expect 'INCONCLUSIVE' (Verdict (Without $good '*;amount=335*')) 'too few shots'
 
 # --- 6.306 Sunder Armor can be avoided
 $test = '6.306'
-$sunder = 'cast|succeeded;spell=Sunder Armor'; $missed = 'log|SPELL_MISSED;spell=Sunder Armor;by=Execute;to=Theramore Combat Dummy;how=DODGE'
-$good = @('0.00|ready|Execute', '0.10|markstacks|now=0', '0.10|rage|now=0') + (Met 'select' 0.1 13) + '16.00|log|SWING_DAMAGE;spell=Attack;by=Execute;to=Theramore Combat Dummy;amount=900;crit=0' + '16.00|rage|now=40' + (Met 'blow' 13.1 16) +
+$sunder = 'cast|succeeded;spell=Sunder Armor'; $missed = 'log|SPELL_MISSED;spell=Sunder Armor;by=Sunderer;to=Quillfang Ravager;how=DODGE'
+$good = @('0.00|ready|Sunderer', '0.10|markstacks|now=0', '0.10|rage|now=0') + (Met 'select' 0.1 13) + '16.00|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0' + '16.00|rage|now=40' + (Met 'blow' 13.1 16) +
     "18.00|$sunder" + '18.10|markstacks|now=1' + '18.10|rage|now=25' + "20.00|$sunder" + "20.00|$missed" + '20.10|rage|now=22' + (Met 'avoided' 16.1 20) + (Met 'end' 20.1 21.6) + '21.70|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'No stack' (Verdict ($good + '20.20|markstacks|now=2')) 'a stack all the same'
 ExpectFail 'rage comes back' (Verdict ($good -replace 'rage\|now=22', 'rage|now=10')) 'the rage is gone'
 ExpectFail 'now and then' (Verdict ((Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'it always lands'
 Expect 'INCONCLUSIVE' (Verdict ((Before $good 16.05) + (18..24 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'too few casts'
-Expect 'INCONCLUSIVE' (Verdict ($good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Execute;to=Theramore Combat Dummy;amount=900;crit=0')) 'a blow at the same time'
+Expect 'INCONCLUSIVE' (Verdict ($good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0')) 'a blow at the same time'
 
 # --- 6.309 gas in Naxxramas
 $test = '6.309'
@@ -2720,6 +2722,158 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'combo point' (Verdict (Without $good '*combo|count=1')) 'no point'
 ExpectFail 'its debuff' (Verdict (Without $good '*names=Hemorrhage')) 'no debuff'
 ExpectSetup 'did not land' (Verdict ((Before $good 13.05) + (Late 'strike' 13.1 38.1) + '38.10|setup|Hemorrhage did not land' + '38.20|done|hits=0')) 'only misses'
+
+# --- 6.315 finishing moves of a rogue
+$test = '6.315'
+$dummy = 'to=Theramore Combat Dummy'
+$good = @('0.00|ready|Shiv', '0.10|combo|count=0', '0.10|marks|names=', '0.10|markstacks|now=0', '0.10|button|usable=0;power=0;lit=0') + (Met 'load' 0.1 14.1) + (Met 'poison' 14.2 23) + (Met 'select' 23.1 24) + '25.00|combo|count=1' + (Met 'one' 24.1 25) +
+    '26.50|marks|names=Rupture' + '26.50|combo|count=0' + (Met 'short' 25.1 26.5) + "28.50|log|SPELL_PERIODIC_DAMAGE;spell=Rupture;by=Shiv;$dummy;amount=70;crit=0" + '34.50|marks|names=' + (Met 'short over' 26.6 34.5) + '55.00|combo|count=5' + (Met 'five' 34.6 55) +
+    '56.50|marks|names=Rupture' + '56.50|combo|count=0' + (Met 'long' 55.1 56.5) + "58.50|log|SPELL_PERIODIC_DAMAGE;spell=Rupture;by=Shiv;$dummy;amount=130;crit=0" + '72.50|marks|names=' + (Met 'long over' 56.6 72.5) +
+    '75.00|markstacks|now=1' + '75.00|button|usable=1;power=0;lit=1' + '90.00|markstacks|now=5' + '90.00|combo|count=5' + (Met 'doses' 72.6 90) + "91.00|log|SPELL_DAMAGE;spell=Envenom;by=Shiv;$dummy;amount=900;crit=0" + '91.10|markstacks|now=0' +
+    (Met 'envenom' 90.1 91) + (Met 'end' 91.1 92) + '92.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'one point lasts' (Verdict ($good -replace '^34.50\|marks', '30.50|marks')) 'only 4 seconds'
+ExpectFail 'with five 16' (Verdict ($good -replace '^72.50\|marks', '64.50|marks')) 'five points last as long as one'
+ExpectFail 'Each tick' (Verdict ($good -replace 'amount=130', 'amount=70')) 'five points do as much as one'
+ExpectFail 'lights up' (Verdict (Without $good '*lit=1')) 'the button stays dark'
+ExpectFail 'doses up' (Verdict (Without $good '91.10|markstacks*')) 'the poison stays'
+ExpectFail 'and lands' (Verdict ((Before $good 90.05) + (Late 'envenom' 90.1 105.1) + (Met 'end' 105.2 106) + '106.10|done|hits=0')) 'Envenom does nothing'
+ExpectSetup 'no Deadly Poison' (Verdict (Without (Without $good '*markstacks|now=1') '*markstacks|now=5')) 'the off hand has no poison'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^25.00\|combo\|count=1', '25.00|combo|count=2')) 'two points instead of one'
+
+# --- 6.316 Immolate and Conflagrate
+$test = '6.316'
+$good = @('0.00|ready|Lifetap', '0.10|marks|names=', '0.10|button|usable=0;power=0;lit=0') + (Met 'select' 0.1 13) + (Met 'before' 13.1 15.1) + '17.20|marks|names=Immolate' + '17.20|button|usable=1;power=0;lit=1' + (Met 'immolate' 15.2 17.2) + (Met 'burns' 17.3 19.3) +
+    '20.00|log|SPELL_DAMAGE;spell=Conflagrate;by=Lifetap;to=Theramore Combat Dummy;amount=640;crit=0;school=4' + '20.10|marks|names=' + '20.10|button|usable=0;power=0;lit=0' + (Met 'conflagrate' 19.4 20) + (Met 'end' 20.1 21.6) + '21.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'dark without' (Verdict ($good -replace '^0.10\|button.*', '0.10|button|usable=1;power=0;lit=1')) 'always lit'
+ExpectFail 'lights up' (Verdict (Without $good '17.20|button*')) 'never lit'
+ExpectFail 'takes Immolate away' (Verdict (Without $good '20.10|marks*')) 'Immolate stays'
+ExpectFail 'dark again' (Verdict (Without $good '20.10|button*')) 'it stays lit'
+ExpectFail 'does damage' (Verdict ((Before $good 19.5) + (Late 'conflagrate' 19.4 31.4) + (Met 'end' 31.5 33) + '33.10|done|hits=0')) 'Conflagrate does nothing'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^0.10\|marks.*', '0.10|marks|names=Immolate' -replace '^0.10\|button.*', '0.10|button|usable=1;power=0;lit=1')) 'an old Immolate'
+
+# --- 6.317 and 6.318 Swiftmend and Ferocious Bite
+$test = '6.317'
+$good = @('0.00|ready|Shifter', '0.10|buffs|names=', '0.10|usable|on=0;power=0', '0.10|rage|now=5000') + (Met 'no form' 0.1 0.2) + (Met 'bare' 0.3 17.3) + (Met 'wounded' 17.4 19) + (Met 'self' 19.1 20) + (Met 'before' 20.1 21.6) + '22.00|buffs|names=Rejuvenation' + '22.00|usable|on=1;power=0' +
+    (Met 'rejuvenation' 21.7 22) + (Met 'with it' 22.1 23.8) + '24.00|log|SPELL_HEAL;spell=Swiftmend;by=Shifter;to=Shifter;amount=1100;crit=0' + '24.10|buffs|names=' + '24.10|usable|on=0;power=0' + (Met 'swiftmend' 23.9 24) + (Met 'after' 24.1 25.1) + (Met 'select' 25.2 26) +
+    '27.00|rage|now=0' + (Met 'cat' 26.1 27) + '45.00|rage|now=20' + (Met 'points' 27.1 45) + '53.00|rage|now=100' + (Met 'energy' 45.1 53) + '53.80|log|SPELL_DAMAGE;spell=Ferocious Bite;by=Shifter;to=Theramore Combat Dummy;amount=900;crit=0' + '53.90|rage|now=0' +
+    (Met 'bite' 53.1 53.8) + (Met 'end' 53.9 54.9) + '55.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'cannot be used without' (Verdict ($good -replace '^0.10\|usable.*', '0.10|usable|on=1;power=0')) 'usable without a Rejuvenation'
+ExpectFail 'can with Rejuvenation' (Verdict (Without $good '22.00|usable*')) 'never usable'
+ExpectFail 'more than a thousand' (Verdict ($good -replace 'amount=1100', 'amount=1')) 'heals nothing'
+ExpectFail 'Rejuvenation is gone' (Verdict (Without $good '24.10|buffs*')) 'Rejuvenation stays'
+ExpectFail 'leaves no energy' (Verdict ($good -replace '^53.90\|rage\|now=0', '53.90|rage|now=65')) 'only its price'
+Expect 'PASS' (Verdict ($good -replace '^53.90\|rage\|now=0', '53.90|rage|now=20')) 'a tick at the same moment'
+ExpectFail 'Bite lands' (Verdict ((Before $good 53.5) + (Late 'bite' 53.1 61.1) + (Met 'end' 61.2 62.2) + '62.30|done|hits=0')) 'the bite does nothing'
+ExpectSetup 'the energy' (Verdict ((Before $good 45.05) + (Late 'energy' 45.1 60.1) + '60.10|setup|the energy does not come back' + '60.20|done|hits=0')) 'no energy'
+
+# --- 6.321 a trinket that answers a Judgement
+$test = '6.321'
+$cast = 'cast|succeeded;spell=Judgement'; $tick = 'log|SPELL_PERIODIC_DAMAGE;spell=Enduring Judgement;by=Commander;to=Theramore Combat Dummy;amount=120;crit=0;school=2'
+$good = @('0.00|ready|Commander', '0.10|marks|names=') + (Met 'rest' 0.1 0.2) + (Met 'select' 0.3 13) + "15.00|$cast" + "25.00|$cast" + '25.10|marks|names=Enduring Judgement' + (Met 'answer' 13.1 25.1) + "27.10|$tick" + "29.10|$tick" + (Met 'end' 25.2 30.2) + '30.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'leaves Enduring' (Verdict ((Before $good 13.05) + '13.10|step|answer' + (1..9 | ForEach-Object { "$(13 + 11 * $_).00|$cast" }) + '123.10|timeout|answer' + (Met 'end' 123.2 128.2) + '128.30|done|hits=0')) 'the trinket never answers'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 13.05) + '13.10|step|answer' + (1..4 | ForEach-Object { "$(13 + 11 * $_).00|$cast" }) + '123.10|timeout|answer' + (Met 'end' 123.2 128.2) + '128.30|done|hits=0')) 'too few to tell'
+ExpectFail '120 every' (Verdict (Without $good '*SPELL_PERIODIC_DAMAGE*')) 'an empty debuff'
+ExpectFail '120 every' (Verdict ($good -replace 'amount=120', 'amount=1')) 'hardly anything'
+
+# --- 6.323 and 6.324 reputation
+$test = '6.323'
+$list = 'factions|names=Bloodsail Buccaneers:-25/Booty Bay:505/Everlook:502/Gadgetzan:502/Ratchet:502'
+$good = @('0.00|ready|Privateer', '0.10|factions|names=') + (Met 'select' 0.1 13) + '16.00|log|SWING_DAMAGE;spell=Attack;by=Privateer;to=Bloodsail Raider;amount=200;crit=0' + (Met 'fight' 13.1 16) + '40.00|death|Bloodsail Raider' +
+    '40.10|reputation|Reputation with Booty Bay increased by 5.' + '40.10|reputation|Reputation with Bloodsail Buccaneers decreased by 25.' + "40.20|$list" + (Met 'dead' 16.1 40.2) + (Met 'window' 40.3 44.3) + '44.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'likes it' (Verdict (Without $good '*increased*')) 'Booty Bay does not care'
+ExpectFail 'Buccaneers do not' (Verdict (Without $good '*decreased*')) 'the pirates do not care'
+ExpectFail 'four goblin towns' (Verdict ($good -replace '/Everlook:502', '')) 'a town is not in the window'
+ExpectSetup 'without a dead pirate' (Verdict (Without $good '*|death|*')) 'it ran away'
+ExpectSetup 'did not die' (Verdict ((Before $good 16.05) + (Late 'dead' 16.1 86.1) + '86.10|setup|the pirate did not die' + '86.20|done|hits=0')) 'too strong'
+$test = '6.324'
+$good = @('0.00|ready|Privateer', '0.10|previous|character=Privateer;minutes=1;pet=nil;factions=Booty Bay:505/Ratchet:502', '0.10|factions|names=Booty Bay:505/Ratchet:502') + (Met 'look' 0.1 18.1) + '18.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'is the same' (Verdict ($good -replace 'names=Booty Bay:505', 'names=Booty Bay:500')) 'the kill is forgotten'
+ExpectFail 'is the same' (Verdict ($good -replace 'names=Booty Bay:505/Ratchet:502', 'names=')) 'the window is empty'
+ExpectSetup 'run 6.323 first' (Verdict ($good -replace 'character=Privateer', 'character=Gassed')) 'another character before'
+ExpectSetup 'run 6.323 first' (Verdict ($good -replace 'factions=.*', 'factions=nil')) 'another test before'
+
+# --- 6.327 mana potions
+$test = '6.327'
+function Drinks([int[]] $amounts) {
+    '0.00|ready|Igniter', '0.10|bag|i6149=5', '0.10|rage|now=3500'; Met 'select' 0.1 13
+    foreach ($i in 0..2) {
+        $at = 13 + 150 * $i
+        "$($at + 15).00|rage|now=2400"; Met "spend $($i + 1)" ($at + 0.1) ($at + 15); Met "calm $($i + 1)" ($at + 15.1) ($at + 17.1)
+        "$($at + 17).50|rage|now=$(2400 + $amounts[$i])"; "$($at + 17).50|bag|i6149=$(4 - $i)"; "$($at + 18).90|rage|now=$(2415 + $amounts[$i])"; Met "drink $($i + 1)" ($at + 17.2) ($at + 19.2)
+        if ($i -lt 2) { Met "cooldown $($i + 1)" ($at + 19.3) ($at + 140.3) }
+    }
+    '333.00|done|hits=0'
+}
+Expect 'PASS' (Verdict (Drinks 710, 850, 893)) 'good record'
+ExpectFail 'They differ' (Verdict (Drinks 800, 800, 800)) 'always the same'
+ExpectFail '700 to 900' (Verdict (Drinks 710, 400, 893)) 'too little'
+Expect 'INCONCLUSIVE' (Verdict (Without (Drinks 710, 850, 893) '*i6149=2')) 'the third potion was not drunk'
+
+# --- 6.330 Arcane Blast
+$test = '6.330'
+function Blasts([double[]] $times, [int[]] $costs, [int] $most = 3) {
+    '0.00|ready|Blinker', '0.10|charges1|now=0', '0.10|rage|now=9000'; Met 'select' 0.1 13
+    $at = 13.5; $mana = 9000; $dot = [cultureinfo]::InvariantCulture
+    foreach ($i in 0..3) {
+        [string]::Format($dot, '{0:0.00}|cast|start;spell=Arcane Blast', $at); $at += $times[$i]; $mana -= $costs[$i]
+        [string]::Format($dot, '{0:0.00}|cast|succeeded;spell=Arcane Blast', $at); [string]::Format($dot, '{0:0.00}|rage|now={1}', ($at + 0.05), $mana)
+        if ($i -lt $most) { [string]::Format($dot, '{0:0.00}|charges1|now={1}', ($at + 0.02), ($i + 1)) }
+        $at += 0.1
+        if ($i -eq 2) { if ($most -ge 3) { Met 'three' 13.1 $at } else { Late 'three' 13.1 $at } }
+    }
+    Met 'fourth' ($at - 1.5) ($at + 0.5); Met 'end' ($at + 0.6) ($at + 1.6); [string]::Format($dot, '{0:0.00}|done|hits=0', ($at + 1.7))
+}
+Expect 'PASS' (Verdict (Blasts 2.5, 2.17, 1.83, 1.5 195, 341, 487, 633)) 'good record'
+ExpectFail 'a second less' (Verdict (Blasts 2.5, 2.5, 2.5, 2.5 195, 341, 487, 633)) 'never faster'
+ExpectFail 'three and a quarter' (Verdict (Blasts 2.5, 2.17, 1.83, 1.5 195, 195, 195, 195)) 'never dearer'
+ExpectFail 'up to three' (Verdict (Blasts 2.5, 2.5, 2.5, 2.5 195, 195, 195, 195 0)) 'no debuff'
+
+# --- 6.336 a fire without wood
+$test = '6.336'
+$good = @('0.00|ready|Caller', '0.10|bag|i4470=0;i4471=0') + (Met 'load' 0.1 14.1) + '15.00|cast|start;spell=Basic Campfire' + '25.00|cast|succeeded;spell=Basic Campfire' + (Met 'fire' 14.2 25) + (Met 'end' 25.1 27.1) + '27.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'without wood' (Verdict ((Before $good 14.5) + '15.00|error|Missing reagent: Flint and Tinder' + '59.20|timeout|fire' + (Met 'end' 59.3 61.3) + '61.40|done|hits=0')) 'it asks for flint'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'i4470=0', 'i4470=1')) 'wood in the bag'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 14.5) + '20.00|cast|interrupted;spell=Basic Campfire' + '59.20|timeout|fire' + (Met 'end' 59.3 61.3) + '61.40|done|hits=0')) 'disturbed all the time'
+
+# --- 6.340 a drink at the shrine
+$test = '6.340'
+$good = @('0.00|ready|Caller', '0.10|bag|i6635=5', '0.10|buffs|names=') + (Met 'load' 0.1 14.1) + '15.00|buffs|names=Sapta Sight' + (Met 'sight' 14.2 15) + (Met 'end' 15.1 16.1) + '16.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gets Sapta Sight' (Verdict ((Before $good 14.5) + '15.00|error|Requires Shaman Shrine' + '30.20|timeout|sight' + (Met 'end' 30.3 31.3) + '31.40|done|hits=0')) 'the shrine is not found'
+ExpectSetup 'no Earth Sapta' (Verdict ($good -replace 'i6635=5', 'i6635=0')) 'used up'
+
+# --- 6.343 the disguise of the Dragonmaw
+$test = '6.343'
+$good = @('0.00|ready|Infiltrator', '0.10|buffs|names=Dragonmaw Illusion', '0.10|combat|on=0', '0.10|who|name=none') + (Met 'load' 0.1 14.1) + "15.00|who|name=Overlord Mor'ghor" + (Met 'overlord' 14.2 15) + (Met 'stand' 15.1 25.1) + '25.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'wears the' (Verdict ($good -replace 'Dragonmaw Illusion', '')) 'no disguise'
+ExpectFail 'Nobody attacks' (Verdict ($good + '20.00|combat|on=1' + "20.00|log|SWING_DAMAGE;spell=Attack;by=Overlord Mor'ghor;to=Infiltrator;amount=5000;crit=0")) 'the camp attacks'
+ExpectSetup 'no Overlord' (Verdict ((Before $good 14.5) + "29.20|timeout|overlord" + "29.20|setup|no Overlord Mor'ghor" + '29.30|done|hits=0')) 'another place'
+
+# --- 6.344 the dead of Caer Darrow
+$test = '6.344'
+$good = @('0.00|ready|Medium', '0.10|who|name=none') + (Met 'load' 0.1 14.1) + (Met 'nobody' 14.2 18.2) + (Met 'worn' 18.3 24.3) + '25.00|who|name=Caer Darrow Citizen' + (Met 'citizen' 24.4 25) + '26.50|who|name=none' + (Met 'gone' 25.1 26.5) + (Met 'nobody again' 26.6 29.6) + '29.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'there is nobody' (Verdict ($good + '15.00|who|name=Caer Darrow Citizen')) 'always in sight'
+ExpectFail 'can be selected' (Verdict ((Before $good 24.35) + (Late 'citizen' 24.4 36.4) + (Late 'gone' 36.5 48.5) + (Met 'nobody again' 48.6 51.6) + '51.70|done|hits=0')) 'never in sight'
+ExpectFail 'taken off' (Verdict ((Before $good 25.05) + (Late 'gone' 25.1 37.1) + (Met 'nobody again' 37.2 40.2) + '40.30|done|hits=0')) 'he stays'
+
+# --- 6.350 the names of the Judgements
+$test = '6.350'
+$judged = { param($at, $name) "$at|log|SPELL_DAMAGE;spell=$name;by=Commander;to=Theramore Combat Dummy;amount=300;crit=0;school=2" }
+$good = @('0.00|ready|Commander', '0.10|buffs|names=') + (Met 'rest' 0.1 0.2) + (Met 'select' 0.3 13) + (Met 'command' 13.1 16) + (& $judged '18.00' 'Judgement of Command') + (Met 'judge command' 16.1 18) + (Met 'vengeance' 18.1 28) +
+    (& $judged '30.00' 'Judgement of Vengeance') + (Met 'judge vengeance' 28.1 30) + (Met 'blood' 30.1 32) + (& $judged '41.00' 'Judgement of Blood') + (Met 'judge blood' 32.1 41) + (Met 'end' 41.1 42.1) + '42.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Judgement of Vengeance' (Verdict ($good -replace 'Judgement of (Command|Vengeance|Blood)', 'Judgement')) 'D-52'
+ExpectFail 'Judgement of Blood' (Verdict ($good -replace 'Judgement of Blood', 'Judgement of Command')) 'the name of another seal'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 32.05) + (Late 'judge blood' 32.1 62.1) + (Met 'end' 62.2 63.2) + '63.30|done|hits=0')) 'the last one only missed'
 
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

@@ -56,7 +56,7 @@ CastingBarFrame = { IsVisible = function() return bartext ~= nil end }
 function getglobal(frame)
     if frame == "CastingBarFrameText" then return { GetText = function() return bartext end } end
     if frames[frame] then return frames[frame] end
-    assert(string.find(frame, "^ActionButton%dIcon$"), frame)
+    assert(string.find(frame, "^ActionButton%d+Icon$"), frame)
     return { GetVertexColor = function() return color, color, color end }
 end
 local worn, usable, plates, enemycast, close, book, named
@@ -64,6 +64,10 @@ function UnitDebuff(u, i) if worn.debuff[u] and worn.debuff[u][i] then return wo
 function UnitArmor() return 60, worn.armor, worn.armor, 0, 0 end
 function UnitBuff(u, i) if worn.buff[u] and worn.buff[u][i] then return worn.buff[u][i], "", "", worn.count end end
 function IsUsableAction() return usable[1], usable[2] end
+function IsUsableSpell(name) assert(name == "Swiftmend"); return usable[1], usable[2] end
+local towns = {}
+function GetNumFactions() return #towns end
+function GetFactionInfo(i) return towns[i][1], "", 4, 0, 3000, towns[i][2] end
 function CheckInteractDistance(_, kind) assert(kind == 3); return close end
 function GetShapeshiftForm() return form.number end
 local mine
@@ -663,6 +667,21 @@ do
     log("SWING_DAMAGE", "Boar", unit.player.name, 12, 16, 0, 0, 0, nil); assert(has("amount=12;crit=0;school=16"))
     log("SWING_DAMAGE", "Boar", unit.player.name, 13, 1, 0, 0, 0, nil); assert(has("amount=13;crit=0") and not has("amount=13;crit=0;"))
 end
+
+-- 6.317, 6.323, 6.324 and 6.327: a spell without a button, reputation, and mana that was spent.
+run(plan({ { name = "low", cond = "spent", mana = 1000, seconds = 60 }, { name = "back", cond = "rested", mana = 2800, seconds = 60 } },
+    { usable = "Swiftmend", factions = { "Booty Bay", "Ratchet" } }))
+unit.player.manaMax, unit.player.power = 3000, 2500; tick(8)
+assert(has("usable|on=0;power=0") and has("factions|names=") and not has("met|low"))
+towns, usable = { { "Steamwheedle Cartel", 0 }, { "Ratchet", 502 }, { "Booty Bay", 505 }, { "Stormwind", 9 } }, { 1, nil }
+onEvent(nil, "CHAT_MSG_COMBAT_FACTION_CHANGE", "Reputation with Booty Bay increased by 5.")
+unit.player.power = 2000; tick(8)
+assert(has("usable|on=1;power=0") and has("factions|names=Booty Bay:505/Ratchet:502") and has("met|low") and not has("met|back"))
+assert(has("reputation|Reputation with Booty Bay increased by 5."))
+unit.player.power = 2800; tick(8); assert(has("met|back"))
+run(plan({ { name = "look", cond = "wait", wait = 1, seconds = 2 } }, { previous = true }), ClientE2EResult)
+assert(has("factions=Booty Bay:505/Ratchet:502"))
+towns = {}
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

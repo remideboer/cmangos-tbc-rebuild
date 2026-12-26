@@ -31,7 +31,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.13;no;Shackle;;Servant of Allistarj;20;12;meet;90;210;;;;yes;yes;Another Shadowsworn joins the fight, and every Servant has some of them near
 6.14;;Runaway;1 -88 -2758.5;Razormane Water Seeker;40;12;strike;60;170;;;;yes;yes;After the round: 6.7 first, then this one at least 5 minutes later
 6.148;;Bereaved;;Starving Mountain Lion;30;12;leave;30;170;133*12;;;;yes;The companion falls and the mage may too
-6.15;;Keepaway;0 -8986.3 -992.9;Defias Rogue Wizard;35;12;meet;60;160;585*2;;2053;yes;yes;
+6.15;5;Keepaway;0 -8986.3 -992.9;Defias Rogue Wizard;35;12;meet;60;160;585*2;;2053;yes;yes;
 6.16;;Hush;0 -9185.3 -1108.2;Defias Rogue Wizard;25;12;meet;60;140;585*3/15487*1;;2053;yes;yes;
 6.17;;Ogreheal;0 -4746.3 -4112.7;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;90;142;992*2;;;;yes;
 6.18;;Hammer;0 -9688.7 -565.9;Young Forest Bear;40;12;strike;40;120;853*1;;635;yes;yes;Shares its bear with 6.19
@@ -100,7 +100,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 5.1;;Wolves;0 -9462.5 -551.6;Gray Forest Wolf;10;12;leave;60;90;;;;yes;;
 6.48;;Bulwark;;;;;none;1;70;;;;;;
 6.91;;Spellpower;;Theramore Combat Dummy;25;12;none;60;110;;24358*1/19147*1;;;;
-6.92;;Crusader;;Theramore Combat Dummy;8;12;none;60;330;;16207*1/14344*2/12811*2/23529*1;;;;
+6.92;6;Crusader;;Theramore Combat Dummy;8;12;none;60;330;;16207*1/14344*2/12811*2/23529*1;;;;
 6.93;;Crusader;;;;;none;1;45;;;;;;
 6.95;;Spellhaste;;Theramore Combat Dummy;25;12;none;60;95;;;;;;
 6.96;;Longshot;;Theramore Combat Dummy;25;12;none;60;110;;;;;;
@@ -116,7 +116,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
 6.192;;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
 6.193;;Diver;;;;;none;1;120;;;;;yes;
-6.200;15;Trembler;;Scorpid Terror;55;45;meet;50;520;;;;yes;yes;
+6.200;;Trembler;;Scorpid Terror;55;45;meet;50;520;;;;yes;yes;
 6.201;;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
 6.195;;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
 6.196;;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
@@ -156,10 +156,10 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.297;;Readiness;;;;;none;60;110;;;;;;With Execute as companion
 6.300;;Readiness;;Theramore Combat Dummy;8;12;none;60;1930;;;;;;With Execute as companion. Half an hour, after the round
 6.217;;Demonist;any;;;;none;1;145;697*1;6265*1;;;;
-6.218;13;Demonist;any;;;;none;1;80;688*1;16317*1/6265*1;;;;The book is used up
-6.219;14;Demonist;any;;;;none;1;245;688*1/697*1;16318*1/16323*1/16326*1/6265*1;;;;Right after 6.218. The books are used up. The second imp comes after a rest for mana
+6.218;;Demonist;any;;;;none;1;80;688*1;16317*1/6265*1;;;;The book is used up
+6.219;;Demonist;any;;;;none;1;245;688*1/697*1;16318*1/16323*1/16326*1/6265*1;;;;Right after 6.218. The books are used up. The second imp comes after a rest for mana
 6.220;;Zealous;;;;;none;60;90;;;;;;
-6.231;5;Commander;;Theramore Combat Dummy;8;12;none;60;550;31892*3/31801*4/20271*2;;;;;
+6.231;;Commander;;Theramore Combat Dummy;8;12;none;60;550;31892*3/31801*4/20271*2;;;;;
 6.234;;Igniter;;Theramore Combat Dummy;20;12;none;60;190;8412*6/8446*8;;;;;
 6.322;;Igniter;;Theramore Combat Dummy;20;12;none;60;250;8446*15;;;;;
 6.240;;Skulker;;;;;none;60;80;1787*1;;;;;
@@ -175,18 +175,31 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.227;;Igniter;;Theramore Combat Dummy;20;12;none;60;150;11129*1/8446*12;;;;;
 6.228;;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;150;10893*1/34914*1/15286*1;;;;yes;Walks to the tiger
 6.230;;Commander;;Theramore Combat Dummy;8;12;none;60;200;27166*1/27160*1/20271*2;;;;;
-6.235;12;Marksman;;Theramore Combat Dummy;25;12;none;60;200;14325*1;28056*60;;;;
-6.239;17;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;170;10945*2/15473*1;;;;yes;Walks to the tiger
-6.241;7;Sheepish;any;Young Forest Bear;30;12;leave;60;130;133*8;;;yes;;Kills the bear
+6.235;;Marksman;;Theramore Combat Dummy;25;12;none;60;200;14325*1;28056*60;;;;
+6.239;2;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;170;10945*2/15473*1;;;;yes;Walks to the tiger
+6.241;3;Sheepish;any;Young Forest Bear;30;12;leave;60;130;133*8;;;yes;;Kills the bear
 6.248;;Igniter;;;;;none;60;90;10138*1/6129*1;;;;;
 6.256;;Innerfocus;;Theramore Combat Dummy;25;12;none;60;130;25368*4/34433*1;;;;;
-6.282;16;Execute;;Theramore Combat Dummy;8;12;none;60;190;;;;;;
-6.306;8;Execute;;Theramore Combat Dummy;8;12;none;60;230;7386*30;;;;;
+6.282;;Execute;;Theramore Combat Dummy;8;12;none;60;190;;;;;;
+6.306;4;Sunderer;;Quillfang Ravager;28;12;meet;90;230;7386*20;;;;yes;Fights an enemy of about the own level
 6.309;1;Gassed;;;;;none;1;70;;;;;;Dies in the gas. Only once after a start of the world
-6.310;2;Shackle;;Servant of Allistarj/Shadowsworn Thug/Shadowsworn Cultist/Shadowsworn Adept;20;12;meet;60;130;;;;yes;yes;Whoever joins strikes the warrior as well
-6.311;9;Chainbolt;;Theramore Combat Dummy;8;12;none;60;130;25442*4/30823*1;;;;;
-6.312;3;Demonist;any;;;;none;1;210;688*1/697*1;;;;;Life Tap pays for the second imp
-6.312-relog;4;Demonist;any;;;;none;1;40;;;;;;Right after 6.312
-6.313;6;Commander;;Theramore Combat Dummy;8;12;none;60;170;31892*2/31801*2/20375*1/27166*1/27160*1;;;;;Also judges 6.319
-6.329;10;Defender;;Theramore Combat Dummy;8;12;none;60;210;;;;;;
-6.331;11;Shiv;;Theramore Combat Dummy;8;12;none;60;80;26864*1;;;;;
+6.310;;Shackle;;Servant of Allistarj/Shadowsworn Thug/Shadowsworn Cultist/Shadowsworn Adept;20;12;meet;60;130;;;;yes;yes;Whoever joins strikes the warrior as well
+6.311;;Chainbolt;;Theramore Combat Dummy;8;12;none;60;130;25442*4/30823*1;;;;;
+6.312;;Demonist;any;;;;none;1;210;688*1/697*1;;;;;Life Tap pays for the second imp
+6.312-relog;;Demonist;any;;;;none;1;40;;;;;;Right after 6.312
+6.313;;Commander;;Theramore Combat Dummy;8;12;none;60;170;31892*2/31801*2/20375*1/27166*1/27160*1;;;;;Also judges 6.319
+6.329;;Defender;;Theramore Combat Dummy;8;12;none;60;210;;;;;;
+6.331;;Shiv;;Theramore Combat Dummy;8;12;none;60;80;26864*1;;;;;
+6.315;8;Shiv;;Theramore Combat Dummy;8;12;none;60;220;26862*6/26867*2/5938*5/32684*1;;;;;
+6.316;7;Lifetap;;Theramore Combat Dummy;8;12;none;60;85;27215*1/30912*1;;;;;
+6.317;10;Shifter;;Theramore Combat Dummy;20;12;none;60;200;26982*1/18562*1/768*1;;;;;Also judges 6.318
+6.321;19;Commander;;Theramore Combat Dummy;8;12;none;60;420;20375*4/20271*10;;;;;Last of the paladin: it spends the mana
+6.323;13;Privateer;;Bloodsail Swashbuckler;30;12;meet;60;150;;;;yes;yes;Also gives the numbers for 6.324
+6.324;14;Privateer;any;;;;none;20;45;;;;;;Right after 6.323
+6.327;12;Igniter;;Theramore Combat Dummy;20;12;none;60;420;8446*10;6149*5;;;;Three of the five potions
+6.330;9;Blinker;;Theramore Combat Dummy;25;12;none;60;80;30451*4;;;;;
+6.336;15;Caller;;;;;none;60;90;;;;;;
+6.340;16;Caller;;;;;none;60;60;;6635*1;;;;
+6.343;17;Infiltrator;;;;;none;60;60;;;;;;
+6.344;18;Medium;;;;;none;60;90;;13544*1;;;;
+6.350;11;Commander;;Theramore Combat Dummy;8;12;none;60;400;20375*2/31801*3/31892*2/20271*3;;;;;

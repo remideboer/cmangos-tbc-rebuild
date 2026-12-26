@@ -72,7 +72,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Enchant Weapon - Crusader op het zwaard gebruik
       Dan staat "Crusader" in groen in de tooltip van het zwaard
       Als ik een paar minuten op een dummy sla
-      Dan krijg ik af en toe 15 seconden de buff Holy Strength met 100 strength
+      Dan krijg ik af en toe 15 seconden de buff Holy Strength, op level 70 met 60 strength
 
     @TC-6.93 @auto @warrior
     Scenario: Een slijpsteen en een enchant na uitloggen
@@ -1115,7 +1115,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik tien keer Fireball op een beer gebruik zonder kritieke treffer
       Dan ligt elke treffer die niet deels weerstaan is binnen de grenzen van de tooltip
 
-    @TC-6.242 @handmatig
+    @TC-6.242 @auto
     Scenario: Een vijand van een laag level tovert zwakker
       Gegeven "Keepaway" op tester4 valt een Defias Rogue Wizard van level 9 of 10 aan met Smite
       Als de wizard Frostbolt op mij gebruikt
@@ -1571,8 +1571,8 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.306 @auto
     Scenario: Sunder Armor kan missen
-      Gegeven "Execute" op tester staat voor de Theramore Combat Dummy
-      Als ik 40 keer Sunder Armor gebruik
+      Gegeven "Sunderer" op tester16 vecht met een Quillfang Ravager van ongeveer het eigen level
+      Als ik steeds weer Sunder Armor gebruik
       Dan meldt het gevechtslog een paar keer Miss, Dodge of Parry
       En komt er op die momenten geen stapel bij
       En krijg ik dan het grootste deel van de rage terug
@@ -1631,7 +1631,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Seal of Vengeance aanzet, daarna Seal of Blood, en Judgement gebruik
       Dan toont het gevechtslog Judgement of Blood
 
-    @TC-6.315 @handmatig
+    @TC-6.315 @auto
     Scenario: Finishing moves van een rogue groeien met combopunten
       Gegeven "Shiv" op tester staat bij een oefenpop met Deadly Poison op het tweede wapen
       Als ik Rupture gebruik met een combopunt en later met vijf
@@ -1639,21 +1639,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als er drie of meer doses Deadly Poison op de pop zitten en ik vijf combopunten heb
       Dan is de knop van Envenom verlicht en neemt Envenom de doses weg
 
-    @TC-6.316 @handmatig
+    @TC-6.316 @auto
     Scenario: Immolate geeft Conflagrate vrij
       Gegeven "Lifetap" op tester staat bij een vijand zonder debuffs
       Dan is de knop van Conflagrate grijs
       Als ik Immolate op de vijand zet
       Dan licht Conflagrate op en verdwijnt Immolate zodra ik Conflagrate gebruik
 
-    @TC-6.317 @handmatig
+    @TC-6.317 @auto
     Scenario: Swiftmend gebruikt een Rejuvenation op
       Gegeven "Shifter" op tester12 is in gewone gedaante en heeft niet al zijn health
       Dan is de knop van Swiftmend grijs
       Als ik Rejuvenation op mezelf zet en daarna Swiftmend gebruik
       Dan krijg ik in een keer ruim duizend health en verdwijnt Rejuvenation
 
-    @TC-6.318 @handmatig
+    @TC-6.318 @auto
     Scenario: Ferocious Bite gebruikt alle energie
       Gegeven "Shifter" op tester12 is in Cat Form met vijf combopunten en meer dan 60 energie bij een oefenpop
       Als ik Ferocious Bite gebruik
@@ -1673,7 +1673,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna Zandalarian Hero Charm gebruik en Scorch blijf casten
       Dan krijg ik de buff Unstable Power met 12 stapels, en kost elke spell een stapel
 
-    @TC-6.321 @handmatig
+    @TC-6.321 @auto
     Scenario: Ashtongue Talisman of Zeal antwoordt op Judgement
       Gegeven "Commander" op tester10 draagt de trinket en heeft Seal of Command aan
       Als ik een aantal keer Judgement op de Combat Dummy gebruik
@@ -1685,14 +1685,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik tien keer Scorch op de dummy gebruik
       Dan verschillen de treffers die niet kritisch zijn van elkaar, binnen het bereik van de tooltip plus mijn spell damage
 
-    @TC-6.323 @handmatig
+    @TC-6.323 @auto
     Scenario: Piraten verslaan levert reputatie op bij Booty Bay
-      Gegeven "Privateer" op tester13 staat op het strand bij Booty Bay tussen de Bloodsail Buccaneers
-      Als ik het reputatievenster open en daarna drie Bloodsail-piraten versla
-      Dan meldt de chat bij elke piraat dat mijn reputatie bij Booty Bay stijgt en bij de Bloodsail Buccaneers daalt
+      Gegeven "Privateer" op tester13 staat bij Booty Bay voor een Bloodsail-piraat
+      Als ik de piraat versla en het reputatievenster open
+      Dan meldt de chat dat mijn reputatie bij Booty Bay stijgt en bij de Bloodsail Buccaneers daalt
       En staan Booty Bay, Ratchet, Gadgetzan en Everlook daarna in het reputatievenster
 
-    @TC-6.324 @handmatig
+    @TC-6.324 @auto
     Scenario: Reputatie blijft na uitloggen
       Gegeven "Privateer" op tester13 heeft reputatie verdiend bij Booty Bay
       Als ik uitlog en weer inlog
@@ -1710,7 +1710,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Plans: Flamebane Bracers probeer te kopen
       Dan krijg ik een melding dat mijn reputatie te laag is, en houd ik mijn geld
 
-    @TC-6.327 @handmatig
+    @TC-6.327 @auto
     Scenario: Een manadrankje geeft niet telkens evenveel mana
       Gegeven "Igniter" op tester15 heeft weinig mana en een stapel Greater Mana Potions
       Als ik een drankje gebruik, na de cooldown weer mana verbruik en nog een drankje gebruik
@@ -1730,10 +1730,10 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna Shield Slam gebruik
       Dan doet die meer schade dan de tooltip zegt, door de block value van het schild
 
-    @TC-6.330 @handmatig
+    @TC-6.330 @auto
     Scenario: Arcane Blast wordt sneller en duurder
-      Gegeven "Coldsnap" op tester kent Arcane Blast
-      Als ik vier keer achter elkaar Arcane Blast gebruik, zo nodig op een volgende vijand
+      Gegeven "Blinker" op tester7 staat bij de Theramore Combat Dummy
+      Als ik vier keer achter elkaar Arcane Blast gebruik
       Dan krijg ik een debuff tot drie stapels, en is elke volgende cast sneller en duurder
 
     @TC-6.331 @auto
@@ -1742,7 +1742,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Hemorrhage gebruik en die raakt
       Dan krijg ik een combo point en heeft de vijand de debuff Hemorrhage
 
-    @TC-6.332 @handmatig
+    @TC-6.332 @auto
     Scenario: Crusader is op level 70 zwakker dan op level 60
       Gegeven "Crusader" op tester8 heeft de enchant Crusader op het wapen
       Als ik sla tot de buff Holy Strength verschijnt
@@ -1771,9 +1771,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna de grot in loop
       Dan meldt het spel dat het doel is bereikt en is de quest klaar
 
-    @TC-6.336 @handmatig
+    @TC-6.336 @auto
     Scenario: Een kampvuur kost geen hout
-      Gegeven "Pathfinder" op tester16 heeft geen Simple Wood en geen Flint and Tinder bij zich
+      Gegeven "Caller" op tester16 heeft geen Simple Wood en geen Flint and Tinder bij zich
       Als ik Basic Campfire cast en de cast uitkomt
       Dan brandt er een kampvuur voor mij en komt er geen melding over een ontbrekend reagens
 
@@ -1800,7 +1800,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verliest de tijger ongeveer 500 health en valt hij mij aan
       En krijg ik zijn buit als een voorwerp hem doodt
 
-    @TC-6.340 @handmatig
+    @TC-6.340 @auto
     Scenario: Een schrijn antwoordt op een drank
       Gegeven "Caller" op tester16 staat naast de Shaman Shrine boven de Valley of Trials
       Als ik de Earth Sapta uit mijn tas gebruik
@@ -1822,7 +1822,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan kost de volgende heal 450 mana minder, of niets als hij goedkoper is
       En verdwijnt de buff bij die heal
 
-    @TC-6.343 @handmatig
+    @TC-6.343 @auto
     Scenario: De vermomming van de Dragonmaw werkt op Netherwing Ledge
       Gegeven "Infiltrator" op tester16 heeft de quest In Service of the Illidari en staat bij Overlord Mor'ghor
       Als ik inlog
@@ -1830,7 +1830,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En vallen de Dragonmaw mij niet aan en kan ik met Overlord Mor'ghor praten
       En verdwijnt de vermomming als ik de rand van Netherwing Ledge verlaat
 
-    @TC-6.344 @handmatig
+    @TC-6.344 @auto
     Scenario: De doden van Caer Darrow zijn alleen te zien met Spectral Essence
       Gegeven "Medium" op tester16 staat op Caer Darrow en ziet geen inwoners
       Als ik het sieraad Spectral Essence draag
@@ -1872,7 +1872,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is er minstens een keer een Doomguard bij het lijk verschenen, wat door toeval langer kan duren
       En valt die Doomguard mij aan, want hij gehoorzaamt niemand
 
-    @TC-6.350 @handmatig
+    @TC-6.350 @auto
     Scenario: Elke Judgement heeft in het gevechtslog de naam van zijn zegel
       Gegeven "Commander" op tester10 valt een oefenpop aan
       Als ik achter elkaar Seal of Command, Vengeance en Blood gebruik, met na elk zegel een slag en Judgement

@@ -227,6 +227,19 @@ local function characterWindow()
         GetCombatRating(9), GetSpellBonusDamage(3), GetSpellCritChance(3) * 100, (UnitRangedDamage("player")) * 100, UnitManaMax("player"))
 end
 
+-- What the reputation window has about these factions; a faction it does not show is left out.
+local function factions(wanted)
+    local list = {}
+    for i = 1, GetNumFactions() do
+        local name, _, _, _, _, earned = GetFactionInfo(i)
+        for _, one in ipairs(wanted) do
+            if name == one then table.insert(list, string.format("%s:%d", name, earned)) end
+        end
+    end
+    table.sort(list)
+    return table.concat(list, "/")
+end
+
 -- Points in every talent that has some.
 local function talents()
     local names, spent = {}, 0
@@ -372,6 +385,7 @@ local conditions = {
     whole = function(s) return UnitHealth("player") >= UnitHealthMax("player") * s.at / 100 end,
     -- So much mana, for a test after one that has spent it.
     rested = function(s) return UnitMana("player") >= s.mana end,
+    spent = function(s) return UnitManaMax("player") - UnitMana("player") >= s.mana end,
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
     stacks = function(s) return stacks(s.who or "player", s.spell) >= s.count end,
     poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
@@ -541,6 +555,11 @@ local function sample(now)
             fact("talents", string.format("free=%d;spent=%d;names=%s", UnitCharacterPoints("player"), spent, names))
             ClientE2EResult.talents = names
         end
+        if watch.factions then
+            local list = factions(watch.factions)
+            fact("factions", "names=" .. list)
+            ClientE2EResult.factions = list
+        end
         if watch.known then fact("known", "names=" .. table.concat(known(watch.known), "/")) end
     end
     if watch.bag then
@@ -637,6 +656,11 @@ local function sample(now)
     if watch.button then
         local usable, power = IsUsableAction(watch.button)
         fact("button", string.format("usable=%d;power=%d;lit=%d", flag(usable), flag(power), flag(lit(watch.button))))
+    end
+    if watch.usable then
+        -- What colours the button of a spell, for one that has no button.
+        local usable, power = IsUsableSpell(watch.usable)
+        fact("usable", string.format("on=%d;power=%d", flag(usable), flag(power)))
     end
     if watch.auras then
         fact("debuffs", "names=" .. select(2, auras(UnitDebuff, "player")))
@@ -816,6 +840,7 @@ events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 events:RegisterEvent("UI_ERROR_MESSAGE")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+events:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
 events:RegisterEvent("ADDON_ACTION_BLOCKED")
 events:RegisterEvent("BIND_ENCHANT")
 events:RegisterEvent("REPLACE_ENCHANT")
@@ -833,8 +858,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s", tostring(previous.character), tostring(previous.stance),
-                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet)))
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s", tostring(previous.character), tostring(previous.stance),
+                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
+                tostring(previous.factions)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
@@ -858,6 +884,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         end
     elseif name == "LOOT_CLOSED" then
         if plan.watch.loot then shut = true; event("closed", "") end
+    elseif name == "CHAT_MSG_COMBAT_FACTION_CHANGE" then
+        if plan.watch.factions then event("reputation", tostring((...))) end
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
     elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then

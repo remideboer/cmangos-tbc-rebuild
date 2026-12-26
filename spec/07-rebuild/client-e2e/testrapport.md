@@ -885,7 +885,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ❔ onbeslist | 45fbb0e | Mind Blast deed 363 zonder Shadowform; erna kwam er geen | In Shadowform toont de client een eigen, lege actiebalk; het script gebruikt nu de naam van de spell. Daarna was de priest dood. Nog een keer |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
 | TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ❔ onbeslist | 45fbb0e | Een Fireball landde, met 23 | Mijn script stopte te vroeg en de beer doodde de mage. Op level 10 is het bereik 16 tot 24, niet 14 tot 22. D-50 is met TC-6.322 bewezen. D-50: hersteld in `5086d4c` |
-| TC-6.242 | Een vijand van een laag level tovert zwakker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.242 | Een vijand van een laag level tovert zwakker | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ✅ pass | 5d50b50 | Cyclone 6,0, 3,0 en 1,5 s, daarna immuun; na 20 s weer 6,1 s | De eerste keer stond Shifter als companion in Moonglade; nu met 6.243-preparation |
 | TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ✅ pass | 5d50b50 | Lifebloom geneest 39 met een en 117 met drie, eindigt met 600 en geneest niet als hij wordt weggeklikt | Voor Moonfire was er deze keer geen mana; dat deel is TC-6.284 en slaagde de vorige keer |
 | TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ✅ pass | 5d50b50 | Twaalf tikken in 24 s: vier van 13, vier van 27 en vier van 41 | De warlock loopt nu mee tijdens het casten |
@@ -956,42 +956,42 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.311 | Shamanistic Rage geeft mana terug | automatisch | ✅ pass | 45fbb0e | Shamanistic Rage blijft 15,0 s; een van de acht klappen gaf 97 mana |  |
 | TC-6.312 | Een demon heeft een eigen naam | automatisch | ✅ pass | 45fbb0e | De imp heet Bizham, de voidwalker Kragjuk, de imp daarna weer Bizham, ook na opnieuw inloggen | D-48 bevestigd in de client. De eerste keer bewaarde mijn add-on de naam te laat |
 | TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | automatisch | ✅ pass | 45fbb0e | Zes keer een nieuw zegel, en steeds staat alleen het laatste aan; Judgement is die van Seal of Blood | D-49 bevestigd in de client |
-| TC-6.315 | Finishing moves van een rogue groeien met combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.316 | Immolate geeft Conflagrate vrij | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.317 | Swiftmend gebruikt een Rejuvenation op | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.318 | Ferocious Bite gebruikt alle energie | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.315 | Finishing moves van een rogue groeien met combopunten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.316 | Immolate geeft Conflagrate vrij | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | automatisch | ✅ pass | 45fbb0e | Flash of Light geneest gemiddeld 485 zonder en 563 met Blessing of Light | Ik verwachtte eerst 100 of meer; CMaNGOS telt 185 maal 1,5/3,5 = 79. Dezelfde opname opnieuw beoordeeld |
 | TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
-| TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.324 | Reputatie blijft na uitloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.324 | Reputatie blijft na uitloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.329 | Devastate legt Sunder Armor aan en Shield Slam rekent met het schild | automatisch | ✅ pass | 45fbb0e | Sunder Armor staat na zes keer Devastate op vijf; Devastate gaat van 158 naar 278 en Shield Slam doet 603 |  |
-| TC-6.330 | Arcane Blast wordt sneller en duurder | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.330 | Arcane Blast wordt sneller en duurder | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.331 | Hemorrhage geeft een combo point | automatisch | ✅ pass | 45fbb0e | Hemorrhage geeft een combo point en laat zijn debuff achter |  |
-| TC-6.332 | Crusader is op level 70 zwakker dan op level 60 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.332 | Crusader is op level 70 zwakker dan op level 60 | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.333 | Een wachter van Booty Bay is pas aan te vallen na At War | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.334 | De fakkel van een quest telt op de juiste lijken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.335 | Een plek ontdekken is geen gedode vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.336 | Een kampvuur kost geen hout | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.336 | Een kampvuur kost geen hout | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.337 | Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.338 | De Shrink Ray krimpt meestal het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.339 | Schade van een voorwerp begint het gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.340 | Een schrijn antwoordt op een drank | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.341 | Een geest krijgt geen valschade | handmatig | ⬜ niet uitgevoerd |  |  | D-51: hersteld in `ce9399c` |
 | TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | handmatig | ⬜ niet uitgevoerd |  |  | D-52: hersteld in `e2f1c57` |
+| TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ⬜ niet uitgevoerd |  |  | D-52: hersteld in `e2f1c57` |
 
 **Een andere speler verstoort de wereld niet**
 

@@ -1,5 +1,6 @@
 # 6.15 A caster stays where it is and shoots until its mana is gone; then it walks up and strikes.
 # With a priest: a warrior cannot begin the fight from a distance, and at level 20 the wizard sees it only from nearby.
+# 6.242: the wizard is of level 9 or 10, so its Frostbolts are weaker than those of a level 20.
 $enemy = 'Defias Rogue Wizard'
 @{
     Account = 'tester4'; Character = 'Keepaway'; NeedsCommit = 'f9afd9f6'
@@ -24,6 +25,9 @@ $enemy = 'Defias Rogue Wizard'
         $end = if ($blow) { $blow.At } else { $finished.At }
         $bolts = @(Lines 'log' 'spell=Frostbolt', 'by=Defias Rogue Wizard' | Where-Object { $_.At -lt $end -and $_.Text -match '^SPELL_(DAMAGE|MISSED)' })
         Check 'It shoots Frostbolts first' $(if ($bolts.Count -ge 3) { $true } elseif ($blow -or $timeouts -contains 'drained') { $false }) "$($bolts.Count) Frostbolts"
+        # 6.242 One that is resisted in part or a critical one says nothing about the spell.
+        $plain = @($bolts | Where-Object { $_.Text -match '^SPELL_DAMAGE' -and !$_.F.crit } | ForEach-Object { $_.F.amount + $_.F.resisted + $_.F.absorbed })
+        Check '6.242 A Frostbolt does 17 to 26' $(if ($plain.Count -ge 3) { !@($plain | Where-Object { $_ -lt 17 -or $_ -gt 26 }).Count }) ($plain -join ', ')
         $manaAt = { param($at) (Last @(Lines 'mana' | Where-Object At -le $at)).F.percent }
         $close = Last @(Lines 'near' | Where-Object At -le $pull.At)
         $comes = First @(Lines 'near' 'ten=1' | Where-Object { $_.At -gt $pull.At -and $_.At -le $end })
