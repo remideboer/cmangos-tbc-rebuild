@@ -53,6 +53,15 @@ final class DummyProcs {
     private static final long SHADOW_WORD_PAIN = 0x8000L;
     private static final int FROST_OR_SHADOW = 48;
 
+    private static final int SEAL_OF_VENGEANCE = 31801;
+    static final int HOLY_VENGEANCE = 31803;
+    private static final int FULL_VENGEANCE = 42463;
+    private static final int VENGEANCE_STACKS = 5;
+    /** The blow of Seal of Blood. */
+    static final int SEAL_OF_BLOOD = 31893;
+    static final int SEAL_OF_BLOOD_COSTS = 32221;
+    static final int SEAL_OF_BLOOD_PERCENT = 10;
+
     private static final float SWEEP_YARDS = 5f;
     private static final int ROOT_OR_STUN = 1 << 7 - 1 | 1 << 12 - 1;
     private static final float BEHIND = (float) Math.PI;
@@ -78,8 +87,8 @@ final class DummyProcs {
     /** Nightfall and the set bonuses that always cast the same spell on the one who has them. */
     private static final Map<Integer, Integer> ON_SELF = Map.of(18094, 17941, 18095, 17941, 37377, 37379, 39437, 37378,
             28847, 28848, 37288, 37238, 37295, 37238);
-    /** Vestments of Faith: armor for the one who was healed. */
-    private static final Map<Integer, Integer> ON_OTHER = Map.of(28809, 28810);
+    /** Vestments of Faith: armor for the one who was healed. Seal of Blood: a second blow. */
+    private static final Map<Integer, Integer> ON_OTHER = Map.of(28809, 28810, 31892, SEAL_OF_BLOOD, 38008, SEAL_OF_BLOOD);
 
     /** These count their own charges: only what they really answered costs one. */
     private static final Set<Integer> COUNTS = Set.of(COMBUSTION, 12328, 18765, 35429, RETALIATION);
@@ -89,7 +98,7 @@ final class DummyProcs {
     }
 
     private static Set<Integer> all() {
-        Set<Integer> all = new HashSet<>(Set.of(PET_HEALING, SHADOWEAVE, ORACLE, DREAMWALKER, ACUMEN));
+        Set<Integer> all = new HashSet<>(Set.of(SEAL_OF_VENGEANCE, PET_HEALING, SHADOWEAVE, ORACLE, DREAMWALKER, ACUMEN));
         List.of(MASTER_OF_ELEMENTS, MAGIC_ABSORPTION, SOUL_LEECH, QUICK_RECOVERY, THRILL_OF_THE_HUNT,
                 SPIRITUAL_ATTUNEMENT, LIGHTNING_OVERLOAD, EYES, BLADE_FLURRIES, COUNTS).forEach(all::addAll);
         List.of(IGNITE, SECOND_WIND, ON_SELF, ON_OTHER).forEach(m -> all.addAll(m.keySet()));
@@ -165,6 +174,9 @@ final class DummyProcs {
             case COMBUSTION -> List.of(new Cast(COMBUSTION_BONUS, 0, true));
             case RETALIATION -> org.tbc.world.combat.Combat.hasInArc(owner, other, BEHIND)
                     ? List.of(new Cast(RETALIATES, 0, false)) : List.of();
+            case SEAL_OF_VENGEANCE -> JudgementAuras.holyVengeance(owner, other) < VENGEANCE_STACKS
+                    ? List.of(new Cast(HOLY_VENGEANCE, 0, false))
+                    : List.of(new Cast(FULL_VENGEANCE, 0, false), new Cast(HOLY_VENGEANCE, 0, false));
             case PET_HEALING -> pet(map, owner, blow.amount() * amount / 100);
             case SHADOWEAVE -> by == null || (by.school() & FROST_OR_SHADOW) == 0 ? List.of()
                     : worth(SHADOWMEND, blow.amount() * amount / 100, true);

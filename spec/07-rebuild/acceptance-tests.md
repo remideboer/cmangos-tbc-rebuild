@@ -1679,6 +1679,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-427` — Spiritual Attunement: a heal by another gives 8% of what fitted as mana, ticks included; a heal of its own does not. (**p0_junit** `DummyProcsTest`)
 - [x] `TP-SL34-428` — Sweeping Strikes: a blow hits a second enemy within 5 yards for the same damage; without one no charge is spent; a kill counts. (**p0_junit** `DummyProcsTest`)
 - [x] `TP-SL34-429` — Retaliation: strikes back at attackers in front, not at those behind. (**p0_junit** `DummyProcsTest`)
+- [x] `TP-SL34-430` — Judgement of Light: whoever strikes the enemy is healed half of the time, and the debuff shows its time. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-431` — Judgement of Wisdom gives mana, takes the place of another judgement of the same paladin, and starts anew with every blow of the paladin. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-432` — Seal of Blood adds a holy blow and costs the paladin 10% of it; its judgement costs 33%. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-433` — a paladin who dies of Seal of Blood is dead for the enemy too. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-434` — Seal of Vengeance stacks Holy Vengeance to five, adds a blow at five, and its judgement hits once for each. (**p0_junit** `SealsTest`)
 
 ## Slice 35
 

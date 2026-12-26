@@ -156,6 +156,10 @@ public final class MeleeHitService {
                     }
                     answers(world, hitMap, Procs.swing(p, c, struck, offhand, world.spells.info(spellId)));
                 });
+                if (!p.alive()) {
+                    // Seal of Blood takes health.
+                    playerDied(world, hitMap, c, p);
+                }
             }
             if (!c.alive()) {
                 p.session.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(p.guid, c.guid, false));

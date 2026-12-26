@@ -1011,6 +1011,26 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt de tweede tijger bij elke klap dezelfde schade
       En is de buff na tien klappen op
 
+    @TC-6.230 @handmatig
+    Scenario: Judgement of Light en Wisdom geven iets terug
+      Gegeven "Commander" op tester10 slaat op een oefenpop
+      Als ik Seal of Wisdom aanzet en Judgement gebruik
+      Dan staat Judgement of Wisdom met resterende tijd bij de debuffs van de pop
+      En krijg ik bij ongeveer de helft van mijn klappen mana
+      En verloopt de debuff niet zolang ik blijf slaan
+      Als ik Seal of Light aanzet en Judgement gebruik
+      Dan maakt Judgement of Wisdom plaats voor Judgement of Light
+      En meldt het gevechtslog genezing bij mijn klappen
+
+    @TC-6.231 @handmatig
+    Scenario: Seal of Blood en Seal of Vengeance
+      Gegeven "Commander" op tester10 slaat op een oefenpop
+      Als ik Seal of Blood aanzet
+      Dan geeft elke klap extra heilige schade en verlies ik een tiende daarvan aan health
+      Als ik Seal of Vengeance aanzet en blijf slaan
+      Dan loopt Holy Vengeance op de pop op tot vijf
+      En doet Judgement dan veel meer schade dan bij een stapel van een
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -35,12 +35,12 @@ characters:
     bar: [6603, 325, 974]                                 # Attack, Lightning Shield, Earth Shield
 
   - name: Commander
-    tests: "6.115"
+    tests: "6.115, 6.230, 6.231"
     race: human
     class: paladin
     level: 70
     near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
     zone: 15
-    spells: [20375]                                  # Seal of Command
+    spells: [20375, 31801, 31892]                         # Seal of Command, Vengeance and Blood
     items: [28773]                                        # Gorehowl (3.6)
-    bar: [20375, 6603]
+    bar: [20375, 6603, 27160, 27166, 31801, 31892, 20271] # and Attack, Seal of Light, Wisdom, Vengeance, Blood, Judgement

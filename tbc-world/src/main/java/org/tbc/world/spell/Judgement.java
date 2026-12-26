@@ -22,6 +22,9 @@ public final class Judgement {
     /** Trainer template spell. CMaNGOS teaches this instead of 20271; the client shows a blank tip. */
     public static final int TRAINER_SPELL = 10321;
 
+    private static final int JUDGEMENT_OF_BLOOD = 31898;
+    private static final int JUDGEMENT_OF_VENGEANCE = 31804;
+
     /**
      * Active seal → judgement spell. SoR → Judgement of Righteousness (school damage).
      * SoC → Judgement of the Crusader (holy damage-taken aura). Ids from spell_template EffectBasePoints3+1.
@@ -50,8 +53,26 @@ public final class Judgement {
             Map.entry(20306, 20301),
             Map.entry(20307, 20302),
             Map.entry(20308, 20303),
-            Map.entry(27158, 27159));
+            Map.entry(27158, 27159),
+            // Justice, Light and Wisdom.
+            Map.entry(20164, 20184),
+            Map.entry(31895, 31896),
+            Map.entry(20165, 20185),
+            Map.entry(20347, 20344),
+            Map.entry(20348, 20345),
+            Map.entry(20349, 20346),
+            Map.entry(27160, 27162),
+            Map.entry(20166, 20186),
+            Map.entry(20356, 20354),
+            Map.entry(20357, 20355),
+            Map.entry(27166, 27164),
+            // Blood (Blood Elf and the version of the quest) and Vengeance.
+            Map.entry(31892, JUDGEMENT_OF_BLOOD),
+            Map.entry(38008, JUDGEMENT_OF_BLOOD),
+            Map.entry(31801, JUDGEMENT_OF_VENGEANCE));
 
+    private static final int BLOOD_COSTS = 32220;
+    private static final int BLOOD_PERCENT = 33;
     private static final Set<Integer> JUDGEMENT_OF_COMMAND = Set.of(20467, 20963, 20964, 20965, 20966, 27171);
 
     private Judgement() {}
@@ -152,11 +173,34 @@ public final class Judgement {
                     && (target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) == 0) {
                 judgement = halved(judgement);
             }
-            return engine.applySchoolOrWeaponDamage(caster, target, judgement);
+            if (judged == JUDGEMENT_OF_VENGEANCE) {
+                judgement = JudgementAuras.vengeance(caster, target, judgement);
+                if (judgement == null) {
+                    return 0;
+                }
+            }
+            int dealt = engine.applySchoolOrWeaponDamage(caster, target, judgement);
+            if (judged == JUDGEMENT_OF_BLOOD) {
+                recoil(engine, caster, BLOOD_COSTS, dealt * BLOOD_PERCENT / 100, engine.effectMap, nowMs);
+            }
+            return dealt;
         }
         if (judgement.effect() == SpellEngine.EFFECT_APPLY_AURA) {
-            return engine.applyAuraEffect(caster, target, judgement, nowMs);
+            int done = engine.applyAuraEffect(caster, target, judgement, nowMs);
+            int debuff = judged;
+            target.auras.stream().filter(a -> a.spellId() == debuff && engine.effectSend != null).findFirst()
+                    .ifPresent(a -> AuraSlots.sendApply(target, caster, a.spellId(), a.durationMs(), a.durationMs(),
+                            engine.effectSend));
+            return done;
         }
         return 0;
+    }
+
+    /** Seal of Blood and its judgement hurt the paladin for a part of what they do. */
+    static void recoil(SpellEngine engine, Unit caster, int spell, int damage, org.tbc.world.map.GameMap map, long nowMs) {
+        if (damage > 0 && engine.info(spell) != null && caster instanceof Player p && p.session != null) {
+            engine.rules.enchants.land(engine, p, map, p, TriggeredSpells.exactly(engine.info(spell), damage), nowMs,
+                    Procs.wire(p));
+        }
     }
 }

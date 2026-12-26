@@ -133,6 +133,7 @@ public final class Procs {
             if (blow.to() != blow.from() && blow.to().alive()) {
                 side(e, map, blow, blow.to(), blow.from(), blow.takes(), nowMs);
                 VampiricBonds.answer(e, map, blow, nowMs);
+                JudgementAuras.answer(e, map, blow, nowMs);
             }
         } finally {
             busy = false;
@@ -252,6 +253,10 @@ public final class Procs {
         }
         int before = target.health();
         e.rules.enchants.land(e, owner, map, target, TriggeredSpells.worth(sp, cast.value()), nowMs, wire(owner));
+        if (sp.id() == DummyProcs.SEAL_OF_BLOOD) {
+            Judgement.recoil(e, owner, DummyProcs.SEAL_OF_BLOOD_COSTS,
+                    (before - target.health()) * DummyProcs.SEAL_OF_BLOOD_PERCENT / 100, map, nowMs);
+        }
         if (cast.at() instanceof org.tbc.world.entity.Creature c && !e.rules.friendly(owner, c)) {
             // Who struck the blow only follows up on the one it was aimed at.
             e.rules.scripts.struck(owner, c, before, sp.id());
