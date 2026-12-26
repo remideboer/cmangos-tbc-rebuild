@@ -586,6 +586,7 @@ local function sample(now)
     -- Whom the selected enemy fights, and the own companion.
     if watch.victim then fact("victim", "name=" .. (UnitName("targettarget") or "none")) end
     if watch.pet then
+        if UnitExists("pet") then ClientE2EResult.pet = UnitName("pet") end
         fact("pet", string.format("name=%s;health=%d;max=%d", UnitName("pet") or "none", percent("pet"), UnitExists("pet") and UnitHealthMax("pet") or 0))
     end
     if watch.petAuto then fact("petauto", "names=" .. petAuto()) end
@@ -829,8 +830,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s", tostring(previous.character), tostring(previous.stance),
-                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted)))
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s", tostring(previous.character), tostring(previous.stance),
+                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end

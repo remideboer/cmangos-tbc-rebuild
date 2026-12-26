@@ -7,7 +7,7 @@ $enemy = 'Theramore Combat Dummy'
     Helpers = @{ F2 = '/cast Defensive Stance'; F3 = '/cast Battle Stance'; F4 = '/cast Charge'; F5 = '/cast Hamstring'; F6 = '/cast Bloodrage'; F7 = '/startattack'; F9 = '/targetenemy' }
     Watch = @{ log = $true; stance = $true; marks = $true; rage = $true; cast = $true; enemy = $enemy }
     Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in reach' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 4; seconds = 30; clear = 'F9'; setup = 'no dummy in reach' } }
         @{ Keys = @('F2'); Every = 1700; Observe = @{ name = 'defensive'; cond = 'stance'; form = 2; seconds = 15; setup = 'no Defensive Stance' } }
         @{ Keys = @('F4'); Every = 1700; Observe = @{ name = 'charge'; cond = 'error'; text = 'Must be in'; seconds = 8 } }
         # Rage first, or the client refuses for that reason.

@@ -2,7 +2,7 @@
 # and the Judgement counts them.
 $enemy = 'Theramore Combat Dummy'
 @{
-    Account = 'tester10'; Character = 'Commander'; NeedsCommit = '0cd5583a'
+    Account = 'tester10'; Character = 'Commander'; NeedsCommit = '09029298'
     Seconds = 270
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack' }
@@ -17,7 +17,7 @@ $enemy = 'Theramore Combat Dummy'
         @{ Keys = @('5'); Every = 1700; Observe = @{ name = 'vengeance'; cond = 'buff'; who = 'player'; spell = 'Seal of Vengeance'; seconds = 15; setup = 'no Seal of Vengeance' } }
         @{ Keys = @('F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', '5'); Every = 1700; Observe = @{ name = 'one'; cond = 'stacks'; who = 'target'; spell = 'Holy Vengeance'; count = 1; seconds = 60 } }
         @{ Keys = @('7', '7', '5'); Every = 1700; Observe = @{ name = 'judge one'; cond = 'log'; kind = 'SPELL_DAMAGE'; spell = 'spell=Judgement of Vengeance'; by = 'by=Commander'; seconds = 25 } }
-        # The Judgement used the seal up.
+        # Whether the Judgement uses the seal up is not judged here: it is put on again.
         @{ Keys = @('5', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7', 'F7'); Every = 1700; Observe = @{ name = 'five'; cond = 'stacks'; who = 'target'; spell = 'Holy Vengeance'; count = 5; seconds = 100 } }
         @{ Keys = @('7', '7', '5'); Every = 1700; Observe = @{ name = 'judge five'; cond = 'log'; kind = 'SPELL_DAMAGE'; spell = 'spell=Judgement of Vengeance'; by = 'by=Commander'; seconds = 25 } }
         @{ Keys = @('F7'); Every = 1700; Observe = @{ name = 'end'; cond = 'wait'; wait = 1; seconds = 3 } }

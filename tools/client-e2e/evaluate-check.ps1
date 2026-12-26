@@ -2471,6 +2471,8 @@ ExpectFail 'grows to three' (Verdict ((Before $good 16.45) + (Late 'three' 16.5 
 ExpectFail 'bear to cat' (Verdict ((Before $good 34.15) + "34.30|error|You can't do that while shapeshifted." + (Late 'cat' 34.2 40.2) + '40.30|done|hits=0')) 'refused'
 ExpectFail 'Moonfire is cast' (Verdict ((Before $good 36.75) + "37.00|error|You can't do that while shapeshifted." + (Late 'moonfire' 36.8 46.8) + '46.90|done|hits=0')) 'refused in the cat'
 
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 36.75) + '37.00|error|Not enough mana' + (Late 'moonfire' 36.8 46.8) + '46.90|done|hits=0')) 'no mana left for Moonfire'
+
 # --- 6.245 Curse of Agony
 $test = '6.245'
 function Agony([int[]] $amounts) { $i = 0; foreach ($amount in $amounts) { $i++; "$(20 + 2 * $i).00|log|SPELL_PERIODIC_DAMAGE;spell=Curse of Agony;by=Demonist;to=Young Stranglethorn Tiger;amount=$amount;crit=0;school=32" } }
@@ -2515,25 +2517,26 @@ $test = '6.227'
 $scorch = 'SPELL_DAMAGE;spell=Scorch;by=Igniter;to=Theramore Combat Dummy'
 $ignite = 'SPELL_PERIODIC_DAMAGE;spell=Ignite;by=Igniter;to=Theramore Combat Dummy;amount=44;crit=0'
 $good = @('0.00|ready|Igniter', '0.10|charges1|now=0', '0.10|buffs|names=', '0.10|cooldown2|tenths=0', '0.10|rage|now=2000') + (Met 'select' 0.1 13) + '14.00|buffs|names=Combustion' + '14.00|charges1|now=1' + (Met 'combustion' 13.1 14) +
-    "16.00|log|$scorch;amount=146;crit=0" + '16.00|charges1|now=2' + '17.90|rage|now=1800' + "18.00|log|$scorch;amount=219;crit=1" + '18.05|rage|now=1836' + "20.00|log|$ignite" + '20.00|charges1|now=3' + '21.90|rage|now=1700' + "22.00|log|$scorch;amount=219;crit=1" + '22.05|rage|now=1736' +
-    "24.00|log|$ignite" + '25.90|rage|now=1600' + "26.00|log|$scorch;amount=219;crit=1" + '26.05|rage|now=1636' + '26.10|buffs|names=' + '26.10|charges1|now=0' + '26.10|cooldown2|tenths=1800' + (Met 'over' 14.1 26.1) + (Met 'burns' 26.2 31.2) + '31.30|done|hits=0'
+    "16.00|log|$scorch;amount=146;crit=0" + '16.00|charges1|now=2' + '16.05|rage|now=1900' + "18.00|log|$scorch;amount=219;crit=1" + '18.05|rage|now=1830' + "20.00|log|$ignite" + '20.00|charges1|now=3' + "22.00|log|$scorch;amount=219;crit=1" + '22.05|rage|now=1760' +
+    "24.00|log|$ignite" + "26.00|log|$scorch;amount=219;crit=1" + '26.05|rage|now=1690' + '26.10|buffs|names=' + '26.10|charges1|now=0' + '26.10|cooldown2|tenths=1800' + (Met 'over' 14.1 26.1) + (Met 'burns' 26.2 31.2) + '31.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'grows' (Verdict (Without $good '*|charges1|now=[23]')) 'it stays at one'
 ExpectFail 'three critical' (Verdict ($good -replace '^22.00(.*)crit=1', '22.00$1crit=0')) 'two are enough'
 ExpectFail 'three critical' (Verdict ((Before $good 26.08) + (Late 'over' 14.1 74.1) + '74.20|done|hits=0')) 'it never ends'
 ExpectFail 'cooldown begins' (Verdict ($good + '14.10|cooldown2|tenths=1800')) 'the cooldown runs from the begin'
 ExpectFail 'burns on' (Verdict (Without $good '*spell=Ignite;*')) 'no Ignite'
-ExpectFail 'mana back' (Verdict (Without $good '*|rage|now=1736')) 'one gives nothing'
+ExpectFail 'mana back' (Verdict ($good -replace 'now=1760', 'now=1730' -replace 'now=1690', 'now=1660')) 'one gives nothing'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'rage\|now=\d+', 'rage|now=1')) 'no cost seen'
 
 # --- 6.228 Vampiric Embrace and Vampiric Touch
 $test = '6.228'
 $tick = 'log|SPELL_PERIODIC_DAMAGE;spell=Shadow Word: Pain;by=Embracer;to=Young Stranglethorn Tiger;amount=120;crit=0;school=32'
-$heal = 'log|SPELL_HEAL;spell=Vampiric Embrace;by=Embracer;to=Embracer;amount=18;crit=0'
-$good = @('0.00|ready|Embracer', '0.10|rage|now=2000') + (Met 'load' 0.1 14.1) + (Met 'select' 14.2 15) + (Met 'pain' 15.1 16) + (Met 'touch' 16.1 18) + (Met 'wounded' 18.1 24) + (Met 'embrace' 24.1 25) +
-    "26.00|$tick" + "26.10|$heal" + '26.10|rage|now=2006' + "29.00|$tick" + "29.10|$heal" + '29.10|rage|now=2012' + "32.00|$tick" + "32.10|$heal" + '32.10|rage|now=2018' + (Met 'more' 25.1 33.1) + '33.20|done|hits=0'
+$good = @('0.00|ready|Embracer', '0.10|rage|now=2000', '0.10|own|health=1500') + (Met 'load' 0.1 14.1) + (Met 'select' 14.2 15) + (Met 'pain' 15.1 16) + (Met 'touch' 16.1 18) + '24.00|own|health=1200' + (Met 'wounded' 18.1 24) + (Met 'embrace' 24.1 25) +
+    "26.00|$tick" + '26.10|own|health=1218' + '26.10|rage|now=2006' + "29.00|$tick" + '29.10|own|health=1236' + '29.10|rage|now=2012' + "32.00|$tick" + '31.00|own|health=1200' + '32.10|own|health=1218' + '32.10|rage|now=2018' + (Met 'more' 25.1 33.1) + '33.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'heals the priest' (Verdict (Without $good '29.10|log*')) 'one tick heals nothing'
-ExpectFail '15 percent' (Verdict ($good -replace 'amount=18', 'amount=30')) 'a quarter'
+ExpectFail 'heals the priest' (Verdict (Without $good '29.10|own*')) 'one tick heals nothing'
+ExpectFail '15 percent' (Verdict ($good -replace 'health=1218', 'health=1230' -replace 'health=1236', 'health=1260')) 'a quarter'
+Expect 'PASS' (Verdict (($good -replace '^29.10.own.*', '29.10|own|health=1206') + '29.05|log|SWING_DAMAGE;spell=Attack;by=Young Stranglethorn Tiger;to=Embracer;amount=30;crit=0')) 'a blow at the same time does not count'
 ExpectFail 'gives mana' (Verdict (Without $good '*|rage|now=201?')) 'no mana'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '29.*')) 'too few ticks'
 
@@ -2544,7 +2547,8 @@ $good = @('0.00|ready|Commander', '0.10|marks|names=', '0.10|rage|now=2900') + (
     '29.70|rage|now=2474' + '36.90|rage|now=2548' + (Met 'strike' 15.1 75.1) + (Met 'light' 75.2 77) + '80.00|marks|names=Judgement of Light' + (Met 'other' 77.1 80) + (Met 'end' 80.1 81.1) + '81.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'on the dummy' (Verdict ((Before $good 14.05) + (Late 'judged' 14.1 39.1) + '39.20|done|hits=0')) 'no Judgement'
-ExpectFail 'a minute of blows' (Verdict ($good + '35.00|marks|names=')) 'it runs out'
+ExpectFail 'It stays' (Verdict ($good + '35.00|marks|names=')) 'it runs out'
+Expect 'PASS' (Verdict ($good + '66.00|marks|names=')) 'the dummy was beaten after ten thousand damage'
 ExpectFail 'give mana' (Verdict (Without $good '*|rage|now=2[45][74]?')) 'no mana'
 ExpectFail 'takes its place' (Verdict ($good -replace 'names=Judgement of Light', 'names=Judgement of Wisdom/Judgement of Light')) 'both stay'
 
@@ -2581,6 +2585,7 @@ $good = @('0.00|ready|Innerfocus', '0.10|pet|name=none;health=0;max=0', '0.10|ra
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Shadowfiend comes' (Verdict ((Before $good 22.15) + (Late 'summon' 22.2 34.2) + '34.30|done|hits=0')) 'nobody comes'
 ExpectFail 'strikes the dummy' (Verdict (Without $good '*|ally|*')) 'it does nothing'
+Expect 'PASS' (Verdict ($good -replace 'rage\|now=(4000|4[0-9]+)', 'rage|now=4000')) 'the mana is full after three blows'
 ExpectFail 'gives mana' (Verdict (Without $good '*|rage|now=3[57]*')) 'two blows give nothing'
 ExpectFail '15 seconds' (Verdict ((Before $good 38.9) + (Late 'gone' 24.1 49.1) + '49.20|done|hits=0')) 'it stays'
 
@@ -2599,9 +2604,97 @@ $shots = @(0..15 | ForEach-Object { "$(16 + $_ * 3)|log|RANGE_DAMAGE;spell=Auto 
 $good = @('0.00|ready|Marksman', '0.10|marks|names=') + (Met 'select' 0.1 13) + (Met 'shot' 13.1 16) + (Met 'without' 16.1 66.1) + "67.00|marks|names=Hunter's Mark" + (Met 'mark' 66.2 67) + (Met 'with' 67.1 137.1) + '137.20|done|hits=0' + $shots
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'do more' (Verdict ($good -replace 'amount=335', 'amount=301')) 'the mark does nothing'
-ExpectFail 'and stays' (Verdict ($good + '90.00|marks|names=')) 'it goes away'
+$dead = @(($good -replace 'amount=300', 'amount=600' -replace 'amount=335', 'amount=670') + '88.00|marks|names=' + '89.00|marks|names=Hunter''s Mark' | Sort-Object { [double]::Parse(($_ -split '\|')[0], [cultureinfo]::InvariantCulture) })
+Expect 'PASS' (Verdict $dead) 'the dummy was beaten and marked again'
+Expect 'INCONCLUSIVE' (Verdict (Without $dead '89.00|marks*')) 'too few shots with the mark'
+ExpectFail 'and stays' (Verdict ($good + '89.00|marks|names=')) 'it goes away'
 ExpectFail 'on the dummy' (Verdict ((Before ($good | Sort-Object { [double] ($_ -split '\|')[0] }) 66.15) + (Late 'mark' 66.2 78.2) + '78.30|done|hits=0')) 'no mark'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*;amount=335*')) 'too few shots'
+
+# --- 6.306 Sunder Armor can be avoided
+$test = '6.306'
+$sunder = 'cast|succeeded;spell=Sunder Armor'; $missed = 'log|SPELL_MISSED;spell=Sunder Armor;by=Execute;to=Theramore Combat Dummy;how=DODGE'
+$good = @('0.00|ready|Execute', '0.10|markstacks|now=0', '0.10|rage|now=0') + (Met 'select' 0.1 13) + '16.00|log|SWING_DAMAGE;spell=Attack;by=Execute;to=Theramore Combat Dummy;amount=900;crit=0' + '16.00|rage|now=40' + (Met 'blow' 13.1 16) +
+    "18.00|$sunder" + '18.10|markstacks|now=1' + '18.10|rage|now=25' + "20.00|$sunder" + "20.00|$missed" + '20.10|rage|now=22' + (Met 'avoided' 16.1 20) + (Met 'end' 20.1 21.6) + '21.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'No stack' (Verdict ($good + '20.20|markstacks|now=2')) 'a stack all the same'
+ExpectFail 'rage comes back' (Verdict ($good -replace 'rage\|now=22', 'rage|now=10')) 'the rage is gone'
+ExpectFail 'now and then' (Verdict ((Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'it always lands'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 16.05) + (18..24 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'too few casts'
+Expect 'INCONCLUSIVE' (Verdict ($good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Execute;to=Theramore Combat Dummy;amount=900;crit=0')) 'a blow at the same time'
+
+# --- 6.309 gas in Naxxramas
+$test = '6.309'
+$good = @('0.00|ready|Gassed', '0.10|own|health=8000', '0.10|combat|on=0') + @(3, 6, 9, 12 | ForEach-Object { "$_.00|log|SPELL_DAMAGE;spell=Poison;by=Toxic Tunnel;to=Gassed;amount=250;crit=0;school=8" }) + (Met 'stand' 0.1 45.1) + '45.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'again and again' (Verdict (Without $good '*|log|*')) 'nothing happens'
+ExpectFail 'about 250' (Verdict ($good -replace 'amount=250', 'amount=2')) 'hardly anything'
+ExpectFail 'no fight' (Verdict ($good + '5.00|combat|on=1')) 'a fight'
+ExpectSetup 'was dead' (Verdict ((Without $good '*|own|*') + '0.10|own|health=1')) 'a ghost'
+
+# --- 6.310 rage from the blows of others
+$test = '6.310'
+$good = @('0.00|ready|Shackle', '0.10|rage|now=0') + (Met 'load' 0.1 14.1) + (Met 'select' 14.2 15) + '20.00|log|SWING_DAMAGE;spell=Attack;by=Servant of Allistarj;to=Shackle;amount=110;crit=0' + '20.00|rage|now=1' + (Met 'struck' 15.1 20) +
+    @(1..14 | ForEach-Object { "$(20 + 2 * $_).00|log|SWING_DAMAGE;spell=Attack;by=Servant of Allistarj;to=Shackle;amount=110;crit=0" }) + '34.00|rage|now=8' + '48.00|rage|now=15' + (Met 'stand' 20.1 50.1) + '50.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'give rage' (Verdict (Without $good '*rage|now=[18]*')) 'no rage'
+ExpectFail 'is worth' (Verdict ($good -replace 'rage\|now=15', 'rage|now=60')) 'far too much'
+ExpectSetup 'struck too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attack;by=Shackle;to=Servant of Allistarj;amount=500;crit=0')) 'he fights back'
+
+# --- 6.311 Shamanistic Rage
+$test = '6.311'
+$good = @('0.00|ready|Chainbolt', '0.10|rage|now=6000', '0.10|buffs|names=') + (Met 'select' 0.1 13) + '26.00|rage|now=4000' + (Met 'spend' 13.1 27.1) + (Met 'blow' 27.2 29) + '30.00|buffs|names=Shamanistic Rage' + (Met 'fury' 29.1 30) +
+    @(1..7 | ForEach-Object { "$(30 + 2 * $_).00|log|SWING_DAMAGE;spell=Attack;by=Chainbolt;to=Theramore Combat Dummy;amount=60;crit=0" }) + '32.10|rage|now=4090' + '38.10|rage|now=4180' + '45.00|buffs|names=' + (Met 'strike' 30.1 45) + (Met 'end' 45.1 46.1) + '46.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'give mana back' (Verdict (Without $good '*rage|now=41*' | Where-Object { $_ -notlike '*now=4090' })) 'no mana'
+ExpectFail '15 seconds' (Verdict ($good -replace '^45\|met\|strike', '38.00|met|strike')) 'gone too soon'
+ExpectFail 'is there' (Verdict ((Before $good 29.05) + (Late 'fury' 29.1 41.1) + '41.20|done|hits=0')) 'refused'
+
+# --- 6.312 the names of demons
+$test = '6.312'
+$good = @('0.00|ready|Demonist', '0.10|pet|name=none;health=0;max=0') + (Met 'load' 0.1 14.1) + '25.00|pet|name=Zigtik;health=900;max=900' + (Met 'imp' 14.2 25) + (Met 'first' 25.1 27.1) + '38.00|pet|name=Voidnam;health=1700;max=1700' + (Met 'voidwalker' 27.2 38) + (Met 'second' 38.1 40.1) +
+    '51.00|pet|name=Zigtik;health=900;max=900' + (Met 'imp again' 40.2 51) + (Met 'third' 51.1 53.1) + '53.20|done|hits=0' + '60.00|pet|name=none;health=0;max=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'imp has a name' (Verdict ($good -replace 'name=Zigtik', 'name=Unknown')) 'no name'
+ExpectFail 'imp has a name' (Verdict ($good -replace 'name=Zigtik', 'name=Imp')) 'the name of its kind'
+ExpectFail 'voidwalker too' (Verdict ($good -replace 'name=Voidnam', 'name=Zigtik')) 'the name of the imp'
+ExpectFail 'keeps its name' (Verdict ($good -replace '^51.00\|pet\|name=Zigtik', '51.00|pet|name=Rukjub')) 'another name'
+ExpectSetup 'no voidwalker' (Verdict ((Before $good 27.15) + (Late 'voidwalker' 27.2 77.2) + '77.20|setup|no voidwalker' + '77.30|done|hits=0')) 'no mana'
+
+$test = '6.312-relog'
+$good = @('0.00|previous|character=Demonist;pet=Zigtik', '0.00|ready|Demonist', '1.00|pet|name=Zigtik;health=900;max=900') + (Met 'look' 0.1 16.1) + '16.20|done|hits=0' + '30.00|pet|name=none;health=0;max=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'same name' (Verdict ($good -replace '^1.00\|pet\|name=Zigtik', '1.00|pet|name=Rukjub')) 'another name'
+ExpectSetup 'run 6.312 first' (Verdict ($good -replace 'character=Demonist;pet=Zigtik', 'character=Commander;pet=nil')) 'another character'
+
+# --- 6.313 one seal at a time, and 6.319 Blessing of Light
+$test = '6.313'
+$seals = 'Seal of Blood', 'Seal of Vengeance', 'Seal of Command', 'Seal of Light', 'vengeance', 'blood'; $worn = 'Seal of Blood', 'Seal of Vengeance', 'Seal of Command', 'Seal of Light', 'Seal of Vengeance', 'Seal of Blood'
+$good = @('0.00|ready|Commander', '0.10|buffs|names=') + (Met 'select' 0.1 13) + @(0..5 | ForEach-Object { "$(15 + 2 * $_).00|buffs|names=$($worn[$_])"; Met $seals[$_] (13.1 + 2 * $_) (15 + 2 * $_) }) +
+    '27.00|log|SPELL_DAMAGE;spell=Judgement of Blood;by=Commander;to=Theramore Combat Dummy;amount=400;crit=0;school=2' + (Met 'judgement' 25.1 27) + (Met 'plain' 27.1 27.2) + @(30, 33, 36 | ForEach-Object { "$_.00|log|SPELL_HEAL;spell=Flash of Light;by=Commander;to=Commander;amount=500;crit=0" }) + (Met 'heals' 27.3 41.3) +
+    '43.00|buffs|names=Seal of Blood/Blessing of Light' + (Met 'blessing' 41.4 43) + '46.00|log|SPELL_HEAL;spell=Flash of Light;by=Commander;to=Commander;amount=1020;crit=1' + @(49, 52 | ForEach-Object { "$_.00|log|SPELL_HEAL;spell=Flash of Light;by=Commander;to=Commander;amount=685;crit=0" }) + (Met 'more' 43.1 57.1) + '57.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record, one critical'
+ExpectFail 'Only Seal of Vengeance' (Verdict ($good -replace '^17.00\|buffs.*', '17.00|buffs|names=Seal of Blood/Seal of Vengeance')) 'two seals'
+ExpectFail 'that of Blood' (Verdict ($good -replace 'spell=Judgement of Blood', 'spell=Judgement of Vengeance')) 'the wrong seal'
+ExpectFail 'Flash of Light stronger' (Verdict ($good -replace 'amount=1020', 'amount=750' -replace 'amount=685', 'amount=500')) 'the blessing does nothing'
+
+# --- 6.329 Devastate and Shield Slam
+$test = '6.329'
+$hit = 'by=Defender;to=Theramore Combat Dummy'
+$good = @('0.00|ready|Defender', '0.10|markstacks|now=0') + (Met 'select' 0.1 13) + (Met 'defensive' 13.1 15) + @(1..5 | ForEach-Object { "$(15 + 3 * $_).00|log|SPELL_DAMAGE;spell=Devastate;$hit;amount=$(180 + 35 * $_);crit=0"; "$(15 + 3 * $_).10|markstacks|now=$_" }) + (Met 'five' 15.1 30.1) +
+    "33.00|log|SPELL_DAMAGE;spell=Devastate;$hit;amount=720;crit=1" + (Met 'full' 30.2 33) + "36.00|log|SPELL_DAMAGE;spell=Shield Slam;$hit;amount=640;crit=0" + (Met 'slam' 33.1 36) + (Met 'end' 36.1 37.1) + '37.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record, one critical'
+ExpectFail 'does more with it' (Verdict ($good -replace 'Devastate;(.*);amount=\d+;crit=\d', 'Devastate;$1;amount=200;crit=0')) 'always the same'
+ExpectFail 'than the 440' (Verdict ($good -replace 'amount=640', 'amount=430')) 'without the shield'
+ExpectFail 'to five' (Verdict ((Before ($good -replace 'markstacks\|now=\d', 'markstacks|now=0') 30.05) + "30.00|log|SPELL_DAMAGE;spell=Devastate;$hit;amount=200;crit=0" + (Late 'five' 15.1 105.1) + '105.20|done|hits=0')) 'no Sunder Armor'
+
+# --- 6.331 Hemorrhage
+$test = '6.331'
+$good = @('0.00|ready|Shiv', '0.10|combo|count=0', '0.10|marks|names=') + (Met 'select' 0.1 13) + '14.00|log|SPELL_DAMAGE;spell=Hemorrhage;by=Shiv;to=Theramore Combat Dummy;amount=300;crit=0' + '14.10|combo|count=1' + '14.10|marks|names=Hemorrhage' + (Met 'strike' 13.1 14) + (Met 'end' 14.1 15.3) + '15.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'combo point' (Verdict (Without $good '*combo|count=1')) 'no point'
+ExpectFail 'its debuff' (Verdict (Without $good '*names=Hemorrhage')) 'no debuff'
+ExpectSetup 'did not land' (Verdict ((Before $good 13.05) + (Late 'strike' 13.1 38.1) + '38.10|setup|Hemorrhage did not land' + '38.20|done|hits=0')) 'only misses'
 
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

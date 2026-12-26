@@ -50,7 +50,9 @@ $enemy = 'Theramore Combat Dummy'
         $cat = Step 'cat'; $moon = Step 'moonfire'; $end = Step 'end'
         if (!$cat) { return }
         Check 'From bear to cat with one press' $cat.Met $(if ($cat.Met) { '{0:0.0} s' -f ($cat.To - $cat.From) } else { "$((Last (Lines 'error')).Text)" })
-        Check 'Moonfire is cast' $(if ($moon) { $moon.Met }) $(if ($moon.Met) { 'yes' } else { "$((Last (Lines 'error')).Text)" })
+        # Two forms and four Lifeblooms can take all the mana.
+        $poor = $moon -and !$moon.Met -and @(Lines 'error' 'Not enough mana' | Where-Object At -ge $moon.From).Count
+        Check 'Moonfire is cast' $(if ($moon -and !$poor) { $moon.Met }) $(if ($moon.Met) { 'yes' } else { "$((Last (Lines 'error')).Text)" })
         Check 'and ends the cat' $(if ($end) { (Held 'powertype' $end.To).F.kind -eq 0 }) $(if ($end) { "power $((Held 'powertype' $end.To).F.kind)" })
     }
 }

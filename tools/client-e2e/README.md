@@ -169,6 +169,14 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.212` | Level and class are looked at; a sword for two hands sends the shield to the bag; two swords fit | 60 | after a new start of the world |
 | `6.213` | In a fight the trousers stay on, but the weapon can be changed | 90 | no, it leaves another sword in the hand |
 | `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
+| `6.306` | Sunder Armor can miss or be dodged: no stack, and most of the rage back | 230 | yes |
+| `6.309` | Gas in Naxxramas hurts who only stands there, without a fight | 70 | no, the character dies |
+| `6.310` | A warrior gains rage from the blows he takes | 130 | yes, when he lives |
+| `6.311` | Shamanistic Rage gives mana back with some blows | 130 | after its cooldown |
+| `6.312`, `6.312-relog` | A demon has a name of its own, and keeps it, also after a login | 250 | in this order |
+| `6.313` | Rows 6.313 and 6.319: one seal at a time, and the Judgement of the last; Blessing of Light | 170 | yes |
+| `6.329` | Devastate brings Sunder Armor and grows with it; Shield Slam counts the shield | 210 | yes |
+| `6.331` | Hemorrhage gives a combo point and leaves its debuff | 80 | yes |
 | `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
 | `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
 | `6.216` | A second Polymorph sets the first sheep free, which comes for the mage | 150 | after the respawn of the bear |
@@ -252,11 +260,27 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Order: the numbers in `scenarios.csv`, 20 runs, about 50 minutes. After the round, when there is time: `6.1b` (14 minutes). The world needs a
-new start: the book of `6.218` is used up, and `Trembler` has another place. `6.231` waits for the repair of D-49 and `6.241` for that of D-50.
+Order: the numbers in `scenarios.csv`, 16 runs, about 45 minutes, on a world that has just started: `Gassed` and `Shackle` can die, `Sheepish`
+is dead, the book of `6.218` is used up, and `Trembler` and `Embracer` go back to their places. It needs c9225e3e or later.
 
-These scripts have not run in a client yet: `6.227`, `6.228`, `6.230`, `6.235`, `6.239`, `6.241`, `6.248`, `6.256`, `6.282`. Neither have the
-last changes of `6.200`, `6.217`, `6.218`, `6.244`, `6.245`, `6.303`, `O.7` and `6.1b`.
+These scripts have not run in a client yet: `6.306`, `6.309`, `6.310`, `6.311`, `6.312`, `6.312-relog`, `6.313`, `6.329`, `6.331`, and `6.239`,
+`6.241` and `6.282` gave no verdict so far.
+
+### After the first half of round fourteen, 26 December on 5d50b504 without a new start
+
+Passed: `O.7-preparation`, `O.7`, `6.303-preparation`, `6.303`, `6.243-preparation`, `6.217`, `6.245`, `6.248`, and after a repair of the
+script and a second look at the same record `6.227`, `6.228`, `6.230`, `6.256` and row 6.244. `6.1b` passed: 28 misses in 542 blows (36 in 1330 over three rounds, where 48 are expected), and the client shows every blow.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.227` | The client shows the price of a spell and the mana that comes back as one change | Compares the price: 70 for a critical Scorch, 100 for another |
+| `6.228` | The client writes no line about the healing of Vampiric Embrace | Reads the health itself |
+| `6.230`, `6.235` | The dummy has 10,000 health. Whoever beats it finds it whole again at once, without debuffs | Allows for that; `6.235` puts the mark on again and only counts shots with the mark |
+| `6.256` | Full mana hides what the Shadowfiend gives | Only counts blows with room for the mana |
+| `6.244` | Two forms and four Lifeblooms took the mana for Moonfire (row 6.284, which had passed) | No verdict then |
+| `6.282` | `range` on the Attack button again | The button of Execute |
+| `6.239` | The tiger was killed by `6.228` just before | Once after a new start, without `6.228` |
+| `6.241` | The mage had died after `6.216`. Its ghost took damage from a fall (D-51) | After a new start |
 
 ### After the round of 26 December on 5d50b504
 
@@ -439,14 +463,14 @@ does not spoil the test.
 
 ## The cases that never ran
 
-178 of the 379 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+196 of the 406 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 10 | `6.219`, `6.227`, `6.228`, `6.230`, `6.235`, `6.239`, `6.241`, `6.248`, `6.256`, `6.282` |
-| New, no script yet | 64 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.242`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.304`, `6.305` |
+| Script ready, waits for its round | 9 | `6.219`, `6.306`, `6.309-313`, `6.319`, `6.329`, `6.331` |
+| New, no script yet | 79 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.242`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.304`, `6.305`, `6.307`, `6.315-318`, `6.320-324`, `6.327`, `6.328`, `6.330`, `6.332`, `6.333` |
 | Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
-| By hand: a mouse click on somebody, an object, a corpse or the ground | 43 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
+| By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 15 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |

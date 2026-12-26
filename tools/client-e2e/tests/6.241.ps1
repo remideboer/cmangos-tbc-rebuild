@@ -1,7 +1,7 @@
 # 6.241 Fireball (Rank 1) does what its tooltip says: 14 to 22, and not every time the same.
 $bear = 'Young Forest Bear'
 @{
-    Account = 'tester4'; Character = 'Sheepish'; NeedsCommit = '35d96bd4'
+    Account = 'tester4'; Character = 'Sheepish'; NeedsCommit = '5086d4cc'
     Seconds = 130
     Patience = 5 # the bear can fight on: no logout, the client is closed
     Helpers = @{ F9 = "/target $bear"; F8 = '/stopattack' }

@@ -22,8 +22,10 @@ $enemy = 'Theramore Combat Dummy'
         if (!$judged) { return }
         Check 'Judgement puts Judgement of Wisdom on the dummy' $judged.Met "$((Held 'marks' $judged.To).F.names)"
         if (!$strike) { return }
-        $gone = @(Lines 'marks' | Where-Object { $_.At -gt $judged.To -and $_.At -le $strike.To -and $_.F.names -notmatch 'Judgement of Wisdom' }).Count
-        Check 'It stays for a minute of blows' (!$gone) "$gone times away"
+        $gone = First @(Lines 'marks' | Where-Object { $_.At -gt $judged.To -and $_.At -le $strike.To -and $_.F.names -notmatch 'Judgement of Wisdom' })
+        # A dummy that has lost its 10,000 health is whole again at once, without debuffs. By then the 20 seconds have to be long over.
+        $until = $(if ($gone) { $gone.At } else { $strike.To }); $beaten = $gone -and (Dealt ($judged.From - 2) ($gone.At + 0.1)) -ge 10000
+        Check 'It stays while the paladin strikes' $(if (!$gone) { $true } elseif (!$beaten) { $false } elseif ($until - $judged.To -ge 25) { $true }) ('{0:0} s{1}' -f ($until - $judged.To), $(if ($beaten) { ', until the dummy was beaten' }))
         $blows = @(Lines 'log' 'SWING_DAMAGE', 'by=Commander' | Where-Object { $_.At -gt $judged.To + 0.3 -and $_.At -lt $strike.To - 0.5 })
         # 74 mana at a time; what comes back by itself is less.
         $mana = @(Lines 'rage'); $gains = 0

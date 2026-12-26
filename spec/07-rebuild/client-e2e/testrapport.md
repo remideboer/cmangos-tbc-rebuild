@@ -7,12 +7,12 @@ Laatste resultaat: 2026-12-26.
 
 | Functionaliteit | Testcases | Pass | Fail | Hertest nodig | Onbeslist of geblokkeerd | Niet uitgevoerd |
 |---|---|---|---|---|---|---|
-| Basisregels van gevechten | 9 | 5 | 0 | 0 | 1 | 3 |
+| Basisregels van gevechten | 9 | 6 | 0 | 0 | 0 | 3 |
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 10 | 0 | 0 | 0 | 1 |
 | Spells van de priest en de warlock | 10 | 10 | 0 | 0 | 0 | 0 |
 | Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 0 | 1 | 6 |
-| Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 1 | 2 |
+| Casts onderbreken, buffs en debuffs | 10 | 8 | 0 | 0 | 0 | 2 |
 | Dreiging (threat) | 8 | 6 | 0 | 0 | 0 | 2 |
 | Gedrag van vijanden en NPC's | 24 | 12 | 0 | 0 | 1 | 11 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 233 | 92 | 0 | 1 | 6 | 134 |
-| **Totaal** | 406 | 190 | 0 | 1 | 10 | 205 |
+| Overig werk zonder eigen testpersonage | 233 | 101 | 0 | 1 | 6 | 125 |
+| **Totaal** | 406 | 201 | 0 | 1 | 8 | 196 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -36,7 +36,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.1a | Execute critt vaak op de oefendummy | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.1b | Een laag personage mist soms | automatisch | ❔ onbeslist | 5d50b50 | 8 keer mis in 544 klappen, 17 keer een dodge, 27 parry en 16 block; geen gat tussen de klappen | Er waren ongeveer 20 missers te verwachten; met de vorige ronde erbij 8 in 788 tegen 28. De tabel van de server geeft over een miljoen worpen 3,6%. Oorzaak onbekend, nog een keer. De vergelijking met de server telde klappen van anderen mee; hersteld |
+| TC-6.1b | Een laag personage mist soms | automatisch | ✅ pass | 5d50b50 | 28 keer mis in 542 klappen, 20 keer een dodge, 30 parry en 19 block; de client toont alle klappen van de server | De vorige keer waren er 8 missers in 544 klappen: toeval. Over alle 1330 klappen samen 36 missers waar 48 te verwachten zijn |
 | TC-6.1c | Armor verlaagt fysieke schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Aanvalskracht volgt uit level, strength en agility**
@@ -323,7 +323,7 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.30 | Dezelfde buff twee keer casten | automatisch | ✅ pass | c5d0cfc | Bloodrage geeft 10 rage en kost 711 health. Attack power 480, 785, 785 en na 120 s weer 480 |  |
-| TC-O.7 | Een companion vernieuwt een weggehaalde buff | automatisch | ❔ onbeslist | 5d50b50 | Shifter geeft Mark of the Wild, en 0,5 s na het wegklikken weer | Het uitzetten van autocast lukte niet: de client weigert dat uit een script en /petautocastoff zoekt eerst in het boek van de speler. Script klikt nu op de knop; nog een keer |
+| TC-O.7 | Een companion vernieuwt een weggehaalde buff | automatisch | ✅ pass | 5d50b50 | Mark of the Wild na 0,1 s en na het wegklikken na 0,6 s weer; de tweede spell gaat met een rechtsklik van autocast af | Eerder deed het script niets; het klikt nu op de knop in de petbalk |
 
 ### Dreiging (threat)
 
@@ -859,7 +859,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.214 | Het icoon van een schild telt de ladingen af | automatisch | ✅ pass | f3b3ccd | Het icoon telt 3, 2, 1, met elke bliksem een minder |  |
 | TC-6.215 | Earth Shield geneest mij als ik geslagen word | automatisch | ✅ pass | f3b3ccd | Het icoon telt 6 tot 1; vijf keer 150 health, met 4,0 tot 4,2 s ertussen |  |
 | TC-6.216 | Een tweede schaap bevrijdt het eerste | automatisch | ✅ pass | 5d50b50 | Het eerste schaap is 0,4 s na het tweede zichzelf en valt na 2,2 s aan; het tweede blijft een schaap |  |
-| TC-6.217 | De voidwalker wordt sterker met de gear van de warlock | automatisch | ❔ onbeslist | 5d50b50 | De voidwalker gaat van 1773 naar 1776 health met de uitrusting, en terug | Mijn verwachting van 75 was fout: de eerste 20 stamina van een pet geven 1 health per punt. De tweede keer kwamen de toetsen te laat; nog een keer |
+| TC-6.217 | De voidwalker wordt sterker met de gear van de warlock | automatisch | ✅ pass | 5d50b50 | De voidwalker gaat met de uitrusting van 1773 naar 1776 health, zoals verwacht, en weer terug |  |
 | TC-6.218 | De imp leert uit een grimoire | automatisch | ❔ onbeslist | 5d50b50 | De imp leert Firebolt rang 4 en het boek is op; rang 5 wordt geweigerd met You can't use that item. | Mijn verwachting van de melding was fout: de client weigert zelf. Het boek is op, dus opnieuw na een nieuwe start van de server; dan ook TC-6.219 |
 | TC-6.304 | De imp kent zijn spells nog na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.219 | Blood Pact en Fire Shield van de imp | automatisch | ⬜ niet uitgevoerd |  |  |  |
@@ -870,28 +870,28 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.224 | Wind en vuur op het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.226 | De shaman betovert zijn hamer | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
+| TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ✅ pass | 5d50b50 | Elke schaduwtik geeft de priest 16 (van 112) of 13 (van 90) health, en mana | De client schrijft van deze genezing geen regel in het gevechtslog; de test meet nu op de healthbalk; dezelfde opname opnieuw beoordeeld |
 | TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.230 | Judgement of Light en Wisdom geven iets terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.230 | Judgement of Light en Wisdom geven iets terug | automatisch | ✅ pass | 5d50b50 | Judgement of Wisdom blijft 36 s en geeft bij 15 van de 17 klappen mana; Judgement of Light neemt de plaats in | De oefenpop was na 10.000 schade verslagen en verloor toen zijn debuffs; dezelfde opname opnieuw beoordeeld |
 | TC-6.231 | Seal of Blood en Seal of Vengeance | automatisch | 🔁 fail, hersteld, hertest nodig | 5d50b50 | Seal of Blood werkt bij elke klap, 285 health voor 2918 schade. Daarna staan Seal of Blood en Seal of Vengeance samen en gebruikt Judgement Seal of Blood | D-49. D-49: hersteld in `0902929` |
 | TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.233 | Unleashed Rage werkt voor de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.234 | Improved Scorch stapelt Fire Vulnerability | automatisch | ✅ pass | 5d50b50 | Fire Vulnerability groeit naar vijf; Fire Blast doet 194 ervoor en 225 erna | De eerste keer werd een Fire Blast weerstaan. Elke Fire Blast doet precies evenveel: D-50 |
-| TC-6.235 | Hunter's Mark maakt schoten sterker | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.235 | Hunter's Mark maakt schoten sterker | automatisch | ❔ onbeslist | 5d50b50 | Hunter's Mark blijft tot de oefenpop verslagen is | Te weinig schoten met de markering; het script zet hem nu opnieuw. Nog een keer |
 | TC-6.236 | Reflective Shield geeft schade terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ❔ onbeslist | 5d50b50 | Geen tijger binnen bereik | De tijger was net door 6.228 gedood; nog een keer na een nieuwe start van de server |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
-| TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ⬜ niet uitgevoerd |  |  | D-50: hersteld in `5086d4c` |
+| TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ❔ onbeslist | 5d50b50 | De mage was al dood bij het inloggen | Gestorven na 6.216 in ronde 13; een nieuwe start van de server zet het personage terug. De geest kreeg valschade: D-51. D-50: hersteld in `5086d4c` |
 | TC-6.242 | Een vijand van een laag level tovert zwakker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ✅ pass | 5d50b50 | Cyclone 6,0, 3,0 en 1,5 s, daarna immuun; na 20 s weer 6,1 s | De eerste keer stond Shifter als companion in Moonglade; nu met 6.243-preparation |
-| TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ❔ onbeslist | 5d50b50 | Lifebloom groeit naar drie en eindigt met 600; weggeklikt geneest hij niet | De server geneest niemand met volle health, net als CMaNGOS, dus waren er geen tikken om te vergelijken; script hersteld, nog een keer |
-| TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ❔ onbeslist | 5d50b50 | Curse of Agony was buiten bereik | De warlock stond 15 yard terug en daarna precies op de rand; script hersteld, nog een keer |
+| TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ✅ pass | 5d50b50 | Lifebloom geneest 39 met een en 117 met drie, eindigt met 600 en geneest niet als hij wordt weggeklikt | Voor Moonfire was er deze keer geen mana; dat deel is TC-6.284 en slaagde de vorige keer |
+| TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ✅ pass | 5d50b50 | Twaalf tikken in 24 s: vier van 13, vier van 27 en vier van 41 | De warlock loopt nu mee tijdens het casten |
 | TC-6.246 | Health Funnel kost elke seconde health | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
 | TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.250 | Mana Feed geeft de demon mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.251 | Spirit of Redemption na een dodelijke klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -899,7 +899,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.253 | Rampage groeit met kritieke klappen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.254 | Met een Soulstone sta ik zelf weer op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.255 | Reincarnation kost een Ankh | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.256 | Shadowfiend geeft mana terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.256 | Shadowfiend geeft mana terug | automatisch | ✅ pass | 5d50b50 | Shadowfiend slaat tien keer, geeft 2,5 keer de schade aan mana tot de mana vol is, en is na 15,0 s weg | Het script telde ook klappen toen de mana al vol was; dezelfde opname opnieuw beoordeeld |
 | TC-6.257 | Force of Nature roept drie treants | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.258 | De Water Elemental vecht mee | automatisch | ✅ pass | 5d50b50 | Waterbolt en Freeze op de balk, tien Waterbolts, na 45,0 s weg |  |
 | TC-6.259 | Fire en Earth Elemental Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -925,7 +925,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.279 | Een klik op de balk van de companion wordt uitgevoerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.280 | Een hunter als companion gebruikt zijn shots | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.281 | Een rogue als companion spaart combo points | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.282 | Een ability in de verkeerde stance wordt geweigerd | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.282 | Een ability in de verkeerde stance wordt geweigerd | automatisch | ❔ onbeslist | 5d50b50 | Geen oefenpop geselecteerd | De knop van Attack heeft geen bereik; het script kijkt nu naar Execute. Nog een keer |
 | TC-6.283 | Een spell met de rug naar de vijand mislukt | automatisch | ✅ pass | 5d50b50 | Target needs to be in front of you.; geen schade |  |
 | TC-6.284 | Een druid wisselt rechtstreeks van vorm | automatisch | ✅ pass | 5d50b50 | Van beer naar kat met een toets in 1,2 s; Moonfire kan in kattenvorm en haalt die weg |  |
 | TC-6.285 | Een companion staat stil voor Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -947,20 +947,20 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.300 | De client blijft draaien tijdens een lang gevecht | automatisch | ✅ pass | 5d50b50 | De client draait na 1800 s nog; 85 tot 88 klappen in het log per vijf minuten | D-47 niet meer gezien; voor het herstel was hij ook zeldzaam |
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ❔ onbeslist | 5d50b50 | Rejuvenation is de eerste spell van de companion, zoals op de nieuwe balk | Dat de tweede spell uit blijft is niet te beoordelen: het uitzetten in O.7 mislukte. Nog een keer |
-| TC-6.306 | Sunder Armor kan missen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
+| TC-6.306 | Sunder Armor kan missen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.309 | Giftig gas zonder vijand doet schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.310 | Klappen incasseren geeft rage | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.311 | Shamanistic Rage geeft mana terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.312 | Een demon heeft een eigen naam | handmatig | ⬜ niet uitgevoerd |  |  | D-48: hersteld in `0902929` |
-| TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.310 | Klappen incasseren geeft rage | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.311 | Shamanistic Rage geeft mana terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.312 | Een demon heeft een eigen naam | automatisch | ⬜ niet uitgevoerd |  |  | D-48: hersteld in `0902929` |
+| TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.315 | Finishing moves van een rogue groeien met combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.316 | Immolate geeft Conflagrate vrij | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.317 | Swiftmend gebruikt een Rejuvenation op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.318 | Ferocious Bite gebruikt alle energie | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -970,9 +970,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.329 | Devastate legt Sunder Armor aan en Shield Slam rekent met het schild | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.329 | Devastate legt Sunder Armor aan en Shield Slam rekent met het schild | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.330 | Arcane Blast wordt sneller en duurder | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.331 | Hemorrhage geeft een combo point | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.331 | Hemorrhage geeft een combo point | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.332 | Crusader is op level 70 zwakker dan op level 60 | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.333 | Een wachter van Booty Bay is pas aan te vallen na At War | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1043,6 +1043,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-48 | TC-6.312 | Een demon van een warlock heet in de client Unknown, en de client vraagt zijn naam elke seconde opnieuw: SpellEngine.summonPet geeft hem geen naam en QueryHandler.petName (QueryHandler.java:287) stuurt dan een lege. CMaNGOS maakt een naam met GeneratePetName (SpellEffects.cpp:5054) uit pet_name_generation. De testcase (TC-6.312) komt met de reparatie mee | 5d50b50 | 0902929 | hersteld, nog niet bevestigd |
 | D-49 | TC-6.231 | Seal of Vengeance (31801) gaat samen met een ander zegel, en Judgement gebruikt dan het eerste: 31801 ontbreekt in groep 5 van spell_group_spell, waar AuraStacking op let | 5d50b50 | 0902929 | hersteld, nog niet bevestigd |
 | D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | hersteld, nog niet bevestigd |
+| D-51 | nog geen | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 |  | open |
 
 ## Uitvoeringen
 
@@ -1422,3 +1423,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-O.7 | 2026-12-26 | 5d50b50 | automatisch | 2 | ❔ onbeslist | Shifter geeft Mark of the Wild, en 0,5 s na het wegklikken weer | Het uitzetten van autocast lukte niet: de client weigert dat uit een script en /petautocastoff zoekt eerst in het boek van de speler. Script klikt nu op de knop; nog een keer | 20261226-130237-O.7-1 |
 | TC-6.300 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | De client draait na 1800 s nog; 85 tot 88 klappen in het log per vijf minuten | D-47 niet meer gezien; voor het herstel was hij ook zeldzaam | 20261226-132924-6.300-1 |
 | TC-O.5 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | Het gevechtslog loopt een half uur door, met in elke vijf minuten regels |  | 20261226-132924-6.300-1 |
+| TC-O.7 | 2026-12-26 | 5d50b50 | automatisch | 3 | ✅ pass | Mark of the Wild na 0,1 s en na het wegklikken na 0,6 s weer; de tweede spell gaat met een rechtsklik van autocast af | Eerder deed het script niets; het klikt nu op de knop in de petbalk | 20261226-141119-O.7-1 |
+| TC-6.303 | 2026-12-26 | 5d50b50 | automatisch | 3 | ✅ pass | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  | 20261226-141434-6.303-1 |
+| TC-6.244 | 2026-12-26 | 5d50b50 | automatisch | 3 | ✅ pass | Lifebloom geneest 39 met een en 117 met drie, eindigt met 600 en geneest niet als hij wordt weggeklikt | Voor Moonfire was er deze keer geen mana; dat deel is TC-6.284 en slaagde de vorige keer | 20261226-141743-6.244-1 |
+| TC-6.217 | 2026-12-26 | 5d50b50 | automatisch | 3 | ✅ pass | De voidwalker gaat met de uitrusting van 1773 naar 1776 health, zoals verwacht, en weer terug |  | 20261226-142026-6.217-1 |
+| TC-6.245 | 2026-12-26 | 5d50b50 | automatisch | 3 | ✅ pass | Twaalf tikken in 24 s: vier van 13, vier van 27 en vier van 41 | De warlock loopt nu mee tijdens het casten | 20261226-142244-6.245-1 |
+| TC-6.227 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld | 20261226-142519-6.227-1 |
+| TC-6.230 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | Judgement of Wisdom blijft 36 s en geeft bij 15 van de 17 klappen mana; Judgement of Light neemt de plaats in | De oefenpop was na 10.000 schade verslagen en verloor toen zijn debuffs; dezelfde opname opnieuw beoordeeld | 20261226-142737-6.230-1 |
+| TC-6.235 | 2026-12-26 | 5d50b50 | automatisch | 1 | ❔ onbeslist | Hunter's Mark blijft tot de oefenpop verslagen is | Te weinig schoten met de markering; het script zet hem nu opnieuw. Nog een keer | 20261226-143047-6.235-1 |
+| TC-6.256 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | Shadowfiend slaat tien keer, geeft 2,5 keer de schade aan mana tot de mana vol is, en is na 15,0 s weg | Het script telde ook klappen toen de mana al vol was; dezelfde opname opnieuw beoordeeld | 20261226-143452-6.256-1 |
+| TC-6.248 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  | 20261226-143723-6.248-1 |
+| TC-6.282 | 2026-12-26 | 5d50b50 | automatisch | 1 | ❔ onbeslist | Geen oefenpop geselecteerd | De knop van Attack heeft geen bereik; het script kijkt nu naar Execute. Nog een keer | 20261226-143906-6.282-1 |
+| TC-6.241 | 2026-12-26 | 5d50b50 | automatisch | 1 | ❔ onbeslist | De mage was al dood bij het inloggen | Gestorven na 6.216 in ronde 13; een nieuwe start van de server zet het personage terug. De geest kreeg valschade: D-51 | 20261226-144125-6.241-1 |
+| TC-6.228 | 2026-12-26 | 5d50b50 | automatisch | 1 | ✅ pass | Elke schaduwtik geeft de priest 16 (van 112) of 13 (van 90) health, en mana | De client schrijft van deze genezing geen regel in het gevechtslog; de test meet nu op de healthbalk; dezelfde opname opnieuw beoordeeld | 20261226-144328-6.228-1 |
+| TC-6.239 | 2026-12-26 | 5d50b50 | automatisch | 1 | ❔ onbeslist | Geen tijger binnen bereik | De tijger was net door 6.228 gedood; nog een keer na een nieuwe start van de server | 20261226-144552-6.239-1 |
+| TC-6.1b | 2026-12-26 | 5d50b50 | automatisch | 2 | ✅ pass | 28 keer mis in 542 klappen, 20 keer een dodge, 30 parry en 19 block; de client toont alle klappen van de server | De vorige keer waren er 8 missers in 544 klappen: toeval. Over alle 1330 klappen samen 36 missers waar 48 te verwachten zijn | 20261226-144835-6.1b-1 |

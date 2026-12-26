@@ -29,11 +29,10 @@ $enemy = 'Theramore Combat Dummy'
         if (!$crits.Count) { return }
         $ticks = @(Lines 'log' 'SPELL_PERIODIC_DAMAGE;spell=Ignite', 'by=Igniter')
         Check 'A critical one burns on' ($ticks.Count -ge 2) "$($ticks.Count) ticks: $(($ticks | ForEach-Object { $_.F.amount }) -join ', ')"
-        # The mana goes up at the moment of the critical hit; within five seconds of a cast nothing else gives it.
-        $mana = @(Lines 'rage'); $back = 0
-        foreach ($crit in $crits) {
-            for ($i = 1; $i -lt $mana.Count; $i++) { if ([math]::Abs($mana[$i].At - $crit.At) -le 0.5 -and $mana[$i].F.now -ge $mana[$i - 1].F.now + 15) { $back++; break } }
-        }
-        Check 'and gives mana back' ($back -eq $crits.Count) "$back of $($crits.Count) times"
+        # The client shows the cost and what comes back as one change, so a critical one costs less: 30% of its price with these talents.
+        $plain = @($all | Where-Object { !$_.F.crit } | ForEach-Object { ManaSpent $_.At } | Where-Object { $_ -gt 0 })
+        $less = @($crits | ForEach-Object { ManaSpent $_.At })
+        $price = ($plain | Measure-Object -Maximum).Maximum
+        Check 'and gives mana back' $(if ($plain.Count) { !@($less | Where-Object { $_ -gt 0.8 * $price }).Count }) "$($less -join ', ') instead of $price"
     }
 }

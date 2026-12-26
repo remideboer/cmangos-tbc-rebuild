@@ -23,17 +23,21 @@ $enemy = 'Young Stranglethorn Tiger'
         if (!$more) { return }
         $from = (Step 'embrace').To
         $ticks = @(Lines 'log' 'SPELL_PERIODIC_DAMAGE', 'by=Embracer' | Where-Object { $_.At -gt $from + 0.2 -and $_.At -lt $more.To - 0.5 })
-        $heals = @(Lines 'log' 'SPELL_HEAL;spell=Vampiric Embrace', 'to=Embracer')
-        $mana = @(Lines 'rage'); $healed = 0; $given = 0; $fits = 0
+        # The client writes no line about this heal, so the health itself tells it. A blow of the tiger at that moment spoils that.
+        $own = @(Lines 'own'); $blows = @(Lines 'log' 'to=Embracer' | Where-Object { $_.Text -match '^(SWING|SPELL)_DAMAGE' })
+        $clean = @($ticks | Where-Object { $at = $_.At; !@($blows | Where-Object { $_.At -ge $at - 0.2 -and $_.At -le $at + 0.4 }).Count })
+        $gains = @(foreach ($tick in $clean) {
+            $was = Held 'own' ($tick.At - 0.01); $is = First @($own | Where-Object { $_.At -ge $tick.At -and $_.At -le $tick.At + 0.4 })
+            [pscustomobject]@{ Gain = $(if ($is) { $is.F.health - $was.F.health } else { 0 }); Want = 0.15 * $tick.F.amount }
+        })
+        $healed = @($gains | Where-Object Gain -gt 0).Count; $fits = @($gains | Where-Object { [math]::Abs($_.Gain - $_.Want) -le 2 }).Count
+        $mana = @(Lines 'rage'); $given = 0
         foreach ($tick in $ticks) {
-            $near = @($heals | Where-Object { [math]::Abs($_.At - $tick.At) -le 0.5 })
-            # 15 percent of the damage. Two ticks can fall together.
-            if ($near.Count) { $healed++; if (@($near | Where-Object { [math]::Abs($_.F.amount - 0.15 * $tick.F.amount) -le 2 }).Count) { $fits++ } }
             for ($i = 1; $i -lt $mana.Count; $i++) { if ([math]::Abs($mana[$i].At - $tick.At) -le 0.5 -and $mana[$i].F.now -gt $mana[$i - 1].F.now) { $given++; break } }
         }
         $enough = $ticks.Count -ge 3
-        Check 'Every tick heals the priest' $(if ($enough) { $healed -eq $ticks.Count }) "$healed of $($ticks.Count)"
-        Check 'for 15 percent of the damage' $(if ($enough -and $healed) { $fits -eq $healed }) (($heals | ForEach-Object { $_.F.amount }) -join ', ')
+        Check 'Every tick heals the priest' $(if ($clean.Count -ge 2) { $healed -eq $clean.Count }) "$healed of $($clean.Count)"
+        Check 'for 15 percent of the damage' $(if ($clean.Count -ge 2 -and $healed) { $fits -eq $healed }) (($gains | ForEach-Object { "$($_.Gain) of $($_.Want)" }) -join ', ')
         Check 'and gives mana' $(if ($enough) { $given -ge $ticks.Count - 1 }) "$given of $($ticks.Count)"
     }
 }

@@ -1569,7 +1569,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat Rejuvenation op de eerste spellknop van de companionbalk
       En staat een spell die er al stond nog met dezelfde autocast aan of uit
 
-    @TC-6.306 @handmatig
+    @TC-6.306 @auto
     Scenario: Sunder Armor kan missen
       Gegeven "Execute" op tester staat voor de Theramore Combat Dummy
       Als ik 40 keer Sunder Armor gebruik
@@ -1592,7 +1592,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verdwijnt het pictogram van Flurry op dat moment
       En is mijn slagsnelheid weer zoals zonder Flurry
 
-    @TC-6.309 @handmatig
+    @TC-6.309 @auto
     Scenario: Giftig gas zonder vijand doet schade
       Gegeven "Gassed" op tester13 staat in de tunnel van Naxxramas, waar twee gaswolken heen en weer drijven
       Als ik direct na het inloggen blijf staan
@@ -1600,20 +1600,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En kom ik daardoor niet in gevecht
       En sterf ik daar binnen een minuut aan
 
-    @TC-6.310 @handmatig
+    @TC-6.310 @auto
     Scenario: Klappen incasseren geeft rage
       Gegeven "Shackle" op tester3 staat 14 yard van een Servant of Allistarj, met nul rage
       Als ik naar hem toe loop, zonder zelf aan te vallen, en hem een halve minuut laat slaan
       Dan loopt mijn rage bij elke rake klap iets op, hoewel ik zelf niet sla
 
-    @TC-6.311 @handmatig
+    @TC-6.311 @auto
     Scenario: Shamanistic Rage geeft mana terug
       Gegeven "Chainbolt" op tester7 staat tussen de oefenpoppen van Theramore
       Als ik eerst mana opmaak met Chain Lightning
       En daarna Shamanistic Rage gebruik en een pop een kwart minuut sla
       Dan krijg ik bij een deel van de klappen mana terug, zichtbaar in het gevechtslog en op de manabalk
 
-    @TC-6.312 @handmatig
+    @TC-6.312 @auto
     Scenario: Een demon heeft een eigen naam
       Gegeven "Demonist" op tester15 staat in Stranglethorn Vale
       Als ik Summon Imp gebruik
@@ -1623,7 +1623,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog
       Dan heeft de Imp nog steeds die naam
 
-    @TC-6.313 @handmatig
+    @TC-6.313 @auto
     Scenario: Een nieuw zegel neemt de plaats in van het vorige
       Gegeven "Commander" op tester10 staat bij een oefenpop
       Als ik na elkaar Seal of Blood, Seal of Vengeance, Seal of Command en Seal of Light aanzet
@@ -1659,7 +1659,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Ferocious Bite gebruik
       Dan is mijn energie daarna leeg
 
-    @TC-6.319 @handmatig
+    @TC-6.319 @auto
     Scenario: Blessing of Light maakt Holy Light en Flash of Light sterker
       Gegeven "Commander" op tester10 heeft niet al zijn health
       Als ik Flash of Light op mezelf gebruik, daarna Blessing of Light en dan nog eens Flash of Light
@@ -1722,7 +1722,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Shred gebruik, daarna Mangle en dan weer Shred
       Dan geeft Mangle een combo point, en doet een gewone Shred daarna ongeveer 30 procent meer schade
 
-    @TC-6.329 @handmatig
+    @TC-6.329 @auto
     Scenario: Devastate legt Sunder Armor aan en Shield Slam rekent met het schild
       Gegeven "Defender" op tester9 staat in Defensive Stance bij de Combat Dummy
       Als ik zes keer Devastate gebruik
@@ -1736,7 +1736,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik vier keer achter elkaar Arcane Blast gebruik, zo nodig op een volgende vijand
       Dan krijg ik een debuff tot drie stapels, en is elke volgende cast sneller en duurder
 
-    @TC-6.331 @handmatig
+    @TC-6.331 @auto
     Scenario: Hemorrhage geeft een combo point
       Gegeven "Shiv" op tester kent Hemorrhage en staat bij een vijand
       Als ik Hemorrhage gebruik en die raakt
