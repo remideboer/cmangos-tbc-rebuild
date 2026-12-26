@@ -681,7 +681,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesItemMods() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ModEquipper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -756,7 +756,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesStaminaAndArmor() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "StaEquipper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -785,7 +785,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesStaminaAndArmor() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "StaSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -815,7 +815,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HitSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -845,7 +845,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesDefenseRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "DefSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -874,7 +874,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesDodgeRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "DodgeSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -903,7 +903,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesParryRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ParrySwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -932,7 +932,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesBlockRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "BlockSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -961,7 +961,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "CritSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -991,7 +991,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesResilienceRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ResSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1022,7 +1022,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesHasteRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HasteSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1052,7 +1052,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesExpertiseRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ExpertiseSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1081,7 +1081,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesStaminaAndArmor() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "StaBagSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1113,7 +1113,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HitBagSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1145,7 +1145,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesDefenseRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "DefBagSwapper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1176,7 +1176,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesDodgeRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "DodgeBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1207,7 +1207,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesParryRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ParryBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1238,7 +1238,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesBlockRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "BlockBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1269,7 +1269,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "CritBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1301,7 +1301,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesResilienceRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ResBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1334,7 +1334,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesHasteRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HasteBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1366,7 +1366,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesExpertiseRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ExpertiseBagSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1397,7 +1397,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesStaminaToMaxHealth() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HpEquipper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1425,7 +1425,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesIntellectToMaxMana() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "ManaEquip", 1, 8, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1453,7 +1453,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesSecondStatSlot() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Westfall", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1483,7 +1483,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesStrength() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Brackwater", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1514,7 +1514,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesIntellectAndSpirit() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Seer", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1544,7 +1544,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesThirdStatSlot() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Defias", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1575,7 +1575,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesFourthStatSlot() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Lightforge", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1607,7 +1607,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesFireResistance() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Lawbringer", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1635,7 +1635,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesHolyResistance() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HolyRes", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1663,7 +1663,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesNatureResistance() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Living", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1691,7 +1691,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesFrostResistance() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Icebane", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1719,7 +1719,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesShadowResistance() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Shadesteel", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1747,7 +1747,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesArcaneResistance() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Soulcloth", 1, 8, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1775,7 +1775,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesFifthItemStat() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Hanna", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1803,7 +1803,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Destroyer", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1832,7 +1832,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesDefenseRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Defender", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1860,7 +1860,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesDodgeRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Dodger", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1888,7 +1888,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesParryRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Parrier", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1916,7 +1916,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesBlockRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Blocker", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1944,7 +1944,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Critter", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -1973,7 +1973,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesResilienceRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Resilient", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2003,7 +2003,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesHasteRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Hasty", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2032,7 +2032,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesExpertiseRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Enforcer", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2061,7 +2061,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesSeventhItemStat() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Gladiator", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2090,7 +2090,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesSpellHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Anchorite", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2118,7 +2118,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesSpellCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Shores", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2146,7 +2146,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesSpellHasteRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Sunglow", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2209,7 +2209,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesSpellHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "SpellHitSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2238,7 +2238,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesSpellHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "SpellHitBag", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2339,7 +2339,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesSpellCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "SpellCritSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2368,7 +2368,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesSpellCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "SpellCritBag", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2469,7 +2469,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapInvItemAppliesSpellHasteRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "SpellHasteSwap", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2498,7 +2498,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14SwapItemAppliesSpellHasteRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "SpellHasteBag", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2564,7 +2564,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesShieldBlock() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Buckler", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2592,7 +2592,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesMeleeCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Darkcloak", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2621,7 +2621,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesRangedCritRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Bowman", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2745,7 +2745,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesMeleeHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "TomsBoots", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2774,7 +2774,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesRangedHitRating() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "TomsRanged", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2803,7 +2803,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesItemHealth() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "HpRing", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2832,7 +2832,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesItemMana() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "MpRing", 1, 8, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -2861,7 +2861,7 @@ class Slice14P0Test {
      */
     @Test
     void tpSl14EquipAppliesOnEquipSpellAura() throws Exception {
-        World world = World.inMemory();
+        World world = withoutLevels();
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "EternalAp", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -5140,5 +5140,12 @@ class Slice14P0Test {
             }
         }
         throw new AssertionError("missing opcode " + opcode);
+    }
+
+    /** These tests are about what gear gives; EquipRulesTest is about who may wear it. */
+    private static World withoutLevels() {
+        World world = World.inMemory();
+        world.objectMgr.items.values().forEach(t -> t.requiredLevel = 0);
+        return world;
     }
 }

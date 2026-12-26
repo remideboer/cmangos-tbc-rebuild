@@ -134,6 +134,7 @@ public final class LoginBurst {
         }
         s.send(Opcodes.SMSG_INITIAL_SPELLS, spells.array());
         sent.add(Opcodes.SMSG_INITIAL_SPELLS);
+        world.spells.rules.proficiencies.login(p);
         s.send(Opcodes.SMSG_SEND_UNLEARN_SPELLS, u32(0));
         sent.add(Opcodes.SMSG_SEND_UNLEARN_SPELLS);
         WowBuffer ab = new WowBuffer(132 * 4);

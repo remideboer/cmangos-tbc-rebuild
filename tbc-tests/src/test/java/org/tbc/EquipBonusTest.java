@@ -297,6 +297,7 @@ class EquipBonusTest extends NpcScriptFixture {
     }
 
     private void swap(int from, int to) {
+        p.inCombat = false;
         client.clear();
         client.handle(world, Opcodes.CMSG_SWAP_INV_ITEM, new byte[] {(byte) from, (byte) to});
     }

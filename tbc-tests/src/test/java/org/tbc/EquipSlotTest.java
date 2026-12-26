@@ -10,7 +10,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.InventoryHandler;
+import org.tbc.world.content.EquipRules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -69,7 +69,7 @@ class EquipSlotTest extends NpcScriptFixture {
     void theOffHandAsksForDualWield() {
         Item sword = carry(SWORD, BACKPACK);
         equip(sword, OFF_HAND);
-        assertRefused(InventoryHandler.EQUIP_ERR_ITEM_CANT_BE_EQUIPPED, sword);
+        assertRefused(EquipRules.NO_DUAL_WIELD, sword);
         assertEquals(BACKPACK, sword.slot);
         p.setCanDualWield(true);
         equip(sword, OFF_HAND);
@@ -84,9 +84,9 @@ class EquipSlotTest extends NpcScriptFixture {
         Item shield = carry(SHIELD, OFF_HAND);
         p.setCanDualWield(true);
         equip(ring, MAIN_HAND);
-        assertRefused(InventoryHandler.EQUIP_ERR_ITEM_CANT_BE_EQUIPPED, ring);
+        assertRefused(EquipRules.NOT_EQUIPPABLE, ring);
         equip(sword, OFF_HAND);
-        assertRefused(InventoryHandler.EQUIP_ERR_ITEM_CANT_BE_EQUIPPED, sword);
+        assertRefused(EquipRules.NOT_EQUIPPABLE, shield);
         assertEquals(OFF_HAND, shield.slot, "a shield does not go in the main hand");
         equip(ring, Player.INVENTORY_SLOT_BAG_START);
         equip(new Item(world.nextItemGuid(), RING), FINGER_1);
@@ -95,7 +95,7 @@ class EquipSlotTest extends NpcScriptFixture {
         assertEquals(BACKPACK, ring.slot);
         p.setHealth(0);
         equip(ring, FINGER_1);
-        assertRefused(InventoryHandler.EQUIP_ERR_YOU_ARE_DEAD, ring);
+        assertRefused(EquipRules.DEAD, ring);
     }
 
     private void template(int entry, int inventoryType) {

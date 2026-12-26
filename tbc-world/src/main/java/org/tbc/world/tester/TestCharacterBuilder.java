@@ -10,6 +10,8 @@ import org.tbc.world.content.RandomProperties;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.TrainerSpell;
+import org.tbc.world.content.EquipRules;
+import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.StartHeight;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -57,8 +59,12 @@ final class TestCharacterBuilder {
         p.cinematic = 1;
         stats();
         learnSpells();
+        world.spells.rules.proficiencies.weapons(p, mgr.skillLineAbilities)
+                .forEach(spell -> world.spells.learnSpell(p, spell));
+        world.spells.rules.proficiencies.login(p);
         maximizeSkills();
         items();
+        unfitGear();
         quests();
         bar();
         place();
@@ -149,7 +155,7 @@ final class TestCharacterBuilder {
         for (TestCharacter.Stack stack : spec.items()) {
             if (mgr.item(stack.id()) == null) {
                 problem("unknown item " + stack.id());
-            } else if (stack.count() == 1) {
+            } else if (stack.count() == 1 && !stack.carried()) {
                 undress(mgr.destEquipSlot(p, mgr.item(stack.id()).inventoryType));
                 mgr.giveNamedStartItems(p, new int[]{stack.id()}, world::nextItemGuid);
             } else {
@@ -175,6 +181,16 @@ final class TestCharacterBuilder {
         }
         if (AutoShot.shootsAmmo(world, p) && !AutoShot.canShoot(world, p)) {
             problem("no ammunition for its bow or gun");
+        }
+    }
+
+    /** What the player could not put back on after taking it off. */
+    private void unfitGear() {
+        for (Item it : List.copyOf(p.items.values())) {
+            if (it.bag == 0 && it.slot < Player.EQUIPMENT_SLOT_END
+                    && EquipRules.wear(p, it, it.slot, mgr::item) != EquipRules.OK) {
+                problem("cannot wear item " + it.entry);
+            }
         }
     }
 

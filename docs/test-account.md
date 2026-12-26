@@ -33,10 +33,10 @@ No build is needed.
 | `near: {npc, distance}` | In front of the first spawn of that npc, facing it, on the ground there. |
 | `at: {map, x, y, z, o}` | Exact place, when `near` does not fit. |
 | `zone` | Zone id shown at the character screen. |
-| `spells` | Talents and weapon skills. Class trainer spells and quest spells (`classSpells`) come by themselves. |
+| `spells` | Talents. Class trainer spells, quest spells (`classSpells`) and the weapon skills of the class come by themselves. |
 | `skills` | `{186: 375}`: value per profession, such as mining, or per other skill that the level does not set. |
 | `bar` | Spell ids for the main bar; also on the stance and stealth bars. |
-| `items`, `ammo` | Item ids or `{id, count, durability, property}`. Weapons are equipped. `property` is the id in `ItemRandomProperties.dbc`, or the negative id in `ItemRandomSuffix.dbc`, for "of the Bear" and the like. |
+| `items`, `ammo` | Item ids or `{id, count, durability, property, carried}`. Weapons are equipped, unless `carried: true` keeps them in the backpack. `property` is the id in `ItemRandomProperties.dbc`, or the negative id in `ItemRandomSuffix.dbc`, for "of the Bear" and the like. |
 | `questsActive` | In the log with nothing done yet. |
 | `questsComplete`, `questsRewarded` | In the log ready to turn in, with the required items; or already done. |
 

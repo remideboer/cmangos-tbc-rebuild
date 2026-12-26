@@ -10,6 +10,7 @@ characters:
     near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
     zone: 15
     items: [34340, 34364, 34202, 34344, 34242]            # Collar and robe of a conjuror, shawl, handguards, cape
+    skills: {197: 375}                                    # Tailoring: the robe asks for 350
     bar: [27070, 27079]                                   # Fireball, Fire Blast
 
   - name: Longshot

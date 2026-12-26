@@ -112,6 +112,7 @@ public final class Passives {
 
     /** Puts on what the player should have now and takes off what no longer fits: a form, a weapon, a lost talent. */
     public void refresh(SpellEngine e, Player p) {
+        e.rules.proficiencies.refresh(p);
         // Most effects do nothing on the dead.
         if (rows.isEmpty() || !p.alive()) {
             return;

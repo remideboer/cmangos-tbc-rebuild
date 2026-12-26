@@ -1,4 +1,4 @@
-# Pets of warlocks and hunters. Login tester15, same password as tester.
+# Pets of warlocks and hunters, and one who tries on gear. Login tester15, same password as tester.
 account: tester15
 characters:
   - name: Demonist
@@ -22,3 +22,16 @@ characters:
     zone: 33
     spells: [1515, 883, 2641]                             # Tame Beast, Call Pet, Dismiss Pet
     bar: [1515, 883, 982, 2641]                           # Tame Beast, Call Pet, Revive Pet, Dismiss Pet
+
+  - name: Outfitter
+    tests: "6.212, 6.213"
+    race: human
+    class: warrior
+    level: 30
+    # The place of the others: an enemy 26 yards ahead for the test in combat.
+    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    zone: 33
+    # Enamelled Broadsword, Large Round Shield (both worn); Bastard Sword (two hands), Shortsword,
+    # Jouster's Chestplate (plate, level 40), Torchlight Wand (not for warriors) in the backpack.
+    items: [4765, 2129, {id: 1194, carried: true}, {id: 2131, carried: true}, {id: 8157, carried: true}, {id: 5240, carried: true}]
+    bar: [6603]                                           # Attack

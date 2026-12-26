@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 112 | 68 | 0 | 0 | 3 | 41 |
-| **Totaal** | 285 | 162 | 0 | 0 | 6 | 117 |
+| Overig werk zonder eigen testpersonage | 114 | 68 | 0 | 0 | 3 | 43 |
+| **Totaal** | 287 | 162 | 0 | 0 | 6 | 119 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -854,6 +854,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.208 | De pet is terug na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.209 | Een tab van de guildbank kost wat het venster zegt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.210 | Een getemd dier krijgt XP en gebruikt zijn eigen spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.212 | Uitrusten controleert wat ik mag dragen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.213 | In gevecht wissel ik wel van wapen maar niet van kleren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

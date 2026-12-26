@@ -863,6 +863,26 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de vijand sterft
       Dan stijgt de XP-balk in het petvenster
 
+    @TC-6.212 @handmatig
+    Scenario: Uitrusten controleert wat ik mag dragen
+      Gegeven ik speel "Outfitter" op tester15 met een zwaard en een schild
+      Als ik met rechts op Jouster's Chestplate klik
+      Dan lees ik dat ik level 40 nodig heb en blijft de plaat in mijn tas
+      Als ik met rechts op Torchlight Wand klik
+      Dan lees ik dat ik die niet kan gebruiken
+      Als ik met rechts op Bastard Sword klik
+      Dan houd ik het met twee handen vast en ligt het schild in mijn tas
+      Als ik daarna Enamelled Broadsword en Shortsword uitrust
+      Dan heb ik in elke hand een zwaard
+
+    @TC-6.213 @handmatig
+    Scenario: In gevecht wissel ik wel van wapen maar niet van kleren
+      Gegeven "Outfitter" vecht met de tijger verderop
+      Als ik mijn broek uittrek
+      Dan lees ik dat dit in gevecht niet kan en houd ik de broek aan
+      Als ik met rechts op Bastard Sword klik
+      Dan heb ik het zwaard meteen in handen
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

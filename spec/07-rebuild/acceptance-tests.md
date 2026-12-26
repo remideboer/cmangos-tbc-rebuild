@@ -1634,6 +1634,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-382` — `CMSG_AUTOEQUIP_ITEM_SLOT` of `/equipslot` puts a ring on the finger it names, also from a bag, and what was worn takes its place (D-43). (**p0_junit** `EquipSlotTest`)
 - [x] `TP-SL34-383` — an item that does not go in the slot it names is refused: a ring in the main hand, a sword in the off hand without Dual Wield, anything while dead. (**p0_junit** `EquipSlotTest`)
 - [x] `TP-SL34-384` — a refusal of the bags names its item, so the client unlocks it and a lockbox can be picked after "Item is locked." (D-44). (**p0_junit** `LockTest`, `EquipSlotTest`)
+- [x] `TP-SL34-385` — wearing an item is refused with the reason: class or race, profession, spell, level (with the level it needs) or a kind of armor or weapon the player never learned. The Hero is exempt. (**p0_junit** `EquipRulesTest`)
+- [x] `TP-SL34-386` — in combat only weapons, shields and off hand items change; nothing changes while dead, stunned or casting. (**p0_junit** `EquipRulesTest`)
+- [x] `TP-SL34-387` — a two-handed weapon sends the off hand to the bags, or is refused when they are full; with it in hand nothing goes in the off hand. (**p0_junit** `EquipRulesTest`)
+- [x] `TP-SL34-388` — with Dual Wield a second weapon goes in the off hand; of a unique item one is worn, and one quiver or ammo pouch. (**p0_junit** `EquipRulesTest`)
+- [x] `TP-SL34-389` — armor dragged out of a bag onto the character counts at once, and stops counting when dragged back. (**p0_junit** `EquipRulesTest`)
+- [x] `TP-SL34-390` — the spellbook gives weapon skills, armor kinds and Dual Wield at login and when learned, and `SMSG_SET_PROFICIENCY` tells the client. (**p0_junit** `EquipRulesTest`, `TestAccountTest`)
 
 ## Slice 35
 

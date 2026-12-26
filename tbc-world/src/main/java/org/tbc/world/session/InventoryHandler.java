@@ -3,7 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Banker;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.EquipSlots;
+import org.tbc.world.content.EquipRules;
 import org.tbc.world.content.DurabilityCosts;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemBinding;
@@ -118,38 +118,11 @@ public final class InventoryHandler {
     }
 
     public static void swapInvItem(WorldSession s, World world, WowBuffer in) {
-        Player p = s.player();
         if (in.remaining() < 2) {
             return;
         }
         int src = in.getU8();
-        int dst = in.getU8();
-        if (src == dst) {
-            return;
-        }
-        Item a = p.itemAt(0, src);
-        Item b = p.itemAt(0, dst);
-        if (tryMergeStacks(s, world, a, b, src, dst)) {
-            return;
-        }
-        if (a != null) {
-            a.slot = dst;
-        }
-        if (b != null) {
-            b.slot = src;
-        }
-        int srcField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + src * 2;
-        int dstField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dst * 2;
-        p.setGuid(srcField, b == null ? 0 : UpdateBuilder.itemGuid(b));
-        p.setGuid(dstField, a == null ? 0 : UpdateBuilder.itemGuid(a));
-        if (world != null) {
-            gearChanged(s, world, p);
-        }
-        var pkt = UpdateBuilder.maybeCompress(
-                UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, src, dst,
-                        srcField, srcField + 1, dstField, dstField + 1,
-                        UpdateFields.UNIT_FIELD_AURA))));
-        s.send(pkt.opcode(), pkt.payload());
+        swap(s, world, 0, src, 0, in.getU8());
     }
 
     /**
@@ -194,14 +167,17 @@ public final class InventoryHandler {
         return false;
     }
     public static void swapItem(WorldSession s, World world, WowBuffer in) {
-        Player p = s.player();
         if (in.remaining() < 4) {
             return;
         }
         int dstBag = bagIndex(in.getU8());
         int dstSlot = in.getU8();
         int srcBag = bagIndex(in.getU8());
-        int srcSlot = in.getU8();
+        swap(s, world, srcBag, in.getU8(), dstBag, dstSlot);
+    }
+
+    private static void swap(WorldSession s, World world, int srcBag, int srcSlot, int dstBag, int dstSlot) {
+        Player p = s.player();
         if (srcBag == dstBag && srcSlot == dstSlot) {
             return;
         }
@@ -215,8 +191,16 @@ public final class InventoryHandler {
         if (srcBag == 0 && dstBag == 0 && tryMergeStacks(s, world, a, b, srcSlot, dstSlot)) {
             return;
         }
+        if (world != null && refused(s, world, p, a, srcBag, srcSlot, b, dstBag, dstSlot)) {
+            return;
+        }
         if (srcBag != 0 || dstBag != 0) {
             swapWithBag(s, p, a, b, srcBag, srcSlot, dstBag, dstSlot);
+            int worn = srcBag == 0 ? srcSlot : dstBag == 0 ? dstSlot : -1;
+            if (world != null && wornAt(0, worn)) {
+                showWorn(s, world, p, worn);
+                freeOffHand(s, world, p);
+            }
             return;
         }
         exchangeBagChildren(p, srcSlot, dstSlot);
@@ -239,6 +223,84 @@ public final class InventoryHandler {
                 UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, dstSlot,
                         srcField, srcField + 1, dstField, dstField + 1,
                         UpdateFields.UNIT_FIELD_AURA))));
+        s.send(pkt.opcode(), pkt.payload());
+        if (world != null && (wornAt(0, srcSlot) || wornAt(0, dstSlot))) {
+            freeOffHand(s, world, p);
+        }
+    }
+
+    private static boolean wornAt(int bag, int slot) {
+        return bag == 0 && slot >= 0 && slot < Player.EQUIPMENT_SLOT_END;
+    }
+
+    /** What the character wears changes only as EquipRules allows; the refusal names the item it is about. */
+    private static boolean refused(WorldSession s, World world, Player p, Item a, int srcBag, int srcSlot,
+                                   Item b, int dstBag, int dstSlot) {
+        return cannotLeave(s, world, p, a, srcBag, srcSlot, b)
+                || cannotLeave(s, world, p, b, dstBag, dstSlot, a)
+                || cannotEnter(s, world, p, a, dstBag, dstSlot, b)
+                || cannotEnter(s, world, p, b, srcBag, srcSlot, a);
+    }
+
+    private static boolean cannotLeave(WorldSession s, World world, Player p, Item it, int bag, int slot, Item other) {
+        return it != null && wornAt(bag, slot)
+                && answer(s, world, p, p.alive() ? EquipRules.takeOff(p, slot, world.objectMgr::item) : EquipRules.DEAD,
+                        it, other);
+    }
+
+    private static boolean cannotEnter(WorldSession s, World world, Player p, Item it, int bag, int slot, Item other) {
+        if (it == null || bag != 0 || slot < 0 || slot >= Player.INVENTORY_SLOT_BAG_END) {
+            return false;
+        }
+        int reason = p.alive() ? EquipRules.wear(p, it, slot, world.objectMgr::item) : EquipRules.DEAD;
+        if (reason == EquipRules.OK && world.spells.castingSpell(p) != 0) {
+            reason = EQUIP_ERR_CANT_DO_RIGHT_NOW;
+        }
+        // A shield or second weapon needs a place of its own in the bags before a two-handed weapon comes.
+        if (reason == EquipRules.OK && slot == Player.EQUIPMENT_SLOT_MAINHAND
+                && p.itemAt(0, Player.EQUIPMENT_SLOT_OFFHAND) != null
+                && EquipRules.twoHander(world.objectMgr.item(it.entry)) && freeBag(p) < 0) {
+            reason = EquipRules.CANT_BE_SWAPPED;
+        }
+        return answer(s, world, p, reason, it, other);
+    }
+
+    /** True: refused, and told so. */
+    private static boolean answer(WorldSession s, World world, Player p, int reason, Item it, Item other) {
+        if (reason == EquipRules.OK) {
+            return false;
+        }
+        ItemTemplate t = world.objectMgr.item(it.entry);
+        sendEquipErr(s, reason, it, other, reason == EquipRules.LEVEL && t != null ? t.requiredLevel : 0);
+        return true;
+    }
+
+    /** The backpack (0) or the first bag with room; -1 when all are full. */
+    private static int freeBag(Player p) {
+        for (int bag = 0; bag < Player.INVENTORY_SLOT_BAG_END; bag = bag == 0 ? Player.INVENTORY_SLOT_BAG_START : bag + 1) {
+            if (firstFreeContainerSlot(p, bag) >= 0) {
+                return bag;
+            }
+        }
+        return -1;
+    }
+
+    private static void freeOffHand(WorldSession s, World world, Player p) {
+        int bag = EquipRules.needsBothHands(p, world.objectMgr::item) ? freeBag(p) : -1;
+        if (bag >= 0) {
+            swapWithBag(s, p, p.itemAt(0, Player.EQUIPMENT_SLOT_OFFHAND), null, 0, Player.EQUIPMENT_SLOT_OFFHAND,
+                    bag, firstFreeContainerSlot(p, bag));
+            showWorn(s, world, p, Player.EQUIPMENT_SLOT_OFFHAND);
+        }
+    }
+
+    /** The paper doll and the sheet after a slot of the character changed. */
+    private static void showWorn(WorldSession s, World world, Player p, int slot) {
+        gearChanged(s, world, p);
+        var pkt = UpdateBuilder.maybeCompress(
+                UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, -1, slot,
+                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
+                        UpdateFields.UNIT_FIELD_BASEATTACKTIME))));
         s.send(pkt.opcode(), pkt.payload());
     }
 
@@ -361,11 +423,19 @@ public final class InventoryHandler {
      * reads the guid here.
      */
     static void sendEquipErr(WorldSession s, int result, Item refused, Item other) {
-        WowBuffer b = new WowBuffer(18);
+        sendEquipErr(s, result, refused, other, 0);
+    }
+
+    /** {@code level}: "You must reach level %d to use that item." */
+    private static void sendEquipErr(WorldSession s, int result, Item refused, Item other, int level) {
+        WowBuffer b = new WowBuffer(result == EquipRules.LEVEL ? 22 : 18);
         b.putU8(result);
         b.putU64(refused == null ? 0 : UpdateBuilder.itemGuid(refused));
         b.putU64(other == null ? 0 : UpdateBuilder.itemGuid(other));
         b.putU8(0);
+        if (result == EquipRules.LEVEL) {
+            b.putU32(level);
+        }
         s.send(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, b.array());
     }
 
@@ -384,6 +454,9 @@ public final class InventoryHandler {
         }
         if (bag == 0 && !containerEmpty(p, slot)) {
             sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG, it, null);
+            return;
+        }
+        if (world != null && cannotLeave(s, world, p, it, bag, slot, null)) {
             return;
         }
         p.items.remove((int) it.guid);
@@ -615,8 +688,12 @@ public final class InventoryHandler {
         if (it == null) {
             return;
         }
-        int dest = world.objectMgr.destEquipSlot(p, inventoryType(world, it));
-        if (dest >= 0) {
+        ItemTemplate t = world.objectMgr.item(it.entry);
+        int dest = t == null ? world.objectMgr.destEquipSlot(p, it.inventoryType)
+                : EquipRules.slotFor(p, t, world.objectMgr::item);
+        if (dest < 0) {
+            sendEquipErr(s, EquipRules.NOT_EQUIPPABLE, it, null);
+        } else {
             equipInto(s, world, p, it, dest);
         }
     }
@@ -636,34 +713,20 @@ public final class InventoryHandler {
         if (dest >= Player.EQUIPMENT_SLOT_END || it == null) {
             return;
         }
-        Item occupied = p.itemAt(0, dest);
-        boolean worn = it.bag == 0 && it.slot < Player.EQUIPMENT_SLOT_END;
-        if (!p.alive()) {
-            sendEquipErr(s, EQUIP_ERR_YOU_ARE_DEAD, it, occupied);
-        } else if (!EquipSlots.fits(p, inventoryType(world, it), dest)
-                || worn && occupied != null && !EquipSlots.fits(p, inventoryType(world, occupied), it.slot)) {
-            sendEquipErr(s, EQUIP_ERR_ITEM_CANT_BE_EQUIPPED, it, occupied);
-        } else {
-            equipInto(s, world, p, it, dest);
-        }
-    }
-
-    private static int inventoryType(World world, Item it) {
-        ItemTemplate t = world.objectMgr.item(it.entry);
-        return t != null ? t.inventoryType : it.inventoryType;
+        equipInto(s, world, p, it, dest);
     }
 
     /** What was worn there takes the place of {@code it}. */
     private static void equipInto(WorldSession s, World world, Player p, Item it, int dest) {
+        Item occupied = p.itemAt(0, dest);
+        if (it == occupied || refused(s, world, p, it, it.bag, it.slot, occupied, 0, dest)) {
+            return;
+        }
         if (it.bag != 0) {
             equipFromContainer(s, world, p, it, dest);
             return;
         }
         int srcSlot = it.slot;
-        if (dest == srcSlot) {
-            return;
-        }
-        Item occupied = p.itemAt(0, dest);
         if (unequippingNonemptyBag(p, dest, srcSlot)) {
             sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG, it, occupied);
             return;
@@ -682,6 +745,7 @@ public final class InventoryHandler {
                         srcField, srcField + 1, dstField, dstField + 1,
                         UpdateFields.UNIT_FIELD_AURA))));
         s.send(pkt.opcode(), pkt.payload());
+        freeOffHand(s, world, p);
         if (dest >= Player.INVENTORY_SLOT_BAG_START && dest < Player.INVENTORY_SLOT_BAG_END) {
             WowBuffer opened = new WowBuffer(8);
             opened.putU64(UpdateBuilder.itemGuid(it));
@@ -698,12 +762,8 @@ public final class InventoryHandler {
         if (it.bag != 0 || it.slot != dest) {
             return;
         }
-        gearChanged(s, world, p);
-        var pkt = UpdateBuilder.maybeCompress(
-                UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, -1, dest,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME))));
-        s.send(pkt.opcode(), pkt.payload());
+        showWorn(s, world, p, dest);
+        freeOffHand(s, world, p);
         if (dest >= Player.INVENTORY_SLOT_BAG_START && dest < Player.INVENTORY_SLOT_BAG_END) {
             WowBuffer opened = new WowBuffer(8);
             opened.putU64(UpdateBuilder.itemGuid(it));
@@ -725,19 +785,13 @@ public final class InventoryHandler {
         if (dest < 0 || (srcBag == dstBag && dest == srcSlot)) {
             return;
         }
-        boolean equipped = srcBag == 0 && srcSlot >= 0 && srcSlot < Player.EQUIPMENT_SLOT_END;
-        swapWithBag(s, p, it, null, srcBag, srcSlot, dstBag, dest);
-        if (!equipped || it.slot == srcSlot) {
+        if (world != null && cannotLeave(s, world, p, it, srcBag, srcSlot, null)) {
             return;
         }
-        if (world != null && world.objectMgr != null) {
-            gearChanged(s, world, p);
+        swapWithBag(s, p, it, null, srcBag, srcSlot, dstBag, dest);
+        if (world != null && wornAt(srcBag, srcSlot) && it.slot != srcSlot) {
+            showWorn(s, world, p, srcSlot);
         }
-        var pkt = UpdateBuilder.maybeCompress(
-                UpdateBuilder.values(p, withAuras(p, withEquipVisuals(p, srcSlot, -1,
-                        UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
-                        UpdateFields.UNIT_FIELD_BASEATTACKTIME))));
-        s.send(pkt.opcode(), pkt.payload());
     }
 
     private static int firstFreeContainerSlot(Player p, int bag) {
@@ -771,7 +825,7 @@ public final class InventoryHandler {
         }
         Item it = p.itemAt(srcBag, srcSlot);
         int dest = p.firstFreeBagSlot();
-        if (it == null || dest < 0 || dest == srcSlot) {
+        if (it == null || dest < 0 || dest == srcSlot || cannotLeave(s, world, p, it, srcBag, srcSlot, null)) {
             return;
         }
         int srcField = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + srcSlot * 2;
@@ -965,9 +1019,8 @@ public final class InventoryHandler {
     /** Item.h EQUIP_ERR_CAN_ONLY_DO_WITH_EMPTY_BAGS. */
     public static final int EQUIP_ERR_NONEMPTY_BAG = 31;
     public static final int EQUIP_ERR_CANT_EQUIP_SKILL = 2;
-    public static final int EQUIP_ERR_ITEM_CANT_BE_EQUIPPED = 20;
     public static final int EQUIP_ERR_ITEM_LOCKED = 36;
-    public static final int EQUIP_ERR_YOU_ARE_DEAD = 38;
+    public static final int EQUIP_ERR_CANT_DO_RIGHT_NOW = 39;
     public static final int EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW = 66;
     public static final int SELL_ERR_CANT_FIND_ITEM = 1;
     public static final int SELL_ERR_CANT_SELL_ITEM = 2;

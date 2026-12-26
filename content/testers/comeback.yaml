@@ -10,7 +10,7 @@ characters:
     level: 27
     at: {map: 0, x: -9236, y: -47, z: 73, o: 0}           # Elwynn Forest
     zone: 12
-    items: [2361]                                         # Battleworn Hammer
+    items: [35]                                           # Bent Staff
     bar: [6603, 992]                                      # Attack, Shadow Word: Pain (rank 4)
 
   - name: Sidekick

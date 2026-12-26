@@ -17,6 +17,7 @@ import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.tester.TestRoster;
+import org.tbc.world.spell.Proficiencies;
 import org.tbc.world.world.World;
 
 import java.nio.ByteBuffer;
@@ -117,6 +118,25 @@ class TestAccountTest {
         assertEquals(5000, p.getInt(UpdateFields.PLAYER_FIELD_COINAGE));
         assertEquals(p.maxHealth(), p.health());
         assertEquals(-8900f, p.x, 0.01f);
+    }
+
+    @Test
+    void everyWeaponOfTheClassIsLearnedAndNoOther() {
+        int maces = 198;
+        int wands = 5009;
+        for (int spell : new int[] {maces, wands}) {
+            world.spells.putTemplate(spell, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            world.spells.rules.proficiencies.put(spell, new Proficiencies.Taught(2, spell == maces ? 1 << 4 : 1 << 19, false));
+        }
+        world.objectMgr.skillLineAbilities.put(maces, 54, 0, 0, 1115, 0);
+        world.objectMgr.skillLineAbilities.put(wands, 228, 0, 0, 400, 0);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Execute"));
+        Player p = client.session().player();
+        assertTrue(p.spells.contains(maces));
+        assertFalse(p.spells.contains(wands), "a warrior shoots no wand");
+        assertTrue(client.saw(Opcodes.SMSG_SET_PROFICIENCY));
     }
 
     @Test
