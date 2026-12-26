@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * What a unit is immune to: by its auras, see {@link AuraImmunity}, and a creature by the MechanicImmuneMask and
@@ -113,6 +114,16 @@ public final class SpellImmunity {
         List<SpellInfo> extras = e.extraEffectsOf(sp.id());
         return stops(e, caster, target, sp)
                 && (extras == null || extras.stream().allMatch(x -> stops(e, caster, target, x)));
+    }
+
+    /** An interrupt, silence or stun of {@code sp} gets through to {@code target}. */
+    public boolean endsCast(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        return !whole(e, caster, target, sp)
+                && Stream.concat(Stream.of(sp), extras == null ? Stream.empty() : extras.stream())
+                        .anyMatch(x -> (x.effect() == SpellEngine.EFFECT_INTERRUPT_CAST
+                                || x.aura() == AuraEngine.SPELL_AURA_MOD_SILENCE
+                                || x.aura() == AuraEngine.SPELL_AURA_MOD_STUN) && !stops(e, caster, target, x));
     }
 
     /** This one effect does nothing to this target. */

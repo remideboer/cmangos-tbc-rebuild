@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 
 /**
@@ -82,6 +83,10 @@ public final class DummySpells {
     private static final int FAMILY_HUNTER = 9;
     private static final int SCHOOL_MASK_FROST = 16;
 
+    /** They work with the bags or the pet of whoever casts them, which a companion has not. */
+    private static final IntPredicate ONLY_PLAYERS = id -> id == KILL_COMMAND || id == SOUL_LINK
+            || HEALTHSTONE.containsKey(id) || ShamanWeapons.rockbiter(id);
+
     private DummySpells() {
     }
 
@@ -94,6 +99,46 @@ public final class DummySpells {
                             PREPARATION, SOUL_LINK -> true;
                     default -> false;
                 };
+    }
+
+    /** What only the script of {@code sp} does; the spell of a companion has nothing else then. */
+    public static boolean only(SpellInfo sp) {
+        return sp.effect() == SpellEngine.EFFECT_DUMMY && isScripted(sp.id());
+    }
+
+    /** Scripts that harm an enemy and that a companion uses by itself. */
+    public static boolean attacks(int spellId) {
+        return ClassScripts.isExecute(spellId) || HOLY_SHOCK.containsKey(spellId);
+    }
+
+    /** A companion casts {@code sp}, which is {@link #only} a script. Everyone near sees the packets. */
+    public static void byCompanion(SpellEngine e, Creature body, org.tbc.world.map.GameMap map, Unit target,
+            SpellInfo sp, long nowMs, BiConsumer<Integer, byte[]> send) {
+        CastWire before = e.scriptWire;
+        org.tbc.world.map.GameMap mapBefore = e.effectMap;
+        CastWire wire = new CastWire();
+        e.scriptWire = wire;
+        e.effectMap = map;
+        try {
+            run(e, body, target, sp, nowMs);
+        } finally {
+            e.scriptWire = before;
+            e.effectMap = mapBefore;
+        }
+        wire.flush(send, send);
+    }
+
+    /** Why a companion cannot run the script of {@code sp} now, 0 when it can. */
+    public static int companionError(SpellEngine e, Creature body, org.tbc.world.map.GameMap map, Unit target,
+            SpellInfo sp) {
+        int id = sp.id();
+        if (LIFE_TAP.contains(id) && lifeTapCost(e, body, body.representedCharacter, sp) >= body.health()) {
+            return SPELL_FAILED_FIZZLE;
+        }
+        if (id == CANNIBALIZE && !corpseNearby(e, map, body)) {
+            return SPELL_FAILED_NO_EDIBLE_CORPSES;
+        }
+        return id == RIGHTEOUS_DEFENSE && attackersOf(map, target).isEmpty() ? SPELL_FAILED_TARGET_AFFECTING_COMBAT : 0;
     }
 
     /** SpellScript::OnCheckCast. 0 when the cast may go on. */
@@ -137,7 +182,7 @@ public final class DummySpells {
             return SPELL_FAILED_NO_PET;
         }
         // CMaNGOS lets a cost equal to the current health through, which would leave a dead caster standing.
-        if (LIFE_TAP.contains(id) && lifeTapCost(e, p, sp) >= p.health()) {
+        if (LIFE_TAP.contains(id) && lifeTapCost(e, p, p, sp) >= p.health()) {
             return SPELL_FAILED_FIZZLE;
         }
         if (HEALTHSTONE.containsKey(id)
@@ -162,7 +207,8 @@ public final class DummySpells {
             e.rules.scripts.spell(caster, target, sp.id());
             return;
         }
-        if (!(caster instanceof Player p)) {
+        Player p = ThreatModifiers.characterOf(caster);
+        if (p == null || p != caster && ONLY_PLAYERS.test(sp.id())) {
             return;
         }
         int id = sp.id();
@@ -176,40 +222,40 @@ public final class DummySpells {
         }
         CastWire wire = e.scriptWire != null ? e.scriptWire : new CastWire();
         if (ClassScripts.isExecute(id)) {
-            execute(e, p, target, sp, nowMs, wire);
+            execute(e, caster, p, target, sp, nowMs, wire);
         } else if (LIFE_TAP.contains(id)) {
-            lifeTap(e, p, sp, wire);
+            lifeTap(e, caster, p, sp, wire);
         } else if (CHARGE.contains(id)) {
             p.setRage(p.rage() + (sp.minDmg() + sp.maxDmg()) / 2);
-            energized(p, CHARGE_ENERGIZE, Player.POWER_RAGE, (sp.minDmg() + sp.maxDmg()) / 2, wire);
+            energized(caster, p, CHARGE_ENERGIZE, Player.POWER_RAGE, (sp.minDmg() + sp.maxDmg()) / 2, wire);
         } else if (HOLY_SHOCK.containsKey(id)) {
             int[] pair = HOLY_SHOCK.get(id);
-            if (e.rules.friendly(p, target)) {
-                heal(e, p, target, e.info(pair[1]), wire);
+            if (e.rules.friendly(caster, target)) {
+                heal(e, caster, target, e.info(pair[1]), wire);
             } else {
-                hit(e, p, target, e.info(pair[0]), wire);
+                hit(e, caster, target, e.info(pair[0]), wire);
             }
         } else if (HEALTHSTONE.containsKey(id)) {
             e.createItem(p, healthstoneItem(p, id), 1, 0L, wire::own);
         } else if (ShamanWeapons.rockbiter(id)) {
             ShamanWeapons.rockbiter(e, p, id, nowMs, wire);
         } else {
-            runSingle(e, p, target, id, nowMs, wire);
+            runSingle(e, caster, p, target, id, nowMs, wire);
         }
     }
 
-    private static void runSingle(SpellEngine e, Player p, Unit target, int id, long nowMs, CastWire wire) {
+    private static void runSingle(SpellEngine e, Unit body, Player p, Unit target, int id, long nowMs, CastWire wire) {
         switch (id) {
-            case LAST_STAND -> lastStand(e, p, nowMs, wire);
+            case LAST_STAND -> lastStand(e, body, nowMs, wire);
             case SOUL_LINK -> p.pet.soulLinked = true;
-            case CANNIBALIZE -> selfAura(e, p, e.info(CANNIBALIZE_AURA), nowMs, wire);
-            case SOULSHATTER -> soulshatter(e, p);
-            case RIGHTEOUS_DEFENSE -> righteousDefense(e, p, target, nowMs, wire);
-            case SHIV -> shiv(e, p, target, nowMs, wire);
-            case COLD_SNAP -> clearCooldowns(e, p, wire, s -> s != COLD_SNAP && family(e, s, FAMILY_MAGE)
+            case CANNIBALIZE -> selfAura(e, body, e.info(CANNIBALIZE_AURA), nowMs, wire);
+            case SOULSHATTER -> soulshatter(e, body);
+            case RIGHTEOUS_DEFENSE -> righteousDefense(e, body, target, nowMs, wire);
+            case SHIV -> shiv(e, body, p, target, nowMs, wire);
+            case COLD_SNAP -> clearCooldowns(body, p, wire, s -> s != COLD_SNAP && family(e, s, FAMILY_MAGE)
                     && e.info(s) != null && (e.info(s).school() & SCHOOL_MASK_FROST) != 0);
-            case READINESS -> clearCooldowns(e, p, wire, s -> s != READINESS && family(e, s, FAMILY_HUNTER));
-            case PREPARATION -> clearCooldowns(e, p, wire, s -> family(e, s, FAMILY_ROGUE)
+            case READINESS -> clearCooldowns(body, p, wire, s -> s != READINESS && family(e, s, FAMILY_HUNTER));
+            case PREPARATION -> clearCooldowns(body, p, wire, s -> family(e, s, FAMILY_ROGUE)
                     && (e.rules.of(s).familyFlags() & PREPARATION_FLAGS) != 0);
             default -> {
             }
@@ -222,53 +268,54 @@ public final class DummySpells {
     }
 
     /** WarriorExecute::OnCast, then WarriorExecuteDamage::OnHit empties the rage bar. A miss keeps the rage. */
-    private static void execute(SpellEngine e, Player p, Unit target, SpellInfo sp, long nowMs, CastWire wire) {
+    private static void execute(SpellEngine e, Unit body, Player p, Unit target, SpellInfo sp, long nowMs, CastWire wire) {
         int damage = ClassScripts.executeDamage(e.rules.amount(p, e.info(sp.id())), p.rage(), e.rules.of(sp.id()).multiplier());
-        MeleeAbility.Hit hit = strike(e, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE,
+        MeleeAbility.Hit hit = strike(e, body, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE,
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, damage, damage, 0f), nowMs, wire);
         if (hit == null) {
             return;
         }
         if (hit.landed()) {
             p.setRage(0);
-            SpellPowerCost.sendPower(p, UpdateFields.UNIT_FIELD_POWER2, wire::own);
+            sendPower(body, p, Player.POWER_RAGE, wire);
         } else {
-            MeleeAbility.refund(e, p, sp, wire::own);
+            MeleeAbility.refund(e, p, sp, body == p ? wire::own
+                    : (opcode, payload) -> sendPower(body, p, Player.POWER_RAGE, wire));
         }
     }
 
-    private static int lifeTapCost(SpellEngine e, Player p, SpellInfo sp) {
+    private static int lifeTapCost(SpellEngine e, Unit body, Player p, SpellInfo sp) {
         int cost = SpellMods.apply(p, sp.id(), SpellModifiers.SPELLMOD_COST,
                 e.rules.amount(p, e.info(sp.id())));
-        return Math.max(0, cost + SpellBonusScaling.damageBonus(e, p, null, sp));
+        return Math.max(0, cost + SpellBonusScaling.damageBonus(e, body, null, sp));
     }
 
-    private static void lifeTap(SpellEngine e, Player p, SpellInfo sp, CastWire wire) {
-        int cost = lifeTapCost(e, p, sp);
+    private static void lifeTap(SpellEngine e, Unit body, Player p, SpellInfo sp, CastWire wire) {
+        int cost = lifeTapCost(e, body, p, sp);
         int mana = cost;
         for (Map.Entry<Integer, Integer> talent : IMPROVED_LIFE_TAP.entrySet()) {
             if (knows(p, talent.getKey())) {
                 mana = cost * (100 + talent.getValue()) / 100;
             }
         }
-        p.payHealth(cost);
-        health(p, wire);
+        body.payHealth(cost);
+        health(body, wire);
         p.setInt(UpdateFields.UNIT_FIELD_POWER1,
                 Math.min(p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1), p.getInt(UpdateFields.UNIT_FIELD_POWER1) + mana));
-        energized(p, LIFE_TAP_ENERGIZE, Player.POWER_MANA, mana, wire);
-        ClassTalents.feed(e, p, sp, mana, ClassTalents.FED_BY_TAP, wire::toSet);
+        energized(body, p, LIFE_TAP_ENERGIZE, Player.POWER_MANA, mana, wire);
+        ClassTalents.feed(e, body, sp, mana, ClassTalents.FED_BY_TAP, wire::toSet);
     }
 
-    private static void lastStand(SpellEngine e, Player p, long nowMs, CastWire wire) {
+    private static void lastStand(SpellEngine e, Unit body, long nowMs, CastWire wire) {
         SpellInfo aura = e.info(LAST_STAND_AURA);
-        if (aura == null || p.scriptedAuraAmounts.containsKey(LAST_STAND_AURA)) {
+        if (aura == null || body.scriptedAuraAmounts.containsKey(LAST_STAND_AURA)) {
             return;
         }
-        int bonus = (int) (p.maxHealth() * 0.3);
-        p.scriptedAuraAmounts.put(LAST_STAND_AURA, bonus);
-        selfAura(e, p, withAmount(aura, bonus), nowMs, wire);
-        p.setHealth(p.health() + bonus);
-        health(p, wire);
+        int bonus = (int) (body.maxHealth() * 0.3);
+        body.scriptedAuraAmounts.put(LAST_STAND_AURA, bonus);
+        selfAura(e, body, withAmount(aura, bonus), nowMs, wire);
+        body.setHealth(body.health() + bonus);
+        health(body, wire);
     }
 
     /** The aura row {@code spellId} was applied with; the catalog row when no script chose its amount. */
@@ -282,22 +329,22 @@ public final class DummySpells {
                 sp.misc(), sp.equippedItemClass()).withDuration(sp.durationMs()).withAmplitude(sp.amplitudeMs());
     }
 
-    private static void selfAura(SpellEngine e, Player p, SpellInfo aura, long nowMs, CastWire wire) {
+    private static void selfAura(SpellEngine e, Unit body, SpellInfo aura, long nowMs, CastWire wire) {
         if (aura == null) {
             return;
         }
-        e.applyAuraEffect(p, p, aura, nowMs);
-        AuraSlots.sendApply(p, p, aura.id(), aura.durationMs(), aura.durationMs(), wire::own);
-        SpellEngine.sendAuraStatValues(p, aura, wire::own);
+        e.applyAuraEffect(body, body, aura, nowMs);
+        AuraSlots.sendApply(body, body, aura.id(), aura.durationMs(), aura.durationMs(), wire::own);
+        SpellEngine.sendAuraStatValues(body, aura, wire::own);
     }
 
-    private static void soulshatter(SpellEngine e, Player p) {
+    private static void soulshatter(SpellEngine e, Unit body) {
         if (e.effectMap == null) {
             return;
         }
         for (Creature c : e.effectMap.creatures.values()) {
-            if (c.alive() && p.distance2d(c) <= SOULSHATTER_RANGE && c.threatManager.contains(p.guid)) {
-                e.modifyThreatPercent(p, c, -50);
+            if (c.alive() && body.distance2d(c) <= SOULSHATTER_RANGE && c.threatManager.contains(body.guid)) {
+                e.modifyThreatPercent(body, c, -50);
             }
         }
     }
@@ -314,46 +361,46 @@ public final class DummySpells {
         return out;
     }
 
-    private static void righteousDefense(SpellEngine e, Player p, Unit friend, long nowMs, CastWire wire) {
+    private static void righteousDefense(SpellEngine e, Unit body, Unit friend, long nowMs, CastWire wire) {
         List<Creature> attackers = attackersOf(e.effectMap, friend);
         Collections.shuffle(attackers);
         SpellInfo taunt = e.info(RIGHTEOUS_DEFENSE_TAUNT);
         for (Creature c : attackers.subList(0, Math.min(RIGHTEOUS_DEFENSE_TARGETS, attackers.size()))) {
-            boolean resisted = e.rules.resists.whole(e, p, c, taunt);
+            boolean resisted = e.rules.resists.whole(e, body, c, taunt);
             wire.toSet(Opcodes.SMSG_SPELL_GO,
-                    e.encodeGo(p.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid),
+                    e.encodeGo(body.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid),
                             resisted ? SpellEngine.SPELL_MISS_RESIST : 0));
             if (resisted) {
-                wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(RIGHTEOUS_DEFENSE_TAUNT, p.guid, c.guid));
+                wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(RIGHTEOUS_DEFENSE_TAUNT, body.guid, c.guid));
                 continue;
             }
-            e.apply(p, c, taunt, nowMs);
+            e.apply(body, c, taunt, nowMs);
             List<SpellInfo> extras = e.extraEffectsOf(RIGHTEOUS_DEFENSE_TAUNT);
             if (extras != null) {
-                extras.forEach(x -> e.apply(p, c, x, nowMs));
+                extras.forEach(x -> e.apply(body, c, x, nowMs));
             }
         }
     }
 
     /** The offhand poison always lands, also when the hit after it misses. That hit carries the combo point. */
-    private static void shiv(SpellEngine e, Player p, Unit target, long nowMs, CastWire wire) {
+    private static void shiv(SpellEngine e, Unit body, Player p, Unit target, long nowMs, CastWire wire) {
         if (p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE) <= 0f) {
             return;
         }
         if (target != null) {
-            e.rules.enchants.shiv(e, p, null, target, nowMs, wire::toSet);
+            e.rules.enchants.shiv(e, body, null, target, nowMs, wire::toSet);
         }
-        strike(e, p, target, e.info(SHIV_HIT), nowMs, wire);
+        strike(e, body, p, target, e.info(SHIV_HIT), nowMs, wire);
     }
 
     /** A weapon hit cast by a script. Null when there was nothing to hit. */
-    private static MeleeAbility.Hit strike(SpellEngine e, Player p, Unit target, SpellInfo nested, long nowMs,
-            CastWire wire) {
+    private static MeleeAbility.Hit strike(SpellEngine e, Unit body, Player p, Unit target, SpellInfo nested,
+            long nowMs, CastWire wire) {
         if (nested == null || target == null || !target.alive()) {
             return null;
         }
-        MeleeAbility.Hit hit = MeleeAbility.strike(e, p, target, nested, nowMs);
-        MeleeAbility.publish(p.guid, target, nested, hit, wire::toSet);
+        MeleeAbility.Hit hit = MeleeAbility.strike(e, body, target, nested, nowMs);
+        MeleeAbility.publish(body.guid, target, nested, hit, wire::toSet);
         MeleeAbility.react(p, target, hit, nowMs);
         return hit;
     }
@@ -362,12 +409,12 @@ public final class DummySpells {
         return e.rules.of(spellId).family() == family;
     }
 
-    /** Player::RemoveSomeCooldown. SMSG_CLEAR_COOLDOWN: spell id, raw player guid. */
-    private static void clearCooldowns(SpellEngine e, Player p, CastWire wire, IntPredicate which) {
+    /** Player::RemoveSomeCooldown. SMSG_CLEAR_COOLDOWN: spell id, raw guid of the player or the companion. */
+    private static void clearCooldowns(Unit body, Player p, CastWire wire, IntPredicate which) {
         for (int spellId : p.cooldowns.clearIf(which)) {
             WowBuffer b = new WowBuffer(12);
             b.putU32(spellId);
-            b.putU64(p.guid);
+            b.putU64(body.guid);
             wire.own(Opcodes.SMSG_CLEAR_COOLDOWN, b.array());
         }
     }
@@ -382,12 +429,12 @@ public final class DummySpells {
         return p.spells.contains(spellId) || p.auras.stream().anyMatch(a -> a.spellId() == spellId);
     }
 
-    private static boolean corpseNearby(SpellEngine e, org.tbc.world.map.GameMap map, Player p) {
+    private static boolean corpseNearby(SpellEngine e, org.tbc.world.map.GameMap map, Unit body) {
         if (map == null || e.wiring().objectMgr() == null) {
             return false;
         }
         for (Creature c : map.creatures.values()) {
-            if (c.alive() || p.distance2d(c) > CANNIBALIZE_RANGE) {
+            if (c.alive() || body.distance2d(c) > CANNIBALIZE_RANGE) {
                 continue;
             }
             CreatureTemplate t = e.wiring().objectMgr().creature(c.entry);
@@ -398,35 +445,35 @@ public final class DummySpells {
         return false;
     }
 
-    private static void hit(SpellEngine e, Player p, Unit target, SpellInfo nested, CastWire wire) {
+    private static void hit(SpellEngine e, Unit body, Unit target, SpellInfo nested, CastWire wire) {
         if (nested == null || target == null || !target.alive()) {
             return;
         }
         int outerAbsorb = e.lastAbsorb;
         e.lastAbsorb = 0;
         boolean outerCrit = e.rules.traits.takeCrit();
-        int dealt = e.rules.resists.whole(e, p, target, nested) ? 0 : e.applySchoolOrWeaponDamage(p, target, nested);
+        int dealt = e.rules.resists.whole(e, body, target, nested) ? 0 : e.applySchoolOrWeaponDamage(body, target, nested);
         int absorbed = e.lastAbsorb;
         e.lastAbsorb = outerAbsorb;
         boolean crit = e.rules.traits.takeCrit();
         e.rules.traits.keepCrit(outerCrit);
         if (dealt == 0 && absorbed == 0) {
-            wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(nested.id(), p.guid, target.guid));
+            wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(nested.id(), body.guid, target.guid));
             return;
         }
         wire.toSet(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                SpellCastPackets.encodeDamageLog(target.guid, p.guid, nested, dealt, absorbed, e.rules.resists.last(), 0, crit));
+                SpellCastPackets.encodeDamageLog(target.guid, body.guid, nested, dealt, absorbed, e.rules.resists.last(), 0, crit));
         health(target, wire);
     }
 
-    private static void heal(SpellEngine e, Player p, Unit target, SpellInfo nested, CastWire wire) {
+    private static void heal(SpellEngine e, Unit body, Unit target, SpellInfo nested, CastWire wire) {
         if (nested == null) {
             return;
         }
         var before = target.heals.mark();
-        e.applyHeal(p, target, nested);
+        e.applyHeal(body, target, nested);
         wire.toSet(Opcodes.SMSG_SPELLHEALLOG,
-                e.encodeHealLog(target.guid, p.guid, nested.id(), target.heals.since(before),
+                e.encodeHealLog(target.guid, body.guid, nested.id(), target.heals.since(before),
                         target.heals.critSince(before)));
         health(target, wire);
     }
@@ -436,9 +483,20 @@ public final class DummySpells {
         wire.toSet(hp.opcode(), hp.payload());
     }
 
-    private static void energized(Player p, int spellId, int powerType, int amount, CastWire wire) {
+    private static void energized(Unit body, Player p, int spellId, int powerType, int amount, CastWire wire) {
         wire.toSet(Opcodes.SMSG_SPELLENERGIZELOG,
-                SpellCastPackets.encodeEnergizeLog(p.guid, p.guid, spellId, powerType, amount));
-        SpellPowerCost.sendPower(p, UpdateFields.UNIT_FIELD_POWER1 + powerType, wire::own);
+                SpellCastPackets.encodeEnergizeLog(body.guid, body.guid, spellId, powerType, amount));
+        sendPower(body, p, powerType, wire);
+    }
+
+    /** A companion shows the power of its character on its own bar. */
+    private static void sendPower(Unit body, Player p, int powerType, CastWire wire) {
+        if (body == p) {
+            SpellPowerCost.sendPower(p, UpdateFields.UNIT_FIELD_POWER1 + powerType, wire::own);
+            return;
+        }
+        body.setInt(UpdateFields.UNIT_FIELD_POWER1 + powerType, p.getInt(UpdateFields.UNIT_FIELD_POWER1 + powerType));
+        var power = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, UpdateFields.UNIT_FIELD_POWER1 + powerType));
+        wire.toSet(power.opcode(), power.payload());
     }
 }

@@ -239,6 +239,11 @@ public final class CompanionBehavior {
             return;
         }
         if (shouldFlee(body)) {
+            SpellEngine.SpellInfo ordered = world.spells.info(companion.requestedSpellId());
+            if (ordered != null && world.spells.rules.traits.castMs(body, ordered) <= 0) {
+                // Last Stand or Lay on Hands on the run.
+                tryStartOrderedAllyCast(world, owner, body);
+            }
             if (!companion.fleeing) {
                 fleeFromCombat(world, owner, body);
                 companion.fleeing = true;
@@ -785,6 +790,10 @@ public final class CompanionBehavior {
 
     private static void finishOne(World world, Player owner, Creature body, Creature prey,
             int spellId, SpellEngine.SpellInfo sp) {
+        if (CompanionScripts.finish(world, owner, body, prey, sp,
+                (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload))) {
+            return;
+        }
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = prey.guid;
@@ -1357,6 +1366,17 @@ public final class CompanionBehavior {
 
     private static void finishHealCast(World world, Player owner, Creature body, Unit ally,
             int spellId, SpellEngine.SpellInfo sp) {
+        var viewers = allyViewers(world, owner, body, ally);
+        java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) -> {
+            for (Player pl : viewers.values()) {
+                if (pl.session != null) {
+                    pl.session.send(op, payload);
+                }
+            }
+        };
+        if (CompanionScripts.finish(world, owner, body, ally, sp, send)) {
+            return;
+        }
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = ally.guid;
@@ -1375,14 +1395,6 @@ public final class CompanionBehavior {
                 ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed,
                         ally.heals.critSince(healsBefore)) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(ally, UpdateFields.UNIT_FIELD_HEALTH));
-        var viewers = allyViewers(world, owner, body, ally);
-        java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) -> {
-            for (Player pl : viewers.values()) {
-                if (pl.session != null) {
-                    pl.session.send(op, payload);
-                }
-            }
-        };
         send.accept(Opcodes.SMSG_SPELL_GO, go);
         if (healLog != null) {
             send.accept(Opcodes.SMSG_SPELLHEALLOG, healLog);

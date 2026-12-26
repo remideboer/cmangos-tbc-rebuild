@@ -1447,6 +1447,30 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat de Warp Stalker achter mij
       En slaat hij vanaf die plek verder
 
+    @TC-6.290 @handmatig
+    Scenario: Een warrior als companion maakt een zwakke vijand af met Execute
+      Gegeven "Holyshock" op tester roept "Execute" op als companion
+      En wij vallen samen een vijand in Dustwallow Marsh aan
+      Als de vijand onder 20 procent gezondheid komt
+      Dan staat Execute van de companion met schade in het gevechtslog
+      En is de rage van de companion daarna leeg
+
+    @TC-6.291 @handmatig
+    Scenario: Een rogue als companion onderbreekt een spell
+      Gegeven "Keepaway" op tester4 roept "Kicker" op als companion
+      En Kick staat op de balk van Kicker
+      Als wij een Defias Rogue Wizard aanvallen en die Frostbolt begint te casten
+      Dan gebruikt Kicker Kick en stopt de castbalk van de vijand
+      En gebruikt Kicker geen Kick zolang de vijand niets cast
+
+    @TC-6.292 @handmatig
+    Scenario: Life Tap van een warlock als companion
+      Gegeven "Holyshock" op tester roept "Lifetap" op als companion
+      En Lifetap heeft mana verbruikt
+      Als ik op de balk van de companion op Life Tap klik
+      Dan daalt de gezondheid van Lifetap en stijgt de mana
+      En gebruikt Lifetap die spell nooit uit zichzelf
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -1859,6 +1859,18 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-607` — The shield of a companion answers too, with its threat. (**p0_junit** `CreatureAnswersTest`)
 - [x] `TP-SL34-608` — A blow that is not answered costs no charge. (**p0_junit** `CreatureAnswersTest`)
 - [x] `TP-SL34-609` — An enemy blocks and parries more with Shield Block and Nimble Reflexes. (**p0_junit** `MeleeTableTest`)
+- [x] `TP-SL34-610` — A companion waits with Execute until the enemy is weak, then uses it first; its rage counts and empties. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-611` — A tank keeps its order, and a kill by Execute gives the player experience. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-612` — A missed Execute gives most of the rage back. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-613` — Holy Shock of a companion harms an enemy by itself and heals a friend on order. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-614` — Life Tap turns the health of the companion into mana on order, and is refused when it would kill. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-615` — Last Stand gives the companion health, also while it flees. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-616` — Preparation makes the other spells of a companion ready again. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-617` — Righteous Defense pulls the attackers off the player and is refused when there are none. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-618` — Shiv strikes with the off hand and Soulshatter halves the threat. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-619` — A companion interrupts a cast, and stuns when the interrupt is not ready. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-620` — It wastes neither on an immune enemy, a cast that cannot be stopped, or an enemy out of range. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-621` — Exorcism is left alone against a beast, and a click is refused. (**p0_junit** `CompanionScriptsTest`)
 
 ## Slice 35
 

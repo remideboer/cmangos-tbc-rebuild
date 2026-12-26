@@ -3,7 +3,7 @@ account: tester4
 characters:
   # The wizard stands alone. It shoots Frostbolts from where it is until its mana is gone (EventAI action 57).
   - name: Keepaway
-    tests: "6.15, 6.242"
+    tests: "6.15, 6.242, 6.291"
     race: human
     class: priest                                         # begins the fight from a distance and stands still
     level: 20
@@ -92,7 +92,7 @@ characters:
 
   # An enemy shows a cast bar that Kick interrupts; the interrupt locks the school for both sides.
   - name: Kicker
-    tests: "6.25"
+    tests: "6.25, 6.291"
     race: human
     class: rogue
     level: 28                                             # a level 20 can get below 10%

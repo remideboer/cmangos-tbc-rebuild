@@ -102,25 +102,37 @@ public final class CompanionBlows {
     public static void alsoStruck(World world, Creature body, Creature foe, int before) {
         Player owner = ownerOf(world, body);
         if (owner != null) {
-            after(world, owner, body, foe, before, 0);
+            after(world, owner, body, foe, before, 0, 0, 1);
         }
     }
 
+    /** The script of {@code sp} may harm {@code foe}. The hate counts as that of the spell. */
+    public static void script(World world, Player owner, Creature body, Creature foe, SpellEngine.SpellInfo sp,
+            Runnable script) {
+        settle(world, owner, body, foe, script, sp.id(), sp.school());
+    }
+
     private static void settle(World world, Player owner, Creature body, Creature foe, Runnable harm) {
+        settle(world, owner, body, foe, harm, 0, 1);
+    }
+
+    private static void settle(World world, Player owner, Creature body, Creature foe, Runnable harm, int spell,
+            int school) {
         int before = foe.health();
         int settled = world.combat.threat.settled();
         harm.run();
-        after(world, owner, body, foe, before, world.combat.threat.settled() - settled);
+        after(world, owner, body, foe, before, world.combat.threat.settled() - settled, spell, school);
     }
 
     /** {@code settled}: the damage that has had its threat. */
-    private static void after(World world, Player owner, Creature body, Creature foe, int before, int settled) {
+    private static void after(World world, Player owner, Creature body, Creature foe, int before, int settled,
+            int spell, int school) {
         int lost = before - foe.health();
         if (lost <= 0) {
             return;
         }
         if (foe.alive()) {
-            foe.threatManager.add(body, world.combat.threat.of(body, lost - settled, 0, 1), owner);
+            foe.threatManager.add(body, world.combat.threat.of(body, lost - settled, spell, school), owner);
             ThreatPullService.pullOrRetarget(world, body, foe, owner);
             return;
         }

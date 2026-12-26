@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraTargets;
+import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
@@ -95,7 +96,11 @@ public final class CompanionOrders {
         if (harms(world, sp) && world.spells.missingReagent(snap, sp.id()) != 0) {
             return SpellEngine.SPELL_FAILED_REAGENTS;
         }
-        int state = harms(world, sp) ? world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, unit, sp) : 0;
+        Creature body = owner.companion.worldBody();
+        int state = harms(world, sp) ? world.spells.rules.stateError(world.spells, body, snap, unit, sp) : 0;
+        if (state == 0) {
+            state = DummySpells.companionError(world.spells, body, world.mapOf(body), unit, sp);
+        }
         if (state != 0) {
             return state;
         }

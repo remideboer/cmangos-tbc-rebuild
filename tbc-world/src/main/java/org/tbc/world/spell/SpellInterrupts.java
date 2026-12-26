@@ -44,7 +44,7 @@ public final class SpellInterrupts {
     }
 
     /** Spell::IsInterruptible. */
-    boolean interruptible(int spell) {
+    public boolean interruptible(int spell) {
         Row row = of(spell);
         return (row.flags() & BY_COMBAT) != 0 && row.prevention() == NpcSpellRules.PREVENTED_BY_SILENCE;
     }

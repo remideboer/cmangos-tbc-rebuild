@@ -97,7 +97,8 @@ public final class CompanionAppearance {
             atk = 2000;
         }
         body.applyCombatStats(min, max, atk, 1.5f);
-        for (int field : new int[] {UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE}) {
+        for (int field : new int[] {UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE,
+                UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE}) {
             body.setFloat(field, snap.getFloat(field));
         }
         for (int school = 0; school < SCHOOLS; school++) {

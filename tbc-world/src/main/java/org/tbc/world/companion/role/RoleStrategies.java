@@ -1,10 +1,12 @@
 package org.tbc.world.companion.role;
 
+import org.tbc.world.combat.Combat;
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.Judgement;
+import org.tbc.world.spell.SpellEngine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +14,8 @@ import java.util.Optional;
 
 /** Built-in Tank / Healer / DPS strategies. */
 public final class RoleStrategies {
+    private static final List<AbilityTag> STOPS_A_CAST = List.of(AbilityTag.INTERRUPT, AbilityTag.STUN);
+
     private RoleStrategies() {}
 
     public static CompanionRoleStrategy forRole(CompanionRole role) {
@@ -172,6 +176,16 @@ public final class RoleStrategies {
                 }
             }
         }
+        Optional<CompanionAction> stop = stopCast(ctx);
+        if (stop.isPresent()) {
+            return stop;
+        }
+        Optional<CompanionCombatContext.BarSpell> weak = ctx.role() == CompanionRole.DPS
+                ? firstTagged(ctx, List.of(AbilityTag.ON_THE_WEAK)) : Optional.empty();
+        if (weak.isPresent()) {
+            return weak.map(bs -> new CompanionAction(CompanionAction.Kind.DAMAGE, bs.spellId(), bs.spell(),
+                    ctx.prey().guid));
+        }
         Optional<CompanionAction> judgement = judgementWhileSealed(ctx);
         if (judgement.isPresent()) {
             return judgement;
@@ -179,6 +193,22 @@ public final class RoleStrategies {
         Optional<CompanionCombatContext.BarSpell> pick = firstTagged(ctx, ctx.profile().damagePriority());
         return pick.map(bs -> new CompanionAction(CompanionAction.Kind.DAMAGE, bs.spellId(),
                 bs.spell(), ctx.prey().guid));
+    }
+
+    /** An enemy that casts is interrupted, silenced or stunned, by whatever is ready and reaches it. */
+    static Optional<CompanionAction> stopCast(CompanionCombatContext ctx) {
+        SpellEngine spells = ctx.world() == null ? null : ctx.world().spells;
+        int casting = ctx.prey().castingSpell();
+        if (spells == null || casting == 0 || !spells.rules.interrupts.interruptible(casting)) {
+            return Optional.empty();
+        }
+        double away = ctx.body().distance2d(ctx.prey());
+        return taggedSpells(ctx, STOPS_A_CAST).stream()
+                .filter(bs -> away <= Math.max(Combat.meleeRange(ctx.body(), ctx.prey()), bs.spell().maxRange())
+                        && spells.rules.immunity.endsCast(spells, ctx.body(), ctx.prey(), bs.spell()))
+                .findFirst()
+                .map(bs -> new CompanionAction(CompanionAction.Kind.DAMAGE, bs.spellId(), bs.spell(),
+                        ctx.prey().guid));
     }
 
     /** A sealed companion spends the seal before other damage spells. */

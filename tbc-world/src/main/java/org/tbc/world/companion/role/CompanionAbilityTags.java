@@ -17,7 +17,7 @@ public final class CompanionAbilityTags {
     /** Damage over time of this length is worth waiting for. */
     private static final int WORTH_KEEPING_MS = 12_000;
     private static final Set<AbilityTag> ON_ENEMY = EnumSet.of(AbilityTag.SCHOOL_DAMAGE, AbilityTag.WEAPON_DAMAGE,
-            AbilityTag.PERIODIC_DAMAGE, AbilityTag.TAUNT, AbilityTag.THREAT);
+            AbilityTag.PERIODIC_DAMAGE, AbilityTag.TAUNT, AbilityTag.THREAT, AbilityTag.INTERRUPT, AbilityTag.STUN);
 
     /** What the companion AI may do with a bar spell outside the hostile damage path. */
     public enum SpellClass {
@@ -63,6 +63,12 @@ public final class CompanionAbilityTags {
         }
         if (effect == SpellEngine.EFFECT_THREAT || aura == AuraEngine.SPELL_AURA_MOD_THREAT) {
             out.add(AbilityTag.THREAT);
+        }
+        if (effect == SpellEngine.EFFECT_INTERRUPT_CAST || aura == AuraEngine.SPELL_AURA_MOD_SILENCE) {
+            out.add(AbilityTag.INTERRUPT);
+        }
+        if (aura == AuraEngine.SPELL_AURA_MOD_STUN) {
+            out.add(AbilityTag.STUN);
         }
         if (isBuff(sp)) {
             out.add(AbilityTag.BUFF);

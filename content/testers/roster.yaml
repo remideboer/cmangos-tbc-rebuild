@@ -15,7 +15,7 @@ classSpells:
 
 characters:
   - name: Execute
-    tests: "2.1, 2.4, 6.282"
+    tests: "2.1, 2.4, 6.282, 6.290"
     race: human
     class: warrior
     level: 70
@@ -46,7 +46,7 @@ characters:
     questsComplete: [166]                                 # The Defias Brotherhood, last part
 
   - name: Lifetap
-    tests: "2.5"
+    tests: "2.5, 6.292"
     race: human
     class: warlock
     level: 70
@@ -57,7 +57,7 @@ characters:
     bar: [27222, 27230, 29858, 27209, 697, 688]           # Life Tap, Healthstone, Soulshatter, Shadow Bolt, Voidwalker, Imp
 
   - name: Holyshock
-    tests: "2.6, 6.276"
+    tests: "2.6, 6.276, 6.290, 6.292"
     race: human
     class: paladin
     level: 70

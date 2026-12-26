@@ -153,7 +153,22 @@ Unlike a player, a companion is not pushed back while casting.
 
 A companion uses Backstab only from behind and does something else in front. It cannot hide, so Ambush is always refused. Its stance is not checked, because it cannot change that.
 
-Not done: channels at a place (Blizzard, Volley); dummy spells (Execute, Bloodthirst) and stuns or fears are only cast on order.
+### Scripts, interrupts and weak enemies (custom)
+
+Goal: a companion does what the spells on its bar promise, and stops a cast when it can. The player's own spells do not change.
+
+| What | Rule |
+|------|------|
+| Spells that only run a script | work as for a player, with the talents, rage and mana of the companion's character and the health of its body: Execute, Holy Shock, Life Tap, Last Stand, Shiv, Cold Snap, Readiness, Preparation, Soulshatter, Righteous Defense, Cannibalize |
+| By itself | Execute, and Holy Shock on an enemy; the others only on order, because they cost health or a long cooldown |
+| An enemy at or below 20 percent | the damage role uses Execute or Hammer of Wrath before anything else; the other roles keep their order |
+| An enemy that casts | every role first uses a ready interrupt or silence (Kick, Counterspell, Earth Shock, Silence), else a stun (Hammer of Justice, War Stomp). Only within range, only when the cast can be interrupted, and not when the enemy is immune |
+| Without such a cast | an interrupt or a silence that does no damage, and a stun that does no damage, are only used on order; so are fears |
+| Wrong kind of enemy | Exorcism and Holy Wrath on undead and demons only, Banish on demons and elementals, as for a player (`TargetCreatureType`); a click answers `BAD_TARGETS` |
+| A companion that flees (at or below 20 percent health) | still obeys an order for an instant spell on itself or a friend, such as Last Stand |
+| Refused | Life Tap that would kill, Righteous Defense for somebody nobody attacks, Cannibalize without a corpse |
+
+Not done: channels at a place (Blizzard, Volley); totems, weapon enchants, traps and summons of a companion, which do nothing yet; Holy Shock as a heal by itself.
 
 ## Death
 

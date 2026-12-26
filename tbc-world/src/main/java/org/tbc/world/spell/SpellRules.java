@@ -327,6 +327,10 @@ public final class SpellRules {
         if (targetStateMissing(companion, target, sp.id())) {
             return DummySpells.SPELL_FAILED_TARGET_AURASTATE;
         }
+        int kind = targets.castError(target, sp.id());
+        if (kind != 0) {
+            return kind;
+        }
         int side = posture.stealthOnly(sp.id()) ? CastPosture.SPELL_FAILED_ONLY_STEALTHED
                 : posture.sideError(body, target, sp.id());
         if (side != 0) {
@@ -334,6 +338,11 @@ public final class SpellRules {
         }
         return casterStateMissing(companion, sp.id()) ? DummySpells.SPELL_FAILED_CASTER_AURASTATE
                 : e.combo.castError(companion, target, sp);
+    }
+
+    /** Execute and Hammer of Wrath: for an enemy with little health left. */
+    public boolean onlyOnTheWeak(int spell) {
+        return of(spell).targetAuraState() == Unit.AURA_STATE_HEALTHLESS_20_PERCENT;
     }
 
     public boolean finishes(SpellEngine e, int spell) {
@@ -345,7 +354,6 @@ public final class SpellRules {
         e.combo.consume(companion, sp, missed);
     }
 
-    /** Unit::CanAssistSpell, reduced to what a targeted spell can meet. */
     /** For whoever answers a blow: a companion is on the side of its character. */
     boolean friendly(Unit caster, Unit target) {
         if (caster instanceof Player p) {
@@ -355,6 +363,7 @@ public final class SpellRules {
                 : !Relations.canAttack(caster, target, factions));
     }
 
+    /** Unit::CanAssistSpell, reduced to what a targeted spell can meet. */
     boolean friendly(Player caster, Unit target) {
         if (target == caster) {
             return true;

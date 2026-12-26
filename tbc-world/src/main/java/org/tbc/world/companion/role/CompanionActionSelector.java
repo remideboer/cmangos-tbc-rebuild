@@ -12,6 +12,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
@@ -144,6 +145,12 @@ public final class CompanionActionSelector {
                 if (CompanionChannel.hurts(world, sp)) {
                     tags.add(AbilityTag.SCHOOL_DAMAGE);
                 }
+            }
+            if (DummySpells.attacks(spellId)) {
+                tags.add(AbilityTag.WEAPON_DAMAGE);
+            }
+            if (world.spells.rules.onlyOnTheWeak(spellId)) {
+                tags.add(AbilityTag.ON_THE_WEAK);
             }
             out.add(new CompanionCombatContext.BarSpell(spellId, sp, tags));
         }
