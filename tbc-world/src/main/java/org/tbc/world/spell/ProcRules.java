@@ -85,6 +85,10 @@ public final class ProcRules {
             return aura == SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL
                     || aura == AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE;
         }
+
+        boolean hurts() {
+            return aura == AuraEngine.SPELL_AURA_PROC_TRIGGER_DAMAGE;
+        }
     }
 
     /** spell_proc_event; every 0 leaves it to the spell. */
@@ -106,6 +110,15 @@ public final class ProcRules {
 
         int when() {
             return event.flags() != 0 ? event.flags() : flags;
+        }
+
+        /** In percent, when it does not go by procs per minute. */
+        float odds() {
+            return event.chance() > 0 ? event.chance() : chance;
+        }
+
+        boolean certain() {
+            return event.perMinute() == 0f && odds() >= 100;
         }
 
         /** Any aura can answer a cast of the player itself; few answer what another proc did. */
@@ -248,6 +261,7 @@ public final class ProcRules {
         }
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE 42 IN (EffectApplyAuraName1, "
+                     + "EffectApplyAuraName2, EffectApplyAuraName3) OR 43 IN (EffectApplyAuraName1, "
                      + "EffectApplyAuraName2, EffectApplyAuraName3) OR 231 IN (EffectApplyAuraName1, "
                      + "EffectApplyAuraName2, EffectApplyAuraName3) OR Id IN (" + DummyProcs.ids() + ")")) {
             while (rs.next()) {

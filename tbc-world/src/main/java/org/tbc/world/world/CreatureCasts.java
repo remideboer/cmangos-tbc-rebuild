@@ -334,6 +334,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
         send(world, m, cr, t, spell, world.spells.info(spell), true, at);
     }
 
+    /** What an aura of {@code cr} casts when it strikes or is struck, such as Thrash. */
+    public static void answer(World world, GameMap m, Creature cr, Unit t, int spell) {
+        send(world, m, cr, t, spell, world.spells.info(spell), false);
+    }
+
     /** {@code spell} with an amount of its own, without a cast bar. */
     static void triggered(World world, GameMap m, Unit cr, Unit t, SpellEngine.SpellInfo spell) {
         send(world, m, cr, t, spell.id(), spell, false);
@@ -457,14 +462,21 @@ public final class CreatureCasts implements EventAi.SpellCast {
         }
         for (Unit unit : living) {
             if (!unit.alive() && cr instanceof Creature killer && unit != cr) {
-                if (unit instanceof Player p) {
-                    MeleeHitService.playerDied(world, m, killer, p);
-                } else if (unit instanceof Creature dead && shaman != null) {
+                if (unit instanceof Creature dead && shaman != null) {
                     world.onCreatureKilledBySpell(shaman, dead);
-                } else if (unit instanceof Creature dead) {
-                    world.onCreatureKilledByNpc(killer, dead, m);
+                } else {
+                    felled(world, m, killer, unit);
                 }
             }
+        }
+    }
+
+    /** {@code killer} took the last health of {@code unit}. */
+    public static void felled(World world, GameMap m, Creature killer, Unit unit) {
+        if (unit instanceof Player p) {
+            MeleeHitService.playerDied(world, m, killer, p);
+        } else if (unit instanceof Creature dead) {
+            world.onCreatureKilledByNpc(killer, dead, m);
         }
     }
 

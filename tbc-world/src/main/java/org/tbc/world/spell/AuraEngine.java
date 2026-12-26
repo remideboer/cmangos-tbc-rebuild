@@ -3525,31 +3525,33 @@ public final class AuraEngine {
      * Flat add to PLAYER_BLOCK_PERCENTAGE; creature m_modBlockChance later.
      */
     private static void modBlockPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
         float delta = apply ? amount : -amount;
+        if (!(target instanceof Player)) {
+            target.adjustBlock(delta);
+            return;
+        }
         target.setFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE,
                 target.getFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE) + delta);
     }
 
     /**
      * Aura 47 — CMaNGOS HandleAuraModParryPercent → UpdateParryPercentage (player).
-     * Flat add to PLAYER_PARRY_PERCENTAGE; creature m_modParryChance later.
+     * Flat add to PLAYER_PARRY_PERCENTAGE, or to the parry chance of a creature.
      */
     private static void modParryPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
-            return;
-        }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
         float delta = apply ? amount : -amount;
+        if (!(target instanceof Player)) {
+            target.adjustParry(delta);
+            return;
+        }
         target.setFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE,
                 target.getFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE) + delta);
     }

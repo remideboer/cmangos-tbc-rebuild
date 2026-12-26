@@ -275,6 +275,8 @@ public final class Player extends Unit {
     }
     public boolean online;
     public boolean ghost;
+    /** The killer has had its kill; it ends with the first health this player gets back. */
+    public boolean laidDown;
     public long ghostTimeMs;
     /** CMaNGOS IsBeingTeleportedFar: SMSG_NEW_WORLD sent, MSG_MOVE_WORLDPORT_ACK not yet received. */
     public boolean teleportPending;
@@ -3435,6 +3437,21 @@ public final class Player extends Unit {
 
     public void clearTaxiFlight() {
         taxiPath = 0;
+    }
+
+    @Override
+    public void setHealth(int h) {
+        super.setHealth(h);
+        laidDown &= health() == 0;
+    }
+
+    /** WorldSession::SendKnockBack: the client flies on its own and tells where it lands. */
+    @Override
+    public void knockBackWithAngle(float angle, float horiz, float vert) {
+        super.knockBackWithAngle(angle, horiz, vert);
+        if (session != null) {
+            session.send(Opcodes.SMSG_MOVE_KNOCK_BACK, org.tbc.world.spell.SpellEngine.encodeMoveKnockBack(this, moveOrderCounter++));
+        }
     }
 
     /**

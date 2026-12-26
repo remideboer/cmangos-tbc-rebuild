@@ -88,9 +88,12 @@ public final class PetCombat {
         }
         if (wasAlive && !prey.alive()) {
             world.onCreatureKilled(owner, prey);
-        } else if (hit.damage() > 0) {
+            return;
+        }
+        if (hit.damage() > 0) {
             intimidate(world, owner, body, prey);
         }
+        CompanionBlows.defended(world, map, body, prey, hit);
     }
 
     /** Frenzy and Ferocious Inspiration answer a critical hit of the pet. */

@@ -62,12 +62,15 @@ public final class CompanionBlows {
         });
     }
 
-    /** A creature struck the companion, or missed it. */
+    /** A creature struck the companion or another creature, or missed it. */
     static void defended(World world, GameMap map, Creature foe, Creature body, MeleeTable.Result r) {
+        Procs.Blow blow = Procs.swing(foe, body, r, false, null);
         if (ownerOf(world, body) != null) {
             body.representedCharacter.reactives.defended(r.outcome(), world.nowMs());
+            answers(world, map, body, foe, blow);
+        } else if (foe.alive() && body.alive()) {
+            world.spells.rules.procs.fire(world.spells, map, blow, world.nowMs());
         }
-        answers(world, map, body, foe, Procs.swing(foe, body, r, false, null));
     }
 
     /** A weapon ability or a shot of the companion, or one that reached it. */
@@ -99,23 +102,25 @@ public final class CompanionBlows {
     public static void alsoStruck(World world, Creature body, Creature foe, int before) {
         Player owner = ownerOf(world, body);
         if (owner != null) {
-            after(world, owner, body, foe, before);
+            after(world, owner, body, foe, before, 0);
         }
     }
 
     private static void settle(World world, Player owner, Creature body, Creature foe, Runnable harm) {
         int before = foe.health();
+        int settled = world.combat.threat.settled();
         harm.run();
-        after(world, owner, body, foe, before);
+        after(world, owner, body, foe, before, world.combat.threat.settled() - settled);
     }
 
-    private static void after(World world, Player owner, Creature body, Creature foe, int before) {
+    /** {@code settled}: the damage that has had its threat. */
+    private static void after(World world, Player owner, Creature body, Creature foe, int before, int settled) {
         int lost = before - foe.health();
         if (lost <= 0) {
             return;
         }
         if (foe.alive()) {
-            foe.threatManager.add(body, world.combat.threat.of(body, lost, 0, 1), owner);
+            foe.threatManager.add(body, world.combat.threat.of(body, lost - settled, 0, 1), owner);
             ThreatPullService.pullOrRetarget(world, body, foe, owner);
             return;
         }

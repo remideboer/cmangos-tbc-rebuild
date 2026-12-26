@@ -137,6 +137,14 @@ public final class SpellRules {
             return null;
         }
 
+        /** What an aura of a creature answers a blow with: a cast of its own at {@code target}. */
+        default void answer(GameMap map, Creature owner, Unit target, int spellId) {
+        }
+
+        /** An aura of {@code killer} did it, without a cast. */
+        default void felled(GameMap map, Creature killer, Unit victim) {
+        }
+
         /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */
         default void struck(Unit caster, Creature target, int before, int spellId) {
         }
@@ -236,13 +244,17 @@ public final class SpellRules {
 
     /**
      * A stance, form, aspect or paladin aura of a player or companion stays until it is cancelled or replaced, and so
-     * does what a creature wears from its spawn. What it casts in a fight keeps its fallback duration, because nothing
-     * takes its auras away when it evades.
+     * does what a creature casts on itself or another creature: that ends when it dies or gives up the fight. On a
+     * player it keeps its fallback duration.
      */
-    boolean permanent(Unit caster, SpellEngine.SpellInfo sp) {
+    boolean permanent(Unit caster, Unit holder, SpellEngine.SpellInfo sp) {
         return SpellEngine.areaAuraPermanent(sp)
-                || lasting.contains(sp.id()) && sp.durationMs() <= 0 && (caster instanceof Creature c && c.wears(sp.id())
+                || lasting.contains(sp.id()) && sp.durationMs() <= 0 && (npc(caster) && npc(holder)
                 || ThreatModifiers.characterOf(caster) != null && auraTargets.positive(sp.id()));
+    }
+
+    private static boolean npc(Unit u) {
+        return u instanceof Creature c && !c.playerControlledPet;
     }
 
     SpellRules() {

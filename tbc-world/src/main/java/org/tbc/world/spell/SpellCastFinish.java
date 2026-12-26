@@ -282,7 +282,7 @@ final class SpellCastFinish {
             if (shot.has(0) && (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                     || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()))) {
                 Unit auraUnit = shot.unit(engine, sp.id(), 0, caster);
-                int dur = engine.rules.permanent(caster, sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
+                int dur = engine.rules.permanent(caster, auraUnit, sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
                 AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
                 SpellEngine.sendAuraStatValues(auraUnit, sp, send);
                 List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
@@ -358,7 +358,7 @@ final class SpellCastFinish {
                 continue;
             }
             Unit who = shot.unit(engine, sp.id(), i + 1, caster);
-            int dur = engine.rules.permanent(caster, extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
+            int dur = engine.rules.permanent(caster, who, extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
             AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
             SpellEngine.sendAuraStatValues(who, extra, send);
         }

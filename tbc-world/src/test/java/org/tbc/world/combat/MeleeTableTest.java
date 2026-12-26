@@ -387,6 +387,28 @@ class MeleeTableTest {
         assertEquals(10, full.blocked());
     }
 
+    /** TP-SL34-609: Shield Block and Nimble Reflexes of an enemy. */
+    @Test
+    void rollOneWhenCreatureHasBlockOrParryAuraShouldBlockOrParry() {
+        Player a = new Player();
+        a.level = 60;
+        Creature v = new Creature();
+        v.level = 60;
+        v.setInt(UpdateFields.UNIT_FIELD_STAT0, 100);
+        double parry = MeleeTable.parryChance(a, v, false);
+        double block = MeleeTable.blockChance(a, v);
+        v.adjustParry(50);
+        assertEquals(parry + 0.5, MeleeTable.parryChance(a, v, false), 0.0001);
+        v.adjustParry(-50);
+        v.adjustBlock(75);
+        assertEquals(parry, MeleeTable.parryChance(a, v, false), 0.0001);
+        assertEquals(block + 0.75, MeleeTable.blockChance(a, v), 0.0001);
+        MeleeTable.Result r = table(0.7).rollOne(a, v, 100, 100);
+        assertEquals(MeleeTable.Outcome.BLOCK, r.outcome());
+        assertEquals(35, r.blocked(), "half its level, and a twentieth of its strength");
+        assertEquals(65, r.damage());
+    }
+
     @Test
     void rollOneWhenSittingPlayerShouldForceRemainingTableToCrit() {
         Creature a = new Creature();

@@ -1846,6 +1846,19 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-594` — A kick or distance ends the channel of a companion. (**p0_junit** `CreatureChannelTest`)
 - [x] `TP-SL34-595` — An enemy can interrupt and silence a companion. (**p0_junit** `CreatureChannelTest`)
 - [x] `TP-SL34-596` — Blizzard of an enemy falls on its patch, not on the enemy itself. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-597` — War Stomp of an enemy throws the player away, and roots hold. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-598` — Whoever flies through the air stops casting. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-599` — Magnetic Pull draws the player in. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-600` — An enemy warps behind its victim. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-601` — A buff without a duration of an enemy lasts until it gives up or dies. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-602` — The poison of an enemy answers its own blow. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-603` — That poison can kill, and the player dies once. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-604` — Lightning Shield of an enemy strikes whoever hits it until its charges are gone. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-605` — The shield of an enemy can kill. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-606` — Holy Shield answers a block and not a swing of the paladin. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-607` — The shield of a companion answers too, with its threat. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-608` — A blow that is not answered costs no charge. (**p0_junit** `CreatureAnswersTest`)
+- [x] `TP-SL34-609` — An enemy blocks and parries more with Shield Block and Nimble Reflexes. (**p0_junit** `MeleeTableTest`)
 
 ## Slice 35
 

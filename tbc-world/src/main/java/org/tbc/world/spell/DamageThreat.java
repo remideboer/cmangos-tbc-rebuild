@@ -20,6 +20,7 @@ public final class DamageThreat {
     }
 
     private final SpellRules rules;
+    private int settled;
     /** Set by the world. */
     public Hate hate = (dealer, target, threat, fights) -> {
     };
@@ -60,6 +61,17 @@ public final class DamageThreat {
         float flat = row.flat() + (row.perAttackPower() == 0f ? 0f
                 : row.perAttackPower() * dealer.totalAttackPowerValue());
         return rules.threats.harmless(spellId) ? 0f : rules.threatModifiers.scale(dealer, flat, school, spellId);
+    }
+
+    /** Damage of an answer to a blow, which {@link #settled} keeps from counting again with the rest of that blow. */
+    void settle(Unit dealer, Unit target, int damage, SpellEngine.SpellInfo sp) {
+        hit(dealer, target, damage, sp, true);
+        settled += damage;
+    }
+
+    /** Runs up by the damage that has had its threat already. */
+    public int settled() {
+        return settled;
     }
 
     /** Damage outside the caster's own hit: a proc, a pet spell, a tick. */

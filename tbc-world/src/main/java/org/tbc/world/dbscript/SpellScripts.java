@@ -10,6 +10,7 @@ import org.tbc.world.map.LineOfSight;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CombatLeaveService;
+import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.PetCombat;
 import org.tbc.world.world.CompanionBlows;
 import org.tbc.world.world.SpellHits;
@@ -53,6 +54,16 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         } else if (caster instanceof Creature body) {
             CompanionBlows.alsoStruck(world, body, target, before);
         }
+    }
+
+    @Override
+    public void answer(GameMap map, Creature owner, Unit target, int spellId) {
+        CreatureCasts.answer(world, map, owner, target, spellId);
+    }
+
+    @Override
+    public void felled(GameMap map, Creature killer, Unit victim) {
+        CreatureCasts.felled(world, map, killer, victim);
     }
 
     @Override

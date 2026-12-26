@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.ItemTemplate;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -18,7 +19,7 @@ import java.util.function.BiConsumer;
 
 /**
  * Buffs, talents and "Equip:" lines of a player that answer a blow with a spell, such as Lightning Shield, Sword
- * Specialization and most trinkets. Control flow from CMaNGOS Unit::ProcDamageAndSpell.
+ * Specialization and most trinkets, and the auras of an enemy that do, such as Thrash. Control flow from CMaNGOS Unit::ProcDamageAndSpell.
  */
 public final class Procs {
     private static final float PPM_TO_PERCENT = 1 / 600f;
@@ -154,7 +155,8 @@ public final class Procs {
             return;
         }
         Player character = character(owner);
-        List<ProcRules.Rule> held = character != null && owner.alive() ? held(owner, character, nowMs) : List.of();
+        List<ProcRules.Rule> held = (character != null || enemy(owner)) && owner.alive()
+                ? held(owner, character, nowMs) : List.of();
         spend(e, map, blow, owner, flags, nowMs);
         for (ProcRules.Rule rule : held) {
             answer(e, map, blow, rule, owner, other, flags, nowMs);
@@ -166,6 +168,11 @@ public final class Procs {
         return unit instanceof org.tbc.world.entity.Creature c && c.totemOf != null ? null : ThreatModifiers.characterOf(unit);
     }
 
+    /** A creature of the world: only its auras answer. */
+    static boolean enemy(Unit unit) {
+        return unit instanceof Creature c && !c.playerControlledPet && !c.totem;
+    }
+
     /** Auras first, then the best rank of each talent, then the worn items; the same item twice counts twice. */
     private List<ProcRules.Rule> held(Unit owner, Player character, long nowMs) {
         List<ProcRules.Rule> all = new java.util.ArrayList<>();
@@ -175,6 +182,10 @@ public final class Procs {
             if (rule != null && !over(aura, nowMs) && !SpellMeleeProcs.isSealOfRighteousness(rule.id()) && worn.add(rule.id())) {
                 all.add(rule);
             }
+        }
+        if (character == null) {
+            all.removeIf(rule -> DummyProcs.handles(rule.id()));
+            return all;
         }
         Map<String, ProcRules.Rule> talents = new java.util.TreeMap<>();
         for (int spell : character.spells) {
@@ -202,25 +213,32 @@ public final class Procs {
             return;
         }
         SpellRules.Row spell = blow.spell() == null ? null : e.rules.of(blow.spell().id());
-        List<ProcRules.Effect> set = new java.util.ArrayList<>();
+        List<Integer> set = new java.util.ArrayList<>();
         for (int i = 0; i < rule.effects().size(); i++) {
-            if ((rule.effects().get(i).casts() || i == 0 && DummyProcs.handles(rule.id()))
+            if ((rule.effects().get(i).casts() || rule.effects().get(i).hurts() || i == 0 && DummyProcs.handles(rule.id()))
                     && ProcRules.answers(rule, i, blow, flags, spell)) {
-                set.add(rule.effects().get(i));
+                set.add(i);
             }
         }
         if (set.isEmpty() || !lucky(e, rule, owner, blow.hand(), strikes)) {
             return;
         }
         boolean acted = false;
-        for (ProcRules.Effect effect : set) {
+        for (int index : set) {
+            ProcRules.Effect effect = rule.effects().get(index);
+            if (effect.hurts()) {
+                acted |= ProcDamage.strike(e, map, rule, index, owner, other);
+                continue;
+            }
             for (ProcTriggers.Cast cast : DummyProcs.handles(rule.id())
                     ? DummyProcs.of(e, map, rule, owner, other, blow)
                     : ProcTriggers.of(e, rule, effect, owner, other, blow)) {
                 acted |= cast(e, map, cast, owner, other, nowMs);
             }
         }
-        if (acted && DummyProcs.countsItself(rule.id()) && DummyProcs.pays(rule.id(), blow)) {
+        boolean pays = DummyProcs.countsItself(rule.id()) ? DummyProcs.pays(rule.id(), blow)
+                : rules.spent(rule.id()) != null && !rule.certain();
+        if (acted && pays) {
             for (int i = 0; i < owner.auras.size(); i++) {
                 if (owner.auras.get(i).spellId() == rule.id()) {
                     spendCharge(owner, i, rule.charges(), nowMs);
@@ -234,7 +252,7 @@ public final class Procs {
 
     /** Sword Specialization asks for a sword in the hand that struck, Redoubt for a shield. */
     private static boolean armed(SpellEngine e, Player owner, ProcRules.Rule rule, int hand) {
-        if (rule.itemClass() != Player.ITEM_CLASS_WEAPON && rule.itemClass() != Player.ITEM_CLASS_ARMOR) {
+        if (owner == null || rule.itemClass() != Player.ITEM_CLASS_WEAPON && rule.itemClass() != Player.ITEM_CLASS_ARMOR) {
             return true;
         }
         boolean shield = rule.itemClass() == Player.ITEM_CLASS_ARMOR;
@@ -246,7 +264,7 @@ public final class Procs {
 
     private static boolean lucky(SpellEngine e, ProcRules.Rule rule, Unit owner, int hand, boolean strikes) {
         ProcRules.Event event = rule.event();
-        float chance = event.chance() > 0 ? event.chance() : rule.chance();
+        float chance = rule.odds();
         if (strikes && event.perMinute() > 0) {
             chance = owner.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) * event.perMinute() * PPM_TO_PERCENT;
         }
@@ -263,6 +281,10 @@ public final class Procs {
         Unit target = cast.at() != null ? cast.at() : cast.self() == null ? target(e, sp, owner, other) : cast.self() ? owner : other;
         if (target == null || !target.alive()) {
             return false;
+        }
+        if (enemy(owner)) {
+            e.rules.scripts.answer(map, (Creature) owner, target, sp.id());
+            return true;
         }
         int before = target.health();
         SpellInfo worth = TriggeredSpells.worth(sp, cast.value());
@@ -325,9 +347,13 @@ public final class Procs {
     }
 
     /** HandleMechanicImmuneResistanceAuraProc: Fear Ward goes by the fear it stopped, not by any other spell. */
-    private static boolean spends(SpellEngine e, ProcRules.Rule rule, Blow blow, int flags, SpellRules.Row spell) {
+    private boolean spends(SpellEngine e, ProcRules.Rule rule, Blow blow, int flags, SpellRules.Row spell) {
         if (Reflection.sendsBack(e, rule.id()) || DummyProcs.countsItself(rule.id())) {
             // It counts what it sends back, see Reflection, or what it answered.
+            return false;
+        }
+        if (!rule.certain() && rules.of(rule.id()) != null) {
+            // Only a blow that it answers costs a charge.
             return false;
         }
         SpellInfo first = e.info(rule.id());

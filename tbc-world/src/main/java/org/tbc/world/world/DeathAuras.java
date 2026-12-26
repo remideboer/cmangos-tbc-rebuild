@@ -1,24 +1,47 @@
 package org.tbc.world.world;
 
 import org.tbc.world.dbscript.UnitCommands;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
 import java.util.List;
 
-/** Unit::RemoveAllAurasOnDeath: buffs and debuffs end, passive auras and stances stay. */
+/**
+ * Unit::RemoveAllAurasOnDeath and RemoveAllAurasOnEvade: buffs and debuffs end when somebody dies or a creature gives up
+ * the fight. Passive auras and stances stay, and so does what a creature wears from its spawn.
+ */
 public final class DeathAuras {
     private DeathAuras() {}
 
     public static void clear(World world, Player p) {
-        GameMap map = world.mapOf(p);
-        SheetDiff sheet = SheetDiff.of(p);
-        for (Unit.Aura a : List.copyOf(p.auras)) {
-            if (world.spells.rules.auraTargets.endsOnDeath(a.spellId())) {
-                UnitCommands.removeAura(world, map, p, a.spellId());
-            }
+        clear(world, world.mapOf(p), p);
+    }
+
+    /** Once for every death: a corpse can get auras of its own afterwards. */
+    static void tick(World world, GameMap map, Creature c) {
+        if (c.alive()) {
+            c.aurasEnded = false;
+            return;
         }
+        CrowdControl.release(world, map, c);
+        // A Seed of Corruption still has to burst.
+        if (!c.aurasEnded && !c.playerControlledPet && c.seed == null) {
+            c.aurasEnded = true;
+            clear(world, map, c);
+        }
+    }
+
+    static void clear(World world, GameMap map, Unit u) {
+        List<Integer> ending = u.auras.stream().map(Unit.Aura::spellId)
+                .filter(spell -> world.spells.rules.auraTargets.endsOnDeath(spell)
+                        && !(u instanceof Creature c && c.wears(spell))).toList();
+        if (ending.isEmpty()) {
+            return;
+        }
+        SheetDiff sheet = SheetDiff.of(u);
+        ending.forEach(spell -> UnitCommands.removeAura(world, map, u, spell));
         sheet.send(map);
     }
 }

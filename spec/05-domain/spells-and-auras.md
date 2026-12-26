@@ -61,6 +61,31 @@ An aura with `PERIODIC_TRIGGER_SPELL` on or from a creature casts its second spe
 
 A channel of a creature ends when its time is up (after the last tick), when its target dies or leaves, or with an interrupt. Its aura on the target (Drain Life, Mind Flay) and its patch end with it.
 
+## Auras that answer a blow
+
+`spell/Procs.java` follows `Unit::ProcDamageAndSpell` for players, companions and, since `TP-SL34-602`, for the auras of enemies.
+
+| Aura | What answers | Notes |
+|---|---|---|
+| `PROC_TRIGGER_SPELL` (42) of an enemy (Thrash 3417, Poison Proc 3616) | a cast of its own (`CreatureCasts.answer`) | dummy procs stay with players |
+| `PROC_TRIGGER_DAMAGE` (43) of anybody (Holy Shield, Blessing of Sanctuary, shield spikes, Lightning Shield of enemies) | `spell/ProcDamage`: a damage log without a cast | `ProcFlags` and `spell_proc_event` say when: Holy Shield only at a block, never at its own swing |
+| `MOD_BLOCK_PERCENT` (51), `MOD_PARRY_PERCENT` (47) of an enemy | its block or parry chance | a creature blocks half its level plus a twentieth of its strength |
+
+An aura that answers less than every blow loses a charge only for a blow that it answered. The threat of the damage counts with the spell and its school, once.
+
+## How long an aura of a creature lasts
+
+An aura without a duration (`DurationIndex` 21) that a creature casts on itself or on another creature stays until that one dies or gives up the fight (`world/DeathAuras.java`, `RemoveAllAurasOnDeath`, `RemoveAllAurasOnEvade`). All other buffs and debuffs end then as well; passive auras and what it wears from its spawn stay. On a player such an aura still ends after 30 seconds.
+
+## Spells that move somebody
+
+| Effect | Who | What the client gets |
+|---|---|---|
+| Knock back (98), from a position (144), leap back (138), pull (124, 145) | a player; a creature stays where it is, as in CMaNGOS | `SMSG_MOVE_KNOCK_BACK`; the client flies by itself and reports where it is, which breaks its cast. Roots hold against 98 and 138 |
+| Teleport (5) with target B 65 (Warp of Warp Stalkers) | a creature, behind the one it fights | `MSG_MOVE_TELEPORT` in the next world step |
+
+Not done: teleports of a victim in front of or behind the caster (25371, 22994).
+
 ## Effect algorithms (v1)
 
 Each `Effect[i]` has `EffectBasePoints[i] + 1` as the typical die roll base (`damage` in CMaNGOS). Three indexes max.

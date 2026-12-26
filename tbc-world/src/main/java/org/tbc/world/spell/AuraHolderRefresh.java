@@ -15,7 +15,7 @@ final class AuraHolderRefresh {
     }
 
     static void addOrRefresh(SpellEngine engine, Unit target, Unit caster, SpellInfo sp, long nowMs) {
-        boolean permanent = engine.rules.permanent(caster, sp);
+        boolean permanent = engine.rules.permanent(caster, target, sp);
         int duration = permanent ? 0 : engine.rules.diminishing.lasts(engine, caster, target, sp,
                 engine.combo.durationMs(engine, sp, caster), nowMs);
         long expireAt = permanent || nowMs <= 0 ? 0 : nowMs + duration;

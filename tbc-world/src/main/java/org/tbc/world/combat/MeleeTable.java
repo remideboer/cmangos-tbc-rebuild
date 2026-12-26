@@ -110,7 +110,7 @@ public final class MeleeTable {
         acc += blockChance(attacker, victim);
         if (r < acc) {
             int raw = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand);
-            int shield = victim instanceof Player p ? p.getInt(UpdateFields.PLAYER_SHIELD_BLOCK) : 0;
+            int shield = shieldBlock(victim);
             int dmg = raw - shield;
             if (dmg < 0) {
                 dmg = 0;
@@ -135,6 +135,12 @@ public final class MeleeTable {
         }
         int dmg = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand);
         return new Result(Outcome.HIT, dmg, dmg);
+    }
+
+    /** GetShieldBlockValue. */
+    private static int shieldBlock(Unit victim) {
+        return victim instanceof Player p ? p.getInt(UpdateFields.PLAYER_SHIELD_BLOCK)
+                : victim.level / 2 + victim.getInt(UpdateFields.UNIT_FIELD_STAT0) / 20;
     }
 
     private static Result crit(Unit attacker, Unit victim, int normal) {
@@ -250,7 +256,11 @@ public final class MeleeTable {
     /** Base then (defense − skill) × factor. NPC positive difference: dodge 0.1; parry 0.1 or 0.6 if > 10. */
     static double skillAvoid(Unit attacker, Unit victim, int playerField, double npcPos, double npcHigh, boolean offhand) {
         double pct = victim instanceof Player p ? p.getFloat(playerField) - p.defenseShown
-                : 5.0 + (playerField == UpdateFields.PLAYER_DODGE_PERCENTAGE ? victim.dodgeBonus() : 0);
+                : 5.0 + switch (playerField) {
+                    case UpdateFields.PLAYER_DODGE_PERCENTAGE -> victim.dodgeBonus();
+                    case UpdateFields.PLAYER_PARRY_PERCENTAGE -> victim.parryBonus();
+                    default -> victim.blockBonus();
+                };
         if (pct < 0.005) {
             return 0;
         }

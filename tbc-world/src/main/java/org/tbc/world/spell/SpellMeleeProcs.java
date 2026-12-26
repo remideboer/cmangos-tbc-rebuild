@@ -114,6 +114,9 @@ final class SpellMeleeProcs {
             }
         }
         for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
+            if (eng.rules.procRules.of(ptd.spellId()) != null) {
+                continue;
+            }
             SpellCleu.landProc(eng, attacker, map, victim, ptd.spellId(), ptd.schoolMask(), ptd.amount(), send);
         }
     }

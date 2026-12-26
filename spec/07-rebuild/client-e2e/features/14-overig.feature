@@ -1426,6 +1426,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijg ik twee seconden later schade als ik ben blijven staan
       En krijg ik geen schade van de Whirlwind als ik ben weggelopen
 
+    @TC-6.287 @handmatig
+    Scenario: Een talbuk slaat de speler weg en onderbreekt een spell
+      Gegeven "Thornguard" op tester12 staat in Nagrand bij een Talbuk Thorngrazer
+      Als ik de talbuk aanval en telkens Holy Light gebruik tot de talbuk Talbuk Strike gebruikt
+      Dan vliegt mijn personage een stuk achteruit
+      En stopt de castbalk van Holy Light als die liep
+
+    @TC-6.288 @handmatig
+    Scenario: Holy Shield doet schade bij een blok
+      Gegeven "Thornguard" op tester12 vecht in Nagrand met een Talbuk Thorngrazer
+      Als ik Holy Shield gebruik en de talbuk mij laat slaan
+      Dan krijgt de talbuk Holy-schade bij elke slag die ik blok
+      En doet mijn eigen slag geen extra schade van Holy Shield
+
+    @TC-6.289 @handmatig
+    Scenario: Een Warp Stalker springt achter de speler
+      Gegeven "Thornguard" op tester12 is naar de Warp Stalkers in Terokkar Forest gereisd
+      Als ik met een Warp Stalker vecht tot die Warp gebruikt
+      Dan staat de Warp Stalker achter mij
+      En slaat hij vanaf die plek verder
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

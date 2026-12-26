@@ -181,12 +181,14 @@ public final class MeleeHitService {
      */
     public static void bySpell(World world, GameMap map, Player p, Creature c, Runnable harm) {
         int before = c.health();
+        int settled = world.combat.threat.settled();
         harm.run();
+        settled = world.combat.threat.settled() - settled;
         if (c.alive() && c.health() == before) {
             return;
         }
         if (c.alive()) {
-            world.onCreatureAttackedBySpell(p, c, before - c.health(), 0);
+            world.onCreatureAttackedBySpell(p, c, before - c.health() - settled, 0);
         } else {
             world.combat.creatureDied(c, p, world.nowMs(), new CreatureCasts(world, map));
         }
@@ -244,11 +246,12 @@ public final class MeleeHitService {
         }
     }
 
-    /** The player lies down; whoever hated the player turns to the next one or goes home. */
+    /** The player lies down, once; whoever hated the player turns to the next one or goes home. */
     static void playerDied(World world, GameMap hitMap, Creature c, Player p) {
-        if (p.session == null) {
+        if (p.session == null || p.laidDown) {
             return;
         }
+        p.laidDown = true;
         DeathHandler.killPlayer(p.session, world);
         haterLoses(world, hitMap, c, p);
     }

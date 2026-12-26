@@ -124,6 +124,8 @@ public class Unit extends Entity {
     private final float[] modSpellCritChance = new float[7];
     private float critChanceBonus;
     private float dodgeBonus;
+    private float parryBonus;
+    private float blockBonus;
     private boolean rooted;
     /** Active SPELL_AURA_MOD_ROOT holders — SetImmobilizedState stacking. */
     private int rootAuraCount;
@@ -3232,6 +3234,24 @@ public class Unit extends Entity {
 
     public void adjustDodge(float delta) {
         dodgeBonus += delta;
+    }
+
+    /** Aura 47 on a creature. */
+    public float parryBonus() {
+        return parryBonus;
+    }
+
+    public void adjustParry(float delta) {
+        parryBonus += delta;
+    }
+
+    /** Aura 51 on a creature. */
+    public float blockBonus() {
+        return blockBonus;
+    }
+
+    public void adjustBlock(float delta) {
+        blockBonus += delta;
     }
 
     /** CMaNGOS m_modSpellCritChance[school]. */
