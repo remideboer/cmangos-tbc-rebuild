@@ -129,6 +129,13 @@ public final class AuraSlots {
         if (slot < 0 || send == null) {
             return;
         }
+        // Diminishing returns: what the unit holds may be shorter than what the spell lasts.
+        int held = target.auras.stream().filter(a -> a.spellId() == spellId).mapToInt(Unit.Aura::durationMs)
+                .findFirst().orElse(0);
+        if (held > 0 && held < maxMs) {
+            sendApply(target, caster, spellId, held, Math.min(held, remainMs), send);
+            return;
+        }
         var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(target,
                 UpdateFields.UNIT_FIELD_AURA + slot,
                 UpdateFields.UNIT_FIELD_AURAFLAGS + slot / 4,

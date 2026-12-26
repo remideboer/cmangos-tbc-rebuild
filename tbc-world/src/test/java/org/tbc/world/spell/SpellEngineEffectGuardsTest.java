@@ -7,6 +7,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Public helper no-ops that apply() short-circuits before reaching. */
@@ -26,12 +27,32 @@ class SpellEngineEffectGuardsTest {
         SpellEngine eng = new SpellEngine();
         Player caster = livingPlayer();
         Creature target = livingCreature();
-        assertEquals(0, eng.healthLeech(null, target, 10));
-        assertEquals(0, eng.healthLeech(caster, null, 10));
+        SpellEngine.SpellInfo leech = new SpellEngine.SpellInfo(
+                6789, SpellEngine.EFFECT_HEALTH_LEECH, 0, 32, 0, 10, 10, 30f);
+        assertEquals(0, eng.apply(null, target, leech));
+        assertEquals(0, eng.apply(caster, null, leech));
         caster.setHealth(0);
-        assertEquals(10, eng.healthLeech(caster, target, 10));
+        assertEquals(10, eng.apply(caster, target, leech));
         assertEquals(90, target.health());
         assertEquals(0, caster.health());
+    }
+
+    @Test
+    void theFourthStunInARowDoesNotTake() {
+        SpellEngine eng = new SpellEngine();
+        Player caster = livingPlayer();
+        caster.guid = 1;
+        Creature target = livingCreature();
+        eng.rules.immunity.putSpell(853, false, 12);
+        SpellEngine.SpellInfo stun = new SpellEngine.SpellInfo(
+                853, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 2, 0, 0, 0, 30f);
+        for (int i = 0; i < 3; i++) {
+            eng.applyAuraEffect(caster, target, stun, 1_000L + i);
+            assertTrue(target.hasAura(853));
+            target.auras.clear();
+        }
+        assertEquals(0, eng.applyAuraEffect(caster, target, stun, 2_000L));
+        assertFalse(target.hasAura(853));
     }
 
     @Test
@@ -39,8 +60,10 @@ class SpellEngineEffectGuardsTest {
         SpellEngine eng = new SpellEngine();
         Player caster = livingPlayer();
         Creature target = livingCreature();
-        assertEquals(0, eng.powerDrain(null, target, 10));
-        assertEquals(0, eng.powerDrain(caster, null, 10));
+        SpellEngine.SpellInfo drain = new SpellEngine.SpellInfo(
+                17243, SpellEngine.EFFECT_POWER_DRAIN, 0, 32, 0, 10, 10, 30f);
+        assertEquals(0, eng.apply(null, target, drain));
+        assertEquals(0, eng.apply(caster, null, drain));
     }
 
     @Test
@@ -122,7 +145,6 @@ class SpellEngineEffectGuardsTest {
         Player live = livingPlayer();
         live.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         live.setPower(40);
-        assertEquals(0, eng.powerBurn(null, 10, 0));
         Creature mob = livingCreature();
         mob.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         mob.setPower(40);
@@ -132,7 +154,8 @@ class SpellEngineEffectGuardsTest {
         assertEquals(10, dmg);
         assertEquals(30, mob.power());
         assertEquals(90, mob.health());
-        assertEquals(0, eng.powerBurn(live, 0, 0));
+        assertEquals(0, eng.apply(new Player(), live, new SpellEngine.SpellInfo(
+                8129, SpellEngine.EFFECT_POWER_BURN, 0, 6, 0, 0, 0, 30f, 0)));
         assertEquals(40, live.power());
     }
 

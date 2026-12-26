@@ -356,7 +356,7 @@ public class Unit extends Entity {
         private final int spellId;
         private int amount;
         private final int schoolMask;
-        private final float manaMultiplier;
+        private float manaMultiplier;
 
         public ManaShield(int spellId, int amount, int schoolMask, float manaMultiplier) {
             this.spellId = spellId;
@@ -2603,6 +2603,17 @@ public class Unit extends Entity {
         }
     }
 
+    /** What to keep of {@code aura} when this unit logs out. */
+    public AppliedAuras.Saved worthOf(Aura aura) {
+        return applied.worth(aura.spellId(), aura.stacks(), effect -> switch (effect.aura()) {
+            case org.tbc.world.spell.AuraEngine.SPELL_AURA_SCHOOL_ABSORB -> schoolAbsorbs.stream()
+                    .filter(s -> s.spellId() == effect.id()).mapToInt(SchoolAbsorb::amount).sum();
+            case org.tbc.world.spell.AuraEngine.SPELL_AURA_MANA_SHIELD -> manaShields.stream()
+                    .filter(s -> s.spellId() == effect.id()).mapToInt(ManaShield::amount).sum();
+            default -> -1;
+        });
+    }
+
     public java.util.List<ManaShield> manaShields() {
         return java.util.List.copyOf(manaShields);
     }
@@ -2612,6 +2623,11 @@ public class Unit extends Entity {
             return;
         }
         manaShields.add(new ManaShield(spellId, amount, schoolMask, manaMultiplier));
+    }
+
+    /** Mana for each point that the shield {@code spellId} absorbs from now on. */
+    public void manaShieldCost(int spellId, float manaMultiplier) {
+        manaShields.stream().filter(s -> s.spellId() == spellId).forEach(s -> s.manaMultiplier = manaMultiplier);
     }
 
     public void removeManaShield(int spellId, int schoolMask) {

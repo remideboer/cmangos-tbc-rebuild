@@ -6,10 +6,12 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -35,7 +37,8 @@ public final class SpellDispel {
 
     /** Effect 38; {@code misc} is the DispelType. */
     public static void cast(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        List<Integer> gone = run(e, caster, target, sp, a -> dispellable(e, caster, target, a.spellId(), sp.misc()));
+        List<Integer> gone = run(e, caster, target, sp, nowMs,
+                a -> dispellable(e, caster, target, a.spellId(), sp.misc()));
         SpellInfo meal = gone.isEmpty() ? null : e.info(MEALS.getOrDefault(sp.id(), 0));
         if (meal != null) {
             var before = caster.heals.mark();
@@ -46,10 +49,11 @@ public final class SpellDispel {
     }
 
     /** Effect 108; {@code misc} is the mechanic. */
-    public static void mechanic(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+    public static void mechanic(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         int mechanic = sp.misc();
         if (mechanic > 0) {
-            run(e, caster, target, sp, a -> a.mechanic() == mechanic || e.rules.immunity.has(a.spellId(), 1 << mechanic - 1));
+            run(e, caster, target, sp, nowMs,
+                    a -> a.mechanic() == mechanic || e.rules.immunity.has(a.spellId(), 1 << mechanic - 1));
         }
     }
 
@@ -63,13 +67,13 @@ public final class SpellDispel {
         for (int spell : pick(e, target, sp, a -> ofKind(e, a.spellId(), sp.misc())
                 && e.rules.auraTargets.positive(a.spellId()), new ArrayList<>())) {
             Unit.Aura taken = before.stream().filter(a -> a.spellId() == spell).findFirst().orElseThrow();
-            AuraRemoval.drop(e, target, spell, send);
+            take(e, target, spell);
             send.accept(Opcodes.SMSG_SPELLSTEALLOG, SpellEngine.encodeSpellStealLog(target, thief, sp.id(), spell));
-            take(e, thief, taken, nowMs);
+            give(e, thief, taken, nowMs);
         }
     }
 
-    private static void take(SpellEngine e, Unit thief, Unit.Aura taken, long nowMs) {
+    private static void give(SpellEngine e, Unit thief, Unit.Aura taken, long nowMs) {
         SpellInfo buff = e.info(taken.spellId());
         if (buff == null) {
             thief.auras.add(taken);
@@ -113,13 +117,20 @@ public final class SpellDispel {
         return Math.max(1, (sp.minDmg() + sp.maxDmg()) / 2);
     }
 
-    private static List<Integer> run(SpellEngine e, Unit caster, Unit target, SpellInfo sp, Predicate<Unit.Aura> fits) {
+    private static List<Integer> run(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs,
+            Predicate<Unit.Aura> fits) {
         List<Integer> kept = new ArrayList<>();
         List<Integer> gone = target == null ? List.of() : pick(e, target, sp, fits, kept);
         BiConsumer<Integer, byte[]> send = send(e, caster, target);
         if (!gone.isEmpty()) {
-            send.accept(Opcodes.SMSG_SPELLDISPELLOG, encodeLog(target.guid, caster.guid, sp.id(), gone));
-            gone.forEach(spell -> OneTarget.drop(e, target, spell));
+            send.accept(Opcodes.SMSG_SPELLDISPELLOG,
+                    encodeLog(target.guid, caster.guid, sp.id(), gone.stream().distinct().toList()));
+            for (int spell : gone) {
+                target.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(a -> {
+                    boolean last = !take(e, target, spell);
+                    AuraFarewells.dispelled(e, e.effectMap, caster, target, a, last, nowMs);
+                });
+            }
         }
         if (!kept.isEmpty()) {
             send.accept(Opcodes.SMSG_DISPEL_FAILED, encodeFailed(caster.guid, target.guid, sp.id(), kept));
@@ -127,17 +138,47 @@ public final class SpellDispel {
         return gone;
     }
 
+    /** One application less, or the end of the aura: then false. */
+    private static boolean take(SpellEngine e, Unit target, int spell) {
+        if (!AuraModifiers.peel(e, target, spell)) {
+            OneTarget.drop(e, target, spell);
+            return false;
+        }
+        Unit.Aura a = target.auras.stream().filter(x -> x.spellId() == spell).findFirst().orElseThrow();
+        int slot = AuraSlots.slotOf(target, spell);
+        if (slot >= 0) {
+            Drains.show(target, UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4, send(e, target, target));
+        }
+        SpellInfo sp = e.info(a.spellId());
+        if (sp != null) {
+            SpellEngine.sendAuraStatValues(target, sp, send(e, target, target));
+        }
+        return true;
+    }
+
     /** Spell::ProcessDispelList: any of them, or the last one for a dispel without a kind. {@code kept} gets what resisted. */
     private static List<Integer> pick(SpellEngine e, Unit target, SpellInfo sp, Predicate<Unit.Aura> fits,
             List<Integer> kept) {
         List<Unit.Aura> left = new ArrayList<>(target.auras.stream().filter(fits).toList());
         List<Integer> gone = new ArrayList<>();
+        Map<Unit.Aura, Integer> taken = new HashMap<>();
         for (int i = 0; i < count(sp) && !left.isEmpty(); i++) {
-            Unit.Aura a = left.remove(sp.misc() == 0 ? left.size() - 1 : ThreadLocalRandom.current().nextInt(left.size()));
-            int resist = a.casterGuid() == 0 || a.casterGuid() == target.guid ? target.dispelResistBonus() : 0;
+            Unit.Aura a = left.get(sp.misc() == 0 ? left.size() - 1 : ThreadLocalRandom.current().nextInt(left.size()));
+            int stack = e.rules.enchants.stackLimit(a.spellId()) > 1 ? a.stacks() : 1;
+            if (taken.merge(a, 1, Integer::sum) >= stack) {
+                left.remove(a);
+            }
+            int resist = resists(e, target, a);
             (resist > 0 && e.missRoll.getAsDouble() * 100 < resist ? kept : gone).add(a.spellId());
         }
         return gone;
+    }
+
+    /** SPELLMOD_RESIST_DISPEL_CHANCE of whoever cast the aura, such as Contagion, and its aura 178. */
+    private static int resists(SpellEngine e, Unit target, Unit.Aura aura) {
+        Unit caster = AuraFarewells.casterOf(e.effectMap, aura, target);
+        return caster == null ? 0 : caster.dispelResistBonus()
+                + SpellMods.apply(caster, aura.spellId(), SpellModifiers.SPELLMOD_RESIST_DISPEL_CHANCE, 0);
     }
 
     private static BiConsumer<Integer, byte[]> send(SpellEngine e, Unit caster, Unit target) {

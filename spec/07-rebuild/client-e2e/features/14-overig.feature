@@ -1114,6 +1114,38 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de wizard Frostbolt op mij gebruikt
       Dan doet een gewone treffer ongeveer 17 tot 26 schade en niet 48 tot 64
 
+    @TC-6.243 @handmatig
+    Scenario: Cyclone houdt een vijand steeds korter vast
+      Gegeven "Shifter" op tester12 staat zonder vorm voor de Theramore Combat Dummy
+      Als ik drie keer Cyclone gebruik, telkens zodra de vorige voorbij is
+      Dan duurt de debuff eerst 6, dan 3 en dan 1,5 seconden
+      En meldt de client bij de vierde keer dat het doelwit immuun is
+      Als ik twintig seconden wacht en opnieuw Cyclone gebruik
+      Dan duurt de debuff weer 6 seconden
+
+    @TC-6.244 @handmatig
+    Scenario: Lifebloom stapelt en geneest aan het einde
+      Gegeven "Shifter" op tester12 heeft geen vorm aangenomen
+      Als ik drie keer achter elkaar Lifebloom op mezelf gebruik
+      Dan staat er een 3 op het icoon en geneest elke seconde drie keer zoveel als bij een
+      En volgt bij het aflopen een grote genezing van minstens 600
+      Als ik daarna Lifebloom gebruik en het icoon wegklik
+      Dan volgt er geen grote genezing
+
+    @TC-6.245 @handmatig
+    Scenario: Curse of Agony wordt steeds sterker
+      Gegeven "Demonist" op tester15 staat bij een tijger in Stranglethorn Vale
+      Als ik Curse of Agony op de tijger gebruik en 24 seconden wacht
+      Dan zijn er twaalf tikken schade
+      En doen de eerste vier ongeveer de helft en de laatste vier anderhalf keer zoveel als de middelste vier
+
+    @TC-6.246 @handmatig
+    Scenario: Health Funnel kost elke seconde health
+      Gegeven "Demonist" op tester15 heeft een voidwalker die gewond is
+      Als ik Health Funnel gebruik
+      Dan stijgt de health van de voidwalker elke seconde
+      En daalt mijn health elke seconde tot het kanaliseren stopt
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

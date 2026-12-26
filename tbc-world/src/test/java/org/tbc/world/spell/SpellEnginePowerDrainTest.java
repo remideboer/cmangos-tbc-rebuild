@@ -25,8 +25,7 @@ class SpellEnginePowerDrainTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         target.setPower(80);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 30, 30, 30f);
-        int drained = eng.apply(caster, target, sp);
-        assertEquals(30, drained);
+        assertEquals(0, eng.apply(caster, target, sp), "no damage");
         assertEquals(50, target.power());
         assertEquals(40, caster.power());
     }
@@ -47,7 +46,7 @@ class SpellEnginePowerDrainTest {
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 30, 30, 30f);
         assertEquals(0, eng.apply(caster, dead, sp));
         assertEquals(10, caster.power());
-        assertEquals(10, eng.apply(caster, caster, sp));
+        eng.apply(caster, caster, sp);
         assertEquals(0, caster.power());
         SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 0, 0, 30f);
         Creature live = new Creature();

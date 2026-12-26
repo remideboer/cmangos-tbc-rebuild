@@ -2345,7 +2345,7 @@ public final class AuraEngine {
         }
     }
 
-    /** HandleManaShield — pool + school mask; mana cost uses {@link #MANA_SHIELD_DEFAULT_MULTIPLIER}. */
+    /** HandleManaShield — pool + school mask; {@link Drains#shield} sets what it costs. */
     private static void modManaShield(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;

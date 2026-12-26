@@ -54,7 +54,7 @@ public final class SpellHits {
             return;
         }
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
-        if (world.spells.rules.immunity.whole(world.spells, caster, target, sp)) {
+        if (world.spells.rules.immunity.always(world.spells, caster, target, sp)) {
             return;
         }
         c.eventAi.whenKilled(dead -> diedByScript(world, map, dead, null));
@@ -67,7 +67,7 @@ public final class SpellHits {
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
             CreatureCasts sink = new CreatureCasts(world, map);
             c.eventAi.onSpellCast(c, target, spellId, sink);
-            if (!world.spells.rules.immunity.whole(world.spells, caster, target, sp)
+            if (!world.spells.rules.immunity.always(world.spells, caster, target, sp)
                     && !world.spells.rules.resists.refused(target, spellId)) {
                 c.eventAi.onSpellHitTarget(c, target, spellId, sp == null ? 0 : sp.school(), sink);
             }

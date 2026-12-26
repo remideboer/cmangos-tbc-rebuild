@@ -25,10 +25,15 @@ public final class SpellModifiers {
     public static final int SPELLMOD_COST = 14;
     public static final int SPELLMOD_CRIT_DAMAGE_BONUS = 15;
     public static final int SPELLMOD_RESIST_MISS_CHANCE = 16;
+    public static final int SPELLMOD_JUMP_TARGETS = 17;
     public static final int SPELLMOD_CHANCE_OF_SUCCESS = 18;
+    public static final int SPELLMOD_ACTIVATION_TIME = 19;
+    public static final int SPELLMOD_EFFECT_PAST_FIRST = 20;
     public static final int SPELLMOD_DOT = 22;
     public static final int SPELLMOD_EFFECT3 = 23;
     public static final int SPELLMOD_SPELL_BONUS_DAMAGE = 24;
+    public static final int SPELLMOD_MULTIPLE_VALUE = 27;
+    public static final int SPELLMOD_RESIST_DISPEL_CHANCE = 28;
     public static final int MAX_SPELLMOD = 32;
     /** SPELL_AURA_ADD_FLAT_MODIFIER. */
     public static final int SPELLMOD_FLAT = 107;

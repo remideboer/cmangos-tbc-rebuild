@@ -196,7 +196,8 @@ public final class AreaTargets {
             for (Unit unit : units) {
                 masks.merge(unit, 1 << i, (x, y) -> x | y);
                 scales.putIfAbsent(unit, share);
-                share *= row.chains(i) ? row.multiplier[i] : 1f;
+                share *= row.chains(i) ? (float) SpellMods.apply(caster, sp.id(),
+                        SpellModifiers.SPELLMOD_EFFECT_PAST_FIRST, (double) row.multiplier[i]) : 1f;
             }
         }
         List<Hit> hits = new ArrayList<>();
@@ -362,7 +363,8 @@ public final class AreaTargets {
     /** SCHEME_CLOSEST_CHAIN and SCHEME_LOWEST_HP_CHAIN: each jump starts where the last one landed. */
     private List<Unit> chain(SpellEngine e, GameMap map, Unit caster, Unit chosen, SpellInfo sp, Row row, int i) {
         boolean heals = row.a[i] == UNIT_CHAIN_HEAL;
-        double range = row.chain[i] * JUMP_YARDS;
+        int most = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_JUMP_TARGETS, row.chain[i]);
+        double range = most * JUMP_YARDS;
         List<Unit> left;
         if (heals) {
             List<Unit> party = PartyMembers.of(caster, true, map);
@@ -374,7 +376,7 @@ public final class AreaTargets {
         }
         left.remove(chosen);
         List<Unit> out = new ArrayList<>(List.of(chosen));
-        while (out.size() < row.chain[i]) {
+        while (out.size() < most) {
             Unit last = out.getLast();
             Comparator<Unit> nearest = Comparator.comparingDouble(last::distance3d);
             Unit next = left.stream().filter(u -> last.distance3d(u) <= JUMP_YARDS && seen(sp, Point.of(last), u))

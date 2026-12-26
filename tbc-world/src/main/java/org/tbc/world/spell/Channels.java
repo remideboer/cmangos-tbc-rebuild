@@ -35,6 +35,7 @@ public final class Channels {
     public static final int SHORTENED_BY_DAMAGE = 0x4000;
     /** Spell::update leaves a channel half as much range again as its cast. */
     private static final double RANGE_LEEWAY = 1.5;
+    private static final int SECOND_MS = 1_000;
     /** SpellTargetDefines.h: an enemy, any unit, the unit of the channel. A second spell with one of them strikes that. */
     private static final Set<Integer> UNIT_OF_CHANNEL = Set.of(6, 21, 25, 77);
 
@@ -44,6 +45,8 @@ public final class Channels {
         private final Unit target;
         private long untilMs;
         private int blows;
+        /** When the caster pays for the next second. */
+        private long paidMs;
         private final Point from;
         private long nowMs;
 
@@ -54,6 +57,7 @@ public final class Channels {
             this.from = from;
             this.nowMs = nowMs;
             this.untilMs = nowMs + lastsMs;
+            this.paidMs = nowMs + SECOND_MS;
         }
     }
 
@@ -164,7 +168,22 @@ public final class Channels {
                 e.cancelChannel(caster, caster.session == null ? null : caster.session::send);
             } else if (moved(caster, channel) || lost(caster, channel)) {
                 interrupt(e, caster);
+            } else if (nowMs >= channel.paidMs) {
+                pay(e, caster, channel);
             }
+        }
+    }
+
+    /** SpellAuraHolder::Update: Health Funnel takes health of the warlock every second, and ends when there is none. */
+    private static void pay(SpellEngine e, Player caster, Running channel) {
+        channel.paidMs += SECOND_MS;
+        int cost = e.rules.drains.healthPerSecond(channel.spell.id());
+        if (cost >= caster.health()) {
+            e.cancelChannel(caster, caster.session == null ? null : caster.session::send);
+        } else if (cost > 0) {
+            caster.setHealth(caster.health() - cost);
+            Drains.show(caster, UpdateFields.UNIT_FIELD_HEALTH,
+                    (op, payload) -> GroundAreas.broadcast(channel.map, caster, op, payload));
         }
     }
 

@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.AuraFarewells;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 
@@ -29,6 +30,8 @@ public final class AuraExpireService {
     static void expireUnit(GameMap m, Unit u, long now, SpellEngine spells) {
         var broadcast = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
         AuraSlots.expireTimed(u, now, broadcast, spellId -> {
+            u.auras.stream().filter(a -> a.spellId() == spellId && a.expireAtMs() > 1).findFirst()
+                    .ifPresent(a -> AuraFarewells.expired(spells, m, u, a));
             SheetDiff sheet = SheetDiff.of(u);
             spells.unapplyAura(u, spellId);
             if (u instanceof Player p && p.session != null) {

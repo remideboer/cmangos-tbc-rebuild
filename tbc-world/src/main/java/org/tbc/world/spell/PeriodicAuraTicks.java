@@ -64,7 +64,11 @@ final class PeriodicAuraTicks {
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH) {
-            tickPeriodicManaLeech(caster, target, sp, send);
+            tickPeriodicManaLeech(eng, caster, target, sp, send);
+            return true;
+        }
+        if (sp.aura() == AuraEngine.SPELL_AURA_POWER_BURN_MANA) {
+            eng.rules.drains.tickBurn(eng, caster, target, sp, send);
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEALTH_FUNNEL) {
@@ -127,7 +131,7 @@ final class PeriodicAuraTicks {
     /** SPELL_AURA_PERIODIC_DAMAGE — DoT tick; SMSG_PERIODICAURALOG. */
     static void tickPeriodicDamage(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                    BiConsumer<Integer, byte[]> send) {
-        int dmg = target.applied.tick(sp);
+        int dmg = AuraFarewells.agony(eng, target, sp, target.applied.tick(sp));
         if (caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(
                     cp, dmg, sp, eng.wiring().objectMgr());
@@ -204,7 +208,7 @@ final class PeriodicAuraTicks {
 
     /**
      * SPELL_AURA_PERIODIC_LEECH — both alive; damage target by amount; heal caster by dealt
-     * (EffectMultipleValue default 1); SMSG_PERIODICAURALOG like PERIODIC_DAMAGE.
+     * times EffectMultipleValue; SMSG_PERIODICAURALOG like PERIODIC_DAMAGE.
      */
     static void tickPeriodicLeech(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                   BiConsumer<Integer, byte[]> send) {
@@ -224,7 +228,7 @@ final class PeriodicAuraTicks {
             return;
         }
         int beforeCaster = caster.health();
-        caster.setHealth(beforeCaster + dealt);
+        caster.setHealth(beforeCaster + eng.rules.drains.leeched(eng, caster, sp, dealt));
         eng.rules.procs.ticked(caster, target, sp, dealt, absorbed[0]);
         send.accept(Opcodes.SMSG_PERIODICAURALOG,
                 encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt, AuraEngine.SPELL_AURA_PERIODIC_LEECH,
@@ -300,7 +304,7 @@ final class PeriodicAuraTicks {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
         }
-        int amount = target.applied.tick(sp);
+        int amount = target.applied.tick(sp) * WeaponEnchants.stacks(target, sp.id());
         if (amount <= 0) {
             return;
         }
@@ -467,9 +471,9 @@ final class PeriodicAuraTicks {
 
     /**
      * SPELL_AURA_PERIODIC_MANA_LEECH — both alive; misc = power type; drain target, gain caster
-     * × 1.0 when caster has max power; SMSG_PERIODICAURALOG powerType + amount + float multiplier.
+     * × EffectMultipleValue when caster has max power; SMSG_PERIODICAURALOG powerType + amount + float multiplier.
      */
-    static void tickPeriodicManaLeech(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicManaLeech(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
                                       BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || !caster.alive()) {
             return;
@@ -493,7 +497,7 @@ final class PeriodicAuraTicks {
             return;
         }
         target.setInt(field, cur - drain);
-        float multiplier = caster.getInt(maxField) > 0 ? 1.0f : 0.0f;
+        float multiplier = caster.getInt(maxField) > 0 ? eng.rules.drains.drained(eng, caster, sp) : 0.0f;
         int gain = (int) (drain * multiplier);
         if (gain > 0) {
             int casterCur = caster.getInt(field);

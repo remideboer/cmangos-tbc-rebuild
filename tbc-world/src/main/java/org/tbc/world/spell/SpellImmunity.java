@@ -96,8 +96,14 @@ public final class SpellImmunity {
         auras.putDispel(spell, dispel);
     }
 
-    /** The spell does nothing to this target, and the client shows "Immune". */
+    /** The spell does nothing to this target, and the client shows "Immune". Asked before it lands. */
     public boolean whole(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+        return always(e, caster, target, sp)
+                || sp != null && target != null && e.rules.diminishing.whole(e, caster, target, sp);
+    }
+
+    /** {@link #whole}, apart from the diminishing returns of what already landed. */
+    public boolean always(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
         if (sp == null || target == null || ignored(sp.id())) {
             return false;
         }

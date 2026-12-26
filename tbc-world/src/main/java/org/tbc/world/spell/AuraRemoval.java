@@ -38,6 +38,7 @@ final class AuraRemoval {
         if (held != null) {
             target.applied.end(spellId);
             engine.rules.interrupts.ended(target, spellId);
+            engine.rules.diminishing.ended(engine, target, spellId);
             target.scriptedAuraAmounts.remove(spellId);
             held.forEach(e -> engine.auras().unapply(target, e));
             if (held.stream().anyMatch(SpellEngine::affectsVisibility)) {

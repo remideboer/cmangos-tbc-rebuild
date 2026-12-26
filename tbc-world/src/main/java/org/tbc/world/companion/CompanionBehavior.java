@@ -774,8 +774,7 @@ public final class CompanionBehavior {
             return;
         }
         if (sp.effect() == SpellEngine.EFFECT_POWER_DRAIN) {
-            int amount = Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
-            world.spells.powerDrain(snap, prey, amount);
+            world.spells.rules.drains.power(world.spells, snap, prey, sp);
         } else if (body != null && MeleeAbility.covers(world.spells, sp)) {
             finishStrike(world, owner, body, prey, sp, targets);
             return;

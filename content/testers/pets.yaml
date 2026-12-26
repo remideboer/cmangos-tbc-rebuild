@@ -2,7 +2,7 @@
 account: tester15
 characters:
   - name: Demonist
-    tests: "6.204, 6.205, 6.208, 6.217 to 6.219, 6.238"
+    tests: "6.204, 6.205, 6.208, 6.217 to 6.219, 6.238, 6.245, 6.246"
     race: human
     class: warlock
     level: 36
@@ -14,7 +14,7 @@ characters:
     items: [{id: 6265, count: 5}, {id: 2277, carried: true}, {id: 2955, carried: true}, {id: 10581, carried: true}, {id: 10776, carried: true}, 16317, 16318, 16323, 16326]
     # Talents: Master Demonologist, Demonic Knowledge, Soul Link.
     spells: [23825, 35693, 19028]
-    bar: [688, 697, 5784, 19028]                          # Imp, Voidwalker, Felsteed, Soul Link
+    bar: [688, 697, 5784, 19028, 6217, 3700]              # Imp, Voidwalker, Felsteed, Soul Link, Curse of Agony, Health Funnel
 
   - name: Tamer
     tests: "6.206, 6.207, 6.210, 6.237"

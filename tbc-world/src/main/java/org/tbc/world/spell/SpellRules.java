@@ -95,6 +95,8 @@ public final class SpellRules {
     public final Passives passives = new Passives();
     public final Proficiencies proficiencies = new Proficiencies();
     public final OneTarget oneTarget = new OneTarget();
+    public final Drains drains = new Drains();
+    public final Diminishing diminishing = new Diminishing();
     public final AuraStacking stacking = new AuraStacking(auraTargets);
     public final Forms forms = new Forms();
     public final SummonProperties summons = new SummonProperties();
@@ -204,6 +206,7 @@ public final class SpellRules {
         objects.update(nowMs);
         totems.update(engine, nowMs);
         endings.stepped(nowMs);
+        diminishing.stepped(nowMs);
     }
 
     /** A blow of a weapon reached {@code victim}: see {@link Pushback}. Spells report theirs themselves. */
@@ -332,6 +335,8 @@ public final class SpellRules {
         proficiencies.load(c);
         oneTarget.load(c);
         stacking.load(c);
+        diminishing.load(c);
+        drains.load(c);
         forms.load(c);
         summons.load(c);
         totems.load(c);

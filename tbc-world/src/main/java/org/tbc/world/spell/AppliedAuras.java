@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 
 /**
@@ -19,12 +20,62 @@ public final class AppliedAuras {
     private record Held(int index, SpellInfo effect, int began) {
     }
 
+    private static final int EFFECTS = 3;
+
     private final Map<Integer, List<Held>> bySpell = new HashMap<>();
     private final Map<Integer, Integer> given = new HashMap<>();
     /** What the spell damage or healing of the caster added to a tick, fixed when the aura landed. */
     private final Map<SpellInfo, Integer> tickBonus = new HashMap<>();
     /** Fields that level, gear, flat and percentage auras all write: stats, armor, resistances, pools, block. */
     public final ScaledFields scaled = new ScaledFields();
+
+    /**
+     * What an aura was worth when its owner logged out: {@code mask} has a bit for each effect that held, and
+     * {@code values} their amounts, for a tick with the part of the caster in it.
+     */
+    public record Saved(int stacks, int mask, int... values) {
+        boolean has(int index) {
+            return (mask & 1 << index) != 0;
+        }
+
+        int value(int index) {
+            return values[index];
+        }
+    }
+
+    private final Map<Integer, Saved> saved = new HashMap<>();
+
+    public void remember(int spell, Saved worth) {
+        saved.put(spell, worth);
+    }
+
+    /** The login is done. */
+    void restored() {
+        saved.clear();
+    }
+
+    Saved saved(int spell) {
+        return saved.get(spell);
+    }
+
+    /**
+     * What to keep of {@code spell} for the next login; null for an aura without effects that hold. {@code left} says
+     * how much of a shield is left, and -1 for anything else.
+     */
+    public Saved worth(int spell, int stacks, ToIntFunction<SpellInfo> left) {
+        List<Held> held = bySpell.get(spell);
+        if (held == null || held.isEmpty()) {
+            return saved.get(spell);
+        }
+        int mask = 0;
+        int[] values = new int[EFFECTS];
+        for (Held h : held) {
+            mask |= 1 << h.index();
+            int rest = left.applyAsInt(h.effect());
+            values[h.index()] = rest >= 0 ? rest : tick(h.effect());
+        }
+        return new Saved(stacks, mask, values);
+    }
 
     /** CastCustomSpell: the amount a script gave the aura instead of the one of its template. */
     void give(int spell, int amount) {

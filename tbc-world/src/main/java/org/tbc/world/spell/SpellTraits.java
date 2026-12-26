@@ -13,7 +13,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Whether a spell can crit and how haste works on it, by its damage class and attributes in spell_template. */
 public final class SpellTraits {
@@ -28,6 +30,7 @@ public final class SpellTraits {
     private static final int ATTR_IS_TRADESKILL = 0x20;
     private static final int ATTR_EX2_CANT_CRIT = 0x20000000;
     private static final int ATTR_EX2_KEEPS_SWING_TIMERS = 0x20000;
+    private static final int ATTR_EX5_HASTE_AFFECTS_PERIODIC = 0x2000;
     private static final int ATTR_EX3_IGNORE_CASTER_MODIFIERS = 0x20000000;
     /** Base crit chance of a creature that fights for a player. */
     static final float CREATURE_CRIT = 5f;
@@ -47,10 +50,29 @@ public final class SpellTraits {
     private static final Trait PLAIN = new Trait(MAGIC, 0, 0, 0);
 
     private final Map<Integer, Trait> traits = new HashMap<>();
+    /** SPELL_ATTR_EX5_SPELL_HASTE_AFFECTS_PERIODIC: Arcane Missiles, Mind Flay, Drain Life. */
+    private final Set<Integer> hasted = new HashSet<>();
     private boolean crit;
 
     public void put(int spellId, Trait trait) {
         traits.put(spellId, trait);
+    }
+
+    public void putHasted(int spellId) {
+        hasted.add(spellId);
+    }
+
+    /** The time between two ticks: haste shortens that of a channel, and a talent that of Fire Nova Totem. */
+    int periodMs(Unit caster, SpellEngine.SpellInfo sp) {
+        Unit owner = caster instanceof Creature c && c.totemOf != null ? c.totemOf : caster;
+        return hastedMs(caster, sp.id(),
+                SpellMods.apply(owner, sp.id(), SpellModifiers.SPELLMOD_ACTIVATION_TIME, sp.amplitudeMs()));
+    }
+
+    /** {@code ms} of a channel at the casting speed of {@code caster}; of another spell it stays as it is. */
+    int hastedMs(Unit caster, int spellId, int ms) {
+        return ThreatModifiers.characterOf(caster) == null || !hasted.contains(spellId) ? ms
+                : (int) (ms * caster.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED));
     }
 
     int attributes(int spellId) {
@@ -64,11 +86,14 @@ public final class SpellTraits {
     void load(Connection c) {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery(
-                     "SELECT Id, DmgClass, Attributes, AttributesEx2, AttributesEx3 FROM spell_template")) {
+                     "SELECT Id, DmgClass, Attributes, AttributesEx2, AttributesEx3, AttributesEx5 FROM spell_template")) {
             while (rs.next()) {
                 put(rs.getInt("Id"), new Trait(rs.getInt("DmgClass"), SpellTemplateLoader.sqlInt(rs, "Attributes"),
                         SpellTemplateLoader.sqlInt(rs, "AttributesEx2"),
                         SpellTemplateLoader.sqlInt(rs, "AttributesEx3")));
+                if ((SpellTemplateLoader.sqlInt(rs, "AttributesEx5") & ATTR_EX5_HASTE_AFFECTS_PERIODIC) != 0) {
+                    putHasted(rs.getInt("Id"));
+                }
             }
         } catch (Exception e) {
             log.warn("spell_template damage classes not loaded, every spell counts as magic: {}", e.getMessage());

@@ -133,8 +133,11 @@ final class ComboPoints {
      * An extra effect row has no duration of its own; the primary spell does.
      */
     int durationMs(SpellEngine engine, SpellInfo sp, Unit caster) {
-        return sp == null ? 30_000 : SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DURATION,
-                baseDurationMs(engine, sp, caster));
+        if (sp == null) {
+            return 30_000;
+        }
+        int ms = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DURATION, baseDurationMs(engine, sp, caster));
+        return engine == null ? ms : engine.rules.traits.hastedMs(caster, sp.id(), ms);
     }
 
     private int baseDurationMs(SpellEngine engine, SpellInfo sp, Unit caster) {

@@ -999,7 +999,9 @@ public final class SpellEngine {
      * (CMaNGOS); area auras skip dead targets.
      */
     public int applyAuraEffect(Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect) && !target.alive() || rules.stacking.stops(this, caster, target, sp)) {
+        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect) && !target.alive()
+                || rules.stacking.stops(this, caster, target, sp)
+                || rules.diminishing.stops(this, caster, target, sp, nowMs)) {
             return 0;
         }
         if (sp.effect == EFFECT_APPLY_AURA && sp.id == SEAL_OF_RIGHTEOUSNESS) {
@@ -1079,38 +1081,6 @@ public final class SpellEngine {
             return;
         }
         teleportUnits(target, target.mapId, caster.x, caster.y, caster.z, -caster.o);
-    }
-
-    /**
-     * Effect 9 — SPELL_EFFECT_HEALTH_LEECH. CMaNGOS EffectHealthLeech: damage living
-     * target (capped at current HP), heal caster if still alive.
-     */
-    public int healthLeech(Unit caster, Unit target, int amount) {
-        if (caster == null || target == null || !target.alive() || amount <= 0) {
-            return 0;
-        }
-        int dealt = Math.min(amount, target.health());
-        target.setHealth(target.health() - dealt);
-        if (caster.alive()) {
-            caster.setHealth(caster.health() + dealt);
-        }
-        return dealt;
-    }
-
-    /**
-     * Effect 8 — SPELL_EFFECT_POWER_DRAIN. CMaNGOS EffectPowerDrain: take power from
-     * living target; EnergizeBySpell caster only when caster != target.
-     */
-    public int powerDrain(Unit caster, Unit target, int amount) {
-        if (caster == null || target == null || !target.alive() || amount <= 0) {
-            return 0;
-        }
-        int taken = Math.min(amount, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
-        target.setInt(UpdateFields.UNIT_FIELD_POWER1, target.getInt(UpdateFields.UNIT_FIELD_POWER1) - taken);
-        if (caster != target) {
-            caster.setPower(caster.power() + taken);
-        }
-        return taken;
     }
 
     /** Effect 80 — SPELL_EFFECT_ADD_COMBO_POINTS. CMaNGOS EffectAddComboPoints. */
@@ -1276,27 +1246,6 @@ public final class SpellEngine {
         }
         int dealt = Math.min(amount, p.health());
         p.setHealth(p.health() - dealt);
-        return dealt;
-    }
-
-    /**
-     * Effect 62 — SPELL_EFFECT_POWER_BURN. CMaNGOS: burn matching power, then HP equal to burned.
-     */
-    public int powerBurn(Unit target, int amount, int powerType) {
-        if (target == null || !target.alive() || amount <= 0) {
-            return 0;
-        }
-        int type = target instanceof Player p ? p.powerType : 0;
-        if (type != powerType) {
-            return 0;
-        }
-        int taken = Math.min(amount, target.power());
-        if (taken <= 0) {
-            return 0;
-        }
-        target.setPower(target.power() - taken);
-        int dealt = Math.min(taken, target.health());
-        target.setHealth(target.health() - dealt);
         return dealt;
     }
 

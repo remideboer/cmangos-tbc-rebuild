@@ -72,6 +72,7 @@ final class PersistedAuraRestore {
             }
             Procs.showCharges(eng, target, a.spellId());
         }
+        target.applied.restored();
         Judgement.refreshSealAuraState(target);
     }
 

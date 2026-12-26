@@ -10,6 +10,7 @@ import java.util.List;
 final class AuraModifiers {
     /** Of the ranks of Stealth, where the points per level are not loaded. */
     private static final int STEALTH_PER_LEVEL = 5;
+    private static final int EFFECTS = 3;
 
     private AuraModifiers() {
     }
@@ -59,14 +60,38 @@ final class AuraModifiers {
         put(engine, caster, target, sp, index);
     }
 
-    /** After a login: the caster is not looked up, but what the unit cast on itself is worth what it was. */
+    /**
+     * After a login: what was saved counts, for each application. Characters saved before that was kept get the value
+     * of their own buffs anew, and of those of others the lowest one.
+     */
     static void restore(SpellEngine engine, Unit target, SpellInfo template, boolean own) {
+        AppliedAuras.Saved saved = target.applied.saved(template.id());
+        if (saved != null) {
+            int at = index(engine, template);
+            if (saved.has(at)) {
+                restore(engine, target, template, at, saved);
+            }
+            return;
+        }
         if (!own || template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH || ticks(template)) {
             apply(engine, null, target, template);
             return;
         }
         int index = index(engine, template);
         put(engine, null, target, SpellMods.valued(engine, target, template, index), index);
+    }
+
+    private static void restore(SpellEngine engine, Unit target, SpellInfo template, int index, AppliedAuras.Saved saved) {
+        if (ticks(template)) {
+            put(engine, null, target, template, index);
+            target.applied.tickBonus(template, saved.value(index) - target.applied.amount(template));
+            return;
+        }
+        int applications = engine.rules.enchants.stackLimit(template.id()) > 1 ? saved.stacks() : 1;
+        for (int i = 0; i < applications; i++) {
+            put(engine, null, target, saved.value(index) == TriggeredSpells.worth(template) ? template
+                    : TriggeredSpells.exactly(template, saved.value(index)), index);
+        }
     }
 
     private static void put(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, int index) {
@@ -88,6 +113,7 @@ final class AuraModifiers {
         }
         boolean fighting = target instanceof Player p && p.inCombat;
         engine.auras().apply(caster, target, sp);
+        engine.rules.drains.shield(engine, target, sp);
         engine.rules.endings.changed(engine, target, sp);
         if (sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
             engine.rules.forms.enter(engine, target, caster != null);
@@ -97,6 +123,27 @@ final class AuraModifiers {
             engine.rules.scripts.leaveFight((Player) target);
         }
         engine.rules.immunity.purge.landed(engine, target, sp);
+    }
+
+    /**
+     * SpellAuraHolder::ModStackAmount by one less: true when the aura holds on with fewer applications. A stack of
+     * ticks has one effect that counts for all of them.
+     */
+    static boolean peel(SpellEngine engine, Unit target, int spell) {
+        Unit.Aura aura = target.auras.stream().filter(a -> a.spellId() == spell).findFirst().orElse(null);
+        if (aura == null || aura.stacks() <= 1 || engine.rules.enchants.stackLimit(spell) <= 1) {
+            return false;
+        }
+        engine.rules.sheets.touch(target);
+        for (int index = 0; index < EFFECTS; index++) {
+            if (target.applied.applications(spell, index) > 1) {
+                engine.auras().unapply(target, target.applied.removeOne(spell, index));
+            }
+        }
+        target.auras.replaceAll(a -> a != aura ? a : new Unit.Aura(spell, a.durationMs(), a.stacks() - 1, a.mechanic(),
+                a.expireAtMs(), a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
+        AuraSlots.setApplications(target, spell, aura.stacks() - 1);
+        return true;
     }
 
     /** An effect that holds on {@code target} is worth another amount from now on. */

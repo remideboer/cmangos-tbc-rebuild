@@ -49,8 +49,11 @@ final class UnitEffects {
             e.instakill(target);
             return 0;
         });
-        t.register(EFFECT_HEALTH_LEECH, (e, caster, target, sp, now) -> e.healthLeech(caster, target, amount(sp)));
-        t.register(EFFECT_POWER_DRAIN, (e, caster, target, sp, now) -> e.powerDrain(caster, target, amount(sp)));
+        t.register(EFFECT_HEALTH_LEECH, (e, caster, target, sp, now) -> e.rules.drains.health(e, caster, target, sp));
+        t.register(EFFECT_POWER_DRAIN, (e, caster, target, sp, now) -> {
+            e.rules.drains.power(e, caster, target, sp);
+            return 0;
+        });
         t.register(EFFECT_ADD_COMBO_POINTS, (e, caster, target, sp, now) -> {
             e.addComboPoints(caster, target, amount(sp));
             return 0;
@@ -88,7 +91,7 @@ final class UnitEffects {
         });
         t.register(EFFECT_ENVIRONMENTAL_DAMAGE,
                 (e, caster, target, sp, now) -> e.environmentalDamage(caster, amount(sp)));
-        t.register(EFFECT_POWER_BURN, (e, caster, target, sp, now) -> e.powerBurn(target, amount(sp), sp.misc()));
+        t.register(EFFECT_POWER_BURN, (e, caster, target, sp, now) -> e.rules.drains.burn(e, caster, target, sp));
         t.register(EFFECT_THREAT, (e, caster, target, sp, now) -> {
             e.addThreat(caster, target, e.rules.threatModifiers.scale(caster, amount(sp), sp.school(), sp.id()));
             return 0;
@@ -124,7 +127,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_DISPEL_MECHANIC, (e, caster, target, sp, now) -> {
-            SpellDispel.mechanic(e, caster, target, sp);
+            SpellDispel.mechanic(e, caster, target, sp, now);
             return 0;
         });
         t.register(EFFECT_STEAL_BENEFICIAL_BUFF, (e, caster, target, sp, now) -> {

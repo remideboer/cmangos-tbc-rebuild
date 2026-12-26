@@ -1,6 +1,8 @@
 package org.tbc.world.persist;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
@@ -10,6 +12,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.AppliedAuras;
 
 /** character_aura rows owned by AuraPersist, split out of CharacterStore (plan cycle 5.3). */
 class AuraPersistTest {
@@ -32,6 +35,7 @@ class AuraPersistTest {
             p.guid = 5;
             p.auras.add(new Unit.Aura(1243, -1, 2, 0, 0, 0, 0, 99));
             p.charges.put(1243, new Unit.Charges(0, 7));
+            p.applied.remember(1243, new AppliedAuras.Saved(2, 5, 40, 0, -7));
 
             AuraPersist.write(c, p);
             Player loaded = new Player();
@@ -44,6 +48,9 @@ class AuraPersistTest {
             assertEquals(2, a.stacks());
             assertEquals(99, a.casterGuid());
             assertEquals(new Unit.Charges(0, 7), loaded.charges.get(1243), "a shield keeps the charges it had left");
+            AppliedAuras.Saved worth = loaded.worthOf(a);
+            assertEquals(5, worth.mask());
+            assertArrayEquals(new int[] {40, 0, -7}, worth.values());
             assertTrue(a.expireAtMs() == 0, "permanent aura has no expiry");
         }
     }
@@ -72,6 +79,7 @@ class AuraPersistTest {
             assertEquals(1, loaded.auras.size());
             assertEquals(1243, loaded.auras.get(0).spellId());
             assertEquals(pet, loaded.auras.get(0).casterGuid());
+            assertNull(loaded.worthOf(loaded.auras.get(0)), "a row from before the amounts were kept");
         }
     }
 }

@@ -9,11 +9,16 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.AppliedAuras;
 import org.tbc.world.spell.SpellEngine;
 
 /** character_aura rows (CMaNGOS Player::_SaveAuras / _LoadAuras); see docs/aura-persist-on-login.md. Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
 final class AuraPersist {
     private static final Logger log = LoggerFactory.getLogger(AuraPersist.class);
+
+    private static final int EFFECTS = 3;
+    /** Bit of effIndexMask above those of the three effects: basepoints0-2 hold what the aura was worth. */
+    private static final int AMOUNTS_KEPT = 0x80;
 
     private AuraPersist() {
     }
@@ -54,15 +59,17 @@ final class AuraPersist {
             ins.setInt(5, Math.max(1, a.stacks()));
             Unit.Charges left = p.charges.get(a.spellId());
             ins.setInt(6, left != null && left.expireAtMs() == a.expireAtMs() ? left.count() : 0);
-            ins.setInt(7, 0);
-            ins.setInt(8, 0);
-            ins.setInt(9, 0);
+            AppliedAuras.Saved worth = p.worthOf(a);
+            for (int i = 0; i < EFFECTS; i++) {
+                ins.setInt(7 + i, worth == null ? 0 : worth.values()[i]);
+            }
             ins.setInt(10, a.amplitudeMs());
             ins.setInt(11, 0);
             ins.setInt(12, 0);
             ins.setInt(13, a.durationMs());
             ins.setInt(14, remaintime);
-            ins.setInt(15, 1);
+            // Rows from before the amounts were kept have mask 1 and no amounts.
+            ins.setInt(15, worth == null ? 1 : worth.mask() | AMOUNTS_KEPT);
             ins.addBatch();
         }
         ins.executeBatch();
@@ -101,6 +108,11 @@ final class AuraPersist {
                 }
                 long nextTick = amplitude > 0 && expireAt > 0 ? nowMs + amplitude : 0;
                 p.auras.add(new Unit.Aura(spellId, maxduration, stacks, 0, expireAt, amplitude, nextTick, caster));
+                int mask = rs.getInt("effIndexMask");
+                if ((mask & AMOUNTS_KEPT) != 0) {
+                    p.applied.remember(spellId, new AppliedAuras.Saved(stacks, mask & ~AMOUNTS_KEPT,
+                            rs.getInt("basepoints0"), rs.getInt("basepoints1"), rs.getInt("basepoints2")));
+                }
                 int charges = rs.getInt("remaincharges");
                 if (charges > 0) {
                     p.charges.put(spellId, new Unit.Charges(expireAt, charges));

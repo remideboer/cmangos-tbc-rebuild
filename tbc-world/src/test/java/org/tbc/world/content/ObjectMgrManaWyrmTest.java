@@ -43,8 +43,7 @@ class ObjectMgrManaWyrmTest {
         int before = c.power();
         assertTrue(before > 0);
         SpellEngine eng = SpellEngine.alwaysHit();
-        int taken = eng.powerDrain(p, c, 50);
-        assertEquals(50, taken);
+        eng.apply(p, c, new SpellEngine.SpellInfo(28734, SpellEngine.EFFECT_POWER_DRAIN, 0, 1, 0, 50, 50, 30f));
         assertEquals(before - 50, c.power());
         assertEquals(50, p.power());
     }
