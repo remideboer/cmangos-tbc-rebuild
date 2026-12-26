@@ -34,11 +34,11 @@ Functionaliteit: Dreiging (threat)
       Als ik als "Mender" Flash Heal op Bulwark gebruik
       Dan staat "You" in de lijst met de helft van de genezen health
 
-    @TC-6.35 @handmatig @companion
+    @TC-6.35 @auto @companion
     Scenario: Een genezende companion krijgt dreiging
-      Gegeven personage "Bulwark" heeft companion "Mender" met de rol healer
+      Gegeven personage "Backlash" heeft companion "Mender" met de rol healer
       Als Mender mij tijdens het gevecht geneest
-      Dan staat Mender in de lijst met de helft van elke heal
+      Dan staat Mender in de lijst met de helft van de health die ik erbij kreeg
 
   Regel: Houdingen en buffs vermenigvuldigen dreiging
 

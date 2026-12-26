@@ -35,3 +35,24 @@ characters:
     # Jouster's Chestplate (plate, level 40), Torchlight Wand (not for warriors) in the backpack.
     items: [4765, 2129, {id: 1194, carried: true}, {id: 2131, carried: true}, {id: 8157, carried: true}, {id: 5240, carried: true}]
     bar: [6603]                                           # Attack
+
+  # Kills a bandit with one Shadow Word: Death, so that nothing comes back to the priest.
+  - name: Reaper
+    tests: "6.44b"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 116, distance: 12}                        # Defias Bandit, Elwynn Forest
+    zone: 12
+    bar: [32996, 6603]                                    # Shadow Word: Death, Attack
+
+  # Bloodrage costs health in the fight with a dummy, and the greaves give it back.
+  - name: Regrown
+    tests: "6.133"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
+    zone: 15
+    items: [{id: 24867, property: -28}]                   # Blood Knight Greaves of Regeneration
+    bar: [6603, 2687]                                     # Attack, Bloodrage

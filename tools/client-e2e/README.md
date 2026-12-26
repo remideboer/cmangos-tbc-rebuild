@@ -154,6 +154,21 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `7.1` | Shadowfang Keep: Arugal appears at the entrance, speaks four lines in 15 seconds and leaves | 130 | after a new start of the world |
 | `7.1-again` | On a second visit he stays away | 85 | only right after `7.1`, within half an hour |
 | `7.10` | Archmage Arugal from a distance: Void Bolt every 3 to 5 seconds, a first teleport after 22 seconds or later, that stops the running bolt | 130 | after a new start of the world |
+| `6.1b` | A character of level 8 misses now and then, and a dummy dodges now and then | 215 | yes |
+| `6.23b` | Every aura of a paladin once in the book, and Holy Light eleven times | 50 | yes |
+| `6.35` | A companion that heals gets half of the health as threat | 130 | yes |
+| `6.44b` | Shadow Word: Death does nothing to the priest when the target dies of it | 65 | after the respawn |
+| `6.94` | 8% spell crit in the character window, and a critical spell does 1.5 times the damage | 170 | yes |
+| `6.133` | Greaves of Regeneration give 18 health in 5 seconds in a fight | 95 | yes |
+| `6.152` | Mangle gives the attack for the bear and for the cat | 75 | no, the talents stay learned |
+| `6.204` | The imp comes, follows, throws Firebolt from a distance and takes the blows | 110 | yes |
+| `6.205` | The voidwalker takes its place, walks to the tiger, strikes and comes back | 130 | yes |
+| `6.208-preparation`, `6.208`, `6.208-gone` | The voidwalker is back after a login, and not after Dismiss | 185 | in this order, nobody else in between |
+| `6.206` | A tiger that is tamed becomes the pet with full health, and follows | 110 | no, the tiger is gone |
+| `6.212` | Level and class are looked at; a sword for two hands sends the shield to the bag; two swords fit | 60 | after a new start of the world |
+| `6.213` | In a fight the trousers stay on, but the weapon can be changed | 90 | no, it leaves another sword in the hand |
+| `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
+| `O.7` | A companion gives its buff again after the player took it away | 95 | yes |
 
 Times are estimates. In a client these passed: `2.1`, `2.4`, `2.6-alone`, `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness`, `6.3`,
 `6.15`, `6.16`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`, `6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.41`, `6.44`,
@@ -337,19 +352,21 @@ does not spoil the test.
 
 ## The cases that never ran
 
-110 of the 278 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+122 of the 290 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Possible, no script yet | 32 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.23b`, `6.44b`, `6.94`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `O.9`, `6.34`, `6.35`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.133`, `6.152`, `6.175-176`, `6.199` |
-| By hand: a mouse click on somebody, an object, a corpse or the ground | 42 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `7.2-4` |
+| A script that waits for its round | 16 | `6.1b`, `6.23b`, `6.35`, `6.44b`, `6.94`, `6.133`, `6.152`, `6.204-206`, `6.208`, `6.212-215`, `O.7` |
+| Possible, no script yet | 25 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.175-176`, `6.199`, `6.216` |
+| By hand: a mouse click on somebody, an object, a corpse or the ground | 43 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
-| By hand: a restart, another setting, or a wait or a road too long for a round | 13 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `7.13`, `7.14` |
+| By hand: a restart, another setting, or a wait or a road too long for a round | 15 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |
 
 The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags
 (`bag`), money, the kind of power, a skill (`skill`), the bars for breath and fatigue (`timers`) and whether the player has the control
-(`control`), and records the window with loot, a fall, lava and drowning (`env`), and what of a blow was resisted. A helper key takes
+(`control`), the number on the icon of a buff (`charges`), the other hand (`off`), and the pet (`pet`, `petbar`: its name, health, level,
+spells, casts, and whether it is within about 10 yards), and records the window with loot, a fall, lava and drowning (`env`), and what of a blow was resisted. A helper key takes
 the loot (`LootSlot`), sets gems or uses one item on another (`/cast Pick Lock` and `/use`).
 Most cases that are left ask for a character or a place of their own; `6.6`, `2.9` and `6.31` have the notes below.
 
@@ -357,6 +374,8 @@ Some scripts show a part of their case, which stands in `NotProven`: `6.127` not
 in the sea, `6.40` not that the general salutes back, `6.91` not Fire Blast with one ring, `6.93` not a restart of the server.
 The money of a corpse (`6.203`) needs a click on the corpse. `6.139` and `6.135` take money from another window with loot, which goes
 through the same code of the server (D-39).
+`6.206` does not show that the tamed tiger attacks, `6.205` not that the voidwalker comes back by itself, `6.214` not the number after a new
+login. `6.212` starts with a sword and a shield: only a new start of the world puts them back. `6.152` leaves the talents learned.
 The two Blackguards of VanCleef have no script with a character of their own level: he, two guards at his side and the crew stand within
 reach of every place on the ship, so such a character dies before he is at half his health.
 
@@ -366,12 +385,13 @@ to talk to somebody or to open an object either. That needs the mouse itself, or
 
 ## What stays manual
 
+- `6.207` and `6.210`: the tamed animal has to die, or to fight long enough for its XP. `6.216`: a second sheep needs two targets.
 - The look of movement: the run of Charge, the fall after Snap Kick, an enemy that walks to another target.
 - That a dummy stays on its spot: an add-on cannot read the place of a creature. Compare the pictures.
 - `2.5`: a second player or pet on the threat list. `2.6`: Righteous Defense with more than one attacker, and on an
   enemy: the client asks for a friend and never sends the cast.
 - `2.11`: the word on the cast bar is written down, not judged.
-- `6.14`: a second fight with an enemy that lived on. `6.34` and `6.35`: they need a second player.
+- `6.14`: a second fight with an enemy that lived on. `6.34`: it needs a second player.
 - `6.25`: that the wizard does not walk during the cast. `6.19`: that damage of the player can end the root.
 - `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
 - `7.10`: to which place he jumps, as the client logs nothing of a jump, and the second jump from the stairs after 48 to 55 seconds.

@@ -73,7 +73,7 @@ Functionaliteit: Spells en aura's van de paladin
       Dan staat elke aura precies een keer op de balk
       En verschijnt er geen Lua-fout
 
-    @TC-6.23b @handmatig
+    @TC-6.23b @auto
     Scenario: Rangen in het spreukenboek
       Gegeven personage "Holyshock" heeft het spreukenboek open
       Als ik de aura's en Holy Light bekijk

@@ -73,8 +73,8 @@ Functionaliteit: Casts onderbreken, buffs en debuffs
       Dan stijgt de waarde een keer
       En is de waarde na afloop precies als voorheen
 
-    @TC-O.7 @handmatig @companion
+    @TC-O.7 @auto @companion
     Scenario: Een companion vernieuwt een weggehaalde buff
-      Gegeven een companion heeft mij een buff gegeven
+      Gegeven companion "Shifter" heeft "Stances" Mark of the Wild gegeven
       Als ik die buff wegklik
       Dan vernieuwt de companion hem, eerst op zichzelf en dan op mij

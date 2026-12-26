@@ -13,7 +13,7 @@ Functionaliteit: Basisregels van gevechten
       Dan is ongeveer 7 van de 10 treffers een crit met dubbele schade
       En mist geen enkele klap
 
-    @TC-6.1b @handmatig
+    @TC-6.1b @auto
     Scenario: Een laag personage mist soms
       Gegeven personage "Overpower" (level 8) staat voor een oefendummy
       Als ik enkele minuten gewone klappen geef

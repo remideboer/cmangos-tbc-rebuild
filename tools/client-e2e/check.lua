@@ -61,14 +61,14 @@ end
 local worn, usable, plates, enemycast, close, book, named
 function UnitDebuff(u, i) if worn.debuff[u] and worn.debuff[u][i] then return worn.debuff[u][i], "", "", worn.count end end
 function UnitArmor() return 60, worn.armor, worn.armor, 0, 0 end
-function UnitBuff(u, i) return worn.buff[u] and worn.buff[u][i] end
+function UnitBuff(u, i) if worn.buff[u] and worn.buff[u][i] then return worn.buff[u][i], "", "", worn.count end end
 function IsUsableAction() return usable[1], usable[2] end
 function CheckInteractDistance(_, kind) assert(kind == 3); return close end
 function GetShapeshiftForm() return form.number end
 local mine
 function UnitChannelInfo(u) if u == "player" and mine and mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end end
 function GetItemCooldown(id) return items["wait" .. id] and now or 0, items["wait" .. id] or 0, 1 end
-function GetInventoryItemLink(u, slot) assert(u == "player" and (slot == 0 or slot == 16)); if slot == 16 then return items.hand and "|Hitem:" .. items.hand .. ":0:0|h[It]|h" end return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
+function GetInventoryItemLink(u, slot) assert(u == "player" and (slot == 0 or slot == 16 or slot == 17)); if slot == 17 then return items.off and "|Hitem:" .. items.off .. ":0:0|h[It]|h" end if slot == 16 then return items.hand and "|Hitem:" .. items.hand .. ":0:0|h[It]|h" end return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
 function GetInventoryItemCount(u, slot) assert(u == "player" and slot == 0); return items.ammo and items[items.ammo] or 1 end
 function UnitCastingInfo(u) if u == "player" and mine and not mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
 function GetSpellName(i) return book[i] and book[i][1] end
@@ -112,7 +112,7 @@ function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
 function IsAutoRepeatAction() return sheet.repeats end
 function CreateFrame(kind, name)
     if kind == "GameTooltip" then
-        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18)) end,
+        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18 or slot == 7)) end,
             NumLines = function() return #frames.tip end }
     end
     return { RegisterEvent = function() end,
@@ -561,6 +561,20 @@ combat = false; tick(10); combat = true; tick(2); combat = false; tick(10); asse
 tick(2); assert(not has("met|falls")); unit.pet.dead = true; tick(2); assert(has("met|falls"))
 unit.pet, unit.targettarget, combo = nil, nil, 0
 
+-- 6.204 to 6.214: the bar, the cast and the distance of a pet, whose name nobody knows before; the other hand; the number on an icon.
+local petbar
+function GetPetActionInfo(i) return petbar[i] end
+petbar = {}
+run(plan({ { name = "imp", cond = "petspell", spell = "Firebolt", seconds = 9 }, { name = "away", cond = "petnear", on = false, seconds = 9 }, { name = "bolt", cond = "ally", kind = "_DAMAGE", by = "by=Zim", seconds = 9 },
+    { name = "gone", cond = "pet", on = false, seconds = 9 } }, { ally = "pet", petbar = true, off = true, charges = { "Lightning Shield" }, tips = { 7 } }))
+tick(6); assert(has("petbar|level=0;names=") and has("petnear|ten=none") and has("off|item=none") and has("charges1|now=0") and not has("met|imp"))
+unit.pet, petbar, close = { name = "Zim", health = 100, max = 100, power = 0 }, { "PET_ACTION_ATTACK", nil, nil, "Firebolt" }, 1; tick(2)
+assert(has("met|imp") and has("petbar|level=4;names=PET_ACTION_ATTACK/Firebolt") and has("petnear|ten=1") and has("petcast|spell=none") and not has("met|away"))
+close = nil; items.off, worn.buff.player, worn.count = "2129", { "Lightning Shield" }, 3; tick(12); assert(has("met|away") and has("petnear|ten=0") and has("off|item=2129") and has("charges1|now=3"))
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "X", "Zam", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(2); assert(not has("met|bolt"), "the imp of somebody else")
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "Z", "Zim", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(12)
+assert(has("met|bolt") and has("ally|SPELL_DAMAGE;spell=Firebolt;by=Zim;to=Bear") and not has("met|gone")); unit.pet = nil; tick(2); assert(has("met|gone"))
+
 -- The character window, a tooltip, what is in the bags, the money and the kind of power.
 run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { sheet = true, tips = { 1 }, bag = { 7005, 4632 }, money = true, powerType = true }))
 sheet.strength, frames.tip = 288, { "Gladiator's Plate Helm", 'Socket "Bonus"' }; tick(8)
@@ -643,9 +657,9 @@ for _, file in ipairs(arg or {}) do
         assert(bound[key] == "ClientE2E" .. key and macros["ClientE2E" .. key] ~= "", file)
     end
     tick(p.seconds * 10 + 300)
-    -- A plan that only waits needs nothing to happen, and in these empty bags every item is used up.
+    -- A plan that only waits needs nothing to happen, and in these empty bags every item is used up, and there is no pet.
     local waits = 0
-    for _, step in ipairs(p.steps) do if step.cond == "wait" or step.cond == "consumed" then waits = waits + 1 end end
+    for _, step in ipairs(p.steps) do if step.cond == "wait" or step.cond == "consumed" or step.cond == "pet" and not step.on then waits = waits + 1 end end
     assert(has("ready|" .. p.character) and has("done|") and final == 1, file)
     assert(waits == #p.steps and shots == waits or shots < #p.steps, file)
     plans = plans + 1

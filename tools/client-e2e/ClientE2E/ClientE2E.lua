@@ -148,6 +148,16 @@ local function enemyCast()
     return spell, spell and ends / 1000 - GetTime() or 0
 end
 
+-- The names on the action bar of the pet, or nothing without one.
+local function petBar()
+    local names = {}
+    for i = 1, UnitExists("pet") and 10 or 0 do
+        local name = GetPetActionInfo(i)
+        if name then names[#names + 1] = name end
+    end
+    return table.concat(names, "/")
+end
+
 -- What the character itself casts or channels, and when that ends.
 local function ownCast()
     local spell, _, _, _, _, ends = UnitCastingInfo("player")
@@ -314,6 +324,10 @@ local conditions = {
     -- The client writes some refusals in the chat window.
     error = function(s) return happened("error", s.text) or happened("chat", s.text) end,
     unit = function(s) return UnitName(s.who) == s.unit end,
+    -- A pet with this name on its bar; the name of the pet itself is chosen by the server.
+    petspell = function(s) return string.find("/" .. petBar() .. "/", "/" .. s.spell .. "/", 1, true) ~= nil end,
+    pet = function(s) return (UnitExists("pet") ~= nil and UnitExists("pet") ~= false) == s.on end,
+    petnear = function(s) return UnitExists("pet") and (CheckInteractDistance("pet", 3) ~= nil) == s.on end,
     -- The start of a test that uses up items.
     bags = function(s) return (not s.none or GetItemCount(s.none) == 0) and GetItemCount(s.item) >= s.atLeast end,
     made = function(s) return GetItemCount(s.item) > 0 end,
@@ -538,6 +552,14 @@ local function sample(now)
     -- Tells two enemies with one name apart, and knows one that came back.
     if watch.guid then fact("guid", string.format("name=%s;guid=%s", UnitName("target") or "none", tostring(UnitGUID("target")))) end
     if watch.hand then fact("hand", "item=" .. (string.match(GetInventoryItemLink("player", 16) or "", "item:(%d+)") or "none")) end
+    if watch.off then fact("off", "item=" .. (string.match(GetInventoryItemLink("player", 17) or "", "item:(%d+)") or "none")) end
+    -- The number on the icon of a buff, 0 without it.
+    if watch.charges then for i, buff in ipairs(watch.charges) do fact("charges" .. i, "now=" .. stacks("player", buff)) end end
+    if watch.petbar then
+        fact("petbar", string.format("level=%d;names=%s", UnitExists("pet") and UnitLevel("pet") or 0, petBar()))
+        fact("petnear", "ten=" .. (UnitExists("pet") and flag(CheckInteractDistance("pet", 3)) or "none"))
+        fact("petcast", "spell=" .. ((UnitCastingInfo("pet")) or "none"))
+    end
     if watch.combat then fact("combat", "on=" .. flag(UnitAffectingCombat("player"))) end
     -- The crossed swords beside the own portrait.
     if watch.icon then fact("icon", "on=" .. flag(PlayerAttackIcon:IsVisible())) end
@@ -710,7 +732,9 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         event("heal", string.format("spell=%s;to=%s;amount=%d", tostring(spell), tostring(targetName), select(from, ...)))
     end
     -- The blows of a companion and on it; the player is no party to them.
-    if plan.watch.ally and (sourceName == plan.watch.ally or targetName == plan.watch.ally)
+    -- "pet": the name of the own pet is only known in the game.
+    local ally = plan.watch.ally == "pet" and (UnitName("pet") or "") or plan.watch.ally
+    if ally and (sourceName == ally or targetName == ally)
         and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
         event("ally", string.format("%s;spell=%s;by=%s;to=%s", kind, tostring(spell), tostring(sourceName), tostring(targetName)))
     end

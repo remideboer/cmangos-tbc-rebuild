@@ -85,11 +85,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Ratings veranderen het gevecht
 
-    @TC-6.94 @handmatig @mage
+    @TC-6.94 @auto @mage
     Scenario: Een spell geeft een critical hit
       Gegeven ik ben ingelogd als "Spellhaste" op tester9
       Dan toont het karaktervenster bij Spell ongeveer 8 procent crit
-      Als ik Fire Blast blijf gebruiken op de dummy
+      Als ik de eerste rang van Fireball blijf gebruiken op de dummy
       Dan geeft ongeveer een op de twaalf een critical hit van anderhalf keer de gewone schade
 
     @TC-6.95 @auto @mage
@@ -353,9 +353,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan toont de tooltip +24 Strength, +37 Stamina en +24 Defense Rating
       En daalt strength in het karaktervenster van 171 naar 147
 
-    @TC-6.133 @handmatig @warrior
+    @TC-6.133 @auto @warrior
     Scenario: Health per vijf seconden, ook in gevecht
-      Gegeven "Prospector" op tester11 draagt Blood Knight Greaves of Regeneration en heeft health verloren
+      Gegeven "Regrown" op tester15 draagt Blood Knight Greaves of Regeneration en heeft health verloren
       Als ik in gevecht blijf
       Dan komt er per vijf seconden ongeveer 18 health bij
 
@@ -523,7 +523,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan zijn de talenten er nog
       En is het aantal vrije punten 61 min wat ik heb uitgegeven
 
-    @TC-6.152 @handmatig
+    @TC-6.152 @auto
     Scenario: Mangle geeft de aanval voor beer en kat
       Gegeven ik heb met "Respec" 40 punten in Feral Combat uitgegeven
       Als ik Mangle leer
@@ -797,7 +797,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een verslagen vijand met geld plunder en een quest met een geldbeloning inlever
       Dan stijgt het bedrag in de rugzak beide keren meteen, zonder opnieuw in te loggen
 
-    @TC-6.204 @handmatig
+    @TC-6.204 @auto
     Scenario: De imp volgt, vecht mee en tovert zelf
       Gegeven ik sta met "Demonist" op tester15 in Stranglethorn Vale
       Als ik Imp cast
@@ -808,7 +808,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan tovert de imp van een afstand Firebolt met een castbalk
       En valt de tijger de imp aan en niet mij
 
-    @TC-6.205 @handmatig
+    @TC-6.205 @auto
     Scenario: De voidwalker loopt naar zijn vijand en komt terug
       Gegeven ik heb met "Demonist" de imp opgeroepen
       Als ik Voidwalker cast
@@ -818,7 +818,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de tijger dood is of ik op Follow klik
       Dan komt de voidwalker naar mij terug
 
-    @TC-6.206 @handmatig
+    @TC-6.206 @auto
     Scenario: Een getemd dier vecht mee
       Gegeven ik sta met "Tamer" op tester15 in Stranglethorn Vale
       Als ik Tame Beast op de tijger cast en het kanaal volmaak
@@ -840,7 +840,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan zie ik een klap die ik blok
       En is het icoon van Shield Block daarna meteen weg, ook binnen vijf seconden
 
-    @TC-6.208 @handmatig
+    @TC-6.208 @auto
     Scenario: De pet is terug na opnieuw inloggen
       Gegeven de voidwalker van "Demonist" staat naast mij
       Als ik uitlog en weer inlog
@@ -863,7 +863,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de vijand sterft
       Dan stijgt de XP-balk in het petvenster
 
-    @TC-6.212 @handmatig
+    @TC-6.212 @auto
     Scenario: Uitrusten controleert wat ik mag dragen
       Gegeven ik speel "Outfitter" op tester15 met een zwaard en een schild
       Als ik met rechts op Jouster's Chestplate klik
@@ -875,7 +875,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna Enamelled Broadsword en Shortsword uitrust
       Dan heb ik in elke hand een zwaard
 
-    @TC-6.213 @handmatig
+    @TC-6.213 @auto
     Scenario: In gevecht wissel ik wel van wapen maar niet van kleren
       Gegeven "Outfitter" vecht met de tijger verderop
       Als ik mijn broek uittrek
@@ -883,7 +883,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met rechts op Bastard Sword klik
       Dan heb ik het zwaard meteen in handen
 
-    @TC-6.214 @handmatig
+    @TC-6.214 @auto
     Scenario: Het icoon van een schild telt de ladingen af
       Gegeven "Stormshield" op tester10 gebruikt Lightning Shield en een vijand slaat hem
       Dan staat er 3 op het icoon van Lightning Shield
@@ -891,7 +891,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog voordat het schild op is
       Dan staat hetzelfde getal weer op het icoon
 
-    @TC-6.215 @handmatig
+    @TC-6.215 @auto
     Scenario: Earth Shield geneest mij als ik geslagen word
       Gegeven "Stormshield" op tester10 gebruikt Earth Shield op zichzelf
       Als een vijand mij slaat

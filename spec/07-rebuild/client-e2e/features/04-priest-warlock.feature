@@ -10,9 +10,9 @@ Functionaliteit: Spells van de priest en de warlock
       Als ik Shadow Word: Death gebruik en het doelwit overleeft
       Dan verlies ik ongeveer een seconde later evenveel health als de spell deed
 
-    @TC-6.44b @handmatig @priest
+    @TC-6.44b @auto @priest
     Scenario: Geen terugslag als het doelwit sterft
-      Gegeven personage "Backlash" heeft een zwakke vijand als doelwit
+      Gegeven personage "Reaper" heeft een zwakke vijand als doelwit
       Als ik het doelwit met Shadow Word: Death dood
       Dan verlies ik geen health door terugslag
 

@@ -36,7 +36,7 @@ Scenario's: [`01-gevecht-basis.feature`](features/01-gevecht-basis.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.1a | Execute critt vaak op de oefendummy | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.1b | Een laag personage mist soms | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.1b | Een laag personage mist soms | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.1c | Armor verlaagt fysieke schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Aanvalskracht volgt uit level, strength en agility**
@@ -144,7 +144,7 @@ Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.23a | Geen dubbele aura's bij het inloggen | automatisch | ✅ pass | 9c7e963 | 7 verschillende aura's, geen Lua-fout |  |
-| TC-6.23b | Rangen in het spreukenboek | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.23b | Rangen in het spreukenboek | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Consecration verbrandt wie op de gewijde grond staat**
 
@@ -161,7 +161,7 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.44a | Terugslag van Shadow Word: Death | automatisch | ✅ pass | 923ff86 | 618 health terug bij 618 schade, na 1,1 s |  |
-| TC-6.44b | Geen terugslag als het doelwit sterft | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.44b | Geen terugslag als het doelwit sterft | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Power Word: Shield vangt schade op tot het schild op is**
 
@@ -323,7 +323,7 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.30 | Dezelfde buff twee keer casten | automatisch | ✅ pass | c5d0cfc | Bloodrage geeft 10 rage en kost 711 health. Attack power 480, 785, 785 en na 120 s weer 480 |  |
-| TC-O.7 | Een companion vernieuwt een weggehaalde buff | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-O.7 | Een companion vernieuwt een weggehaalde buff | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Dreiging (threat)
 
@@ -342,7 +342,7 @@ Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
 |---|---|---|---|---|---|---|
 | TC-6.33 | Jezelf genezen | automatisch | ✅ pass | 4b68f28 | 102 dreiging bij 203 health, 0 bij een heal op volle health |  |
 | TC-6.34 | Een companion genezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.35 | Een genezende companion krijgt dreiging | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.35 | Een genezende companion krijgt dreiging | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Houdingen en buffs vermenigvuldigen dreiging**
 
@@ -620,7 +620,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.94 | Een spell geeft een critical hit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.94 | Een spell geeft een critical hit | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.95 | Spell haste verkort de casttijd | automatisch | ✅ pass | fc811cd | 3,14 s, de castbalk zegt 3,12 s |  |
 | TC-6.96 | Een boog schiet op zijn eigen snelheid | automatisch | ✅ pass | 9523c11 | 2,52 in het karaktervenster, 13 schoten met 2,56 s ertussen |  |
 | TC-6.97 | Defense, dodge en parry rating | automatisch | ✅ pass | fc811cd | Defense 410, dodge 7,88%, parry 7,4%, block 18,31%; zonder de beenstukken 399 en 5,91% |  |
@@ -700,7 +700,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.130 | Een ader geeft vaker dan een keer erts | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.131 | Wat in een ader achterblijft, ligt er nog | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.132 | Een groen voorwerp met een achtervoegsel geeft zijn stats | automatisch | ✅ pass | fc811cd | De tooltip noemt +24 Strength, +37 Stamina en +24 Defense Rating; zonder helm 171 naar 147 en 173 naar 136 |  |
-| TC-6.133 | Health per vijf seconden, ook in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.133 | Health per vijf seconden, ook in gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een slot vraagt om een sleutel of om vaardigheid**
 
@@ -757,7 +757,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ✅ pass | 9523c11 | 61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij |  |
-| TC-6.152 | Mangle geeft de aanval voor beer en kat | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.152 | Mangle geeft de aanval voor beer en kat | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.153 | De trainer zet de talenten terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een druïdevorm en een houding veranderen het personage**
@@ -846,18 +846,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.204 | De imp volgt, vecht mee en tovert zelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.205 | De voidwalker loopt naar zijn vijand en komt terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.206 | Een getemd dier vecht mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.204 | De imp volgt, vecht mee en tovert zelf | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.205 | De voidwalker loopt naar zijn vijand en komt terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.206 | Een getemd dier vecht mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.207 | Een dood dier komt pas terug na Revive Pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ✅ pass | 9523c11 | Twee keer meteen weg na de geblokkeerde klap |  |
-| TC-6.208 | De pet is terug na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.208 | De pet is terug na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.209 | Een tab van de guildbank kost wat het venster zegt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.210 | Een getemd dier krijgt XP en gebruikt zijn eigen spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.212 | Uitrusten controleert wat ik mag dragen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.213 | In gevecht wissel ik wel van wapen maar niet van kleren | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.214 | Het icoon van een schild telt de ladingen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.215 | Earth Shield geneest mij als ik geslagen word | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.212 | Uitrusten controleert wat ik mag dragen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.213 | In gevecht wissel ik wel van wapen maar niet van kleren | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.214 | Het icoon van een schild telt de ladingen af | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.215 | Earth Shield geneest mij als ik geslagen word | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.216 | Een tweede schaap bevrijdt het eerste | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**

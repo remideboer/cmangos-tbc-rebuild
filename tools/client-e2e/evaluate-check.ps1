@@ -2121,5 +2121,191 @@ ExpectFail 'after the first block' (Verdict ($good -replace '^22.10\|buffs', '25
 Expect 'INCONCLUSIVE' (Verdict (Without $good '22.00*')) 'nothing was blocked'
 ExpectSetup 'attacked too' (Verdict ($good + '23.00|log|SWING_DAMAGE;spell=Attack;by=Thuros Lightfingers;to=Revenge;amount=9;crit=0')) 'another enemy'
 
+# --- 6.204 the imp
+$test = '6.204'
+$tiger = 'Young Stranglethorn Tiger'
+$good = @('0.00|ready|Demonist', '0.10|petbar|level=0;names=', '0.10|petnear|ten=none', '0.10|petcast|spell=none', '0.10|pet|name=none;health=0', '0.10|position|x=300000;y=200000') +
+    '23.00|petbar|level=36;names=PET_ACTION_ATTACK/Firebolt/PET_MODE_PASSIVE' + '23.00|pet|name=Zimtik;health=100' + '23.00|petnear|ten=1' + (Met 'summon' 0.1 23) + (Met 'beside' 23.1 23.2) +
+    '27.00|position|x=300000;y=203700' + (Met 'walk' 23.2 31.2) + (Met 'select' 31.3 32) + "32.10|victim|name=none" + '33.00|petcast|spell=Firebolt' + "35.00|ally|SPELL_DAMAGE;spell=Firebolt;by=Zimtik;to=$tiger" + (Met 'bolt' 32.1 35) +
+    '35.50|victim|name=Zimtik' + (Met 'fight' 35.1 39) + (Met 'back' 39.1 41) + '41.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'imp comes' (Verdict (@('0.00|ready|Demonist', '0.10|petbar|level=0;names=') + (Late 'summon' 0.1 45) + '45.10|done|hits=0')) 'no imp'
+ExpectSetup 'mana' (Verdict (@('0.00|ready|Demonist', '0.10|petbar|level=0;names=', '13.00|error|Not enough mana') + (Late 'summon' 0.1 45) + '45.10|done|hits=0')) 'no mana'
+ExpectFail 'level of the warlock' (Verdict ($good -replace 'level=36', 'level=1')) 'a wrong level'
+ExpectFail 'follows' (Verdict ($good + '25.00|petnear|ten=0')) 'it stays behind'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'y=203700', 'y=200900')) 'the warlock hardly moved'
+ExpectFail 'throws Firebolt' (Verdict ((Without (Without (Without (Without $good '*|bolt') '35.00*') '*|fight') '*|back') + (Late 'bolt' 32.1 41))) 'it does nothing'
+ExpectFail 'with a cast' (Verdict (Without $good '33.00*')) 'no cast'
+ExpectFail 'not the warlock' (Verdict ($good -replace '35.50\|victim\|name=Zimtik', '35.50|victim|name=Demonist')) 'the tiger takes the warlock'
+ExpectFail 'not the warlock' (Verdict ($good + "36.00|log|SWING_DAMAGE;spell=Attack;by=$tiger;to=Demonist;amount=40;crit=0")) 'a blow on the warlock'
+ExpectSetup 'no tiger' (Verdict ($good + '32.05|setup|no tiger near')) 'no tiger'
+
+# --- 6.205 the voidwalker
+$test = '6.205'
+$good = @('0.00|ready|Demonist', '1.00|petbar|level=36;names=PET_ACTION_ATTACK/Firebolt', '1.00|petnear|ten=1') + (Met 'imp' 0.1 1) + '24.00|petbar|level=36;names=PET_ACTION_ATTACK/Torment/Sacrifice' + (Met 'voidwalker' 1.1 24) + (Met 'beside' 24.1 24.2) + (Met 'select' 24.3 25) +
+    '26.50|petnear|ten=0' + "28.50|ally|SWING_DAMAGE;spell=Attack;by=Zulgrim;to=$tiger" + (Met 'strike' 25.1 28.5) + (Met 'fight' 28.6 31.6) + '34.00|petnear|ten=1' + (Met 'back' 31.7 34) + (Met 'end' 34.1 35.1) + '35.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'imp is gone' (Verdict ($good -replace 'ATTACK/Torment', 'ATTACK/Firebolt/Torment')) 'both spells on the bar'
+ExpectFail 'imp is gone' (Verdict (@($good[0..2]) + (Met 'imp' 0.1 1) + (Late 'voidwalker' 1.1 46) + '46.10|done|hits=0')) 'the imp stays'
+ExpectFail 'walks there first' (Verdict (Without (Without $good '26.50*') '34.00*')) 'it strikes from where it stands'
+ExpectFail 'brings it back' (Verdict ((Without (Without (Without $good '34.00*') '*|back') '*|end') + (Late 'back' 31.7 46.7))) 'it stays there'
+ExpectFail 'strikes the tiger' (Verdict (@($good | Where-Object { [double]::Parse($_.Split('|')[0], [cultureinfo]::InvariantCulture) -lt 25.05 }) + (Late 'strike' 25.1 55) + '55.10|done|hits=0')) 'no blow'
+ExpectSetup 'no imp' (Verdict (@('0.00|ready|Demonist') + (Late 'imp' 0.1 45) + '45.00|setup|no imp' + '45.10|done|hits=0')) 'no imp first'
+
+# --- 6.208 a pet after a new login
+$test = '6.208-preparation'
+$good = @('0.00|ready|Demonist', '23.00|petbar|level=36;names=PET_ACTION_ATTACK/Torment', '23.00|petnear|ten=1') + (Met 'voidwalker' 0.1 23) + (Met 'beside' 23.1 23.2) + (Met 'end' 23.3 25.3) + '25.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'voidwalker is there' (Verdict (@('0.00|ready|Demonist', '0.10|petbar|level=0;names=') + (Late 'voidwalker' 0.1 45) + '45.10|done|hits=0')) 'it does not come'
+$test = '6.208'
+$good = @('0.00|ready|Demonist', '0.05|previous|character=Demonist;minutes=1', '1.00|petbar|level=36;names=PET_ACTION_ATTACK/Torment', '1.00|petnear|ten=1') + (Met 'look' 0.1 16) + '17.00|petbar|level=0;names=' + '17.00|petnear|ten=none' + (Met 'dismiss' 16.1 17) + (Met 'end' 17.1 20.1) + '20.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'is back' (Verdict (($good -replace 'level=36;names=PET_ACTION_ATTACK/Torment', 'level=0;names=') -replace 'ten=1$', 'ten=none')) 'nothing after the login'
+ExpectFail 'Dismiss' (Verdict ((Without (Without $good '17.00*') '*|dismiss') + (Late 'dismiss' 16.1 17.1))) 'it stays'
+ExpectSetup '6.208-preparation' (Verdict ($good -replace 'character=Demonist', 'character=Tamer')) 'another login in between'
+$test = '6.208-gone'
+$good = @('0.00|ready|Demonist', '0.05|previous|character=Demonist;minutes=1', '1.00|petbar|level=0;names=') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'No pet' (Verdict ($good + '4.00|petbar|level=36;names=PET_ACTION_ATTACK/Torment')) 'it is back all the same'
+ExpectSetup 'run 6.208 first' (Verdict ($good -replace 'character=Demonist', 'character=Tamer')) 'another login in between'
+
+# --- 6.206 a tamed tiger
+$test = '6.206'
+$good = @('0.00|ready|Tamer', '0.10|petbar|level=0;names=', '0.10|petnear|ten=none', '0.10|pet|name=none;health=0', '0.10|position|x=300000;y=200000') + (Met 'select' 0.1 13) +
+    '34.00|pet|name=Cat;health=100' + '34.00|petbar|level=30;names=PET_ACTION_ATTACK/Claw' + '34.00|petnear|ten=1' + (Met 'tame' 13.1 34) + (Met 'beside' 34.1 34.2) + '38.00|position|x=300000;y=203700' + (Met 'walk' 34.3 42.3) + '42.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'becomes the pet' (Verdict (@($good[0..6]) + (Late 'tame' 13.1 83) + '83.10|done|hits=0')) 'no pet'
+ExpectFail 'whole channel' (Verdict ((Without (Without $good '*|tame') '*|beside') + (Met 'tame' 25.1 34))) 'too soon'
+ExpectFail 'all its health' (Verdict ($good -replace 'name=Cat;health=100', 'name=Cat;health=40')) 'a wounded pet'
+ExpectFail 'its own level' (Verdict ($good -replace 'level=30', 'level=36')) 'the level of the hunter'
+ExpectFail 'It follows' (Verdict ($good + '36.00|petnear|ten=0')) 'it stays behind'
+ExpectSetup 'attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Shadowmaw Panther;to=Tamer;amount=40;crit=0')) 'another enemy'
+ExpectSetup 'resisted' (Verdict (@($good[0..6]) + '14.00|log|SPELL_MISSED;spell=Tame Beast;by=Tamer;to=Young Stranglethorn Tiger;how=RESIST' + (Late 'tame' 13.1 83) + '83.10|done|hits=0')) 'resisted'
+
+# --- 6.212 what may be worn
+$test = '6.212'
+$good = @('0.00|ready|Outfitter', '0.50|hand|item=4765', '0.50|off|item=2129', '0.50|bag|i8157=1;i5240=1;i1194=1;i2129=0') + (Met 'before' 0.1 14) + '14.50|error|You must reach level 40 to use that item.' + (Met 'plate' 14.1 17) +
+    '17.50|error|You can never use that item.' + (Met 'wand' 17.1 20) + '20.50|hand|item=1194' + '20.50|off|item=none' + '20.50|bag|i8157=1;i5240=1;i1194=0;i2129=1' + (Met 'two hands' 20.1 23) + '24.00|hand|item=4765' + '26.00|off|item=2131' + (Met 'two swords' 23.1 30) + '30.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'level 40 is refused' (Verdict (Without $good '14.50*')) 'nothing is said about the level'
+ExpectFail 'stays in the bag: plate' (Verdict ($good + '15.00|bag|i8157=0;i5240=1;i1194=1;i2129=0')) 'the plate is worn'
+ExpectFail 'wand is refused' (Verdict (Without $good '17.50*')) 'nothing is said about the wand'
+ExpectFail 'two hands is worn' (Verdict (Without $good '20.50|hand*')) 'the sword stays in the bag'
+ExpectFail 'shield is in the bag' (Verdict (Without $good '20.50|off*')) 'the shield stays on the arm'
+ExpectFail 'in each hand' (Verdict (Without $good '26.00*')) 'one sword'
+ExpectSetup 'does not begin with' (Verdict ($good -replace '0.50\|off\|item=2129', '0.50|off|item=2131')) 'after an earlier run'
+
+# --- 6.213 changes in a fight
+$test = '6.213'
+$good = @('0.00|ready|Outfitter', '0.50|hand|item=4765', '0.50|tip7|text=Rough Leather Pants/Legs', '0.50|combat|on=0') + (Met 'select' 0.1 13) + '15.00|combat|on=1' + (Met 'fight' 13.1 16) +
+    '16.50|error|You can''t do that while in combat' + (Met 'trousers' 16.1 19) + '19.80|hand|item=1194' + (Met 'sword' 19.1 22) + '22.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'refused in the fight' (Verdict (Without $good '16.50*')) 'nothing is said'
+ExpectFail 'they stay on' (Verdict ($good + '17.00|tip7|text=')) 'the trousers are off'
+ExpectFail 'in the hand at once' (Verdict (Without $good '19.80*')) 'the old sword stays'
+ExpectSetup 'fight was over' (Verdict ($good + '18.00|combat|on=0')) 'the tiger is dead'
+ExpectSetup 'no trousers' (Verdict ($good -replace 'text=Rough Leather Pants/Legs', 'text=')) 'bare legs'
+
+# --- 6.214 and 6.215 the number on the icon of a shield
+$test = '6.214'
+function Bolt([double] $at) { ('{0:0.00}' -f $at).Replace(',', '.') + '|log|SPELL_DAMAGE;spell=Lightning Shield;by=Stormshield;to=Razormane Defender;amount=29;crit=0;school=8' }
+function Earth([double] $at) { ('{0:0.00}' -f $at).Replace(',', '.') + '|log|SPELL_HEAL;spell=Earth Shield;by=Stormshield;to=Stormshield;amount=150;crit=0' }
+function Before([string[]] $lines, [double] $at) { @($lines | Where-Object { [double]::Parse($_.Split('|')[0], [cultureinfo]::InvariantCulture) -lt $at }) }
+$good = @('0.00|ready|Stormshield', '0.10|charges1|now=0', '0.10|charges2|now=0', '13.00|charges1|now=3') + (Met 'shield' 0.1 13) + (Met 'pull' 13.1 16) + (Bolt 18) + '18.10|charges1|now=2' + (Bolt 21) + '21.10|charges1|now=1' + (Bolt 24) + '24.10|charges1|now=0' + (Met 'spent' 16.1 24.1) +
+    '25.00|charges2|now=6' + (Met 'earth' 24.2 25) + (Earth 26) + '26.10|charges2|now=5' + (Met 'heal' 25.1 26) + (Earth 30) + '30.10|charges2|now=4' + (Earth 34) + '34.10|charges2|now=3' + (Met 'more' 26.1 38) + '38.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'begins at 3' (Verdict ($good -replace 'charges1\|now=3', 'charges1|now=1')) 'no number'
+ExpectFail 'counts 3, 2, 1' (Verdict (Without $good '*charges1|now=1')) 'a number is left out'
+ExpectFail 'with every bolt' (Verdict ($good -replace '^21.10', '19.50')) 'it counts by itself'
+ExpectFail 'Earth Shield is on' (Verdict ((Before $good 24.15) + (Late 'earth' 24.2 39) + '39.10|done|hits=0')) 'no Earth Shield'
+ExpectSetup 'mana' (Verdict ((Before $good 24.15) + '25.00|error|Not enough mana' + (Late 'earth' 24.2 39) + '39.10|done|hits=0')) 'no mana'
+ExpectFail 'begins at 6' (Verdict ($good -replace 'charges2\|now=6', 'charges2|now=1')) 'no number on Earth Shield'
+ExpectFail 'once in 3 seconds' (Verdict ($good + (Earth 31))) 'twice at once'
+ExpectFail 'when a blow lands' (Verdict ((Without $good '*spell=Earth Shield*') + '27.00|log|SWING_DAMAGE;spell=Attack;by=Razormane Defender;to=Stormshield;amount=20;crit=0')) 'no heal'
+ExpectFail 'One less' (Verdict (Without (Without $good '30.10*') '34.10*')) 'the number stands still'
+ExpectSetup 'attacked too' (Verdict ($good + '20.00|log|SWING_DAMAGE;spell=Attack;by=Razormane Hunter;to=Stormshield;amount=20;crit=0')) 'another enemy'
+
+# --- 6.44b Shadow Word: Death that kills
+$test = '6.44b'
+$good = @('0.00|ready|Reaper', '0.10|own|health=4000') + (Met 'select' 0.1 13) + '14.00|log|SPELL_DAMAGE;spell=Shadow Word: Death;by=Reaper;to=Defias Bandit;amount=600;crit=0;school=32' + '14.00|death|Defias Bandit' + (Met 'death' 13.1 14) + (Met 'after' 14.1 17.1) + '17.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'loses nothing' (Verdict ($good + '15.00|own|health=3400')) 'the priest is struck'
+ExpectSetup 'bandit lived' (Verdict (Without $good '*death|Defias Bandit')) 'it did not die'
+ExpectSetup 'somebody else' (Verdict ($good + '15.00|log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Reaper;amount=2;crit=0' + '15.00|own|health=3998')) 'a second bandit'
+
+# --- 6.133 health per five seconds
+$test = '6.133'
+$good = @('0.00|ready|Regrown', '0.50|tip7|text=Blood Knight Greaves of Regeneration/Legs', '0.10|own|health=5000', '13.00|combat|on=1') + (Met 'select' 0.1 13) + (Met 'fight' 13.1 14) + '15.00|own|health=4289' + (Met 'wounded' 14.1 15) +
+    '18.00|own|health=4296' + '20.00|own|health=4303' + '22.00|own|health=4310' + '24.00|own|health=4317' + '26.00|own|health=4325' + (Met 'rest' 15.1 47) + '47.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '18 health' (Verdict ($good | Where-Object { $_ -notmatch 'health=43' -and $_ -notmatch '4296' })) 'nothing in the fight'
+ExpectFail '18 health' (Verdict ($good -replace 'health=4325', 'health=4400')) 'too much'
+ExpectSetup 'greaves are not worn' (Verdict ($good -replace 'of Regeneration', '')) 'other greaves'
+ExpectSetup 'fight was over' (Verdict ($good + '30.00|combat|on=0')) 'out of the fight'
+
+# --- 6.35 a companion that heals
+$test = '6.35'
+$good = @('0.00|ready|Backlash', '0.10|own|health=4000', '0.10|combat|on=0') + (Met 'summon' 0.1 14) + (Met 'role' 14.1 15) + (Met 'select' 15.1 16) + '17.00|combat|on=1' + '18.00|own|health=3400' + '30.00|own|health=2800' +
+    '33.00|log|SPELL_HEAL;spell=Flash Heal;by=Mender;to=Backlash;amount=1150;crit=0' + '33.00|own|health=3950' + (Met 'healed' 16.1 33) + (Met 'settle' 33.1 35.1) + '35.50|chat|Threat on Theramore Combat Dummy:' + (Met 'list' 35.2 35.5) +
+    '35.50|chat|1. You 1900 (100%) - has aggro' + '35.50|chat|2. Mender 575 (30%)' + (Met 'read' 35.6 37.3) + '37.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'companion heals' (Verdict ((Before $good 32) + (Late 'healed' 16.1 86) + '86.10|done|hits=0')) 'it never heals'
+ExpectFail 'on the list' (Verdict (Without $good '*Mender 575*')) 'not on the list'
+ExpectFail 'half of the health' (Verdict ($good -replace 'Mender 575', 'Mender 1150')) 'the whole heal'
+ExpectSetup 'did damage' (Verdict ($good + '30.00|ally|SPELL_DAMAGE;spell=Smite;by=Mender;to=Theramore Combat Dummy')) 'the companion fights along'
+
+# --- O.7 a buff of a companion
+$test = 'O.7'
+$good = @('0.00|ready|Stances') + (Met 'summon' 0.1 14) + (Met 'given' 14.1 18) + (Met 'away' 18.1 19) + (Met 'again' 19.1 24) + (Met 'end' 24.1 26.1) + '26.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gives Mark' (Verdict ((Before $good 14.05) + (Late 'given' 14.1 59) + '59.10|done|hits=0')) 'no buff'
+ExpectFail 'gives it again' (Verdict ((Before $good 19.05) + (Late 'again' 19.1 64) + '64.10|done|hits=0')) 'only once'
+ExpectSetup 'not summoned' (Verdict (@('0.00|ready|Stances') + (Late 'summon' 0.1 30) + '30.00|setup|companion was not summoned' + '30.10|done|hits=0')) 'no companion'
+
+# --- 6.23b ranks in the spellbook
+$test = '6.23b'
+$book = 'Devotion Aura/Retribution Aura/Concentration Aura/Shadow Resistance Aura/Frost Resistance Aura/Fire Resistance Aura' + '/Holy Light' * 11
+$good = @('0.00|ready|Holyshock', "0.50|known|names=$book") + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'aura is there once' (Verdict ($good -replace 'names=', 'names=Devotion Aura/')) 'two ranks of an aura'
+ExpectFail 'Holy Light has all' (Verdict ($good -replace '/Holy Light$', '')) 'a rank is left out'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'names=.*', 'names=')) 'an empty book'
+
+# --- 6.152 Mangle
+$test = '6.152'
+$good = @('0.00|ready|Respec', '0.50|talents|free=61;spent=0;names=', '0.50|known|names=') + (Met 'before' 0.1 14) + '30.00|talents|free=9;spent=52;names=Ferocity 5/Mangle 1' + '30.00|known|names=Mangle (Bear)/Mangle (Cat)' + (Met 'learn' 14.1 30) + (Met 'after' 30.1 32.1) + '32.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Bear' (Verdict ($good -replace 'names=Mangle \(Bear\)/', 'names=')) 'only the cat'
+ExpectFail 'Cat' (Verdict ($good -replace '/Mangle \(Cat\)', '')) 'only the bear'
+ExpectFail 'No more points' (Verdict ($good -replace 'free=9', 'free=20')) 'points for nothing'
+ExpectSetup 'was not learned' (Verdict (Without $good '30.00*')) 'no talents'
+
+# --- 6.1b misses of a low level
+$test = '6.1b'
+function Swings([int] $hit, [int] $miss, [int] $dodge) {
+    $i = 0
+    $kinds = @('SWING_DAMAGE;spell=Attack;by=Overpower;to=Theramore Combat Dummy;amount=9;crit=0') * $hit + @('SWING_MISSED;spell=Attack;by=Overpower;to=Theramore Combat Dummy;how=MISS') * $miss + @('SWING_MISSED;spell=Attack;by=Overpower;to=Theramore Combat Dummy;how=DODGE') * $dodge
+    foreach ($kind in $kinds) { $i++; "$(20 + $i).00|log|$kind" }
+}
+$frame = @('0.00|ready|Overpower') + (Met 'select' 0.1 13) + (Met 'fight' 13.1 15) + (Met 'many' 15.1 170.1) + '170.20|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (Swings 105 4 3))) 'good record'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (Swings 105 4 0))) 'no dodge by chance'
+ExpectFail 'MISS' (Verdict ($frame + (Swings 80 30 3))) 'far too many misses'
+ExpectSetup 'only 20 blows' (Verdict ($frame + (Swings 18 1 1))) 'too few blows'
+
+# --- 6.94 critical spells
+$test = '6.94'
+function Spells([int] $plain, [int] $crit, [int] $amount) {
+    $i = 0
+    foreach ($kind in @('amount=1000;crit=0') * $plain + @("amount=$amount;crit=1") * $crit) { $i++; "$(20 + $i).00|log|SPELL_DAMAGE;spell=Fireball;by=Spellhaste;to=Theramore Combat Dummy;$kind" }
+}
+$frame = @('0.00|ready|Spellhaste', '0.50|sheet|health=4000;firecrit=812') + (Met 'select' 0.1 13) + (Met 'fire' 13.1 133.1) + '133.20|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (Spells 22 2 1500))) 'good record'
+ExpectFail '1.5 times' (Verdict ($frame + (Spells 22 2 2000))) 'double damage'
+ExpectFail 'About 8%' (Verdict (($frame -replace 'firecrit=812', 'firecrit=460') + (Spells 22 2 1500))) 'the gear does not count'
+ExpectFail 'now and then' (Verdict ($frame + (Spells 12 12 1500))) 'half of them'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (Spells 22 0 1500))) 'none by chance'
+ExpectSetup 'only 5 spells' (Verdict ($frame + (Spells 5 0 1500))) 'too few'
+
 Remove-Item -LiteralPath $file
 "ok, $cases cases"
