@@ -807,7 +807,7 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL18-001` â€” Hunter: tame in Elwynn â†’ `SMSG_PET_SPELLS` bar; attack command hits the target. (**p0_junit** pet action â†’ `SMSG_PET_SPELLS`; not labbed)
 
-- [x] `TP-SL18-002` â€” Stable master: list, buy slot if needed, stable current, unstable other; `SMSG_STABLE_RESULT` **0x08** then **0x09**. (**p0_junit**; not labbed)
+- [x] `TP-SL18-002` â€” Stable master: list, buy slot if needed, stable current, unstable other; `SMSG_STABLE_RESULT` **0x08** then **0x09**. (**p0_junit** `HunterPetCareTest`; not labbed)
 
 - [x] `TP-SL18-003` â€” Warlock: summon imp; dismiss command despawns (hunter dismiss command does not). (**p0_junit**; not labbed)
 
@@ -1796,6 +1796,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-544` — An earthgrab totem holds whoever is near, once. (**p0_junit** `EnemyTotemTest`)
 - [x] `TP-SL34-545` — The totems of an enemy shaman and what they give go with it; one of each element, any number of wards. (**p0_junit** `EnemyTotemTest`)
 - [x] `TP-SL34-546` — Stoneclaw Totem now and then stuns whoever strikes it. (**p0_junit** `EnemyTotemTest`)
+- [x] `TP-SL34-547` — A pet grows hungry, and how happy it is decides how hard it hits. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-548` — Feed Pet uses up one piece of food and makes happy; the wrong food, food that is too simple and a fight are refused. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-549` — A happy pet grows loyal, an unhappy one loses its loyalty and in the end leaves. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-550` — A lesson costs training points, the next rank only the difference, and shows at once in health. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-551` — What a tamed beast can do is learned by its hunter by using it. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-552` — A pet trainer makes the pet forget everything, for a price that rises. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-553` — A stable master sells places, keeps a pet and gives it back, also after a relog, and swaps. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-554` — An abandoned pet is gone for good. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-555` — The own pet waits while a companion is out and is not lost. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-556` — A pet that died is less happy. (**p0_junit** `HunterPetCareTest`)
 
 ## Slice 35
 

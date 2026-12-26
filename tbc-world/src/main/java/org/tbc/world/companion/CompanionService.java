@@ -22,6 +22,7 @@ import org.tbc.world.persist.CompanionPartyPersist.PartySeat;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -300,6 +301,7 @@ public final class CompanionService {
         snap.rememberSelfSave(world.characters::save);
         CompanionAuraMirror.replay(world, body, snap);
         CompanionAuraMirror.watch(body, snap);
+        StockPets.stepAside(world, owner);
         setCompanionAt(owner, slot, companion);
         relinkStockPet(owner);
         revealBody(world, owner, body);
@@ -668,7 +670,9 @@ public final class CompanionService {
         }
         owner.companion = owner.companions[0];
         if (link == null || link.pet() == null) {
-            owner.pet = null;
+            // The own pet stands beside its owner again at the next step, see StockPets#attend.
+            owner.pet = owner.waitingPet;
+            owner.waitingPet = null;
             owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
             owner.setControllingPet(false);
             sendSummonLink(owner);
@@ -990,6 +994,7 @@ public final class CompanionService {
             return;
         }
         setCompanionAt(from, fromSlot, null);
+        StockPets.stepAside(null, to);
         setCompanionAt(to, toSlot, c);
         Creature body = c.worldBody();
         if (body != null) {

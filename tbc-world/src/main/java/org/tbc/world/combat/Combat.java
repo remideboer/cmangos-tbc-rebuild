@@ -669,11 +669,11 @@ public final class Combat {
     }
 
     private static int meleeMin(Unit attacker) {
-        return Math.round(attacker.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
+        return Math.round(attacker.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE) * attacker.mood);
     }
 
     private static int meleeMax(Unit attacker) {
-        return Math.round(attacker.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
+        return Math.round(attacker.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE) * attacker.mood);
     }
 
     private static int offhandMin(Unit attacker) {

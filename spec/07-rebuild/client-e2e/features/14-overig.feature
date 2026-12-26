@@ -1311,6 +1311,42 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik telkens een nieuwe Immolation Trap leg voor een tijger
       Dan staat de tijger ongeveer een op de vier keer vast met de debuff Entrapment
 
+    @TC-6.270 @handmatig
+    Scenario: Een pet voeren maakt hem blij
+      Gegeven "Beastkeeper" op tester10 heeft buiten Grom'gol een Lashtail Raptor getemd en is uit gevecht
+      Als ik twee keer Feed Pet gebruik op een Cured Ham Steak, de tweede keer na 20 seconden
+      Dan verdwijnt er per keer een stuk eten en krijgt de raptor de buff Feed Pet Effect
+      En wordt het gezicht naast het petportret van rood eerst geel en dan groen
+      En worden Rockscale Cod en Tough Jerky geweigerd met een melding
+
+    @TC-6.271 @handmatig
+    Scenario: Een pet iets leren kost trainingspunten
+      Gegeven "Beastkeeper" op tester10 heeft een pas getemde raptor
+      Als ik Beast Training open en Growl leer
+      Dan staat Growl op de petbalk
+      En is Great Stamina niet te leren, omdat er nog geen trainingspunten zijn
+
+    @TC-6.272 @handmatig
+    Scenario: De pettrainer laat een pet alles vergeten
+      Gegeven de raptor van "Beastkeeper" kent Growl
+      Als ik bij Zudd kies dat mijn pet alles moet vergeten en de prijs bevestig
+      Dan gaat er 10 zilver af
+      En staan er geen vaardigheden meer op de petbalk
+
+    @TC-6.273 @handmatig
+    Scenario: Een pet in de stal zetten en terughalen
+      Gegeven "Beastkeeper" op tester10 staat met een pet bij Durik
+      Als ik een stalplaats koop en de pet erin zet
+      Dan verdwijnt de pet uit de wereld en staat hij in het stalvenster
+      En staat hij daar na opnieuw inloggen nog
+      En komt hij met dezelfde naam en vaardigheden terug als ik hem ophaal
+
+    @TC-6.274 @handmatig
+    Scenario: Een companion wist de eigen pet niet
+      Gegeven "Beastkeeper" op tester10 heeft een eigen pet bij zich
+      Als ik een companion oproep en daarna weer wegstuur
+      Dan is de eigen pet terug met dezelfde naam, trouw en vaardigheden
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

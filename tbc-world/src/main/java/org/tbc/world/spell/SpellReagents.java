@@ -144,6 +144,19 @@ public final class SpellReagents {
         }
     }
 
+    /** One of this very stack, whatever other stacks there are. */
+    static void takeOne(Player p, Item it, BiConsumer<Integer, byte[]> send) {
+        p.dirty = true;
+        it.count--;
+        if (it.count <= 0) {
+            p.items.remove(Guid.low(it.guid));
+            clearSlot(p, it, send);
+        } else if (send != null) {
+            var stack = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_STACK_COUNT));
+            send.accept(stack.opcode(), stack.payload());
+        }
+    }
+
     public static void clearSlot(Player p, Item it, BiConsumer<Integer, byte[]> send) {
         Item holder = it.bag == 0 ? null : p.itemAt(0, it.bag);
         int field = it.bag == 0 ? UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2

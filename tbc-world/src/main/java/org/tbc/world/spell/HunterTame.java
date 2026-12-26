@@ -209,6 +209,11 @@ final class HunterTame {
         hunter.pet = pet;
         despawnBeast(engine, hunter, beast);
         spawnPetBody(engine, hunter, pet, beast);
+        engine.rules.petCare.tamed(engine, hunter, pet);
+        if (pet.asUnit() instanceof Creature body) {
+            PetCare.show(pet, body);
+        }
+        engine.rules.petSpells.shown(engine, hunter, pet);
         BiConsumer<Integer, byte[]> send = sendOf(engine, hunter);
         assignCurrent(hunter, pet, send);
         engine.cancelChannel(hunter, send);
@@ -410,10 +415,14 @@ final class HunterTame {
         body.setHealth(hp);
         bindOwner(body, hunter, pet, engine.wiring().objectMgr());
         engine.rules.pets.apply(engine, body, pet, Math.max(1, pet.level));
-        engine.rules.pets.spellsOf(pet.entry).forEach(pet::learnSpell);
+        // One from before its spells were kept; a pet that forgot them on purpose does not get them back.
+        if (pet.spells.isEmpty() && pet.unlearnSec == 0) {
+            engine.rules.pets.spellsOf(pet.entry).forEach(pet::learnSpell);
+        }
         map.add(body);
         pet.bindBody(body);
         pet.restore();
+        engine.rules.petSpells.passives(engine, pet, pet.spells);
         engine.wiring().visibilityUpdater().accept(body);
     }
 
@@ -510,8 +519,8 @@ final class HunterTame {
         body.setInt(UpdateFields.UNIT_FIELD_PETNUMBER, Guid.petNumber(pet.guid));
         body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_PLAYER_CONTROLLED);
-        int happiness = pet.happiness > 0 ? pet.happiness : PET_HAPPINESS;
-        body.setInt(UpdateFields.UNIT_FIELD_POWER5, happiness);
+        body.setInt(UpdateFields.UNIT_FIELD_POWER5, pet.happiness);
+        PetCare.show(pet, body);
         body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER5, POWER_HAPPINESS_DEFAULT);
         body.setInt(UpdateFields.UNIT_FIELD_POWER3, POWER_FOCUS_DEFAULT);
         body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER3, POWER_FOCUS_DEFAULT);

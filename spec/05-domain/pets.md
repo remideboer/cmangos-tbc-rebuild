@@ -43,6 +43,18 @@ Player death: `RemovePet(PET_SAVE_REAGENTS)` (slice 17). Mount / taxi: temporary
 
 Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse forces despawn.
 
+### Living with a hunter pet
+
+| What | Rule |
+|------|------|
+| Happiness | 0 to 1,000,000, a mood per 333,000; damage dealt 75, 100 or 125 percent |
+| Hunger | every 7.5 s, more in combat and less the more loyal it is; a meal (1539) gives happiness every 2 s and ends in combat |
+| Feed Pet (6991) | the food must be in the diet of the family (`CreatureFamily.dbc`) and at most 14 levels below the pet |
+| Loyalty | six levels; points every 12 s by mood and from kills; an unloved pet at the lowest level leaves (`SMSG_PET_BROKEN`) |
+| Training points | level x (loyalty - 1), minus what its lessons cost (`SkillLineAbility.dbc`); shown negated in `UNIT_TRAINING_POINTS` |
+| Unlearn | gossip option 17: 10 silver, 50 silver, 1 gold, then 1 gold more each time up to 10 gold; 10 silver again after a day |
+| Companion out | the companion takes the pet place; the own pet waits (`Player.waitingPet`), is saved, and comes back afterwards |
+
 ## Action bar and AI
 
 `CharmInfo` holds bar + command (`STAY/FOLLOW/ATTACK/DISMISS`) + react (`PASSIVE/DEFENSIVE/AGGRESSIVE`). `PetAI` follows command state: stay at saved xyz, follow owner, attack victim.

@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * SQL load of the gossip family (points_of_interest, gossip_menu, gossip_menu_option, creature GossipMenuId,
@@ -152,7 +153,7 @@ final class GossipLoader {
                 if (actionPoi != 0 && !m.pointsOfInterest.containsKey(actionPoi)) {
                     actionPoi = 0;
                 }
-                m.gossipOptions.computeIfAbsent(menuId, k -> new ArrayList<>()).add(new GossipMenuItem(
+                replace(m.gossipOptions.computeIfAbsent(menuId, k -> new ArrayList<>()), new GossipMenuItem(
                         menuId, rs.getInt(2), rs.getInt(3), SqlText.nz(rs.getString(4)), rs.getInt(5), rs.getInt(6),
                         coded, boxMoney, boxText, actionMenu, actionPoi, conditionId, script));
                 n++;
@@ -163,6 +164,17 @@ final class GossipLoader {
             log.debug("gossip_menu_option load skipped: {}", e.getMessage());
             return false;
         }
+    }
+
+    /** A row of the database takes the place of the one the server was built with, so no option is listed twice. */
+    private static void replace(List<GossipMenuItem> rows, GossipMenuItem row) {
+        for (int i = 0; i < rows.size(); i++) {
+            if (rows.get(i).id() == row.id()) {
+                rows.set(i, row);
+                return;
+            }
+        }
+        rows.add(row);
     }
 
     private void loadGossipMenuIds(Connection c) {

@@ -37,7 +37,7 @@ final class PetEffects {
         });
         t.register(EFFECT_FEED_PET, (e, caster, target, sp, now) -> {
             Item food = caster instanceof Player p ? p.spellItemTarget() : null;
-            e.feedPet(caster, food, sp.misc());
+            e.feedPet(caster, food, sp.misc(), now);
             return 0;
         });
         t.register(EFFECT_DISMISS_PET, (e, caster, target, sp, now) -> {

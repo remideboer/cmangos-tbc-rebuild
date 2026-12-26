@@ -13,6 +13,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.PetCare;
 import org.tbc.world.spell.PetScaling;
 import org.tbc.world.spell.PetSpells;
 import org.tbc.world.session.PetHandler;
@@ -67,6 +68,10 @@ public final class StockPets {
             Broadcaster.fields(map, body, changed);
         }
         regenerate(world, map, owner, pet, body, diff);
+        if (pet.petType == Pet.HUNTER_PET && feels(world, map, owner, pet, body, world.spells.rules.petCare.step(
+                world.spells, owner, pet, body, diff))) {
+            return;
+        }
         if (pet.retreating && body.distance2d(owner) <= BACK) {
             pet.retreating = false;
         }
@@ -92,6 +97,24 @@ public final class StockPets {
                 body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
             }
         }
+    }
+
+    /** Shows what changed between a beast and its hunter. True: it left. */
+    static boolean feels(World world, GameMap map, Player owner, Pet pet, Creature body, PetCare.Mood mood) {
+        body.mood = PetCare.strength(body);
+        if (mood == PetCare.Mood.GONE) {
+            Broadcaster.toPlayer(owner, Opcodes.SMSG_PET_BROKEN, new byte[0]);
+            gone(world, owner, body);
+            return true;
+        }
+        if (mood == PetCare.Mood.ANGRY) {
+            Broadcaster.toPlayer(owner, Opcodes.SMSG_PET_SPELLS, PetHandler.encodeBarPublic(pet));
+        }
+        if (mood != PetCare.Mood.SAME) {
+            Broadcaster.fields(map, body, UpdateFields.UNIT_FIELD_POWER5, UpdateFields.UNIT_FIELD_BYTES_1,
+                    UpdateFields.UNIT_TRAINING_POINTS);
+        }
+        return false;
     }
 
     /** What it fights: the enemy it was sent to, else by stance the one of its owner, or whoever comes near. */
@@ -313,6 +336,7 @@ public final class StockPets {
             world.spells.rules.petSpells.attacks(world.spells, body, (op, payload) -> Broadcaster.nearby(map, body,
                     GameMap.VISIBILITY, op, payload));
         }
+        world.spells.rules.petSpells.used(world.spells, owner, pet, spell);
         int field = UpdateFields.UNIT_FIELD_POWER1 + sp.powerType();
         int cost = cost(world, body, sp);
         if (cost > 0) {
@@ -387,6 +411,10 @@ public final class StockPets {
             return;
         }
         if (!body.alive()) {
+            if (owner.pet.alive && owner.pet.petType == Pet.HUNTER_PET) {
+                PetCare.died(body);
+                Broadcaster.fields(world.map(owner.mapId, owner.instanceId), body, UpdateFields.UNIT_FIELD_POWER5);
+            }
             owner.pet.alive = false;
             owner.pet.victim = 0;
             body.casting = null;
@@ -413,6 +441,25 @@ public final class StockPets {
     /** Logging out: it does not stay behind. */
     static void leaveWorld(World world, Player owner) {
         PlayerGuardians.leaveWorld(world, owner);
+        putAway(world, owner);
+    }
+
+    /**
+     * A companion takes the place on the bar of the pet: the own beast or demon waits until the last companion left.
+     * CompanionService#relinkStockPet calls it back.
+     */
+    public static void stepAside(World world, Player owner) {
+        Pet pet = owner.pet;
+        if (pet == null || pet.untilMs > 0 || pet.petType != Pet.HUNTER_PET && !owner.demons.containsValue(pet)) {
+            return;
+        }
+        putAway(world, owner);
+        owner.waitingPet = pet;
+        owner.pet = null;
+    }
+
+    /** Its body leaves the world, and it is there again when its owner comes back. */
+    public static void putAway(World world, Player owner) {
         Creature body = bodyOf(owner);
         if (body == null) {
             return;
@@ -454,7 +501,7 @@ public final class StockPets {
         map.remove(body);
     }
 
-    /** The Dismiss button of a demon. */
+    /** The Dismiss button of a demon, or a beast that its hunter abandons. */
     public static void dismiss(World world, Player owner) {
         Creature body = bodyOf(owner);
         if (body != null) {

@@ -806,7 +806,8 @@ public final class SpellEngine {
                 spellId, castCount, send)
                 || reagents.refuse(caster, spellId, castCount, send,
                 sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())
-                || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false) || rules.mounts.refuse(this, caster, sp, castCount, send)) {
+                || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false) || rules.mounts.refuse(this, caster, sp, castCount, send)
+                || rules.petCare.refuse(this, caster, sp, targets, castCount, send)) {
             return false;
         }
         int gate = SpellPowerCost.castError(caster, sp);
@@ -1625,19 +1626,10 @@ public final class SpellEngine {
 
     /**
      * Effect 101 — SPELL_EFFECT_FEED_PET. CMaNGOS player caster, living pet, DestroyItemCount 1.
-     * Feed Pet 6991 trigger is Feed Pet Effect 1539. Diet/itemlevel later.
+     * Feed Pet 6991 trigger is Feed Pet Effect 1539.
      */
-    public void feedPet(Unit caster, Item food, int triggerSpell) {
-        if (!(caster instanceof Player p) || food == null || food.count <= 0) {
-            return;
-        }
-        if (p.pet == null || !p.pet.summoned) {
-            return;
-        }
-        food.count--;
-        if (food.count <= 0) {
-            p.items.remove(Guid.low(food.guid));
-        }
+    public void feedPet(Unit caster, Item food, int triggerSpell, long nowMs) {
+        rules.petCare.feed(this, caster, food, triggerSpell, nowMs);
     }
 
     /**

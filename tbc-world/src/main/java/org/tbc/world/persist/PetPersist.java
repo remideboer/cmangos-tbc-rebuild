@@ -22,23 +22,34 @@ final class PetPersist {
 
     /** Pet::SavePetToDB keeps a living pet that is out as the current one; a dead or dismissed one waits for its call. */
     static boolean stands(Player p) {
-        return p.companion == null && ownsPet(p) && p.pet.alive && (p.pet.summoned || p.pet.returns);
+        Pet pet = p.ownPet();
+        return ownsPet(p) && pet.alive && (pet.summoned || pet.returns);
     }
 
     /** Not the elemental of a mage nor the shadowfiend of a priest: those last for a while only. */
     private static boolean ownsPet(Player p) {
-        return p.pet != null && p.pet.entry > 0 && p.pet.untilMs == 0 && (p.clazz == Player.CLASS_HUNTER && p.pet.petType == Pet.HUNTER_PET
-                || p.clazz == Player.CLASS_WARLOCK);
+        Pet pet = p.ownPet();
+        return pet != null && pet.entry > 0 && pet.untilMs == 0
+                && (p.clazz == Player.CLASS_HUNTER && pet.petType == Pet.HUNTER_PET || p.clazz == Player.CLASS_WARLOCK);
     }
 
-    static void copyDemons(Player from, Player to) {
+    /** Also while a companion is out: the copy has the own pet in its usual place. */
+    static void copyPets(Player from, Player to) {
+        Pet own = from.ownPet();
+        to.pet = PlayerPersist.copyPet(own);
+        if (to.pet != null) {
+            to.pet.returns = stands(from);
+        }
         from.demons.forEach((entry, demon) ->
-                to.demons.put(entry, demon == from.pet ? to.pet : PlayerPersist.copyPet(demon)));
+                to.demons.put(entry, demon == own ? to.pet : PlayerPersist.copyPet(demon)));
+        to.stableSlots = from.stableSlots;
+        for (int i = 0; i < from.stabled.length; i++) {
+            to.stabled[i] = PlayerPersist.copyPet(from.stabled[i]);
+        }
     }
 
     static void write(Connection c, Player p) throws Exception {
-        // While a companion is out its pet stands in for the own one: that row stays as it was.
-        if (p == null || p.companion != null) {
+        if (p == null) {
             return;
         }
         int owner = Guid.low(p.guid);
@@ -51,14 +62,35 @@ final class PetPersist {
         del.setInt(1, owner);
         del.executeUpdate();
         // The number of its owner: no other character has it, also after a restart. The other demons count on from there.
+        Pet own = p.ownPet();
         if (ownsPet(p)) {
-            insert(c, owner, owner, p.pet, stands(p) ? CURRENT : NOT_IN_SLOT);
+            insert(c, owner, owner, own, stands(p) ? CURRENT : NOT_IN_SLOT);
+        }
+        if (p.clazz == Player.CLASS_HUNTER) {
+            for (int i = 0; i < p.stabled.length; i++) {
+                if (p.stabled[i] != null) {
+                    insert(c, owner | i + 1 << DEMON_SHIFT, owner, p.stabled[i], i + 1);
+                }
+            }
+            places(c, p);
         }
         int others = 0;
         for (Pet demon : p.demons.values()) {
-            if (p.clazz == Player.CLASS_WARLOCK && (p.pet == null || demon.entry != p.pet.entry)) {
+            if (p.clazz == Player.CLASS_WARLOCK && (own == null || demon.entry != own.entry)) {
                 insert(c, owner | ++others << DEMON_SHIFT, owner, demon, NOT_IN_SLOT);
             }
+        }
+    }
+
+    /** After the characters row was written anew; without a place in the stable the default (0) is right. */
+    private static void places(Connection c, Player p) throws Exception {
+        if (p.stableSlots == 0) {
+            return;
+        }
+        try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET stable_slots = ? WHERE guid = ?")) {
+            ps.setInt(1, p.stableSlots);
+            ps.setInt(2, Guid.low(p.guid));
+            ps.executeUpdate();
         }
     }
 
@@ -77,10 +109,10 @@ final class PetPersist {
         ins.setInt(7, Math.max(1, pet.level));
         ins.setInt(8, pet.experience);
         ins.setInt(9, pet.reactState);
-        ins.setInt(10, 0);
-        ins.setInt(11, 1);
-        ins.setInt(12, 0);
-        ins.setInt(13, 0);
+        ins.setInt(10, pet.loyaltyPoints);
+        ins.setInt(11, pet.loyalty);
+        ins.setInt(12, pet.loyaltyXp);
+        ins.setInt(13, pet.trainingPoints);
         ins.setString(14, pet.name == null ? "" : pet.name);
         ins.setInt(15, pet.canRename ? 0 : 1);
         ins.setInt(16, slot);
@@ -88,8 +120,8 @@ final class PetPersist {
         ins.setInt(18, pet.savedPower);
         ins.setInt(19, pet.happiness);
         ins.setLong(20, System.currentTimeMillis() / 1000L);
-        ins.setInt(21, 0);
-        ins.setLong(22, 0);
+        ins.setInt(21, pet.unlearnCost);
+        ins.setLong(22, pet.unlearnSec);
         ins.setString(23, bar(pet));
         ins.setString(24, "");
         ins.executeUpdate();
@@ -108,7 +140,7 @@ final class PetPersist {
         }
         PreparedStatement ps = c.prepareStatement(
                 "SELECT entry, PetType, level, Reactstate, name, renamed, curhappiness, slot, curhealth, curmana, abdata, exp, "
-                        + "id FROM character_pet WHERE owner = ? ORDER BY slot, id");
+                        + "id, loyaltypoints, loyalty, xpForNextLoyalty, trainpoint, resettalents_cost, resettalents_time FROM character_pet WHERE owner = ? ORDER BY slot, id");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
         while (rs.next()) {
@@ -116,9 +148,23 @@ final class PetPersist {
             if (p.clazz == Player.CLASS_WARLOCK) {
                 p.demons.put(pet.entry, pet);
             }
+            int slot = rs.getInt(8);
+            if (p.clazz == Player.CLASS_HUNTER && slot >= 1 && slot <= p.stabled.length) {
+                p.stabled[slot - 1] = pet;
+                continue;
+            }
             // The demons that stay away are only remembered for what they learned.
             if (p.pet == null && (p.clazz == Player.CLASS_HUNTER || pet.returns)) {
                 p.pet = pet;
+            }
+        }
+        if (p.clazz == Player.CLASS_HUNTER) {
+            try (PreparedStatement bought = c.prepareStatement("SELECT stable_slots FROM characters WHERE guid = ?")) {
+                bought.setInt(1, Guid.low(p.guid));
+                ResultSet slots = bought.executeQuery();
+                if (slots.next()) {
+                    p.stableSlots = slots.getInt(1);
+                }
             }
         }
     }
@@ -141,6 +187,13 @@ final class PetPersist {
         pet.returns = pet.alive && rs.getInt(8) == CURRENT;
         readBar(rs.getString(11), pet);
         pet.experience = rs.getInt(12);
+        pet.loyalty = Math.max(1, Math.min(6, rs.getInt(15)));
+        // Rows from before loyalty was counted have 0; the pet would run away at once.
+        pet.loyaltyPoints = rs.getInt(14) > 0 ? rs.getInt(14) : Pet.START_LOYALTY_POINTS;
+        pet.loyaltyXp = rs.getInt(16);
+        pet.trainingPoints = rs.getInt(17);
+        pet.unlearnCost = rs.getInt(18);
+        pet.unlearnSec = rs.getLong(19);
         PreparedStatement knows = c.prepareStatement("SELECT spell FROM pet_spell WHERE guid = ? ORDER BY spell");
         knows.setInt(1, rs.getInt(13));
         ResultSet spells = knows.executeQuery();

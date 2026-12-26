@@ -364,7 +364,8 @@ final class PeriodicAuraTicks {
         if (!target.alive()) {
             return;
         }
-        int amount = (sp.minDmg() + sp.maxDmg()) / 2;
+        // What a pet gets out of its food depends on the food.
+        int amount = target.scriptedAuraAmounts.getOrDefault(sp.id(), (sp.minDmg() + sp.maxDmg()) / 2);
         if (amount <= 0) {
             return;
         }

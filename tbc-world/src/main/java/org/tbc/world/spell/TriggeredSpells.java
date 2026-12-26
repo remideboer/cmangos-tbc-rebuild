@@ -141,7 +141,7 @@ public final class TriggeredSpells {
         return spell.effect() == 0 ? 1 : 0;
     }
 
-    private int cast(SpellEngine e, Unit from, Unit target, SpellInfo spell, long nowMs) {
+    int cast(SpellEngine e, Unit from, Unit target, SpellInfo spell, long nowMs) {
         return caster != null ? caster.cast(from, target, spell) : land(e, from, target, spell, nowMs);
     }
 

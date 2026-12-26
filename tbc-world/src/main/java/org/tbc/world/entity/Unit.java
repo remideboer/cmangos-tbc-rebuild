@@ -3903,6 +3903,8 @@ public class Unit extends Entity {
 
     /** Aura amount a script chose at cast time, by spell id. The catalog row does not hold it. */
     public final Map<Integer, Integer> scriptedAuraAmounts = new HashMap<>();
+    /** What the blows of a pet are worth by how happy it is. */
+    public float mood = 1f;
 
     /** The aura modifiers that hold now, so that a recast or an expiry takes off exactly what was put on. */
     public final AppliedAuras applied = new AppliedAuras();

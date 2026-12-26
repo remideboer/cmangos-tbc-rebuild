@@ -40,6 +40,8 @@ class PetPersistTest {
                     + "loyalty INT, xpForNextLoyalty INT, trainpoint INT, name VARCHAR(100), renamed INT, slot INT, "
                     + "curhealth INT, curmana INT, curhappiness INT, savetime BIGINT, resettalents_cost INT, "
                     + "resettalents_time BIGINT, abdata VARCHAR(1000), teachspelldata VARCHAR(1000))");
+            st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, stable_slots INT DEFAULT 0)");
+            st.execute("INSERT INTO characters (guid) VALUES (7), (8)");
             st.execute("CREATE TABLE pet_spell (guid INT, spell INT, active INT, PRIMARY KEY (guid, spell))");
         }
     }
@@ -155,6 +157,43 @@ class PetPersistTest {
             assertEquals(8, rs.getInt(1));
             assertFalse(rs.next());
         }
+    }
+
+    /** TP-SL34-553 */
+    @Test
+    void theStableAndWhatABeastThinksOfItsHunterShouldBeKept() throws Exception {
+        Player p = owner(7, Player.CLASS_HUNTER);
+        Pet out = pet(p, TIGER, Pet.HUNTER_PET);
+        out.loyalty = 3;
+        out.loyaltyPoints = 7_123;
+        out.loyaltyXp = 456;
+        out.trainingPoints = -12;
+        out.unlearnCost = 5_000;
+        out.unlearnSec = 1_700_000_000L;
+        out.happiness = 400_000;
+        p.stableSlots = 2;
+        p.stabled[1] = pet(owner(9, Player.CLASS_HUNTER), TIGER + 1, Pet.HUNTER_PET);
+        p.stabled[1].learnSpell(FIREBOLT);
+        PetPersist.write(db, p);
+        PetPersist.write(db, p);
+        Player again = owner(7, Player.CLASS_HUNTER);
+        PetPersist.load(db, again);
+        assertEquals(TIGER, again.pet.entry);
+        assertEquals(List.of(3, 7_123, 456, -12, 5_000, 400_000), List.of(again.pet.loyalty, again.pet.loyaltyPoints,
+                again.pet.loyaltyXp, again.pet.trainingPoints, again.pet.unlearnCost, again.pet.happiness));
+        assertEquals(1_700_000_000L, again.pet.unlearnSec);
+        assertEquals(2, again.stableSlots);
+        assertNull(again.stabled[0]);
+        assertEquals(TIGER + 1, again.stabled[1].entry);
+        assertEquals(List.of(FIREBOLT), again.stabled[1].spells);
+    }
+
+    /** A row from before loyalty was counted: the beast does not run away at once. */
+    @Test
+    void anOldBeastShouldStartWithTheTrustOfANewOne() throws Exception {
+        Player p = owner(7, Player.CLASS_HUNTER);
+        pet(p, TIGER, Pet.HUNTER_PET).loyaltyPoints = 0;
+        assertEquals(Pet.START_LOYALTY_POINTS, saveAndLoad(p).loyaltyPoints);
     }
 
     @Test

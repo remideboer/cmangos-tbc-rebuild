@@ -32,9 +32,6 @@ public final class PetHandler {
     public static final int REACT_DEFENSIVE = 1;
     public static final int REACT_AGGRESSIVE = 2;
     public static final int MAX_ACTION_BAR = 10;
-    public static final int STABLE_OK = 0x08;
-    public static final int UNSTABLE_OK = 0x09;
-    public static final int BUY_SLOT_OK = 0x0A;
     public static final int CLASS_HUNTER = 3;
     public static final int FEEDBACK_PET_DEAD = 1;
 
@@ -55,11 +52,8 @@ public final class PetHandler {
                 .register(Opcodes.CMSG_PET_CANCEL_AURA, PetHandler::cancelAura)
                 .register(Opcodes.CMSG_REQUEST_PET_INFO, (s, w, in) -> requestPetInfo(s))
                 .register(Opcodes.CMSG_PET_RENAME, (s, w, in) -> rename(s, in))
-                .register(Opcodes.CMSG_PET_ABANDON, (s, w, in) -> abandon(s, in))
-                .register(Opcodes.CMSG_TOTEM_DESTROYED, PetHandler::destroyTotem)
-                .register(Opcodes.CMSG_STABLE_PET, (s, w, in) -> stablePet(s))
-                .register(Opcodes.CMSG_UNSTABLE_PET, (s, w, in) -> unstablePet(s))
-                .register(Opcodes.CMSG_BUY_STABLE_SLOT, (s, w, in) -> buyStableSlot(s));
+                .register(Opcodes.CMSG_TOTEM_DESTROYED, PetHandler::destroyTotem);
+        StableHandler.register(t);
     }
 
     public static void action(WorldSession s, World world, WowBuffer in) {
@@ -433,16 +427,6 @@ public final class PetHandler {
         }
     }
 
-    public static void abandon(WorldSession s, WowBuffer in) {
-        if (in.remaining() >= 8) {
-            in.getU64();
-        }
-        Player p = s.player();
-        if (p.clazz != CLASS_HUNTER) {
-            p.pet = null;
-        }
-    }
-
     /** HandleRequestPetInfoOpcode — PetSpellInitialize resends the bar. */
     public static void requestPetInfo(WorldSession s) {
         Pet pet = s.player().pet;
@@ -468,18 +452,6 @@ public final class PetHandler {
             d.putU64(guid);
             s.send(Opcodes.SMSG_DESTROY_OBJECT, d.array());
         }
-    }
-
-    public static void buyStableSlot(WorldSession s) {
-        s.send(Opcodes.SMSG_STABLE_RESULT, new byte[]{(byte) BUY_SLOT_OK});
-    }
-
-    public static void stablePet(WorldSession s) {
-        s.send(Opcodes.SMSG_STABLE_RESULT, new byte[]{(byte) STABLE_OK});
-    }
-
-    public static void unstablePet(WorldSession s) {
-        s.send(Opcodes.SMSG_STABLE_RESULT, new byte[]{(byte) UNSTABLE_OK});
     }
 
     static byte[] encodeBar(Pet pet) {

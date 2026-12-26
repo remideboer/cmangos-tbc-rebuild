@@ -212,6 +212,18 @@ public final class Player extends Unit {
     }
     public int skin, face, hairStyle, hairColor, facialHair;
     public int money;
+    /** The own beast or demon, while a companion has its place in {@link #pet}. */
+    public Pet waitingPet;
+    /** The stable: how many places are bought, and the beasts in them. */
+    public static final int STABLE_SLOTS = 2;
+    public int stableSlots;
+    public final Pet[] stabled = new Pet[STABLE_SLOTS];
+
+    /** The own beast or demon, also while companions are out. */
+    public Pet ownPet() {
+        return waitingPet != null || companion != null || org.tbc.world.companion.CompanionService.companionCount(this) > 0 ? waitingPet : pet;
+    }
+
     /** Copper paid for the last talent reset (characters.resettalents_cost) and when, in unix seconds. */
     public int talentResetCost;
     public long talentResetSec;

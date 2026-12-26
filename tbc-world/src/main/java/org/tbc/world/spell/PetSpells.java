@@ -22,6 +22,8 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
 
 /** What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell. */
 public final class PetSpells {
@@ -30,6 +32,7 @@ public final class PetSpells {
     private static final int ATTR_PASSIVE = 0x40;
     private static final int ATTR_EX_NO_AUTOCAST_AI = 0x20000;
     private static final int ACTIVE_SPELLS_MAX = 4;
+    private static final int LEARN_CHANCE = 10;
     private static final int SPELL_ID_MASK = 0xFFFFFF;
     private static final int ATTACKING = 0x1000;
     private static final int ACT_PASSIVE = 0x01;
@@ -103,7 +106,9 @@ public final class PetSpells {
             return SPELL_FAILED_TOO_MANY_SKILLS;
         }
         SpellEngine.SpellInfo sp = e.info(spell);
-        return sp == null ? SpellEngine.SPELL_FAILED_NOT_KNOWN : sp.spellLevel() > pet.level ? SPELL_FAILED_LOWLEVEL : 0;
+        return sp == null ? SpellEngine.SPELL_FAILED_NOT_KNOWN : sp.spellLevel() > pet.level ? SPELL_FAILED_LOWLEVEL
+                : e.rules.petCare.affords(e.wiring().skillLineAbilities(), pet, spell) ? 0
+                : PetCare.SPELL_FAILED_TRAINING_POINTS;
     }
 
     /** Effect 36: the pet learns when the spell is aimed at it, else the target does. */
@@ -114,8 +119,17 @@ public final class PetSpells {
             return;
         }
         List<Integer> before = owner.pet == null ? List.of() : List.copyOf(owner.pet.spells);
-        if (castError(e, owner, sp.id()) != 0 || !add(e.wiring().skillLineAbilities(), owner.pet, spell)) {
+        if (castError(e, owner, sp.id()) != 0) {
             return;
+        }
+        int cost = e.rules.petCare.cost(e.wiring().skillLineAbilities(), owner.pet, spell);
+        if (!add(e.wiring().skillLineAbilities(), owner.pet, spell)) {
+            return;
+        }
+        if (owner.pet.petType == Pet.HUNTER_PET && owner.pet.asUnit() instanceof Creature body) {
+            owner.pet.trainingPoints -= cost;
+            PetCare.show(owner.pet, body);
+            points(owner, body);
         }
         for (int known : before) {
             if (!owner.pet.spells.contains(known) && owner.pet.asUnit().hasAura(known)) {
@@ -126,6 +140,53 @@ public final class PetSpells {
         if (owner.session != null) {
             owner.session.send(Opcodes.SMSG_PET_SPELLS, HunterTame.encodeBar(owner.pet));
         }
+    }
+
+    private static void points(Player owner, Creature body) {
+        if (owner.session != null) {
+            var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, UpdateFields.UNIT_TRAINING_POINTS));
+            owner.session.send(pkt.opcode(), pkt.payload());
+        }
+    }
+
+    /** Pet::InitPetCreateSpells: the hunter sees at once how the passive spells of the beast are taught. */
+    void shown(SpellEngine e, Player owner, Pet pet) {
+        pet.spells.stream().filter(passive::contains).forEach(spell -> reveal(e, owner, spell));
+    }
+
+    /** Pet::CheckLearning: who watches his beast use a spell may find out how to teach it to another. */
+    public void used(SpellEngine e, Player owner, Pet pet, int spell) {
+        if (pet.petType == Pet.HUNTER_PET && e.rules.petCare.roll(e) * 100 < LEARN_CHANCE) {
+            reveal(e, owner, spell);
+        }
+    }
+
+    private void reveal(SpellEngine e, Player owner, int spell) {
+        List<Integer> teachers = taught.entrySet().stream().filter(t -> t.getValue() == spell).map(Map.Entry::getKey)
+                .sorted().toList();
+        if (teachers.isEmpty() || teachers.stream().anyMatch(owner.spells::contains)) {
+            return;
+        }
+        e.learnSpell(owner, teachers.getFirst());
+        if (owner.session != null) {
+            SpellBook.sendLearned(owner, e.wiring().skillLineAbilities(), teachers.getFirst(), owner.session::send);
+        }
+    }
+
+    /** CMSG_PET_UNLEARN: all that it learned is gone, and the points of its level and loyalty are free again. */
+    public void forget(SpellEngine e, Player owner, Pet pet, Creature body) {
+        for (int spell : List.copyOf(pet.spells)) {
+            if (body.hasAura(spell)) {
+                AuraRemoval.drop(e, body, spell, owner.session == null ? null : owner.session::send);
+            }
+        }
+        pet.spells.clear();
+        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
+            pet.actionBar[i] = 0;
+        }
+        pet.trainingPoints = pet.level * (pet.loyalty - 1);
+        PetCare.show(pet, body);
+        points(owner, body);
     }
 
     /** What a demon of this kind is born with, and the bar with it. A higher rank that it learned stays. */

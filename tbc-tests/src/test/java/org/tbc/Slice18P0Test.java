@@ -47,26 +47,6 @@ class Slice18P0Test {
     }
 
     @Test
-    void tpSl18StableResultBytes() {
-        World world = World.inMemory();
-        WowClientDouble client = login(world, "Hunter");
-        client.session().player().clazz = PetHandler.CLASS_HUNTER;
-        client.clear();
-        client.handle(world, Opcodes.CMSG_BUY_STABLE_SLOT, new byte[0]);
-        client.handle(world, Opcodes.CMSG_STABLE_PET, new byte[0]);
-        client.handle(world, Opcodes.CMSG_UNSTABLE_PET, new byte[0]);
-        List<Integer> codes = new ArrayList<>();
-        for (int i = 0; i < client.opcodes.size(); i++) {
-            if (client.opcodes.get(i) == Opcodes.SMSG_STABLE_RESULT) {
-                codes.add(client.payloads.get(i)[0] & 0xFF);
-            }
-        }
-        assertTrue(codes.contains(PetHandler.BUY_SLOT_OK));
-        assertTrue(codes.contains(PetHandler.STABLE_OK));
-        assertTrue(codes.contains(PetHandler.UNSTABLE_OK));
-    }
-
-    @Test
     void tpSl18WarlockDismissHunterKeepsPet() {
         World world = World.inMemory();
         WowClientDouble client = login(world, "PetClass");

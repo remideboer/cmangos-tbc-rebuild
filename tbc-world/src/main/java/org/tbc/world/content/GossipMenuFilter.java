@@ -39,7 +39,8 @@ final class GossipMenuFilter {
         return switch (it.optionId()) {
             case ObjectMgr.GOSSIP_OPTION_GOSSIP -> true;
             case ObjectMgr.GOSSIP_OPTION_QUESTGIVER, ObjectMgr.GOSSIP_OPTION_ARMORER, ObjectMgr.GOSSIP_OPTION_BOT,
-                    ObjectMgr.GOSSIP_OPTION_UNLEARNPETSKILLS, ObjectMgr.GOSSIP_OPTION_BATTLEFIELD -> false;
+                    ObjectMgr.GOSSIP_OPTION_BATTLEFIELD -> false;
+            case ObjectMgr.GOSSIP_OPTION_UNLEARNPETSKILLS -> p != null && Stables.unlearns(mgr, p, c);
             case ObjectMgr.GOSSIP_OPTION_UNLEARNTALENTS -> p != null && Talents.canReset(mgr, p, c);
             case ObjectMgr.GOSSIP_OPTION_VENDOR -> mgr.hasVendorStock(c);
             case ObjectMgr.GOSSIP_OPTION_TRAINER -> mgr.isTrainerOf(p, c);

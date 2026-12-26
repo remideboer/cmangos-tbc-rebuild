@@ -78,6 +78,7 @@ public final class CompanionBehavior {
         CompanionSaves.flush(world, owner, world.nowMs());
         Pet stockPet = owner.pet;
         Companion stockAlias = owner.companion;
+        boolean some = CompanionService.companionCount(owner) > 0;
         try {
             for (int slot = 0; slot < owner.companions.length; slot++) {
                 Companion companion = owner.companions[slot];
@@ -89,8 +90,11 @@ public final class CompanionBehavior {
                 tickOne(world, owner, companion, diff);
             }
         } finally {
-            owner.pet = stockPet;
-            owner.companion = stockAlias;
+            // The last one may have left on the way: its owner has the own pet back then.
+            if (!some || CompanionService.companionCount(owner) > 0) {
+                owner.pet = stockPet;
+                owner.companion = stockAlias;
+            }
             if (owner.companions[0] != null) {
                 owner.companion = owner.companions[0];
             }

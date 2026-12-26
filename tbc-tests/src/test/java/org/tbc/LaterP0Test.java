@@ -125,16 +125,15 @@ class LaterP0Test {
         c.client.handle(c.world, Opcodes.CMSG_BUY_STABLE_SLOT, new byte[0]);
         c.client.handle(c.world, Opcodes.CMSG_STABLE_PET, new byte[0]);
         c.client.handle(c.world, Opcodes.CMSG_UNSTABLE_PET, new byte[0]);
-        assertEquals(0x08, c.client.payload(Opcodes.SMSG_STABLE_RESULT)[0] == 0x09
-                ? 0x08 : c.client.payload(Opcodes.SMSG_STABLE_RESULT)[0]);
+        // Nobody keeps a stable here; HunterPetCareTest has the stable master (TP-SL34-553).
         List<Byte> stable = new ArrayList<>();
         for (int i = 0; i < c.client.opcodes.size(); i++) {
             if (c.client.opcodes.get(i) == Opcodes.SMSG_STABLE_RESULT) {
                 stable.add(c.client.payloads.get(i)[0]);
             }
         }
-        assertTrue(stable.contains((byte) 0x08));
-        assertTrue(stable.contains((byte) 0x09));
+        assertEquals(List.of((byte) 0x06, (byte) 0x06, (byte) 0x06), stable);
+        assertNotNull(p.pet);
         WowBuffer dismiss = new WowBuffer(20);
         dismiss.putU64(0);
         dismiss.putU32(3 | (0x07 << 24));

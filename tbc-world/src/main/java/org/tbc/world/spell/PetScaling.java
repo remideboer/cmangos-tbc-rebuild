@@ -63,8 +63,10 @@ public final class PetScaling {
         int[] had = pet.fromOwner;
         boolean restored = pet.restored;
         pet.restored = false;
-        due[STAMINA_MORE] = had[STAMINA_MORE];
-        due[INTELLECT_MORE] = had[INTELLECT_MORE];
+        // Pet::UpdateMaxHealth and UpdateMaxPower count all that is on top of the stats of its level, also a buff or what
+        // it was taught.
+        due[STAMINA_MORE] = more(pet, body, STAMINA, due[0], had[0]);
+        due[INTELLECT_MORE] = more(pet, body, INTELLECT, due[3], had[3]);
         if (!talents && Arrays.equals(due, had)) {
             return new int[0];
         }
@@ -72,9 +74,6 @@ public final class PetScaling {
         pet.fromOwner = due;
         add(body, UpdateFields.UNIT_FIELD_STAT0 + STAMINA, due[0] - had[0]);
         add(body, UpdateFields.UNIT_FIELD_STAT0 + INTELLECT, due[3] - had[3]);
-        // Pet::UpdateMaxHealth and UpdateMaxPower count all that is on top of the stats of its level.
-        due[STAMINA_MORE] = more(pet, body, STAMINA, due[0]);
-        due[INTELLECT_MORE] = more(pet, body, INTELLECT, due[3]);
         boolean whole = first && body.health() == body.maxHealth();
         add(body, UpdateFields.UNIT_FIELD_MAXHEALTH, health(due[STAMINA_MORE]) - health(had[STAMINA_MORE]));
         body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(1, body.maxHealth()));
@@ -156,9 +155,9 @@ public final class PetScaling {
     }
 
     /** Without a row for its level only what the owner gives counts. */
-    private static int more(Pet pet, Creature body, int stat, int fromOwner) {
+    private static int more(Pet pet, Creature body, int stat, int fromOwner, int had) {
         int born = pet.born[stat - STAMINA];
-        return born == 0 ? fromOwner : body.getInt(UpdateFields.UNIT_FIELD_STAT0 + stat) - born;
+        return born == 0 ? fromOwner : body.getInt(UpdateFields.UNIT_FIELD_STAT0 + stat) + fromOwner - had - born;
     }
 
     /** Pet::UpdateMaxHealth. */

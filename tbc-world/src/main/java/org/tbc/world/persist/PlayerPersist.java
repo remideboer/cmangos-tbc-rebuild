@@ -106,11 +106,7 @@ public final class PlayerPersist {
         copySkills(src, d);
         copyExploredZones(src, d);
         copyAuras(src, d);
-        d.pet = copyPet(src.pet);
-        if (d.pet != null) {
-            d.pet.returns = PetPersist.stands(src);
-        }
-        PetPersist.copyDemons(src, d);
+        PetPersist.copyPets(src, d);
         return d;
     }
 
@@ -124,7 +120,6 @@ public final class PlayerPersist {
         d.name = src.name;
         d.level = src.level;
         d.slot = src.slot;
-        d.happiness = src.happiness;
         d.petType = src.petType;
         d.canRename = src.canRename;
         d.nameTimestamp = src.nameTimestamp;
@@ -132,9 +127,16 @@ public final class PlayerPersist {
         if (src.summoned) {
             src.remember();
         }
+        d.happiness = src.happiness;
         d.savedHealth = src.savedHealth;
         d.savedPower = src.savedPower;
         d.experience = src.experience;
+        d.loyalty = src.loyalty;
+        d.loyaltyPoints = src.loyaltyPoints;
+        d.loyaltyXp = src.loyaltyXp;
+        d.trainingPoints = src.trainingPoints;
+        d.unlearnCost = src.unlearnCost;
+        d.unlearnSec = src.unlearnSec;
         d.commandState = src.commandState;
         d.reactState = src.reactState;
         d.alive = src.alive;

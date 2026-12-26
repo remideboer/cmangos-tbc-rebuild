@@ -8,6 +8,12 @@ public final class Pet {
     public static final int HUNTER_PET = 1;
     public static final int GUARDIAN_PET = 3;
     public static final int MINI_PET = 4;
+    /** Pet::CreateBaseAtCreature. */
+    public static final int START_LOYALTY_POINTS = 1_000;
+    /** ReactStates and CommandStates that a pet can choose by itself. */
+    public static final int REACT_PASSIVE = 0;
+    public static final int REACT_AGGRESSIVE = 2;
+    public static final int COMMAND_STAY = 0;
     private static final int POWER_FOCUS = 2;
     private static final int MAX_POWER_OFFSET = UpdateFields.UNIT_FIELD_MAXPOWER1 - UpdateFields.UNIT_FIELD_POWER1;
     /** ObjectMgr.h MAX_PET_NAME; World.cpp MinPetName default. */
@@ -31,6 +37,18 @@ public final class Pet {
     public int happiness = 1;
     public int petType = SUMMON_PET;
     public boolean canRename;
+    /** LoyaltyLevel, from 1 (rebellious) to 6 (best friend), and how far it is towards the next, see PetCare. */
+    public int loyalty = 1;
+    public int loyaltyPoints = START_LOYALTY_POINTS;
+    /** The experience that it still has to see before it goes to the next level of loyalty. */
+    public int loyaltyXp;
+    /** What is left for new spells. Less than 0: a beast that knew more than it had points for. */
+    public int trainingPoints;
+    /** Copper paid the last time that it forgot its spells, and when, in unix seconds. */
+    public int unlearnCost;
+    public long unlearnSec;
+    public int hungerMs;
+    public int trustMs;
     public int nameTimestamp;
     public final int[] actionBar = new int[10];
     public boolean summoned;
@@ -114,6 +132,9 @@ public final class Pet {
         if (body != null) {
             savedHealth = body.health();
             savedPower = body.getInt(powerField());
+            if (petType == HUNTER_PET && body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER5) > 0) {
+                happiness = body.getInt(UpdateFields.UNIT_FIELD_POWER5);
+            }
         }
     }
 

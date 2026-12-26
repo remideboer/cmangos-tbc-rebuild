@@ -43,6 +43,31 @@ class GossipLoaderTest {
         }
     }
 
+    /** A stable master said both "GOSSIP_OPTION_STABLEPET" and "I'd like to stable my pet here.". */
+    @Test
+    void loadShouldPutTheTextOfTheDatabaseInPlaceOfTheBuiltInRow() throws Exception {
+        String url = "jdbc:h2:mem:gossip_loader_seed_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "gossip-loader-seed-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE gossip_menu_option (menu_id INT, id INT, option_icon INT, "
+                        + "option_text VARCHAR(64), option_id INT, npc_option_npcflag INT)");
+                st.execute("INSERT INTO gossip_menu_option VALUES (0, 12, 0, 'I''d like to stable my pet here.', "
+                        + "14, 4194304)");
+                st.execute("INSERT INTO gossip_menu_option VALUES (0, 30, 0, 'Something new', 1, 1)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            WorldDefaultsSeed.queryDefaults(m);
+            int before = m.gossipOptions.get(0).size();
+            try (Connection c = worldDb.get()) {
+                GossipLoader.load(m, c);
+            }
+            assertEquals(before + 1, m.gossipOptions.get(0).size());
+            assertEquals(1, m.gossipOptions.get(0).stream().filter(row -> row.npcFlag() == 4194304).count());
+            assertEquals("I'd like to stable my pet here.", m.gossipOptions.get(0).get(12).text());
+        }
+    }
+
     @Test
     void loadWhenNoGossipTablesShouldLeaveMapsEmpty() throws Exception {
         String url = "jdbc:h2:mem:gossip_loader_empty_" + UUID.randomUUID().toString().replace("-", "")

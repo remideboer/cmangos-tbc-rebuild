@@ -114,7 +114,8 @@ class OpcodeTableTest {
             Opcodes.CMSG_PET_CAST_SPELL, Opcodes.CMSG_PET_STOP_ATTACK, Opcodes.CMSG_PET_CANCEL_AURA,
             Opcodes.CMSG_REQUEST_PET_INFO, Opcodes.CMSG_PET_RENAME, Opcodes.CMSG_PET_ABANDON,
             Opcodes.CMSG_TOTEM_DESTROYED, Opcodes.CMSG_STABLE_PET, Opcodes.CMSG_UNSTABLE_PET,
-            Opcodes.CMSG_BUY_STABLE_SLOT,
+            Opcodes.CMSG_BUY_STABLE_SLOT, Opcodes.MSG_LIST_STABLED_PETS,
+                Opcodes.CMSG_STABLE_SWAP_PET, Opcodes.CMSG_PET_UNLEARN,
             // InstanceHandler
             Opcodes.CMSG_RESET_INSTANCES, Opcodes.MSG_SET_DUNGEON_DIFFICULTY,
             // BattlegroundHandler
