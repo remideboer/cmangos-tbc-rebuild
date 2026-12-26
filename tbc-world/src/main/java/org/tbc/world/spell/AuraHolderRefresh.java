@@ -52,6 +52,7 @@ final class AuraHolderRefresh {
         AuraSlots.applyVisible(target, sp.id(), level, AuraEngine.initialStacks(sp.aura()), engine.rules.auraTargets);
         engine.rules.consumed.begin(target, sp.id());
         Procs.recharge(engine, target, sp.id());
+        ItemProcs.begin(engine, target, sp.id(), nowMs);
         sitForStandingCancel(engine, target, sp.id());
     }
 

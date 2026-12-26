@@ -1931,6 +1931,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-681` — Immolate lights Conflagrate for the client; Conflagrate uses up the Immolate of its own warlock, and Incinerate hurts a burning enemy a quarter more. (**p0_junit** `ConsumedAurasTest`)
 - [x] `TP-SL34-682` — Rejuvenation or Regrowth lights Swiftmend, which gives all ticks of the one that ends first. (**p0_junit** `ConsumedAurasTest`)
 - [x] `TP-SL34-683` — Blessing of Light adds to Holy Light and Flash of Light, and the librams for those heals count. (**p0_junit** `BlessingOfLightTest`)
+- [x] `TP-SL34-684` — A Shattered Sun Pendant answers for who is exalted with the Aldor or the Scryers, with the head start of draenei and blood elves, and for nobody else. (**p0_junit** `ItemProcsTest`)
+- [x] `TP-SL34-685` — The Ashtongue Talismans of druid, shaman and paladin answer the spells of their class, and Improved Judgement gives mana. (**p0_junit** `ItemProcsTest`)
+- [x] `TP-SL34-686` — Obsidian Armor and Adaptive Warding follow the school that strikes; Darkmoon Card: Madness answers a kill in the way of the class. (**p0_junit** `ItemProcsTest`)
+- [x] `TP-SL34-687` — The Zandalarian charms begin at 12 and 20 applications, lose one with each spell or blow, and take the rest along when they end. (**p0_junit** `ItemProcsTest`)
+- [x] `TP-SL34-688` — Six Demon Bag, Lifegiving Gem and Nigh Invulnerability Belt do what they say, or backfire. (**p0_junit** `ItemProcsTest`)
+- [x] `TP-SL34-689` — An Alchemist's Stone adds 40 percent to potions; Thori'dal needs no arrows. (**p0_junit** `ItemProcsTest`, `ShotTest`)
 
 ## Slice 35
 

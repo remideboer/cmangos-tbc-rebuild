@@ -1043,7 +1043,7 @@ public final class SpellEngine {
         return dealt;
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
-        int heal = SpellBonusScaling.healingAmount(this, caster, target, sp);
+        int heal = ItemUses.potion(this, caster, sp, SpellBonusScaling.healingAmount(this, caster, target, sp));
         float chance = rules.traits.chance(caster, sp);
         boolean critical = chance > 0f && missRoll.getAsDouble() * 100 < chance;
         if (critical) {

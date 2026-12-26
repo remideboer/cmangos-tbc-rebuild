@@ -23,6 +23,7 @@ public final class RangedGear {
     /** SpellDefines.h. */
     static final int SPELL_FAILED_EQUIPPED_ITEM = 0x1A;
     static final int SPELL_FAILED_NO_AMMO = 0x46;
+    private static final int REQUIRES_NO_AMMO = 46699;
     /** ItemPrototype.h INVTYPE_AMMO and INVTYPE_THROWN: the projectile the client draws. */
     private static final int INVTYPE_AMMO = 24;
     private static final int INVTYPE_THROWN = 25;
@@ -48,6 +49,11 @@ public final class RangedGear {
     private static boolean shoots(int subClass) {
         return subClass == AutoShot.SUBCLASS_BOW || subClass == AutoShot.SUBCLASS_GUN
                 || subClass == AutoShot.SUBCLASS_CROSSBOW;
+    }
+
+    /** Thori'dal, the Stars' Fury conjures its arrows. */
+    private static boolean makesItsOwn(Player gear) {
+        return gear.gear.spells.contains(REQUIRES_NO_AMMO);
     }
 
     /** Player::GetWeaponForAttack without broken weapons. */
@@ -95,7 +101,7 @@ public final class RangedGear {
         if (weapon(mgr, gear) == null || holdsWand(mgr, gear) != wand) {
             return SPELL_FAILED_EQUIPPED_ITEM;
         }
-        return shooter(mgr, gear) != null && ammoStack(mgr, gear) == null ? SPELL_FAILED_NO_AMMO : 0;
+        return shooter(mgr, gear) != null && !makesItsOwn(gear) && ammoStack(mgr, gear) == null ? SPELL_FAILED_NO_AMMO : 0;
     }
 
     /** Spell::TakeAmmo: one arrow or bullet, one of a stack of knives, or a point of durability of a single one. */
@@ -110,7 +116,7 @@ public final class RangedGear {
             wear(gear, weapon, send);
             return;
         }
-        Item stack = thrown ? weapon : ammoStack(mgr, gear);
+        Item stack = thrown ? weapon : makesItsOwn(gear) ? null : ammoStack(mgr, gear);
         if (stack != null) {
             take(gear, stack, send);
         }
@@ -168,7 +174,7 @@ public final class RangedGear {
             return new int[] {0, INVTYPE_RANGEDRIGHT};
         }
         boolean thrown = weapon != null && subClass(mgr, weapon) == SUBCLASS_THROWN;
-        Item flying = thrown ? weapon : ammoStack(mgr, gear);
+        Item flying = thrown ? weapon : makesItsOwn(gear) ? null : ammoStack(mgr, gear);
         ItemTemplate t = flying == null || mgr == null ? null : mgr.item(flying.entry);
         int display = flying != null && !thrown && ammoSubclass(mgr, weapon) == AutoShot.SUBCLASS_BULLET
                 ? AMMO_DISPLAY_BULLET : AMMO_DISPLAY_ARROW;

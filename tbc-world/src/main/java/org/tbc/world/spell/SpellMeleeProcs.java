@@ -38,6 +38,10 @@ final class SpellMeleeProcs {
             20293, 25713,
             27155, 27156);
 
+    /** Libram of Divine Purpose. */
+    private static final int DIVINE_PURPOSE = 43743;
+    private static final int DIVINE_PURPOSE_POWER = 94;
+
     private SpellMeleeProcs() {}
 
     static int sealOfRighteousnessTrigger(int auraId) {
@@ -71,7 +75,7 @@ final class SpellMeleeProcs {
         float damage = 1.2f * (m1 * 1.2f * 1.03f * speed / 100.0f)
                 + 0.03f * (w.damageMax() + w.damageMin()) / 2f
                 + 1f;
-        int holySp = attacker.holySpellPower();
+        int holySp = attacker.holySpellPower() + (attacker.gear.spells.contains(DIVINE_PURPOSE) ? DIVINE_PURPOSE_POWER : 0);
         if (holySp != 0) {
             damage += holySp * (0.108f * speed);
         }

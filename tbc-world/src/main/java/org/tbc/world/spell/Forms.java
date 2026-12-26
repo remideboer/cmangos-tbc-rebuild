@@ -65,6 +65,9 @@ public final class Forms {
     private static final int LEADER_OF_THE_PACK = 17007;
     private static final int LEADER_OF_THE_PACK_AURA = 24932;
     private static final int TREE_OF_LIFE_AURA = 34123;
+    /** Idol of the Raven Goddess. */
+    private static final int RAVEN_GODDESS = 39926;
+    private static final int RAVEN_GODDESS_HEALING = 44;
     private static final int TRACK_HUMANOIDS = 5225;
     private static final List<Integer> OTHER_TRACKING = List.of(2383, 2580);
     /** Best rank first, with the chance on energy or rage. */
@@ -254,7 +257,8 @@ public final class Forms {
             aura(e, p, TRACK_HUMANOIDS, 0);
         }
         if (form == Unit.FORM_TREE) {
-            aura(e, p, TREE_OF_LIFE_AURA, p.getInt(UpdateFields.UNIT_FIELD_STAT0 + SPIRIT) / 4);
+            aura(e, p, TREE_OF_LIFE_AURA, p.getInt(UpdateFields.UNIT_FIELD_STAT0 + SPIRIT) / 4
+                    + (p.gear.spells.contains(RAVEN_GODDESS) ? RAVEN_GODDESS_HEALING : 0));
         }
     }
 

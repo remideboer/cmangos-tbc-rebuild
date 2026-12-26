@@ -1665,6 +1665,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Flash of Light op mezelf gebruik, daarna Blessing of Light en dan nog eens Flash of Light
       Dan geneest de tweede Flash of Light meer dan de eerste, als geen van beide kritisch is
 
+    @TC-6.320 @handmatig
+    Scenario: Six Demon Bag en Zandalarian Hero Charm doen iets
+      Gegeven "Igniter" op tester15 draagt beide trinkets en staat bij de Combat Dummy
+      Als ik Six Demon Bag op de dummy gebruik
+      Dan treft een willekeurige spell de dummy, verschijnt er een felhound of word ik zelf een schaap
+      Als ik daarna Zandalarian Hero Charm gebruik en Scorch blijf casten
+      Dan krijg ik de buff Unstable Power met 12 stapels, en kost elke spell een stapel
+
+    @TC-6.321 @handmatig
+    Scenario: Ashtongue Talisman of Zeal antwoordt op Judgement
+      Gegeven "Commander" op tester10 draagt de trinket en heeft Seal of Command aan
+      Als ik een aantal keer Judgement op de Combat Dummy gebruik
+      Dan krijgt de dummy na ongeveer de helft daarvan de debuff Enduring Judgement
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

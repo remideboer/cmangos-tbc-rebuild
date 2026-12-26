@@ -30,6 +30,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_THREAT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.ItemUses;
 import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellDispel;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
@@ -149,7 +150,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_ENERGIZE, (e, caster, target, sp, now) -> {
-            e.energize(target, Math.max(1, (sp.minDmg() + sp.maxDmg()) / 2), sp.misc());
+            e.energize(target, ItemUses.potion(e, caster, sp, Math.max(1, (sp.minDmg() + sp.maxDmg()) / 2)), sp.misc());
             return 0;
         });
     }

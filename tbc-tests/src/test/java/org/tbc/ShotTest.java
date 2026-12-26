@@ -42,6 +42,8 @@ class ShotTest extends NpcScriptFixture {
     private static final int DAZE = 70_414;
     private static final int HAMMER = 70_415;
     private static final int ARROW_DISPLAY = 7_001;
+    private static final int PLAIN_ARROW = 5_996;
+    private static final int REQUIRES_NO_AMMO = 46_699;
     private static final int FAILED_EQUIPPED_ITEM = 0x1A;
     private static final int FAILED_NO_AMMO = 0x46;
     private static final int CAST_FLAG_AMMO = 0x20;
@@ -88,6 +90,19 @@ class ShotTest extends NpcScriptFixture {
         byte[] go = client.payload(Opcodes.SMSG_SPELL_GO);
         assertEquals(ARROW_DISPLAY, WowClientDouble.u32le(go, go.length - 8), "the client draws this arrow");
         assertEquals(24, WowClientDouble.u32le(go, go.length - 4));
+    }
+
+    /** TP-SL34-689: Thori'dal, the Stars' Fury. */
+    @Test
+    void aBowThatMakesItsOwnArrowsNeedsNone() {
+        Creature foe = npc(MONSTER, 10);
+        p.gear.spells.add(REQUIRES_NO_AMMO);
+        assertTrue(cast(foe, AIMED) > 0);
+        assertEquals(5, carried(ARROWS).count);
+        ammo(0);
+        assertTrue(cast(foe, AIMED) > 0);
+        byte[] go = client.payload(Opcodes.SMSG_SPELL_GO);
+        assertEquals(PLAIN_ARROW, WowClientDouble.u32le(go, go.length - 8));
     }
 
     @Test

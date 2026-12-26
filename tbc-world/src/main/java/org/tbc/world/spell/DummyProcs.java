@@ -103,7 +103,7 @@ final class DummyProcs {
     private static Set<Integer> all() {
         Set<Integer> all = new HashSet<>(Set.of(SEAL_OF_VENGEANCE, PET_HEALING, SHADOWEAVE, ORACLE, DREAMWALKER, ACUMEN));
         List.of(MASTER_OF_ELEMENTS, MAGIC_ABSORPTION, SOUL_LEECH, QUICK_RECOVERY, THRILL_OF_THE_HUNT,
-                SPIRITUAL_ATTUNEMENT, LIGHTNING_OVERLOAD, IMPROVED_MEND_PET, EYES, BLADE_FLURRIES, COUNTS).forEach(all::addAll);
+                SPIRITUAL_ATTUNEMENT, LIGHTNING_OVERLOAD, IMPROVED_MEND_PET, EYES, BLADE_FLURRIES, COUNTS, ItemProcs.IDS).forEach(all::addAll);
         List.of(IGNITE, SECOND_WIND, ON_SELF, ON_OTHER).forEach(m -> all.addAll(m.keySet()));
         return Set.copyOf(all);
     }
@@ -123,6 +123,9 @@ final class DummyProcs {
 
     static List<Cast> of(SpellEngine e, GameMap map, ProcRules.Rule rule, Unit owner, Unit other, Procs.Blow blow) {
         int id = rule.id();
+        if (ItemProcs.IDS.contains(id)) {
+            return ItemProcs.of(e, map, id, owner, other, blow);
+        }
         SpellInfo by = blow.spell();
         int amount = SpellMods.value(owner, id, 0, rule.effects().get(0).amount());
         if (ON_SELF.containsKey(id)) {

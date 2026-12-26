@@ -85,7 +85,7 @@ public final class DummySpells {
 
     /** They work with the bags or the pet of whoever casts them, which a companion has not. */
     private static final IntPredicate ONLY_PLAYERS = id -> id == KILL_COMMAND || id == SOUL_LINK
-            || HEALTHSTONE.containsKey(id) || ShamanWeapons.rockbiter(id);
+            || HEALTHSTONE.containsKey(id) || ShamanWeapons.rockbiter(id) || ItemUses.handles(id);
 
     private DummySpells() {
     }
@@ -94,7 +94,7 @@ public final class DummySpells {
         return ClassScripts.isExecute(spellId) || LIFE_TAP.contains(spellId) || CHARGE.contains(spellId)
                 || ChargeMove.OTHER_CHARGES.contains(spellId)
                 || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId) || ShamanWeapons.rockbiter(spellId)
-                || switch (spellId) {
+                || ItemUses.handles(spellId) || switch (spellId) {
                     case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, KILL_COMMAND, COLD_SNAP, READINESS,
                             PREPARATION, SOUL_LINK -> true;
                     default -> false;
@@ -245,6 +245,8 @@ public final class DummySpells {
             e.createItem(p, healthstoneItem(p, id), 1, 0L, wire::own);
         } else if (ShamanWeapons.rockbiter(id)) {
             ShamanWeapons.rockbiter(e, p, id, nowMs, wire);
+        } else if (ItemUses.handles(id)) {
+            ItemUses.run(e, p, target, id, nowMs, wire);
         } else {
             runSingle(e, caster, p, target, id, nowMs, wire);
         }

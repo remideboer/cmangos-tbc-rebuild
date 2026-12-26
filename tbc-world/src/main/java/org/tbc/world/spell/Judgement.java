@@ -167,6 +167,14 @@ public final class Judgement {
         if (judgement == null) {
             return 0;
         }
+        int done = judge(engine, caster, target, judgement, seal, nowMs);
+        ItemProcs.judged(engine, caster, target, nowMs);
+        return done;
+    }
+
+    private static int judge(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo judgement, int seal,
+            long nowMs) {
+        int judged = judgement.id();
         if (engine.rules.resists.whole(engine, caster, target, judgement)) {
             if (engine.effectSend != null) {
                 engine.effectSend.accept(Opcodes.SMSG_SPELLLOGMISS,

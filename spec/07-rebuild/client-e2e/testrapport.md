@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 219 | 92 | 1 | 0 | 6 | 120 |
-| **Totaal** | 392 | 190 | 1 | 0 | 10 | 191 |
+| Overig werk zonder eigen testpersonage | 221 | 92 | 1 | 0 | 6 | 122 |
+| **Totaal** | 394 | 190 | 1 | 0 | 10 | 193 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -961,6 +961,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.317 | Swiftmend gebruikt een Rejuvenation op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.318 | Ferocious Bite gebruikt alle energie | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
