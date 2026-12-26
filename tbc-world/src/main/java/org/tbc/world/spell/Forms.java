@@ -172,8 +172,20 @@ public final class Forms {
         }
         boolean slips = SLIPS_AWAY.contains(form);
         for (Unit.Aura a : List.copyOf(p.auras)) {
-            if (slips && (a.spellId() == NOGGENFOGGER || gives(e, a, AuraEngine.SPELL_AURA_MOD_ROOT) || snares(e, a))
+            if (slips && a.spellId() == NOGGENFOGGER
                     || (slips || form == Unit.FORM_GHOSTWOLF) && gives(e, a, AuraEngine.SPELL_AURA_WATER_WALK)) {
+                AuraRemoval.drop(e, p, a.spellId(), send);
+            }
+        }
+        if (slips) {
+            slipAway(e, p, send);
+        }
+    }
+
+    /** Out of roots and snares. */
+    static void slipAway(SpellEngine e, Player p, BiConsumer<Integer, byte[]> send) {
+        for (Unit.Aura a : List.copyOf(p.auras)) {
+            if (gives(e, a, AuraEngine.SPELL_AURA_MOD_ROOT) || snares(e, a)) {
                 AuraRemoval.drop(e, p, a.spellId(), send);
             }
         }
@@ -190,7 +202,7 @@ public final class Forms {
                 && !e.rules.immunity.has(a.spellId(), HOLDS_ANY_SHAPE);
     }
 
-    private static boolean gives(SpellEngine e, Unit.Aura a, int aura) {
+    static boolean gives(SpellEngine e, Unit.Aura a, int aura) {
         SpellInfo first = e.info(a.spellId());
         List<SpellInfo> extras = e.extraEffectsOf(a.spellId());
         return first != null && first.aura() == aura

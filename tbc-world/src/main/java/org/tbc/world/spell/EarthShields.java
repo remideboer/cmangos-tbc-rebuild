@@ -29,7 +29,7 @@ final class EarthShields {
         }
         Unit player = map.players.get(shield.casterGuid());
         Unit shaman = player != null ? player : map.creatures.get(shield.casterGuid());
-        int amount = SpellBonusScaling.healingAmount(shaman, holder, e.info(shield.spellId()));
+        int amount = SpellBonusScaling.healingAmount(e, shaman, holder, e.info(shield.spellId()));
         SheetDiff sheet = SheetDiff.of(holder);
         var before = holder.heals.mark();
         e.apply(holder, holder, TriggeredSpells.worth(heal, amount), nowMs);

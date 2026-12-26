@@ -166,6 +166,7 @@ public final class SpellResists {
                 * (target.playerControlled() ? PER_LEVEL_PLAYER : PER_LEVEL_CREATURE);
         chance -= melee ? caster.weaponHitChance(Unit.BASE_ATTACK)
                 : caster.spellHitChance() + target.attackerSpellHitChanceBonus(sp.school())
+                + caster.increasesSpellPctToHitBonus(sp.school())
                 + (float) SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_RESIST_MISS_CHANCE, 0.0);
         return Math.max(LEAST_MISS, Math.min(chance, 100f));
     }

@@ -97,7 +97,7 @@ public final class MeleeTable {
             return miss();
         }
         if (victim instanceof Player && !victim.isStanding()) {
-            return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax));
+            return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax, offhand));
         }
         acc += dodgeChance(attacker, victim, offhand);
         if (r < acc) {
@@ -109,7 +109,7 @@ public final class MeleeTable {
         }
         acc += blockChance(attacker, victim);
         if (r < acc) {
-            int raw = weaponDamage(attacker, victim, weaponMin, weaponMax);
+            int raw = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand);
             int shield = victim instanceof Player p ? p.getInt(UpdateFields.PLAYER_SHIELD_BLOCK) : 0;
             int dmg = raw - shield;
             if (dmg < 0) {
@@ -119,21 +119,21 @@ public final class MeleeTable {
         }
         acc += glanceChance(attacker, victim);
         if (r < acc) {
-            int raw = weaponDamage(attacker, victim, weaponMin, weaponMax);
+            int raw = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand);
             int dmg = glanceDamage(raw, attacker, victim);
             return new Result(Outcome.GLANCE, dmg, dmg);
         }
         double crit = critChance(attacker, victim, offhand);
         acc += crit;
         if (r < acc) {
-            return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax));
+            return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax, offhand));
         }
         acc += crushChance(attacker, victim);
         if (r < acc) {
-            int crush = weaponDamage(attacker, victim, weaponMin, weaponMax) * 3 / 2;
+            int crush = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand) * 3 / 2;
             return new Result(Outcome.CRUSH, crush, crush);
         }
-        int dmg = weaponDamage(attacker, victim, weaponMin, weaponMax);
+        int dmg = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand);
         return new Result(Outcome.HIT, dmg, dmg);
     }
 
@@ -143,8 +143,9 @@ public final class MeleeTable {
     }
 
     /** Unit::CalculateMeleeDamage: armor comes off before the outcome doubles, glances or blocks. */
-    private int weaponDamage(Unit attacker, Unit victim, int weaponMin, int weaponMax) {
-        return Armor.reduce(attacker, victim, damageRoll.applyAsInt(weaponMin, weaponMax), school(attacker));
+    private int weaponDamage(Unit attacker, Unit victim, int weaponMin, int weaponMax, boolean offhand) {
+        return Armor.reduce(attacker, victim, Versus.swing(attacker, victim, offhand,
+                damageRoll.applyAsInt(weaponMin, weaponMax)), school(attacker));
     }
 
     private static Result miss() {

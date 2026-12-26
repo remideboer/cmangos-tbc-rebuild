@@ -263,7 +263,7 @@ final class SpellCastFinish {
             ShadowWordDeath.landed(engine, caster, target, sp.id(), dmg + engine.lastAbsorb, nowMs);
             int healed = target.heals.since(healsBefore);
             boolean critical = target.heals.critSince(healsBefore);
-            SpellTargetTriggers.proc(engine, caster, target, sp);
+            engine.rules.watchers.landed(engine, caster, map, target, sp, nowMs, send);
             engine.rules.damageThreat.landed(caster, target, sp);
             if (scripted == null && healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,

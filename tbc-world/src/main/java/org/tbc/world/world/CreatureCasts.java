@@ -467,7 +467,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         }
         Procs.Blow blow = landed.blow() != null || landed.missed()
                 ? Procs.strike(world.spells, c, p, info, landed.missed() ? MeleeAbility.Hit.RESIST : landed.blow(), false)
-                : Procs.harm(world.spells, c, p, info, landed.damage(), 0, false, false);
+                : Procs.harm(world.spells, c, p, info, landed.damage(), landed.absorbed(), false, false);
         MeleeHitService.bySpell(world, m, p, c,
                 () -> world.spells.rules.procs.fire(world.spells, m, blow, world.nowMs()));
         if (!c.alive()) {

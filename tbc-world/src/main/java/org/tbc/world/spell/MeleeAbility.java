@@ -4,6 +4,7 @@ import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.Armor;
 import org.tbc.world.combat.CritRules;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.combat.Versus;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -108,8 +109,8 @@ public final class MeleeAbility {
             return new Hit(miss, 0, 0, 0, false);
         }
         List<SpellInfo> effects = effects(e, sp);
-        int amount = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE,
-                damage(e, caster, shot, effects, offhand, shoots));
+        int amount = e.rules.watchers.damage(e, caster, target, sp, SpellMods.apply(caster, sp.id(),
+                SpellModifiers.SPELLMOD_DAMAGE, damage(e, caster, shot, effects, offhand, shoots)));
         for (int i = 0; i < effects.size(); i++) {
             if (shot.has(i) && !damages(effects.get(i))) {
                 e.apply(caster, shot.unit(e, sp.id(), i, caster), effects.get(i), nowMs);
@@ -178,7 +179,7 @@ public final class MeleeAbility {
                 }
                 case SpellEngine.EFFECT_SCHOOL_DAMAGE -> direct += ofAttackPower(row, sp.id())
                         ? (int) (amount * caster.totalAttackPowerValue() / 100f)
-                        : e.rules.shots.scaled(e, caster, sp, amount + SpellBonusScaling.damageBonus(caster, sp)
+                        : e.rules.shots.scaled(e, caster, sp, amount + SpellBonusScaling.damageBonus(e, caster, shot.target(), sp)
                                 + e.combo.bonusDamage(caster, shot.target(), sp)
                                 + e.rules.shots.steady(e, caster, shot.target(), sp));
                 default -> {
@@ -188,7 +189,14 @@ public final class MeleeAbility {
         float blow = !weapon ? 0 : shoots ? shotRoll(e, caster, normalized) : weaponRoll(e, caster, offhand)
                 + (normalized && caster instanceof Player player ? player.normalizedDamage(offhand) : 0);
         int swing = (int) (blow * percent);
-        return Math.max(1, direct + fixed + swing);
+        float seconds = !weapon ? 0f : seconds(caster, shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK
+                : Unit.BASE_ATTACK, normalized);
+        return Math.max(1, Versus.blow(caster, shot.target(), shoots, seconds, direct + fixed + swing));
+    }
+
+    private static float seconds(Unit caster, int hand, boolean normalized) {
+        return caster instanceof Player player ? player.weaponSeconds(hand, normalized)
+                : caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) / 1000f;
     }
 
     /** Bloodthirst and Victory Rush: the amount is a percentage of attack power. */
@@ -228,7 +236,8 @@ public final class MeleeAbility {
         if (miss != 0) {
             return new Hit(miss, 0, 0, 0, false);
         }
-        int amount = Math.max(1, (int) gear.ranged.damage(false, e.missRoll.getAsDouble()));
+        int amount = Math.max(1, Versus.blow(gear, target, true, gear.weaponSeconds(Unit.RANGED_ATTACK, false),
+                (int) gear.ranged.damage(false, e.missRoll.getAsDouble())));
         boolean crit = rangedCrit(e, gear, target, 0);
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
         int[] absorbed = {0};

@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.Versus;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
@@ -7,39 +8,50 @@ import org.tbc.world.entity.Unit;
 final class SpellBonusScaling {
     private SpellBonusScaling() {}
 
-    static int damageBonus(Unit caster, SpellEngine.SpellInfo spell) {
-        int benefit = caster == null ? 0 : caster.spellBaseDamageBonusDone(spell.school());
-        return coefficientBonus(caster, spell, benefit, true);
+    static int damageBonus(SpellEngine e, Unit caster, Unit victim, SpellEngine.SpellInfo spell) {
+        int benefit = caster == null ? 0
+                : caster.spellBaseDamageBonusDone(spell.school()) + e.rules.watchers.power(caster, spell)
+                + (victim == null ? 0 : caster.flatSpellDamageVersusBonus(Versus.kind(victim)));
+        return coefficientBonus(caster, spell, benefit, true)
+                + (victim == null || caster == null ? 0 : (int) (Versus.power(caster, victim, e.rules.traits.ranged(spell.id()))
+                * Math.max(0f, spell.attackPowerCoefficient())));
     }
 
     /** Unit::SpellHealingBonusDone: the part of the healer. */
-    static int healingDone(Unit caster, SpellEngine.SpellInfo spell, int base) {
-        int bonus = coefficientBonus(caster, spell, caster.spellBaseHealingBonusDone(spell.school()), true);
+    static int healingDone(SpellEngine e, Unit caster, SpellEngine.SpellInfo spell, int base) {
+        int bonus = coefficientBonus(caster, spell, healingPower(e, caster, spell), true);
         return Math.max(0, (int) ((base + bonus) * caster.healingDonePctMultiplier()));
     }
 
     /** Aura::Aura: the caster's part of each tick of a damage or healing aura. */
-    static int tickBonus(Unit caster, SpellEngine.SpellInfo spell, int index, int template) {
+    static int tickBonus(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell, int index, int template) {
         int base = SpellMods.value(caster, spell.id(), index, template);
         int bonus = switch (spell.aura()) {
             case SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, AuraEngine.SPELL_AURA_PERIODIC_LEECH ->
-                    damageBonus(caster, spell);
-            case AuraEngine.SPELL_AURA_PERIODIC_HEAL -> healingDone(caster, spell, base) - base;
+                    damageBonus(e, caster, target, spell);
+            case AuraEngine.SPELL_AURA_PERIODIC_HEAL -> healingDone(e, caster, spell, base) - base;
             default -> 0;
         };
-        return SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DOT, base + bonus) - template;
+        int tick = SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DOT, base + bonus);
+        return (spell.aura() != SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
+                && spell.aura() != AuraEngine.SPELL_AURA_PERIODIC_LEECH ? tick
+                : (int) (e.rules.watchers.damage(e, caster, target, spell, tick) * Versus.multiplier(caster, target))) - template;
     }
 
-    static int healingAmount(Unit caster, Unit target, SpellEngine.SpellInfo spell) {
+    private static int healingPower(SpellEngine e, Unit caster, SpellEngine.SpellInfo spell) {
+        return caster.spellBaseHealingBonusDone(spell.school()) + e.rules.watchers.power(caster, spell);
+    }
+
+    static int healingAmount(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell) {
         int base = Math.max(1, (spell.minDmg() + spell.maxDmg()) / 2);
-        int doneBenefit = caster == null ? 0 : caster.spellBaseHealingBonusDone(spell.school());
+        int doneBenefit = caster == null ? 0 : healingPower(e, caster, spell);
         int heal = base + coefficientBonus(caster, spell, doneBenefit, true);
         if (caster != null) {
             heal = SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DAMAGE,
                     (int) (heal * caster.healingDonePctMultiplier()));
         }
         heal += coefficientBonus(caster, spell, target.healingTakenBonus(spell.school()), false);
-        return Math.max(0, (int) (heal * target.healingTakenPctMultiplier()));
+        return Math.max(0, e.rules.watchers.healing(e, target, spell, (int) (heal * target.healingTakenPctMultiplier())));
     }
 
     private static int coefficientBonus(Unit caster, SpellEngine.SpellInfo spell, int benefit, boolean includeAp) {

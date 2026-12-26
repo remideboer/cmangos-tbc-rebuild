@@ -35,7 +35,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Marksman
-    tests: "6.99, 6.102"
+    tests: "6.99, 6.102, 6.235"
     race: nightelf
     class: hunter
     level: 70
@@ -44,7 +44,7 @@ characters:
     spells: [27065]                                       # Aimed Shot
     items: [28772, {id: 28056, count: 400}]               # Sunfury Bow of the Phoenix, arrows
     ammo: 28056                                           # not the Rough Arrows of its creation
-    bar: [27065, 34120, 27019, 75]                        # Aimed Shot, Steady Shot, Arcane Shot, Auto Shot
+    bar: [27065, 34120, 27019, 75, 14325]                 # Aimed Shot, Steady Shot, Arcane Shot, Auto Shot, Hunter's Mark
 
   - name: Thrower
     tests: "6.100"

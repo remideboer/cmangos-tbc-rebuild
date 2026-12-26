@@ -164,6 +164,8 @@ public class Unit extends Entity {
     private int meleeDamageTaken;
     /** SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS — GetTotalAuraModifier on victim. */
     private int rangedAttackPowerAttackerBonus;
+    /** SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS. */
+    private int meleeAttackPowerAttackerBonus;
     /** SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS — GetTotalAuraMultiplier when mounted. */
     private final java.util.ArrayList<Integer> mountedSpeedAlwaysMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK — GetMaxPositiveAuraModifier non_stack when mounted. */
@@ -819,6 +821,15 @@ public class Unit extends Entity {
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS). */
     public int rangedAttackPowerAttackerBonus() {
         return rangedAttackPowerAttackerBonus;
+    }
+
+    /** SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS: attack power for whoever strikes this unit in melee. */
+    public void applyMeleeAttackPowerAttackerBonus(int amount, boolean apply) {
+        meleeAttackPowerAttackerBonus += apply ? amount : -amount;
+    }
+
+    public int meleeAttackPowerAttackerBonus() {
+        return meleeAttackPowerAttackerBonus;
     }
 
     /** CMaNGOS SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT apply/unapply. */
@@ -2778,6 +2789,7 @@ public class Unit extends Entity {
      * remove broken holders from {@link #auras}.
      */
     public int absorbSchoolDamage(int schoolMask, int damage) {
+        soaked.clear();
         if (damage <= 0 || schoolMask == 0) {
             return 0;
         }
@@ -2795,6 +2807,7 @@ public class Unit extends Entity {
                 continue;
             }
             int took = shield.take(remaining);
+            soaked.merge(shield.spellId(), took, Integer::sum);
             absorbed += took;
             remaining -= took;
             if (shield.amount() <= 0) {
@@ -3831,6 +3844,9 @@ public class Unit extends Entity {
 
     /** The aura modifiers that hold now, so that a recast or an expiry takes off exactly what was put on. */
     public final AppliedAuras applied = new AppliedAuras();
+
+    /** What each shield took of the last damage. */
+    public final Map<Integer, Integer> soaked = new HashMap<>();
 
     /** What heals were worth, so that the combat log can show overhealing. */
     public final HealsTaken heals = new HealsTaken();

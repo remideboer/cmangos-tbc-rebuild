@@ -205,6 +205,7 @@ public final class AuraEngine {
     public static final int SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT = 126;
     /** HandleNoImmediateEffect — victim GetTotalAuraModifier in MeleeDamageBonusDone (RANGED). */
     public static final int SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS = 127;
+    public static final int SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS = 165;
     /** HandleAuraModIncreaseMountedSpeed — GetTotalAuraMultiplier stack_bonus when mounted. */
     public static final int SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS = 130;
     /** HandleAuraModIncreaseMountedSpeed — UpdateSpeed non_stack_bonus when mounted. */
@@ -480,7 +481,7 @@ public final class AuraEngine {
             SPELL_AURA_MOD_MECHANIC_RESISTANCE, SPELL_AURA_MOD_HEALING_PCT,
             SPELL_AURA_FORCE_REACTION,
             SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
-            SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
+            SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS, SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
             SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK,
             SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
             SPELL_AURA_MOD_HEALING_DONE, SPELL_AURA_MOD_HEALING_DONE_PERCENT,
@@ -1069,6 +1070,9 @@ public final class AuraEngine {
         if (sp.aura() == SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS) {
             modRangedAttackPowerAttackerBonus(target, sp, true);
         }
+        if (sp.aura() == SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS && target.alive()) {
+            target.applyMeleeAttackPowerAttackerBonus((sp.minDmg() + sp.maxDmg()) / 2, true);
+        }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
         }
@@ -1444,6 +1448,9 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS) {
             modRangedAttackPowerAttackerBonus(target, sp, false);
+        }
+        if (sp.aura() == SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS) {
+            target.applyMeleeAttackPowerAttackerBonus((sp.minDmg() + sp.maxDmg()) / 2, false);
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);

@@ -45,7 +45,8 @@ public final class CritRules {
             case SPELL -> victim.attackerSpellCritDamageBonus(schoolMask);
         };
         float taken = 100f + auras - Math.min(MAX_RESILIENCE_DAMAGE, 2f * resilience(victim, blow));
-        int outgoing = (int) (normal * multiplier * (100f + attacker.critDamageBonus()) / 100f);
+        int outgoing = (int) (normal * multiplier * (100f + attacker.critDamageBonus()
+                + attacker.critPercentVersusBonus(Versus.kind(victim))) / 100f);
         return Math.max(normal, (int) (outgoing * taken / 100f));
     }
 

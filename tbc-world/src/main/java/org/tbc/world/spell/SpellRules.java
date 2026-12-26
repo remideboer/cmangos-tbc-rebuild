@@ -90,6 +90,7 @@ public final class SpellRules {
     public final Procs procs = new Procs(procRules);
     public final SpellTraits traits = new SpellTraits();
     public final SpellMods mods = new SpellMods(this);
+    public final SpellWatchers watchers = new SpellWatchers(this);
     public final Passives passives = new Passives();
     public final Proficiencies proficiencies = new Proficiencies();
     public final OneTarget oneTarget = new OneTarget();

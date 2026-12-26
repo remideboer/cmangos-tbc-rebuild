@@ -78,25 +78,25 @@ characters:
 
   # Critical fire spells: Ignite, Master of Elements and Combustion, all of them talents.
   - name: Igniter
-    tests: "6.227"
+    tests: "6.227, 6.234"
     race: human
     class: mage
     level: 40
     near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
     zone: 15
-    spells: [12848, 29076, 11129]
-    bar: [8412, 11129]                                    # Fire Blast, Combustion
+    spells: [12848, 29076, 11129, 12873]                  # 12873: Improved Scorch
+    bar: [8412, 11129, 8446]                              # Fire Blast, Combustion, Scorch
 
   # Shadow damage that heals the priest and gives mana back, both of them talents.
   - name: Embracer
-    tests: "6.228"
+    tests: "6.228, 6.236"
     race: human
     class: priest
     level: 50
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
-    spells: [15286, 34914]
-    bar: [15286, 34914, 10893]                            # Vampiric Embrace, Vampiric Touch, Shadow Word: Pain
+    spells: [15286, 34914, 33205]                         # 33205: Reflective Shield
+    bar: [15286, 34914, 10893, 10899]                     # Vampiric Embrace, Vampiric Touch, Shadow Word: Pain, Power Word: Shield
 
   # One Seed of Corruption among five Scarlet Paladins who practise in Hearthglen, 6 to 24 yards ahead.
   - name: Seeder

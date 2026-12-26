@@ -8,6 +8,8 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +52,13 @@ class AuraEngineAddTargetTriggerTest {
         return b;
     }
 
+    /** The trigger aura watches the spell that hits. */
+    private void watch(int chance) {
+        eng.rules.put(HIT_SPELL, new SpellRules.Row(3, 0x10L, 0, 1f, 0f, 0, 0));
+        eng.rules.watchers.put(new SpellWatchers.Row(TRIGGER_AURA, "Watcher", 0, 3, true, List.of(
+                new SpellWatchers.Effect(AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER, TRIGGERED_BUFF, chance, 0f, 0x10L))));
+    }
+
     private void capture(int op, byte[] payload) {
         // sink
     }
@@ -71,6 +80,7 @@ class AuraEngineAddTargetTriggerTest {
                 0, 0, 0, 0, 0f, 0, 0, 0, 5_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         eng.putTemplate(HIT_SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 10, 10, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        watch(100);
         eng.apply(caster, caster, eng.info(TRIGGER_AURA));
         caster.spells.add(HIT_SPELL);
         eng.cast(caster, map, 0, HIT_SPELL, 1, unitTarget(victim.guid), this::capture);
@@ -85,6 +95,7 @@ class AuraEngineAddTargetTriggerTest {
                 0, 0, 0, 0, 0f, 0, 0, 0, 5_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         eng.putTemplate(HIT_SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 10, 10, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        watch(0);
         eng.apply(caster, caster, eng.info(TRIGGER_AURA));
         caster.spells.add(HIT_SPELL);
         eng.cast(caster, map, 0, HIT_SPELL, 1, unitTarget(victim.guid), this::capture);

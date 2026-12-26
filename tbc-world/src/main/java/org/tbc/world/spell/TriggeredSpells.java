@@ -109,7 +109,7 @@ public final class TriggeredSpells {
         int value = worth(by);
         if (spell.aura() == AuraEngine.SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE) {
             // PrayerOfMending::OnEffectExecute: the healing of the priest counts, also after the spell has jumped.
-            value = SpellBonusScaling.healingDone(from, spell, value);
+            value = SpellBonusScaling.healingDone(e, from, spell, value);
         }
         return cast(e, from, e.rules.auraTargets.unitFor(spell.id(), 0, from, target, null), worth(spell, value), nowMs);
     }

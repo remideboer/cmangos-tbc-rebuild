@@ -16,7 +16,7 @@ import java.util.stream.IntStream;
  */
 public final class AppliedAuras {
     /** {@code index} is the place of the effect in the spell: 0, 1 or 2. */
-    private record Held(int index, SpellInfo effect) {
+    private record Held(int index, SpellInfo effect, int began) {
     }
 
     private final Map<Integer, List<Held>> bySpell = new HashMap<>();
@@ -62,7 +62,18 @@ public final class AppliedAuras {
     }
 
     void add(int index, SpellInfo effect) {
-        bySpell.computeIfAbsent(effect.id(), k -> new ArrayList<>()).add(new Held(index, effect));
+        bySpell.computeIfAbsent(effect.id(), k -> new ArrayList<>())
+                .add(new Held(index, effect, TriggeredSpells.worth(effect)));
+    }
+
+    /** {@code effect} changes its amount while it holds. */
+    void change(SpellInfo effect, SpellInfo into) {
+        bySpell.get(effect.id()).replaceAll(h -> h.effect() == effect ? new Held(h.index(), into, h.began()) : h);
+    }
+
+    /** The amount of an effect when it was put on. */
+    int began(SpellInfo effect) {
+        return bySpell.get(effect.id()).stream().filter(h -> h.effect() == effect).findFirst().orElseThrow().began();
     }
 
     /** Takes one application of the effect off and returns it, or null when it does not hold. */

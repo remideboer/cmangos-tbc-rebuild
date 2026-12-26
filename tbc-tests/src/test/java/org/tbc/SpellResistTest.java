@@ -167,6 +167,24 @@ class SpellResistTest extends NpcScriptFixture {
         assertHurt(enemy, 80, 20);
     }
 
+    /** TP-SL34-453: Elemental Precision. */
+    @Test
+    void aTalentCanMakeSpellsOfASchoolHitMoreOften() {
+        int talent = 99_204;
+        p.adjustSpellHitChance(-200f);
+        resist(enemy, FIRE, 350);
+        resist(enemy, FROST, 350);
+        world.spells.putTemplate(talent, SpellEngine.EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT, 1, 0, 200, 200, 0f, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, FIRE, 0, 0);
+        world.spells.apply(p, p, world.spells.info(talent), world.nowMs());
+        client.castSpell(world, CHILL, 1, enemy.guid);
+        assertEquals(RESIST, goMiss(CHILL, enemy.guid), "frost is another school");
+        client.clear();
+        client.castSpell(world, FIREBALL, 1, enemy.guid);
+        assertHurt(enemy, 80, 20);
+    }
+
     /** TP-SL34-336: a spell for a friend is never resisted. */
     @Test
     void whatHelpsIsNeverResisted() {

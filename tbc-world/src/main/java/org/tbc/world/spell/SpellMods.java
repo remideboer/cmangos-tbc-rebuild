@@ -189,7 +189,8 @@ public final class SpellMods {
         });
     }
 
-    void load(Connection c) {
+    /** spell_affect by spell and effect, and by the name of the talent for the ranks that it leaves out. */
+    static Map<String, Long> affects(Connection c) {
         Map<String, Long> affects = new HashMap<>();
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT a.entry, a.effectId, a.SpellFamilyMask, s.SpellName, "
@@ -204,6 +205,11 @@ public final class SpellMods {
         } catch (Exception e) {
             log.warn("spell_affect not loaded, some talents change no spell: {}", e.getMessage());
         }
+        return affects;
+    }
+
+    void load(Connection c) {
+        Map<String, Long> affects = affects(c);
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE EffectApplyAuraName1 IN (107, 108) "
                      + "OR EffectApplyAuraName2 IN (107, 108) OR EffectApplyAuraName3 IN (107, 108)")) {
@@ -217,12 +223,16 @@ public final class SpellMods {
 
     private void read(ResultSet rs, Map<String, Long> affects) throws SQLException {
         long[] covered = new long[EFFECTS];
-        String line = rs.getString("SpellName") + rs.getInt("SpellFamilyName") + ":";
         for (int i = 0; i < EFFECTS; i++) {
-            long own = Integer.toUnsignedLong(SpellTemplateLoader.sqlInt(rs, "EffectItemType" + (i + 1)));
-            covered[i] = affects.getOrDefault(rs.getInt("Id") + ":" + i,
-                    own != 0 ? own : affects.getOrDefault(line + i, 0L));
+            covered[i] = mask(rs, affects, i);
         }
         put(rs.getInt("Id"), rs.getInt("ProcCharges"), covered);
+    }
+
+    /** The family flags of the spells that effect {@code i} of this row of spell_template is about. */
+    static long mask(ResultSet rs, Map<String, Long> affects, int i) throws SQLException {
+        long own = Integer.toUnsignedLong(SpellTemplateLoader.sqlInt(rs, "EffectItemType" + (i + 1)));
+        return affects.getOrDefault(rs.getInt("Id") + ":" + i, own != 0 ? own
+                : affects.getOrDefault(rs.getString("SpellName") + rs.getInt("SpellFamilyName") + ":" + i, 0L));
     }
 }

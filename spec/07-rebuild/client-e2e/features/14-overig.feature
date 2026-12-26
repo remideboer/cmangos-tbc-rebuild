@@ -1047,6 +1047,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat Unleashed Rage tien seconden bij mijn buffs
       En staat dezelfde buff bij de companion
 
+    @TC-6.234 @handmatig
+    Scenario: Improved Scorch stapelt Fire Vulnerability
+      Gegeven "Igniter" op tester15 staat voor een oefenpop
+      Als ik vijf keer Scorch gebruik
+      Dan loopt Fire Vulnerability bij de debuffs van de pop op tot vijf
+      En doet Fire Blast daarna ongeveer vijftien procent meer schade dan voor de eerste Scorch
+
+    @TC-6.235 @handmatig
+    Scenario: Hunter's Mark maakt schoten sterker
+      Gegeven "Marksman" op tester9 schiet met Auto Shot op een oefenpop en onthoudt de schade
+      Als ik Hunter's Mark op de pop zet en twintig keer schiet
+      Dan staat Hunter's Mark bij de debuffs van de pop en blijft het staan
+      En ligt de gemiddelde schade van een schot hoger dan zonder Hunter's Mark
+
+    @TC-6.236 @handmatig
+    Scenario: Reflective Shield geeft schade terug
+      Gegeven "Embracer" op tester15 heeft Power Word: Shield op zichzelf en een tijger valt aan
+      Als de tijger op het schild slaat
+      Dan meldt het gevechtslog bij elke klap schade van Reflective Shield aan de tijger
+      En is die schade de helft van wat het schild opving
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

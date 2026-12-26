@@ -1522,11 +1522,21 @@ public final class Player extends Unit {
      */
     public float normalizedDamage(boolean offhand) {
         int hand = offhand ? OFF_ATTACK : BASE_ATTACK;
-        Item weapon = usable(EQUIPMENT_SLOT_MAINHAND + hand);
-        float seconds = weapon == null ? 2.4f : weapon.inventoryType == INVTYPE_2HWEAPON ? 3.3f
-                : weapon.subClass == SUBCLASS_DAGGER ? 1.7f : 2.4f;
-        return totalAttackPowerValue() / 14.0f * (seconds - attackTimes.weapon(hand) / 1000.0f)
+        return totalAttackPowerValue() / 14.0f * (weaponSeconds(hand, true) - weaponSeconds(hand, false))
                 * (offhand ? offhandDamageMultiplier : mainhandDamageMultiplier);
+    }
+
+    /** The speed that attack power counts for: of the weapon itself, or the average of its kind. */
+    public float weaponSeconds(int hand, boolean normalized) {
+        if (!normalized) {
+            return attackTimes.weapon(hand) / 1000.0f;
+        }
+        if (hand == RANGED_ATTACK) {
+            return RangedWeapon.NORMALIZED_SECONDS;
+        }
+        Item weapon = usable(EQUIPMENT_SLOT_MAINHAND + hand);
+        return weapon == null ? 2.4f : weapon.inventoryType == INVTYPE_2HWEAPON ? 3.3f
+                : weapon.subClass == SUBCLASS_DAGGER ? 1.7f : 2.4f;
     }
 
     private void updateAttackPowerMods() {

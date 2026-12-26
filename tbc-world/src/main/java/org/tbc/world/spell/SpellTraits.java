@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.CritRules;
+import org.tbc.world.combat.Versus;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -110,13 +111,15 @@ public final class SpellTraits {
 
     /** Unit::RollSpellCritOutcome and CalculateCritAmount. Returns {@code base} with the talents of the caster, or more after a critical hit. */
     int damage(SpellEngine engine, Unit caster, Unit victim, SpellEngine.SpellInfo sp, int base) {
-        int damage = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE, base);
+        int damage = engine.rules.watchers.damage(engine, caster, victim, sp,
+                SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE, base));
+        damage = caster == null ? damage : (int) (damage * Versus.multiplier(caster, victim));
         CritRules.Blow blow = ranged(sp.id()) ? CritRules.Blow.RANGED : CritRules.Blow.SPELL;
         float chance = chance(caster, sp);
         if (chance <= 0f) {
             return damage;
         }
-        chance += CritRules.chance(victim, blow, sp.school());
+        chance += CritRules.chance(victim, blow, sp.school()) + engine.rules.watchers.crit(engine, caster, victim, sp);
         if (blow == CritRules.Blow.RANGED) {
             chance += caster.level - victim.level;
         }

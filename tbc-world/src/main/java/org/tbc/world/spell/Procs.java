@@ -141,6 +141,8 @@ public final class Procs {
                 side(e, map, blow, blow.to(), blow.from(), blow.takes(), nowMs);
                 VampiricBonds.answer(e, map, blow, nowMs);
                 JudgementAuras.answer(e, map, blow, nowMs);
+                HuntersMarks.answer(e, blow);
+                e.rules.watchers.shielded(e, map, blow, nowMs);
             }
         } finally {
             busy = false;
@@ -248,7 +250,7 @@ public final class Procs {
         return chance >= CERTAIN || e.missRoll.getAsDouble() * 100 < chance;
     }
 
-    private static boolean cast(SpellEngine e, GameMap map, ProcTriggers.Cast cast, Player owner, Unit other,
+    static boolean cast(SpellEngine e, GameMap map, ProcTriggers.Cast cast, Player owner, Unit other,
             long nowMs) {
         SpellInfo sp = e.info(cast.spell());
         if (sp == null || owner.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, sp)) {

@@ -1,0 +1,53 @@
+package org.tbc.world.combat;
+
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
+
+/**
+ * What a blow is worth against this victim and nobody else, on top of the sheet: attack power against a kind of
+ * creature or a marked target, and what the victim changes about blows. From CMaNGOS Unit::MeleeDamageBonusDone and
+ * MeleeDamageBonusTaken.
+ */
+public final class Versus {
+    private static final int HUMANOID = 7;
+    private static final float POWER_PER_DAMAGE = 14f;
+
+    private Versus() {
+    }
+
+    /** Unit::GetCreatureTypeMask. */
+    public static int kind(Unit victim) {
+        int type = victim instanceof Creature c ? c.creatureType : victim instanceof Player ? HUMANOID : 0;
+        return type <= 0 ? 0 : 1 << type - 1;
+    }
+
+    /** Hunter's Mark, Expose Weakness, and weapons or elixirs against demons, beasts or the undead. */
+    public static int power(Unit attacker, Unit victim, boolean ranged) {
+        return ranged ? victim.rangedAttackPowerAttackerBonus() + attacker.rangedAttackPowerVersusBonus(kind(victim))
+                : victim.meleeAttackPowerAttackerBonus() + attacker.meleeAttackPowerVersusBonus(kind(victim));
+    }
+
+    /** Monster Slaying and Crusade. */
+    public static float multiplier(Unit attacker, Unit victim) {
+        return (100 + attacker.damageDoneVersusBonus(kind(victim))) / 100f;
+    }
+
+    /** A swing: {@code damage} from the range on the sheet, before armor. */
+    static int swing(Unit attacker, Unit victim, boolean offhand, int damage) {
+        int hand = offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK;
+        return blow(attacker, victim, false, attacker instanceof Player p ? p.weaponSeconds(hand, false)
+                : attacker.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) / 1000f, damage);
+    }
+
+    /** {@code seconds} is the speed of the weapon that attack power counts for; 0 for a blow without a weapon. */
+    public static int blow(Unit attacker, Unit victim, boolean ranged, float seconds, int damage) {
+        int flat = seconds <= 0f ? 0 : attacker.damageDoneCreatureBonus(kind(victim))
+                + (int) (power(attacker, victim, ranged) / POWER_PER_DAMAGE * seconds);
+        int done = (int) ((damage + flat) * multiplier(attacker, victim));
+        int taken = done + (ranged ? victim.rangedDamageTakenBonus() : victim.meleeDamageTakenBonus());
+        return Math.max(0, Math.round(taken * (ranged ? victim.rangedDamageTakenPctMultiplier()
+                : victim.meleeDamageTakenPctMultiplier())));
+    }
+}

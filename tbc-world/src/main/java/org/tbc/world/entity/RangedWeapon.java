@@ -9,7 +9,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 public final class RangedWeapon {
     private static final int PHYSICAL = 1;
     /** Unit::GetAPMultiplier: Aimed Shot and Multi-Shot count every ranged weapon as this fast. */
-    private static final float NORMALIZED_SECONDS = 2.8f;
+    static final float NORMALIZED_SECONDS = 2.8f;
 
     private final Player player;
     private float min;

@@ -1690,6 +1690,19 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-438` — The seed of an enemy on a player goes off among the party after 2500 lost health; health paid for Life Tap does not count. (**p0_junit** `SeedOfCorruptionTest`)
 - [x] `TP-SL34-439` — A talent that answers with a party buff, such as Unleashed Rage, gives it to the whole party in one cast. (**p0_junit** `SeedOfCorruptionTest`)
 - [x] `TP-SL34-440` — The second target of Cleave sets off talents and trinkets as the first does. (**p0_junit** `SeedOfCorruptionTest`)
+- [x] `TP-SL34-441` — Improved Scorch puts Fire Vulnerability on the victim, stacks up to its limit, and only the best rank of a talent counts. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-442` — Relentless Strikes gives energy after a finishing move, with a chance per combo point. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-443` — Improved Sprint takes roots and slows away. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-444` — Shatter raises the crit chance against a frozen victim, and Ice Lance does three times its damage. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-445` — Molten Fury and Dirty Deeds do more damage to a victim that is low on health, in ticks too. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-446` — Soul Siphon drains more for each affliction on the victim. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-447` — Improved Hunter's Mark lets the mark count for melee as well. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-448` — Reflective Shield gives a part of what Power Word: Shield took back to the attacker. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-449` — A libram, totem or idol gives its spell power to its own spell, and Healing Way strengthens Healing Wave. (**p0_junit** `SpellWatchersTest`)
+- [x] `TP-SL34-450` — Hunter's Mark adds to the damage of shots, and each shot raises it by a tenth. (**p0_junit** `VersusTest`)
+- [x] `TP-SL34-451` — Attack power, weapon damage and spell damage against a kind of creature count against that kind alone. (**p0_junit** `VersusTest`)
+- [x] `TP-SL34-452` — Stoneskin Totem and a buff against blows take damage off a blow. (**p0_junit** `VersusTest`)
+- [x] `TP-SL34-453` — Elemental Precision makes fire and frost spells miss less. (**p0_junit** `SpellResistTest`)
 
 ## Slice 35
 

@@ -1024,7 +1024,7 @@ public final class SpellEngine {
     public int applySchoolOrWeaponDamage(Unit caster, Unit target, SpellInfo sp) {
         Unit victim = SpellMagnets.selectVictim(sp, target);
         int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
-        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(caster, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.bonusDamage(caster, target, sp);
+        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(this, caster, victim, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.bonusDamage(caster, target, sp);
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
@@ -1035,7 +1035,7 @@ public final class SpellEngine {
         return dealt;
     }
     public int applyHeal(Unit caster, Unit target, SpellInfo sp) {
-        int heal = SpellBonusScaling.healingAmount(caster, target, sp);
+        int heal = SpellBonusScaling.healingAmount(this, caster, target, sp);
         float chance = rules.traits.chance(caster, sp);
         boolean critical = chance > 0f && missRoll.getAsDouble() * 100 < chance;
         if (critical) {

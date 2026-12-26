@@ -54,7 +54,7 @@ final class AuraModifiers {
     static void apply(SpellEngine engine, Unit caster, Unit target, SpellInfo template) {
         int index = index(engine, template);
         SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template, index)
-                : caster == null || ticks(template) ? template : SpellMods.valued(caster, template, index);
+                : caster == null || ticks(template) ? template : engine.rules.watchers.marked(engine, caster, SpellMods.valued(caster, template, index), index);
         if (SpellMods.isModifier(sp) && !engine.rules.mods.prepare(target, sp, index)) {
             return;
         }
@@ -65,7 +65,8 @@ final class AuraModifiers {
         }
         target.applied.add(index, sp);
         if (caster != null && ticks(sp)) {
-            target.applied.tickBonus(sp, SpellBonusScaling.tickBonus(caster, sp, index, target.applied.amount(sp)));
+            target.applied.tickBonus(sp, SpellBonusScaling.tickBonus(engine, caster, target, sp, index,
+                    target.applied.amount(sp)));
         }
         if (held > 0) {
             setStacks(target, sp.id(), held + 1);
@@ -81,6 +82,14 @@ final class AuraModifiers {
             engine.rules.scripts.leaveFight((Player) target);
         }
         engine.rules.immunity.purge.landed(engine, target, sp);
+    }
+
+    /** An effect that holds on {@code target} is worth another amount from now on. */
+    static void become(SpellEngine engine, Unit target, SpellInfo held, int amount) {
+        SpellInfo next = TriggeredSpells.exactly(held, amount);
+        engine.auras().unapply(target, held);
+        target.applied.change(held, next);
+        engine.auras().apply(null, target, next);
     }
 
     /** EffectRealPointsPerLevel is 5 for every rank of Stealth, Prowl and Vanish. */

@@ -225,7 +225,7 @@ public final class DummySpells {
 
     private static int lifeTapCost(SpellEngine e, Player p, SpellInfo sp) {
         int cost = SpellMods.apply(p, sp.id(), SpellModifiers.SPELLMOD_COST, e.rules.amount(p, sp));
-        return Math.max(0, cost + SpellBonusScaling.damageBonus(p, sp));
+        return Math.max(0, cost + SpellBonusScaling.damageBonus(e, p, null, sp));
     }
 
     private static void lifeTap(SpellEngine e, Player p, SpellInfo sp, CastWire wire) {
