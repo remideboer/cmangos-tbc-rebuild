@@ -48,7 +48,8 @@ class OpcodeTableTest {
             // InventoryHandler
             Opcodes.CMSG_SWAP_INV_ITEM, Opcodes.CMSG_DESTROYITEM, Opcodes.CMSG_SPLIT_ITEM,
             Opcodes.CMSG_BANKER_ACTIVATE, Opcodes.CMSG_BUY_BANK_SLOT, Opcodes.CMSG_AUTOBANK_ITEM,
-            Opcodes.CMSG_AUTOSTORE_BANK_ITEM, Opcodes.CMSG_AUTOEQUIP_ITEM, Opcodes.CMSG_AUTOSTORE_BAG_ITEM,
+            Opcodes.CMSG_AUTOSTORE_BANK_ITEM, Opcodes.CMSG_AUTOEQUIP_ITEM, Opcodes.CMSG_AUTOEQUIP_ITEM_SLOT,
+            Opcodes.CMSG_AUTOSTORE_BAG_ITEM,
             Opcodes.CMSG_SET_AMMO, Opcodes.CMSG_READ_ITEM, Opcodes.CMSG_WRAP_ITEM,
             Opcodes.CMSG_CANCEL_TEMP_ENCHANTMENT, Opcodes.CMSG_SWAP_ITEM, Opcodes.CMSG_SELL_ITEM,
             Opcodes.CMSG_BUYBACK_ITEM, Opcodes.CMSG_REPAIR_ITEM, Opcodes.CMSG_SOCKET_GEMS, Opcodes.CMSG_USE_ITEM,

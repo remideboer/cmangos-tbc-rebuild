@@ -138,7 +138,7 @@ final class CreateItemApplier {
         if (free >= 0) {
             return free;
         }
-        int[] slots = equipSlots(inventoryType);
+        int[] slots = EquipSlots.of(inventoryType);
         return slots.length == 0 ? -1 : slots[0];
     }
 
@@ -157,36 +157,11 @@ final class CreateItemApplier {
     }
 
     private static int firstFreeEquipSlot(Player p, int inventoryType) {
-        for (int slot : equipSlots(inventoryType)) {
+        for (int slot : EquipSlots.of(inventoryType)) {
             if (p.itemAt(0, slot) == null) {
                 return slot;
             }
         }
         return -1;
-    }
-
-    /** InventoryType → equipment/bag slots. Player.cpp ViableEquipSlots; no dual-wield at create. */
-    private static int[] equipSlots(int inventoryType) {
-        return switch (inventoryType) {
-            case 1 -> new int[]{0};
-            case 2 -> new int[]{1};
-            case 3 -> new int[]{2};
-            case 4 -> new int[]{3};
-            case 5, 20 -> new int[]{4};
-            case 6 -> new int[]{5};
-            case 7 -> new int[]{6};
-            case 8 -> new int[]{7};
-            case 9 -> new int[]{8};
-            case 10 -> new int[]{9};
-            case 11 -> new int[]{10, 11};
-            case 12 -> new int[]{12, 13};
-            case 13, 17, 21 -> new int[]{15};
-            case 14, 22, 23 -> new int[]{16};
-            case 15, 25, 26, 28 -> new int[]{17};
-            case 16 -> new int[]{14};
-            case 18 -> new int[]{19, 20, 21, 22};
-            case 19 -> new int[]{18};
-            default -> new int[0];
-        };
     }
 }

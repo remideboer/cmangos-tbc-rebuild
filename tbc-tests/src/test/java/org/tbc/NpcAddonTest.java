@@ -184,6 +184,26 @@ class NpcAddonTest extends NpcScriptFixture {
         assertTrue(p.health() < health);
     }
 
+    /** TP-SL34-379: a fire shield that burned for ten minutes with nobody near strikes the newcomer at its own pace. */
+    @Test
+    void whatAnAuraMissedWhileNobodyWasNearIsNotMadeUpFor() {
+        world.spells.putTemplate(FIRE_SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1,
+                0, 0, 0, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BURN, 0, 0, 0, 3_000, 0, 0);
+        world.spells.rules.noteDuration(FIRE_SHIELD, UNTIL_CANCELLED);
+        spell(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20);
+        world.spells.rules.auraTargets.put(BURN, new AuraTargets.Row(0, 0, 0, new int[] {2, 0, 0}, new int[] {22, 0, 0},
+                new int[] {15, 0, 0}));
+        addon(new CreatureAddon(0, 0, 1, 0, List.of(FIRE_SHIELD)));
+        Creature c = smith(2);
+        run(3_500);
+        world.advanceMs(600_000);
+        world.engage(c, p);
+        client.clear();
+        run(9_000);
+        long struck = casts(c, BURN);
+        assertTrue(struck >= 3 && struck <= 4, "one every three seconds, not " + struck);
+    }
+
     /** TP-SL34-148: a buff that EventAI casts at the spawn is there from the first sight, stays, and is back after a respawn. */
     @Test
     void aBuffFromTheSpawnStaysOn() {

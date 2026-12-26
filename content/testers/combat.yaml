@@ -15,7 +15,7 @@ characters:
 
   # Low and slow enemies: every fifth swing is dodged, parried or blocked.
   - name: Revenge
-    tests: "6.4"
+    tests: "6.4, 6.211"
     race: human
     class: warrior
     level: 24                                             # a level 8 died in 40 seconds, a level 20 can get below 20%
@@ -24,7 +24,7 @@ characters:
     zone: 12
     spells: [71, 3127, 6572]                              # Defensive Stance, Parry, Revenge
     items: [2131, 2362, 2392, 2394, 2395, 2397]           # Shortsword, Worn Wooden Shield, Light Mail Armor, Leggings, Boots and Gloves
-    bar: [6603, 71, 6572]
+    bar: [6603, 71, 6572, 2565]
 
   # Garrick Padfoot and a Defias Thug stand together: one to kill, one to use Victory Rush on. The axe is light: a swing beside Victory Rush must not kill
   # the Thug. With the mail he keeps about half of his health in this fight.

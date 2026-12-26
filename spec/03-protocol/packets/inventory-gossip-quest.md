@@ -55,7 +55,7 @@ Source: `Player::SendEquipError`.
 | Field | Type |
 |-------|------|
 | msg | uint8 | `EQUIP_ERR_OK = 0` is **only** this byte |
-| itemGuid1 | uint64 | if msg ≠ OK |
+| itemGuid1 | uint64 | if msg ≠ OK. The client unlocks this item; with 0 it stays locked |
 | itemGuid2 | uint64 |
 | slot | uint8 | usually bag slot; bind-confirm uses `0` |
 | extra | | `CANT_EQUIP_LEVEL_I`: `uint32` requiredLevel. Bind-confirm: `uint64`, `uint32`, `uint64` zeros |

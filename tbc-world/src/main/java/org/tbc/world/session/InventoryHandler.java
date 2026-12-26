@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Banker;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.EquipSlots;
 import org.tbc.world.content.DurabilityCosts;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemBinding;
@@ -42,6 +43,7 @@ public final class InventoryHandler {
                 .register(Opcodes.CMSG_AUTOBANK_ITEM, (s, w, in) -> autobankItem(s, in))
                 .register(Opcodes.CMSG_AUTOSTORE_BANK_ITEM, (s, w, in) -> autostoreBankItem(s, in))
                 .register(Opcodes.CMSG_AUTOEQUIP_ITEM, InventoryHandler::autoequipItem)
+                .register(Opcodes.CMSG_AUTOEQUIP_ITEM_SLOT, InventoryHandler::autoequipItemSlot)
                 .register(Opcodes.CMSG_AUTOSTORE_BAG_ITEM, InventoryHandler::autostoreBagItem)
                 .register(Opcodes.CMSG_SET_AMMO, (s, w, in) -> setAmmo(s, in))
                 .register(Opcodes.CMSG_READ_ITEM, InventoryHandler::readItem)
@@ -207,7 +209,7 @@ public final class InventoryHandler {
         Item b = p.itemAt(dstBag, dstSlot);
         if (srcBag == 0 && dstBag == 0
                 && (unequippingNonemptyBag(p, srcSlot, dstSlot) || unequippingNonemptyBag(p, dstSlot, srcSlot))) {
-            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG);
+            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG, a, b);
             return;
         }
         if (srcBag == 0 && dstBag == 0 && tryMergeStacks(s, world, a, b, srcSlot, dstSlot)) {
@@ -354,12 +356,15 @@ public final class InventoryHandler {
         return true;
     }
 
-    /** SMSG_INVENTORY_CHANGE_FAILURE: result, two raw guids, bag. inventory.md */
-    static void sendEquipErr(WorldSession s, int result) {
+    /**
+     * SMSG_INVENTORY_CHANGE_FAILURE: result, two raw guids, bag. inventory.md. The client keeps an item locked until it
+     * reads the guid here.
+     */
+    static void sendEquipErr(WorldSession s, int result, Item refused, Item other) {
         WowBuffer b = new WowBuffer(18);
         b.putU8(result);
-        b.putU64(0);
-        b.putU64(0);
+        b.putU64(refused == null ? 0 : UpdateBuilder.itemGuid(refused));
+        b.putU64(other == null ? 0 : UpdateBuilder.itemGuid(other));
         b.putU8(0);
         s.send(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, b.array());
     }
@@ -378,7 +383,7 @@ public final class InventoryHandler {
             return;
         }
         if (bag == 0 && !containerEmpty(p, slot)) {
-            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG);
+            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG, it, null);
             return;
         }
         p.items.remove((int) it.guid);
@@ -606,23 +611,61 @@ public final class InventoryHandler {
         }
         int srcBag = bagIndex(in.getU8());
         int srcSlot = in.getU8();
-        if (srcBag != 0) {
-            equipFromContainer(s, world, p, srcBag, srcSlot);
-            return;
-        }
         Item it = p.itemAt(srcBag, srcSlot);
         if (it == null) {
             return;
         }
+        int dest = world.objectMgr.destEquipSlot(p, inventoryType(world, it));
+        if (dest >= 0) {
+            equipInto(s, world, p, it, dest);
+        }
+    }
+
+    /**
+     * raw item guid, slot: what {@code /equipslot} sends. CMaNGOS HandleAutoEquipItemSlotOpcode, which is a swap with a
+     * slot of the character. inventory.md
+     */
+    public static void autoequipItemSlot(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        if (in.remaining() < 9) {
+            return;
+        }
+        long guid = in.getU64();
+        int dest = in.getU8();
+        Item it = p.items.values().stream().filter(i -> UpdateBuilder.itemGuid(i) == guid).findFirst().orElse(null);
+        if (dest >= Player.EQUIPMENT_SLOT_END || it == null) {
+            return;
+        }
+        Item occupied = p.itemAt(0, dest);
+        boolean worn = it.bag == 0 && it.slot < Player.EQUIPMENT_SLOT_END;
+        if (!p.alive()) {
+            sendEquipErr(s, EQUIP_ERR_YOU_ARE_DEAD, it, occupied);
+        } else if (!EquipSlots.fits(p, inventoryType(world, it), dest)
+                || worn && occupied != null && !EquipSlots.fits(p, inventoryType(world, occupied), it.slot)) {
+            sendEquipErr(s, EQUIP_ERR_ITEM_CANT_BE_EQUIPPED, it, occupied);
+        } else {
+            equipInto(s, world, p, it, dest);
+        }
+    }
+
+    private static int inventoryType(World world, Item it) {
         ItemTemplate t = world.objectMgr.item(it.entry);
-        int invType = t != null ? t.inventoryType : it.inventoryType;
-        int dest = world.objectMgr.destEquipSlot(p, invType);
-        if (dest < 0 || dest == srcSlot) {
+        return t != null ? t.inventoryType : it.inventoryType;
+    }
+
+    /** What was worn there takes the place of {@code it}. */
+    private static void equipInto(WorldSession s, World world, Player p, Item it, int dest) {
+        if (it.bag != 0) {
+            equipFromContainer(s, world, p, it, dest);
+            return;
+        }
+        int srcSlot = it.slot;
+        if (dest == srcSlot) {
             return;
         }
         Item occupied = p.itemAt(0, dest);
         if (unequippingNonemptyBag(p, dest, srcSlot)) {
-            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG);
+            sendEquipErr(s, EQUIP_ERR_NONEMPTY_BAG, it, occupied);
             return;
         }
         it.slot = dest;
@@ -650,19 +693,8 @@ public final class InventoryHandler {
      * CMaNGOS HandleAutoEquipItem when the source is an equipped bag: RemoveItem on the bag,
      * then EquipItem. Slot GUIDs go out with the move; weapon line follows.
      */
-    private static void equipFromContainer(WorldSession s, World world, Player p, int srcBag, int srcSlot) {
-        Item it = p.itemAt(srcBag, srcSlot);
-        if (it == null || world == null || world.objectMgr == null) {
-            return;
-        }
-        ItemTemplate t = world.objectMgr.item(it.entry);
-        int invType = t != null ? t.inventoryType : it.inventoryType;
-        int dest = world.objectMgr.destEquipSlot(p, invType);
-        if (dest < 0) {
-            return;
-        }
-        Item occupied = p.itemAt(0, dest);
-        swapWithBag(s, p, it, occupied, srcBag, srcSlot, 0, dest);
+    private static void equipFromContainer(WorldSession s, World world, Player p, Item it, int dest) {
+        swapWithBag(s, p, it, p.itemAt(0, dest), it.bag, it.slot, 0, dest);
         if (it.bag != 0 || it.slot != dest) {
             return;
         }
@@ -933,7 +965,9 @@ public final class InventoryHandler {
     /** Item.h EQUIP_ERR_CAN_ONLY_DO_WITH_EMPTY_BAGS. */
     public static final int EQUIP_ERR_NONEMPTY_BAG = 31;
     public static final int EQUIP_ERR_CANT_EQUIP_SKILL = 2;
+    public static final int EQUIP_ERR_ITEM_CANT_BE_EQUIPPED = 20;
     public static final int EQUIP_ERR_ITEM_LOCKED = 36;
+    public static final int EQUIP_ERR_YOU_ARE_DEAD = 38;
     public static final int EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW = 66;
     public static final int SELL_ERR_CANT_FIND_ITEM = 1;
     public static final int SELL_ERR_CANT_SELL_ITEM = 2;
@@ -963,11 +997,11 @@ public final class InventoryHandler {
         }
         ItemTemplate t = world.objectMgr.item(it.entry);
         if (t != null && t.requiredLevel > p.level) {
-            sendEquipErr(s, EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW);
+            sendEquipErr(s, EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW, it, null);
             return;
         }
         if (t != null && t.lockId != 0 && (it.flags & Content.ITEM_DYNFLAG_UNLOCKED) == 0) {
-            sendEquipErr(s, EQUIP_ERR_ITEM_LOCKED);
+            sendEquipErr(s, EQUIP_ERR_ITEM_LOCKED, it, null);
             return;
         }
         s.send(Opcodes.SMSG_LOOT_RESPONSE, LootBag.open(world, p, it));
@@ -1000,7 +1034,7 @@ public final class InventoryHandler {
         }
         // Player::CanUseItem: a horse asks for Riding.
         if (proto.requiredSkill != 0 && p.skillTotal(proto.requiredSkill) < Math.max(1, proto.requiredSkillRank)) {
-            sendEquipErr(s, EQUIP_ERR_CANT_EQUIP_SKILL);
+            sendEquipErr(s, EQUIP_ERR_CANT_EQUIP_SKILL, it, null);
             return;
         }
         for (int i = 0; i < proto.spellId.length; i++) {

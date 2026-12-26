@@ -62,7 +62,7 @@ public final class Reflection {
         return e.rules.immunity.whole(e, target, caster, sp) ? MeleeAbility.Hit.REFLECT_IMMUNE : MeleeAbility.Hit.REFLECT;
     }
 
-    private static boolean sendsBack(SpellEngine e, int spell) {
+    static boolean sendsBack(SpellEngine e, int spell) {
         SpellInfo first = e.info(spell);
         List<SpellInfo> more = e.extraEffectsOf(spell);
         return first != null && AURAS.contains(first.aura())

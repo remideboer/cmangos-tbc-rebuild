@@ -253,7 +253,9 @@ public final class AuraSlots {
                 Unit.Aura current = i < target.auras.size() ? target.auras.get(i) : null;
                 if (!rescheduled && current != null && current.spellId() == a.spellId()
                         && current.nextTickAtMs() == a.nextTickAtMs()) {
-                    target.auras.set(i, current.withNextTick(a.nextTickAtMs() + a.amplitudeMs()));
+                    long next = a.nextTickAtMs() + a.amplitudeMs();
+                    // Away from players an aura stands still, so what it missed there is not made up for.
+                    target.auras.set(i, current.withNextTick(next > nowMs ? next : nowMs + a.amplitudeMs()));
                 }
             }
         }

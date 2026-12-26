@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** TP-SL34-201: every rank of a talent answers the same blows as the first one. */
 class ProcRulesTest {
@@ -77,6 +78,29 @@ class ProcRulesTest {
         assertEquals(ProcRules.CRIT, rules.of(12704).event().ex());
         assertEquals(ProcRules.Event.NONE, rules.of(13800).event());
         assertEquals(2, rules.of(13800).chance());
+    }
+
+    /** TP-SL34-380: no proc casts these, the player does. */
+    @Test
+    void whatThePlayerRaisesForOneSpellOrBlowIsCountedToo() throws SQLException {
+        int[] counted = {23920, AuraEngine.SPELL_AURA_REFLECT_SPELLS, 6346, AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY,
+                2565, AuraEngine.SPELL_AURA_MOD_BLOCK_PERCENT, 588, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
+                17364, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN};
+        for (int i = 0; i < counted.length; i += 2) {
+            charged(counted[i], counted[i + 1]);
+        }
+        int stealth = 1784;
+        charged(stealth, AuraEngine.SPELL_AURA_MOD_SHAPESHIFT);
+        rules.load(db, new SpellRules().mods);
+        for (int i = 0; i < counted.length; i += 2) {
+            assertEquals(1, rules.spent(counted[i]).charges(), "spell " + counted[i]);
+        }
+        assertNull(rules.spent(stealth), "it ends in its own way");
+    }
+
+    private void charged(int id, int aura) throws SQLException {
+        run("INSERT INTO spell_template (Id, SpellName, Rank1, SpellFamilyName, ProcFlags, ProcChance, ProcCharges, "
+                + "EffectApplyAuraName1) VALUES (" + id + ", 'Spell " + id + "', '', 4, 139936, 100, 1, " + aura + ")");
     }
 
     @Test

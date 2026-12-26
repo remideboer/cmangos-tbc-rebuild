@@ -1611,6 +1611,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-359` — the guardians a boss summons attack whoever the boss fights, a level 70 player too, and take its faction (D-38). (**p0_junit** `GuardianTest`; not client-tested)
 - [x] `TP-SL34-360` — a summoned creature that is no guardian by SummonProperties.dbc does not join in. (**p0_junit** `GuardianTest`)
 - [x] `TP-SL34-361` — a guardian knows the next enemy of its summoner before its own is gone. (**p0_junit** `GuardianTest`)
+- [x] `TP-SL34-379` — an aura with ticks that stood still while no player was near strikes the newcomer once per period; what it missed is not made up for (D-42). (**p0_junit** `NpcAddonTest`)
+- [x] `TP-SL34-380` — Spell Reflection, Fear Ward, Shield Block, Inner Fire and Stormstrike lose the charges of their row in spell_template, though no proc casts them (D-41). (**p0_junit** `ProcRulesTest`, `ReflectionTest`)
+- [x] `TP-SL34-381` — a buff for one blow lasts two with a talent that adds a charge, such as Improved Shield Block. (**p0_junit** `SpellModsTest`)
+- [x] `TP-SL34-382` — `CMSG_AUTOEQUIP_ITEM_SLOT` of `/equipslot` puts a ring on the finger it names, also from a bag, and what was worn takes its place (D-43). (**p0_junit** `EquipSlotTest`)
+- [x] `TP-SL34-383` — an item that does not go in the slot it names is refused: a ring in the main hand, a sword in the off hand without Dual Wield, anything while dead. (**p0_junit** `EquipSlotTest`)
+- [x] `TP-SL34-384` — a refusal of the bags names its item, so the client unlocks it and a lockbox can be picked after "Item is locked." (D-44). (**p0_junit** `LockTest`, `EquipSlotTest`)
 
 ## Slice 35
 

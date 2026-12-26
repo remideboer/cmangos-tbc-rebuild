@@ -212,6 +212,29 @@ class SpellModsTest extends NpcScriptFixture {
         return b.getU8() + ":" + b.getU8() + ":" + b.getU32();
     }
 
+    /** TP-SL34-381: Shield Block stops one blow, and with its talent two. */
+    @Test
+    void aBuffForOneBlowLastsTwoWithItsTalent() {
+        world.spells.rules.procRules.putSpent(new ProcRules.Rule(SHIELD, "Shield Block:4", 1, false, ProcRules.TAKE_SWING,
+                100, 1, 0, -1, 0, List.of(new ProcRules.Effect(69, 0, 0, 0L)), ProcRules.Event.NONE));
+        assertEquals(1, blowsThatEndTheShield());
+        talent(TALENT, 1, SpellModifiers.SPELLMOD_FLAT, SpellModifiers.SPELLMOD_CHARGES, 1, FROST);
+        assertEquals(2, blowsThatEndTheShield());
+    }
+
+    private int blowsThatEndTheShield() {
+        run(1_600);
+        client.castSpell(world, SHIELD, 1, p.guid);
+        assertTrue(p.hasAura(SHIELD));
+        int blows = 0;
+        while (p.hasAura(SHIELD) && blows < 5) {
+            world.creatureMeleeHit(foe, p);
+            blows++;
+            run(100);
+        }
+        return blows;
+    }
+
     private void instant(int id) {
         spell(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 200, 0, FOE, id == FIREBALL ? FIRE : FROST);
     }

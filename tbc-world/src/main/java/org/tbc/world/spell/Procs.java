@@ -253,6 +253,10 @@ public final class Procs {
 
     /** HandleMechanicImmuneResistanceAuraProc: Fear Ward goes by the fear it stopped, not by any other spell. */
     private static boolean spends(SpellEngine e, ProcRules.Rule rule, Blow blow, int flags, SpellRules.Row spell) {
+        if (Reflection.sendsBack(e, rule.id())) {
+            // It counts what it sends back, see Reflection.
+            return false;
+        }
         SpellInfo first = e.info(rule.id());
         if (first == null || first.aura() != AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY) {
             return ProcRules.answers(rule, 0, blow, flags, spell);
@@ -265,7 +269,8 @@ public final class Procs {
     static void spendCharge(Unit owner, int at, int full, long nowMs) {
         Unit.Aura aura = owner.auras.get(at);
         Unit.Charges left = owner.charges.get(aura.spellId());
-        int before = left == null || left.expireAtMs() != aura.expireAtMs() ? full : left.count();
+        int before = left == null || left.expireAtMs() != aura.expireAtMs()
+                ? SpellMods.apply(owner, aura.spellId(), SpellModifiers.SPELLMOD_CHARGES, full) : left.count();
         owner.charges.put(aura.spellId(), new Unit.Charges(aura.expireAtMs(), before - 1));
         if (before <= 1) {
             owner.charges.remove(aura.spellId());

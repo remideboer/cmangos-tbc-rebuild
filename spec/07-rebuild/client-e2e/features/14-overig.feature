@@ -797,6 +797,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een verslagen vijand met geld plunder en een quest met een geldbeloning inlever
       Dan stijgt het bedrag in de rugzak beide keren meteen, zonder opnieuw in te loggen
 
+    @TC-6.211 @handmatig
+    Scenario: Shield Block houdt op na een geblokkeerde klap
+      Gegeven ik speel Revenge en sta in Defensive Stance tegenover een vijand
+      Als ik Shield Block gebruik terwijl hij slaat
+      Dan zie ik een klap die ik blok
+      En is het icoon van Shield Block daarna meteen weg, ook binnen vijf seconden
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

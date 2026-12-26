@@ -217,7 +217,7 @@ public final class ClientCommands {
         new Op(0x10C, "CMSG_SWAP_ITEM", "c2s", "STATUS_LOGGEDIN", "deep"),
         new Op(0x10D, "CMSG_SWAP_INV_ITEM", "c2s", "STATUS_LOGGEDIN", "deep"),
         new Op(0x10E, "CMSG_SPLIT_ITEM", "c2s", "STATUS_LOGGEDIN", "deep"),
-        new Op(0x10F, "CMSG_AUTOEQUIP_ITEM_SLOT", "c2s", "STATUS_LOGGEDIN", "catalog"),
+        new Op(0x10F, "CMSG_AUTOEQUIP_ITEM_SLOT", "c2s", "STATUS_LOGGEDIN", "deep"),
         new Op(0x111, "CMSG_DESTROYITEM", "c2s", "STATUS_LOGGEDIN", "deep"),
         new Op(0x114, "CMSG_INSPECT", "c2s", "STATUS_LOGGEDIN", "deep"),
         new Op(0x116, "CMSG_INITIATE_TRADE", "c2s", "STATUS_LOGGEDIN", "deep"),

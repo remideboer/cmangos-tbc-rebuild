@@ -76,12 +76,12 @@ public final class SocketHandler {
             for (int j = 0; j < put.length; j++) {
                 int other = put[j] != null ? put[j].entry : world.spells.rules.gems.itemOf(item.gems[j]);
                 if (i != j && other == put[i].entry) {
-                    InventoryHandler.sendEquipErr(s, EQUIP_ERR_UNIQUE_EQUIPPABLE_SOCKETED);
+                    InventoryHandler.sendEquipErr(s, EQUIP_ERR_UNIQUE_EQUIPPABLE_SOCKETED, item, null);
                     return false;
                 }
             }
             if (worn(item) && wornElsewhere(world, p, item, put[i].entry)) {
-                InventoryHandler.sendEquipErr(s, EQUIP_ERR_UNIQUE_EQUIPPABLE);
+                InventoryHandler.sendEquipErr(s, EQUIP_ERR_UNIQUE_EQUIPPABLE, item, null);
                 return false;
             }
         }

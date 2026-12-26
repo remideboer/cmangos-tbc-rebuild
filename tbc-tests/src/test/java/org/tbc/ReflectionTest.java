@@ -125,6 +125,7 @@ class ReflectionTest extends NpcScriptFixture {
         int mine = p.health();
         world.creatureCast(mage, p, BOLT);
         assertTrue(p.health() < mine);
+        run(200);
         assertTrue(p.hasAura(REFLECTION), "and the reflection waits on");
     }
 

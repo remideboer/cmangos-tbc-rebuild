@@ -113,6 +113,15 @@ Always inventory → bank (`CanBankItem`).
 
 `CanEquipItem` then equip or swap. Bag destination → `SMSG_OPEN_CONTAINER` (`0x113`, raw item guid).
 
+### `CMSG_AUTOEQUIP_ITEM_SLOT` (`0x10F`)
+
+| Field | Type |
+|-------|------|
+| itemGuid | uint64 |
+| dstslot | uint8 | `EQUIPMENT_SLOT_*`, bag 0 |
+
+Sent by `/equipslot`. Ignored when `dstslot` is no equipment slot or the item is there already; else `Player::SwapItem`.
+
 ### `CMSG_AUTOSTORE_BAG_ITEM` (`0x10B`)
 
 | Field | Type |

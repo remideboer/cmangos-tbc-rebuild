@@ -13,6 +13,7 @@ public final class SpellModifiers {
     public static final int SPELLMOD_DAMAGE = 0;
     public static final int SPELLMOD_DURATION = 1;
     public static final int SPELLMOD_EFFECT1 = 3;
+    public static final int SPELLMOD_CHARGES = 4;
     public static final int SPELLMOD_RANGE = 5;
     public static final int SPELLMOD_RADIUS = 6;
     public static final int SPELLMOD_CRITICAL_CHANCE = 7;

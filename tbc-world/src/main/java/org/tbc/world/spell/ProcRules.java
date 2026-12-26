@@ -52,6 +52,12 @@ public final class ProcRules {
     public static final int ABSORB = 0x400;
     private static final int EVEN_WITHOUT_DAMAGE = 0x10000;
 
+    /** Auras that a player raises, or puts on an enemy, for a number of blows or spells. */
+    private static final Set<Integer> COUNTED = Set.of(AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN,
+            AuraEngine.SPELL_AURA_MOD_RESISTANCE, AuraEngine.SPELL_AURA_REFLECT_SPELLS,
+            AuraEngine.SPELL_AURA_PROC_TRIGGER_DAMAGE, AuraEngine.SPELL_AURA_MOD_BLOCK_PERCENT,
+            AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL, AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY,
+            AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
     private static final int EFFECTS = 3;
     private static final int NORMAL_SCHOOL = 1;
     private static final int ATTR_PASSIVE = 0x40;
@@ -105,7 +111,7 @@ public final class ProcRules {
     }
 
     private final Map<Integer, Rule> rules = new HashMap<>();
-    /** What a rule casts, when that buff or debuff ends after a number of blows. */
+    /** Buffs and debuffs that end after a number of blows or spells. */
     private final Map<Integer, Rule> spent = new HashMap<>();
     private final Map<Integer, Cause> causes = new HashMap<>();
 
@@ -229,7 +235,8 @@ public final class ProcRules {
             while (rs.next()) {
                 Rule rule = read(rs, events);
                 boolean ofOneCast = mods.knows(rule.id());
-                if (!ofOneCast && (cast.contains(rule.id()) || rules.containsKey(rule.id()))) {
+                if (!ofOneCast && (cast.contains(rule.id()) || rules.containsKey(rule.id())
+                        || rule.effects().stream().anyMatch(x -> COUNTED.contains(x.aura())))) {
                     putSpent(rule);
                 }
             }

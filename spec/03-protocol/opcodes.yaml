@@ -1908,7 +1908,7 @@ opcodes:
     session_status: STATUS_LOGGEDIN
     processing: PROCESS_THREADUNSAFE
     handler: HandleAutoEquipItemSlotOpcode
-    spec_status: catalog
+    spec_status: deep
   - id: 0x110
     name: OBSOLETE_DROP_ITEM
     direction: unknown

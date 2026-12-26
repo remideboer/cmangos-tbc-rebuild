@@ -141,6 +141,7 @@ final class HandledOpcodes {
             Opcodes.CMSG_AUTOBANK_ITEM,
             Opcodes.CMSG_AUTOSTORE_BANK_ITEM,
             Opcodes.CMSG_AUTOEQUIP_ITEM,
+            Opcodes.CMSG_AUTOEQUIP_ITEM_SLOT,
             Opcodes.CMSG_AUTOSTORE_BAG_ITEM,
             Opcodes.CMSG_SET_AMMO,
             Opcodes.CMSG_READ_ITEM,

@@ -264,6 +264,9 @@ class LockTest extends NpcScriptFixture {
         openItem(box);
         assertEquals(InventoryHandler.EQUIP_ERR_ITEM_LOCKED,
                 client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE)[0]);
+        assertEquals(guid, new WowBuffer(java.util.Arrays.copyOfRange(
+                client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE), 1, 9)).getU64(),
+                "without it the client keeps the box locked for Pick Lock (TP-SL34-384)");
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
 
         p.learnSkill(Content.SKILL_LOCKPICKING, BOX_SKILL, 350, 1);
