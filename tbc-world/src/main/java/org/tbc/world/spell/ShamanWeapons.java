@@ -75,7 +75,7 @@ final class ShamanWeapons {
     }
 
     /** A blow with {@code weapon} landed. */
-    static void hit(SpellEngine e, Player p, GameMap map, Unit victim, Item weapon, boolean offhand, long nowMs,
+    static void hit(SpellEngine e, Unit p, GameMap map, Unit victim, Item weapon, boolean offhand, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         Integer rank = WINDFURY.get(weapon.tempEnchant);
         if (rank != null) {
@@ -88,7 +88,7 @@ final class ShamanWeapons {
         }
     }
 
-    private static void windfury(SpellEngine e, Player p, GameMap map, Unit victim, boolean offhand, int rank,
+    private static void windfury(SpellEngine e, Unit p, GameMap map, Unit victim, boolean offhand, int rank,
             long nowMs, BiConsumer<Integer, byte[]> send) {
         SpellInfo blow = e.info(offhand ? WINDFURY_OFFHAND : WINDFURY_MAINHAND);
         SpellInfo worth = e.info(rank);
@@ -123,14 +123,14 @@ final class ShamanWeapons {
     }
 
     /** The enchant of a Flametongue Totem hits through another spell; {@code sp} itself when it is something else. */
-    static SpellInfo blow(SpellEngine e, Player p, Item weapon, SpellInfo sp) {
+    static SpellInfo blow(SpellEngine e, Unit p, Item weapon, SpellInfo sp) {
         SpellInfo blow = is(e, sp.id(), FLAMETONGUE_TOTEM) ? fire(e, p, weapon, sp, FLAMETONGUE_TOTEM_ATTACK) : sp;
         return weapon.totemBonus == 0 || blow == sp && !is(e, sp.id(), WINDFURY_TOTEM) ? blow
                 : TriggeredSpells.exactly(blow, TriggeredSpells.worth(blow) * (100 + weapon.totemBonus) / 100);
     }
 
     /** A slow weapon burns more: the number of the spell is a hundredth of the damage for each second. */
-    private static SpellInfo fire(SpellEngine e, Player p, Item weapon, SpellInfo by, int with) {
+    private static SpellInfo fire(SpellEngine e, Unit p, Item weapon, SpellInfo by, int with) {
         SpellInfo fire = e.info(with);
         return fire == null ? by
                 : TriggeredSpells.exactly(fire, (int) (e.rules.amount(p, by) * 0.01f * weapon.delay / 1000f));

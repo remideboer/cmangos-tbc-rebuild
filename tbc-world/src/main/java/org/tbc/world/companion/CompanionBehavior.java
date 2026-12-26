@@ -23,12 +23,14 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.MeleeAbility;
+import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.TriggeredSpells;
 import org.tbc.world.spell.SpellLosRules;
 import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CrowdControl;
+import org.tbc.world.world.CompanionBlows;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -775,8 +777,10 @@ public final class CompanionBehavior {
             MeleeAbility.publish(owner.pet.guid, prey, sp, stopped,
                     (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
             world.pullOrRetarget(body, prey, owner);
+            CompanionBlows.cast(world, world.mapOf(body), body, prey, sp, 0, false, true);
             return;
         }
+        boolean crit = false;
         if (sp.effect() == SpellEngine.EFFECT_POWER_DRAIN) {
             world.spells.rules.drains.power(world.spells, snap, prey, sp);
         } else if (body != null && MeleeAbility.covers(world.spells, sp)) {
@@ -786,7 +790,7 @@ public final class CompanionBehavior {
             world.spells.rules.traits.takeCrit();
             world.spells.rules.resists.last(0);
             dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
-            boolean crit = world.spells.rules.traits.takeCrit();
+            crit = world.spells.rules.traits.takeCrit();
             float threat = world.combat.threat.of(body, dmg, spellId, sp.school())
                     + world.combat.threat.bonus(body, spellId, sp.school());
             if (threat > 0f) {
@@ -815,6 +819,8 @@ public final class CompanionBehavior {
         if (dmg > 0 && !prey.alive()) {
             leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
+        } else if (body != null) {
+            CompanionBlows.cast(world, world.mapOf(body), body, prey, sp, dmg, crit, false);
         }
     }
 
@@ -836,6 +842,9 @@ public final class CompanionBehavior {
         if (!prey.alive()) {
             leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
+        } else {
+            CompanionBlows.answers(world, world.mapOf(body), body, prey,
+                    Procs.strike(world.spells, body, prey, sp, hit, false));
         }
     }
 
@@ -1278,6 +1287,8 @@ public final class CompanionBehavior {
             AuraSlots.sendApply(ally, body, spellId, dur, dur, send);
             SpellEngine.sendAuraStatValues(ally, sp, send);
         }
+        CompanionBlows.healed(world, world.mapOf(body), body, ally, sp, healed, ally.heals.gainedSince(healsBefore),
+                ally.heals.critSince(healsBefore));
     }
 
     private static Unit resolveCastUnit(World world, Player owner, Creature body, long guid) {

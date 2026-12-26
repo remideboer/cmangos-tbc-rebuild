@@ -1347,6 +1347,25 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een companion oproep en daarna weer wegstuur
       Dan is de eigen pet terug met dezelfde naam, trouw en vaardigheden
 
+    @TC-6.275 @handmatig
+    Scenario: De talenten van een companion werken mee
+      Gegeven "Outfitter" op tester15 roept "Igniter" op als companion
+      Als wij samen een Young Stranglethorn Tiger aanvallen tot Igniter een kritieke vuurtreffer maakt
+      Dan krijgt de tijger de debuff Ignite en verliest hij daar gezondheid aan
+      En krijg ik XP en buit als hij daaraan sterft
+
+    @TC-6.276 @handmatig
+    Scenario: Judgement of Light geneest ook de companion
+      Gegeven "Holyshock" op tester heeft "Execute" als gewonde companion bij zich
+      Als ik met Seal of Light een vijand beoordeel en Execute hem slaat
+      Dan stijgt de gezondheid van Execute regelmatig bij een treffer
+
+    @TC-6.277 @handmatig
+    Scenario: Een priester zet Vampiric Embrace niet op zichzelf
+      Gegeven "Outfitter" op tester15 roept "Embracer" op als companion
+      Als wij een halve minuut stilstaan en daarna een tijger aanvallen
+      Dan staat Vampiric Embrace niet als buff op Embracer of op mij
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

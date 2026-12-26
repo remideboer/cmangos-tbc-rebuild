@@ -42,7 +42,9 @@ public final class CompanionActionSelector {
         List<SpellEngine.SpellInfo> spells = new ArrayList<>();
         for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
             // Effects 2-3 and CategoryRecoveryTime: Gift of the Naaru / Renew / racials are not buffs.
-            if (CompanionAbilityTags.isBuff(bs.spell(), world.spells.extraEffectsOf(bs.spellId()),
+            // A lasting curse or Vampiric Embrace looks like a buff, but is meant for the enemy.
+            if (!world.spells.rules.auraTargets.harmful(bs.spellId())
+                    && CompanionAbilityTags.isBuff(bs.spell(), world.spells.extraEffectsOf(bs.spellId()),
                     world.spells.categories.categoryRecoveryMs(bs.spellId()))) {
                 spells.add(bs.spell());
             }

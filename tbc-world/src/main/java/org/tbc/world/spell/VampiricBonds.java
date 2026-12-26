@@ -25,11 +25,12 @@ final class VampiricBonds {
     }
 
     static void answer(SpellEngine e, GameMap map, Procs.Blow blow, long nowMs) {
-        if (!(blow.from() instanceof Player priest) || !priest.alive() || blow.spell() == null || blow.amount() <= 0
+        if (Procs.character(blow.from()) == null || !blow.from().alive() || blow.spell() == null || blow.amount() <= 0
                 || (blow.spell().school() & SHADOW) == 0
                 || (blow.takes() & (ProcRules.TAKE_HARMFUL_SPELL | ProcRules.TAKE_PERIODIC)) == 0) {
             return;
         }
+        Unit priest = blow.from();
         for (Unit.Aura aura : List.copyOf(blow.to().auras)) {
             Integer gift = BONDS.get(aura.spellId());
             if (gift != null && aura.casterGuid() == priest.guid && !Procs.over(aura, nowMs)
@@ -41,7 +42,7 @@ final class VampiricBonds {
         }
     }
 
-    private static void give(SpellEngine e, GameMap map, Player priest, int gift, int amount, long nowMs) {
+    private static void give(SpellEngine e, GameMap map, Unit priest, int gift, int amount, long nowMs) {
         if (amount <= 0) {
             return;
         }

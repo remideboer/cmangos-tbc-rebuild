@@ -21,7 +21,7 @@ final class SpellCleu {
     }
 
     /** school is schoolMask (HOLY=2). Holy is never partial-resisted. */
-    static void landProc(SpellEngine eng, Player attacker, GameMap map, Unit victim, int spellId,
+    static void landProc(SpellEngine eng, Unit attacker, GameMap map, Unit victim, int spellId,
                          int school, int dmg, BiConsumer<Integer, byte[]> send) {
         int[] absorb = {0};
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
@@ -40,7 +40,7 @@ final class SpellCleu {
      * Aura 42 / 231 melee swing proc — nested trigger; 231 uses parent amount as bp
      * (CMaNGOS HandleProcTriggerSpellAuraProc).
      */
-    static void landMeleeProcTrigger(SpellEngine eng, Player attacker, GameMap map, Unit victim,
+    static void landMeleeProcTrigger(SpellEngine eng, Unit attacker, GameMap map, Unit victim,
                                      SpellEngine.SpellInfo parent, int triggerId,
                                      BiConsumer<Integer, byte[]> send) {
         if (parent == null || (parent.aura() != SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL

@@ -83,7 +83,7 @@ final class SpellMeleeProcs {
      * What {@link ProcRules} knows is left to {@link Procs}. Any other aura 42 with {@link SpellEngine#PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
      * {@code missed} suppresses both.
      */
-    static void procMelee(SpellEngine eng, Player attacker, GameMap map, Unit victim, boolean missed,
+    static void procMelee(SpellEngine eng, Unit attacker, GameMap map, Unit victim, boolean missed,
                           BiConsumer<Integer, byte[]> send) {
         if (missed) {
             return;
@@ -93,8 +93,8 @@ final class SpellMeleeProcs {
             int sealTrigger = sealOfRighteousnessTrigger(aura.spellId());
             if (sealTrigger != 0) {
                 SpellEngine.SpellInfo seal = eng.info(aura.spellId());
-                int dmg = sealOfRighteousnessDamage(attacker, seal);
-                MainhandWeaponStats w = MainhandWeaponStats.from(attacker);
+                int dmg = sealOfRighteousnessDamage(Procs.character(attacker), seal);
+                MainhandWeaponStats w = MainhandWeaponStats.from(Procs.character(attacker));
                 log.info("SoR proc spell={} amount={} speed={} avg={} unitMin={} unitMax={} unitDelay={} holy={}",
                         aura.spellId(), (seal.minDmg() + seal.maxDmg()) / 2, w.speedSec(), w.avgDamage(),
                         attacker.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE),

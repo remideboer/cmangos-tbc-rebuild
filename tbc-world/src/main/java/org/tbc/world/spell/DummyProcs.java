@@ -121,7 +121,7 @@ final class DummyProcs {
         return ALL.stream().map(String::valueOf).collect(Collectors.joining(", "));
     }
 
-    static List<Cast> of(SpellEngine e, GameMap map, ProcRules.Rule rule, Player owner, Unit other, Procs.Blow blow) {
+    static List<Cast> of(SpellEngine e, GameMap map, ProcRules.Rule rule, Unit owner, Unit other, Procs.Blow blow) {
         int id = rule.id();
         SpellInfo by = blow.spell();
         int amount = SpellMods.value(owner, id, 0, rule.effects().get(0).amount());
@@ -135,7 +135,7 @@ final class DummyProcs {
             return worth(IGNITE_BURNS, blow.amount() * IGNITE.get(id) / 100, false);
         }
         if (MASTER_OF_ELEMENTS.contains(id)) {
-            return worth(MANA_OF_ELEMENTS, by == null ? 0 : SpellPowerCost.byTheBook(owner, by) * amount / 100, true);
+            return worth(MANA_OF_ELEMENTS, by == null ? 0 : SpellPowerCost.byTheBook(Procs.character(owner), by) * amount / 100, true);
         }
         if (MAGIC_ABSORPTION.contains(id)) {
             return worth(MANA_OF_ABSORPTION, owner.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) * amount / 100, true);
@@ -199,7 +199,7 @@ final class DummyProcs {
     }
 
     /** The same damage on a second enemy. Whirlwind, and Execute on somebody in good health, strike anew instead. */
-    private static List<Cast> sweep(SpellEngine e, GameMap map, Player owner, Unit other, Procs.Blow blow) {
+    private static List<Cast> sweep(SpellEngine e, GameMap map, Unit owner, Unit other, Procs.Blow blow) {
         SpellInfo by = blow.spell();
         if (by != null && (by.id() == SECOND_BLADE || by.id() == SECOND_BLADE_NORMALIZED)) {
             return List.of();
@@ -216,7 +216,7 @@ final class DummyProcs {
     }
 
     /** Unit::SelectRandomUnfriendlyTarget. */
-    private static Unit another(SpellEngine e, GameMap map, Player owner, Unit struck, int spell) {
+    private static Unit another(SpellEngine e, GameMap map, Unit owner, Unit struck, int spell) {
         SpellInfo sp = e.info(spell);
         if (map == null || sp == null) {
             return null;
@@ -226,8 +226,8 @@ final class DummyProcs {
         return near.isEmpty() ? null : near.get(Math.min(near.size() - 1, (int) (e.missRoll.getAsDouble() * near.size())));
     }
 
-    private static List<Cast> pet(GameMap map, Player owner, int amount) {
-        Creature pet = map == null || owner.pet == null ? null : map.creatures.get(owner.pet.guid);
+    private static List<Cast> pet(GameMap map, Unit owner, int amount) {
+        Creature pet = map == null || !(owner instanceof Player p) || p.pet == null ? null : map.creatures.get(p.pet.guid);
         return pet == null || amount <= 0 ? List.of() : List.of(new Cast(HEALTH_LINK, amount, false, pet));
     }
 

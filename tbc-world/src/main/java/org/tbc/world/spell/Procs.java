@@ -153,34 +153,38 @@ public final class Procs {
         if (flags == 0) {
             return;
         }
-        List<ProcRules.Rule> held = owner instanceof Player p && p.alive() ? held(e, p, nowMs) : List.of();
+        Player character = character(owner);
+        List<ProcRules.Rule> held = character != null && owner.alive() ? held(owner, character, nowMs) : List.of();
         spend(e, map, blow, owner, flags, nowMs);
-        if (owner instanceof Player p) {
-            for (ProcRules.Rule rule : held) {
-                answer(e, map, blow, rule, p, other, flags, nowMs);
-            }
+        for (ProcRules.Rule rule : held) {
+            answer(e, map, blow, rule, owner, other, flags, nowMs);
         }
     }
 
+    /** Whose talents and items answer: the player, or the character that a companion stands for. A totem has none. */
+    static Player character(Unit unit) {
+        return unit instanceof org.tbc.world.entity.Creature c && c.totemOf != null ? null : ThreatModifiers.characterOf(unit);
+    }
+
     /** Auras first, then the best rank of each talent, then the worn items; the same item twice counts twice. */
-    private List<ProcRules.Rule> held(SpellEngine e, Player p, long nowMs) {
+    private List<ProcRules.Rule> held(Unit owner, Player character, long nowMs) {
         List<ProcRules.Rule> all = new java.util.ArrayList<>();
         Set<Integer> worn = new HashSet<>();
-        for (Unit.Aura aura : p.auras) {
+        for (Unit.Aura aura : owner.auras) {
             ProcRules.Rule rule = rules.of(aura.spellId());
             if (rule != null && !over(aura, nowMs) && !SpellMeleeProcs.isSealOfRighteousness(rule.id()) && worn.add(rule.id())) {
                 all.add(rule);
             }
         }
         Map<String, ProcRules.Rule> talents = new java.util.TreeMap<>();
-        for (int spell : p.spells) {
+        for (int spell : character.spells) {
             ProcRules.Rule rule = rules.of(spell);
             if (rule != null && rule.passive() && !worn.contains(spell)) {
                 talents.merge(rule.line(), rule, (a, b) -> a.rank() > b.rank() ? a : b);
             }
         }
         all.addAll(talents.values());
-        for (int spell : p.gear.spells) {
+        for (int spell : character.gear.spells) {
             if (rules.of(spell) != null) {
                 all.add(rules.of(spell));
             }
@@ -188,13 +192,13 @@ public final class Procs {
         return all;
     }
 
-    private void answer(SpellEngine e, GameMap map, Blow blow, ProcRules.Rule rule, Player owner, Unit other,
+    private void answer(SpellEngine e, GameMap map, Blow blow, ProcRules.Rule rule, Unit owner, Unit other,
             int flags, long nowMs) {
         boolean strikes = owner == blow.from();
         if (blow.second() && !rule.answersProcs() || blow.spell() != null && blow.spell().id() == rule.id()
                 || owner.procReadyAt.getOrDefault(rule.id(), 0L) > nowMs
                 || (strikes || rule.passive())
-                        && !armed(e, owner, rule, strikes ? blow.hand() : Unit.BASE_ATTACK)) {
+                        && !armed(e, character(owner), rule, strikes ? blow.hand() : Unit.BASE_ATTACK)) {
             return;
         }
         SpellRules.Row spell = blow.spell() == null ? null : e.rules.of(blow.spell().id());
@@ -240,7 +244,7 @@ public final class Procs {
         return t != null && t.itemClass == rule.itemClass() && (1 << t.subClass & rule.subClasses()) != 0;
     }
 
-    private static boolean lucky(SpellEngine e, ProcRules.Rule rule, Player owner, int hand, boolean strikes) {
+    private static boolean lucky(SpellEngine e, ProcRules.Rule rule, Unit owner, int hand, boolean strikes) {
         ProcRules.Event event = rule.event();
         float chance = event.chance() > 0 ? event.chance() : rule.chance();
         if (strikes && event.perMinute() > 0) {
@@ -250,7 +254,7 @@ public final class Procs {
         return chance >= CERTAIN || e.missRoll.getAsDouble() * 100 < chance;
     }
 
-    static boolean cast(SpellEngine e, GameMap map, ProcTriggers.Cast cast, Player owner, Unit other,
+    static boolean cast(SpellEngine e, GameMap map, ProcTriggers.Cast cast, Unit owner, Unit other,
             long nowMs) {
         SpellInfo sp = e.info(cast.spell());
         if (sp == null || owner.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, sp)) {
@@ -278,12 +282,13 @@ public final class Procs {
         return true;
     }
 
-    static BiConsumer<Integer, byte[]> wire(Player owner) {
-        return owner.session == null ? (op, payload) -> { } : owner.session::send;
+    /** Without a client of its own, as a companion, only those who see it hear of it. */
+    static BiConsumer<Integer, byte[]> wire(Unit owner) {
+        return owner instanceof Player p && p.session != null ? p.session::send : (op, payload) -> { };
     }
 
     /** What helps lands on the owner, or on the one it healed; what harms never lands on a friend. */
-    private static Unit target(SpellEngine e, SpellInfo sp, Player owner, Unit other) {
+    private static Unit target(SpellEngine e, SpellInfo sp, Unit owner, Unit other) {
         boolean friend = e.rules.friendly(owner, other);
         if (WeaponEnchants.helps(e, sp.id())) {
             return friend ? other : owner;

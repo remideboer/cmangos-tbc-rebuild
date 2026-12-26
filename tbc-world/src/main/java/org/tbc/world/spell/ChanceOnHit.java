@@ -45,7 +45,7 @@ public final class ChanceOnHit {
         }
     }
 
-    void hit(SpellEngine e, Player attacker, GameMap map, Unit victim, Item weapon, long nowMs,
+    void hit(SpellEngine e, Unit attacker, GameMap map, Unit victim, Item weapon, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         ItemTemplate t = e.objectMgr() == null ? null : e.objectMgr().item(weapon.entry);
         for (int i = 0; t != null && i < t.spellId.length && victim.alive(); i++) {

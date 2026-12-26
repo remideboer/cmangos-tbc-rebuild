@@ -471,18 +471,28 @@ public final class CreatureCasts implements EventAi.SpellCast {
     /** Trinkets, talents and shields of a player whom a creature's spell hit. */
     private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellEngine.SpellInfo info,
             NpcCast.Landed landed) {
+        if (CompanionBlows.ownerOf(world, unit) != null && cr instanceof Creature by && by != unit
+                && by.representedCharacter == null && !(landed.blow() != null && landed.blow().reflected())
+                && (landed.blow() != null || world.spells.rules.auraTargets.harmful(info.id()))) {
+            CompanionBlows.answers(world, m, (Creature) unit, by, blow(world, by, unit, info, landed));
+            return;
+        }
         if (!(unit instanceof Player p) || p.session == null || !p.alive() || !(cr instanceof Creature c) || !c.alive()
                 || landed.blow() != null && landed.blow().reflected() || landed.blow() == null && !world.spells.rules.auraTargets.harmful(info.id())) {
             return;
         }
-        Procs.Blow blow = landed.blow() != null || landed.missed()
-                ? Procs.strike(world.spells, c, p, info, landed.missed() ? MeleeAbility.Hit.RESIST : landed.blow(), false)
-                : Procs.harm(world.spells, c, p, info, landed.damage(), landed.absorbed(), false, false);
+        Procs.Blow blow = blow(world, c, p, info, landed);
         MeleeHitService.bySpell(world, m, p, c,
                 () -> world.spells.rules.procs.fire(world.spells, m, blow, world.nowMs()));
         if (!c.alive()) {
             world.onCreatureKilled(p, c);
         }
+    }
+
+    private static Procs.Blow blow(World world, Creature c, Unit unit, SpellEngine.SpellInfo info, NpcCast.Landed landed) {
+        return landed.blow() != null || landed.missed()
+                ? Procs.strike(world.spells, c, unit, info, landed.missed() ? MeleeAbility.Hit.RESIST : landed.blow(), false)
+                : Procs.harm(world.spells, c, unit, info, landed.damage(), landed.absorbed(), false, false);
     }
 
     /** Effect 5 of a creature that moves itself, such as a boss that changes place. */

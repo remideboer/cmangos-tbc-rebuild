@@ -11,6 +11,7 @@ import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.PetCombat;
+import org.tbc.world.world.CompanionBlows;
 import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
@@ -46,8 +47,12 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     }
 
     @Override
-    public void struck(Player caster, Creature target, int before, int spellId) {
-        SpellHits.struck(world, mapOf(caster), caster, target, before, spellId);
+    public void struck(Unit caster, Creature target, int before, int spellId) {
+        if (caster instanceof Player p) {
+            SpellHits.struck(world, mapOf(p), p, target, before, spellId);
+        } else if (caster instanceof Creature body) {
+            CompanionBlows.alsoStruck(world, body, target, before);
+        }
     }
 
     @Override

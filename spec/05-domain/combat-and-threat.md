@@ -117,6 +117,21 @@ Modifiers (`spell/ThreatModifiers.java`, also for heals): first the `SPELLMOD_TH
 
 Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `HostileRefManager::threatAssist`): 0.5 × the health really gained × the `spell_threat` multiplier (rank 1 counts for its chain; paladin heals 0.5) × the modifiers above, divided over every enemy in combat that hates the healed unit, is not stunned, confused or fleeing, and can attack the healer. Heal-over-time ticks count only while the healer is in combat. `SPELL_ATTR_EX_NO_THREAT`, `EX2_NO_INITIAL_THREAT` and `EX4_NO_HELPFUL_THREAT` raise nothing. **Companions (custom):** the companion body gets the threat of its own heals, like the threat of its damage, and can draw the enemy; `Companion.HealThreat = 0` turns only that off. **Taunt** retargets via `ThreatManager::TauntUpdate` (highest-threat unless taunt/fixate). The current victim keeps the creature until another unit has 110% of its threat, or 130% out of melee reach (`ThreatManager.nextVictim`); on a switch the creature chases the new victim and clients get `SMSG_ATTACKSTART` plus `UNIT_FIELD_TARGET` (`VictimFollow`). Reset on evade. Players generate no threat list.
 
+## Companions answer blows (custom)
+
+A companion is a character, so its blows follow the rules of a player, and its body is the one who acts.
+
+| What | Rule |
+|------|------|
+| Talents, worn items, weapon enchants, seals | those of the represented character answer the swings, shots, spells and heals of the body |
+| Shields and Judgements | work for the body as for a player; the gifts of Judgement of Light and Wisdom go to the body |
+| Extra attacks | come at once, as for a player |
+| Threat and the kill | threat goes to the body; the kill, XP and loot belong to the owner |
+| Gifts to a party | Vampiric Embrace of a companion heals the owner too |
+| Buffs of its own accord | only spells meant for a friend; a curse or Vampiric Embrace is never put on itself or on the owner |
+
+Unlike a player, a companion is not pushed back while casting.
+
 ## Death
 
 - Creature: generate loot if tagged, start corpse decay (`CorpseDecay` / type), grant XP/rep/kill credit, `dbscripts_on_creature_death` / EventAI death.

@@ -34,7 +34,8 @@ final class JudgementAuras {
     }
 
     static void answer(SpellEngine e, GameMap map, Procs.Blow blow, long nowMs) {
-        if (!(blow.from() instanceof Player striker)) {
+        Unit striker = blow.from();
+        if (Procs.character(striker) == null) {
             return;
         }
         SpellRules.Row spell = blow.spell() == null ? null : e.rules.of(blow.spell().id());
@@ -49,7 +50,7 @@ final class JudgementAuras {
                     && (rule.chance() >= 100 || e.missRoll.getAsDouble() * 100 < rule.chance())) {
                 e.rules.enchants.land(e, striker, map, striker, e.info(gift), nowMs, Procs.wire(striker));
             }
-            renew(blow, striker, aura, nowMs);
+            renew(map, blow, striker, aura, nowMs);
         }
     }
 
@@ -67,9 +68,10 @@ final class JudgementAuras {
         }
     }
 
-    private static void renew(Procs.Blow blow, Player striker, Unit.Aura aura, long nowMs) {
+    private static void renew(GameMap map, Procs.Blow blow, Unit striker, Unit.Aura aura, long nowMs) {
         boolean crusader = blow.spell() != null && blow.spell().id() == CRUSADER_STRIKE;
-        boolean swing = (blow.deals() & ProcRules.DEAL_SWING) != 0 && aura.casterGuid() == striker.guid;
+        boolean swing = (blow.deals() & ProcRules.DEAL_SWING) != 0 && (aura.casterGuid() == striker.guid
+                || aura.casterGuid() == Procs.character(striker).guid);
         int at = blow.to().auras.indexOf(aura);
         if (blow.amount() <= 0 || !crusader && !swing || aura.durationMs() <= 0 || at < 0) {
             return;
@@ -77,7 +79,7 @@ final class JudgementAuras {
         blow.to().auras.set(at, new Unit.Aura(aura.spellId(), aura.durationMs(), aura.stacks(), aura.mechanic(),
                 nowMs + aura.durationMs(), aura.amplitudeMs(), aura.nextTickAtMs(), aura.casterGuid()));
         AuraSlots.sendApply(blow.to(), striker, aura.spellId(), aura.durationMs(), aura.durationMs(),
-                Procs.wire(striker));
+                SpellCleu.sink(map, striker, blow.to(), Procs.wire(striker)));
     }
 
     /** Judgement of Vengeance: the damage once for each Holy Vengeance of the paladin on the target. */

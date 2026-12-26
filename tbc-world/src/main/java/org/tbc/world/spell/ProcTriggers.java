@@ -73,7 +73,7 @@ final class ProcTriggers {
     private ProcTriggers() {
     }
 
-    static List<Cast> of(SpellEngine e, ProcRules.Rule rule, ProcRules.Effect effect, Player owner, Unit other,
+    static List<Cast> of(SpellEngine e, ProcRules.Rule rule, ProcRules.Effect effect, Unit owner, Unit other,
             Procs.Blow blow) {
         int id = rule.id();
         if (OTHER_SPELL.containsKey(id)) {
@@ -123,7 +123,7 @@ final class ProcTriggers {
     }
 
     /** The blow has landed: health back for who is left with less than 30 percent, and a little less threat. */
-    private static List<Cast> guardian(Player owner, Unit other, int percent) {
+    private static List<Cast> guardian(Unit owner, Unit other, int percent) {
         if (!below(owner, GUARDIAN_BELOW)) {
             return List.of();
         }
@@ -134,11 +134,11 @@ final class ProcTriggers {
     }
 
     /** Improved Leader of the Pack of the druid whose aura it is. */
-    private static List<Cast> leader(Player owner) {
+    private static List<Cast> leader(Unit owner) {
         long from = owner.auras.stream().filter(a -> a.spellId() == LEADER_OF_THE_PACK).mapToLong(Unit.Aura::casterGuid)
                 .findFirst().orElse(0L);
-        Player druid = from == 0 || owner.group == null ? owner : owner.group.members.stream()
-                .filter(m -> m.guid == from).findFirst().orElse(owner);
+        Unit druid = from == 0 || !(owner instanceof Player p) || p.group == null ? owner : p.group.members.stream()
+                .filter(m -> m.guid == from).map(Unit.class::cast).findFirst().orElse(owner);
         int percent = SpellMods.value(druid, LEADER_OF_THE_PACK, 1, 0);
         return percent <= 0 ? List.of() : List.of(new Cast(LEADER_HEALS, owner.maxHealth() * percent / 100, true));
     }

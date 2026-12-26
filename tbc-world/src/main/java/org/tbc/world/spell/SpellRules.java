@@ -137,7 +137,7 @@ public final class SpellRules {
         }
 
         /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */
-        default void struck(Player caster, Creature target, int before, int spellId) {
+        default void struck(Unit caster, Creature target, int before, int spellId) {
         }
     }
 
@@ -306,6 +306,15 @@ public final class SpellRules {
     }
 
     /** Unit::CanAssistSpell, reduced to what a targeted spell can meet. */
+    /** For whoever answers a blow: a companion is on the side of its character. */
+    boolean friendly(Unit caster, Unit target) {
+        if (caster instanceof Player p) {
+            return friendly(p, target);
+        }
+        return target == caster || (factions == null ? target.playerControlled()
+                : !Relations.canAttack(caster, target, factions));
+    }
+
     boolean friendly(Player caster, Unit target) {
         if (target == caster) {
             return true;

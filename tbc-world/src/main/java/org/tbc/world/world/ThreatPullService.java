@@ -67,6 +67,11 @@ public final class ThreatPullService {
         }
         int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
         body.meleeCooldownMs = swing > 0 ? swing : 2000;
+        assistSwing(world, owner, body, prey);
+        CompanionBlows.extraAttacks(body, prey, () -> assistSwing(world, owner, body, prey));
+    }
+
+    private static void assistSwing(World world, Player owner, Creature body, Creature prey) {
         GameMap hitMap = world.map(owner.mapId, owner.instanceId);
         boolean wasAlive = prey.alive();
         MeleeTable.Result r = world.combat.swing(body, prey, world.nowMs(),
@@ -81,10 +86,14 @@ public final class ThreatPullService {
             org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(world, owner, body, r.damage(),
                     r.outcome() == MeleeTable.Outcome.CRIT);
         }
+        Player character = body.representedCharacter;
+        int spell = character == null ? 0 : character.peekNextMeleeSpellId();
         org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(world, owner, body, prey, r, hitMap);
         if (wasAlive && !prey.alive()) {
             org.tbc.world.companion.CompanionBehavior.leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
+        } else if (wasAlive) {
+            CompanionBlows.swung(world, hitMap, owner, body, prey, r, spell);
         }
     }
 

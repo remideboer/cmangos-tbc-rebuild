@@ -289,6 +289,8 @@ public final class MeleeHitService {
         }
         if (wasAlive && !foe.alive()) {
             world.onCreatureKilledByNpc(c, foe, hitMap);
+        } else if (wasAlive) {
+            CompanionBlows.defended(world, hitMap, c, foe, r);
         }
     }
 

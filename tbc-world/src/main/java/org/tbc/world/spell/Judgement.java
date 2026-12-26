@@ -201,9 +201,10 @@ public final class Judgement {
 
     /** Seal of Blood and its judgement hurt the paladin for a part of what they do. */
     static void recoil(SpellEngine engine, Unit caster, int spell, int damage, org.tbc.world.map.GameMap map, long nowMs) {
-        if (damage > 0 && engine.info(spell) != null && caster instanceof Player p && p.session != null) {
-            engine.rules.enchants.land(engine, p, map, p, TriggeredSpells.exactly(engine.info(spell), damage), nowMs,
-                    Procs.wire(p));
+        if (damage > 0 && engine.info(spell) != null && Procs.character(caster) != null
+                && !(caster instanceof Player p && p.session == null)) {
+            engine.rules.enchants.land(engine, caster, map, caster, TriggeredSpells.exactly(engine.info(spell), damage), nowMs,
+                    Procs.wire(caster));
         }
     }
 }

@@ -1,0 +1,117 @@
+package org.tbc.world.world;
+
+import org.tbc.world.combat.Helpless;
+import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.companion.CompanionService;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.MeleeAbility;
+import org.tbc.world.spell.Procs;
+import org.tbc.world.spell.SpellEngine;
+
+import java.util.function.BiConsumer;
+
+/**
+ * Buffs, talents, items and weapon enchants of a companion answer its blows as those of a player do. What they do
+ * counts for the threat of the companion, and a kill belongs to its owner.
+ */
+public final class CompanionBlows {
+    private CompanionBlows() {
+    }
+
+    /** The player with {@code body} at the side, or null when it is no companion. */
+    static Player ownerOf(World world, Unit body) {
+        Player owner = body instanceof Creature c && c.representedCharacter != null && c.totemOf == null
+                ? KillRewardService.responsiblePlayer(world, c) : null;
+        return owner != null && CompanionService.slotOfBody(owner, (Creature) body) >= 0 ? owner : null;
+    }
+
+    /** A swing of the companion is over: seals, the enchants of the weapon, then the rest. {@code spell} 0: a plain one. */
+    static void swung(World world, GameMap map, Player owner, Creature body, Creature foe, MeleeTable.Result r, int spell) {
+        SpellEngine spells = world.spells;
+        BiConsumer<Integer, byte[]> send = (op, payload) -> { };
+        settle(world, owner, body, foe, () -> {
+            if (r.damage() > 0) {
+                spells.procMelee(body, map, foe, false, send);
+            }
+            if (r.damage() > 0 && foe.alive()) {
+                spells.rules.enchants.hit(spells, body, map, foe, false, world.nowMs(), send);
+            }
+            if (foe.alive()) {
+                spells.rules.procs.fire(spells, map, Procs.swing(body, foe, r, false, spells.info(spell)), world.nowMs());
+            }
+        });
+    }
+
+    /** Between two swings: Sword Specialization and Windfury Totem. */
+    static void extraAttacks(Creature body, Creature foe, Runnable swing) {
+        body.useExtraAttacks(() -> {
+            if (!foe.alive() || !body.alive() || Helpless.cannotStrike(body)) {
+                return false;
+            }
+            swing.run();
+            return true;
+        });
+    }
+
+    /** A creature struck the companion, or missed it. */
+    static void defended(World world, GameMap map, Creature foe, Creature body, MeleeTable.Result r) {
+        answers(world, map, body, foe, Procs.swing(foe, body, r, false, null));
+    }
+
+    /** A weapon ability or a shot of the companion, or one that reached it. */
+    public static void answers(World world, GameMap map, Creature body, Creature foe, Procs.Blow blow) {
+        Player owner = ownerOf(world, body);
+        if (owner != null && foe.alive() && body.alive()) {
+            settle(world, owner, body, foe,
+                    () -> world.spells.rules.procs.fire(world.spells, map, blow, world.nowMs()));
+        }
+    }
+
+    /** A spell of the companion that landed on an enemy with {@code damage}, or was stopped. */
+    public static void cast(World world, GameMap map, Creature body, Creature foe, SpellEngine.SpellInfo sp, int damage,
+            boolean crit, boolean stopped) {
+        answers(world, map, body, foe, stopped ? Procs.strike(world.spells, body, foe, sp, MeleeAbility.Hit.RESIST, false)
+                : Procs.harm(world.spells, body, foe, sp, damage, 0, crit, false));
+    }
+
+    /** The companion healed {@code ally}. */
+    public static void healed(World world, GameMap map, Creature body, Unit ally, SpellEngine.SpellInfo sp, int healed,
+            int gained, boolean crit) {
+        if (healed > 0 && body.alive()) {
+            world.spells.rules.procs.fire(world.spells, map,
+                    Procs.help(world.spells, body, ally, sp, healed, gained, crit, false), world.nowMs());
+        }
+    }
+
+    /** What an answer did to another enemy than the one that was struck, such as Sweeping Strikes. */
+    public static void alsoStruck(World world, Creature body, Creature foe, int before) {
+        Player owner = ownerOf(world, body);
+        if (owner != null) {
+            after(world, owner, body, foe, before);
+        }
+    }
+
+    private static void settle(World world, Player owner, Creature body, Creature foe, Runnable harm) {
+        int before = foe.health();
+        harm.run();
+        after(world, owner, body, foe, before);
+    }
+
+    private static void after(World world, Player owner, Creature body, Creature foe, int before) {
+        int lost = before - foe.health();
+        if (lost <= 0) {
+            return;
+        }
+        if (foe.alive()) {
+            foe.threatManager.add(body, world.combat.threat.of(body, lost, 0, 1), owner);
+            ThreatPullService.pullOrRetarget(world, body, foe, owner);
+            return;
+        }
+        CompanionBehavior.leaveCombat(world, owner, body, foe.guid);
+        world.onCreatureKilled(owner, foe);
+    }
+}

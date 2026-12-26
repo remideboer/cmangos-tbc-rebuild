@@ -385,20 +385,22 @@ public final class WeaponEnchants {
     }
 
     /** A weapon hit landed: every enchant spell of that hand rolls its own chance. */
-    public void hit(SpellEngine e, Player attacker, GameMap map, Unit victim, boolean offhand, long nowMs,
+    public void hit(SpellEngine e, Unit attacker, GameMap map, Unit victim, boolean offhand, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         cast(e, attacker, map, victim, offhand, false, nowMs, send);
     }
 
     /** Shiv: the offhand enchant always goes off. */
-    void shiv(SpellEngine e, Player attacker, GameMap map, Unit victim, long nowMs, BiConsumer<Integer, byte[]> send) {
+    void shiv(SpellEngine e, Unit attacker, GameMap map, Unit victim, long nowMs, BiConsumer<Integer, byte[]> send) {
         cast(e, attacker, map, victim, true, true, nowMs, send);
     }
 
-    private void cast(SpellEngine e, Player attacker, GameMap map, Unit victim, boolean offhand, boolean always,
+    private void cast(SpellEngine e, Unit attacker, GameMap map, Unit victim, boolean offhand, boolean always,
             long nowMs, BiConsumer<Integer, byte[]> send) {
-        Item weapon = attacker.usable(offhand ? Player.EQUIPMENT_SLOT_OFFHAND : Player.EQUIPMENT_SLOT_MAINHAND);
-        if (weapon == null || attacker.attackTimes.claws()) {
+        Player character = Procs.character(attacker);
+        Item weapon = character == null ? null
+                : character.usable(offhand ? Player.EQUIPMENT_SLOT_OFFHAND : Player.EQUIPMENT_SLOT_MAINHAND);
+        if (weapon == null || character.attackTimes.claws()) {
             return;
         }
         if (!always) {
@@ -434,7 +436,7 @@ public final class WeaponEnchants {
     }
 
     /** As {@link #land}, but a spell with an area reaches everyone in it, such as the party of Unleashed Rage. */
-    void spread(SpellEngine e, Player attacker, GameMap map, Unit chosen, SpellInfo sp, long nowMs,
+    void spread(SpellEngine e, Unit attacker, GameMap map, Unit chosen, SpellInfo sp, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         if (map == null || !e.rules.area.covers(sp.id())) {
             land(e, attacker, map, chosen, sp, nowMs, send);
@@ -444,11 +446,23 @@ public final class WeaponEnchants {
         SpellCastTargets at = new SpellCastTargets();
         at.mask = SpellCastTargets.UNIT;
         at.unitGuid = chosen.guid;
-        TriggeredSpells.around(e, attacker, map, chosen, sp, at, nowMs);
+        if (attacker instanceof Player p) {
+            TriggeredSpells.around(e, p, map, chosen, sp, at, nowMs);
+            return;
+        }
+        for (AreaTargets.Hit hit : e.rules.area.of(e, map, attacker, chosen, sp, at)) {
+            int before = hit.unit().health();
+            if (!hit.silent()) {
+                land(e, attacker, map, hit.unit(), sp, nowMs, send);
+            }
+            if (hit.unit() != chosen && hit.unit() instanceof org.tbc.world.entity.Creature c && c.health() < before) {
+                e.rules.scripts.struck(attacker, c, before, sp.id());
+            }
+        }
     }
 
     /** The triggered cast: SPELL_GO, then damage or the debuff, or a resist. An effect can be meant for the attacker. */
-    void land(SpellEngine e, Player attacker, GameMap map, Unit chosen, SpellInfo sp, long nowMs,
+    void land(SpellEngine e, Unit attacker, GameMap map, Unit chosen, SpellInfo sp, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         Unit victim = e.rules.auraTargets.unitFor(sp.id(), 0, attacker, chosen, null);
         BiConsumer<Integer, byte[]> toSet = map == null ? send : SpellCleu.sink(map, attacker, victim, send);
@@ -481,7 +495,7 @@ public final class WeaponEnchants {
     }
 
     /** The health and power that the first effect gave, in the log and on the bars. */
-    private static void gained(SpellEngine e, Player attacker, Unit unit, SpellInfo sp,
+    private static void gained(SpellEngine e, Unit attacker, Unit unit, SpellInfo sp,
             org.tbc.world.entity.HealsTaken.Mark before, PowerBars bars, BiConsumer<Integer, byte[]> toSet) {
         int healed = unit.heals.since(before);
         if (healed > 0) {
@@ -497,7 +511,7 @@ public final class WeaponEnchants {
         bars.send(toSet);
     }
 
-    private void effect(SpellEngine e, Player attacker, Unit victim, SpellInfo sp, long nowMs,
+    private void effect(SpellEngine e, Unit attacker, Unit victim, SpellInfo sp, long nowMs,
             BiConsumer<Integer, byte[]> toSet) {
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
             int[] absorbed = {0};

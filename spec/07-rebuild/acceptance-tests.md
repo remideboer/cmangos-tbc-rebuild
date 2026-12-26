@@ -1806,6 +1806,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-554` — An abandoned pet is gone for good. (**p0_junit** `HunterPetCareTest`)
 - [x] `TP-SL34-555` — The own pet waits while a companion is out and is not lost. (**p0_junit** `HunterPetCareTest`)
 - [x] `TP-SL34-556` — A pet that died is less happy. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-557` — A talent and a worn trinket of a companion answer its swings. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-558` — Judgement of Light and of Wisdom give health and mana to a companion that strikes. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-559` — The weapon enchant of a companion strikes along. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-560` — Lightning Shield and Earth Shield on a companion answer who hits it. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-561` — An enemy killed by such an answer counts as a kill of the owner. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-562` — Spells and heals of a companion are answered too; its heal feeds the Spiritual Attunement of the player. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-563` — A companion gets its extra swing at once. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-564` — The spell of an enemy on a companion is answered by its shield. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-565` — Vampiric Embrace of a companion heals the player. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-566` — Sweeping Strikes of a companion hits a second enemy, which then hates the companion. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-567` — A companion never puts a spell meant for an enemy on itself or on the player. (**p0_junit** `CompanionBlowsTest`)
 
 ## Slice 35
 

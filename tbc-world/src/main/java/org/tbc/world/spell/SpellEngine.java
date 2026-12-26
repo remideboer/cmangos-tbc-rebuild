@@ -2342,7 +2342,7 @@ public final class SpellEngine {
      * An aura 42 with {@link #PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
      * {@code missed} suppresses both.
      */
-    public void procMelee(Player attacker, GameMap map, Unit victim, boolean missed,
+    public void procMelee(Unit attacker, GameMap map, Unit victim, boolean missed,
                           BiConsumer<Integer, byte[]> send) {
         SpellMeleeProcs.procMelee(this, attacker, map, victim, missed, send);
     }
