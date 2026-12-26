@@ -3789,13 +3789,17 @@ public class Unit extends Entity {
     }
 
     public ChargeProc chargeProc;
+    public Seed seed;
 
     /** The price of an ability. Nobody hurts the unit, so nothing answers. */
     public void payHealth(int cost) {
         ChargeProc waiting = chargeProc;
+        Seed planted = seed;
         chargeProc = null;
+        seed = null;
         setHealth(health() - cost);
         chargeProc = waiting;
+        seed = planted;
     }
 
     public void setHealth(int h) {
@@ -3804,6 +3808,9 @@ public class Unit extends Entity {
         setInt(UpdateFields.UNIT_FIELD_HEALTH, next);
         if (chargeProc != null && next < before) {
             chargeProc.hurt(before - next);
+        }
+        if (seed != null && next < before) {
+            seed.hurt(before - next);
         }
         refreshHealthAuraStates();
         if (before > 0 && next == 0) {

@@ -52,7 +52,7 @@ public final class ChanceOnHit {
             SpellInfo sp = t.spellTrigger[i] == TRIGGER ? e.info(t.spellId[i]) : null;
             if (sp != null && !(givesAttacks(e, sp) && attacker.extraAttacks() > 0)
                     && e.missRoll.getAsDouble() * 100 < chance(t, i)) {
-                e.rules.enchants.land(e, attacker, map, victim, sp, nowMs, send);
+                e.rules.enchants.spread(e, attacker, map, victim, sp, nowMs, send);
             }
         }
     }

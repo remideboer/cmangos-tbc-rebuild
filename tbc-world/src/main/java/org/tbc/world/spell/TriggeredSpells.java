@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.ArrayList;
@@ -48,6 +49,27 @@ public final class TriggeredSpells {
     /** The spell that always goes along with {@code spell}. */
     Optional<SpellInfo> partner(SpellEngine e, int spell) {
         return Optional.ofNullable(PARTNERS.get(spell)).map(e::info);
+    }
+
+    /**
+     * A spell of {@code from} that something else sets off: free, and no talent answers it. An area spell reaches
+     * everyone, seen from {@code target}.
+     */
+    public static void around(SpellEngine e, Player from, GameMap map, Unit target, SpellInfo spell, long nowMs) {
+        SpellCastTargets at = new SpellCastTargets();
+        at.dest(target.x, target.y, target.z);
+        around(e, from, map, target, spell, at, nowMs);
+    }
+
+    static void around(SpellEngine e, Player from, GameMap map, Unit target, SpellInfo spell, SpellCastTargets at,
+            long nowMs) {
+        TriggeredSpells mine = e.rules.triggered;
+        Caster before = mine.castBy((unit, other, second) -> 0);
+        try {
+            SpellCastFinish.triggered(e, from, map, target, spell, at, nowMs);
+        } finally {
+            mine.castBy(before);
+        }
     }
 
     /** The spells that {@code effects} trigger, for a caster that sends them afterwards. */

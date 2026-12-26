@@ -411,7 +411,7 @@ public final class WeaponEnchants {
                         && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
                         && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
-                    land(e, attacker, map, gets, ShamanWeapons.blow(e, weapon, e.info(proc.spellId())), nowMs, send);
+                    spread(e, attacker, map, gets, ShamanWeapons.blow(e, weapon, e.info(proc.spellId())), nowMs, send);
                 }
             }
         }
@@ -430,6 +430,20 @@ public final class WeaponEnchants {
     static boolean helps(SpellEngine e, int spellId) {
         return e.rules.auraTargets.known(spellId) && !e.rules.auraTargets.harmful(spellId)
                 && e.rules.auraTargets.positive(spellId);
+    }
+
+    /** As {@link #land}, but a spell with an area reaches everyone in it, such as the party of Unleashed Rage. */
+    void spread(SpellEngine e, Player attacker, GameMap map, Unit chosen, SpellInfo sp, long nowMs,
+            BiConsumer<Integer, byte[]> send) {
+        if (map == null || !e.rules.area.covers(sp.id())) {
+            land(e, attacker, map, chosen, sp, nowMs, send);
+            return;
+        }
+        // Whoever cast the blow follows up on the one it was aimed at.
+        SpellCastTargets at = new SpellCastTargets();
+        at.mask = SpellCastTargets.UNIT;
+        at.unitGuid = chosen.guid;
+        TriggeredSpells.around(e, attacker, map, chosen, sp, at, nowMs);
     }
 
     /** The triggered cast: SPELL_GO, then damage or the debuff, or a resist. An effect can be meant for the attacker. */

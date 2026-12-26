@@ -26,6 +26,7 @@ final class AuraHolderRefresh {
         if (AuraEngine.initialStacks(sp.aura()) > 1) {
             target.chargeProc = new ChargeProc((sp.minDmg() + sp.maxDmg()) / 2);
         }
+        SeedSpells.planted(engine, target, sp);
         for (int i = 0; i < target.auras.size(); i++) {
             Unit.Aura a = target.auras.get(i);
             if (a.spellId() != sp.id()) {

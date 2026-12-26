@@ -41,7 +41,7 @@ characters:
 
   # Totems with an enemy near: buffs, healing, fire and the wind on the weapon.
   - name: Totemic
-    tests: "6.221 to 6.224, 6.226"
+    tests: "6.221 to 6.224, 6.226, 6.233"
     race: tauren
     class: shaman
     level: 36
@@ -51,7 +51,8 @@ characters:
     # Viking Warhammer; the four totem tools the client asks for.
     items: [1721, 5175, 5176, 5177, 5178]
     # Attack; the totems Stoneskin, Searing, Healing Stream, Windfury, Magma, Flametongue, Grounding, Earthbind; Windfury,
-    # Flametongue and Rockbiter Weapon.
+    # Flametongue and Rockbiter Weapon. Unleashed Rage is a talent.
+    spells: [30811]
     bar: [6603, 8155, 6364, 6375, 8512, 10585, 8227, 8177, 2484, 8232, 8027, 10399]
 
   # Kills a bandit with one Shadow Word: Death, so that nothing comes back to the priest.
@@ -96,3 +97,13 @@ characters:
     zone: 33
     spells: [15286, 34914]
     bar: [15286, 34914, 10893]                            # Vampiric Embrace, Vampiric Touch, Shadow Word: Pain
+
+  # One Seed of Corruption among five Scarlet Paladins who practise in Hearthglen, 6 to 24 yards ahead.
+  - name: Seeder
+    tests: "6.232"
+    race: human
+    class: warlock
+    level: 70
+    at: {map: 0, x: 2992.0, y: -1451.0, z: 146.7, o: 3.14}
+    zone: 28
+    bar: [27243, 27209, 28189]                            # Seed of Corruption, Shadow Bolt, Fel Armor

@@ -61,6 +61,13 @@ public final class Procs {
                 offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, false);
     }
 
+    /** One of the others whom a swing with {@code sp} reaches, such as Cleave. */
+    static Blow cleft(SpellEngine e, Unit from, Unit to, SpellInfo sp, MeleeAbility.Hit hit) {
+        Blow blow = strike(e, from, to, sp, hit, false);
+        return new Blow(from, to, sp, blow.deals() | ProcRules.DEAL_SWING, blow.takes() | ProcRules.TAKE_SWING,
+                blow.ex(), blow.amount(), 0, blow.hand(), false);
+    }
+
     /** A weapon ability or a shot. */
     public static Blow strike(SpellEngine e, Unit from, Unit to, SpellInfo sp, MeleeAbility.Hit hit, boolean second) {
         ProcRules.Cause cause = e.rules.procRules.cause(e, sp.id());
@@ -252,7 +259,12 @@ public final class Procs {
             return false;
         }
         int before = target.health();
-        e.rules.enchants.land(e, owner, map, target, TriggeredSpells.worth(sp, cast.value()), nowMs, wire(owner));
+        SpellInfo worth = TriggeredSpells.worth(sp, cast.value());
+        if (cast.at() != null) {
+            e.rules.enchants.land(e, owner, map, target, worth, nowMs, wire(owner));
+        } else {
+            e.rules.enchants.spread(e, owner, map, target, worth, nowMs, wire(owner));
+        }
         if (sp.id() == DummyProcs.SEAL_OF_BLOOD) {
             Judgement.recoil(e, owner, DummyProcs.SEAL_OF_BLOOD_COSTS,
                     (before - target.health()) * DummyProcs.SEAL_OF_BLOOD_PERCENT / 100, map, nowMs);

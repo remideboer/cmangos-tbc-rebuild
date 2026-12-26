@@ -329,6 +329,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
         send(world, m, cr, t, spell, world.spells.info(spell), false);
     }
 
+    /** {@code spell} with an amount of its own, without a cast bar. */
+    static void triggered(World world, GameMap m, Unit cr, Unit t, SpellEngine.SpellInfo spell) {
+        send(world, m, cr, t, spell.id(), spell, false);
+    }
+
     private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
                              boolean showStart) {
         SpellEngine spells = world.spells;

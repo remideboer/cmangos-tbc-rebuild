@@ -1031,6 +1031,22 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt Holy Vengeance op de pop op tot vijf
       En doet Judgement dan veel meer schade dan bij een stapel van een
 
+    @TC-6.232 @handmatig
+    Scenario: Seed of Corruption ontploft tussen een groep vijanden
+      Gegeven "Seeder" op tester15 staat bij vijf Scarlet Paladins in Hearthglen
+      Als ik Seed of Corruption op de middelste paladin gebruik en daarna Shadow Bolt op dezelfde
+      Dan verdwijnt de debuff zodra hij ruim duizend health kwijt is
+      En krijgen hij en iedere paladin binnen vijftien yard tegelijk ongeveer 1200 schaduwschade
+      Als ik een paladin met Seed of Corruption laat sterven voor de debuff is ontploft
+      Dan ontploft de debuff op dat moment
+
+    @TC-6.233 @handmatig
+    Scenario: Unleashed Rage werkt voor de hele groep
+      Gegeven "Totemic" op tester15 heeft een companion opgeroepen en vecht tegen een tijger
+      Als ik een kritieke klap uitdeel
+      Dan staat Unleashed Rage tien seconden bij mijn buffs
+      En staat dezelfde buff bij de companion
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

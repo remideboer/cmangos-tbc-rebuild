@@ -142,6 +142,9 @@ public final class AuraPulseService {
         if (world != null && wasAlive && u instanceof Creature c && !c.alive()) {
             KillRewardService.finishEffectDeath(world, m, c, killer[0]);
         }
+        if (world != null) {
+            Seeds.tick(world, m, u);
+        }
     }
 
     /**

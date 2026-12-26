@@ -159,7 +159,10 @@ final class SpellMeleeProcs {
                 MeleeAbility.publish(caster.guid, unit, sp, result, toSet);
             }
         });
-        others.forEach((unit, before) -> eng.rules.scripts.struck(caster, unit, before, sp.id()));
+        others.forEach((unit, before) -> {
+            eng.rules.procs.fire(eng, map, Procs.cleft(eng, caster, unit, sp, all.get(unit)), nowMs);
+            eng.rules.scripts.struck(caster, unit, before, sp.id());
+        });
     }
 
     /** The units that Cleave hits besides {@code target}, with their health before. Their hits go into {@code all}. */

@@ -1684,6 +1684,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-432` — Seal of Blood adds a holy blow and costs the paladin 10% of it; its judgement costs 33%. (**p0_junit** `SealsTest`)
 - [x] `TP-SL34-433` — a paladin who dies of Seal of Blood is dead for the enemy too. (**p0_junit** `SealsTest`)
 - [x] `TP-SL34-434` — Seal of Vengeance stacks Holy Vengeance to five, adds a blow at five, and its judgement hits once for each. (**p0_junit** `SealsTest`)
+- [x] `TP-SL34-435` — Seed of Corruption goes off once its holder has lost 1044 health, ticks included: the aura is gone and the shadow blast hits everyone within 15 yards, the holder too. (**p0_junit** `SeedOfCorruptionTest`)
+- [x] `TP-SL34-436` — It also goes off when its holder dies, but not once it has run out or when its warlock is dead. (**p0_junit** `SeedOfCorruptionTest`)
+- [x] `TP-SL34-437` — The blast does not count for another seed, but whoever dies of it goes off too. (**p0_junit** `SeedOfCorruptionTest`)
+- [x] `TP-SL34-438` — The seed of an enemy on a player goes off among the party after 2500 lost health; health paid for Life Tap does not count. (**p0_junit** `SeedOfCorruptionTest`)
+- [x] `TP-SL34-439` — A talent that answers with a party buff, such as Unleashed Rage, gives it to the whole party in one cast. (**p0_junit** `SeedOfCorruptionTest`)
+- [x] `TP-SL34-440` — The second target of Cleave sets off talents and trinkets as the first does. (**p0_junit** `SeedOfCorruptionTest`)
 
 ## Slice 35
 
