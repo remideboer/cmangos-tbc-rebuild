@@ -1031,7 +1031,7 @@ public final class SpellEngine {
     /** Effects 2/17/58 school/weapon damage; Effect 10 heal — CombatEffects. */
     public int applySchoolOrWeaponDamage(Unit caster, Unit target, SpellInfo sp) {
         Unit victim = SpellMagnets.selectVictim(sp, target);
-        int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
+        int dmg = Math.max(1, SpellMods.rolled(this, sp));
         dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(this, caster, victim, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.script(this, caster, target, sp, dmg);
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());

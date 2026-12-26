@@ -45,7 +45,7 @@ final class SpellBonusScaling {
     }
 
     static int healingAmount(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell) {
-        int base = Math.max(1, (spell.minDmg() + spell.maxDmg()) / 2);
+        int base = Math.max(1, SpellMods.rolled(e, spell));
         int doneBenefit = caster == null ? 0 : healingPower(e, caster, spell);
         int heal = base + coefficientBonus(caster, spell, doneBenefit, true);
         if (caster != null) {

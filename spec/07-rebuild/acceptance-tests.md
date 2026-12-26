@@ -1937,6 +1937,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-687` — The Zandalarian charms begin at 12 and 20 applications, lose one with each spell or blow, and take the rest along when they end. (**p0_junit** `ItemProcsTest`)
 - [x] `TP-SL34-688` — Six Demon Bag, Lifegiving Gem and Nigh Invulnerability Belt do what they say, or backfire. (**p0_junit** `ItemProcsTest`)
 - [x] `TP-SL34-689` — An Alchemist's Stone adds 40 percent to potions; Thori'dal needs no arrows. (**p0_junit** `ItemProcsTest`, `ShotTest`)
+- [x] `TP-SL34-690` — A spell, heal or potion with a range does any amount within that range, rolled anew for each target. (**p0_junit** `SpellAmountTest`)
 
 ## Slice 35
 

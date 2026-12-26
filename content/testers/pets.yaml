@@ -85,7 +85,7 @@ characters:
 
   # Critical fire spells: Ignite, Master of Elements and Combustion, all of them talents.
   - name: Igniter
-    tests: "6.227, 6.234, 6.248, 6.261, 6.320"
+    tests: "6.227, 6.234, 6.248, 6.261, 6.320, 6.322"
     race: human
     class: mage
     level: 40

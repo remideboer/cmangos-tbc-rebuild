@@ -549,7 +549,7 @@ public final class WeaponEnchants {
             BiConsumer<Integer, byte[]> toSet) {
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
             int[] absorbed = {0};
-            int amount = e.rules.amount(attacker, sp) + SpellBonusScaling.damageBonus(e, attacker, victim, sp);
+            int amount = e.rules.growth.grown(attacker, sp.id(), 0, SpellMods.rolled(e, sp)) + SpellBonusScaling.damageBonus(e, attacker, victim, sp);
             boolean outer = e.rules.traits.takeCrit();
             amount = e.rules.traits.damage(e, attacker, victim, sp, amount);
             boolean crit = e.rules.traits.takeCrit();

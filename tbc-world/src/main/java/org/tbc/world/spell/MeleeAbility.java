@@ -203,7 +203,7 @@ public final class MeleeAbility {
             if (!shot.has(i)) {
                 continue;
             }
-            int amount = SpellMods.value(e, caster, sp, i, (sp.minDmg() + sp.maxDmg()) / 2);
+            int amount = SpellMods.value(e, caster, sp, i, SpellMods.rolled(e, sp));
             switch (sp.effect()) {
                 case SpellEngine.EFFECT_WEAPON_DAMAGE, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL,
                         SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG -> {

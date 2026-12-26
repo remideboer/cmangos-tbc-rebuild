@@ -1679,6 +1679,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een aantal keer Judgement op de Combat Dummy gebruik
       Dan krijgt de dummy na ongeveer de helft daarvan de debuff Enduring Judgement
 
+    @TC-6.322 @handmatig
+    Scenario: Dezelfde spell doet niet telkens dezelfde schade
+      Gegeven "Igniter" op tester15 staat bij de Combat Dummy
+      Als ik tien keer Scorch op de dummy gebruik
+      Dan verschillen de treffers die niet kritisch zijn van elkaar, binnen het bereik van de tooltip plus mijn spell damage
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

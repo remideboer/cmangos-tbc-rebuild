@@ -289,7 +289,7 @@ public final class SpellRules {
         return rows.getOrDefault(spellId, NONE);
     }
 
-    /** Unit::CalculateSpellEffectValue for effect 1: rolled base plus the per-level part. */
+    /** Unit::CalculateSpellEffectValue for effect 1, for a spell without a range: base plus the per-level part. */
     int amount(Unit caster, SpellEngine.SpellInfo sp) {
         return growth.grown(caster, sp.id(), 0, (sp.minDmg() + sp.maxDmg()) / 2);
     }

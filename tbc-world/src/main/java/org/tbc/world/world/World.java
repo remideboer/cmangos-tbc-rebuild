@@ -123,7 +123,7 @@ public final class World implements Runnable {
                 : new Combat();
         SpellWiring wiring = SpellWiring.defaults().withVisibilityUpdater(this::updateObjectVisibility)
                 .withSkillLineAbilities(objectMgr.skillLineAbilities).withObjectMgr(objectMgr).withNextItemGuid(this::nextItemGuid);
-        this.spells = conf == null ? SpellEngine.alwaysHit(wiring) : new SpellEngine(wiring);
+        this.spells = conf == null ? SpellEngine.alwaysHit(wiring) : new SpellEngine(wiring.withRandomAmounts());
         this.login = login;
         this.worldDb = worldDb;
         this.charsDb = charsDb;

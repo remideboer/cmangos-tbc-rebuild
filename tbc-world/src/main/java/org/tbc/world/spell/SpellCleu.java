@@ -53,7 +53,7 @@ final class SpellCleu {
         }
         int dmg = parent.aura() == AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE
                 ? (parent.minDmg() + parent.maxDmg()) / 2
-                : (hit.minDmg() + hit.maxDmg()) / 2;
+                : SpellMods.rolled(eng, hit);
         landProc(eng, attacker, map, victim, triggerId, hit.school(), dmg, send);
     }
 }
