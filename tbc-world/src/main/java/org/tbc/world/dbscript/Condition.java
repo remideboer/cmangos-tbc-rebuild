@@ -10,6 +10,7 @@ public record Condition(int id, int type, int value1, int value2, int value3, in
     public static final int ITEM = 2;
     public static final int ITEM_EQUIPPED = 3;
     public static final int AREA = 4;
+    public static final int REPUTATION_AT_LEAST = 5;
     public static final int TEAM = 6;
     public static final int SKILL = 7;
     public static final int QUEST_REWARDED = 8;
@@ -22,6 +23,7 @@ public record Condition(int id, int type, int value1, int value2, int value3, in
     public static final int QUEST_NONE = 22;
     public static final int ITEM_WITH_BANK = 23;
     public static final int SKILL_BELOW = 29;
+    public static final int REPUTATION_AT_MOST = 30;
     public static final int LAST_WAYPOINT = 33;
     public static final int GENDER = 35;
     public static final int DEAD_OR_AWAY = 36;

@@ -257,6 +257,9 @@ public final class Player extends Unit {
     }
     public boolean online;
     public boolean ghost;
+    /** For the auras that belong to an area: when to look again, and what was so the last time. */
+    public long areaLookMs;
+    public int areaState;
     /** The killer has had its kill; it ends with the first health this player gets back. */
     public boolean laidDown;
     public long ghostTimeMs;

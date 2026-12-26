@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 242 | 116 | 0 | 0 | 4 | 122 |
-| **Totaal** | 415 | 216 | 0 | 0 | 6 | 193 |
+| Overig werk zonder eigen testpersonage | 243 | 116 | 0 | 0 | 4 | 123 |
+| **Totaal** | 416 | 216 | 0 | 0 | 6 | 194 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -984,6 +984,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.340 | Een schrijn antwoordt op een drank | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.341 | Een geest krijgt geen valschade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

@@ -82,6 +82,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     }
 
     @Override
+    public boolean worksHere(Player caster, int spellId) {
+        return AreaSpells.allowed(world, caster, spellId);
+    }
+
+    @Override
     public void questEvent(Player who, int quest, boolean ok) {
         world.content.questEvent(who, mapOf(who), quest, ok, Broadcaster.sink(who));
     }

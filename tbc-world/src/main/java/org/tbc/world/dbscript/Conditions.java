@@ -112,6 +112,8 @@ public final class Conditions {
             case Condition.ITEM_WITH_BANK -> carried(p, c.value1(), true) >= Math.max(1, c.value2());
             case Condition.ITEM_EQUIPPED -> p.items.values().stream()
                     .anyMatch(it -> it.entry == c.value1() && it.bag == 0 && it.slot < Player.INVENTORY_SLOT_BAG_START);
+            case Condition.REPUTATION_AT_LEAST -> p.reputations.rank(c.value1()) >= c.value2();
+            case Condition.REPUTATION_AT_MOST -> p.reputations.rank(c.value1()) <= c.value2();
             case Condition.TEAM -> p.team == c.value1();
             case Condition.SKILL -> p.hasSkill(c.value1()) && p.skillValue(c.value1()) >= c.value2();
             case Condition.SKILL_BELOW -> c.value2() == 1 ? !p.hasSkill(c.value1())

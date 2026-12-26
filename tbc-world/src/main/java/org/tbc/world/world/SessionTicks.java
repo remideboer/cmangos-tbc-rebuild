@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.dbscript.AreaSpells;
 import org.tbc.world.entity.Player;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.Rebirth;
@@ -30,6 +31,7 @@ final class SessionTicks {
             SpiritOfRedemption.step(world, p);
             Rebirth.foresee(world.spells, p, world.nowMs());
             world.spells.rules.talentAuras.tick(world.spells, world.map(p.mapId, p.instanceId), p, world.nowMs());
+            AreaSpells.step(world, world.map(p.mapId, p.instanceId), p);
         }
     }
 

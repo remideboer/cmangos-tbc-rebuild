@@ -105,6 +105,7 @@ public final class SpellTemplateLoader {
             spells.rules.breaks.load(c);
             spells.rules.endings.load(c, spells);
             spells.rules.mounts.load(c);
+            spells.rules.areas.load(c);
             spells.rules.interrupts.load(c);
             spells.rules.targets.load(c);
             spells.rules.exhaustion.load(c);

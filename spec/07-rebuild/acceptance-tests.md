@@ -1998,6 +1998,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-748` — A ghost is dead to creatures: no attack, no spell, no explosion, until it is alive again. (**p0_junit** `GhostTest`)
 - [x] `TP-SL34-749` — The Eye of Gruul makes the next heal cheaper for each healing class, and the priest set gives mana back for a Greater Heal that leaves nobody hurt. (**p0_junit** `ProcScriptsTest`)
 - [x] `TP-SL34-750` — The shaman sets Skyshatter and The Earthshatterer give their bonus only with four totems or with Lightning Shield. (**p0_junit** `ProcScriptsTest`)
+- [x] `TP-SL34-751` — An aura of an area comes by itself with the right quest, ends outside the area, and stays away after a click until the next visit; the Dragonmaw Illusion changes the looks. (**p0_junit** `AreaSpellsTest`)
+- [x] `TP-SL34-752` — A Shattrath flask gives its power only in its raids. (**p0_junit** `AreaSpellsTest`)
+- [x] `TP-SL34-753` — A spell of one area is refused elsewhere, and race, gender, quests and reputation decide who gets an aura. (**p0_junit** `AreaSpellsTest`)
 
 ## Slice 35
 

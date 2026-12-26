@@ -86,7 +86,7 @@ public final class Mounts {
         if (p.inCombat && (attributes & ATTR_NOT_IN_COMBAT) != 0) {
             return SPELL_FAILED_AFFECTING_COMBAT;
         }
-        if (flies.contains(sp.id()) && !canFly(p)) {
+        if (flies.contains(sp.id()) && !canFly(p) || !e.rules.scripts.worksHere(p, sp.id())) {
             return SPELL_FAILED_REQUIRES_AREA;
         }
         if (!carries(e, sp.id())) {

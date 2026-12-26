@@ -110,6 +110,7 @@ public final class SpellRules {
     public final PetPassives petPassives = new PetPassives();
     public final PetCare petCare = new PetCare();
     public final TalentAuras talentAuras = new TalentAuras();
+    public final SpellAreas areas = new SpellAreas();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -162,6 +163,11 @@ public final class SpellRules {
 
         /** Spell::EffectActivateObject; {@code action} is one of the GameObjectActions. */
         default void activate(GameMap map, Unit caster, GameObject go, int action) {
+        }
+
+        /** SpellMgr::GetSpellAllowedInLocationError. */
+        default boolean worksHere(Player caster, int spellId) {
+            return true;
         }
 
         /** The event of a quest happened, or went wrong. */

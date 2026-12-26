@@ -1822,6 +1822,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan kost de volgende heal 450 mana minder, of niets als hij goedkoper is
       En verdwijnt de buff bij die heal
 
+    @TC-6.343 @handmatig
+    Scenario: De vermomming van de Dragonmaw werkt op Netherwing Ledge
+      Gegeven "Infiltrator" op tester16 heeft de quest In Service of the Illidari en staat bij Overlord Mor'ghor
+      Als ik inlog
+      Dan zie ik eruit als een fel orc en heb ik de buff Dragonmaw Illusion
+      En vallen de Dragonmaw mij niet aan en kan ik met Overlord Mor'ghor praten
+      En verdwijnt de vermomming als ik de rand van Netherwing Ledge verlaat
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

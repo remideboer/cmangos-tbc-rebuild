@@ -207,6 +207,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Objects that a spell looks for:** spell effect 86 works on real objects: rocket launchers, shrines, summoning circles, rifts, the Gordunni traps, the portal in Maraudon. Spells without a second effect, such as War Stomp, now give their third effect to the right targets.
 - **Ghosts (D-51):** a released spirit counts as dead everywhere, as in CMaNGOS. A fall took its one health, and creatures could poison it.
 - **Set bonuses with a condition:** Eye of Gruul, the Greater Heal refund, Skyshatter with four totems, and The Earthshatterer, whose bonus stayed after Lightning Shield was gone (`spell/SetBonuses`).
+- **Auras of areas:** `spell_area` and the area of a spell work (`dbscript/AreaSpells`): Dragonmaw Illusion, the Shattrath flasks, the spirits of the Kirin Tor, Ogri'la and Skyguard blessings. Conditions on reputation are met, also for gossip and loot.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-004`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.
