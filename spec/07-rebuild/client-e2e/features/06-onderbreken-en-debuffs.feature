@@ -75,6 +75,6 @@ Functionaliteit: Casts onderbreken, buffs en debuffs
 
     @TC-O.7 @auto @companion
     Scenario: Een companion vernieuwt een weggehaalde buff
-      Gegeven companion "Shifter" heeft "Stances" Mark of the Wild gegeven
+      Gegeven companion "Shifter" heeft "Respec" Mark of the Wild gegeven
       Als ik die buff wegklik
       Dan vernieuwt de companion hem, eerst op zichzelf en dan op mij

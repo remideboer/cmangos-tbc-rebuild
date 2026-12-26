@@ -37,6 +37,8 @@
         Check 'He appears before he speaks' $(if ($seen -and $said.Count) { $seen.At -le $said[0].At + 0.1 } elseif ($searched -and !$seen) { $false }) $(if ($seen) { "at $($seen.At) s" } else { 'never seen' })
         $last = Last $said
         $gone = First @(Lines 'who' | Where-Object { $seen -and $_.At -gt $seen.At -and $_.F.name -ne 'Arugal' })
-        Check 'He leaves 4.5 s after the last line' $(if ($gone -and $last) { [math]::Abs($gone.At - $last.At - 4.5) -le 1.5 } elseif ($timeouts -contains 'leaves') { $false }) $(if ($gone -and $last) { '{0:0.0} s' -f ($gone.At - $last.At) } else { 'still there' })
+        # ARUGAL_TELEPORT_OUT: 2.5 s after the last line the spell takes him to the top of the keep, out of sight.
+        # Two seconds later the scene ends and he despawns there.
+        Check 'He leaves 2.5 s after the last line' $(if ($gone -and $last) { [math]::Abs($gone.At - $last.At - 2.5) -le 1 } elseif ($timeouts -contains 'leaves') { $false }) $(if ($gone -and $last) { '{0:0.0} s' -f ($gone.At - $last.At) } else { 'still there' })
     }
 }

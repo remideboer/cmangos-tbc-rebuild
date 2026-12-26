@@ -1,6 +1,8 @@
-# O.7 A companion gives its buff again after the player took it away.
+# O.7 A companion gives its buff again after the player took it away. After O.7-preparation, and before Shifter is a companion
+# for the first time since the world started: the server keeps the bar of that first time (CompanionService.savedBars).
+# In Moonglade: near two creatures that fight, as the dummies of Theramore do, a companion only buffs who fights too.
 @{
-    Account = 'tester12'; Character = 'Stances'; NeedsCommit = '35d96bd4'
+    Account = 'tester12'; Character = 'Respec'; NeedsCommit = '35d96bd4'
     Seconds = 130
     Patience = 30
     Casts = $false

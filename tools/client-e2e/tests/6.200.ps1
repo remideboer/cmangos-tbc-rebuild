@@ -14,12 +14,13 @@ $enemy = 'Scorpid Terror'
         @{ Keys = @('W:3500'); Every = 60000; Observe = @{ name = 'ahead'; cond = 'wait'; wait = 4.5; seconds = 7 } }
         # It attacks by itself, and frightens 9 seconds later: no time to turn to it first, which failed in round eleven.
         @{ Keys = @('A:250', 'W:1400'); Every = 1600; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 100; setup = 'the scorpid did not attack' } }
-        @{ Keys = @('A:100', 'F7'); Every = 700; Observe = @{ name = 'fear'; cond = 'control'; on = $false; seconds = 45 } }
+        # All the way round in six seconds, so that one blow lands: without any the check on blows says nothing.
+        @{ Keys = @('A:250', 'F7'); Every = 700; Observe = @{ name = 'fear'; cond = 'control'; on = $false; seconds = 45 } }
         # Keys that must do nothing.
         @{ Keys = @('W:300', 'F7'); Every = 700; Observe = @{ name = 'free'; cond = 'control'; on = $true; seconds = 14 } }
         @{ Keys = @('S:800'); Every = 60000; Observe = @{ name = 'steer'; cond = 'wait'; wait = 2; seconds = 4 } }
         # Not judged: a dead scorpid lets the character log out.
-        @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'finish'; cond = 'over'; spare = $true; seconds = 40 } }
+        @{ Keys = @('F9', 'F7', 'A:200'); Every = 1500; Observe = @{ name = 'finish'; cond = 'over'; spare = $true; seconds = 40 } }
     )
     NotProven = 'The way it runs; see the pictures', 'Fear on more than one player'
     Problem = {

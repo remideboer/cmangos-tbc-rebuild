@@ -18,7 +18,7 @@ $enemy = 'Theramore Combat Dummy'
     NotProven = 'A heal during a fight with an enemy that strikes', 'A heal at full health (6.33)'
     Problem = {
         $list = Step 'list'
-        if ($list -and @(Lines 'ally' '_DAMAGE', 'by=Mender' | Where-Object { $_.At -le $list.To }).Count) { 'the companion did damage too' }
+        if ($list -and @(Lines 'ally' '_DAMAGE', 'by=Mender' | Where-Object { $_.At -le $list.To -and !$_.F.amount }).Count) { 'the companion did damage that is not known' }
     }
     Judge = {
         $healed = Step 'healed'
@@ -34,7 +34,9 @@ $enemy = 'Theramore Combat Dummy'
             if ($last -and $on -and $line.At -ge $on.At -and $line.At -le $list.To -and $line.F.health -gt $last.F.health) { $gained += $line.F.health - $last.F.health }
             $last = $line
         }
+        # It also strikes the dummy with its staff: every point of damage is a point of threat.
+        $struck = [int] (Lines 'ally' '_DAMAGE', 'by=Mender' | Where-Object { $_.At -le $list.To } | ForEach-Object { [int] $_.F.amount } | Measure-Object -Sum).Sum
         $threat = if ($row -match 'Mender (\d+)') { [int] $Matches[1] }
-        Check 'with half of the health it gave' $(if ($null -ne $threat -and $gained) { [math]::Abs($threat - $gained / 2) -le [math]::Max(3, 0.03 * $gained) }) "$threat threat for $gained health"
+        Check 'with half of the health it gave' $(if ($null -ne $threat -and $gained) { [math]::Abs($threat - $struck - $gained / 2) -le [math]::Max(3, 0.03 * $gained) }) "$threat threat for $gained health and $struck damage"
     }
 }

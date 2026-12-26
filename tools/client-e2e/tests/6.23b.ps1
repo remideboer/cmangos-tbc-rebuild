@@ -1,6 +1,6 @@
 # 6.23b The spellbook of a paladin: every aura once, and Holy Light with all its ranks.
 @{
-    Account = 'tester'; Character = 'Holyshock'; NeedsCommit = '35d96bd4'
+    Account = 'tester7'; Character = 'Hallowed'; NeedsCommit = '35d96bd4'
     Seconds = 40
     Patience = 30
     Casts = $false

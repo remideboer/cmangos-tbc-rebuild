@@ -525,7 +525,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.152 @auto
     Scenario: Mangle geeft de aanval voor beer en kat
-      Gegeven ik heb met "Respec" 40 punten in Feral Combat uitgegeven
+      Gegeven ik heb met "Mangler" (level 57) 40 punten in Feral Combat uitgegeven
       Als ik Mangle leer
       Dan staan Mangle (Bear) en Mangle (Cat) in het spellbook
 

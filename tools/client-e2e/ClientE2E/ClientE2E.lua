@@ -736,7 +736,8 @@ local function combat(kind, source, sourceName, target, targetName, ...)
     local ally = plan.watch.ally == "pet" and (UnitName("pet") or "") or plan.watch.ally
     if ally and (sourceName == ally or targetName == ally)
         and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
-        event("ally", string.format("%s;spell=%s;by=%s;to=%s", kind, tostring(spell), tostring(sourceName), tostring(targetName)))
+        event("ally", string.format("%s;spell=%s;by=%s;to=%s%s", kind, tostring(spell), tostring(sourceName), tostring(targetName),
+            CRITICAL[kind] and ";amount=" .. tostring((select(from, ...))) or ""))
     end
     -- A spell that the player sends back: the client writes it as a blow of the enemy on itself.
     local back = kind == "SPELL_DAMAGE" and source == target and sourceName and sourceName == plan.watch.enemy

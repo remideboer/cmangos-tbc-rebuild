@@ -573,7 +573,7 @@ assert(has("met|imp") and has("petbar|level=4;names=PET_ACTION_ATTACK/Firebolt")
 close = nil; items.off, worn.buff.player, worn.count = "2129", { "Lightning Shield" }, 3; tick(12); assert(has("met|away") and has("petnear|ten=0") and has("off|item=2129") and has("charges1|now=3"))
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "X", "Zam", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(2); assert(not has("met|bolt"), "the imp of somebody else")
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "Z", "Zim", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(12)
-assert(has("met|bolt") and has("ally|SPELL_DAMAGE;spell=Firebolt;by=Zim;to=Bear") and not has("met|gone")); unit.pet = nil; tick(2); assert(has("met|gone"))
+assert(has("met|bolt") and has("ally|SPELL_DAMAGE;spell=Firebolt;by=Zim;to=Bear;amount=50") and not has("met|gone")); unit.pet = nil; tick(2); assert(has("met|gone"))
 
 -- The character window, a tooltip, what is in the bags, the money and the kind of power.
 run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { sheet = true, tips = { 1 }, bag = { 7005, 4632 }, money = true, powerType = true }))

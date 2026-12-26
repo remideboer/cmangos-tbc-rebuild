@@ -75,7 +75,7 @@ Functionaliteit: Spells en aura's van de paladin
 
     @TC-6.23b @auto
     Scenario: Rangen in het spreukenboek
-      Gegeven personage "Holyshock" heeft het spreukenboek open
+      Gegeven personage "Hallowed" heeft het spreukenboek open
       Als ik de aura's en Holy Light bekijk
       Dan staat van elke aura alleen de hoogste rang in het boek
       En staan van Holy Light alle rangen in het boek

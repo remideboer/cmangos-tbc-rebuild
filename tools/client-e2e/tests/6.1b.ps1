@@ -8,7 +8,7 @@ $enemy = 'Theramore Combat Dummy'
     Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack' }
     Watch = @{ log = $true; enemy = $enemy }
     Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in reach' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 2; seconds = 30; clear = 'F9'; setup = 'no dummy in reach' } }
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Overpower'; seconds = 15; setup = 'no blow on the dummy' } }
         @{ Keys = @('F7'); Every = 5000; Observe = @{ name = 'many'; cond = 'wait'; wait = 155; seconds = 158 } }
     )

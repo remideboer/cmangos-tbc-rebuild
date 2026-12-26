@@ -662,16 +662,17 @@ $four = 'Your moldering remains will serve ME as a testament to what happens whe
 $start = '0.00|ready|Shadowfang', '0.05|inside|on=0;zone=Silverpine Forest', '0.05|who|name=none', '18.00|inside|on=1;zone=Shadowfang Keep', '18.00|met|enter', '24.00|met|closer', '25.00|who|name=Deathstalker Vincent', '25.00|met|vincent'
 $comes = '29.30|who|name=Arugal', '29.30|met|appears'
 $speech = "32.40|said|by=Arugal;text=$one", "37.90|said|by=Arugal;text=$two", "42.40|said|by=Arugal;text=$three", "47.90|said|by=Arugal;text=$four"
-$goes = '47.90|met|speech', '52.40|who|name=none', '52.40|met|leaves', '53.50|met|after', '53.50|done|hits=0'
+$goes = '47.90|met|speech', '50.80|who|name=none', '50.80|met|leaves', '51.90|met|after', '51.90|done|hits=0'
 $good = $start + $comes + $speech + $goes
 Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'leaves' (Verdict ($good -replace '^50.80\|', '52.40|')) 'his spell does not take him away, only the end of the scene does'
 ExpectFail 'four lines' (Verdict (Without $good '*If you will not*')) 'one line is missing'
 ExpectFail 'four lines' (Verdict ($good + "40.00|said|by=Arugal;text=$two")) 'one line twice'
 ExpectFail 'four lines' (Verdict ($start + $comes + $speech[0] + "37.90|said|by=Arugal;text=$three" + "42.40|said|by=Arugal;text=$two" + $speech[3] + $goes)) 'wrong order'
 ExpectFail 'time between' (Verdict ($good -replace '^37.90\|', '33.00|')) 'the second line comes at once'
 ExpectFail 'before he speaks' (Verdict ($good -replace '^29.30\|', '33.40|')) 'he appears after his first line'
 ExpectFail 'leaves' (Verdict ($start + $comes + $speech + $goes[0] + '62.90|timeout|leaves' + '62.90|done|hits=0')) 'he stays'
-ExpectFail 'leaves' (Verdict ($good -replace '^52.40\|', '48.30|')) 'he is gone at once'
+ExpectFail 'leaves' (Verdict ($good -replace '^50.80\|', '48.30|')) 'he is gone at once'
 ExpectFail 'before he speaks' (Verdict ($start + '55.00|timeout|appears' + '55.00|done|hits=0')) 'no scene at all'
 ExpectSetup 'no line' (Verdict ($start + $comes + '69.30|timeout|speech' + '69.30|done|hits=0')) 'he is there, but nothing was heard: perhaps too far'
 ExpectSetup 'portal' (Verdict ($start[0..2] + '40.00|setup|the portal did not work', '40.00|done|hits=0')) 'did not get in'
@@ -2252,20 +2253,27 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'companion heals' (Verdict ((Before $good 32) + (Late 'healed' 16.1 86) + '86.10|done|hits=0')) 'it never heals'
 ExpectFail 'on the list' (Verdict (Without $good '*Mender 575*')) 'not on the list'
 ExpectFail 'half of the health' (Verdict ($good -replace 'Mender 575', 'Mender 1150')) 'the whole heal'
-ExpectSetup 'did damage' (Verdict ($good + '30.00|ally|SPELL_DAMAGE;spell=Smite;by=Mender;to=Theramore Combat Dummy')) 'the companion fights along'
+$staff = '33.50|ally|SWING_DAMAGE;spell=Attack;by=Mender;to=Theramore Combat Dummy;amount=60'
+Expect 'PASS' (Verdict (($good -replace 'Mender 575', 'Mender 635') + $staff)) 'blows of the staff count too'
+ExpectFail 'half of the health' (Verdict ($good + $staff)) 'the heal gives less than half'
+ExpectSetup 'not known' (Verdict ($good + '30.00|ally|SPELL_DAMAGE;spell=Smite;by=Mender;to=Theramore Combat Dummy')) 'damage without a number'
 
 # --- O.7 a buff of a companion
+$test = 'O.7-preparation'
+$good = @('0.00|ready|Shifter') + (Met 'button' 0.1 14) + '15.00|buffs|names=Mark of the Wild' + (Met 'given' 14.1 15) + (Met 'end' 15.1 16.1) + '16.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'first button' (Verdict ((Before $good 14.05) + (Late 'given' 14.1 26) + '26.10|done|hits=0')) 'another spell on the button'
 $test = 'O.7'
-$good = @('0.00|ready|Stances') + (Met 'summon' 0.1 14) + (Met 'given' 14.1 18) + (Met 'away' 18.1 19) + (Met 'again' 19.1 24) + (Met 'end' 24.1 26.1) + '26.20|done|hits=0'
+$good = @('0.00|ready|Respec') + (Met 'summon' 0.1 14) + (Met 'given' 14.1 18) + (Met 'away' 18.1 19) + (Met 'again' 19.1 24) + (Met 'end' 24.1 26.1) + '26.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'gives Mark' (Verdict ((Before $good 14.05) + (Late 'given' 14.1 59) + '59.10|done|hits=0')) 'no buff'
 ExpectFail 'gives it again' (Verdict ((Before $good 19.05) + (Late 'again' 19.1 64) + '64.10|done|hits=0')) 'only once'
-ExpectSetup 'not summoned' (Verdict (@('0.00|ready|Stances') + (Late 'summon' 0.1 30) + '30.00|setup|companion was not summoned' + '30.10|done|hits=0')) 'no companion'
+ExpectSetup 'not summoned' (Verdict (@('0.00|ready|Respec') + (Late 'summon' 0.1 30) + '30.00|setup|companion was not summoned' + '30.10|done|hits=0')) 'no companion'
 
 # --- 6.23b ranks in the spellbook
 $test = '6.23b'
 $book = 'Devotion Aura/Retribution Aura/Concentration Aura/Shadow Resistance Aura/Frost Resistance Aura/Fire Resistance Aura' + '/Holy Light' * 11
-$good = @('0.00|ready|Holyshock', "0.50|known|names=$book") + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+$good = @('0.00|ready|Hallowed', "0.50|known|names=$book") + (Met 'look' 0.1 16) + '16.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'aura is there once' (Verdict ($good -replace 'names=', 'names=Devotion Aura/')) 'two ranks of an aura'
 ExpectFail 'Holy Light has all' (Verdict ($good -replace '/Holy Light$', '')) 'a rank is left out'
@@ -2273,12 +2281,13 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace 'names=.*', 'names=')) 'an empty 
 
 # --- 6.152 Mangle
 $test = '6.152'
-$good = @('0.00|ready|Respec', '0.50|talents|free=61;spent=0;names=', '0.50|known|names=') + (Met 'before' 0.1 14) + '30.00|talents|free=9;spent=52;names=Ferocity 5/Mangle 1' + '30.00|known|names=Mangle (Bear)/Mangle (Cat)' + (Met 'learn' 14.1 30) + (Met 'after' 30.1 32.1) + '32.20|done|hits=0'
+$good = @('0.00|ready|Mangler', '0.50|talents|free=48;spent=0;names=', '0.50|known|names=') + (Met 'before' 0.1 14) + '30.00|talents|free=4;spent=44;names=Ferocity 5/Mangle 1' + '30.00|known|names=Mangle (Bear)/Mangle (Cat)' + (Met 'learn' 14.1 30) + (Met 'after' 30.1 32.1) + '32.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Bear' (Verdict ($good -replace 'names=Mangle \(Bear\)/', 'names=')) 'only the cat'
 ExpectFail 'Cat' (Verdict ($good -replace '/Mangle \(Cat\)', '')) 'only the bear'
-ExpectFail 'No more points' (Verdict ($good -replace 'free=9', 'free=20')) 'points for nothing'
+ExpectFail 'No more points' (Verdict ($good -replace 'free=4', 'free=20')) 'points for nothing'
 ExpectSetup 'was not learned' (Verdict (Without $good '30.00*')) 'no talents'
+ExpectSetup 'learned before' (Verdict ($good -replace '0.50\|known\|names=', '0.50|known|names=Mangle (Bear)/Mangle (Cat)')) 'the trainer gave it'
 
 # --- 6.1b misses of a low level
 $test = '6.1b'

@@ -160,7 +160,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.44b` | Shadow Word: Death does nothing to the priest when the target dies of it | 65 | after the respawn |
 | `6.94` | 8% spell crit in the character window, and a critical spell does 1.5 times the damage | 170 | yes |
 | `6.133` | Greaves of Regeneration give 18 health in 5 seconds in a fight | 95 | yes |
-| `6.152` | Mangle gives the attack for the bear and for the cat | 75 | no, the talents stay learned |
+| `6.152` | Mangle gives the attack for the bear and for the cat | 120 | no, the talents stay learned |
 | `6.204` | The imp comes, follows, throws Firebolt from a distance and takes the blows | 110 | yes |
 | `6.205` | The voidwalker takes its place, walks to the tiger, strikes and comes back | 130 | yes |
 | `6.208-preparation`, `6.208`, `6.208-gone` | The voidwalker is back after a login, and not after Dismiss | 185 | in this order, nobody else in between |
@@ -168,7 +168,8 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.212` | Level and class are looked at; a sword for two hands sends the shield to the bag; two swords fit | 60 | after a new start of the world |
 | `6.213` | In a fight the trousers stay on, but the weapon can be changed | 90 | no, it leaves another sword in the hand |
 | `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
-| `O.7` | A companion gives its buff again after the player took it away | 95 | yes |
+| `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
+| `O.7` | A companion gives its buff again after the player took it away | 95 | no, once per start of the world |
 
 Times are estimates. In a client these passed: `2.1`, `2.4`, `2.6-alone`, `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness`, `6.3`,
 `6.15`, `6.16`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`, `6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.41`, `6.44`,
@@ -222,6 +223,29 @@ that Charge starts the attack. Blows push a cast back (bbce5674), so `2.11` asks
 Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healthstone`, `2.5-threat`, `2.4`,
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
+
+### After the round of 26 December on f3b3ccdc
+
+24 scripts were planned. The three of `6.208` were skipped, because the client stops with a demon out. Of the other 21, 15 passed: `7.1` after
+a corrected expectation, `6.35`, `6.133` and `6.23b` after a script fault and a repeat. 2 failed (`6.204`, `6.205`, D-45) and 4 gave no
+verdict (`6.1b`, `6.152`, `6.200`, `O.7`).
+D-41 is confirmed in the client. D-46 and D-47 are crashes that another branch found and repaired; this round did not meet them.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.204`, `6.205` | The client stops with error #132 at 006ED9FF when the imp appears (D-45): a fault of the server | They wait for the repair, and `6.208` with them |
+| `7.1` | The test expected Arugal to leave 4.5 seconds after his last line. His spell takes him away after 2.5 seconds, as in CMaNGOS | The record judged anew: passed |
+| `6.35` | The blows of the companion were not taken off its threat | `ally` lines carry the amount: passed |
+| `6.23b` | `Holyshock` fell through the ground after the login, once in ten logins at that place. Not explained | It uses `Hallowed`: passed |
+| `6.200` | No own blow before the fear, so "does not strike" says nothing. The second time the warrior stood turned away | It turns all the way round first; after a new start of the world |
+| `6.152` | Mangle was in the book already: the trainer gives it from level 58 | `Mangler`, level 57; after a new start of the world |
+| `6.133` | The step waited for a dummy within the range of Attack | It strikes until a blow lands: passed |
+| `6.1b` | No miss in 244 blows, where about 9 are expected; 11 dodges. The formula of the server reads right (`MeleeTable.missChance`) | Open question: the cause is not found |
+| `O.7` | Mark of the Wild was the ninth button of `Shifter`. After `O.7-preparation` the server still used the bar of the first summoning (`CompanionService.savedBars`) | In Moonglade, with the preparation before the first summoning; after a new start of the world |
+
+Traps that this round showed: `range` in a step never counts for the Attack button, because the client gives it no range. A companion
+uses only the first four spells of its bar. A character that is added in the middle of a file in `content/testers` moves the places
+of the ones after it, while the running server still has the old order: put it last.
 
 ### After the round of 26 December on 9523c115
 
@@ -352,11 +376,11 @@ does not spoil the test.
 
 ## The cases that never ran
 
-122 of the 290 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+107 of the 290 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| A script that waits for its round | 16 | `6.1b`, `6.23b`, `6.35`, `6.44b`, `6.94`, `6.133`, `6.152`, `6.204-206`, `6.208`, `6.212-215`, `O.7` |
+| Script ready, waits for the repair of D-45 | 1 | `6.208` |
 | Possible, no script yet | 25 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.175-176`, `6.199`, `6.216` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 43 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |

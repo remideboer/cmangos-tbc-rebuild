@@ -147,8 +147,9 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.44b;8;Reaper;;Defias Bandit;30;12;leave;30;65;32996*1;;;yes;;
 6.133;14;Regrown;;Theramore Combat Dummy;8;12;none;60;95;;;;;;
 6.35;3;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;32996*5/25368*5;;;;;With Mender as companion
-O.7;6;Stances;;;;;none;30;95;;;;;;With Shifter as companion
-6.23b;5;Holyshock;;;;;none;1;50;;;;;;
-6.152;18;Respec;;;;;none;1;75;;;;;;The talents stay learned
+O.7-preparation;;Shifter;1 -3689.1 -4506.1;;;;none;1;50;26990*1;;;;;
+O.7;6;Respec;;;;;none;30;95;;;;;;With Shifter as companion, after O.7-preparation, once per start of the world
+6.23b;5;Hallowed;;;;;none;1;50;;;;;;
+6.152;18;Mangler;;;;;none;1;120;;;;;;The talents stay learned
 6.1b;16;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;215;;;;;;
 6.94;20;Spellhaste;;Theramore Combat Dummy;25;12;none;60;170;133*70;;;;;

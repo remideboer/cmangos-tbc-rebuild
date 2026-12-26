@@ -7,8 +7,9 @@ $enemy = 'Theramore Combat Dummy'
     Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack' }
     Watch = @{ log = $true; cast = $true; own = $true; combat = $true; tips = @(7); enemy = $enemy }
     Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in reach' } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Regrown'; seconds = 15; setup = 'no blow on the dummy' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no dummy' } }
+        # Attack has no range for the client, so the next dummy is tried until a blow lands.
+        @{ Keys = @('F9', 'F7'); Every = 2500; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Regrown'; seconds = 30; setup = 'no blow on the dummy' } }
         @{ Keys = @('2'); Every = 1700; Observe = @{ name = 'wounded'; cond = 'missing'; health = 300; seconds = 10; setup = 'Bloodrage cost no health' } }
         @{ Keys = @('F7'); Every = 4000; Observe = @{ name = 'rest'; cond = 'wait'; wait = 32; seconds = 34 } }
     )
