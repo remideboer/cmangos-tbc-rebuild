@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 105 | 55 | 1 | 0 | 9 | 40 |
-| **Totaal** | 278 | 147 | 1 | 0 | 12 | 118 |
+| Overig werk zonder eigen testpersonage | 105 | 55 | 0 | 1 | 9 | 40 |
+| **Totaal** | 278 | 147 | 0 | 1 | 12 | 118 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -707,7 +707,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.134 | Een deur op slot openen met de sleutel en met Pick Lock | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.135 | Een kistje in de tas openbreken | automatisch | ❌ fail | fc811cd | Pick Lock wordt niet verstuurd: het kistje blijft na Item is locked. vergrendeld in de client | D-44. D-44: open |
+| TC-6.135 | Een kistje in de tas openbreken | automatisch | 🔁 fail, hersteld, hertest nodig | fc811cd | Pick Lock wordt niet verstuurd: het kistje blijft na Item is locked. vergrendeld in de client | D-44. D-44: hersteld in `a0b7e1be` |
 | TC-6.136 | Een schelp openen | automatisch | ✅ pass | fc811cd | Een Zesty Clam Meat, de clam is weg |  |
 | TC-6.137 | Erts vraagt om genoeg mining | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.138 | Weglopen breekt het mijnen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -829,13 +829,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
 | TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | automatisch | ❔ onbeslist | fc811cd |  | De schorpioen kwam niet in beeld; hij staat 45 yard verder. Looproute aangepast, geldt na een nieuwe start van de server |
-| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ❔ onbeslist | fc811cd | De Fireball raakt de Evoker (96 naar 94%) en niet de warrior | D-41: de buff bleef 5,05 s staan. In het gevechtslog van de client staat geen REFLECT-regel. D-41: open |
+| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ❔ onbeslist | fc811cd | De Fireball raakt de Evoker (96 naar 94%) en niet de warrior | D-41: de buff bleef 5,05 s staan. In het gevechtslog van de client staat geen REFLECT-regel. D-41: hersteld in `a0b7e1be` |
 
 **Weerstand houdt magie geheel of deels tegen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ❔ onbeslist | fc811cd | 4 van 4 Fireballs verliezen 143 of 287 van 719, dus een of twee vijfde | Geen Frostbolt gedaan: de volgende vijand stond te ver weg; script hersteld. Gevonden: D-42. D-42: open |
+| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ❔ onbeslist | fc811cd | 4 van 4 Fireballs verliezen 143 of 287 van 719, dus een of twee vijfde | Geen Frostbolt gedaan: de volgende vijand stond te ver weg; script hersteld. Gevonden: D-42. D-42: hersteld in `a0b7e1be` |
 | TC-6.196 | Spells op een veel hogere vijand | automatisch | ❔ onbeslist | fc811cd |  | Elke Scorch gaf Out of range: het script koos op het laatst een ander, verder elemental; hersteld |
 | TC-6.197 | Een vijand die met vorst slaat | automatisch | ❔ onbeslist | fc811cd |  | Het elemental sloeg niet, zie TC-6.196 |
 | TC-6.198 | Agility uit een buff geeft armor | automatisch | ✅ pass | fc811cd | Pantser 2027 naar 2395 met Mark of the Wild en terug | De eerste run stond op de verkeerde plek |
@@ -905,10 +905,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-38 | TC-3.10 | De twee Defias Blackguards die VanCleef roept vallen een speler van level 70 niet aan: PetBodies.summon (PetBodies.java:100) geeft ze de vijand van hun eigenaar niet door, dus ze reageren alleen op wie dichtbij komt. CMaNGOS: PetAI valt aan wie de eigenaar bevecht | dfefc3c | 6aa3d065 | bevestigd in de client |
 | D-39 | TC-6.139 | Geld uit een buitvenster staat in de chat maar niet in de geldbuidel: LootHandler.lootMoney (LootHandler.java:182) boekt het en stuurt PLAYER_FIELD_COINAGE niet. Geld van een lijk loopt langs dezelfde code | dfefc3c | 6aa3d065 | bevestigd in de client |
 | D-40 | TC-6.171 | Het icoon van Leader of the Pack verdwijnt als een druid van beer naar kat gaat, de bonus blijft: AuraRemoval.drop (AuraRemoval.java:114) meldt de plek leeg, en dezelfde buff op dezelfde plek binnen een tick wordt niet opnieuw gemeld | dfefc3c | 6aa3d065 | bevestigd in de client |
-| D-41 | TC-6.201 | Spell Reflection kaatst meer dan een spreuk terug: ProcRules.load (ProcRules.java:226) leest een spreuk met ladingen alleen als een andere regel hem roept of als hij al een regel heeft. 23920 heeft ProcCharges 1 en valt erbuiten, dus Reflection vindt geen regel en er gaat geen lading af | fc811cd |  | open |
-| D-42 | TC-6.195 | Een periodieke aura van een vijand haalt gemiste tikken in: AuraPulseService.tickMaps (AuraPulseService.java:63) werkt vijanden alleen bij met een speler in de buurt, en AuraSlots.pulsePeriodic (AuraSlots.java:256) telt per servertik een periode op. Na 40 minuten zonder speler trof Fire Shield van een Heckling Fel Sprite 20 keer per seconde. CMaNGOS telt alleen de tijd waarin de vijand wordt bijgewerkt | fc811cd |  | open |
-| D-43 | TC-6.122 | /equipslot doet niets: CMSG_AUTOEQUIP_ITEM_SLOT (0x10F, Opcodes.java:278) heeft geen afhandeling. CMaNGOS: ItemHandler.cpp:92 ruilt het voorwerp naar dat vak | fc811cd |  | open |
-| D-44 | TC-6.135 | Een kistje blijft na Item is locked. vergrendeld in de client, en Pick Lock werkt er dan niet op: InventoryHandler.sendEquipErr (InventoryHandler.java:358) stuurt SMSG_INVENTORY_CHANGE_FAILURE zonder het nummer van het voorwerp. CMaNGOS stuurt het mee (SpellHandler.cpp:223 en 231); de client geeft alleen dat voorwerp vrij. Oorzaak gelezen in de client, bewijs volgt na de reparatie | fc811cd |  | open |
+| D-41 | TC-6.201 | Spell Reflection kaatst meer dan een spreuk terug: ProcRules.load (ProcRules.java:226) leest een spreuk met ladingen alleen als een andere regel hem roept of als hij al een regel heeft. 23920 heeft ProcCharges 1 en valt erbuiten, dus Reflection vindt geen regel en er gaat geen lading af | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
+| D-42 | TC-6.195 | Een periodieke aura van een vijand haalt gemiste tikken in: AuraPulseService.tickMaps (AuraPulseService.java:63) werkt vijanden alleen bij met een speler in de buurt, en AuraSlots.pulsePeriodic (AuraSlots.java:256) telt per servertik een periode op. Na 40 minuten zonder speler trof Fire Shield van een Heckling Fel Sprite 20 keer per seconde. CMaNGOS telt alleen de tijd waarin de vijand wordt bijgewerkt | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
+| D-43 | TC-6.122 | /equipslot doet niets: CMSG_AUTOEQUIP_ITEM_SLOT (0x10F, Opcodes.java:278) heeft geen afhandeling. CMaNGOS: ItemHandler.cpp:92 ruilt het voorwerp naar dat vak | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
+| D-44 | TC-6.135 | Een kistje blijft na Item is locked. vergrendeld in de client, en Pick Lock werkt er dan niet op: InventoryHandler.sendEquipErr (InventoryHandler.java:358) stuurt SMSG_INVENTORY_CHANGE_FAILURE zonder het nummer van het voorwerp. CMaNGOS stuurt het mee (SpellHandler.cpp:223 en 231); de client geeft alleen dat voorwerp vrij. Oorzaak gelezen in de client, bewijs volgt na de reparatie | fc811cd | a0b7e1be | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
