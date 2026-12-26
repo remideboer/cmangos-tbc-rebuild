@@ -85,29 +85,10 @@ public final class Passives {
     public record Row(String line, int rank, int itemClass, int subClasses, int stances, int... stats) {
     }
 
-    /** EffectRealPointsPerLevel of each effect, from {@code spellLevel} up to {@code maxLevel} (0 is no limit). */
-    public record Growth(int spellLevel, int maxLevel, float... perLevel) {
-        private int at(int level, int effect) {
-            int counted = maxLevel > 0 ? Math.min(level, maxLevel) : level;
-            return effect < perLevel.length ? (int) (perLevel[effect] * Math.max(0, counted - spellLevel)) : 0;
-        }
-    }
-
     private final Map<Integer, Row> rows = new HashMap<>();
-    private final Map<Integer, Growth> growth = new HashMap<>();
 
     public void put(int spell, Row row) {
         rows.put(spell, row);
-    }
-
-    public void grow(int spell, Growth more) {
-        growth.put(spell, more);
-    }
-
-    /** What effect {@code index} of {@code spell} gains at {@code level}; {@code unknown} where that is not loaded. */
-    int grown(int spell, int level, int index, int unknown) {
-        Growth more = growth.get(spell);
-        return more != null ? more.at(level, index) : growth.isEmpty() ? unknown : 0;
     }
 
     /** Puts on what the player should have now and takes off what no longer fits: a form, a weapon, a lost talent. */
@@ -120,14 +101,14 @@ public final class Passives {
         List<Item> worn = p.items.values().stream().filter(i -> i.bag == 0 && i.slot < Player.EQUIPMENT_SLOT_END)
                 .map(i -> p.usable(i.slot)).filter(Objects::nonNull).toList();
         int state = Objects.hash(p.spells, p.gear.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
-                .toList(), growth.isEmpty() ? 0 : p.level);
+                .toList(), e.rules.growth.loaded() ? p.level : 0);
         if (state == p.passivesState) {
             return;
         }
         p.passivesState = state;
         Map<Integer, Integer> due = due(p, worn);
         for (int gone : List.copyOf(p.passives.keySet())) {
-            if (!p.passives.get(gone).equals(due.get(gone)) || p.passivesLevel != p.level && growth.containsKey(gone)
+            if (!p.passives.get(gone).equals(due.get(gone)) || p.passivesLevel != p.level && e.rules.growth.grows(gone)
                     || Forms.isHeartOfTheWild(gone)) {
                 e.rules.sheets.touch(p);
                 e.unapplyAura(p, gone);
@@ -200,9 +181,6 @@ public final class Passives {
                     || !known && EquipSpells.SUMMED.contains(sp.aura())) {
                 continue;
             }
-            if (growth.containsKey(spell)) {
-                sp = TriggeredSpells.exactly(sp, (sp.minDmg() + sp.maxDmg()) / 2 + growth.get(spell).at(p.level, i));
-            }
             if (Forms.isHeartOfTheWild(spell)) {
                 sp = TriggeredSpells.exactly(sp, Forms.heartOfTheWild(e, p, spell));
             }
@@ -218,9 +196,6 @@ public final class Passives {
              ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE EffectApplyAuraName1 <> 0 "
                      + "OR EffectApplyAuraName2 <> 0 OR EffectApplyAuraName3 <> 0")) {
             while (rs.next()) {
-                if (gives(rs, AuraEngine.SPELL_AURA_MOD_STEALTH)) {
-                    growth(rs);
-                }
                 if (((SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0 || Forms.isHeartOfTheWild(rs.getInt("Id")))
                         && applies(rs)) {
                     put(rs.getInt("Id"), new Row(rs.getString("SpellName") + ":" + rs.getInt("SpellFamilyName"),
@@ -228,19 +203,10 @@ public final class Passives {
                             SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
                             SpellTemplateLoader.sqlInt(rs, "Stances"), rs.getInt("EffectMiscValueB1"),
                             rs.getInt("EffectMiscValueB2"), rs.getInt("EffectMiscValueB3")));
-                    growth(rs);
                 }
             }
         } catch (Exception e) {
             log.warn("passive spells not loaded, talents and racial traits do nothing: {}", e.getMessage());
-        }
-    }
-
-    private void growth(ResultSet rs) throws SQLException {
-        float[] perLevel = {rs.getFloat("EffectRealPointsPerLevel1"), rs.getFloat("EffectRealPointsPerLevel2"),
-            rs.getFloat("EffectRealPointsPerLevel3")};
-        if (perLevel[0] != 0 || perLevel[1] != 0 || perLevel[2] != 0) {
-            grow(rs.getInt("Id"), new Growth(rs.getInt("SpellLevel"), rs.getInt("MaxLevel"), perLevel));
         }
     }
 

@@ -202,7 +202,7 @@ public final class AuraStacking {
         for (int i = 0; i <= (extras == null ? 0 : extras.size()); i++) {
             SpellInfo sp = i == 0 ? e.info(spell) : extras.get(i - 1);
             if (sp != null && sp.aura() != 0) {
-                found.add(caster == null ? sp : SpellMods.valued(caster, sp, i));
+                found.add(caster == null ? sp : SpellMods.valued(e, caster, sp, i));
             }
         }
         return found;

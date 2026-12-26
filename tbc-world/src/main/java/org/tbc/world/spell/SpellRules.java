@@ -90,6 +90,7 @@ public final class SpellRules {
     public final Procs procs = new Procs(procRules);
     public final SpellTraits traits = new SpellTraits();
     public final SpellMods mods = new SpellMods(this);
+    public final SpellGrowth growth = new SpellGrowth(this);
     public final SpellWatchers watchers = new SpellWatchers(this);
     public final Passives passives = new Passives();
     public final Proficiencies proficiencies = new Proficiencies();
@@ -269,10 +270,13 @@ public final class SpellRules {
 
     /** Unit::CalculateSpellEffectValue for effect 1: rolled base plus the per-level part. */
     int amount(Unit caster, SpellEngine.SpellInfo sp) {
-        Row row = of(sp.id());
+        return growth.grown(caster, sp.id(), 0, (sp.minDmg() + sp.maxDmg()) / 2);
+    }
+
+    int perLevel(Unit caster, int spell) {
+        Row row = of(spell);
         int level = row.maxLevel() > 0 ? Math.min(caster.level, row.maxLevel()) : caster.level;
-        int base = (sp.minDmg() + sp.maxDmg()) / 2;
-        return base + (int) (Math.max(0, level - row.spellLevel()) * row.perLevel());
+        return (int) (Math.max(0, level - row.spellLevel()) * row.perLevel());
     }
 
     /**
@@ -323,6 +327,7 @@ public final class SpellRules {
         traits.load(c);
         chanceOnHit.load(c);
         mods.load(c);
+        growth.load(c);
         passives.load(c);
         proficiencies.load(c);
         oneTarget.load(c);

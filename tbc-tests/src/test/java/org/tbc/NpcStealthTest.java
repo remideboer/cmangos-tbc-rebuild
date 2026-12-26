@@ -11,7 +11,7 @@ import org.tbc.world.gm.GmMode;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
-import org.tbc.world.spell.Passives;
+import org.tbc.world.spell.SpellGrowth;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.List;
@@ -36,7 +36,7 @@ class NpcStealthTest extends NpcScriptFixture {
         world.spells.rules.noteDuration(SNEAK, UNTIL_CANCELLED);
         world.spells.rules.endings.putFlags(world.spells, SNEAK, SNEAK_ENDS);
         world.spells.rules.breaks.putAlways(SNEAK);
-        world.spells.rules.passives.grow(SNEAK, new Passives.Growth(1, 0, 0f, 0f, 0f));
+        world.spells.rules.growth.put(SNEAK, new SpellGrowth.Row(1, 1, 0, false, 0f, 0f, 0f));
     }
 
     private Creature stalker(int faction, float away) {
@@ -177,7 +177,7 @@ class NpcStealthTest extends NpcScriptFixture {
         run(300);
         assertEquals(25, c.stealthStrength(0));
 
-        world.spells.rules.passives.grow(SNEAK, new Passives.Growth(1, 0, 5f, 0f, 0f));
+        world.spells.rules.growth.put(SNEAK, new SpellGrowth.Row(1, 1, 0, false, 5f, 0f, 0f));
         Creature grown = stalker(FRIENDLY, 8);
         run(300);
         assertEquals(10, grown.level);

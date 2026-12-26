@@ -13,6 +13,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.Forms;
 import org.tbc.world.spell.Passives;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellGrowth;
 import org.tbc.world.spell.SpellImmunity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -192,7 +193,7 @@ class FormsTest extends NpcScriptFixture {
 
     @Test
     void attackPowerOfTheCatShouldGrowWithTheLevel() {
-        world.spells.rules.passives.grow(CAT_PASSIVE, new Passives.Growth(20, 0, 2f));
+        world.spells.rules.growth.put(CAT_PASSIVE, new SpellGrowth.Row(20, 20, 0, false, 2f));
         cast(CAT_FORM);
         int atTwenty = field(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
         p.level = 30;

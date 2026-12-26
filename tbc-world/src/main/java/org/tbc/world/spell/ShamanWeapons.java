@@ -81,7 +81,7 @@ final class ShamanWeapons {
         }
         SpellInfo burns = burning(e, weapon);
         if (burns != null && victim.alive()) {
-            e.rules.enchants.land(e, p, map, victim, fire(e, weapon, burns, FLAMETONGUE_ATTACK), nowMs, send);
+            e.rules.enchants.land(e, p, map, victim, fire(e, p, weapon, burns, FLAMETONGUE_ATTACK), nowMs, send);
         }
     }
 
@@ -114,15 +114,15 @@ final class ShamanWeapons {
     }
 
     /** The enchant of a Flametongue Totem hits through another spell; {@code sp} itself when it is something else. */
-    static SpellInfo blow(SpellEngine e, Item weapon, SpellInfo sp) {
-        return is(e, sp.id(), FLAMETONGUE_TOTEM) ? fire(e, weapon, sp, FLAMETONGUE_TOTEM_ATTACK) : sp;
+    static SpellInfo blow(SpellEngine e, Player p, Item weapon, SpellInfo sp) {
+        return is(e, sp.id(), FLAMETONGUE_TOTEM) ? fire(e, p, weapon, sp, FLAMETONGUE_TOTEM_ATTACK) : sp;
     }
 
     /** A slow weapon burns more: the number of the spell is a hundredth of the damage for each second. */
-    private static SpellInfo fire(SpellEngine e, Item weapon, SpellInfo by, int with) {
+    private static SpellInfo fire(SpellEngine e, Player p, Item weapon, SpellInfo by, int with) {
         SpellInfo fire = e.info(with);
         return fire == null ? by
-                : TriggeredSpells.exactly(fire, (int) (TriggeredSpells.worth(by) * 0.01f * weapon.delay / 1000f));
+                : TriggeredSpells.exactly(fire, (int) (e.rules.amount(p, by) * 0.01f * weapon.delay / 1000f));
     }
 
     private static boolean is(SpellEngine e, int spell, long flag) {

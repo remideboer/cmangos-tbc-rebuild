@@ -641,8 +641,8 @@ public final class SpellEngine {
     }
 
     /** Package hook for {@link PersistedAuraRestore} — re-apply AuraEngine modifiers. */
-    void applyPersistedAuraModifiers(Unit target, SpellInfo sp) {
-        AuraModifiers.apply(this, null, target, sp);
+    void applyPersistedAuraModifiers(Unit target, SpellInfo sp, boolean own) {
+        AuraModifiers.restore(this, target, sp, own);
     }
 
     /** Effects 2 and 3 from the spell template. Companion casts apply these after the hit. */
@@ -825,7 +825,7 @@ public final class SpellEngine {
         BiConsumer<Integer, byte[]> startToSet = SpellCleu.sink(map, caster, target, send);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
         if (rules.nextSwing(spellId)) {
-            int bonus = Math.max(1, SpellMods.value(caster, spellId, 0, (sp.minDmg + sp.maxDmg) / 2));
+            int bonus = Math.max(1, SpellMods.value(this, caster, sp, 0, (sp.minDmg + sp.maxDmg) / 2));
             caster.queueNextMeleeSpell(spellId, castCount, bonus);
             startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
             return true;

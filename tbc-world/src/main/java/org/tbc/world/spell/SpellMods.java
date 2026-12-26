@@ -114,10 +114,16 @@ public final class SpellMods {
         return apply(caster, spell, OF_EFFECT[index], apply(caster, spell, SpellModifiers.SPELLMOD_ALL_EFFECTS, base));
     }
 
+    /** The same for an effect that also follows the level of its caster. */
+    static int value(SpellEngine e, Unit caster, SpellInfo sp, int index, int base) {
+        return e.rules.growth.scaled(caster, sp,
+                value(caster, sp.id(), index, e.rules.growth.grown(caster, sp.id(), index, base)));
+    }
+
     /** The effect with its changed amount. A tick keeps its own; see {@link SpellBonusScaling#tickBonus}. */
-    static SpellInfo valued(Unit caster, SpellInfo sp, int index) {
-        int min = value(caster, sp.id(), index, sp.minDmg());
-        int max = value(caster, sp.id(), index, sp.maxDmg());
+    static SpellInfo valued(SpellEngine e, Unit caster, SpellInfo sp, int index) {
+        int min = value(e, caster, sp, index, sp.minDmg());
+        int max = value(e, caster, sp, index, sp.maxDmg());
         return min == sp.minDmg() && max == sp.maxDmg() ? sp
                 : new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(), min, max, sp.maxRange(),
                         sp.misc(), sp.equippedItemClass(), sp.castTimeMs(), sp.gcdMs(), sp.recoveryMs(),
@@ -129,7 +135,7 @@ public final class SpellMods {
     static SpellInfo direct(SpellEngine e, Unit caster, SpellInfo sp) {
         return sp.effect() == SpellEngine.EFFECT_APPLY_AURA || caster == null
                 || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()) ? sp
-                : valued(caster, sp, AuraModifiers.index(e, sp));
+                : valued(e, caster, sp, AuraModifiers.index(e, sp));
     }
 
     static float range(Unit caster, SpellInfo sp) {

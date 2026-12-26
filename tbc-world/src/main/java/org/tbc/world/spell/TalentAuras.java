@@ -56,7 +56,6 @@ public final class TalentAuras {
 
     private final List<Row> rows = new ArrayList<>();
     private final Set<Integer> auras = new HashSet<>();
-    private final Map<Integer, float[]> growth = new HashMap<>();
 
     public void put(String line, int spell, int pet, int aura) {
         rows.add(new Row(line, spell, pet, aura));
@@ -64,22 +63,13 @@ public final class TalentAuras {
     }
 
     void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT s.SpellName, a.spell, a.pet, a.aura, "
-                + "t.EffectRealPointsPerLevel1, t.EffectRealPointsPerLevel2 FROM spell_pet_auras a "
-                + "JOIN spell_template s ON s.Id = a.spell JOIN spell_template t ON t.Id = a.aura")) {
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT s.SpellName, a.spell, a.pet, a.aura "
+                + "FROM spell_pet_auras a JOIN spell_template s ON s.Id = a.spell")) {
             while (rs.next()) {
                 put(rs.getString(1), rs.getInt(2), rs.getInt(3), rs.getInt(4));
-                grow(rs.getInt(4), rs.getFloat(5), rs.getFloat(6));
             }
         } catch (SQLException e) {
             log.warn("talents that strengthen a pet do nothing: {}", e.getMessage());
-        }
-    }
-
-    /** EffectRealPointsPerLevel of the first two effects of an aura, such as the resistance of a felhunter. */
-    public void grow(int aura, float first, float second) {
-        if (first != 0 || second != 0) {
-            growth.put(aura, new float[] {first, second});
         }
     }
 
@@ -128,14 +118,11 @@ public final class TalentAuras {
         if (e.extraEffectsOf(aura) != null) {
             effects.addAll(e.extraEffectsOf(aura));
         }
-        float[] perLevel = growth.getOrDefault(aura, new float[2]);
         for (int i = 0; i < effects.size(); i++) {
             SpellInfo sp = effects.get(i);
             // An effect that is not for an area stays with the pet: Focused Fire gives it nothing in the end.
             if (unit == body || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
-                int more = i < perLevel.length ? (int) (perLevel[i] * body.level) : 0;
-                e.apply(body, unit, more != 0 ? TriggeredSpells.exactly(sp, (sp.minDmg() + sp.maxDmg()) / 2 + more)
-                        : aura == DEMONIC_KNOWLEDGE ? TriggeredSpells.exactly(sp, amount) : sp, nowMs);
+                e.apply(body, unit, aura == DEMONIC_KNOWLEDGE ? TriggeredSpells.exactly(sp, amount) : sp, nowMs);
             }
         }
         if (unit.hasAura(aura)) {

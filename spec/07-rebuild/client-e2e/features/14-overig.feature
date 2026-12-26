@@ -1102,6 +1102,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik stealth verlaat
       Dan loopt de buff in zes seconden af
 
+    @TC-6.241 @handmatig
+    Scenario: Een spell doet wat de tooltip belooft
+      Gegeven "Sheepish" op tester4 leest de schade van Fireball rang 1 in de tooltip
+      Als ik tien keer Fireball op een beer gebruik zonder kritieke treffer
+      Dan ligt elke treffer die niet deels weerstaan is binnen de grenzen van de tooltip
+
+    @TC-6.242 @handmatig
+    Scenario: Een vijand van een laag level tovert zwakker
+      Gegeven "Keepaway" op tester4 valt een Defias Rogue Wizard van level 9 of 10 aan met Smite
+      Als de wizard Frostbolt op mij gebruikt
+      Dan doet een gewone treffer ongeveer 17 tot 26 schade en niet 48 tot 64
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -3,7 +3,7 @@ account: tester4
 characters:
   # The wizard stands alone. It shoots Frostbolts from where it is until its mana is gone (EventAI action 57).
   - name: Keepaway
-    tests: "6.15"
+    tests: "6.15, 6.242"
     race: human
     class: priest                                         # begins the fight from a distance and stands still
     level: 20
@@ -59,7 +59,7 @@ characters:
     bar: [339, 5176, 6603]                                # Entangling Roots, Wrath, Attack
 
   - name: Sheepish
-    tests: "6.20, 6.216"
+    tests: "6.20, 6.216, 6.241"
     race: human
     class: mage
     level: 10

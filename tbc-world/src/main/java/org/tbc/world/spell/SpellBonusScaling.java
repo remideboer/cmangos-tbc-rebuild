@@ -25,7 +25,7 @@ final class SpellBonusScaling {
 
     /** Aura::Aura: the caster's part of each tick of a damage or healing aura. */
     static int tickBonus(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell, int index, int template) {
-        int base = SpellMods.value(caster, spell.id(), index, template);
+        int base = SpellMods.value(e, caster, spell, index, template);
         int bonus = switch (spell.aura()) {
             case SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, AuraEngine.SPELL_AURA_PERIODIC_LEECH ->
                     damageBonus(e, caster, target, spell);

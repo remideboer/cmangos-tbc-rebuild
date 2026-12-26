@@ -1718,6 +1718,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-466` — More damage in percent counts for blows and spells of a pet and an enemy. (**p0_junit** `TalentAurasTest`)
 - [x] `TP-SL34-467` — Shadowform and Avenging Wrath raise the spells of their schools and no others. (**p0_junit** `TalentAurasTest`)
 - [x] `TP-SL34-468` — An aura with a flat amount raises or lowers the blows of an enemy. (**p0_junit** `TalentAurasTest`)
+- [x] `TP-SL34-469` — The damage of a spell grows with the level of the caster, up to the highest level of its rank. (**p0_junit** `SpellGrowthTest`)
+- [x] `TP-SL34-470` — Healing and buffs grow as well, and a buff takes off exactly what it gave. (**p0_junit** `SpellGrowthTest`)
+- [x] `TP-SL34-471` — Every tick of a periodic spell grows. (**p0_junit** `SpellGrowthTest`)
+- [x] `TP-SL34-472` — A spell for creatures follows the damage of a creature of the level that casts it. (**p0_junit** `SpellGrowthTest`)
+- [x] `TP-SL34-473` — A buff that a player cast on itself is worth the same after logging in. (**p0_junit** `SpellGrowthTest`)
 
 ## Slice 35
 

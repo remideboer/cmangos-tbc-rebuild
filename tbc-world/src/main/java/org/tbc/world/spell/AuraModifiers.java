@@ -54,7 +54,22 @@ final class AuraModifiers {
     static void apply(SpellEngine engine, Unit caster, Unit target, SpellInfo template) {
         int index = index(engine, template);
         SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template, index)
-                : caster == null || ticks(template) ? template : engine.rules.watchers.marked(engine, caster, SpellMods.valued(caster, template, index), index);
+                : caster == null || ticks(template) ? template : engine.rules.watchers.marked(engine, caster,
+                        SpellMods.valued(engine, caster, template, index), index);
+        put(engine, caster, target, sp, index);
+    }
+
+    /** After a login: the caster is not looked up, but what the unit cast on itself is worth what it was. */
+    static void restore(SpellEngine engine, Unit target, SpellInfo template, boolean own) {
+        if (!own || template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH || ticks(template)) {
+            apply(engine, null, target, template);
+            return;
+        }
+        int index = index(engine, template);
+        put(engine, null, target, SpellMods.valued(engine, target, template, index), index);
+    }
+
+    private static void put(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, int index) {
         if (SpellMods.isModifier(sp) && !engine.rules.mods.prepare(target, sp, index)) {
             return;
         }
@@ -96,7 +111,7 @@ final class AuraModifiers {
     private static SpellInfo stealth(SpellEngine engine, Unit target, SpellInfo sp, int index) {
         SpellRules.Row row = engine.rules.of(sp.id());
         int level = row.maxLevel() > 0 ? Math.min(target.level, row.maxLevel()) : target.level;
-        int extra = engine.rules.passives.grown(sp.id(), target.level, index,
+        int extra = engine.rules.growth.grown(sp.id(), target.level, index,
                 STEALTH_PER_LEVEL * Math.max(0, level - Math.max(1, row.spellLevel())));
         return new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(), sp.minDmg() + extra,
                 sp.maxDmg() + extra, sp.maxRange(), sp.misc(), sp.equippedItemClass());

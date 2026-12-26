@@ -411,7 +411,7 @@ public final class WeaponEnchants {
                         && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
                         && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
-                    spread(e, attacker, map, gets, ShamanWeapons.blow(e, weapon, e.info(proc.spellId())), nowMs, send);
+                    spread(e, attacker, map, gets, ShamanWeapons.blow(e, attacker, weapon, e.info(proc.spellId())), nowMs, send);
                 }
             }
         }

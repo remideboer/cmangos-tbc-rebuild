@@ -211,7 +211,7 @@ public final class DummySpells {
 
     /** WarriorExecute::OnCast, then WarriorExecuteDamage::OnHit empties the rage bar. A miss keeps the rage. */
     private static void execute(SpellEngine e, Player p, Unit target, SpellInfo sp, long nowMs, CastWire wire) {
-        int damage = ClassScripts.executeDamage(e.rules.amount(p, sp), p.rage(), e.rules.of(sp.id()).multiplier());
+        int damage = ClassScripts.executeDamage(e.rules.amount(p, e.info(sp.id())), p.rage(), e.rules.of(sp.id()).multiplier());
         MeleeAbility.Hit hit = strike(e, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE,
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, damage, damage, 0f), nowMs, wire);
         if (hit == null) {
@@ -226,7 +226,8 @@ public final class DummySpells {
     }
 
     private static int lifeTapCost(SpellEngine e, Player p, SpellInfo sp) {
-        int cost = SpellMods.apply(p, sp.id(), SpellModifiers.SPELLMOD_COST, e.rules.amount(p, sp));
+        int cost = SpellMods.apply(p, sp.id(), SpellModifiers.SPELLMOD_COST,
+                e.rules.amount(p, e.info(sp.id())));
         return Math.max(0, cost + SpellBonusScaling.damageBonus(e, p, null, sp));
     }
 
