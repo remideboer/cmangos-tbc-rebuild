@@ -164,6 +164,7 @@ public final class PlayerPersist {
                     a.spellId(), a.durationMs(), a.stacks(), a.mechanic(),
                     a.expireAtMs(), a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
         }
+        d.charges.putAll(src.charges);
     }
 
     static Item copyItem(Item src) {

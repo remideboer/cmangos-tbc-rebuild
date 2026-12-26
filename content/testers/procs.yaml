@@ -25,7 +25,7 @@ characters:
 
   # The Defender is of level 12; a second one may join.
   - name: Stormshield
-    tests: "6.114"
+    tests: "6.114, 6.214"
     race: orc
     class: shaman
     level: 22

@@ -35,6 +35,7 @@ final class AuraHolderRefresh {
             if (sp.durationMs() > 0 || sp.amplitudeMs() > 0 || permanent || AuraModifiers.leads(engine, sp)) {
                 target.auras.set(i, new Unit.Aura(sp.id(), duration, a.stacks(), a.mechanic(),
                         expireAt, amp > 0 ? amp : a.amplitudeMs(), nextTick, casterGuid));
+                Procs.recharge(engine, target, sp.id());
             }
             sitForStandingCancel(engine, target, sp.id());
             return;
@@ -44,6 +45,7 @@ final class AuraHolderRefresh {
                 expireAt, amp, nextTick, casterGuid));
         int level = caster == null ? target.level : caster.level;
         AuraSlots.applyVisible(target, sp.id(), level, AuraEngine.initialStacks(sp.aura()), engine.rules.auraTargets);
+        Procs.recharge(engine, target, sp.id());
         sitForStandingCancel(engine, target, sp.id());
     }
 

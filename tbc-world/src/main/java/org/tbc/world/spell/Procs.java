@@ -265,13 +265,39 @@ public final class Procs {
                 && e.rules.immunity.mechanicOf(blow.spell().id()) == first.misc();
     }
 
+    private static int left(Unit owner, Unit.Aura aura, int full) {
+        Unit.Charges left = owner.charges.get(aura.spellId());
+        return left == null || left.expireAtMs() != aura.expireAtMs()
+                ? SpellMods.apply(owner, aura.spellId(), SpellModifiers.SPELLMOD_CHARGES, full) : left.count();
+    }
+
+    /** SpellAuraHolder::UpdateAuraApplication: the icon of Inner Fire or Lightning Shield counts down its charges. */
+    static void showCharges(SpellEngine e, Unit owner, int spell) {
+        ProcRules.Rule rule = e.rules.procRules.spent(spell);
+        int full = rule != null ? rule.charges() : e.rules.mods.charges(spell);
+        if (full == 0) {
+            return;
+        }
+        for (Unit.Aura aura : owner.auras) {
+            if (aura.spellId() == spell) {
+                AuraSlots.setApplications(owner, spell, left(owner, aura, full));
+            }
+        }
+    }
+
+    /** The spell is cast anew. */
+    static void recharge(SpellEngine e, Unit owner, int spell) {
+        owner.charges.remove(spell);
+        showCharges(e, owner, spell);
+    }
+
     /** One charge of the aura at place {@code at}, which began with {@code full}. */
     static void spendCharge(Unit owner, int at, int full, long nowMs) {
         Unit.Aura aura = owner.auras.get(at);
-        Unit.Charges left = owner.charges.get(aura.spellId());
-        int before = left == null || left.expireAtMs() != aura.expireAtMs()
-                ? SpellMods.apply(owner, aura.spellId(), SpellModifiers.SPELLMOD_CHARGES, full) : left.count();
+        int before = left(owner, aura, full);
         owner.charges.put(aura.spellId(), new Unit.Charges(aura.expireAtMs(), before - 1));
+        AuraSlots.setApplications(owner, aura.spellId(), before - 1);
+        owner.chargesStale = true;
         if (before <= 1) {
             owner.charges.remove(aura.spellId());
             owner.auras.set(at, new Unit.Aura(aura.spellId(), aura.durationMs(), aura.stacks(), aura.mechanic(),

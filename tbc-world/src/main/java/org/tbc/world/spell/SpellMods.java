@@ -53,6 +53,11 @@ public final class SpellMods {
         }
     }
 
+    /** How many casts use up {@code aura}; 0 for one that only time ends. */
+    int charges(int aura) {
+        return charges.getOrDefault(aura, 0);
+    }
+
     boolean knows(int aura) {
         return masks.containsKey(aura);
     }

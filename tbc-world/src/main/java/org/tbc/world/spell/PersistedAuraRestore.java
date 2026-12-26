@@ -69,6 +69,7 @@ final class PersistedAuraRestore {
                 AuraSlots.applyVisible(target, a.spellId(), Math.max(1, target.level), a.stacks(),
                         eng.rules.auraTargets);
             }
+            Procs.showCharges(eng, target, a.spellId());
         }
         Judgement.refreshSealAuraState(target);
     }

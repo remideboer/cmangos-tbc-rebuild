@@ -91,6 +91,20 @@ public final class AuraSlots {
         }
     }
 
+    /** The icons of {@code target}, when a charge of one of its auras is spent. */
+    public static void sendCharges(Unit target, BiConsumer<Integer, byte[]> send) {
+        if (!target.chargesStale) {
+            return;
+        }
+        target.chargesStale = false;
+        int[] fields = target.charges.keySet().stream().mapToInt(spell -> slotOf(target, spell)).filter(slot -> slot >= 0)
+                .map(slot -> UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4).distinct().toArray();
+        if (fields.length > 0) {
+            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, fields));
+            send.accept(upd.opcode(), upd.payload());
+        }
+    }
+
     public static int slotOf(Unit target, int spellId) {
         for (int slot = 0; slot < MAX_AURAS; slot++) {
             if (target.getInt(UpdateFields.UNIT_FIELD_AURA + slot) == spellId) {

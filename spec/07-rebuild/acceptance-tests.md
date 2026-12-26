@@ -1640,6 +1640,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-388` — with Dual Wield a second weapon goes in the off hand; of a unique item one is worn, and one quiver or ammo pouch. (**p0_junit** `EquipRulesTest`)
 - [x] `TP-SL34-389` — armor dragged out of a bag onto the character counts at once, and stops counting when dragged back. (**p0_junit** `EquipRulesTest`)
 - [x] `TP-SL34-390` — the spellbook gives weapon skills, armor kinds and Dual Wield at login and when learned, and `SMSG_SET_PROFICIENCY` tells the client. (**p0_junit** `EquipRulesTest`, `TestAccountTest`)
+- [x] `TP-SL34-391` — the icon of a buff with charges shows how many are left, for everyone who sees the unit, and a relog keeps the number. (**p0_junit** `ProcsTest`, `AuraPersistTest`)
 
 ## Slice 35
 

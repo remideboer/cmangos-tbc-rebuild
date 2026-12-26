@@ -883,6 +883,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met rechts op Bastard Sword klik
       Dan heb ik het zwaard meteen in handen
 
+    @TC-6.214 @handmatig
+    Scenario: Het icoon van een schild telt de ladingen af
+      Gegeven "Stormshield" op tester10 gebruikt Lightning Shield en een vijand slaat hem
+      Dan staat er 3 op het icoon van Lightning Shield
+      En telt het getal na elke klap die een bliksem kost één af
+      Als ik uitlog en weer inlog voordat het schild op is
+      Dan staat hetzelfde getal weer op het icoon
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

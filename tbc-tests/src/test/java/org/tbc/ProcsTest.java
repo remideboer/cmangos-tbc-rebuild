@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
+import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
@@ -137,6 +138,34 @@ class ProcsTest extends NpcScriptFixture {
                 new ProcRules.Event(0, 0, new long[3], 0, ProcRules.CRIT, 0f, 0f, 0));
         world.meleeHit(p, foe);
         assertEquals(0, casts(STRIKE));
+    }
+
+    /** TP-SL34-391 */
+    @Test
+    void theIconCountsDownTheChargesOfAShield() {
+        effect(LINE, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL, 0, SELF, 0);
+        world.spells.rules.procRules.putSpent(rule(LINE, ProcRules.TAKE_SWING, 100, STRIKE, NO_EVENT, 3));
+        p.spells.add(LINE);
+        client.clear();
+        client.castSpell(world, LINE, 1, p.guid);
+        assertEquals(3, chargesOnIcon());
+        world.engage(foe, p);
+        for (int left = 2; left > 0; left--) {
+            client.clear();
+            world.creatureMeleeHit(foe, p);
+            run(100);
+            assertEquals(left, chargesOnIcon());
+        }
+        client.clear();
+        client.castSpell(world, LINE, 1, p.guid);
+        run(100);
+        assertEquals(3, chargesOnIcon(), "cast anew");
+    }
+
+    /** The field holds one less than the number on the icon. */
+    private int chargesOnIcon() {
+        int slot = AuraSlots.slotOf(p, LINE);
+        return (client.valuesField(p.guid, UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4) >>> slot % 4 * 8 & 0xFF) + 1;
     }
 
     @Test

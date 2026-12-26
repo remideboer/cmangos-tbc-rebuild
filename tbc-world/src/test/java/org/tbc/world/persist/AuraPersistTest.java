@@ -31,6 +31,7 @@ class AuraPersistTest {
             Player p = new Player();
             p.guid = 5;
             p.auras.add(new Unit.Aura(1243, -1, 2, 0, 0, 0, 0, 99));
+            p.charges.put(1243, new Unit.Charges(0, 7));
 
             AuraPersist.write(c, p);
             Player loaded = new Player();
@@ -42,6 +43,7 @@ class AuraPersistTest {
             assertEquals(1243, a.spellId());
             assertEquals(2, a.stacks());
             assertEquals(99, a.casterGuid());
+            assertEquals(new Unit.Charges(0, 7), loaded.charges.get(1243), "a shield keeps the charges it had left");
             assertTrue(a.expireAtMs() == 0, "permanent aura has no expiry");
         }
     }

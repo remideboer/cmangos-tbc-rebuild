@@ -52,7 +52,8 @@ final class AuraPersist {
             ins.setInt(3, 0);
             ins.setInt(4, a.spellId());
             ins.setInt(5, Math.max(1, a.stacks()));
-            ins.setInt(6, 0);
+            Unit.Charges left = p.charges.get(a.spellId());
+            ins.setInt(6, left != null && left.expireAtMs() == a.expireAtMs() ? left.count() : 0);
             ins.setInt(7, 0);
             ins.setInt(8, 0);
             ins.setInt(9, 0);
@@ -100,6 +101,10 @@ final class AuraPersist {
                 }
                 long nextTick = amplitude > 0 && expireAt > 0 ? nowMs + amplitude : 0;
                 p.auras.add(new Unit.Aura(spellId, maxduration, stacks, 0, expireAt, amplitude, nextTick, caster));
+                int charges = rs.getInt("remaincharges");
+                if (charges > 0) {
+                    p.charges.put(spellId, new Unit.Charges(expireAt, charges));
+                }
             } catch (RuntimeException | SQLException e) {
                 log.warn("skip aura spell {}: {}", spellId, e.getMessage());
             }
