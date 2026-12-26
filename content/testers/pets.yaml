@@ -48,7 +48,7 @@ characters:
 
   # Totems with an enemy near: buffs, healing, fire and the wind on the weapon.
   - name: Totemic
-    tests: "6.221 to 6.224, 6.226, 6.233, 6.252, 6.255"
+    tests: "6.221 to 6.224, 6.226, 6.233, 6.252, 6.255, 6.294, 6.296"
     race: tauren
     class: shaman
     level: 36
@@ -64,7 +64,7 @@ characters:
 
   # Kills a bandit with one Shadow Word: Death, so that nothing comes back to the priest.
   - name: Reaper
-    tests: "6.44b"
+    tests: "6.44b, 6.294, 6.296"
     race: human
     class: priest
     level: 70

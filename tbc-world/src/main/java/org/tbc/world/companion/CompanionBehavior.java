@@ -207,6 +207,7 @@ public final class CompanionBehavior {
         }
         regenerateCompanion(world, owner, companion, body, diff);
         equipHunterAmmo(world, companion);
+        CompanionTools.refresh(world, companion.snapshot(), body);
         companion.snapshot().reactives.update(world.nowMs());
         CompanionCallouts.tick(world, owner, companion, world.nowMs());
         if (body.meleeCooldownMs > 0) {
@@ -1238,6 +1239,11 @@ public final class CompanionBehavior {
         if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()) {
             return false;
         }
+        var tool = org.tbc.world.companion.role.CompanionActionSelector.decideTool(world, owner, body);
+        if (tool.isPresent()) {
+            startAllyCast(world, owner, body, body, new AutoCastChoice(tool.get().id(), tool.get(), false));
+            return true;
+        }
         var choice = org.tbc.world.companion.role.CompanionActionSelector.decideBuff(world, owner, body);
         if (choice.isEmpty()) {
             return false;
@@ -1320,10 +1326,11 @@ public final class CompanionBehavior {
         SpellEngine.SpellInfo sp = choice.spell();
         int spent = takePowerSpent(snap, sp);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
-        float o = Combat.angleTo(body.x, body.y, ally.x, ally.y);
-        body.relocate(body.x, body.y, body.z, o);
-        byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
-        broadcastMove(world, owner, body, face);
+        if (ally != body) {
+            float o = Combat.angleTo(body.x, body.y, ally.x, ally.y);
+            body.relocate(body.x, body.y, body.z, o);
+            broadcastMove(world, owner, body, MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID));
+        }
 
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
@@ -1387,7 +1394,7 @@ public final class CompanionBehavior {
         owner.companion.snapshot().cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()),
                 world.nowMs());
         var healsBefore = ally.heals.mark();
-        world.spells.apply(body, ally, sp, world.nowMs());
+        CompanionTools.apply(world, owner.companion.snapshot(), body, ally, sp);
         List<SpellEngine.SpellInfo> extras = Objects.requireNonNullElse(world.spells.extraEffectsOf(spellId), List.of());
         for (int i = 0; i < extras.size(); i++) {
             world.spells.apply(body, world.spells.rules.auraTargets.unitFor(spellId, i + 1, body, ally, null),

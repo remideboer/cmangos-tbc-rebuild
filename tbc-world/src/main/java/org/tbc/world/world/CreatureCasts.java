@@ -339,6 +339,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
         send(world, m, cr, t, spell, world.spells.info(spell), false);
     }
 
+    /** The spell of a trap that a companion laid down. */
+    static void trap(World world, GameMap m, Creature owner, Unit prey, SpellEngine.SpellInfo spell, SpellCastTargets at) {
+        send(world, m, owner, prey, spell.id(), spell, false, at);
+    }
+
     /** {@code spell} with an amount of its own, without a cast bar. */
     static void triggered(World world, GameMap m, Unit cr, Unit t, SpellEngine.SpellInfo spell) {
         send(world, m, cr, t, spell.id(), spell, false);
@@ -445,7 +450,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
             }
         });
         reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));
-        Player shaman = cr instanceof Creature own && (own.totemOf != null || own.playerControlledPet && own.guardian)
+        Player shaman = cr instanceof Creature own && (own.totemOf != null
+                || own.playerControlledPet && (own.guardian || own.representedCharacter != null))
                 ? KillRewardService.responsiblePlayer(world, cr) : null;
         if (shaman != null) {
             TotemCombat.hated(world, (Creature) cr, info, reached);

@@ -62,7 +62,7 @@ public final class CompanionOrders {
             long foe = target != 0 ? target : owner.pet.victim != 0 ? owner.pet.victim : owner.foeGuid();
             return CompanionBehavior.resolveCastUnit(world, owner, body, foe);
         }
-        if (targets.onlyCaster(sp.id())) {
+        if (targets.onlyCaster(sp.id()) || CompanionTools.needsNobody(world, sp)) {
             return body;
         }
         Unit chosen = CompanionBehavior.resolveCastUnit(world, owner, body, target);
@@ -95,6 +95,10 @@ public final class CompanionOrders {
         }
         if (harms(world, sp) && world.spells.missingReagent(snap, sp.id()) != 0) {
             return SpellEngine.SPELL_FAILED_REAGENTS;
+        }
+        int tool = CompanionTools.refusal(world, snap, sp);
+        if (tool != 0) {
+            return tool;
         }
         Creature body = owner.companion.worldBody();
         int state = harms(world, sp) ? world.spells.rules.stateError(world.spells, body, snap, unit, sp) : 0;

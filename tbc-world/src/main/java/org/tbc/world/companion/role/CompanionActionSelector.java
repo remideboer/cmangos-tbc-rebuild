@@ -61,6 +61,12 @@ public final class CompanionActionSelector {
         return Optional.ofNullable(choice);
     }
 
+    /** A totem, a trap or a weapon enchant that the companion should renew now. */
+    public static Optional<SpellEngine.SpellInfo> decideTool(World world, Player owner, Creature body) {
+        CompanionCombatContext ctx = context(world, owner, body, null);
+        return ctx == null ? Optional.empty() : ToolUpkeep.decide(ctx);
+    }
+
     public static Optional<CompanionAction> decideDamage(World world, Player owner, Creature body,
                                                           Creature prey) {
         return decideDamage(world, owner, body, prey, sp -> true);

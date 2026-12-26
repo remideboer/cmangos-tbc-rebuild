@@ -192,6 +192,17 @@ public final class Totems {
         }
     }
 
+    /** 1 to 4 when {@code sp} puts down a totem, else 0. */
+    public static int element(SpellEngine e, SpellInfo sp) {
+        return sp.effect() == SpellEngine.EFFECT_SUMMON ? e.rules.summons.totem(sp.id(), sp.misc()) : 0;
+    }
+
+    /** Whether {@code owner} has a totem of the element of {@code sp} within {@code yards}. */
+    public boolean stands(SpellEngine e, Unit owner, SpellInfo sp, float yards) {
+        int slot = element(e, sp) - 1;
+        return standing.stream().anyMatch(it -> it.owner == owner && it.slot == slot && owner.distance2d(it.body) <= yards);
+    }
+
     /** Whose totem {@code body} is, or null. A companion has talents of its own. */
     Player shaman(Unit body) {
         return standing.stream().filter(it -> it.body == body).findFirst()
@@ -216,8 +227,8 @@ public final class Totems {
         int mana = 0;
         for (Standing it : standing.stream().filter(it -> it.owner == owner).toList()) {
             SpellInfo by = e.info(it.body.getInt(UpdateFields.UNIT_CREATED_BY_SPELL));
-            if (by != null && owner instanceof Player p) {
-                mana += SpellPowerCost.powerCost(p, by) * percent / 100;
+            if (by != null && owner.holder() != null) {
+                mana += SpellPowerCost.powerCost(owner.holder(), by) * percent / 100;
             }
             vanish(e, it);
         }

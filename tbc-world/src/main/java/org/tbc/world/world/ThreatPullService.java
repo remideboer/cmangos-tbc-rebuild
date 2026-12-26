@@ -25,6 +25,8 @@ public final class ThreatPullService {
                 HealAssist.assist(world, healer, healed, threat);
         world.spells.rules.damageThreat.hate = (dealer, target, threat, fights) ->
                 hate(world, dealer, target, threat, fights);
+        world.spells.rules.traps.ofCompanion = (map, owner, prey, sp, at) ->
+                CreatureCasts.trap(world, map, owner, prey, sp, at);
     }
 
     private static void hate(World world, Unit dealer, Creature c, float threat, boolean fights) {

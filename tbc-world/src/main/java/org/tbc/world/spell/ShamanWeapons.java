@@ -69,7 +69,7 @@ final class ShamanWeapons {
             Item weapon = p.usable(slot);
             if (enchant != null && weapon != null && weapon.itemClass == Player.ITEM_CLASS_WEAPON) {
                 e.enchantItemTemporary(p, weapon, enchant.misc());
-                WeaponEnchants.started(p, weapon, enchant, nowMs, wire::own);
+                WeaponEnchants.started(p, weapon, enchant, nowMs, wire == null ? null : wire::own);
             }
         }
     }

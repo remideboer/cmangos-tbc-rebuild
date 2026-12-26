@@ -169,7 +169,22 @@ Goal: a companion does what the spells on its bar promise, and stops a cast when
 | A companion that flees (at or below 20 percent health) | still obeys an order for an instant spell on itself or a friend, such as Last Stand |
 | Refused | Life Tap that would kill, Righteous Defense for somebody nobody attacks, Cannibalize without a corpse |
 
-Not done: channels at a place (Blizzard, Volley); totems, weapon enchants, traps and summons of a companion, which do nothing yet; Holy Shock as a heal by itself.
+Not done: channels at a place (Blizzard, Volley); Holy Shock as a heal by itself.
+
+### Totems, traps and weapon enchants (custom)
+
+Goal: a shaman or a hunter as companion can use what it puts down. The player's own totems and their buttons do not change, and both can have four totems at once.
+
+| What | Rule |
+|------|------|
+| A click | no target needed: a totem or trap comes where the companion stands, an enchant goes on its weapon |
+| Totem by itself | with autocast on, once it stands in the fight: one of an element, again when it is gone or more than 20 yards away |
+| Trap by itself | with autocast on and an enemy within 5 yards; armed after two seconds in a fight, as for a player |
+| Weapon enchant by itself | with autocast on, also outside a fight: first the main hand, then the off hand, then only when one wears off. A click renews the one that ends first |
+| Only on order | whatever has a cooldown of a minute or more, such as Fire Elemental Totem and Mana Tide Totem; Totemic Call |
+| Threat and the kill | a trap: threat for the companion; a totem: as for the totem of a player. The kill belongs to the player |
+| A Windfury or Flametongue Totem | also reaches the main hand of the companions in the group |
+| Refused | an enchant without a weapon (`EQUIPPED_ITEM_CLASS`); a demon or a beast (`ALREADY_HAVE_SUMMON`), because the companion itself takes the place of a pet |
 
 ## Death
 

@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.content.GameObjectTemplate;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -41,13 +42,13 @@ public final class Traps {
     private static final class Trap {
         final GameObject object;
         final GameMap map;
-        final Player owner;
+        final Unit owner;
         final GameObjectTemplate kind;
         final long untilMs;
         long readyAtMs;
         int uses;
 
-        Trap(GameObject object, GameMap map, Player owner, GameObjectTemplate kind, long untilMs, long readyAtMs) {
+        Trap(GameObject object, GameMap map, Unit owner, GameObjectTemplate kind, long untilMs, long readyAtMs) {
             this.object = object;
             this.map = map;
             this.owner = owner;
@@ -57,6 +58,14 @@ public final class Traps {
         }
     }
 
+    /** How the spell of a trap that a companion laid lands on {@code prey}. */
+    @FunctionalInterface
+    public interface Strike {
+        void land(GameMap map, Creature owner, Unit prey, SpellInfo sp, SpellCastTargets at);
+    }
+
+    /** The world sets this one: threat and the kill of a companion are its business. */
+    public Strike ofCompanion = (map, owner, prey, sp, at) -> { };
     private final List<Trap> traps = new ArrayList<>();
 
     /** Effects 104 and 105: whoever lays a second one loses the first. False without a world or without a template. */
@@ -101,10 +110,10 @@ public final class Traps {
         GameObject go = SpellTransmitted.place(e, caster, sp.misc(), at == null ? caster.x : at.x(),
                 at == null ? caster.y : at.y(), at == null ? caster.z : at.z());
         long until = nowMs + (sp.durationMs() > 0 ? sp.durationMs() : NO_DURATION_MS);
-        if (kind.type == TYPE_TRAP && caster instanceof Player owner) {
-            long arming = owner.inCombat ? kind.data[ARMING] * 1000L : 0;
+        if (kind.type == TYPE_TRAP && Procs.character(caster) != null) {
+            long arming = caster.inCombat ? kind.data[ARMING] * 1000L : 0;
             go.ownTrap = true;
-            traps.add(new Trap(go, e.effectMap, owner, kind, until, nowMs + arming));
+            traps.add(new Trap(go, e.effectMap, caster, kind, until, nowMs + arming));
         } else {
             e.rules.objects.keep(go, e.effectMap, until);
         }
@@ -113,12 +122,17 @@ public final class Traps {
 
     void update(SpellEngine e, long nowMs) {
         for (Trap trap : List.copyOf(traps)) {
-            if (nowMs >= trap.untilMs || trap.map.players.get(trap.owner.guid) != trap.owner) {
+            if (nowMs >= trap.untilMs || !present(trap)) {
                 gone(trap);
             } else if (nowMs >= trap.readyAtMs && trap.owner.alive()) {
                 spring(e, trap, nowMs);
             }
         }
+    }
+
+    private static boolean present(Trap trap) {
+        return trap.owner instanceof Player p ? trap.map.players.get(p.guid) == p
+                : trap.map.creatures.get(trap.owner.guid) == trap.owner;
     }
 
     private void spring(SpellEngine e, Trap trap, long nowMs) {
@@ -139,7 +153,7 @@ public final class Traps {
         GameMap before = e.effectMap;
         e.effectMap = trap.map;
         try {
-            e.rules.area.from(at, () -> TriggeredSpells.around(e, trap.owner, trap.map, prey.get(), sp, aimed(at), nowMs));
+            e.rules.area.from(at, () -> strike(e, trap, prey.get(), sp, aimed(at), nowMs));
             entrap(e, trap, prey.get(), nowMs);
         } finally {
             e.effectMap = before;
@@ -150,15 +164,23 @@ public final class Traps {
         }
     }
 
+    private void strike(SpellEngine e, Trap trap, Unit prey, SpellInfo sp, SpellCastTargets at, long nowMs) {
+        if (trap.owner instanceof Player hunter) {
+            TriggeredSpells.around(e, hunter, trap.map, prey, sp, at, nowMs);
+        } else {
+            ofCompanion.land(trap.map, (Creature) trap.owner, prey, sp, at);
+        }
+    }
+
     /** PROC_FLAG_ON_TRAP_ACTIVATION: the talent roots whoever set off a trap of the hunter. */
-    private static void entrap(SpellEngine e, Trap trap, Unit prey, long nowMs) {
+    private void entrap(SpellEngine e, Trap trap, Unit prey, long nowMs) {
         if (trap.kind.data[LOCK] != HUNTER_LOCK || !prey.alive() || e.info(ENTRAPMENT_ROOTS) == null) {
             return;
         }
-        int chance = ENTRAPMENT.stream().filter(rank -> trap.owner.spells.contains(rank.spell()))
+        int chance = ENTRAPMENT.stream().filter(rank -> Procs.character(trap.owner).spells.contains(rank.spell()))
                 .mapToInt(Rank::chance).max().orElse(0);
         if (e.missRoll.getAsDouble() * 100 < chance) {
-            TriggeredSpells.around(e, trap.owner, trap.map, prey, e.info(ENTRAPMENT_ROOTS), nowMs);
+            strike(e, trap, prey, e.info(ENTRAPMENT_ROOTS), aimed(new Point(prey.x, prey.y, prey.z)), nowMs);
         }
     }
 

@@ -1476,10 +1476,8 @@ public final class SpellEngine {
      * Flametongue Totem Effect 8230 misc 124. Different existing temp enchant is a no-op.
      */
     public void enchantHeldItem(Unit target, int enchantId) {
-        if (!(target instanceof Player p) || enchantId == 0) {
-            return;
-        }
-        Item item = p.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND);
+        Player p = target == null ? null : target.holder();
+        Item item = p == null || enchantId == 0 ? null : p.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND);
         if (item == null) {
             return;
         }

@@ -220,6 +220,22 @@ class EquipBonusTest extends NpcScriptFixture {
         assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
     }
 
+    /** TP-SL34-633 */
+    @Test
+    void aHigherRankOfFrostbrandGoesOffAsOftenAsTheFirst() {
+        spell(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20);
+        world.spells.rules.enchants.put(ENCHANT, new WeaponEnchants.Proc(BOLT, 0));
+        world.spells.rules.enchants.putPerMinute(BOLT - 1, 60f);
+        Item sword = wear(SWORD, Player.EQUIPMENT_SLOT_MAINHAND);
+        sword.tempEnchant = ENCHANT;
+        Creature foe = npc(MONSTER, 3);
+        world.meleeHit(p, foe);
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_GO), "a rank of nothing goes off by the speed of the weapon");
+        world.spells.rules.stacking.putRank(BOLT, BOLT - 1, 2);
+        world.meleeHit(p, foe);
+        assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
+    }
+
     private int refused() {
         WowBuffer b = new WowBuffer(client.payload(Opcodes.SMSG_CAST_RESULT));
         assertEquals(ENCHANT_SPELL, b.getU32());

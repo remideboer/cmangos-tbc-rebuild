@@ -1478,6 +1478,29 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan slaat het model afwisselend met de rechter- en de linkerhand
       En staan er gewone slagen van beide wapens in het gevechtslog
 
+    @TC-6.294 @handmatig
+    Scenario: Een shaman als companion zet totems neer
+      Gegeven "Reaper" op tester15 roept "Totemic" op als companion
+      En Searing Totem en Stoneskin Totem staan op de balk van Totemic met autocast aan
+      Als wij een vijand aanvallen
+      Dan zet Totemic van elk element een totem neer
+      En krijg ik de buff Stoneskin
+      En komen er geen nieuwe totems bij zolang deze er staan
+
+    @TC-6.295 @handmatig
+    Scenario: Een hunter als companion legt een val
+      Gegeven "Spellhaste" op tester9 roept "Longshot" op als companion
+      Als er een vijand vlak bij Longshot staat en ik op zijn balk op Explosive Trap klik
+      Dan ligt er een val bij Longshot
+      En ontploft die na ongeveer twee seconden met schade in het gevechtslog
+
+    @TC-6.296 @handmatig
+    Scenario: Een shaman als companion betovert het wapen
+      Gegeven "Reaper" op tester15 roept "Totemic" op als companion
+      Als ik op de balk van Totemic op Flametongue Weapon klik
+      Dan toont Totemic de spell zonder foutmelding
+      En staat bij de volgende slagen Flametongue Attack in het gevechtslog
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

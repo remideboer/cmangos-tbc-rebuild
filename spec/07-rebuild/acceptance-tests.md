@@ -1874,6 +1874,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-622` — The second weapon of a companion strikes at its own speed with its own damage, not in a cat form. (**p0_junit** `CompanionBlowsTest`)
 - [x] `TP-SL34-623` — The poison on the second weapon goes off, also when the main hand has none. (**p0_junit** `CompanionBlowsTest`)
 - [x] `TP-SL34-624` — A companion with two weapons misses 19 percent more often. (**p0_junit** `MeleeTableTest`)
+- [x] `TP-SL34-625` — A totem of a companion stands beside it, helps the player too and goes with the companion. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-626` — By itself a companion keeps one totem of an element up, only in a fight. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-627` — What its Searing Totem kills gives the player experience; an elemental comes only on order. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-628` — Totemic Call of a companion gives back a part of the mana. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-629` — A trap of a companion catches the enemy, for the threat of the companion and the experience of the player. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-630` — A companion enchants both weapons, renews them when they wear off, and is refused without a weapon. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-631` — Rockbiter Weapon makes the blows of a companion heavier for as long as it lasts. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-632` — A Windfury Totem of the player reaches the companion; a companion summons no demon. (**p0_junit** `CompanionToolsTest`)
+- [x] `TP-SL34-633` — Higher ranks of Frostbrand Weapon go off as often as the first one, also for a player. (**p0_junit** `EquipBonusTest`)
 
 ## Slice 35
 

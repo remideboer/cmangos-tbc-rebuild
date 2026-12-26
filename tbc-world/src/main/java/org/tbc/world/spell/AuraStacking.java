@@ -67,6 +67,12 @@ public final class AuraStacking {
         groups.merge(spell, new Groups(Groups.bit(group), rule), (held, more) -> held.with(group, rule));
     }
 
+    /** The first rank of {@code spell}, or itself. */
+    int firstRank(int spell) {
+        Rank rank = ranks.get(spell);
+        return rank == null ? spell : rank.first();
+    }
+
     public void putRank(int spell, int first, int number) {
         ranks.put(spell, new Rank(first, number));
     }

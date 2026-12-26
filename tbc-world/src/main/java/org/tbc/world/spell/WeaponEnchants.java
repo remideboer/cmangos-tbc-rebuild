@@ -20,11 +20,13 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 /**
  * Enchants on items: poisons, oils and stones that wear off, and the lasting ones of enchanters. SpellItemEnchantment.dbc
@@ -281,6 +283,36 @@ public final class WeaponEnchants {
         return item != null && item.itemClass == Player.ITEM_CLASS_WEAPON ? item : null;
     }
 
+    /** Whether {@code sp} is the enchant of a shaman or a poison: for a while, on a weapon of the caster. */
+    public static boolean imbues(SpellInfo sp) {
+        return sp.effect() == SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY || ShamanWeapons.rockbiter(sp.id());
+    }
+
+    /** The weapon of a companion that gets {@code sp}: one without such an enchant, else the one that loses it first. */
+    public Item toImbue(SpellEngine e, Player character, SpellInfo sp) {
+        Fits needed = fits.get(sp.id());
+        return Stream.of(Player.EQUIPMENT_SLOT_MAINHAND, Player.EQUIPMENT_SLOT_OFFHAND).map(character::usable)
+                .filter(item -> item != null && item.itemClass == Player.ITEM_CLASS_WEAPON)
+                .filter(item -> needed == null || e.objectMgr().item(item.entry) == null
+                        || needed.covers(e.objectMgr().item(item.entry)))
+                .min(Comparator.comparingLong(item -> item.tempEnchant == 0 ? 0 : item.tempEnchantUntilMs)).orElse(null);
+    }
+
+    /** A companion casts {@code sp} on its weapon. False when it is no such spell. */
+    public boolean imbue(SpellEngine e, Player character, SpellInfo sp, long nowMs) {
+        if (!imbues(sp)) {
+            return false;
+        }
+        Item weapon = toImbue(e, character, sp);
+        if (ShamanWeapons.rockbiter(sp.id())) {
+            ShamanWeapons.rockbiter(e, character, sp.id(), nowMs, null);
+        } else if (weapon != null) {
+            e.enchantItemTemporary(character, weapon, sp.misc());
+            started(character, weapon, sp, nowMs, null);
+        }
+        return true;
+    }
+
     static Item carried(Player owner, long itemGuid) {
         if (itemGuid == 0) {
             return null;
@@ -312,9 +344,9 @@ public final class WeaponEnchants {
 
     /** A Flametongue or Windfury Totem put its enchant on the weapon in the main hand of {@code target}. */
     public static void held(SpellEngine e, Unit totem, Unit target, SpellInfo sp, long nowMs) {
-        Item item = target instanceof Player p ? p.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND) : null;
+        Player owner = target.holder();
+        Item item = owner == null ? null : owner.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND);
         if (item != null && item.tempEnchant == sp.misc()) {
-            Player owner = (Player) target;
             item.totemBonus = ShamanWeapons.totemBonus(e, e.rules.totems.shaman(totem), sp.misc());
             run(owner, item, sp.durationMs() > 0 ? sp.durationMs() / 1000 : HELD_SECONDS, nowMs,
                     owner.session == null ? null : owner.session::send);
@@ -412,7 +444,7 @@ public final class WeaponEnchants {
             for (Proc proc : of(enchant)) {
                 if (victim.alive() && e.info(proc.spellId()) != null
                         && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
-                        && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
+                        && (always || e.missRoll.getAsDouble() * 100 < chance(e, proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
                     spread(e, attacker, map, gets, ShamanWeapons.blow(e, attacker, weapon, e.info(proc.spellId())), nowMs, send);
                 }
@@ -421,8 +453,9 @@ public final class WeaponEnchants {
     }
 
     /** Procs per minute, else the fixed chance, else what the speed of the weapon gives. */
-    private float chance(Proc proc, Item weapon) {
-        Float rate = perMinute.get(proc.spellId());
+    private float chance(SpellEngine e, Proc proc, Item weapon) {
+        // The table has the first rank only.
+        Float rate = perMinute.get(e.rules.stacking.firstRank(proc.spellId()));
         if (rate != null) {
             return weapon.delay * rate / 600f;
         }
