@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.ai.EventAi.CastResult;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LineOfSight;
@@ -56,6 +57,9 @@ public final class NpcCastCheck {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
         if (sp == null) {
             return CastResult.OK;
+        }
+        if (target instanceof Player && !target.alive() && world.spells.rules.auraTargets.harmful(spell)) {
+            return CastResult.OTHER;
         }
         if (target != c) {
             CastResult range = range(c, target, sp, world.spells.rules.npc.of(spell), slack);

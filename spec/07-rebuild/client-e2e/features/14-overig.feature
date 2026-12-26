@@ -1807,6 +1807,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan speelt de schrijn zijn animatie af
       En krijg ik de buff Sapta Sight
 
+    @TC-6.341 @handmatig
+    Scenario: Een geest krijgt geen valschade
+      Gegeven "Caller" op tester16 is dood en heeft de geest vrijgelaten
+      Als ik als geest van een helling van ruim twintig meter spring
+      Dan verschijnt er geen valschade
+      En houdt de geest 1 health en kan ik gewoon verder lopen
+      En sta ik bij mijn lijk weer op
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

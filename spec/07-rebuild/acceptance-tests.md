@@ -1994,6 +1994,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-744` — A spell opens, closes, locks and unlocks a door or portal, and a shrine answers what is drunk beside it. (**p0_junit** `ObjectActionTest`)
 - [x] `TP-SL34-745` — A trap that is disturbed goes off when it is ready, and a clicked object serves a spell that names none. (**p0_junit** `ObjectActionTest`)
 - [x] `TP-SL34-746` — A stomp whose second effect is empty hurts everyone it stuns, not only the target. (**p0_junit** `ObjectActionTest`)
+- [x] `TP-SL34-747` — A ghost takes no harm from a fall or from lava. (**p0_junit** `HazardsTest`)
+- [x] `TP-SL34-748` — A ghost is dead to creatures: no attack, no spell, no explosion, until it is alive again. (**p0_junit** `GhostTest`)
 
 ## Slice 35
 

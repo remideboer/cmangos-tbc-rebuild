@@ -1965,6 +1965,12 @@ public final class Player extends Unit {
         return field;
     }
 
+    /** A released spirit has one health and is still dead (DEAD in CMaNGOS). */
+    @Override
+    public boolean alive() {
+        return !ghost && super.alive();
+    }
+
     public void setGhost(boolean g) {
         ghost = g;
         int flags = getInt(UpdateFields.PLAYER_FLAGS);

@@ -262,6 +262,19 @@ class HazardsTest {
         assertTrue(hurts(client).isEmpty());
     }
 
+    /** TP-SL34-747: a ghost has one health, so it would even die again. */
+    @Test
+    void aGhostFallsAndWalksThroughLavaUnharmed() {
+        DeathHandler.killPlayer(client.session(), world);
+        client.handle(world, Opcodes.CMSG_REPOP_REQUEST, new byte[0]);
+        client.clear();
+        fall(40f);
+        at(LAVA_POOL, SURFACE + 0.5f, 0);
+        run(5_300);
+        assertTrue(hurts(client).isEmpty());
+        assertTrue(p.ghost);
+    }
+
     /** TP-SL34-328: once a second has passed, and then every two; the client has no bar for it. */
     @Test
     void lavaBurnsAlsoWhoStandsJustAboveIt() {
