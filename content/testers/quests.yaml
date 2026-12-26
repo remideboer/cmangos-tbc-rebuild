@@ -111,3 +111,13 @@ characters:
     zone: 331
     items: [{id: 6265, count: 5}]                         # Soul Shard
     bar: [1098, 6603, 688]                                # Enslave Demon, Attack, Summon Imp
+
+  # The Defias at the hills of eastern Elwynn: a wizard with Frostbolt, and bandits next to it.
+  - name: Mindbender
+    tests: "6.355, 6.357"
+    race: human
+    class: priest
+    level: 40
+    at: {map: 0, x: -9131, y: -1027, z: 72.0, o: 4.0}
+    zone: 12
+    bar: [605, 2096, 6603]                                # Mind Control, Mind Vision, Attack

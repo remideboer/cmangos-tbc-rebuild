@@ -1,0 +1,35 @@
+package org.tbc.world.world;
+
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.SpellEngine;
+
+/** Camera::ResetView: a player who looked through the eyes of another looks through the own again when that is over. */
+final class PlayerCamera {
+    private PlayerCamera() {
+    }
+
+    static void attend(World world, Player p) {
+        long at = p.farSightGuid();
+        if (at == 0L || p.steers(at) || p.channeling && looksFar(world.spells.info(p.channelSpell))) {
+            return;
+        }
+        Unit eyes = world.unitByGuid(world.map(p.mapId, p.instanceId), at);
+        if (eyes == null || eyes.auras.stream().noneMatch(a -> a.casterGuid() == p.guid && lends(world, a.spellId()))) {
+            p.setFarSightGuid(0L);
+            p.setCameraViewGuid(0L);
+        }
+    }
+
+    /** Mind Vision: the target carries an aura that lends its eyes to the caster. */
+    private static boolean lends(World world, int spell) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        return sp != null && (sp.aura() == AuraEngine.SPELL_AURA_BIND_SIGHT
+                || sp.aura() == AuraEngine.SPELL_AURA_FAR_SIGHT);
+    }
+
+    private static boolean looksFar(SpellEngine.SpellInfo sp) {
+        return sp != null && sp.effect() == SpellEngine.EFFECT_ADD_FARSIGHT;
+    }
+}

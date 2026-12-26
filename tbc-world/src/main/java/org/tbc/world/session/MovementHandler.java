@@ -100,7 +100,7 @@ public final class MovementHandler {
         }
         Player player = s.player();
         MovementInfo m = MovementInfo.readC2s(in);
-        if (!acceptsMovement(player, m)) {
+        if (PossessedMover.moved(world, player, opcode, m) || !acceptsMovement(player, m)) {
             return;
         }
         // CMaNGOS MovementHandler: MOVEFLAG_MASK_MOVING_OR_TURN while sitting → SetStandState(STAND)
@@ -166,7 +166,7 @@ public final class MovementHandler {
     public static void fallReset(WorldSession s, World world, WowBuffer in) {
         Player player = s.player();
         MovementInfo m = MovementInfo.readC2s(in);
-        if (!acceptsMovement(player, m)) {
+        if (PossessedMover.moved(world, player, Opcodes.CMSG_MOVE_FALL_RESET, m) || !acceptsMovement(player, m)) {
             return;
         }
         apply(world, player, 0, m);

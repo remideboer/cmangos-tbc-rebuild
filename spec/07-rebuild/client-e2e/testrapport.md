@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 254 | 135 | 1 | 0 | 18 | 100 |
-| **Totaal** | 427 | 234 | 2 | 0 | 20 | 171 |
+| Overig werk zonder eigen testpersonage | 257 | 135 | 1 | 0 | 18 | 103 |
+| **Totaal** | 430 | 234 | 2 | 0 | 20 | 174 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -996,6 +996,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.352 | Een weggestuurde demon keert zich tegen de warlock | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.353 | Het weer verandert met een beheerderscommando | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.354 | Het weer verandert vanzelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.355 | Als priest een vijand besturen met Mind Control | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.356 | Als hunter door de ogen van het eigen beest lopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.357 | Meekijken met Mind Vision | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

@@ -14,6 +14,13 @@ Compare to the current mover. **No reply.** Log a mismatch; do not disconnect.
 
 Slice 4: mover is always self. The client still sends this once after create-self.
 
+Mind Control and Eyes of the Beast (read from the 8606 client; addresses in `Wow.exe`): the client takes a unit as its
+mover (`006133a0`) once two things hold, in either order: `SMSG_CLIENT_CONTROL_UPDATE` 1 for that unit (`006161e0`), and
+its camera follows it, which it does when `PLAYER_FARSIGHT` changes (`005e9250`). It then sends this packet with the
+guid of that unit, and before it `CMSG_MOVE_NOT_ACTIVE_MOVER` when the player was on the move. `PLAYER_FARSIGHT` 0 gives
+the player back, with this packet again. `MSG_MOVE_*` has no guid, so the server applies it to the unit named here last;
+between the end of the spell and the next packet of this kind it applies it to nobody.
+
 ## `CMSG_ZONEUPDATE` (`0x1F4`)
 
 | Field | Type |

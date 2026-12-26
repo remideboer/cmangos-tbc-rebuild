@@ -2024,6 +2024,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-774` — every ten minutes the weather of a zone stays, gets better, gets worse or turns, by the chances of `game_weather` for the season. (**p0_junit** `WeatherTest`)
 - [x] `TP-SL34-775` — a change is shown to the players in that zone only; whoever enters a zone sees the weather there, a clear sky where none is known. (**p0_junit** `WeatherTest`)
 - [x] `TP-SL34-776` — `.wchange type grade` of an administrator changes the weather of the zone at once. (**p0_junit** `WeatherTest`)
+- [x] `TP-SL34-777` — Mind Control gives the priest the camera, the control and a bar with the attack and the spells of the creature (`CharmedSpellList` where the database has one); it leaves the fight and is on the side of the priest. (**p0_junit** `MindControlTest`)
+- [x] `TP-SL34-778` — while the client names the possessed creature as its mover, `MSG_MOVE_*` moves the creature and not the priest; other players see it walk; a creature that flees does not listen. (**p0_junit** `MindControlTest`)
+- [x] `TP-SL34-779` — a possessed creature attacks and casts only on a button of its bar, never follows, and has no stance. (**p0_junit** `MindControlTest`)
+- [x] `TP-SL34-780` — when the channel ends, is dispelled, or the creature is sent away or dies, the priest has the own body back at the same place, and the creature is an enemy again; late movement of the creature moves nobody. (**p0_junit** `MindControlTest`)
+- [x] `TP-SL34-781` — Mind Control is refused for a creature above the level that the rank reaches. (**p0_junit** `MindControlTest`)
+- [x] `TP-SL34-782` — Eyes of the Beast moves the own pet, which follows again afterwards; Mind Vision moves the camera and gives it back at the end. (**p0_junit** `MindControlTest`)
 
 ## Slice 35
 

@@ -38,8 +38,8 @@ public final class MiscHandler {
     }
 
     public static void setActiveMover(WorldSession s, World world, WowBuffer in) {
-        if (in.remaining() >= 8) {
-            in.getU64();
+        if (s.player() != null && in.remaining() >= 8) {
+            PossessedMover.named(s.player(), in.getU64());
         }
     }
 

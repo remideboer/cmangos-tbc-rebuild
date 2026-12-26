@@ -11,6 +11,7 @@ import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.session.WorldSession;
@@ -640,6 +641,10 @@ public final class Player extends Unit {
     private long cameraViewGuid;
     /** Advertised charm (possess / Mind Control) — Unit::GetCharmGuid. */
     private long charmGuid;
+    /** The charm is a possession: the client moves that unit instead of this one. */
+    private boolean possessing;
+    /** The possessed creature that the client named in CMSG_SET_ACTIVE_MOVER; 0 = it moves this player itself. */
+    public long possessedMover;
     /** Pending ritual/GM summon (Player::m_summon_*). */
     public long summonerGuid;
     public long summonExpireMs;
@@ -2306,8 +2311,19 @@ public final class Player extends Unit {
         return getGuid(UpdateFields.PLAYER_FARSIGHT);
     }
 
+    /** The client moves its camera when this field changes. */
     public void setFarSightGuid(long guid) {
         setGuid(UpdateFields.PLAYER_FARSIGHT, guid);
+        if (session != null) {
+            var values = UpdateBuilder.maybeCompress(UpdateBuilder.values(this, UpdateFields.PLAYER_FARSIGHT,
+                    UpdateFields.PLAYER_FARSIGHT + 1));
+            session.send(values.opcode(), values.payload());
+        }
+    }
+
+    /** This player moves the unit with this guid, by Mind Control or Eyes of the Beast. */
+    public boolean steers(long guid) {
+        return possessing && charmGuid == guid;
     }
 
     public long cameraViewGuid() {
@@ -2342,6 +2358,9 @@ public final class Player extends Unit {
         }
         possessed.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags);
         charmGuid = possessed.guid;
+        possessing = true;
+        // The client takes the unit that its camera follows as the one it moves.
+        setFarSightGuid(possessed.guid);
         setCameraViewGuid(possessed.guid);
         updateClientControl(possessed, true);
         // CMaNGOS: PossessSpellInitialize only when not possessing own pet.
@@ -2383,9 +2402,16 @@ public final class Player extends Unit {
         }
         int flags = target.getInt(UpdateFields.UNIT_FIELD_FLAGS);
         flags &= ~UNIT_FLAG_POSSESSED;
-        flags &= ~UNIT_FLAG_PLAYER_CONTROLLED;
+        boolean ownPet = pet != null && pet.guid == target.guid && !pet.enslaved;
+        if (!ownPet && !(target instanceof Player)) {
+            flags &= ~UNIT_FLAG_PLAYER_CONTROLLED;
+        }
         target.setInt(UpdateFields.UNIT_FIELD_FLAGS, flags);
         charmGuid = 0;
+        if (possessing) {
+            setFarSightGuid(0);
+        }
+        possessing = false;
         setCameraViewGuid(0);
         updateClientControl(target, false);
         hidePetActionBar();

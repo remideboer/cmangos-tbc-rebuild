@@ -37,12 +37,14 @@ public final class PetSpells {
     private static final int ATTACKING = 0x1000;
     private static final int ACT_PASSIVE = 0x01;
     private static final int SPELL_FAILED_LOWLEVEL = 0x2D;
+    private static final int ATTACK = 2;
     private static final int SPELL_FAILED_NO_PET = 0x4F;
     private static final int SPELL_FAILED_TARGETS_DEAD = 0x68;
     private static final int SPELL_FAILED_TOO_MANY_SKILLS = 0x8E;
 
     /** The spell of a grimoire and the spell that the demon learns from it. */
     private final Map<Integer, Integer> taught = new HashMap<>();
+    private final Map<Integer, List<Integer>> underControl = new HashMap<>();
     private final Set<Integer> passive = new HashSet<>();
     private final Set<Integer> onlyByHand = new HashSet<>();
 
@@ -67,6 +69,27 @@ public final class PetSpells {
         } catch (SQLException e) {
             log.warn("demons learn nothing from grimoires: {}", e.getMessage());
         }
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT t.Entry, l.SpellId "
+                + "FROM creature_template t JOIN creature_spell_list l ON l.Id = t.CharmedSpellList "
+                + "WHERE t.CharmedSpellList <> 0 ORDER BY t.Entry, l.Position")) {
+            while (rs.next()) {
+                putUnderControl(rs.getInt(1), rs.getInt(2));
+            }
+        } catch (SQLException e) {
+            log.warn("no spells of their own for creatures under Mind Control: {}", e.getMessage());
+        }
+    }
+
+    /** One more spell of CharmedSpellList: what a player can do with this creature, instead of its own spells. */
+    public void putUnderControl(int entry, int spell) {
+        underControl.computeIfAbsent(entry, none -> new ArrayList<>()).add(spell);
+    }
+
+    /** Spell 2 in either table is the attack, which has a button of its own. */
+    private List<Integer> toControl(SpellEngine e, Creature body) {
+        List<Integer> own = Arrays.stream(e.rules.totems.spellsOf(body.entry)).boxed().toList();
+        return underControl.getOrDefault(body.entry, own).stream()
+                .filter(spell -> spell != ATTACK && e.info(spell) != null).toList();
     }
 
     /** The demon or beast of {@code owner}, alive or not; null for a companion, which has an AI of its own. */
@@ -205,6 +228,26 @@ public final class PetSpells {
 
     /** CharmInfo::InitCharmCreateSpells: a creature of the world as a pet, with the spells of its template on the bar. */
     public Pet charmed(SpellEngine e, Creature body) {
+        Pet pet = taken(body);
+        PetHandlerBar.seedDefaults(pet.actionBar);
+        for (int spell : toControl(e, body)) {
+            add(e.wiring().skillLineAbilities(), pet, spell);
+        }
+        return pet;
+    }
+
+    /** CharmInfo::InitPossessCreateSpells: only its attack and its spells, and nothing goes by itself. */
+    public Pet possessed(SpellEngine e, Creature body) {
+        Pet pet = taken(body);
+        pet.possessed = true;
+        pet.reactState = PetHandlerBar.REACT_PASSIVE;
+        pet.commandState = PetHandlerBar.COMMAND_STAY;
+        toControl(e, body).forEach(pet::learnSpell);
+        PetHandlerBar.seedPossessed(pet.actionBar, pet.spells);
+        return pet;
+    }
+
+    private static Pet taken(Creature body) {
         Pet pet = new Pet();
         pet.enslaved = true;
         pet.summoned = true;
@@ -212,12 +255,6 @@ public final class PetSpells {
         pet.guid = body.guid;
         pet.entry = body.entry;
         pet.level = body.level;
-        PetHandlerBar.seedDefaults(pet.actionBar);
-        for (int spell : e.rules.totems.spellsOf(body.entry)) {
-            if (e.info(spell) != null) {
-                add(e.wiring().skillLineAbilities(), pet, spell);
-            }
-        }
         return pet;
     }
 

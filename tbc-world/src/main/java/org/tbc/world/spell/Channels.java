@@ -99,6 +99,10 @@ public final class Channels {
                 AuraRemoval.drop(e, unit, spell, (op, payload) -> GroundAreas.broadcast(channel.map, unit, op, payload));
             }
         }
+        // The aura does not know who has the control, so the end of the channel gives it back.
+        if (caster.steers(channel.target.guid)) {
+            caster.uncharm(channel.target);
+        }
         e.rules.ground.remove(e, caster, spell);
         e.rules.fishing.ended(caster);
         pose(channel.map, caster, 0L, 0);
@@ -164,7 +168,7 @@ public final class Channels {
             Unit target = channel.target;
             if (!caster.channeling || channel.map.players.get(caster.guid) != caster) {
                 stopped(e, caster);
-            } else if (nowMs >= channel.untilMs || !target.alive()) {
+            } else if (nowMs >= channel.untilMs || !target.alive() || controlLost(caster, channel)) {
                 e.cancelChannel(caster, caster.session == null ? null : caster.session::send);
             } else if (moved(caster, channel) || lost(caster, channel)) {
                 interrupt(e, caster);
@@ -190,6 +194,12 @@ public final class Channels {
     private boolean moved(Player caster, Running channel) {
         return (interrupts.getOrDefault(channel.spell.id(), 0) & BY_MOVEMENT) != 0
                 && !channel.from.equals(Point.of(caster));
+    }
+
+    /** The control was dispelled, or the creature went out of sight. */
+    private static boolean controlLost(Player caster, Running channel) {
+        return caster.steers(channel.target.guid) && (!channel.target.hasAura(channel.spell.id())
+                || caster.distance2d(channel.target) > GameMap.VISIBILITY);
     }
 
     private static boolean lost(Player caster, Running channel) {

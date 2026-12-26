@@ -2,6 +2,8 @@ package org.tbc.world.companion;
 
 import org.tbc.world.session.PetHandler;
 
+import java.util.List;
+
 /** Pet action-bar layout helpers for companions (CMaNGOS CharmInfo::InitPetActionBar). */
 public final class PetHandlerBar {
     public static final int MAX = PetHandler.MAX_ACTION_BAR;
@@ -13,15 +15,23 @@ public final class PetHandlerBar {
     public static final int ACT_ENABLED = PetHandler.ACT_ENABLED;
     static final int ACT_DISABLED = PetHandler.ACT_DISABLED;
     /** Unit.h CommandStates — Attack / Follow / Stay. */
-    static final int COMMAND_STAY = PetHandler.COMMAND_STAY;
+    public static final int COMMAND_STAY = PetHandler.COMMAND_STAY;
     static final int COMMAND_FOLLOW = PetHandler.COMMAND_FOLLOW;
     static final int COMMAND_ATTACK = PetHandler.COMMAND_ATTACK;
     /** Unit.h ReactStates — Passiveive / Defensive / Aggressive. */
-    static final int REACT_PASSIVE = PetHandler.REACT_PASSIVE;
+    public static final int REACT_PASSIVE = PetHandler.REACT_PASSIVE;
     static final int REACT_DEFENSIVE = PetHandler.REACT_DEFENSIVE;
     static final int REACT_AGGRESSIVE = PetHandler.REACT_AGGRESSIVE;
 
     private PetHandlerBar() {}
+
+    /** The bar of a possessed creature: attack, and its spells, none of which can go on automatic. */
+    public static void seedPossessed(int[] bar, List<Integer> spells) {
+        bar[0] = COMMAND_ATTACK | ACT_COMMAND << 24;
+        for (int i = 0; i < Math.min(spells.size(), MAX - SPELL_SLOT_START); i++) {
+            bar[SPELL_SLOT_START + i] = spells.get(i) | PetHandler.ACT_PASSIVE << 24;
+        }
+    }
 
     /**
      * CMaNGOS Unit.cpp InitPetActionBar: Attack/Follow/Stay; slots 3–6 ACT_DISABLED;

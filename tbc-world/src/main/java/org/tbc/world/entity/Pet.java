@@ -104,6 +104,8 @@ public final class Pet {
     public long totem;
     /** A creature of the world that its owner took control of, see world.Enslaved: it is no pet and dies as a creature. */
     public boolean enslaved;
+    /** An {@link #enslaved} creature that the player also moves, by Mind Control: it does only what it is told. */
+    public boolean possessed;
     /** The spells that it comes with have been cast. */
     public boolean arrived;
     private Unit body;

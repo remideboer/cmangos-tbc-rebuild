@@ -11,8 +11,9 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.Enslaving;
 
 /**
- * Unit::TakeCharmOf and Unit::Uncharm for a creature of the world under a player, such as a demon under Enslave Demon.
- * It has the bar of a pet and the PetAI of {@link StockPets} until the spell ends; then it is an enemy again.
+ * Unit::TakeCharmOf, Unit::TakePossessOf and Unit::Uncharm for a creature of the world under a player, such as a demon
+ * under Enslave Demon. It has the bar of a pet and the PetAI of {@link StockPets} until the spell ends; then it is an
+ * enemy again. Under Mind Control the player also moves it, and it does nothing by itself.
  */
 final class Enslaved {
     private static final int[] SIDE = {UpdateFields.UNIT_FIELD_CHARMEDBY, UpdateFields.UNIT_FIELD_CHARMEDBY + 1,
@@ -62,7 +63,8 @@ final class Enslaved {
         body.playerControlledPet = true;
         map.controls(body);
 
-        Pet pet = world.spells.rules.petSpells.charmed(world.spells, body);
+        Pet pet = owner.steers(body.guid) ? world.spells.rules.petSpells.possessed(world.spells, body)
+                : world.spells.rules.petSpells.charmed(world.spells, body);
         pet.bindBody(body);
         owner.pet = pet;
         owner.setGuid(UpdateFields.UNIT_FIELD_CHARM, body.guid);

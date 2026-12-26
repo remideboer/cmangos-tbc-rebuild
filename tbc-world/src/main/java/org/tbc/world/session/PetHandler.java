@@ -91,7 +91,11 @@ public final class PetHandler {
             }
             return;
         }
-        if (type == ACT_COMMAND && cmd == COMMAND_DISMISS && p.clazz != CLASS_HUNTER) {
+        if (p.pet.possessed && (type == ACT_REACTION
+                || type == ACT_COMMAND && cmd != COMMAND_ATTACK && cmd != COMMAND_DISMISS)) {
+            return;
+        }
+        if (type == ACT_COMMAND && cmd == COMMAND_DISMISS && (p.pet.possessed || p.clazz != CLASS_HUNTER)) {
             if (matched != null || p.companion != null) {
                 int slot = matched != null
                         ? CompanionService.slotOf(p, matched)
@@ -457,18 +461,18 @@ public final class PetHandler {
     }
 
     static byte[] encodeBar(Pet pet) {
-        int spellCount = pet.spells == null ? 0 : pet.spells.size();
+        int spellCount = pet.spells == null || pet.possessed ? 0 : pet.spells.size();
         WowBuffer b = new WowBuffer(64 + spellCount * 4);
         b.putU64(pet.guid);
         b.putU32(0);
-        b.putU8(pet.reactState);
-        b.putU8(pet.commandState);
+        b.putU8(pet.possessed ? 0 : pet.reactState);
+        b.putU8(pet.possessed ? 0 : pet.commandState);
         b.putU16(0);
         for (int i = 0; i < 10; i++) {
             b.putU32(pet.actionBar[i]);
         }
         b.putU8(spellCount);
-        if (pet.spells != null) {
+        if (spellCount > 0) {
             for (int spellId : pet.spells) {
                 // CMaNGOS PetSpellInitialize: spellId | (ACT_ENABLED << 24) for known pet spells.
                 b.putU32(spellId | (ACT_ENABLED << 24));

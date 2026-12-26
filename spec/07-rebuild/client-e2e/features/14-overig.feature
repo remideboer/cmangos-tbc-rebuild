@@ -1908,6 +1908,34 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daar een uur speel
       Dan begint of stopt het in die tijd vanzelf met sneeuwen
 
+    @TC-6.355 @handmatig
+    Scenario: Als priest een vijand besturen met Mind Control
+      Gegeven "Mindbender" op tester16 staat bij de Defias in Elwynn Forest
+      Als ik Mind Control op een Defias Rogue Wizard gebruik
+      Dan kijk ik mee vanaf de wizard en loopt de wizard met mijn toetsen, terwijl mijn priest blijft staan
+      En staan Attack en Frostbolt van de wizard op de petbalk
+      Als ik met de wizard een andere Defias aanval
+      Dan vechten die twee met elkaar
+      Als ik het kanaal met Escape stop
+      Dan staat mijn camera weer op de priest, op dezelfde plek als eerst
+      En valt de wizard mij aan
+
+    @TC-6.356 @handmatig
+    Scenario: Als hunter door de ogen van het eigen beest lopen
+      Gegeven "Beastkeeper" op tester10 heeft een getemd beest bij zich
+      Als ik Eyes of the Beast gebruik
+      Dan loop ik met mijn toetsen als het beest en blijft de hunter staan
+      Als ik het kanaal stop
+      Dan bestuur ik de hunter weer en loopt het beest naar mij terug
+
+    @TC-6.357 @handmatig
+    Scenario: Meekijken met Mind Vision
+      Gegeven "Mindbender" op tester16 heeft een Defias in de buurt geselecteerd
+      Als ik Mind Vision gebruik
+      Dan zie ik de omgeving vanuit de Defias
+      Als het kanaal stopt
+      Dan zie ik weer vanuit mijn priest
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

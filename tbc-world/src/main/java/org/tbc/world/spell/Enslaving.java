@@ -12,12 +12,12 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 import java.util.Set;
 
 /**
- * The cast of Enslave Demon and of other spells with which a player takes control of a creature. What the creature does
+ * The cast of Enslave Demon, Mind Control and other spells with which a player takes control of a creature. What the creature does
  * from then on is in {@code world.Enslaved}.
  */
 public final class Enslaving {
-    /** SPELL_ATTR_EX_DISMISS_PET_FIRST among the spells that charm: the ranks of Enslave Demon. */
-    private static final Set<Integer> DISMISSES_PET = Set.of(1098, 11725, 11726);
+    /** SPELL_ATTR_EX_DISMISS_PET_FIRST among the spells that charm: the ranks of Enslave Demon and Mind Control. */
+    private static final Set<Integer> DISMISSES_PET = Set.of(1098, 11725, 11726, 605, 10911, 10912);
     private static final int SPELL_FAILED_ALREADY_HAVE_CHARM = 0x05;
     private static final int SPELL_FAILED_ALREADY_HAVE_SUMMON = 0x06;
     private static final int SPELL_FAILED_CANT_BE_CHARMED = 0x0C;
@@ -73,7 +73,9 @@ public final class Enslaving {
     public static void letGo(SpellEngine e, Player p, Pet pet) {
         Unit body = pet.asUnit();
         int spell = spellOn(e, p, body);
-        if (spell != 0) {
+        if (p.channeling && p.steers(body.guid)) {
+            e.cancelChannel(p, Procs.wire(p));
+        } else if (spell != 0) {
             AuraRemoval.drop(e, body, spell, Procs.wire(p));
         }
         p.uncharm(body);
@@ -86,7 +88,8 @@ public final class Enslaving {
     }
 
     private static boolean charms(SpellInfo sp) {
-        return sp.effect() == SpellEngine.EFFECT_APPLY_AURA && sp.aura() == AuraEngine.SPELL_AURA_MOD_CHARM;
+        return sp.effect() == SpellEngine.EFFECT_APPLY_AURA && (sp.aura() == AuraEngine.SPELL_AURA_MOD_CHARM
+                || sp.aura() == AuraEngine.SPELL_AURA_MOD_POSSESS);
     }
 
     private static boolean callsPet(SpellEngine e, SpellInfo sp) {

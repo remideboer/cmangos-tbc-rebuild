@@ -85,10 +85,14 @@ public final class StockPets {
         if (foe != null && body.casting == null) {
             use(world, map, owner, pet, body, foe);
         }
-        if (body.casting == null && !pet.retreating) {
+        // CMaNGOS PossessedAI: a creature that the player moves does not choose anything itself.
+        boolean steered = owner.steers(body.guid);
+        if (body.casting == null && !pet.retreating && !steered) {
             help(world, map, owner, pet, body);
         }
-        walk(world, map, owner, pet, body, foe, diff);
+        if (!steered) {
+            walk(world, map, owner, pet, body, foe, diff);
+        }
         body.meleeCooldownMs = Math.max(0, body.meleeCooldownMs - diff);
         if (foe != null && body.casting == null && !CASTERS.contains(body.entry) && body.meleeCooldownMs == 0) {
             if (Combat.canReachWithMeleeAttack(body, foe) && Combat.hasMeleeFacing(body, foe)) {
@@ -125,7 +129,7 @@ public final class StockPets {
         }
         pet.victim = 0;
         pet.opener = 0;
-        if (pet.retreating || pet.reactState == PetHandler.REACT_PASSIVE) {
+        if (pet.retreating || pet.reactState == PetHandler.REACT_PASSIVE || owner.steers(body.guid)) {
             return null;
         }
         Creature next = null;
@@ -246,7 +250,7 @@ public final class StockPets {
             return;
         }
         int result = check(world, body, target, pet, spell);
-        if (target instanceof Creature foe && foe != body && Relations.canAttackNow(body, foe, world.factions)) {
+        if (!pet.possessed && target instanceof Creature foe && foe != body && Relations.canAttackNow(body, foe, world.factions)) {
             pet.retreating = false;
             pet.victim = foe.guid;
             if (result == SpellEngine.SPELL_FAILED_OUT_OF_RANGE) {
@@ -431,7 +435,7 @@ public final class StockPets {
         }
         GameMap here = world.map(owner.mapId, owner.instanceId);
         if (here.creatures.get(body.guid) == body) {
-            if (body.distance2d(owner) > GameMap.VISIBILITY) {
+            if (body.distance2d(owner) > GameMap.VISIBILITY && !owner.steers(body.guid)) {
                 place(world, here, here, owner, body);
             }
             return;
