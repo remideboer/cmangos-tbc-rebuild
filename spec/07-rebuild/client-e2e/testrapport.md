@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 233 | 92 | 1 | 0 | 6 | 134 |
-| **Totaal** | 406 | 190 | 1 | 0 | 10 | 205 |
+| Overig werk zonder eigen testpersonage | 233 | 92 | 0 | 1 | 6 | 134 |
+| **Totaal** | 406 | 190 | 0 | 1 | 10 | 205 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -874,7 +874,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.230 | Judgement of Light en Wisdom geven iets terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.231 | Seal of Blood en Seal of Vengeance | automatisch | ❌ fail | 5d50b50 | Seal of Blood werkt bij elke klap, 285 health voor 2918 schade. Daarna staan Seal of Blood en Seal of Vengeance samen en gebruikt Judgement Seal of Blood | D-49. D-49: open |
+| TC-6.231 | Seal of Blood en Seal of Vengeance | automatisch | 🔁 fail, hersteld, hertest nodig | 5d50b50 | Seal of Blood werkt bij elke klap, 285 health voor 2918 schade. Daarna staan Seal of Blood en Seal of Vengeance samen en gebruikt Judgement Seal of Blood | D-49. D-49: hersteld in `0902929` |
 | TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.233 | Unleashed Rage werkt voor de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.234 | Improved Scorch stapelt Fire Vulnerability | automatisch | ✅ pass | 5d50b50 | Fire Vulnerability groeit naar vijf; Fire Blast doet 194 ervoor en 225 erna | De eerste keer werd een Fire Blast weerstaan. Elke Fire Blast doet precies evenveel: D-50 |
@@ -884,7 +884,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
-| TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ⬜ niet uitgevoerd |  |  | D-50: open |
+| TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ⬜ niet uitgevoerd |  |  | D-50: hersteld in `5086d4c` |
 | TC-6.242 | Een vijand van een laag level tovert zwakker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ✅ pass | 5d50b50 | Cyclone 6,0, 3,0 en 1,5 s, daarna immuun; na 20 s weer 6,1 s | De eerste keer stond Shifter als companion in Moonglade; nu met 6.243-preparation |
 | TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ❔ onbeslist | 5d50b50 | Lifebloom groeit naar drie en eindigt met 600; weggeklikt geneest hij niet | De server geneest niemand met volle health, net als CMaNGOS, dus waren er geen tikken om te vergelijken; script hersteld, nog een keer |
@@ -954,7 +954,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.309 | Giftig gas zonder vijand doet schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.310 | Klappen incasseren geeft rage | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.311 | Shamanistic Rage geeft mana terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.312 | Een demon heeft een eigen naam | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.312 | Een demon heeft een eigen naam | handmatig | ⬜ niet uitgevoerd |  |  | D-48: hersteld in `0902929` |
 | TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.315 | Finishing moves van een rogue groeien met combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.316 | Immolate geeft Conflagrate vrij | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1040,9 +1040,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-45 | TC-6.204 | De client stopt met ERROR #132 op 006ED9FF zodra een demon van een warlock verschijnt: PetBodies (PetBodies.java:103) vult de klasse in UNIT_FIELD_BYTES_0 niet. De client zoekt de kritieke kans op met klasse min 1 en leest dan buiten zijn tabel. CMaNGOS vult UnitClass uit creature_template (Creature.cpp:363). Geldt ook voor TC-6.205 en TC-6.208 | f3b3ccd | 2d89c2a | bevestigd in de client |
 | D-46 | TC-6.297 | De client stopt met een fout op 0055DD41 in het venster van de companion: CompanionService.sendSummonLink stuurt alleen de onderste helft van UNIT_FIELD_SUMMON. | f3b3ccd | 2d89c2a | bevestigd in de client |
 | D-47 | TC-6.300 | De client stopt met ERROR #132 op een willekeurig adres, met 0055F9F5 op de stapel: het antwoord op een ping kon een pakket inhalen dat eerder versleuteld was. | f3b3ccd | f218949 | bevestigd in de client |
-| D-48 | nog geen | Een demon van een warlock heet in de client Unknown, en de client vraagt zijn naam elke seconde opnieuw: SpellEngine.summonPet geeft hem geen naam en QueryHandler.petName (QueryHandler.java:287) stuurt dan een lege. CMaNGOS maakt een naam met GeneratePetName (SpellEffects.cpp:5054) uit pet_name_generation. De testcase (TC-6.312) komt met de reparatie mee | 5d50b50 |  | open |
-| D-49 | TC-6.231 | Seal of Vengeance (31801) gaat samen met een ander zegel, en Judgement gebruikt dan het eerste: 31801 ontbreekt in groep 5 van spell_group_spell, waar AuraStacking op let | 5d50b50 |  | open |
-| D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 |  | open |
+| D-48 | TC-6.312 | Een demon van een warlock heet in de client Unknown, en de client vraagt zijn naam elke seconde opnieuw: SpellEngine.summonPet geeft hem geen naam en QueryHandler.petName (QueryHandler.java:287) stuurt dan een lege. CMaNGOS maakt een naam met GeneratePetName (SpellEffects.cpp:5054) uit pet_name_generation. De testcase (TC-6.312) komt met de reparatie mee | 5d50b50 | 0902929 | hersteld, nog niet bevestigd |
+| D-49 | TC-6.231 | Seal of Vengeance (31801) gaat samen met een ander zegel, en Judgement gebruikt dan het eerste: 31801 ontbreekt in groep 5 van spell_group_spell, waar AuraStacking op let | 5d50b50 | 0902929 | hersteld, nog niet bevestigd |
+| D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
