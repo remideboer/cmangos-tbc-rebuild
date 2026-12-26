@@ -40,9 +40,12 @@ class CreatureChannelTest extends NpcScriptFixture {
     private static final int FRIEND = 21;
     private static final int AROUND_CASTER = 22;
     private static final int FOES_AT_DEST = 16;
+    private static final int FOES_AT_SRC = 15;
+    private static final int PLACE = 18;
     private static final int CHANNEL_DEST = 76;
     private static final int CHANNEL_MS = 5_000;
     private static final int DAMAGE = 20;
+    private static final int NOT_SELECTABLE = 0x02000000;
 
     private Creature foe;
     private Creature body;
@@ -72,7 +75,7 @@ class CreatureChannelTest extends NpcScriptFixture {
         assertEquals(0, foe.getInt(UpdateFields.UNIT_CHANNEL_SPELL));
     }
 
-    /** TP-SL34-589: one that fights strikes around itself, one that does not leaves passers-by alone. */
+    /** TP-SL34-589: one that fights strikes around itself, a neutral one that does not leaves everyone alone. */
     @Test
     void theWhirlwindOfAnEnemyStrikesAgainAndAgain() {
         spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, DAMAGE);
@@ -91,6 +94,92 @@ class CreatureChannelTest extends NpcScriptFixture {
         assertEquals(5, casts(foe, MISSILE));
         assertTrue(p.health() < p.maxHealth());
         assertEquals(HEALTH, calm.health());
+    }
+
+    /** TP-SL34-659 */
+    @Test
+    void theCloudOfAHostileCreatureHurtsWhoComesNearAndStartsTheFight() {
+        cloud();
+        ring();
+        Creature calm = sightless(MONSTER, 40f, 0);
+        new CreatureCasts(world, map).cast(calm, calm, WHIRLWIND);
+        run(2_500);
+        assertEquals(0, casts(calm, MISSILE), "nobody in reach");
+        assertFalse(calm.inCombat);
+        p.relocate(calm.x - 10, calm.y, calm.z, 0f);
+        client.clear();
+        run(1_100);
+        assertEquals(1, packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size());
+        assertTrue(p.health() < p.maxHealth());
+        assertTrue(calm.inCombat);
+        assertTrue(p.inCombat);
+    }
+
+    /** TP-SL34-660 */
+    @Test
+    void theCloudOfATriggerHurtsWithoutAFight() {
+        cloud();
+        ring();
+        Creature trigger = sightless(MONSTER, 10f, NOT_SELECTABLE);
+        new CreatureCasts(world, map).cast(trigger, trigger, WHIRLWIND);
+        run(2_100);
+        assertEquals(2, casts(trigger, MISSILE));
+        assertEquals(2, packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size());
+        assertTrue(p.health() < p.maxHealth());
+        assertFalse(trigger.inCombat);
+        assertFalse(p.inCombat);
+        p.setHealth(1);
+        run(1_100);
+        assertFalse(p.alive());
+    }
+
+    /** TP-SL34-661 */
+    @Test
+    void thePatchOfATriggerLiesThereForAllToSeeAndHurtsWhoStepsOnIt() {
+        cloud();
+        world.spells.putTemplate(MISSILE, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
+                1, 0, 50, 50, 0f, 0, 0, 0, 5_000, SpellEngine.EFFECT_PERSISTENT_AREA_AURA,
+                AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -40, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 500, 0, 0);
+        world.spells.rules.ground.put(MISSILE, new GroundAreas.Row(new float[] {5f, 5f, 0f}, true, false));
+        world.spells.rules.auraTargets.put(MISSILE, new AuraTargets.Row(0, 0, 0,
+                new int[] {SpellEngine.EFFECT_PERSISTENT_AREA_AURA, 0, 0}, new int[] {PLACE, 0, 0},
+                new int[] {FOES_AT_DEST, 0, 0}));
+        Creature trigger = sightless(MONSTER, 20f, NOT_SELECTABLE);
+        new CreatureCasts(world, map).cast(trigger, trigger, WHIRLWIND);
+        run(1_100);
+        assertEquals(1, casts(trigger, MISSILE));
+        assertEquals(p.maxHealth(), p.health());
+        p.relocate(trigger.x - 2, trigger.y, trigger.z, 0f);
+        run(2_000);
+        assertTrue(p.health() < p.maxHealth());
+        assertFalse(trigger.inCombat);
+        assertFalse(p.inCombat);
+    }
+
+    /** Its second spell burns everyone around it. */
+    private void ring() {
+        world.spells.rules.area.put(MISSILE, new AreaTargets.Row(new int[] {AROUND_CASTER, 0, 0},
+                new int[] {FOES_AT_SRC, 0, 0}, new float[] {15f, 0f, 0f}, new int[3], new float[] {1f, 1f, 1f}, 0, false, false));
+        world.spells.rules.auraTargets.put(MISSILE, new AuraTargets.Row(0, 0, 0,
+                new int[] {SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0}, new int[] {AROUND_CASTER, 0, 0}, new int[] {15, 0, 0}));
+    }
+
+    private void cloud() {
+        map.remove(foe);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
+        p.setHealth(1_000);
+        world.spells.putTemplate(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+                1, 0, 0, 0, 0f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, MISSILE, 0, 0, 0, 1_000, 0, 0);
+        target(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, CASTER);
+    }
+
+    /** It does not attack whom it sees. */
+    private Creature sightless(int faction, float away, int flags) {
+        Creature c = npc(faction, away);
+        c.extraFlags |= Creature.CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT;
+        c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | flags);
+        c.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 600_000);
+        return c;
     }
 
     /** TP-SL34-590 */

@@ -1592,6 +1592,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verdwijnt het pictogram van Flurry op dat moment
       En is mijn slagsnelheid weer zoals zonder Flurry
 
+    @TC-6.309 @handmatig
+    Scenario: Giftig gas zonder vijand doet schade
+      Gegeven "Gassed" op tester13 staat in de tunnel van Naxxramas, waar twee gaswolken heen en weer drijven
+      Als ik direct na het inloggen blijf staan
+      Dan verlies ik telkens ongeveer 250 health door het gas zolang een wolk vlakbij is, volgens het gevechtslog
+      En kom ik daardoor niet in gevecht
+      En sterf ik daar binnen een minuut aan
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

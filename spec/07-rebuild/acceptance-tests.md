@@ -1908,6 +1908,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-656` — Kidney Shot that the target avoided keeps the combo points. (**p0_junit** `RogueComboPointsTest`)
 - [x] `TP-SL34-657` — A buff that a talent cast ends when a trainer takes the talent back; the same buff from someone else stays. (**p0_junit** `TalentResetTest`)
 - [x] `TP-SL34-658` — The off hand stops striking once Dual Wield is lost; the weapon stays where it is. (**p0_junit** `TalentResetTest`)
+- [x] `TP-SL34-659` — The cloud or fire shield of a hostile creature hurts a player who comes too close and starts the fight; nobody else is touched. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-660` — The gas of a trigger that nobody can attack hurts, and kills, without a fight. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-661` — The patch that a trigger lays on the ground is there before anyone comes, and both slows and hurts who steps on it. (**p0_junit** `CreatureChannelTest`)
 
 ## Slice 35
 

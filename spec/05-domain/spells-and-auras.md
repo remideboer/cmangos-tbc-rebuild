@@ -57,7 +57,7 @@ An aura with `PERIODIC_TRIGGER_SPELL` on or from a creature casts its second spe
 | 77 (Electrified Net) | who cast the aura | the target of its channel |
 | 76 (Blizzard, Rain of Fire) | who cast the aura | the patch on the ground |
 | 1, 21 | who wears it | itself |
-| others (Whirlwind, Hellfire, cones) | who wears it | what the area spell finds; a creature that does not fight leaves passers-by alone |
+| others (Whirlwind, Hellfire, cones) | who wears it | what the area spell finds. A hostile creature that does not fight yet also hurts players and companions who come too close, which starts the fight; a trigger that nobody can attack, such as a Toxic Tunnel, only does the damage. A patch on the ground (Poison Cloud) is laid as soon as a player can see it |
 
 A channel of a creature ends when its time is up (after the last tick), when its target dies or leaves, or with an interrupt. Its aura on the target (Drain Life, Mind Flay) and its patch end with it.
 

@@ -44,3 +44,13 @@ characters:
     at: {map: 33, x: -71.0, y: 2154.0, z: 155.7, o: 3.40}
     zone: 209
     bar: [6603, 635, 27180]                               # Attack, Holy Light, Hammer of Wrath: its range is 30 yards
+
+  # Naxxramas, where two Toxic Tunnels drift to and fro past this spot. Standing still is deadly in half a minute.
+  - name: Gassed
+    tests: "6.309"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 533, x: 3234.5, y: -3207.5, z: 317.2, o: 0.71}
+    zone: 3456
+    bar: [6603, 27136]                                    # Attack, Holy Light

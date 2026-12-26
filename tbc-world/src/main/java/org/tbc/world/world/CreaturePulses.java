@@ -1,12 +1,17 @@
 package org.tbc.world.world;
 
 import org.tbc.world.companion.CompanionChannel;
+import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+
+import java.util.List;
 
 /**
  * Aura::TriggerSpell for the auras of creatures: every tick is a cast of its own that players see. A Whirlwind strikes
@@ -61,12 +66,43 @@ final class CreaturePulses {
                 }
             }
             default -> {
-                // A fire shield leaves passers-by alone until its owner fights.
                 if (!spells.rules.auraTargets.harmful(second) || holder != c || c.inCombat) {
                     CreatureCasts.send(world, map, holder, null, second);
+                } else if (!c.evading) {
+                    passersBy(world, map, c, second);
                 }
             }
         }
         return true;
+    }
+
+    /**
+     * A cloud or a fire shield also hurts players and companions who come too close to a hostile creature that does
+     * not fight yet. That starts the fight, unless it is a trigger that nobody can attack, such as a Toxic Tunnel.
+     * A patch on the ground, such as a Poison Cloud, is there for all to see before anyone stands on it.
+     */
+    private static void passersBy(World world, GameMap map, Creature c, int spell) {
+        SpellEngine spells = world.spells;
+        boolean patch = spells.rules.ground.covers(spell);
+        if (!patch && !spells.rules.area.covers(spell) || map.nearbyPlayers(c, GameMap.VISIBILITY).isEmpty()) {
+            return;
+        }
+        List<Unit> reached = patch ? spells.rules.ground.foes(spells, map, c, c, spells.info(spell))
+                : spells.rules.area.of(spells, map, c, c, spells.info(spell), new SpellCastTargets()).stream()
+                        .filter(hit -> !hit.silent()).map(AreaTargets.Hit::unit).toList();
+        List<Unit> near = reached.stream()
+                .filter(u -> u.playerControlled() && !(u instanceof Player p && p.gmMode)).toList();
+        if (near.isEmpty() && !patch) {
+            return;
+        }
+        CreatureCasts.send(world, map, c, null, spell);
+        near.stream().filter(u -> c.alive() && u.alive() && Relations.canAttack(u, c, world.factions)).findFirst()
+                .ifPresent(u -> {
+                    if (u instanceof Player p) {
+                        world.engage(c, p);
+                    } else {
+                        world.engage(c, (Creature) u);
+                    }
+                });
     }
 }

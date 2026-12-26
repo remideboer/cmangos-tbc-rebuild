@@ -35,8 +35,10 @@ final class AuraHolderRefresh {
             }
             // Extra APPLY_AURA rows are SpellInfo without duration/amplitude — do not clobber.
             if (sp.durationMs() > 0 || sp.amplitudeMs() > 0 || permanent || AuraModifiers.leads(engine, sp)) {
-                target.auras.set(i, new Unit.Aura(sp.id(), duration, a.stacks(), a.mechanic(),
-                        expireAt, amp > 0 ? amp : a.amplitudeMs(), nextTick, casterGuid));
+                // The slow of a Blizzard does not tick, and leaves the ticks of its damage alone.
+                boolean ticks = amp > 0 || nextTick > 0;
+                target.auras.set(i, new Unit.Aura(sp.id(), duration, a.stacks(), a.mechanic(), expireAt,
+                        amp > 0 ? amp : a.amplitudeMs(), ticks ? nextTick : a.nextTickAtMs(), casterGuid));
                 Procs.recharge(engine, target, sp.id());
             }
             sitForStandingCancel(engine, target, sp.id());
