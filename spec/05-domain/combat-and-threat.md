@@ -56,6 +56,8 @@ Walk sides in this order; first side whose cumulative chance covers the roll win
 7. crush (NPC vs player/pet only)
 8. hit (default)
 
+**Abilities** (`Unit::MeleeSpellHitResult`, `combat/AbilityTable`, `spell/MeleeAbility.stopped`): every melee ability or shot that harms its target rolls once for miss, resist, dodge, parry and full block, also one without damage of its own: Sunder Armor, Rend, Rupture, Kidney Shot, Stormstrike, Mutilate before its two strikes, stings, and the same spells of enemies. Resist is only what the victim has against the mechanic (stun) or the kind (poison). A shot can only miss or be resisted. No roll with `SPELL_ATTR_EX3_NO_AVOIDANCE`, no miss with `ALWAYS_HIT`, no dodge, parry or block with `SPELL_ATTR_NO_ACTIVE_DEFENSE`. An avoided ability starts the fight, gives 80 percent of the rage or energy back where the spell says so, and a finishing move keeps its combo points.
+
 Sitting player who can be crit: miss still rolls; crit chance is forced to 100% of the remaining table (die crit slot = 10000).
 
 If the stacked percents exceed 100%, later outcomes are squeezed off the table.

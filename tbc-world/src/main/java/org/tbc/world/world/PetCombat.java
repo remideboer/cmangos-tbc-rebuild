@@ -158,11 +158,12 @@ public final class PetCombat {
             strike(world, owner, body, prey, sp, used);
             return;
         }
-        if (world.spells.rules.resists.whole(world.spells, caster, hit, sp)) {
+        MeleeAbility.Hit stopped = MeleeAbility.stopped(world.spells, caster, hit, sp);
+        if (stopped != null) {
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(
-                    pet.guid, hitGuid, spellId, world.nowMs(), used, MeleeAbility.Hit.RESIST), world::playerByGuid);
+                    pet.guid, hitGuid, spellId, world.nowMs(), used, stopped), world::playerByGuid);
             Unit resisting = hit;
-            MeleeAbility.publish(pet.guid, hit, sp, MeleeAbility.Hit.RESIST, (op, payload) -> Broadcaster.messageToSet(
+            MeleeAbility.publish(pet.guid, hit, sp, stopped, (op, payload) -> Broadcaster.messageToSet(
                     map, source, resisting, GameMap.VISIBILITY, op, payload, world::playerByGuid));
             return;
         }

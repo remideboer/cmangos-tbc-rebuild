@@ -84,6 +84,51 @@ public final class MeleeAbility {
         return DummySpells.strikes(spellId) || covers(e, e.info(spellId));
     }
 
+    /**
+     * What keeps the whole of {@code sp} from {@code target}: immunity, resistance, or for a melee ability or shot
+     * without damage of its own (Sunder Armor, Rend, Kidney Shot, Stormstrike) a miss, dodge or parry. Null when it
+     * lands, and for an ability with damage, which rolls in {@link #strike}.
+     */
+    public static Hit stopped(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+        if (e.rules.immunity.whole(e, caster, target, sp)) {
+            return Hit.IMMUNE;
+        }
+        if (e.rules.resists.whole(e, caster, target, sp)) {
+            return Hit.RESIST;
+        }
+        if (!avoidable(e, caster, target, sp)) {
+            return null;
+        }
+        int miss = roll(e, caster, target, sp);
+        if (miss == 0) {
+            return null;
+        }
+        e.rules.resists.refuse(target, sp.id());
+        return new Hit(miss, 0, 0, 0, false);
+    }
+
+    private static boolean avoidable(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+        return sp != null && caster != null && caster != target && target.alive()
+                && (e.rules.ability(sp.id()).melee() || e.rules.traits.ranged(sp.id()))
+                && e.rules.auraTargets.harmful(sp.id()) && !e.rules.resists.unavoidable(sp.id())
+                && !strikes(e, sp.id());
+    }
+
+    /** One roll for the whole ability; 0 when it lands. The weapon skill can grow by it. */
+    private static int roll(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
+        boolean offhand = offhand(e, sp);
+        boolean shoots = e.rules.traits.ranged(sp.id());
+        AbilityTable.Defenses defenses = defenses(e, target, sp);
+        int miss = shoots ? AbilityTable.rollShot(e.missRoll.getAsDouble(), caster, target, defenses.canMiss(), defenses.resist())
+                : AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses);
+        Player learned = e.rules.practice.ability(caster, target,
+                shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK);
+        if (learned != null) {
+            MeleeHitService.sendDirtySkillValues(learned);
+        }
+        return miss;
+    }
+
     /** Hit roll, side effects when it lands, then the damage. */
     public static Hit strike(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         return strike(e, caster, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, nowMs);
@@ -97,14 +142,7 @@ public final class MeleeAbility {
         SpellRules.Ability rules = e.rules.ability(sp.id());
         boolean offhand = offhand(e, sp);
         boolean shoots = e.rules.traits.ranged(sp.id());
-        AbilityTable.Defenses defenses = defenses(rules, sp);
-        int miss = shoots ? AbilityTable.rollShot(e.missRoll.getAsDouble(), caster, target, defenses.canMiss())
-                : AbilityTable.roll(e.missRoll.getAsDouble(), caster, target, offhand, defenses);
-        Player learned = e.rules.practice.ability(caster, target,
-                shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK);
-        if (learned != null) {
-            MeleeHitService.sendDirtySkillValues(learned);
-        }
+        int miss = roll(e, caster, target, sp);
         if (miss != 0) {
             return new Hit(miss, 0, 0, 0, false);
         }
@@ -140,12 +178,14 @@ public final class MeleeAbility {
         return caster instanceof Creature c && !c.playerControlledPet && !c.playerControlled();
     }
 
-    private static AbilityTable.Defenses defenses(SpellRules.Ability rules, SpellInfo sp) {
+    private static AbilityTable.Defenses defenses(SpellEngine e, Unit target, SpellInfo sp) {
+        SpellRules.Ability rules = e.rules.ability(sp.id());
         boolean active = (rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0;
         boolean closeRange = rules.rangeIndex() == RANGE_SELF || rules.rangeIndex() == RANGE_COMBAT;
         return new AbilityTable.Defenses((rules.attributesEx3() & ATTR_EX3_ALWAYS_HIT) == 0, active,
                 active && closeRange && (sp.school() & SCHOOL_MASK_MAGIC) == 0,
-                active && (rules.attributesEx3() & ATTR_EX3_COMPLETELY_BLOCKED) != 0);
+                active && (rules.attributesEx3() & ATTR_EX3_COMPLETELY_BLOCKED) != 0,
+                e.rules.resists.ability(target, sp));
     }
 
     /** Spell::EffectWeaponDmg and EffectSchoolDMG, before crit and armor. */
@@ -239,7 +279,7 @@ public final class MeleeAbility {
 
     /** Auto Shot of {@code gear}, standing where {@code from} is: the hit roll, the weapon, the crit, armor and shields. */
     public static Hit autoShot(SpellEngine e, Player gear, Unit from, Unit target) {
-        int miss = AbilityTable.rollShot(e.missRoll.getAsDouble(), gear, target, true);
+        int miss = AbilityTable.rollShot(e.missRoll.getAsDouble(), gear, target, true, 0);
         if (miss != 0) {
             return new Hit(miss, 0, 0, 0, false);
         }

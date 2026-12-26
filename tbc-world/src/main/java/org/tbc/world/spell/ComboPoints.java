@@ -180,16 +180,13 @@ final class ComboPoints {
         return row != null && (row.attributesEx & (FINISHING_MOVE_DAMAGE | FINISHING_MOVE_DURATION)) != 0;
     }
 
-    /** Clear after a successful finisher. A missed damage finisher keeps the points. */
-    void consume(Player caster, SpellInfo sp, boolean damageMiss) {
-        if (caster == null || sp == null) {
+    /** Clear after a successful finisher. One that the target avoided keeps the points, Kidney Shot as well. */
+    void consume(Player caster, SpellInfo sp, boolean missed) {
+        if (caster == null || sp == null || missed) {
             return;
         }
         Row row = rows.get(sp.id());
         if (row == null || (row.attributesEx & (FINISHING_MOVE_DAMAGE | FINISHING_MOVE_DURATION)) == 0) {
-            return;
-        }
-        if (damageMiss && (row.attributesEx & FINISHING_MOVE_DAMAGE) != 0) {
             return;
         }
         caster.clearComboPoints();

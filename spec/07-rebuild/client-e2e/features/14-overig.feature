@@ -1569,6 +1569,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat Rejuvenation op de eerste spellknop van de companionbalk
       En staat een spell die er al stond nog met dezelfde autocast aan of uit
 
+    @TC-6.306 @handmatig
+    Scenario: Sunder Armor kan missen
+      Gegeven "Execute" op tester staat voor de Theramore Combat Dummy
+      Als ik 40 keer Sunder Armor gebruik
+      Dan meldt het gevechtslog een paar keer Miss, Dodge of Parry
+      En komt er op die momenten geen stapel bij
+      En krijg ik dan het grootste deel van de rage terug
+
+    @TC-6.307 @handmatig
+    Scenario: Een ontweken Kidney Shot kost geen combopunten
+      Gegeven "Shiv" op tester vecht met de Theramore Combat Dummy
+      Als ik herhaaldelijk combopunten opbouw en Kidney Shot gebruik tot die een keer wordt ontweken, gepareerd of mist
+      Dan is de dummy die keer niet verdoofd
+      En houd ik mijn combopunten
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -836,9 +836,9 @@ public final class CompanionBehavior {
         Player snap = owner.companion.snapshot();
         // Spell::cast -> AddCooldown (RecoveryTime + category), as SpellCastFinish does for players.
         snap.cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()), now);
-        MeleeAbility.Hit stopped = world.spells.rules.immunity.whole(world.spells, body, prey, sp) ? MeleeAbility.Hit.IMMUNE
-                : world.spells.rules.resists.whole(world.spells, body, prey, sp) ? MeleeAbility.Hit.RESIST : null;
+        MeleeAbility.Hit stopped = MeleeAbility.stopped(world.spells, body, prey, sp);
         if (stopped != null) {
+            MeleeAbility.react(snap, prey, stopped, now);
             sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(
                     owner.pet.guid, prey.guid, spellId, now, targets, stopped));
             MeleeAbility.publish(owner.pet.guid, prey, sp, stopped,

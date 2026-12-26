@@ -5,12 +5,13 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 /**
- * CMaNGOS Unit::MeleeSpellHitResult: one roll for miss, dodge, parry and full block of a melee ability. The crit is
+ * CMaNGOS Unit::MeleeSpellHitResult: one roll for miss, resist, dodge, parry and full block of a melee ability. The crit is
  * a roll of its own, and an ability never glances or crushes. Results are SpellMissInfo values.
  */
 public final class AbilityTable {
     public static final int LANDED = 0;
     public static final int MISS = 1;
+    public static final int RESIST = 2;
     public static final int DODGE = 3;
     public static final int PARRY = 4;
     public static final int BLOCK = 5;
@@ -19,8 +20,11 @@ public final class AbilityTable {
 
     private static final int CANNOT_REACT = Unit.UNIT_FLAG_STUNNED | Unit.UNIT_FLAG_CONFUSED | Unit.UNIT_FLAG_FLEEING;
 
-    /** What the ability's own attributes allow the victim to do about it. */
-    public record Defenses(boolean canMiss, boolean canDodge, boolean canParry, boolean canBlockFully) {
+    /**
+     * What the ability's own attributes allow the victim to do about it. {@code resist}: the chance, from 0 to 1, that
+     * the victim resists its mechanic, such as a stun, or its kind, such as poison.
+     */
+    public record Defenses(boolean canMiss, boolean canDodge, boolean canParry, boolean canBlockFully, double resist) {
     }
 
     private AbilityTable() {
@@ -33,6 +37,10 @@ public final class AbilityTable {
         double edge = rules.canMiss() ? MeleeTable.abilityMissChance(attacker, victim, offhand) : 0;
         if (roll < edge) {
             return MISS;
+        }
+        edge += rules.resist();
+        if (roll < edge) {
+            return RESIST;
         }
         if (!canReact(victim)) {
             return LANDED;
@@ -60,11 +68,12 @@ public final class AbilityTable {
     }
 
     /** A shot: nobody dodges or parries it. */
-    public static int rollShot(double roll, Unit attacker, Unit victim, boolean canMiss) {
+    public static int rollShot(double roll, Unit attacker, Unit victim, boolean canMiss, double resist) {
         if (victim instanceof Creature c && (c.evading || c.evadeTimerMs > 0)) {
             return EVADE;
         }
-        return canMiss && roll < MeleeTable.shotMissChance(attacker, victim) ? MISS : LANDED;
+        double edge = canMiss ? MeleeTable.shotMissChance(attacker, victim) : 0;
+        return roll < edge ? MISS : roll < edge + resist ? RESIST : LANDED;
     }
 
     public static double shotMissChance(Unit attacker, Unit victim) {

@@ -139,6 +139,12 @@ public final class SpellResists {
         } else if (caster.playerControlled()) {
             chance += Resistance.allChance(percent);
         }
+        return chance + byKind(target, row);
+    }
+
+    /** What the target resists of poison, stuns and the like, in percent. */
+    private static float byKind(Unit target, Row row) {
+        float chance = 0f;
         if (row.dispel != 0) {
             chance += target.debuffResistanceBonus(row.dispel);
         }
@@ -146,6 +152,18 @@ public final class SpellResists {
             chance += target.mechanicResistanceBonus(row.mechanic);
         }
         return chance + IntStream.of(row.mechanics).map(target::mechanicResistanceBonus).filter(x -> x > 0).max().orElse(0);
+    }
+
+    /** The chance, from 0 to 1, that {@code target} resists a melee ability or a shot. Armor and magic do not count. */
+    double ability(Unit target, SpellInfo sp) {
+        Row row = rows.get(sp.id());
+        return row == null ? 0 : Math.max(0f, byKind(target, row)) / 100;
+    }
+
+    /** SPELL_ATTR_EX3_NO_AVOIDANCE: there is no roll at all. */
+    boolean unavoidable(int spell) {
+        Row row = rows.get(spell);
+        return row != null && (row.ex3 & EX3_NO_AVOIDANCE) != 0;
     }
 
     /** Unit::CalculateSpellMissChance. */

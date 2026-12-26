@@ -107,6 +107,22 @@ class RogueComboPointsTest {
         assertEquals(3, f.rogue.comboPoints());
     }
 
+    /** TP-SL34-656 */
+    @Test
+    void kidneyShotThatTheTargetAvoidedShouldKeepComboPoints() {
+        SpellEngine engine = new SpellEngine();
+        SpellEngine.SpellInfo kidneyShot = new SpellEngine.SpellInfo(8643, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 25, 0, 0, 5f);
+        engine.combo.note(8643, ComboPoints.FINISHING_MOVE_DURATION, 0f, 0, 6_000);
+        Player rogue = new Player();
+        Creature mob = new Creature();
+        mob.guid = 0xF130000000000077L;
+        ComboPoints.add(rogue, mob, 3);
+        engine.combo.consume(rogue, kidneyShot, true);
+        assertEquals(3, rogue.comboPoints());
+        engine.combo.consume(rogue, kidneyShot, false);
+        assertEquals(0, rogue.comboPoints());
+    }
+
     @Test
     void sliceAndDiceAtFivePointsShouldLastTheFullDurationOnTheRogue() {
         Fixture f = new Fixture();

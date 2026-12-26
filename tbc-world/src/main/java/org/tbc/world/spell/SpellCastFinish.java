@@ -147,8 +147,8 @@ final class SpellCastFinish {
             }
             return false;
         }
-        boolean immune = engine.rules.immunity.whole(engine, caster, target, sp);
-        boolean resisted = !immune && engine.rules.resists.whole(engine, caster, target, sp);
+        MeleeAbility.Hit stopped = MeleeAbility.stopped(engine, caster, target, sp);
+        boolean immune = stopped == MeleeAbility.Hit.IMMUNE;
         SpellInfo debuff = immune ? null : engine.info(engine.rules.exhaustion.broughtBy(sp.id()));
         if (debuff != null) {
             triggered(engine, caster, map, target, debuff, new SpellCastTargets(), nowMs);
@@ -194,10 +194,8 @@ final class SpellCastFinish {
             caster.setSpellItemTarget(enchanted);
         }
         try {
-            if (immune) {
-                melee = MeleeAbility.Hit.IMMUNE;
-            } else if (resisted) {
-                melee = MeleeAbility.Hit.RESIST;
+            if (stopped != null) {
+                melee = stopped;
             } else if (MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
                 melee = MeleeAbility.strike(engine, caster, shot, sp, nowMs);
                 if (sp.id() == VICTORY_RUSH) {
@@ -317,7 +315,7 @@ final class SpellCastFinish {
         if (blow != null) {
             engine.rules.procs.fire(engine, map, blow, nowMs);
         }
-        return !immune && !resisted;
+        return stopped == null;
     }
 
     private record Done(int damage, int absorbed, int healed, int gained, boolean crit, boolean healCrit) {

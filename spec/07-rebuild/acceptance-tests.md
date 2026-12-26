@@ -1901,6 +1901,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-649` — A healing companion uses Holy Shock on a wounded friend in a fight, and not outside one. (**p0_junit** `CompanionHealChoiceTest`)
 - [x] `TP-SL34-650` — A player at 40% health or less goes before the lighter wounds of the companion. (**p0_junit** `CompanionHealChoiceTest`)
 - [x] `TP-SL34-651` — A companion shows the spells that its character has on the action bar now; a spell that stays keeps its autocast on or off. (**p0_junit** `CompanionServiceTest`)
+- [x] `TP-SL34-652` — An enemy can dodge a melee ability without damage of its own, such as Sunder Armor; it takes no debuff and fights back. (**p0_junit** `DebuffAbilityMissTest`)
+- [x] `TP-SL34-653` — An enemy can resist the stun of a melee ability or a shot. (**p0_junit** `DebuffAbilityMissTest`)
+- [x] `TP-SL34-654` — The player can dodge the debuff of an enemy's ability from the front. (**p0_junit** `DebuffAbilityMissTest`)
+- [x] `TP-SL34-655` — An enemy can dodge the debuff of a companion. (**p0_junit** `DebuffAbilityMissTest`)
+- [x] `TP-SL34-656` — Kidney Shot that the target avoided keeps the combo points. (**p0_junit** `RogueComboPointsTest`)
 
 ## Slice 35
 

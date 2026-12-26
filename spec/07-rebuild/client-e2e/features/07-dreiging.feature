@@ -45,7 +45,7 @@ Functionaliteit: Dreiging (threat)
     @TC-6.36 @auto
     Abstract Scenario: Sunder Armor per houding
       Gegeven personage "Bulwark" staat in <houding>
-      Als ik een keer Sunder Armor gebruik op een Servant of Allistarj
+      Als ik Sunder Armor op een Servant of Allistarj herhaal tot hij een keer raakt
       Dan is de dreiging van Sunder Armor <dreiging>, afgezien van eigen klappen
 
       Voorbeelden:

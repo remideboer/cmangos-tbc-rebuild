@@ -107,8 +107,7 @@ public final class NpcCast {
 
     /** Null when at least a part of the spell reaches {@code target}. */
     private static MeleeAbility.Hit stopped(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
-        return engine.rules.immunity.whole(engine, caster, target, sp) ? MeleeAbility.Hit.IMMUNE
-                : engine.rules.resists.whole(engine, caster, target, sp) ? MeleeAbility.Hit.RESIST : null;
+        return MeleeAbility.stopped(engine, caster, target, sp);
     }
 
     private static Landed one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellEngine.SpellInfo sp, long nowMs) {

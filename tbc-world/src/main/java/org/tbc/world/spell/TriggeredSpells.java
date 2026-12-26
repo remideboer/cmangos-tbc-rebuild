@@ -147,7 +147,7 @@ public final class TriggeredSpells {
 
     /** Every effect of {@code spell}, without packets. */
     static int land(SpellEngine e, Unit from, Unit target, SpellInfo spell, long nowMs) {
-        if (e.rules.resists.whole(e, from, target, spell)) {
+        if (MeleeAbility.stopped(e, from, target, spell) != null) {
             return 0;
         }
         int damage = e.apply(from, target, spell, nowMs);
