@@ -43,6 +43,7 @@ public final class CompanionAppearance {
         if (body == null || snap == null) {
             return;
         }
+        body.unitClass = snap.clazz;
         int bytes0 = (snap.race & 0xFF)
                 | ((snap.clazz & 0xFF) << 8)
                 | ((snap.gender & 0xFF) << 16)

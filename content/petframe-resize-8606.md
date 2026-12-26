@@ -4,7 +4,11 @@ Build **8606** access-violates when the window is resized while an offline-chara
 
 ## What the client does
 
-The server sends a real pet bar (`SMSG_PET_SPELLS`) for the companion. Stock FrameXML then shows `PetFrame`. A resize runs frame layout again. `PetFrame` reads a hunter-pet happiness object at offset `+0x30`. A companion is not a hunter pet, so that pointer is null.
+The server sends a real pet bar (`SMSG_PET_SPELLS`) for the companion. Stock FrameXML then shows `PetFrame` and draws its portrait, again on every resize.
+
+The crash is in that portrait (`0055DCC0`), not in the happiness of a hunter pet as this page said before. The server updated only the lower half of `UNIT_FIELD_SUMMON`, so the client had a pet GUID with an upper half of 0, which is the GUID of a player. It asked for the name, got "Unknown" with race 0, and read `ChrRaces.dbc` row 0 at `+0x30`. All 24 crash logs show that half GUID and race 0 on the stack.
+
+**Repaired in the server** (`TP-SL34-635`, `TP-SL34-636`): the whole GUID goes out, and a GUID that is nobody gets no name. The AddOn part below stays until a client test without it passes (`TC-6.297`).
 
 Observed crash (Dobaka, Durotar, 2026-12-18 22:34):
 

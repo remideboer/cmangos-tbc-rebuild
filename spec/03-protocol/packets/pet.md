@@ -15,6 +15,11 @@ flowchart TB
   bar --> stable
 ```
 
+## What the client needs of the pet itself (8606, read in `Wow.exe`)
+
+- **Class.** The pet window takes the class byte of `UNIT_FIELD_BYTES_0` minus 1 as an index into the gt tables for hit and critical strikes (`0060B750` calls `006ED920`, the lookup is `006ED9D0`). Class 0 gives a null row and ERROR #132 at `006ED9FF`. Every creature therefore has a class: `creature_template.UnitClass`, a companion that of its character, a tamed beast warrior.
+- **Whole GUID.** The unit "pet" is `UNIT_FIELD_CHARM`, else `UNIT_FIELD_SUMMON` (`00540F70`). When no object has that GUID and the upper half is 0, `SetPortraitTexture` (`00546EF0`) takes it for a player and uses race and gender from the name cache; race 0 gives ERROR #132 at `0055DD41`. A values update with the lower half of a GUID field always carries the upper half too.
+
 ## Action / command
 
 ### `CMSG_PET_ACTION` (`0x175`)

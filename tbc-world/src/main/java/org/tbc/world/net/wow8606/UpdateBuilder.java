@@ -12,6 +12,7 @@ import org.tbc.world.spell.GameObjectUse;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
 import java.util.zip.Deflater;
 import java.io.ByteArrayOutputStream;
 
@@ -270,7 +271,7 @@ public final class UpdateBuilder {
 
     /** VALUES block where {@code viewerValue} may replace a field per viewer (Object::BuildValuesUpdate). */
     public static byte[] values(Unit u, IntUnaryOperator viewerValue, int... fields) {
-        return values(u.guid, u.values.length, viewerValue, withAuraState(fields));
+        return values(u.guid, u.values.length, viewerValue, withAuraState(withWholeGuids(fields)));
     }
 
     /** VALUES block of a game object; state and flags come from its fields, as in the create packet. */
@@ -328,6 +329,16 @@ public final class UpdateBuilder {
     }
 
     /** Health decides the under-20% and under-35% aura states, so the two fields travel together. */
+    /**
+     * A GUID takes two fields. With only the first half of UNIT_FIELD_SUMMON client 8606 takes the pet for a player,
+     * asks for its name and crashes on the race of nobody when it draws PetFrame (0055DD41).
+     */
+    private static int[] withWholeGuids(int[] fields) {
+        return IntStream.of(fields).flatMap(f -> f >= UpdateFields.UNIT_FIELD_CHARM
+                && f <= UpdateFields.UNIT_FIELD_CHANNEL_OBJECT && (f - UpdateFields.UNIT_FIELD_CHARM) % 2 == 0
+                ? IntStream.of(f, f + 1) : IntStream.of(f)).toArray();
+    }
+
     private static int[] withAuraState(int[] fields) {
         for (int f : fields) {
             if (f == UpdateFields.UNIT_FIELD_HEALTH) {

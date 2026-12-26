@@ -116,6 +116,14 @@ public final class ChatHandler {
         if (p == null) {
             p = companionCharacter(s.player(), guid);
         }
+        if (p == null && guid >>> 32 == 0) {
+            String name = world.characters.nameByGuid(guid);
+            p = name == null ? null : world.characters.storedByName(name);
+        }
+        if (p == null) {
+            // SendNameQueryOpcodeFromDBCallBack: no answer. The client crashes on the portrait of somebody without a race.
+            return;
+        }
         s.send(Opcodes.SMSG_NAME_QUERY_RESPONSE, namePacket(guid, p));
     }
 

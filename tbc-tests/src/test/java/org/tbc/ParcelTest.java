@@ -130,9 +130,9 @@ class ParcelTest {
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "parcel-test")) {
             try (Connection c = chars.get(); Statement st = c.createStatement()) {
                 st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, account INT, name VARCHAR(12), race INT, "
-                        + "class INT, level INT, deleteDate BIGINT)");
-                st.execute("INSERT INTO characters VALUES (40, 8, 'Sleeper', 2, 1, 12, NULL), "
-                        + "(41, 8, 'Gone', 2, 1, 12, 5)");
+                        + "class INT, gender INT, level INT, deleteDate BIGINT)");
+                st.execute("INSERT INTO characters VALUES (40, 8, 'Sleeper', 2, 1, 0, 12, NULL), "
+                        + "(41, 8, 'Gone', 2, 1, 0, 12, 5)");
             }
             world = new World(null, null, null, chars);
             sender = enter(1, "Sender");

@@ -64,6 +64,8 @@ public class Unit extends Entity {
     public static final int UNIT_FLAG2_FORCE_MOVE = 0x00000040;
     /** SharedDefines.h POWER_MANA — UNIT_FIELD_BYTES_0 power byte / POWER1. */
     public static final int POWER_MANA = 0;
+    /** ChrClasses.dbc CLASS_WARRIOR — the UnitClass of most creatures. */
+    public static final int CLASS_WARRIOR = 1;
     /** ChrClasses.dbc CLASS_MAGE — creature UnitClass that uses mana. */
     public static final int CLASS_MAGE = 8;
     /** SharedDefines.h UNIT_DYNFLAG_DEAD. */

@@ -119,6 +119,7 @@ final class CreatureSpawner {
                 models.otherGender, CreatureDisplayPicker.RANDOM);
         c.applyTemplate(entry, t.name(), display != 0 ? display : t.display(), t.faction(), t.hp(), t.level());
         c.creatureType = t.type();
+        c.takeClass(models.unitClasses.getOrDefault(entry, 0));
         applyEquipment(c, entry);
         applyHeroWarriorTrainerVirtualItems(c, entry);
         c.applyCombatStats(t.minMeleeDmg(), t.maxMeleeDmg(), t.meleeAttackTime(), combatReach(t));

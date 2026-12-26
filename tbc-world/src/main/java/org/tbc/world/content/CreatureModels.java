@@ -13,6 +13,8 @@ public final class CreatureModels {
     public final Map<Integer, Integer> otherGender = new HashMap<>();
     /** creature_template UnitFlags by entry (non-zero only). */
     public final Map<Integer, Integer> unitFlags = new HashMap<>();
+    /** creature_template UnitClass by entry. */
+    public final Map<Integer, Integer> unitClasses = new HashMap<>();
     /** creature_template StaticFlags1 by entry (non-zero only). */
     public final Map<Integer, Integer> staticFlags = new HashMap<>();
     /** creature_template DynamicFlags by entry (non-zero only). */

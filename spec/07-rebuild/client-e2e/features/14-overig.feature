@@ -1501,6 +1501,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan toont Totemic de spell zonder foutmelding
       En staat bij de volgende slagen Flametongue Attack in het gevechtslog
 
+    @TC-6.297 @handmatig
+    Scenario: Het petvenster met een companion laat de client niet crashen
+      Gegeven de add-on CompanionPartyBar staat uit in de lijst met add-ons
+      En "Holyshock" op tester roept "Execute" op als companion
+      Als ik het venster van de client een paar keer groter en kleiner maak
+      Dan blijft de client draaien
+      En toont het petvenster linksboven het portret van Execute
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

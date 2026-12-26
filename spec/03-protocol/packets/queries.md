@@ -17,7 +17,7 @@ Strings are UTF-8 null-terminated. Fail responses set the high bit of the entry 
 | Field | Type |
 |-------|------|
 | guid | uint64 |
-| name | string | missing character → localized “unknown”; still send race/gender/class as 0 if name was empty from DB |
+| name | string | nobody has this GUID → no packet at all. Never send race 0: client 8606 crashes on that portrait ([pet.md](pet.md)) |
 | realm | string | empty → single `uint8(0)` |
 | race | uint32 |
 | gender | uint32 |

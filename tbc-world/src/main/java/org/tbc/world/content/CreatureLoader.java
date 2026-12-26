@@ -28,6 +28,7 @@ final class CreatureLoader {
         l.loadDisplayChances(c);
         l.loadUnitFlags(c);
         l.loadStaticFlags(c);
+        l.loadUnitClasses(c);
         l.loadEquipment(c);
         l.loadCreatureMana(c);
         l.loadModelInfo(c);
@@ -251,6 +252,17 @@ final class CreatureLoader {
                     m.models.unitFlags.size(), m.models.dynamicFlags.size());
         } catch (Exception e) {
             log.warn("creature_template UnitFlags / DynamicFlags not loaded: {}", e.getMessage());
+        }
+    }
+
+    private void loadUnitClasses(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement("SELECT Entry, UnitClass FROM creature_template");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.models.unitClasses.put(rs.getInt(1), rs.getInt(2));
+            }
+        } catch (Exception e) {
+            log.warn("creature_template UnitClass not loaded, every creature is a warrior: {}", e.getMessage());
         }
     }
 

@@ -218,6 +218,9 @@ public final class PetBodies {
             name = t.name() != null && !t.name().isEmpty() ? t.name() : name;
         }
         body.applyTemplate(entry, name, display, faction, hp, level);
+        if (mgr != null) {
+            body.takeClass(mgr.models.unitClasses.getOrDefault(entry, 0));
+        }
         body.setHealth(hp);
     }
 }

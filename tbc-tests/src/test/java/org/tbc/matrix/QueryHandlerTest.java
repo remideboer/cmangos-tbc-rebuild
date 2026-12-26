@@ -339,7 +339,7 @@ class QueryHandlerTest {
     }
 
     @Test
-    void nameQueryWhenUnknownGuidShouldReturnUnknown() {
+    void nameQueryWhenUnknownGuidShouldNotAnswer() {
         World w = World.inMemory();
         Capture sink = new Capture();
         WorldSession s = loggedIn(w, sink, "QryName", 0);
@@ -347,9 +347,7 @@ class QueryHandlerTest {
         WowBuffer q = new WowBuffer(8);
         q.putU64(0x00FFFFFFL);
         s.handle(w, Opcodes.CMSG_NAME_QUERY, q.array());
-        WowBuffer out = new WowBuffer(sink.last.get(Opcodes.SMSG_NAME_QUERY_RESPONSE));
-        assertEquals(0x00FFFFFFL, out.getU64());
-        assertEquals("Unknown", out.getCString());
+        assertFalse(sink.opcodes.contains(Opcodes.SMSG_NAME_QUERY_RESPONSE));
     }
 
     private static byte[] creatureQuery(int entry, long guid) {

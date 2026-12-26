@@ -259,7 +259,7 @@ public final class Creature extends Unit {
     public long mirrorImageCasterGuid;
     /** creature_template.Faction — RestoreOriginalFaction after FACTION_OVERRIDE. */
     public int templateFaction;
-    /** creature_template.UnitClass — RestoreOriginalFaction / MIRROR_IMAGE unapply BYTES_0. */
+    /** creature_template.UnitClass, 0 when unknown. The client always gets one: see {@link #takeClass}. */
     public int unitClass;
 
     /** UNIT_BYTE2_CREATURE_DEBUFF_LIMIT: the first aura slot of a creature that holds debuffs. */
@@ -270,6 +270,23 @@ public final class Creature extends Unit {
         setInt(UpdateFields.OBJECT_FIELD_TYPE, TYPEMASK_UNIT);
         setFloat(UpdateFields.OBJECT_FIELD_SCALE_X, 1.0f);
         setInt(UpdateFields.UNIT_FIELD_BYTES_2, CREATURE_DEBUFF_LIMIT << 8);
+        showClass(CLASS_WARRIOR);
+    }
+
+    /**
+     * Creature::InitEntry. The pet window of client 8606 looks up tables at class - 1 and crashes on class 0
+     * (0060B750), so an unknown class leaves what is there.
+     */
+    public void takeClass(int unitClass) {
+        if (unitClass > 0) {
+            this.unitClass = unitClass;
+            showClass(unitClass);
+        }
+    }
+
+    private void showClass(int shown) {
+        setInt(UpdateFields.UNIT_FIELD_BYTES_0,
+                getInt(UpdateFields.UNIT_FIELD_BYTES_0) & ~0xFF00 | (shown & 0xFF) << 8);
     }
 
     public void applyTemplate(int entry, String name, int display, int faction, int hp, int level) {
@@ -339,7 +356,8 @@ public final class Creature extends Unit {
 
     /** CMaNGOS HandleAuraMirrorImage(false) — restore template class bytes and native display. */
     public void clearMirrorImage() {
-        setInt(UpdateFields.UNIT_FIELD_BYTES_0, (unitClass & 0xFF) << 8);
+        setInt(UpdateFields.UNIT_FIELD_BYTES_0, 0);
+        showClass(unitClass > 0 ? unitClass : CLASS_WARRIOR);
         int f2 = getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
         setInt(UpdateFields.UNIT_FIELD_FLAGS_2, f2 & ~Unit.UNIT_FLAG2_CLONED);
         setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
@@ -385,17 +403,17 @@ public final class Creature extends Unit {
     }
 
     /**
-     * CMaNGOS Creature::SelectLevel mana + UnitClass CLASS_MAGE/PALADIN → SetPowerType(POWER_MANA).
+     * CMaNGOS Creature::SelectLevel mana + UnitClass CLASS_MAGE/PALADIN → SetPowerType(POWER_MANA). Without a known
+     * class it counts as a mage.
      * Exposes UNIT_FIELD_MAXPOWER1 so the client draws a mana bar (Mana Wyrm, etc.).
      */
     public void applyMana(int mana) {
         if (mana <= 0) {
             return;
         }
-        int bytes0 = getInt(UpdateFields.UNIT_FIELD_BYTES_0);
-        bytes0 = (bytes0 & ~0xFF00) | ((Unit.CLASS_MAGE & 0xFF) << 8);
-        bytes0 = (bytes0 & 0x00FFFFFF) | ((Unit.POWER_MANA & 0xFF) << 24);
-        setInt(UpdateFields.UNIT_FIELD_BYTES_0, bytes0);
+        showClass(unitClass > 0 ? unitClass : CLASS_MAGE);
+        setInt(UpdateFields.UNIT_FIELD_BYTES_0,
+                getInt(UpdateFields.UNIT_FIELD_BYTES_0) & 0x00FFFFFF | (Unit.POWER_MANA & 0xFF) << 24);
         setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, mana);
         setInt(UpdateFields.UNIT_FIELD_POWER1, mana);
     }

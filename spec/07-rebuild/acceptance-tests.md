@@ -1883,6 +1883,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-631` — Rockbiter Weapon makes the blows of a companion heavier for as long as it lasts. (**p0_junit** `CompanionToolsTest`)
 - [x] `TP-SL34-632` — A Windfury Totem of the player reaches the companion; a companion summons no demon. (**p0_junit** `CompanionToolsTest`)
 - [x] `TP-SL34-633` — Higher ranks of Frostbrand Weapon go off as often as the first one, also for a player. (**p0_junit** `EquipBonusTest`)
+- [x] `TP-SL34-634` — Every pet, guardian and companion of a player has a class of 1 or higher, also after a login; class 0 is client crash `006ED9FF`. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-635` — The client gets both halves of the GUID of a companion; with one half it crashes at `0055DD41` when it draws PetFrame. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-636` — A name query for a GUID that is nobody gets no answer. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-637` — A name query for a character that is not online gets its name, race, gender and class from the database. (**p0_junit** `PetWindowTest`)
 
 ## Slice 35
 

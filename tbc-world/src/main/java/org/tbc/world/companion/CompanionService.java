@@ -1079,7 +1079,8 @@ public final class CompanionService {
             return;
         }
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(owner,
-                UpdateFields.UNIT_FIELD_SUMMON, UpdateFields.PLAYER_FIELD_BYTES));
+                UpdateFields.UNIT_FIELD_SUMMON, UpdateFields.UNIT_FIELD_SUMMON + 1,
+                UpdateFields.PLAYER_FIELD_BYTES));
         s.send(pkt.opcode(), pkt.payload());
     }
 

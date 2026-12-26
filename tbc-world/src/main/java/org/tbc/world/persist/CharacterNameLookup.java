@@ -63,7 +63,7 @@ final class CharacterNameLookup {
             return null;
         }
         try (Connection c = chars.get(); PreparedStatement ps = c.prepareStatement(
-                "SELECT guid, account, name, race, class, level FROM characters WHERE name = ? AND deleteDate IS NULL")) {
+                "SELECT guid, account, name, race, class, level, gender FROM characters WHERE name = ? AND deleteDate IS NULL")) {
             ps.setString(1, name);
             ResultSet rs = ps.executeQuery();
             if (!rs.next()) {
@@ -76,6 +76,7 @@ final class CharacterNameLookup {
             p.race = rs.getInt(4);
             p.clazz = rs.getInt(5);
             p.level = rs.getInt(6);
+            p.gender = rs.getInt(7);
             CharacterStore.fillRace(p);
             return p;
         } catch (Exception e) {
