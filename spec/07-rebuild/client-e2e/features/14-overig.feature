@@ -1865,6 +1865,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan ga ik dood en kan ik mijn geest vrijlaten, met een aflopende timer
       En slaat mijn personage niet meer en keert de vijand zich niet meer tegen mij
 
+    @TC-6.349 @handmatig
+    Scenario: Curse of Doom laat soms een Doomguard binnen
+      Gegeven "Reaper" op tester15 vervloekt steeds een vijand met Curse of Doom en laat die sterven
+      Als dat ongeveer twintig keer is gebeurd
+      Dan is er minstens een keer een Doomguard bij het lijk verschenen, wat door toeval langer kan duren
+      En valt die Doomguard mij aan, want hij gehoorzaamt niemand
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

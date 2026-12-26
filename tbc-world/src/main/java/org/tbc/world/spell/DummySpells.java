@@ -71,6 +71,8 @@ public final class DummySpells {
     private static final int RIGHTEOUS_DEFENSE_TARGETS = 3;
     private static final int SHIV = 5938;
     private static final int SHIV_HIT = 5940;
+    /** It takes no player. */
+    private static final Set<Integer> CURSE_OF_DOOM = Set.of(603, 30910);
     private static final int KILL_COMMAND = 34026;
     private static final int KILL_COMMAND_HIT = 34027;
     private static final int COLD_SNAP = 11958;
@@ -207,7 +209,8 @@ public final class DummySpells {
         if (id == CANNIBALIZE && !corpseNearby(e, map, p)) {
             return SPELL_FAILED_NO_EDIBLE_CORPSES;
         }
-        if (id == RIGHTEOUS_DEFENSE && !e.rules.friendly(p, target)) {
+        if (id == RIGHTEOUS_DEFENSE && !e.rules.friendly(p, target)
+                || CURSE_OF_DOOM.contains(id) && target instanceof Player) {
             return SpellEngine.SPELL_FAILED_BAD_TARGETS;
         }
         if (id == RIGHTEOUS_DEFENSE && attackersOf(map, target).isEmpty()) {

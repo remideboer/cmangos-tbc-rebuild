@@ -22,7 +22,9 @@ public final class AuraExpireService {
                 expireUnit(m, p, now, spells);
             }
             for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, now)) {
-                expireUnit(m, c, now, spells);
+                if (!DeathAuras.due(c)) {
+                    expireUnit(m, c, now, spells);
+                }
             }
         }
     }

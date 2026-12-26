@@ -27,10 +27,16 @@ public final class DeathAuras {
         }
         CrowdControl.release(world, map, c);
         // A Seed of Corruption still has to burst.
-        if (!c.aurasEnded && !c.playerControlledPet && c.seed == null) {
+        if (due(c)) {
             c.aurasEnded = true;
+            CurseOfDoom.died(world, map, c);
             clear(world, map, c);
         }
+    }
+
+    /** It died, and what it had on it ends by that and not by its time. */
+    static boolean due(Creature c) {
+        return !c.alive() && !c.aurasEnded && !c.playerControlledPet && c.seed == null;
     }
 
     static void clear(World world, GameMap map, Unit u) {
