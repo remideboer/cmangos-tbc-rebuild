@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 117 | 77 | 2 | 0 | 2 | 36 |
-| **Totaal** | 290 | 175 | 2 | 0 | 6 | 107 |
+| Overig werk zonder eigen testpersonage | 203 | 77 | 1 | 1 | 2 | 122 |
+| **Totaal** | 376 | 175 | 1 | 1 | 6 | 193 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -846,7 +846,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.204 | De imp volgt, vecht mee en tovert zelf | automatisch | ❌ fail | f3b3ccd | De client stopt met ERROR #132 op 006ED9FF zodra de imp verschijnt | D-45. D-45: open |
+| TC-6.204 | De imp volgt, vecht mee en tovert zelf | automatisch | 🔁 fail, hersteld, hertest nodig | f3b3ccd | De client stopt met ERROR #132 op 006ED9FF zodra de imp verschijnt | D-45. D-45: hersteld in `2d89c2a` |
 | TC-6.205 | De voidwalker loopt naar zijn vijand en komt terug | automatisch | ❌ fail | f3b3ccd | De client stopt met ERROR #132 op 006ED9FF zodra de imp verschijnt | D-45 |
 | TC-6.206 | Een getemd dier vecht mee | automatisch | ✅ pass | f3b3ccd | De tijger is 20,4 s na de eerste toets een pet van level 30 met volle health en een balk, en loopt mee |  |
 | TC-6.207 | Een dood dier komt pas terug na Revive Pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -859,6 +859,92 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.214 | Het icoon van een schild telt de ladingen af | automatisch | ✅ pass | f3b3ccd | Het icoon telt 3, 2, 1, met elke bliksem een minder |  |
 | TC-6.215 | Earth Shield geneest mij als ik geslagen word | automatisch | ✅ pass | f3b3ccd | Het icoon telt 6 tot 1; vijf keer 150 health, met 4,0 tot 4,2 s ertussen |  |
 | TC-6.216 | Een tweede schaap bevrijdt het eerste | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.217 | De voidwalker wordt sterker met de gear van de warlock | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.218 | De imp leert uit een grimoire | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.219 | Blood Pact en Fire Shield van de imp | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.220 | Een aura en een zegening per paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.221 | Vier totems, een per element | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.222 | De aura van een totem hoort bij de plaats | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.224 | Wind en vuur op het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.226 | De shaman betovert zijn hamer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.227 | Kritieke vuurspells branden na en geven mana terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.228 | Schaduwschade geneest de priest en geeft mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.230 | Judgement of Light en Wisdom geven iets terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.231 | Seal of Blood en Seal of Vengeance | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.233 | Unleashed Rage werkt voor de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.234 | Improved Scorch stapelt Fire Vulnerability | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.235 | Hunter's Mark maakt schoten sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.236 | Reflective Shield geeft schade terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.239 | Shadowform maakt schaduwspells sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.240 | Master of Subtlety houdt aan na stealth | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.241 | Een spell doet wat de tooltip belooft | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.242 | Een vijand van een laag level tovert zwakker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.243 | Cyclone houdt een vijand steeds korter vast | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.244 | Lifebloom stapelt en geneest aan het einde | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.245 | Curse of Agony wordt steeds sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.246 | Health Funnel kost elke seconde health | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.250 | Mana Feed geeft de demon mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.251 | Spirit of Redemption na een dodelijke klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.253 | Rampage groeit met kritieke klappen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.254 | Met een Soulstone sta ik zelf weer op | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.255 | Reincarnation kost een Ankh | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.256 | Shadowfiend geeft mana terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.257 | Force of Nature roept drie treants | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.258 | De Water Elemental vecht mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.259 | Fire en Earth Elemental Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.260 | Inferno roept een Infernal | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.261 | Een klein huisdier volgt en gaat weer weg | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.262 | Vallen van de hunter gaan af | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.263 | Spirit Bond geneest hunter en pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.264 | Aspect of the Viper en Snake Trap | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.265 | Touch of Weakness en Shadowguard | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.266 | Een kampvuur brandt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.267 | De Healing Ward van een Witch Doctor geneest zijn vrienden | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.268 | Stoneclaw Totem verdooft wie erop slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.269 | Entrapment houdt vast wie in de val loopt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.270 | Een pet voeren maakt hem blij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.271 | Een pet iets leren kost trainingspunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.272 | De pettrainer laat een pet alles vergeten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.273 | Een pet in de stal zetten en terughalen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.274 | Een companion wist de eigen pet niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.275 | De talenten van een companion werken mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.276 | Judgement of Light geneest ook de companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.277 | Een priester zet Vampiric Embrace niet op zichzelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.278 | Een priester laat zijn schade over tijd tikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.279 | Een klik op de balk van de companion wordt uitgevoerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.280 | Een hunter als companion gebruikt zijn shots | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.281 | Een rogue als companion spaart combo points | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.282 | Een ability in de verkeerde stance wordt geweigerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.283 | Een spell met de rug naar de vijand mislukt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.284 | Een druid wisselt rechtstreeks van vorm | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.285 | Een companion staat stil voor Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.286 | Whirlwind van een vijand raakt wie blijft staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.288 | Holy Shield doet schade bij een blok | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.289 | Een Warp Stalker springt achter de speler | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.290 | Een warrior als companion maakt een zwakke vijand af met Execute | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.291 | Een rogue als companion onderbreekt een spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.292 | Life Tap van een warlock als companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.293 | Een rogue als companion slaat met beide wapens | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.294 | Een shaman als companion zet totems neer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.295 | Een hunter als companion legt een val | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.296 | Een shaman als companion betovert het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.297 | Het petvenster met een companion laat de client niet crashen | handmatig | ⬜ niet uitgevoerd |  |  | D-46: hersteld in `2d89c2a` |
+| TC-6.298 | Blizzard van een companion raakt elke vijand in het gebied | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.299 | Prayer of Healing van een companion geneest de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.300 | De client blijft draaien tijdens een lang gevecht | handmatig | ⬜ niet uitgevoerd |  |  | D-47: hersteld in `f218949` |
+| TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -921,9 +1007,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-42 | TC-6.195 | Een periodieke aura van een vijand haalt gemiste tikken in: AuraPulseService.tickMaps (AuraPulseService.java:63) werkt vijanden alleen bij met een speler in de buurt, en AuraSlots.pulsePeriodic (AuraSlots.java:256) telt per servertik een periode op. Na 40 minuten zonder speler trof Fire Shield van een Heckling Fel Sprite 20 keer per seconde. CMaNGOS telt alleen de tijd waarin de vijand wordt bijgewerkt | fc811cd | a0b7e1be | bevestigd in de client |
 | D-43 | TC-6.122 | /equipslot doet niets: CMSG_AUTOEQUIP_ITEM_SLOT (0x10F, Opcodes.java:278) heeft geen afhandeling. CMaNGOS: ItemHandler.cpp:92 ruilt het voorwerp naar dat vak | fc811cd | a0b7e1be | bevestigd in de client |
 | D-44 | TC-6.135 | Een kistje blijft na Item is locked. vergrendeld in de client, en Pick Lock werkt er dan niet op: InventoryHandler.sendEquipErr (InventoryHandler.java:358) stuurt SMSG_INVENTORY_CHANGE_FAILURE zonder het nummer van het voorwerp. CMaNGOS stuurt het mee (SpellHandler.cpp:223 en 231); de client geeft alleen dat voorwerp vrij. Oorzaak gelezen in de client, bewijs volgt na de reparatie | fc811cd | a0b7e1be | bevestigd in de client |
-| D-45 | TC-6.204 | De client stopt met ERROR #132 op 006ED9FF zodra een demon van een warlock verschijnt: PetBodies (PetBodies.java:103) vult de klasse in UNIT_FIELD_BYTES_0 niet. De client zoekt de kritieke kans op met klasse min 1 en leest dan buiten zijn tabel. CMaNGOS vult UnitClass uit creature_template (Creature.cpp:363). Geldt ook voor TC-6.205 en TC-6.208 | f3b3ccd |  | open |
-| D-46 | nog geen | De client stopt met een fout op 0055DD41 in het venster van de companion: CompanionService.sendSummonLink stuurt alleen de onderste helft van UNIT_FIELD_SUMMON. De testcase (TC-6.297) komt met de reparatie mee | f3b3ccd |  | open |
-| D-47 | nog geen | De client stopt met ERROR #132 op een willekeurig adres, met 0055F9F5 op de stapel: het antwoord op een ping kon een pakket inhalen dat eerder versleuteld was. De testcase (TC-6.300) komt met de reparatie mee | f3b3ccd |  | open |
+| D-45 | TC-6.204 | De client stopt met ERROR #132 op 006ED9FF zodra een demon van een warlock verschijnt: PetBodies (PetBodies.java:103) vult de klasse in UNIT_FIELD_BYTES_0 niet. De client zoekt de kritieke kans op met klasse min 1 en leest dan buiten zijn tabel. CMaNGOS vult UnitClass uit creature_template (Creature.cpp:363). Geldt ook voor TC-6.205 en TC-6.208 | f3b3ccd | 2d89c2a | hersteld, nog niet bevestigd |
+| D-46 | TC-6.297 | De client stopt met een fout op 0055DD41 in het venster van de companion: CompanionService.sendSummonLink stuurt alleen de onderste helft van UNIT_FIELD_SUMMON. | f3b3ccd | 2d89c2a | hersteld, nog niet bevestigd |
+| D-47 | TC-6.300 | De client stopt met ERROR #132 op een willekeurig adres, met 0055F9F5 op de stapel: het antwoord op een ping kon een pakket inhalen dat eerder versleuteld was. | f3b3ccd | f218949 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
