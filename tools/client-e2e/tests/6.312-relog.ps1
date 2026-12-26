@@ -13,6 +13,7 @@
     Problem = {
         $before = First (Lines 'previous')
         if (!$before -or $before.F.character -ne 'Demonist' -or "$($before.F.pet)" -in '', 'nil') { 'the last login had no demon: run 6.312 first' }
+        elseif ($before.F.pet -eq 'Unknown') { 'the add-on did not keep the name of the last login' }
     }
     Judge = {
         $was = (First (Lines 'previous')).F.pet; $is = "$((Held 'pet' (Step 'look').To).F.name)"

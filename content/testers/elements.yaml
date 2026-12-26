@@ -51,7 +51,8 @@ characters:
     # Hellfire Peninsula, 25 yards from two Bonechewer Evokers (level 58 to 59, cast Fireball).
     at: {map: 530, x: -249.0, y: 2257.0, z: 65.8, o: 3.34}
     zone: 3483
-    items: [2131, 2362]                                   # Shortsword, Worn Wooden Shield: they must live to cast
+    # Shortsword, Worn Wooden Shield: they must live to cast. Imperial Plate, or it dies now and then.
+    items: [2131, 2362, 12422, 12429, 12426, 12427, 12428]
     bar: [23920, 6603]                                    # Spell Reflection, Attack
 
   # 6.191 needs rock to land on: here the drop is 41 yards, and beyond it 60 yards are flat. The lake of Cinder would catch the fall.

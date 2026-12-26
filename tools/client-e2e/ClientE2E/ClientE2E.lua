@@ -370,6 +370,8 @@ local conditions = {
     apart = function() return percent("target") > 0 and not CheckInteractDistance("target", 3) end,
     -- So much health, in percent. A test that is done again can begin with the wounds of the last one.
     whole = function(s) return UnitHealth("player") >= UnitHealthMax("player") * s.at / 100 end,
+    -- So much mana, for a test after one that has spent it.
+    rested = function(s) return UnitMana("player") >= s.mana end,
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
     stacks = function(s) return stacks(s.who or "player", s.spell) >= s.count end,
     poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
@@ -586,7 +588,8 @@ local function sample(now)
     -- Whom the selected enemy fights, and the own companion.
     if watch.victim then fact("victim", "name=" .. (UnitName("targettarget") or "none")) end
     if watch.pet then
-        if UnitExists("pet") then ClientE2EResult.pet = UnitName("pet") end
+        -- Until the server has told the name, and while the player leaves, the client says "Unknown".
+        if UnitExists("pet") and UnitName("pet") ~= UNKNOWNOBJECT then ClientE2EResult.pet = UnitName("pet") end
         fact("pet", string.format("name=%s;health=%d;max=%d", UnitName("pet") or "none", percent("pet"), UnitExists("pet") and UnitHealthMax("pet") or 0))
     end
     if watch.petAuto then fact("petauto", "names=" .. petAuto()) end

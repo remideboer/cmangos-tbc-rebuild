@@ -181,13 +181,15 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
 | `6.216` | A second Polymorph sets the first sheep free, which comes for the mage | 150 | after the respawn of the bear |
 | `6.217` | The voidwalker gains and loses the health of the gear of its warlock | 145 | yes |
-| `6.218` | Rows 6.218 and 6.219: the imp learns from grimoires, and gives Blood Pact and Fire Shield | 245 | no, the books are used up |
+| `6.218` | The imp learns Firebolt rank 4 from a grimoire | 80 | no, the book is used up |
+| `6.219` | Also rows 6.218 and 6.304, right after `6.218`: the imp knows that after a login; Blood Pact and Fire Shield | 245 | no, the books are used up |
 | `6.220` | A paladin has one aura and one blessing at a time | 90 | yes |
 | `6.227` | Combustion grows and ends after three critical spells, which burn on and give mana back | 150 | after its cooldown |
 | `6.228` | Shadow damage heals the priest and gives mana | 150 | after the respawn |
 | `6.230` | Judgement of Wisdom gives mana and stays while the paladin strikes; Judgement of Light takes its place | 200 | yes |
 | `6.231` | Seal of Blood costs a tenth of its damage; Holy Vengeance grows to five and the Judgement counts it | 270 | yes |
 | `6.234` | Fire Vulnerability grows to five, and Fire Blast does 15% more | 190 | yes |
+| `6.322` | Scorch does not do the same damage every time | 250 | yes |
 | `6.235` | Hunter's Mark stays and makes Auto Shot stronger | 200 | yes |
 | `6.239` | Mind Blast does 15% more in Shadowform | 130 | after the respawn |
 | `6.240` | Master of Subtlety stays in Stealth and six seconds after it | 80 | yes |
@@ -260,11 +262,25 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Order: the numbers in `scenarios.csv`, 16 runs, about 45 minutes, on a world that has just started: `Gassed` and `Shackle` can die, `Sheepish`
-is dead, the book of `6.218` is used up, and `Trembler` and `Embracer` go back to their places. It needs c9225e3e or later.
+After a new start of the world: `6.309`, `6.239` (without `6.228` before it), `6.241`. `6.306` needs another character: the dummies are of
+level 1, and a warrior of level 70 never misses those. An enemy of about the own level can be dodging and parrying one blow in seven. All
+150 places for test characters are taken, so one has to make room.
 
-These scripts have not run in a client yet: `6.306`, `6.309`, `6.310`, `6.311`, `6.312`, `6.312-relog`, `6.313`, `6.329`, `6.331`, and `6.239`,
-`6.241` and `6.282` gave no verdict so far.
+### After the second half of round fourteen, 26 December on 45fbb0e7
+
+Passed: `6.200`, `6.219`, `6.235`, `6.310`, `6.311`, `6.312`, `6.312-relog`, `6.322`, `6.329`, `6.331`, and after a repair of the check and a
+second look at the same record `6.313`. `6.219` also shows rows 6.218 and 6.304. Seen in the client: D-48, D-49 and D-50 are gone. Then `6.231` and `6.282` passed as well.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.309` | The paladin dies after 40 seconds, the test waited 45 | Waits 20 |
+| `6.312-relog` | The add-on kept "Unknown", which the client says while the player leaves | Keeps a real name |
+| `6.313` | Expected 100 health from Blessing of Light. It has 185, and Flash of Light gets 1.5 of 3.5 of that, as in CMaNGOS | 79, give or take 40 |
+| `6.231` | `6.313` had just spent the mana. The combat log says "Judgement" (D-52) | Rests until 2000 mana; knows both names |
+| `6.241` | "Out of combat" was true during the first cast. From level 5 on the spell does 16 to 24, not 14 to 22 | Until the bear is dead |
+| `6.239` | Shadowform has an action bar of its own, which is empty | Casts by name, and finishes the tiger |
+| `6.218` | The imp was there at the login, so the step for the book began before the first key could arrive | Waits 14 seconds first; the rest is in `6.219` |
+| `6.282` | The dummy was too near for Charge | Walks back first |
 
 ### After the first half of round fourteen, 26 December on 5d50b504 without a new start
 
@@ -463,12 +479,11 @@ does not spoil the test.
 
 ## The cases that never ran
 
-196 of the 406 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+184 of the 406 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 9 | `6.219`, `6.306`, `6.309-313`, `6.319`, `6.329`, `6.331` |
-| New, no script yet | 79 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.242`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.304`, `6.305`, `6.307`, `6.315-318`, `6.320-324`, `6.327`, `6.328`, `6.330`, `6.332`, `6.333` |
+| New, no script yet | 77 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.242`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.315-318`, `6.320`, `6.321`, `6.323`, `6.324`, `6.327`, `6.328`, `6.330`, `6.332`, `6.333` |
 | Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |

@@ -42,7 +42,8 @@ $enemy = 'Theramore Combat Dummy'
         if ($blessing) {
             $enough = $blessing.Met -and $heals.Count -eq 2 -and $heals[0].Count -ge 3 -and $heals[1].Count -ge 3
             $less = ($heals[0] | Measure-Object -Average).Average; $much = if ($heals.Count -eq 2) { ($heals[1] | Measure-Object -Average).Average }
-            Check 'Blessing of Light makes Flash of Light stronger' $(if ($enough) { $much - $less -ge 100 }) ('{0:0} to {1:0}' -f $less, $much)
+            # The blessing has 185 for it. It counts like other healing: 1.5 of 3.5 seconds, so 79. Each heal rolls 54 wide.
+            Check 'Blessing of Light makes Flash of Light stronger' $(if ($enough) { [math]::Abs($much - $less - 79) -le 40 }) ('{0:0} to {1:0}' -f $less, $much)
         }
     }
 }

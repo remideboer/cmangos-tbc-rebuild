@@ -922,7 +922,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de voidwalker oproep en daarna de imp weer
       Dan kent de imp Firebolt rang 4 nog
 
-    @TC-6.304 @handmatig
+    @TC-6.304 @auto
     Scenario: De imp kent zijn spells nog na opnieuw inloggen
       Gegeven de imp van "Demonist" heeft Firebolt rang 4 uit een boek geleerd
       Als ik uitlog, inlog en de imp weer oproep
@@ -1679,7 +1679,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een aantal keer Judgement op de Combat Dummy gebruik
       Dan krijgt de dummy na ongeveer de helft daarvan de debuff Enduring Judgement
 
-    @TC-6.322 @handmatig
+    @TC-6.322 @auto
     Scenario: Dezelfde spell doet niet telkens dezelfde schade
       Gegeven "Igniter" op tester15 staat bij de Combat Dummy
       Als ik tien keer Scorch op de dummy gebruik

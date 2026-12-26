@@ -1,5 +1,5 @@
 # 6.309 The gas of the Toxic Tunnels in Naxxramas hurts whoever comes too close, without a fight. The paladin only stands there,
-# and dies about half a minute after the login. Only a new start of the world brings it back.
+# and dies 40 seconds after the login, so the test ends after 20. Only a new start of the world brings it back.
 @{
     Account = 'tester13'; Character = 'Gassed'; NeedsCommit = '5b159c99'
     Seconds = 70
@@ -8,7 +8,7 @@
     Helpers = @{}
     Watch = @{ log = $true; periodic = $true; own = $true; combat = $true }
     Steps = @(
-        @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 45; seconds = 50 } }
+        @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 20; seconds = 25 } }
     )
     NotProven = 'The look of the clouds'
     Problem = { $own = First @(Lines 'own' | Where-Object { $_.F.health -gt 1 }); if (!$own) { 'the paladin was dead at the login' } }

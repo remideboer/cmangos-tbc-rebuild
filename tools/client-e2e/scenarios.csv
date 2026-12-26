@@ -116,7 +116,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
 6.192;;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
 6.193;;Diver;;;;;none;1;120;;;;;yes;
-6.200;14;Trembler;;Scorpid Terror;55;45;meet;50;520;;;;yes;yes;
+6.200;15;Trembler;;Scorpid Terror;55;45;meet;50;520;;;;yes;yes;
 6.201;;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
 6.195;;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
 6.196;;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
@@ -156,10 +156,12 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.297;;Readiness;;;;;none;60;110;;;;;;With Execute as companion
 6.300;;Readiness;;Theramore Combat Dummy;8;12;none;60;1930;;;;;;With Execute as companion. Half an hour, after the round
 6.217;;Demonist;any;;;;none;1;145;697*1;6265*1;;;;
-6.218;13;Demonist;any;;;;none;1;245;688*1/697*1;16317*1/16318*1/16323*1/16326*1/6265*1;;;;Also judges 6.219. The books are used up. The second imp comes after a rest for mana
+6.218;13;Demonist;any;;;;none;1;80;688*1;16317*1/6265*1;;;;The book is used up
+6.219;14;Demonist;any;;;;none;1;245;688*1/697*1;16318*1/16323*1/16326*1/6265*1;;;;Right after 6.218. The books are used up. The second imp comes after a rest for mana
 6.220;;Zealous;;;;;none;60;90;;;;;;
-6.231;6;Commander;;Theramore Combat Dummy;8;12;none;60;270;31892*3/31801*4/20271*2;;;;;
+6.231;5;Commander;;Theramore Combat Dummy;8;12;none;60;550;31892*3/31801*4/20271*2;;;;;
 6.234;;Igniter;;Theramore Combat Dummy;20;12;none;60;190;8412*6/8446*8;;;;;
+6.322;;Igniter;;Theramore Combat Dummy;20;12;none;60;250;8446*15;;;;;
 6.240;;Skulker;;;;;none;60;80;1787*1;;;;;
 6.243-preparation;;Stances;;;;;none;30;60;;;;;;Brings Shifter back from Moonglade. Only when O.7 or 6.303 ran since the last start of the world
 6.243;;Shifter;;Theramore Combat Dummy;20;12;none;60;160;33786*5;;;;;
@@ -174,17 +176,17 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.228;;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;150;10893*1/34914*1/15286*1;;;;yes;Walks to the tiger
 6.230;;Commander;;Theramore Combat Dummy;8;12;none;60;200;27166*1/27160*1/20271*2;;;;;
 6.235;12;Marksman;;Theramore Combat Dummy;25;12;none;60;200;14325*1;28056*60;;;;
-6.239;16;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;130;10945*2/15473*1;;;;yes;Walks to the tiger
+6.239;17;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;170;10945*2/15473*1;;;;yes;Walks to the tiger
 6.241;7;Sheepish;any;Young Forest Bear;30;12;leave;60;130;133*8;;;yes;;Kills the bear
 6.248;;Igniter;;;;;none;60;90;10138*1/6129*1;;;;;
 6.256;;Innerfocus;;Theramore Combat Dummy;25;12;none;60;130;25368*4/34433*1;;;;;
-6.282;15;Execute;;Theramore Combat Dummy;8;12;none;60;150;;;;;;
+6.282;16;Execute;;Theramore Combat Dummy;8;12;none;60;190;;;;;;
 6.306;8;Execute;;Theramore Combat Dummy;8;12;none;60;230;7386*30;;;;;
 6.309;1;Gassed;;;;;none;1;70;;;;;;Dies in the gas. Only once after a start of the world
 6.310;2;Shackle;;Servant of Allistarj/Shadowsworn Thug/Shadowsworn Cultist/Shadowsworn Adept;20;12;meet;60;130;;;;yes;yes;Whoever joins strikes the warrior as well
 6.311;9;Chainbolt;;Theramore Combat Dummy;8;12;none;60;130;25442*4/30823*1;;;;;
 6.312;3;Demonist;any;;;;none;1;210;688*1/697*1;;;;;Life Tap pays for the second imp
 6.312-relog;4;Demonist;any;;;;none;1;40;;;;;;Right after 6.312
-6.313;5;Commander;;Theramore Combat Dummy;8;12;none;60;170;31892*2/31801*2/20375*1/27166*1/27160*1;;;;;Also judges 6.319
+6.313;6;Commander;;Theramore Combat Dummy;8;12;none;60;170;31892*2/31801*2/20375*1/27166*1/27160*1;;;;;Also judges 6.319
 6.329;10;Defender;;Theramore Combat Dummy;8;12;none;60;210;;;;;;
 6.331;11;Shiv;;Theramore Combat Dummy;8;12;none;60;80;26864*1;;;;;
