@@ -48,6 +48,7 @@ public final class GoScripts {
         if (map.instance != null) {
             map.instance.onUse(user, go);
         }
+        go.touchedBy = user.guid;
         DbScripts.start(world, map, DbScriptStore.GAMEOBJECT_TEMPLATE, go.entry, user, go);
         if (Doors.opens(go)) {
             Doors.use(world, map, go, false);

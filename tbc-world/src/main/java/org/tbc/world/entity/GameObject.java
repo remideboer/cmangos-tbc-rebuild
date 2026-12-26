@@ -53,6 +53,11 @@ public final class GameObject extends Entity {
     public int spellFocusDist;
     public final java.util.List<org.tbc.world.loot.LootSlot> lootItems = new java.util.ArrayList<>();
 
+    /** Who used it last, for the trap that goes with it; WorldTraps sets it back to 0. */
+    public long touchedBy;
+    /** The trap of a player, which Traps looks after. */
+    public boolean ownTrap;
+
     public GameObject() {
         super(UpdateFields.GAMEOBJECT_END, TYPEID_GAMEOBJECT);
         setInt(UpdateFields.OBJECT_FIELD_TYPE, 0x21);

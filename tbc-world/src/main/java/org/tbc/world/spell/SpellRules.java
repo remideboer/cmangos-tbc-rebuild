@@ -159,7 +159,7 @@ public final class SpellRules {
     final SheetUpdates sheets = new SheetUpdates();
     public final GroundAreas ground = new GroundAreas();
     private final Teleports teleports = new Teleports();
-    final SummonedObjects objects = new SummonedObjects();
+    public final SummonedObjects objects = new SummonedObjects();
     public final Traps traps = new Traps();
 
     public void teleport(SpellEngine engine, Unit target, SpellEngine.SpellInfo sp) {

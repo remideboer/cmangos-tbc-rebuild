@@ -96,7 +96,8 @@ public final class Drains {
         return dealt;
     }
 
-    private static SpellInfo asDamage(SpellInfo sp) {
+    /** The same spell as school damage. */
+    public static SpellInfo asDamage(SpellInfo sp) {
         return new SpellInfo(sp.id(), SpellEngine.EFFECT_SCHOOL_DAMAGE, sp.aura(), sp.school(), sp.mana(), sp.minDmg(),
                 sp.maxDmg(), sp.maxRange(), sp.misc(), sp.equippedItemClass(), sp.castTimeMs(), sp.gcdMs(),
                 sp.recoveryMs(), sp.durationMs(), sp.amplitudeMs(), sp.powerType(), sp.miscB(), sp.costPercent(),

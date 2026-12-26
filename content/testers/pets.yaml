@@ -17,7 +17,7 @@ characters:
     bar: [688, 697, 5784, 19028, 6217, 3700, 8288, 11687] # Imp, Voidwalker, Felsteed, Soul Link, Curse of Agony, Health Funnel, Drain Soul, Life Tap
 
   - name: Tamer
-    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263"
+    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269"
     race: nightelf
     class: hunter
     level: 36
@@ -25,8 +25,9 @@ characters:
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
     # Tame Beast, Call Pet, Dismiss Pet; the talents Bestial Wrath, The Beast Within, Intimidation;
-    # and for the pet: Unleashed Fury, Ferocity, Frenzy, Thick Hide, Bestial Swiftness, Ferocious Inspiration, Spirit Bond.
-    spells: [1515, 883, 2641, 19574, 34692, 19577, 19620, 19602, 19625, 19612, 19596, 34460, 20895]
+    # and for the pet: Unleashed Fury, Ferocity, Frenzy, Thick Hide, Bestial Swiftness, Ferocious Inspiration, Spirit Bond;
+    # Entrapment for the traps.
+    spells: [1515, 883, 2641, 19574, 34692, 19577, 19620, 19602, 19625, 19612, 19596, 34460, 20895, 19388]
     # Tame Beast, Call Pet, Revive Pet, Dismiss Pet, Mend Pet, Bestial Wrath, Intimidation;
     # Freezing, Frost, Immolation and Explosive Trap
     bar: [1515, 883, 982, 2641, 3662, 19574, 19577, 1499, 13809, 14303, 13813]
@@ -120,3 +121,14 @@ characters:
     items: [{id: 6265, count: 5}, 5565]                   # Soul Shard, Infernal Stone
     spells: [1122]
     bar: [27243, 27209, 28189, 27238, 1122]               # Seed of Corruption, Shadow Bolt, Fel Armor, Create Soulstone, Inferno
+
+  # Stranglethorn Vale, 10 yards from a campfire; the Bloodscalp village with its Witch Doctors is 100 yards east.
+  - name: Wardbreaker
+    tests: "6.266, 6.267, 6.268"
+    race: tauren
+    class: shaman
+    level: 44
+    at: {map: 0, x: -11678.6, y: 644.4, z: 49.9, o: 3.4}
+    zone: 33
+    items: [1721, 5175, 5176, 5177, 5178]                 # Viking Warhammer; the four totem tools the client asks for
+    bar: [6603, 10391, 6392]                              # Attack, Lightning Bolt, Stoneclaw Totem

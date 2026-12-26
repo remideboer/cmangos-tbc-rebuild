@@ -16,11 +16,11 @@ public final class PartyMembers {
     private PartyMembers() {
     }
 
-    /** Spell::FillRaidOrPartyTargets, before the range. A unit without a player is alone. */
+    /** Spell::FillRaidOrPartyTargets, before the range. A unit without a player is alone, or has its totem. */
     static List<Unit> of(Unit unit, boolean raid, GameMap map) {
         Player player = unit instanceof Player p ? p : ownerOf((Creature) unit, map);
         if (player == null) {
-            return List.of(unit);
+            return unit instanceof Creature c && c.totemOf != null ? List.of(c.totemOf, unit) : List.of(unit);
         }
         List<Unit> party = raid ? raid(player) : withCompanions(player);
         for (Unit member : List.copyOf(party)) {

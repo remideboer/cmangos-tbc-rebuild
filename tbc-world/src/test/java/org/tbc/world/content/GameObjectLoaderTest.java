@@ -21,6 +21,8 @@ class GameObjectLoaderTest {
                 StringBuilder ddl = new StringBuilder("CREATE TABLE gameobject_template (entry INT, type INT, "
                         + "displayId INT, name VARCHAR(64), IconName VARCHAR(64), castBarCaption VARCHAR(64), "
                         + "faction INT, flags INT, ExtraFlags INT, size FLOAT");
+                StringBuilder fire = new StringBuilder("INSERT INTO gameobject_template VALUES (2061, 6, 1, "
+                        + "'Campfire', '', '', 35, 0, 1, 1");
                 StringBuilder row = new StringBuilder("INSERT INTO gameobject_template VALUES (181582, 9, 7510, "
                         + "'Mailbox', '', 'Opening', 0, 0, 0, 1.5");
                 StringBuilder soil = new StringBuilder("INSERT INTO gameobject_template VALUES (180921, 3, 49, "
@@ -29,10 +31,12 @@ class GameObjectLoaderTest {
                     ddl.append(", data").append(i).append(" INT");
                     row.append(", ").append(i == 3 ? 42 : 0);
                     soil.append(", ").append(i == 1 ? 17809 : 0);
+                    fire.append(", ").append(i == 3 ? 7897 : 0);
                 }
-                st.execute(ddl.append(")").toString());
-                st.execute(row.append(")").toString());
-                st.execute(soil.append(")").toString());
+                st.execute(ddl.append(", CustomData1 INT)").toString());
+                st.execute(row.append(", 0)").toString());
+                st.execute(soil.append(", 0)").toString());
+                st.execute(fire.append(", 1)").toString());
                 st.execute("CREATE TABLE page_text (entry INT, text VARCHAR(255), next_page INT)");
                 st.execute("INSERT INTO page_text VALUES (1, 'Page one', 2)");
                 st.execute("INSERT INTO page_text VALUES (2, NULL, 0)");
@@ -53,6 +57,11 @@ class GameObjectLoaderTest {
             assertEquals(49, soil.displayId);
             assertEquals(1f, soil.size);
             assertEquals(17809, soil.data[1]);
+            GameObjectTemplate fire = m.gameObjects.get(2061);
+            assertEquals(35, fire.faction);
+            assertEquals(GameObjectTemplate.TRIGGER_FRIENDS, fire.trigger);
+            assertTrue(fire.animates);
+            assertEquals(GameObjectTemplate.TRIGGER_FOES, soil.trigger);
             assertEquals(2, m.pageTexts.get(1).nextPage());
             assertEquals("", m.pageTexts.get(2).text(), "NULL text reads as empty");
         }

@@ -31,8 +31,8 @@ public final class SummonedObjects {
         standing.add(new Standing(object, map, untilMs));
     }
 
-    /** Another one takes its place. */
-    void discard(GameObject object) {
+    /** Another one takes its place, or it is used up. */
+    public void discard(GameObject object) {
         for (Standing it : List.copyOf(standing)) {
             if (it.object == object) {
                 standing.remove(it);
@@ -51,7 +51,7 @@ public final class SummonedObjects {
         }
     }
 
-    static void vanish(GameMap map, GameObject object) {
+    public static void vanish(GameMap map, GameObject object) {
         map.remove(object);
         WowBuffer guid = new WowBuffer(8);
         guid.putU64(object.guid);

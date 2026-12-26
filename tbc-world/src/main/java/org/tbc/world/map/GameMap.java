@@ -11,7 +11,9 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public final class GameMap {
     public final int mapId;
@@ -25,6 +27,9 @@ public final class GameMap {
     public final Map<Long, Player> players = new ConcurrentHashMap<>();
     public final Map<Long, Creature> creatures = new ConcurrentHashMap<>();
     public final Map<Long, GameObject> gameObjects = new ConcurrentHashMap<>();
+    /** Objects that WorldTraps has not looked at yet, and the traps it found among the others. */
+    public final Queue<GameObject> newObjects = new ConcurrentLinkedQueue<>();
+    public final List<ArmedTrap> traps = new ArrayList<>();
     /** Creatures that were pets / player-controlled when added (PartyAreaAuraService, not a full scan). */
     private final Map<Long, Creature> controlledPets = new ConcurrentHashMap<>();
 
@@ -85,6 +90,7 @@ public final class GameMap {
 
     public void add(GameObject go) {
         gameObjects.put(go.guid, go);
+        newObjects.add(go);
         goCells.put(go);
     }
 

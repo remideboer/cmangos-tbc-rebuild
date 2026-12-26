@@ -68,15 +68,19 @@ final class PartyAreaAuraUpdate {
     /**
      * Pet caster: owner is GetMaster. CMaNGOS adds the master when ungrouped, and same-subgroup
      * members plus each member's pet when grouped. Every living companion body of those players
-     * stands in for GetPet (this server can have more than one).
+     * stands in for GetPet (this server can have more than one). The totem of an NPC has only its shaman.
      */
     private static void updateCompanion(SpellEngine eng, Creature body, GameMap map) {
         Player owner = PartyMembers.ownerOf(body, map);
-        if (owner == null) {
-            return;
+        List<Unit> party = PartyMembers.of(owner == null ? body : owner, false, map);
+        share(eng, body, map, party);
+        if (owner != null) {
+            dropOutsideParty(eng, body, owner, map, party);
         }
+    }
+
+    private static void share(SpellEngine eng, Creature body, GameMap map, List<Unit> party) {
         Set<Integer> casterPartySpells = partySpells(eng, body);
-        List<Unit> party = PartyMembers.of(owner, false, map);
         for (Unit member : party) {
             if (member == body) {
                 continue;
@@ -94,7 +98,6 @@ final class PartyAreaAuraUpdate {
             }
             dropStaleCopies(eng, map, body, member, casterPartySpells);
         }
-        dropOutsideParty(eng, body, owner, map, party);
     }
 
     /** The same aura of somebody else stays, and so does a stronger one. */

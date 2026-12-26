@@ -135,12 +135,13 @@ public final class PetBodies {
 
     /**
      * Effect 28. A player and a companion get a guardian; an NPC gets creatures of their own template and faction,
-     * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner.
+     * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner. Anybody can
+     * have a totem.
      */
     public static void summon(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
         GameMap map = engine.effectMap;
         boolean npc = caster instanceof Creature c && !c.playerControlledPet && !c.pet;
-        if (!npc && caster != null && engine.rules.totems.summon(engine, caster, sp, nowMs)) {
+        if (caster != null && engine.rules.totems.summon(engine, caster, sp, nowMs)) {
             return;
         }
         if (!npc && caster != null && PlayerSummons.summon(engine, caster, target, sp, nowMs)) {

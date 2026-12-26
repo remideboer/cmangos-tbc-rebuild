@@ -1782,6 +1782,20 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-530` — Ardent Defender only helps below 35 percent health. (**p0_junit** `TrainerSpellTest`)
 - [x] `TP-SL34-531` — Whoever hits a priest with Touch of Weakness is weakened, once. (**p0_junit** `TrainerSpellTest`)
 - [x] `TP-SL34-532` — Shadowguard answers at most once in three seconds. (**p0_junit** `TrainerSpellTest`)
+- [x] `TP-SL34-533` — Whoever stands in a campfire burns every three seconds, and nobody a few yards away does. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-534` — A game master and a ghost walk through fire. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-535` — An egg hatches once, breaks before the eyes of the player and is there again later. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-536` — A fire of friends comforts and does not burn. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-537` — What is hidden in an object comes out when it is used, once for each use. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-538` — Dreaming Glory leaves its pollen on whoever picks it. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-539` — The trap of a creature catches the player, once, and not the creature. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-540` — Entrapment now and then holds whoever sets off a trap of the hunter. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-541` — A companion does not set off what the player stays away from. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-542` — A healing ward heals the friends of its shaman and nobody else. (**p0_junit** `EnemyTotemTest`)
+- [x] `TP-SL34-543` — A scorching totem shoots at the player. (**p0_junit** `EnemyTotemTest`)
+- [x] `TP-SL34-544` — An earthgrab totem holds whoever is near, once. (**p0_junit** `EnemyTotemTest`)
+- [x] `TP-SL34-545` — The totems of an enemy shaman and what they give go with it; one of each element, any number of wards. (**p0_junit** `EnemyTotemTest`)
+- [x] `TP-SL34-546` — Stoneclaw Totem now and then stuns whoever strikes it. (**p0_junit** `EnemyTotemTest`)
 
 ## Slice 35
 

@@ -284,6 +284,9 @@ public final class MeleeHitService {
         if (foe.alive()) {
             sendCombatHpUpdate(world, null, c, foe, hp.opcode(), hp.payload(), hitMap);
         }
+        if (r.damage() > 0) {
+            TotemCombat.struck(world, hitMap, foe, c);
+        }
         if (wasAlive && !foe.alive()) {
             world.onCreatureKilledByNpc(c, foe, hitMap);
         }

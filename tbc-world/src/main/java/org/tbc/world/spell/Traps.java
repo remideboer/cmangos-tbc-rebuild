@@ -30,8 +30,13 @@ public final class Traps {
     private static final int ARMING = 7;
     /** The lock of the traps of a hunter: for those the diameter is the radius. */
     private static final int HUNTER_LOCK = 12;
+    private static final int ENTRAPMENT_ROOTS = 19185;
+    private static final List<Rank> ENTRAPMENT = List.of(new Rank(19184, 8), new Rank(19387, 16), new Rank(19388, 25));
     /** CMaNGOS leaves what has no duration forever; here the ground is cleared after a while. */
     private static final int NO_DURATION_MS = 600_000;
+
+    private record Rank(int spell, int chance) {
+    }
 
     private static final class Trap {
         final GameObject object;
@@ -98,6 +103,7 @@ public final class Traps {
         long until = nowMs + (sp.durationMs() > 0 ? sp.durationMs() : NO_DURATION_MS);
         if (kind.type == TYPE_TRAP && caster instanceof Player owner) {
             long arming = owner.inCombat ? kind.data[ARMING] * 1000L : 0;
+            go.ownTrap = true;
             traps.add(new Trap(go, e.effectMap, owner, kind, until, nowMs + arming));
         } else {
             e.rules.objects.keep(go, e.effectMap, until);
@@ -134,12 +140,25 @@ public final class Traps {
         e.effectMap = trap.map;
         try {
             e.rules.area.from(at, () -> TriggeredSpells.around(e, trap.owner, trap.map, prey.get(), sp, aimed(at), nowMs));
+            entrap(e, trap, prey.get(), nowMs);
         } finally {
             e.effectMap = before;
         }
         trap.uses++;
         if (trap.kind.data[CHARGES] > 0 && trap.uses >= trap.kind.data[CHARGES]) {
             gone(trap);
+        }
+    }
+
+    /** PROC_FLAG_ON_TRAP_ACTIVATION: the talent roots whoever set off a trap of the hunter. */
+    private static void entrap(SpellEngine e, Trap trap, Unit prey, long nowMs) {
+        if (trap.kind.data[LOCK] != HUNTER_LOCK || !prey.alive() || e.info(ENTRAPMENT_ROOTS) == null) {
+            return;
+        }
+        int chance = ENTRAPMENT.stream().filter(rank -> trap.owner.spells.contains(rank.spell()))
+                .mapToInt(Rank::chance).max().orElse(0);
+        if (e.missRoll.getAsDouble() * 100 < chance) {
+            TriggeredSpells.around(e, trap.owner, trap.map, prey, e.info(ENTRAPMENT_ROOTS), nowMs);
         }
     }
 

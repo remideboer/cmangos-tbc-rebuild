@@ -42,6 +42,7 @@ public final class AreaTargets {
     private static final int RAID_AND_CLASS = 61;
     private static final int RAID = 56;
     private static final int AT_TARGET = 53;
+    private static final int FRIENDS_AT_CASTER = 30;
     private static final int FRIENDS_AT_DEST = 31;
     private static final Set<Integer> FOES_AT_CASTER = Set.of(15, 36);
     private static final Set<Integer> FOES_AT_DEST = Set.of(16);
@@ -75,7 +76,7 @@ public final class AreaTargets {
         private static boolean area(int target) {
             return FOES_AT_CASTER.contains(target) || FOES_AT_DEST.contains(target) || FOES_IN_CONE.contains(target)
                     || PARTY.contains(target) || target == FRIEND_AND_PARTY || target == RAID_AND_CLASS
-                    || target == RAID || target == FRIENDS_AT_DEST;
+                    || target == RAID || target == FRIENDS_AT_DEST || target == FRIENDS_AT_CASTER;
         }
     }
 
@@ -262,6 +263,9 @@ public final class AreaTargets {
         } else if (FOES_IN_CONE.contains(target)) {
             units = foes(e, map, caster, sp, Point.of(caster), reach);
             units.removeIf(u -> !inCone(caster, u, reach, cone(sp.id())));
+        } else if (target == FRIENDS_AT_CASTER) {
+            units = friends(e, map, caster, around(caster), reach);
+            units.removeIf(u -> u != caster && !assists(e, caster, u));
         } else if (target == FRIENDS_AT_DEST) {
             units = friends(e, map, caster, dest(e, sp, row.a[i], caster, chosen, at), reach);
         } else if (target == FRIEND_AND_PARTY || target == RAID_AND_CLASS) {
@@ -326,6 +330,12 @@ public final class AreaTargets {
         out.add(caster);
         out.removeIf(u -> hostile(e, caster, u) || center.to(u) > radius);
         return out;
+    }
+
+    /** Unit::CanAssistSpell: the other side of a player is no friend, nor is a bystander. */
+    private static boolean assists(SpellEngine e, Unit caster, Unit unit) {
+        return caster.playerControlled() == unit.playerControlled()
+                && (e.rules.factions == null || e.rules.factions.isFriend(caster, unit));
     }
 
     private static List<Unit> nearby(GameMap map, Unit caster, Point center, double radius) {

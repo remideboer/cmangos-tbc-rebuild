@@ -1283,6 +1283,34 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En is de buff Touch of Weakness daarna weg
       En telt Shadowguard af van 3 ladingen, hoogstens een per 3 seconden
 
+    @TC-6.266 @handmatig
+    Scenario: Een kampvuur brandt
+      Gegeven "Wardbreaker" op tester15 staat 10 yards van een kampvuur
+      Als ik in het vuur ga staan
+      Dan krijg ik elke 3 seconden een beetje vuurschade
+      En stopt de schade zodra ik uit het vuur loop
+
+    @TC-6.267 @handmatig
+    Scenario: De Healing Ward van een Witch Doctor geneest zijn vrienden
+      Gegeven "Wardbreaker" op tester15 vecht met een Bloodscalp Witch Doctor in het trollendorp
+      Als de Witch Doctor een Healing Ward neerzet
+      Dan staat er een totem met weinig health naast hem
+      En krijgen de trollen eromheen elke 3 seconden health terug
+      En verdwijnt de totem als ik hem kapot sla of als de Witch Doctor sterft
+
+    @TC-6.268 @handmatig
+    Scenario: Stoneclaw Totem verdooft wie erop slaat
+      Gegeven "Wardbreaker" op tester15 vecht met een Bloodscalp Berserker
+      Als ik Stoneclaw Totem neerzet
+      Dan valt de trol de totem aan
+      En is de trol af en toe 3 seconden verdoofd na een klap op de totem
+
+    @TC-6.269 @handmatig
+    Scenario: Entrapment houdt vast wie in de val loopt
+      Gegeven "Tamer" op tester15 heeft het talent Entrapment
+      Als ik telkens een nieuwe Immolation Trap leg voor een tijger
+      Dan staat de tijger ongeveer een op de vier keer vast met de debuff Entrapment
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

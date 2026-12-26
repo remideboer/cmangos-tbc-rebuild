@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.TotemAI;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -39,6 +40,8 @@ public final class Totems {
     private static final long REACHES_TOTEMS = 0x4006000L;
     private static final int TOTEMIC_CALL_MANA = 39104;
     private static final int GROUNDING_TOTEM = 5925;
+    private static final int TYPE_TOTEM = 11;
+    private static final String TOTEM_AI = "TotemAI";
     private static final Set<Integer> HELPS = Set.of(SpellEngine.EFFECT_HEAL, SpellEngine.EFFECT_HEAL_MECHANICAL,
             SpellEngine.EFFECT_HEAL_PCT, SpellEngine.EFFECT_ENERGIZE, SpellEngine.EFFECT_ENERGIZE_PCT);
     /** Where each element stands: SpellTargetDefines.h 41 to 44, turned from where the shaman looks. */
@@ -70,11 +73,17 @@ public final class Totems {
         GameMap map = e.effectMap;
         Player owner = map == null || element == 0 ? null
                 : caster instanceof Player p ? p : PartyMembers.ownerOf((Creature) caster, map);
-        if (owner == null || e.objectMgr() == null || e.objectMgr().creature(sp.misc()) == null) {
+        boolean npc = caster instanceof Creature c && !c.playerControlledPet && !c.pet;
+        CreatureTemplate template = e.objectMgr() == null ? null : e.objectMgr().creature(sp.misc());
+        boolean ward = npc && element == 0 && template != null && template.type() == TYPE_TOTEM
+                && TOTEM_AI.equals(template.aiName()) && e.rules.summons.ward(sp.id(), sp.misc());
+        if (map == null || template == null || !ward && (element == 0 || owner == null && !npc)) {
             return false;
         }
         int slot = element - 1;
-        dismiss(e, caster, slot);
+        if (!ward) {
+            dismiss(e, caster, slot);
+        }
         Creature body = body(e, caster, owner, sp, element);
         int duration = Math.max(0, sp.durationMs());
         standing.add(new Standing(body, caster, map, slot, nowMs + duration));
@@ -114,11 +123,13 @@ public final class Totems {
             body.setHealth(health);
         }
         // The totem of a companion belongs to the player for the group, for threat and for the kill.
-        body.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner.guid);
+        body.setGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY, owner == null ? caster.guid : owner.guid);
         body.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, caster.guid);
         body.setInt(UpdateFields.UNIT_CREATED_BY_SPELL, sp.id());
-        body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
-                body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_PLAYER_CONTROLLED);
+        if (owner != null) {
+            body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                    body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_PLAYER_CONTROLLED);
+        }
         int race = caster.getInt(UpdateFields.UNIT_FIELD_BYTES_0) & 0xFF;
         int model = body.getInt(UpdateFields.UNIT_FIELD_DISPLAYID);
         models.stream().filter(m -> m.plain == model && race > 0 && (m.races & 1 << race - 1) != 0).findFirst()
@@ -129,7 +140,7 @@ public final class Totems {
     /** Fire and Earth Elemental Totem: one of the effects of the spell of the totem summons the elemental. */
     private static void calls(SpellEngine e, GameMap map, Player owner, Creature body, int spell, long nowMs) {
         SpellInfo sp = e.info(spell);
-        if (sp != null) {
+        if (sp != null && owner != null) {
             Stream.concat(Stream.of(sp), Objects.requireNonNullElse(e.extraEffectsOf(spell), List.<SpellInfo>of()).stream())
                     .filter(effect -> effect.effect() == SpellEngine.EFFECT_SUMMON)
                     .forEach(effect -> PlayerSummons.fromTotem(e, map, owner, body, effect, nowMs));
@@ -148,12 +159,25 @@ public final class Totems {
         }
         if (sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY
                 && sp.aura() != AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL) {
+            // Earthgrab and Cyclone hold whoever is near once, and some totems call a helper.
+            if (!body.playerControlled() && (e.rules.area.covers(spell) || sp.effect() == SpellEngine.EFFECT_SUMMON)) {
+                body.afterSpawn = List.of(casts -> casts.cast(body, body, spell));
+            }
             return;
         }
         e.apply(body, body, sp, nowMs);
         PartyAreaAuraUpdate.others(e, body, body, sp, nowMs);
         body.auras.replaceAll(a -> a.spellId() != spell ? a
                 : new Unit.Aura(spell, 0, a.stacks(), a.mechanic(), 0, a.amplitudeMs(), a.nextTickAtMs(), body.guid));
+    }
+
+    /** The spells with which its auras answer a blow, after their chance. */
+    public List<Integer> answers(SpellEngine e, Creature totem) {
+        return totem.auras.stream().map(a -> e.rules.procRules.of(a.spellId()))
+                .filter(rule -> rule != null && (rule.flags() & ProcRules.TAKE_ANY_DAMAGE) != 0
+                        && e.missRoll.getAsDouble() * 100 < rule.chance())
+                .flatMap(rule -> rule.effects().stream()).filter(ProcRules.Effect::casts).map(ProcRules.Effect::spell)
+                .toList();
     }
 
     /** Totem::Update. */
@@ -163,7 +187,7 @@ public final class Totems {
                     : it.map.creatures.get(it.owner.guid) == it.owner;
             if (nowMs >= it.untilMs || !here || !it.owner.alive() || !it.body.alive()
                     || it.map.creatures.get(it.body.guid) != it.body) {
-                vanish(it);
+                vanish(e, it);
             }
         }
     }
@@ -182,7 +206,7 @@ public final class Totems {
     /** The player clicked it away, or a new one of the same element takes its place. */
     public boolean dismiss(SpellEngine e, Unit owner, int slot) {
         List<Standing> gone = standing.stream().filter(it -> it.owner == owner && it.slot == slot).toList();
-        gone.forEach(this::vanish);
+        gone.forEach(it -> vanish(e, it));
         return !gone.isEmpty();
     }
 
@@ -195,7 +219,7 @@ public final class Totems {
             if (by != null && owner instanceof Player p) {
                 mana += SpellPowerCost.powerCost(p, by) * percent / 100;
             }
-            vanish(it);
+            vanish(e, it);
         }
         if (owner instanceof Player p) {
             p.destroyAllTotems();
@@ -205,7 +229,7 @@ public final class Totems {
         }
     }
 
-    private void vanish(Standing it) {
+    private void vanish(SpellEngine e, Standing it) {
         standing.remove(it);
         Creature body = it.body;
         // Whoever was drawn to a Grounding Totem or fights this one must not find it any more.
@@ -214,6 +238,9 @@ public final class Totems {
             p.totems[it.slot] = 0;
         }
         it.map.remove(body);
+        if (it.owner instanceof Creature shaman) {
+            PartyAreaAuraUpdate.update(e, shaman, it.map);
+        }
         for (Player near : it.map.players.values()) {
             if (near.session != null && near.session.hasSeen(body.guid)) {
                 near.session.send(Opcodes.SMSG_GAMEOBJECT_DESPAWN_ANIM, guid(body));

@@ -67,6 +67,12 @@ public final class SummonProperties {
         return totems.getOrDefault(properties.getOrDefault(new Summon(spell, creature), 0), 0);
     }
 
+    /** An NPC sets down a ward or a totem without an element too: any number of them stand at once. */
+    boolean ward(int spell, int creature) {
+        Kind kind = kind(spell, creature);
+        return kind == Kind.STANDARD || kind == Kind.GUARDIAN;
+    }
+
     public void bind(int spell, int creature, int property) {
         properties.put(new Summon(spell, creature), property);
     }

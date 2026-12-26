@@ -13,7 +13,9 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.Totems;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /** TotemAI, and what a totem does every few seconds. Whom it kills, its shaman killed. */
 final class TotemCombat {
@@ -25,6 +27,9 @@ final class TotemCombat {
 
     /** A totem with a spell of its own, such as Searing Totem, keeps casting at the nearest enemy. */
     static void tick(World world, GameMap map, Creature totem, int diff) {
+        var first = totem.afterSpawn;
+        totem.afterSpawn = List.of();
+        first.forEach(todo -> todo.accept(new CreatureCasts(world, map)));
         SpellEngine.SpellInfo sp = totem.totemSpell == 0 || !totem.alive() ? null : world.spells.info(totem.totemSpell);
         if (sp == null) {
             return;
@@ -34,8 +39,8 @@ final class TotemCombat {
         if (totem.casting != null || totem.meleeCooldownMs > 0) {
             return;
         }
-        Creature prey = map.nearbyCreatures(totem, GameMap.VISIBILITY).stream()
-                .filter(c -> !c.totem && Relations.canAttackOnSight(totem, c, world.factions)
+        Unit prey = around(map, totem).filter(c -> !(c instanceof Creature other && other.totem) && c.alive()
+                        && Relations.canAttackOnSight(totem, c, world.factions)
                         && NpcCastCheck.reaches(world, totem, c, sp.id())
                         && world.surfaces().lineOfSight().canEngage(totem, c))
                 .min(Comparator.comparingDouble(totem::distance2d)).orElse(null);
@@ -47,6 +52,21 @@ final class TotemCombat {
         } else {
             totem.meleeCooldownMs = PAUSE_MS;
             world.sendEventAiCast(map, totem, prey, sp.id());
+        }
+    }
+
+    /** The totem of a player does not look for players: that would be a fight nobody asked for. */
+    private static Stream<Unit> around(GameMap map, Creature totem) {
+        Stream<Unit> creatures = map.nearbyCreatures(totem, GameMap.VISIBILITY).stream().map(c -> c);
+        return totem.playerControlled() ? creatures
+                : Stream.concat(creatures, map.nearbyPlayers(totem, GameMap.VISIBILITY).stream());
+    }
+
+    /** Stoneclaw Totem stuns now and then whoever strikes it. */
+    static void struck(World world, GameMap map, Creature totem, Creature by) {
+        if (totem.totemOf != null && totem.alive() && by.alive()) {
+            world.spells.rules.totems.answers(world.spells, totem)
+                    .forEach(spell -> CreatureCasts.finish(world, map, totem, by, spell));
         }
     }
 

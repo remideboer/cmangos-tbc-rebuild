@@ -176,5 +176,6 @@ public final class CreatureTickService {
         }
         DbScripts.process(world, m, diff);
         org.tbc.world.spell.Gathering.tickRespawn(world, m);
+        WorldTraps.update(world, m);
     }
 }

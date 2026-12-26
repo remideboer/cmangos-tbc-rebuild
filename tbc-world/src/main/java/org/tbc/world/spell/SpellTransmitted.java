@@ -41,6 +41,7 @@ final class SpellTransmitted {
         go.guid = engine.rules.objects.nextGuid();
         go.setGuid(UpdateFields.OBJECT_FIELD_CREATED_BY, caster.guid);
         go.mapId = caster.mapId;
+        go.faction = caster instanceof Player ? 0 : caster.faction;
         go.relocate(x, y, z, caster.o);
         applyTemplate(engine.wiring().objectMgr(), go, goEntry);
         caster.setLastTransmittedObject(go);
