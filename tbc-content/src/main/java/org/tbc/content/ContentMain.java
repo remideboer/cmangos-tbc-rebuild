@@ -7,6 +7,7 @@ import java.nio.file.Path;
 
 /**
  * CLI: {@code compile --content DIR --base-dbc DIR --out DIR [--mpq-name NAME]}
+ * and {@code sql --content DIR --out FILE}
  */
 public final class ContentMain {
     private ContentMain() {}
@@ -16,7 +17,8 @@ public final class ContentMain {
             printHelp();
             return;
         }
-        if (!"compile".equals(args[0])) {
+        boolean sqlOnly = "sql".equals(args[0]);
+        if (!sqlOnly && !"compile".equals(args[0])) {
             System.err.println("unknown command: " + args[0]);
             printHelp();
             System.exit(2);
@@ -33,6 +35,13 @@ public final class ContentMain {
                 case "--mpq-name" -> mpqName = requireArg(args, ++i, "--mpq-name");
                 default -> throw new IllegalArgumentException("unknown arg: " + args[i]);
             }
+        }
+        if (sqlOnly) {
+            if (content == null || out == null) {
+                throw new IllegalArgumentException("sql requires --content and --out");
+            }
+            Files.writeString(out, ContentCompiler.serverSql(content));
+            return;
         }
         if (content == null || baseDbc == null || out == null) {
             System.err.println("compile requires --content, --base-dbc, and --out");
@@ -66,6 +75,7 @@ public final class ContentMain {
                 
                 Usage:
                   compile --content <dir> --base-dbc <DataDir/dbc> --out <dir> [--mpq-name patch-tbc-custom.MPQ]
+                  sql --content <dir> --out <file>   world database changes only, no DBC files needed
                 
                 Author YAML under content/spells/ (etc.). Bindings: content/bindings/tbc243/
                 Never overwrites stock client MPQs; emits a new overlay archive only.

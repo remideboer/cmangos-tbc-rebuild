@@ -103,8 +103,8 @@ use it: [docker/README.md](../../docker/README.md). Running the jars directly st
 
 | Service | Image | Role |
 |---------|-------|------|
-| `db` | `docker/db/Dockerfile`, on `mysql:8.4` | The four databases, on the named volume `db-data` |
-| `realm` | same as `db` | Runs once per start: writes `realmlist` name, address and port |
+| `db` | `Dockerfile`, target `db`, on `mysql:8.4` | The four databases, on the named volume `db-data` |
+| `realm` | same as `db` | Runs once per start: applies the changes of this server to the world, writes `realmlist` name, address and port |
 | `auth` | `Dockerfile`, target `auth` | `tbc-auth`, port 3724 in the container |
 | `world` | `Dockerfile`, target `world` | `tbc-world` with the Detour library, port 8085 in the container |
 
@@ -114,7 +114,7 @@ Rules:
    Auth and world still share only `account.sessionkey`.
 2. **First start.** An empty volume is filled in the order of
    [content-vs-schema.md](../04-persistence/content-vs-schema.md), without locales. An export in `docker/import`
-   replaces the standard content of that one database. Later starts never touch the content.
+   replaces the standard content of that one database. Later starts do not repeat this.
 3. **Failed install.** A half-filled database never becomes healthy, and nothing is deleted by itself.
 4. **Stop.** SIGTERM saves every player in the world and sets the realm offline before the process ends.
 5. **Settings.** The conf file sets the game rules. Compose sets DataDir, databases, address and port through the
@@ -123,7 +123,10 @@ Rules:
 7. **Reach.** Ports open on 127.0.0.1 only, unless `BIND_ADDRESS` says otherwise. The world port on the host may differ
    from 8085: `realmlist.port` follows it.
 8. **Health.** Auth listens on its port. World accepts a connection and sends `SMSG_AUTH_CHALLENGE`.
+9. **Changes of this server.** Deliberate deviations from the standard world data live in git: the `server:` part of
+   `content/spells` and the statements in `content/world`. Every start applies them before auth and world start.
+   A deviation that exists only in someone's database is lost in a new installation.
 
 The client, the launcher, the admin tool and the editor run outside the containers.
 
-Checks: `TP-DEP-001` to `TP-DEP-004` in [test-cases.yaml](../07-rebuild/test-cases.yaml).
+Checks: `TP-DEP-001` to `TP-DEP-005` in [test-cases.yaml](../07-rebuild/test-cases.yaml).

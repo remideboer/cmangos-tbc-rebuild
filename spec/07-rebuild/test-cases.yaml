@@ -13046,3 +13046,17 @@ cases:
     expect:
       - "The exported characters are there; the databases without an export have the standard content"
     automation: "manual, docker/README.md"
+
+  - id: TP-DEP-005
+    slice: dep
+    severity: P0
+    method: [client]
+    fr: [NFR-021]
+    us: [US-050]
+    spec: [01-architecture/deployment.md]
+    preconditions: ["An empty database volume, or one from before the change"]
+    steps: ["docker compose up -d --build", "Log in with a paladin, cast a seal and a blessing, look at the XP bar"]
+    expect:
+      - "The seal and the blessing last 30 minutes"
+      - "The XP bar holds 1000 XP at every level"
+    automation: "ServerSqlTest for the statements; the database in the container by hand"

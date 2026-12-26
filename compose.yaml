@@ -1,7 +1,9 @@
 # MySQL, auth and world. How to use it: docker/README.md. Settings: .env (copy .env.example).
 services:
   db:
-    build: docker/db
+    build:
+      context: .
+      target: db
     image: tbc-db
     # No restart: a restart would hide a failed install.
     restart: "no"
@@ -20,13 +22,13 @@ services:
       - ${TBC_DB_DIR:-../tbc-db}:/sql/tbc-db:ro
       - ./docker/import:/import:ro
 
-  # Runs once per start: tells the client where the world is.
+  # Runs once per start: applies the changes of this server to the world and tells the client where the world is.
   realm:
     image: tbc-db
     depends_on:
       db:
         condition: service_healthy
-    entrypoint: ["set-realm"]
+    entrypoint: ["prepare"]
     # Otherwise the MySQL image leaves an empty volume behind for every container of this step.
     tmpfs: /var/lib/mysql
     healthcheck:

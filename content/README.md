@@ -33,6 +33,7 @@ Commit **YAML + tests** only (`content/out/` and client MPQs are gitignored / no
 |------|------|
 | `spells/*.yaml` | Spell deltas (`kind: spell`) |
 | `classes/*.yaml` | ChrClasses / CharBaseInfo deltas (`kind: chrclasses`, `kind: charbaseinfo`) — e.g. Hero (classless) id 6 |
+| `world/*.sql` | Changes to other tables of the world database; must be safe to run again |
 | `items/`, `quests/`, `talents/` | Reserved for later domains (empty for now) |
 | `bindings/tbc243/` | DBC field layouts (from WoW-Spell-Editor Bindings_243_tbc) |
 | `out/` | Generated artifacts (**gitignored**) |
@@ -118,6 +119,8 @@ content\install-client-patch.bat path\to\other.MPQ
 ```
 
 Fully quit and restart the **unsigned** 8606 client after install.
+
+World changes without a DBC part: `java -jar tbc-content\…jar sql --content content --out <file>` writes every `server:` spell change and `world/*.sql`. The Docker install applies this on every start.
 
 Optional SQL: `content\out\spell_template_patch.sql` (empty unless a delta has `server:`).
 

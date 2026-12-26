@@ -1,6 +1,6 @@
 # Run the server in Docker
 
-Four containers from one `compose.yaml`: MySQL (`db`), a one-shot step that writes the realm address (`realm`), and
+Four containers from one `compose.yaml`: MySQL (`db`), a one-shot step before the servers start (`realm`), and
 the two server processes (`auth`, `world`). The WoW client stays outside Docker. The rules this setup follows:
 [spec/01-architecture/deployment.md](../spec/01-architecture/deployment.md#containers-java-rebuild).
 
@@ -38,6 +38,7 @@ password. Change or delete them before you set `BIND_ADDRESS` to anything but `1
 | Stop; the world saves all characters first | `docker compose stop` |
 | Start again | `docker compose start` |
 | New version of the code or of `content/` | `docker compose up -d --build` |
+| Own change to the world database: add it to `content/`, then | `docker compose up -d --build` |
 | Log of the world | `docker compose logs -f world` |
 | Other settings: change the `WORLD_CONF` file, then | `docker compose restart world` |
 | Copy of the characters | `docker compose exec db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --single-transaction --no-tablespaces -umangos -r /tmp/tbccharacters.sql tbccharacters'` then `docker compose cp db:/tmp/tbccharacters.sql .` |
@@ -49,6 +50,16 @@ databases, with every account and character.
 file are ignored: Compose sets them through `Mangosd_` variables, which win over the file.
 
 The containers do not start by themselves with Docker or Windows.
+
+## Changes of this server to the world database
+
+Every start applies them to `tbcmangos` before auth and world start, so an existing volume gets a new one too:
+
+- `content/spells/*.yaml`, the `server:` part: seals and blessings of a paladin last 30 minutes.
+- `content/world/*.sql`: every level takes 1000 XP.
+
+Write a statement in `content/world` so that it can run on every start. Removing it does not bring the old value back.
+A change made in the running database by hand or with `tbc-editor` stays, unless one of these files sets the same value.
 
 ## Take over existing databases
 
@@ -64,7 +75,7 @@ Works on the first start only, with an empty volume.
    mysqldump -u root -p --single-transaction --result-file=docker/import/tbclogs.sql tbclogs
    ```
 
-   Leave out `tbcmangos` for the standard world. Local changes to the world are then missing.
+   Leave out `tbcmangos` for the standard world. Changes made by hand in the old world are then missing.
    The 189 AI rules that were added by hand to a TBC-DB 1.10.0 world are not such a change: the standard world has them
    all, from `tbc-db/ACID/acid_tbc.sql`.
 3. Start as above. The old databases stay as they are; from here on the two sets go their own way.
