@@ -270,3 +270,41 @@ TC-6.125;2026-12-25;dfefc3c;automatisch;1;blocked;;Er ging maar een gem in de Ch
 TC-6.126;2026-12-25;dfefc3c;automatisch;1;blocked;;Niet bereikt door dezelfde fout in het script;20261225-230713-6.125-1
 TC-6.128;2026-12-25;dfefc3c;automatisch;1;blocked;Sockets en socketbonus staan in de tooltip, de set staat op 4/5;De broek zat niet aan: fout in de opstelling, hersteld;20261225-230713-6.125-1
 TC-5.1;2026-12-25;dfefc3c;automatisch;1;pass;25 van 25 wolven, na een kill 24;In de eerste run draaide de warrior zich niet naar de wolf (script);20261225-232329-5.1-1
+TC-3.10;2026-12-26;fc811cd;automatisch;1;pass;De twee Blackguards vallen aan, 2,5 s nadat VanCleef onder de helft is;D-38 bevestigd in de client. Speler van level 70;20261226-005522-3.10-1
+TC-6.139;2026-12-26;fc811cd;automatisch;1;pass;"1 zilver 40 koper staat meteen in de geldbuidel; Stealth blijft en een tweede keer zijn de zakken leeg";D-39 bevestigd in de client;20261226-005747-6.139-1
+TC-6.202;2026-12-26;fc811cd;automatisch;1;pass;Het icoon staat er als beer, als kat en weer als beer, en is weg zonder vorm;D-40 bevestigd in de client;20261226-005927-6.202-1
+TC-6.191;2026-12-26;fc811cd;automatisch;2;pass;Zonder Slow Fall 1873 van 3723 health kwijt (50%), met Slow Fall niets;;20261226-010106-6.191-1
+TC-6.192;2026-12-26;fc811cd;automatisch;1;inconclusive;Fire Ward vangt de eerste 610 op, daarna 605 tot 610 per 2,0 s;"Het personage gleed langs steile rots terug en stierf in de lava; andere plek gekozen voor de volgende ronde";20261226-010423-6.192-1
+TC-6.193;2026-12-26;fc811cd;automatisch;1;pass;"Adem 59,8 s, daarna 1174 van 5594 health per 2,1 s; boven water loopt de balk in 19,2 s vol";;20261226-010607-6.193-1
+TC-6.150;2026-12-26;fc811cd;automatisch;1;pass;Hij staat 3,2 s na de pijl bij de hunter en geneest onderweg niet;;20261226-011841-6.150-1
+TC-4.4;2026-12-26;fc811cd;automatisch;1;pass;You 1754 (100%) met de aggro, Heroics 1470 (83%);;20261226-012043-4.4-1
+TC-4.5;2026-12-26;fc811cd;automatisch;1;pass;Heroics 2545 (100%) met de aggro, You 1754 (68%);;20261226-012043-4.4-1
+TC-6.40;2026-12-26;fc811cd;automatisch;1;pass;Antwoord op zwaaien, niets op een saluut;;20261226-012257-6.40-1
+TC-6.185;2026-12-26;fc811cd;automatisch;1;pass;"De buff blijft zittend en is 0,3 s na de eerste stap weg; 5 naar 4 stuks";;20261226-012428-6.185-1
+TC-6.172;2026-12-26;fc811cd;automatisch;1;pass;7,1 naar 10,0 en terug naar 7,1 yard per seconde, daarna weer een manabalk;;20261226-012601-6.172-1
+TC-6.173;2026-12-26;fc811cd;automatisch;1;pass;Energiebalk met 100, 1,0 s per klap;;20261226-012739-6.173-1
+TC-6.200;2026-12-26;fc811cd;automatisch;2;inconclusive;;"De schorpioen kwam niet in beeld; hij staat 45 yard verder. Looproute aangepast, geldt na een nieuwe start van de server";20261226-020311-6.200-1
+TC-6.201;2026-12-26;fc811cd;automatisch;2;inconclusive;De Fireball raakt de Evoker (96 naar 94%) en niet de warrior;D-41: de buff bleef 5,05 s staan. In het gevechtslog van de client staat geen REFLECT-regel;20261226-020647-6.201-1
+TC-6.43;2026-12-26;fc811cd;automatisch;1;inconclusive;;"Een kritieke klap doodde de Screecher vanaf 33% en een Kolkar Packhound kwam erbij; rustiger plek en lager level gekozen";20261226-011451-6.43-1
+TC-6.196;2026-12-26;fc811cd;automatisch;2;inconclusive;;"Elke Scorch gaf Out of range: het script koos op het laatst een ander, verder elemental; hersteld";20261226-021551-6.196-1
+TC-6.197;2026-12-26;fc811cd;automatisch;2;inconclusive;;Het elemental sloeg niet, zie TC-6.196;20261226-021551-6.196-1
+TC-6.195;2026-12-26;fc811cd;automatisch;2;inconclusive;4 van 4 Fireballs verliezen 143 of 287 van 719, dus een of twee vijfde;"Geen Frostbolt gedaan: de volgende vijand stond te ver weg; script hersteld. Gevonden: D-42";20261226-021347-6.195-1
+TC-6.170;2026-12-26;fc811cd;automatisch;2;pass;Pantser 2027 naar 9615, health 6042 naar 7260, 10 rage, 2,5 s per klap;De eerste run stond op de verkeerde plek;20261226-021817-6.170-1
+TC-6.171;2026-12-26;fc811cd;automatisch;1;pass;Energie loopt op tot 100 in 7 s, 1,0 s per klap, Tiger's Fury weg met een andere vorm;;20261226-021817-6.170-1
+TC-6.198;2026-12-26;fc811cd;automatisch;2;pass;Pantser 2027 naar 2395 met Mark of the Wild en terug;De eerste run stond op de verkeerde plek;20261226-022012-6.198-1
+TC-6.135;2026-12-26;fc811cd;automatisch;1;fail;Pick Lock wordt niet verstuurd: het kistje blijft na Item is locked. vergrendeld in de client;D-44;20261226-013725-6.135-1
+TC-6.136;2026-12-26;fc811cd;automatisch;1;pass;Een Zesty Clam Meat, de clam is weg;;20261226-014013-6.136-1
+TC-6.125;2026-12-26;fc811cd;automatisch;1;pass;Kracht 288 naar 304, critical strike rating 158 naar 170, de drie gems zijn uit de tassen;;20261226-014142-6.125-1
+TC-6.126;2026-12-26;fc811cd;automatisch;1;pass;Met een blauwe gem niets extra, met drie 409 naar 451 stamina;;20261226-014142-6.125-1
+TC-6.128;2026-12-26;fc811cd;automatisch;1;pass;De tooltip noemt de sockets, de socketbonus en de set;;20261226-014142-6.125-1
+TC-6.99;2026-12-26;fc811cd;automatisch;1;pass;"332 tot 477 in het karaktervenster; Aimed Shot 1204, Steady Shot 494, Arcane Shot 323; 7 pijlen voor 7 schoten";;20261226-014332-6.99-1
+TC-6.92;2026-12-26;fc811cd;automatisch;2;inconclusive;;"Het personage had het beroep Enchanting niet; hersteld, geldt na een nieuwe start van de server";20261226-020947-6.92-1
+TC-6.93;2026-12-26;fc811cd;automatisch;2;inconclusive;;Er zat geen Crusader op het zwaard, zie TC-6.92;20261226-021217-6.93-1
+TC-6.91;2026-12-26;fc811cd;automatisch;1;pass;"1033 met beide ringen, 33 met een; Fire Blast 1168";;20261226-014934-6.91-1
+TC-6.95;2026-12-26;fc811cd;automatisch;1;pass;3,14 s, de castbalk zegt 3,12 s;;20261226-015146-6.95-1
+TC-6.97;2026-12-26;fc811cd;automatisch;1;pass;"Defense 410, dodge 7,88%, parry 7,4%, block 18,31%; zonder de beenstukken 399 en 5,91%";;20261226-015353-6.97-1
+TC-6.132;2026-12-26;fc811cd;automatisch;1;pass;"De tooltip noemt +24 Strength, +37 Stamina en +24 Defense Rating; zonder helm 171 naar 147 en 173 naar 136";;20261226-015525-6.132-1
+TC-6.147;2026-12-26;fc811cd;automatisch;1;pass;"100 + 20 met de hengel, + 45 met het aas; zonder hengel weigert de client";"De controle verwachtte eerst een pakket dat de client terecht niet stuurt; hersteld en dezelfde meting opnieuw beoordeeld";20261226-015656-6.147-1
+TC-6.122;2026-12-26;fc811cd;automatisch;2;blocked;Expertise 8 met het zwaard;D-43: /equipslot doet niets, dus de dolk kwam niet in de hand;20261226-022203-6.122-1
+TC-6.123;2026-12-26;fc811cd;automatisch;1;pass;87 stamina, 4180 van 4180 health;;20261226-020008-6.123-1
+TC-6.124;2026-12-26;fc811cd;automatisch;1;pass;Meteen na het inloggen 4180 van 4180 health;;20261226-020139-6.124-1

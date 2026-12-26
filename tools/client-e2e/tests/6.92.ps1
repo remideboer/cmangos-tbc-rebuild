@@ -2,13 +2,15 @@
 $enemy = 'Theramore Combat Dummy'
 @{
     Account = 'tester8'; Character = 'Crusader'; NeedsCommit = '676370af'
-    Seconds = 360
+    Seconds = 365
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
-    Helpers = @{ F2 = "/cast Enchant Weapon - Crusader`n/use 16"; F3 = "/use Adamantite Sharpening Stone`n/use 16"; F7 = '/startattack'; F9 = '/targetenemy' }
+    Helpers = @{ F2 = '/cast Enchanting'; F4 = "/script for i = 1, GetNumCrafts() do if GetCraftInfo(i) == 'Enchant Weapon - Crusader' then DoCraft(i) end end`n/use 16"; F3 = "/use Adamantite Sharpening Stone`n/use 16"; F7 = '/startattack'; F9 = '/targetenemy' }
     Watch = @{ sheet = $true; tips = @(16); auras = $true; cast = $true; bag = @(16207, 14344, 12811, 23529) }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'plain'; cond = 'wait'; wait = 14; seconds = 18 } }
-        @{ Keys = @('F2'); Every = 9000; Observe = @{ name = 'enchant'; cond = 'cast'; spell = 'Enchant Weapon - Crusader'; seconds = 28; setup = 'the enchant was not cast' } }
+        # /cast does not know an enchant; the window of the craft does.
+        @{ Keys = @('F2'); Every = 60000; Observe = @{ name = 'window'; cond = 'wait'; wait = 3; seconds = 5 } }
+        @{ Keys = @('F4'); Every = 9000; Observe = @{ name = 'enchant'; cond = 'cast'; spell = 'Enchant Weapon - Crusader'; seconds = 28; setup = 'the enchant was not cast' } }
         @{ Keys = @(); Observe = @{ name = 'enchanted'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @('F3'); Every = 60000; Observe = @{ name = 'sharp'; cond = 'wait'; wait = 6; seconds = 8 } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no dummy in front' } }

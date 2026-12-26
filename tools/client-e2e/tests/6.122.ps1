@@ -4,7 +4,7 @@
     Seconds = 50
     Patience = 30
     Casts = $false
-    Helpers = @{ F2 = '/equipslot 16 Sharp Bowie Knife' }
+    Helpers = @{ F2 = "/equipslot 16 Sharp Bowie Knife`n/click StaticPopup1Button1" } # the knife binds when equipped
     Watch = @{ sheet = $true; hand = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'sword'; cond = 'wait'; wait = 14; seconds = 18 } }

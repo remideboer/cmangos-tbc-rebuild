@@ -1,7 +1,7 @@
 # 6.198 Mark of the Wild gives 340 armor and 14 agility, and that agility 28 armor more.
 @{
     Account = 'tester12'; Character = 'Shifter'; NeedsCommit = '676370af'
-    Place = @{ map = 1; x = -3689.1; y = -4506.1; radius = 5; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 1; x = -3689.1; y = -4506.1; radius = 12; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 70
     Patience = 30
     Helpers = @{ F2 = '/cast [target=player] Mark of the Wild'; F3 = '/cancelaura Mark of the Wild'; F5 = '/cancelform' }

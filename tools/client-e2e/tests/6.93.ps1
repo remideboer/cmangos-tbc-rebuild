@@ -11,6 +11,7 @@
     Problem = {
         $before = First (Lines 'previous')
         if (!$before -or $before.F.character -ne 'Crusader') { 'the last login was another character: run 6.92 first' }
+        elseif ($before.F.enchanted -ne 'yes') { '6.92 did not put the enchant on the sword' }
         elseif ($before.F.minutes -ge 25) { 'the stone may be worn off' }
     }
     Judge = {

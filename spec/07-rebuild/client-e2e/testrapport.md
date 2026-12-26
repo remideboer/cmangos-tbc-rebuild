@@ -1,7 +1,7 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-25.
+Laatste resultaat: 2026-12-26.
 
 ## Samenvatting
 
@@ -13,15 +13,15 @@ Laatste resultaat: 2026-12-25.
 | Spells van de priest en de warlock | 10 | 8 | 0 | 0 | 0 | 2 |
 | Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 0 | 1 | 6 |
 | Casts onderbreken, buffs en debuffs | 10 | 7 | 0 | 0 | 0 | 3 |
-| Dreiging (threat) | 8 | 3 | 0 | 0 | 0 | 5 |
-| Gedrag van vijanden en NPC's | 24 | 10 | 0 | 0 | 1 | 13 |
+| Dreiging (threat) | 8 | 5 | 0 | 0 | 0 | 3 |
+| Gedrag van vijanden en NPC's | 24 | 11 | 0 | 0 | 2 | 11 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
-| De Deadmines als eigen dungeon | 12 | 2 | 0 | 1 | 0 | 9 |
+| De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 104 | 34 | 0 | 1 | 6 | 63 |
-| **Totaal** | 277 | 122 | 0 | 2 | 8 | 145 |
+| Overig werk zonder eigen testpersonage | 104 | 55 | 1 | 0 | 9 | 39 |
+| **Totaal** | 277 | 147 | 1 | 0 | 12 | 117 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -333,8 +333,8 @@ Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.4 | Dreigingslijst van een vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.5 | Dreigingslijst via een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.4 | Dreigingslijst van een vijand | automatisch | ✅ pass | fc811cd | You 1754 (100%) met de aggro, Heroics 1470 (83%) |  |
+| TC-4.5 | Dreigingslijst via een companion | automatisch | ✅ pass | fc811cd | Heroics 2545 (100%) met de aggro, You 1754 (68%) |  |
 
 **Genezing geeft de helft van de echte winst als dreiging**
 
@@ -378,7 +378,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.43 | Een Screecher roept een soortgenoot | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.43 | Een Screecher roept een soortgenoot | automatisch | ❔ onbeslist | fc811cd |  | Een kritieke klap doodde de Screecher vanaf 33% en een Kolkar Packhound kwam erbij; rustiger plek en lager level gekozen |
 | TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ✅ pass | a4bda20 | Drie lijfwachten na 3,3, 3,3 en 3,5 s |  |
 | TC-6.46b | De lijfwachten verdwijnen weer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -394,7 +394,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.40 | Een generaal reageert op emotes | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.40 | Een generaal reageert op emotes | automatisch | ✅ pass | fc811cd | Antwoord op zwaaien, niets op een saluut |  |
 | TC-6.47 | Een groep loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -474,7 +474,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-3.10 | VanCleef onder 50% | automatisch | 🔁 fail, hersteld, hertest nodig | dfefc3c | VanCleef roept, de twee Blackguards verschijnen maar vallen niet aan | D-38. Speler van level 70; een speler van hun eigen level is niet getest. D-38: hersteld in `6aa3d065` |
+| TC-3.10 | VanCleef onder 50% | automatisch | ✅ pass | fc811cd | De twee Blackguards vallen aan, 2,5 s nadat VanCleef onder de helft is | D-38 bevestigd in de client. Speler van level 70 |
 
 **De dungeon onthoudt zijn stand tot een reset**
 
@@ -612,24 +612,24 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.91 | Spell damage van een ring | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.92 | Crusader op een zwaard | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.91 | Spell damage van een ring | automatisch | ✅ pass | fc811cd | 1033 met beide ringen, 33 met een; Fire Blast 1168 |  |
+| TC-6.92 | Crusader op een zwaard | automatisch | ❔ onbeslist | fc811cd |  | Het personage had het beroep Enchanting niet; hersteld, geldt na een nieuwe start van de server |
+| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ❔ onbeslist | fc811cd |  | Er zat geen Crusader op het zwaard, zie TC-6.92 |
 
 **Ratings veranderen het gevecht**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.94 | Een spell geeft een critical hit | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.95 | Spell haste verkort de casttijd | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.95 | Spell haste verkort de casttijd | automatisch | ✅ pass | fc811cd | 3,14 s, de castbalk zegt 3,12 s |  |
 | TC-6.96 | Een boog schiet op zijn eigen snelheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.97 | Defense, dodge en parry rating | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.97 | Defense, dodge en parry rating | automatisch | ✅ pass | fc811cd | Defense 410, dodge 7,88%, parry 7,4%, block 18,31%; zonder de beenstukken 399 en 5,91% |  |
 
 **Schoten en werpwapens gebruiken het afstandswapen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.99 | Schoten doen de schade van de boog | automatisch | ❔ onbeslist | dfefc3c | Venster 332 tot 477, Aimed Shot 1236 tot 1266, Steady Shot 435, een pijl per schot | Arcane Shot: eerst alleen critical hits, daarna was de mana op. Script hersteld. Steady Shot telt de pijl niet mee, net als in CMaNGOS: verwachting bijgesteld naar 380 tot 520 |
+| TC-6.99 | Schoten doen de schade van de boog | automatisch | ✅ pass | fc811cd | 332 tot 477 in het karaktervenster; Aimed Shot 1204, Steady Shot 494, Arcane Shot 323; 7 pijlen voor 7 schoten |  |
 | TC-6.100 | Een werpwapen slijt | automatisch | ✅ pass | e64441f | 107 schade, 4 worpen, 4 punten slijtage |  |
 | TC-6.101 | Een toverstok blijft schieten | automatisch | ✅ pass | e64441f | Elke 1,7 tot 1,8 s, 180 tot 252 schade, stopt na Fire Blast en na een stap |  |
 | TC-6.102 | Auto Shot wacht op lopen en casten | automatisch | ✅ pass | e64441f | 2,6 tot 2,7 s per schot, geen schot tijdens lopen, 0,5 s na het stilstaan weer |  |
@@ -679,18 +679,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.123 | Demonic Embrace geeft stamina en health | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.124 | Health uit een talent blijft na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.122 | Wapenspecialisatie telt alleen voor het eigen wapen | automatisch | ⛔ geblokkeerd | fc811cd | Expertise 8 met het zwaard | D-43: /equipslot doet niets, dus de dolk kwam niet in de hand |
+| TC-6.123 | Demonic Embrace geeft stamina en health | automatisch | ✅ pass | fc811cd | 87 stamina, 4180 van 4180 health |  |
+| TC-6.124 | Health uit een talent blijft na opnieuw inloggen | automatisch | ✅ pass | fc811cd | Meteen na het inloggen 4180 van 4180 health |  |
 
 **Gems en sets geven hun bonus**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | automatisch | ⛔ geblokkeerd | dfefc3c |  | Er ging maar een gem in de Chestpiece: fout in het script, hersteld |
-| TC-6.126 | Een meta gem wacht op genoeg blauwe gems | automatisch | ⛔ geblokkeerd | dfefc3c |  | Niet bereikt door dezelfde fout in het script |
+| TC-6.125 | Gems in de juiste kleur geven ook de socketbonus | automatisch | ✅ pass | fc811cd | Kracht 288 naar 304, critical strike rating 158 naar 170, de drie gems zijn uit de tassen |  |
+| TC-6.126 | Een meta gem wacht op genoeg blauwe gems | automatisch | ✅ pass | fc811cd | Met een blauwe gem niets extra, met drie 409 naar 451 stamina |  |
 | TC-6.127 | Vier delen van Gladiator's Battlegear verkorten Intercept | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.128 | De tooltip toont sockets en de set | automatisch | ⛔ geblokkeerd | dfefc3c | Sockets en socketbonus staan in de tooltip, de set staat op 4/5 | De broek zat niet aan: fout in de opstelling, hersteld |
+| TC-6.128 | De tooltip toont sockets en de set | automatisch | ✅ pass | fc811cd | De tooltip noemt de sockets, de socketbonus en de set |  |
 
 **Bazen, kisten en aders geven hun eigen buit**
 
@@ -699,7 +699,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.129 | Een baas laat een van zijn eigen voorwerpen vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.130 | Een ader geeft vaker dan een keer erts | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.131 | Wat in een ader achterblijft, ligt er nog | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.132 | Een groen voorwerp met een achtervoegsel geeft zijn stats | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.132 | Een groen voorwerp met een achtervoegsel geeft zijn stats | automatisch | ✅ pass | fc811cd | De tooltip noemt +24 Strength, +37 Stamina en +24 Defense Rating; zonder helm 171 naar 147 en 173 naar 136 |  |
 | TC-6.133 | Health per vijf seconden, ook in gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een slot vraagt om een sleutel of om vaardigheid**
@@ -707,8 +707,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.134 | Een deur op slot openen met de sleutel en met Pick Lock | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.135 | Een kistje in de tas openbreken | automatisch | ⛔ geblokkeerd | dfefc3c |  | Het personage had geen Thieves' Tools; hersteld, geldt na een nieuwe start van de server |
-| TC-6.136 | Een schelp openen | automatisch | ❔ onbeslist | dfefc3c |  | Het buitvenster sloot door automatisch pakken sneller dan het script verwachtte; script hersteld, de clam is op |
+| TC-6.135 | Een kistje in de tas openbreken | automatisch | ❌ fail | fc811cd | Pick Lock wordt niet verstuurd: het kistje blijft na Item is locked. vergrendeld in de client | D-44. D-44: open |
+| TC-6.136 | Een schelp openen | automatisch | ✅ pass | fc811cd | Een Zesty Clam Meat, de clam is weg |  |
 | TC-6.137 | Erts vraagt om genoeg mining | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.138 | Weglopen breekt het mijnen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -716,14 +716,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | 🔁 fail, hersteld, hertest nodig | dfefc3c | De zakken geven 3 zilver 50 koper, maar de geldbuidel blijft minstens 6 s op 0; Stealth blijft en een tweede keer zijn de zakken leeg | D-39. D-39: hersteld in `6aa3d065` |
+| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | ✅ pass | fc811cd | 1 zilver 40 koper staat meteen in de geldbuidel; Stealth blijft en een tweede keer zijn de zakken leeg | D-39 bevestigd in de client |
 | TC-6.140 | Een voorwerp disenchanten | automatisch | ✅ pass | dfefc3c | Disenchant geeft 2 Greater Planar Essence en het mes is weg; de Skinning Knife wordt geweigerd | De eerste run faalde door een fout in het script |
 | TC-6.141 | Erts prospecten | automatisch | ✅ pass | dfefc3c | 12, 7, 2 ertsen; te weinig erts en Adamantite worden geweigerd | De eerste run faalde door een fout in het script |
 | TC-6.142 | Villen vraagt om genoeg skinning | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.144 | Vissen vanaf de kant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.145 | Te vroeg of te laat klikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.146 | Vissen in een school | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.147 | Hengel en aas verhogen de vaardigheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.147 | Hengel en aas verhogen de vaardigheid | automatisch | ✅ pass | fc811cd | 100 + 20 met de hengel, + 45 met het aas; zonder hengel weigert de client | De controle verwachtte eerst een pakket dat de client terecht niet stuurt; hersteld en dezelfde meting opnieuw beoordeeld |
 
 **Wie uitlogt, is van de kaart**
 
@@ -748,7 +748,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.150 | Een vijand bereikt mij achter een boomwortel | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.150 | Een vijand bereikt mij achter een boomwortel | automatisch | ✅ pass | fc811cd | Hij staat 3,2 s na de pijl bij de hunter en geneest onderweg niet |  |
 | TC-6.175 | Een vijand die even niet bij mij kon, vecht door | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.176 | Een vijand die niet bij mij kan, valt mijn companion aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -764,11 +764,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.170 | Berenvorm | automatisch | ✅ pass | dfefc3c | Pantser 1029 naar 4625, health 5223 naar 6031, 10 rage, 2,5 s per klap | Broek en schoenen uit de lijst zaten niet aan (opstelling, hersteld): vandaar niet 2027 en 6042 |
-| TC-6.171 | Kattenvorm | automatisch | ✅ pass | dfefc3c | 40 energie, na 7 s 100, 1,0 s per klap, Tiger's Fury weg met een andere vorm | Shred niet gedaan. Het icoon van Leader of the Pack verdwijnt bij de wissel: D-40 |
-| TC-6.172 | Reizen als dier en terug naar de eigen vorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.170 | Berenvorm | automatisch | ✅ pass | fc811cd | Pantser 2027 naar 9615, health 6042 naar 7260, 10 rage, 2,5 s per klap | De eerste run stond op de verkeerde plek |
+| TC-6.171 | Kattenvorm | automatisch | ✅ pass | fc811cd | Energie loopt op tot 100 in 7 s, 1,0 s per klap, Tiger's Fury weg met een andere vorm |  |
+| TC-6.172 | Reizen als dier en terug naar de eigen vorm | automatisch | ✅ pass | fc811cd | 7,1 naar 10,0 en terug naar 7,1 yard per seconde, daarna weer een manabalk |  |
 | TC-6.177 | Volle mana na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.173 | Opnieuw inloggen als kat | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.173 | Opnieuw inloggen als kat | automatisch | ✅ pass | fc811cd | Energiebalk met 100, 1,0 s per klap |  |
 | TC-6.174 | Houdingen van de warrior | automatisch | ✅ pass | dfefc3c | Rage naar 10; schade 495-668 naar 446-601; critical strike 5,26% naar 8,26% |  |
 
 **Een veiling brengt het item bij de koper en het geld bij de verkoper**
@@ -787,7 +787,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.184 | Stealth van een hogere rang verbreken | automatisch | ✅ pass | dfefc3c | Het paard komt na 3,0 s en is twee keer zo snel; in gevecht geweigerd |  |
-| TC-6.185 | Eten, opstaan en te paard het water in | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.185 | Eten, opstaan en te paard het water in | automatisch | ✅ pass | fc811cd | De buff blijft zittend en is 0,3 s na de eerste stap weg; 5 naar 4 stuks |  |
 
 **Een rijdier is te zien en eindigt overal waar het hoort**
 
@@ -818,9 +818,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.191 | Van een klif springen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.192 | In de lava | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.193 | Adem onder water | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.191 | Van een klif springen | automatisch | ✅ pass | fc811cd | Zonder Slow Fall 1873 van 3723 health kwijt (50%), met Slow Fall niets |  |
+| TC-6.192 | In de lava | automatisch | ❔ onbeslist | fc811cd | Fire Ward vangt de eerste 610 op, daarna 605 tot 610 per 2,0 s | Het personage gleed langs steile rots terug en stierf in de lava; andere plek gekozen voor de volgende ronde |
+| TC-6.193 | Adem onder water | automatisch | ✅ pass | fc811cd | Adem 59,8 s, daarna 1174 van 5594 health per 2,1 s; boven water loopt de balk in 19,2 s vol |  |
 | TC-6.194 | Te ver de zee op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In een dungeon eindigt een gevecht niet door afstand**
@@ -828,18 +828,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.199 | Arugal vecht door na de dood van de companion | handmatig | ⬜ niet uitgevoerd |  |  | D-37: hersteld in `c9ffbaa2` |
-| TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.200 | Een bange speler rent rond en krijgt daarna de besturing terug | automatisch | ❔ onbeslist | fc811cd |  | De schorpioen kwam niet in beeld; hij staat 45 yard verder. Looproute aangepast, geldt na een nieuwe start van de server |
+| TC-6.201 | Spell Reflection kaatst een Fireball terug | automatisch | ❔ onbeslist | fc811cd | De Fireball raakt de Evoker (96 naar 94%) en niet de warrior | D-41: de buff bleef 5,05 s staan. In het gevechtslog van de client staat geen REFLECT-regel. D-41: open |
 
 **Weerstand houdt magie geheel of deels tegen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.196 | Spells op een veel hogere vijand | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.197 | Een vijand die met vorst slaat | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.198 | Agility uit een buff geeft armor | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.202 | Leader of the Pack blijft zichtbaar in elke vorm | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.195 | Fireball op een vijand met vuurweerstand | automatisch | ❔ onbeslist | fc811cd | 4 van 4 Fireballs verliezen 143 of 287 van 719, dus een of twee vijfde | Geen Frostbolt gedaan: de volgende vijand stond te ver weg; script hersteld. Gevonden: D-42. D-42: open |
+| TC-6.196 | Spells op een veel hogere vijand | automatisch | ❔ onbeslist | fc811cd |  | Elke Scorch gaf Out of range: het script koos op het laatst een ander, verder elemental; hersteld |
+| TC-6.197 | Een vijand die met vorst slaat | automatisch | ❔ onbeslist | fc811cd |  | Het elemental sloeg niet, zie TC-6.196 |
+| TC-6.198 | Agility uit een buff geeft armor | automatisch | ✅ pass | fc811cd | Pantser 2027 naar 2395 met Mark of the Wild en terug | De eerste run stond op de verkeerde plek |
+| TC-6.202 | Leader of the Pack blijft zichtbaar in elke vorm | automatisch | ✅ pass | fc811cd | Het icoon staat er als beer, als kat en weer als beer, en is weg zonder vorm | D-40 bevestigd in de client |
 
 **De geldbuidel volgt het geld van het personage**
 
@@ -901,9 +901,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-35 | TC-6.53 | Mist een spell van een vijand, dan meldt de server aan de client een treffer zonder schade: SpellEngine.applySchoolOrWeaponDamage geeft de misser niet door, dus geen SMSG_SPELLLOGMISS | 639c921 | 43c48a13 | bevestigd in de client |
 | D-36 | TC-3.8 | Een speler of companion die gestund is slaat gewoon door (nagespeeld zonder client bij Mr. Smite en Arugal): PlayerCombatTick.swings en CompanionBehavior kijken niet naar een stun. CMaNGOS: Unit::AttackerStateUpdate stopt bij UNIT_STAT_CAN_NOT_REACT | 260a714d | 5b8dc8c9 | bevestigd in de client |
 | D-37 | TC-6.199 | Arugal gaat na een teleport van ruim 30 yards naar huis met volle health als 15 seconden niemand hem raakt (nagespeeld zonder client): Combat.shouldEvade past de afstandsregel ook in dungeons toe. CMaNGOS: CombatManager::Update slaat die regel in dungeons over | a4ead35a | c9ffbaa2 | hersteld, nog niet bevestigd |
-| D-38 | TC-3.10 | De twee Defias Blackguards die VanCleef roept vallen een speler van level 70 niet aan: PetBodies.summon (PetBodies.java:100) geeft ze de vijand van hun eigenaar niet door, dus ze reageren alleen op wie dichtbij komt. CMaNGOS: PetAI valt aan wie de eigenaar bevecht | dfefc3c | 6aa3d065 | hersteld, nog niet bevestigd |
-| D-39 | TC-6.139 | Geld uit een buitvenster staat in de chat maar niet in de geldbuidel: LootHandler.lootMoney (LootHandler.java:182) boekt het en stuurt PLAYER_FIELD_COINAGE niet. Geld van een lijk loopt langs dezelfde code | dfefc3c | 6aa3d065 | hersteld, nog niet bevestigd |
+| D-38 | TC-3.10 | De twee Defias Blackguards die VanCleef roept vallen een speler van level 70 niet aan: PetBodies.summon (PetBodies.java:100) geeft ze de vijand van hun eigenaar niet door, dus ze reageren alleen op wie dichtbij komt. CMaNGOS: PetAI valt aan wie de eigenaar bevecht | dfefc3c | 6aa3d065 | bevestigd in de client |
+| D-39 | TC-6.139 | Geld uit een buitvenster staat in de chat maar niet in de geldbuidel: LootHandler.lootMoney (LootHandler.java:182) boekt het en stuurt PLAYER_FIELD_COINAGE niet. Geld van een lijk loopt langs dezelfde code | dfefc3c | 6aa3d065 | bevestigd in de client |
 | D-40 | TC-6.171 | Het icoon van Leader of the Pack verdwijnt als een druid van beer naar kat gaat, de bonus blijft: AuraRemoval.drop (AuraRemoval.java:114) meldt de plek leeg, en dezelfde buff op dezelfde plek binnen een tick wordt niet opnieuw gemeld | dfefc3c | 6aa3d065 | bevestigd in de client |
+| D-41 | TC-6.201 | Spell Reflection kaatst meer dan een spreuk terug: ProcRules.load (ProcRules.java:226) leest een spreuk met ladingen alleen als een andere regel hem roept of als hij al een regel heeft. 23920 heeft ProcCharges 1 en valt erbuiten, dus Reflection vindt geen regel en er gaat geen lading af | fc811cd |  | open |
+| D-42 | TC-6.195 | Een periodieke aura van een vijand haalt gemiste tikken in: AuraPulseService.tickMaps (AuraPulseService.java:63) werkt vijanden alleen bij met een speler in de buurt, en AuraSlots.pulsePeriodic (AuraSlots.java:256) telt per servertik een periode op. Na 40 minuten zonder speler trof Fire Shield van een Heckling Fel Sprite 20 keer per seconde. CMaNGOS telt alleen de tijd waarin de vijand wordt bijgewerkt | fc811cd |  | open |
+| D-43 | TC-6.122 | /equipslot doet niets: CMSG_AUTOEQUIP_ITEM_SLOT (0x10F, Opcodes.java:278) heeft geen afhandeling. CMaNGOS: ItemHandler.cpp:92 ruilt het voorwerp naar dat vak | fc811cd |  | open |
+| D-44 | TC-6.135 | Een kistje blijft na Item is locked. vergrendeld in de client, en Pick Lock werkt er dan niet op: InventoryHandler.sendEquipErr (InventoryHandler.java:358) stuurt SMSG_INVENTORY_CHANGE_FAILURE zonder het nummer van het voorwerp. CMaNGOS stuurt het mee (SpellHandler.cpp:223 en 231); de client geeft alleen dat voorwerp vrij. Oorzaak gelezen in de client, bewijs volgt na de reparatie | fc811cd |  | open |
 
 ## Uitvoeringen
 
@@ -1180,3 +1184,41 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.126 | 2026-12-25 | dfefc3c | automatisch | 1 | ⛔ geblokkeerd |  | Niet bereikt door dezelfde fout in het script | 20261225-230713-6.125-1 |
 | TC-6.128 | 2026-12-25 | dfefc3c | automatisch | 1 | ⛔ geblokkeerd | Sockets en socketbonus staan in de tooltip, de set staat op 4/5 | De broek zat niet aan: fout in de opstelling, hersteld | 20261225-230713-6.125-1 |
 | TC-5.1 | 2026-12-25 | dfefc3c | automatisch | 1 | ✅ pass | 25 van 25 wolven, na een kill 24 | In de eerste run draaide de warrior zich niet naar de wolf (script) | 20261225-232329-5.1-1 |
+| TC-3.10 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | De twee Blackguards vallen aan, 2,5 s nadat VanCleef onder de helft is | D-38 bevestigd in de client. Speler van level 70 | 20261226-005522-3.10-1 |
+| TC-6.139 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 1 zilver 40 koper staat meteen in de geldbuidel; Stealth blijft en een tweede keer zijn de zakken leeg | D-39 bevestigd in de client | 20261226-005747-6.139-1 |
+| TC-6.202 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Het icoon staat er als beer, als kat en weer als beer, en is weg zonder vorm | D-40 bevestigd in de client | 20261226-005927-6.202-1 |
+| TC-6.191 | 2026-12-26 | fc811cd | automatisch | 2 | ✅ pass | Zonder Slow Fall 1873 van 3723 health kwijt (50%), met Slow Fall niets |  | 20261226-010106-6.191-1 |
+| TC-6.192 | 2026-12-26 | fc811cd | automatisch | 1 | ❔ onbeslist | Fire Ward vangt de eerste 610 op, daarna 605 tot 610 per 2,0 s | Het personage gleed langs steile rots terug en stierf in de lava; andere plek gekozen voor de volgende ronde | 20261226-010423-6.192-1 |
+| TC-6.193 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Adem 59,8 s, daarna 1174 van 5594 health per 2,1 s; boven water loopt de balk in 19,2 s vol |  | 20261226-010607-6.193-1 |
+| TC-6.150 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Hij staat 3,2 s na de pijl bij de hunter en geneest onderweg niet |  | 20261226-011841-6.150-1 |
+| TC-4.4 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | You 1754 (100%) met de aggro, Heroics 1470 (83%) |  | 20261226-012043-4.4-1 |
+| TC-4.5 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Heroics 2545 (100%) met de aggro, You 1754 (68%) |  | 20261226-012043-4.4-1 |
+| TC-6.40 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Antwoord op zwaaien, niets op een saluut |  | 20261226-012257-6.40-1 |
+| TC-6.185 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | De buff blijft zittend en is 0,3 s na de eerste stap weg; 5 naar 4 stuks |  | 20261226-012428-6.185-1 |
+| TC-6.172 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 7,1 naar 10,0 en terug naar 7,1 yard per seconde, daarna weer een manabalk |  | 20261226-012601-6.172-1 |
+| TC-6.173 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Energiebalk met 100, 1,0 s per klap |  | 20261226-012739-6.173-1 |
+| TC-6.200 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist |  | De schorpioen kwam niet in beeld; hij staat 45 yard verder. Looproute aangepast, geldt na een nieuwe start van de server | 20261226-020311-6.200-1 |
+| TC-6.201 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist | De Fireball raakt de Evoker (96 naar 94%) en niet de warrior | D-41: de buff bleef 5,05 s staan. In het gevechtslog van de client staat geen REFLECT-regel | 20261226-020647-6.201-1 |
+| TC-6.43 | 2026-12-26 | fc811cd | automatisch | 1 | ❔ onbeslist |  | Een kritieke klap doodde de Screecher vanaf 33% en een Kolkar Packhound kwam erbij; rustiger plek en lager level gekozen | 20261226-011451-6.43-1 |
+| TC-6.196 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist |  | Elke Scorch gaf Out of range: het script koos op het laatst een ander, verder elemental; hersteld | 20261226-021551-6.196-1 |
+| TC-6.197 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist |  | Het elemental sloeg niet, zie TC-6.196 | 20261226-021551-6.196-1 |
+| TC-6.195 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist | 4 van 4 Fireballs verliezen 143 of 287 van 719, dus een of twee vijfde | Geen Frostbolt gedaan: de volgende vijand stond te ver weg; script hersteld. Gevonden: D-42 | 20261226-021347-6.195-1 |
+| TC-6.170 | 2026-12-26 | fc811cd | automatisch | 2 | ✅ pass | Pantser 2027 naar 9615, health 6042 naar 7260, 10 rage, 2,5 s per klap | De eerste run stond op de verkeerde plek | 20261226-021817-6.170-1 |
+| TC-6.171 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Energie loopt op tot 100 in 7 s, 1,0 s per klap, Tiger's Fury weg met een andere vorm |  | 20261226-021817-6.170-1 |
+| TC-6.198 | 2026-12-26 | fc811cd | automatisch | 2 | ✅ pass | Pantser 2027 naar 2395 met Mark of the Wild en terug | De eerste run stond op de verkeerde plek | 20261226-022012-6.198-1 |
+| TC-6.135 | 2026-12-26 | fc811cd | automatisch | 1 | ❌ fail | Pick Lock wordt niet verstuurd: het kistje blijft na Item is locked. vergrendeld in de client | D-44 | 20261226-013725-6.135-1 |
+| TC-6.136 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Een Zesty Clam Meat, de clam is weg |  | 20261226-014013-6.136-1 |
+| TC-6.125 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Kracht 288 naar 304, critical strike rating 158 naar 170, de drie gems zijn uit de tassen |  | 20261226-014142-6.125-1 |
+| TC-6.126 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Met een blauwe gem niets extra, met drie 409 naar 451 stamina |  | 20261226-014142-6.125-1 |
+| TC-6.128 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | De tooltip noemt de sockets, de socketbonus en de set |  | 20261226-014142-6.125-1 |
+| TC-6.99 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 332 tot 477 in het karaktervenster; Aimed Shot 1204, Steady Shot 494, Arcane Shot 323; 7 pijlen voor 7 schoten |  | 20261226-014332-6.99-1 |
+| TC-6.92 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist |  | Het personage had het beroep Enchanting niet; hersteld, geldt na een nieuwe start van de server | 20261226-020947-6.92-1 |
+| TC-6.93 | 2026-12-26 | fc811cd | automatisch | 2 | ❔ onbeslist |  | Er zat geen Crusader op het zwaard, zie TC-6.92 | 20261226-021217-6.93-1 |
+| TC-6.91 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 1033 met beide ringen, 33 met een; Fire Blast 1168 |  | 20261226-014934-6.91-1 |
+| TC-6.95 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 3,14 s, de castbalk zegt 3,12 s |  | 20261226-015146-6.95-1 |
+| TC-6.97 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Defense 410, dodge 7,88%, parry 7,4%, block 18,31%; zonder de beenstukken 399 en 5,91% |  | 20261226-015353-6.97-1 |
+| TC-6.132 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | De tooltip noemt +24 Strength, +37 Stamina en +24 Defense Rating; zonder helm 171 naar 147 en 173 naar 136 |  | 20261226-015525-6.132-1 |
+| TC-6.147 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 100 + 20 met de hengel, + 45 met het aas; zonder hengel weigert de client | De controle verwachtte eerst een pakket dat de client terecht niet stuurt; hersteld en dezelfde meting opnieuw beoordeeld | 20261226-015656-6.147-1 |
+| TC-6.122 | 2026-12-26 | fc811cd | automatisch | 2 | ⛔ geblokkeerd | Expertise 8 met het zwaard | D-43: /equipslot doet niets, dus de dolk kwam niet in de hand | 20261226-022203-6.122-1 |
+| TC-6.123 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | 87 stamina, 4180 van 4180 health |  | 20261226-020008-6.123-1 |
+| TC-6.124 | 2026-12-26 | fc811cd | automatisch | 1 | ✅ pass | Meteen na het inloggen 4180 van 4180 health |  | 20261226-020139-6.124-1 |

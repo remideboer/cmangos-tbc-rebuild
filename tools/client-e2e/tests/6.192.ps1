@@ -1,7 +1,7 @@
 # 6.192 Lava burns every 2 seconds for about 600, and Fire Ward takes the first burns.
 @{
     Account = 'tester14'; Character = 'Ember'; NeedsCommit = '676370af'
-    Place = @{ map = 0; x = -7768; y = -1340; radius = 3; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 0; x = -7760; y = -1220; radius = 3; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 90
     Patience = 30
     Helpers = @{}

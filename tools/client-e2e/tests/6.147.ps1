@@ -3,6 +3,7 @@
     Account = 'tester12'; Character = 'Angler'; NeedsCommit = '676370af'
     Seconds = 70
     Patience = 30
+    Casts = $false # the client itself refuses Fishing, and a lure is an item
     Helpers = @{ F2 = "/use Shiny Bauble`n/use 16"; F3 = '/script PickupInventoryItem(16) PutItemInBackpack()' }
     Watch = @{ skill = 'Fishing'; hand = $true; cast = $true }
     Steps = @(

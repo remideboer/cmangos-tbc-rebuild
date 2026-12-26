@@ -2,7 +2,7 @@
 # with the next form.
 @{
     Account = 'tester12'; Character = 'Shifter'; NeedsCommit = '260a714d'
-    Place = @{ map = 1; x = -3689.1; y = -4506.1; radius = 5; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 1; x = -3689.1; y = -4506.1; radius = 12; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 120
     Patience = 30
     # Every form has its own action bar, so the keys 1 to 5 are other buttons there.

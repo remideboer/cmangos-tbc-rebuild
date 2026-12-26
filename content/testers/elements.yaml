@@ -20,7 +20,7 @@ characters:
     # Hellfire Peninsula, among the Heckling Fel Sprites (level 57 to 58, 186 fire resistance).
     at: {map: 530, x: 213.0, y: 2090.0, z: 39.5, o: 1.57}
     zone: 3483
-    bar: [27070, 27072]                                   # Fireball, Frostbolt
+    bar: [8400, 7322]                                     # Fireball and Frostbolt, rank 5: of the last rank two kill a sprite
 
   - name: Stoker
     tests: "6.196, 6.197"
@@ -77,8 +77,8 @@ characters:
     race: human
     class: mage
     level: 70
-    # Burning Steppes, on a shore where the lava is shallow enough to walk out again.
-    at: {map: 0, x: -7768.0, y: -1340.0, z: 130.2, o: 0.0}
+    # Burning Steppes, eleven yards from shallow lava. The ground is even on both sides: along a slope the way back leads into the lava.
+    at: {map: 0, x: -7760.0, y: -1220.0, z: 206.0, o: 0.0}
     zone: 46
     bar: [27128]                                          # Fire Ward
 
@@ -91,12 +91,12 @@ characters:
     at: {map: 1, x: -3675.0, y: -4700.0, z: -8.0, o: 0.0}
     zone: 15
 
-  # Screech is of level 5 and dies before a Screecher of level 13 to 15 is at 30%. At 22 the Kolkar beside them join.
+  # Screech is of level 5 and dies before a Screecher of level 13 to 15 is at 30%..
   - name: Shrill
     tests: "6.43"
     race: orc
     class: warrior
-    level: 35
-    at: {map: 1, x: -1138, y: -2840, z: 98, o: 3.8}
+    level: 28
+    at: {map: 1, x: -825, y: -3169, z: 93, o: 3.64}
     zone: 17
     bar: [6603]                                           # Attack

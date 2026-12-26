@@ -59,6 +59,7 @@ characters:
     level: 70
     near: {npc: 4952, distance: 3}                        # Theramore Combat Dummy
     zone: 15
-    spells: [20034]                                       # Enchant Weapon - Crusader
+    skills: {333: 300}                                    # Enchanting
+    spells: [13920, 20034]                                # Enchanting (Artisan), Enchant Weapon - Crusader
     items: [12584, 16207, {id: 14344, count: 8}, {id: 12811, count: 4}, {id: 23529, count: 5}]   # Grand Marshal's Longsword, rod, shards, orbs, Adamantite Sharpening Stone
     bar: [6603, 20034]                                    # Attack, Enchant Weapon - Crusader

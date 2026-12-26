@@ -493,7 +493,11 @@ local function sample(now)
     if now - (looked or 0) >= 0.5 then
         looked = now
         if watch.sheet then fact("sheet", characterWindow()) end
-        for _, slot in ipairs(watch.tips or {}) do fact("tip" .. slot, "text=" .. table.concat(tooltip(slot), "/")) end
+        for _, slot in ipairs(watch.tips or {}) do
+            local text = table.concat(tooltip(slot), "/")
+            fact("tip" .. slot, "text=" .. text)
+            if string.find(text, "/Crusader/", 1, true) then ClientE2EResult.enchanted = "yes" end
+        end
         if watch.talents then
             local spent, names = talents()
             fact("talents", string.format("free=%d;spent=%d;names=%s", UnitCharacterPoints("player"), spent, names))
@@ -760,8 +764,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s", tostring(previous.character), tostring(previous.stance),
-                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents)))
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s", tostring(previous.character), tostring(previous.stance),
+                tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end

@@ -114,11 +114,11 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.147;31;Angler;;;;;none;1;65;;6529*1;;;;
 6.191;4;Plummet;1 -6118 -3248;;;;none;40;60;;;;;yes;
 6.191-slow;5;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
-6.192;6;Ember;0 -7768 -1340;;;;none;60;75;27128*1;;;;yes;
+6.192;6;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
 6.193;7;Diver;;;;;none;1;120;;;;;yes;
 6.200;8;Trembler;;Scorpid Terror;45;45;meet;50;200;;;;yes;yes;
 6.201;9;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
-6.195;18;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;27070*6/27072*4;;;yes;;
+6.195;18;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
 6.196;17;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
 6.198;20;Shifter;1 -3689.1 -4506.1;;;;none;1;65;26990*1;;;;;
 6.202;3;Shifter;1 -3689.1 -4506.1;;;;none;1;70;9634*2/768*1;;;;;

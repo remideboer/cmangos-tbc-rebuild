@@ -2,12 +2,12 @@
 $enemy = 'Bonechewer Evoker'
 @{
     Account = 'tester14'; Character = 'Mirror'; NeedsCommit = '676370af'
-    Seconds = 330
+    Seconds = 365
     Patience = 30
     Helpers = @{ F2 = '/cast Bloodrage'; F7 = '/startattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; cast = $true; enemyCast = $true; auras = $true; plates = $true; near = $true; own = $true; enemy = $enemy }
     Steps = @(
-        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy
+        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Star
         # Spell Reflection asks for 25 rage; its button is dark without.
         @{ Keys = @('F7', 'F2', 'W:150'); Every = 900; Observe = @{ name = 'rage'; cond = 'lit'; button = 1; seconds = 50; setup = 'not enough rage' } }
         @{ Keys = @(); Observe = @{ name = 'cast'; cond = 'casting'; spell = 'Fireball'; left = 1.3; seconds = 40; setup = 'the Evoker cast no Fireball' } }

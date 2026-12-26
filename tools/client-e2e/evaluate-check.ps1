@@ -1758,11 +1758,12 @@ ExpectFail '15 seconds' (Verdict ($good -replace '^75.10', '66.00')) 'gone too e
 ExpectSetup 'no Holy Strength' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 60 -and $_ -notlike '*met|holy' }) + '270.00|setup|no Holy Strength in four minutes' + '270.10|done|hits=0')) 'bad luck'
 
 $test = '6.93'
-$good = @('0.00|ready|Crusader', '0.10|previous|character=Crusader;minutes=2', '0.50|tip16|text=Grand Marshal''s Longsword/Crusader/Sharpened (Weapon Damage +12) (56 min)/Durability 90 / 90') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+$good = @('0.00|ready|Crusader', '0.10|previous|character=Crusader;minutes=2;enchanted=yes', '0.50|tip16|text=Grand Marshal''s Longsword/Crusader/Sharpened (Weapon Damage +12) (56 min)/Durability 90 / 90') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Crusader is still' (Verdict ($good -replace '/Crusader/', '/')) 'the enchant is lost'
 ExpectFail 'still runs' (Verdict ($good -replace '/Sharpened[^/]*', '')) 'the stone is lost'
 ExpectSetup 'run 6.92 first' (Verdict ($good -replace 'character=Crusader', 'character=Mending')) 'another login in between'
+ExpectSetup '6.92 did not' (Verdict ($good -replace ';enchanted=yes', ';enchanted=nil' -replace '/Crusader/', '/')) 'nothing to keep, from round ten'
 
 # --- 6.95 spell haste
 $test = '6.95'
@@ -1845,6 +1846,7 @@ $test = '6.147'
 $good = @('0.00|ready|Angler', '0.50|hand|item=6365', '0.50|skill|name=Fishing;rank=100;bonus=20') + (Met 'pole' 0.1 14) + '20.00|skill|name=Fishing;rank=100;bonus=45' + (Met 'lure' 14.1 22) + '22.50|hand|item=none' + '22.50|skill|name=Fishing;rank=100;bonus=0' + (Met 'bare' 22.1 25) +
     '25.10|step|refused' + '26.00|error|Must have a Fishing Pole equipped' + '26.00|met|refused' + (Met 'end' 26.1 28) + '28.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict $good 20 'CMSG_AUTOSTORE_BAG_ITEM') 'the client itself refuses Fishing, and a lure is an item'
 ExpectFail 'pole gives 20' (Verdict ($good -replace 'bonus=20', 'bonus=0')) 'the pole does nothing'
 ExpectFail 'With the lure 45' (Verdict ($good -replace 'bonus=45', 'bonus=20')) 'the lure does nothing'
 ExpectFail 'No fishing' (Verdict ($good + '25.50|cast|start;spell=Fishing')) 'it fishes with bare hands'
@@ -1919,11 +1921,12 @@ ExpectSetup 'missed' (Verdict ($good -replace 'how=REFLECT', 'how=RESIST')) 'the
 $test = '6.195'
 $bolts = { param($at, $spell, $amount, $resisted) 0..5 | ForEach-Object { "$($at + $_ * 3)|log|SPELL_DAMAGE;spell=$spell;by=Kindler;to=Heckling Fel Sprite;amount=$amount;crit=0$(if ($resisted -and $_ -lt 4) { ";resisted=$resisted" });school=4" } }
 $frame = @('0.00|ready|Kindler') + (Met 'select' 0.1 14) + (Met 'fire' 14.1 56.1) + (Met 'frost' 56.2 78.2) + '80.00|done|hits=0'
-Expect 'PASS' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150) + (& $bolts 58 'Frostbolt' 600 0))) 'good record'
+Expect 'PASS' (Verdict ($frame + (& $bolts 16 'Fireball' 480 120) + (& $bolts 58 'Frostbolt' 600 0))) 'good record'
+Expect 'PASS' (Verdict ($frame + (& $bolts 16 'Fireball' 432 287) + (& $bolts 58 'Frostbolt' 600 0))) 'two fifths, from round ten'
 ExpectFail 'Most Fireballs' (Verdict ($frame + (& $bolts 16 'Fireball' 600 0) + (& $bolts 58 'Frostbolt' 600 0))) 'no resistance'
-ExpectFail 'A quarter' (Verdict ($frame + (& $bolts 16 'Fireball' 500 100) + (& $bolts 58 'Frostbolt' 600 0))) 'an odd part'
-ExpectFail 'No Frostbolt' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150) + (& $bolts 58 'Frostbolt' 450 150))) 'the wrong school'
-ExpectSetup 'only 0 Frostbolts' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150))) 'nothing left to hit'
+ExpectFail 'In fifths' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150) + (& $bolts 58 'Frostbolt' 600 0))) 'an odd part'
+ExpectFail 'No Frostbolt' (Verdict ($frame + (& $bolts 16 'Fireball' 480 120) + (& $bolts 58 'Frostbolt' 480 120))) 'the wrong school'
+ExpectSetup 'only 0 Frostbolts' (Verdict ($frame + (& $bolts 16 'Fireball' 480 120))) 'nothing left to hit'
 
 # --- 6.196 a much higher enemy, 6.197 blows of frost
 $test = '6.196'

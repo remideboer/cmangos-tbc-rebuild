@@ -67,7 +67,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
 
     @TC-6.43 @auto
     Scenario: Een Screecher roept een soortgenoot
-      Gegeven personage "Screech" vecht met een van twee Sunscale Screechers
+      Gegeven personage "Shrill" (level 28) vecht met een van twee Sunscale Screechers
       Als die onder 30% health komt
       Dan valt de tweede Screecher mij aan
 

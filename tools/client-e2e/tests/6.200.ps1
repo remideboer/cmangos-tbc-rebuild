@@ -2,7 +2,7 @@
 $enemy = 'Scorpid Terror'
 @{
     Account = 'tester14'; Character = 'Trembler'; NeedsCommit = '676370af'
-    Seconds = 430
+    Seconds = 472
     Patience = 30
     Casts = $false
     Helpers = @{ F7 = '/startattack'; F9 = "/target $enemy" }
@@ -10,7 +10,9 @@ $enemy = 'Scorpid Terror'
     Steps = @(
         # It walks a route of some 60 yards.
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'comes'; cond = 'target'; unit = $enemy; full = 0; seconds = 150; clear = 'F9'; setup = 'the scorpid did not pass' } }
-        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Far
+        # After a new start of the world the warrior looks at its route, 45 yards away.
+        @{ Keys = @('W:3500'); Every = 60000; Observe = @{ name = 'ahead'; cond = 'wait'; wait = 4.5; seconds = 7 } }
+        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Far -Wide
         @{ Keys = @('W:200', 'F7'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Trembler'; seconds = 40; setup = 'no blow on the scorpid' } }
         @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'fear'; cond = 'control'; on = $false; seconds = 45 } }
         # Keys that must do nothing.

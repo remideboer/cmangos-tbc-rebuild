@@ -204,23 +204,30 @@ Order after a start of the world: place Holyshock, `2.6-companion`, `2.5-healths
 `2.1`, `2.11`, `6.3`, `6.18`, `6.26`, `6.25`, `6.19`. `6.18` and `6.19` share a bear: leave time for a respawn. `2.6-alone` needs
 Holyshock at its own enemies: run it after another start of the world, before Holyshock is placed.
 
-### The next round
+### After the round of 26 December on fc811cd9
 
-34 tests, about 57 minutes, after a new start of the world with these scripts and characters. The column `round` of
-`scenarios.csv` is the order. What a player notices most comes first, so a round that is stopped halfway has shown that:
+34 tests ran: 24 passed, 1 failed (`6.135`, D-44) and 9 gave no verdict. D-38, D-39 and D-40 are confirmed in the client.
 
-1. The repairs of 6aa3d065: `3.10` (D-38, the two Blackguards of VanCleef), `6.139` (D-39, the money of a window with loot) and `6.202`
-   (D-40, the icon of Leader of the Pack).
-2. The world hurts: `6.191` and `6.191-slow` (a fall), `6.192` (lava), `6.193` (breath). Then `6.200` (fear) and `6.201` (Spell Reflection).
-3. Enemies and people: `6.43`, `6.150`, `4.4`, `6.40`; food (`6.185`); a druid that travels and logs in as a cat (`6.172`, `6.173`).
-4. Resistance and armor: `6.196`, `6.195`, `6.170`, `6.198`.
-5. No verdict on 25 December because of the script or character: `6.135`, `6.136`, `6.125` with rows 6.126 and 6.128, `6.99`.
-6. Equipment, talents and the character window: `6.92` and `6.93`, `6.91`, `6.95`, `6.97`, `6.132`, `6.147`, `6.122`, `6.123` and
-   `6.124`.
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.192` | The character slid back along steep rock and died in the lava | A flat shore, in the Burning Steppes too |
+| `6.200` | The scorpid stands 45 yards ahead, too far for a nameplate | First straight ahead, then a wider circle |
+| `6.201` | A second Fireball bounced: Spell Reflection keeps its charge (D-41) | Waits for the repair; it now walks in the form of a star |
+| `6.43` | A critical hit took the Screecher from 33% to dead, and a Kolkar Packhound joined | Level 28, at two Screechers with nothing else near |
+| `6.196` | The last press of the target key took another elemental, out of range | It walks on until the chosen one is in range |
+| `6.195` | No enemy was left for Frostbolt | Lower ranks, and Frostbolt first |
+| `6.92`, `6.93` | The character did not have the profession Enchanting | It has it, after a new start of the world |
+| `6.122` | `/equipslot` does nothing (D-43) | Waits for the repair |
+| `6.135` | The box stays locked in the client after "Item is locked." (D-44) | Waits for the repair |
+| `6.170`, `6.198` | `6.172` left the druid 8 yards aside | The start place may be 12 yards off |
+| `6.147` | The check wanted a packet that the client rightly does not send | That check is off for this test |
 
-`6.93`, `6.124` and `6.173` need the test before them. `6.199` was not seen in `7.11`: Arugal did not jump further than 30 yards. After the
-round, on the same world: `6.7`, and at least 5 minutes later `6.14`, which needs the enemy that `6.7` killed.
-In reserve, with a script that never ran: `6.96`, `6.48`, `6.127`, `6.113`; they do not fit in the hour. Also `6.103`, `2.11`, `6.30`, `6.16`, `6.41`.
+A partly resisted spell loses fifths, not quarters. `6.93`, `6.124` and `6.173` need the test before them. `6.200` needs a new start of
+the world. A round that comes back to a place after a long time without a player there can show D-42: a shield of an enemy that
+strikes many times a second.
+
+In reserve, with a script that never ran: `6.96`, `6.48`, `6.127`, `6.113`. Also `6.7` and at least 5 minutes later `6.14`, which needs the
+enemy that `6.7` killed, and `6.103`, `2.11`, `6.30`, `6.16`, `6.41`. `6.199` was not seen in `7.11`: Arugal did not jump further than 30 yards.
 
 A character of level 10 or higher has free talent points after a login, so the talent button of the client lights up.
 
@@ -306,11 +313,11 @@ does not spoil the test.
 
 ## The cases that never ran
 
-145 of the 277 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+117 of the 277 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for a round | 32 | `4.4`, `4.5`, `6.40`, `6.43`, `6.48`, `6.91-93`, `6.95-97`, `6.113`, `6.122-124`, `6.127`, `6.132`, `6.147`, `6.150`, `6.172`, `6.173`, `6.185`, `6.191-193`, `6.195-198`, `6.200-202` |
+| Script ready, waits for a round | 4 | `6.48`, `6.96`, `6.113`, `6.127` |
 | Possible, no script yet | 35 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.23b`, `6.44b`, `6.90`, `6.94`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `O.9`, `6.34`, `6.35`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.133`, `6.151-152`, `6.175-177`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 42 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
