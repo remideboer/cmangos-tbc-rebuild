@@ -57,7 +57,7 @@ characters:
 
   # On the beach north-east of Booty Bay, between the Bloodsail Buccaneers (40 to 42).
   - name: Privateer
-    tests: "6.323, 6.324"
+    tests: "6.323, 6.324, 6.333"
     race: human
     class: warrior
     level: 44

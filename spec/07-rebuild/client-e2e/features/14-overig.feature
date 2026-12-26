@@ -1748,6 +1748,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik sla tot de buff Holy Strength verschijnt
       Dan stijgt mijn strength met 60 in plaats van 100
 
+    @TC-6.333 @handmatig
+    Scenario: Een wachter van Booty Bay is pas aan te vallen na At War
+      Gegeven "Privateer" op tester13 loopt naar een Booty Bay Bruiser bij de tunnel van Booty Bay
+      Als ik de wachter probeer aan te vallen
+      Dan lukt dat niet
+      Als ik in het reputatievenster At War aanzet bij Booty Bay
+      Dan valt de wachter mij niet uit zichzelf aan, maar kan ik de wachter wel aanvallen en slaat die terug
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

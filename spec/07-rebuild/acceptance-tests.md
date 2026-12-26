@@ -1968,6 +1968,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-718` — Expose Weakness is worth a quarter of the hunter's agility, and Crusader fades by four percent for each level above 60. (**p0_junit** `AftermathTest`)
 - [x] `TP-SL34-719` — Consume Magic takes a priest buff and is refused without one; Power Infusion bounces off Arcane Power, and Misdirection off a second one or a rider. (**p0_junit** `AftermathTest`)
 - [x] `TP-SL34-720` — Pain Suppression takes five percent of the threat of whoever it protects. (**p0_junit** `AftermathTest`)
+- [x] `TP-SL34-721` — A guard of a faction in the reputation pane leaves a neutral player alone and attacks a hated one on sight. (**p0_junit** `StandingReactionTest`)
+- [x] `TP-SL34-722` — A player attacks such a guard only after ticking At War; the box alone does not make the guard start. (**p0_junit** `StandingReactionTest`)
+- [x] `TP-SL34-723` — A friendly guard strikes back at a player who is at war with its faction. (**p0_junit** `StandingReactionTest`)
+- [x] `TP-SL34-724` — Pets and companions are met by the standing of their player. (**p0_junit** `StandingReactionTest`)
+- [x] `TP-SL34-725` — The other team stays neutral with the cross-faction setting on, and goes by its standing with it off; a forced reaction goes first. (**p0_junit** `StandingReactionTest`)
 
 ## Slice 35
 

@@ -236,7 +236,8 @@ public final class Combat {
         if (!Relations.canInitiateAttack(c) || !Relations.canAttack(c, target, factions)) {
             return false;
         }
-        boolean redBar = factions.reaction(target, c) == FactionTemplate.REP_HOSTILE;
+        // A faction of the reputation pane does not start a fight over a player's At War box.
+        boolean redBar = !factions.judges(c, target) && factions.reaction(target, c) == FactionTemplate.REP_HOSTILE;
         FactionTemplate self = factions.template(c);
         if (self != null && self.isNeutralToAll() && !redBar) {
             return false;

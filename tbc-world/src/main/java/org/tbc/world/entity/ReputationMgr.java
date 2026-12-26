@@ -105,6 +105,10 @@ public final class ReputationMgr {
     /** Standing and flags of factions without a slot, by Faction.dbc id. */
     private final Map<Integer, int[]> unlisted = new HashMap<>();
     private ReputationRules rules = ReputationRules.NONE;
+    /** Race and class it began with. */
+    private int[] born = new int[2];
+    /** The other team begins without war. */
+    private boolean truce;
     /** CMaNGOS ForcedReactions — Faction.dbc id → ReputationRank. */
     private final Map<Integer, Integer> forcedReactions = new HashMap<>();
 
@@ -126,6 +130,8 @@ public final class ReputationMgr {
      */
     public void begin(ReputationRules rules, int race, int clazz, boolean neutralTeams) {
         this.rules = rules;
+        born = new int[] {race, clazz};
+        truce = neutralTeams;
         for (ReputationRules.Faction faction : rules.factions()) {
             int list = faction.list();
             if (list < 0 || list >= SLOTS) {
@@ -144,6 +150,16 @@ public final class ReputationMgr {
                 flags[list] = neutralTeams && faction.ofTheOtherTeam(column) ? start & ~FLAG_AT_WAR : start;
             }
         }
+    }
+
+    /**
+     * Whether a faction goes by this character's standing. Not one without a place in the pane, and with CrossFaction
+     * not one of the other team: that hates the character on paper, but leaves it alone.
+     */
+    public boolean decides(int factionId) {
+        ReputationRules.Faction faction = rules.faction(factionId);
+        return faction != null && slotOf(factionId) >= 0
+                && !(truce && faction.ofTheOtherTeam(faction.columnFor(born[0], born[1])));
     }
 
     public ReputationRules rules() {
@@ -449,6 +465,8 @@ public final class ReputationMgr {
         unlisted.clear();
         src.unlisted.forEach((id, row) -> unlisted.put(id, row.clone()));
         rules = src.rules;
+        born = src.born;
+        truce = src.truce;
         forcedReactions.clear();
         forcedReactions.putAll(src.forcedReactions);
     }

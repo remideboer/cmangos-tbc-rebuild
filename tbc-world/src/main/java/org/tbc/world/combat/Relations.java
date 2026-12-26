@@ -26,7 +26,7 @@ public final class Relations {
     }
 
     /**
-     * CMaNGOS Unit::CanAttack. PC↔NPC: not a friend. NPC↔NPC: either is enemy.
+     * CMaNGOS Unit::CanAttack. PC↔NPC: not a friend, or a friend that a player declared war on. NPC↔NPC: either is enemy.
      */
     public static boolean canAttack(Unit attacker, Unit target, Factions factions) {
         if (attacker == null || target == null || factions == null) {
@@ -64,7 +64,7 @@ public final class Relations {
             return false;
         }
         if (thisPc || unitPc) {
-            return !factions.isFriend(attacker, target);
+            return !factions.isFriend(attacker, target) || factions.isHostile(target, attacker);
         }
         return factions.isHostile(attacker, target) || factions.isHostile(target, attacker);
     }

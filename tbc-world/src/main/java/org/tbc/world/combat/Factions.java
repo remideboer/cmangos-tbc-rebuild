@@ -8,11 +8,13 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.DbcFile;
+import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.LongFunction;
 
 /** FactionTemplate.dbc store. Seed covers in-memory tests; DataDir overwrites. */
 public final class Factions {
@@ -27,6 +29,14 @@ public final class Factions {
 
     /** Standings, and what changes them. */
     public final org.tbc.world.entity.ReputationRules reputations = new org.tbc.world.entity.ReputationRules();
+
+    private LongFunction<Player> players = guid -> null;
+
+    /** Who is online, so that a pet, a totem and a companion meet others as their player does. */
+    public Factions knowing(LongFunction<Player> online) {
+        players = online;
+        return this;
+    }
 
     public FactionTemplate get(int id) {
         return byId.get(id);
@@ -44,6 +54,10 @@ public final class Factions {
         if (fa == null || fb == null) {
             return FactionTemplate.REP_NEUTRAL;
         }
+        int known = standing(a, b, fa, fb);
+        if (known >= 0) {
+            return known;
+        }
         int raw = fa.reactionTo(fb);
         if (!CrossFaction.enabled() || raw >= FactionTemplate.REP_UNFRIENDLY) {
             return raw;
@@ -52,6 +66,47 @@ public final class Factions {
             return FactionTemplate.REP_NEUTRAL;
         }
         return raw;
+    }
+
+    /**
+     * CMaNGOS Unit::GetReactionTo between a player's side and a faction of the reputation pane: the faction goes by the
+     * standing of the player, the player by the At War box. -1 when only the templates count.
+     */
+    private int standing(Unit a, Unit b, FactionTemplate fa, FactionTemplate fb) {
+        Player mine = playerBehind(a);
+        Player theirs = playerBehind(b);
+        if ((mine == null) == (theirs == null)) {
+            return -1;
+        }
+        ReputationMgr standings = mine != null ? mine.reputations : theirs.reputations;
+        int faction = mine != null ? fb.faction : fa.faction;
+        int forced = standings.forcedReactionRank(faction);
+        if (forced >= 0 || !standings.decides(faction)) {
+            return forced;
+        }
+        if (mine == null) {
+            return standings.rank(faction);
+        }
+        return standings.atWar(faction) ? FactionTemplate.REP_HOSTILE : FactionTemplate.REP_FRIENDLY;
+    }
+
+    /** Whether {@code npc} judges {@code other} by a standing and not by its template. */
+    public boolean judges(Creature npc, Unit other) {
+        FactionTemplate own = template(npc);
+        FactionTemplate its = template(other);
+        return own != null && its != null && standing(npc, other, own, its) >= 0;
+    }
+
+    /** Unit::GetControllingPlayer: the player itself, or the owner of a pet, a totem or a companion. */
+    private Player playerBehind(Unit u) {
+        if (u instanceof Player player) {
+            return player;
+        }
+        if (!u.playerControlled() && ((Creature) u).representedCharacter == null) {
+            return null;
+        }
+        Player owner = players.apply(u.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY));
+        return owner != null ? owner : players.apply(u.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
     }
 
     /** Hostile only because one side's template lists the other team, not all players. */
@@ -100,7 +155,7 @@ public final class Factions {
         if (u == null) {
             return null;
         }
-        int id = u.getInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+        int id = u.getInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
         if (id == 0) {
             id = u.faction;
         }

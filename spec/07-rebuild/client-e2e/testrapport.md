@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 232 | 92 | 1 | 0 | 6 | 133 |
-| **Totaal** | 405 | 190 | 1 | 0 | 10 | 204 |
+| Overig werk zonder eigen testpersonage | 233 | 92 | 1 | 0 | 6 | 134 |
+| **Totaal** | 406 | 190 | 1 | 0 | 10 | 205 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -974,6 +974,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.330 | Arcane Blast wordt sneller en duurder | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.331 | Hemorrhage geeft een combo point | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.332 | Crusader is op level 70 zwakker dan op level 60 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.333 | Een wachter van Booty Bay is pas aan te vallen na At War | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
