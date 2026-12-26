@@ -47,6 +47,14 @@ final class DummyProcs {
     private static final int DREAMWALKER = 28719;
     private static final int DREAMWALKER_MANA = 28742;
     private static final int DREAMWALKER_PERCENT = 30;
+    /** Dreamwalker Raiment: now and then what the healed one fights with, for each tick of Rejuvenation. */
+    private static final int REJUVENATED = 28716;
+    private static final int REJUVENATED_PERCENT = 50;
+    private static final Map<Integer, Integer> REJUVENATES = Map.of(Player.POWER_MANA, 28722, Player.POWER_RAGE, 28723,
+            Player.POWER_ENERGY, 28724);
+    /** Corruptor Raiment: a Shadow Bolt makes Corruption hurt more, a fire spell Immolate. */
+    private static final int CORRUPTOR = 37384;
+    private static final int SHADOW = 32;
     private static final int ACUMEN = 40438;
     private static final int ACUMEN_HEALS = 40440;
     private static final int ACUMEN_HARMS = 40441;
@@ -90,8 +98,9 @@ final class DummyProcs {
     /** Nightfall and the set bonuses that always cast the same spell on the one who has them. */
     private static final Map<Integer, Integer> ON_SELF = Map.of(18094, 17941, 18095, 17941, 37377, 37379, 39437, 37378,
             28847, 28848, 37288, 37238, 37295, 37238);
-    /** Vestments of Faith: armor for the one who was healed. Seal of Blood: a second blow. */
-    private static final Map<Integer, Integer> ON_OTHER = Map.of(28809, 28810, 31892, SEAL_OF_BLOOD, 38008, SEAL_OF_BLOOD);
+    /** Vestments of Faith: armor for the one who was healed. Seal of Blood: a second blow. Dreamwalker: Blessing of the Claw. */
+    private static final Map<Integer, Integer> ON_OTHER = Map.of(28809, 28810, 31892, SEAL_OF_BLOOD, 38008, SEAL_OF_BLOOD,
+            28744, 28750);
 
     /** These count their own charges: only what they really answered costs one. */
     private static final Set<Integer> COUNTS = Set.of(COMBUSTION, 12328, 18765, 35429, RETALIATION);
@@ -101,7 +110,8 @@ final class DummyProcs {
     }
 
     private static Set<Integer> all() {
-        Set<Integer> all = new HashSet<>(Set.of(SEAL_OF_VENGEANCE, PET_HEALING, SHADOWEAVE, ORACLE, DREAMWALKER, ACUMEN));
+        Set<Integer> all = new HashSet<>(Set.of(SEAL_OF_VENGEANCE, PET_HEALING, SHADOWEAVE, ORACLE, DREAMWALKER, ACUMEN,
+                REJUVENATED, CORRUPTOR));
         List.of(MASTER_OF_ELEMENTS, MAGIC_ABSORPTION, SOUL_LEECH, QUICK_RECOVERY, THRILL_OF_THE_HUNT,
                 SPIRITUAL_ATTUNEMENT, LIGHTNING_OVERLOAD, IMPROVED_MEND_PET, EYES, BLADE_FLURRIES, COUNTS, ItemProcs.IDS).forEach(all::addAll);
         List.of(IGNITE, SECOND_WIND, ON_SELF, ON_OTHER).forEach(m -> all.addAll(m.keySet()));
@@ -191,10 +201,18 @@ final class DummyProcs {
                     : worth(SHADOWMEND, blow.amount() * amount / 100, true);
             case ORACLE -> worth(ORACULAR_HEAL, blow.amount() * ORACLE_PERCENT / 100, true);
             case DREAMWALKER -> worth(DREAMWALKER_MANA, by == null ? 0 : by.mana() * DREAMWALKER_PERCENT / 100, true);
+            case REJUVENATED -> e.missRoll.getAsDouble() * 100 < REJUVENATED_PERCENT ? rejuvenated(other) : List.of();
+            case CORRUPTOR -> by == null ? List.of() : List.of(new Cast((by.school() & SHADOW) != 0
+                    ? ScriptedAmounts.WORSE_CORRUPTION : ScriptedAmounts.WORSE_IMMOLATE, 0, false));
             case ACUMEN -> List.of(new Cast((e.rules.of(by.id()).familyFlags() & SHADOW_WORD_PAIN) != 0
                     ? ACUMEN_HARMS : ACUMEN_HEALS, 0, true));
             default -> List.of();
         };
+    }
+
+    private static List<Cast> rejuvenated(Unit other) {
+        Integer power = REJUVENATES.get(other.getInt(UpdateFields.UNIT_FIELD_BYTES_0) >>> 24);
+        return power == null ? List.of() : List.of(new Cast(power, 0, false));
     }
 
     private static List<Cast> worth(int spell, int value, boolean self) {

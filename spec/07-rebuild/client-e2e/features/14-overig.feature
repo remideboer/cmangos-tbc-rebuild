@@ -1851,6 +1851,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan wordt het beeld steeds waziger en slingert mijn personage
       En wordt het beeld daarna in de loop van enkele minuten weer scherp
 
+    @TC-6.347 @handmatig
+    Scenario: Vial of the Sunwell geeft zijn opgespaarde heals af
+      Gegeven "Trancer" op tester16 draagt Vial of the Sunwell en is gewond
+      Als ik vijf keer Renew of Flash Heal op mezelf gebruik
+      Dan loopt de buff Holy Energy op
+      En als ik daarna het sieraad gebruik, krijg ik 100 health per stapel terug en is de buff weg
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -41,6 +41,8 @@ public final class ProcRules {
     public static final int TAKE_HARMFUL_SPELL = 0x20000;
     /** A tick of damage or healing. */
     public static final int DEAL_PERIODIC = 0x40000;
+    /** Of the Dreamwalker set for the ticks of Rejuvenation; as it is written no tick would ever fit it. */
+    private static final int TICKS_AND_TAKEN = DEAL_PERIODIC | TAKE_HELPFUL_SPELL;
     public static final int TAKE_PERIODIC = 0x80000;
     public static final int TAKE_ANY_DAMAGE = 0x100000;
     public static final int MAIN_HAND = 0x400000;
@@ -257,8 +259,9 @@ public final class ProcRules {
         Map<Integer, Event> events = new HashMap<>();
         try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT * FROM spell_proc_event")) {
             while (rs.next()) {
+                int flags = SpellTemplateLoader.sqlInt(rs, "procFlags");
                 events.put(rs.getInt("entry"), new Event(rs.getInt("SchoolMask"), rs.getInt("SpellFamilyName"),
-                        new long[] {mask(rs, 0), mask(rs, 1), mask(rs, 2)}, SpellTemplateLoader.sqlInt(rs, "procFlags"),
+                        new long[] {mask(rs, 0), mask(rs, 1), mask(rs, 2)}, flags == TICKS_AND_TAKEN ? DEAL_PERIODIC : flags,
                         SpellTemplateLoader.sqlInt(rs, "procEx"), rs.getFloat("ppmRate"), rs.getFloat("CustomChance"),
                         rs.getInt("Cooldown") * 1000));
             }

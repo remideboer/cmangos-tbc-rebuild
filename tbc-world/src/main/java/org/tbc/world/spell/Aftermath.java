@@ -21,6 +21,7 @@ public final class Aftermath {
     private static final int PRIEST = 6;
     private static final int DRUID = 7;
     private static final int ROGUE = 8;
+    private static final int HUNTER = 9;
     private static final long ARCANE_BLAST = 0x20000000L;
     private static final long HEMORRHAGE = 0x2000000L;
     private static final int ARCANE_BLAST_STACK = 36032;
@@ -31,11 +32,21 @@ public final class Aftermath {
     private static final int MISDIRECTED = 35079;
     private static final int PAIN_SUPPRESSION = 33206;
     private static final int PAIN_SUPPRESSION_THREAT = -5;
+    /** The second half of Vanish has the flags of the first. */
+    private static final int VANISH_TRIGGERED = 26888;
+    /** Raid sets and items that answer one spell of their wearer: what is worn, the spell, and what follows. */
+    private static final List<Encore> ENCORES = List.of(
+            new Encore(23582, ROGUE, 0x800L, 23583),              // Nightslayer: Vanish heals
+            new Encore(37483, HUNTER, 0x80000000000L, 37482),     // Beast Lord: Kill Command, armor ignored
+            new Encore(37447, MAGE, 0x10000000000L, 37445));      // Serpent-Coil Braid: a mana gem, spell damage
     /** Best rank first. */
     private static final List<Integer> SUNDER_ARMOR = List.of(25225, 11597, 11596, 8380, 7405, 7386);
     private static final float THREAT_PER_SUNDER = 14f;
 
     private Aftermath() {
+    }
+
+    private record Encore(int worn, int family, long flags, int spell) {
     }
 
     /** SpellScript::OnCheckCast. 0 when the cast may go on. */
@@ -57,6 +68,10 @@ public final class Aftermath {
     public static void landed(SpellEngine e, Unit caster, GameMap map, Unit target, SpellInfo sp, long nowMs,
             BiConsumer<Integer, byte[]> send) {
         int id = sp.id();
+        if (caster instanceof Player p && map != null && id != VANISH_TRIGGERED) {
+            ENCORES.stream().filter(x -> p.gear.spells.contains(x.worn) && ScriptedAmounts.is(e, id, x.family, x.flags))
+                    .forEach(x -> e.rules.castOnSelf(e, p, map, x.spell, nowMs));
+        }
         if (ScriptedAmounts.is(e, id, MAGE, ARCANE_BLAST)) {
             e.rules.enchants.land(e, caster, map, caster, e.info(ARCANE_BLAST_STACK), nowMs, send);
         } else if (ScriptedAmounts.is(e, id, DRUID, ScriptedAmounts.MANGLE_CAT)
@@ -64,6 +79,8 @@ public final class Aftermath {
             ComboPoints.add(caster, target, 1);
         } else if (ScriptedAmounts.devastate(id)) {
             sunder(e, caster, map, target, nowMs, send);
+        } else if (id == ScriptedAmounts.VESSEL_OF_THE_NAARU) {
+            OneTarget.drop(e, caster, ScriptedAmounts.HOLY_ENERGY);
         } else if (id == CONSUME_MAGIC) {
             int buff = ownBuff(e, caster);
             if (buff != 0) {

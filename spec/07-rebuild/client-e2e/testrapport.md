@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 246 | 116 | 0 | 0 | 4 | 126 |
-| **Totaal** | 419 | 216 | 0 | 0 | 6 | 197 |
+| Overig werk zonder eigen testpersonage | 247 | 116 | 0 | 0 | 4 | 127 |
+| **Totaal** | 420 | 216 | 0 | 0 | 6 | 198 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -988,6 +988,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

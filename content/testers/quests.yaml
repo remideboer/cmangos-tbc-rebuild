@@ -54,13 +54,13 @@ characters:
 
   # Elwynn Forest, beside a Defias Bandit that is no danger at this level.
   - name: Trancer
-    tests: "6.342"
+    tests: "6.342, 6.347"
     race: human
     class: priest
     level: 70
     near: {npc: 116, distance: 3}                         # Defias Bandit
     zone: 12
-    items: [28823]                                        # Eye of Gruul
+    items: [28823, 34471]                                 # Eye of Gruul, Vial of the Sunwell
     bar: [139, 25235]                                     # Renew, Flash Heal
 
   # Netherwing Ledge, beside Overlord Mor'ghor. Only the disguise keeps the camp friendly.

@@ -34,6 +34,15 @@ final class ScriptedAmounts {
     private static final long SHRED = 0x8000L;
     static final long MANGLE_CAT = 0x40000000000L;
     private static final long MANGLE = MANGLE_CAT | 0x4000000000L;
+    private static final int WARLOCK = 5;
+    private static final long CORRUPTION = 0x2L;
+    private static final long IMMOLATE = 0x4L;
+    static final int WORSE_CORRUPTION = 37401;
+    static final int WORSE_IMMOLATE = 37402;
+    /** Vial of the Sunwell: every heal stores a little, and its use lets all of it go. */
+    static final int VESSEL_OF_THE_NAARU = 45064;
+    static final int HOLY_ENERGY = 45062;
+    private static final int PER_HOLY_ENERGY = 100;
     private static final int BLEEDS = 1 << 15 - 1;
     private static final int POISON = 4;
 
@@ -46,6 +55,8 @@ final class ScriptedAmounts {
             case EXPOSE_WEAKNESS -> exactly(sp, caster.getInt(UpdateFields.UNIT_FIELD_STAT1) * worth(sp) / 100);
             case BERSERKING_HASTE -> exactly(sp, haste(caster));
             case ENRAGE_ARMOR -> index == 1 ? exactly(sp, caster.hasAura(DIRE_BEAR_FORM) ? -16 : -27) : sp;
+            case VESSEL_OF_THE_NAARU -> exactly(sp, PER_HOLY_ENERGY * caster.auras.stream()
+                    .filter(a -> a.spellId() == HOLY_ENERGY).mapToInt(a -> Math.max(1, a.stacks())).sum());
             // Crusader was made for level 60 and loses 4% with every level after it.
             case HOLY_STRENGTH -> caster.level <= 60 ? sp : SpellMods.withAmount(sp, faded(caster, sp.minDmg()),
                     faded(caster, sp.maxDmg()));
@@ -103,6 +114,14 @@ final class ScriptedAmounts {
                 .map(a -> target.applied.of(a.spellId())).filter(Objects::nonNull)
                 .flatMap(List::stream).mapToInt(ScriptedAmounts::worth).max().orElse(0);
         return amount * (100 + percent) / 100;
+    }
+
+    /** A tick of Corruption or Immolate on a victim that the raid set of its warlock left open to it. */
+    static int worsened(SpellEngine e, Unit caster, Unit target, SpellInfo sp, int amount) {
+        int by = is(e, sp.id(), WARLOCK, CORRUPTION) ? WORSE_CORRUPTION
+                : is(e, sp.id(), WARLOCK, IMMOLATE) ? WORSE_IMMOLATE : 0;
+        return by == 0 || target.auras.stream().noneMatch(a -> a.spellId() == by && a.casterGuid() == caster.guid)
+                ? amount : amount * (100 + worth(e.info(by))) / 100;
     }
 
     static boolean is(SpellEngine e, int spell, int family, long flags) {

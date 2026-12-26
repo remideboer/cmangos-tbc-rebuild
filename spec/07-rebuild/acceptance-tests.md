@@ -2007,6 +2007,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-757` — An invisible player sees no visible creatures until the invisibility ends. (**p0_junit** `InvisibilityTest`)
 - [x] `TP-SL34-758` — The fading of a mage (66) ends in Invisibility (32612) when its time is up, not when it is cancelled. (**p0_junit** `InvisibilityTest`)
 - [x] `TP-SL34-759` — A buff of a worn item that is no number on the sheet lasts while it is worn, and one of an area comes back on every visit. (**p0_junit** `AreaSpellsTest`)
+- [x] `TP-SL34-760` — Nightslayer (8): Vanish heals the rogue once; the same table lets Beast Lord answer Kill Command and the Serpent-Coil Braid a mana gem. (**p0_junit** `EncoreTest`)
+- [x] `TP-SL34-761` — The Vial of the Sunwell heals for 100 per stored Holy Energy and is empty afterwards. (**p0_junit** `EncoreTest`)
+- [x] `TP-SL34-762` — Corruptor (4): a Shadow Bolt makes the ticks of Corruption of that warlock 10 percent worse, not those of Immolate. (**p0_junit** `EncoreTest`)
+- [x] `TP-SL34-763` — Dreamwalker: Regrowth leaves Blessing of the Claw on the one it heals. (**p0_junit** `EncoreTest`)
 
 ## Slice 35
 
