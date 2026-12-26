@@ -1279,19 +1279,6 @@ public final class SpellEngine {
         return dealt;
     }
 
-    /** Effect 38 — SPELL_EFFECT_DISPEL. CMaNGOS: damage is max count; 0 means 1. */
-    public int dispel(Unit target, int max) {
-        return dispel(target, max, null);
-    }
-
-    /**
-     * ProcessDispelList — remove up to max holders; reverse modifiers and push sheet VALUES
-     * (same path as CMSG_CANCEL_AURA). {@code send} may be null (domain apply without wire).
-     */
-    public int dispel(Unit target, int max, BiConsumer<Integer, byte[]> send) {
-        return SpellDispel.process(this, target, max, missRoll, send);
-    }
-
     /**
      * Effect 62 — SPELL_EFFECT_POWER_BURN. CMaNGOS: burn matching power, then HP equal to burned.
      */
@@ -2163,41 +2150,11 @@ public final class SpellEngine {
     }
 
     /**
-     * Effect 126 — SPELL_EFFECT_STEAL_BENEFICIAL_BUFF. CMaNGOS cannot steal from self;
-     * RemoveAurasDueToSpellBySteal onto caster. Spellsteal 30449.
-     */
-    public void stealBeneficialBuff(Unit caster, Unit target, int max) {
-        if (caster == null || target == null || caster == target) {
-            return;
-        }
-        int n = max <= 0 ? 1 : max;
-        int stolen = 0;
-        var it = target.auras.iterator();
-        while (it.hasNext() && stolen < n) {
-            Unit.Aura aura = it.next();
-            it.remove();
-            caster.auras.add(aura);
-            stolen++;
-        }
-    }
-
-    /**
      * SMSG_SPELLSTEALLOG 0x333: packed victim, packed caster, steal spell, unk 0,
      * count, then each stolen spellId + uint8 0 (steal not transfer).
      */
     public static byte[] encodeSpellStealLog(Unit victim, Unit caster, int stealSpellId, int stolenSpellId) {
         return SpellMiscPackets.encodeSpellStealLog(victim, caster, stealSpellId, stolenSpellId);
-    }
-
-    /**
-     * Effect 108 — SPELL_EFFECT_DISPEL_MECHANIC. CMaNGOS HasMechanic(misc); damage count (0→1).
-     * Escape Artist 20589 first effect is MECHANIC_ROOT 7.
-     */
-    public void dispelMechanic(Unit target, int mechanic, int max) {
-        if (target == null) {
-            return;
-        }
-        target.dispelMechanic(mechanic, max);
     }
 
     /**

@@ -30,6 +30,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_THREAT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.SpellDispel;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /** Effects on a unit's life, power, threat and combat state (no school/weapon damage rolls, no auras). */
@@ -119,15 +120,15 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_DISPEL, (e, caster, target, sp, now) -> {
-            e.dispel(target, Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2), e.effectPackets());
+            SpellDispel.cast(e, caster, target, sp, now);
             return 0;
         });
         t.register(EFFECT_DISPEL_MECHANIC, (e, caster, target, sp, now) -> {
-            e.dispelMechanic(target, sp.misc(), amount(sp));
+            SpellDispel.mechanic(e, caster, target, sp);
             return 0;
         });
         t.register(EFFECT_STEAL_BENEFICIAL_BUFF, (e, caster, target, sp, now) -> {
-            e.stealBeneficialBuff(caster, target, amount(sp));
+            SpellDispel.steal(e, caster, target, sp, now);
             return 0;
         });
         t.register(EFFECT_MODIFY_THREAT_PERCENT, (e, caster, target, sp, now) -> {

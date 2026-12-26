@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS ProcessDispelList: miss_chance += buff caster GetTotalAuraModifier(235).
  */
 class AuraEngineModDispelResistTest {
+    private static final SpellEngine.SpellInfo DISPEL = new SpellEngine.SpellInfo(
+                527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 1, 1, 30f);
     private static final int RESIST_SPELL = 900_235;
     private static final SpellEngine.SpellInfo RESIST_100 = new SpellEngine.SpellInfo(
             RESIST_SPELL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DISPEL_RESIST,
@@ -39,7 +41,7 @@ class AuraEngineModDispelResistTest {
         player.guid = 1L;
         eng.apply(player, player, RESIST_100);
         eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
-        assertEquals(0, eng.dispel(player, 1));
+        eng.apply(player, player, DISPEL);
         assertTrue(player.hasAura(SpellEngine.BATTLE_SHOUT));
         assertTrue(player.hasAura(RESIST_SPELL));
     }
@@ -50,7 +52,7 @@ class AuraEngineModDispelResistTest {
         Player player = new Player();
         player.guid = 1L;
         eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
-        assertEquals(1, eng.dispel(player, 1));
+        eng.apply(player, player, DISPEL);
         assertFalse(player.hasAura(SpellEngine.BATTLE_SHOUT));
     }
 
@@ -64,7 +66,7 @@ class AuraEngineModDispelResistTest {
         eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
         player.auras.set(player.auras.size() - 1, new org.tbc.world.entity.Unit.Aura(
                 SpellEngine.BATTLE_SHOUT, 120_000, 1, 0, 0, 0, 0, 99L));
-        assertEquals(1, eng.dispel(player, 1));
+        eng.apply(player, player, DISPEL);
         assertFalse(player.hasAura(SpellEngine.BATTLE_SHOUT));
     }
 
@@ -76,7 +78,7 @@ class AuraEngineModDispelResistTest {
         player.guid = 1L;
         eng.apply(player, player, RESIST_40);
         eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
-        assertEquals(1, eng.dispel(player, 1));
+        eng.apply(player, player, DISPEL);
         assertFalse(player.hasAura(SpellEngine.BATTLE_SHOUT));
     }
 

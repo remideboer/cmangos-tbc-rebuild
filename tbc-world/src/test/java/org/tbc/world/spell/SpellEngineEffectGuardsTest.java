@@ -55,8 +55,6 @@ class SpellEngineEffectGuardsTest {
     void sanctuaryDispelAndDualWieldWhenNullShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         eng.sanctuary(null);
-        assertEquals(0, eng.dispel(null, 1));
-        eng.dispelMechanic(null, 7, 1);
         eng.dualWield(null);
         eng.addExtraAttacks(null, 2);
         eng.pullTowardsDest(null, 1f, 0f, 0f, 150);
@@ -200,10 +198,10 @@ class SpellEngineEffectGuardsTest {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
         Player target = new Player();
-        eng.stealBeneficialBuff(null, target, 1);
-        eng.stealBeneficialBuff(caster, null, 1);
         SpellEngine.SpellInfo steal = new SpellEngine.SpellInfo(
                 30449, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF, 0, 0, 0, 0, 0, 30f);
+        SpellDispel.steal(eng, null, target, steal, 0);
+        SpellDispel.steal(eng, caster, null, steal, 0);
         target.auras.add(new Unit.Aura(1459, 30_000, 1));
         eng.apply(caster, target, steal);
         assertEquals(0, target.auras.size());
@@ -213,8 +211,8 @@ class SpellEngineEffectGuardsTest {
                 30449, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF, 0, 0, 0, 2, 2, 30f);
         eng.apply(caster, empty, two);
         Player stacked = new Player();
-        stacked.auras.add(new Unit.Aura(1459, 30_000, 1));
         stacked.auras.add(new Unit.Aura(133, 30_000, 1));
+        stacked.auras.add(new Unit.Aura(1459, 30_000, 1));
         SpellEngine.SpellInfo one = new SpellEngine.SpellInfo(
                 30449, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF, 0, 0, 0, 1, 1, 30f);
         Player thief = new Player();

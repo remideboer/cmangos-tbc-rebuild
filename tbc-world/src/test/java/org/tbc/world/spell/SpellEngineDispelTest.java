@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL26-022 — SPELL_EFFECT_DISPEL (38). Priest Dispel Magic 527. Unapply reverses sheet mods. */
 class SpellEngineDispelTest {
+    private static final SpellEngine.SpellInfo DISPEL = new SpellEngine.SpellInfo(
+                527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 1, 1, 30f);
+
     @Test
     void applyDispelWhenTargetHasAurasShouldRemoveUpToDamageCount() {
         SpellEngine eng = new SpellEngine();
@@ -52,7 +55,7 @@ class SpellEngineDispelTest {
         eng.apply(t, t, eng.info(SpellEngine.BATTLE_SHOUT));
         assertEquals(305, t.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertTrue(t.hasAura(SpellEngine.BATTLE_SHOUT));
-        eng.dispel(t, 1);
+        eng.apply(t, t, DISPEL);
         assertFalse(t.hasAura(SpellEngine.BATTLE_SHOUT));
         assertEquals(0, t.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
     }
@@ -64,17 +67,18 @@ class SpellEngineDispelTest {
         t.guid = 1;
         eng.apply(t, t, eng.info(SpellEngine.BATTLE_SHOUT));
         ArrayList<byte[]> payloads = new ArrayList<>();
-        eng.dispel(t, 1, (op, payload) -> {
+        eng.effectSend = (op, payload) -> {
             if (op == Opcodes.SMSG_UPDATE_OBJECT || op == Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT) {
                 payloads.add(payload);
             }
-        });
+        };
+        eng.apply(t, t, DISPEL);
         assertEquals(0, t.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertFalse(payloads.isEmpty());
     }
 
     @Test
     void dispelWhenNullTargetShouldReturnZero() {
-        assertEquals(0, new SpellEngine().dispel(null, 1));
+        assertEquals(0, new SpellEngine().apply(new Player(), null, DISPEL));
     }
 }

@@ -1654,6 +1654,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-402` — each paladin gives one blessing and one aura; two paladins with the same aura do not take turns. (**p0_junit** `AuraStackingTest`, `SpellEngineApplyAreaAuraPartyTest`)
 - [x] `TP-SL34-403` — a weaker buff on somebody with a stronger one is refused with "a more powerful spell is already active". (**p0_junit** `AuraStackingTest`)
 - [x] `TP-SL34-404` — a companion or demon that buffs by itself keeps to one blessing, aura or armor instead of replacing it for ever. (**p0_junit** `AuraStackingTest`, `CompanionBuffPolicyTest`)
+- [x] `TP-SL34-405` — Dispel Magic on a friend takes a magic debuff and leaves the buffs. (**p0_junit** `DispelTest`)
+- [x] `TP-SL34-406` — on an enemy it takes a magic buff and leaves the debuffs of the player. (**p0_junit** `DispelTest`)
+- [x] `TP-SL34-407` — a cure of a mechanic ends fear with all it did, and nothing else. (**p0_junit** `DispelTest`)
+- [x] `TP-SL34-408` — Spellsteal moves one magic buff to the thief for two minutes at most. (**p0_junit** `DispelTest`)
 
 ## Slice 35
 

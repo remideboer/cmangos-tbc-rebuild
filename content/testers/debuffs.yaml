@@ -2,7 +2,7 @@
 account: tester5
 characters:
   - name: Chilled
-    tests: "6.28"
+    tests: "6.28, 6.225"
     race: human
     class: paladin
     level: 32                                             # a level 20 died after 45 seconds of Frostbolts
@@ -10,8 +10,8 @@ characters:
     at: {map: 0, x: -8993.8, y: -990.1, z: 67.6, o: 2.79}
     zone: 12
     items: [2361]                                         # Battleworn Hammer
-    spells: [199]                                         # Two-Handed Maces
-    bar: [6603, 635]                                      # Attack, Holy Light
+    spells: [199, 4987]                                   # Two-Handed Maces, Cleanse
+    bar: [6603, 635, 4987, 19740]                         # Attack, Holy Light, Cleanse, Blessing of Might
 
   - name: Sundered
     tests: "6.29"

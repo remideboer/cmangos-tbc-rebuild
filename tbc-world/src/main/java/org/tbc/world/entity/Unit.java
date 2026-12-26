@@ -3750,21 +3750,6 @@ public class Unit extends Entity {
         return removed;
     }
 
-    /** CMaNGOS EffectDispelMechanic — remove up to max auras with mechanic; 0 max means 1. */
-    public int dispelMechanic(int mechanic, int max) {
-        if (mechanic <= 0) {
-            return 0;
-        }
-        int n = Math.max(1, max);
-        int removed = 0;
-        for (int i = auras.size() - 1; i >= 0 && removed < n; i--) {
-            if (auras.get(i).mechanic() == mechanic) {
-                auras.remove(i);
-                removed++;
-            }
-        }
-        return removed;
-    }
     public long lastMeleeMs;
     public long lastOffhandMeleeMs;
     /** Ranged swing clock for Auto Shot. 0 means the next shot is ready. */

@@ -938,6 +938,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik mijzelf Blessing of Might en daarna Blessing of Wisdom geef
       Dan staat alleen Blessing of Wisdom bij mijn buffs
 
+    @TC-6.225 @handmatig
+    Scenario: Cleanse haalt de vertraging weg en laat de zegening staan
+      Gegeven "Chilled" op tester5 geeft zichzelf Blessing of Might
+      En een Defias Rogue Wizard heeft Chilled met Frostbolt vertraagd
+      Als ik Cleanse op mijzelf gebruik
+      Dan verdwijnt het icoon van Frostbolt en loop ik weer op volle snelheid
+      En staat Blessing of Might nog bij mijn buffs
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto
