@@ -979,6 +979,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Flametongue Totem neerzet en Windfury Totem wegklik
       Dan doet na tien seconden elke klap ook vuurschade
 
+    @TC-6.226 @handmatig
+    Scenario: De shaman betovert zijn hamer
+      Gegeven "Totemic" op tester15 vecht met een tijger
+      Als ik Windfury Weapon op mijn hamer gebruik en een minuut doorsla
+      Dan zie ik af en toe twee keer Windfury Attack direct na een klap
+      Als ik Flametongue Weapon op mijn hamer gebruik
+      Dan doet elke klap ook vuurschade
+      Als ik Rockbiter Weapon gebruik
+      Dan stijgt de schade op mijn karaktervenster
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

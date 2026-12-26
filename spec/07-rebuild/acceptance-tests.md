@@ -1666,6 +1666,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-414` — a Grounding Totem takes one spell meant for the shaman and is gone. (**p0_junit** `TotemTest`)
 - [x] `TP-SL34-415` — Flametongue and Windfury Totem put their enchant on the weapon in the main hand for ten seconds. (**p0_junit** `TotemTest`)
 - [x] `TP-SL34-416` — totems go with the death of the shaman, and Totemic Call takes them all back. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-417` — Windfury Weapon strikes twice at once with the attack power of its rank, at most every three seconds. (**p0_junit** `ShamanWeaponsTest`)
+- [x] `TP-SL34-418` — Flametongue Weapon burns with every blow, more with a slow weapon. (**p0_junit** `ShamanWeaponsTest`)
+- [x] `TP-SL34-419` — Rockbiter Weapon adds damage to the character sheet of a shaman for half an hour. (**p0_junit** `ShamanWeaponsTest`)
 
 ## Slice 35
 

@@ -87,7 +87,7 @@ public final class DummySpells {
     static boolean isScripted(int spellId) {
         return ClassScripts.isExecute(spellId) || LIFE_TAP.contains(spellId) || CHARGE.contains(spellId)
                 || ChargeMove.OTHER_CHARGES.contains(spellId)
-                || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId)
+                || HOLY_SHOCK.containsKey(spellId) || HEALTHSTONE.containsKey(spellId) || ShamanWeapons.rockbiter(spellId)
                 || switch (spellId) {
                     case LAST_STAND, CANNIBALIZE, SOULSHATTER, RIGHTEOUS_DEFENSE, SHIV, KILL_COMMAND, COLD_SNAP, READINESS,
                             PREPARATION -> true;
@@ -178,6 +178,8 @@ public final class DummySpells {
             }
         } else if (HEALTHSTONE.containsKey(id)) {
             e.createItem(p, healthstoneItem(p, id), 1, 0L, wire::own);
+        } else if (ShamanWeapons.rockbiter(id)) {
+            ShamanWeapons.rockbiter(e, p, id, nowMs, wire);
         } else {
             runSingle(e, p, target, id, nowMs, wire);
         }
@@ -360,7 +362,7 @@ public final class DummySpells {
     }
 
     /** A passive talent: learned, or its aura is up. */
-    private static boolean knows(Player p, int spellId) {
+    static boolean knows(Player p, int spellId) {
         return p.spells.contains(spellId) || p.auras.stream().anyMatch(a -> a.spellId() == spellId);
     }
 

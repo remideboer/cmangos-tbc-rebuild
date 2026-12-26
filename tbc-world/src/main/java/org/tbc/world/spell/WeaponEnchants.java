@@ -40,6 +40,8 @@ public final class WeaponEnchants {
     private static final int TYPE_EQUIP_SPELL = 3;
     private static final int TYPE_RESISTANCE = 4;
     private static final int TYPE_STAT = 5;
+    /** Rockbiter Weapon: damage for each second between two blows, for a shaman alone. */
+    private static final int TYPE_TOTEM = 6;
     private static final int TRIGGER_ON_EQUIP = 1;
     private static final int COLUMN_VISUAL = 30;
     static final int SPELL_FAILED_EQUIPPED_ITEM_CLASS = 0x1B;
@@ -72,6 +74,7 @@ public final class WeaponEnchants {
     private final Map<Integer, Integer> stackLimits = new HashMap<>();
     private final Map<Integer, ItemTemplate> gear = new HashMap<>();
     private final Map<Integer, IntFunction<ItemTemplate>> scalable = new HashMap<>();
+    private final Map<Integer, Integer> perSecond = new HashMap<>();
     private final Map<Integer, Integer> visuals = new HashMap<>();
     private final Map<Integer, Fits> fits = new HashMap<>();
     /** spell_proc_item_enchant: procs per minute of an enchant spell. */
@@ -106,6 +109,23 @@ public final class WeaponEnchants {
 
     public void putGear(int enchantId, ItemTemplate adds) {
         gear.put(enchantId, adds);
+    }
+
+    public void putPerSecond(int enchantId, int damage) {
+        perSecond.put(enchantId, damage);
+    }
+
+    /** What the enchant adds to every blow of this weapon. */
+    public int blow(Player p, Item weapon, int enchantId) {
+        ItemTemplate flat = gear.get(enchantId);
+        int slow = p.clazz == Player.CLASS_SHAMAN ? perSecond.getOrDefault(enchantId, 0) * weapon.delay / 1000 : 0;
+        return slow + (flat == null ? 0 : (int) flat.dmgMin[0]);
+    }
+
+    /** The spells that the enchant keeps on whoever wears the item. */
+    int[] equipSpells(int enchantId) {
+        ItemTemplate worn = gear.get(enchantId);
+        return worn == null ? new int[0] : worn.spellId;
     }
 
     /** ItemVisuals.dbc id: the glow on the character screen. */
@@ -148,6 +168,8 @@ public final class WeaponEnchants {
                 int spell = row[10 + i];
                 if (row[1 + i] == TYPE_COMBAT_SPELL && spell != 0) {
                     casts.add(new Proc(spell, amount));
+                } else if (row[1 + i] == TYPE_TOTEM) {
+                    putPerSecond(row[0], amount);
                 } else {
                     counts |= read(adds, i, row[1 + i], amount, spell);
                 }
@@ -380,6 +402,7 @@ public final class WeaponEnchants {
         }
         if (!always) {
             e.rules.chanceOnHit.hit(e, attacker, map, victim, weapon, nowMs, send);
+            ShamanWeapons.hit(e, attacker, map, victim, weapon, offhand, nowMs, send);
         }
         // Shiv lets the poison go off, not the enchant of the enchanter.
         for (int enchant : always ? new int[] {weapon.tempEnchant} : new int[] {weapon.enchant, weapon.tempEnchant}) {
@@ -388,7 +411,7 @@ public final class WeaponEnchants {
                         && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
                         && (always || e.missRoll.getAsDouble() * 100 < chance(proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
-                    land(e, attacker, map, gets, Flametongue.blow(e, weapon, e.info(proc.spellId())), nowMs, send);
+                    land(e, attacker, map, gets, ShamanWeapons.blow(e, weapon, e.info(proc.spellId())), nowMs, send);
                 }
             }
         }

@@ -159,7 +159,9 @@ final class EquippedItemBonuses {
             ItemTemplate gives = spells.rules.enchants.gear(id);
             if (gives != null && spells.rules.gems.active(p, id, templates::get)) {
                 add(gives, mods, gear, 0);
-                gear.addWeaponDamage(item.slot, (int) gives.dmgMin[0]);
+            }
+            if (spells.rules.gems.active(p, id, templates::get)) {
+                gear.addWeaponDamage(item.slot, spells.rules.enchants.blow(p, item, id));
             }
         }
         for (int i = 0; i < item.propertyEnchants.length; i++) {

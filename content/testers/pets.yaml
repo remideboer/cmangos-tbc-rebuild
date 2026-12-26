@@ -40,7 +40,7 @@ characters:
 
   # Totems with an enemy near: buffs, healing, fire and the wind on the weapon.
   - name: Totemic
-    tests: "6.221 to 6.224"
+    tests: "6.221 to 6.224, 6.226"
     race: tauren
     class: shaman
     level: 36
@@ -49,7 +49,9 @@ characters:
     zone: 33
     # Viking Warhammer; the four totem tools the client asks for.
     items: [1721, 5175, 5176, 5177, 5178]
-    bar: [6603, 8155, 6364, 6375, 8512, 10585, 8227, 8177, 2484] # Attack, Stoneskin, Searing, Healing Stream, Windfury, Magma, Flametongue, Grounding, Earthbind
+    # Attack; the totems Stoneskin, Searing, Healing Stream, Windfury, Magma, Flametongue, Grounding, Earthbind; Windfury,
+    # Flametongue and Rockbiter Weapon.
+    bar: [6603, 8155, 6364, 6375, 8512, 10585, 8227, 8177, 2484, 8232, 8027, 10399]
 
   # Kills a bandit with one Shadow Word: Death, so that nothing comes back to the priest.
   - name: Reaper
