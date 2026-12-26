@@ -1531,6 +1531,22 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft de client draaien
       En komt er geen nieuw bestand bij in de map Errors van de client
 
+    @TC-6.301 @handmatig
+    Scenario: Een genezende companion helpt eerst wie in gevaar is
+      Gegeven "Execute" op tester roept "Holyshock" op als companion met de rol Healer
+      En Holy Shock staat op zijn balk met autocast aan
+      Als mijn health in een gevecht onder 40 procent zakt
+      Dan geneest Holyshock eerst mij, ook als hij zelf licht gewond is
+      En staat Holy Shock als heal in het gevechtslog
+
+    @TC-6.302 @handmatig
+    Scenario: Een genezende companion kiest een groepsheal als wij beiden gewond zijn
+      Gegeven "Reaper" op tester15 roept "Embracer" op als companion met de rol Healer
+      En Prayer of Healing staat op zijn balk met autocast aan
+      Als wij in een gevecht allebei ongeveer een derde van onze health kwijt zijn
+      Dan gebruikt Embracer uit zichzelf Prayer of Healing
+      En stijgt de health van ons allebei, ook als ik 20 yard verderop sta
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

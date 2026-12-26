@@ -94,13 +94,9 @@ public final class RoleStrategies {
         }
         Optional<CompanionCombatContext.BarSpell> heal = taggedSpells(ctx, ctx.profile().healPriority()).stream()
                 .filter(bs -> !CompanionAbilityTags.isEmergencyHeal(bs.spell()))
+                .filter(bs -> HealChoice.on(ctx, bs).filter(ally -> ally == body).isPresent())
                 .findFirst();
         if (heal.isEmpty()) {
-            return Optional.empty();
-        }
-        Unit ally = CompanionHealPolicy.decide(heal.get().spell(), body, ctx.owner(), ctx.mana(),
-                ctx.inCombat(), ctx.nearbyHostiles(), ctx.groupMembers());
-        if (ally == null || ally.guid != body.guid) {
             return Optional.empty();
         }
         return Optional.of(new CompanionAction(CompanionAction.Kind.HEAL, heal.get().spellId(),
@@ -130,36 +126,7 @@ public final class RoleStrategies {
     }
 
     static Optional<CompanionAction> bestHeal(CompanionCombatContext ctx) {
-        List<CompanionCombatContext.BarSpell> heals = taggedSpells(ctx, ctx.profile().healPriority());
-        if (heals.isEmpty()) {
-            return Optional.empty();
-        }
-        // Prefer heal whose expected size is closest above the chosen ally's missing HP.
-        CompanionCombatContext.BarSpell bestSpell = null;
-        Unit bestAlly = null;
-        int bestWaste = Integer.MAX_VALUE;
-        for (CompanionCombatContext.BarSpell bs : heals) {
-            Unit ally = CompanionHealPolicy.decide(bs.spell(), ctx.body(), ctx.owner(), ctx.mana(),
-                    ctx.inCombat(), ctx.nearbyHostiles(), ctx.groupMembers());
-            if (ally == null) {
-                continue;
-            }
-            int expected = CompanionHealPolicy.expectedHeal(bs.spell());
-            int missing = ally.maxHealth() - ally.health();
-            int waste = Math.max(0, expected - missing);
-            // Prefer covering the deficit; among those, least overheal.
-            int score = expected < missing ? (missing - expected) + 10_000 : waste;
-            if (score < bestWaste) {
-                bestWaste = score;
-                bestSpell = bs;
-                bestAlly = ally;
-            }
-        }
-        if (bestSpell == null || bestAlly == null) {
-            return Optional.empty();
-        }
-        return Optional.of(new CompanionAction(CompanionAction.Kind.HEAL, bestSpell.spellId(),
-                bestSpell.spell(), bestAlly.guid));
+        return HealChoice.best(ctx, taggedSpells(ctx, ctx.profile().healPriority()));
     }
 
     static Optional<CompanionAction> firstDamageByPriority(CompanionCombatContext ctx) {

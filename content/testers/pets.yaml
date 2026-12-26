@@ -64,7 +64,7 @@ characters:
 
   # Kills a bandit with one Shadow Word: Death, so that nothing comes back to the priest.
   - name: Reaper
-    tests: "6.44b, 6.294, 6.296"
+    tests: "6.44b, 6.294, 6.296, 6.302"
     race: human
     class: priest
     level: 70

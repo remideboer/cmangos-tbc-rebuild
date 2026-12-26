@@ -111,6 +111,12 @@ public final class DummySpells {
         return ClassScripts.isExecute(spellId) || HOLY_SHOCK.containsKey(spellId);
     }
 
+    /** The spell that a rank of Holy Shock heals with, 0 for any other spell. */
+    public static int healOf(int spellId) {
+        int[] ranks = HOLY_SHOCK.get(spellId);
+        return ranks == null ? 0 : ranks[1];
+    }
+
     /** A companion casts {@code sp}, which is {@link #only} a script. Everyone near sees the packets. */
     public static void byCompanion(SpellEngine e, Creature body, org.tbc.world.map.GameMap map, Unit target,
             SpellInfo sp, long nowMs, BiConsumer<Integer, byte[]> send) {

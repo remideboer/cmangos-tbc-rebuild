@@ -155,6 +155,9 @@ public final class CompanionActionSelector {
             if (DummySpells.attacks(spellId)) {
                 tags.add(AbilityTag.WEAPON_DAMAGE);
             }
+            if (DummySpells.healOf(spellId) != 0) {
+                tags.add(AbilityTag.HEAL);
+            }
             if (world.spells.rules.onlyOnTheWeak(spellId)) {
                 tags.add(AbilityTag.ON_THE_WEAK);
             }

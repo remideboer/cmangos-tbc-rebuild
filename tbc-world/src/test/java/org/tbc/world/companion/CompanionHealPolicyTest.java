@@ -38,8 +38,16 @@ class CompanionHealPolicyTest {
     @Test
     void decideWhenSelfAndOwnerInjuredShouldPreferSelf() {
         Creature body = unit(1L, 100, 50);
-        Player owner = player(2L, 100, 20);
+        Player owner = player(2L, 100, 45);
         assertSame(body, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+    }
+
+    /** TP-SL34-650 */
+    @Test
+    void decideWhenOwnerIsInDangerAndSelfIsNotShouldHealOwner() {
+        Creature body = unit(1L, 100, 50);
+        Player owner = player(2L, 100, 40);
+        assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
     }
 
     @Test
@@ -94,12 +102,14 @@ class CompanionHealPolicyTest {
     void decideWhenOwnerAndOtherCompanionInjuredShouldPreferOwner() {
         Creature body = unit(1L, 1000, 1000);
         Player owner = player(2L, 1000, 500);
-        Creature mate = unit(3L, 1000, 200);
+        Creature mate = unit(3L, 1000, 450);
         mate.x = 1f;
         Companion other = new Companion(3L, new Player(), new org.tbc.world.entity.Pet());
         other.setWorldBody(mate);
         owner.companions[1] = other;
         assertSame(owner, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()));
+        mate.setHealth(400);
+        assertSame(mate, CompanionHealPolicy.decide(HEAL, body, owner, 200, true, 1, List.of()), "in danger");
     }
 
     /** Combat chip damage (6%) with a large heal must not top off — efficiency gate. */

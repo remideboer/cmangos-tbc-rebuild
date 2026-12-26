@@ -6,10 +6,13 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
- * Companion EFFECT_HEAL triage: OOC regen vs cast, self-before-others, mana efficiency / reserve.
+ * Companion EFFECT_HEAL triage: OOC regen vs cast, self before others unless one is in danger, mana efficiency / reserve.
  */
 public final class CompanionHealPolicy {
     /** OOC with no hostiles nearby: need at least this missing fraction (else spirit regen). */
@@ -26,6 +29,11 @@ public final class CompanionHealPolicy {
     public static final float HEAL_EFFICIENCY_MIN = 0.50f;
     /** At or below this, never heal owner/group — self only. */
     public static final float SELF_CRITICAL_PCT = 0.40f;
+    /**
+     * A friend at or below this goes before the lighter wounds of the companion itself, the weakest first.
+     * 0 brings back "itself first, always".
+     */
+    public static final float FRIEND_IN_DANGER_PCT = 0.40f;
     /** Nearby hostiles at or above this count as high threat (mana reserve). */
     public static final int HIGH_THREAT_HOSTILES = 2;
     public static final float HOSTILE_SCAN_YARDS = 20f;
@@ -48,22 +56,41 @@ public final class CompanionHealPolicy {
     public static Unit decide(SpellEngine.SpellInfo sp, Creature body, Player owner,
                               int currentMana, boolean inCombat, int nearbyHostileCount,
                               List<Player> groupMembers) {
-        if (sp == null || body == null || owner == null) {
+        return sp == null ? null : decide(sp, expectedHeal(sp), sp.maxRange(), body, owner, currentMana, inCombat,
+                nearbyHostileCount, groupMembers);
+    }
+
+    /**
+     * For a spell that heals through another one or has a radius instead of a range.
+     *
+     * @param expected what it heals
+     * @param reach    how far it heals, in yards
+     */
+    public static Unit decide(SpellEngine.SpellInfo sp, int expected, float reach, Creature body, Player owner,
+                              int currentMana, boolean inCombat, int nearbyHostileCount,
+                              List<Player> groupMembers) {
+        if (body == null || owner == null) {
             return null;
         }
-        int expected = expectedHeal(sp);
         if (expected <= 0 || CompanionAbilityTags.isEmergencyHeal(sp)) {
             return null;
         }
         boolean reactive = inCombat || nearbyHostileCount > 0;
         boolean highThreat = nearbyHostileCount >= HIGH_THREAT_HOSTILES
                 || (inCombat && healthPct(body) < 1f);
-        float range = Math.max(5f, sp.maxRange());
+        float range = Math.max(5f, reach);
         int cost = Math.max(0, sp.mana());
 
         if (healthPct(body) <= SELF_CRITICAL_PCT) {
             return eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true)
                     ? body : null;
+        }
+        Unit endangered = friends(owner, groupMembers)
+                .filter(u -> u != body && healthPct(u) <= FRIEND_IN_DANGER_PCT)
+                .filter(u -> eligible(sp, body, u, range, expected, reactive, highThreat, currentMana, cost, false))
+                .min(Comparator.comparingDouble(CompanionHealPolicy::healthPct)).orElse(null);
+        if (endangered != null) {
+            return endangered;
         }
         if (eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true)) {
             return body;
@@ -97,6 +124,15 @@ public final class CompanionHealPolicy {
             }
         }
         return best;
+    }
+
+    /** The owner, the others in the party and every companion. */
+    private static Stream<Unit> friends(Player owner, List<Player> groupMembers) {
+        Stream<Player> others = (groupMembers == null ? List.<Player>of() : groupMembers).stream()
+                .filter(m -> m != null && m != owner);
+        Stream<Unit> companions = Stream.of(owner.companions).filter(Objects::nonNull)
+                .map(c -> (Unit) c.worldBody()).filter(Objects::nonNull);
+        return Stream.concat(Stream.concat(Stream.of(owner), others), companions);
     }
 
     /** Health fraction when the candidate should be healed, or a value above any real fraction. */
@@ -169,6 +205,21 @@ public final class CompanionHealPolicy {
         return sp.aura() == org.tbc.world.spell.AuraEngine.SPELL_AURA_PERIODIC_HEAL && candidate.hasAura(sp.id());
     }
 
+    /** Whether {@code sp}, which heals {@code expected}, is not mostly wasted on {@code friend}. */
+    public static boolean worthHealing(SpellEngine.SpellInfo sp, int expected, Unit friend) {
+        int missing = friend.maxHealth() - friend.health();
+        return friend.alive() && missing > 0 && missing >= worthwhile(friend.maxHealth(), expected)
+                && !hotRunning(friend, sp);
+    }
+
+    private static int worthwhile(int max, int expected) {
+        return Math.max(Math.round(max * COMBAT_MIN_MISSING_PCT), Math.round(expected * HEAL_EFFICIENCY_MIN));
+    }
+
+    public static boolean inDanger(Unit friend) {
+        return healthPct(friend) <= FRIEND_IN_DANGER_PCT;
+    }
+
     public static int expectedHeal(SpellEngine.SpellInfo sp) {
         return Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
     }
@@ -217,10 +268,7 @@ public final class CompanionHealPolicy {
         float missingPct = (float) missing / (float) max;
         if (reactive) {
             // Combat: missing ≥ max(15% HP, 50% of expected heal) — chip tops fail.
-            int combatFloor = Math.max(
-                    Math.round(max * COMBAT_MIN_MISSING_PCT),
-                    Math.round(expected * HEAL_EFFICIENCY_MIN));
-            if (missing < combatFloor) {
+            if (missing < worthwhile(max, expected)) {
                 return false;
             }
         } else {

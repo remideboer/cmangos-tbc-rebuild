@@ -169,7 +169,21 @@ Goal: a companion does what the spells on its bar promise, and stops a cast when
 | A companion that flees (at or below 20 percent health) | still obeys an order for an instant spell on itself or a friend, such as Last Stand |
 | Refused | Life Tap that would kill, Righteous Defense for somebody nobody attacks, Cannibalize without a corpse |
 
-Not done: Holy Shock as a heal by itself.
+Not done: a companion does not keep Holy Shock back for a heal; it may have spent it on the enemy.
+
+### Whom a companion heals by itself (custom)
+
+Goal: a companion with the healer role keeps the player alive first and does not waste mana.
+
+| What | Rule |
+|------|------|
+| Order | itself when it is at 40% health or less; then the weakest friend at 40% or less; then itself; then the player; then the weakest other |
+| To change the order | `CompanionHealPolicy.FRIEND_IN_DANGER_PCT`; 0 makes the companion heal itself first, always, as it did before |
+| Group heal | when it helps two friends or more, unless the next one to heal is at 40% or less; for one friend only without another usable heal |
+| Reach of a heal without a range | its radius (Prayer of Healing: 30 yards) |
+| Holy Shock | heals a friend in a fight; not outside one, because it costs much mana |
+
+Players, enemies and the tank and DPS roles keep their rules; those two only heal themselves, at 40% or less, and may use Holy Shock for that.
 
 ### Area spells (custom)
 
@@ -185,7 +199,7 @@ Goal: an area spell of a companion reaches whom it would reach when a player cas
 | By itself, a blast or a patch | only for two enemies or more; a tank uses it on one as well |
 | On order | always |
 
-Not done: by itself a companion uses a group heal without a range only when the wounded friend stands within 5 yards.
+Group heals by itself: see "Whom a companion heals by itself".
 
 ### Totems, traps and weapon enchants (custom)
 
