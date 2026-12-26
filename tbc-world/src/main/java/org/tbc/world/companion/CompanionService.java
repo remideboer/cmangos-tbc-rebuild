@@ -104,7 +104,7 @@ public final class CompanionService {
      */
     public static final int COMPANION_TITLE_SPELL = 10679;
 
-    private final Map<Long, int[]> savedBars = new HashMap<>();
+    private final CompanionBars bars = new CompanionBars();
     /** Per-alt companion role (source guid-low → role). */
     private final Map<Long, CompanionRole> savedRoles = new HashMap<>();
     /** Account id → saved party. Slot -1 is the character who was being played. */
@@ -281,18 +281,7 @@ public final class CompanionService {
         }
         snap.session = null;
         Pet pet = buildPet(snap, world.objectMgr);
-        int[] saved = savedBars.get(snap.guid);
-        if (saved != null) {
-            // Restore only spell slots — keep CMaNGOS command/reaction defaults.
-            for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END
-                    && i < saved.length; i++) {
-                int packed = saved[i];
-                int spellId = packed & 0xFFFFFF;
-                if (spellId == 0 || pet.spells.contains(spellId)) {
-                    pet.actionBar[i] = packed;
-                }
-            }
-        }
+        bars.restore(snap.guid, pet);
         Companion companion = new Companion(snap.guid, snap, pet);
         companion.setRole(savedRoles.getOrDefault(snap.guid, CompanionRole.DPS));
         Creature body = spawnWorldBody(world, owner, snap, pet, slot);
@@ -765,8 +754,7 @@ public final class CompanionService {
             if (c == null || c.pet() == null) {
                 continue;
             }
-            c.syncBarFromPet();
-            savedBars.put(c.sourceGuid(), c.companionBar().clone());
+            bars.remember(c);
         }
         CompanionPartyAddon.pushState(owner.session);
     }
@@ -805,8 +793,7 @@ public final class CompanionService {
                 && owner.trade.partner == c.snapshot()) {
             SocialHandler.cancelCompanionTrade(owner);
         }
-        c.syncBarFromPet();
-        savedBars.put(c.sourceGuid(), c.companionBar().clone());
+        bars.remember(c);
         CompanionChannel.stop(world, c.worldBody());
         writeWorldStateToSnapshot(c, owner);
         world.characters.save(c.snapshot());

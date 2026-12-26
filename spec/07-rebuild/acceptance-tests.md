@@ -1900,6 +1900,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-648` — One wounded friend gets the heal for one, a healer in danger goes before the group, and without another heal the group heal reaches one friend within its radius. (**p0_junit** `CompanionHealChoiceTest`)
 - [x] `TP-SL34-649` — A healing companion uses Holy Shock on a wounded friend in a fight, and not outside one. (**p0_junit** `CompanionHealChoiceTest`)
 - [x] `TP-SL34-650` — A player at 40% health or less goes before the lighter wounds of the companion. (**p0_junit** `CompanionHealChoiceTest`)
+- [x] `TP-SL34-651` — A companion shows the spells that its character has on the action bar now; a spell that stays keeps its autocast on or off. (**p0_junit** `CompanionServiceTest`)
 
 ## Slice 35
 

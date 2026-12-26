@@ -1547,6 +1547,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan gebruikt Embracer uit zichzelf Prayer of Healing
       En stijgt de health van ons allebei, ook als ik 20 yard verderop sta
 
+    @TC-6.303 @handmatig @companion
+    Scenario: Een companion neemt de nieuwe actiebalk van zijn personage over
+      Gegeven "Respec" op tester12 heeft "Shifter" een keer als companion opgeroepen en weer weggestuurd
+      Als ik inlog met "Shifter", Rejuvenation op de eerste knop van de actiebalk zet en weer uitlog
+      En ik met "Respec" opnieuw "Shifter" oproep
+      Dan staat Rejuvenation op de eerste spellknop van de companionbalk
+      En staat een spell die er al stond nog met dezelfde autocast aan of uit
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

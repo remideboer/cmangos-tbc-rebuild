@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 203 | 77 | 1 | 1 | 2 | 122 |
-| **Totaal** | 376 | 175 | 1 | 1 | 6 | 193 |
+| Overig werk zonder eigen testpersonage | 204 | 77 | 1 | 1 | 2 | 123 |
+| **Totaal** | 377 | 175 | 1 | 1 | 6 | 194 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -945,6 +945,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.300 | De client blijft draaien tijdens een lang gevecht | handmatig | ⬜ niet uitgevoerd |  |  | D-47: hersteld in `f218949` |
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

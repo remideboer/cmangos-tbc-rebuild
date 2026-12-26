@@ -849,6 +849,31 @@ class CompanionServiceTest {
         assertEquals(packed, owner.pet.actionBar[PetHandlerBar.SPELL_SLOT_START]);
     }
 
+    /** TP-SL34-651 */
+    @Test
+    void summonWhenTheCharacterChangedItsActionBarShouldShowTheNewSpells() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        alt.spells.addAll(List.of(75_301, 75_302));
+        java.util.Arrays.fill(alt.actionButtons, 0);
+        alt.actionButtons[0] = 75_301;
+        world.characters.save(alt);
+        int first = PetHandlerBar.SPELL_SLOT_START;
+        world.companions.summon(world, owner, "Alt");
+        assertEquals(75_301 | PetHandler.ACT_ENABLED << 24, owner.pet.actionBar[first]);
+        owner.pet.actionBar[first] = 75_301 | PetHandler.ACT_DISABLED << 24;
+        world.companions.dismiss(world, owner);
+        Player played = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
+        played.actionButtons[0] = 75_302;
+        played.actionButtons[1] = 75_301;
+        world.characters.save(played);
+        world.companions.summon(world, owner, "Alt");
+        assertEquals(75_302 | PetHandler.ACT_ENABLED << 24, owner.pet.actionBar[first]);
+        assertEquals(75_301 | PetHandler.ACT_DISABLED << 24, owner.pet.actionBar[first + 1], "autocast stays off");
+    }
+
     @Test
     void tickWhenVictimIsCompanionBodyShouldAbortFriendlyTarget() {
         World world = World.inMemory();

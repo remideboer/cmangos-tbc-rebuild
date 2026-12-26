@@ -185,6 +185,19 @@ Goal: a companion with the healer role keeps the player alive first and does not
 
 Players, enemies and the tank and DPS roles keep their rules; those two only heal themselves, at 40% or less, and may use Holy Shock for that.
 
+### The spell slots of a companion (custom)
+
+Goal: a companion follows the action bar of its character, and an arrangement made on the pet bar is not lost.
+
+| When | The four spell slots show |
+|------|---------------------------|
+| First summoning | the first four spells on the action bar of the character that a companion can use, with autocast on |
+| Again, action bar unchanged in those four | what the player arranged on the pet bar, autocast included |
+| Again, action bar changed in those four | the new four; a spell that was on the pet bar already keeps its autocast on or off |
+| After a restart of the server | as for a first summoning: the arrangement is not saved |
+
+Command and reaction buttons start at their defaults every time. Pets of a hunter or warlock keep their own rules.
+
 ### Area spells (custom)
 
 Goal: an area spell of a companion reaches whom it would reach when a player casts it, and does not start fights that nobody asked for.
