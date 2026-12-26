@@ -1710,6 +1710,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Plans: Flamebane Bracers probeer te kopen
       Dan krijg ik een melding dat mijn reputatie te laag is, en houd ik mijn geld
 
+    @TC-6.327 @handmatig
+    Scenario: Een manadrankje geeft niet telkens evenveel mana
+      Gegeven "Igniter" op tester15 heeft weinig mana en een stapel Greater Mana Potions
+      Als ik een drankje gebruik, na de cooldown weer mana verbruik en nog een drankje gebruik
+      Dan geeft elk drankje een bedrag van 700 tot 900 mana, en zijn de bedragen niet allemaal gelijk
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

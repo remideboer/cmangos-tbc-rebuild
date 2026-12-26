@@ -85,14 +85,14 @@ characters:
 
   # Critical fire spells: Ignite, Master of Elements and Combustion, all of them talents.
   - name: Igniter
-    tests: "6.227, 6.234, 6.248, 6.261, 6.320, 6.322"
+    tests: "6.227, 6.234, 6.248, 6.261, 6.320, 6.322, 6.327"
     race: human
     class: mage
     level: 46                                             # what Six Demon Bag asks
     near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
     zone: 15
     spells: [12848, 29076, 11129, 12873]                  # 12873: Improved Scorch
-    items: [8485, 7734, 19950]                            # Cat Carrier (Bombay), Six Demon Bag, Zandalarian Hero Charm
+    items: [8485, 7734, 19950, {id: 6149, count: 5}]      # Cat Carrier (Bombay), Six Demon Bag, Zandalarian Hero Charm, Greater Mana Potion
     bar: [8412, 11129, 8446, 10138, 6129]                 # Fire Blast, Combustion, Scorch, Conjure Water, Conjure Food
 
   # Shadow damage that heals the priest and gives mana back, both of them talents.

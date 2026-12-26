@@ -56,7 +56,7 @@ final class AuraModifiers {
         int index = index(engine, template);
         SpellInfo sp = template.aura() == AuraEngine.SPELL_AURA_MOD_STEALTH ? stealth(engine, target, template, index)
                 : caster == null || ticks(template) ? template : engine.rules.watchers.marked(engine, caster,
-                        SpellMods.valued(engine, caster, template, index), index);
+                        SpellMods.settled(engine, SpellMods.valued(engine, caster, template, index)), index);
         put(engine, caster, target, sp, index);
     }
 
@@ -110,8 +110,10 @@ final class AuraModifiers {
         }
         target.applied.add(index, sp);
         if (caster != null && ticks(sp)) {
-            target.applied.tickBonus(sp, SpellBonusScaling.tickBonus(engine, caster, target, sp, index,
-                    target.applied.amount(sp)));
+            int template = target.applied.amount(sp);
+            int rolled = target.applied.given(sp.id()) != 0 ? template : SpellMods.rolled(engine, sp);
+            target.applied.tickBonus(sp, rolled - template
+                    + SpellBonusScaling.tickBonus(engine, caster, target, sp, index, rolled));
         }
         if (held > 0) {
             setStacks(target, sp.id(), held + 1);

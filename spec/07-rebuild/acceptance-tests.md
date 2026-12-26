@@ -1955,6 +1955,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-705` — An item that asks for a standing is neither sold to nor worn by a player below that rank, and the client gets the reason. (**p0_junit** `ReputationPricesTest`)
 - [x] `TP-SL34-706` — A flight costs less for a friend of the flight master. (**p0_junit** `DbScriptWorldCommandsTest`)
 - [x] `TP-SL34-707` — Repair costs less for a friend of the smith. (**p0_junit** `Slice20P0Test`)
+- [x] `TP-SL34-708` — A damage over time spell rolls its amount within the range when it lands, and every tick keeps that amount. (**p0_junit** `SpellAmountTest`)
+- [x] `TP-SL34-709` — A shield absorbs an amount rolled within its range. (**p0_junit** `SpellAmountTest`)
 
 ## Slice 35
 

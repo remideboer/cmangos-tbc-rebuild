@@ -24,7 +24,7 @@ public final class AppliedAuras {
 
     private final Map<Integer, List<Held>> bySpell = new HashMap<>();
     private final Map<Integer, Integer> given = new HashMap<>();
-    /** What the spell damage or healing of the caster added to a tick, fixed when the aura landed. */
+    /** What the roll and the spell damage or healing of the caster added to a tick, fixed when the aura landed. */
     private final Map<SpellInfo, Integer> tickBonus = new HashMap<>();
     /** Fields that level, gear, flat and percentage auras all write: stats, armor, resistances, pools, block. */
     public final ScaledFields scaled = new ScaledFields();
@@ -91,9 +91,7 @@ public final class AppliedAuras {
     }
 
     void tickBonus(SpellInfo effect, int bonus) {
-        if (bonus != 0) {
-            tickBonus.put(effect, bonus);
-        }
+        tickBonus.put(effect, bonus);
     }
 
     /** One tick of a damage or healing aura. */

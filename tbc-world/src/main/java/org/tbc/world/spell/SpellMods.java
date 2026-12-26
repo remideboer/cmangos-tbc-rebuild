@@ -121,7 +121,7 @@ public final class SpellMods {
                         + e.combo.ofPoints(caster, sp.id(), index)));
     }
 
-    /** The effect with its changed amount. A tick keeps its own; see {@link SpellBonusScaling#tickBonus}. */
+    /** The effect with its changed amount. A tick keeps its own; see {@link AuraModifiers}. */
     static SpellInfo valued(SpellEngine e, Unit caster, SpellInfo sp, int index) {
         int min = value(e, caster, sp, index, sp.minDmg());
         int max = value(e, caster, sp, index, sp.maxDmg());
@@ -143,7 +143,7 @@ public final class SpellMods {
     }
 
     /** WorldObject::CalculateSpellEffectValue rolls anew for each effect on each target. */
-    private static SpellInfo settled(SpellEngine e, SpellInfo sp) {
+    static SpellInfo settled(SpellEngine e, SpellInfo sp) {
         if (sp.minDmg() >= sp.maxDmg()) {
             return sp;
         }

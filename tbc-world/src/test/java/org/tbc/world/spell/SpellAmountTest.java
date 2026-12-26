@@ -18,6 +18,8 @@ class SpellAmountTest {
     private static final int FIREBALL = 38692;
     private static final int HOLY_LIGHT = 27136;
     private static final int MANA_POTION = 28499;
+    private static final int CORRUPTION = 27216;
+    private static final int ABSORB = 28538;
     private static final int LOW = 717;
     private static final int HIGH = 913;
     private static final int HEALTH = 100_000;
@@ -78,6 +80,34 @@ class SpellAmountTest {
         assertEquals(LOW, seen.first());
         assertEquals(HIGH, seen.last());
         assertEquals(HIGH - LOW + 1, seen.size());
+    }
+
+    /** TP-SL34-708 */
+    @Test
+    void ticksKeepTheAmountTheirAuraLandedWith() {
+        spells.putTemplate(CORRUPTION, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 5, 0,
+                LOW, HIGH, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        for (double r : new double[] {0, Math.nextDown(1.0)}) {
+            roll = r;
+            spells.apply(p, foe, spells.info(CORRUPTION), now);
+            roll = 0.5;
+            assertEquals(r == 0 ? LOW : HIGH, foe.applied.tick(spells.info(CORRUPTION)));
+            assertEquals(r == 0 ? LOW : HIGH, foe.applied.tick(spells.info(CORRUPTION)));
+        }
+    }
+
+    /** TP-SL34-709 */
+    @Test
+    void aShieldAbsorbsAnythingWithinItsRange() {
+        p.setHealth(HEALTH);
+        spells.putTemplate(ABSORB, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 1, 0,
+                LOW, HIGH, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0);
+        for (double r : new double[] {0, Math.nextDown(1.0)}) {
+            roll = r;
+            spells.apply(p, p, spells.info(ABSORB), now);
+            roll = 0.5;
+            assertEquals(r == 0 ? LOW : HIGH, p.absorbSchoolDamage(1, HEALTH));
+        }
     }
 
     private int harm(double at) {
