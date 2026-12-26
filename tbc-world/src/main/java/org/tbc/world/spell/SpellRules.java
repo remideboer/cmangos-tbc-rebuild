@@ -89,6 +89,7 @@ public final class SpellRules {
     public final ProcRules procRules = new ProcRules();
     public final Procs procs = new Procs(procRules);
     public final SpellTraits traits = new SpellTraits();
+    public final ConsumedAuras consumed = new ConsumedAuras(this);
     public final SpellMods mods = new SpellMods(this);
     public final SpellGrowth growth = new SpellGrowth(this);
     public final SpellWatchers watchers = new SpellWatchers(this);
@@ -300,11 +301,14 @@ public final class SpellRules {
     }
 
     /**
-     * TargetAuraState for the two states {@link Unit#setHealth} maintains. The others
-     * (Conflagrate, Swiftmend, ...) are not tracked, so refusing on them would block the spell.
+     * TargetAuraState: the two that {@link Unit#setHealth} maintains, and those of {@link ConsumedAuras}. Of the last
+     * ones the caster can be its own target, for a Swiftmend.
      */
     boolean targetStateMissing(Unit caster, Unit target, int spellId) {
         int state = of(spellId).targetAuraState();
+        if (ConsumedAuras.tracks(state)) {
+            return consumed.missing(caster, target, state);
+        }
         if (target == caster || (state != Unit.AURA_STATE_HEALTHLESS_20_PERCENT
                 && state != Unit.AURA_STATE_HEALTHLESS_35_PERCENT)) {
             return false;
@@ -324,7 +328,7 @@ public final class SpellRules {
      * because it cannot change that.
      */
     public int stateError(SpellEngine e, Unit body, Player companion, Unit target, SpellEngine.SpellInfo sp) {
-        if (targetStateMissing(companion, target, sp.id())) {
+        if (targetStateMissing(body, target, sp.id())) {
             return DummySpells.SPELL_FAILED_TARGET_AURASTATE;
         }
         int kind = targets.castError(target, sp.id());

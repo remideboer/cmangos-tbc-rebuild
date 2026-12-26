@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.ArrayList;
@@ -21,6 +22,24 @@ final class ComboPoints {
     static final int FINISHING_MOVE_DURATION = 0x00400000;
     /** SpellEffects.cpp SPELLFAMILY_ROGUE eviscerate flag. */
     static final int FAMILY_EVISCERATE = 0x00020000;
+    private static final int WARRIOR = 4;
+    private static final int DRUID = 7;
+    private static final int ROGUE = 8;
+    private static final long FAMILY_REND = 0x20L;
+    /** Ferocious Bite does its damage at once, Rip over time. */
+    private static final long FAMILY_BITE_OR_RIP = 0x800000L;
+    private static final long FAMILY_RUPTURE = 0x100000L;
+    private static final long FAMILY_ENVENOM = 0x800000000L;
+    private static final float OF_POWER_PER_POINT = 0.03f;
+    private static final float REND_OF_SWING = 0.00743f;
+    /** More points than this add no attack power to a tick. */
+    private static final int RIP_POINTS = 4;
+    private static final int RUPTURE_POINTS = 3;
+    /** Bonus of two pieces of Deathmantle: more damage of Eviscerate and Envenom for each point. */
+    private static final int DEATHMANTLE = 37169;
+    private static final int DEATHMANTLE_PER_POINT = 40;
+    /** Idol of Feral Shadows: more damage of each tick of Rip for each point. */
+    private static final int FERAL_SHADOWS = 34241;
     /** SpellTargetDefines.h TARGET_UNIT_CASTER. */
     static final int TARGET_UNIT_CASTER = 1;
     /** SpellDefines.h SPELL_FAILED_NO_COMBO_POINTS. */
@@ -68,7 +87,7 @@ final class ComboPoints {
         if (familyFlags != 0) {
             row.familyFlags = familyFlags;
         }
-        if (maxDurationMs > 0 && (row.attributesEx & FINISHING_MOVE_DURATION) != 0) {
+        if (maxDurationMs > 0) {
             row.maxDurationMs = maxDurationMs;
         }
         rows.put(id, row);
@@ -109,24 +128,75 @@ final class ComboPoints {
         return SPELL_FAILED_NO_COMBO_POINTS;
     }
 
-    /** Effect value plus the eviscerate AP script. 0 when this hit is not the combo target. */
-    int bonusDamage(Unit caster, Unit target, SpellInfo sp) {
+    /** EffectPointsPerComboPoint. Only first effects have it: Rupture, Eviscerate, and Expose Armor with a minus. */
+    int ofPoints(Unit caster, int spell, int index) {
+        Row row = index == 0 ? rows.get(spell) : null;
+        return row == null || row.perCombo == 0f ? 0 : (int) (row.perCombo * points(caster));
+    }
+
+    private static int points(Unit caster) {
         Player player = caster == null ? null : Procs.character(caster);
-        if (player == null || sp == null || player.comboPoints() <= 0) {
-            return 0;
-        }
+        return player == null ? 0 : player.comboPoints();
+    }
+
+    /**
+     * Spell::EffectSchoolDMG for the finishing moves with a script: what Eviscerate, Envenom and Ferocious Bite do on
+     * top of {@code amount}. Envenom takes a dose of poison and Ferocious Bite takes all energy.
+     */
+    int script(SpellEngine e, Unit caster, Unit target, SpellInfo sp, int amount) {
         Row row = rows.get(sp.id());
-        if (row == null || target == null || target.guid != player.comboTargetGuid()) {
+        int points = row == null ? 0 : points(caster);
+        if (points == 0) {
             return 0;
         }
-        int bonus = 0;
-        if (row.perCombo != 0f) {
-            bonus += (int) (row.perCombo * player.comboPoints());
+        float ofPower = caster.totalAttackPowerValue() * OF_POWER_PER_POINT;
+        SpellRules.Row family = e.rules.of(sp.id());
+        if (family.family() == DRUID && (family.familyFlags() & FAMILY_BITE_OR_RIP) != 0) {
+            return (int) (ofPower * points) + (int) (allEnergy(e, caster) * family.multiplier());
         }
-        if ((row.familyFlags & FAMILY_EVISCERATE) != 0) {
-            bonus += (int) (caster.totalAttackPowerValue() * player.comboPoints() * 0.03f);
+        boolean envenom = family.family() == ROGUE && (family.familyFlags() & FAMILY_ENVENOM) != 0;
+        if (!envenom && (row.familyFlags & FAMILY_EVISCERATE) == 0) {
+            return 0;
         }
-        return bonus;
+        int set = wears(caster, DEATHMANTLE) ? DEATHMANTLE_PER_POINT * points : 0;
+        if (!envenom) {
+            return (int) (ofPower * points) + set;
+        }
+        int doses = e.rules.consumed.doses(e, caster, target, points);
+        return set + (doses == 0 ? 0 : amount * (doses - 1) + (int) (ofPower * doses));
+    }
+
+    /** What is left after the price of the spell; the bar is empty from now on. */
+    private static int allEnergy(SpellEngine e, Unit caster) {
+        int left = caster.getInt(UpdateFields.UNIT_FIELD_POWER4);
+        PowerBars bars = PowerBars.of(caster);
+        caster.setInt(UpdateFields.UNIT_FIELD_POWER4, 0);
+        Procs.character(caster).setInt(UpdateFields.UNIT_FIELD_POWER4, 0);
+        if (e.effectSend != null) {
+            bars.send(e.effectSend);
+        }
+        return left;
+    }
+
+    private static boolean wears(Unit caster, int spell) {
+        return Procs.character(caster).gear.spells.contains(spell);
+    }
+
+    /** Aura::HandlePeriodicDamage: the part of the attack power in each tick of Rend, Rip and Rupture. */
+    int ofPower(SpellEngine e, Unit caster, SpellInfo sp) {
+        SpellRules.Row row = e.rules.of(sp.id());
+        long flags = row.familyFlags();
+        if (row.family() == WARRIOR && (flags & FAMILY_REND) != 0) {
+            return (int) ((caster.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE)
+                    + caster.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE)) / 2 * REND_OF_SWING);
+        }
+        int points = points(caster);
+        if (points > 0 && row.family() == DRUID && (flags & FAMILY_BITE_OR_RIP) != 0) {
+            return (wears(caster, FERAL_SHADOWS) ? TriggeredSpells.worth(e.info(FERAL_SHADOWS)) * points : 0)
+                    + (int) (caster.totalAttackPowerValue() * Math.min(RIP_POINTS, points) / 100);
+        }
+        return row.family() == ROGUE && (flags & FAMILY_RUPTURE) != 0
+                ? (int) (caster.totalAttackPowerValue() * Math.min(RUPTURE_POINTS, points) / 100) : 0;
     }
 
     /**

@@ -114,18 +114,22 @@ public final class SpellMods {
         return apply(caster, spell, OF_EFFECT[index], apply(caster, spell, SpellModifiers.SPELLMOD_ALL_EFFECTS, base));
     }
 
-    /** The same for an effect that also follows the level of its caster. */
+    /** The same for an effect that also follows the level and the combo points of its caster. */
     static int value(SpellEngine e, Unit caster, SpellInfo sp, int index, int base) {
         return e.rules.growth.scaled(caster, sp,
-                value(caster, sp.id(), index, e.rules.growth.grown(caster, sp.id(), index, base)));
+                value(caster, sp.id(), index, e.rules.growth.grown(caster, sp.id(), index, base)
+                        + e.combo.ofPoints(caster, sp.id(), index)));
     }
 
     /** The effect with its changed amount. A tick keeps its own; see {@link SpellBonusScaling#tickBonus}. */
     static SpellInfo valued(SpellEngine e, Unit caster, SpellInfo sp, int index) {
         int min = value(e, caster, sp, index, sp.minDmg());
         int max = value(e, caster, sp, index, sp.maxDmg());
-        return min == sp.minDmg() && max == sp.maxDmg() ? sp
-                : new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(), min, max, sp.maxRange(),
+        return min == sp.minDmg() && max == sp.maxDmg() ? sp : withAmount(sp, min, max);
+    }
+
+    static SpellInfo withAmount(SpellInfo sp, int min, int max) {
+        return new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(), min, max, sp.maxRange(),
                         sp.misc(), sp.equippedItemClass(), sp.castTimeMs(), sp.gcdMs(), sp.recoveryMs(),
                         sp.durationMs(), sp.amplitudeMs(), sp.powerType(), sp.miscB(), sp.costPercent(),
                         sp.bonusCoefficient(), sp.attackPowerCoefficient(), sp.maxLevel(), sp.spellLevel());

@@ -35,7 +35,7 @@ characters:
     bar: [6603, 325, 974]                                 # Attack, Lightning Shield, Earth Shield
 
   - name: Commander
-    tests: "6.115, 6.230, 6.231, 6.313"
+    tests: "6.115, 6.230, 6.231, 6.313, 6.319"
     race: human
     class: paladin
     level: 70
@@ -43,4 +43,5 @@ characters:
     zone: 15
     spells: [20375, 31801, 31892]                         # Seal of Command, Vengeance and Blood
     items: [28773]                                        # Gorehowl (3.6)
-    bar: [20375, 6603, 27160, 27166, 31801, 31892, 20271] # and Attack, Seal of Light, Wisdom, Vengeance, Blood, Judgement
+    # Seal of Command, Attack, Seal of Light, Wisdom, Vengeance, Blood, Judgement, Blessing of Light, Flash of Light
+    bar: [20375, 6603, 27160, 27166, 31801, 31892, 20271, 27144, 27137]

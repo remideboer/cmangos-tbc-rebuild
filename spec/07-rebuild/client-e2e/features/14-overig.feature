@@ -1631,6 +1631,40 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Seal of Vengeance aanzet, daarna Seal of Blood, en Judgement gebruik
       Dan toont het gevechtslog Judgement of Blood
 
+    @TC-6.315 @handmatig
+    Scenario: Finishing moves van een rogue groeien met combopunten
+      Gegeven "Shiv" op tester staat bij een oefenpop met Deadly Poison op het tweede wapen
+      Als ik Rupture gebruik met een combopunt en later met vijf
+      Dan duurt Rupture eerst 8 en later 16 seconden, en doet elke tik de tweede keer meer schade
+      Als er drie of meer doses Deadly Poison op de pop zitten en ik vijf combopunten heb
+      Dan is de knop van Envenom verlicht en neemt Envenom de doses weg
+
+    @TC-6.316 @handmatig
+    Scenario: Immolate geeft Conflagrate vrij
+      Gegeven "Lifetap" op tester staat bij een vijand zonder debuffs
+      Dan is de knop van Conflagrate grijs
+      Als ik Immolate op de vijand zet
+      Dan licht Conflagrate op en verdwijnt Immolate zodra ik Conflagrate gebruik
+
+    @TC-6.317 @handmatig
+    Scenario: Swiftmend gebruikt een Rejuvenation op
+      Gegeven "Shifter" op tester12 is in gewone gedaante en heeft niet al zijn health
+      Dan is de knop van Swiftmend grijs
+      Als ik Rejuvenation op mezelf zet en daarna Swiftmend gebruik
+      Dan krijg ik in een keer ruim duizend health en verdwijnt Rejuvenation
+
+    @TC-6.318 @handmatig
+    Scenario: Ferocious Bite gebruikt alle energie
+      Gegeven "Shifter" op tester12 is in Cat Form met vijf combopunten en meer dan 60 energie bij een oefenpop
+      Als ik Ferocious Bite gebruik
+      Dan is mijn energie daarna leeg
+
+    @TC-6.319 @handmatig
+    Scenario: Blessing of Light maakt Holy Light en Flash of Light sterker
+      Gegeven "Commander" op tester10 heeft niet al zijn health
+      Als ik Flash of Light op mezelf gebruik, daarna Blessing of Light en dan nog eens Flash of Light
+      Dan geneest de tweede Flash of Light meer dan de eerste, als geen van beide kritisch is
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

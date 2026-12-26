@@ -328,7 +328,6 @@ public final class UpdateBuilder {
         }, fields);
     }
 
-    /** Health decides the under-20% and under-35% aura states, so the two fields travel together. */
     /**
      * A GUID takes two fields. With only the first half of UNIT_FIELD_SUMMON client 8606 takes the pet for a player,
      * asks for its name and crashes on the race of nobody when it draws PetFrame (0055DD41).
@@ -339,9 +338,14 @@ public final class UpdateBuilder {
                 ? IntStream.of(f, f + 1) : IntStream.of(f)).toArray();
     }
 
+    /**
+     * Health decides the under-20% and under-35% aura states, and an aura can give one as well (Immolate), so those
+     * fields travel together.
+     */
     private static int[] withAuraState(int[] fields) {
         for (int f : fields) {
-            if (f == UpdateFields.UNIT_FIELD_HEALTH) {
+            if (f == UpdateFields.UNIT_FIELD_HEALTH || f >= UpdateFields.UNIT_FIELD_AURA
+                    && f < UpdateFields.UNIT_FIELD_AURAFLAGS) {
                 int[] both = Arrays.copyOf(fields, fields.length + 1);
                 both[fields.length] = UpdateFields.UNIT_FIELD_AURASTATE;
                 return both;

@@ -139,7 +139,7 @@ public final class SpellDispel {
     }
 
     /** One application less, or the end of the aura: then false. */
-    private static boolean take(SpellEngine e, Unit target, int spell) {
+    static boolean take(SpellEngine e, Unit target, int spell) {
         if (!AuraModifiers.peel(e, target, spell)) {
             OneTarget.drop(e, target, spell);
             return false;

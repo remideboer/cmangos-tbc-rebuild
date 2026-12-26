@@ -3936,6 +3936,9 @@ public class Unit extends Entity {
     /** The aura modifiers that hold now, so that a recast or an expiry takes off exactly what was put on. */
     public final AppliedAuras applied = new AppliedAuras();
 
+    /** The auras that Conflagrate, Swiftmend and Envenom need, with the AuraState each one gives. */
+    public final Map<Integer, Integer> statesByAura = new HashMap<>();
+
     /** What each shield took of the last damage. */
     public final Map<Integer, Integer> soaked = new HashMap<>();
 

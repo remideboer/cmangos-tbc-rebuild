@@ -45,7 +45,7 @@ Ids: [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.
 4. **Cast time** — wait `CastingTime` modified by haste (`UNIT_MOD_CAST_SPEED`) unless instant (`cast_count` still sent).
 5. **Go** — `SMSG_SPELL_GO`; spend power; run each effect slot 0..2 if `Effect[i] != NONE`.
 6. **Auras** — apply `Aura` objects; periodic ticks; proc hooks (`UnitAuraProcHandler.cpp`).
-7. **Finish** — cooldown, GCD, combo points, channel (`Channeled` spells stay in channel until cancelled).
+7. **Finish** — cooldown, GCD, combo points (`spell/ComboPoints`: they count for the damage, each tick, the armor and the duration; a player loses them once the spell lands), channel (`Channeled` spells stay in channel until cancelled).
 
 ## Auras and channels of creatures
 

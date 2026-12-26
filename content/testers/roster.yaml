@@ -46,7 +46,7 @@ characters:
     questsComplete: [166]                                 # The Defias Brotherhood, last part
 
   - name: Lifetap
-    tests: "2.5, 6.292"
+    tests: "2.5, 6.292, 6.316"
     race: human
     class: warlock
     level: 70
@@ -54,7 +54,9 @@ characters:
     at: {map: 1, x: -3689.5, y: -4506.0, z: 11.8, o: 0}   # between the Theramore Combat Dummies
     zone: 15
     items: [{id: 6265, count: 10}]                        # Soul Shard
-    bar: [27222, 27230, 29858, 27209, 697, 688]           # Life Tap, Healthstone, Soulshatter, Shadow Bolt, Voidwalker, Imp
+    spells: [30912]                                       # Conflagrate
+    # Life Tap, Healthstone, Soulshatter, Shadow Bolt, Voidwalker, Imp, Immolate, Conflagrate, Incinerate
+    bar: [27222, 27230, 29858, 27209, 697, 688, 27215, 30912, 32231]
 
   - name: Holyshock
     tests: "2.6, 6.276, 6.290, 6.292, 6.293, 6.297, 6.300, 6.301"
@@ -69,7 +71,7 @@ characters:
     bar: [6603, 33072, 31789]                             # Attack, Holy Shock 5, Righteous Defense
 
   - name: Shiv
-    tests: "2.7, 6.281, 6.293, 6.307"
+    tests: "2.7, 6.281, 6.293, 6.307, 6.315"
     race: human
     class: rogue
     level: 70
@@ -79,7 +81,8 @@ characters:
     spells: [14185]                                       # Preparation
     # Alcor's Sunrazor, Gladiator's Shiv (off hand), Flash Powder; Instant, Deadly and Crippling Poison to apply by hand
     items: [14555, 28310, {id: 5140, count: 20}, {id: 21927, count: 10}, {id: 22054, count: 10}, {id: 3776, count: 10}]
-    bar: [6603, 5938, 26862, 26865, 14185, 11305, 26669, 26889]  # Attack, Shiv, Sinister Strike, Eviscerate, Preparation, Sprint, Evasion, Vanish
+    # Attack, Shiv, Sinister Strike, Eviscerate, Preparation, Sprint, Evasion, Vanish, Rupture, Envenom
+    bar: [6603, 5938, 26862, 26865, 14185, 11305, 26669, 26889, 26867, 32684]
 
   - name: Coldsnap
     tests: "2.8, 2.9, 6.298"

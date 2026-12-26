@@ -191,6 +191,7 @@ public final class AuraSlots {
         if (slot < 0 || slot >= MAX_AURAS) {
             return;
         }
+        ConsumedAuras.ended(target, target.getInt(UpdateFields.UNIT_FIELD_AURA + slot));
         target.setInt(UpdateFields.UNIT_FIELD_AURA + slot, 0);
         setPackedByte(target, UpdateFields.UNIT_FIELD_AURAFLAGS, slot, 0);
         setPackedByte(target, UpdateFields.UNIT_FIELD_AURALEVELS, slot, 0);

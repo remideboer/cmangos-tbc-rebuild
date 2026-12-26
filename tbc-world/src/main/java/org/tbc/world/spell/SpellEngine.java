@@ -995,7 +995,7 @@ public final class SpellEngine {
         rules.sheets.beforeEffect(caster, target, sp);
         EffectHandler handler = EFFECTS.get(sp.effect);
         if (handler != null) {
-            return handler.apply(this, caster, target, SpellMods.direct(this, caster, sp), nowMs);
+            return handler.apply(this, caster, target, rules.consumed.spent(this, caster, target, sp), nowMs);
         }
         return 0;
     }
@@ -1032,7 +1032,7 @@ public final class SpellEngine {
     public int applySchoolOrWeaponDamage(Unit caster, Unit target, SpellInfo sp) {
         Unit victim = SpellMagnets.selectVictim(sp, target);
         int dmg = Math.max(1, (sp.minDmg + sp.maxDmg) / 2);
-        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(this, caster, victim, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.bonusDamage(caster, target, sp);
+        dmg += (sp.effect == EFFECT_SCHOOL_DAMAGE ? SpellBonusScaling.damageBonus(this, caster, victim, sp) + rules.shots.steady(this, caster, victim, sp) : 0) + combo.script(this, caster, target, sp, dmg);
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }

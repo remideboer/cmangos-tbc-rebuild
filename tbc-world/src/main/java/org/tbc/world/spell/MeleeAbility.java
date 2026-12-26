@@ -220,7 +220,7 @@ public final class MeleeAbility {
                         ? ownPercent(caster, sp, amount * caster.totalAttackPowerValue() / 100f)
                         : ownPercent(caster, sp, e.rules.shots.scaled(e, caster, sp, amount
                                 + SpellBonusScaling.damageBonus(e, caster, shot.target(), sp)
-                                + e.combo.bonusDamage(caster, shot.target(), sp)
+                                + e.combo.script(e, caster, shot.target(), sp, amount)
                                 + e.rules.shots.steady(e, caster, shot.target(), sp)));
                 default -> {
                 }

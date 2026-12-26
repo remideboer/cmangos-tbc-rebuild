@@ -1923,6 +1923,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-671` — Of all 37 seals of a paladin only the last one stays. (**p0_junit** `SealsTest`)
 - [x] `TP-SL34-672` — Judgement uses the seal that was cast last. (**p0_junit** `SealsTest`)
 - [x] `TP-SL34-673` — A saved pet of a hunter comes back under its own name, with a new time. (**p0_junit** `PetWindowTest`)
+- [x] `TP-SL34-676` — Rupture lasts longer and hurts more with each combo point, and takes a part of the attack power. (**p0_junit** `FinishingMovesTest`)
+- [x] `TP-SL34-677` — Rip grows with combo points, attack power and its idol, and Rend with the weapon. (**p0_junit** `FinishingMovesTest`)
+- [x] `TP-SL34-678` — Expose Armor takes armor for each combo point. (**p0_junit** `FinishingMovesTest`)
+- [x] `TP-SL34-679` — Envenom needs Deadly Poison of the rogue, uses a dose for each point and grows with the doses; the Deathmantle set adds to it and to Eviscerate. (**p0_junit** `FinishingMovesTest`)
+- [x] `TP-SL34-680` — Ferocious Bite turns the energy that is left into damage. (**p0_junit** `FinishingMovesTest`)
+- [x] `TP-SL34-681` — Immolate lights Conflagrate for the client; Conflagrate uses up the Immolate of its own warlock, and Incinerate hurts a burning enemy a quarter more. (**p0_junit** `ConsumedAurasTest`)
+- [x] `TP-SL34-682` — Rejuvenation or Regrowth lights Swiftmend, which gives all ticks of the one that ends first. (**p0_junit** `ConsumedAurasTest`)
+- [x] `TP-SL34-683` — Blessing of Light adds to Holy Light and Flash of Light, and the librams for those heals count. (**p0_junit** `BlessingOfLightTest`)
 
 ## Slice 35
 

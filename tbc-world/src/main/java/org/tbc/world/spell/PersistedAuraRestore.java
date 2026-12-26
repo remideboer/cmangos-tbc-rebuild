@@ -70,6 +70,7 @@ final class PersistedAuraRestore {
                 AuraSlots.applyVisible(target, a.spellId(), Math.max(1, target.level), a.stacks(),
                         eng.rules.auraTargets);
             }
+            eng.rules.consumed.begin(target, a.spellId());
             Procs.showCharges(eng, target, a.spellId());
         }
         target.applied.restored();

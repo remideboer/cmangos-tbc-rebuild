@@ -50,6 +50,7 @@ final class AuraHolderRefresh {
                 expireAt, amp, nextTick, casterGuid));
         int level = caster == null ? target.level : caster.level;
         AuraSlots.applyVisible(target, sp.id(), level, AuraEngine.initialStacks(sp.aura()), engine.rules.auraTargets);
+        engine.rules.consumed.begin(target, sp.id());
         Procs.recharge(engine, target, sp.id());
         sitForStandingCancel(engine, target, sp.id());
     }

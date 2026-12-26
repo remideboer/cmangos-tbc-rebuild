@@ -28,7 +28,7 @@ final class SpellBonusScaling {
         int base = SpellMods.value(e, caster, spell, index, template);
         int bonus = switch (spell.aura()) {
             case SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, AuraEngine.SPELL_AURA_PERIODIC_LEECH ->
-                    damageBonus(e, caster, target, spell);
+                    damageBonus(e, caster, target, spell) + e.combo.ofPower(e, caster, spell);
             case AuraEngine.SPELL_AURA_PERIODIC_HEAL -> healingDone(e, caster, spell, base) - base;
             default -> 0;
         };
@@ -40,7 +40,8 @@ final class SpellBonusScaling {
     }
 
     private static int healingPower(SpellEngine e, Unit caster, SpellEngine.SpellInfo spell) {
-        return caster.spellBaseHealingBonusDone(spell.school()) + e.rules.watchers.power(caster, spell);
+        return caster.spellBaseHealingBonusDone(spell.school()) + e.rules.watchers.power(caster, spell)
+                + BlessingOfLight.libram(e, caster, spell);
     }
 
     static int healingAmount(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell) {
@@ -51,7 +52,8 @@ final class SpellBonusScaling {
             heal = SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DAMAGE,
                     (int) (heal * caster.healingDonePctMultiplier()));
         }
-        heal += coefficientBonus(caster, spell, target.healingTakenBonus(spell.school()), false);
+        heal += coefficientBonus(caster, spell, target.healingTakenBonus(spell.school())
+                + BlessingOfLight.benefit(e, caster, target, spell), false);
         return Math.max(0, e.rules.watchers.healing(e, target, spell, (int) (heal * target.healingTakenPctMultiplier())));
     }
 
