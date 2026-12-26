@@ -1412,6 +1412,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan word ik meteen een kat
       En verlaat ik de kattenvorm vanzelf en wordt Moonfire gebruikt
 
+    @TC-6.285 @handmatig
+    Scenario: Een companion staat stil voor Arcane Missiles
+      Gegeven "Longshot" op tester9 heeft "Spellhaste" als companion met Arcane Missiles op de balk en valt een oefendummy aan
+      Als de companion Arcane Missiles gebruikt
+      Dan vliegen er vijf projectielen naar de dummy, met steeds schade
+      En doet de companion tot het einde niets anders
+
+    @TC-6.286 @handmatig
+    Scenario: Whirlwind van een vijand raakt wie blijft staan
+      Gegeven "Beastkeeper" op tester10 vecht in Stranglethorn Vale met een Kurzen Elite
+      Als de Kurzen Elite Whirlwind gebruikt
+      Dan krijg ik twee seconden later schade als ik ben blijven staan
+      En krijg ik geen schade van de Whirlwind als ik ben weggelopen
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

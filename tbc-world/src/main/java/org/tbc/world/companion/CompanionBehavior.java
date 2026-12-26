@@ -215,7 +215,11 @@ public final class CompanionBehavior {
         if (companion.castCooldownMs > 0) {
             companion.castCooldownMs -= Math.max(0, diff);
         }
+        if (CompanionChannel.broken(world, body)) {
+            interruptPendingCast(world, owner, body, null);
+        }
         if (CrowdControl.holdsPet(world, world.mapOf(body), body, diff)) {
+            CompanionChannel.stop(world, body);
             if (companion.isCasting()) {
                 interruptPendingCast(world, owner, body, null);
             }
@@ -253,8 +257,9 @@ public final class CompanionBehavior {
                 return;
             }
         } else if (tryStartOrderedAllyCast(world, owner, body) || tryStartAllyHeal(world, owner, body)) {
+            CompanionChannel.stop(world, body);
             return;
-        } else if (tryStartAllyBuff(world, owner, body)) {
+        } else if (body.channelUntilMs == 0 && tryStartAllyBuff(world, owner, body)) {
             return;
         }
 
@@ -319,6 +324,9 @@ public final class CompanionBehavior {
         markCombatTarget(body, prey);
         if (companion.isCasting()) {
             updatePendingCast(world, owner, body, prey, diff);
+            return;
+        }
+        if (CompanionChannel.holds(world, body, prey)) {
             return;
         }
         if (detour) {
@@ -542,6 +550,7 @@ public final class CompanionBehavior {
         }
         owner.companion.clearRequestedSpell();
         interruptPendingCast(world, owner, body, prey);
+        CompanionChannel.stop(world, body);
         clearCombatMotion(body);
         body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_FLEEING);
@@ -629,15 +638,10 @@ public final class CompanionBehavior {
             c.fleeing = false;
             Creature prey = preyGuid != 0
                     ? world.map(owner.mapId, owner.instanceId).creatures.get(preyGuid) : null;
-            Companion prev = owner.companion;
-            owner.companion = c;
-            try {
-                interruptPendingCast(world, owner, body, prey);
-            } finally {
-                owner.companion = prev;
-            }
+            as(owner, c, () -> interruptPendingCast(world, owner, body, prey));
         }
         if (body != null) {
+            CompanionChannel.stop(world, body);
             body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                     body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_FLEEING);
             clearCombatMotion(body);
@@ -645,6 +649,17 @@ public final class CompanionBehavior {
             AutoShot.setReadyStance(world, body, 0, ownerSink(world, owner, body));
         }
         sendLeaveCombat(world, owner, body, preyGuid);
+    }
+
+    /** {@code act} concerns this companion, also when another one is the current one of the owner. */
+    static void as(Player owner, Companion companion, Runnable act) {
+        Companion before = owner.companion;
+        owner.companion = companion;
+        try {
+            act.run();
+        } finally {
+            owner.companion = before;
+        }
     }
 
     private static boolean alivePrey(World world, Player owner, long guid) {
@@ -758,7 +773,7 @@ public final class CompanionBehavior {
     }
 
     /** The spell, then the ones it triggers, such as the stun of Intercept. */
-    private static void finishCast(World world, Player owner, Creature body, Creature prey,
+    static void finishCast(World world, Player owner, Creature body, Creature prey,
             int spellId, SpellEngine.SpellInfo sp) {
         for (TriggeredSpells.Later next : world.spells.rules.triggered.collect(
                 () -> finishOne(world, owner, body, prey, spellId, sp))) {
@@ -830,6 +845,7 @@ public final class CompanionBehavior {
                 sendToCombatViewers(world, owner, body, prey, hpOpcode, hpPayload);
             }
         }
+        CompanionChannel.start(world, body, prey, sp);
         if (dmg > 0 && !prey.alive()) {
             leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
@@ -985,7 +1001,7 @@ public final class CompanionBehavior {
     /** Frostbolt slows first and hits second. An instant one, such as Frost Shock, does not keep its caster away. */
     private static boolean damageAtRange(World world, SpellEngine.SpellInfo sp) {
         List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(sp.id());
-        return isCombatDamageEffect(sp.effect()) || sp.castTimeMs() > 0 && extras != null
+        return isCombatDamageEffect(sp.effect()) || CompanionChannel.hurts(world, sp) || sp.castTimeMs() > 0 && extras != null
                 && extras.stream().anyMatch(e -> isCombatDamageEffect(e.effect()));
     }
 
@@ -1223,10 +1239,6 @@ public final class CompanionBehavior {
         return true;
     }
 
-    /**
-     * CMaNGOS PetAI positive autocast: heal injured self / owner / group when an EFFECT_HEAL
-     * spell is enabled on the bar.
-     */
     /** The player ordered a spell for a friend. An order waits for the global cooldown, not for range or mana. */
     private static boolean tryStartOrderedAllyCast(World world, Player owner, Creature body) {
         Companion companion = owner.companion;
@@ -1247,6 +1259,10 @@ public final class CompanionBehavior {
         return true;
     }
 
+    /**
+     * CMaNGOS PetAI positive autocast: heal injured self / owner / group when an EFFECT_HEAL
+     * spell is enabled on the bar.
+     */
     private static boolean tryStartAllyHeal(World world, Player owner, Creature body) {
         Companion companion = owner.companion;
         if (companion.castCooldownMs > 0 || owner.session == null || companion.isCasting()) {

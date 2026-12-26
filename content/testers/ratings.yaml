@@ -3,7 +3,7 @@ account: tester9
 characters:
   # 171 spell haste rating and 78 spell crit rating.
   - name: Spellhaste
-    tests: "6.94, 6.95, 6.283"
+    tests: "6.94, 6.95, 6.283, 6.285"
     race: human
     class: mage
     level: 70
@@ -11,7 +11,7 @@ characters:
     zone: 15
     items: [34340, 34364, 34202, 34344, 34242]            # Collar and robe of a conjuror, shawl, handguards, cape
     skills: {197: 375}                                    # Tailoring: the robe asks for 350
-    bar: [27070, 27079]                                   # Fireball, Fire Blast
+    bar: [27070, 27079, 38699]                            # Fireball, Fire Blast, Arcane Missiles
 
   - name: Longshot
     tests: "6.96, 6.264, 6.280"

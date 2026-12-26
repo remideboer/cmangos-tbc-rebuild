@@ -62,6 +62,12 @@ public final class AuraTargets {
         return rows.containsKey(spell);
     }
 
+    /** EffectImplicitTargetA1; 0 = none or unknown. */
+    public int first(int spell) {
+        Row row = rows.get(spell);
+        return row == null ? 0 : row.a[0];
+    }
+
     /** EffectImplicitTargetB1. */
     int second(int spell) {
         Row row = rows.get(spell);

@@ -2,7 +2,7 @@
 account: tester10
 characters:
   - name: Beastkeeper
-    tests: "6.270 to 6.274"
+    tests: "6.270 to 6.274, 6.286"
     race: troll
     class: hunter
     level: 40

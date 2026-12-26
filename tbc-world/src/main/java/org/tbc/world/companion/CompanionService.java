@@ -807,6 +807,7 @@ public final class CompanionService {
         }
         c.syncBarFromPet();
         savedBars.put(c.sourceGuid(), c.companionBar().clone());
+        CompanionChannel.stop(world, c.worldBody());
         writeWorldStateToSnapshot(c, owner);
         world.characters.save(c.snapshot());
         despawnWorldBody(world, owner, c.worldBody());

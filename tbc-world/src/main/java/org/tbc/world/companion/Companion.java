@@ -135,6 +135,10 @@ public final class Companion {
         pendingTargetGuid = targetGuid;
         pendingRemainMs = Math.max(0, castTimeMs);
         pendingManaCost = Math.max(0, manaCost);
+        if (worldBody != null) {
+            // What an enemy sees when it looks for something to interrupt.
+            worldBody.casting = new Creature.Casting(spellId, targetGuid, Long.MAX_VALUE);
+        }
     }
 
     public void advanceCast(int diff) {
@@ -148,5 +152,8 @@ public final class Companion {
         pendingTargetGuid = 0;
         pendingRemainMs = 0;
         pendingManaCost = 0;
+        if (worldBody != null) {
+            worldBody.casting = null;
+        }
     }
 }

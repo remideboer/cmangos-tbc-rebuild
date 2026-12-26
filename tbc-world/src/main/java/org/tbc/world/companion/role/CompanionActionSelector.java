@@ -3,6 +3,7 @@ package org.tbc.world.companion.role;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionBuffPolicy;
+import org.tbc.world.companion.CompanionChannel;
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.entity.Creature;
@@ -12,11 +13,13 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -126,11 +129,23 @@ public final class CompanionActionSelector {
             if (snap != null && !snap.cooldowns.isSpellReady(spellId, category, nowMs)) {
                 continue;
             }
+            // Silenced, pacified or locked out of the school.
+            if (NpcCastCheck.prevented(world, owner.companion.worldBody(), spellId)) {
+                continue;
+            }
             // Hellfire burns the one who casts it: only what is meant for an enemy counts beyond the first effect.
             boolean meantForEnemy = !world.spells.rules.auraTargets.known(spellId)
                     || world.spells.rules.auraTargets.harmful(spellId);
-            out.add(new CompanionCombatContext.BarSpell(spellId, sp, CompanionAbilityTags.tags(sp,
-                    meantForEnemy ? world.spells.extraEffectsOf(spellId) : null)));
+            Set<AbilityTag> tags = CompanionAbilityTags.tags(sp,
+                    meantForEnemy ? world.spells.extraEffectsOf(spellId) : null);
+            if (meantForEnemy && world.spells.rules.channeled(spellId)) {
+                // Mind Flay takes the time of a Mind Blast, so it is no curse to keep up.
+                tags.remove(AbilityTag.PERIODIC_DAMAGE);
+                if (CompanionChannel.hurts(world, sp)) {
+                    tags.add(AbilityTag.SCHOOL_DAMAGE);
+                }
+            }
+            out.add(new CompanionCombatContext.BarSpell(spellId, sp, tags));
         }
         return out;
     }

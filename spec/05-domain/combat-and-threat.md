@@ -147,11 +147,13 @@ Unlike a player, a companion is not pushed back while casting.
 | Mounts | never used as a buff |
 | What counts as an attack | every effect: Frostbolt and Moonfire put on an aura first and hit second; weapon abilities such as Mortal Strike too |
 | Held back until ordered | a kick on an enemy that casts nothing (rage or energy), a blast around itself from more than 5 yards, a missing reagent, Execute above 20 percent |
+| Channels (Arcane Missiles, Mind Flay, Drain Life) | it stands still and does nothing else until the end; a heal goes before, and another target, an enemy beyond one and a half times the range or a retreat ends it. Never by itself: Drain Soul |
+| Kicks and silence | an enemy interrupts its cast or channel and locks the school; silenced, it uses weapon abilities only, and a click answers `SILENCED` |
 | Finishing moves | a companion earns combo points; by itself it finishes at five, a warrior uses Overpower after a dodge |
 
 A companion uses Backstab only from behind and does something else in front. It cannot hide, so Ambush is always refused. Its stance is not checked, because it cannot change that.
 
-Not done: dummy spells (Execute, Bloodthirst) and stuns or fears are only cast on order.
+Not done: channels at a place (Blizzard, Volley); dummy spells (Execute, Bloodthirst) and stuns or fears are only cast on order.
 
 ## Death
 

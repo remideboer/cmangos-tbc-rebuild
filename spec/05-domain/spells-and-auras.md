@@ -47,6 +47,20 @@ Ids: [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.
 6. **Auras** — apply `Aura` objects; periodic ticks; proc hooks (`UnitAuraProcHandler.cpp`).
 7. **Finish** — cooldown, GCD, combo points, channel (`Channeled` spells stay in channel until cancelled).
 
+## Auras and channels of creatures
+
+An aura with `PERIODIC_TRIGGER_SPELL` on or from a creature casts its second spell at every tick (`world/CreaturePulses.java`, `Aura::TriggerSpell`), so the client gets `SMSG_SPELL_GO` and the damage each time.
+
+| `EffectImplicitTargetA1` of the second spell | Who casts | At |
+|---|---|---|
+| 6, 25, 74 (Arcane Missiles, Fireball Barrage) | who cast the aura | the target of its channel, else its victim |
+| 77 (Electrified Net) | who cast the aura | the target of its channel |
+| 76 (Blizzard, Rain of Fire) | who cast the aura | the patch on the ground |
+| 1, 21 | who wears it | itself |
+| others (Whirlwind, Hellfire, cones) | who wears it | what the area spell finds; a creature that does not fight leaves passers-by alone |
+
+A channel of a creature ends when its time is up (after the last tick), when its target dies or leaves, or with an interrupt. Its aura on the target (Drain Life, Mind Flay) and its patch end with it.
+
 ## Effect algorithms (v1)
 
 Each `Effect[i]` has `EffectBasePoints[i] + 1` as the typical die roll base (`damage` in CMaNGOS). Three indexes max.

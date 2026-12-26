@@ -9,6 +9,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
 
 import java.util.EnumSet;
@@ -21,6 +22,7 @@ public final class CompanionOrders {
 
     private static final Set<Integer> TAKES = Set.of(SpellEngine.EFFECT_POWER_DRAIN, SpellEngine.EFFECT_HEALTH_LEECH,
             SpellEngine.EFFECT_POWER_BURN);
+    private static final int SPELL_FAILED_SILENCED = 0x63;
     private static final int SPELL_FAILED_TARGETS_DEAD = 0x68;
 
     private CompanionOrders() {}
@@ -86,6 +88,9 @@ public final class CompanionOrders {
         Player snap = owner.companion.snapshot();
         if (!snap.cooldowns.isSpellReady(sp.id(), world.spells.categories.category(sp.id()), world.nowMs())) {
             return SpellEngine.SPELL_FAILED_NOT_READY;
+        }
+        if (NpcCastCheck.prevented(world, owner.companion.worldBody(), sp.id())) {
+            return SPELL_FAILED_SILENCED;
         }
         if (harms(world, sp) && world.spells.missingReagent(snap, sp.id()) != 0) {
             return SpellEngine.SPELL_FAILED_REAGENTS;

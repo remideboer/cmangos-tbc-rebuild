@@ -131,13 +131,24 @@ public final class GroundAreas {
         return areas.stream().filter(a -> a.by(caster, spell)).mapToLong(a -> a.patch.guid).findFirst().orElse(0L);
     }
 
+    /** A cast at the patch of this spell; null when there is none. */
+    public SpellCastTargets aimedAt(Unit caster, int spell) {
+        Point patch = placeOf(caster, spell);
+        if (patch == null) {
+            return null;
+        }
+        SpellCastTargets at = new SpellCastTargets();
+        at.dest(patch.x(), patch.y(), patch.z());
+        return at;
+    }
+
     Point placeOf(Unit caster, int spell) {
         return areas.stream().filter(a -> a.by(caster, spell)).map(a -> new Point(a.patch.x, a.patch.y, a.patch.z))
                 .findFirst().orElse(null);
     }
 
     /** Unit::RemoveDynObject: the channel behind the patch stopped. */
-    void remove(SpellEngine e, Unit caster, int spell) {
+    public void remove(SpellEngine e, Unit caster, int spell) {
         for (Area area : List.copyOf(areas)) {
             if (area.by(caster, spell)) {
                 end(e, area);

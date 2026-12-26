@@ -1837,6 +1837,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-585` — A spell keeps to its forms: no caster's spell as a bear, no Overpower in Defensive Stance; a stance is no shape. (**p0_junit** `CastPostureTest`)
 - [x] `TP-SL34-586` — A spell needs the enemy in front of the caster, also when the cast bar is full. (**p0_junit** `CastPostureTest`)
 - [x] `TP-SL34-587` — A companion uses Backstab from behind only, and never what needs stealth. (**p0_junit** `CastPostureTest`)
+- [x] `TP-SL34-588` — Arcane Missiles of an enemy hit the player five times. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-589` — Whirlwind of an enemy strikes at every tick, and only while it fights. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-590` — A kick ends Drain Life of an enemy, also on the player. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-591` — A companion stands still while its missiles fly. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-592` — Drain Life heals the companion and ends with it. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-593` — A companion heals before it goes on with a channel. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-594` — A kick or distance ends the channel of a companion. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-595` — An enemy can interrupt and silence a companion. (**p0_junit** `CreatureChannelTest`)
+- [x] `TP-SL34-596` — Blizzard of an enemy falls on its patch, not on the enemy itself. (**p0_junit** `CreatureChannelTest`)
 
 ## Slice 35
 

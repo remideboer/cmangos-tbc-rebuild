@@ -224,6 +224,8 @@ public final class Creature extends Unit {
     /** End of a channel, see NpcChannel; 0 = not channeling. */
     public long channelUntilMs;
     public boolean channelInCombat;
+    /** Its time is up; it ends in the next update, after the last tick of its auras. */
+    public boolean channelOver;
     /** What its spawn event wants from the world, done in its first update: at spawn it has no map yet. */
     public java.util.List<java.util.function.Consumer<org.tbc.world.ai.EventAi.SpellCast>> afterSpawn =
             java.util.List.of();

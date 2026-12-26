@@ -14,7 +14,7 @@ import org.tbc.world.spell.SpellImmunity;
 import org.tbc.world.spell.SpellLosRules;
 
 /** Spell::CheckCast for a creature that casts a spell of its own accord: silence, range and mana. */
-final class NpcCastCheck {
+public final class NpcCastCheck {
     private static final int POWER_MANA = 0;
     /** MAX_SPELL_RANGE_TOLERANCE. */
     private static final float MAX_RANGE_TOLERANCE = 3f;
@@ -67,7 +67,7 @@ final class NpcCastCheck {
         return cost > 0 && cost > c.power() ? CastResult.NO_POWER : CastResult.OK;
     }
 
-    static boolean prevented(World world, Creature c, int spell) {
+    public static boolean prevented(World world, Creature c, int spell) {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
         if (sp != null && world.spells.rules.interrupts.locked(c, sp, world.nowMs())) {
             return true;
