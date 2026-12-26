@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import java.util.Arrays;
+import java.util.Map;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -25,6 +26,21 @@ public final class PetScaling {
     /** Set bonuses for the pets of a hunter and of a warlock. */
     private static final int HUNTER_SET = 38297;
     private static final int WARLOCK_SET = 37386;
+
+    /**
+     * What a pet that stays for a while has of its owner: a share of the spell damage of one school (0 = the best of
+     * fire and shadow) as attack power and as spell damage. The school counts from 1 for holy.
+     */
+    private record Share(float stamina, int school, float power, float damage) {
+    }
+
+    private static final Map<Integer, Share> SHARES = Map.of(
+            PlayerSummons.WATER_ELEMENTAL, new Share(0.3f, 4, 0f, 0.4f),
+            PlayerSummons.SHADOWFIEND, new Share(0.3f, 5, 0.65f, 0f),
+            PlayerSummons.TREANT, new Share(0.15f, 3, 0.5f, 0f),
+            PlayerSummons.FIRE_ELEMENTAL, new Share(0.3f, 3, 0.57f, 0.65f),
+            PlayerSummons.EARTH_ELEMENTAL, new Share(0.3f, 3, 0.5f, 0.65f),
+            PlayerSummons.INFERNAL, new Share(0.3f, 0, 0.57f, 0.15f));
 
     /** The fields that change with it, for the client. */
     private static final int[] FIELDS = {UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_MAXHEALTH,
@@ -96,7 +112,7 @@ public final class PetScaling {
 
     /** The mana that a demon gets back every five seconds, also while it casts. */
     public static int manaPerFive(Player owner, Pet pet) {
-        return pet.petType == Pet.HUNTER_PET ? 0
+        return pet.petType != Pet.SUMMON_PET || pet.untilMs > 0 ? 0
                 : (int) (owner.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN) * 0.5f * 5f);
     }
 
@@ -104,11 +120,21 @@ public final class PetScaling {
     private static int[] due(Player owner, Pet pet) {
         boolean beast = pet.petType == Pet.HUNTER_PET;
         int[] due = new int[INTELLECT_MORE + 1];
+        Share share = SHARES.get(pet.entry);
+        if (share == null && (pet.petType == Pet.GUARDIAN_PET || pet.petType == Pet.MINI_PET)) {
+            return due;
+        }
         due[0] = (int) (owner.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAMINA) * 0.3f);
         if (beast) {
             float ranged = owner.totalRangedAttackPowerValue();
             due[1] = (int) (ranged * 0.25f);
             due[2] = (int) (ranged * 0.125f);
+        } else if (share != null) {
+            int spells = Math.max(0, share.school > 0 ? owner.spellBaseDamageBonusDone(1 << share.school)
+                    : Math.max(owner.spellBaseDamageBonusDone(FIRE), owner.spellBaseDamageBonusDone(SHADOW)));
+            due[0] = (int) (owner.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAMINA) * share.stamina);
+            due[1] = (int) (spells * share.power);
+            due[2] = (int) (spells * share.damage);
         } else {
             int spells = Math.max(0, Math.max(owner.spellBaseDamageBonusDone(FIRE), owner.spellBaseDamageBonusDone(SHADOW)));
             due[1] = (int) (spells * 0.57f);
@@ -119,7 +145,7 @@ public final class PetScaling {
         due[4] = (int) (owner.getInt(UpdateFields.UNIT_FIELD_RESISTANCES) * 0.35f);
         for (int school = HOLY + 1; school < SCHOOLS; school++) {
             due[4 + school] = (int) (owner.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + school) * 0.4f)
-                    + (!beast && owner.hasAura(WARLOCK_SET) ? 130 : 0);
+                    + (!beast && (share == null || share.school == 0) && owner.hasAura(WARLOCK_SET) ? 130 : 0);
         }
         if (beast && owner.hasAura(HUNTER_SET)) {
             due[0] += 52;

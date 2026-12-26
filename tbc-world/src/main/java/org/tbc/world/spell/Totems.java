@@ -21,7 +21,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The totems of shamans (Spell::DoSummonTotem and Totem.cpp): one for each element, for as long as the spell says. A
@@ -84,6 +86,7 @@ public final class Totems {
                     SpellMiscPackets.encodeTotemCreated(slot, body.guid, duration, sp.id()));
         }
         for (int spell : spells.getOrDefault(sp.misc(), new int[0])) {
+            calls(e, map, owner, body, spell, nowMs);
             wear(e, body, spell, nowMs);
         }
         e.wiring().visibilityUpdater().accept(body);
@@ -121,6 +124,16 @@ public final class Totems {
         models.stream().filter(m -> m.plain == model && race > 0 && (m.races & 1 << race - 1) != 0).findFirst()
                 .ifPresent(m -> body.setInt(UpdateFields.UNIT_FIELD_DISPLAYID, m.own));
         return body;
+    }
+
+    /** Fire and Earth Elemental Totem: one of the effects of the spell of the totem summons the elemental. */
+    private static void calls(SpellEngine e, GameMap map, Player owner, Creature body, int spell, long nowMs) {
+        SpellInfo sp = e.info(spell);
+        if (sp != null) {
+            Stream.concat(Stream.of(sp), Objects.requireNonNullElse(e.extraEffectsOf(spell), List.<SpellInfo>of()).stream())
+                    .filter(effect -> effect.effect() == SpellEngine.EFFECT_SUMMON)
+                    .forEach(effect -> PlayerSummons.fromTotem(e, map, owner, body, effect, nowMs));
+        }
     }
 
     /** What has a cast time goes to an enemy; the rest is an aura that stays as long as the totem does. */

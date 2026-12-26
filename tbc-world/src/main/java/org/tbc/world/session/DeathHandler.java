@@ -5,9 +5,11 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.combat.GearWear;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -15,7 +17,9 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.AvBattlefield;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.DeathAuras;
 import org.tbc.world.world.World;
 
@@ -308,8 +312,6 @@ public final class DeathHandler {
         if (!p.ghost || p.corpse == null || p.corpse.mapId != p.mapId) {
             return;
         }
-        world.corpses.remove(p.guid);
-        p.corpse = null;
         resurrect(s, world, p);
         reviveHalf(s, p);
     }
@@ -360,12 +362,25 @@ public final class DeathHandler {
     public static void selfRes(WorldSession s, World world) {
         Player p = s.player();
         int spellId = p.getInt(UpdateFields.PLAYER_SELF_RES_SPELL);
-        if (spellId == 0) {
+        if (spellId == 0 || p.alive() && !p.ghost) {
             return;
         }
-        s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
-                p.guid, p.guid, spellId, world.nowMs(), new SpellCastTargets()));
         p.setInt(UpdateFields.PLAYER_SELF_RES_SPELL, 0);
+        Broadcaster.nearbyAndSelf(world.mapOf(p), p, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+                p.guid, p.guid, spellId, world.nowMs(), new SpellCastTargets()));
+        Rebirth.Life life = Rebirth.use(world.spells, p, spellId, world.nowMs(), s::send);
+        if (life != null) {
+            resurrect(s, world, p);
+            getsUp(world, p, life);
+        }
+    }
+
+    private static void getsUp(World world, Player p, Rebirth.Life life) {
+        Rebirth.getsUp(p, life);
+        var bars = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH,
+                UpdateFields.UNIT_FIELD_POWER1, UpdateFields.UNIT_FIELD_POWER2, UpdateFields.UNIT_FIELD_POWER4,
+                UpdateFields.UNIT_FIELD_BYTES_1));
+        Broadcaster.nearbyAndSelf(world.mapOf(p), p, GameMap.VISIBILITY, bars.opcode(), bars.payload());
     }
 
     /** Player::SendResurrectRequest — stores pending data and emits SMSG_RESURRECT_REQUEST. */
@@ -379,16 +394,7 @@ public final class DeathHandler {
         p.resurrectZ = p.z;
         p.resurrectHealth = health;
         p.resurrectMana = mana;
-        String n = name == null ? "" : name;
-        byte[] nameBytes = n.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        WowBuffer out = new WowBuffer(8 + 4 + nameBytes.length + 1 + 2);
-        out.putU64(casterGuid);
-        out.putU32(nameBytes.length + 1);
-        out.putBytes(nameBytes);
-        out.putU8(0);
-        out.putU8(spiritHealer ? 1 : 0);
-        out.putU8(0);
-        s.send(Opcodes.SMSG_RESURRECT_REQUEST, out.array());
+        s.send(Opcodes.SMSG_RESURRECT_REQUEST, Rebirth.request(casterGuid, name, spiritHealer, false));
     }
 
     /** WorldSession::HandleResurrectResponseOpcode. */
@@ -399,8 +405,8 @@ public final class DeathHandler {
         long guid = in.getU64();
         int status = in.getU8();
         Player p = s.player();
-        // Ghosts keep HP 1; Unit.alive() is true — CMaNGOS IsAlive() is false for ghosts.
-        if (!p.ghost) {
+        // A ghost keeps one health.
+        if (p.alive() && !p.ghost) {
             return;
         }
         if (status == 0) {
@@ -410,14 +416,13 @@ public final class DeathHandler {
         if (p.resurrectGuid != guid) {
             return;
         }
-        resurrect(s, world, p);
-        int max = p.maxHealth() == 0 ? 100 : p.maxHealth();
-        int hp = p.resurrectHealth;
-        p.setHealth(hp > 0 && hp < max ? hp : max);
-        if (p.resurrectMana > 0) {
-            p.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.min(p.resurrectMana, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)));
+        Rebirth.Life life = new Rebirth.Life(p.resurrectHealth, p.resurrectMana);
+        // Player::ResurrectUsingRequestDataInit: to the player who raises it, before anything near the corpse attacks.
+        if (Guid.isPlayer(guid)) {
+            world.teleport(p, p.resurrectMap, p.resurrectX, p.resurrectY, p.resurrectZ, p.o);
         }
-        clearResurrectRequest(p);
+        resurrect(s, world, p);
+        getsUp(world, p, life);
     }
 
     private static void reviveHalf(WorldSession s, Player p) {
@@ -458,6 +463,12 @@ public final class DeathHandler {
                     UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + ghostSlot / 4));
             s.send(auraUpd.opcode(), auraUpd.payload());
         }
+        clearResurrectRequest(p);
+        world.corpses.remove(p.guid);
+        p.corpse = null;
+        p.deathTimerEndsAtMs = 0;
+        p.setInt(UpdateFields.PLAYER_FIELD_BYTES,
+                p.getInt(UpdateFields.PLAYER_FIELD_BYTES) & ~PLAYER_FIELD_BYTE_RELEASE_TIMER);
         p.setGhost(false);
         p.stand();
         p.setBytes1MiscFlags(0);

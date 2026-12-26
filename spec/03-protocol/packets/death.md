@@ -93,7 +93,7 @@ Must be ghost, not in arena, corpse exists, reclaim delay elapsed (`ghostTime + 
 | nameLen | uint32 | `strlen(name)+1` |
 | name | string | |
 | isSpiritHealer | uint8 | |
-| noResTimer | uint8 | `1` if spell has `SPELL_ATTR_EX3_NO_RES_TIMER` |
+| noResTimer | uint8 | CMaNGOS `EffectResurrect` writes `!HasAttribute(SPELL_ATTR_EX3_NO_RES_TIMER)`: `1` unless the spell has it. Not checked in the client |
 
 ### `CMSG_RESURRECT_RESPONSE` (`0x15C`)
 

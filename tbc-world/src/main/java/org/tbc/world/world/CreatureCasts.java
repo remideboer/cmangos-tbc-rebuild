@@ -329,6 +329,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
         send(world, m, cr, t, spell, world.spells.info(spell), false);
     }
 
+    /** An area spell at the spot that {@code at} names. */
+    static void aimed(World world, GameMap m, Unit cr, Unit t, int spell, SpellCastTargets at) {
+        send(world, m, cr, t, spell, world.spells.info(spell), true, at);
+    }
+
     /** {@code spell} with an amount of its own, without a cast bar. */
     static void triggered(World world, GameMap m, Unit cr, Unit t, SpellEngine.SpellInfo spell) {
         send(world, m, cr, t, spell.id(), spell, false);
@@ -336,6 +341,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
                              boolean showStart) {
+        send(world, m, cr, t, spell, info, showStart, new SpellCastTargets());
+    }
+
+    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
+                             boolean showStart, SpellCastTargets at) {
         SpellEngine spells = world.spells;
         if (cr instanceof Creature caster) {
             spells.rules.endings.castBy(spells, caster, spell,
@@ -351,12 +361,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
         target = area ? target : Totems.magnet(spells, cr, target, info);
         Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
         List<AreaTargets.Hit> hits = !area ? List.of() : spells.rules.area.of(spells, m, cr,
-                target == cr && foe != null && spells.rules.auraTargets.harmful(spell) ? foe : target, info,
-                new SpellCastTargets());
+                target == cr && foe != null && spells.rules.auraTargets.harmful(spell) ? foe : target, info, at);
         Unit hit = !area ? spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe)
                 : hits.stream().filter(h -> !h.silent()).map(AreaTargets.Hit::unit).findFirst().orElse(cr);
         List<TriggeredSpells.Later> more = spells.rules.triggered.collect(
-                () -> land(world, m, cr, hit, foe, spell, info, showStart, hits));
+                () -> land(world, m, cr, hit, foe, spell, info, showStart, hits, at));
         if (target != meant) {
             Totems.spent(target);
         }
@@ -380,9 +389,9 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     /** {@code hits} holds everyone an area spell reaches, and is empty for a spell with one target. */
     private static void land(World world, GameMap m, Unit cr, Unit target, Unit foe, int spell,
-                             SpellEngine.SpellInfo info, boolean showStart, List<AreaTargets.Hit> hits) {
+                             SpellEngine.SpellInfo info, boolean showStart, List<AreaTargets.Hit> hits,
+                             SpellCastTargets tgt) {
         SpellEngine spells = world.spells;
-        SpellCastTargets tgt = new SpellCastTargets();
         boolean area = info != null && spells.rules.area.covers(spell);
         List<Unit> units = area ? reached(hits) : List.of(target);
         byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
@@ -431,7 +440,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
             }
         });
         reached.forEach((unit, landed) -> answers(world, m, cr, unit, info, landed));
-        Player shaman = cr instanceof Creature totem && totem.totemOf != null ? KillRewardService.responsiblePlayer(world, cr) : null;
+        Player shaman = cr instanceof Creature own && (own.totemOf != null || own.playerControlledPet && own.guardian)
+                ? KillRewardService.responsiblePlayer(world, cr) : null;
         if (shaman != null) {
             TotemCombat.hated(world, (Creature) cr, info, reached);
         }

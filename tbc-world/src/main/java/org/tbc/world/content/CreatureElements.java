@@ -29,7 +29,7 @@ public final class CreatureElements {
         rows.put(entry, new Row(school, holy, fire, nature, frost, shadow, arcane));
     }
 
-    void apply(Creature c, int entry) {
+    public void apply(Creature c, int entry) {
         Row row = rows.getOrDefault(entry, PLAIN);
         c.swingSchool = 1 << row.school;
         for (int i = 0; i < RESISTANCES.length; i++) {

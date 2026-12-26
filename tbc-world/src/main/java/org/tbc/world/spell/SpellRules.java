@@ -160,6 +160,7 @@ public final class SpellRules {
     public final GroundAreas ground = new GroundAreas();
     private final Teleports teleports = new Teleports();
     final SummonedObjects objects = new SummonedObjects();
+    public final Traps traps = new Traps();
 
     public void teleport(SpellEngine engine, Unit target, SpellEngine.SpellInfo sp) {
         teleports.send(engine, target, sp);
@@ -205,6 +206,7 @@ public final class SpellRules {
         teleports.update(engine);
         sheets.send(scripts);
         objects.update(nowMs);
+        traps.update(engine, nowMs);
         totems.update(engine, nowMs);
         endings.stepped(nowMs);
         diminishing.stepped(nowMs);

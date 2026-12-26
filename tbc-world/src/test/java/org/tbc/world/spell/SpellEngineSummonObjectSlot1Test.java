@@ -2,8 +2,11 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.content.GameObjectTemplate;
+import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
 
@@ -69,5 +72,22 @@ class SpellEngineSummonObjectSlot1Test {
         eng.summonObjectSlot(hunter, 4, 2561);
         eng.summonObjectSlot(hunter, 0, 0);
         assertNull(hunter.objectSlot(0));
+    }
+
+    /** With a map and a template the object really stands there; nobody lays nothing. */
+    @Test
+    void applyWhenMapAndTemplateShouldPutTheObjectOnTheMap() {
+        ObjectMgr mgr = new ObjectMgr();
+        mgr.gameObjects.put(2561, new GameObjectTemplate(2561, 5, 1, "Object", "", "", "", new int[24], 1f));
+        SpellEngine eng = new SpellEngine(SpellWiring.defaults().withObjectMgr(mgr));
+        eng.effectMap = new GameMap(0, 0);
+        Player p = new Player();
+        p.guid = 9;
+        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(1499, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1, 0, 0, 0, 0, 0, 0f, 2561);
+        eng.apply(null, p, sp);
+        assertTrue(eng.effectMap.gameObjects.isEmpty());
+        eng.apply(p, p, sp);
+        assertEquals(1, eng.effectMap.gameObjects.size());
+        assertTrue(eng.effectMap.gameObjects.containsValue(p.objectSlot(0)));
     }
 }

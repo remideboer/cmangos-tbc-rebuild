@@ -1197,6 +1197,92 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verschijnt de buff Rampage
       En stijgt het getal op de buff bij elke volgende kritieke klap, tot hoogstens 5
 
+    @TC-6.254 @handmatig
+    Scenario: Met een Soulstone sta ik zelf weer op
+      Gegeven "Seeder" op tester15 maakt een Soulstone en gebruikt die op zichzelf
+      Als een paladin van de Scarlet Crusade mij doodt
+      Dan toont het venster na de dood een knop voor de Soulstone
+      En sta ik na een klik op dezelfde plek op met een deel van mijn health en mana
+
+    @TC-6.255 @handmatig
+    Scenario: Reincarnation kost een Ankh
+      Gegeven "Totemic" op tester15 heeft een Ankh in de rugzak
+      Als een tijger mij doodt en ik op Reincarnation klik
+      Dan sta ik op dezelfde plek op met ongeveer 20 procent health
+      En is de Ankh weg
+
+    @TC-6.256 @handmatig
+    Scenario: Shadowfiend geeft mana terug
+      Gegeven "Innerfocus" op tester10 mist mana en heeft de oefenpop als doelwit
+      Als ik Shadowfiend gebruik
+      Dan valt een schaduwwezen de pop aan
+      En stijgt mijn mana bij elke klap
+      En verdwijnt het wezen na 15 seconden
+
+    @TC-6.257 @handmatig
+    Scenario: Force of Nature roept drie treants
+      Gegeven "Shifter" op tester12 heeft de oefenpop als doelwit
+      Als ik Force of Nature gebruik
+      Dan verschijnen er drie treants die de pop aanvallen
+      En zijn ze na 30 seconden weg
+
+    @TC-6.258 @handmatig
+    Scenario: De Water Elemental vecht mee
+      Gegeven "Pyromancer" op tester10 is zonder companion bij de oefenpop
+      Als ik Summon Water Elemental gebruik en de pop aanval
+      Dan krijgt de Water Elemental een eigen balk
+      En schiet hij Waterbolts op de pop
+      En is hij na 45 seconden weg
+
+    @TC-6.259 @handmatig
+    Scenario: Fire en Earth Elemental Totem
+      Gegeven "Chainbolt" op tester7 staat bij de oefenpop en vecht ermee
+      Als ik Fire Elemental Totem en Earth Elemental Totem neerzet
+      Dan komen er een vuurelementaal en een aarde-elementaal bij die meevechten
+
+    @TC-6.260 @handmatig
+    Scenario: Inferno roept een Infernal
+      Gegeven "Seeder" op tester15 staat zonder companion bij de paladins
+      Als ik Inferno op de grond bij de paladins gebruik
+      Dan verschijnt daar een Infernal die ik als pet kan sturen
+      En is de Infernal Stone weg
+
+    @TC-6.261 @handmatig
+    Scenario: Een klein huisdier volgt en gaat weer weg
+      Gegeven "Igniter" op tester15 leert de Cat Carrier (Bombay) in de rugzak
+      Als ik de kat oproep en ga lopen
+      Dan loopt de kat achter mij aan
+      En verdwijnt de kat als ik de spell nog een keer gebruik
+
+    @TC-6.262 @handmatig
+    Scenario: Vallen van de hunter gaan af
+      Gegeven "Tamer" op tester15 heeft Freezing Trap neergelegd tussen zichzelf en een tijger
+      Als de tijger op mij af komt
+      Dan zit de tijger bij de val vast in een blok ijs
+      En verdwijnt een oude val als ik een nieuwe neerleg
+      En verbrandt of vertraagt de tijger bij Immolation, Explosive en Frost Trap
+
+    @TC-6.263 @handmatig
+    Scenario: Spirit Bond geneest hunter en pet
+      Gegeven "Tamer" op tester15 heeft een getemde tijger en beide missen health
+      Als ik 10 seconden wacht
+      Dan krijgen de hunter en de pet allebei 2 procent health erbij
+
+    @TC-6.264 @handmatig
+    Scenario: Aspect of the Viper en Snake Trap
+      Gegeven "Longshot" op tester9 heeft met Arcane Shot mana verbruikt
+      Als ik Aspect of the Viper aanzet
+      Dan komt er elke 5 seconden mana bij, meer naarmate ik minder heb
+      En kruipen er slangen uit een Snake Trap zodra een vijand erop stapt
+
+    @TC-6.265 @handmatig
+    Scenario: Touch of Weakness en Shadowguard
+      Gegeven "Embracer" op tester15 heeft Touch of Weakness en Shadowguard op zichzelf
+      Als een tijger mij slaat
+      Dan krijgt de tijger schaduwschade en de debuff Touch of Weakness
+      En is de buff Touch of Weakness daarna weg
+      En telt Shadowguard af van 3 ladingen, hoogstens een per 3 seconden
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

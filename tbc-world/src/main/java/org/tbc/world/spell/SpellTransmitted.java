@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -75,6 +76,15 @@ final class SpellTransmitted {
             if (t.type == GameObjectUse.TYPE_SPELL_FOCUS && t.data != null && t.data.length > 1) {
                 go.spellFocusId = t.data[0];
                 go.spellFocusDist = t.data[1];
+            }
+            if (t.type == GameObjectUse.TYPE_CHEST) {
+                GameObject chest = mgr.spawnGameObject(new Spawn(0, goEntry, 0, 0f, 0f, 0f, 0f));
+                go.lootId = chest.lootId;
+                go.restockMs = chest.restockMs;
+                go.consumable = chest.consumable;
+                go.minOpens = chest.minOpens;
+                go.maxOpens = chest.maxOpens;
+                go.respawnDelayMs = Integer.MAX_VALUE;
             }
             return;
         }

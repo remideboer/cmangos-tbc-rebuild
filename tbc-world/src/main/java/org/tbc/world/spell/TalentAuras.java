@@ -55,6 +55,13 @@ public final class TalentAuras {
     /** What the priest becomes for fifteen seconds. */
     public static final int SPIRIT = 27827;
 
+    public static final int VIPER = 34074;
+    /** Mana for the hunter, of the amount it is cast with. */
+    private static final int VIPER_MANA = 34075;
+    private static final int VIPER_SET = 38390;
+    private static final int VIPER_SET_PERCENT = 5;
+    private static final int VIPER_EVERY_MS = 5_000;
+
     /** {@code pet} 0 is every kind of pet; {@code line} is the same for all ranks. */
     private record Row(String line, int spell, int pet, int aura) {
     }
@@ -83,6 +90,7 @@ public final class TalentAuras {
         ofPet(e, map, p, nowMs);
         beastWithin(e, map, p, nowMs);
         subtlety(e, map, p, nowMs);
+        viper(e, map, p, nowMs);
         int chance = CHEAT_DEATH.stream().filter(p.spells::contains).findFirst().map(e::info).map(TriggeredSpells::worth)
                 .orElse(0);
         p.deathWard = chance > 0 ? left -> cheatDeath(e, map, p, left, chance)
@@ -182,6 +190,26 @@ public final class TalentAuras {
             p.auras.set(p.auras.indexOf(held), new Unit.Aura(SUBTLETY, SUBTLETY_LASTS_MS, held.stacks(), held.mechanic(),
                     nowMs + SUBTLETY_LASTS_MS, held.amplitudeMs(), held.nextTickAtMs(), held.casterGuid()));
             AuraSlots.sendApply(p, p, SUBTLETY, SUBTLETY_LASTS_MS, SUBTLETY_LASTS_MS, Procs.wire(p));
+        }
+    }
+
+    /** Aspect of the Viper: 10 percent of the intellect at full mana up to 55 without any, and a part of the level. */
+    private static void viper(SpellEngine e, GameMap map, Player p, long nowMs) {
+        if (!p.alive() || !p.hasAura(VIPER)) {
+            p.procReadyAt.remove(VIPER);
+            return;
+        }
+        if (p.procReadyAt.computeIfAbsent(VIPER, id -> nowMs + VIPER_EVERY_MS) > nowMs) {
+            return;
+        }
+        p.procReadyAt.put(VIPER, nowMs + VIPER_EVERY_MS);
+        int most = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        int mana = p.getInt(UpdateFields.UNIT_FIELD_POWER1);
+        if (mana < most) {
+            int percent = 10 + (int) ((1 - (float) mana / most) * 45)
+                    + (p.gear.spells.contains(VIPER_SET) ? VIPER_SET_PERCENT : 0);
+            give(e, map, p, VIPER_MANA, (p.getInt(UpdateFields.UNIT_FIELD_STAT0 + INTELLECT) * percent
+                    + p.level * 35) / 100, nowMs);
         }
     }
 

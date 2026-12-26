@@ -17,12 +17,14 @@ import org.tbc.world.spell.PetScaling;
 import org.tbc.world.spell.PetSpells;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.PetBodies;
+import org.tbc.world.spell.PlayerSummons;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * PetAI::UpdateAI for the demon of a warlock and the beast of a hunter: it follows, picks its enemy by its stance,
@@ -34,9 +36,9 @@ public final class StockPets {
     private static final float BACK = 2f;
     private static final float HELP_RANGE = 50f;
     private static final float SIGHT = 20f;
-    /** The imp fights from a distance and never with its hands. */
-    private static final int IMP = 416;
-    private static final float IMP_DISTANCE = 25f;
+    /** The imp and the Water Elemental fight from a distance and never with their hands. */
+    private static final Set<Integer> CASTERS = Set.of(416, PlayerSummons.WATER_ELEMENTAL);
+    private static final float CASTER_DISTANCE = 25f;
     private static final int POWER_MANA = 0;
     private static final int POWER_FOCUS = 2;
     private static final int REGEN_MS = 2_000;
@@ -52,10 +54,9 @@ public final class StockPets {
     private StockPets() {
     }
 
-    static void tick(World world, GameMap map, Player owner, Creature body, int diff) {
-        Pet pet = owner.pet;
+    static void tick(World world, GameMap map, Player owner, Pet pet, Creature body, int diff) {
         pet.alive = true;
-        if (pet.petType != Pet.HUNTER_PET && body.level != owner.level) {
+        if (pet.petType == Pet.SUMMON_PET && body.level != owner.level) {
             world.spells.rules.pets.apply(world.spells, body, pet, owner.level);
             Broadcaster.fields(map, body, UpdateFields.UNIT_FIELD_LEVEL, UpdateFields.UNIT_FIELD_MAXHEALTH,
                     UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1);
@@ -65,25 +66,26 @@ public final class StockPets {
         if (changed.length > 0) {
             Broadcaster.fields(map, body, changed);
         }
-        regenerate(world, map, owner, body, diff);
+        regenerate(world, map, owner, pet, body, diff);
         if (pet.retreating && body.distance2d(owner) <= BACK) {
             pet.retreating = false;
         }
-        Creature foe = foe(world, map, owner, body);
+        Creature foe = foe(world, map, owner, pet, body);
         body.inCombat = foe != null;
         body.victim = foe == null ? 0 : foe.guid;
-        if (casting(world, map, owner, body)) {
+        if (casting(world, map, owner, pet, body)) {
             return;
         }
-        if (foe != null) {
-            use(world, map, owner, body, foe);
+        PlayerGuardians.act(world, map, pet, body, foe);
+        if (foe != null && body.casting == null) {
+            use(world, map, owner, pet, body, foe);
         }
         if (body.casting == null && !pet.retreating) {
-            help(world, map, owner, body);
+            help(world, map, owner, pet, body);
         }
-        walk(world, map, owner, body, foe, diff);
+        walk(world, map, owner, pet, body, foe, diff);
         body.meleeCooldownMs = Math.max(0, body.meleeCooldownMs - diff);
-        if (foe != null && body.casting == null && body.entry != IMP && body.meleeCooldownMs == 0) {
+        if (foe != null && body.casting == null && !CASTERS.contains(body.entry) && body.meleeCooldownMs == 0) {
             if (Combat.canReachWithMeleeAttack(body, foe) && Combat.hasMeleeFacing(body, foe)) {
                 PetCombat.melee(world, owner, pet, foe);
             } else {
@@ -93,8 +95,7 @@ public final class StockPets {
     }
 
     /** What it fights: the enemy it was sent to, else by stance the one of its owner, or whoever comes near. */
-    private static Creature foe(World world, GameMap map, Player owner, Creature body) {
-        Pet pet = owner.pet;
+    private static Creature foe(World world, GameMap map, Player owner, Pet pet, Creature body) {
         Creature now = map.creatures.get(pet.victim);
         if (now != null && now.alive() && !now.evading && Relations.canAttack(body, now, world.factions)) {
             return now;
@@ -124,8 +125,8 @@ public final class StockPets {
         return next;
     }
 
-    private static void walk(World world, GameMap map, Player owner, Creature body, Creature foe, int diff) {
-        boolean stays = foe == null && owner.pet.commandState == PetHandler.COMMAND_STAY;
+    private static void walk(World world, GameMap map, Player owner, Pet pet, Creature body, Creature foe, int diff) {
+        boolean stays = foe == null && pet.commandState == PetHandler.COMMAND_STAY;
         Unit to = stays || body.casting != null ? null : foe != null ? foe : owner;
         MotionMaster motion = body.motion;
         if (to == null) {
@@ -136,7 +137,7 @@ public final class StockPets {
             return;
         }
         if (motion.type() != MotionMaster.CHASE || motion.target() != to) {
-            motion.moveChase(to, to == owner ? FOLLOW_DISTANCE : body.entry == IMP ? IMP_DISTANCE : -1f);
+            motion.moveChase(to, to == owner ? FOLLOW_DISTANCE : CASTERS.contains(body.entry) ? CASTER_DISTANCE : -1f);
         }
         body.keepsUpWith = to == owner ? owner.runSpeed() : 0f;
         float x = body.x;
@@ -150,15 +151,14 @@ public final class StockPets {
     }
 
     /** The spell it was told to cast first, then what stands on automatic. */
-    private static void use(World world, GameMap map, Player owner, Creature body, Creature foe) {
-        Pet pet = owner.pet;
+    private static void use(World world, GameMap map, Player owner, Pet pet, Creature body, Creature foe) {
         if (pet.opener != 0) {
             int result = check(world, body, foe, pet, pet.opener);
             if (result != SpellEngine.SPELL_FAILED_OUT_OF_RANGE) {
                 int spell = pet.opener;
                 pet.opener = 0;
                 if (result == 0) {
-                    start(world, map, owner, body, SpellCastTargets.unit(foe.guid), spell);
+                    start(world, map, owner, pet, body, SpellCastTargets.unit(foe.guid), spell);
                 }
             }
             return;
@@ -167,25 +167,25 @@ public final class StockPets {
             int spell = packed & 0xFFFFFF;
             if (packed >>> 24 == PetHandler.ACT_ENABLED && pet.spells.contains(spell) && forEnemies(world, spell)
                     && !foe.hasAura(spell) && check(world, body, foe, pet, spell) == 0) {
-                start(world, map, owner, body, SpellCastTargets.unit(foe.guid), spell);
+                start(world, map, owner, pet, body, SpellCastTargets.unit(foe.guid), spell);
                 return;
             }
         }
     }
 
     /** PetAI::PickSpellWithTarget: a buff on automatic goes to itself, its owner and the group of its owner. */
-    private static void help(World world, GameMap map, Player owner, Creature body) {
-        for (int packed : owner.pet.actionBar) {
+    private static void help(World world, GameMap map, Player owner, Pet pet, Creature body) {
+        for (int packed : pet.actionBar) {
             int spell = packed & 0xFFFFFF;
-            if (packed >>> 24 != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spell) || !isBuff(world, spell)
+            if (packed >>> 24 != PetHandler.ACT_ENABLED || !pet.spells.contains(spell) || !isBuff(world, spell)
                     || body.inCombat && world.spells.rules.auraTargets.onlyInPeace(spell)) {
                 continue;
             }
             for (Unit friend : world.spells.rules.auraTargets.onlyCaster(spell) ? List.of(body) : friends(owner, body)) {
                 if (friend.alive() && !friend.hasAura(spell)
                         && world.spells.rules.stacking.improves(world.spells, body, friend, world.spells.info(spell))
-                        && check(world, body, friend, owner.pet, spell) == 0) {
-                    start(world, map, owner, body, friend == body ? new SpellCastTargets()
+                        && check(world, body, friend, pet, spell) == 0) {
+                    start(world, map, owner, pet, body, friend == body ? new SpellCastTargets()
                             : SpellCastTargets.unit(friend.guid), spell);
                     return;
                 }
@@ -232,7 +232,7 @@ public final class StockPets {
             }
         }
         if (result == 0) {
-            start(world, map, owner, body, targets, spell);
+            start(world, map, owner, pet, body, targets, spell);
         } else {
             WowBuffer b = new WowBuffer(5);
             b.putU32(spell);
@@ -264,11 +264,12 @@ public final class StockPets {
         return all <= 0 ? 0 : world.spells.rules.npc.manaCost(sp, body.level, all);
     }
 
-    private static void start(World world, GameMap map, Player owner, Creature body, SpellCastTargets targets, int spell) {
+    private static void start(World world, GameMap map, Player owner, Pet pet, Creature body, SpellCastTargets targets,
+            int spell) {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
-        owner.pet.globalUntilMs = world.nowMs() + sp.gcdMs();
+        pet.globalUntilMs = world.nowMs() + sp.gcdMs();
         if (sp.castTimeMs() <= 0) {
-            finish(world, map, owner, body, targets, spell, true);
+            finish(world, map, owner, pet, body, targets, spell, true);
             return;
         }
         CrowdControl.stand(world, map, body);
@@ -278,14 +279,14 @@ public final class StockPets {
     }
 
     /** @return true while it stands behind its cast bar */
-    private static boolean casting(World world, GameMap map, Player owner, Creature body) {
+    private static boolean casting(World world, GameMap map, Player owner, Pet pet, Creature body) {
         Creature.Casting cast = body.casting;
         if (cast == null) {
             body.castInterrupted = false;
             return false;
         }
         Unit target = cast.target() == 0 ? body : world.unitByGuid(map, cast.target());
-        boolean broken = body.castInterrupted || target == null || !target.alive() || owner.pet.retreating
+        boolean broken = body.castInterrupted || target == null || !target.alive() || pet.retreating
                 || NpcCastCheck.prevented(world, body, cast.spell());
         body.castInterrupted = false;
         if (broken) {
@@ -300,13 +301,13 @@ public final class StockPets {
             return false;
         }
         body.casting = null;
-        finish(world, map, owner, body, target == body ? new SpellCastTargets() : SpellCastTargets.unit(target.guid),
-                cast.spell(), false);
+        finish(world, map, owner, pet, body, target == body ? new SpellCastTargets()
+                : SpellCastTargets.unit(target.guid), cast.spell(), false);
         return false;
     }
 
-    private static void finish(World world, GameMap map, Player owner, Creature body, SpellCastTargets targets, int spell,
-            boolean instant) {
+    private static void finish(World world, GameMap map, Player owner, Pet pet, Creature body, SpellCastTargets targets,
+            int spell, boolean instant) {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
         if (!isBuff(world, spell)) {
             world.spells.rules.petSpells.attacks(world.spells, body, (op, payload) -> Broadcaster.nearby(map, body,
@@ -322,23 +323,27 @@ public final class StockPets {
         // Growl and Torment have no cooldown of their own, only the one of their category.
         int recovery = Math.max(sp.recoveryMs(), world.spells.categories.categoryRecoveryMs(spell));
         if (recovery > 0) {
-            owner.pet.readyAt.put(spell, world.nowMs() + recovery);
+            pet.readyAt.put(spell, world.nowMs() + recovery);
             WowBuffer b = new WowBuffer(17);
             b.putU64(body.guid);
             b.putU8(0);
             b.putU32(spell);
             b.putU32(recovery);
-            Broadcaster.toPlayer(owner, Opcodes.SMSG_SPELL_COOLDOWN, b.array());
+            if (pet == owner.pet) {
+                Broadcaster.toPlayer(owner, Opcodes.SMSG_SPELL_COOLDOWN, b.array());
+            }
         }
-        if (instant) {
-            PetCombat.cast(world, owner, owner.pet, spell, targets);
+        if (body.guardian && world.spells.rules.area.covers(spell)) {
+            CreatureCasts.aimed(world, map, body, body, spell, targets);
+        } else if (instant) {
+            PetCombat.cast(world, owner, pet, spell, targets);
         } else {
-            PetCombat.land(world, owner, owner.pet, spell, targets);
+            PetCombat.land(world, owner, pet, spell, targets);
         }
     }
 
     /** Creature::RegenerateHealth and RegeneratePower for a pet. */
-    private static void regenerate(World world, GameMap map, Player owner, Creature body, int diff) {
+    private static void regenerate(World world, GameMap map, Player owner, Pet pet, Creature body, int diff) {
         body.manaPauseMs = Math.max(0, body.manaPauseMs - diff);
         body.manaRegenMs += diff;
         if (body.manaRegenMs < REGEN_MS) {
@@ -353,7 +358,7 @@ public final class StockPets {
         int intellect = body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_INTELLECT);
         int mana = body.manaPauseMs > 0 ? 0 : (int) (Math.sqrt(intellect) * world.objectMgr.levelStats.manaRegenPerSpirit(
                 CLASS_WARLOCK, body.level, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_SPIRIT)) * REGEN_MS / 5_000);
-        gain(map, body, POWER_MANA, mana + PetScaling.manaPerFive(owner, owner.pet) * REGEN_MS / 5_000);
+        gain(map, body, POWER_MANA, mana + PetScaling.manaPerFive(owner, pet) * REGEN_MS / 5_000);
         gain(map, body, POWER_FOCUS, (int) (FOCUS_PER_REGEN * body.powerRegenPctMultiplier(POWER_FOCUS)));
     }
 
@@ -407,6 +412,7 @@ public final class StockPets {
 
     /** Logging out: it does not stay behind. */
     static void leaveWorld(World world, Player owner) {
+        PlayerGuardians.leaveWorld(world, owner);
         Creature body = bodyOf(owner);
         if (body == null) {
             return;
@@ -415,7 +421,7 @@ public final class StockPets {
             if (map.creatures.get(body.guid) == body) {
                 vanish(map, body);
                 owner.pet.remember();
-                owner.pet.returns = body.alive();
+                owner.pet.returns = body.alive() && owner.pet.untilMs == 0;
                 owner.pet.summoned = false;
                 return;
             }
@@ -437,7 +443,7 @@ public final class StockPets {
         world.updateObjectVisibility(body);
     }
 
-    private static void vanish(GameMap map, Creature body) {
+    static void vanish(GameMap map, Creature body) {
         WowBuffer b = new WowBuffer(8);
         b.putU64(body.guid);
         for (Player p : map.players.values()) {

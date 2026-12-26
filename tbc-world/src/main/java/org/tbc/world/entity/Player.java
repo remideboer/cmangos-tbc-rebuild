@@ -282,6 +282,9 @@ public final class Player extends Unit {
     public enum Redemption { NONE, STRUCK, SPIRIT }
 
     public Redemption redemption = Redemption.NONE;
+    /** Darkmoon Card: Twisting Nether: whether it was asked for the next death, and what it said. */
+    public boolean netherRolled;
+    public boolean netherHelps;
     /** Cheat Death and Spirit of Redemption: how much of a deadly blow does not reach the player; null without them. */
     public java.util.function.IntUnaryOperator deathWard;
     /** WorldObject::m_GCDCatMap / m_cooldownMap — not persisted across the in-memory snapshot (GCD is 1.5 s). */
@@ -316,6 +319,8 @@ public final class Player extends Unit {
     public Pet pet;
     /** Every demon a warlock has had, by creature entry: what it learned stays with it. */
     public final Map<Integer, Pet> demons = new java.util.TreeMap<>();
+    /** What fights beside it or follows it without obeying: treants, elementals, a small pet. */
+    public final List<Pet> guardians = new ArrayList<>();
     /**
      * Offline-character companions (gated by CompanionConfig). Slots 0 and 2 stand on the
      * left-rear ray, 1 and 3 on the right-rear ray, unless {@link #lineupSet} places them

@@ -27,7 +27,7 @@ final class PetPersist {
 
     /** Not the elemental of a mage nor the shadowfiend of a priest: those last for a while only. */
     private static boolean ownsPet(Player p) {
-        return p.pet != null && p.pet.entry > 0 && (p.clazz == Player.CLASS_HUNTER && p.pet.petType == Pet.HUNTER_PET
+        return p.pet != null && p.pet.entry > 0 && p.pet.untilMs == 0 && (p.clazz == Player.CLASS_HUNTER && p.pet.petType == Pet.HUNTER_PET
                 || p.clazz == Player.CLASS_WARLOCK);
     }
 

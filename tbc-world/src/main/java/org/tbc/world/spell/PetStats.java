@@ -15,9 +15,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 /** Pet::InitStatsForLevel and InitPetCreateSpells: what a demon or a tamed beast is worth at its level. */
 public final class PetStats {
@@ -39,12 +42,30 @@ public final class PetStats {
     }
 
     private final Map<Key, Level> levels = new HashMap<>();
+    /** Creature::SelectLevel: a guardian takes the values of its template for a level within its own bounds. */
+    private final Map<Integer, NavigableMap<Integer, Level>> guardians = new HashMap<>();
+    private final Map<Integer, Integer> swings = new HashMap<>();
     private final Map<Integer, List<Integer>> spells = new HashMap<>();
     private final Map<Integer, Integer> dataOf = new HashMap<>();
     private final Map<Integer, List<Integer>> ofData = new HashMap<>();
 
     public void put(int entry, int level, Level row) {
         levels.put(new Key(entry, level), row);
+    }
+
+    public void putGuardian(int entry, int level, Level row) {
+        guardians.computeIfAbsent(entry, k -> new TreeMap<>()).put(level, row);
+    }
+
+    /** creature_template.MeleeBaseAttackTime. */
+    public void putSwing(int entry, int ms) {
+        swings.put(entry, ms);
+    }
+
+    private Map.Entry<Integer, Level> guardian(int entry, int level) {
+        NavigableMap<Integer, Level> rows = guardians.getOrDefault(entry, Collections.emptyNavigableMap());
+        var row = rows.floorEntry(level);
+        return row != null || rows.isEmpty() ? row : rows.firstEntry();
     }
 
     public void teach(int entry, int spell) {
@@ -85,6 +106,15 @@ public final class PetStats {
         body.level = level;
         body.setInt(UpdateFields.UNIT_FIELD_LEVEL, level);
         Level row = levels.get(new Key(pet.petType == Pet.HUNTER_PET ? BEAST : pet.entry, level));
+        if (pet.petType == Pet.GUARDIAN_PET || row == null) {
+            var own = guardian(pet.entry, level);
+            row = own == null ? null : own.getValue();
+            if (own != null && pet.petType == Pet.GUARDIAN_PET) {
+                pet.level = own.getKey();
+                body.level = own.getKey();
+                body.setInt(UpdateFields.UNIT_FIELD_LEVEL, own.getKey());
+            }
+        }
         if (row == null) {
             return;
         }
@@ -100,7 +130,8 @@ public final class PetStats {
         int attackPower = Math.max(0, 2 * row.stats[0] - 20);
         body.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, attackPower);
         float min = row.damage > 0 ? row.damage : level * 0.75f;
-        body.applyCombatStats(min + attackPower / 14f, min * SPREAD + attackPower / 14f, SWING_MS, REACH);
+        body.applyCombatStats(min + attackPower / 14f, min * SPREAD + attackPower / 14f,
+                swings.getOrDefault(pet.entry, SWING_MS), REACH);
         if (pet.petType != Pet.HUNTER_PET) {
             body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, row.mana);
             body.setPower(row.mana);
@@ -119,6 +150,22 @@ public final class PetStats {
                     put(entry, rs.getInt(2), new Level(rs.getInt(3), rs.getInt(4), rs.getInt(5),
                             entry == BEAST ? 0 : rs.getFloat("damage"),
                             rs.getInt(6), rs.getInt(7), rs.getInt(8), rs.getInt(9), rs.getInt(10)));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT DISTINCT t.Entry, s.Level, t.MeleeBaseAttackTime, "
+                    + "IF(t.Expansion > 0, s.BaseHealthExp1, s.BaseHealthExp0) * t.HealthMultiplier AS health, "
+                    + "s.BaseMana * t.PowerMultiplier AS mana, s.BaseArmor * t.ArmorMultiplier AS armor, "
+                    + "(IF(t.Expansion > 0, s.BaseDamageExp1, s.BaseDamageExp0) * t.DamageVariance "
+                    + "+ s.BaseMeleeAttackPower / 14 * t.MeleeBaseAttackTime / 1000) * t.DamageMultiplier AS damage "
+                    + "FROM (SELECT EffectMiscValue1 AS entry FROM spell_template WHERE Effect1 = 28 UNION "
+                    + "SELECT EffectMiscValue2 FROM spell_template WHERE Effect2 = 28 UNION "
+                    + "SELECT EffectMiscValue3 FROM spell_template WHERE Effect3 = 28) called "
+                    + "JOIN creature_template t ON t.Entry = called.entry JOIN creature_template_classlevelstats s "
+                    + "ON s.Class = t.UnitClass AND s.Level BETWEEN t.MinLevel AND t.MaxLevel")) {
+                while (rs.next()) {
+                    putGuardian(rs.getInt(1), rs.getInt(2), new Level(rs.getInt("health"), rs.getInt("mana"),
+                            rs.getInt("armor"), rs.getFloat("damage"), 0, 0, 0, 0, 0));
+                    putSwing(rs.getInt(1), rs.getInt(3));
                 }
             }
             try (ResultSet rs = st.executeQuery("SELECT entry, Spell1, Spell2, Spell3, Spell4 FROM petcreateinfo_spell")) {

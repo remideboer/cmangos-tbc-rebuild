@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.entity.Player;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.spell.Rebirth;
 
 import java.util.Collection;
 
@@ -18,6 +19,7 @@ final class SessionTicks {
             each.run(() -> s.tick(world, diff));
             each.run(() -> companion(world, s.player(), diff));
             each.run(() -> StockPets.attend(world, s.player()));
+            each.run(() -> PlayerGuardians.attend(world, s.player()));
             each.run(() -> talents(world, s.player()));
         }
         each.rethrow();
@@ -26,6 +28,7 @@ final class SessionTicks {
     private static void talents(World world, Player p) {
         if (p != null && !p.teleportPending) {
             SpiritOfRedemption.step(world, p);
+            Rebirth.foresee(world.spells, p, world.nowMs());
             world.spells.rules.talentAuras.tick(world.spells, world.map(p.mapId, p.instanceId), p, world.nowMs());
         }
     }

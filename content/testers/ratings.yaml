@@ -14,14 +14,14 @@ characters:
     bar: [27070, 27079]                                   # Fireball, Fire Blast
 
   - name: Longshot
-    tests: "6.96"
+    tests: "6.96, 6.264"
     race: nightelf
     class: hunter
     level: 70
     near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
     zone: 15
     items: [28772, 18714, {id: 28056, count: 400}]        # Sunfury Bow of the Phoenix (2.9), Ancient Sinew Wrapped Lamina, arrows
-    bar: [75]                                             # Auto Shot
+    bar: [75, 34074, 27019, 34600]                        # Auto Shot, Aspect of the Viper, Arcane Shot, Snake Trap
 
   # 144 defense rating, 29 dodge rating and 86 parry rating.
   - name: Defender

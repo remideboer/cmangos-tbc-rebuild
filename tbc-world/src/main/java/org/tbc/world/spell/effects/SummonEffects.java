@@ -13,11 +13,19 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_TRANS_DOOR;
 
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.SpellEngine;
 
 /** Effects that create, activate or remove world objects (summons, totems, gameobjects, events). */
 final class SummonEffects {
 
     private SummonEffects() {
+    }
+
+    private static void object(SpellEngine e, Unit caster, SpellEngine.SpellInfo sp, int slot, long now) {
+        if (caster == null || !e.rules.traps.lay(e, caster, sp, slot, now)) {
+            e.summonObjectSlot(caster, slot, sp.misc());
+        }
     }
 
     static void register(EffectTable t) {
@@ -35,15 +43,17 @@ final class SummonEffects {
             return 0;
         });
         t.register(EFFECT_SUMMON_OBJECT_SLOT1, (e, caster, target, sp, now) -> {
-            e.summonObjectSlot(caster, 0, sp.misc());
+            object(e, caster, sp, 0, now);
             return 0;
         });
         t.register(EFFECT_SUMMON_OBJECT_SLOT2, (e, caster, target, sp, now) -> {
-            e.summonObjectSlot(caster, 1, sp.misc());
+            object(e, caster, sp, 1, now);
             return 0;
         });
         t.register(EFFECT_SUMMON_OBJECT_WILD, (e, caster, target, sp, now) -> {
-            e.summonObjectWild(caster, sp.misc());
+            if (caster == null || !e.rules.traps.leave(e, caster, sp, now)) {
+                e.summonObjectWild(caster, sp.misc());
+            }
             return 0;
         });
         t.register(EFFECT_TRANS_DOOR, (e, caster, target, sp, now) -> {
@@ -51,7 +61,7 @@ final class SummonEffects {
             return 0;
         });
         t.register(EFFECT_SUMMON, (e, caster, target, sp, now) -> {
-            org.tbc.world.spell.PetBodies.summon(e, caster, sp, now);
+            org.tbc.world.spell.PetBodies.summon(e, caster, target, sp, now);
             return 0;
         });
         t.register(EFFECT_PERSISTENT_AREA_AURA, (e, caster, target, sp, now) -> {

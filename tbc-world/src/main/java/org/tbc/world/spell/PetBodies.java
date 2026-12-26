@@ -62,7 +62,9 @@ public final class PetBodies {
             return;
         }
         pet.level = owner.level;
-        owner.demons.put(pet.entry, pet);
+        if (pet.untilMs == 0) {
+            owner.demons.put(pet.entry, pet);
+        }
         engine.rules.petSpells.born(engine, pet);
         placeControlled(map, engine.wiring().objectMgr(), null, owner, pet);
         Creature body = map.creatures.get(pet.guid);
@@ -100,6 +102,18 @@ public final class PetBodies {
             }
             pet.guid = nextPetGuid();
         }
+        Creature body = body(map, mgr, owner, pet);
+        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, pet.guid);
+        if (visibility != null) {
+            visibility.accept(body);
+        }
+    }
+
+    /** A body in the world that belongs to {@code owner}. The clients have not seen it yet. */
+    static Creature body(GameMap map, ObjectMgr mgr, Player owner, Pet pet) {
+        if (pet.guid == 0) {
+            pet.guid = nextPetGuid();
+        }
         Creature body = new Creature();
         body.guid = pet.guid;
         body.pet = true;
@@ -116,20 +130,20 @@ public final class PetBodies {
         FactorySelector.selectAI(body, null);
         map.add(body);
         pet.bindBody(body);
-        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, pet.guid);
-        if (visibility != null) {
-            visibility.accept(body);
-        }
+        return body;
     }
 
     /**
      * Effect 28. A player and a companion get a guardian; an NPC gets creatures of their own template and faction,
      * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner.
      */
-    public static void summon(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
+    public static void summon(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
         GameMap map = engine.effectMap;
         boolean npc = caster instanceof Creature c && !c.playerControlledPet && !c.pet;
         if (!npc && caster != null && engine.rules.totems.summon(engine, caster, sp, nowMs)) {
+            return;
+        }
+        if (!npc && caster != null && PlayerSummons.summon(engine, caster, target, sp, nowMs)) {
             return;
         }
         if (!npc || map == null || sp.misc() <= 0) {
@@ -137,7 +151,12 @@ public final class PetBodies {
             return;
         }
         boolean guardian = sp.effect() == SpellEngine.EFFECT_SUMMON_PET || engine.rules.summons.guardian(sp.id(), sp.misc());
-        int count = Math.min(MAX_SUMMONS, Math.max(1, sp.minDmg()));
+        creatures(engine, map, caster, sp, Math.min(MAX_SUMMONS, Math.max(1, sp.minDmg())), guardian);
+    }
+
+    /** Creatures of their own template around {@code caster}, for the duration of the spell. */
+    static void creatures(SpellEngine engine, GameMap map, Unit caster, SpellEngine.SpellInfo sp, int count,
+            boolean guardian) {
         for (int i = 0; i < count; i++) {
             double angle = caster.o + Math.PI * (i + 0.5) * 2 / count;
             Creature body = engine.wiring().objectMgr().spawnCreature(sp.misc(), map.mapId,
@@ -159,7 +178,7 @@ public final class PetBodies {
     /** Effect 56. The pet of an NPC is a creature of its own that fights beside it; count and lifetime as in effect 28. */
     public static void summonPet(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
         if (caster instanceof Creature c && !c.playerControlledPet && !c.pet) {
-            summon(engine, caster, sp, 0L);
+            summon(engine, caster, null, sp, 0L);
         } else {
             engine.summonPet(caster, sp.misc());
         }

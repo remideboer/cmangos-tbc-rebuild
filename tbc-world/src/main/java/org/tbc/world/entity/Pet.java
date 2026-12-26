@@ -6,6 +6,8 @@ public final class Pet {
     /** Pet.h PetType */
     public static final int SUMMON_PET = 0;
     public static final int HUNTER_PET = 1;
+    public static final int GUARDIAN_PET = 3;
+    public static final int MINI_PET = 4;
     private static final int POWER_FOCUS = 2;
     private static final int MAX_POWER_OFFSET = UpdateFields.UNIT_FIELD_MAXPOWER1 - UpdateFields.UNIT_FIELD_POWER1;
     /** ObjectMgr.h MAX_PET_NAME; World.cpp MinPetName default. */
@@ -76,6 +78,14 @@ public final class Pet {
     public final java.util.Map<Integer, Integer> talents = new java.util.HashMap<>();
     /** Its body has just come back with {@link #savedHealth}. */
     public boolean restored;
+    /** World time at which it leaves; 0 = it stays. */
+    public long untilMs;
+    /** It leaves at the next step. */
+    public boolean over;
+    /** The totem that called it, and with which it goes; 0 = none. */
+    public long totem;
+    /** The spells that it comes with have been cast. */
+    public boolean arrived;
     private Unit body;
 
     /** A demon that is summoned again comes in full, with the spells, bar, stance and name it had. */

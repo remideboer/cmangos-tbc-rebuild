@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -85,10 +86,20 @@ public final class Passives {
     public record Row(String line, int rank, int itemClass, int subClasses, int stances, int... stats) {
     }
 
+    /** AURA_STATE_HEALTHLESS_35_PERCENT as CasterAuraState: Ardent Defender. */
+    private static final int STATE_LOW = 13;
+    private static final float LOW = 0.35f;
+
     private final Map<Integer, Row> rows = new HashMap<>();
+    private final Set<Integer> whenLow = new HashSet<>();
 
     public void put(int spell, Row row) {
         rows.put(spell, row);
+    }
+
+    /** {@code spell} only counts below 35 percent health. */
+    public void putWhenLow(int spell) {
+        whenLow.add(spell);
     }
 
     /** Puts on what the player should have now and takes off what no longer fits: a form, a weapon, a lost talent. */
@@ -101,7 +112,7 @@ public final class Passives {
         List<Item> worn = p.items.values().stream().filter(i -> i.bag == 0 && i.slot < Player.EQUIPMENT_SLOT_END)
                 .map(i -> p.usable(i.slot)).filter(Objects::nonNull).toList();
         int state = Objects.hash(p.spells, p.gear.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
-                .toList(), e.rules.growth.loaded() ? p.level : 0);
+                .toList(), e.rules.growth.loaded() ? p.level : 0, low(p));
         if (state == p.passivesState) {
             return;
         }
@@ -130,7 +141,7 @@ public final class Passives {
         Map<String, Integer> best = new TreeMap<>();
         for (int spell : p.spells) {
             Row row = rows.get(spell);
-            if (row != null && !p.hasAura(spell) && fits(row, p, worn)) {
+            if (row != null && !p.hasAura(spell) && fits(row, p, worn) && (low(p) || !whenLow.contains(spell))) {
                 best.merge(row.rank() == 0 ? "#" + spell : row.line(), spell,
                         (a, b) -> rows.get(a).rank() > rows.get(b).rank() ? a : b);
             }
@@ -148,6 +159,10 @@ public final class Passives {
             }
         }
         return due;
+    }
+
+    private static boolean low(Player p) {
+        return p.health() < p.maxHealth() * LOW;
     }
 
     private static boolean fits(Row row, Player p, List<Item> worn) {
@@ -203,6 +218,9 @@ public final class Passives {
                             SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
                             SpellTemplateLoader.sqlInt(rs, "Stances"), rs.getInt("EffectMiscValueB1"),
                             rs.getInt("EffectMiscValueB2"), rs.getInt("EffectMiscValueB3")));
+                    if (rs.getInt("CasterAuraState") == STATE_LOW) {
+                        putWhenLow(rs.getInt("Id"));
+                    }
                 }
             }
         } catch (Exception e) {

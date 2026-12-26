@@ -25,15 +25,16 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Shifter
-    tests: "6.170 - 6.173, 6.198, 6.243, 6.244, companion of O.7"
+    tests: "6.170 - 6.173, 6.198, 6.243, 6.244, 6.257, companion of O.7"
     race: tauren
     class: druid
     level: 70
     near: {npc: 4952, distance: 4}                        # Theramore Combat Dummy
     zone: 15
-    spells: [24894, 17007, 17061]                         # Heart of the Wild, Leader of the Pack, Furor
+    spells: [24894, 17007, 17061, 33831]                  # Heart of the Wild, Leader of the Pack, Furor, Force of Nature
     items: [25689, 25690, 25691, 29171]                   # Heavy Clefthoof Vest, Leggings, Boots, Earthwarden
-    bar: [9634, 768, 783, 1066, 9846, 27002, 26996, 6603, 26990, 33786, 33763] # Dire Bear, Cat, Travel, Aquatic, Tiger's Fury, Shred, Maul, Attack, Mark of the Wild, Cyclone, Lifebloom
+    # Dire Bear, Cat, Travel, Aquatic, Tiger's Fury, Shred, Maul, Attack, Mark of the Wild, Cyclone, Lifebloom, Force of Nature
+    bar: [9634, 768, 783, 1066, 9846, 27002, 26996, 6603, 26990, 33786, 33763, 33831]
 
   - name: Stances
     tests: "6.174"

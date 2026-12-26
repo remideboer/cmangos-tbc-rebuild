@@ -51,7 +51,13 @@ final class ProcTriggers {
             Map.entry(31642, 31643), Map.entry(324, 26364), Map.entry(325, 26365), Map.entry(905, 26366),
             Map.entry(945, 26367), Map.entry(8134, 26369), Map.entry(10431, 26370), Map.entry(10432, 26363),
             Map.entry(25469, 26371), Map.entry(25472, 26372),
-            Map.entry(29801, 30029), Map.entry(30030, 30031), Map.entry(30033, 30032));
+            Map.entry(29801, 30029), Map.entry(30030, 30031), Map.entry(30033, 30032),
+            // Touch of Weakness.
+            Map.entry(2652, 2943), Map.entry(19261, 19249), Map.entry(19262, 19251), Map.entry(19264, 19252),
+            Map.entry(19265, 19253), Map.entry(19266, 19254), Map.entry(25461, 25460),
+            // Shadowguard.
+            Map.entry(18137, 28377), Map.entry(19308, 28378), Map.entry(19309, 28379), Map.entry(19310, 28380),
+            Map.entry(19311, 28381), Map.entry(19312, 28382), Map.entry(25477, 28385));
     private static final Map<Integer, Float> DEEP_WOUNDS = Map.of(12834, 0.2f, 12849, 0.4f, 12867, 0.6f);
     private static final Map<Integer, Integer> BLESSED_RECOVERY = Map.of(27811, 27813, 27815, 27817, 27816, 27818);
     private static final List<Integer> ILLUMINATIONS = List.of(20210, 20212, 20213, 20214, 20215);

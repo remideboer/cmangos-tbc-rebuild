@@ -126,6 +126,7 @@ public final class AreaTargets {
     private final Map<Integer, Float> partyAuras = new HashMap<>();
     /** The world sets it; without maps nothing is in the way. */
     public Sight sight = (x, y, z, unit) -> true;
+    private Point source;
     private float scale = 1f;
 
     /** Ignores a spell with one target. */
@@ -167,6 +168,20 @@ public final class AreaTargets {
         } finally {
             scale = before;
         }
+    }
+
+    /** What {@code cast} does around its caster happens around {@code spot}: the spell of a trap. */
+    void from(Point spot, Runnable cast) {
+        source = spot;
+        try {
+            cast.run();
+        } finally {
+            source = null;
+        }
+    }
+
+    private Point around(Unit caster) {
+        return source != null ? source : Point.of(caster);
     }
 
     /** Everyone the spell reaches, each once, in the order the client gets them. */
@@ -213,7 +228,8 @@ public final class AreaTargets {
         Row row = rows.get(spell);
         SpellCastTargets out = at.copy();
         if (row.a[0] == CASTER_SRC) {
-            out.source(caster.x, caster.y, caster.z);
+            Point middle = around(caster);
+            out.source(middle.x, middle.y, middle.z);
         } else if (row.a[0] == CASTER_DEST) {
             out.dest(caster.x, caster.y, caster.z);
         } else if (row.a[0] == AT_TARGET) {
@@ -240,7 +256,7 @@ public final class AreaTargets {
         double reach = radius >= UNLIMITED ? UNLIMITED_SEARCH : radius;
         List<Unit> units;
         if (FOES_AT_CASTER.contains(target)) {
-            units = foes(e, map, caster, sp, Point.of(caster), reach);
+            units = foes(e, map, caster, sp, around(caster), reach);
         } else if (FOES_AT_DEST.contains(target)) {
             units = foes(e, map, caster, sp, dest(e, sp, row.a[i], caster, chosen, at), reach);
         } else if (FOES_IN_CONE.contains(target)) {

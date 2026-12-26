@@ -95,6 +95,11 @@ public final class GroundAreas {
         return before;
     }
 
+    /** The spot on the ground that the cast in progress was aimed at, or null. */
+    Point aimed() {
+        return aim;
+    }
+
     /** The patch lies here from now on, and takes effect at once. */
     public void place(SpellEngine e, Unit caster, Unit target, SpellInfo effect, long nowMs) {
         SpellInfo spell = e.info(effect.id());

@@ -28,6 +28,7 @@ public final class AuraTargets {
     private static final int ATTR_PEACEFUL = 0x10000000;
     private static final int ATTR_DEBUFF = 0x04000000;
     private static final int ATTR_NO_CANCEL = 0x80000000;
+    private static final int ATTR_EX3_NO_RES_TIMER = 0x10;
     private static final int ATTR_EX3_ALLOW_WHILE_DEAD = 0x00100000;
     private static final int ATTR_EX4_BUFF = 0x00001000;
 
@@ -151,6 +152,12 @@ public final class AuraTargets {
         Row row = rows.get(spell);
         return row != null && (row.attributes & ATTR_PASSIVE) == 0
                 && (row.attributesEx3 & ATTR_EX3_ALLOW_WHILE_DEAD) == 0;
+    }
+
+    /** SPELL_ATTR_EX3_NO_RES_TIMER, of Rebirth: who is offered it need not wait for the corpse. */
+    boolean waitsForCorpse(int spell) {
+        Row row = rows.get(spell);
+        return row == null || (row.attributesEx3 & ATTR_EX3_NO_RES_TIMER) == 0;
     }
 
     /** False when effect {@code index} stays on the caster and the holder is somebody else. */

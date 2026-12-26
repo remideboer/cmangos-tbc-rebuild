@@ -31,6 +31,16 @@ public final class SummonedObjects {
         standing.add(new Standing(object, map, untilMs));
     }
 
+    /** Another one takes its place. */
+    void discard(GameObject object) {
+        for (Standing it : List.copyOf(standing)) {
+            if (it.object == object) {
+                standing.remove(it);
+                vanish(it.map, it.object);
+            }
+        }
+    }
+
     void update(long nowMs) {
         for (Standing it : List.copyOf(standing)) {
             if (nowMs < it.untilMs) {

@@ -27,10 +27,19 @@ public final class SummonProperties {
     private static final int SLOT = 4;
     private static final int TITLE_TOTEM = 4;
 
+    private static final int GROUP_PETS = 2;
+    private static final int TITLE_SMALL = 5;
+    /** A battle standard: the amount of the effect is its health. */
+    private static final int STANDARD = 121;
+
+    /** Spell::EffectSummonType: what a player gets. */
+    enum Kind { UNKNOWN, PET, GUARDIAN, SMALL, STANDARD, WILD }
+
     private record Summon(int spell, int creature) {
     }
 
     private final Set<Integer> guardians = new HashSet<>();
+    private final Map<Integer, Kind> kinds = new HashMap<>();
     private final Map<Summon, Integer> properties = new HashMap<>();
     /** Property to element: 1 fire, 2 earth, 3 water, 4 air. These four hold for an engine without the file too. */
     private final Map<Integer, Integer> totems = new HashMap<>(Map.of(63, 1, 81, 2, 82, 3, 83, 4));
@@ -38,6 +47,12 @@ public final class SummonProperties {
     public void put(int property, int group, int title) {
         if (group <= GROUP_FRIENDLY && (title == TITLE_PET || title == TITLE_GUARDIAN)) {
             guardians.add(property);
+        }
+        if (group == GROUP_PETS) {
+            kinds.put(property, Kind.PET);
+        } else if (group <= GROUP_FRIENDLY) {
+            kinds.put(property, property == STANDARD ? Kind.STANDARD : title == TITLE_SMALL ? Kind.SMALL
+                    : guardians.contains(property) ? Kind.GUARDIAN : Kind.WILD);
         }
     }
 
@@ -54,6 +69,10 @@ public final class SummonProperties {
 
     public void bind(int spell, int creature, int property) {
         properties.put(new Summon(spell, creature), property);
+    }
+
+    Kind kind(int spell, int creature) {
+        return kinds.getOrDefault(properties.getOrDefault(new Summon(spell, creature), 0), Kind.UNKNOWN);
     }
 
     /** Spell::DoSummonGuardian instead of DoSummonWild: it fights beside its summoner. */

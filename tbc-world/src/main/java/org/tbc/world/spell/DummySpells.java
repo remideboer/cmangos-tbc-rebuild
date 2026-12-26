@@ -99,6 +99,10 @@ public final class DummySpells {
     /** SpellScript::OnCheckCast. 0 when the cast may go on. */
     static int castError(SpellEngine e, Player p, org.tbc.world.map.GameMap map, Unit target, SpellInfo sp) {
         int id = sp.id();
+        int alive = Rebirth.castError(target, sp);
+        if (alive != 0) {
+            return alive;
+        }
         int notThisTarget = e.rules.targets.castError(target, id);
         if (notThisTarget != 0) {
             return notThisTarget;
@@ -106,6 +110,10 @@ public final class DummySpells {
         int unwilling = e.rules.petSpells.castError(e, p, id);
         if (unwilling != 0) {
             return unwilling;
+        }
+        int taken = PlayerSummons.castError(e, p, sp);
+        if (taken != 0) {
+            return taken;
         }
         int wornOut = e.rules.exhaustion.castError(p, target, id);
         if (wornOut != 0) {

@@ -30,6 +30,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_THREAT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellDispel;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
@@ -78,11 +79,11 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_RESURRECT, (e, caster, target, sp, now) -> {
-            e.resurrect(caster, target, amount(sp));
+            Rebirth.offer(e, caster, target, sp, amount(sp));
             return 0;
         });
         t.register(EFFECT_RESURRECT_NEW, (e, caster, target, sp, now) -> {
-            e.resurrectNew(caster, target, amount(sp), sp.misc());
+            Rebirth.offer(e, caster, target, sp, amount(sp));
             return 0;
         });
         t.register(EFFECT_SPIRIT_HEAL, (e, caster, target, sp, now) -> {
@@ -105,7 +106,7 @@ final class UnitEffects {
             return 0;
         });
         t.register(EFFECT_SELF_RESURRECT, (e, caster, target, sp, now) -> {
-            e.selfResurrect(caster, amount(sp));
+            Rebirth.self(e, caster, sp);
             return 0;
         });
         t.register(EFFECT_HEAL_MECHANICAL, (e, caster, target, sp, now) -> {

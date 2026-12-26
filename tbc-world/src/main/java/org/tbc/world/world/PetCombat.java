@@ -79,6 +79,7 @@ public final class PetCombat {
             return;
         }
         if (hit.damage() > 0) {
+            PlayerGuardians.struck(world, map, owner, body, hit.damage());
             prey.threatManager.ensurePetOwner(owner, body);
         }
         world.pullOrRetarget(body, prey, owner);
@@ -94,6 +95,9 @@ public final class PetCombat {
 
     /** Frenzy and Ferocious Inspiration answer a critical hit of the pet. */
     private static void critical(World world, Player owner, Creature body) {
+        if (owner.pet == null || owner.pet.guid != body.guid) {
+            return;
+        }
         int frenzy = world.spells.rules.petPassives.crit(world.spells, world.map(owner.mapId, owner.instanceId), owner,
                 body, world.nowMs());
         if (frenzy != 0) {
@@ -253,7 +257,7 @@ public final class PetCombat {
             return;
         }
         Player owner = world.playerByGuid(body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY));
-        if (owner == null || owner.pet == null) {
+        if (owner == null) {
             return;
         }
         if (owner.companions != null) {
@@ -269,8 +273,9 @@ public final class PetCombat {
         if (CrowdControl.holdsPet(world, map, body, diff)) {
             return;
         }
-        if (owner.pet.guid == body.guid) {
-            StockPets.tick(world, map, owner, body, diff);
+        Pet pet = PlayerGuardians.of(owner, body);
+        if (pet != null) {
+            StockPets.tick(world, map, owner, pet, body, diff);
         }
     }
 

@@ -38,7 +38,7 @@ final class SpellCastFinish {
     }
 
     /** Player::AddCooldown: RecoveryTime + Category/CategoryRecoveryTime. */
-    private static void cooldown(SpellEngine engine, Player caster, SpellInfo sp, long nowMs) {
+    static void cooldown(SpellEngine engine, Player caster, SpellInfo sp, long nowMs) {
         SpellCategories.Cooldown wait = engine.categories.forSpell(sp.id(), sp.recoveryMs());
         caster.cooldowns.add(new SpellCategories.Cooldown(sp.id(), waitMs(caster, sp, wait.recoveryMs())
                 + engine.rules.traits.weaponWaitMs(caster, sp), wait.category(),

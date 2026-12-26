@@ -497,6 +497,11 @@ public final class SpellEngine {
     public void putScaling(int spell, float share, int spellLevel) { spells.computeIfPresent(spell, (id, sp) -> sp.withBonusScaling(share, 0f, 0, spellLevel)); }
     public void putCostPercent(int spell, int pct) { spells.computeIfPresent(spell, (id, sp) -> sp.withCostPercent(pct)); }
 
+    /** The item that {@code player} lacks for the spell, or 0. */
+    int missingReagent(Player player, int spellId) {
+        return reagents.missing(player, spellId);
+    }
+
     public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
         reagents.take(player, spellId, send);
     }
@@ -1179,44 +1184,6 @@ public final class SpellEngine {
             return;
         }
         p.areaExploredOrEventHappens(questId);
-    }
-
-    /**
-     * Effect 18 — SPELL_EFFECT_RESURRECT. CMaNGOS EffectResurrect: dead/ghost player,
-     * skip if a request is already pending; HP/mana from damage percent.
-     */
-    public void resurrect(Unit caster, Unit target, int damagePct) {
-        if (caster == null || !(target instanceof Player p)) {
-            return;
-        }
-        if (p.alive() && !p.ghost) {
-            return;
-        }
-        if (p.resurrectGuid != 0) {
-            return;
-        }
-        int maxHp = p.maxHealth();
-        int health = maxHp * damagePct / 100;
-        int mana = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) * damagePct / 100;
-        p.addResurrectRequest(caster.guid, caster.mapId, caster.x, caster.y, caster.z, health, mana);
-    }
-
-    /**
-     * Effect 113 — SPELL_EFFECT_RESURRECT_NEW. CMaNGOS EffectResurrect: health = damage,
-     * mana = EffectMiscValue (not percent). Resurrection 2006 Rank 1 is 69 HP.
-     */
-    public void resurrectNew(Unit caster, Unit target, int health, int mana) {
-        if (caster == null || !(target instanceof Player p)) {
-            return;
-        }
-        if (p.alive() && !p.ghost) {
-            return;
-        }
-        if (p.resurrectGuid != 0) {
-            return;
-        }
-        p.addResurrectRequest(caster.guid, caster.mapId, caster.x, caster.y, caster.z,
-                Math.max(0, health), Math.max(0, mana));
     }
 
     /**
@@ -2145,21 +2112,6 @@ public final class SpellEngine {
      */
     public static byte[] encodeMoveKnockBack(Unit who, int counter) {
         return SpellMiscPackets.encodeMoveKnockBack(who, counter);
-    }
-
-    /**
-     * Effect 94 — SPELL_EFFECT_SELF_RESURRECT. CMaNGOS: player caster, percent of max HP.
-     * Soulstone is for dead/ghost.
-     */
-    public void selfResurrect(Unit caster, int pct) {
-        if (!(caster instanceof Player p) || pct <= 0) {
-            return;
-        }
-        if (p.alive() && !p.ghost) {
-            return;
-        }
-        p.setGhost(false);
-        p.setHealth(p.maxHealth() * pct / 100);
     }
 
     /** Effect 30: Unit::ModifyPower of the power that the spell names, whatever bar the target shows. */

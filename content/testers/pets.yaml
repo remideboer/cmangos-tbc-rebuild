@@ -17,7 +17,7 @@ characters:
     bar: [688, 697, 5784, 19028, 6217, 3700, 8288, 11687] # Imp, Voidwalker, Felsteed, Soul Link, Curse of Agony, Health Funnel, Drain Soul, Life Tap
 
   - name: Tamer
-    tests: "6.206, 6.207, 6.210, 6.237, 6.247"
+    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263"
     race: nightelf
     class: hunter
     level: 36
@@ -25,10 +25,11 @@ characters:
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
     # Tame Beast, Call Pet, Dismiss Pet; the talents Bestial Wrath, The Beast Within, Intimidation;
-    # and for the pet: Unleashed Fury, Ferocity, Frenzy, Thick Hide, Bestial Swiftness, Ferocious Inspiration.
-    spells: [1515, 883, 2641, 19574, 34692, 19577, 19620, 19602, 19625, 19612, 19596, 34460]
-    # Tame Beast, Call Pet, Revive Pet, Dismiss Pet, Mend Pet, Bestial Wrath, Intimidation
-    bar: [1515, 883, 982, 2641, 3662, 19574, 19577]
+    # and for the pet: Unleashed Fury, Ferocity, Frenzy, Thick Hide, Bestial Swiftness, Ferocious Inspiration, Spirit Bond.
+    spells: [1515, 883, 2641, 19574, 34692, 19577, 19620, 19602, 19625, 19612, 19596, 34460, 20895]
+    # Tame Beast, Call Pet, Revive Pet, Dismiss Pet, Mend Pet, Bestial Wrath, Intimidation;
+    # Freezing, Frost, Immolation and Explosive Trap
+    bar: [1515, 883, 982, 2641, 3662, 19574, 19577, 1499, 13809, 14303, 13813]
 
   - name: Outfitter
     tests: "6.212, 6.213, 6.229, 6.253"
@@ -46,15 +47,15 @@ characters:
 
   # Totems with an enemy near: buffs, healing, fire and the wind on the weapon.
   - name: Totemic
-    tests: "6.221 to 6.224, 6.226, 6.233, 6.252"
+    tests: "6.221 to 6.224, 6.226, 6.233, 6.252, 6.255"
     race: tauren
     class: shaman
     level: 36
     # The place of the others: a Young Stranglethorn Tiger 26 yards ahead.
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
-    # Viking Warhammer; the four totem tools the client asks for.
-    items: [1721, 5175, 5176, 5177, 5178]
+    # Viking Warhammer; the four totem tools the client asks for; an Ankh.
+    items: [1721, 5175, 5176, 5177, 5178, 17030]
     # Attack; the totems Stoneskin, Searing, Healing Stream, Windfury, Magma, Flametongue, Grounding, Earthbind; Windfury,
     # Flametongue and Rockbiter Weapon. Unleashed Rage and Improved Weapon Totems are talents.
     spells: [30811, 29193]
@@ -83,33 +84,39 @@ characters:
 
   # Critical fire spells: Ignite, Master of Elements and Combustion, all of them talents.
   - name: Igniter
-    tests: "6.227, 6.234, 6.248"
+    tests: "6.227, 6.234, 6.248, 6.261"
     race: human
     class: mage
     level: 40
     near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
     zone: 15
     spells: [12848, 29076, 11129, 12873]                  # 12873: Improved Scorch
+    items: [8485]                                         # Cat Carrier (Bombay)
     bar: [8412, 11129, 8446, 10138, 6129]                 # Fire Blast, Combustion, Scorch, Conjure Water, Conjure Food
 
   # Shadow damage that heals the priest and gives mana back, both of them talents.
   - name: Embracer
-    tests: "6.228, 6.236, 6.239, 6.251"
+    tests: "6.228, 6.236, 6.239, 6.251, 6.265"
     race: human
     class: priest
     level: 50
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
-    spells: [15286, 34914, 33205, 15473, 20711]           # 33205: Reflective Shield, 15473: Shadowform, 20711: Spirit of Redemption
-    # Vampiric Embrace, Vampiric Touch, Shadow Word: Pain, Power Word: Shield, Shadowform, Mind Blast, Flash Heal
-    bar: [15286, 34914, 10893, 10899, 15473, 10945, 10915]
+    # 33205: Reflective Shield, 15473: Shadowform, 20711: Spirit of Redemption; Touch of Weakness and Shadowguard belong
+    # to other races.
+    spells: [15286, 34914, 33205, 15473, 20711, 19265, 19310]
+    # Vampiric Embrace, Vampiric Touch, Shadow Word: Pain, Power Word: Shield, Shadowform, Mind Blast, Flash Heal,
+    # Touch of Weakness, Shadowguard
+    bar: [15286, 34914, 10893, 10899, 15473, 10945, 10915, 19265, 19310]
 
   # One Seed of Corruption among five Scarlet Paladins who practise in Hearthglen, 6 to 24 yards ahead.
   - name: Seeder
-    tests: "6.232"
+    tests: "6.232, 6.254, 6.260"
     race: human
     class: warlock
     level: 70
     at: {map: 0, x: 2992.0, y: -1451.0, z: 146.7, o: 3.14}
     zone: 28
-    bar: [27243, 27209, 28189]                            # Seed of Corruption, Shadow Bolt, Fel Armor
+    items: [{id: 6265, count: 5}, 5565]                   # Soul Shard, Infernal Stone
+    spells: [1122]
+    bar: [27243, 27209, 28189, 27238, 1122]               # Seed of Corruption, Shadow Bolt, Fel Armor, Create Soulstone, Inferno
