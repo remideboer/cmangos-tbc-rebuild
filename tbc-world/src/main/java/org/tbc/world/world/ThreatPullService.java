@@ -46,6 +46,9 @@ public final class ThreatPullService {
         }
     }
 
+    /** ATTACK_DISPLAY_DELAY: the two weapons do not strike in the same moment. */
+    private static final int BETWEEN_HANDS_MS = 200;
+
     /**
      * Companion pet assist swing — gated by range/facing/timer; threat on the companion body
      * (CMaNGOS pet threat), not credited to the owner unless the owner also hit.
@@ -54,28 +57,42 @@ public final class ThreatPullService {
         if (owner == null || body == null || prey == null || !prey.alive() || !body.alive()) {
             return;
         }
-        if (body.meleeCooldownMs > 0 || Helpless.cannotStrike(body)) {
+        boolean main = body.meleeCooldownMs <= 0;
+        boolean off = body.offhandCooldownMs <= 0 && dualWields(body.representedCharacter);
+        if (!main && !off || Helpless.cannotStrike(body)) {
             return;
         }
-        if (!Combat.canReachWithMeleeAttack(body, prey)) {
-            body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
+        if (!Combat.canReachWithMeleeAttack(body, prey) || !Combat.hasMeleeFacing(body, prey)) {
+            body.meleeCooldownMs = Math.max(body.meleeCooldownMs, Combat.SWING_ERROR_RETRY_MS);
+            body.offhandCooldownMs = Math.max(body.offhandCooldownMs, Combat.SWING_ERROR_RETRY_MS);
             return;
         }
-        if (!Combat.hasMeleeFacing(body, prey)) {
-            body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;
-            return;
+        if (main) {
+            body.meleeCooldownMs = swingMs(body, Unit.BASE_ATTACK);
+            body.offhandCooldownMs = Math.max(body.offhandCooldownMs, BETWEEN_HANDS_MS);
+            assistSwing(world, owner, body, prey, false);
+        } else {
+            body.offhandCooldownMs = swingMs(body, Unit.OFF_ATTACK);
+            assistSwing(world, owner, body, prey, true);
         }
-        int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        body.meleeCooldownMs = swing > 0 ? swing : 2000;
-        assistSwing(world, owner, body, prey);
-        CompanionBlows.extraAttacks(body, prey, () -> assistSwing(world, owner, body, prey));
+        CompanionBlows.extraAttacks(body, prey, () -> assistSwing(world, owner, body, prey, false));
     }
 
-    private static void assistSwing(World world, Player owner, Creature body, Creature prey) {
+    private static int swingMs(Creature body, int hand) {
+        int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand);
+        return swing > 0 ? swing : 2000;
+    }
+
+    /** A druid in a form strikes with its claws only. */
+    private static boolean dualWields(Player character) {
+        return character != null && character.hasOffhandWeapon() && !character.attackTimes.claws();
+    }
+
+    private static void assistSwing(World world, Player owner, Creature body, Creature prey, boolean offhand) {
         GameMap hitMap = world.map(owner.mapId, owner.instanceId);
         boolean wasAlive = prey.alive();
         MeleeTable.Result r = world.combat.swing(body, prey, world.nowMs(),
-                new CreatureCasts(world, hitMap));
+                new CreatureCasts(world, hitMap), offhand);
         if (r.damage() > 0) {
             prey.threatManager.ensurePetOwner(owner, body);
         }
@@ -84,16 +101,17 @@ public final class ThreatPullService {
         }
         if (r.damage() > 0) {
             org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(world, owner, body, r.damage(),
-                    r.outcome() == MeleeTable.Outcome.CRIT);
+                    r.outcome() == MeleeTable.Outcome.CRIT, offhand);
         }
         Player character = body.representedCharacter;
-        int spell = character == null ? 0 : character.peekNextMeleeSpellId();
-        org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(world, owner, body, prey, r, hitMap);
+        int spell = character == null || offhand ? 0 : character.peekNextMeleeSpellId();
+        org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(world, owner, body, prey, r, hitMap,
+                    offhand);
         if (wasAlive && !prey.alive()) {
             org.tbc.world.companion.CompanionBehavior.leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
         } else if (wasAlive) {
-            CompanionBlows.swung(world, hitMap, owner, body, prey, r, spell);
+            CompanionBlows.swung(world, hitMap, owner, body, prey, r, spell, offhand);
         }
     }
 

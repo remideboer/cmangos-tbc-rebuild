@@ -212,6 +212,9 @@ public final class CompanionBehavior {
         if (body.meleeCooldownMs > 0) {
             body.meleeCooldownMs -= Math.max(0, diff);
         }
+        if (body.offhandCooldownMs > 0) {
+            body.offhandCooldownMs -= Math.max(0, diff);
+        }
         if (companion.castCooldownMs > 0) {
             companion.castCooldownMs -= Math.max(0, diff);
         }
@@ -1720,7 +1723,7 @@ public final class CompanionBehavior {
      * White ATTACKERSTATEUPDATE or next-swing yellow SPELLNONMELEEDAMAGELOG to CLEU viewers.
      */
     public static void emitAssistSwingCleU(World world, Player owner, Creature body, Creature prey,
-                                           MeleeTable.Result r, GameMap hitMap) {
+                                           MeleeTable.Result r, GameMap hitMap, boolean offhand) {
         if (world == null || owner == null || body == null || prey == null || r == null) {
             return;
         }
@@ -1729,7 +1732,7 @@ public final class CompanionBehavior {
             Companion c = CompanionService.companionAt(owner, CompanionService.slotOfBody(owner, body));
             snap = c != null ? c.snapshot() : null;
         }
-        if (snap != null && snap.hasNextMeleeSpellQueued()) {
+        if (!offhand && snap != null && snap.hasNextMeleeSpellQueued()) {
             int spellId = snap.peekNextMeleeSpellId();
             snap.consumeNextMeleeSwing();
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
@@ -1756,7 +1759,7 @@ public final class CompanionBehavior {
                 return;
             }
         }
-        byte[] log = world.combat.encodeAttack(body, prey, r);
+        byte[] log = world.combat.encodeAttack(body, prey, r, false, offhand);
         Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
                 Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world::playerByGuid);
         if (prey.alive()) {
@@ -1769,7 +1772,8 @@ public final class CompanionBehavior {
     /**
      * Player::RewardRage for companion assist white swings — rage on the offline snap, mirrored to body.
      */
-    public static void awardAssistMeleeRage(World world, Player owner, Creature body, int damage, boolean crit) {
+    public static void awardAssistMeleeRage(World world, Player owner, Creature body, int damage, boolean crit,
+                                            boolean offhand) {
         if (world == null || owner == null || body == null || damage <= 0) {
             return;
         }
@@ -1779,7 +1783,7 @@ public final class CompanionBehavior {
         if (snap == null) {
             return;
         }
-        snap.rewardRageFromHit(damage, crit);
+        snap.rewardRageFromHit(damage, crit, offhand);
         int maxRage = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2);
         if (maxRage <= 0) {
             return;

@@ -30,7 +30,8 @@ public final class CompanionBlows {
     }
 
     /** A swing of the companion is over: seals, the enchants of the weapon, then the rest. {@code spell} 0: a plain one. */
-    static void swung(World world, GameMap map, Player owner, Creature body, Creature foe, MeleeTable.Result r, int spell) {
+    static void swung(World world, GameMap map, Player owner, Creature body, Creature foe, MeleeTable.Result r, int spell,
+            boolean offhand) {
         SpellEngine spells = world.spells;
         BiConsumer<Integer, byte[]> send = (op, payload) -> { };
         if (r.outcome() == MeleeTable.Outcome.DODGE) {
@@ -43,10 +44,10 @@ public final class CompanionBlows {
                 spells.procMelee(body, map, foe, false, send);
             }
             if (r.damage() > 0 && foe.alive()) {
-                spells.rules.enchants.hit(spells, body, map, foe, false, world.nowMs(), send);
+                spells.rules.enchants.hit(spells, body, map, foe, offhand, world.nowMs(), send);
             }
             if (foe.alive()) {
-                spells.rules.procs.fire(spells, map, Procs.swing(body, foe, r, false, spells.info(spell)), world.nowMs());
+                spells.rules.procs.fire(spells, map, Procs.swing(body, foe, r, offhand, spells.info(spell)), world.nowMs());
             }
         });
     }

@@ -107,6 +107,8 @@ public final class Creature extends Unit {
     public long combatStartMs;
     public long lastHitMs;
     public int meleeCooldownMs;
+    /** The same for the second weapon of a companion. */
+    public int offhandCooldownMs;
     public final MotionMaster motion = new MotionMaster();
     public final ThreatManager threatManager = new ThreatManager();
     /** DETAUNT target guids that this creature has detaunted (HasAuraTypeWithCaster). */
@@ -153,6 +155,11 @@ public final class Creature extends Unit {
     public Casting casting;
     /** Something ended the cast or the channel; the next update tells the clients. */
     public boolean castInterrupted;
+
+    @Override
+    public Player holder() {
+        return totem ? null : representedCharacter;
+    }
 
     /** The spell it casts or, in a fight, channels for a limited time; 0 = none. */
     public int castingSpell() {

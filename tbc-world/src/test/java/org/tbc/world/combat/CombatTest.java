@@ -2032,6 +2032,20 @@ class CombatTest {
         assertTrue(p2.inCombat);
     }
 
+    /** TP-SL34-622 */
+    @Test
+    void swingWhenOffhandOfACompanionShouldUseTheSecondWeapon() {
+        Creature body = livingCreature(70);
+        body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 9f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 9f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, 4f);
+        body.setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, 4f);
+        Creature foe = livingCreature(71);
+        int main = combat.swing(body, foe, 1, null, false).damage();
+        assertEquals(main - 5, combat.swing(body, foe, 2, null, true).damage());
+        assertTrue(foe.threatManager.threatOf(body) > 0f);
+    }
+
     private static int u32le(byte[] p) {
         return (p[0] & 0xFF) | ((p[1] & 0xFF) << 8) | ((p[2] & 0xFF) << 16) | ((p[3] & 0xFF) << 24);
     }

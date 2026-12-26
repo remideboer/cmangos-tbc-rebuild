@@ -105,6 +105,8 @@ public final class CompanionAppearance {
             body.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + school,
                     snap.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + school));
         }
+        body.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + Unit.OFF_ATTACK,
+                snap.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + Unit.OFF_ATTACK));
         body.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, snap.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER));
     }
 

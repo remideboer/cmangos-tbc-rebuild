@@ -1471,6 +1471,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan daalt de gezondheid van Lifetap en stijgt de mana
       En gebruikt Lifetap die spell nooit uit zichzelf
 
+    @TC-6.293 @handmatig
+    Scenario: Een rogue als companion slaat met beide wapens
+      Gegeven "Holyshock" op tester roept "Shiv" op als companion
+      Als Shiv een halve minuut een vijand aanvalt
+      Dan slaat het model afwisselend met de rechter- en de linkerhand
+      En staan er gewone slagen van beide wapens in het gevechtslog
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

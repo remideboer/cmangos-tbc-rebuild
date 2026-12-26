@@ -2162,6 +2162,11 @@ public final class Player extends Unit {
         return clazz == CLASS_PRIEST || clazz == CLASS_MAGE || clazz == CLASS_WARLOCK;
     }
 
+    @Override
+    public Player holder() {
+        return this;
+    }
+
     /**
      * CMaNGOS Player::GetWeaponForAttack(OFF_ATTACK) — only ITEM_CLASS_WEAPON.
      * Shields/holdables in the offhand slot must not drive auto-attack LEFTSWING.

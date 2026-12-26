@@ -2,6 +2,7 @@ package org.tbc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.role.CompanionRole;
@@ -25,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-557 to 567: the blows, spells and wounds of a companion are answered as those of a player are. */
+/** TP-SL34-557 to 567, 622 and 623: the blows, spells and wounds of a companion are answered as those of a player are. */
 class CompanionBlowsTest extends NpcScriptFixture {
     private static final int LINE = 70_600;
     private static final int STRIKE = 70_610;
@@ -50,6 +51,9 @@ class CompanionBlowsTest extends NpcScriptFixture {
     private static final int SWORD = 70_031;
     private static final int TRINKET = 70_030;
     private static final int TRINKET_SLOT = 12;
+    private static final int OFF_HAND = Player.EQUIPMENT_SLOT_OFFHAND;
+    /** HITINFO_LEFTSWING. */
+    private static final int LEFT = 4;
     private static final int SHADOW = 32;
     private static final int FOE = 6;
     private static final int SELF = 1;
@@ -250,6 +254,68 @@ class CompanionBlowsTest extends NpcScriptFixture {
         assertTrue(body.hasAura(CURSE));
     }
 
+    /** TP-SL34-622 */
+    @Test
+    void theSecondWeaponStrikesAtItsOwnSpeedWithItsOwnDamage() {
+        summon(0);
+        foe.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 600_000);
+        weapons(100, 3_000, 30, 1_000);
+        swings(3_000);
+        assertEquals(1, struck(0), "one weapon");
+        wear(OFF_HAND, SWORD, 0);
+        weapons(100, 3_000, 30, 1_000);
+        foe.auras.clear();
+        swings(5_900);
+        assertEquals(2, struck(0));
+        assertTrue(struck(LEFT) >= 5 && struck(LEFT) <= 6, "left " + struck(LEFT));
+        assertEquals(2 * 100 + struck(LEFT) * 30, HEALTH - foe.health(), 2);
+        assertEquals(foe.health(), client.valuesField(foe.guid, UpdateFields.UNIT_FIELD_HEALTH));
+        snap.attackTimes.form(1_000);
+        swings(3_000);
+        assertEquals(0, struck(LEFT), "a cat has no second weapon");
+    }
+
+    /** TP-SL34-623 */
+    @Test
+    void thePoisonOnTheSecondWeaponGoesOffAndTheMainHandHasNone() {
+        summon(0);
+        world.spells.rules.enchants.put(ENCHANT, new WeaponEnchants.Proc(STRIKE, 101));
+        wear(OFF_HAND, SWORD, 0).enchant = ENCHANT;
+        weapons(100, 60_000, 30, 60_000);
+        swings(100);
+        assertEquals(0, casts(body, STRIKE));
+        swings(300);
+        assertEquals(1, struck(LEFT));
+        assertEquals(1, casts(body, STRIKE));
+    }
+
+    private void weapons(int main, int mainMs, int off, int offMs) {
+        for (Unit u : List.of(body, snap)) {
+            u.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, main);
+            u.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, main);
+            u.setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, off);
+            u.setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, off);
+            u.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, mainMs);
+            u.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + Unit.OFF_ATTACK, offMs);
+        }
+    }
+
+    private void swings(int ms) {
+        client.clear();
+        foe.setHealth(HEALTH);
+        p.pet.victim = foe.guid;
+        for (int past = 0; past < ms; past += 50) {
+            world.advanceMs(50);
+            CompanionBehavior.tick(world, p, 50);
+        }
+    }
+
+    /** Swings the client saw, {@link #LEFT} for the second weapon. */
+    private long struck(int hand) {
+        return packets(Opcodes.SMSG_ATTACKERSTATEUPDATE).stream()
+                .filter(b -> (WowClientDouble.u32le(b, 0) & LEFT) == hand).count();
+    }
+
     private void upkeep(int target) {
         world.spells.putTemplate(CURSE, SpellEngine.EFFECT_APPLY_AURA, DUMMY, SHADOW, 0, 1, 1, 100f, 0, 0, 0,
                 MINUTES, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -347,7 +413,7 @@ class CompanionBlowsTest extends NpcScriptFixture {
     private Item wear(int slot, int entry, int line) {
         ItemTemplate t = new ItemTemplate();
         t.entry = entry;
-        boolean weapon = slot == Player.EQUIPMENT_SLOT_MAINHAND;
+        boolean weapon = slot == Player.EQUIPMENT_SLOT_MAINHAND || slot == OFF_HAND;
         t.itemClass = weapon ? Player.ITEM_CLASS_WEAPON : Player.ITEM_CLASS_ARMOR;
         t.inventoryType = weapon ? 13 : 12;
         t.subClass = weapon ? 7 : 0;

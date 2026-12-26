@@ -3886,6 +3886,11 @@ public class Unit extends Entity {
     public ChargeProc chargeProc;
     public Seed seed;
 
+    /** Whose weapons it strikes with: a player, or the character of a companion. Null for anyone else. */
+    public Player holder() {
+        return null;
+    }
+
     /** The price of an ability. Nobody hurts the unit, so nothing answers. */
     public void payHealth(int cost) {
         ChargeProc waiting = chargeProc;

@@ -632,12 +632,21 @@ public final class Combat {
     }
 
     public MeleeTable.Result swing(Creature attacker, Creature victim, long nowMs, EventAi.SpellCast deathCast) {
+        return swing(attacker, victim, nowMs, deathCast, false);
+    }
+
+    /** {@code offhand}: the second weapon of a companion. */
+    public MeleeTable.Result swing(Creature attacker, Creature victim, long nowMs, EventAi.SpellCast deathCast,
+            boolean offhand) {
         if (attacker == null || victim == null || !victim.alive() || attacker.evading) {
             return new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0);
         }
-        MeleeTable.Result r = land(attacker, victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
+        MeleeTable.Result r = land(attacker, victim, table.rollOne(attacker, victim,
+                offhand ? offhandMin(attacker) : meleeMin(attacker),
+                offhand ? offhandMax(attacker) : meleeMax(attacker), offhand));
         if (r.damage() > 0) {
-            victim.threatManager.add(attacker, threat.swing(attacker, r.threat(), DamageThreat.nextSwing(attacker)));
+            victim.threatManager.add(attacker, threat.swing(attacker, r.threat(),
+                    offhand ? 0 : DamageThreat.nextSwing(attacker)));
             refreshCombatTimer(attacker, nowMs);
             refreshCombatTimer(victim, nowMs);
         }

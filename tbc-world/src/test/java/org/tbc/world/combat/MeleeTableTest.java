@@ -675,6 +675,30 @@ class MeleeTableTest {
         assertEquals(1, MeleeTable.blockChance(a, v), 0.0001);
     }
 
+    /** TP-SL34-624 */
+    @Test
+    void missChanceWhenACompanionHoldsTwoWeaponsShouldRiseAsForAPlayer() {
+        Player character = new Player();
+        Creature body = new Creature();
+        body.level = 1;
+        Creature v = new Creature();
+        v.level = 1;
+        double plain = MeleeTable.missChance(body, v, false);
+        body.representedCharacter = character;
+        assertEquals(plain, MeleeTable.missChance(body, v, false), 0.0001);
+        Item off = new Item(1, 25);
+        off.itemClass = Player.ITEM_CLASS_WEAPON;
+        off.slot = Player.EQUIPMENT_SLOT_OFFHAND;
+        character.items.put(1, off);
+        assertEquals(plain + 0.19, MeleeTable.missChance(body, v, false), 0.0001);
+        assertEquals(plain + 0.19, MeleeTable.missChance(body, v, true), 0.0001);
+        character.queueNextMeleeSwing();
+        assertEquals(plain, MeleeTable.missChance(body, v, false), 0.0001);
+        character.consumeNextMeleeSwing();
+        body.totem = true;
+        assertEquals(plain, MeleeTable.missChance(body, v, false), 0.0001);
+    }
+
     private static MeleeTable table(double r) {
         return new MeleeTable(() -> r, (min, max) -> min >= max ? min : min);
     }

@@ -1871,6 +1871,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-619` — A companion interrupts a cast, and stuns when the interrupt is not ready. (**p0_junit** `CompanionScriptsTest`)
 - [x] `TP-SL34-620` — It wastes neither on an immune enemy, a cast that cannot be stopped, or an enemy out of range. (**p0_junit** `CompanionScriptsTest`)
 - [x] `TP-SL34-621` — Exorcism is left alone against a beast, and a click is refused. (**p0_junit** `CompanionScriptsTest`)
+- [x] `TP-SL34-622` — The second weapon of a companion strikes at its own speed with its own damage, not in a cat form. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-623` — The poison on the second weapon goes off, also when the main hand has none. (**p0_junit** `CompanionBlowsTest`)
+- [x] `TP-SL34-624` — A companion with two weapons misses 19 percent more often. (**p0_junit** `MeleeTableTest`)
 
 ## Slice 35
 
