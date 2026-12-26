@@ -91,7 +91,7 @@ public final class PlayerSummons {
 
     /** Spell::CheckCast: only one pet at a time. A demon gives way to an Infernal. */
     static int castError(SpellEngine e, Player p, SpellInfo sp) {
-        return sp.effect() == SpellEngine.EFFECT_SUMMON && p.companion == null && p.pet != null && p.pet.summoned
+        return sp.effect() == SpellEngine.EFFECT_SUMMON && p.companion == null && p.pet != null && p.pet.summoned && !p.pet.enslaved
                 && e.rules.summons.kind(sp.id(), sp.misc()) == SummonProperties.Kind.PET ? SPELL_FAILED_ALREADY_HAVE_SUMMON : 0;
     }
 

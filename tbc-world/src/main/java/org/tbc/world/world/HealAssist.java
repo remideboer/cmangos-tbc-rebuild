@@ -70,7 +70,7 @@ final class HealAssist {
     }
 
     private static Player ownerOf(GameMap m, Creature body) {
-        long guid = body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        long guid = body.masterGuid();
         return m.players.get(guid);
     }
 }

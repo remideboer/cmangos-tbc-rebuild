@@ -520,7 +520,7 @@ public final class Combat {
         }
         c.inCombat = false;
         // CMaNGOS Unit::Kill: pets skip PrepareBodyLootState and return before world respawn.
-        boolean petVictim = c.pet || c.playerControlledPet;
+        boolean petVictim = c.diesAsPet();
         c.lootable = c.leavesLoot(petVictim);
         c.victim = 0;
         c.corpseRemoved = false;

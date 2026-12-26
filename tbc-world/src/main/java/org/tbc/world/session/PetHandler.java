@@ -103,7 +103,11 @@ public final class PetHandler {
                 }
                 return;
             }
+            boolean enslaved = p.pet.enslaved;
             org.tbc.world.world.StockPets.dismiss(world, p);
+            if (enslaved) {
+                return;
+            }
             p.pet = null;
             WowBuffer hide = new WowBuffer(8);
             hide.putU64(0);

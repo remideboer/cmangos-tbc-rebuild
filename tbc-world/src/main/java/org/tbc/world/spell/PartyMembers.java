@@ -87,7 +87,7 @@ public final class PartyMembers {
     }
 
     static Player ownerOf(Creature body, GameMap map) {
-        long ownerGuid = body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        long ownerGuid = body.masterGuid();
         if (ownerGuid == 0) {
             return null;
         }

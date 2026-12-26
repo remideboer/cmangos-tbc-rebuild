@@ -1878,6 +1878,22 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik achter elkaar Seal of Command, Vengeance en Blood gebruik, met na elk zegel een slag en Judgement
       Dan noemt het gevechtslog Judgement of Command, Judgement of Vengeance en Judgement of Blood
 
+    @TC-6.351 @handmatig
+    Scenario: Een demon van de vijand gehoorzaamt na Enslave Demon
+      Gegeven "Enslaver" op tester16 staat bij een Lesser Felguard in Ashenvale
+      Als ik Enslave Demon op die demon gebruik en wegloop
+      Dan loopt hij met mij mee en val ik niet meer onder zijn vijanden
+      En staan Fire Shield en Knockdown op de balk van mijn pet
+      Als ik hem op een andere Lesser Felguard afstuur
+      Dan vecht hij daarmee
+
+    @TC-6.352 @handmatig
+    Scenario: Een weggestuurde demon keert zich tegen de warlock
+      Gegeven "Enslaver" op tester16 heeft een Lesser Felguard met Enslave Demon
+      Als ik hem via de balk wegstuur
+      Dan verdwijnt hij niet, maar valt hij mij aan
+      En is mijn petbalk leeg
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

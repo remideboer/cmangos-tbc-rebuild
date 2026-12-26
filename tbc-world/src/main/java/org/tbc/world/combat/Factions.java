@@ -105,7 +105,7 @@ public final class Factions {
         if (!u.playerControlled() && ((Creature) u).representedCharacter == null) {
             return null;
         }
-        Player owner = players.apply(u.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY));
+        Player owner = players.apply(u.masterGuid());
         return owner != null ? owner : players.apply(u.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
     }
 

@@ -2015,6 +2015,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-765` — Who dies under Curse of Doom, by the curse or otherwise, lets a Doomguard in five times in a hundred; it obeys nobody and turns on the warlock. (**p0_junit** `CurseOfDoomTest`)
 - [x] `TP-SL34-766` — Curse of Doom refuses a player as its target. (**p0_junit** `CurseOfDoomTest`)
 - [x] `TP-SL34-767` — D-52: every damaging judgement casts and logs under its own spell (Righteousness 20187 to 27157, Command, Blood, Vengeance), for a companion too. (**p0_junit** `SealsTest`, `CompanionBuffCastTest`)
+- [x] `TP-SL34-768` — a demon under Enslave Demon follows the warlock, is on the side of the warlock, and has the spells of its template on the pet bar. (**p0_junit** `EnslaveDemonTest`)
+- [x] `TP-SL34-769` — an enslaved demon attacks whom the warlock points at, with its own spells and blows. (**p0_junit** `EnslaveDemonTest`)
+- [x] `TP-SL34-770` — when Enslave Demon ends, or the warlock sends the demon away, it is an enemy again and goes for the warlock. (**p0_junit** `EnslaveDemonTest`)
+- [x] `TP-SL34-771` — Enslave Demon is refused for a demon above the level that the rank reaches, and while a companion is out. (**p0_junit** `EnslaveDemonTest`)
+- [x] `TP-SL34-772` — Enslave Demon sends the own demon away and lets go of the last enslaved one; no other demon can be summoned meanwhile; a companion that is called takes the place. (**p0_junit** `EnslaveDemonTest`)
+- [x] `TP-SL34-773` — an enslaved demon that dies leaves loot and comes back later; it is free when the warlock dies or logs out. (**p0_junit** `EnslaveDemonTest`)
 
 ## Slice 35
 

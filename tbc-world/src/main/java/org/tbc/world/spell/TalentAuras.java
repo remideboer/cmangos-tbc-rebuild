@@ -100,7 +100,8 @@ public final class TalentAuras {
 
     /** The pet has the aura, and its owner a copy of the effects that are for both. */
     private void ofPet(SpellEngine e, GameMap map, Player p, long nowMs) {
-        Creature body = PetSpells.bodyOf(p);
+        // An enslaved demon is no pet, so the talents do nothing for it.
+        Creature body = p.pet != null && p.pet.enslaved ? null : PetSpells.bodyOf(p);
         boolean near = body != null && body.alive() && p.alive() && map.creatures.get(body.guid) == body;
         Map<Integer, Integer> due = near ? due(p, body) : Map.of();
         if (body != null) {

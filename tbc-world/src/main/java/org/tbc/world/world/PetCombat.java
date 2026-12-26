@@ -260,7 +260,7 @@ public final class PetCombat {
         if (world == null || body == null) {
             return;
         }
-        Player owner = world.playerByGuid(body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY));
+        Player owner = world.playerByGuid(body.masterGuid());
         if (owner == null) {
             return;
         }

@@ -401,6 +401,12 @@ public final class StockPets {
      * sight: it comes along, as it does after login. It died: a demon is gone at once, a beast waits to be revived.
      */
     public static void attend(World world, Player owner) {
+        if (owner != null) {
+            Enslaved.attend(world, owner);
+            if (owner.pet != null && owner.pet.enslaved) {
+                return;
+            }
+        }
         if (owner != null && owner.pet != null && owner.pet.returns && owner.companion == null
                 && owner.alive() && !owner.teleportPending) {
             world.spells.bindEffectMap(world.map(owner.mapId, owner.instanceId));
@@ -441,6 +447,9 @@ public final class StockPets {
     /** Logging out: it does not stay behind. */
     static void leaveWorld(World world, Player owner) {
         PlayerGuardians.leaveWorld(world, owner);
+        if (owner.pet != null && owner.pet.enslaved) {
+            Enslaved.free(world, owner);
+        }
         putAway(world, owner);
     }
 
@@ -449,6 +458,9 @@ public final class StockPets {
      * CompanionService#relinkStockPet calls it back.
      */
     public static void stepAside(World world, Player owner) {
+        if (world != null && owner.pet != null && owner.pet.enslaved) {
+            Enslaved.free(world, owner);
+        }
         Pet pet = owner.pet;
         if (pet == null || pet.untilMs > 0 || pet.petType != Pet.HUNTER_PET && !owner.demons.containsValue(pet)) {
             return;
@@ -503,6 +515,10 @@ public final class StockPets {
 
     /** The Dismiss button of a demon, or a beast that its hunter abandons. */
     public static void dismiss(World world, Player owner) {
+        if (owner.pet != null && owner.pet.enslaved) {
+            Enslaved.free(world, owner);
+            return;
+        }
         Creature body = bodyOf(owner);
         if (body != null) {
             gone(world, owner, body);

@@ -99,6 +99,6 @@ public final class CreatureTemplateFields {
 
     /** Stealth and invisibility hide nothing from a GM, nor a pet or companion from its owner. */
     public static boolean alwaysSees(org.tbc.world.entity.Player viewer, Creature c) {
-        return viewer.gmMode || c.getGuid(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_SUMMONEDBY) == viewer.guid;
+        return viewer.gmMode || c.masterGuid() == viewer.guid;
     }
 }

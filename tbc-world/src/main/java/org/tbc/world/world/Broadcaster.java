@@ -133,7 +133,7 @@ public final class Broadcaster {
         if (!(u instanceof Creature c) || !c.playerControlledPet || playerByGuid == null) {
             return;
         }
-        long ownerGuid = c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        long ownerGuid = c.masterGuid();
         if (ownerGuid == 0) {
             return;
         }

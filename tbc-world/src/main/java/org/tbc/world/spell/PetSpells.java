@@ -203,6 +203,24 @@ public final class PetSpells {
         }
     }
 
+    /** CharmInfo::InitCharmCreateSpells: a creature of the world as a pet, with the spells of its template on the bar. */
+    public Pet charmed(SpellEngine e, Creature body) {
+        Pet pet = new Pet();
+        pet.enslaved = true;
+        pet.summoned = true;
+        pet.petType = Pet.GUARDIAN_PET;
+        pet.guid = body.guid;
+        pet.entry = body.entry;
+        pet.level = body.level;
+        PetHandlerBar.seedDefaults(pet.actionBar);
+        for (int spell : e.rules.totems.spellsOf(body.entry)) {
+            if (e.info(spell) != null) {
+                add(e.wiring().skillLineAbilities(), pet, spell);
+            }
+        }
+        return pet;
+    }
+
     /** The auras that a pet always has. */
     void passives(SpellEngine e, Pet pet, List<Integer> spells) {
         for (int spell : List.copyOf(spells)) {

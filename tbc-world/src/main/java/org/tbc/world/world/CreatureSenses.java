@@ -77,7 +77,7 @@ final class CreatureSenses {
         return switch (targetType) {
             case EventAi.TARGET_INVOKER_OWNER -> {
                 Player owner = invoker instanceof Creature pet
-                        ? map.players.get(pet.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY)) : null;
+                        ? map.players.get(pet.masterGuid()) : null;
                 yield owner != null ? owner : invoker;
             }
             case EventAi.TARGET_SPAWNER -> summoner(world, map, c);
@@ -86,7 +86,7 @@ final class CreatureSenses {
     }
 
     static Unit summoner(World world, GameMap map, Creature c) {
-        long guid = c.spawner != 0L ? c.spawner : c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+        long guid = c.spawner != 0L ? c.spawner : c.masterGuid();
         return world.unitByGuid(map, guid != 0L ? guid : c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
     }
 }

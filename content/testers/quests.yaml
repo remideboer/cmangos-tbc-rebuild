@@ -100,3 +100,14 @@ characters:
     # The armor and shield of Defender, and Mighty Rage Potion: a fight long enough for 20 times Sunder Armor.
     items: [12584, 28825, 28621, 28518, 28597, 28566, 30031, {id: 13442, count: 5}]
     bar: [6603, 7386]                                     # Attack, Sunder Armor
+
+  # Ashenvale, beside a Lesser Felguard of level 23 to 24. Rank 1 of Enslave Demon reaches level 38 here.
+  - name: Enslaver
+    tests: "6.351, 6.352"
+    race: human
+    class: warlock
+    level: 36
+    near: {npc: 3772, distance: 12}                       # Lesser Felguard
+    zone: 331
+    items: [{id: 6265, count: 5}]                         # Soul Shard
+    bar: [1098, 6603, 688]                                # Enslave Demon, Attack, Summon Imp

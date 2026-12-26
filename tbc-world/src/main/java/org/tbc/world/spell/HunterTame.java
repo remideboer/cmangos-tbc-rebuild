@@ -240,6 +240,10 @@ final class HunterTame {
 
     /** Hunter keeps the saved pet; warlock / summon pets despawn. */
     static void dismiss(SpellEngine engine, Player owner) {
+        if (owner.pet.enslaved) {
+            Enslaving.letGo(engine, owner, owner.pet);
+            return;
+        }
         if (owner.clazz == Player.CLASS_HUNTER && owner.pet.petType == Pet.HUNTER_PET) {
             unsummonKeep(engine, owner);
             return;
@@ -261,6 +265,10 @@ final class HunterTame {
             return;
         }
         Pet pet = hunter.pet;
+        if (pet.enslaved) {
+            Enslaving.letGo(engine, hunter, pet);
+            return;
+        }
         if (pet.summoned) {
             pet.remember();
         }

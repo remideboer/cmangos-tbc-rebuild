@@ -541,6 +541,11 @@ public final class Creature extends Unit {
     }
 
     /** Whether the corpse opens for loot. A pet leaves none. */
+    /** A pet or a companion, which is gone when it dies. An enslaved demon is not: it is still a creature of the world. */
+    public boolean diesAsPet() {
+        return pet || playerControlledPet && getGuid(UpdateFields.UNIT_FIELD_CHARMEDBY) == 0L;
+    }
+
     public boolean leavesLoot(boolean petVictim) {
         return !petVictim && !noLoot;
     }

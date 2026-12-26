@@ -50,7 +50,7 @@ public final class NearbyReveal {
             return LIFTS.contains(go.type) || player.distance2d(go) <= GameMap.VISIBILITY;
         }
         Unit u = world.unitByGuid(map, guid);
-        return u == player || u != null && (u.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY) == player.guid
+        return u == player || u != null && (u.masterGuid() == player.guid
                 || player.inSamePhase(u) && player.distance2d(u) <= GameMap.VISIBILITY
                 && (player.gmMode || !u.separatedFrom(player)));
     }

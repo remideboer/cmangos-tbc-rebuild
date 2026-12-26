@@ -55,6 +55,21 @@ Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse
 | Unlearn | gossip option 17: 10 silver, 50 silver, 1 gold, then 1 gold more each time up to 10 gold; 10 silver again after a day |
 | Companion out | the companion takes the pet place; the own pet waits (`Player.waitingPet`), is saved, and comes back afterwards |
 
+### Creatures under control (Enslave Demon)
+
+`Unit::TakeCharmOf` / `Unit::Uncharm`, in `spell/Enslaving` (the cast) and `world/Enslaved` (the rest).
+
+| What | Rule |
+|------|------|
+| Level | the value of the effect with the levels of the caster; above that `HIGHLEVEL` |
+| Own demon | the ranks of Enslave Demon send it away and let go of the last enslaved one, also when resisted |
+| Meanwhile | `UNIT_FIELD_CHARM` and `CHARMEDBY`, the faction of the player, the pet bar with `creature_template_spells`; no talents or stats of the owner; summoning a pet gives `ALREADY_HAVE_CHARM` |
+| It ends | with the aura, the dismiss button, death of either, another map, more than the visible distance, or logout |
+| Then | it goes for its former master when it can, else home; it stays a creature of the world, so a dead one has loot and respawns |
+
+Choice of the rebuild: a companion holds the place on the bar, so with one out the cast gives `ALREADY_HAVE_SUMMON`, and
+a companion that is called sets the demon free. Not built: the charm that breaks early by chance.
+
 ## Action bar and AI
 
 `CharmInfo` holds bar + command (`STAY/FOLLOW/ATTACK/DISMISS`) + react (`PASSIVE/DEFENSIVE/AGGRESSIVE`). `PetAI` follows command state: stay at saved xyz, follow owner, attack victim.

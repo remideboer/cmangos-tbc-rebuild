@@ -209,7 +209,8 @@ public final class Player extends Unit {
 
     /** The own beast or demon, also while companions are out. */
     public Pet ownPet() {
-        return waitingPet != null || companion != null || org.tbc.world.companion.CompanionService.companionCount(this) > 0 ? waitingPet : pet;
+        return waitingPet != null || companion != null || org.tbc.world.companion.CompanionService.companionCount(this) > 0
+                || pet != null && pet.enslaved ? waitingPet : pet;
     }
 
     /** Copper paid for the last talent reset (characters.resettalents_cost) and when, in unix seconds. */

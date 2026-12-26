@@ -213,6 +213,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Death by an own spell:** Divine Intervention ends the fight and starts the release timer; a dead player no longer swings.
 - **Curse of Doom:** five in a hundred victims let a wild Doomguard in; players cannot be cursed with it.
 - **D-52:** a judgement goes by the name of its seal in the combat log; Command and Blood roll as melee abilities, as in the source.
+- **Enslave Demon:** the demon really obeys now: it follows, fights, has a bar with its own spells, and turns on the warlock when the spell ends (`world/Enslaved`, `spell/Enslaving`).
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-005`; every start applies the own changes in `content/spells` and `content/world`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

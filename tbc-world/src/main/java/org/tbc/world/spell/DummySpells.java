@@ -173,6 +173,10 @@ public final class DummySpells {
         if (unwilling != 0) {
             return unwilling;
         }
+        int notMine = Enslaving.castError(e, p, target, sp);
+        if (notMine != 0) {
+            return notMine;
+        }
         int taken = PlayerSummons.castError(e, p, sp);
         if (taken != 0) {
             return taken;

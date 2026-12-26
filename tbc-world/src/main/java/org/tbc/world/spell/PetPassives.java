@@ -83,7 +83,7 @@ public final class PetPassives {
     }
 
     /** Before the body gets the values of another level. */
-    void takeOff(SpellEngine e, Pet pet, Creature body) {
+    public void takeOff(SpellEngine e, Pet pet, Creature body) {
         if (pet.passivesOn == body) {
             pet.passives.keySet().forEach(spell -> e.unapplyAura(body, spell));
         }

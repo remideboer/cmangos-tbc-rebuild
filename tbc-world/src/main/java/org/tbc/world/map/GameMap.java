@@ -88,6 +88,15 @@ public final class GameMap {
         };
     }
 
+    /** Someone took control of {@code c}, or lost it. */
+    public void controls(Creature c) {
+        if (c.playerControlledPet) {
+            controlledPets.put(c.guid, c);
+        } else {
+            controlledPets.remove(c.guid);
+        }
+    }
+
     public void add(GameObject go) {
         gameObjects.put(go.guid, go);
         newObjects.add(go);

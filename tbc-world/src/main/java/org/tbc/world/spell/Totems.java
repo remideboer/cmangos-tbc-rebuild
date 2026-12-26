@@ -62,6 +62,11 @@ public final class Totems {
         spells.put(entry, casts);
     }
 
+    /** creature_template_spells of any creature, not only of a totem. */
+    int[] spellsOf(int entry) {
+        return spells.getOrDefault(entry, new int[0]);
+    }
+
     /** {@code races} has bit n-1 for race n. */
     public void putModel(int plain, int races, int own) {
         models.add(new Model(plain, races, own));
@@ -94,7 +99,7 @@ public final class Totems {
             Broadcaster.toPlayer(p, Opcodes.SMSG_TOTEM_CREATED,
                     SpellMiscPackets.encodeTotemCreated(slot, body.guid, duration, sp.id()));
         }
-        for (int spell : spells.getOrDefault(sp.misc(), new int[0])) {
+        for (int spell : spellsOf(sp.misc())) {
             calls(e, map, owner, body, spell, nowMs);
             wear(e, body, spell, nowMs);
         }

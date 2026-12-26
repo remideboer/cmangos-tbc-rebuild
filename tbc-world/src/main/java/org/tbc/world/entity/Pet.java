@@ -102,6 +102,8 @@ public final class Pet {
     public boolean over;
     /** The totem that called it, and with which it goes; 0 = none. */
     public long totem;
+    /** A creature of the world that its owner took control of, see world.Enslaved: it is no pet and dies as a creature. */
+    public boolean enslaved;
     /** The spells that it comes with have been cast. */
     public boolean arrived;
     private Unit body;

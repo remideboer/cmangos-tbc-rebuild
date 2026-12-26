@@ -3309,6 +3309,12 @@ public class Unit extends Entity {
     }
 
     /** A pet or a charmed creature carries the flag. A player does not send it, but always is one. */
+    /** Unit::GetMasterGuid: who charmed it, else who summoned it. */
+    public long masterGuid() {
+        long charmer = getGuid(UpdateFields.UNIT_FIELD_CHARMEDBY);
+        return charmer != 0L ? charmer : getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+    }
+
     public boolean playerControlled() {
         return (getInt(UpdateFields.UNIT_FIELD_FLAGS) & UNIT_FLAG_PLAYER_CONTROLLED) != 0;
     }

@@ -140,7 +140,7 @@ public final class KillRewardService {
             return p;
         }
         if (killer instanceof Creature c) {
-            long owner = c.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY);
+            long owner = c.masterGuid();
             if (owner == 0) {
                 owner = c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY);
             }

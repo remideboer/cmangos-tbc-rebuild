@@ -38,7 +38,7 @@ public final class ThreatPullService {
             return;
         }
         Player owner = dealer instanceof Creature body
-                ? world.playerByGuid(body.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY)) : null;
+                ? world.playerByGuid(body.masterGuid()) : null;
         c.threatManager.add(dealer, threat, owner);
         c.threat += threat;
         if (fights) {
