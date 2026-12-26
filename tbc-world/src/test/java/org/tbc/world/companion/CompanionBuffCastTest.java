@@ -64,6 +64,12 @@ class CompanionBuffCastTest {
 
         assertTrue(mob.health() < 200, "companion judgement should hit the owner's target");
         assertTrue(owner.companion.snapshot().hasAura(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int log = sink.ops.indexOf(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG);
+        assertTrue(log >= 0);
+        WowBuffer damage = new WowBuffer(sink.payloads.get(log));
+        damage.getPackedGuid();
+        damage.getPackedGuid();
+        assertEquals(20187, damage.getU32(), "the client names it after the seal");
     }
 
     @Test

@@ -870,7 +870,8 @@ public final class CompanionBehavior {
                 world.pullOrRetarget(body, prey, owner);
             }
             if (dmg > 0) {
-                damageLog = MeleeAbility.encodeDamageLog(prey.guid, owner.pet.guid, sp, dmg,
+                damageLog = MeleeAbility.encodeDamageLog(prey.guid, owner.pet.guid,
+                        org.tbc.world.spell.Judgement.named(world.spells, snap, sp), dmg,
                         world.spells.rules.resists.last(), crit);
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
                 hpOpcode = hp.opcode();

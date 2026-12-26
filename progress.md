@@ -212,6 +212,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **More raid sets:** Nightslayer, Beast Lord, Corruptor, Dreamwalker (2 and 6), Serpent-Coil Braid and Vial of the Sunwell. Open: Incinerate does not make Immolate worse, since `spell_proc_event` only names Shadow Bolt; the Doomguard of Curse of Doom waits for Enslave Demon.
 - **Death by an own spell:** Divine Intervention ends the fight and starts the release timer; a dead player no longer swings.
 - **Curse of Doom:** five in a hundred victims let a wild Doomguard in; players cannot be cursed with it.
+- **D-52:** a judgement goes by the name of its seal in the combat log; Command and Blood roll as melee abilities, as in the source.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-004`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

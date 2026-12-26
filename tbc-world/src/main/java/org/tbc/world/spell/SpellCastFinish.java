@@ -283,6 +283,7 @@ final class SpellCastFinish {
                 toSet.accept(hp.opcode(), hp.payload());
             }
             ShadowWordDeath.landed(engine, caster, target, sp.id(), dmg + engine.lastAbsorb, nowMs);
+            Judgement.landed(engine, caster, sp.id(), melee != null ? melee.damage() : dmg, nowMs);
             int healed = target.heals.since(healsBefore);
             boolean critical = target.heals.critSince(healsBefore);
             engine.rules.watchers.landed(engine, caster, map, target, sp, nowMs, send);

@@ -2014,6 +2014,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-764` — A player who dies by a spell of its own (Divine Intervention) lies down like any other: the fight ends, the release timer runs, the dead strike no blow, and who logs in dead does not die again. (**p0_junit** `OwnDeathTest`)
 - [x] `TP-SL34-765` — Who dies under Curse of Doom, by the curse or otherwise, lets a Doomguard in five times in a hundred; it obeys nobody and turns on the warlock. (**p0_junit** `CurseOfDoomTest`)
 - [x] `TP-SL34-766` — Curse of Doom refuses a player as its target. (**p0_junit** `CurseOfDoomTest`)
+- [x] `TP-SL34-767` — D-52: every damaging judgement casts and logs under its own spell (Righteousness 20187 to 27157, Command, Blood, Vengeance), for a companion too. (**p0_junit** `SealsTest`, `CompanionBuffCastTest`)
 
 ## Slice 35
 

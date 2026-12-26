@@ -150,20 +150,8 @@ public final class Judgement {
         if (engine == null || caster == null || target == null) {
             return 0;
         }
-        int judged = 0;
-        int seal = 0;
-        for (Unit.Aura aura : caster.auras) {
-            int spell = SEAL_TO_JUDGEMENT.getOrDefault(aura.spellId(), 0);
-            if (spell != 0) {
-                judged = spell;
-                seal = aura.spellId();
-                break;
-            }
-        }
-        if (judged == 0) {
-            return 0;
-        }
-        SpellEngine.SpellInfo judgement = engine.info(judged);
+        int seal = sealOf(caster);
+        SpellEngine.SpellInfo judgement = seal == 0 ? null : engine.info(SEAL_TO_JUDGEMENT.get(seal));
         if (judgement == null) {
             return 0;
         }
@@ -172,9 +160,26 @@ public final class Judgement {
         return done;
     }
 
+    private static int sealOf(Unit caster) {
+        return caster.auras.stream().mapToInt(Unit.Aura::spellId).filter(Judgement::isSeal).findFirst().orElse(0);
+    }
+
+    /** The spell that the client names in the combat log: for Judgement the one that belongs to the seal. */
+    public static SpellEngine.SpellInfo named(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
+        int seal = isJudgement(sp.id()) ? sealOf(caster) : 0;
+        SpellEngine.SpellInfo judged = seal == 0 ? null : engine.info(SEAL_TO_JUDGEMENT.get(seal));
+        return judged == null ? sp : judged;
+    }
+
     private static int judge(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo judgement, int seal,
             long nowMs) {
         int judged = judgement.id();
+        if (engine.rules.triggered.shown()) {
+            // A cast of its own: it is named, rolls and sets off talents under its own id.
+            JudgementAuras.sanctified(engine, caster, engine.info(seal), nowMs);
+            SpellEngine.SpellInfo worth = weighed(caster, target, judgement);
+            return worth == null ? 0 : engine.rules.triggered.cast(engine, caster, target, worth, nowMs);
+        }
         if (engine.rules.resists.whole(engine, caster, target, judgement)) {
             if (engine.effectSend != null) {
                 engine.effectSend.accept(Opcodes.SMSG_SPELLLOGMISS,
@@ -184,20 +189,12 @@ public final class Judgement {
         }
         JudgementAuras.sanctified(engine, caster, engine.info(seal), nowMs);
         if (judgement.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
-            if (JUDGEMENT_OF_COMMAND.contains(judged)
-                    && (target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) == 0) {
-                judgement = halved(judgement);
+            SpellEngine.SpellInfo worth = weighed(caster, target, judgement);
+            if (worth == null) {
+                return 0;
             }
-            if (judged == JUDGEMENT_OF_VENGEANCE) {
-                judgement = JudgementAuras.vengeance(caster, target, judgement);
-                if (judgement == null) {
-                    return 0;
-                }
-            }
-            int dealt = engine.applySchoolOrWeaponDamage(caster, target, judgement);
-            if (judged == JUDGEMENT_OF_BLOOD) {
-                recoil(engine, caster, BLOOD_COSTS, dealt * BLOOD_PERCENT / 100, engine.effectMap, nowMs);
-            }
+            int dealt = engine.applySchoolOrWeaponDamage(caster, target, worth);
+            landed(engine, caster, judged, dealt, nowMs);
             return dealt;
         }
         if (judgement.effect() == SpellEngine.EFFECT_APPLY_AURA) {
@@ -209,6 +206,22 @@ public final class Judgement {
             return done;
         }
         return 0;
+    }
+
+    /** What the state of the target makes of the damage. Null: nothing to judge. */
+    private static SpellEngine.SpellInfo weighed(Unit caster, Unit target, SpellEngine.SpellInfo judgement) {
+        if (JUDGEMENT_OF_COMMAND.contains(judgement.id())
+                && (target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) == 0) {
+            return halved(judgement);
+        }
+        return judgement.id() == JUDGEMENT_OF_VENGEANCE ? JudgementAuras.vengeance(caster, target, judgement) : judgement;
+    }
+
+    /** JudgementOfBloodSelfDamage. */
+    static void landed(SpellEngine engine, Unit caster, int spell, int dealt, long nowMs) {
+        if (spell == JUDGEMENT_OF_BLOOD) {
+            recoil(engine, caster, BLOOD_COSTS, dealt * BLOOD_PERCENT / 100, engine.effectMap, nowMs);
+        }
     }
 
     /** Seal of Blood and its judgement hurt the paladin for a part of what they do. */

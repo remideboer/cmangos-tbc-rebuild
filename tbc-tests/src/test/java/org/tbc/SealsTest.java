@@ -210,6 +210,28 @@ class SealsTest extends NpcScriptFixture {
         assertEquals(before - 300, foe.health());
     }
 
+    /** TP-SL34-767: the client names the judgement after the spell in the packet. */
+    @Test
+    void everyJudgementShouldGoByItsOwnName() {
+        for (int[] pair : new int[][] {{20154, 20187}, {27155, 27157}, {20375, 20467}, {27170, 27171}, {31892, 31898},
+                {31801, 31804}}) {
+            effect(pair[1], SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 100, 0, FOE, 0);
+            foe.auras.add(new Unit.Aura(HOLY_VENGEANCE, 15_000, 1, 0, world.nowMs() + 15_000, 0, 0, p.guid));
+            seal(pair[0], 0);
+            client.clear();
+            client.castSpell(world, JUDGEMENT, 1, foe.guid);
+            assertEquals(1, casts(JUDGEMENT));
+            assertEquals(1, casts(pair[1]));
+            assertEquals(List.of(pair[1]), packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).stream().map(WowBuffer::new)
+                    .map(b -> {
+                        b.getPackedGuid();
+                        b.getPackedGuid();
+                        return (int) b.getU32();
+                    }).toList(), "seal " + pair[0]);
+            run(1_600);
+        }
+    }
+
     private void seal(int id, float chance) {
         effect(id, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 0, 30_000, SELF, 0);
         rule(id, DUMMY, ProcRules.DEAL_SWING, chance);

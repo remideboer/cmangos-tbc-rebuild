@@ -46,6 +46,11 @@ public final class TriggeredSpells {
         return before;
     }
 
+    /** A cast is in progress that sends the packets of a second spell. */
+    boolean shown() {
+        return caster != null;
+    }
+
     /** The spell that always goes along with {@code spell}. */
     Optional<SpellInfo> partner(SpellEngine e, int spell) {
         return Optional.ofNullable(PARTNERS.get(spell)).map(e::info);

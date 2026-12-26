@@ -1872,6 +1872,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is er minstens een keer een Doomguard bij het lijk verschenen, wat door toeval langer kan duren
       En valt die Doomguard mij aan, want hij gehoorzaamt niemand
 
+    @TC-6.350 @handmatig
+    Scenario: Elke Judgement heeft in het gevechtslog de naam van zijn zegel
+      Gegeven "Commander" op tester10 valt een oefenpop aan
+      Als ik achter elkaar Seal of Command, Vengeance en Blood gebruik, met na elk zegel een slag en Judgement
+      Dan noemt het gevechtslog Judgement of Command, Judgement of Vengeance en Judgement of Blood
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto
