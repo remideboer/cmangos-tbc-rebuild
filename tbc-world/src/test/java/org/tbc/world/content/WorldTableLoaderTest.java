@@ -21,8 +21,11 @@ class WorldTableLoaderTest {
                 st.execute("CREATE TABLE areatrigger_teleport (id INT, target_map INT, target_position_x FLOAT, "
                         + "target_position_y FLOAT, target_position_z FLOAT, target_orientation FLOAT)");
                 st.execute("INSERT INTO areatrigger_teleport VALUES (2230, 389, 0.797643, -8.23429, -15.5288, 0)");
-                st.execute("CREATE TABLE game_weather (zone INT)");
-                st.execute("INSERT INTO game_weather VALUES (" + Content.ZONE_ELWYNN + ")");
+                st.execute("CREATE TABLE game_weather (zone INT, spring_rain_chance INT, spring_snow_chance INT, "
+                        + "spring_storm_chance INT, summer_rain_chance INT, summer_snow_chance INT, summer_storm_chance INT, "
+                        + "fall_rain_chance INT, fall_snow_chance INT, fall_storm_chance INT, winter_rain_chance INT, "
+                        + "winter_snow_chance INT, winter_storm_chance INT)");
+                st.execute("INSERT INTO game_weather VALUES (" + Content.ZONE_ELWYNN + ", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)");
                 st.execute("CREATE TABLE battlemaster_entry (entry INT, bg_template INT)");
                 st.execute("INSERT INTO battlemaster_entry VALUES (2302, 2)");
             }
@@ -33,6 +36,8 @@ class WorldTableLoaderTest {
             }
             assertEquals(389, m.areaTriggers.get(2230).map());
             assertEquals(Content.WEATHER_STATE_FINE, m.weather.get(Content.ZONE_ELWYNN).state());
+            assertEquals(java.util.List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+                    m.weather.get(Content.ZONE_ELWYNN).chances());
             assertEquals(2, m.battleMasterBgType(2302));
         }
     }

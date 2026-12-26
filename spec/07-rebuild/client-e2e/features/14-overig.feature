@@ -1894,6 +1894,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verdwijnt hij niet, maar valt hij mij aan
       En is mijn petbalk leeg
 
+    @TC-6.353 @handmatig
+    Scenario: Het weer verandert met een beheerderscommando
+      Gegeven ik ben met een beheerdersaccount in Elwynn Forest
+      Als ik ".wchange 1 0.8" typ
+      Dan begint het hard te regenen
+      Als ik ".wchange 0 0" typ
+      Dan klaart het weer op
+
+    @TC-6.354 @handmatig
+    Scenario: Het weer verandert vanzelf
+      Gegeven ik ben in Dun Morogh, waar het in de winter vaak sneeuwt
+      Als ik daar een uur speel
+      Dan begint of stopt het in die tijd vanzelf met sneeuwen
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

@@ -51,6 +51,7 @@ public final class MiscHandler {
         player.zoneClient = in.getU32();
         int zone = world.areas.zoneId(player.zoneClient);
         player.zoneId = zone > 0 ? zone : player.zoneId;
+        WeatherHandler.sendSnapshot(s, world, player.zoneId);
         LivingPresence.arrive(world, player, player.zoneId);
         world.spells.rules.mounts.arrived(world.spells, player);
         s.maybeExplore(world);

@@ -146,7 +146,7 @@ final class WorldDefaultsSeed {
                 new TaxiHop(Content.TAXI_STORMWIND, Content.TAXI_IRONFORGE, 0, -4821.13f, -1152.4f, 502.295f));
         m.taxiNodes.put(Content.TAXI_STORMWIND, new TaxiNode(Content.TAXI_STORMWIND, 0,
                 -8835.76f, 490.084f, 109.699f, true, false));
-        m.weather.put(Content.ZONE_ELWYNN, new ZoneWeather(Content.ZONE_ELWYNN, Content.WEATHER_STATE_FINE, 0f));
+        m.weather.put(Content.ZONE_ELWYNN, ZoneWeather.fine(Content.ZONE_ELWYNN, List.of()));
         talents();
         m.quests.put(Content.QUEST_A_THREAT_WITHIN, new QuestTemplate(Content.QUEST_A_THREAT_WITHIN, "A Threat Within", 1, 0,
                 0, "Speak with Marshal McBride.", "Speak with Marshal McBride.", 0, 0, 0, 0, 1, 24, 0, 0));
@@ -391,7 +391,7 @@ final class WorldDefaultsSeed {
                 new TaxiHop(Content.TAXI_STORMWIND, Content.TAXI_IRONFORGE, 0, -4821.13f, -1152.4f, 502.295f));
         m.taxiNodes.putIfAbsent(Content.TAXI_STORMWIND, new TaxiNode(Content.TAXI_STORMWIND, 0,
                 -8835.76f, 490.084f, 109.699f, true, false));
-        m.weather.putIfAbsent(Content.ZONE_ELWYNN, new ZoneWeather(Content.ZONE_ELWYNN, Content.WEATHER_STATE_FINE, 0f));
+        m.weather.putIfAbsent(Content.ZONE_ELWYNN, ZoneWeather.fine(Content.ZONE_ELWYNN, List.of()));
         talents();
         m.pointsOfInterest.putIfAbsent(PointOfInterest.lionsPrideInn().entry(), PointOfInterest.lionsPrideInn());
         m.eventCreatures.putIfAbsent(Content.GAME_EVENT_MIDSUMMER, new ArrayList<>(List.of(

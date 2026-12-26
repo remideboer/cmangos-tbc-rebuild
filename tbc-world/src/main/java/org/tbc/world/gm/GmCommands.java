@@ -48,6 +48,7 @@ public final class GmCommands {
         add("companion role", SEC_PLAYER, false);
         add("server info", SEC_PLAYER, true);
         add("threat", SEC_PLAYER, false);
+        add("wchange", SEC_ADMINISTRATOR, false);
         // The service itself limits relieve to the test accounts and administrators.
         add("guardpost", SEC_PLAYER, false);
         add("guardpost relieve", SEC_PLAYER, false);
@@ -117,7 +118,7 @@ public final class GmCommands {
         }
         return switch (cmd) {
             case "help", "commands" ->
-                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .threat .habitat .guardpost .server info";
+                    "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .threat .habitat .guardpost .wchange .server info";
             case "companion", "companion summon", "companion dismiss", "companion trade",
                  "companion role" ->
                     world.companions.handleCommand(world, p, parts);
@@ -167,6 +168,7 @@ public final class GmCommands {
             case "habitat" -> world.habitats.handleCommand(world, p, null);
             case "habitat recover", "habitat reset" -> world.habitats.handleCommand(world, p, cmd.substring(8));
             case "threat" -> ThreatCommand.handle(world, p);
+            case "wchange" -> org.tbc.world.session.WeatherHandler.command(world, p, parts);
             case "server info" -> org.tbc.world.BuildInfo.current().line();
             case "gm" -> GmMode.handle(world, p, parts);
             case "tele" -> {

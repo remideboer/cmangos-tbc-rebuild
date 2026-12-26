@@ -4655,7 +4655,7 @@ class Slice14P0Test {
         Player created = world.characters.create(ACC.id(), "Storm", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        world.objectMgr.weather.put(p.zoneId, new ZoneWeather(p.zoneId, Content.WEATHER_STATE_LIGHT_RAIN, 0.5f));
+        world.objectMgr.weather.put(p.zoneId, new ZoneWeather(p.zoneId, ZoneWeather.Kind.RAIN, 0.5f, java.util.List.of()));
         client.clear();
         world.tick(10 * 60_000);
 

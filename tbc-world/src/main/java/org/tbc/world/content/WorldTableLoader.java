@@ -8,6 +8,8 @@ import org.tbc.world.content.ZoneWeather;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * SQL load of the small world tables: areatrigger_teleport, game_weather and battlemaster_entry.
@@ -68,11 +70,17 @@ final class WorldTableLoader {
     }
 
     private void loadWeather(Connection c) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement("SELECT zone FROM game_weather");
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM game_weather");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                int zone = rs.getInt(1);
-                m.weather.put(zone, new ZoneWeather(zone, Content.WEATHER_STATE_FINE, 0f));
+                int zone = rs.getInt("zone");
+                List<Integer> chances = new ArrayList<>();
+                for (String season : List.of("spring", "summer", "fall", "winter")) {
+                    for (String kind : List.of("rain", "snow", "storm")) {
+                        chances.add(rs.getInt(season + "_" + kind + "_chance"));
+                    }
+                }
+                m.weather.put(zone, ZoneWeather.fine(zone, chances));
             }
         }
     }

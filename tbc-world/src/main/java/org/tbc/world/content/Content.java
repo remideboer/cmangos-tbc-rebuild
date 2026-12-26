@@ -246,8 +246,6 @@ public final class Content {
     public static final int ERR_TAXINOTVISITED = 6;
     public static final int ZONE_ELWYNN = 12;
     public static final int WEATHER_STATE_FINE = 0;
-    /** Weather.h WEATHER_STATE_LIGHT_RAIN. */
-    public static final int WEATHER_STATE_LIGHT_RAIN = 3;
     public static final int WEATHER_INSTANT_SMOOTH = 0;
     public static final int ERR_BANKSLOT_FAILED_TOO_MANY = Banker.ERR_BANKSLOT_FAILED_TOO_MANY;
     public static final int ERR_BANKSLOT_INSUFFICIENT_FUNDS = Banker.ERR_BANKSLOT_INSUFFICIENT_FUNDS;

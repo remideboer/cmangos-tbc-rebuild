@@ -2021,6 +2021,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-771` — Enslave Demon is refused for a demon above the level that the rank reaches, and while a companion is out. (**p0_junit** `EnslaveDemonTest`)
 - [x] `TP-SL34-772` — Enslave Demon sends the own demon away and lets go of the last enslaved one; no other demon can be summoned meanwhile; a companion that is called takes the place. (**p0_junit** `EnslaveDemonTest`)
 - [x] `TP-SL34-773` — an enslaved demon that dies leaves loot and comes back later; it is free when the warlock dies or logs out. (**p0_junit** `EnslaveDemonTest`)
+- [x] `TP-SL34-774` — every ten minutes the weather of a zone stays, gets better, gets worse or turns, by the chances of `game_weather` for the season. (**p0_junit** `WeatherTest`)
+- [x] `TP-SL34-775` — a change is shown to the players in that zone only; whoever enters a zone sees the weather there, a clear sky where none is known. (**p0_junit** `WeatherTest`)
+- [x] `TP-SL34-776` — `.wchange type grade` of an administrator changes the weather of the zone at once. (**p0_junit** `WeatherTest`)
 
 ## Slice 35
 

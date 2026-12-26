@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 252 | 135 | 1 | 0 | 18 | 98 |
-| **Totaal** | 425 | 234 | 2 | 0 | 20 | 169 |
+| Overig werk zonder eigen testpersonage | 254 | 135 | 1 | 0 | 18 | 100 |
+| **Totaal** | 427 | 234 | 2 | 0 | 20 | 171 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -994,6 +994,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
 | TC-6.351 | Een demon van de vijand gehoorzaamt na Enslave Demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.352 | Een weggestuurde demon keert zich tegen de warlock | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.353 | Het weer verandert met een beheerderscommando | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.354 | Het weer verandert vanzelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
