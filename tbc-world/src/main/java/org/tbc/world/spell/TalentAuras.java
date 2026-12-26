@@ -91,6 +91,7 @@ public final class TalentAuras {
         beastWithin(e, map, p, nowMs);
         subtlety(e, map, p, nowMs);
         viper(e, map, p, nowMs);
+        SetBonuses.step(e, map, p, nowMs);
         int chance = CHEAT_DEATH.stream().filter(p.spells::contains).findFirst().map(e::info).map(TriggeredSpells::worth)
                 .orElse(0);
         p.deathWard = chance > 0 ? left -> cheatDeath(e, map, p, left, chance)

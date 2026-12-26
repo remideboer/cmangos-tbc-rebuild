@@ -62,6 +62,13 @@ final class ProcTriggers {
     private static final int CHEAT_DEATH = 28845;
     private static final int CHEAT_DEATH_BELOW = 20;
     private static final int ENLIGHTENMENT = 35095;
+    /** Avatar Raiment of the priest: mana back when Greater Heal leaves nobody hurt. */
+    private static final int HEAL_REFUND = 37594;
+    private static final int HEAL_REFUND_MANA = 37595;
+    /** Eye of Gruul: the next heal is cheaper. Each class has its own spell for that. */
+    private static final int EYE_OF_GRUUL = 37705;
+    private static final Map<Integer, Integer> HEALING_TRANCE = Map.of(Player.CLASS_PALADIN, 37723,
+            Player.CLASS_PRIEST, 37706, Player.CLASS_SHAMAN, 37722, Player.CLASS_DRUID, 37721);
 
     private static final Map<Integer, Integer> OTHER_SPELL = Map.ofEntries(Map.entry(31641, 31643),
             Map.entry(31642, 31643), Map.entry(324, 26364), Map.entry(325, 26365), Map.entry(905, 26366),
@@ -128,6 +135,9 @@ final class ProcTriggers {
                     : mana(EARTHFURY_MANA, blow.spell().mana() * EARTHFURY_PERCENT / 100);
             case TEN_STORMS -> List.of(new Cast(TEN_STORMS_SHIELD, 0, false));
             case TEN_STORMS_SHIELD -> List.of(new Cast(TEN_STORMS_DAMAGE, 0, false));
+            case HEAL_REFUND -> other != null && other.health() == other.maxHealth()
+                    ? List.of(new Cast(HEAL_REFUND_MANA, 0, true)) : List.of();
+            case EYE_OF_GRUUL -> healingTrance(owner);
             case CHEAT_DEATH -> below(owner, CHEAT_DEATH_BELOW)
                     && (owner.health() + blow.amount()) * 100L >= (long) owner.maxHealth() * CHEAT_DEATH_BELOW
                     ? plain(effect) : List.of();
@@ -142,6 +152,12 @@ final class ProcTriggers {
 
     private static List<Cast> mana(int spell, int amount) {
         return amount <= 0 ? List.of() : List.of(new Cast(spell, amount, true));
+    }
+
+    private static List<Cast> healingTrance(Unit owner) {
+        Player p = Procs.character(owner);
+        Integer trance = p == null ? null : HEALING_TRANCE.get(p.clazz);
+        return trance == null ? List.of() : List.of(new Cast(trance, 0, true));
     }
 
     private static boolean costsMana(SpellInfo sp) {

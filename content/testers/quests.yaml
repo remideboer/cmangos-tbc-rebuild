@@ -51,3 +51,14 @@ characters:
     zone: 14
     items: [{id: 6635, count: 5}]                         # Earth Sapta
     bar: [6603, 403]                                      # Attack, Lightning Bolt
+
+  # Elwynn Forest, beside a Defias Bandit that is no danger at this level.
+  - name: Trancer
+    tests: "6.342"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 116, distance: 3}                         # Defias Bandit
+    zone: 12
+    items: [28823]                                        # Eye of Gruul
+    bar: [139, 25235]                                     # Renew, Flash Heal

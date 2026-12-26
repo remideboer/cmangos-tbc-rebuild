@@ -1815,6 +1815,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En houdt de geest 1 health en kan ik gewoon verder lopen
       En sta ik bij mijn lijk weer op
 
+    @TC-6.342 @handmatig
+    Scenario: Eye of Gruul maakt de volgende heal goedkoper
+      Gegeven "Trancer" op tester16 draagt de Eye of Gruul
+      Als ik Renew op mijzelf blijf gebruiken tot de buff Healing Trance verschijnt, gemiddeld een op de vijftig keer
+      Dan kost de volgende heal 450 mana minder, of niets als hij goedkoper is
+      En verdwijnt de buff bij die heal
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

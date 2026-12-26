@@ -1996,6 +1996,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-746` — A stomp whose second effect is empty hurts everyone it stuns, not only the target. (**p0_junit** `ObjectActionTest`)
 - [x] `TP-SL34-747` — A ghost takes no harm from a fall or from lava. (**p0_junit** `HazardsTest`)
 - [x] `TP-SL34-748` — A ghost is dead to creatures: no attack, no spell, no explosion, until it is alive again. (**p0_junit** `GhostTest`)
+- [x] `TP-SL34-749` — The Eye of Gruul makes the next heal cheaper for each healing class, and the priest set gives mana back for a Greater Heal that leaves nobody hurt. (**p0_junit** `ProcScriptsTest`)
+- [x] `TP-SL34-750` — The shaman sets Skyshatter and The Earthshatterer give their bonus only with four totems or with Lightning Shield. (**p0_junit** `ProcScriptsTest`)
 
 ## Slice 35
 

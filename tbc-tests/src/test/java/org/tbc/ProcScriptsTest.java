@@ -11,14 +11,17 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellRules;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-666 to 668: talents, trinkets and sets whose second spell gets its worth from a script. */
+/** TP-SL34-666 to 668, 749 and 750: talents, trinkets and sets whose second spell gets its worth from a script. */
 class ProcScriptsTest extends NpcScriptFixture {
     private static final int FOE = 6;
     private static final int SELF = 1;
@@ -38,6 +41,14 @@ class ProcScriptsTest extends NpcScriptFixture {
     private static final int CHEAT_DEATH_HEALING = 28_846;
     private static final int VIOLET_EYE = 29_601;
     private static final int ENLIGHTENMENT = 35_095;
+    private static final int EYE_OF_GRUUL = 37_705;
+    private static final int HEAL_REFUND = 37_594;
+    private static final int HEAL_REFUND_MANA = 37_595;
+    private static final int SKYSHATTER = 38_443;
+    private static final int TOTEMIC_MASTERY = 38_437;
+    private static final int EARTHSHATTERER = 28_820;
+    private static final int SHIELD = 99_842;
+    private static final int SHAMAN = 11;
     private static final int SPELL = 99_840;
     private static final int HEAL = 99_841;
     private static final int COST = 40;
@@ -137,6 +148,78 @@ class ProcScriptsTest extends NpcScriptFixture {
         spell(SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 10, FOE, COST);
         cast(SPELL, foe.guid);
         assertTrue(p.hasAura(ENLIGHTENMENT));
+    }
+
+    /** TP-SL34-749 */
+    @Test
+    void theEyeOfGruulMakesTheNextHealOfEachClassCheaper() {
+        Map<Integer, Integer> trances = Map.of(Player.CLASS_PALADIN, 37_723, Player.CLASS_PRIEST, 37_706,
+                Player.CLASS_SHAMAN, 37_722, Player.CLASS_DRUID, 37_721);
+        trances.values().forEach(t -> spell(t, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 450, SELF, 0));
+        answers(EYE_OF_GRUUL, ProcRules.DEAL_HELPFUL_SPELL, DUMMY, 20);
+        trances.forEach((clazz, trance) -> {
+            p.clazz = clazz;
+            p.setInt(MANA, 1_000);
+            cast(HEAL, p.guid);
+            assertTrue(p.hasAura(trance), "class " + clazz);
+        });
+        p.auras.clear();
+        p.clazz = Player.CLASS_WARRIOR;
+        cast(HEAL, p.guid);
+        assertTrue(trances.values().stream().noneMatch(p::hasAura));
+    }
+
+    /** TP-SL34-749 */
+    @Test
+    void aHealThatLeavesNobodyHurtGivesManaBack() {
+        spell(HEAL_REFUND_MANA, SpellEngine.EFFECT_ENERGIZE, 0, 100, SELF, 0);
+        answers(HEAL_REFUND, ProcRules.DEAL_HELPFUL_SPELL, DUMMY, 100);
+        p.setInt(MANA, 500);
+        p.setHealth(p.maxHealth() - 5_000);
+        cast(HEAL, p.guid);
+        assertEquals(500 - COST, p.getInt(MANA));
+        p.setHealth(p.maxHealth() - 5);
+        cast(HEAL, p.guid);
+        assertEquals(500 - 2 * COST + 100, p.getInt(MANA));
+    }
+
+    /** TP-SL34-750 */
+    @Test
+    void theSkyshatterSetWaitsForATotemOfEachElement() {
+        spell(TOTEMIC_MASTERY, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 15, SELF, 0);
+        Arrays.fill(p.totems, 1L);
+        step();
+        assertFalse(p.hasAura(TOTEMIC_MASTERY), "without the set");
+        p.gear.spells.add(SKYSHATTER);
+        p.totems[2] = 0;
+        step();
+        assertFalse(p.hasAura(TOTEMIC_MASTERY), "three totems");
+        p.totems[2] = 1;
+        step();
+        assertTrue(p.hasAura(TOTEMIC_MASTERY));
+        p.totems[0] = 0;
+        step();
+        assertFalse(p.hasAura(TOTEMIC_MASTERY));
+    }
+
+    /** TP-SL34-750 */
+    @Test
+    void theEarthshattererEndsWithTheLightningShield() {
+        world.spells.rules.put(SHIELD, new SpellRules.Row(SHAMAN, 0x400L, 0, 1f, 0f, 0, 0));
+        for (int id : new int[] {SHIELD, EARTHSHATTERER}) {
+            spell(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 15, SELF, 0);
+            p.spells.add(id);
+            cast(id, p.guid);
+        }
+        step();
+        assertTrue(p.hasAura(EARTHSHATTERER));
+        p.auras.removeIf(a -> a.spellId() == SHIELD);
+        step();
+        assertFalse(p.hasAura(EARTHSHATTERER));
+    }
+
+    private void step() {
+        world.spells.rules.talentAuras.tick(world.spells, map, p, world.nowMs());
     }
 
     private void struckAt(int health) {
