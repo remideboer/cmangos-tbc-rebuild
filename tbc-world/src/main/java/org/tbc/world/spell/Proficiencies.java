@@ -75,6 +75,7 @@ public final class Proficiencies {
             }
         }
         p.setCanDualWield(dualWield);
+        p.setOffHandIdle(!dualWield && taught.values().stream().anyMatch(Taught::dualWield));
     }
 
     private static void tell(Player p, int itemClass, int kinds) {

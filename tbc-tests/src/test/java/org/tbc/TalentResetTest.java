@@ -8,12 +8,17 @@ import org.tbc.world.content.GossipMenuItem;
 import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.Talent;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.PetBodies;
+import org.tbc.world.spell.ProcRules;
+import org.tbc.world.spell.Proficiencies;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.List;
@@ -35,6 +40,7 @@ class TalentResetTest extends NpcScriptFixture {
     private static final int MANGLE_BEAR = 60_902;
     private static final int MANGLE_CAT = 60_903;
     private static final int MANGLE_CAT_2 = 60_904;
+    private static final int FLURRY = 60_905;
     private static final int GENERAL = 1;
     private static final int GOSSIP_OPTION_UNLEARNTALENTS = 16;
     private static final int MENU = 4_461;
@@ -160,6 +166,76 @@ class TalentResetTest extends NpcScriptFixture {
         accept(trainer);
 
         assertFalse(p.hasAura(MANGLE_BEAR));
+    }
+
+    /** TP-SL34-657: Flurry the talent casts Flurry the haste, a spell of its own. */
+    @Test
+    void theBuffThatALostTalentCastShouldEnd() {
+        spell(FLURRY, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 50);
+        world.spells.rules.auraTargets.put(FLURRY, new AuraTargets.Row(0, 0, 0,
+                new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {1, 0, 0}, new int[3]));
+        world.spells.rules.procRules.put(new ProcRules.Rule(HEROIC_STRIKE_1, "Flurry", 1, true, ProcRules.DEAL_SWING, 100f, 0,
+                0, -1, 0, List.of(new ProcRules.Effect(SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL, FLURRY, 0, 0L)),
+                ProcRules.Event.NONE));
+        client.learnTalent(world, HEROIC_STRIKE, 0);
+        fight();
+        run(5_000);
+        assertTrue(p.hasAura(FLURRY));
+        int icon = UpdateFields.UNIT_FIELD_AURA + AuraSlots.slotOf(p, FLURRY);
+        assertEquals(FLURRY, p.getInt(icon));
+        client.clear();
+
+        accept(trainer);
+
+        assertFalse(p.hasAura(FLURRY));
+        assertEquals(0, client.valuesField(p.guid, icon));
+    }
+
+    /** TP-SL34-657 */
+    @Test
+    void theSameBuffFromSomeoneElseShouldStay() {
+        client.learnTalent(world, MANGLE, 0);
+        world.spells.apply(trainer, p, world.spells.info(MANGLE_BEAR), world.nowMs());
+
+        accept(trainer);
+
+        assertTrue(p.hasAura(MANGLE_BEAR));
+    }
+
+    /** TP-SL34-658 */
+    @Test
+    void theOffHandShouldRestOnceDualWieldIsLost() {
+        world.spells.rules.proficiencies.put(MANGLE_BEAR, new Proficiencies.Taught(-1, 0, true));
+        client.learnTalent(world, MANGLE, 0);
+        Item off = new Item(0x4000000000000999L, 1);
+        off.itemClass = Player.ITEM_CLASS_WEAPON;
+        off.slot = Player.EQUIPMENT_SLOT_OFFHAND;
+        off.durability = off.maxDurability = 50;
+        p.items.put(999, off);
+        fight();
+        client.clear();
+        run(5_000);
+        assertTrue(offHandSwings() > 0);
+
+        accept(trainer);
+        run(200);
+        client.clear();
+        run(5_000);
+
+        assertEquals(0, offHandSwings());
+        assertTrue(client.saw(Opcodes.SMSG_ATTACKERSTATEUPDATE), "the main hand goes on");
+    }
+
+    private void fight() {
+        Creature foe = npc(MONSTER, 2);
+        foe.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 60_000);
+        p.relocate(p.x, p.y, p.z, (float) Math.atan2(foe.y - p.y, foe.x - p.x));
+        hit(foe);
+    }
+
+    private long offHandSwings() {
+        return packets(Opcodes.SMSG_ATTACKERSTATEUPDATE).stream().filter(b -> (WowClientDouble.u32le(b, 0) & 0x4) != 0)
+                .count();
     }
 
     /** A felguard or water elemental belongs to a talent. */

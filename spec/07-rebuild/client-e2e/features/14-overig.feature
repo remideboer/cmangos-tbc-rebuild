@@ -1584,6 +1584,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is de dummy die keer niet verdoofd
       En houd ik mijn combopunten
 
+    @TC-6.308 @handmatig
+    Scenario: Een buff van een gewist talent verdwijnt
+      Gegeven "Execute" op tester heeft talentpunten in Flurry en vecht met de Theramore Combat Dummy
+      En het pictogram van Flurry staat bij mijn buffs na een crit
+      Als ik meteen bij Captain Evencane in Theramore mijn talenten laat wissen
+      Dan verdwijnt het pictogram van Flurry op dat moment
+      En is mijn slagsnelheid weer zoals zonder Flurry
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

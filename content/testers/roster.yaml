@@ -15,7 +15,7 @@ classSpells:
 
 characters:
   - name: Execute
-    tests: "2.1, 2.4, 6.282, 6.290, 6.306"
+    tests: "2.1, 2.4, 6.282, 6.290, 6.306, 6.308"
     race: human
     class: warrior
     level: 70

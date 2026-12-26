@@ -2171,7 +2171,18 @@ public final class Player extends Unit {
      * CMaNGOS Player::GetWeaponForAttack(OFF_ATTACK) — only ITEM_CLASS_WEAPON.
      * Shields/holdables in the offhand slot must not drive auto-attack LEFTSWING.
      */
+    private boolean offHandIdle;
+
+    /** A lost Dual Wield leaves the weapon in the off hand, where it does nothing. */
+    public void setOffHandIdle(boolean idle) {
+        offHandIdle = idle;
+    }
+
+    /** CMaNGOS Unit::haveOffhandWeapon: a weapon that also strikes. */
     public boolean hasOffhandWeapon() {
+        if (offHandIdle) {
+            return false;
+        }
         for (Item it : items.values()) {
             if (it.bag == 0 && it.slot == EQUIPMENT_SLOT_OFFHAND) {
                 return it.itemClass == ITEM_CLASS_WEAPON && !it.broken();

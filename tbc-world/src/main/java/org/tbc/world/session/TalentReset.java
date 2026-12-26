@@ -7,7 +7,6 @@ import org.tbc.world.content.Talent;
 import org.tbc.world.content.Talents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -92,7 +91,7 @@ final class TalentReset {
         }
     }
 
-    /** Player::removeSpell: also what it taught, the trainer's higher ranks, and the buff or form of it. */
+    /** Player::removeSpell: also what it taught, the trainer's higher ranks, and the buffs or the form of it. */
     private static void forget(WorldSession s, World world, int spell, Set<Integer> talentRanks) {
         Player p = s.player();
         if (!p.spells.contains(spell)) {
@@ -107,12 +106,19 @@ final class TalentReset {
                 forget(s, world, higher, talentRanks);
             }
         }
-        if (p.auras.stream().map(Unit.Aura::spellId).anyMatch(id -> id == spell)) {
-            SpellCancelHandler.cancelAura(s, world, spell);
-        }
+        end(s, world, spell);
+        world.spells.rules.procRules.brings(spell).forEach(buff -> end(s, world, buff));
         WowBuffer gone = new WowBuffer(2);
         gone.putU16(spell);
         s.send(Opcodes.SMSG_REMOVED_SPELL, gone.array());
+    }
+
+    /** Unit::RemoveAurasByCasterSpell: the same buff from someone else stays. */
+    private static void end(WorldSession s, World world, int spell) {
+        Player p = s.player();
+        if (p.auras.stream().anyMatch(a -> a.spellId() == spell && a.casterGuid() == p.guid)) {
+            SpellCancelHandler.cancelAura(s, world, spell);
+        }
     }
 
     /** At login: points are not stored, and characters from before {@code LearnsWith} miss what a talent taught. */

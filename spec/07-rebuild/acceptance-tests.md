@@ -1906,6 +1906,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-654` — The player can dodge the debuff of an enemy's ability from the front. (**p0_junit** `DebuffAbilityMissTest`)
 - [x] `TP-SL34-655` — An enemy can dodge the debuff of a companion. (**p0_junit** `DebuffAbilityMissTest`)
 - [x] `TP-SL34-656` — Kidney Shot that the target avoided keeps the combo points. (**p0_junit** `RogueComboPointsTest`)
+- [x] `TP-SL34-657` — A buff that a talent cast ends when a trainer takes the talent back; the same buff from someone else stays. (**p0_junit** `TalentResetTest`)
+- [x] `TP-SL34-658` — The off hand stops striking once Dual Wield is lost; the weapon stays where it is. (**p0_junit** `TalentResetTest`)
 
 ## Slice 35
 

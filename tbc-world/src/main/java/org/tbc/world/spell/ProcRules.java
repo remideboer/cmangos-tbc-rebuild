@@ -148,6 +148,12 @@ public final class ProcRules {
         return rules.get(spell);
     }
 
+    /** The buffs that {@code spell} casts by itself: Flurry the talent brings Flurry the haste. */
+    public List<Integer> brings(int spell) {
+        Rule rule = rules.get(spell);
+        return rule == null ? List.of() : rule.effects().stream().filter(Effect::casts).map(Effect::spell).toList();
+    }
+
     /** The aura of {@code spell} loses a charge by what it answers; null for one that only time ends. */
     Rule spent(int spell) {
         return spent.get(spell);

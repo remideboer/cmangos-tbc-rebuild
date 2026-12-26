@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 208 | 92 | 1 | 0 | 6 | 109 |
-| **Totaal** | 381 | 190 | 1 | 0 | 10 | 180 |
+| Overig werk zonder eigen testpersonage | 209 | 92 | 1 | 0 | 6 | 110 |
+| **Totaal** | 382 | 190 | 1 | 0 | 10 | 181 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -950,6 +950,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ❔ onbeslist | 5d50b50 | Rejuvenation is de eerste spell van de companion, zoals op de nieuwe balk | Dat de tweede spell uit blijft is niet te beoordelen: het uitzetten in O.7 mislukte. Nog een keer |
 | TC-6.306 | Sunder Armor kan missen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 
