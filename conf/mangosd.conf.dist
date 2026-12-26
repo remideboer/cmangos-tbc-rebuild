@@ -57,3 +57,19 @@ MaxHonorPoints = 75000
 # WorldSim.Enable = 0
 # WorldSim.OfflineRecovery = 0
 # WorldSim.HabitatDir = content/worldsim
+# Everyone can wear everything, and training makes it work (docs/features/free-equipment-and-proficiency.md).
+#   Read at world start. The launcher has a checkbox for Enable. A Hero keeps rules of its own.
+#   UntrainedSkill: maximum skill of an untrained weapon; MaxSkillShortfall: points it can be short in the hit tables.
+#   ArmorHitPenalty (points) and ArmorSpellPenaltyPct count 2, 3 or 5 times for one, two or three kinds of armor above
+#   the standard of the class; critical chance is divided by that number.
+# FreeEquipment.Enable = 0
+# FreeEquipment.UntrainedSkill = 5
+# FreeEquipment.UntrainedLearningPct = 20
+# FreeEquipment.MaxSkillShortfall = 25
+# FreeEquipment.UntrainedWeaponBonusPct = 50
+# FreeEquipment.UntrainedBlockPct = 20
+# FreeEquipment.TrainingCost = 1000
+# FreeEquipment.WarCasterLevel = 40
+# FreeEquipment.WarCasterCost = 10000
+# FreeEquipment.ArmorHitPenalty = 5
+# FreeEquipment.ArmorSpellPenaltyPct = 5

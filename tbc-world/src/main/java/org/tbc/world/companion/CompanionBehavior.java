@@ -1038,7 +1038,7 @@ public final class CompanionBehavior {
             if (sp == null || !damageAtRange(world, sp) || sp.maxRange() < RANGED_SPELL_RANGE) {
                 continue;
             }
-            if (snap != null && !SpellEngine.hasPower(snap, sp)) {
+            if (snap != null && (!SpellEngine.hasPower(snap, sp) || world.spells.rules.shieldStops(snap, sp))) {
                 continue;
             }
             return sp;

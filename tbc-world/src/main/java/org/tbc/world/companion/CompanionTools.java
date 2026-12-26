@@ -35,6 +35,9 @@ final class CompanionTools {
         if (PETS.contains(sp.effect())) {
             return SPELL_FAILED_ALREADY_HAVE_SUMMON;
         }
+        if (world.spells.rules.shieldStops(snap, sp)) {
+            return org.tbc.world.spell.SpellRules.SPELL_FAILED_EQUIPPED_ITEM;
+        }
         return WeaponEnchants.imbues(sp) && world.spells.rules.enchants.toImbue(world.spells, snap, sp) == null
                 ? SPELL_FAILED_EQUIPPED_ITEM_CLASS : 0;
     }

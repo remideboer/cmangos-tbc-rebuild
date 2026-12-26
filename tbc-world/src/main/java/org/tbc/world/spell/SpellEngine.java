@@ -810,7 +810,7 @@ public final class SpellEngine {
                 || rules.petCare.refuse(this, caster, sp, targets, castCount, send)) {
             return false;
         }
-        int gate = rules.posture.castError(caster, target, spellId);
+        int gate = rules.stanceError(caster, target, sp, fromItem, send);
         gate = gate != 0 ? gate : SpellPowerCost.castError(caster, sp);
         gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
         gate = gate != 0 ? gate : rules.enchants.castError(this, caster, sp, targets);
@@ -1036,7 +1036,7 @@ public final class SpellEngine {
         if (sp.effect == EFFECT_SCHOOL_DAMAGE && caster instanceof Player cp) {
             dmg = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, dmg, sp, wiring.objectMgr());
         }
-        dmg = rules.traits.damage(this, caster, victim, sp, dmg);
+        dmg = rules.traits.damage(this, caster, victim, sp, org.tbc.world.training.FreeEquipment.spell(caster, sp, dmg));
         int dealt = DamageRage.taken(caster, victim, SchoolAbsorbs.deal(victim, sp.school, org.tbc.world.combat.Armor.reduce(caster, victim, rules.area.scaled(dmg), sp.school),
                 rules.resists.part(this, caster, victim, sp, false), a -> lastAbsorb = a));
         Pushback.hit(this, caster, victim, dealt, sp.id);
@@ -1052,7 +1052,7 @@ public final class SpellEngine {
         if (caster instanceof Player cp) {
             heal = org.tbc.world.classless.CasterArmorPolicy.scaleCasterAmount(cp, heal, sp, wiring.objectMgr());
         }
-        rules.healThreat.land(caster, target, rules.area.scaled(heal), critical, sp);
+        rules.healThreat.land(caster, target, rules.area.scaled(org.tbc.world.training.FreeEquipment.spell(caster, sp, heal)), critical, sp);
         return 0;
     }
     /** Effect 1 — SPELL_EFFECT_INSTAKILL. CMaNGOS EffectInstaKill: skip if dead, DealDamage INSTAKILL. */

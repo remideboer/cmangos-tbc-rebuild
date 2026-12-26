@@ -94,4 +94,53 @@ class ClasslessSkillMaskDeltaTest {
         assertEquals(1 | 32, mergedSrc.records().get(0)[3]);
         assertEquals(0, mergedSrc.records().get(1)[3]);
     }
+
+    /** TP-SL34-789: weapons for every class, and nothing else. */
+    @Test
+    void onlyTheNamedSkillsOpenForEveryClass() throws Exception {
+        Path yaml = Path.of(System.getProperty("user.dir")).resolve("../content/classes/free-equipment-skill-mask.yaml");
+        ContentDelta delta = YamlDeltaLoader.loadFile(yaml.normalize()).getFirst();
+        assertEquals("classless-skill-mask", delta.kind());
+        for (String dbc : List.of("SkillLineAbility", "SkillRaceClassInfo")) {
+            var fields = delta.client().get(dbc);
+            assertEquals(1535, fields.get("orClassMask"));
+            assertTrue(((List<?>) fields.get("skills")).containsAll(List.of(43, 54, 226, 433)));
+        }
+
+        Path content = tmp.resolve("weapons");
+        Path bindings = content.resolve("bindings/tbc243");
+        Files.createDirectories(bindings);
+        Files.createDirectories(content.resolve("spells"));
+        Files.writeString(bindings.resolve("SkillLineAbility.txt"), "uint ID\nuint SkillLine\nuint ClassMask\n");
+        Files.writeString(bindings.resolve("Spell.txt"), "uint ID\nuint SpellIconID\n");
+        Files.writeString(content.resolve("spells/weapons.yaml"), """
+                kind: classless-skill-mask
+                id: 1535
+                client:
+                  SkillLineAbility:
+                    orClassMask: 1535
+                    skills: [54]
+                """);
+        Files.writeString(content.resolve("spells/new.yaml"), """
+                kind: spell
+                id: 60001
+                client:
+                  Spell:
+                    CloneOf: 107
+                    SpellIconID: 9
+                """);
+        Path base = tmp.resolve("weapons-dbc");
+        Files.createDirectories(base);
+        new WdbcFile(3, 12, List.of(new int[]{1, 54, 1}, new int[]{2, 256, 1}), new byte[]{0})
+                .save(base.resolve("SkillLineAbility.dbc"));
+        new WdbcFile(2, 8, List.of(new int[]{107, 3}), new byte[]{0}).save(base.resolve("Spell.dbc"));
+        Path out = tmp.resolve("weapons-out");
+        new ContentCompiler().compile(content, base, out, "patch-tbc-custom.MPQ");
+        WdbcFile skills = WdbcFile.load(out.resolve("dbc/SkillLineAbility.dbc"));
+        assertEquals(1535, skills.records().get(0)[2]);
+        assertEquals(1, skills.records().get(1)[2], "Battle Shout stays with the warrior");
+        WdbcFile spells = WdbcFile.load(out.resolve("dbc/Spell.dbc"));
+        assertEquals(3, spells.records().get(spells.findRecordIndexById(107))[1]);
+        assertEquals(9, spells.records().get(spells.findRecordIndexById(60001))[1], "a spell of its own");
+    }
 }

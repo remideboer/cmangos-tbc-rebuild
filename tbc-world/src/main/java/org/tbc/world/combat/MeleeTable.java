@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.WeaponSkills;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
@@ -96,7 +97,8 @@ public final class MeleeTable {
         if (r < acc) {
             return miss();
         }
-        if (victim instanceof Player && !victim.isStanding()) {
+        if (victim instanceof Player && !victim.isStanding()
+                && !FreeEquipment.untrained(attacker.holder(), offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK)) {
             return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax, offhand));
         }
         acc += dodgeChance(attacker, victim, offhand);
@@ -281,11 +283,15 @@ public final class MeleeTable {
     }
 
     static double critChance(Unit attacker, Unit victim, boolean offhand) {
+        Player holder = attacker.holder();
+        if (FreeEquipment.untrained(holder, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK)) {
+            return 0;
+        }
         double pct = attacker instanceof Player
                 ? attacker.getFloat(offhand
                         ? UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE
                         : UpdateFields.PLAYER_CRIT_PERCENTAGE)
-                : 5.0 + attacker.critChanceBonus();
+                : (5.0 + attacker.critChanceBonus()) * FreeEquipment.crit(holder);
         // Vs NPC: GetSkillMaxForLevel (weapon skill does not raise crit). Vs player: weapon skill (PvP max).
         int skill = victim instanceof Creature
                 ? attacker.level * 5
@@ -317,7 +323,7 @@ public final class MeleeTable {
         if (victim.level <= 10) {
             return 0;
         }
-        int skill = weaponSkill(attacker, victim, false);
+        int skill = glancingSkill(p, victim);
         int defense = defenseSkill(victim, attacker);
         double pct = p.isWandUser() && p.level < 30
                 ? p.level + (defense - skill)
@@ -333,7 +339,7 @@ public final class MeleeTable {
 
     /** Glance: roll multiplier between lowEnd and highEnd. Casters 0.9/0.6; others 1.2/1.3. */
     int glanceDamage(int raw, Unit attacker, Unit victim) {
-        int difference = defenseSkill(victim, attacker) - weaponSkill(attacker, victim, false);
+        int difference = defenseSkill(victim, attacker) - glancingSkill((Player) attacker, victim);
         if (difference < 0) {
             return raw;
         }
@@ -370,15 +376,28 @@ public final class MeleeTable {
     }
 
     private static int weaponSkill(Unit attacker, Unit victim, int hand) {
+        if (FreeEquipment.untrained(attacker.holder(), hand)) {
+            return FreeEquipment.skill(attacker.holder(), hand, attacker.level)
+                    + (attacker instanceof Player player ? skillRatings(player, hand) : 0);
+        }
         if (!(attacker instanceof Player p)) {
             return attacker.level * 5;
         }
         if (p.attackTimes.claws()) {
             return p.level * 5;
         }
-        return skill(p, p.weaponSkillIdForAttack(hand), victim instanceof Player)
-                + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL)
+        return skill(p, p.weaponSkillIdForAttack(hand), victim instanceof Player) + skillRatings(p, hand);
+    }
+
+    private static int skillRatings(Player p, int hand) {
+        return (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL)
                 + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL_MAINHAND + hand);
+    }
+
+    /** An untrained weapon misses more, but does not glance more. */
+    private static int glancingSkill(Player attacker, Unit victim) {
+        return FreeEquipment.untrained(attacker, Unit.BASE_ATTACK)
+                ? attacker.level * 5 + skillRatings(attacker, Unit.BASE_ATTACK) : weaponSkill(attacker, victim, false);
     }
 
     /** The skill itself; against another player a skill that is not yet full counts as full. */

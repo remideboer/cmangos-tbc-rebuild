@@ -124,6 +124,9 @@ public final class CompanionActionSelector {
             if (sp == null) {
                 continue;
             }
+            if (world.spells.rules.shieldStops(snap, sp)) {
+                continue;
+            }
             if (!SpellEngine.hasPower(snap, sp)) {
                 if (sp.powerType() == 0 && owner.companion != null) {
                     owner.companion.manaShortAtMs = nowMs; // cannot pay a mana cost: CompanionCallouts

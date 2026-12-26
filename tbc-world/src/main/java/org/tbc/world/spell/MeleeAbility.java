@@ -14,6 +14,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.MeleeHitService;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -158,7 +159,8 @@ public final class MeleeAbility {
         boolean crit = (rules.attributesEx2() & ATTR_EX2_CANT_CRIT) == 0 && !enemy(caster)
                 && (shoots ? shotCrits(e, caster, target, SpellMods.crit(caster, sp.id()))
                 : e.missRoll.getAsDouble() < AbilityTable.critChance(caster, target, offhand)
-                        + SpellMods.crit(caster, sp.id()) / 100);
+                        + SpellMods.crit(caster, sp.id()) / 100
+                        * FreeEquipment.crit(caster.holder(), offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK));
         int hit = Armor.reduce(caster, target, crit
                 ? CritRules.damage(caster, target, amount, SpellMods.critMultiplier(caster, sp.id(), 2f),
                         shoots ? CritRules.Blow.RANGED : CritRules.Blow.MELEE, sp.school()) : amount, sp.school());
@@ -375,18 +377,21 @@ public final class MeleeAbility {
 
     private static boolean shotCrits(SpellEngine e, Unit caster, Unit target, double extra) {
         return caster instanceof Player player ? rangedCrit(e, player, target, extra)
-                : crits(e, SpellTraits.CREATURE_CRIT + extra, caster, target);
+                : crits(e, (SpellTraits.CREATURE_CRIT + extra)
+                        * FreeEquipment.crit(caster.holder(), Unit.RANGED_ATTACK), caster, target);
     }
 
     /** One roll of a shot against the ranged crit chance of the sheet. */
     private static boolean rangedCrit(SpellEngine e, Player gear, Unit target, double extra) {
-        return crits(e, gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + extra, gear, target);
+        return crits(e, gear.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE)
+                + extra * FreeEquipment.crit(gear, Unit.RANGED_ATTACK), gear, target);
     }
 
     private static boolean crits(SpellEngine e, double sheet, Unit shooter, Unit target) {
         double chance = sheet + (shooter.level - target.level)
                 + CritRules.chance(target, CritRules.Blow.RANGED, 1);
-        return e.missRoll.getAsDouble() * 100 < chance;
+        return !FreeEquipment.untrained(shooter.holder(), Unit.RANGED_ATTACK)
+                && e.missRoll.getAsDouble() * 100 < chance;
     }
 
     /** Spell::finish: 80% of the cost comes back when the target avoided the ability. */

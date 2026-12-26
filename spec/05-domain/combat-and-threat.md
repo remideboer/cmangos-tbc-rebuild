@@ -125,6 +125,20 @@ Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `Hosti
 
 In 2.4.3 (CMaNGOS `spell_judgement`) a Judgement spends the seal. On this server the seal stays until it runs out or another seal takes its place, for a paladin, a Hero and a companion alike. This is a choice of the owner of the server (2026-12-26), not a gap. Covered by `JudgementTest`.
 
+## Free equipment with proficiency (custom, `FreeEquipment.Enable`, default off)
+
+A deliberate deviation of 2.4.3; [the feature](../../docs/features/free-equipment-and-proficiency.md) has the reasons.
+It holds for a player and for the character behind a companion, not for a Hero.
+
+| Subject | Rule |
+|---|---|
+| Wearing | class, race, level and weapon or armor skill refuse nothing that can be worn; profession, reputation, unique, combat and Dual Wield do |
+| Untrained weapon | skill at most 5, a fifth of the chance to learn, no crits, half of its stats and "Equip:" lines, full damage; the tables count at most 25 points short, and glancing blows do not increase |
+| Untrained shield | a fifth of the block chance; armor and block value in full |
+| Shield of a mage, priest, warlock or druid | no magic of the class until War Caster (60001, class trainer, level 40), which costs 10 points of hit |
+| Armor one, two or three kinds above the class | factor 2, 3 or 5 by the heaviest piece: 5 points of hit times the factor, crit divided by it, spells lose 5 percent times the factor |
+| Training | a weapon master teaches everyone from level 1, also Shield and Wands |
+
 ## Companions answer blows (custom)
 
 **Why:** a companion is one of the player's own characters, so it should be worth what that character is worth. **What stays as it was:** players, enemies and the own pets of hunters and warlocks follow the CMaNGOS rules without exception; without a companion out nothing of this section applies. **What the player notices:** a companion does more damage and healing than before, and its heals feed the Spiritual Attunement of the player. A companion still chooses no stance, no Righteous Fury and no target by itself.

@@ -17,6 +17,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -176,6 +177,10 @@ public final class TrainerHandler {
      * Every path remaps trainer Judgement 10321 → 20271 so the client gets the tipped spell.
      */
     static List<TrainerSpell> rowsFor(Player p, int entry, ObjectMgr mgr) {
+        return FreeEquipment.offers(p, mgr.trainerType(entry) == TRAINER_TYPE_CLASS, ownRows(p, entry, mgr));
+    }
+
+    private static List<TrainerSpell> ownRows(Player p, int entry, ObjectMgr mgr) {
         List<TrainerSpell> merged = mgr.spellsForTrainer(entry);
         if (mgr.trainerType(entry) != TRAINER_TYPE_CLASS) {
             return offerJudgement(merged);

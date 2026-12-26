@@ -5,6 +5,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.function.IntFunction;
 
@@ -122,7 +123,8 @@ public final class EquipRules {
 
     /** Class, race, profession, spell, level and the skill for this kind of weapon or armor. */
     private static int use(Player p, ItemTemplate t) {
-        if ((t.allowableClass & 1 << p.clazz - 1) == 0 || (t.allowableRace & 1 << p.race - 1) == 0) {
+        boolean free = t.inventoryType != 0 && FreeEquipment.applies(p);
+        if (!free && ((t.allowableClass & 1 << p.clazz - 1) == 0 || (t.allowableRace & 1 << p.race - 1) == 0)) {
             return NEVER;
         }
         int profession = profession(p, t);
@@ -132,10 +134,10 @@ public final class EquipRules {
         if (t.requiredSpell != 0 && !p.spells.contains(t.requiredSpell)) {
             return PROFICIENCY;
         }
-        if (p.level < t.requiredLevel) {
+        if (!free && p.level < t.requiredLevel) {
             return LEVEL;
         }
-        if (!proficient(p, t)) {
+        if (!free && !proficient(p, t)) {
             return PROFICIENCY;
         }
         return ReputationPrices.earned(p, t) ? OK : REPUTATION;

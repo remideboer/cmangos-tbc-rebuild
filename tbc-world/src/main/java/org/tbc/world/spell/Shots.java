@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.training.FreeEquipment;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -124,6 +125,7 @@ public final class Shots {
     /** A shot of a magic school falls under the armor rule of the Hero, as a spell does. */
     int scaled(SpellEngine e, Unit caster, SpellInfo sp, int amount) {
         return caster instanceof Player player && e.rules.traits.ranged(sp.id())
-                ? CasterArmorPolicy.scaleCasterAmount(player, amount, sp, e.objectMgr()) : amount;
+                ? FreeEquipment.spell(player, sp, CasterArmorPolicy.scaleCasterAmount(player, amount, sp, e.objectMgr()))
+                : amount;
     }
 }

@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.training.FreeEquipment;
 
 /**
  * Shoot 5019 of a priest, mage or warlock: the damage and school of the wand, but it hits as a spell and armor does not
@@ -32,7 +33,7 @@ public final class WandShot {
         int amount = Math.max(1, (int) shooter.ranged.damage(false, e.missRoll.getAsDouble()));
         double chance = shooter.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE)
                 + CritRules.chance(target, CritRules.Blow.SPELL, sp.school());
-        boolean crit = e.missRoll.getAsDouble() * 100 < chance;
+        boolean crit = !FreeEquipment.untrained(shooter, Unit.RANGED_ATTACK) && e.missRoll.getAsDouble() * 100 < chance;
         if (crit) {
             amount = CritRules.damage(shooter, target, amount, 1.5f, CritRules.Blow.SPELL, sp.school());
         }

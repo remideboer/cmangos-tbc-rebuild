@@ -1,0 +1,12 @@
+# Every class sees the weapon skills and Shield, at a weapon master and in the skill window.
+# Without this the 8606 client leaves out what is not for the class. The server decides what a trainer offers,
+# so nothing changes while FreeEquipment.Enable is off. docs/features/free-equipment-and-proficiency.md
+kind: classless-skill-mask
+id: 1535
+client:
+  SkillLineAbility:
+    orClassMask: 1535
+    skills: [43, 44, 45, 46, 54, 55, 136, 160, 172, 173, 176, 226, 228, 229, 433, 473]
+  SkillRaceClassInfo:
+    orClassMask: 1535
+    skills: [43, 44, 45, 46, 54, 55, 136, 160, 172, 173, 176, 226, 228, 229, 433, 473]

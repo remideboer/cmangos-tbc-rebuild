@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.DbcFile;
+import org.tbc.world.training.FreeEquipment;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -147,7 +148,7 @@ public final class SkillLineAbility {
         if (p == null || spellId <= 0) {
             return true;
         }
-        if (ClasslessCharacterPolicy.isClassless(p)) {
+        if (ClasslessCharacterPolicy.isClassless(p) || FreeEquipment.opens(p, spellId)) {
             return true;
         }
         List<Entry> bounds = bySpellId.get(spellId);

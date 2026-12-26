@@ -5,6 +5,7 @@ import org.tbc.world.content.SpellChainNode;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
+import org.tbc.world.training.FreeEquipment;
 
 /**
  * CMaNGOS Player::GetTrainerSpellState — green/red/gray for trainer list and buy.
@@ -25,7 +26,7 @@ public final class TrainerService {
             return TrainerHandler.TRAINER_SPELL_GRAY;
         }
         int reqLevel = t.reqLevel();
-        if (reqLevel <= 0 && mgr != null) {
+        if (reqLevel <= 0 && mgr != null && !FreeEquipment.opens(p, t.spell())) {
             reqLevel = mgr.spellBaseLevel.getOrDefault(t.spell(), 0);
         }
         if (p.level < reqLevel) {

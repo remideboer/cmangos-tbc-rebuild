@@ -4,6 +4,7 @@ import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +75,7 @@ public final class SpellTrainedSkills {
     }
 
     private static boolean obtainable(Player p, SkillLineAbility.Entry e) {
-        if (ClasslessCharacterPolicy.isClassless(p)) {
+        if (ClasslessCharacterPolicy.isClassless(p) || FreeEquipment.opens(p, e.spellId())) {
             return true;
         }
         int raceBit = p.race <= 0 ? 0 : 1 << (p.race - 1);

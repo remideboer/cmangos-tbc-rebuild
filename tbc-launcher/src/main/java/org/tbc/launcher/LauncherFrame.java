@@ -53,6 +53,7 @@ public final class LauncherFrame extends JFrame {
     private final JButton clientPathBtn = new JButton("Client path…");
     private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
     private final JCheckBox hunterBeastControl = new JCheckBox("Hunter beast-control spells");
+    private final JCheckBox freeEquipment = new JCheckBox("Everyone wears everything, with proficiency (next world start)");
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
     private final JTabbedPane tabs = new JTabbedPane();
     private final ClientLauncher client;
@@ -134,10 +135,13 @@ public final class LauncherFrame extends JFrame {
         crossFaction.addActionListener(e -> saveCrossFaction());
         hunterBeastControl.setSelected(HunterBeastControlConf.read(service.home()));
         hunterBeastControl.addActionListener(e -> saveHunterBeastControl());
+        freeEquipment.setSelected(FreeEquipmentConf.read(service.home()));
+        freeEquipment.addActionListener(e -> saveFreeEquipment());
         debugMcp.setSelected(DebugMcpConf.read(service.home()));
         debugMcp.addActionListener(e -> saveDebugMcp());
         settings.add(crossFaction);
         settings.add(hunterBeastControl);
+        settings.add(freeEquipment);
         settings.add(debugMcp);
         JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
         mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
@@ -235,6 +239,10 @@ public final class LauncherFrame extends JFrame {
         return hunterBeastControl;
     }
 
+    JCheckBox freeEquipmentBox() {
+        return freeEquipment;
+    }
+
     JCheckBox debugMcpBox() {
         return debugMcp;
     }
@@ -256,6 +264,14 @@ public final class LauncherFrame extends JFrame {
             HunterBeastControlConf.write(service.home(), hunterBeastControl.isSelected());
         } catch (java.io.IOException e) {
             status.setText("Could not save hunter beast-control setting.");
+        }
+    }
+
+    private void saveFreeEquipment() {
+        try {
+            FreeEquipmentConf.write(service.home(), freeEquipment.isSelected());
+        } catch (java.io.IOException e) {
+            status.setText("Could not save the equipment setting.");
         }
     }
 

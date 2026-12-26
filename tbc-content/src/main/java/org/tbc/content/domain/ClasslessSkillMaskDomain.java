@@ -6,14 +6,19 @@ import org.tbc.content.dbc.BindingField;
 import org.tbc.content.dbc.DbcBinding;
 import org.tbc.content.dbc.WdbcFile;
 
+import java.util.List;
 import java.util.Map;
 
 /**
  * Bulk-OR {@code ClassMask} on SkillLineAbility / SkillRaceClassInfo so ChrClasses id 6
  * (Classless / DK bit 0x20) passes the 8606 client trainer-list skill filter.
+ * {@code skills} limits it to these skill lines, such as those of the weapons for every class.
  * Rows with ClassMask 0 already mean “any class” and are left alone.
  */
 public final class ClasslessSkillMaskDomain implements ContentDomain {
+    /** SkillLine in SkillLineAbility.dbc, SkillID in SkillRaceClassInfo.dbc. */
+    private static final int SKILL_COLUMN = 1;
+
     @Override
     public String kind() {
         return "classless-skill-mask";
@@ -43,10 +48,11 @@ public final class ClasslessSkillMaskDomain implements ContentDomain {
                     .orElseThrow(() -> new IllegalStateException(dbcName + " binding missing ClassMask"));
             WdbcFile dbc = ctx.requireDbc(dbcName);
             int idx = classMask.index();
+            List<?> skills = fields.get("skills") instanceof List<?> only ? only : List.of();
             int patched = 0;
             for (int[] row : dbc.records()) {
                 int mask = row[idx];
-                if (mask == 0) {
+                if (mask == 0 || !skills.isEmpty() && !skills.contains(row[SKILL_COLUMN])) {
                     continue;
                 }
                 int next = mask | orMask;

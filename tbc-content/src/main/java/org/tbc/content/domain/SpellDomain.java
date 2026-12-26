@@ -11,6 +11,9 @@ import java.util.Map;
 
 /** Patches Spell.dbc client fields and optional spell_template SQL. */
 public final class SpellDomain implements ContentDomain {
+    /** A new spell starts as a copy of this one. */
+    private static final String CLONE_OF = "CloneOf";
+
     @Override
     public String kind() {
         return "spell";
@@ -28,7 +31,14 @@ public final class SpellDomain implements ContentDomain {
                 }
                 DbcBinding binding = ctx.requireBinding("Spell");
                 WdbcFile dbc = ctx.requireDbc("Spell");
+                Object template = dbcEntry.getValue().get(CLONE_OF);
+                if (template != null) {
+                    dbc.cloneRecord(((Number) template).intValue(), delta.id());
+                }
                 for (var fieldEntry : dbcEntry.getValue().entrySet()) {
+                    if (CLONE_OF.equals(fieldEntry.getKey())) {
+                        continue;
+                    }
                     dbc.setField(binding, delta.id(), fieldEntry.getKey(), fieldEntry.getValue());
                 }
                 ctx.markTouched("Spell");

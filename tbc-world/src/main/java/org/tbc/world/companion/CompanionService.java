@@ -24,6 +24,7 @@ import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -272,6 +273,11 @@ public final class CompanionService {
             return ERR_DEAD;
         }
         world.characters.refreshCompanionAbilities(snap);
+        if (FreeEquipment.applies(snap)) {
+            // What it never learned to wear counts for less.
+            world.spells.rules.proficiencies.login(snap);
+            world.objectMgr.applyEquippedMelee(snap);
+        }
         if (org.tbc.world.HunterBeastControl.grantIfHunter(snap) > 0) {
             world.characters.save(snap);
         }

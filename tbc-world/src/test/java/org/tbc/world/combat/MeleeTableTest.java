@@ -4,6 +4,8 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.WornKinds;
+import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.WeaponSkills;
@@ -697,6 +699,41 @@ class MeleeTableTest {
         character.consumeNextMeleeSwing();
         body.totem = true;
         assertEquals(plain, MeleeTable.missChance(body, v, false), 0.0001);
+    }
+
+    /** TP-SL34-785 */
+    @Test
+    void anUntrainedWeaponMissesMoreNeverCritsAndGlancesAsAlways() {
+        FreeEquipment.setEnabled(true);
+        try {
+            Player a = new Player();
+            a.level = 20;
+            a.addWeaponProficiency(1 << 7);
+            a.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE, 40f);
+            a.setFloat(UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE, 40f);
+            Creature v = new Creature();
+            v.level = 20;
+            double glance = MeleeTable.glanceChance(a, v);
+            a.worn = new WornKinds(0, false, 4, 4, WornKinds.EMPTY);
+            assertEquals(0.15, MeleeTable.missChance(a, v, false), 0.0001);
+            assertEquals(0, MeleeTable.critChance(a, v, false));
+            assertEquals(0, MeleeTable.critChance(a, v, true));
+            assertEquals(glance, MeleeTable.glanceChance(a, v), 0.0001);
+
+            Player sitting = new Player();
+            sitting.level = 20;
+            sitting.sit();
+            assertEquals(MeleeTable.Outcome.HIT, table(0.99).rollOne(a, sitting, 2, 2, false).outcome());
+            assertEquals(MeleeTable.Outcome.HIT, table(0.99).rollOne(a, sitting, 2, 2, true).outcome());
+
+            Creature body = new Creature();
+            body.level = 20;
+            body.representedCharacter = a;
+            assertEquals(0.15, MeleeTable.missChance(body, v, false), 0.0001, "a companion too");
+            assertEquals(0, MeleeTable.critChance(body, v, false));
+        } finally {
+            FreeEquipment.setEnabled(false);
+        }
     }
 
     private static MeleeTable table(double r) {

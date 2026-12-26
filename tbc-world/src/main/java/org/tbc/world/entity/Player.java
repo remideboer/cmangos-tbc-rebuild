@@ -16,6 +16,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -168,6 +169,9 @@ public final class Player extends Unit {
     public int reputationStanding(int factionId) {
         return reputations.total(factionId);
     }
+
+    /** What the character wears now. */
+    public WornKinds worn = WornKinds.NOTHING;
 
     private int weaponProficiency;
     private int armorProficiency;
@@ -1591,14 +1595,14 @@ public final class Player extends Unit {
     /** Player::UpdateWeaponHitChances. */
     @Override
     public float weaponHitChance(int attackType) {
-        return super.weaponHitChance(attackType)
+        return super.weaponHitChance(attackType) - FreeEquipment.hitPenalty(this)
                 + ratingBonus(attackType == RANGED_ATTACK ? CombatRatings.CR_HIT_RANGED : CombatRatings.CR_HIT_MELEE);
     }
 
     /** Player::UpdateSpellHitChances. */
     @Override
     public float spellHitChance() {
-        return super.spellHitChance() + ratingBonus(CombatRatings.CR_HIT_SPELL);
+        return super.spellHitChance() + ratingBonus(CombatRatings.CR_HIT_SPELL) - FreeEquipment.hitPenalty(this);
     }
 
     private int weaponExpertiseForHand(boolean offhand) {
@@ -2993,6 +2997,17 @@ public final class Player extends Unit {
         return 0;
     }
 
+    /** The PLAYER_SKILL_INFO fields of one skill; empty when the player does not have it. */
+    public List<Integer> skillFields(int skillId) {
+        for (int slot = 0; slot < 127; slot++) {
+            int base = UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
+            if ((getInt(base) & 0xFFFF) == skillId) {
+                return List.of(base, base + 1);
+            }
+        }
+        return List.of();
+    }
+
     /** CMaNGOS GetSkillStep — PAIR32 high part of PLAYER_SKILL_INFO. */
     public int skillStep(int skillId) {
         int want = skillId & 0xFFFF;
@@ -3050,7 +3065,6 @@ public final class Player extends Unit {
      * @return PLAYER_SKILL_INFO value-word fields whose max changed
      */
     public List<Integer> updateSkillsForLevel() {
-        int maxNew = SkillRange.maxForLevel(level);
         List<Integer> out = new ArrayList<>();
         for (int slot = 0; slot < 127; slot++) {
             int base = UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
@@ -3061,6 +3075,7 @@ public final class Player extends Unit {
             int packed = getInt(base + 1);
             int value = packed & 0xFFFF;
             int max = (packed >>> 16) & 0xFFFF;
+            int maxNew = FreeEquipment.skillMax(this, skillId);
             if (max == 1 || max == maxNew) {
                 continue;
             }
@@ -3075,7 +3090,6 @@ public final class Player extends Unit {
      * the current level (stored max ignored). Value is kept for LEVEL lines.
      */
     public void applySkillRangesOnLoad() {
-        int maxNew = SkillRange.maxForLevel(level);
         for (int slot = 0; slot < 127; slot++) {
             int base = UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
             int skillId = getInt(base) & 0xFFFF;
@@ -3086,7 +3100,7 @@ public final class Player extends Unit {
             if (SkillRange.isMonoRange(skillId)) {
                 setInt(base + 1, 1 | (1 << 16));
             } else if (SkillRange.isLevelRange(skillId)) {
-                setInt(base + 1, (value & 0xFFFF) | ((maxNew & 0xFFFF) << 16));
+                setInt(base + 1, (value & 0xFFFF) | ((FreeEquipment.skillMax(this, skillId) & 0xFFFF) << 16));
             }
         }
     }
@@ -3144,7 +3158,10 @@ public final class Player extends Unit {
         }
         int skill = skillValue(skillId);
         int skillMax = skillMax(skillId);
-        int room = skillMax - skill;
+        boolean untrained = !defence && FreeEquipment.untrained(this, hand);
+        // The curve of a trained weapon, although an untrained one stops much earlier.
+        int reach = untrained ? SkillRange.maxForLevel(level) : skillMax;
+        int room = reach - skill;
         if (skillMax == 0 || level == 0 || skill >= skillMax) {
             return false;
         }
@@ -3152,10 +3169,10 @@ public final class Player extends Unit {
         double levelCapScale = 1.0;
         double baseChance;
         if (room >= 7) {
-            baseChance = (7.0 / skillMax) * levelCapScale
+            baseChance = (7.0 / reach) * levelCapScale
                     + skillGapLogGrowth * Math.log((room + 5.0) / 12.0);
         } else {
-            baseChance = (room * room) / (7.0 * skillMax) * levelCapScale;
+            baseChance = (room * room) / (7.0 * reach) * levelCapScale;
         }
         if (baseChance < 0) {
             baseChance = 0;
@@ -3163,7 +3180,7 @@ public final class Player extends Unit {
         if (baseChance > 1) {
             baseChance = 1;
         }
-        double finalChance = baseChance * 100.0;
+        double finalChance = baseChance * 100.0 * (untrained ? FreeEquipment.learning() : 1f);
         if (chanceRoll.getAsDouble() * 100.0 >= finalChance) {
             return false;
         }

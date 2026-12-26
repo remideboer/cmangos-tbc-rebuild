@@ -18,10 +18,10 @@ Laatste resultaat: 2026-12-27.
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
-| XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
+| XP-progressie en de Hero-trainer | 14 | 3 | 0 | 0 | 0 | 11 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
 | Overig werk zonder eigen testpersonage | 261 | 146 | 1 | 0 | 12 | 102 |
-| **Totaal** | 434 | 245 | 1 | 1 | 14 | 173 |
+| **Totaal** | 440 | 245 | 1 | 1 | 14 | 179 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -549,6 +549,17 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 | TC-4.8 | Een spell kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-4.9 | Te weinig XP | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-4.10 | Betalen op level 70 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Met vrij dragen draagt iedereen alles, en training maakt het bruikbaar**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.359 | De weapon master leert elke klasse alles vanaf level 1 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.361 | Een mage met een schild cast pas na War Caster | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.362 | Plate kost een mage hit, crit en schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.363 | Een companion volgt dezelfde regels | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### WorldSim, een levend wolvengebied en een wachtwissel
 

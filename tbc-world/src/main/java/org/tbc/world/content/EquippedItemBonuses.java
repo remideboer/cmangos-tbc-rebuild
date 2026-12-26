@@ -9,8 +9,10 @@ import org.tbc.world.entity.GearPower;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.WornKinds;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -42,6 +44,9 @@ final class EquippedItemBonuses {
     private static final int[][] RATINGS = {{12, 1}, {13, 2}, {14, 3}, {15, 4}, {16, 5}, {17, 6}, {18, 7}, {19, 8},
         {20, 9}, {21, 10}, {22, 11}, {23, 12}, {24, 13}, {25, 14}, {26, 15}, {27, 16}, {28, 17}, {29, 18}, {30, 19},
         {31, 5, 6}, {32, 8, 9}, {33, 11, 12, 13}, {34, 14, 15, 16}, {35, 14, 15, 16}, {36, 17, 18}, {37, 23}};
+    /** Armor subclasses. */
+    private static final int PLATE = 4;
+    private static final int SHIELD = 6;
     /** Unit stats 0..4 are strength, agility, stamina, intellect and spirit. */
     private static final int STRENGTH = 0;
     private static final int AGILITY = 1;
@@ -72,6 +77,7 @@ final class EquippedItemBonuses {
         ItemTemplate ranged = equippedTemplate(p, Player.EQUIPMENT_SLOT_RANGED);
         p.attackTimes.arm(Unit.RANGED_ATTACK,
                 ranged != null && ranged.itemClass == Player.ITEM_CLASS_WEAPON ? ranged.delay : 0);
+        p.worn = kinds(p);
         GearPower gear = new GearPower();
         int[] mods = new int[ITEM_MOD_COUNT];
         float classlessSpeedPenalty = 0f;
@@ -81,7 +87,11 @@ final class EquippedItemBonuses {
             if (t == null) {
                 continue;
             }
-            add(t, mods, gear, 0);
+            if (t.itemClass == Player.ITEM_CLASS_WEAPON && FreeEquipment.untrainedKind(p, t.subClass)) {
+                addPart(t, mods, gear, FreeEquipment.weaponBonuses());
+            } else {
+                add(t, mods, gear, 0);
+            }
             if (classless && t.itemClass == Player.ITEM_CLASS_ARMOR) {
                 var allowed = ArmorPenaltyPolicy.forPiece(p, t);
                 gear.resistances[0] += allowed.armor() - t.armor;
@@ -102,6 +112,36 @@ final class EquippedItemBonuses {
         p.setEquipmentSpeedPenaltyPct(classless ? classlessSpeedPenalty : 0f);
         applyEquippedItemSpells(p);
         p.updateExpertise();
+    }
+
+    private WornKinds kinds(Player p) {
+        int armor = 0;
+        for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {
+            ItemTemplate t = equippedTemplate(p, slot);
+            if (t != null && t.itemClass == Player.ITEM_CLASS_ARMOR && t.subClass <= PLATE) {
+                armor = Math.max(armor, t.subClass);
+            }
+        }
+        ItemTemplate off = equippedTemplate(p, Player.EQUIPMENT_SLOT_OFFHAND);
+        return new WornKinds(armor, off != null && off.itemClass == Player.ITEM_CLASS_ARMOR && off.subClass == SHIELD,
+                weaponKind(p, Player.EQUIPMENT_SLOT_MAINHAND), weaponKind(p, Player.EQUIPMENT_SLOT_OFFHAND),
+                weaponKind(p, Player.EQUIPMENT_SLOT_RANGED));
+    }
+
+    private int weaponKind(Player p, int slot) {
+        ItemTemplate t = equippedTemplate(p, slot);
+        return t == null || t.itemClass != Player.ITEM_CLASS_WEAPON ? WornKinds.EMPTY : t.subClass;
+    }
+
+    /** As {@link #add}, with only a part of the stats and "Equip:" lines. */
+    private void addPart(ItemTemplate t, int[] mods, GearPower gear, float part) {
+        int[] own = new int[ITEM_MOD_COUNT];
+        GearPower lines = new GearPower();
+        add(t, own, lines, 0);
+        for (int i = 0; i < own.length; i++) {
+            mods[i] += Math.round(own[i] * part);
+        }
+        gear.addPart(lines, part);
     }
 
     /** The stats, resistances and "Equip:" lines of one item. */

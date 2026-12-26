@@ -3,14 +3,18 @@ package org.tbc.world.spell;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.common.WowBuffer;
 import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.training.FreeEquipment;
 
 /**
  * What the spells in the spellbook let a player wear and wield: Leather, Bows, Dual Wield. They are never cast;
@@ -33,19 +37,52 @@ public final class Proficiencies {
     /** At login the client knows nothing yet. */
     public void login(Player p) {
         follow(p);
-        tell(p, Player.ITEM_CLASS_WEAPON, p.weaponProficiency());
-        tell(p, Player.ITEM_CLASS_ARMOR, p.armorProficiency());
+        boolean free = FreeEquipment.applies(p);
+        tell(p, Player.ITEM_CLASS_WEAPON, free ? FreeEquipment.ALL_WEAPONS : p.weaponProficiency());
+        tell(p, Player.ITEM_CLASS_ARMOR, free ? FreeEquipment.ALL_ARMOR : p.armorProficiency());
+        if (free) {
+            p.updateSkillsForLevel();
+        }
     }
 
     void refresh(Player p) {
         int weapons = p.weaponProficiency();
         int armor = p.armorProficiency();
         follow(p);
+        if (FreeEquipment.applies(p)) {
+            boolean learned = weapons != p.weaponProficiency() || armor != p.armorProficiency();
+            // What was untrained counts in full from now on.
+            p.gearStale |= learned;
+            practise(p, learned);
+            return;
+        }
         if (weapons != p.weaponProficiency()) {
             tell(p, Player.ITEM_CLASS_WEAPON, p.weaponProficiency());
         }
         if (armor != p.armorProficiency()) {
             tell(p, Player.ITEM_CLASS_ARMOR, p.armorProficiency());
+        }
+    }
+
+    /** The skill window and the spellbook follow what the player holds and has learned. */
+    private static void practise(Player p, boolean learned) {
+        List<Integer> buttons = new ArrayList<>();
+        List<Integer> fields = FreeEquipment.takeUp(p, buttons);
+        if (learned) {
+            fields.addAll(p.updateSkillsForLevel());
+        }
+        if (p.session == null) {
+            return;
+        }
+        for (int button : buttons) {
+            WowBuffer out = new WowBuffer(4);
+            out.putU32(button);
+            p.session.send(Opcodes.SMSG_LEARNED_SPELL, out.array());
+        }
+        if (!fields.isEmpty()) {
+            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p,
+                    fields.stream().distinct().mapToInt(Integer::intValue).toArray()));
+            p.session.send(upd.opcode(), upd.payload());
         }
     }
 

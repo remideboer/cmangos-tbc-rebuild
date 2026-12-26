@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.function.BiConsumer;
 
@@ -37,6 +38,10 @@ public final class SheetChances {
     private static final int[] HASTE_FIELDS = {UpdateFields.UNIT_FIELD_BASEATTACKTIME,
         UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME,
         UpdateFields.UNIT_MOD_CAST_SPEED};
+    /** The first fields are the critical chance of the main hand, the off hand and the ranged weapon. */
+    private static final int CRIT_FIELDS = 3;
+    private static final int BLOCK_FIELD = 5;
+    private static final float ROUNDING = 0.001f;
     /** One point of defense above the maximum of the level shows as this much dodge, parry and block. */
     private static final float PER_DEFENSE = 0.04f;
 
@@ -57,10 +62,11 @@ public final class SheetChances {
         float agile = ratio <= 0f ? 0f : BASE_DODGE[clazz] + 100f * agility * ratio * CRIT_TO_DODGE[clazz];
         float dodge = Math.max(0f, agile) + p.ratingBonus(CombatRatings.CR_DODGE) + defense;
         float parry = p.spells.contains(SPELL_PARRY) ? PARRY + p.ratingBonus(CombatRatings.CR_PARRY) + defense : 0f;
-        float block = p.spells.contains(SPELL_BLOCK) && carriesShield(p)
+        float block = (p.spells.contains(SPELL_BLOCK) || FreeEquipment.applies(p)) && carriesShield(p)
                 ? BLOCK + p.ratingBonus(CombatRatings.CR_BLOCK) + defense : 0f;
         float[] base = {melee, melee, crit + p.ratingBonus(CombatRatings.CR_CRIT_RANGED), dodge, parry, block,
             spell, spell, spell, spell, spell, spell, spell};
+        keepPart(p, base, defense);
         p.defenseShown = defense;
         boolean changed = false;
         for (int i = 0; i < FIELDS.length; i++) {
@@ -75,6 +81,25 @@ public final class SheetChances {
             send.accept(upd.opcode(), upd.payload());
         }
         haste(p, send);
+    }
+
+    /**
+     * What an untrained weapon, shield or armor leaves of a chance. Auras are in the field already, so the base makes up
+     * the difference. Block from defense stays.
+     */
+    private static void keepPart(Player p, float[] base, float defense) {
+        for (int i = 0; i < FIELDS.length; i++) {
+            float part = i < CRIT_FIELDS ? FreeEquipment.crit(p, i) : i == BLOCK_FIELD ? FreeEquipment.block(p)
+                    : i > BLOCK_FIELD ? FreeEquipment.crit(p) : 1f;
+            if (part == 1f) {
+                continue;
+            }
+            float auras = p.getFloat(FIELDS[i]) - p.sheetBase[i];
+            float fixed = i == BLOCK_FIELD ? defense : 0f;
+            float next = (base[i] - fixed + auras) * part + fixed - auras;
+            // Rounding alone is no news for the client.
+            base[i] = Math.abs(next - p.sheetBase[i]) < ROUNDING ? p.sheetBase[i] : next;
+        }
     }
 
     /** Player::ApplyRatingMod for the three haste ratings, and the quiver. */

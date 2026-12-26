@@ -8,6 +8,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.training.FreeEquipment;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -167,11 +168,12 @@ public final class SpellTraits {
             return chance(c.totemOf, sp);
         }
         if (!(caster instanceof Player player)) {
-            return caster.playerControlled() ? CREATURE_CRIT + schoolCrit(caster, sp)
-                    + (float) SpellMods.crit(caster, sp.id()) : 0f;
+            return caster.playerControlled() ? (CREATURE_CRIT + schoolCrit(caster, sp)
+                    + (float) SpellMods.crit(caster, sp.id())) * FreeEquipment.crit(caster.holder()) : 0f;
         }
         if (trait.damageClass() == RANGED) {
-            return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE) + (float) SpellMods.crit(player, sp.id());
+            return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE)
+                    + (float) SpellMods.crit(player, sp.id()) * FreeEquipment.crit(player, Unit.RANGED_ATTACK);
         }
         float best = 0f;
         for (int school = 0; school < SCHOOLS; school++) {
@@ -179,7 +181,7 @@ public final class SpellTraits {
                 best = Math.max(best, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + school));
             }
         }
-        return best + (float) SpellMods.crit(player, sp.id());
+        return best + (float) SpellMods.crit(player, sp.id()) * FreeEquipment.crit(player);
     }
 
     /** Aura 57 on a pet, such as Demonic Tactics. */

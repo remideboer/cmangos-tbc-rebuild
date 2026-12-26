@@ -1,0 +1,11 @@
+# War Caster 60001: a mage, warlock, priest or druid casts with a shield (FreeEquipment.Enable).
+# A copy of the passive Block 107; the server only looks at whether the spell is known.
+kind: spell
+id: 60001
+client:
+  Spell:
+    CloneOf: 107
+    EquippedItemClass: -1
+    EquippedItemSubClassMask: 0
+    SpellName0: War Caster
+    SpellDescription0: You can cast spells while you carry a shield, but your chance to hit is lower.

@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Factions;
 import org.tbc.world.combat.GearWear;
 import org.tbc.world.combat.Practice;
@@ -11,12 +12,15 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.training.FreeEquipment;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -375,6 +379,30 @@ public final class SpellRules {
     /** Execute and Hammer of Wrath: for an enemy with little health left. */
     public boolean onlyOnTheWeak(int spell) {
         return of(spell).targetAuraState() == Unit.AURA_STATE_HEALTHLESS_20_PERCENT;
+    }
+
+    /** A mage, warlock, priest or druid with a shield, where everyone may carry one. */
+    public boolean shieldStops(Player p, SpellEngine.SpellInfo sp) {
+        return FreeEquipment.shieldStops(p, sp, of(sp.id()).family());
+    }
+
+    public static final int SPELL_FAILED_EQUIPPED_ITEM = 0x1A;
+
+    /** Form, stealth and side of the target, and what is in the off hand. An item casts whatever its owner holds. */
+    int stanceError(Player p, Unit target, SpellEngine.SpellInfo sp, boolean fromItem, BiConsumer<Integer, byte[]> send) {
+        int error = posture.castError(p, target, sp.id());
+        return error != 0 || fromItem ? error : shieldError(p, sp, send);
+    }
+
+    /** The client has no words of its own for this, so it hears them. */
+    private int shieldError(Player p, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        if (!shieldStops(p, sp)) {
+            return 0;
+        }
+        WowBuffer text = new WowBuffer(64);
+        text.putCString("You cannot cast with a shield before you learn War Caster.");
+        send.accept(Opcodes.SMSG_NOTIFICATION, text.array());
+        return SPELL_FAILED_EQUIPPED_ITEM;
     }
 
     public boolean finishes(SpellEngine e, int spell) {

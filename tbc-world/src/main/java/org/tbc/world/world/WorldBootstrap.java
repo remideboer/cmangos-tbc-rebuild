@@ -107,6 +107,7 @@ public final class WorldBootstrap {
             org.tbc.world.companion.CompanionCalloutConfig.set(
                     org.tbc.world.companion.CompanionCalloutConfig.fromConf(conf));
             org.tbc.world.classless.HeroTrainerXp.configure(conf);
+            org.tbc.world.training.FreeEquipment.configure(conf);
         }
         if (dataDir != null) {
             org.tbc.world.session.CombatPacketAudit.loadSpellDbc(dataDir.resolve("dbc").resolve("Spell.dbc"));

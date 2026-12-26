@@ -7,6 +7,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.training.FreeEquipment;
 
 import java.util.function.BiConsumer;
 
@@ -137,7 +138,7 @@ final class PeriodicAuraTicks {
                     cp, dmg, sp, eng.wiring().objectMgr());
         }
         dmg = CritRules.tick(target, ScriptedAmounts.worsened(eng, caster, target, sp,
-                ScriptedAmounts.mangled(eng, target, sp, dmg)) * WeaponEnchants.stacks(target, sp.id()));
+                ScriptedAmounts.mangled(eng, target, sp, FreeEquipment.spell(caster, sp, dmg))) * WeaponEnchants.stacks(target, sp.id()));
         int[] absorbed = new int[1];
         int before = target.health();
         DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), dmg, eng.rules.resists.part(eng, caster, target, sp, true),
@@ -216,7 +217,7 @@ final class PeriodicAuraTicks {
         if (!target.alive() || !caster.alive()) {
             return;
         }
-        int amount = target.applied.tick(sp);
+        int amount = FreeEquipment.spell(caster, sp, target.applied.tick(sp));
         if (amount <= 0) {
             return;
         }
@@ -305,7 +306,7 @@ final class PeriodicAuraTicks {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
         }
-        int amount = target.applied.tick(sp) * WeaponEnchants.stacks(target, sp.id());
+        int amount = FreeEquipment.spell(caster, sp, target.applied.tick(sp)) * WeaponEnchants.stacks(target, sp.id());
         if (amount <= 0) {
             return;
         }

@@ -317,7 +317,13 @@ public final class Creature extends Unit {
 
     @Override
     public float spellHitChance() {
-        return totemOf == null ? super.spellHitChance() : totemOf.spellHitChance();
+        return totemOf == null ? super.spellHitChance() - org.tbc.world.training.FreeEquipment.hitPenalty(holder())
+                : totemOf.spellHitChance();
+    }
+
+    @Override
+    public float weaponHitChance(int attackType) {
+        return super.weaponHitChance(attackType) - org.tbc.world.training.FreeEquipment.hitPenalty(holder());
     }
 
     @Override

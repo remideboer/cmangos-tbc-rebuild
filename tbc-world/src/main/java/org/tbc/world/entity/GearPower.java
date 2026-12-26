@@ -51,6 +51,32 @@ public final class GearPower {
         return physical + weaponDamage[equipmentSlot - Player.EQUIPMENT_SLOT_MAINHAND];
     }
 
+    /** The armor, resistances, block and spells of {@code other} in full, and {@code part} of the rest. */
+    public void addPart(GearPower other, float part) {
+        block += other.block;
+        ammoHaste = Math.max(ammoHaste, other.ammoHaste);
+        spells.addAll(other.spells);
+        attackPower += Math.round(other.attackPower * part);
+        physical += Math.round(other.physical * part);
+        rangedAttackPower += Math.round(other.rangedAttackPower * part);
+        healing += Math.round(other.healing * part);
+        mp5 += Math.round(other.mp5 * part);
+        hp5 += Math.round(other.hp5 * part);
+        targetArmor += Math.round(other.targetArmor * part);
+        targetResistance += Math.round(other.targetResistance * part);
+        for (int i = 0; i < stats.length; i++) {
+            stats[i] += Math.round(other.stats[i] * part);
+        }
+        for (int i = 0; i < ratings.length; i++) {
+            ratings[i] += Math.round(other.ratings[i] * part);
+        }
+        for (int i = 0; i < resistances.length; i++) {
+            resistances[i] += other.resistances[i];
+        }
+        other.spellDamage.forEach(d -> spellDamage.add(new int[] {d[0], Math.round(d[1] * part)}));
+        other.formAttackPower.forEach(a -> formAttackPower.add(new int[] {a[0], Math.round(a[1] * part)}));
+    }
+
     /** The physical school is damage of every weapon, the other schools are spell damage. */
     public void addDamage(int schoolMask, int amount) {
         if ((schoolMask & NORMAL) != 0) {

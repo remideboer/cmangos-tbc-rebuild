@@ -1,0 +1,60 @@
+# Everyone wears everything (FreeEquipment.Enable = 1, or the box on the Settings tab of the launcher; then restart the world).
+# Everything is carried in the backpack, so that the tester puts it on. docs/features/free-equipment-and-proficiency.md
+account: tester17
+characters:
+  # Woo Ping teaches swords, not maces. The dummy of Theramore is far away: the kobolds of Northshire will do.
+  - name: Novice
+    tests: "6.358, 6.359"
+    race: human
+    class: mage
+    level: 1
+    money: 5000
+    near: {npc: 11867, distance: 3}                       # Woo Ping, weapon master in Stormwind
+    zone: 1519
+    items:
+      - {id: 2131, carried: true}                         # Shortsword, level 1
+      - {id: 2362, carried: true}                         # Worn Wooden Shield
+      - {id: 2024, carried: true}                         # Espadon, two-handed sword, asks for level 16
+
+  - name: Dabbler
+    tests: "6.360"
+    race: human
+    class: mage
+    level: 6
+    near: {npc: 6, distance: 10}                          # Kobold Vermin, Northshire
+    zone: 12
+    items:
+      - {id: 2131, carried: true}                         # Shortsword
+      - {id: 2504, carried: true}                         # Worn Shortbow
+      - {id: 2512, count: 200}                            # Rough Arrow
+    ammo: 2512
+    bar: [6603, 133]                                      # Attack, Fireball
+
+  - name: Shieldmage
+    tests: "6.361"
+    race: human
+    class: mage
+    level: 40
+    money: 50000
+    near: {npc: 5497, distance: 3}                        # Jennea Cannon, mage trainer in Stormwind
+    zone: 1519
+    items: [{id: 2362, carried: true}]                    # Worn Wooden Shield
+    bar: [168, 1459]                                      # Frost Armor, Arcane Intellect
+
+  - name: Ironmage
+    tests: "6.362"
+    race: human
+    class: mage
+    level: 60
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    zone: 15
+    items: [{id: 12422, carried: true}]                   # Imperial Plate Chest
+    bar: [2948, 133]                                      # Scorch and Fireball, both rank 1
+
+  - name: Ironhelper
+    tests: "6.363"
+    race: human
+    class: warrior
+    level: 60
+    near: {npc: 4952, distance: 5}                        # Theramore Combat Dummy
+    zone: 15

@@ -319,6 +319,22 @@ class LauncherFrameTest {
     }
 
     @Test
+    void freeEquipmentBoxShouldDefaultOffAndWriteTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> assertFalse(frame.freeEquipmentBox().isSelected()));
+            onEdt(() -> frame.freeEquipmentBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                    .contains("FreeEquipment.Enable = 1"));
+            onEdt(() -> frame.freeEquipmentBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                    .contains("FreeEquipment.Enable = 0"));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
     void debugMcpBoxShouldDefaultOffAndWriteTheWorldConf() throws Exception {
         LauncherFrame frame = constructFrame();
         try {
@@ -347,6 +363,7 @@ class LauncherFrameTest {
                 assertEquals("Settings", tabs.getTitleAt(1));
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.crossFactionBox()));
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.hunterBeastControlBox()));
+                assertTrue(isUnder(tabs.getComponentAt(1), frame.freeEquipmentBox()));
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.debugMcpBox()));
                 assertFalse(isUnder(tabs.getComponentAt(0), frame.crossFactionBox()));
             });

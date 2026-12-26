@@ -57,3 +57,47 @@ Functionaliteit: XP-progressie en de Hero-trainer
       Gegeven personage "Herocap" is level 70
       Als ik de tier voor level 10 tot 19 en daarna een spell koop
       Dan betaal ik 10 gold voor de tier en de gewone koperprijs voor de spell
+
+  Regel: Met vrij dragen draagt iedereen alles, en training maakt het bruikbaar
+
+    @TC-6.358 @handmatig
+    Scenario: Een mage van level 1 draagt een zwaard en een schild
+      Gegeven "Everyone wears everything, with proficiency" staat aan en de wereld is daarna gestart
+      En "Novice" op tester17 is level 1
+      Als ik de Espadon, en daarna Shortsword en Worn Wooden Shield uit de rugzak aantrek
+      Dan weigert het spel geen van de drie en staat geen item in het rood om zijn soort
+      En staat Swords met 1/5 in het skillvenster, en Two-Handed Swords ook
+
+    @TC-6.359 @handmatig
+    Scenario: De weapon master leert elke klasse alles vanaf level 1
+      Gegeven de clientpatch is opnieuw geïnstalleerd en "Novice" staat bij Woo Ping
+      Als ik de training open
+      Dan staan er zwaarden, polearms, Shield en Wands in de lijst, hoewel ik een mage ben
+      En kan ik One-Handed Swords en Shield elk voor 10 silver leren, en staan ze daarna in mijn spreukenboek
+
+    @TC-6.360 @handmatig
+    Scenario: Een ongetraind wapen blijft op 5 en geeft geen crits
+      Gegeven "Dabbler" op tester17 is level 6 en draagt Shortsword
+      Als ik kobolds sla tot Swords op 5 staat, en daarna nog twintig klappen
+      Dan blijft Swords op 5/5 en is geen klap een crit
+      En staat Shoot in het spreukenboek zodra ik Worn Shortbow aantrek
+
+    @TC-6.361 @handmatig
+    Scenario: Een mage met een schild cast pas na War Caster
+      Gegeven "Shieldmage" op tester17 is level 40 en draagt Worn Wooden Shield
+      Als ik Frost Armor gebruik
+      Dan mislukt dat met "You cannot cast with a shield before you learn War Caster."
+      En lukt het nadat ik War Caster voor 1 gold bij Jennea Cannon leer
+
+    @TC-6.362 @handmatig
+    Scenario: Plate kost een mage hit, crit en schade
+      Gegeven "Ironmage" op tester17 staat bij de oefenpop
+      Als ik Scorch twintig keer gebruik zonder en twintig keer met Imperial Plate Chest
+      Dan doet Scorch met plate ongeveer driekwart van de schade
+      En toont het personagevenster nog een vijfde van de crit
+
+    @TC-6.363 @handmatig @companion
+    Scenario: Een companion volgt dezelfde regels
+      Gegeven "Ironmage" draagt Imperial Plate Chest, en "Ironhelper" op tester17 roept Ironmage op als companion
+      Als de companion de oefenpop aanvalt
+      Dan doen zijn spells ongeveer driekwart van de schade die ze zonder plate doen
