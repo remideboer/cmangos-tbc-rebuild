@@ -2001,6 +2001,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-751` — An aura of an area comes by itself with the right quest, ends outside the area, and stays away after a click until the next visit; the Dragonmaw Illusion changes the looks. (**p0_junit** `AreaSpellsTest`)
 - [x] `TP-SL34-752` — A Shattrath flask gives its power only in its raids. (**p0_junit** `AreaSpellsTest`)
 - [x] `TP-SL34-753` — A spell of one area is refused elsewhere, and race, gender, quests and reputation decide who gets an aura. (**p0_junit** `AreaSpellsTest`)
+- [x] `TP-SL34-754` — An invisible creature (`creature_addon`, EventAI) reaches the client only of a player who detects its kind of invisibility strongly enough, and leaves the view within a second when that ends; a GM sees all. (**p0_junit** `InvisibilityTest`)
+- [x] `TP-SL34-755` — An invisible enemy does not attack a player who cannot see it, and does once the player can. (**p0_junit** `InvisibilityTest`)
+- [x] `TP-SL34-756` — A drink shows on the client at once, wears off by 256 every ten seconds, and whoever is drunk (12,800) sees what only drunkards see. (**p0_junit** `InvisibilityTest`)
+- [x] `TP-SL34-757` — An invisible player sees no visible creatures until the invisibility ends. (**p0_junit** `InvisibilityTest`)
+- [x] `TP-SL34-758` — The fading of a mage (66) ends in Invisibility (32612) when its time is up, not when it is cancelled. (**p0_junit** `InvisibilityTest`)
+- [x] `TP-SL34-759` — A buff of a worn item that is no number on the sheet lasts while it is worn, and one of an area comes back on every visit. (**p0_junit** `AreaSpellsTest`)
 
 ## Slice 35
 

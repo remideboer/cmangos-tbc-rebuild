@@ -73,3 +73,16 @@ characters:
     zone: 3520
     questsActive: [11013]                                 # In Service of the Illidari
     bar: [6603, 642]                                      # Attack, Divine Shield
+
+  # Caer Darrow, the island outside Scholomance, among citizens that only the Spectral Essence shows.
+  - name: Medium
+    tests: "6.344 - 6.346"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 11277, distance: 3}                       # Caer Darrow Citizen
+    zone: 28
+    items:
+      - {id: 13544, carried: true}                       # Spectral Essence
+      - {id: 2594, count: 5}                              # Flagon of Mead
+    bar: [6603, 66]                                       # Attack, Invisibility

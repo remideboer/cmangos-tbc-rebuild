@@ -124,7 +124,11 @@ public final class Player extends Unit {
     public int race;
     public int clazz;
     public int gender;
+    /** Whoever is DRUNKEN_DRUNK sees pink elekks. */
+    private static final int DRUNK = 12_800;
+    private static final int INVISIBILITY_DRUNK = 6;
     private int drunk;
+    public long soberAtMs;
 
     public int drunkValue() {
         return drunk;
@@ -139,6 +143,8 @@ public final class Player extends Unit {
             newDrunk = 0xFFFF;
         }
         drunk = newDrunk;
+        addInvisibilityDetectValue(INVISIBILITY_DRUNK, drunk - invisibilityDetectValue(INVISIBILITY_DRUNK));
+        setInvisibilityDetectMask(INVISIBILITY_DRUNK, drunk >= DRUNK);
         int bytes = getInt(UpdateFields.PLAYER_BYTES_3);
         int packed = (gender & 0xFF) | (drunk & 0xFFFE);
         setInt(UpdateFields.PLAYER_BYTES_3, (bytes & ~0xFFFF) | packed);
@@ -260,6 +266,8 @@ public final class Player extends Unit {
     /** For the auras that belong to an area: when to look again, and what was so the last time. */
     public long areaLookMs;
     public int areaState;
+    /** Buffs that end when the item is taken off. */
+    public final java.util.Set<Integer> wornAuras = new java.util.HashSet<>();
     /** The killer has had its kill; it ends with the first health this player gets back. */
     public boolean laidDown;
     public long ghostTimeMs;

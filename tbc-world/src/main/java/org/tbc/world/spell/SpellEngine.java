@@ -1192,7 +1192,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p)) {
             return;
         }
-        if (p.alive() && !p.ghost) {
+        if (p.alive()) {
             return;
         }
         if (spellId == 22012 && !p.hasAura(2584)) {
@@ -1245,7 +1245,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p) || drinks <= 0) {
             return;
         }
-        p.setDrunkValue(p.drunkValue() + drinks * 256);
+        org.tbc.world.world.Drink.take(effectMap, p, drinks);
     }
 
     /** Effect 147 — SPELL_EFFECT_QUEST_FAIL. CMaNGOS FailQuest(misc). */

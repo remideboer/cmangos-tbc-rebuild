@@ -10,6 +10,10 @@ import static org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /** Applies one spell_template row into SpellEngine catalogs. */
 final class SpellTemplatePut {
+    /** Detects 550, while the relay of its quest hides at 1000: nobody would ever find one. */
+    private static final int SEE_ETHEREUM_RELAY = 39597;
+    private static final int ETHEREUM_RELAY_HIDES = 1000;
+
     private SpellTemplatePut() {}
 
     static void apply(Map<Integer, SpellInfo> spells,
@@ -83,6 +87,10 @@ final class SpellTemplatePut {
         int amountMin = minDmg;
         int amountMax = maxDmg;
         int amp = amp1;
+        if (id == SEE_ETHEREUM_RELAY) {
+            amountMin = ETHEREUM_RELAY_HIDES;
+            amountMax = ETHEREUM_RELAY_HIDES;
+        }
         // Drink script OnApply: copy PERIODIC_DUMMY amount onto MOD_POWER_REGEN when base is 0.
         if (aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN && amountMin <= 0
                 && aura2 == AuraEngine.SPELL_AURA_PERIODIC_DUMMY && min2 > 0) {

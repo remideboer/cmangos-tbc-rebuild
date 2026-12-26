@@ -29,6 +29,7 @@ final class SessionTicks {
     private static void talents(World world, Player p) {
         if (p != null && !p.teleportPending) {
             SpiritOfRedemption.step(world, p);
+            Drink.soberUp(world.map(p.mapId, p.instanceId), p, world.nowMs());
             Rebirth.foresee(world.spells, p, world.nowMs());
             world.spells.rules.talentAuras.tick(world.spells, world.map(p.mapId, p.instanceId), p, world.nowMs());
             AreaSpells.step(world, world.map(p.mapId, p.instanceId), p);

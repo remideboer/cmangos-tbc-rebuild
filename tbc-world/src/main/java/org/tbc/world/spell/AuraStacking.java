@@ -115,7 +115,7 @@ public final class AuraStacking {
         return true;
     }
 
-    boolean passive(int spell) {
+    public boolean passive(int spell) {
         return pairs.passive(spell);
     }
 

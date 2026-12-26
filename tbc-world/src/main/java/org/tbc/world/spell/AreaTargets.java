@@ -409,7 +409,7 @@ public final class AreaTargets {
             left = foes(e, map, caster, sp, Point.of(row.chainFromCaster ? caster : chosen),
                     row.melee ? sp.maxRange() : range);
         }
-        left.remove(chosen);
+        left.removeIf(u -> u == chosen || !heals && hiddenFrom(caster, u, map));
         List<Unit> out = new ArrayList<>(List.of(chosen));
         while (out.size() < most) {
             Unit last = out.getLast();
@@ -424,6 +424,12 @@ public final class AreaTargets {
             out.add(next);
         }
         return out;
+    }
+
+    /** A pet or companion sees what its master sees. */
+    private static boolean hiddenFrom(Unit caster, Unit unit, GameMap map) {
+        Player master = caster instanceof Creature body ? PartyMembers.ownerOf(body, map) : null;
+        return unit.separatedFrom(caster) && (master == null || unit.separatedFrom(master));
     }
 
     private static double healthShare(Unit u) {

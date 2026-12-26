@@ -31,6 +31,11 @@ public final class EquipSpells {
             AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, AuraEngine.SPELL_AURA_MOD_STAT,
             AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT);
 
+    /** Part of the numbers of the gear, so never an aura of its own. */
+    public static boolean sums(int aura) {
+        return SUMMED.contains(aura);
+    }
+
     /** Spell id to the shapeshift mask it is limited to (spell_template Stances). */
     private final Map<Integer, Integer> forms = new HashMap<>();
 

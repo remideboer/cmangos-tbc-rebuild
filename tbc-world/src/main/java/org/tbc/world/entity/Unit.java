@@ -141,6 +141,7 @@ public class Unit extends Entity {
     private int detectStealthAuraCount;
     /** Active SPELL_AURA_MOD_INVISIBILITY holders. */
     private int invisAuraCount;
+    final Invisibility invisibility = new Invisibility();
     /** ObjectVisibility.h StealthType — unit vs trap. */
     public static final int STEALTH_UNIT = 0;
     public static final int STEALTH_TRAP = 1;
@@ -2952,17 +2953,30 @@ public class Unit extends Entity {
 
     /**
      * CMaNGOS isVisibleForOrDetect (simplified): self always; stealth hidden unless observer
-     * has SPELL_AURA_DETECT_STEALTH (Shadow Sight); invis/no-detect still hidden.
+     * has SPELL_AURA_DETECT_STEALTH (Shadow Sight); no-detect still hidden.
      */
     public boolean isVisibleTo(Unit observer) {
         if (observer == null || observer.guid == guid) {
             return true;
         }
+        if (separatedFrom(observer)) {
+            return false;
+        }
         return switch (visibility) {
             case GROUP_STEALTH -> observer.hasDetectStealth();
-            case GROUP_NO_DETECT, GROUP_INVISIBILITY, OFF -> false;
+            case GROUP_INVISIBILITY -> invisAuraCount > 0;
+            case GROUP_NO_DETECT, OFF -> false;
             case ON -> true;
         };
+    }
+
+    /** Invisibility keeps the two from seeing each other. */
+    public boolean separatedFrom(Unit other) {
+        return Invisibility.separates(this, other);
+    }
+
+    public void changeInvisibility(int type, int amount, boolean apply) {
+        invisibility.change(type, amount, apply);
     }
 
     /**

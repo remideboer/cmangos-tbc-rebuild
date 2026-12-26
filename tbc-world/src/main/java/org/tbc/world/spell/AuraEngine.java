@@ -788,7 +788,7 @@ public final class AuraEngine {
             modInvisibilityDetect(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY) {
-            modInvisibility(target, true);
+            modInvisibility(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_TRACK_RESOURCES) {
             modTrackResources(target, sp, true);
@@ -1639,7 +1639,7 @@ public final class AuraEngine {
             modInvisibilityDetect(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MOD_INVISIBILITY) {
-            modInvisibility(target, false);
+            modInvisibility(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_TRACK_RESOURCES) {
             modTrackResources(target, sp, false);
@@ -3925,16 +3925,17 @@ public final class AuraEngine {
     private static void modInvisibilityDetect(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         int index = sp.misc();
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
-        target.setInvisibilityDetectMask(index, apply);
         if (amount != 0) {
             target.addInvisibilityDetectValue(index, apply ? amount : -amount);
         }
+        target.setInvisibilityDetectMask(index, apply || target.invisibilityDetectValue(index) > 0);
     }
 
     /**
      * Aura 18 — CMaNGOS HandleInvisibility → glow byte + VISIBILITY_GROUP_INVISIBILITY when not stealthed.
      */
-    private static void modInvisibility(Unit target, boolean apply) {
+    private static void modInvisibility(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+        target.changeInvisibility(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2, apply);
         if (apply) {
             target.addInvisAura();
             if (target instanceof Player player) {

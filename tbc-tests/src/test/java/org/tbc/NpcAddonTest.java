@@ -148,14 +148,13 @@ class NpcAddonTest extends NpcScriptFixture {
         assertEquals(50, c.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
     }
 
-    /** Stealth and invisibility wait until the server can tell who sees through them. */
     @Test
-    void anInvisibleNpcStaysInView() {
+    void anInvisibleNpcStaysOutOfView() {
         addon(new CreatureAddon(0, 0, 1, 0, List.of(UNSEEN, 98_765)));
         Creature c = smith(2);
         run(300);
-        assertTrue(c.auras.isEmpty());
-        assertTrue(client.session().hasSeen(c.guid));
+        assertTrue(c.hasAura(UNSEEN));
+        assertFalse(client.session().hasSeen(c.guid));
     }
 
     /** TP-SL34-146: the fire shield burns the one it fights, never the creature itself. */

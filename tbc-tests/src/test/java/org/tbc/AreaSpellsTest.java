@@ -12,17 +12,19 @@ import org.tbc.world.dbscript.Condition;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.AreaTable;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellAreas;
 import org.tbc.world.spell.SpellAreas.Row;
 import org.tbc.world.spell.SpellAreas.Who;
 import org.tbc.world.spell.SpellEngine;
 
-/** TP-SL34-751 to 753: auras that belong to an area. */
+/** TP-SL34-751 to 753 and 759: auras that belong to an area. */
 class AreaSpellsTest extends NpcScriptFixture {
     private static final int DISGUISE = 40_214;
     private static final int LOOKS = 40_216;
     private static final int FLASK = 41_611;
     private static final int POWER = 41_604;
+    private static final int VISIONS = 17_623;
     private static final int QUEST = 11_013;
     private static final int CONDITION = 9_001;
     private static final int FACTION = 1_038;
@@ -143,6 +145,26 @@ class AreaSpellsTest extends NpcScriptFixture {
     }
 
     /** What the world does for every session in a step. */
+    /** TP-SL34-759: the Spectral Essence is a trinket that shows the dead of Caer Darrow, and only there. */
+    @Test
+    void aWornTrinketShouldGiveItsBuffInItsArea() {
+        world.spells.putTemplate(VISIONS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INVISIBILITY_DETECTION,
+                1, 0, 1_000, 1_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0);
+        areas.putArea(VISIONS, HERE);
+        p.gear.spells.add(VISIONS);
+        look(1_100);
+        assertFalse(p.hasAura(VISIONS));
+        go(HERE);
+        assertTrue(p.hasAura(VISIONS));
+        go(THERE);
+        assertFalse(p.hasAura(VISIONS));
+        go(HERE);
+        assertTrue(p.hasAura(VISIONS), "back on every visit");
+        p.gear.spells.remove(Integer.valueOf(VISIONS));
+        look(1_100);
+        assertFalse(p.hasAura(VISIONS), "taken off");
+    }
+
     private void look(int ms) {
         for (int t = 0; t < ms; t += 100) {
             run(100);

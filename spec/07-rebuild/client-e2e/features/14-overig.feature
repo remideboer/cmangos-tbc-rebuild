@@ -1830,6 +1830,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En vallen de Dragonmaw mij niet aan en kan ik met Overlord Mor'ghor praten
       En verdwijnt de vermomming als ik de rand van Netherwing Ledge verlaat
 
+    @TC-6.344 @handmatig
+    Scenario: De doden van Caer Darrow zijn alleen te zien met Spectral Essence
+      Gegeven "Medium" op tester16 staat op Caer Darrow en ziet geen inwoners
+      Als ik het sieraad Spectral Essence draag
+      Dan verschijnen de inwoners van Caer Darrow en kan ik met hen praten
+      En verdwijnen ze binnen een paar seconden als ik het sieraad afdoe
+
+    @TC-6.345 @handmatig
+    Scenario: Wie onzichtbaar is, ziet zelf geen zichtbare wezens
+      Gegeven "Medium" op tester16 loopt vanaf Caer Darrow tot er een zichtbaar wezen in beeld is
+      Als ik Invisibility gebruik en drie seconden wacht
+      Dan verdwijnt het wezen uit beeld
+      En komt het terug zodra Invisibility afloopt
+
+    @TC-6.346 @handmatig
+    Scenario: Drank vervaagt het beeld en raakt uitgewerkt
+      Gegeven "Medium" op tester16 heeft vijf Flagons of Mead
+      Als ik ze alle vijf achter elkaar drink
+      Dan wordt het beeld steeds waziger en slingert mijn personage
+      En wordt het beeld daarna in de loop van enkele minuten weer scherp
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

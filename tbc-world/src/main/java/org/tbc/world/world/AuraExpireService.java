@@ -31,7 +31,7 @@ public final class AuraExpireService {
         var broadcast = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
         AuraSlots.expireTimed(u, now, broadcast, spellId -> {
             u.auras.stream().filter(a -> a.spellId() == spellId && a.expireAtMs() > 1).findFirst()
-                    .ifPresent(a -> AuraFarewells.expired(spells, m, u, a));
+                    .ifPresent(a -> AuraFarewells.expired(spells, m, u, a, now));
             SheetDiff sheet = SheetDiff.of(u);
             spells.unapplyAura(u, spellId);
             if (u instanceof Player p && p.session != null) {

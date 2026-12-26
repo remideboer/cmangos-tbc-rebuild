@@ -26,7 +26,7 @@ public final class NearbyReveal {
 
     private NearbyReveal() {}
 
-    /** What wandered into view of a player who may be standing still, and what is too far away now. */
+    /** What wandered into view of a player who may be standing still, and what is too far away or invisible now. */
     static void lookAround(WorldSession s, World world) {
         Player player = s.player();
         if (player.teleportPending || world.nowMs() < player.nextLookMs) {
@@ -51,7 +51,8 @@ public final class NearbyReveal {
         }
         Unit u = world.unitByGuid(map, guid);
         return u == player || u != null && (u.getGuid(UpdateFields.UNIT_FIELD_SUMMONEDBY) == player.guid
-                || player.inSamePhase(u) && player.distance2d(u) <= GameMap.VISIBILITY);
+                || player.inSamePhase(u) && player.distance2d(u) <= GameMap.VISIBILITY
+                && (player.gmMode || !u.separatedFrom(player)));
     }
 
     /** CREATE for a unit the client does not know yet, also one that sneaks and is found out. */

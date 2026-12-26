@@ -11,8 +11,8 @@ import org.tbc.world.world.Broadcaster;
 import java.util.List;
 
 /**
- * Auras that do something when they end: Lifebloom blooms when its time is up or when a dispel takes it, and Unstable
- * Affliction strikes who dispels it. CMaNGOS Aura::HandleAuraDummy and UnstableAffliction::OnDispel.
+ * Auras that do something when they end: Lifebloom blooms when its time is up or when a dispel takes it, the fading of a
+ * mage ends in Invisibility, and Unstable Affliction strikes who dispels it. CMaNGOS Aura::HandleAuraDummy and UnstableAffliction::OnDispel.
  */
 public final class AuraFarewells {
     private static final int DRUID = 7;
@@ -23,6 +23,8 @@ public final class AuraFarewells {
     /** The first four ticks of Curse of Agony do half, and those after eight half as much again. */
     private static final int WEAK_TICKS = 4;
     private static final int BLOOM = 33778;
+    private static final int FADING = 66;
+    private static final int INVISIBILITY = 32612;
     private static final int BACKLASH = 31117;
     /** The blow is worth nine ticks. */
     private static final int BACKLASH_TICKS = 9;
@@ -31,7 +33,14 @@ public final class AuraFarewells {
     }
 
     /** The time of {@code aura} is up. */
-    public static void expired(SpellEngine e, GameMap map, Unit target, Unit.Aura aura) {
+    public static void expired(SpellEngine e, GameMap map, Unit target, Unit.Aura aura, long nowMs) {
+        if (aura.spellId() == FADING && target instanceof Player mage && mage.alive()) {
+            e.rules.castOnSelf(e, mage, map, INVISIBILITY, nowMs);
+        }
+        lapsed(e, map, target, aura);
+    }
+
+    private static void lapsed(SpellEngine e, GameMap map, Unit target, Unit.Aura aura) {
         SpellRules.Row row = e.rules.of(aura.spellId());
         if (row.family() == DRUID && (row.familyFlags() & LIFEBLOOM) != 0 && target.alive()) {
             bloom(e, map, target, aura);
@@ -43,7 +52,7 @@ public final class AuraFarewells {
             long nowMs) {
         SpellRules.Row row = e.rules.of(aura.spellId());
         if (last) {
-            expired(e, map, target, aura);
+            lapsed(e, map, target, aura);
         }
         SpellInfo blow = e.info(BACKLASH);
         if (row.family() != WARLOCK || (row.familyFlags() & UNSTABLE_AFFLICTION) == 0 || blow == null) {

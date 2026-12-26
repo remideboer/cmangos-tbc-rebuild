@@ -39,7 +39,7 @@ public final class AreaSpells {
     }
 
     /**
-     * Looks once a second, but gives something only after a change of place, quests, health or auras: who clicks such an
+     * Looks once a second, but gives something only after a change of place, quests, health, gear or auras: who clicks such an
      * aura away is without it until then.
      */
     public static void step(World world, GameMap map, Player p) {
@@ -50,10 +50,12 @@ public final class AreaSpells {
         SpellAreas areas = world.spells.rules.areas;
         Place place = Place.of(world, p);
         int state = Objects.hash(p.mapId, place, p.rewardedQuests.size(), Arrays.hashCode(p.questLogId), p.alive(),
+                p.gear.spells,
                 areas.all().stream().flatMap(List::stream).mapToInt(r -> Math.abs(r.aura())).filter(p::hasAura).sum());
         if (state != p.areaState) {
             p.areaState = state;
             arrive(world, map, p, place);
+            WornAuras.change(world, map, p, spell -> allowed(world, p, spell, place));
         }
         dragonmaw(world, map, p);
     }

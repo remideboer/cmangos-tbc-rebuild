@@ -22,13 +22,14 @@ public final class StealthSight {
     }
 
     static boolean notices(Creature c, Unit target) {
-        if (target.isFeigningDeath()) {
+        if (target.isFeigningDeath() || c.separatedFrom(target)) {
             return false;
         }
         return switch (target.visibility()) {
             case ON -> true;
+            case GROUP_INVISIBILITY -> target.isVisibleTo(c);
             case GROUP_STEALTH -> target.inCombat || !c.stunnedOrConfused() && finds(c, target);
-            case GROUP_NO_DETECT, GROUP_INVISIBILITY, OFF -> false;
+            case GROUP_NO_DETECT, OFF -> false;
         };
     }
 
