@@ -92,6 +92,7 @@ public final class SpellRules {
     public final SpellMods mods = new SpellMods(this);
     public final Passives passives = new Passives();
     public final Proficiencies proficiencies = new Proficiencies();
+    public final OneTarget oneTarget = new OneTarget();
     public final Forms forms = new Forms();
     public final SummonProperties summons = new SummonProperties();
     public final PetStats pets = new PetStats();
@@ -318,6 +319,7 @@ public final class SpellRules {
         mods.load(c);
         passives.load(c);
         proficiencies.load(c);
+        oneTarget.load(c);
         forms.load(c);
         summons.load(c);
         pets.load(c);

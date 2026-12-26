@@ -59,7 +59,7 @@ characters:
     bar: [339, 5176, 6603]                                # Entangling Roots, Wrath, Attack
 
   - name: Sheepish
-    tests: "6.20"
+    tests: "6.20, 6.216"
     race: human
     class: mage
     level: 10

@@ -891,6 +891,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog voordat het schild op is
       Dan staat hetzelfde getal weer op het icoon
 
+    @TC-6.215 @handmatig
+    Scenario: Earth Shield geneest mij als ik geslagen word
+      Gegeven "Stormshield" op tester10 gebruikt Earth Shield op zichzelf
+      Als een vijand mij slaat
+      Dan geneest Earth Shield mij, hoogstens eens per drie seconden
+      En telt het icoon af van 6
+
+    @TC-6.216 @handmatig
+    Scenario: Een tweede schaap bevrijdt het eerste
+      Gegeven "Sheepish" op tester4 verandert een vijand in een schaap
+      Als ik Polymorph op een andere vijand gebruik
+      Dan wordt de eerste weer zichzelf en valt hij mij aan
+      En is de tweede een schaap
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

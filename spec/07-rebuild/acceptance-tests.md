@@ -1641,6 +1641,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-389` — armor dragged out of a bag onto the character counts at once, and stops counting when dragged back. (**p0_junit** `EquipRulesTest`)
 - [x] `TP-SL34-390` — the spellbook gives weapon skills, armor kinds and Dual Wield at login and when learned, and `SMSG_SET_PROFICIENCY` tells the client. (**p0_junit** `EquipRulesTest`, `TestAccountTest`)
 - [x] `TP-SL34-391` — the icon of a buff with charges shows how many are left, for everyone who sees the unit, and a relog keeps the number. (**p0_junit** `ProcsTest`, `AuraPersistTest`)
+- [x] `TP-SL34-392` — Earth Shield heals who carries it when a blow lands, with the shaman's healing, at most once in three seconds and six times in all. (**p0_junit** `ProcsTest`)
+- [x] `TP-SL34-393` — Polymorph, Fear, Hunter's Mark, Earth Shield and the like lie on one target of a caster at a time; the second ends the first, also with another rank or a pig for a sheep. (**p0_junit** `OneTargetTest`)
 
 ## Slice 35
 

@@ -121,7 +121,7 @@ public final class Procs {
             return;
         }
         List<ProcRules.Rule> held = owner instanceof Player p && p.alive() ? held(e, p, nowMs) : List.of();
-        spend(e, blow, owner, flags, nowMs);
+        spend(e, map, blow, owner, flags, nowMs);
         if (owner instanceof Player p) {
             for (ProcRules.Rule rule : held) {
                 answer(e, map, blow, rule, p, other, flags, nowMs);
@@ -237,8 +237,9 @@ public final class Procs {
     }
 
     /** Flurry ends after three swings, Lightning Shield after three blows. */
-    private void spend(SpellEngine e, Blow blow, Unit owner, int flags, long nowMs) {
+    private void spend(SpellEngine e, GameMap map, Blow blow, Unit owner, int flags, long nowMs) {
         SpellRules.Row spell = blow.spell() == null ? null : e.rules.of(blow.spell().id());
+        Unit.Aura shield = null;
         for (int i = 0; i < owner.auras.size(); i++) {
             Unit.Aura aura = owner.auras.get(i);
             ProcRules.Rule rule = rules.spent(aura.spellId());
@@ -248,6 +249,13 @@ public final class Procs {
                 continue;
             }
             spendCharge(owner, i, rule.charges(), nowMs);
+            if (EarthShields.is(rule.id())) {
+                owner.procReadyAt.put(rule.id(), nowMs + rule.event().cooldownMs());
+                shield = aura;
+            }
+        }
+        if (shield != null) {
+            EarthShields.heal(e, map, owner, shield, nowMs);
         }
     }
 

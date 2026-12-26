@@ -25,13 +25,14 @@ characters:
 
   # The Defender is of level 12; a second one may join.
   - name: Stormshield
-    tests: "6.114, 6.214"
+    tests: "6.114, 6.214, 6.215"
     race: orc
     class: shaman
     level: 22
     at: {map: 1, x: -238.6, y: -3377.6, z: 99.5, o: 3.40}  # 14 yards from a Razormane Defender with no Hunter near, the Barrens
     zone: 17
-    bar: [6603, 325]                                      # Attack, Lightning Shield
+    spells: [974]                                         # Earth Shield
+    bar: [6603, 325, 974]                                 # Attack, Lightning Shield, Earth Shield
 
   - name: Commander
     tests: "6.115"

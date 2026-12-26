@@ -37,6 +37,8 @@ class ProcsTest extends NpcScriptFixture {
     private static final int MANA = 70_612;
     private static final int POWER = 70_613;
     private static final int HEAL = 70_620;
+    private static final int EARTH_SHIELD = 974;
+    private static final int EARTH_HEAL = 379;
     private static final int FOE = 6;
     private static final int SELF = 1;
     private static final int FRIEND = 21;
@@ -148,24 +150,55 @@ class ProcsTest extends NpcScriptFixture {
         p.spells.add(LINE);
         client.clear();
         client.castSpell(world, LINE, 1, p.guid);
-        assertEquals(3, chargesOnIcon());
+        assertEquals(3, chargesOnIcon(LINE));
         world.engage(foe, p);
         for (int left = 2; left > 0; left--) {
             client.clear();
             world.creatureMeleeHit(foe, p);
             run(100);
-            assertEquals(left, chargesOnIcon());
+            assertEquals(left, chargesOnIcon(LINE));
         }
         client.clear();
         client.castSpell(world, LINE, 1, p.guid);
         run(100);
-        assertEquals(3, chargesOnIcon(), "cast anew");
+        assertEquals(3, chargesOnIcon(LINE), "cast anew");
     }
 
     /** The field holds one less than the number on the icon. */
-    private int chargesOnIcon() {
-        int slot = AuraSlots.slotOf(p, LINE);
+    private int chargesOnIcon(int spell) {
+        int slot = AuraSlots.slotOf(p, spell);
         return (client.valuesField(p.guid, UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4) >>> slot % 4 * 8 & 0xFF) + 1;
+    }
+
+    /** TP-SL34-392 */
+    @Test
+    void earthShieldHealsWhoIsStruckOnceInThreeSeconds() {
+        effect(EARTH_SHIELD, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 150, FRIEND, 0);
+        effect(EARTH_HEAL, SpellEngine.EFFECT_HEAL, 0, 1, SELF, 0);
+        world.spells.rules.procRules.putSpent(new ProcRules.Rule(EARTH_SHIELD, "Earth Shield:11", 1, false,
+                ProcRules.TAKE_SWING, 100, 6, 0, -1, 0,
+                List.of(new ProcRules.Effect(SpellEngine.SPELL_AURA_DUMMY, 0, 150, 0L)),
+                new ProcRules.Event(0, 0, new long[3], 0, 0, 0f, 0f, 3_000)));
+        p.spells.add(EARTH_SHIELD);
+        client.castSpell(world, EARTH_SHIELD, 1, p.guid);
+        world.engage(foe, p);
+        p.setHealth(1_000);
+        client.clear();
+        world.creatureMeleeHit(foe, p);
+        world.creatureMeleeHit(foe, p);
+        List<byte[]> heals = packets(Opcodes.SMSG_SPELLHEALLOG);
+        assertEquals(1, heals.size(), "the second blow comes too soon");
+        WowBuffer log = new WowBuffer(heals.getFirst());
+        assertEquals(p.guid, log.getPackedGuid());
+        assertEquals(p.guid, log.getPackedGuid());
+        assertEquals(EARTH_HEAL, log.getU32());
+        assertEquals(150, log.getU32());
+        run(3_100);
+        client.clear();
+        world.creatureMeleeHit(foe, p);
+        assertEquals(1, packets(Opcodes.SMSG_SPELLHEALLOG).size());
+        run(100);
+        assertEquals(4, chargesOnIcon(EARTH_SHIELD));
     }
 
     @Test

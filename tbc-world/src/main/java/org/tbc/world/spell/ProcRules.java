@@ -235,7 +235,7 @@ public final class ProcRules {
             while (rs.next()) {
                 Rule rule = read(rs, events);
                 boolean ofOneCast = mods.knows(rule.id());
-                if (!ofOneCast && (cast.contains(rule.id()) || rules.containsKey(rule.id())
+                if (!ofOneCast && (EarthShields.is(rule.id()) || cast.contains(rule.id()) || rules.containsKey(rule.id())
                         || rule.effects().stream().anyMatch(x -> COUNTED.contains(x.aura())))) {
                     putSpent(rule);
                 }

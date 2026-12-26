@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-26.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 115 | 68 | 0 | 0 | 3 | 44 |
-| **Totaal** | 288 | 162 | 0 | 0 | 6 | 120 |
+| Overig werk zonder eigen testpersonage | 117 | 68 | 0 | 0 | 3 | 46 |
+| **Totaal** | 290 | 162 | 0 | 0 | 6 | 122 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -857,6 +857,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.212 | Uitrusten controleert wat ik mag dragen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.213 | In gevecht wissel ik wel van wapen maar niet van kleren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.214 | Het icoon van een schild telt de ladingen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.215 | Earth Shield geneest mij als ik geslagen word | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.216 | Een tweede schaap bevrijdt het eerste | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

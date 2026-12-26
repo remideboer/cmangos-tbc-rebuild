@@ -3991,6 +3991,8 @@ public class Unit extends Entity {
 
     /** By spell id, for auras that lost a charge. */
     public final java.util.Map<Integer, Charges> charges = new java.util.HashMap<>();
+    /** Who carries the Polymorph, Fear or Hunter's Mark of this unit, by spell id. */
+    public final java.util.Map<Integer, Unit> oneTarget = new java.util.HashMap<>();
     /** A charge went, and the icons that others and the player see do not say so yet. */
     public boolean chargesStale;
     /** When the hidden cooldown of a proc ends, by the spell of its aura or item. */

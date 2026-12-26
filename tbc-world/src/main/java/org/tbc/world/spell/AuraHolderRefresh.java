@@ -40,6 +40,7 @@ final class AuraHolderRefresh {
             sitForStandingCancel(engine, target, sp.id());
             return;
         }
+        engine.rules.oneTarget.follow(engine, caster, target, sp.id());
         target.applied.begin(sp.id());
         target.auras.add(new Unit.Aura(sp.id(), duration, AuraEngine.initialStacks(sp.aura()), 0,
                 expireAt, amp, nextTick, casterGuid));
