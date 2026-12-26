@@ -102,6 +102,10 @@ public final class DummySpells {
         if (notThisTarget != 0) {
             return notThisTarget;
         }
+        int unwilling = e.rules.petSpells.castError(e, p, id);
+        if (unwilling != 0) {
+            return unwilling;
+        }
         int wornOut = e.rules.exhaustion.castError(p, target, id);
         if (wornOut != 0) {
             return wornOut;

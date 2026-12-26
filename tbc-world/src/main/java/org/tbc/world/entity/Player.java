@@ -308,6 +308,8 @@ public final class Player extends Unit {
     /** Zone whose living situation this session has entered. Not persisted. */
     public int livingZone;
     public Pet pet;
+    /** Every demon a warlock has had, by creature entry: what it learned stays with it. */
+    public final Map<Integer, Pet> demons = new java.util.TreeMap<>();
     /**
      * Offline-character companions (gated by CompanionConfig). Slots 0 and 2 stand on the
      * left-rear ray, 1 and 3 on the right-rear ray, unless {@link #lineupSet} places them

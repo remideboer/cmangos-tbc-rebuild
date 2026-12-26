@@ -30,6 +30,7 @@ final class PartyAreaAuraUpdate {
         if (caster == null || map == null) {
             return;
         }
+        dropOrphans(eng, caster, map);
         if (caster instanceof Player paladin) {
             updatePlayer(eng, paladin, map);
         } else if (caster instanceof Creature body && body.playerControlledPet) {
@@ -43,7 +44,7 @@ final class PartyAreaAuraUpdate {
      */
     private static void updatePlayer(SpellEngine eng, Player paladin, GameMap map) {
         Set<Integer> casterPartySpells = partySpells(eng, paladin);
-        List<Unit> party = PartyMembers.withCompanions(paladin);
+        List<Unit> party = PartyMembers.of(paladin, false, map);
         for (Unit member : party) {
             if (member == paladin) {
                 continue;
@@ -52,7 +53,7 @@ final class PartyAreaAuraUpdate {
                 SpellEngine.SpellInfo sp = eng.info(spellId);
                 boolean inRange = member.alive()
                         && member.mapId == paladin.mapId
-                        && distSq(paladin, member) <= sq(radiusYards(sp));
+                        && distSq(paladin, member) <= sq(radiusYards(eng, sp));
                 if (inRange) {
                     if (!hasAuraFrom(member, spellId, paladin.guid)) {
                         eng.apply(paladin, member, sp, 0L);
@@ -78,7 +79,7 @@ final class PartyAreaAuraUpdate {
             return;
         }
         Set<Integer> casterPartySpells = partySpells(eng, body);
-        List<Unit> party = PartyMembers.withCompanions(owner);
+        List<Unit> party = PartyMembers.of(owner, false, map);
         for (Unit member : party) {
             if (member == body) {
                 continue;
@@ -87,7 +88,7 @@ final class PartyAreaAuraUpdate {
                 SpellEngine.SpellInfo sp = eng.info(spellId);
                 boolean inRange = member.alive()
                         && member.mapId == body.mapId
-                        && distSq(body, member) <= sq(radiusYards(sp));
+                        && distSq(body, member) <= sq(radiusYards(eng, sp));
                 if (inRange) {
                     if (!hasAuraFrom(member, spellId, body.guid)) {
                         eng.apply(body, member, sp, 0L);
@@ -102,6 +103,24 @@ final class PartyAreaAuraUpdate {
         dropOutsideParty(eng, body, owner, map, party);
     }
 
+    /** AreaAura::Update on a copy: it ends when its caster is gone or no longer has the aura. */
+    private static void dropOrphans(SpellEngine eng, Unit holder, GameMap map) {
+        for (Unit.Aura a : List.copyOf(holder.auras)) {
+            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            if (a.casterGuid() == 0 || a.casterGuid() == holder.guid || sp == null
+                    || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
+                continue;
+            }
+            Unit from = map.creatures.get(a.casterGuid());
+            for (Player player : map.players()) {
+                from = player.guid == a.casterGuid() ? player : from;
+            }
+            if (from == null || !from.alive() || !from.hasAura(a.spellId())) {
+                dropCopy(eng, map, holder, holder, a.spellId());
+            }
+        }
+    }
+
     private static Set<Integer> partySpells(SpellEngine eng, Unit caster) {
         Set<Integer> spells = new HashSet<>();
         for (Unit.Aura a : caster.auras) {
@@ -112,7 +131,7 @@ final class PartyAreaAuraUpdate {
             if (a.casterGuid() != 0 && a.casterGuid() != caster.guid) {
                 continue;
             }
-            if (radiusYards(sp) <= 0f) {
+            if (radiusYards(eng, sp) <= 0f) {
                 continue;
             }
             spells.add(sp.id());
@@ -129,6 +148,10 @@ final class PartyAreaAuraUpdate {
                 continue;
             }
             dropPartyCopiesFrom(eng, map, caster, player);
+            Creature pet = player.pet == null ? null : map.creatures.get(player.pet.guid);
+            if (pet != null && pet != caster) {
+                dropPartyCopiesFrom(eng, map, caster, pet);
+            }
         }
         dropCompanionCopiesOutside(eng, map, caster, owner, allowed);
         Group group = owner.group;
@@ -174,6 +197,12 @@ final class PartyAreaAuraUpdate {
         }
     }
 
+    private static float radiusYards(SpellEngine eng, SpellEngine.SpellInfo sp) {
+        float radius = eng.rules.area.partyAura(sp.id());
+        return radius > 0f ? radius : radiusYards(sp);
+    }
+
+    /** For an engine without spell_template. */
     static float radiusYards(SpellEngine.SpellInfo sp) {
         if (sp == null) {
             return 0f;

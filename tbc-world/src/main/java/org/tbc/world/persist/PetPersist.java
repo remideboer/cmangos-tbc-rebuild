@@ -14,6 +14,8 @@ final class PetPersist {
     private static final int CURRENT = 0;
     private static final int NOT_IN_SLOT = 100;
     private static final int ACT_DISABLED = 0x81;
+    /** Character numbers stay below this bit. */
+    private static final int DEMON_SHIFT = 24;
 
     private PetPersist() {
     }
@@ -29,24 +31,38 @@ final class PetPersist {
                 || p.clazz == Player.CLASS_WARLOCK);
     }
 
+    static void copyDemons(Player from, Player to) {
+        from.demons.forEach((entry, demon) ->
+                to.demons.put(entry, demon == from.pet ? to.pet : PlayerPersist.copyPet(demon)));
+    }
+
     static void write(Connection c, Player p) throws Exception {
         // While a companion is out its pet stands in for the own one: that row stays as it was.
         if (p == null || p.companion != null) {
             return;
         }
         int owner = Guid.low(p.guid);
+        PreparedStatement forget = c.prepareStatement(
+                "DELETE FROM pet_spell WHERE guid = ? OR guid IN (SELECT id FROM character_pet WHERE owner = ?)");
+        forget.setInt(1, owner);
+        forget.setInt(2, owner);
+        forget.executeUpdate();
         PreparedStatement del = c.prepareStatement("DELETE FROM character_pet WHERE owner = ?");
         del.setInt(1, owner);
         del.executeUpdate();
-        PreparedStatement forget = c.prepareStatement("DELETE FROM pet_spell WHERE guid = ?");
-        forget.setInt(1, owner);
-        forget.executeUpdate();
-        if (!ownsPet(p)) {
-            return;
+        // The number of its owner: no other character has it, also after a restart. The other demons count on from there.
+        if (ownsPet(p)) {
+            insert(c, owner, owner, p.pet, stands(p) ? CURRENT : NOT_IN_SLOT);
         }
-        Pet pet = p.pet;
-        // One pet for each owner: a number that no other character has, also after a restart.
-        int id = owner;
+        int others = 0;
+        for (Pet demon : p.demons.values()) {
+            if (p.clazz == Player.CLASS_WARLOCK && (p.pet == null || demon.entry != p.pet.entry)) {
+                insert(c, owner | ++others << DEMON_SHIFT, owner, demon, NOT_IN_SLOT);
+            }
+        }
+    }
+
+    private static void insert(Connection c, int id, int owner, Pet pet, int slot) throws Exception {
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO character_pet (id, entry, owner, modelid, CreatedBySpell, PetType, level, exp, "
                         + "Reactstate, loyaltypoints, loyalty, xpForNextLoyalty, trainpoint, name, renamed, slot, "
@@ -67,7 +83,7 @@ final class PetPersist {
         ins.setInt(13, 0);
         ins.setString(14, pet.name == null ? "" : pet.name);
         ins.setInt(15, pet.canRename ? 0 : 1);
-        ins.setInt(16, stands(p) ? CURRENT : NOT_IN_SLOT);
+        ins.setInt(16, slot);
         ins.setInt(17, pet.alive ? Math.max(1, pet.savedHealth) : 0);
         ins.setInt(18, pet.savedPower);
         ins.setInt(19, pet.happiness);
@@ -91,13 +107,23 @@ final class PetPersist {
             return;
         }
         PreparedStatement ps = c.prepareStatement(
-                "SELECT entry, PetType, level, Reactstate, name, renamed, curhappiness, slot, curhealth, curmana, abdata, exp "
-                        + "FROM character_pet WHERE owner = ? ORDER BY slot");
+                "SELECT entry, PetType, level, Reactstate, name, renamed, curhappiness, slot, curhealth, curmana, abdata, exp, "
+                        + "id FROM character_pet WHERE owner = ? ORDER BY slot, id");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
-        if (!rs.next()) {
-            return;
+        while (rs.next()) {
+            Pet pet = read(c, rs);
+            if (p.clazz == Player.CLASS_WARLOCK) {
+                p.demons.put(pet.entry, pet);
+            }
+            // The demons that stay away are only remembered for what they learned.
+            if (p.pet == null && (p.clazz == Player.CLASS_HUNTER || pet.returns)) {
+                p.pet = pet;
+            }
         }
+    }
+
+    private static Pet read(Connection c, ResultSet rs) throws Exception {
         Pet pet = new Pet();
         pet.entry = rs.getInt(1);
         pet.petType = rs.getInt(2);
@@ -115,13 +141,13 @@ final class PetPersist {
         pet.returns = pet.alive && rs.getInt(8) == CURRENT;
         readBar(rs.getString(11), pet);
         pet.experience = rs.getInt(12);
-        p.pet = pet;
         PreparedStatement knows = c.prepareStatement("SELECT spell FROM pet_spell WHERE guid = ? ORDER BY spell");
-        knows.setInt(1, Guid.low(p.guid));
+        knows.setInt(1, rs.getInt(13));
         ResultSet spells = knows.executeQuery();
         while (spells.next()) {
             pet.learnSpell(spells.getInt(1));
         }
+        return pet;
     }
 
     /** ActiveStates of the button: cast by itself or only on a click. */

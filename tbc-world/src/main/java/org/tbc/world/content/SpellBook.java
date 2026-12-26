@@ -30,6 +30,18 @@ public final class SpellBook {
         return 0;
     }
 
+    /** {@code higher} is a rank that comes somewhere after {@code lower}. */
+    public static boolean isLaterRank(SkillLineAbility catalog, int lower, int higher) {
+        int next = successor(catalog, lower);
+        for (int i = 0; i < MAX_RANKS && next != 0; i++) {
+            if (next == higher) {
+                return true;
+            }
+            next = successor(catalog, next);
+        }
+        return false;
+    }
+
     /** The highest known rank that took the place of {@code spell}, or the spell itself. */
     public static int shown(Player p, SkillLineAbility catalog, int spell) {
         int best = spell;

@@ -62,13 +62,13 @@ public final class PetBodies {
             return;
         }
         pet.level = owner.level;
-        for (int spell : engine.rules.pets.spellsOf(pet.entry)) {
-            pet.learnSpell(spell);
-        }
+        owner.demons.put(pet.entry, pet);
+        engine.rules.petSpells.born(engine, pet);
         placeControlled(map, engine.wiring().objectMgr(), null, owner, pet);
         Creature body = map.creatures.get(pet.guid);
         engine.rules.pets.apply(body, pet, owner.level);
         pet.restore();
+        engine.rules.petSpells.passives(engine, pet, pet.spells);
         beside(body, owner);
         map.reindex(body, owner.x, owner.y);
         engine.wiring().visibilityUpdater().accept(body);

@@ -69,6 +69,18 @@ public final class Pet {
     public boolean restored;
     private Unit body;
 
+    /** A demon that is summoned again comes in full, with the spells, bar, stance and name it had. */
+    public static Pet again(Pet last) {
+        Pet pet = new Pet();
+        if (last != null) {
+            pet.name = last.name;
+            pet.reactState = last.reactState;
+            pet.spells.addAll(last.spells);
+            System.arraycopy(last.actionBar, 0, pet.actionBar, 0, pet.actionBar.length);
+        }
+        return pet;
+    }
+
     /** Map unit for pet auras / VALUES (pets are not continent creatures). */
     public Unit asUnit() {
         if (body == null) {

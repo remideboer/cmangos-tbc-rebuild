@@ -912,6 +912,24 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan stijgt de maximale health van de voidwalker met ongeveer 75, zonder hem opnieuw op te roepen
       En daalt die weer als ik de stukken uittrek
 
+    @TC-6.218 @handmatig
+    Scenario: De imp leert uit een grimoire
+      Gegeven "Demonist" op tester15 heeft de imp opgeroepen
+      Als ik in mijn tas op Grimoire of Firebolt (Rank 4) klik
+      Dan is het boek weg en heeft de petbalk Firebolt rang 4 op de plaats van rang 1
+      Als ik op Grimoire of Firebolt (Rank 5) klik
+      Dan zie ik dat ik level 38 moet zijn en blijft het boek in de tas
+      Als ik de voidwalker oproep, uitlog, inlog en de imp weer oproep
+      Dan kent de imp Firebolt rang 4 nog
+
+    @TC-6.219 @handmatig
+    Scenario: Blood Pact en Fire Shield van de imp
+      Gegeven de imp van "Demonist" heeft Blood Pact en Fire Shield uit de boeken in de tas geleerd
+      Als ik enkele seconden wacht
+      Dan heb ik beide buffs en is mijn maximale health met ongeveer 160 gestegen
+      Als ik de voidwalker oproep
+      Dan is Blood Pact weg
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

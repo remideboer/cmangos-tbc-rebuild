@@ -24,6 +24,7 @@ public final class AuraTargets {
     private static final Set<Integer> HARMFUL = Set.of(2, 6, 13, 15, 16, 24, 28, 36, 54, 93);
     /** SharedDefines.h SpellAttributes, AttributesEx3 and AttributesEx4. */
     private static final int ATTR_PASSIVE = 0x00000040;
+    private static final int ATTR_PEACEFUL = 0x10000000;
     private static final int ATTR_DEBUFF = 0x04000000;
     private static final int ATTR_NO_CANCEL = 0x80000000;
     private static final int ATTR_EX3_ALLOW_WHILE_DEAD = 0x00100000;
@@ -87,6 +88,18 @@ public final class AuraTargets {
     boolean needsEnemy(int spell) {
         Row row = rows.get(spell);
         return row != null && row.a[0] == TARGET_UNIT_ENEMY;
+    }
+
+    /** Its first effect is for the caster alone. */
+    public boolean onlyCaster(int spell) {
+        Row row = rows.get(spell);
+        return row != null && row.a[0] == TARGET_UNIT_CASTER;
+    }
+
+    /** SPELL_ATTR_NOT_IN_COMBAT_ONLY_PEACEFUL. */
+    public boolean onlyInPeace(int spell) {
+        Row row = rows.get(spell);
+        return row != null && (row.attributes & ATTR_PEACEFUL) != 0;
     }
 
     /** Its first effect looks for units around the caster: enemies, or those of spell_script_target. */

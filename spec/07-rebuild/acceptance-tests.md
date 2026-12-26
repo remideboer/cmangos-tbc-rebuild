@@ -1646,6 +1646,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-394` — a demon gets 30% of the stamina, 35% of the armor and 57% of the spell damage (as attack power) of its warlock, loses it again with the gear, and a hurt demon is not healed by it. (**p0_junit** `StockPetTest`)
 - [x] `TP-SL34-395` — the spells of a demon hit harder by 15% of the spell damage of its warlock, and it gets half of the mana regeneration, also while it casts. (**p0_junit** `StockPetTest`)
 - [x] `TP-SL34-396` — a beast gets 25% of the ranged attack power of its hunter, half of that as spell damage, and 40% of the resistances; a pet keeps the health from the gear of its owner over a relog. (**p0_junit** `StockPetTest`)
+- [x] `TP-SL34-397` — a grimoire teaches the demon, not the warlock: the next rank takes the place and the automatic state of the lower one, a demon that is out of level, a fifth spell or no demon refuses, and every demon keeps what it learned over a change of demon and a relog. (**p0_junit** `StockPetTest`, `PetPersistTest`)
+- [x] `TP-SL34-398` — a demon keeps its buffs on automatic up on itself, its warlock and the group; Sacrifice and the like wait for a click. (**p0_junit** `StockPetTest`)
+- [x] `TP-SL34-399` — a right click on an item above the level, or for another class, race or profession, is refused with its reason and the item stays; a Hero only needs the profession. (**p0_junit** `EquipRulesTest`)
+- [x] `TP-SL34-400` — a party aura reaches the group with the radius of the spell, pets included, and ends when its caster is gone. (**p0_junit** `StockPetTest`, `SpellEngineApplyAreaAuraPartyTest`)
 
 ## Slice 35
 

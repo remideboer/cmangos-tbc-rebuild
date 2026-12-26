@@ -260,7 +260,7 @@ class EquipBonusTest extends NpcScriptFixture {
     private void scaled(int id, int effect, int aura, int amount, float share) {
         world.spells.putTemplate(id, effect, aura, 4, 0, amount, amount, 100f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
-        world.spells.putCoefficient(id, share);
+        world.spells.putScaling(id, share, 0);
         p.spells.add(id);
     }
 

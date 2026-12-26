@@ -368,7 +368,8 @@ class SpellEngineApplyAreaAuraPartyTest {
                 held.expireAtMs(), held.amplitudeMs(), held.nextTickAtMs(), 99L));
         eng.updatePartyAreaAuras(paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
-        paladin.auras.set(0, held);
+        assertTrue(paladin.auras.isEmpty(), "a copy ends without its caster");
+        paladin.auras.add(held);
         ally.mapId = 1;
         eng.updatePartyAreaAuras(paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));

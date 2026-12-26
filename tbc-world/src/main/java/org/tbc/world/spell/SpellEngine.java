@@ -494,7 +494,7 @@ public final class SpellEngine {
 
     /** Spell.dbc Reagent / ReagentCount of a spell that is not in the loaded spell_template. */
     public void putReagent(int spellId, int itemId, int count) { reagents.put(spellId, itemId, count); }
-    public void putCoefficient(int spell, float share) { spells.computeIfPresent(spell, (id, sp) -> sp.withBonusScaling(share, 0f, 0, 0)); }
+    public void putScaling(int spell, float share, int spellLevel) { spells.computeIfPresent(spell, (id, sp) -> sp.withBonusScaling(share, 0f, 0, spellLevel)); }
     public void putCostPercent(int spell, int pct) { spells.computeIfPresent(spell, (id, sp) -> sp.withCostPercent(pct)); }
 
     public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
@@ -2062,7 +2062,7 @@ public final class SpellEngine {
             return;
         }
         HunterTame.makeRoom(this, p);
-        Pet pet = new Pet();
+        Pet pet = Pet.again(p.demons.get(petEntry));
         pet.entry = petEntry;
         pet.summoned = true;
         p.pet = pet;

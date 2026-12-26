@@ -96,6 +96,7 @@ public final class SpellRules {
     public final Forms forms = new Forms();
     public final SummonProperties summons = new SummonProperties();
     public final PetStats pets = new PetStats();
+    public final PetSpells petSpells = new PetSpells();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -323,6 +324,7 @@ public final class SpellRules {
         forms.load(c);
         summons.load(c);
         pets.load(c);
+        petSpells.load(c);
         learnsWith.load(c);
         procRules.load(c, mods);
         shots.load(c);

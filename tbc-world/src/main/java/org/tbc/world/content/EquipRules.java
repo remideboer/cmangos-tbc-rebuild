@@ -109,13 +109,24 @@ public final class EquipRules {
         return t != null && t.inventoryType == TYPE_TWO_HANDER;
     }
 
+    /** Player::CanUseItem for a right click in the bag. A Hero only needs the profession. */
+    public static int click(Player p, ItemTemplate t) {
+        return ClasslessCharacterPolicy.isClassless(p) ? profession(p, t) : use(p, t);
+    }
+
+    private static int profession(Player p, ItemTemplate t) {
+        int skill = t.requiredSkill == 0 ? 0 : p.skillTotal(t.requiredSkill);
+        return t.requiredSkill == 0 || skill >= Math.max(1, t.requiredSkillRank) ? OK : skill == 0 ? PROFICIENCY : SKILL;
+    }
+
     /** Class, race, profession, spell, level and the skill for this kind of weapon or armor. */
     private static int use(Player p, ItemTemplate t) {
         if ((t.allowableClass & 1 << p.clazz - 1) == 0 || (t.allowableRace & 1 << p.race - 1) == 0) {
             return NEVER;
         }
-        if (t.requiredSkill != 0 && p.skillTotal(t.requiredSkill) < Math.max(1, t.requiredSkillRank)) {
-            return p.skillTotal(t.requiredSkill) == 0 ? PROFICIENCY : SKILL;
+        int profession = profession(p, t);
+        if (profession != OK) {
+            return profession;
         }
         if (t.requiredSpell != 0 && !p.spells.contains(t.requiredSpell)) {
             return PROFICIENCY;

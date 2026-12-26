@@ -1,0 +1,189 @@
+package org.tbc.world.spell;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tbc.world.companion.PetHandlerBar;
+import org.tbc.world.content.SkillLineAbility;
+import org.tbc.world.content.SpellBook;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.Opcodes;
+
+/** What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell. */
+public final class PetSpells {
+    private static final Logger log = LoggerFactory.getLogger(PetSpells.class);
+    private static final int TARGET_UNIT_CASTER_PET = 5;
+    private static final int ATTR_PASSIVE = 0x40;
+    private static final int ATTR_EX_NO_AUTOCAST_AI = 0x20000;
+    private static final int ACTIVE_SPELLS_MAX = 4;
+    private static final int SPELL_ID_MASK = 0xFFFFFF;
+    private static final int ATTACKING = 0x1000;
+    private static final int ACT_PASSIVE = 0x01;
+    private static final int SPELL_FAILED_LOWLEVEL = 0x2D;
+    private static final int SPELL_FAILED_NO_PET = 0x4F;
+    private static final int SPELL_FAILED_TARGETS_DEAD = 0x68;
+    private static final int SPELL_FAILED_TOO_MANY_SKILLS = 0x8E;
+
+    /** The spell of a grimoire and the spell that the demon learns from it. */
+    private final Map<Integer, Integer> taught = new HashMap<>();
+    private final Set<Integer> passive = new HashSet<>();
+    private final Set<Integer> onlyByHand = new HashSet<>();
+
+    public void put(int grimoire, int spell, int attributes, int attributesEx) {
+        taught.put(grimoire, spell);
+        if ((attributes & ATTR_PASSIVE) != 0) {
+            passive.add(spell);
+        }
+        if ((attributesEx & ATTR_EX_NO_AUTOCAST_AI) != 0) {
+            onlyByHand.add(spell);
+        }
+    }
+
+    void load(Connection c) {
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT g.Id, t.Id, t.Attributes, "
+                + "t.AttributesEx FROM spell_template g JOIN spell_template t ON t.Id = g.EffectTriggerSpell1 "
+                + "WHERE g.Effect1 = " + SpellEngine.EFFECT_LEARN_SPELL
+                + " AND g.EffectImplicitTargetA1 = " + TARGET_UNIT_CASTER_PET)) {
+            while (rs.next()) {
+                put(rs.getInt(1), rs.getInt(2), (int) rs.getLong(3), (int) rs.getLong(4));
+            }
+        } catch (SQLException e) {
+            log.warn("demons learn nothing from grimoires: {}", e.getMessage());
+        }
+    }
+
+    /** Spell::CheckCast for a spell that teaches the pet; 0 = go ahead. */
+    int castError(SpellEngine e, Player owner, int grimoire) {
+        Integer spell = taught.get(grimoire);
+        if (spell == null) {
+            return 0;
+        }
+        Pet pet = owner.pet;
+        if (pet == null || !pet.summoned || owner.companion != null) {
+            return SPELL_FAILED_NO_PET;
+        }
+        if (!pet.alive) {
+            return SPELL_FAILED_TARGETS_DEAD;
+        }
+        if (full(e.wiring().skillLineAbilities(), pet, spell)) {
+            return SPELL_FAILED_TOO_MANY_SKILLS;
+        }
+        SpellEngine.SpellInfo sp = e.info(spell);
+        return sp == null ? SpellEngine.SPELL_FAILED_NOT_KNOWN : sp.spellLevel() > pet.level ? SPELL_FAILED_LOWLEVEL : 0;
+    }
+
+    /** Effect 36: the pet learns when the spell is aimed at it, else the target does. */
+    public void learn(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+        Integer spell = taught.get(sp.id());
+        if (spell == null || !(caster instanceof Player owner)) {
+            e.learnSpell(target, sp.misc());
+            return;
+        }
+        List<Integer> before = owner.pet == null ? List.of() : List.copyOf(owner.pet.spells);
+        if (castError(e, owner, sp.id()) != 0 || !add(e.wiring().skillLineAbilities(), owner.pet, spell)) {
+            return;
+        }
+        for (int known : before) {
+            if (!owner.pet.spells.contains(known) && owner.pet.asUnit().hasAura(known)) {
+                AuraRemoval.drop(e, owner.pet.asUnit(), known, owner.session == null ? null : owner.session::send);
+            }
+        }
+        passives(e, owner.pet, List.of(spell));
+        if (owner.session != null) {
+            owner.session.send(Opcodes.SMSG_PET_SPELLS, HunterTame.encodeBar(owner.pet));
+        }
+    }
+
+    /** What a demon of this kind is born with, and the bar with it. A higher rank that it learned stays. */
+    void born(SpellEngine e, Pet pet) {
+        if (Arrays.stream(pet.actionBar).allMatch(button -> button == 0)) {
+            PetHandlerBar.seedDefaults(pet.actionBar);
+        }
+        SkillLineAbility ranks = e.wiring().skillLineAbilities();
+        for (int spell : e.rules.pets.spellsOf(pet.entry)) {
+            add(ranks, pet, spell);
+        }
+        for (int spell : pet.spells) {
+            button(ranks, pet, spell);
+        }
+    }
+
+    /** The auras that a pet always has. */
+    void passives(SpellEngine e, Pet pet, List<Integer> spells) {
+        for (int spell : List.copyOf(spells)) {
+            if (passive.contains(spell) && pet.asUnit() instanceof Creature body && !body.hasAura(spell)) {
+                e.apply(body, body, e.info(spell), 0L);
+            }
+        }
+    }
+
+    /** AURA_INTERRUPT_FLAG_ATTACKING: the Phase Shift of an imp ends when it attacks. */
+    public void attacks(SpellEngine e, Creature body, BiConsumer<Integer, byte[]> send) {
+        for (Unit.Aura a : List.copyOf(body.auras)) {
+            if ((e.auraInterruptFlags(a.spellId()) & ATTACKING) != 0) {
+                AuraRemoval.drop(e, body, a.spellId(), send);
+            }
+        }
+    }
+
+    private boolean add(SkillLineAbility ranks, Pet pet, int spell) {
+        for (int known : pet.spells) {
+            if (known == spell || SpellBook.isLaterRank(ranks, spell, known)) {
+                return false;
+            }
+        }
+        button(ranks, pet, spell);
+        pet.spells.removeIf(known -> SpellBook.isLaterRank(ranks, known, spell));
+        pet.learnSpell(spell);
+        return true;
+    }
+
+    /** CharmInfo::AddSpellToActionBar: in the place of its lower rank, else in an empty one. */
+    private void button(SkillLineAbility ranks, Pet pet, int spell) {
+        if (passive.contains(spell)) {
+            return;
+        }
+        int empty = -1;
+        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
+            int held = pet.actionBar[i] & SPELL_ID_MASK;
+            if (held == spell) {
+                return;
+            }
+            if (held != 0 && SpellBook.isLaterRank(ranks, held, spell)) {
+                pet.actionBar[i] = pet.actionBar[i] & ~SPELL_ID_MASK | spell;
+                return;
+            }
+            if (held == 0 && empty < 0) {
+                empty = i;
+            }
+        }
+        if (empty >= 0) {
+            pet.actionBar[empty] = spell | (onlyByHand.contains(spell) ? ACT_PASSIVE : PetHandlerBar.ACT_ENABLED) << 24;
+        }
+    }
+
+    /** Pet::CanTakeMoreActiveSpells: four kinds of spells, however many ranks. */
+    private boolean full(SkillLineAbility ranks, Pet pet, int spell) {
+        if (passive.contains(spell)) {
+            return false;
+        }
+        List<Integer> others = new ArrayList<>(pet.spells);
+        others.removeIf(known -> passive.contains(known) || known == spell || SpellBook.isLaterRank(ranks, known, spell)
+                || SpellBook.isLaterRank(ranks, spell, known));
+        return others.size() >= ACTIVE_SPELLS_MAX;
+    }
+}

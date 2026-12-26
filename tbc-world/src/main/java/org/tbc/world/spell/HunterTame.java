@@ -459,7 +459,7 @@ final class HunterTame {
     }
 
     /** SMSG_PET_SPELLS — pet.md raw guid. */
-    private static byte[] encodeBar(Pet pet) {
+    static byte[] encodeBar(Pet pet) {
         WowBuffer b = new WowBuffer(64);
         b.putU64(pet.guid);
         b.putU32(0);

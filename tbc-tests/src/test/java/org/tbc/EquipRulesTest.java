@@ -42,6 +42,7 @@ class EquipRulesTest extends NpcScriptFixture {
     private static final int SWORD_SKILL_KIND = 7;
     private static final int JEWELCRAFTING = 755;
     private static final int CAST = 70_950;
+    private static final int CLICKED = 70_951;
 
     private static final int MAIL = 8737;
     private static final int MACES = 198;
@@ -104,6 +105,51 @@ class EquipRulesTest extends NpcScriptFixture {
             t.requiredLevel = 70;
             t.subClass = PLATE;
         }), CHEST);
+    }
+
+    /** TP-SL34-399: a right click on a potion, a scroll or a grimoire. */
+    @Test
+    void whatIsAboveTheLevelStaysInTheBag() {
+        spell(CLICKED, SpellEngine.EFFECT_APPLY_AURA, 29, 5);
+        Item potion = item(BACKPACK, t -> {
+            t.requiredLevel = 21;
+            t.spellId[0] = CLICKED;
+            t.spellCharges[0] = -1;
+        });
+        click(potion);
+        WowBuffer answer = assertAnswer(EquipRules.LEVEL, potion);
+        answer.getU64();
+        answer.getU8();
+        assertEquals(21, answer.getU32());
+        assertFalse(p.hasAura(CLICKED));
+        assertTrue(p.items.containsValue(potion));
+
+        p.clazz = ClasslessConfig.CLASS_CLASSLESS;
+        click(potion);
+        assertTrue(p.hasAura(CLICKED), "a Hero uses what it finds, as before");
+        p.clazz = 1;
+        p.level = 21;
+        Item second = item(BACKPACK, t -> {
+            t.requiredLevel = 21;
+            t.spellId[0] = CLICKED;
+            t.spellCharges[0] = -1;
+        });
+        click(second);
+        assertFalse(client.saw(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE));
+        assertFalse(p.items.containsValue(second));
+    }
+
+    private void click(Item item) {
+        client.clear();
+        WowBuffer b = new WowBuffer(20);
+        b.putU8(255);
+        b.putU8(item.slot);
+        b.putU8(0);
+        b.putU8(1);
+        b.putU64(UpdateBuilder.itemGuid(item));
+        b.putU32(0);
+        client.handle(world, Opcodes.CMSG_USE_ITEM, b.array());
+        run(100);
     }
 
     /** TP-SL34-386 */

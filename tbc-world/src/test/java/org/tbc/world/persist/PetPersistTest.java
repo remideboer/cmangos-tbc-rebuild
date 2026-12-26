@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** TP-SL34-374: character_pet keeps the pet of a hunter and a warlock over a restart. */
 class PetPersistTest {
     private static final int IMP = 416;
+    private static final int VOIDWALKER = 1860;
+    private static final int TORMENT = 3716;
     private static final int TIGER = 681;
     private static final int FIREBOLT = 3110;
     private static final int FIRE_SHIELD = 2947;
@@ -93,6 +95,33 @@ class PetPersistTest {
         assertEquals(77, again.experience);
         assertEquals(0, again.reactState);
         assertArrayEquals(imp.actionBar, again.actionBar);
+    }
+
+    /** TP-SL34-397 */
+    @Test
+    void everyDemonShouldKeepWhatItLearned() throws Exception {
+        Player p = owner(7, Player.CLASS_WARLOCK);
+        Pet voidwalker = pet(p, VOIDWALKER, Pet.SUMMON_PET);
+        voidwalker.learnSpell(TORMENT);
+        p.demons.put(VOIDWALKER, voidwalker);
+        Pet imp = pet(p, IMP, Pet.SUMMON_PET);
+        imp.learnSpell(FIRE_SHIELD);
+        p.demons.put(IMP, imp);
+        PetPersist.write(db, p);
+        PetPersist.write(db, p);
+        Player again = owner(7, Player.CLASS_WARLOCK);
+        PetPersist.load(db, again);
+        assertEquals(IMP, again.pet.entry);
+        assertTrue(again.pet.returns);
+        assertEquals(List.of(FIRE_SHIELD), again.demons.get(IMP).spells);
+        assertEquals(List.of(TORMENT), again.demons.get(VOIDWALKER).spells);
+
+        p.pet = null;
+        PetPersist.write(db, p);
+        again = owner(7, Player.CLASS_WARLOCK);
+        PetPersist.load(db, again);
+        assertNull(again.pet, "dismissed, but not forgotten");
+        assertEquals(2, again.demons.size());
     }
 
     @Test

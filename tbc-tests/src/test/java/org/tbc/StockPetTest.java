@@ -16,6 +16,8 @@ import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.StockPets;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -34,6 +36,13 @@ class StockPetTest extends NpcScriptFixture {
     private static final int BOAR = 113;
     private static final int BITE = 17253;
     private static final int FOCUS = 2;
+    private static final int GRIMOIRE = 99_310;
+    private static final int FIREBOLT_2 = 99_320;
+    private static final int SHIELD = 99_330;
+    private static final int NO_AUTOCAST = 0x20000;
+    private static final int NO_PET = 0x4F;
+    private static final int LOWLEVEL = 0x2D;
+    private static final int TOO_MANY_SKILLS = 0x8E;
     private static final int CALL_PET = 883;
     private static final int REVIVE_PET = 982;
     private static final int PET_IS_DEAD = 10;
@@ -202,6 +211,117 @@ class StockPetTest extends NpcScriptFixture {
         Creature again = map.creatures.get(p.pet.guid);
         assertEquals(1_120, again.maxHealth());
         assertEquals(900, again.health());
+    }
+
+    /** TP-SL34-397 */
+    @Test
+    void demonShouldLearnTheNextRankFromAGrimoireAndKeepIt() {
+        grimoire(GRIMOIRE, FIREBOLT_2, 0);
+        world.objectMgr.skillLineAbilities.put(FIREBOLT, 188, 0, 0, 0, 0, 0, FIREBOLT_2);
+        client.castSpell(world, GRIMOIRE, 1, p.guid);
+        assertEquals(NO_PET, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
+        summon(SUMMON_IMP);
+        p.pet.actionBar[3] = FIREBOLT | PetHandler.ACT_DISABLED << 24;
+        client.clear();
+        client.castSpell(world, GRIMOIRE, 1, p.guid);
+        assertEquals(List.of(FIREBOLT_2), p.pet.spells, "in the place of rank 1");
+        assertEquals(FIREBOLT_2 | PetHandler.ACT_DISABLED << 24, bar(3), "not on automatic, as rank 1 was");
+        assertFalse(p.spells.contains(FIREBOLT_2), "the warlock does not learn it");
+
+        summon(SUMMON_VOIDWALKER);
+        assertEquals(List.of(TORMENT), p.pet.spells);
+        client.clear();
+        summon(SUMMON_IMP);
+        assertEquals(List.of(FIREBOLT_2), p.pet.spells);
+        assertEquals(FIREBOLT_2 | PetHandler.ACT_DISABLED << 24, bar(3));
+        summon(SUMMON_VOIDWALKER);
+        relog();
+        StockPets.attend(world, p);
+        assertEquals(List.of(TORMENT), p.pet.spells);
+        summon(SUMMON_IMP);
+        assertEquals(List.of(FIREBOLT_2), p.pet.spells, "also when another demon was out at logout");
+    }
+
+    /** TP-SL34-397 */
+    @Test
+    void demonShouldRefuseAGrimoireAboveItsLevelAndAFifthSpell() {
+        summon(SUMMON_IMP);
+        grimoire(GRIMOIRE, FIREBOLT_2, 0);
+        world.spells.putScaling(FIREBOLT_2, 0f, LEVEL + 1);
+        client.clear();
+        client.castSpell(world, GRIMOIRE, 1, p.guid);
+        assertEquals(LOWLEVEL, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
+        assertEquals(List.of(FIREBOLT), p.pet.spells);
+
+        for (int i = 1; i <= 3; i++) {
+            grimoire(GRIMOIRE + i, FIREBOLT_2 + i, 0);
+            client.castSpell(world, GRIMOIRE + i, 1, p.guid);
+        }
+        assertEquals(4, p.pet.spells.size());
+        assertEquals(FIREBOLT_2 + 3 | PetHandler.ACT_ENABLED << 24, bar(6));
+        grimoire(GRIMOIRE + 4, FIREBOLT_2 + 4, 0);
+        client.clear();
+        client.castSpell(world, GRIMOIRE + 4, 1, p.guid);
+        assertEquals(TOO_MANY_SKILLS, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
+        assertEquals(4, p.pet.spells.size());
+    }
+
+    /** TP-SL34-398 */
+    @Test
+    void demonShouldBuffItselfAndItsWarlockByItself() {
+        spell(SHIELD, SpellEngine.EFFECT_APPLY_AURA, 29, 5);
+        Creature imp = summon(SUMMON_IMP);
+        grimoire(GRIMOIRE, SHIELD, 0);
+        client.castSpell(world, GRIMOIRE, 1, p.guid);
+        run(5_000);
+        assertTrue(imp.hasAura(SHIELD));
+        assertTrue(p.hasAura(SHIELD));
+        client.clear();
+        run(5_000);
+        assertEquals(0, casts(imp, SHIELD), "once is enough");
+    }
+
+    /** TP-SL34-400 */
+    @Test
+    void bloodPactShouldReachTheWarlockAndEndWithTheImp() {
+        spell(SHIELD, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, 29, 5);
+        world.spells.rules.area.putPartyAura(SHIELD, 20f);
+        Creature imp = summon(SUMMON_IMP);
+        grimoire(GRIMOIRE, SHIELD, 0);
+        client.castSpell(world, GRIMOIRE, 1, p.guid);
+        run(5_000);
+        assertTrue(imp.hasAura(SHIELD));
+        assertTrue(p.hasAura(SHIELD));
+        summon(SUMMON_VOIDWALKER);
+        run(200);
+        assertFalse(p.hasAura(SHIELD), "no imp, no pact");
+        assertTrue(p.auras.stream().noneMatch(aura -> aura.spellId() == SHIELD));
+    }
+
+    /** TP-SL34-398 */
+    @Test
+    void sacrificeShouldWaitForAClick() {
+        spell(SHIELD, SpellEngine.EFFECT_APPLY_AURA, 29, 5);
+        Creature demon = summon(SUMMON_VOIDWALKER);
+        grimoire(GRIMOIRE, SHIELD, NO_AUTOCAST);
+        client.clear();
+        client.castSpell(world, GRIMOIRE, 1, p.guid);
+        assertEquals(SHIELD | PetHandler.ACT_PASSIVE << 24, bar(4));
+        run(3_000);
+        assertFalse(demon.hasAura(SHIELD));
+    }
+
+    private void grimoire(int id, int teaches, int attributesEx) {
+        spell(id, SpellEngine.EFFECT_LEARN_SPELL, 0, teaches);
+        if (world.spells.info(teaches) == null) {
+            spell(teaches, SpellEngine.EFFECT_THREAT, 0, 0);
+        }
+        world.spells.rules.petSpells.put(id, teaches, 0, attributesEx);
+        p.spells.add(id);
+    }
+
+    private int bar(int button) {
+        return WowClientDouble.u32le(client.payload(Opcodes.SMSG_PET_SPELLS), 16 + button * 4);
     }
 
     /** TP-SL34-363 */

@@ -123,6 +123,7 @@ public final class AreaTargets {
     /** By first rank, as spell_cone stores them. */
     private final Map<Integer, Integer> cones = new HashMap<>();
     private final Map<Integer, Integer> firstRanks = new HashMap<>();
+    private final Map<Integer, Float> partyAuras = new HashMap<>();
     /** The world sets it; without maps nothing is in the way. */
     public Sight sight = (x, y, z, unit) -> true;
     private float scale = 1f;
@@ -132,6 +133,16 @@ public final class AreaTargets {
         if (IntStream.range(0, EFFECTS).anyMatch(row::spreads)) {
             rows.put(spell, row);
         }
+    }
+
+    /** How far the aura of its caster reaches the party. */
+    public void putPartyAura(int spell, float yards) {
+        partyAuras.put(spell, yards);
+    }
+
+    /** In yards; 0 for a spell that is no party aura. */
+    float partyAura(int spell) {
+        return partyAuras.getOrDefault(spell, 0f);
     }
 
     public void putCone(int spell, int degrees) {
@@ -403,6 +414,9 @@ public final class AreaTargets {
                 }
                 List<Integer> effects = List.of(rs.getInt("Effect1"), rs.getInt("Effect2"), rs.getInt("Effect3"));
                 leaps.read(rs.getInt("Id"), effects, three(rs, "EffectImplicitTargetB"), radius);
+                if (effects.get(0) == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
+                    putPartyAura(rs.getInt("Id"), radius[0]);
+                }
                 int patch = effects.indexOf(SpellEngine.EFFECT_PERSISTENT_AREA_AURA);
                 if (patch >= 0) {
                     ground.put(rs.getInt("Id"), GroundAreas.Row.of(three(rs, "EffectImplicitTargetA")[patch],

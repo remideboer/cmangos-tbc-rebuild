@@ -19,7 +19,9 @@ import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * PetAI::UpdateAI for the demon of a warlock and the beast of a hunter: it follows, picks its enemy by its stance,
@@ -73,6 +75,9 @@ public final class StockPets {
         }
         if (foe != null) {
             use(world, map, owner, body, foe);
+        }
+        if (body.casting == null && !pet.retreating) {
+            help(world, map, owner, body);
         }
         walk(world, map, owner, body, foe, diff);
         body.meleeCooldownMs = Math.max(0, body.meleeCooldownMs - diff);
@@ -164,6 +169,39 @@ public final class StockPets {
                 return;
             }
         }
+    }
+
+    /** PetAI::PickSpellWithTarget: a buff on automatic goes to itself, its owner and the group of its owner. */
+    private static void help(World world, GameMap map, Player owner, Creature body) {
+        for (int packed : owner.pet.actionBar) {
+            int spell = packed & 0xFFFFFF;
+            if (packed >>> 24 != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spell) || !isBuff(world, spell)
+                    || body.inCombat && world.spells.rules.auraTargets.onlyInPeace(spell)) {
+                continue;
+            }
+            for (Unit friend : world.spells.rules.auraTargets.onlyCaster(spell) ? List.of(body) : friends(owner, body)) {
+                if (friend.alive() && !friend.hasAura(spell) && check(world, body, friend, owner.pet, spell) == 0) {
+                    start(world, map, owner, body, friend == body ? new SpellCastTargets()
+                            : SpellCastTargets.unit(friend.guid), spell);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static List<Unit> friends(Player owner, Creature body) {
+        List<Unit> found = new ArrayList<>(List.of(body, owner));
+        if (owner.group != null) {
+            owner.group.members.stream().filter(member -> member != owner && member.mapId == owner.mapId)
+                    .forEach(found::add);
+        }
+        return found;
+    }
+
+    private static boolean isBuff(World world, int spell) {
+        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        return sp != null && (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
+                || sp.effect() == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) && world.spells.rules.auraTargets.positive(spell);
     }
 
     private static boolean forEnemies(World world, int spell) {
@@ -266,6 +304,10 @@ public final class StockPets {
     private static void finish(World world, GameMap map, Player owner, Creature body, SpellCastTargets targets, int spell,
             boolean instant) {
         SpellEngine.SpellInfo sp = world.spells.info(spell);
+        if (!isBuff(world, spell)) {
+            world.spells.rules.petSpells.attacks(world.spells, body, (op, payload) -> Broadcaster.nearby(map, body,
+                    GameMap.VISIBILITY, op, payload));
+        }
         int field = UpdateFields.UNIT_FIELD_POWER1 + sp.powerType();
         int cost = cost(world, body, sp);
         if (cost > 0) {

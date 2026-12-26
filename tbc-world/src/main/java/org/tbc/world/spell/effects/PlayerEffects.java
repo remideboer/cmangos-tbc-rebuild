@@ -92,7 +92,7 @@ final class PlayerEffects {
             if (Judgement.isJudgement(sp.id())) {
                 return Judgement.apply(e, caster, target, now);
             }
-            e.learnSpell(target, sp.misc());
+            e.rules.petSpells.learn(e, caster, target, sp);
             return 0;
         });
         t.register(EFFECT_ADD_FARSIGHT, (e, caster, target, sp, now) -> {

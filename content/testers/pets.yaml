@@ -2,7 +2,7 @@
 account: tester15
 characters:
   - name: Demonist
-    tests: "6.204, 6.205, 6.208, 6.217"
+    tests: "6.204, 6.205, 6.208, 6.217 to 6.219"
     race: human
     class: warlock
     level: 36
@@ -10,7 +10,8 @@ characters:
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
     # Soul Shard; to put on in 6.217: Necromancer Leggings, First Mate Hat, Death's Head Vestment, Silky Spider Cape.
-    items: [{id: 6265, count: 5}, {id: 2277, carried: true}, {id: 2955, carried: true}, {id: 10581, carried: true}, {id: 10776, carried: true}]
+    # For the imp in 6.218: Grimoire of Firebolt (Rank 4 and 5), Blood Pact (Rank 3), Fire Shield (Rank 1).
+    items: [{id: 6265, count: 5}, {id: 2277, carried: true}, {id: 2955, carried: true}, {id: 10581, carried: true}, {id: 10776, carried: true}, 16317, 16318, 16323, 16326]
     bar: [688, 697, 5784]                                 # Imp, Voidwalker, Felsteed
 
   - name: Tamer

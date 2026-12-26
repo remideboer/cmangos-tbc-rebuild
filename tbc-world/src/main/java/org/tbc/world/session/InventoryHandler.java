@@ -1018,7 +1018,6 @@ public final class InventoryHandler {
     public static final int BUYBACK_SLOT_END = 86;
     /** Item.h EQUIP_ERR_CAN_ONLY_DO_WITH_EMPTY_BAGS. */
     public static final int EQUIP_ERR_NONEMPTY_BAG = 31;
-    public static final int EQUIP_ERR_CANT_EQUIP_SKILL = 2;
     public static final int EQUIP_ERR_ITEM_LOCKED = 36;
     public static final int EQUIP_ERR_CANT_DO_RIGHT_NOW = 39;
     public static final int EQUIP_ERR_LOOT_CANT_LOOT_THAT_NOW = 66;
@@ -1085,9 +1084,10 @@ public final class InventoryHandler {
         if (proto.inventoryType != INVTYPE_NON_EQUIP && it.slot >= Player.EQUIPMENT_SLOT_END) {
             return;
         }
-        // Player::CanUseItem: a horse asks for Riding.
-        if (proto.requiredSkill != 0 && p.skillTotal(proto.requiredSkill) < Math.max(1, proto.requiredSkillRank)) {
-            sendEquipErr(s, EQUIP_ERR_CANT_EQUIP_SKILL, it, null);
+        // Player::CanUseItem: a horse asks for Riding, a potion and a grimoire for a level.
+        int refused = EquipRules.click(p, proto);
+        if (refused != EquipRules.OK) {
+            sendEquipErr(s, refused, it, null, proto.requiredLevel);
             return;
         }
         for (int i = 0; i < proto.spellId.length; i++) {

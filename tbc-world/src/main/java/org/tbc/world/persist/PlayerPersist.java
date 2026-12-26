@@ -110,6 +110,7 @@ public final class PlayerPersist {
         if (d.pet != null) {
             d.pet.returns = PetPersist.stands(src);
         }
+        PetPersist.copyDemons(src, d);
         return d;
     }
 
