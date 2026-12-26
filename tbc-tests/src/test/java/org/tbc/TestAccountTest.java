@@ -187,6 +187,21 @@ class TestAccountTest {
         byte[] verify = client.payload(Opcodes.SMSG_LOGIN_VERIFY_WORLD);
         assertEquals(npcX + 20, WowClientDouble.floatle(verify, 4), 0.1f);
         assertEquals(npcZ + 15, WowClientDouble.floatle(verify, 12), 0.2f);
+        client.logout(world);
+        world.advanceMs(30_000);
+        world.map(0, 0).players.clear();
+
+        // Execute starts at 82, where the hill is 86 high.
+        WowClientDouble boss = admin();
+        assertTrue(say(boss, ".tester refresh").contains(", 1 problems"));
+        Files.writeString(dir.resolve("roster.yaml"), ROSTER.replace("distance: 3", "distance: 20")
+                .replace("z: 82", "z: 86.1"));
+        assertTrue(say(boss, ".tester refresh").contains("are ready."));
+    }
+
+    private WowClientDouble admin() throws Exception {
+        return login(new World.Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1, "Win", "x86"),
+                "Boss");
     }
 
     /** TP-SL35-076 */
@@ -314,9 +329,7 @@ class TestAccountTest {
         world.advanceMs(30_000);
         world.map(archer.mapId, 0).players.clear();
 
-        WowClientDouble admin = login(new World.Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1,
-                "Win", "x86"), "Boss");
-        String answer = say(admin, ".tester refresh");
+        String answer = say(admin(), ".tester refresh");
         assertTrue(answer.contains(", 2 problems"), "a bow without ammunition is a mistake in the roster: " + answer);
     }
 

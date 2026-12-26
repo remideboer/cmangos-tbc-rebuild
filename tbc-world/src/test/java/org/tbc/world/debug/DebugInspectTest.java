@@ -40,6 +40,21 @@ class DebugInspectTest {
     }
 
     @Test
+    void inspectPlayerWhenFightingShouldShowTheChanceToMiss() {
+        World world = World.inMemory();
+        Player hunter = loginHunter(world, "Hunt");
+        assertTrue(DebugInspect.inspectPlayer(world, "Hunt").contains("\"missOnVictim\":null"));
+        org.tbc.world.entity.Creature foe = new org.tbc.world.entity.Creature();
+        foe.guid = 0xF130000000000077L;
+        foe.level = hunter.level;
+        world.mapOf(hunter).creatures.put(foe.guid, foe);
+        hunter.victim = foe.guid;
+        String json = DebugInspect.inspectPlayer(world, "Hunt");
+        assertTrue(json.contains("\"hitBonus\":0.0,\"missOnVictim\":0.0"), json);
+        assertFalse(json.contains("\"missOnVictim\":0.0,"), json);
+    }
+
+    @Test
     void inspectPlayerWhenNameMissingShouldSayNotOnline() {
         World world = World.inMemory();
         String json = DebugInspect.inspectPlayer(world, "Nobody");

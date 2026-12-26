@@ -100,7 +100,7 @@ characters:
     race: human
     class: warrior
     level: 70
-    at: {map: 0, x: -11465, y: -3366.7, z: 7.3, o: 2.88}   # 14 yards from Servant of Allistarj 3701; in front of it a Shadowsworn Thug joins
+    at: {map: 0, x: -11465, y: -3366.7, z: 8.6, o: 2.88}   # 14 yards from Servant of Allistarj 3701; in front of it a Shadowsworn Thug joins
     zone: 4
     questsActive: [2681]                                  # The Stones That Bind Us
     spells: [197]                                         # Two-Handed Axes

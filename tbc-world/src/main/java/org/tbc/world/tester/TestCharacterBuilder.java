@@ -13,6 +13,7 @@ import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.EquipRules;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.StartHeight;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.TrainerHandler;
@@ -33,6 +34,7 @@ final class TestCharacterBuilder {
     private static final int BAR_SLOTS = 12;
     private static final int SLOT_MAINHAND = 15;
     private static final int SLOT_RANGED = 17;
+    private static final float SINKS_IN_YARDS = 0.2f;
     /** First button of the bars the client swaps in: warrior stances, rogue stealth. */
     private static final Map<Integer, int[]> STANCE_BARS = Map.of(1, new int[]{72, 84, 96}, 4, new int[]{72});
 
@@ -247,6 +249,10 @@ final class TestCharacterBuilder {
         }
     }
 
+    /**
+     * The client lifts a character that starts just under the ground, but now and then it falls out of the world. One
+     * that starts deeper stands in a cave or a mine.
+     */
     private void place() {
         TestCharacter.Place at = spec.place();
         if (spec.npc() != 0) {
@@ -254,6 +260,10 @@ final class TestCharacterBuilder {
         }
         if (at == null) {
             return;
+        }
+        float under = world.terrain.at(at.map(), at.x(), at.y(), at.z()) - at.z();
+        if (under > SINKS_IN_YARDS && under < LineOfSight.FLOOR_STEP_YARDS) {
+            problem("starts %.1f yards under the ground, z should be %.1f".formatted(under, at.z() + under));
         }
         p.mapId = at.map();
         p.zoneId = spec.zone();

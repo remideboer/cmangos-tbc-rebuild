@@ -1,8 +1,10 @@
 package org.tbc.world.debug;
 
 import org.tbc.world.HunterBeastControl;
+import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
@@ -81,12 +83,20 @@ public final class DebugInspect {
                 + ",\"y\":" + p.y
                 + ",\"z\":" + p.z
                 + ",\"skillBeastMastery\":" + p.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)
+                + ",\"hitBonus\":" + p.weaponHitChance(Unit.BASE_ATTACK)
+                + ",\"missOnVictim\":" + missOnVictim(world, p)
                 + ",\"spells\":" + spells
                 + ",\"summon\":" + p.getGuid(UpdateFields.UNIT_FIELD_SUMMON)
                 + ",\"controllingPet\":" + p.isControllingPet()
                 + ",\"pet\":" + petJson
                 + ",\"companions\":" + companionsJson(world, p)
                 + "}";
+    }
+
+    /** The chance, from 0 to 1, that the main hand misses the target of {@code p}; null without a target. */
+    private static Double missOnVictim(World world, Player p) {
+        Unit victim = world.unitByGuid(world.mapOf(p), p.victim);
+        return victim == null ? null : MeleeTable.missChance(p, victim, false);
     }
 
     /** Active companions: identity, ammo and follow state (lab: stuck / callout checks). */

@@ -164,7 +164,7 @@ public final class MeleeTable {
     }
 
     /** CMaNGOS CalculateEffectiveMissChance — subtract GetHitChance(attType). */
-    static double missChance(Unit attacker, Unit victim, boolean offhand) {
+    public static double missChance(Unit attacker, Unit victim, boolean offhand) {
         Player holder = attacker.holder();
         boolean dualWield = holder != null && holder.hasOffhandWeapon() && !holder.hasNextMeleeSwingQueued();
         return missChance(attacker, victim, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, dualWield);

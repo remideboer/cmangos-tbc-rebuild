@@ -62,7 +62,7 @@ characters:
     class: paladin
     level: 70
     money: 1000000
-    at: {map: 0, x: 2228.8, y: -3406.2, z: 171.1, o: 3.14}   # 14 yards from Plaguehound Runt 84820, alone; a Servant of Allistarj gets help
+    at: {map: 0, x: 2228.8, y: -3406.2, z: 174.9, o: 3.14}   # 14 yards from Plaguehound Runt 84820, alone; a Servant of Allistarj gets help
     zone: 139
     spells: [20473]                                       # Holy Shock
     items: [18832]
