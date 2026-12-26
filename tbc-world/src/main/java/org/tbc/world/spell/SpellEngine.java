@@ -2091,7 +2091,7 @@ public final class SpellEngine {
         if (!(target instanceof Player p) || factionId <= 0 || amount == 0) {
             return;
         }
-        p.modifyReputation(factionId, amount);
+        org.tbc.world.content.ReputationGains.spell(p, factionId, amount, org.tbc.world.world.Broadcaster.sink(p));
     }
 
     /**

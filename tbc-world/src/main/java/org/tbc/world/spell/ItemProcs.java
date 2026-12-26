@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.ProcTriggers.Cast;
@@ -22,11 +23,6 @@ final class ItemProcs {
     private static final int HEALER_NECK = 45484;
     private static final int ALDOR = 932;
     private static final int SCRYERS = 934;
-    private static final int EXALTED = 42_000;
-    /** Faction.dbc: draenei start as friends of the Aldor, blood elves of the Scryers. */
-    private static final int HEAD_START = 3500;
-    private static final int BLOOD_ELF = 10;
-    private static final int DRAENEI = 11;
     /** What each neck casts for the Aldor, and for the Scryers. */
     private static final Map<Integer, int[]> NECKS = Map.of(CASTER_NECK, new int[] {45479, 45429},
             MELEE_NECK, new int[] {45480, 45428}, TANK_NECK, new int[] {45432, 45431},
@@ -153,10 +149,10 @@ final class ItemProcs {
     private static List<Cast> neck(SpellEngine e, GameMap map, int id, Unit owner, Unit other) {
         Player p = Procs.character(owner);
         int[] spells = NECKS.get(id);
-        if (exalted(p, ALDOR, DRAENEI, BLOOD_ELF)) {
+        if (exalted(p, ALDOR)) {
             return onSelf(spells[0]);
         }
-        if (!exalted(p, SCRYERS, BLOOD_ELF, DRAENEI)) {
+        if (!exalted(p, SCRYERS)) {
             return List.of();
         }
         if (id == TANK_NECK) {
@@ -170,9 +166,8 @@ final class ItemProcs {
         return foe == null || e.rules.friendly(owner, foe) ? List.of() : List.of(new Cast(spells[1], 0, false, foe));
     }
 
-    private static boolean exalted(Player p, int faction, int liked, int disliked) {
-        int start = p.race == liked ? HEAD_START : p.race == disliked ? -HEAD_START : 0;
-        return start + p.reputationStanding(faction) >= EXALTED;
+    private static boolean exalted(Player p, int faction) {
+        return p.reputations.rank(faction) >= ReputationMgr.EXALTED;
     }
 
     /** Unstable Power and Restless Strength begin at their most. */

@@ -1938,6 +1938,18 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-688` — Six Demon Bag, Lifegiving Gem and Nigh Invulnerability Belt do what they say, or backfire. (**p0_junit** `ItemProcsTest`)
 - [x] `TP-SL34-689` — An Alchemist's Stone adds 40 percent to potions; Thori'dal needs no arrows. (**p0_junit** `ItemProcsTest`, `ShotTest`)
 - [x] `TP-SL34-690` — A spell, heal or potion with a range does any amount within that range, rolled anew for each target. (**p0_junit** `SpellAmountTest`)
+- [x] `TP-SL34-691` — Every faction of the database has its place in the reputation pane and begins where the race and class begin; a faction of the other team does not begin at war while the teams are neutral. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-692` — A kill earns the reputation of `creature_onkill_reputation` up to its highest rank, a fifth less for every level under green, shared by the players near outside dungeons, and half for the parent faction. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-693` — A bounty by team goes to the player's own side. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-694` — Related factions share in a gain, or lose by it (Aldor and Scryers), up to their highest rank, in one message. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-695` — A quest gives all five rewards at their rate, and never lifts a standing above its maximum. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-696` — An aura such as Diplomacy adds to a gain and softens a loss. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-697` — A faction is at war from hostile and no longer from neutral; a standing stays between -42000 and 42999. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-698` — A faction appears in the pane once, when the player meets it. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-699` — A quest can ask for a standing, or refuse who has too much of it. (**p0_junit** `ReputationGainsTest`)
+- [x] `TP-SL34-700` — Selecting somebody of a new faction shows it in the pane. (**p0_junit** `ReputationTest`)
+- [x] `TP-SL34-701` — A kill tells the client the standing with both factions. (**p0_junit** `ReputationTest`)
+- [x] `TP-SL34-702` — A quest that asks for a standing is done as soon as it is reached. (**p0_junit** `ContentQuestLoopTest`)
 
 ## Slice 35
 

@@ -25,6 +25,9 @@ public final class Factions {
         return f;
     }
 
+    /** Standings, and what changes them. */
+    public final org.tbc.world.entity.ReputationRules reputations = new org.tbc.world.entity.ReputationRules();
+
     public FactionTemplate get(int id) {
         return byId.get(id);
     }

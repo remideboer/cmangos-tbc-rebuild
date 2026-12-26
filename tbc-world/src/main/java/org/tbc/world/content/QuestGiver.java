@@ -16,7 +16,6 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -237,7 +236,7 @@ final class QuestGiver {
         if (extra != null && extra.reqRepFaction() > 0 && p.reputationStanding(extra.reqRepFaction()) < extra.reqRepValue()) {
             return false;
         }
-        return true;
+        return ReputationGains.mayTake(p, q.id());
     }
 
     static boolean raceMatches(Player p, int requiredRaces) {
@@ -302,6 +301,9 @@ final class QuestGiver {
         }
         EmoteNearNpcObjective emote = mgr.questEmoteNearNpc.get(q.id());
         if (emote != null && p.questLogCounts[slot][org.tbc.world.classless.HeroClassUnlock.RALLY_ROAR_COUNT_SLOT] < 1) {
+            return false;
+        }
+        if (!ReputationGains.reached(p, q.id())) {
             return false;
         }
         QuestExtras extra = mgr.questExtras.get(q.id());
@@ -585,6 +587,7 @@ final class QuestGiver {
         int slot = freeSlot(p);
         clearQuestSlot(p, slot);
         p.questLogId[slot] = taken.id();
+        ReputationGains.taken(p, taken.id(), send);
         QuestExtras extra = mgr.questExtras.get(taken.id());
         if (extra != null && extra.limitSeconds() > 0) {
             p.questExpiry[slot] = System.currentTimeMillis() + extra.limitSeconds() * 1000L;
@@ -907,14 +910,7 @@ final class QuestGiver {
             learnQuestRewardSpell(p, org.tbc.world.spell.SpellEngine.SPELL_BATTLE_STANCE, send);
         }
         QuestExtras extra = mgr.questExtras.get(questId);
-        if (extra != null && extra.rewRepFaction() > 0) {
-            p.modifyReputation(extra.rewRepFaction(), extra.rewRepValue());
-            byte[] standingPkt = p.reputations.encodeStandingUpdate(
-                    ReputationMgr.listIdForFaction(extra.rewRepFaction()));
-            if (standingPkt.length > 0) {
-                send.accept(Opcodes.SMSG_SET_FACTION_STANDING, standingPkt);
-            }
-        }
+        ReputationGains.quest(p, questId, extra, send);
         org.tbc.world.CrossFaction.penalizeHarm(p, q, mgr, send);
         if (extra != null && extra.isDaily()) {
             p.dailyQuestDone.add(questId);
@@ -922,6 +918,7 @@ final class QuestGiver {
         clearQuestSlot(p, slot);
         writeLogField(p, slot);
         sendLogUpdate(p, slot, send);
+        reputationCheck(p, send);
         return new int[] { xp, money };
     }
 
@@ -1262,6 +1259,9 @@ final class QuestGiver {
         if (victim == null) {
             return;
         }
+        if (reputationCheck(p, send)) {
+            questGiverStatusMultiple(p, map, send);
+        }
         for (int slot = 0; slot < p.questLogId.length; slot++) {
             int questId = p.questLogId[slot];
             if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
@@ -1420,6 +1420,24 @@ final class QuestGiver {
             return i;
         }
         return -1;
+    }
+
+    /** Player::ReputationChanged: true when a quest that asks for a standing is done now. */
+    private boolean reputationCheck(Player p, BiConsumer<Integer, byte[]> send) {
+        boolean done = false;
+        for (int slot = 0; slot < p.questLogId.length; slot++) {
+            int questId = p.questLogId[slot];
+            QuestTemplate q = p.questLogState[slot] == 0 ? mgr.quest(questId) : null;
+            if (q == null || p.reputations.rules().demandOf(questId).goal() == 0 || !objectivesMet(p, slot, q)) {
+                continue;
+            }
+            p.questLogState[slot] = QUEST_STATE_COMPLETE;
+            writeLogField(p, slot);
+            send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
+            sendLogUpdate(p, slot, send);
+            done = true;
+        }
+        return done;
     }
 
     /**

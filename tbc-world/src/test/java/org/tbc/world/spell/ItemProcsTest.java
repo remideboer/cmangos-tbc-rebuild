@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationRules;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -117,10 +118,13 @@ class ItemProcsTest {
         wear(CASTER_NECK);
         blow(BOLT, foe);
         assertFalse(p.hasAura(LIGHTS_WRATH), "revered");
-        p.race = 11;
+        ReputationRules rules = new ReputationRules();
+        rules.put(new ReputationRules.Faction(ALDOR, 58, new int[] {255, 1024, 512, 0}, new int[4],
+                new int[] {0, 3500, -3500, 0}, new int[] {80, 80, 80, 0}, 0, 0, 0, 7));
+        p.reputations.begin(rules, 11, 2, true);
         blow(BOLT, foe);
         assertTrue(p.hasAura(LIGHTS_WRATH), "a draenei starts 3500 ahead");
-        p.race = 10;
+        p.reputations.begin(rules, 10, 2, true);
         p.modifyReputation(SCRYERS, -42_000);
         int before = foe.health();
         blow(BOLT, foe);

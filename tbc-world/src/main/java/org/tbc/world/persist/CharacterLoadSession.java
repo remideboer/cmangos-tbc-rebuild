@@ -121,6 +121,7 @@ final class CharacterLoadSession {
         } catch (Exception e) {
             log.warn("load reputation {}", e.getMessage());
         }
+        ReputationPersist.begin(p, mgr);
         try {
             HomebindPersist.load(c, p);
         } catch (Exception e) {

@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
+import org.tbc.world.content.ReputationGains;
 import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.XpFormulas;
@@ -176,11 +177,13 @@ public final class KillRewardService {
             return;
         }
         applyKillXp(tapper, XpFormulas.gain(tapper, victim), victim, 1.0f);
+        applyReputation(tapper, victim, 1);
         PetExperience.kill(world, tapper, victim);
     }
 
     private static void rewardCompanionPair(World world, Player owner, Creature victim) {
         applyKillXp(owner, XpFormulas.gain(owner, victim), victim, 1.0f);
+        applyReputation(owner, victim, 1);
         for (var c : owner.companions) {
             if (c == null || c.snapshot() == null) {
                 continue;
@@ -204,8 +207,14 @@ public final class KillRewardService {
         }
         for (Player m : near) {
             applyKillXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
+            applyReputation(m, victim, tapper.instanceId != 0 ? 1 : 1f / near.size());
             PetExperience.kill(world, m, victim);
         }
+    }
+
+    /** Player::RewardReputation. Companions stay out of it: they earn experience only. */
+    private static void applyReputation(Player p, Creature victim, float share) {
+        ReputationGains.kill(p, victim.entry, victim.level, share, Broadcaster.sink(p));
     }
 
     private static void applyKillXp(Player p, int amount, Creature victim, float groupRate) {

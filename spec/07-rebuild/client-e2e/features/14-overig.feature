@@ -1685,6 +1685,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik tien keer Scorch op de dummy gebruik
       Dan verschillen de treffers die niet kritisch zijn van elkaar, binnen het bereik van de tooltip plus mijn spell damage
 
+    @TC-6.323 @handmatig
+    Scenario: Piraten verslaan levert reputatie op bij Booty Bay
+      Gegeven "Privateer" op tester13 staat op het strand bij Booty Bay tussen de Bloodsail Buccaneers
+      Als ik het reputatievenster open en daarna drie Bloodsail-piraten versla
+      Dan meldt de chat bij elke piraat dat mijn reputatie bij Booty Bay stijgt en bij de Bloodsail Buccaneers daalt
+      En staan Booty Bay, Ratchet, Gadgetzan en Everlook daarna in het reputatievenster
+
+    @TC-6.324 @handmatig
+    Scenario: Reputatie blijft na uitloggen
+      Gegeven "Privateer" op tester13 heeft reputatie verdiend bij Booty Bay
+      Als ik uitlog en weer inlog
+      Dan toont het reputatievenster dezelfde standen als voor het uitloggen
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

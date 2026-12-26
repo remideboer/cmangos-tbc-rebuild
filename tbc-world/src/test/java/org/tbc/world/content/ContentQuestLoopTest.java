@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
+import org.tbc.world.entity.ReputationRules;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
@@ -743,6 +744,39 @@ class ContentQuestLoopTest {
         assertEquals(1, standing.getU32());
         assertEquals(ReputationMgr.LIST_STORMWIND, standing.getU32());
         assertEquals(150, standing.getU32());
+    }
+
+    /** TP-SL34-702 */
+    @Test
+    void aQuestThatAsksForAStandingShouldBeDoneWhenItIsReached() {
+        int bloodsail = 87;
+        int avast = 1036;
+        ReputationRules rules = new ReputationRules();
+        rules.demands.put(avast, new ReputationRules.Demand(bloodsail, 3000, ReputationMgr.FACTION_STORMWIND, 1));
+        p.reputations.begin(rules, 1, 1, true);
+        Creature farley = spawn(Content.NPC_INNKEEPER_FARLEY);
+        mgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY, new ArrayList<>(List.of(avast)));
+        mgr.quests.put(avast, questTemplate(avast, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
+        p.modifyReputation(ReputationMgr.FACTION_STORMWIND, 1);
+        content.acceptQuest(p, map, quest(farley.guid, avast), () -> 0L, this::capture);
+        assertEquals(0, p.questLogId[0], "too well liked in Stormwind");
+        p.modifyReputation(ReputationMgr.FACTION_STORMWIND, -1);
+        content.acceptQuest(p, map, quest(farley.guid, avast), () -> 0L, this::capture);
+        assertEquals(avast, p.questLogId[0]);
+        mgr.quests.put(Content.QUEST_KOBOLD_CAMP_CLEANUP, questTemplate(
+                Content.QUEST_KOBOLD_CAMP_CLEANUP, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0));
+        p.questLogId[1] = Content.QUEST_KOBOLD_CAMP_CLEANUP;
+
+        Creature vermin = spawn(Content.NPC_KOBOLD_VERMIN);
+        content.killedMonsterCredit(p, map, vermin, this::capture);
+        assertEquals(0, p.questLogState[0]);
+        p.modifyReputation(bloodsail, 3000);
+        content.killedMonsterCredit(p, map, vermin, this::capture);
+        assertEquals(Content.QUEST_STATE_COMPLETE, p.questLogState[0]);
+        assertEquals(avast, new WowBuffer(last.get(Opcodes.SMSG_QUESTUPDATE_COMPLETE)).getU32());
+        ops.clear();
+        content.killedMonsterCredit(p, map, vermin, this::capture);
+        assertFalse(ops.contains(Opcodes.SMSG_QUESTUPDATE_COMPLETE));
     }
 
     @Test

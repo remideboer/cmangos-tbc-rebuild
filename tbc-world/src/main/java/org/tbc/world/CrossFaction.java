@@ -97,9 +97,9 @@ public final class CrossFaction {
         if (send == null) {
             return;
         }
-        byte[] standing = player.reputations.encodeStandingUpdate(ReputationMgr.listIdForFaction(city));
-        if (standing.length > 0) {
-            send.accept(Opcodes.SMSG_SET_FACTION_STANDING, standing);
+        int list = player.reputations.slotOf(city);
+        if (list >= 0) {
+            send.accept(Opcodes.SMSG_SET_FACTION_STANDING, player.reputations.encodeStandings(java.util.Set.of(list)));
         }
     }
 

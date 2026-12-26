@@ -169,8 +169,9 @@ public final class QueryHandler {
         out.putU32(t.zoneOrSort());
         out.putU32(t.type());
         out.putU32(0);
-        out.putU32(0);
-        out.putU32(0);
+        var demand = world.objectMgr.factions.reputations.demandOf(id);
+        out.putU32(demand.goal());
+        out.putU32(demand.goalValue());
         out.putU32(0);
         out.putU32(0);
         out.putU32(0);

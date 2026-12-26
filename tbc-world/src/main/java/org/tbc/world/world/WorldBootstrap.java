@@ -86,6 +86,7 @@ public final class WorldBootstrap {
         Factions factions = Factions.seeded();
         factions.loadFromDataDir(dataDir);
         objectMgr.factions = factions;
+        loadReputations(worldDb, factions);
         boolean factionDbc = dataDir != null
                 && java.nio.file.Files.isRegularFile(dataDir.resolve("dbc").resolve("FactionTemplate.dbc"));
         org.tbc.world.content.CreatureTemplateCheck.run(objectMgr, factionDbc ? factions : null);
@@ -111,6 +112,17 @@ public final class WorldBootstrap {
             org.tbc.world.session.CombatPacketAudit.loadSpellDbc(dataDir.resolve("dbc").resolve("Spell.dbc"));
         }
         return new Assets(terrain, surfaces, pathFinder, areas, graveyards, factions, gm, config);
+    }
+
+    private static void loadReputations(DbPool worldDb, Factions factions) {
+        if (worldDb == null) {
+            return;
+        }
+        try (Connection c = worldDb.get()) {
+            org.tbc.world.content.ReputationLoader.load(factions.reputations, c);
+        } catch (Exception e) {
+            log.warn("reputation load failed: {}", e.getMessage());
+        }
     }
 
     public static void loadCommandOverlay(DbPool worldDb, GmCommands gm) {

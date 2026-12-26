@@ -78,6 +78,11 @@ public final class MiscHandler {
             return;
         }
         player.selection = in.remaining() >= 8 ? in.getU64() : 0;
+        var met = world.map(player.mapId, player.instanceId).creatures.get(player.selection);
+        var faction = met == null ? null : world.factions.template(met);
+        if (faction != null) {
+            org.tbc.world.content.ReputationGains.meet(player, faction.faction, s::send);
+        }
     }
 
     public static void setTitle(WorldSession s, World world, WowBuffer in) {

@@ -3,11 +3,11 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.content.ObjectMgr;
-import org.tbc.world.content.QuestExtras;
+import org.tbc.world.content.ReputationGains;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.ReputationMgr;
 
 /** character_reputation rows: faction id, wire standing, flags. */
 public final class ReputationPersist {
@@ -20,15 +20,11 @@ public final class ReputationPersist {
         del.executeUpdate();
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO character_reputation (guid, faction, standing, flags) VALUES (?,?,?,?)");
-        for (int faction : ReputationMgr.persistedFactions()) {
-            int list = ReputationMgr.listIdForFaction(faction);
-            if (!p.reputations.occupied(list)) {
-                continue;
-            }
+        for (int[] row : p.reputations.rows()) {
             ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, faction);
-            ins.setInt(3, p.reputations.standing(list));
-            ins.setInt(4, p.reputations.flags(list));
+            ins.setInt(2, row[0]);
+            ins.setInt(3, row[1]);
+            ins.setInt(4, row[2]);
             ins.addBatch();
         }
         ins.executeBatch();
@@ -42,18 +38,21 @@ public final class ReputationPersist {
         ResultSet rs = ps.executeQuery();
         boolean any = false;
         while (rs.next()) {
-            int faction = rs.getInt("faction");
-            int list = ReputationMgr.listIdForFaction(faction);
-            if (list < 0) {
-                continue;
-            }
-            int wire = rs.getInt("standing");
-            p.reputations.put(list, rs.getInt("flags"));
-            p.reputations.setStanding(list, wire);
-            p.restoreEarnedReputation(faction, wire - ReputationMgr.crossFactionBaseline(p.team, faction));
+            p.reputations.restore(rs.getInt("faction"), rs.getInt("standing"), rs.getInt("flags"), p.team);
             any = true;
         }
         return any;
+    }
+
+    /** The factions of the database join what the character has, for a player and for a companion. */
+    public static void begin(Player p, ObjectMgr mgr) {
+        boolean neutralTeams = CrossFaction.enabled();
+        if (neutralTeams) {
+            p.reputations.applyCrossFactionNeutral(p.team);
+        }
+        if (mgr != null && mgr.factions != null) {
+            p.reputations.begin(mgr.factions.reputations, p.race, p.clazz, neutralTeams);
+        }
     }
 
     /**
@@ -72,10 +71,7 @@ public final class ReputationPersist {
             return;
         }
         for (int questId : p.rewardedQuests) {
-            QuestExtras extra = mgr.questExtras.get(questId);
-            if (extra != null && extra.rewRepFaction() > 0 && extra.rewRepValue() != 0) {
-                p.modifyReputation(extra.rewRepFaction(), extra.rewRepValue());
-            }
+            ReputationGains.quest(p, questId, mgr.questExtras.get(questId), (op, payload) -> { });
         }
         p.reputationBackfillFromQuests = false;
     }

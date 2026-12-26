@@ -410,9 +410,7 @@ public final class WorldSession {
         log.info("login {} race={} commonSkill={} gnomishSkill={} langSpell={}",
                 p.name, p.race, p.hasSkill(ChrStatic.SKILL_LANG_COMMON),
                 p.hasSkill(ChrStatic.SKILL_LANG_GNOMISH), p.spells.contains(ChrStatic.SPELL_LANG_COMMON));
-        if (org.tbc.world.CrossFaction.enabled()) {
-            p.reputations.applyCrossFactionNeutral(p.team);
-        }
+        org.tbc.world.persist.ReputationPersist.begin(p, world.objectMgr);
         p.instanceId = world.instances.enter(p, p.mapId);
         LoginBurst.send(this, p, world);
         org.tbc.world.CrossFaction.sendForcedReactions(this, p);

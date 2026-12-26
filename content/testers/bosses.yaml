@@ -54,3 +54,15 @@ characters:
     at: {map: 533, x: 3234.5, y: -3207.5, z: 317.2, o: 0.71}
     zone: 3456
     bar: [6603, 27136]                                    # Attack, Holy Light
+
+  # On the beach north-east of Booty Bay, between the Bloodsail Buccaneers (40 to 42).
+  - name: Privateer
+    tests: "6.323, 6.324"
+    race: human
+    class: warrior
+    level: 44
+    near: {npc: 1561, distance: 18}                       # Bloodsail Raider
+    zone: 33
+    items: [13045]                                        # Viscous Hammer
+    spells: [199]                                         # Two-Handed Maces
+    bar: [6603]                                           # Attack

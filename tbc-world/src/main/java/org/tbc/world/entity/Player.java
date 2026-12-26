@@ -150,34 +150,16 @@ public final class Player extends Unit {
      */
     public boolean reputationBackfillFromQuests;
 
-    /** CMaNGOS ReputationMgr::ModifyReputation — standing += amount; list Standing when known. */
+    /** Reputation with this faction alone; ReputationGains also tells the client and lets others share. */
     public void modifyReputation(int factionId, int amount) {
         if (factionId <= 0 || amount == 0) {
             return;
         }
-        reputation.merge(factionId, amount, Integer::sum);
-        int listId = ReputationMgr.listIdForFaction(factionId);
-        if (listId >= 0) {
-            reputations.addStanding(listId, amount);
-        }
+        reputations.add(factionId, amount);
     }
 
     public int reputationStanding(int factionId) {
-        return reputation.getOrDefault(factionId, 0);
-    }
-
-    /** Restore the earned ledger (wire standing minus the cross-faction baseline). */
-    public void restoreEarnedReputation(int factionId, int earned) {
-        if (factionId <= 0 || earned == 0) {
-            return;
-        }
-        reputation.put(factionId, earned);
-    }
-
-    public void copyReputationLedger(Player dest) {
-        dest.reputation.clear();
-        dest.reputation.putAll(reputation);
-        dest.reputationBackfillFromQuests = reputationBackfillFromQuests;
+        return reputations.total(factionId);
     }
 
     private int weaponProficiency;
@@ -311,8 +293,6 @@ public final class Player extends Unit {
     public final Map<Integer, Item> items = new HashMap<>();
     /** ON_EQUIP spells currently applied from paper-doll (Player::ApplyItemEquipSpell). */
     private final Set<Integer> itemEquipSpellIds = new HashSet<>();
-    /** CMaNGOS ReputationMgr standing keyed by Faction.dbc id (spell EffectMiscValue). */
-    private final Map<Integer, Integer> reputation = new HashMap<>();
     /** CMaNGOS ReputationMgr list-id flags for SMSG_INITIALIZE_FACTIONS. */
     public final ReputationMgr reputations = new ReputationMgr();
     public final List<Integer> knownTitles = new ArrayList<>();
