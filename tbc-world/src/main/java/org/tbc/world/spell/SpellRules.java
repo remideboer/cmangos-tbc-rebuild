@@ -93,6 +93,7 @@ public final class SpellRules {
     public final Passives passives = new Passives();
     public final Proficiencies proficiencies = new Proficiencies();
     public final OneTarget oneTarget = new OneTarget();
+    public final AuraStacking stacking = new AuraStacking(auraTargets);
     public final Forms forms = new Forms();
     public final SummonProperties summons = new SummonProperties();
     public final PetStats pets = new PetStats();
@@ -321,6 +322,7 @@ public final class SpellRules {
         passives.load(c);
         proficiencies.load(c);
         oneTarget.load(c);
+        stacking.load(c);
         forms.load(c);
         summons.load(c);
         pets.load(c);

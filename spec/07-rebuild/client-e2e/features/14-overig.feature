@@ -930,6 +930,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de voidwalker oproep
       Dan is Blood Pact weg
 
+    @TC-6.220 @handmatig
+    Scenario: Een aura en een zegening per paladin
+      Gegeven "Zealous" heeft geen buffs behalve die van zijn gear
+      Als ik Devotion Aura en daarna Retribution Aura gebruik
+      Dan staat alleen Retribution Aura bij mijn buffs en is mijn armor weer lager
+      Als ik mijzelf Blessing of Might en daarna Blessing of Wisdom geef
+      Dan staat alleen Blessing of Wisdom bij mijn buffs
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

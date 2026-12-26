@@ -999,7 +999,7 @@ public final class SpellEngine {
      * (CMaNGOS); area auras skip dead targets.
      */
     public int applyAuraEffect(Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect) && !target.alive()) {
+        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect) && !target.alive() || rules.stacking.stops(this, caster, target, sp)) {
             return 0;
         }
         if (sp.effect == EFFECT_APPLY_AURA && sp.id == SEAL_OF_RIGHTEOUSNESS) {

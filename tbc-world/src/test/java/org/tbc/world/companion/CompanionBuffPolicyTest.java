@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
@@ -50,6 +51,35 @@ class CompanionBuffPolicyTest {
         eng.apply(self, mate, fort, 1_000L);
         assertNull(CompanionBuffPolicy.decide(self, owner, snap, false, 0, List.of(fort), null),
                 "stranger " + stranger.guid + " is not a buff target");
+    }
+
+    /** With Might and Wisdom on its bar a paladin would otherwise replace the one with the other for ever. */
+    @Test
+    void decideWhenItsOwnBlessingWouldEndShouldLeaveTheTargetAlone() {
+        SpellEngine eng = new SpellEngine();
+        int might = 19740;
+        int wisdom = 19742;
+        for (int blessing : new int[] {might, wisdom}) {
+            eng.putTemplate(blessing, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 20, 20,
+                    30f, 0, 0, 0, 600_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        Player owner = livingPlayer(1, 0f, 0f);
+        Player snap = snapshot(10);
+        Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
+        List<SpellEngine.SpellInfo> bar = List.of(eng.info(might), eng.info(wisdom));
+        for (Unit expected : List.of(self, owner)) {
+            CompanionBuffPolicy.Choice choice = choose(eng, self, owner, snap, bar);
+            assertEquals(expected, choice.target());
+            assertEquals(might, choice.spell().id());
+            eng.apply(self, expected, choice.spell(), 1_000L);
+        }
+        assertNull(choose(eng, self, owner, snap, bar));
+    }
+
+    private static CompanionBuffPolicy.Choice choose(SpellEngine eng, Creature self, Player owner, Player snap,
+                                                     List<SpellEngine.SpellInfo> bar) {
+        return CompanionBuffPolicy.decide(self, owner, snap, false, 0, bar, null,
+                (target, sp) -> eng.rules.stacking.improves(eng, self, target, sp));
     }
 
     @Test

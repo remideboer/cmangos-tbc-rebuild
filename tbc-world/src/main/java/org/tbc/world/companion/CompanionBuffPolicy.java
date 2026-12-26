@@ -29,13 +29,24 @@ public final class CompanionBuffPolicy {
     public static Choice decide(Creature body, Player owner, Player snap, boolean inCombat,
                                 int nearbyHostiles, List<SpellEngine.SpellInfo> spells,
                                 BiPredicate<Unit, Unit> losClear) {
+        return decide(body, owner, snap, inCombat, nearbyHostiles, spells, losClear, (target, spell) -> true);
+    }
+
+    /**
+     * @param improves whether the target is better off with the spell: false when it would end another aura of the
+     *                 companion, such as a second blessing, or not land at all
+     */
+    public static Choice decide(Creature body, Player owner, Player snap, boolean inCombat,
+                                int nearbyHostiles, List<SpellEngine.SpellInfo> spells,
+                                BiPredicate<Unit, Unit> losClear, BiPredicate<Unit, SpellEngine.SpellInfo> improves) {
         if (body == null || owner == null || spells == null || spells.isEmpty()) {
             return null;
         }
         boolean pressed = inCombat || nearbyHostiles >= CompanionHealPolicy.HIGH_THREAT_HOSTILES;
         for (Unit target : targets(body, owner)) {
             for (SpellEngine.SpellInfo sp : spells) {
-                if (acceptable(body, owner, snap, target, sp, pressed, nearbyHostiles, losClear)) {
+                if (acceptable(body, owner, snap, target, sp, pressed, nearbyHostiles, losClear)
+                        && improves.test(target, sp)) {
                     return new Choice(sp, target);
                 }
             }

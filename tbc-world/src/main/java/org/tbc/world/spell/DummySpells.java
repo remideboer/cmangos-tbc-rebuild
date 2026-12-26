@@ -110,6 +110,10 @@ public final class DummySpells {
         if (wornOut != 0) {
             return wornOut;
         }
+        int bounced = e.rules.stacking.castError(e, p, target, id);
+        if (bounced != 0) {
+            return bounced;
+        }
         if (e.rules.targetStateMissing(p, target, id)) {
             return SPELL_FAILED_TARGET_AURASTATE;
         }

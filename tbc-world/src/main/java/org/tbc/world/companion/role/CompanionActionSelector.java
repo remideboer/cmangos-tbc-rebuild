@@ -49,7 +49,8 @@ public final class CompanionActionSelector {
         }
         CompanionBuffPolicy.Choice choice = CompanionBuffPolicy.decide(
                 body, owner, owner.companion.snapshot(), ctx.inCombat(), ctx.nearbyHostiles(), spells,
-                (from, to) -> world.surfaces().lineOfSight().clear(from, to));
+                (from, to) -> world.surfaces().lineOfSight().clear(from, to),
+                (target, sp) -> world.spells.rules.stacking.improves(world.spells, body, target, sp));
         return Optional.ofNullable(choice);
     }
 

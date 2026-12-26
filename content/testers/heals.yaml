@@ -24,7 +24,7 @@ characters:
     bar: [6603, 25225, 30324, 2457, 71]                   # Attack, Sunder Armor, Heroic Strike, Battle and Defensive Stance
 
   - name: Zealous
-    tests: "6.37, 6.38"
+    tests: "6.37, 6.38, 6.220"
     race: human
     class: paladin
     level: 70

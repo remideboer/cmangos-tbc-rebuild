@@ -48,6 +48,39 @@ class SpellEngineApplyAreaAuraPartyTest {
     }
 
     @Test
+    void applyAreaAuraPartyWhenAStrongerCopyIsThereShouldNotLand() {
+        SpellEngine eng = new SpellEngine();
+        int higher = 643;
+        eng.putTemplate(higher, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0, 275,
+                275, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0);
+        eng.putTemplate(SpellEngine.DEVOTION_AURA, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY,
+                SpellEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0, 55, 55, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                1, 0, 0);
+        eng.rules.stacking.putRank(SpellEngine.DEVOTION_AURA, SpellEngine.DEVOTION_AURA, 1);
+        eng.rules.stacking.putRank(higher, SpellEngine.DEVOTION_AURA, 2);
+        eng.rules.stacking.pairs.put(SpellEngine.DEVOTION_AURA, devotionRow(55));
+        eng.rules.stacking.pairs.put(higher, devotionRow(275));
+        Player p = new Player();
+        p.guid = 1;
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        p.setHealth(100);
+        Player paladin = new Player();
+        paladin.guid = 2;
+        eng.apply(p, p, eng.info(higher), 1_000L);
+        eng.apply(paladin, p, eng.info(SpellEngine.DEVOTION_AURA), 1_000L);
+        assertEquals(1, p.auras.size());
+        assertEquals(higher, p.auras.get(0).spellId());
+        assertEquals(275, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
+    }
+
+    private static AuraPairs.Row devotionRow(int armor) {
+        return new AuraPairs.Row(new int[6], 10, 0x40L, 0, 1, 1, 1,
+                new int[] {SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, 0, 0},
+                new int[] {SpellEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0}, new int[] {1, 0, 0}, new int[] {armor, 0, 0},
+                new int[3], new int[] {1, 0, 0}, new int[3]);
+    }
+
+    @Test
     void applyAreaAuraPartyWhenPermanentShouldSurviveExpirePulse() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();

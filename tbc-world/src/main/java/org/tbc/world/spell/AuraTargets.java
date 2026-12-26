@@ -64,6 +64,12 @@ public final class AuraTargets {
         return row == null ? 0 : row.b[0];
     }
 
+    /** IsPositiveEffect of effect {@code index} (0 to 2). A spell without a row is a buff. */
+    boolean buff(int spell, int index) {
+        Row row = rows.get(spell);
+        return row == null || row.buff(index);
+    }
+
     /** SpellAuraHolder::IsPositive: one harmful aura makes the whole icon a debuff. A spell without a row is a buff. */
     public boolean positive(int spell) {
         Row row = rows.get(spell);
@@ -158,7 +164,7 @@ public final class AuraTargets {
         }
     }
 
-    private static int[] three(ResultSet rs, String column) throws java.sql.SQLException {
+    static int[] three(ResultSet rs, String column) throws java.sql.SQLException {
         int[] out = new int[EFFECTS];
         for (int i = 0; i < EFFECTS; i++) {
             out[i] = SpellTemplateLoader.sqlInt(rs, column + (i + 1));

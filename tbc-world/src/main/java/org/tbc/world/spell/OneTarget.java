@@ -51,7 +51,8 @@ public final class OneTarget {
         return spell == other || a.family() != 0 && a.family() == b.family() && (a.familyFlags() & b.familyFlags()) != 0;
     }
 
-    private static void drop(SpellEngine e, Unit target, int spell) {
+    /** Takes {@code spell} off and shows it to everyone near. */
+    static void drop(SpellEngine e, Unit target, int spell) {
         GameMap map = e.effectMap;
         SheetDiff sheet = SheetDiff.of(target);
         AuraRemoval.drop(e, target, spell,

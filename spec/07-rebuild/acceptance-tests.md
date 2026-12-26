@@ -1650,6 +1650,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-398` — a demon keeps its buffs on automatic up on itself, its warlock and the group; Sacrifice and the like wait for a click. (**p0_junit** `StockPetTest`)
 - [x] `TP-SL34-399` — a right click on an item above the level, or for another class, race or profession, is refused with its reason and the item stays; a Hero only needs the profession. (**p0_junit** `EquipRulesTest`)
 - [x] `TP-SL34-400` — a party aura reaches the group with the radius of the spell, pets included, and ends when its caster is gone. (**p0_junit** `StockPetTest`, `SpellEngineApplyAreaAuraPartyTest`)
+- [x] `TP-SL34-401` — a new rank, armor, seal, aspect, elixir or flask ends the one before, on the sheet and in the icons; food leaves the others alone. (**p0_junit** `AuraStackingTest`)
+- [x] `TP-SL34-402` — each paladin gives one blessing and one aura; two paladins with the same aura do not take turns. (**p0_junit** `AuraStackingTest`, `SpellEngineApplyAreaAuraPartyTest`)
+- [x] `TP-SL34-403` — a weaker buff on somebody with a stronger one is refused with "a more powerful spell is already active". (**p0_junit** `AuraStackingTest`)
+- [x] `TP-SL34-404` — a companion or demon that buffs by itself keeps to one blessing, aura or armor instead of replacing it for ever. (**p0_junit** `AuraStackingTest`, `CompanionBuffPolicyTest`)
 
 ## Slice 35
 

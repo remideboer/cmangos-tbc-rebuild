@@ -55,10 +55,7 @@ final class PartyAreaAuraUpdate {
                         && member.mapId == paladin.mapId
                         && distSq(paladin, member) <= sq(radiusYards(eng, sp));
                 if (inRange) {
-                    if (!hasAuraFrom(member, spellId, paladin.guid)) {
-                        eng.apply(paladin, member, sp, 0L);
-                        publishApply(map, paladin, member, sp);
-                    }
+                    give(eng, map, paladin, member, sp);
                 } else if (hasAuraFrom(member, spellId, paladin.guid)) {
                     dropCopy(eng, map, paladin, member, spellId);
                 }
@@ -90,10 +87,7 @@ final class PartyAreaAuraUpdate {
                         && member.mapId == body.mapId
                         && distSq(body, member) <= sq(radiusYards(eng, sp));
                 if (inRange) {
-                    if (!hasAuraFrom(member, spellId, body.guid)) {
-                        eng.apply(body, member, sp, 0L);
-                        publishApply(map, body, member, sp);
-                    }
+                    give(eng, map, body, member, sp);
                 } else if (hasAuraFrom(member, spellId, body.guid)) {
                     dropCopy(eng, map, body, member, spellId);
                 }
@@ -101,6 +95,17 @@ final class PartyAreaAuraUpdate {
             dropStaleCopies(eng, map, body, member, casterPartySpells);
         }
         dropOutsideParty(eng, body, owner, map, party);
+    }
+
+    /** The same aura of somebody else stays, and so does a stronger one. */
+    private static void give(SpellEngine eng, GameMap map, Unit caster, Unit member, SpellEngine.SpellInfo sp) {
+        if (member.hasAura(sp.id())) {
+            return;
+        }
+        eng.apply(caster, member, sp, 0L);
+        if (member.hasAura(sp.id())) {
+            publishApply(map, caster, member, sp);
+        }
     }
 
     /** AreaAura::Update on a copy: it ends when its caster is gone or no longer has the aura. */

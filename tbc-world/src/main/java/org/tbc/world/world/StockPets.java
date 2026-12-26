@@ -180,7 +180,9 @@ public final class StockPets {
                 continue;
             }
             for (Unit friend : world.spells.rules.auraTargets.onlyCaster(spell) ? List.of(body) : friends(owner, body)) {
-                if (friend.alive() && !friend.hasAura(spell) && check(world, body, friend, owner.pet, spell) == 0) {
+                if (friend.alive() && !friend.hasAura(spell)
+                        && world.spells.rules.stacking.improves(world.spells, body, friend, world.spells.info(spell))
+                        && check(world, body, friend, owner.pet, spell) == 0) {
                     start(world, map, owner, body, friend == body ? new SpellCastTargets()
                             : SpellCastTargets.unit(friend.guid), spell);
                     return;
