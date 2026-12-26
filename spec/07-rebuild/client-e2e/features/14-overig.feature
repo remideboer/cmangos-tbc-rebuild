@@ -516,7 +516,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Talentpunten volgen het level en een trainer geeft ze terug
 
-    @TC-6.151 @handmatig
+    @TC-6.151 @auto
     Scenario: Talentpunten blijven kloppen na opnieuw inloggen
       Gegeven ik ben ingelogd als "Respec" op tester12, een druid van level 70 met 61 vrije talentpunten
       Als ik enkele talenten leer, uitlog en weer inlog
@@ -562,7 +562,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan ren ik als cheetah 40 procent sneller
       En ben ik daarna weer een tauren met een manabalk en de gewone snelheid
 
-    @TC-6.177 @handmatig
+    @TC-6.177 @auto
     Scenario: Volle mana na opnieuw inloggen
       Gegeven "Spellpower" op tester8 heeft een volle manabalk
       Als ik uitlog naar het karakterscherm en meteen weer inlog
@@ -797,7 +797,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een verslagen vijand met geld plunder en een quest met een geldbeloning inlever
       Dan stijgt het bedrag in de rugzak beide keren meteen, zonder opnieuw in te loggen
 
-    @TC-6.211 @handmatig
+    @TC-6.211 @auto
     Scenario: Shield Block houdt op na een geblokkeerde klap
       Gegeven ik speel Revenge en sta in Defensive Stance tegenover een vijand
       Als ik Shield Block gebruik terwijl hij slaat

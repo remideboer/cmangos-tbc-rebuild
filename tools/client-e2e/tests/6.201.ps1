@@ -1,7 +1,7 @@
 # 6.201 Spell Reflection sends the Fireball of a Bonechewer Evoker back, once.
 $enemy = 'Bonechewer Evoker'
 @{
-    Account = 'tester14'; Character = 'Mirror'; NeedsCommit = '676370af'
+    Account = 'tester14'; Character = 'Mirror'; NeedsCommit = 'a0b7e1be'
     Seconds = 365
     Patience = 30
     Helpers = @{ F2 = '/cast Bloodrage'; F7 = '/startattack'; F9 = "/target $enemy" }

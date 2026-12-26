@@ -199,7 +199,7 @@ Scenario's: [`04-priest-warlock.feature`](features/04-priest-warlock.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.90 | Prayer of Mending springt naar een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.90 | Prayer of Mending springt naar een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Spells van rogue, mage, hunter en druid
 
@@ -756,7 +756,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.152 | Mangle geeft de aanval voor beer en kat | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.153 | De trainer zet de talenten terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -767,7 +767,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.170 | Berenvorm | automatisch | ✅ pass | fc811cd | Pantser 2027 naar 9615, health 6042 naar 7260, 10 rage, 2,5 s per klap | De eerste run stond op de verkeerde plek |
 | TC-6.171 | Kattenvorm | automatisch | ✅ pass | fc811cd | Energie loopt op tot 100 in 7 s, 1,0 s per klap, Tiger's Fury weg met een andere vorm |  |
 | TC-6.172 | Reizen als dier en terug naar de eigen vorm | automatisch | ✅ pass | fc811cd | 7,1 naar 10,0 en terug naar 7,1 yard per seconde, daarna weer een manabalk |  |
-| TC-6.177 | Volle mana na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.177 | Volle mana na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.173 | Opnieuw inloggen als kat | automatisch | ✅ pass | fc811cd | Energiebalk met 100, 1,0 s per klap |  |
 | TC-6.174 | Houdingen van de warrior | automatisch | ✅ pass | dfefc3c | Rage naar 10; schade 495-668 naar 446-601; critical strike 5,26% naar 8,26% |  |
 
@@ -846,7 +846,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.211 | Shield Block houdt op na een geblokkeerde klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

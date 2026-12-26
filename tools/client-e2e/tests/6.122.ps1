@@ -1,6 +1,6 @@
 # 6.122 The talent for daggers counts only with a dagger in the hand.
 @{
-    Account = 'tester11'; Character = 'Weaponwise'; NeedsCommit = '676370af'
+    Account = 'tester11'; Character = 'Weaponwise'; NeedsCommit = 'a0b7e1be'
     Seconds = 50
     Patience = 30
     Casts = $false

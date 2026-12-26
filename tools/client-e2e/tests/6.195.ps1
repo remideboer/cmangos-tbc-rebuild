@@ -1,7 +1,7 @@
 # 6.195 A Heckling Fel Sprite resists a part of most Fireballs, and nothing of Frostbolt.
 $enemy = 'Heckling Fel Sprite'
 @{
-    Account = 'tester14'; Character = 'Kindler'; NeedsCommit = '676370af'
+    Account = 'tester14'; Character = 'Kindler'; NeedsCommit = 'a0b7e1be'
     Seconds = 120
     Patience = 30
     Helpers = @{ F9 = "/target $enemy" }
@@ -26,5 +26,9 @@ $enemy = 'Heckling Fel Sprite'
         $odd = @($less | Where-Object { $share = 5.0 * $_.F.resisted / ($_.F.resisted + $_.F.amount); [math]::Abs($share - [math]::Round($share)) -gt 0.03 })
         Check 'In fifths' $(if ($less.Count) { !$odd.Count }) (($less | ForEach-Object { "$($_.F.resisted) of $($_.F.resisted + $_.F.amount)" }) -join ', ')
         Check 'No Frostbolt does' $(if ($frost.Count -ge 3) { !$cold.Count }) "$($cold.Count) of $($frost.Count)"
+        # Their Fire Shield strikes every 3 seconds (D-42); three sprites near give three blows in that time.
+        $shield = @(Lines 'log' 'spell=Fire Shield', 'to=Kindler' | Where-Object { $_.Text -match '^SPELL_(DAMAGE|MISSED)' })
+        $most = ($shield | ForEach-Object { $at = $_.At; @($shield | Where-Object { $_.At -ge $at -and $_.At -lt $at + 2.5 }).Count } | Measure-Object -Maximum).Maximum
+        if ($shield.Count) { Check 'Fire Shield strikes every 3 seconds' ($most -le 3) "at most $most in 2.5 seconds" }
     }
 }

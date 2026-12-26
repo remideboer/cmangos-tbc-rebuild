@@ -76,7 +76,7 @@ Functionaliteit: Spells van de priest en de warlock
 
   Regel: Prayer of Mending geneest bij de volgende klap en springt verder
 
-    @TC-6.90 @handmatig @priest @companion
+    @TC-6.90 @auto @priest @companion
     Scenario: Prayer of Mending springt naar een companion
       Gegeven personage "Mending" heeft "Traveller" als companion bij zich
       Als ik Prayer of Mending op mezelf gebruik

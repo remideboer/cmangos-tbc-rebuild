@@ -1928,6 +1928,14 @@ ExpectFail 'In fifths' (Verdict ($frame + (& $bolts 16 'Fireball' 450 150) + (& 
 ExpectFail 'No Frostbolt' (Verdict ($frame + (& $bolts 16 'Fireball' 480 120) + (& $bolts 58 'Frostbolt' 480 120))) 'the wrong school'
 ExpectSetup 'only 0 Frostbolts' (Verdict ($frame + (& $bolts 16 'Fireball' 480 120))) 'nothing left to hit'
 
+# D-42: the shield of a sprite caught up on all it missed while nobody was near.
+$frame = @('0.00|ready|Kindler') + (Met 'select' 0.1 14) + (Met 'frost' 14.1 28) + (Met 'fire' 28.1 60) + '80.00|done|hits=0'
+$both = @(& $bolts 30 'Fireball' 480 120) + @(& $bolts 15 'Frostbolt' 600 0)
+$shield = { param($step, $count) 0..($count - 1) | ForEach-Object { $at = (32 + $_ * $step).ToString([cultureinfo]::InvariantCulture); "$at|log|SPELL_MISSED;spell=Fire Shield;by=Heckling Fel Sprite;to=Kindler;how=RESIST" } }
+Expect 'PASS' (Verdict ($frame + $both + (& $shield 3 6))) 'a shield every 3 seconds'
+Expect 'PASS' (Verdict ($frame + $both + (& $shield 1 12))) 'three sprites'
+ExpectFail 'Fire Shield' (Verdict ($frame + $both + (& $shield 0.05 100))) 'a shield every tick, from round ten'
+
 # --- 6.196 a much higher enemy, 6.197 blows of frost
 $test = '6.196'
 $try = { param($hits, $misses) $at = 18; foreach ($i in 1..($hits + $misses)) { if ($i -le $hits) { "$at|log|SPELL_DAMAGE;spell=Scorch;by=Stoker;to=Lesser Water Elemental;amount=200;crit=0;school=4" } else { "$at|log|SPELL_MISSED;spell=Scorch;by=Stoker;to=Lesser Water Elemental;how=RESIST" }; $at += 3 } }
@@ -2057,5 +2065,54 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
         }
     }
 }
+# --- 6.90 Prayer of Mending
+$test = '6.90'
+$good = @('0.00|ready|Mending') + (Met 'summon' 0.1 14) + (Met 'pray' 14.1 17) + (Met 'five' 17 17.1) + (Met 'pull' 17.2 20) + (Met 'blow' 20.1 24) +
+    '24.00|log|SWING_DAMAGE;spell=Attack;by=Servant of Allistarj;to=Mending;amount=150;crit=0' + '24.05|log|SPELL_HEAL;spell=Prayer of Mending;by=Mending;to=Mending;amount=800;crit=0' +
+    (Met 'jump' 24.1 25) + '25.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'amount=800;crit=0', 'amount=1200;crit=1')) 'a critical heal'
+ExpectFail 'heals 800' (Verdict (Without $good '*SPELL_HEAL*')) 'struck and not healed'
+ExpectFail 'heals 800' (Verdict ($good -replace 'amount=800', 'amount=1')) 'healed for nothing'
+ExpectFail 'Once' (Verdict ($good + '24.50|log|SPELL_HEAL;spell=Prayer of Mending;by=Mending;to=Mending;amount=800;crit=0')) 'it stays and heals again'
+ExpectFail 'five charges' (Verdict ((Without $good '*|five') + (Late 'five' 17 17.1))) 'less charges'
+ExpectFail 'jumps' (Verdict ((Without $good '*|jump') + (Late 'jump' 24.1 25))) 'it does not jump'
+ExpectSetup 'nobody struck' (Verdict (@('0.00|ready|Mending') + (Met 'summon' 0.1 14) + (Met 'pray' 14.1 17) + (Met 'five' 17 17.1) + (Met 'pull' 17.2 20) + (Late 'blow' 20.1 45) + '45.00|setup|nobody struck the priest' + '45.10|done|hits=0')) 'the companion killed it'
+
+# --- 6.177 mana after a new login
+$test = '6.177-preparation'
+$good = @('0.00|ready|Spellpower', '0.50|sheet|health=4000;mana=5000', '0.50|rage|now=5000') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'full before' (Verdict ($good -replace 'now=5000', 'now=4100')) 'not full yet'
+$test = '6.177'
+$good = @('0.00|ready|Spellpower', '0.05|previous|character=Spellpower;minutes=1', '0.50|sheet|health=4000;mana=5000', '0.50|rage|now=5000') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'first moment' (Verdict (($good -replace 'now=5000', 'now=3000') + '6.00|rage|now=5000')) 'it fills after the login'
+ExpectSetup 'run 6.177-preparation' (Verdict ($good -replace 'character=Spellpower', 'character=Crusader')) 'another login in between'
+
+# --- 6.151 talents after a new login
+$test = '6.151-preparation'
+$good = @('0.00|ready|Respec', '0.50|talents|free=61;spent=0;names=') + (Met 'before' 0.1 14) + '15.00|talents|free=58;spent=3;names=Ferocity 3' + (Met 'learn' 14.1 21) + (Met 'after' 21.1 23) + '23.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '61 points together' (Verdict ($good -replace 'free=61;', 'free=51;')) 'too few points'
+ExpectFail 'Points are learned' (Verdict (Without $good '15.00*')) 'nothing is learned'
+ExpectFail 'no longer free' (Verdict ($good -replace 'free=58', 'free=61')) 'a talent for nothing'
+$test = '6.151'
+$good = @('0.00|ready|Respec', '0.05|previous|character=Respec;minutes=1;talents=Ferocity 3', '0.50|talents|free=58;spent=3;names=Ferocity 3') + (Met 'look' 0.1 16) + '16.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'same talents' (Verdict ($good -replace 'free=58;spent=3;names=Ferocity 3', 'free=61;spent=0;names=')) 'the talents are gone'
+ExpectFail 'Free points' (Verdict ($good -replace 'free=58', 'free=61')) 'the points are free again'
+ExpectSetup 'no talent' (Verdict ($good -replace 'talents=Ferocity 3', 'talents=nil')) 'nothing was learned'
+
+# --- 6.211 Shield Block
+$test = '6.211'
+$good = @('0.00|ready|Revenge', '0.10|buffs|names=') + (Met 'stance' 0.1 13) + (Met 'select' 13.1 14) + (Met 'attacked' 14.1 16) + (Met 'face' 16.1 18) + '20.00|buffs|names=Shield Block' + (Met 'block' 18.1 20) +
+    '22.00|log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Revenge;amount=5;crit=0;blocked=4' + '22.10|buffs|names=' + (Met 'more' 20.1 60) + '60.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'SWING_DAMAGE(.*)amount=5;crit=0;blocked=4', 'SWING_MISSED$1how=BLOCK')) 'blocked in full'
+ExpectFail 'after the first block' (Verdict ($good -replace '^22.10\|buffs', '25.00|buffs')) 'it stays its five seconds'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '22.00*')) 'nothing was blocked'
+ExpectSetup 'attacked too' (Verdict ($good + '23.00|log|SWING_DAMAGE;spell=Attack;by=Thuros Lightfingers;to=Revenge;amount=9;crit=0')) 'another enemy'
+
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

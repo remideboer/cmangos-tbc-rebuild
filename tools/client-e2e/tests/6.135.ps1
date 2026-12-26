@@ -1,6 +1,6 @@
 # 6.135 Pick Lock on a box in the bags opens it; one that asks for more Lockpicking stays shut.
 @{
-    Account = 'tester11'; Character = 'Locksmith'; NeedsCommit = '260a714d'
+    Account = 'tester11'; Character = 'Locksmith'; NeedsCommit = 'a0b7e1be'
     Place = @{ map = 0; x = -4861; y = 743.5; radius = 6; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 170
     Patience = 30

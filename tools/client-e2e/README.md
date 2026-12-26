@@ -121,6 +121,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.43` | A Sunscale Screecher below 30% health calls the other one | 180 | after the respawn |
 | `6.48` | Attack power, and the damage with and without the hammer | 70 | yes |
 | `6.91` | The spell damage of two rings in the character window and in Fire Blast | 110 | after a minute |
+| `6.90` | Prayer of Mending: five charges, 800 health at the first blow, and on to the companion with four | 120 | after the respawn |
 | `6.92` | Crusader on a sword: the tooltip, 100 strength for 15 seconds. Row 6.93: a sharpening stone gives 12 damage | 330 | no, the sword is enchanted |
 | `6.93` | The enchant and the stone are there after a new login | 45 | only right after `6.92` |
 | `6.95` | Spell haste: Fireball and its bar take 3.2 seconds | 95 | after a minute |
@@ -132,10 +133,13 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.124` | The health of the talent is there at once after a new login | 50 | only right after `6.123` |
 | `6.127` | Four parts of Gladiator's Battlegear: Intercept waits 25 seconds | 110 | after a minute |
 | `6.132` | A helm "of the Champion": the tooltip, and what is lost without it | 55 | when the helm is on again |
+| `6.151-preparation`, `6.151` | Talents learned, and still there after a new login; 61 points together | 65, 50 | in this order; the talent is learned once |
 | `6.147` | A pole and a lure raise Fishing to 145; without a pole it refuses | 65 | after 10 minutes, with the pole back |
 | `6.150` | Blackmoss comes to a hunter who shoots once and stands still, and does not heal | 110 | after the respawn |
 | `6.172` | Travel Form is 40% faster, and gives the own speed and the mana bar back | 75 | yes |
 | `6.173` | A druid that logs out as a cat comes back as one | 50 | only right after `6.172` |
+| `6.177-preparation`, `6.177` | All the mana is there at once after a new login | 50, 50 | yes, in this order |
+| `6.211` | Shield Block ends with the first blow it blocks | 170 | after the respawn; moves the character |
 | `6.185` | The buff of food goes with the first step | 60 | yes |
 | `6.191` | A fall of 41 yards takes half of the health | 60 | no, it moves the character |
 | `6.191-slow` | The same fall with Slow Fall takes nothing | 70 | no, it moves the character |
@@ -313,12 +317,12 @@ does not spoil the test.
 
 ## The cases that never ran
 
-117 of the 277 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+118 of the 278 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for a round | 4 | `6.48`, `6.96`, `6.113`, `6.127` |
-| Possible, no script yet | 35 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.23b`, `6.44b`, `6.90`, `6.94`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `O.9`, `6.34`, `6.35`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.133`, `6.151-152`, `6.175-177`, `6.199` |
+| Script ready, waits for a round | 8 | `6.48`, `6.90`, `6.96`, `6.113`, `6.127`, `6.151`, `6.177`, `6.211` |
+| Possible, no script yet | 32 | `6.1a`, `6.1b`, `6.1c`, `3.3`, `2.6d`, `6.23b`, `6.44b`, `6.94`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.7`, `O.9`, `6.34`, `6.35`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `O.5`, `6.133`, `6.152`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 42 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 22 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 13 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `7.13`, `7.14` |

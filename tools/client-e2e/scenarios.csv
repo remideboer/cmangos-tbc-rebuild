@@ -80,52 +80,58 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.74;;Shadowstep;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;30;120;;;;;yes;
 6.77;;Targeter;0 -9920 -130;Defias Dockworker;50;12;leave;60;230;589*20/8104*5;;;yes;yes;
 6.98;;Comeback;0 -9236 -47;Young Wolf/Mangy Wolf;35;12;leave;200;360;992*2;;;yes;;Two enemies: the first is back after 3 minutes
-6.99;24;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27065*1/34120*2/27019*1;;;;;
+6.99;;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27065*1/34120*2/27019*1;;;;;
 7.1;;Shadowfang;0 -233 1567.5;;;;none;30;130;;;;;yes;The check does not play the script of the instance
 7.1-again;;Shadowfang;any;;;;none;30;80;;;;;;Inside the instance, right after 7.1
 7.10;;Shadowport;33 -75 2142;Archmage Arugal;45;12;leave;45;140;585*1;;;;yes;
 8.1;;Daredevil;1 -8418.0 1502.0;;;;none;60;205;;;;;yes;Also judges 8.2
 3.8;;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
-3.10;1;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
+3.10;;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
 7.11;;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
 6.189;;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
-6.135;21;Locksmith;0 -4861 743.5;;;;none;60;95;1804*2;16884*1/4638*1/5060*1;;;;
-6.136;22;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
+6.135;2;Locksmith;0 -4861 743.5;;;;none;60;95;1804*2;16884*1/4638*1/5060*1;;;;
+6.136;;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
 6.140;;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
-6.139;2;Cutpurse;0 -11013 178;Defias Night Blade;10;12;none;60;100;;;;;yes;
+6.139;;Cutpurse;0 -11013 178;Defias Night Blade;10;12;none;60;100;;;;;yes;
 6.184;;Skulker;1 -3693.1 -4506;Theramore Combat Dummy;14;12;none;60;125;1787*1/11305*1/26862*1;18776*1;;;yes;
-6.170;19;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
+6.170;;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
 6.174;;Stances;1 -3688.1 -4506.1;;;;none;50;95;2687*1/71*1/2458*1;;;;;
-6.125;23;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
+6.125;;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
 5.1;;Wolves;0 -9462.5 -551.6;Gray Forest Wolf;10;12;leave;60;90;;;;yes;;
-6.48;;Bulwark;;;;;none;1;70;;;;;;
-6.91;27;Spellpower;;Theramore Combat Dummy;25;12;none;60;110;;24358*1/19147*1;;;;
-6.92;25;Crusader;;Theramore Combat Dummy;8;12;none;60;330;;16207*1/14344*2/12811*2/23529*1;;;;
-6.93;26;Crusader;;;;;none;1;45;;;;;;
-6.95;28;Spellhaste;;Theramore Combat Dummy;25;12;none;60;95;;;;;;
-6.96;;Longshot;;Theramore Combat Dummy;25;12;none;60;110;;;;;;
-6.97;29;Defender;;;;;none;1;55;;;;;;
-6.113;;Trinketeer;;Theramore Combat Dummy;8;12;none;60;320;;;;;;
-6.122;32;Weaponwise;;;;;none;1;55;;25110*1;;;;
-6.123;33;Embraced;;;;;none;1;50;;;;;;
-6.124;34;Embraced;;;;;none;1;50;;;;;;
-6.127;;Gladiator;;Theramore Combat Dummy;25;12;none;60;110;;;;;;
-6.132;30;Prospector;;;;;none;1;55;;;;;;
-6.147;31;Angler;;;;;none;1;65;;6529*1;;;;
-6.191;4;Plummet;1 -6118 -3248;;;;none;40;60;;;;;yes;
-6.191-slow;5;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
+6.48;17;Bulwark;;;;;none;1;70;;;;;;
+6.91;;Spellpower;;Theramore Combat Dummy;25;12;none;60;110;;24358*1/19147*1;;;;
+6.92;9;Crusader;;Theramore Combat Dummy;8;12;none;60;330;;16207*1/14344*2/12811*2/23529*1;;;;
+6.93;10;Crusader;;;;;none;1;45;;;;;;
+6.95;;Spellhaste;;Theramore Combat Dummy;25;12;none;60;95;;;;;;
+6.96;16;Longshot;;Theramore Combat Dummy;25;12;none;60;110;;;;;;
+6.97;;Defender;;;;;none;1;55;;;;;;
+6.113;19;Trinketeer;;Theramore Combat Dummy;8;12;none;60;320;;;;;;
+6.122;3;Weaponwise;;;;;none;1;55;;25110*1;;;;
+6.123;;Embraced;;;;;none;1;50;;;;;;
+6.124;;Embraced;;;;;none;1;50;;;;;;
+6.127;18;Gladiator;;Theramore Combat Dummy;25;12;none;60;110;;;;;;
+6.132;;Prospector;;;;;none;1;55;;;;;;
+6.147;;Angler;;;;;none;1;65;;6529*1;;;;
+6.191;;Plummet;1 -6118 -3248;;;;none;40;60;;;;;yes;
+6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
 6.192;6;Ember;0 -7760 -1220;;;;none;60;75;27128*1;;;;yes;
-6.193;7;Diver;;;;;none;1;120;;;;;yes;
-6.200;8;Trembler;;Scorpid Terror;45;45;meet;50;200;;;;yes;yes;
-6.201;9;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
-6.195;18;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
-6.196;17;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
-6.198;20;Shifter;1 -3689.1 -4506.1;;;;none;1;65;26990*1;;;;;
-6.202;3;Shifter;1 -3689.1 -4506.1;;;;none;1;70;9634*2/768*1;;;;;
-6.172;15;Shifter;1 -3689.1 -4506.1;;;;none;1;75;783*1/768*1;;;;;Steps aside and back
-6.173;16;Shifter;any;;;;none;1;50;;;;;;Right after 6.172, which logs out as a cat
-6.40;13;Salute;;General Marcus Jonathan;12;12;none;20;55;;;;;;
-4.4;12;Commander;;Theramore Combat Dummy;8;12;none;60;130;;;;;;With Heroics as companion
-6.43;10;Shrill;;Sunscale Screecher;40;12;meet;60;180;;;;yes;yes;
-6.150;11;Rare;;Blackmoss the Fetid;40;12;leave;60;110;;2512*20;;;;
-6.185;14;Skulker;1 -3693.1 -4506;;;;none;1;60;;27854*1;;;yes;
+6.193;;Diver;;;;;none;1;120;;;;;yes;
+6.200;5;Trembler;;Scorpid Terror;45;45;meet;50;200;;;;yes;yes;
+6.201;1;Mirror;;Bonechewer Evoker;45;12;meet;60;200;;2362*1;;yes;yes;
+6.195;20;Kindler;;Heckling Fel Sprite/Flamewaker Imp;36;12;meet;50;95;8400*7/7322*5;;;yes;;
+6.196;8;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
+6.198;;Shifter;1 -3689.1 -4506.1;;;;none;1;65;26990*1;;;;;
+6.202;;Shifter;1 -3689.1 -4506.1;;;;none;1;70;9634*2/768*1;;;;;
+6.172;;Shifter;1 -3689.1 -4506.1;;;;none;1;75;783*1/768*1;;;;;Steps aside and back
+6.173;;Shifter;any;;;;none;1;50;;;;;;Right after 6.172, which logs out as a cat
+6.40;;Salute;;General Marcus Jonathan;12;12;none;20;55;;;;;;
+4.4;;Commander;;Theramore Combat Dummy;8;12;none;60;130;;;;;;With Heroics as companion
+6.43;7;Shrill;;Sunscale Screecher;40;12;meet;60;180;;;;yes;yes;
+6.150;;Rare;;Blackmoss the Fetid;40;12;leave;60;110;;2512*20;;;;
+6.185;;Skulker;1 -3693.1 -4506;;;;none;1;60;;27854*1;;;yes;
+6.90;11;Mending;;Servant of Allistarj/Shadowsworn Cultist;30;12;leave;45;120;33076*1;;;;;With Traveller as companion
+6.177-preparation;12;Spellpower;;;;;none;1;50;;;;;;
+6.177;13;Spellpower;;;;;none;1;50;;;;;;
+6.151-preparation;14;Respec;;;;;none;1;65;;;;;;
+6.151;15;Respec;;;;;none;1;50;;;;;;
+6.211;4;Revenge;0 -9663 -9.6;Defias Bandit;30;12;meet;90;170;;;;yes;yes;

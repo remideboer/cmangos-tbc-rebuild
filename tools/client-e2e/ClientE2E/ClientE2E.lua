@@ -114,12 +114,14 @@ local function auras(read, unit, wanted)
     return found, table.concat(names, "/")
 end
 
--- Applications of a debuff; the client gives 0 for one that does not stack.
+-- Applications of a debuff or charges of a buff; the client gives 0 for one that does not stack.
 local function stacks(unit, wanted)
-    for i = 1, 40 do
-        local name, _, _, count = UnitDebuff(unit, i)
-        if not name then return 0 end
-        if name == wanted then return math.max(count or 1, 1) end
+    for _, list in ipairs({ UnitDebuff, UnitBuff }) do
+        for i = 1, 40 do
+            local name, _, _, count = list(unit, i)
+            if not name then break end
+            if name == wanted then return math.max(count or 1, 1) end
+        end
     end
     return 0
 end
@@ -191,10 +193,10 @@ local function characterWindow()
     local base, plus, minus = UnitAttackPower("player")
     local defense, more = UnitDefense("player")
     return string.format("armor=%d;health=%d;strength=%d;stamina=%d;attack=%d;low=%.0f;high=%.0f;speed=%.0f;crit=%.0f;dodge=%.0f;parry=%.0f;block=%.0f;"
-        .. "defense=%d;expertise=%d;rating=%d;fire=%d;firecrit=%.0f;ranged=%.0f", (select(2, UnitArmor("player"))), UnitHealthMax("player"),
+        .. "defense=%d;expertise=%d;rating=%d;fire=%d;firecrit=%.0f;ranged=%.0f;mana=%d", (select(2, UnitArmor("player"))), UnitHealthMax("player"),
         (select(2, UnitStat("player", 1))), (select(2, UnitStat("player", 3))), base + plus + minus, low, high, UnitAttackSpeed("player") * 100,
         GetCritChance() * 100, GetDodgeChance() * 100, GetParryChance() * 100, GetBlockChance() * 100, defense + more, (GetExpertise()),
-        GetCombatRating(9), GetSpellBonusDamage(3), GetSpellCritChance(3) * 100, (UnitRangedDamage("player")) * 100)
+        GetCombatRating(9), GetSpellBonusDamage(3), GetSpellCritChance(3) * 100, (UnitRangedDamage("player")) * 100, UnitManaMax("player"))
 end
 
 -- Points in every talent that has some.
@@ -335,7 +337,7 @@ local conditions = {
     -- So much health, in percent. A test that is done again can begin with the wounds of the last one.
     whole = function(s) return UnitHealth("player") >= UnitHealthMax("player") * s.at / 100 end,
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
-    stacks = function(s) return stacks("player", s.spell) >= s.count end,
+    stacks = function(s) return stacks(s.who or "player", s.spell) >= s.count end,
     poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
     -- One death, or as many as the step asks for.
     death = function(s)
