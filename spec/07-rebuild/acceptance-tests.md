@@ -2103,6 +2103,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-841` — The Settings tab of the launcher has a checkbox for holidays, on by default. (**p0_junit** `LauncherFrameTest`)
 - [x] `TP-SL34-842` — Drain Soul with full bags gives no shard and says that the bags are full. (**p0_junit** `BagRoomTest`)
 - [x] `TP-SL34-843` — Without room a spell that makes something does not start, keeps mana and materials and says why, as for a second unique item; a healthstone says it too. (**p0_junit** `BagRoomTest`)
+- [x] `TP-SL34-844` — Every character that a scenario or a client script logs in with is in the shipped roster, on that login. (**p0_junit** `TestAccountTest`)
 - [x] `TP-SL34-845` — An idle friend within 5 yards of the pulled enemy joins two seconds after the pull; one further away does not. (**p0_junit** `AlliesTest`)
 - [x] `TP-SL34-846` — `creature_template.CallForHelp` reaches further; another faction stays out, and a creature with extra flag 0x800 does not call. (**p0_junit** `AlliesTest`)
 - [x] `TP-SL34-847` — Later in the fight whoever stands next to it joins as well, but a stunned creature gets no help. (**p0_junit** `AlliesTest`)

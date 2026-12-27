@@ -26,10 +26,13 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -460,6 +463,34 @@ class TestAccountTest {
         }
         assertTrue(listed > 0);
         assertEquals(listed, TestRoster.read(shipped).characters().size());
+    }
+
+    /** TP-SL34-844: whoever a scenario or a client script logs in with is in the shipped roster, on that login. */
+    @Test
+    void everyCharacterOfTheClientTestsShouldBeInTheShippedRoster() throws Exception {
+        List<String> known = TestRoster.read(Path.of("..", "content", "testers")).characters().stream()
+                .map(c -> c.login().toLowerCase(Locale.ROOT) + " " + c.name()).toList();
+        List<String> scenarios = named(Path.of("..", "spec", "07-rebuild", "client-e2e", "features"),
+                "\"(?<name>[A-Z][a-z]+)\" op (?<login>tester\\d*)");
+        List<String> scripts = named(Path.of("..", "tools", "client-e2e", "tests"),
+                "Account = '(?<login>tester\\d*)'; *\\S*Character = '(?<name>[A-Z][a-z]+)'");
+        assertFalse(scenarios.isEmpty());
+        assertFalse(scripts.isEmpty());
+        assertEquals(List.of(), Stream.concat(scenarios.stream(), scripts.stream())
+                .filter(use -> !known.contains(use.substring(use.indexOf(' ') + 1))).toList());
+    }
+
+    /** "file login name" for each character that the files in {@code dir} name. */
+    private static List<String> named(Path dir, String pattern) throws Exception {
+        List<String> found = new ArrayList<>();
+        try (var files = Files.list(dir)) {
+            for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
+                Pattern.compile(pattern).matcher(Files.readString(file)).results()
+                        .map(m -> file.getFileName() + " " + m.group("login") + " " + m.group("name"))
+                        .distinct().forEach(found::add);
+            }
+        }
+        return found;
     }
 
     private World world(boolean enabled, String roster) throws Exception {
