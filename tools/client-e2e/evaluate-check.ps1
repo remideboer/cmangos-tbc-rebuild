@@ -2822,7 +2822,7 @@ function Blasts([double[]] $times, [int[]] $costs, [int] $most = 3) {
     $at = 13.5; $mana = 9000; $dot = [cultureinfo]::InvariantCulture
     foreach ($i in 0..3) {
         [string]::Format($dot, '{0:0.00}|cast|start;spell=Arcane Blast', $at); $at += $times[$i]; $mana -= $costs[$i]
-        [string]::Format($dot, '{0:0.00}|cast|succeeded;spell=Arcane Blast', $at); [string]::Format($dot, '{0:0.00}|rage|now={1}', ($at + 0.05), $mana)
+        [string]::Format($dot, '{0:0.00}|cast|succeeded;spell=Arcane Blast', $at); [string]::Format($dot, '{0:0.00}|cast|succeeded;spell=Arcane Blast', $at); [string]::Format($dot, '{0:0.00}|rage|now={1}', ($at + 0.05), $mana)
         if ($i -lt $most) { [string]::Format($dot, '{0:0.00}|charges1|now={1}', ($at + 0.02), ($i + 1)) }
         $at += 0.1
         if ($i -eq 2) { if ($most -ge 3) { Met 'three' 13.1 $at } else { Late 'three' 13.1 $at } }

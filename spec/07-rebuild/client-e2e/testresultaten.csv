@@ -407,3 +407,26 @@ TC-6.241;2026-12-26;45fbb0e;automatisch;2;inconclusive;Een Fireball landde, met 
 TC-6.239;2026-12-26;45fbb0e;automatisch;2;inconclusive;"Mind Blast deed 363 zonder Shadowform; erna kwam er geen";"In Shadowform toont de client een eigen, lege actiebalk; het script gebruikt nu de naam van de spell. Daarna was de priest dood. Nog een keer";20261226-161206-6.239-1
 TC-6.282;2026-12-26;45fbb0e;automatisch;3;pass;"Charge en Hamstring worden in Defensive Stance geweigerd met Must be in Battle Stance; in Battle Stance werkt Hamstring";"De dummy stond eerst te dichtbij voor Charge; de warrior loopt nu eerst achteruit";20261226-162051-6.282-1
 TC-6.231;2026-12-26;45fbb0e;automatisch;4;pass;"Seal of Blood bij elke klap, 202 health voor 2051 schade; Holy Vengeance groeit naar vijf; Judgement doet 120 met een en 600 met vijf";"D-49 bevestigd in de client. Een kritieke Judgement of Vengeance doet 1,5 keer zoveel, niet 2; dezelfde opname opnieuw beoordeeld. Het log noemt hem Judgement: D-52";20261226-162317-6.231-1
+TC-6.309;2026-12-27;c9e0407;automatisch;1;pass;Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht;;20261227-001658-6.309-1
+TC-6.239;2026-12-27;c9e0407;automatisch;1;pass;Mind Blast doet 355 zonder en 425 met Shadowform;;20261227-001905-6.239-1
+TC-6.241;2026-12-27;c9e0407;automatisch;1;pass;Tien Fireballs van 16 tot 23, bijna allemaal verschillend;D-50 bevestigd in de client;20261227-002135-6.241-1
+TC-6.306;2026-12-27;c9e0407;automatisch;1;inconclusive;Sunder Armor kwam 45 keer niet van de knop met Out of range, terwijl de gewone klappen van de warrior wel raakten;D-53. Waarschijnlijk staat de ravager op de helling net te ver weg voor de client en niet voor de server;20261227-002433-6.306-1
+TC-6.15;2026-12-27;c9e0407;automatisch;1;fail;"Zeven Frostbolts kosten mana, maar maar twee staan in het gevechtslog; daarna komt hij bij 8% mana naar de speler toe";D-54: een geweerde spell komt niet als Resist in het log. De priest is level 20 en de tovenaar 9 of 10, dus hij weert er veel;20261227-002903-6.15-1
+TC-6.242;2026-12-27;c9e0407;automatisch;1;inconclusive;Twee Frostbolts, van 20 en 21;Binnen het bereik van 17 tot 26, maar drie zijn nodig;20261227-002903-6.15-1
+TC-6.92;2026-12-27;c9e0407;automatisch;2;pass;Holy Strength komt en blijft 15,0 s;"De eerste keer kwam het personage niet in de wereld; de runner probeerde het zelf opnieuw";20261227-003120-6.92-1b
+TC-6.93;2026-12-27;c9e0407;automatisch;1;pass;De steen geeft 12 schade: 243-312 naar 255-324;;20261227-003120-6.92-1b
+TC-6.332;2026-12-27;c9e0407;automatisch;1;pass;Holy Strength geeft op level 70 60 kracht: 145 naar 205;;20261227-003120-6.92-1b
+TC-6.316;2026-12-27;c9e0407;automatisch;1;pass;Conflagrate is donker zonder Immolate, licht ermee op, doet 627 schade en haalt Immolate weg;;20261227-003611-6.316-1
+TC-6.315;2026-12-27;c9e0407;automatisch;1;inconclusive;Geen dummy geselecteerd;"Mijn script klikte op een vraag die er niet was, en de client wachtte daarna nog op een wapen voor het gif. Hersteld; nog een keer";20261227-003819-6.315-1
+TC-6.330;2026-12-27;c9e0407;automatisch;1;pass;Arcane Blast duurt 2,45, 2,17, 1,80 en 1,49 s en kost 195, 341, 487 en 633 mana;De debuff heeft dezelfde naam, en mijn script telde daardoor elke cast dubbel. Dezelfde opname opnieuw beoordeeld;20261227-004056-6.330-1
+TC-6.317;2026-12-27;c9e0407;automatisch;1;pass;Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg;;20261227-004306-6.317-1
+TC-6.318;2026-12-27;c9e0407;automatisch;1;pass;Ferocious Bite doet 2736 en brengt de energie van 95 naar 0;;20261227-004306-6.317-1
+TC-6.350;2026-12-27;c9e0407;automatisch;1;pass;Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234);D-52 bevestigd in de client;20261227-004553-6.350-1
+TC-6.327;2026-12-27;c9e0407;automatisch;1;pass;Drie drankjes geven 845, 768 en 738 mana;;20261227-004821-6.327-1
+TC-6.323;2026-12-27;c9e0407;automatisch;1;inconclusive;De piraat vluchtte met 11% health, kwam van achteren terug en bleef leven;"De warrior draait niet mee. Hij gebruikt nu Hamstring en Execute; nog een keer";20261227-005456-6.323-1
+TC-6.324;2026-12-27;c9e0407;automatisch;1;inconclusive;De warrior was dood bij het inloggen;"Gevolg van TC-6.323; samen nog een keer";20261227-005837-6.324-1
+TC-6.336;2026-12-27;c9e0407;automatisch;1;pass;Basic Campfire lukt zonder hout in de tas;;20261227-005950-6.336-1
+TC-6.340;2026-12-27;c9e0407;automatisch;1;pass;De shaman krijgt Sapta Sight;;20261227-010203-6.340-1
+TC-6.343;2026-12-27;c9e0407;automatisch;1;pass;De paladin draagt Dragonmaw Illusion en niemand valt aan;;20261227-010333-6.343-1
+TC-6.344;2026-12-27;c9e0407;automatisch;1;pass;"Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg";;20261227-010513-6.344-1
+TC-6.321;2026-12-27;c9e0407;automatisch;1;pass;Enduring Judgement komt na een Judgement en tikt vier keer 120;;20261227-010701-6.321-1

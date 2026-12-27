@@ -275,15 +275,23 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round fifteen: the numbers in `scenarios.csv`, 19 runs, 57 minutes at most, on a world that has just started and has e2f1c571.
-`Gassed` goes first, because it dies. `6.324` comes right after `6.323`. `6.350` and `6.321` both ask for the mana of `Commander`, so they
-are apart.
+Again: `6.315`, and `6.323` with `6.324` right after it. `6.306` waits for D-53 and `6.15` for D-54, or both fail once more. All of them on
+a world that has just started.
 
-Without a verdict so far: `6.239`, `6.241`, `6.306`, `6.309`. `6.306` has a character of its own now, `Sunderer`, beside an enemy of about
-its level: the dummies are of level 1, and a warrior of level 70 never misses those. That is also why `6.307` has no script. Shred
-(`6.328`) asks for a place behind the dummy, which turns along.
+### After round fifteen, 27 December on c9e04070
 
-`6.15` now also judges row 6.242 and `6.92` row 6.332.
+Passed: `6.92`, `6.239`, `6.241`, `6.309`, `6.316`, `6.317`, `6.321`, `6.327`, `6.336`, `6.340`, `6.343`, `6.344`, `6.350`, and after a
+repair of the check and a second look at the same record `6.330`. `6.92` also shows rows 6.93 and 6.332, `6.317` row 6.318. Seen in the
+client: D-50 and D-52 are gone.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.306` | The own blows land, but the client says "Out of range" to every Sunder Armor. The server leaves the height out of the distance of a player (D-53) | Unchanged |
+| `6.15` | Five of the seven Frostbolts are not in the combat log. The server tells a miss with a packet that the client reads as DAMAGE_SHIELD_MISSED (D-54) | Unchanged |
+| `6.330` | The debuff has the name of the spell, so every cast counted twice | One success for each start |
+| `6.315` | A click on a question that was not there, and then the client waited for an item for the second dose and selected nobody | Clicks only when it asks, one dose |
+| `6.323` | The pirate ran away at 11%, came back from behind and was never hit again | Hamstring and Execute |
+| `6.324` | The character had died after `6.323` | Unchanged |
 
 ### After the second half of round fourteen, 26 December on 45fbb0e7
 
@@ -498,11 +506,10 @@ does not spoil the test.
 
 ## The cases that never ran
 
-201 of the 423 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+185 of the 423 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 16 | `6.242`, `6.315-318`, `6.321`, `6.323`, `6.324`, `6.327`, `6.330`, `6.332`, `6.336`, `6.340`, `6.343`, `6.344`, `6.350` |
 | New, no script yet | 77 | `6.221-226`, `6.229`, `6.232`, `6.233`, `6.236-238`, `6.246`, `6.247`, `6.249-255`, `6.257`, `6.259-281`, `6.285-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.320`, `6.328`, `6.333-335`, `6.337-339`, `6.341`, `6.342`, `6.345`, `6.347-349` |
 | Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |

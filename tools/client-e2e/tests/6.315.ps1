@@ -4,12 +4,13 @@ $enemy = 'Theramore Combat Dummy'
     Account = 'tester'; Character = 'Shiv'; NeedsCommit = 'c753a0bd'
     Seconds = 220
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
-    # Slot 17 is the off hand; the poison takes 3 seconds.
-    Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = '/use Deadly Poison VII'; F5 = "/use 17`n/click StaticPopup1Button1" }
+    # Slot 17 is the off hand; the poison takes 3 seconds. Only a hand with a poison on it asks before it takes another one.
+    # F8 comes third: a second F6 would leave the client waiting for an item, and then it selects nobody.
+    Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = '/use Deadly Poison VII'; F5 = "/use 17`n/run if StaticPopup1:IsShown() then StaticPopup1Button1:Click() end" }
     Watch = @{ log = $true; periodic = $true; cast = $true; combo = $true; marks = $true; markStacks = 'Deadly Poison'; button = 10; enemy = $enemy }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 18 } }
-        @{ Keys = @('F6', 'F5'); Every = 4000; Observe = @{ name = 'poison'; cond = 'wait'; wait = 9; seconds = 12 } }
+        @{ Keys = @('F6', 'F5', 'F8', 'F8'); Every = 4000; Observe = @{ name = 'poison'; cond = 'wait'; wait = 9; seconds = 12 } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 3; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
         @{ Keys = @('3'); Every = 1300; Observe = @{ name = 'one'; cond = 'combo'; count = 1; seconds = 15; setup = 'no combo point' } }
         @{ Keys = @('9'); Every = 1300; Observe = @{ name = 'short'; cond = 'debuff'; who = 'target'; spell = 'Rupture'; seconds = 12 } }

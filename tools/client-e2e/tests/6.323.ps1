@@ -4,12 +4,13 @@
     Account = 'tester13'; Character = 'Privateer'; NeedsCommit = 'a75208f7'
     Seconds = 150
     Patience = 30
-    Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack'; F6 = '/cast Sunder Armor'; F5 = '/script ExpandFactionHeader(0)' }
+    Helpers = @{ F9 = '/targetenemy'; F7 = '/startattack'; F6 = '/cast Hamstring'; F4 = '/cast Execute'; F5 = '/script ExpandFactionHeader(0)' }
     Watch = @{ log = $true; deaths = $true; own = $true; factions = @('Booty Bay', 'Ratchet', 'Gadgetzan', 'Everlook', 'Bloodsail Buccaneers'); starts = 'Bloodsail' }
+    # It runs at 15% and comes back from behind: Hamstring holds it and Execute ends it before that.
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; starts = 'Bloodsail'; full = 0; seconds = 40; clear = 'F9'; setup = 'no pirate' } }
         @{ Keys = @('W:300', 'F7'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Privateer'; seconds = 30; setup = 'no fight with the pirate' } }
-        @{ Keys = @('F7', 'F6'); Every = 1200; Observe = @{ name = 'dead'; cond = 'over'; seconds = 70; setup = 'the pirate did not die' } }
+        @{ Keys = @('F7', 'F6', 'F4'); Every = 800; Observe = @{ name = 'dead'; cond = 'over'; seconds = 70; setup = 'the pirate did not die' } }
         @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'window'; cond = 'wait'; wait = 4; seconds = 6 } }
     )
     NotProven = 'The look of the reputation window: the record reads its lines'

@@ -17,9 +17,10 @@ $enemy = 'Theramore Combat Dummy'
     Judge = {
         $three = Step 'three'
         $most = [int] (Lines 'charges1' | ForEach-Object { $_.F.now } | Measure-Object -Maximum).Maximum
-        $casts = @(foreach ($done in Lines 'cast' 'succeeded;spell=Arcane Blast') {
-            $begin = Last @(Lines 'cast' 'start;spell=Arcane Blast' | Where-Object At -lt $done.At)
-            if ($begin) { [pscustomobject]@{ Long = $done.At - $begin.At; Cost = ManaSpent $done.At } }
+        # The debuff is a spell of the same name: a cast says twice that it succeeded.
+        $casts = @(foreach ($begin in Lines 'cast' 'start;spell=Arcane Blast') {
+            $done = First @(Lines 'cast' 'succeeded;spell=Arcane Blast' | Where-Object At -gt $begin.At)
+            if ($done) { [pscustomobject]@{ Long = $done.At - $begin.At; Cost = ManaSpent $done.At } }
         })
         Check 'The mage gets a debuff up to three' $(if ($three) { if ($three.Met) { $true } elseif ($casts.Count -ge 4) { $false } }) "$most after $($casts.Count) times"
         if ($casts.Count -ge 4 -and $three.Met) {

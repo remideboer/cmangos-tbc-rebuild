@@ -1,7 +1,7 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-26.
+Laatste resultaat: 2026-12-27.
 
 ## Samenvatting
 
@@ -14,14 +14,14 @@ Laatste resultaat: 2026-12-26.
 | Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 0 | 1 | 6 |
 | Casts onderbreken, buffs en debuffs | 10 | 8 | 0 | 0 | 0 | 2 |
 | Dreiging (threat) | 8 | 6 | 0 | 0 | 0 | 2 |
-| Gedrag van vijanden en NPC's | 24 | 12 | 0 | 0 | 1 | 11 |
+| Gedrag van vijanden en NPC's | 24 | 11 | 1 | 0 | 1 | 11 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 250 | 116 | 0 | 0 | 4 | 130 |
-| **Totaal** | 423 | 216 | 0 | 0 | 6 | 201 |
+| Overig werk zonder eigen testpersonage | 250 | 131 | 0 | 0 | 5 | 114 |
+| **Totaal** | 423 | 230 | 1 | 0 | 7 | 185 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -368,7 +368,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.15 | Een caster houdt afstand | automatisch | ✅ pass | a4bda20 | 7 Frostbolts, komt bij 8% mana naar de speler toe |  |
+| TC-6.15 | Een caster houdt afstand | automatisch | ❌ fail | c9e0407 | Zeven Frostbolts kosten mana, maar maar twee staan in het gevechtslog; daarna komt hij bij 8% mana naar de speler toe | D-54: een geweerde spell komt niet als Resist in het log. De priest is level 20 en de tovenaar 9 of 10, dus hij weert er veel. D-54: open |
 | TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ✅ pass | e64441f | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  |
 | TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
 | TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ✅ pass | 024838b | Shield Bash alleen tijdens Fireball, die meteen stopt |  |
@@ -613,8 +613,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.91 | Spell damage van een ring | automatisch | ✅ pass | fc811cd | 1033 met beide ringen, 33 met een; Fire Blast 1168 |  |
-| TC-6.92 | Crusader op een zwaard | automatisch | ✅ pass | 9523c11 | De tooltip noemt Crusader; kracht 145 naar 245, 15,0 s lang | Opname opnieuw beoordeeld na een scriptfout: de kracht steeg op hetzelfde moment als het icoon verscheen, en die regel telde niet mee |
-| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ✅ pass | 9523c11 | De steen geeft 243-312 naar 255-324; Crusader en Sharpened staan na een nieuwe login nog in de tooltip |  |
+| TC-6.92 | Crusader op een zwaard | automatisch | ✅ pass | c9e0407 | Holy Strength komt en blijft 15,0 s | De eerste keer kwam het personage niet in de wereld; de runner probeerde het zelf opnieuw |
+| TC-6.93 | Een slijpsteen en een enchant na uitloggen | automatisch | ✅ pass | c9e0407 | De steen geeft 12 schade: 243-312 naar 255-324 |  |
 
 **Ratings veranderen het gevecht**
 
@@ -882,10 +882,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.236 | Reflective Shield geeft schade terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ❔ onbeslist | 45fbb0e | Mind Blast deed 363 zonder Shadowform; erna kwam er geen | In Shadowform toont de client een eigen, lege actiebalk; het script gebruikt nu de naam van de spell. Daarna was de priest dood. Nog een keer |
+| TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ✅ pass | c9e0407 | Mind Blast doet 355 zonder en 425 met Shadowform |  |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
-| TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ❔ onbeslist | 45fbb0e | Een Fireball landde, met 23 | Mijn script stopte te vroeg en de beer doodde de mage. Op level 10 is het bereik 16 tot 24, niet 14 tot 22. D-50 is met TC-6.322 bewezen. D-50: hersteld in `5086d4c` |
-| TC-6.242 | Een vijand van een laag level tovert zwakker | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ✅ pass | c9e0407 | Tien Fireballs van 16 tot 23, bijna allemaal verschillend | D-50 bevestigd in de client |
+| TC-6.242 | Een vijand van een laag level tovert zwakker | automatisch | ❔ onbeslist | c9e0407 | Twee Frostbolts, van 20 en 21 | Binnen het bereik van 17 tot 26, maar drie zijn nodig |
 | TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ✅ pass | 5d50b50 | Cyclone 6,0, 3,0 en 1,5 s, daarna immuun; na 20 s weer 6,1 s | De eerste keer stond Shifter als companion in Moonglade; nu met 6.243-preparation |
 | TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ✅ pass | 5d50b50 | Lifebloom geneest 39 met een en 117 met drie, eindigt met 600 en geneest niet als hij wordt weggeklikt | Voor Moonfire was er deze keer geen mana; dat deel is TC-6.284 en slaagde de vorige keer |
 | TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ✅ pass | 5d50b50 | Twaalf tikken in 24 s: vier van 13, vier van 27 en vier van 41 | De warlock loopt nu mee tijdens het casten |
@@ -948,50 +948,50 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
-| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | 45fbb0e | 49 keer Sunder Armor op de oefenpop, nooit mis | De oefenpop is level 1: tegen een warrior van level 70 is die kans nul, ook in CMaNGOS. De test heeft een vijand van het eigen level nodig |
+| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | c9e0407 | Sunder Armor kwam 45 keer niet van de knop met Out of range, terwijl de gewone klappen van de warrior wel raakten | D-53. Waarschijnlijk staat de ravager op de helling net te ver weg voor de client en niet voor de server. D-53: open |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ❔ onbeslist | 45fbb0e | Het gas doet 21 keer 220 tot 281 schade, zonder gevecht | De paladin stierf na 40 s, voordat mijn test klaar was; de test stopt nu na 20 s. Nog een keer na een nieuwe start van de server |
+| TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ✅ pass | c9e0407 | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  |
 | TC-6.310 | Klappen incasseren geeft rage | automatisch | ✅ pass | 45fbb0e | 12 rage uit 19 klappen voor samen 1481 schade; ongeveer 13,5 te verwachten |  |
 | TC-6.311 | Shamanistic Rage geeft mana terug | automatisch | ✅ pass | 45fbb0e | Shamanistic Rage blijft 15,0 s; een van de acht klappen gaf 97 mana |  |
 | TC-6.312 | Een demon heeft een eigen naam | automatisch | ✅ pass | 45fbb0e | De imp heet Bizham, de voidwalker Kragjuk, de imp daarna weer Bizham, ook na opnieuw inloggen | D-48 bevestigd in de client. De eerste keer bewaarde mijn add-on de naam te laat |
 | TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | automatisch | ✅ pass | 45fbb0e | Zes keer een nieuw zegel, en steeds staat alleen het laatste aan; Judgement is die van Seal of Blood | D-49 bevestigd in de client |
-| TC-6.315 | Finishing moves van een rogue groeien met combopunten | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.316 | Immolate geeft Conflagrate vrij | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.315 | Finishing moves van een rogue groeien met combopunten | automatisch | ❔ onbeslist | c9e0407 | Geen dummy geselecteerd | Mijn script klikte op een vraag die er niet was, en de client wachtte daarna nog op een wapen voor het gif. Hersteld; nog een keer |
+| TC-6.316 | Immolate geeft Conflagrate vrij | automatisch | ✅ pass | c9e0407 | Conflagrate is donker zonder Immolate, licht ermee op, doet 627 schade en haalt Immolate weg |  |
+| TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ✅ pass | c9e0407 | Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg |  |
+| TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ✅ pass | c9e0407 | Ferocious Bite doet 2736 en brengt de energie van 95 naar 0 |  |
 | TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | automatisch | ✅ pass | 45fbb0e | Flash of Light geneest gemiddeld 485 zonder en 563 met Blessing of Light | Ik verwachtte eerst 100 of meer; CMaNGOS telt 185 maal 1,5/3,5 = 79. Dezelfde opname opnieuw beoordeeld |
 | TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ✅ pass | c9e0407 | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
-| TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.324 | Reputatie blijft na uitloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ❔ onbeslist | c9e0407 | De piraat vluchtte met 11% health, kwam van achteren terug en bleef leven | De warrior draait niet mee. Hij gebruikt nu Hamstring en Execute; nog een keer |
+| TC-6.324 | Reputatie blijft na uitloggen | automatisch | ❔ onbeslist | c9e0407 | De warrior was dood bij het inloggen | Gevolg van TC-6.323; samen nog een keer |
 | TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ✅ pass | c9e0407 | Drie drankjes geven 845, 768 en 738 mana |  |
 | TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.329 | Devastate legt Sunder Armor aan en Shield Slam rekent met het schild | automatisch | ✅ pass | 45fbb0e | Sunder Armor staat na zes keer Devastate op vijf; Devastate gaat van 158 naar 278 en Shield Slam doet 603 |  |
-| TC-6.330 | Arcane Blast wordt sneller en duurder | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.330 | Arcane Blast wordt sneller en duurder | automatisch | ✅ pass | c9e0407 | Arcane Blast duurt 2,45, 2,17, 1,80 en 1,49 s en kost 195, 341, 487 en 633 mana | De debuff heeft dezelfde naam, en mijn script telde daardoor elke cast dubbel. Dezelfde opname opnieuw beoordeeld |
 | TC-6.331 | Hemorrhage geeft een combo point | automatisch | ✅ pass | 45fbb0e | Hemorrhage geeft een combo point en laat zijn debuff achter |  |
-| TC-6.332 | Crusader is op level 70 zwakker dan op level 60 | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.332 | Crusader is op level 70 zwakker dan op level 60 | automatisch | ✅ pass | c9e0407 | Holy Strength geeft op level 70 60 kracht: 145 naar 205 |  |
 | TC-6.333 | Een wachter van Booty Bay is pas aan te vallen na At War | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.334 | De fakkel van een quest telt op de juiste lijken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.335 | Een plek ontdekken is geen gedode vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.336 | Een kampvuur kost geen hout | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.336 | Een kampvuur kost geen hout | automatisch | ✅ pass | c9e0407 | Basic Campfire lukt zonder hout in de tas |  |
 | TC-6.337 | Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.338 | De Shrink Ray krimpt meestal het doelwit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.339 | Schade van een voorwerp begint het gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ✅ pass | c9e0407 | De shaman krijgt Sapta Sight |  |
 | TC-6.341 | Een geest krijgt geen valschade | handmatig | ⬜ niet uitgevoerd |  |  | D-51: hersteld in `ce9399c` |
 | TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | automatisch | ✅ pass | c9e0407 | De paladin draagt Dragonmaw Illusion en niemand valt aan |  |
+| TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ✅ pass | c9e0407 | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  |
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ⬜ niet uitgevoerd |  |  | D-52: hersteld in `e2f1c57` |
+| TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -1059,9 +1059,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-47 | TC-6.300 | De client stopt met ERROR #132 op een willekeurig adres, met 0055F9F5 op de stapel: het antwoord op een ping kon een pakket inhalen dat eerder versleuteld was. | f3b3ccd | f218949 | bevestigd in de client |
 | D-48 | TC-6.312 | Een demon van een warlock heet in de client Unknown, en de client vraagt zijn naam elke seconde opnieuw: SpellEngine.summonPet geeft hem geen naam en QueryHandler.petName (QueryHandler.java:287) stuurt dan een lege. CMaNGOS maakt een naam met GeneratePetName (SpellEffects.cpp:5054) uit pet_name_generation. De testcase (TC-6.312) komt met de reparatie mee | 5d50b50 | 0902929 | bevestigd in de client |
 | D-49 | TC-6.231 | Seal of Vengeance (31801) gaat samen met een ander zegel, en Judgement gebruikt dan het eerste: 31801 ontbreekt in groep 5 van spell_group_spell, waar AuraStacking op let | 5d50b50 | 0902929 | bevestigd in de client |
-| D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | hersteld, nog niet bevestigd |
+| D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | bevestigd in de client |
 | D-51 | TC-6.341 | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 | ce9399c | hersteld, nog niet bevestigd |
-| D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | hersteld, nog niet bevestigd |
+| D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | bevestigd in de client |
+| D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 |  | open |
+| D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 |  | open |
 
 ## Uitvoeringen
 
@@ -1475,3 +1477,26 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.239 | 2026-12-26 | 45fbb0e | automatisch | 2 | ❔ onbeslist | Mind Blast deed 363 zonder Shadowform; erna kwam er geen | In Shadowform toont de client een eigen, lege actiebalk; het script gebruikt nu de naam van de spell. Daarna was de priest dood. Nog een keer | 20261226-161206-6.239-1 |
 | TC-6.282 | 2026-12-26 | 45fbb0e | automatisch | 3 | ✅ pass | Charge en Hamstring worden in Defensive Stance geweigerd met Must be in Battle Stance; in Battle Stance werkt Hamstring | De dummy stond eerst te dichtbij voor Charge; de warrior loopt nu eerst achteruit | 20261226-162051-6.282-1 |
 | TC-6.231 | 2026-12-26 | 45fbb0e | automatisch | 4 | ✅ pass | Seal of Blood bij elke klap, 202 health voor 2051 schade; Holy Vengeance groeit naar vijf; Judgement doet 120 met een en 600 met vijf | D-49 bevestigd in de client. Een kritieke Judgement of Vengeance doet 1,5 keer zoveel, niet 2; dezelfde opname opnieuw beoordeeld. Het log noemt hem Judgement: D-52 | 20261226-162317-6.231-1 |
+| TC-6.309 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  | 20261227-001658-6.309-1 |
+| TC-6.239 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Mind Blast doet 355 zonder en 425 met Shadowform |  | 20261227-001905-6.239-1 |
+| TC-6.241 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Tien Fireballs van 16 tot 23, bijna allemaal verschillend | D-50 bevestigd in de client | 20261227-002135-6.241-1 |
+| TC-6.306 | 2026-12-27 | c9e0407 | automatisch | 1 | ❔ onbeslist | Sunder Armor kwam 45 keer niet van de knop met Out of range, terwijl de gewone klappen van de warrior wel raakten | D-53. Waarschijnlijk staat de ravager op de helling net te ver weg voor de client en niet voor de server | 20261227-002433-6.306-1 |
+| TC-6.15 | 2026-12-27 | c9e0407 | automatisch | 1 | ❌ fail | Zeven Frostbolts kosten mana, maar maar twee staan in het gevechtslog; daarna komt hij bij 8% mana naar de speler toe | D-54: een geweerde spell komt niet als Resist in het log. De priest is level 20 en de tovenaar 9 of 10, dus hij weert er veel | 20261227-002903-6.15-1 |
+| TC-6.242 | 2026-12-27 | c9e0407 | automatisch | 1 | ❔ onbeslist | Twee Frostbolts, van 20 en 21 | Binnen het bereik van 17 tot 26, maar drie zijn nodig | 20261227-002903-6.15-1 |
+| TC-6.92 | 2026-12-27 | c9e0407 | automatisch | 2 | ✅ pass | Holy Strength komt en blijft 15,0 s | De eerste keer kwam het personage niet in de wereld; de runner probeerde het zelf opnieuw | 20261227-003120-6.92-1b |
+| TC-6.93 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | De steen geeft 12 schade: 243-312 naar 255-324 |  | 20261227-003120-6.92-1b |
+| TC-6.332 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Holy Strength geeft op level 70 60 kracht: 145 naar 205 |  | 20261227-003120-6.92-1b |
+| TC-6.316 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Conflagrate is donker zonder Immolate, licht ermee op, doet 627 schade en haalt Immolate weg |  | 20261227-003611-6.316-1 |
+| TC-6.315 | 2026-12-27 | c9e0407 | automatisch | 1 | ❔ onbeslist | Geen dummy geselecteerd | Mijn script klikte op een vraag die er niet was, en de client wachtte daarna nog op een wapen voor het gif. Hersteld; nog een keer | 20261227-003819-6.315-1 |
+| TC-6.330 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Arcane Blast duurt 2,45, 2,17, 1,80 en 1,49 s en kost 195, 341, 487 en 633 mana | De debuff heeft dezelfde naam, en mijn script telde daardoor elke cast dubbel. Dezelfde opname opnieuw beoordeeld | 20261227-004056-6.330-1 |
+| TC-6.317 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg |  | 20261227-004306-6.317-1 |
+| TC-6.318 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Ferocious Bite doet 2736 en brengt de energie van 95 naar 0 |  | 20261227-004306-6.317-1 |
+| TC-6.350 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client | 20261227-004553-6.350-1 |
+| TC-6.327 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Drie drankjes geven 845, 768 en 738 mana |  | 20261227-004821-6.327-1 |
+| TC-6.323 | 2026-12-27 | c9e0407 | automatisch | 1 | ❔ onbeslist | De piraat vluchtte met 11% health, kwam van achteren terug en bleef leven | De warrior draait niet mee. Hij gebruikt nu Hamstring en Execute; nog een keer | 20261227-005456-6.323-1 |
+| TC-6.324 | 2026-12-27 | c9e0407 | automatisch | 1 | ❔ onbeslist | De warrior was dood bij het inloggen | Gevolg van TC-6.323; samen nog een keer | 20261227-005837-6.324-1 |
+| TC-6.336 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Basic Campfire lukt zonder hout in de tas |  | 20261227-005950-6.336-1 |
+| TC-6.340 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | De shaman krijgt Sapta Sight |  | 20261227-010203-6.340-1 |
+| TC-6.343 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | De paladin draagt Dragonmaw Illusion en niemand valt aan |  | 20261227-010333-6.343-1 |
+| TC-6.344 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  | 20261227-010513-6.344-1 |
+| TC-6.321 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  | 20261227-010701-6.321-1 |
