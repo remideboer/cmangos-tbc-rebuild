@@ -1037,7 +1037,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.377 | Uitloggen houdt de wereld niet op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
@@ -1117,6 +1117,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-58 | nog geen | Een dode speler kan nog een spell gebruiken en betaalt daar mana voor. CMaNGOS weigert dat, op een aantal spells na die dood wel mogen. Gevonden bij naspelen zonder client | onbekend |  | open |
 | D-59 | nog geen | Prioriteit minor: companions en NPC's zakken of bewegen soms deels door grond en muren. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-60 | nog geen | Prioriteit minor: targeten en line of sight werken soms door muren heen, vooral in grotten. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
+| D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
