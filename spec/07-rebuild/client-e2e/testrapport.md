@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 307 | 179 | 1 | 1 | 5 | 121 |
-| **Totaal** | 488 | 285 | 1 | 1 | 7 | 194 |
+| Overig werk zonder eigen testpersonage | 310 | 179 | 1 | 1 | 5 | 124 |
+| **Totaal** | 491 | 285 | 1 | 1 | 7 | 197 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1105,6 +1105,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,3 en daarna weer 7,1 yard per seconde; de buff heet Travel Donkey en de spell staat in het spreukenboek | De ezel is grijs, maar zijn lading bedekt de ruiter bijna helemaal: alleen de laarzen zijn te zien (foto's van 6.431) |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Companions reizen mee met de Hearthstone van hun baas**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.433 | Hearthstone op hetzelfde continent | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.434 | Hearthstone naar een ander continent | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.435 | Hearthstone terwijl een companion vecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

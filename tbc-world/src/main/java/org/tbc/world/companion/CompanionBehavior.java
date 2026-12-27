@@ -89,7 +89,7 @@ public final class CompanionBehavior {
         CompanionSaves.flush(world, owner, world.nowMs());
         for (int slot = 0; slot < owner.companions.length; slot++) {
             Companion companion = owner.companions[slot];
-            if (companion != null && companion.pet() != null && companion.pet().alive) {
+            if (companion != null && companion.pet() != null && companion.pet().alive && !companion.arriving) {
                 CompanionService.acting(owner, companion, () -> tickOne(world, owner, companion, diff));
             }
         }

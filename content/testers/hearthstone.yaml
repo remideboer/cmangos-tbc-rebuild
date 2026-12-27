@@ -1,0 +1,48 @@
+# Companions that travel with the Hearthstone. See docs/features/companions-hearthstone.md and docs/test-account.md.
+# Everyone is human and has no inn of its own yet, so the Hearthstone goes to Northshire Abbey (map 0, -8949.95, -132.49).
+# The Hearthstone has a cooldown of an hour: each test has its own character, and a refresh makes it ready again.
+account: tester25
+characters:
+  - name: Hearther
+    tests: "6.433"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 234, distance: 3}                         # Gryan Stoutmantle, Sentinel Hill: the same map as the inn
+    zone: 40
+    items: [{id: 6948, carried: true}]                    # Hearthstone
+
+  - name: Voyager
+    tests: "6.434"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 6272, distance: 3}                        # Innkeeper Janene, Theramore: another continent
+    zone: 15
+    items: [{id: 6948, carried: true}]
+
+  - name: Bailer
+    tests: "6.435"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy, 10,000 health
+    zone: 15
+    items: [{id: 6948, carried: true}]
+
+  # The two companions of all three. The priest shows that mana and buffs stay.
+  - name: Porter
+    tests: "6.433 to 6.435"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 234, distance: 5}
+    zone: 40
+
+  - name: Pathmate
+    tests: "6.433 to 6.435"
+    race: human
+    class: priest
+    level: 20
+    near: {npc: 234, distance: 5}
+    zone: 40

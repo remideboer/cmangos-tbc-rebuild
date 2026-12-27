@@ -2368,3 +2368,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat Travel Donkey niet meer in het spreukenboek en niet op de actiebalk
       Als ik het vinkje weer aanzet en de worldserver opnieuw start
       Dan staat Travel Donkey weer in het spreukenboek
+
+  Regel: Companions reizen mee met de Hearthstone van hun baas
+
+    @TC-6.433 @auto
+    Scenario: Hearthstone op hetzelfde continent
+      Gegeven "Hearther" op tester25 staat op Sentinel Hill met "Porter" en "Pathmate" als companions
+      En "Porter" staat op Stay, buiten zicht
+      Als ik de Hearthstone gebruik
+      Dan sta ik in Northshire Abbey en staan beide companions daar bij mij
+      En staat "Porter" nog op Stay en volgt "Pathmate" mij
+
+    @TC-6.434 @auto
+    Scenario: Hearthstone naar een ander continent
+      Gegeven "Voyager" op tester25 staat in Theramore met "Porter" en "Pathmate" als companions
+      Als ik de Hearthstone gebruik en het laadscherm voorbij is
+      Dan sta ik in Northshire Abbey en staan beide companions daar bij mij
+      En werken de petbalk en de portretten van de companions
+      En hebben zij dezelfde buffs en rol als ervoor, zonder dat ik hen opnieuw opriep
+
+    @TC-6.435 @auto
+    Scenario: Hearthstone terwijl een companion vecht
+      Gegeven "Bailer" op tester25 staat in Theramore en "Porter" vecht daar met een Theramore Combat Dummy
+      Als ik de Hearthstone gebruik zonder zelf te vechten
+      Dan staat "Porter" bij mij in Northshire Abbey en vecht hij niet meer

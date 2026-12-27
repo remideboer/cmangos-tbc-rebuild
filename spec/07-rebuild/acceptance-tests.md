@@ -2139,6 +2139,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-942` — The donkey is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-943` — With `TravelDonkey.Enable = 0` spell, button and ride are gone after the next login and a cast does nothing; with 1 the spell is back once. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-944` — Who logs out on the donkey rides on after the login. (**p0_junit** `TravelDonkeyTest`; not client-tested)
+- [x] `TP-SL34-950` — Custom: with the Hearthstone to an inn on the same map every living companion arrives with its owner, also one on Stay out of sight; the client gets `SMSG_DESTROY_OBJECT` for the old place and a create for the new one. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-951` — To another continent they are the same companions, with health and role as before; nothing about them goes out during the loading screen, and after `MSG_MOVE_WORLDPORT_ACK` the client has them and `SMSG_PET_SPELLS`. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-952` — At the inn they follow again. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-953` — One that fights comes along; its enemy forgets it and it does not run back. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-954` — A dead one does not travel; on another map its slot is free and the bar goes to the next. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-955` — A cast that is broken off moves nobody. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-956` — Any other journey to another map still sends companions home. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-957` — Logging out during the loading screen saves the companions at the inn. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-958` — The own beast comes along next to the companions and keeps the bar. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-959` — Out of a dungeon copy, in which no body stays behind. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 
 ## Slice 35
 

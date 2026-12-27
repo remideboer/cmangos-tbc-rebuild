@@ -582,13 +582,14 @@ public final class CompanionService {
         return OK_DISMISS;
     }
 
-    /** Logout / map transfer / death — always clear if present. */
+    /** Logout / map transfer / death — clears whoever does not travel along ({@link CompanionTravel}). */
     public void desummonQuiet(World world, Player owner) {
         if (owner == null || companionCount(owner) == 0) {
             return;
         }
         for (int slot = maxSlots() - 1; slot >= 0; slot--) {
-            if (companionAt(owner, slot) != null) {
+            Companion c = companionAt(owner, slot);
+            if (c != null && !c.leaving) {
                 saveAndClearSlot(world, owner, slot);
             }
         }
@@ -1020,7 +1021,7 @@ public final class CompanionService {
         return snap.lineupIndex - owner.lineupIndex;
     }
 
-    private static float[] spawnFollow(Player owner, Player snap, int slot) {
+    static float[] spawnFollow(Player owner, Player snap, int slot) {
         return followPositionSteps(owner, followSteps(owner, snap, slot));
     }
 
@@ -1110,6 +1111,11 @@ public final class CompanionService {
             return;
         }
         CompanionAuraMirror.unwatch(body);
+        takeOffMap(world, owner, body);
+    }
+
+    /** Out of the world and out of sight of everyone, with all it has. */
+    static void takeOffMap(World world, Player owner, Creature body) {
         int instanceId = owner != null ? owner.instanceId : 0;
         GameMap map = world.map(body.mapId, instanceId);
         WowBuffer destroy = new WowBuffer(8);
@@ -1127,7 +1133,7 @@ public final class CompanionService {
         map.remove(body);
     }
 
-    private static void revealBody(World world, Player owner, Creature body) {
+    static void revealBody(World world, Player owner, Creature body) {
         WorldSession s = owner.session;
         if (s == null) {
             return;

@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.CompanionTravel;
 import org.tbc.world.content.Banker;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.EquipRules;
@@ -1124,8 +1125,8 @@ public final class InventoryHandler {
                         Unlocking.finished(world, map, p, aimedAt, spellId, s::send);
                         Learning.teach(world.spells, p, lesson);
                         if (spellId == SpellEngine.HEARTHSTONE) {
-                            // NearTeleportTo homebind — MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD (World.teleport).
-                            world.teleport(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
+                            // NearTeleportTo homebind — MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD; the companions come along.
+                            CompanionTravel.hearth(world, p);
                         }
                         // Player::AddCooldown(spell, itemProto): item_template cooldown columns override Spell.dbc.
                         SpellEngine.SpellInfo used = world.spells.info(spellId);

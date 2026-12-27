@@ -470,6 +470,7 @@ public final class WorldSession {
         send(atk.opcode(), atk.payload());
         revealNearby(world);
         world.instances.arrived(player);
+        org.tbc.world.companion.CompanionTravel.arrived(player);
     }
 
     public void forgetSeen() {
