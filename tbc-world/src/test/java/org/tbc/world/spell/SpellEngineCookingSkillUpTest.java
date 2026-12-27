@@ -23,6 +23,7 @@ class SpellEngineCookingSkillUpTest {
         SpellEngine eng = SpellEngine.alwaysHit(
                 SpellWiring.defaults().withSkillLineAbilities(SkillLineAbility.seeded()));
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1L;
         p.spells.add(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT);
         p.learnSkill(Content.SKILL_COOKING, 1, 75, 1);

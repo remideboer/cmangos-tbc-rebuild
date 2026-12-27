@@ -35,6 +35,7 @@ class SpellEngineModResistanceTest {
     void setUp() {
         engine = new SpellEngine();
         p = new Player();
+        p.setHealth(100);
         p.guid = 1;
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 40);
         map = new GameMap(0, 0);

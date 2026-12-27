@@ -62,6 +62,7 @@ class TrackAuraValuesTest {
 
     private static Player player() {
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 42;
         return p;
     }

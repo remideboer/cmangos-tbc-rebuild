@@ -239,6 +239,7 @@ class SpellEngineFoodDrinkSitTest {
 
     private static Player standingPlayer() {
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1;
         p.relocate(0, 0, 0, 0);
         return p;

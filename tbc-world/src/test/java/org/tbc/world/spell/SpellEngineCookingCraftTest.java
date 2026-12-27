@@ -94,6 +94,7 @@ class SpellEngineCookingCraftTest {
 
     private static Player cook(SpellEngine eng) {
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1L;
         p.spells.add(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT);
         p.relocate(0f, 0f, 0f, 0f);

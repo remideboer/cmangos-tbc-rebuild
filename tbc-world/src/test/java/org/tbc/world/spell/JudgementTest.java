@@ -82,6 +82,7 @@ class JudgementTest {
     @Test
     void replaceTrainerSpellWhenKnownShouldPutRealJudgementOnTheBar() {
         Player paladin = new Player();
+        paladin.setHealth(100);
         paladin.spells.add(JUDGEMENT_TRAINER);
         paladin.spells.add(SpellEngine.SEAL_OF_RIGHTEOUSNESS);
         paladin.actionButtons[3] = JUDGEMENT_TRAINER;
@@ -125,6 +126,7 @@ class JudgementTest {
                 0, 0, 0, 0,
                 0, 0, SCHOOL_MASK_HOLY, 0, 0);
         Player paladin = new Player();
+        paladin.setHealth(100);
         paladin.guid = 1;
         paladin.level = 4;
         paladin.spells.add(JUDGEMENT);

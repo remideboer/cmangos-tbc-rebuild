@@ -29,6 +29,7 @@ public final class AuraTargets {
     private static final int ATTR_PASSIVE = 0x00000040;
     private static final int ATTR_PEACEFUL = 0x10000000;
     private static final int ATTR_DEBUFF = 0x04000000;
+    private static final int ATTR_WHILE_DEAD = 0x00800000;
     private static final int ATTR_NO_CANCEL = 0x80000000;
     private static final int ATTR_EX3_NO_RES_TIMER = 0x10;
     private static final int ATTR_EX3_ALLOW_WHILE_DEAD = 0x00100000;
@@ -159,6 +160,12 @@ public final class AuraTargets {
             return PetSpells.bodyOf(owner);
         }
         return chosen == caster && foe != null && row.harms(index) ? foe : chosen;
+    }
+
+    /** SPELL_ATTR_ALLOW_CAST_WHILE_DEAD, of Use Soulstone and Reincarnation, or passive. */
+    boolean castableWhileDead(int spell) {
+        Row row = rows.get(spell);
+        return row != null && (row.attributes & (ATTR_WHILE_DEAD | ATTR_PASSIVE)) != 0;
     }
 
     /** Neither passive nor allowed on the dead. A spell without a row stays. */

@@ -2034,6 +2034,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik vijf keer uitlog en weer inlog
       Dan kloppen plek, geld en voorwerpen steeds
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
+    @TC-6.378 @handmatig
+    Scenario: Dood kan ik geen spells of voorwerpen gebruiken
+      Gegeven "Seeder" op tester15 heeft een Soulstone op zichzelf en is gedood
+      Als ik Fel Armor of een voorwerp uit mijn rugzak probeer te gebruiken
+      Dan gebeurt er niets, behalve een melding dat ik dood ben
+      En blijft mijn mana gelijk
+      En werkt de knop voor de Soulstone nog wel
+      En kan ik na het opstaan Fel Armor weer gebruiken
 
   Regel: Een andere speler verstoort de wereld niet
 

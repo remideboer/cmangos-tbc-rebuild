@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 269 | 160 | 1 | 0 | 3 | 105 |
-| **Totaal** | 450 | 266 | 1 | 0 | 5 | 178 |
+| Overig werk zonder eigen testpersonage | 270 | 160 | 1 | 0 | 3 | 106 |
+| **Totaal** | 451 | 266 | 1 | 0 | 5 | 179 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1039,6 +1039,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.377 | Uitloggen houdt de wereld niet op | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.378 | Dood kan ik geen spells of voorwerpen gebruiken | handmatig | ⬜ niet uitgevoerd |  |  | D-58: open |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -1114,7 +1115,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-55 | TC-6.221 | Een nieuwe totem van hetzelfde element verdwijnt meteen weer. Totems.vanish (Totems.java:243) stuurt SMSG_DESTROY_OBJECT van de oude totem voor SMSG_TOTEM_CREATED van de nieuwe. De client antwoordt met CMSG_TOTEM_DESTROYED voor dat vak, en PetHandler.destroyTotem (PetHandler.java:437) ruimt dan de nieuwe op. CMaNGOS haalt de oude pas aan het eind van de tick weg (Totem::UnSummon, AddObjectToRemoveList) | 926e1d1 | f71f4b2 | bevestigd in de client |
 | D-56 | TC-6.266 | Een kampvuur doet schade, maar de client toont die niet. WorldTraps.cast (WorldTraps.java:206) maakt er gewone spellschade van, die ook kritiek kan zijn. CMaNGOS stuurt daarnaast SMSG_ENVIRONMENTALDAMAGELOG met type vuur en kent hier geen kritieke schade (Spell::EffectEnvironmentalDMG, SpellEffects.cpp:253) | 926e1d1 | f71f4b2 | bevestigd in de client |
 | D-57 | TC-6.15 | Een spell van een vijand gaat zonder doelwit naar de client: CreatureCasts.send (CreatureCasts.java:354) geeft een leeg SpellCastTargets mee aan SMSG_SPELL_START en SMSG_SPELL_GO. De client maakt alleen een projectiel als het masker een unit, een object of een plek noemt, en meldt een misser pas als dat projectiel aankomt. Een gemiste Frostbolt geeft dus geen projectiel, geen tekst en geen regel in het gevechtslog. CMaNGOS stuurt m_targets met de unit mee (Spell::SendSpellGo) | 39c59e2 | d2a5244 | bevestigd in de client |
-| D-58 | nog geen | Een dode speler kan nog een spell gebruiken en betaalt daar mana voor. CMaNGOS weigert dat, op een aantal spells na die dood wel mogen. Gevonden bij naspelen zonder client | onbekend |  | open |
+| D-58 | TC-6.378 | Een dode speler kan nog een spell gebruiken en betaalt daar mana voor. CMaNGOS weigert dat, op een aantal spells na die dood wel mogen. Gevonden bij naspelen zonder client | onbekend |  | open |
 | D-59 | nog geen | Prioriteit minor: companions en NPC's zakken of bewegen soms deels door grond en muren. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-60 | nog geen | Prioriteit minor: targeten en line of sight werken soms door muren heen, vooral in grotten. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |

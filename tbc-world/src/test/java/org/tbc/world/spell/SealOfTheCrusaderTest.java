@@ -27,6 +27,7 @@ class SealOfTheCrusaderTest {
                 0, 0);
 
         Player player = new Player();
+        player.setHealth(100);
         player.guid = 1;
         player.spells.add(SEAL_OF_THE_CRUSADER);
         player.setBaseMainhandWeapon(70f, 70f, 2000);

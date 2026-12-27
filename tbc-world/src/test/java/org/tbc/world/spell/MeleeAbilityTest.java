@@ -65,6 +65,7 @@ class MeleeAbilityTest {
     @BeforeEach
     void setUp() {
         rogue = new Player();
+        rogue.setHealth(100);
         rogue.guid = 1;
         rogue.level = 70;
         rogue.clazz = 4;

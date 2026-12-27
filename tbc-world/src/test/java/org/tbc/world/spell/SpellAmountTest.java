@@ -36,6 +36,7 @@ class SpellAmountTest {
     @BeforeEach
     void fighters() {
         p.guid = 7L;
+        p.setHealth(100);
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, HEALTH);
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, HEALTH);
         foe.guid = 20L;

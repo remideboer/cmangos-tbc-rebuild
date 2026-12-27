@@ -38,6 +38,7 @@ class SpellReagentsLoadTest {
                 0, 0, SpellProfessionSeed.GO_BASIC_CAMPFIRE, 0, 0);
         load(eng.reagents, "(" + CreateSecondaries.SPELL_BASIC_CAMPFIRE + ", 4470, 1)");
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1L;
         p.spells.add(CreateSecondaries.SPELL_BASIC_CAMPFIRE);
         GameMap map = new GameMap(0, 0);

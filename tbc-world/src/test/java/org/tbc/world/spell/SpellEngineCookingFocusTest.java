@@ -65,6 +65,7 @@ class SpellEngineCookingFocusTest {
 
     private static Player cook(SpellEngine eng) {
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1L;
         p.spells.add(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT);
         p.relocate(10f, 20f, 30f, 0f);

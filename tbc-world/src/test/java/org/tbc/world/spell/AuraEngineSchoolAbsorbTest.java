@@ -83,6 +83,7 @@ class AuraEngineSchoolAbsorbTest {
     void castFireballWhenAbsorbedShouldKeepHpAndLogAbsorb() {
         SpellEngine eng = SpellEngine.alwaysHit();
         Player caster = new Player();
+        caster.setHealth(100);
         caster.guid = 1L;
         caster.spells.add(SpellEngine.FIREBALL);
         caster.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);

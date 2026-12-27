@@ -64,6 +64,7 @@ class SpellEngineProfessionMenuTest {
         assertEquals(SpellProfessionSeed.GO_BASIC_CAMPFIRE, camp.misc());
         assertEquals(SpellProfessionSeed.CAMPFIRE_CAST_MS, camp.castTimeMs());
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1L;
         p.relocate(10f, 20f, 30f, 0f);
         assertEquals(0, eng.apply(p, p, camp));
@@ -87,6 +88,7 @@ class SpellEngineProfessionMenuTest {
                 0, 0, 0, 0,
                 0, 0, SpellProfessionSeed.GO_BASIC_CAMPFIRE, 0, 0);
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1L;
         p.spells.add(CreateSecondaries.SPELL_BASIC_CAMPFIRE);
         p.relocate(10f, 20f, 30f, 0f);

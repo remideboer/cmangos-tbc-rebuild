@@ -20,6 +20,7 @@ class HarvestCheckTest {
     void disenchantingNothingIsRefusedWithAReason() {
         World world = World.inMemory();
         Player p = new Player();
+        p.setHealth(100);
         p.spells.add(DISENCHANT);
         world.spells.putTemplate(DISENCHANT, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f, 3_000, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

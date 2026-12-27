@@ -88,6 +88,7 @@ class SpellEngineFeedPetTest {
     void castFeedPetOnNothingShouldBeRefusedWithAReason() {
         World world = World.inMemory();
         Player p = new Player();
+        p.setHealth(100);
         beast(p);
         p.spells.add(6991);
         world.spells.putTemplate(6991, SpellEngine.EFFECT_FEED_PET, 0, 0, 0, 0, 0, 0f, 0, 0, 0, 0,

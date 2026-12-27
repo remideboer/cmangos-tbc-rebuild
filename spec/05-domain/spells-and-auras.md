@@ -47,6 +47,21 @@ Ids: [spell-effects-catalog.md](spell-effects-catalog.md), [spell-auras-catalog.
 6. **Auras** — apply `Aura` objects; periodic ticks; proc hooks (`UnitAuraProcHandler.cpp`).
 7. **Finish** — cooldown, GCD, combo points (`spell/ComboPoints`: they count for the damage, each tick, the armor and the duration; a player loses them once the spell lands), channel (`Channeled` spells stay in channel until cancelled).
 
+### Dead casters
+
+A dead player, in the body or as a released spirit, is refused with `SPELL_FAILED_CASTER_DEAD` (0x15) after the
+cooldown check and before any target, price or cast bar, so nothing is paid. An item answers with inventory error 38
+(you are dead). Allowed are passive spells and spells with `SPELL_ATTR_ALLOW_CAST_WHILE_DEAD` (Attributes
+0x00800000). The attribute decides; among what a player can start these are:
+
+| Spell | Ids |
+|---|---|
+| Use Soulstone | 3026, 20758 to 20761, 27240 |
+| Reincarnation | 21169, 27740 |
+| Stuck | 7355 |
+
+A Heroic Strike that waited for the next swing ends at death.
+
 ## Auras and channels of creatures
 
 An aura with `PERIODIC_TRIGGER_SPELL` on or from a creature casts its second spell at every tick (`world/CreaturePulses.java`, `Aura::TriggerSpell`), so the client gets `SMSG_SPELL_GO` and the damage each time.

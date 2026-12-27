@@ -15,6 +15,7 @@ class MountsTest {
     void castWhenMountedShouldFailWithNotMounted() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
+        p.setHealth(100);
         p.guid = 1;
         p.level = 1;
         p.spells.add(SpellEngine.SPELL_STEALTH);

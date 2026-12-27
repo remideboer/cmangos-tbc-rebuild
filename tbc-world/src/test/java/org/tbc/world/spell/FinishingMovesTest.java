@@ -41,6 +41,7 @@ class FinishingMovesTest {
     @BeforeEach
     void fighters() {
         p.guid = 7L;
+        p.setHealth(100);
         p.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, POWER);
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, 100);
         foe.guid = 20L;

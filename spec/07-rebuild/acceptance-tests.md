@@ -2063,6 +2063,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-905` — an item that was posted, taken out and saved with its new owner is in one place after a restart. (**p0_junit** `SavedTogetherTest`; not client-tested)
 - [x] `TP-SL34-906` — an item put up for auction is with the auction house and not with the seller, also when the server is killed right after it. (**p0_junit** `SavedTogetherTest`; not client-tested)
 - [x] `TP-SL34-907` — a trade between two players is saved with both sides at once. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-808` — A dead player, released or not, is refused every spell and item and keeps the mana, except for spells marked castable while dead (Use Soulstone, Reincarnation); a waiting Heroic Strike ends at death. (**p0_junit** `DeadCasterTest`)
 
 ## Slice 35
 

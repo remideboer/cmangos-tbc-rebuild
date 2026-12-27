@@ -21,5 +21,17 @@ public final class CastInterrupt {
         engine.cancelCast(p, 0);
         engine.cancelChannel(p, p.session == null ? null : p.session::send);
         p.interruptCast();
+        if (!p.alive() && p.hasNextMeleeSpellQueued()) {
+            dropStrike(engine, p);
+        }
+    }
+
+    /** Unit::AttackStop: a Heroic Strike that waited for the next swing. The client lights the button until it hears. */
+    private static void dropStrike(SpellEngine engine, Player p) {
+        if (p.session != null) {
+            engine.sendFail(p.session::send, p.peekNextMeleeSpellId(), SpellEngine.SPELL_FAILED_INTERRUPTED,
+                    p.peekNextMeleeCastCount());
+        }
+        p.consumeNextMeleeSwing();
     }
 }

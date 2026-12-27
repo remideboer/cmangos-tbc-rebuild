@@ -113,7 +113,7 @@ characters:
 
   # One Seed of Corruption among five Scarlet Paladins who practise in Hearthglen, 6 to 24 yards ahead.
   - name: Seeder
-    tests: "6.232, 6.254, 6.260"
+    tests: "6.232, 6.254, 6.260, 6.378"
     race: human
     class: warlock
     level: 70

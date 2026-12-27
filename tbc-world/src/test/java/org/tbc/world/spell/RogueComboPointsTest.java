@@ -114,6 +114,7 @@ class RogueComboPointsTest {
         SpellEngine.SpellInfo kidneyShot = new SpellEngine.SpellInfo(8643, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 25, 0, 0, 5f);
         engine.combo.note(8643, ComboPoints.FINISHING_MOVE_DURATION, 0f, 0, 6_000);
         Player rogue = new Player();
+        rogue.setHealth(100);
         Creature mob = new Creature();
         mob.guid = 0xF130000000000077L;
         ComboPoints.add(rogue, mob, 3);
@@ -181,6 +182,7 @@ class RogueComboPointsTest {
         Fixture(java.util.function.DoubleSupplier miss) {
             spells = miss == null ? SpellEngine.alwaysHit() : new SpellEngine(miss);
             rogue.guid = 7L;
+            rogue.setHealth(100);
             rogue.clazz = Player.CLASS_ROGUE;
             rogue.spells.add(SINISTER_STRIKE);
             rogue.spells.add(EVISCERATE);

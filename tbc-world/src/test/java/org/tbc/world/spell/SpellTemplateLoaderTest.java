@@ -169,6 +169,7 @@ class SpellTemplateLoaderTest {
             SpellEngine spells = SpellEngine.alwaysHit();
             SpellTemplateLoader.load(worldDb, null, spells);
             Player rogue = new Player();
+            rogue.setHealth(100);
             rogue.guid = 3L;
             rogue.clazz = Player.CLASS_ROGUE;
             rogue.spells.add(5171);

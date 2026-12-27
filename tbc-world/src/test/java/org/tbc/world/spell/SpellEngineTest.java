@@ -311,6 +311,7 @@ class SpellEngineTest {
     @Test
     void updateWhenOneOfTwoCastersMovesShouldCancelOnlyThatCast() {
         Player other = new Player();
+        other.setHealth(100);
         other.guid = 7;
         other.spells.add(SpellEngine.FIREBALL);
         other.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);

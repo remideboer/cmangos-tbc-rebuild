@@ -1086,7 +1086,7 @@ public final class InventoryHandler {
             return;
         }
         // Player::CanUseItem: a horse asks for Riding, a potion and a grimoire for a level.
-        int refused = EquipRules.click(p, proto);
+        int refused = p.alive() ? EquipRules.click(p, proto) : EquipRules.DEAD;
         if (refused != EquipRules.OK) {
             sendEquipErr(s, refused, it, null, proto.requiredLevel);
             return;

@@ -779,17 +779,9 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_ERROR, castCount);
             return false;
         }
-        if (!(fromItem || spellId == LOGINEFFECT || caster.spells.contains(spellId))) {
-            sendFail(send, spellId, SPELL_FAILED_NOT_KNOWN, castCount);
-            return false;
-        }
-        if (castCount != 0 && castBar.running(caster)) {
-            sendFail(send, spellId, SpellCastBar.SPELL_FAILED_SPELL_IN_PROGRESS, castCount);
-            return false;
-        }
-        if (!rules.interrupts.ready(caster, sp, categories.category(spellId), nowMs)
-                || caster.cooldowns.hasGcd(SpellCooldowns.GCD_CATEGORY_NORMAL, nowMs) && sp.gcdMs > 0) {
-            sendFail(send, spellId, SPELL_FAILED_NOT_READY, castCount);
+        int unready = CastReadiness.error(this, caster, sp, castCount, fromItem, nowMs);
+        if (unready != 0) {
+            sendFail(send, spellId, unready, castCount);
             return false;
         }
         SpellCastTargets targets = SpellCastTargets.read(rest, fromItem ? caster.castItemGuid : 0L);

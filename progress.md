@@ -222,6 +222,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Escort quests:** in 56 quests the NPC now walks, talks, meets its ambushes and finishes or fails the quest; until now none of them could be done as meant (`escort/`, `spec/05-domain/escorts.md`). Not tested in the client yet.
 - **NPCs that follow the player:** six more quests in which the NPC follows the player instead of leading, with Kerlonian who falls asleep, Ringo who faints and Shay who wanders off (`escort/Followers`). Not tested in the client yet.
 - **Two more escorts:** Ranshalla with the fires, the altar and the vision (4901), and Grark Lorkrub with his three ambushes and his trial (4121). Not tested in the client yet.
+- **Dead casters (D-58):** a dead player can no longer cast or use items, and pays nothing for trying. Soulstone and Reincarnation still work. Not tested in the client yet.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-005`; every start applies the own changes in `content/spells` and `content/world`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.
