@@ -170,6 +170,7 @@ Swing apps for this machine. They talk to the same MySQL catalogs as auth and wo
 | `tbc-launcher` | Logs | Live auth and world panes, 500 lines each, also written to `logs/auth.log` and `logs/world.log`. |
 | `tbc-launcher` | Other apps | Opens account admin, the character editor, and the quest editor in their own processes. |
 | `tbc-launcher` | Client | Remembers the 8606 exe in `conf/local-launcher.conf`. Starts `wowme.exe` beside `Wow.exe` when that unsigned binary is there. |
+| `tbc-launcher` | Realmlist | Settings tab: host and port in `realmlist.wtf` beside the client exe. Other lines stay. Port 3724 is left out. The client reads the file at its next start. The world address the client connects to afterwards comes from `tbcrealmd.realmlist`. |
 | `tbc-launcher` | Neutral opposing factions | Checkbox, on by default. Writes `CrossFactionNeutral` into `conf/local-mangosd.conf`. Restart world after a change. |
 | `tbc-launcher` | Package | `mvn package` also builds `TbcLauncher.exe` (Launch4j). A jar older than its compiled classes is refused until you package again. |
 | `tbc-admin` | Accounts | Lists id, username, role, and expansion from `tbcrealmd.account`. |
@@ -191,7 +192,7 @@ Swing apps for this machine. They talk to the same MySQL catalogs as auth and wo
 2. Extract `DataDir` (`dbc/`, `maps/`) from a legal 2.4.3 client. Do not commit it.
 3. Stop CMaNGOS if it holds the same ports.
 4. Copy `conf/realmd.conf.dist` → `conf/realmd.conf` and `conf/mangosd.conf.dist` → `conf/mangosd.conf`. Connection string: `host;port;user;password;database`.
-5. Client `realmlist.wtf`: `SET realmlist <auth-ip>`.
+5. Client `realmlist.wtf`: `SET realmlist <auth-ip>`, or use the Settings tab of the launcher.
 
 ## Run in Docker
 

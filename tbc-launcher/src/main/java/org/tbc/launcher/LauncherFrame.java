@@ -55,6 +55,7 @@ public final class LauncherFrame extends JFrame {
     private final JCheckBox hunterBeastControl = new JCheckBox("Hunter beast-control spells");
     private final JCheckBox freeEquipment = new JCheckBox("Everyone wears everything, with proficiency (next world start)");
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
+    private final RealmlistPanel realmlist;
     private final JTabbedPane tabs = new JTabbedPane();
     private final ClientLauncher client;
     private final ClientPathDialogs dialogs;
@@ -75,6 +76,7 @@ public final class LauncherFrame extends JFrame {
         this.client = client;
         this.dialogs = dialogs != null ? dialogs : ClientPathDialogs.swing(this);
         this.build = build;
+        this.realmlist = new RealmlistPanel(client, status::setText);
         this.poller = new StatusPoller(service);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         setSize(760, 560);
@@ -146,6 +148,10 @@ public final class LauncherFrame extends JFrame {
         JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
         mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
         settings.add(mcpHint);
+        settings.add(realmlist);
+        for (java.awt.Component row : settings.getComponents()) {
+            ((javax.swing.JComponent) row).setAlignmentX(LEFT_ALIGNMENT);
+        }
         tabs.addTab("Play", play);
         tabs.addTab("Settings", settings);
         status.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
@@ -245,6 +251,14 @@ public final class LauncherFrame extends JFrame {
 
     JCheckBox debugMcpBox() {
         return debugMcp;
+    }
+
+    RealmlistPanel realmlistPanel() {
+        return realmlist;
+    }
+
+    String statusText() {
+        return status.getText();
     }
 
     JTabbedPane tabs() {
@@ -347,6 +361,7 @@ public final class LauncherFrame extends JFrame {
         ClientPathDialogs.Choice choice = dialogs.manage(client.clientPath().orElseThrow());
         if (choice == ClientPathDialogs.Choice.CLEAR) {
             client.clearClientPath();
+            realmlist.reload();
             status.setText("Client path reset.");
         } else if (choice == ClientPathDialogs.Choice.BROWSE) {
             browseClientPath();
@@ -364,6 +379,7 @@ public final class LauncherFrame extends JFrame {
             status.setText(e.getMessage());
             return false;
         }
+        realmlist.reload();
         status.setText("Client: " + picked.get());
         return true;
     }

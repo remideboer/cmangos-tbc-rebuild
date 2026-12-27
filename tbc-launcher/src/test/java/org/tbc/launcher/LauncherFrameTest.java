@@ -351,6 +351,72 @@ class LauncherFrameTest {
     }
 
     @Test
+    void realmlistFieldsShouldShowTheClientFileAndSaveBackToIt() throws Exception {
+        Path wtf = exe.resolveSibling("realmlist.wtf");
+        Files.writeString(wtf, "set realmlist 127.0.0.1\r\n");
+        client.setClientPath(exe);
+        LauncherFrame frame = constructFrame();
+        try {
+            RealmlistPanel panel = frame.realmlistPanel();
+            onEdt(() -> {
+                assertTrue(isUnder(frame.tabs().getComponentAt(1), panel));
+                assertEquals("127.0.0.1", panel.hostField().getText());
+                assertEquals("3724", panel.portField().getText());
+                panel.hostField().setText("192.168.1.20");
+                panel.portField().setText("3725");
+                findButton(panel, "Save").doClick();
+            });
+            assertEquals("set realmlist 192.168.1.20:3725\r\n", Files.readString(wtf));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
+    void realmlistShouldKeepTheFileAndSayWhyWhenTheHostIsWrong() throws Exception {
+        Path wtf = exe.resolveSibling("realmlist.wtf");
+        Files.writeString(wtf, "set realmlist 127.0.0.1\r\n");
+        client.setClientPath(exe);
+        LauncherFrame frame = constructFrame();
+        try {
+            RealmlistPanel panel = frame.realmlistPanel();
+            onEdt(() -> {
+                panel.hostField().setText("not a host");
+                findButton(panel, "Save").doClick();
+                assertTrue(frame.statusText().startsWith("Host"), frame.statusText());
+            });
+            assertEquals("set realmlist 127.0.0.1\r\n", Files.readString(wtf));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
+    void realmlistFieldsShouldFollowTheClientPath() throws Exception {
+        Files.writeString(exe.resolveSibling("realmlist.wtf"), "set realmlist lab.example\r\n");
+        dialogs.browseResult = exe;
+        LauncherFrame frame = constructFrame();
+        try {
+            RealmlistPanel panel = frame.realmlistPanel();
+            onEdt(() -> {
+                assertFalse(panel.hostField().isEnabled());
+                assertFalse(findButton(panel, "Save").isEnabled());
+                findButton(frame, "Client path…").doClick();
+                assertTrue(panel.hostField().isEnabled());
+                assertEquals("lab.example", panel.hostField().getText());
+            });
+            dialogs.manageResult = ClientPathDialogs.Choice.CLEAR;
+            onEdt(() -> {
+                findButton(frame, "Client path…").doClick();
+                assertFalse(panel.hostField().isEnabled());
+                assertEquals("", panel.hostField().getText());
+            });
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    @Test
     void givenFrameWhenShownThenSettingsTabHoldsWorldToggles() throws Exception {
         LauncherFrame frame = constructFrame();
         try {
