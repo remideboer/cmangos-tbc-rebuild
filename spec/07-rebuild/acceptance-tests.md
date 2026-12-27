@@ -2129,6 +2129,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-867` — A companion dodges, parries and blocks as its character does: no parry without the skill, no block without a shield. (**p0_junit** `CompanionGearTest`, `MeleeTableTest`; not client-tested)
 - [x] `TP-SL34-868` — Agility, intellect and ratings of buffs on a companion count while they last. (**p0_junit** `CompanionGearTest`; not client-tested)
 - [x] `TP-SL34-869` — An enemy keeps its five percent. (**p0_junit** `CompanionGearTest`; not client-tested)
+- [x] `TP-SL34-870` — Health of passive talents and racial traits is on a companion from the moment it is summoned. (**p0_junit** `CompanionTalentsTest`, as all to 877; not client-tested)
+- [x] `TP-SL34-871` — A damage bonus of a talent counts once, and a weapon specialization for its weapon only.
+- [x] `TP-SL34-872` — Crit, hit and protection of talents count for a companion.
+- [x] `TP-SL34-873` — A talent that shortens a cast does so for a companion.
+- [x] `TP-SL34-874` — Strength and agility of a buff give a companion attack power and damage.
+- [x] `TP-SL34-875` — Blessing of Kings gives a companion a tenth of its own stats, with health, mana, attack power and armor.
+- [x] `TP-SL34-876` — A companion recovers the health and mana that its buffs give, and keeps the mana.
+- [x] `TP-SL34-877` — What a talent makes of attack power counts for the buffs too.
 - [x] `TP-SL34-920` — The own beast stays and keeps the pet bar and `UNIT_FIELD_SUMMON` when a companion comes and goes. (**p0_junit** `OwnPetBesideCompanionTest`, as all to 932)
 - [x] `TP-SL34-921` — Without an own pet the first companion has the bar; Call Pet and Dismiss Pet hand it over and back.
 - [x] `TP-SL34-922` — A hunter tames a beast with a companion along.

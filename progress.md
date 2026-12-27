@@ -237,6 +237,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Explored areas (S-20):** the world map keeps what a character discovered after a restart, and the client names a new area. It gives 25 XP. Not tested in the client yet.
 - **Dazed (D-66):** a blow in the back may halve the speed of a player or companion for 4 seconds and throws a rider off the mount. Not tested in the client yet.
 - **Gear of companions (S-15):** crit, hit, expertise, spell power, haste, defense and resilience of its gear count for a companion, see `docs/features/companion-gear.md`. Not tested in the client yet.
+- **Talents of companions:** passive talents, racial traits and the stats of buffs count for a companion as for a player, see `docs/features/companion-talents.md`. Compared with the played character on real data for ten classes, with and without buffs: the same, apart from the weapon skill of a level 1 Hero. Not tested in the client yet.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-005`; every start applies the own changes in `content/spells` and `content/world`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

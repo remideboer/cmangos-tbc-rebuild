@@ -2309,6 +2309,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is in het gevechtslogboek ongeveer een derde of meer van de klappen van Sharpeye kritiek
       En mist Sharpeye zelden
 
+  Regel: Talenten en zegeningen tellen mee voor een companion
+
+    @TC-6.408 @handmatig
+    Scenario: Een companion heeft de health van zijn talenten en van Blessing of Kings
+      Gegeven ik heb ingelogd met "Sturdy" op tester24 en zijn maximale health genoteerd
+      Als ik inlog met "Kingmaker" en "Sturdy" oproep als companion
+      Dan toont zijn portret dezelfde maximale health
+      Als ik Blessing of Kings op Sturdy zet
+      Dan stijgt zijn maximale health met ruim honderd
+      En loopt zijn health buiten gevecht vol tot het nieuwe maximum
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

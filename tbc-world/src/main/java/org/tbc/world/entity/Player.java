@@ -2170,6 +2170,19 @@ public final class Player extends Unit {
         return this;
     }
 
+    /** The body that this character fights with as a companion, null for a played one. */
+    public Creature standIn;
+
+    @Override
+    protected int statWorth(int stat) {
+        return super.statWorth(stat) + (standIn == null ? 0 : standIn.getInt(UpdateFields.UNIT_FIELD_STAT0 + stat));
+    }
+
+    @Override
+    protected float powerWorth() {
+        return standIn == null ? super.powerWorth() : standIn.totalAttackPowerValue();
+    }
+
     /**
      * CMaNGOS Player::GetWeaponForAttack(OFF_ATTACK) — only ITEM_CLASS_WEAPON.
      * Shields/holdables in the offhand slot must not drive auto-attack LEFTSWING.

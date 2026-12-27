@@ -43,7 +43,7 @@ public final class Versus {
     /** A swing: {@code damage} from the range on the sheet, before armor. */
     static int swing(Unit attacker, Unit victim, boolean offhand, int damage) {
         int hand = offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK;
-        return blow(attacker, victim, false, attacker instanceof Player p ? p.weaponSeconds(hand, false)
+        return blow(attacker, victim, false, attacker.holder() != null ? attacker.holder().weaponSeconds(hand, false)
                 : attacker.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) / 1000f, damage);
     }
 

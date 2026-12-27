@@ -2,7 +2,6 @@ package org.tbc.world.companion;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.CrossFaction;
-import org.tbc.world.combat.SheetChances;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.entity.Creature;
@@ -288,8 +287,8 @@ public final class CompanionService {
             AutoShot.equipCarriedAmmo(world, snap);
             world.characters.save(snap);
         }
-        SheetChances.ofCompanion(snap, null, world.objectMgr.levelStats);
         snap.session = null;
+        CompanionSheet.prepare(world, snap);
         Pet pet = buildPet(snap, world.objectMgr);
         bars.restore(snap.guid, pet);
         Companion companion = new Companion(snap.guid, snap, pet);

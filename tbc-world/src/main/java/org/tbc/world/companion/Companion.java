@@ -15,6 +15,7 @@ public final class Companion {
     private final Pet pet;
     private final int[] companionBar = new int[PetHandlerBar.MAX];
     private Creature worldBody;
+    final CompanionSheet sheet = new CompanionSheet();
     /** Last position sent via SMSG_MONSTER_MOVE (follow throttle). */
     public float lastBroadcastX;
     public float lastBroadcastY;

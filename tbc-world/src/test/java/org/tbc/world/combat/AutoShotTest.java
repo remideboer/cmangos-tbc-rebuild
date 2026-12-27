@@ -55,6 +55,7 @@ class AutoShotTest {
         Creature body = new Creature();
         body.guid = pet.guid;
         body.relocate(hunter.x, hunter.y, hunter.z, hunter.o);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         body.setHealth(100);
         companion.setWorldBody(body);
         pet.bindBody(body);
@@ -229,6 +230,7 @@ class AutoShotTest {
         Creature body = new Creature();
         body.guid = pet.guid;
         body.relocate(20f, 0f, 0f, 0f);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         body.setHealth(100);
         companion.setWorldBody(body);
         pet.bindBody(body);
@@ -275,6 +277,7 @@ class AutoShotTest {
         Creature body = new Creature();
         body.guid = pet.guid;
         body.relocate(20f, 0f, 0f, 0f);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         body.setHealth(100);
         companion.setWorldBody(body);
         pet.bindBody(body);
@@ -385,6 +388,7 @@ class AutoShotTest {
         Creature body = new Creature();
         body.guid = pet.guid;
         body.relocate(0f, 0f, 0f, 0f);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         body.setHealth(100);
         body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 9f);
         body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 9f);
@@ -446,6 +450,7 @@ class AutoShotTest {
         Creature body = new Creature();
         body.guid = pet.guid;
         body.relocate(20f, 0f, 0f, 0f);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         body.setHealth(100);
         companion.setWorldBody(body);
         pet.bindBody(body);
@@ -613,6 +618,7 @@ class AutoShotTest {
         Creature body = new Creature();
         body.guid = pet.guid;
         body.relocate(20f, 0f, 0f, 0f);
+        body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         body.setHealth(100);
         body.setInt(UpdateFields.UNIT_FIELD_BYTES_2, 1);
         companion.setWorldBody(body);

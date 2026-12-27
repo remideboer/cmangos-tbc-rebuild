@@ -1966,6 +1966,8 @@ public final class AuraEngine {
         }
         boolean touchSta = false;
         boolean touchInt = false;
+        int stamina = target.getInt(UpdateFields.UNIT_FIELD_STAT2);
+        int intellect = target.getInt(UpdateFields.UNIT_FIELD_STAT3);
         for (int i = 0; i < MAX_STATS; i++) {
             if (misc >= 0 && misc != i) {
                 continue;
@@ -1993,32 +1995,33 @@ public final class AuraEngine {
                 p.recalculateMaxManaFromIntellect();
             }
         } else if (target instanceof Creature body && body.playerControlledPet) {
-            refreshCompanionPools(body, touchSta, touchInt);
+            fitCompanionPools(body, stamina, intellect);
         }
     }
 
     /**
-     * Companion sheet stats live on the body; create health and mana live on the represented
-     * character. The body's stat fields hold the aura delta, so the pool uses both.
+     * The body of a companion got another stamina or intellect than {@code stamina} and {@code intellect}. Its stat fields hold what
+     * the auras give; the first points are worth less, so what a point brings depends on those of the character.
      */
-    private static void refreshCompanionPools(Creature body, boolean stamina, boolean intellect) {
+    public static void fitCompanionPools(Creature body, int stamina, int intellect) {
         Player snap = body.representedCharacter;
         if (snap == null) {
             return;
         }
-        if (stamina) {
-            int pool = snap.healthPoolForStamina(
-                    snap.getInt(UpdateFields.UNIT_FIELD_STAT2) + body.getInt(UpdateFields.UNIT_FIELD_STAT2));
-            if (pool > 0) {
-                scalePool(body, UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_HEALTH, pool);
-            }
+        int own = snap.getInt(UpdateFields.UNIT_FIELD_STAT2);
+        int health = snap.healthPoolForStamina(own + body.getInt(UpdateFields.UNIT_FIELD_STAT2))
+                - snap.healthPoolForStamina(own + stamina);
+        health = Math.round(health * snap.applied.scaled.factor(UpdateFields.UNIT_FIELD_MAXHEALTH));
+        if (health != 0) {
+            scalePool(body, UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_HEALTH, Math.max(1, body.maxHealth() + health));
         }
-        if (intellect) {
-            int pool = snap.manaPoolForIntellect(
-                    snap.getInt(UpdateFields.UNIT_FIELD_STAT3) + body.getInt(UpdateFields.UNIT_FIELD_STAT3));
-            if (pool > 0) {
-                scalePool(body, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1, pool);
-            }
+        own = snap.getInt(UpdateFields.UNIT_FIELD_STAT3);
+        int mana = snap.manaPoolForIntellect(own + body.getInt(UpdateFields.UNIT_FIELD_STAT3))
+                - snap.manaPoolForIntellect(own + intellect);
+        mana = Math.round(mana * snap.applied.scaled.factor(UpdateFields.UNIT_FIELD_MAXPOWER1));
+        if (mana != 0) {
+            scalePool(body, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1,
+                    Math.max(0, body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) + mana));
         }
     }
 
@@ -3615,10 +3618,12 @@ public final class AuraEngine {
     }
 
     /** Stamina and intellect carry health and mana. */
-    private static void fitPools(Unit target) {
+    private static void fitPools(Unit target, int stamina, int intellect) {
         if (target instanceof Player p) {
             p.recalculateMaxHealthFromStamina();
             p.recalculateMaxManaFromIntellect();
+        } else if (target instanceof Creature body && body.playerControlledPet) {
+            fitCompanionPools(body, stamina, intellect);
         }
     }
 
@@ -3627,7 +3632,7 @@ public final class AuraEngine {
      * Players only; misc −1 = all, 0–4 = one stat. Sheet uses UNIT_FIELD_STAT0+i percent math.
      */
     private static void modPercentStat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player)) {
+        if (target.holder() == null) {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -3638,6 +3643,8 @@ public final class AuraEngine {
         if (misc < -1 || misc > 4) {
             return;
         }
+        int stamina = target.getInt(UpdateFields.UNIT_FIELD_STAT2);
+        int intellect = target.getInt(UpdateFields.UNIT_FIELD_STAT3);
         for (int i = 0; i < MAX_STATS; i++) {
             if (misc != -1 && misc != i) {
                 continue;
@@ -3645,7 +3652,7 @@ public final class AuraEngine {
             int field = UpdateFields.UNIT_FIELD_STAT0 + i;
             target.applied.scaled.percent(target, field, amount, apply);
         }
-        fitPools(target);
+        fitPools(target, stamina, intellect);
     }
 
     /**
@@ -3663,6 +3670,8 @@ public final class AuraEngine {
         }
         float factor = apply ? (100.0f + amount) / 100.0f : 100.0f / (100.0f + amount);
         boolean playerOrPet = target instanceof Player;
+        int stamina = target.getInt(UpdateFields.UNIT_FIELD_STAT2);
+        int intellect = target.getInt(UpdateFields.UNIT_FIELD_STAT3);
         for (int i = 0; i < MAX_STATS; i++) {
             if (misc != -1 && misc != i) {
                 continue;
@@ -3676,7 +3685,7 @@ public final class AuraEngine {
                 target.setInt(neg, Math.round(target.getInt(neg) * factor));
             }
         }
-        fitPools(target);
+        fitPools(target, stamina, intellect);
     }
 
     /**

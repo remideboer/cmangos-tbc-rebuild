@@ -231,22 +231,22 @@ public final class MeleeAbility {
             }
         }
         float blow = !weapon ? 0 : shoots ? shotRoll(e, caster, normalized) : weaponRoll(e, caster, offhand)
-                + (normalized && caster instanceof Player player ? player.normalizedDamage(offhand) : 0);
+                + (normalized && caster.holder() != null ? caster.holder().normalizedDamage(offhand) : 0);
         int swing = (int) (blow * percent);
         float seconds = !weapon ? 0f : seconds(caster, shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK
                 : Unit.BASE_ATTACK, normalized);
         int hand = shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK;
-        int extra = caster instanceof Player player ? (int) (fixed * player.weaponDamagePercent(hand)) : fixed;
+        int extra = caster.holder() == null ? fixed : (int) (fixed * caster.holder().weaponDamagePercent(hand));
         return Math.max(1, Versus.blow(caster, shot.target(), shoots, seconds, direct + extra + swing));
     }
 
-    /** For a player; {@link Versus#blow} adds it to all that a creature does. */
+    /** Of a player or the character of a companion; {@link Versus#blow} adds the auras of a creature to all that it does. */
     private static int ownPercent(Unit caster, SpellInfo sp, float damage) {
-        return (int) (caster instanceof Player ? damage * caster.damageDonePctMultiplier(sp.school()) : damage);
+        return (int) (caster.holder() == null ? damage : damage * caster.holder().damageDonePctMultiplier(sp.school()));
     }
 
     private static float seconds(Unit caster, int hand, boolean normalized) {
-        return caster instanceof Player player ? player.weaponSeconds(hand, normalized)
+        return caster.holder() != null ? caster.holder().weaponSeconds(hand, normalized)
                 : caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) / 1000f;
     }
 

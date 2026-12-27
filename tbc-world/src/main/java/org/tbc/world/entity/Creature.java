@@ -341,7 +341,124 @@ public final class Creature extends Unit {
 
     @Override
     public float healingDonePctMultiplier() {
-        return totemOf == null ? super.healingDonePctMultiplier() : totemOf.healingDonePctMultiplier();
+        return totemOf != null ? totemOf.healingDonePctMultiplier()
+                : super.healingDonePctMultiplier() * (holder() == null ? 1f : holder().healingDonePctMultiplier());
+    }
+
+    @Override
+    protected int statWorth(int stat) {
+        return super.statWorth(stat) + (holder() == null ? 0 : holder().getInt(UpdateFields.UNIT_FIELD_STAT0 + stat));
+    }
+
+    // Talents and racial traits of a companion are on its character; the buffs are on the body.
+
+    @Override
+    public int critDamageBonus() {
+        return super.critDamageBonus() + (holder() == null ? 0 : holder().critDamageBonus());
+    }
+
+    @Override
+    public int damageDoneVersusBonus(int creatureTypeMask) {
+        return super.damageDoneVersusBonus(creatureTypeMask) + (holder() == null ? 0 : holder().damageDoneVersusBonus(creatureTypeMask));
+    }
+
+    @Override
+    public int critPercentVersusBonus(int creatureTypeMask) {
+        return super.critPercentVersusBonus(creatureTypeMask) + (holder() == null ? 0 : holder().critPercentVersusBonus(creatureTypeMask));
+    }
+
+    @Override
+    public int attackerMeleeHitChanceBonus() {
+        return super.attackerMeleeHitChanceBonus() + (holder() == null ? 0 : holder().attackerMeleeHitChanceBonus());
+    }
+
+    @Override
+    public int attackerRangedHitChanceBonus() {
+        return super.attackerRangedHitChanceBonus() + (holder() == null ? 0 : holder().attackerRangedHitChanceBonus());
+    }
+
+    @Override
+    public int attackerSpellHitChanceBonus(int schoolMask) {
+        return super.attackerSpellHitChanceBonus(schoolMask) + (holder() == null ? 0 : holder().attackerSpellHitChanceBonus(schoolMask));
+    }
+
+    @Override
+    public int attackerMeleeCritChanceBonus() {
+        return super.attackerMeleeCritChanceBonus() + (holder() == null ? 0 : holder().attackerMeleeCritChanceBonus());
+    }
+
+    @Override
+    public int attackerRangedCritChanceBonus() {
+        return super.attackerRangedCritChanceBonus() + (holder() == null ? 0 : holder().attackerRangedCritChanceBonus());
+    }
+
+    @Override
+    public int attackerSpellCritChanceBonus(int schoolMask) {
+        return super.attackerSpellCritChanceBonus(schoolMask) + (holder() == null ? 0 : holder().attackerSpellCritChanceBonus(schoolMask));
+    }
+
+    @Override
+    public int attackerMeleeCritDamageBonus() {
+        return super.attackerMeleeCritDamageBonus() + (holder() == null ? 0 : holder().attackerMeleeCritDamageBonus());
+    }
+
+    @Override
+    public int attackerRangedCritDamageBonus() {
+        return super.attackerRangedCritDamageBonus() + (holder() == null ? 0 : holder().attackerRangedCritDamageBonus());
+    }
+
+    @Override
+    public int increasesSpellPctToHitBonus(int schoolMask) {
+        return super.increasesSpellPctToHitBonus(schoolMask) + (holder() == null ? 0 : holder().increasesSpellPctToHitBonus(schoolMask));
+    }
+
+    @Override
+    public int debuffResistanceBonus(int dispelType) {
+        return super.debuffResistanceBonus(dispelType) + (holder() == null ? 0 : holder().debuffResistanceBonus(dispelType));
+    }
+
+    @Override
+    public int mechanicResistanceBonus(int mechanic) {
+        return super.mechanicResistanceBonus(mechanic) + (holder() == null ? 0 : holder().mechanicResistanceBonus(mechanic));
+    }
+
+    @Override
+    public int mechanicDurationMod(int mechanic) {
+        return super.mechanicDurationMod(mechanic) + (holder() == null ? 0 : holder().mechanicDurationMod(mechanic));
+    }
+
+    @Override
+    public int aoeAvoidanceBonus() {
+        return super.aoeAvoidanceBonus() + (holder() == null ? 0 : holder().aoeAvoidanceBonus());
+    }
+
+    @Override
+    public int combatResultChanceBonus(int victimState) {
+        return super.combatResultChanceBonus(victimState) + (holder() == null ? 0 : holder().combatResultChanceBonus(victimState));
+    }
+
+    @Override
+    public float damageTakenPctMultiplier(int schoolMask) {
+        return super.damageTakenPctMultiplier(schoolMask) * (holder() == null ? 1f : holder().damageTakenPctMultiplier(schoolMask));
+    }
+
+    @Override
+    public float healingTakenPctMultiplier() {
+        return super.healingTakenPctMultiplier() * (holder() == null ? 1f : holder().healingTakenPctMultiplier());
+    }
+
+    @Override
+    public int mechanicDurationModNotStack(int mechanic) {
+        int own = super.mechanicDurationModNotStack(mechanic);
+        return holder() == null ? own : Math.min(own, holder().mechanicDurationModNotStack(mechanic));
+    }
+
+    /** The weapon damage of a companion has the physical part of its character already. */
+    @Override
+    public float damageDonePctMultiplier(int schoolMask) {
+        int magic = schoolMask & ~1;
+        return super.damageDonePctMultiplier(schoolMask)
+                * (holder() == null || magic == 0 ? 1f : holder().damageDonePctMultiplier(magic));
     }
 
     @Override

@@ -4,7 +4,6 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.Combat;
-import org.tbc.world.combat.SheetChances;
 import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
@@ -195,8 +194,7 @@ public final class CompanionBehavior {
         }
         regenerateCompanion(world, owner, companion, body, diff);
         equipHunterAmmo(world, companion);
-        CompanionTools.refresh(world, companion.snapshot(), body);
-        SheetChances.ofCompanion(companion.snapshot(), body, world.objectMgr.levelStats);
+        companion.sheet.refresh(world, companion.snapshot(), body);
         companion.snapshot().reactives.update(world.nowMs());
         CompanionCallouts.tick(world, owner, companion, world.nowMs());
         if (body.meleeCooldownMs > 0) {
@@ -1860,11 +1858,18 @@ public final class CompanionBehavior {
             return;
         }
         int shown = snap.rage();
+        // The buffs on the body raise what it regenerates to.
+        int health = snap.maxHealth();
+        int mana = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(health, body.maxHealth()));
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, Math.max(mana, body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)));
         syncBodyPowersToSnapshot(body, snap);
         // A blow made it angry since the last tick.
         boolean angrier = snap.rage() > shown;
         snap.inCombat = body.inCombat;
         int[] changed = snap.regenerateAll(diff);
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, health);
+        snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, mana);
         if (changed.length == 0 && !angrier) {
             return;
         }
@@ -2005,8 +2010,6 @@ public final class CompanionBehavior {
         }
         if (manaApply && body.getInt(maxField) <= 0) {
             body.applyMana(max);
-        } else {
-            body.setInt(maxField, max);
         }
         body.setInt(powerField, snap.getInt(powerField));
         bodyFields.add(powerField);

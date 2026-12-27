@@ -2209,7 +2209,7 @@ class CompanionServiceTest {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
-        Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        Player alt = world.characters.create(ACC.id(), "Alt", 1, 8, 0, 1, 1, 1, 1, 0, world.objectMgr);
         alt.spells.add(SpellEngine.FIREBALL);
         alt.actionButtons[0] = SpellEngine.FIREBALL;
         alt.setInt(UpdateFields.UNIT_FIELD_POWER1, 200);

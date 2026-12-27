@@ -1853,6 +1853,16 @@ public class Unit extends Entity {
                 .mapToInt(m -> m[1]).sum();
     }
 
+    /** A stat with everything that counts for it. A companion has it in two parts: its character and the buffs on its body. */
+    protected int statWorth(int stat) {
+        return getInt(UpdateFields.UNIT_FIELD_STAT0 + stat);
+    }
+
+    /** The same for attack power. */
+    protected float powerWorth() {
+        return totalAttackPowerValue();
+    }
+
     /**
      * CMaNGOS Unit::SpellBaseDamageBonusDone — aura 174 + 237 portions:
      * GetStat(miscB) * amount / 100 and GetTotalAttackPowerValue(BASE) * amount / 100.
@@ -1869,10 +1879,10 @@ public class Unit extends Entity {
         }
         for (int[] m : spellDamageOfStatPercentMods) {
             if ((m[0] & schoolMask) != 0) {
-                sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[1]) * m[2] / 100.0f);
+                sum += (int) (statWorth(m[1]) * m[2] / 100.0f);
             }
         }
-        float ap = totalAttackPowerValue();
+        float ap = powerWorth();
         for (int[] m : spellDamageOfAttackPowerMods) {
             if ((m[0] & schoolMask) != 0) {
                 sum += (int) (ap * m[1] / 100.0f);
@@ -1973,10 +1983,10 @@ public class Unit extends Entity {
             }
         }
         for (int[] m : spellHealingOfStatPercentMods) {
-            sum += (int) (getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 100.0f);
+            sum += (int) (statWorth(m[0]) * m[1] / 100.0f);
         }
         if (schoolMask != 0) {
-            float ap = totalAttackPowerValue();
+            float ap = powerWorth();
             for (int[] m : spellHealingOfAttackPowerMods) {
                 if ((m[0] & schoolMask) != 0) {
                     sum += (int) (ap * m[1] / 100.0f);

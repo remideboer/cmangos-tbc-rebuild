@@ -59,7 +59,7 @@ public final class SheetAttackPower {
         }
     }
 
-    static int melee(int clazz, int level, int strength, int agility, int form) {
+    public static int melee(int clazz, int level, int strength, int agility, int form) {
         return switch (clazz) {
             case Player.CLASS_WARRIOR, Player.CLASS_PALADIN -> level * 3 + strength * 2 - 20;
             case Player.CLASS_ROGUE, Player.CLASS_HUNTER -> level * 2 + strength + agility - 20;
@@ -71,7 +71,7 @@ public final class SheetAttackPower {
         };
     }
 
-    static int ranged(int clazz, int level, int agility, int form) {
+    public static int ranged(int clazz, int level, int agility, int form) {
         return switch (clazz) {
             case Player.CLASS_HUNTER -> level * 2 + agility - 10;
             case Player.CLASS_ROGUE, Player.CLASS_WARRIOR -> level + agility - 10;

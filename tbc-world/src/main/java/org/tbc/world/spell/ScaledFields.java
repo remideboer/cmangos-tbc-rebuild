@@ -53,8 +53,20 @@ public final class ScaledFields {
         byField.clear();
     }
 
+    /** What the percentages make of the field together, 1 without any. */
+    public float factor(int field) {
+        Scaled s = byField.get(field);
+        return s == null ? 1f : s.percents.stream().map(p -> (100f + p.amount()) / 100f).reduce(1f, (a, b) -> a * b);
+    }
+
+    /** The field without its percentages. */
+    public int raw(Unit unit, int field) {
+        Scaled s = current(unit, field);
+        return s == null ? unit.getInt(field) : s.raw;
+    }
+
     /** A flat aura of {@code delta}. */
-    void add(Unit unit, int field, int delta) {
+    public void add(Unit unit, int field, int delta) {
         Scaled s = current(unit, field);
         if (s == null) {
             unit.setInt(field, unit.getInt(field) + delta);

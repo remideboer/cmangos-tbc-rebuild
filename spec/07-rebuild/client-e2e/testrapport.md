@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 312 | 189 | 1 | 0 | 8 | 114 |
-| **Totaal** | 493 | 295 | 1 | 0 | 10 | 187 |
+| Overig werk zonder eigen testpersonage | 313 | 189 | 1 | 0 | 8 | 115 |
+| **Totaal** | 494 | 295 | 1 | 0 | 10 | 188 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1083,6 +1083,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.407 | Een companion met veel crit rating slaat vaak kritiek | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Talenten en zegeningen tellen mee voor een companion**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

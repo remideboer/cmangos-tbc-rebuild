@@ -216,8 +216,8 @@ public final class SpellTraits {
                 && (trait.attributesEx3() & ATTR_EX3_IGNORE_CASTER_MODIFIERS) == 0) {
             return Math.max(0, (int) (base * caster.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED)));
         }
-        if (trait.has(ATTR_USES_RANGED_SLOT) && caster instanceof Player player) {
-            return Math.max(0, (int) (base * player.attackTimes.factor(Unit.RANGED_ATTACK)));
+        if (trait.has(ATTR_USES_RANGED_SLOT) && caster.holder() != null) {
+            return Math.max(0, (int) (base * caster.holder().attackTimes.factor(Unit.RANGED_ATTACK)));
         }
         return Math.max(0, base);
     }

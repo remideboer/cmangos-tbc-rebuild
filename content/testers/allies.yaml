@@ -43,3 +43,22 @@ characters:
     near: {npc: 4952, distance: 12}                       # Theramore Combat Dummy
     items: [32235, 32260, 30905, 28828, 29995, 30039, 28776, 34189, 32335, 34163, 30627, 30729, 28189]
     bar: [6603]                                           # Attack
+
+  # Summons Sturdy as companion.
+  - name: Kingmaker
+    tests: "6.408"
+    race: human
+    class: paladin
+    level: 70
+    near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
+    spells: [20217]
+    bar: [20217, 6603]                                    # Blessing of Kings, Attack
+
+  - name: Sturdy
+    tests: "6.408"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 12}                       # Theramore Combat Dummy
+    spells: [29146]                                       # The talent Vitality: 5% stamina, 10% strength
+    bar: [6603]                                           # Attack
