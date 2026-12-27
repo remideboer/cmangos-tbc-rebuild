@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.dbscript.TalkScripts;
 import org.tbc.world.entity.Player;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
@@ -29,13 +30,18 @@ public final class QuestHandler {
 
     public static void gossipHello(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.gossipHello(p, world.map(p.mapId, p.instanceId), in, s::send);
+        GameMap map = world.map(p.mapId, p.instanceId);
+        if (!ScriptedTalks.hello(p, map, in)) {
+            world.content.gossipHello(p, map, in, s::send);
+        }
     }
 
     public static void gossipSelect(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        TalkScripts.gossip(world, p, in,
-                () -> world.content.gossipSelect(p, world.map(p.mapId, p.instanceId), in, s::send));
+        GameMap map = world.map(p.mapId, p.instanceId);
+        if (!ScriptedTalks.select(p, map, in)) {
+            TalkScripts.gossip(world, p, in, () -> world.content.gossipSelect(p, map, in, s::send));
+        }
     }
 
     public static void questQuery(WorldSession s, World world, WowBuffer in) {

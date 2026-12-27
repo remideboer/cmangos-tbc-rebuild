@@ -1,11 +1,11 @@
 # Feature: NPC scripts in Lua, without a build
 
-**Status:** built on 2026-12-27: the host, one test NPC, `.reload scripts`, and what a boss needs. Not yet tested in the
-client. Wish of Rémi of the same day: the server must be easy to extend with scripts, without a build.
+**Status:** built on 2026-12-27: the host, one test NPC, `.reload scripts`, what a boss needs, and conversations. In the
+client only the test NPC is tested (6.440 and 6.441, build bf2d676). Wish of Rémi of the same day: the server must be easy to extend with scripts, without a build.
 **Decision of Rémi (2026-12-27):** new bosses are written in Lua, bosses that already have a Java script stay Java. Scripts of
 bosses always run; the setting is only for the scripts of the owner of the server.
 **Code:** `ai/NpcEvents` (what happens to an NPC, in one place), `scripting` (the host), `scripting/lua` (the only package
-that knows the engine). **Tests:** `NpcLuaScriptTest` (`TP-SL34-960` to `970`), `BossLuaScriptTest` (`971` to `979`), `ArugalLuaTest`, client 6.440 to 6.444,
+that knows the engine). **Tests:** `NpcLuaScriptTest` (`TP-SL34-960` to `970`), `BossLuaScriptTest` (`971` to `979`), `TalkLuaScriptTest` (`1046` to `1050`), `ArugalLuaTest`, client 6.440 to 6.444 and 6.464,
 account `tester26`.
 
 ## Settings
@@ -44,6 +44,7 @@ creature(13157, {                      -- creature_template entry, or a ScriptNa
 | `on_evade(self)` | it gives up and goes home |
 | `on_emote(self, player, emote)` | a player makes a gesture at it, such as `TEXT_EMOTE.WAVE` |
 | `on_spell_hit(self, caster, spell)` | a spell lands on it |
+| `on_gossip(self, player)` | a player starts to talk to it; see Conversations |
 | `on_reset(self)` | it is there for a new fight: it came into the world, came back to life, or is home after a fight; also after a reload |
 | `on_last_stand(self)` | a blow would have killed it, but `cannot_die(true)` left it 1 health |
 | `on_arrive(self)` | the walk of `move_to` ended, there or because something else stopped it |
@@ -97,6 +98,27 @@ on_last_stand = function(self)
 end,
 ```
 
+### Conversations
+
+```lua
+on_gossip = function(self, player)
+  self:talk(player, "Welcome, $N!", {
+    { "A trim, please.", function() self:say("There.") end },
+    { "Tell me more.", function() self:talk(player, "That was all.") end },
+  })
+end,
+```
+
+- `talk(player, text, {{option, fn}, ...})` opens the window, or shows the next page when an option calls it. An option that
+  does not call it closes the window. At most 32 options and 2,000 characters; without options the player can only close it.
+- When `on_gossip` does not call `talk`, or fails, the standard menu opens. So a script can talk to some players only. The
+  page of a script has no quests, shop or trainer in it: leave those NPCs their standard menu when a player needs that.
+- The client fills in `$N` (name), `$C` (class) and `$R` (race) in the text. Prefer that to `player:name()`: the client keeps every text that it
+  ever got on disk. Its number follows from the text, so a changed text shows at once, also after a reload.
+- The client only lets a player talk to a friendly NPC with the gossip flag (1) in `NpcFlags` of `creature_template`. In a
+  fight a script does not answer.
+- A pick counts once, on the last page only, and within reach of the NPC.
+
 `self` and every other unit have `name()`, `level()`, `health_pct()`, `alive()`, `is_player()` and `has_aura(spell)`. A unit
 that left the map answers `nil`. Timers stop when the NPC dies or goes home, and wait while it is stunned or flees. They also
 run outside a fight, as long as a player is near enough for the NPC to live.
@@ -134,3 +156,6 @@ and 17 to 18 jumps in both versions. A whole world tick took 7 to 9 µs with eit
 
 `content/scripts/makasgar.lua`: Makasgar (13157), a level 12 troll alone on an islet off the coast of Durotar, without a script of his own. He
 answers a wave, and in a fight he shouts and casts Lightning Bolt.
+
+`content/scripts/shav_cutiss.lua`: Shav Cutiss (190012), the barber of `content/world/npcs.sql` in Stormwind and Orgrimmar.
+An example of a conversation of two pages; he does not cut hair yet.

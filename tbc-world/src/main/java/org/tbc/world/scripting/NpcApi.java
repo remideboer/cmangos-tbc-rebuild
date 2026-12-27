@@ -22,7 +22,7 @@ public final class NpcApi {
             "random_enemy", "after", "every", "in_combat", "distance", "in_melee", "cast_around", "fight_from",
             "at_range", "when_below", "text_emote", "casting", "remove_aura", "wounded_friend", "join_zone_combat",
             "call_help", "find", "signal", "signal_dungeon", "face", "pose", "move_to", "passive", "stop_fighting",
-            "play_dead", "fight_on", "cannot_die");
+            "play_dead", "fight_on", "cannot_die", "talk");
     /** What the NPC has like every other unit. */
     public static final List<String> UNIT_METHODS = List.of("name", "level", "health_pct", "alive", "is_player",
             "has_aura");
@@ -159,12 +159,23 @@ public final class NpcApi {
             case "play_dead" ->
                     npc.stance.playDead(c, npc.casts(), given.has(0) ? given.whole(0, 0, Integer.MAX_VALUE) : 0);
             case "fight_on" -> npc.stance.fightOn(c, npc.casts());
+            case "talk" -> talk(npc, given);
             case "cannot_die" -> npc.stance.cannotDie(c, given.yes(0));
             default -> {
                 return ofUnit(c, method, given);
             }
         }
         return null;
+    }
+
+    /** talk(player, text, options): a page of a conversation, as an answer to on_gossip or to a picked option. */
+    private void talk(ScriptedNpc npc, ScriptArgs given) {
+        Unit with = given.unit(npc, 0);
+        String text = given.text(1, ScriptArgs.MAX_PAGE);
+        List<ScriptTalk.Option> options = given.talkOptions(2);
+        if (with instanceof Player p) {
+            npc.talk.show(npc.creature, p, text, options, world.objectMgr.npcTexts);
+        }
     }
 
     private static Creature nearest(ScriptedNpc npc, int entry) {

@@ -17,6 +17,7 @@ public final class ScriptedNpc implements NpcScript {
     final ScriptSpec spec;
     final ScriptTimers timers = new ScriptTimers();
     final ScriptedStance stance = new ScriptedStance();
+    final ScriptTalk talk = new ScriptTalk();
     private final ScriptHost host;
     private final ScriptProgram program;
     private CreatureCasts casts;
@@ -74,6 +75,33 @@ public final class ScriptedNpc implements NpcScript {
     public void signal(String name, Unit from) {
         prepare();
         fire(ScriptEvents.SIGNAL, null, name, ref(from));
+    }
+
+    @Override
+    public boolean gossip(Player p) {
+        if (!spec.hears(ScriptEvents.GOSSIP)) {
+            return false;
+        }
+        prepare();
+        talk.forget(p);
+        fire(ScriptEvents.GOSSIP, null, ref(p));
+        return talk.with(p);
+    }
+
+    @Override
+    public boolean gossipSelect(Player p, int menu, int option) {
+        if (!ScriptTalk.owns(menu)) {
+            return false;
+        }
+        ScriptTalk.Option picked = talk.pick(p, menu, option);
+        if (picked != null) {
+            reach(null);
+            host.call(this, () -> program.run(picked.run()));
+        }
+        if (!talk.with(p)) {
+            ScriptTalk.sendClosed(p);
+        }
+        return true;
     }
 
     @Override

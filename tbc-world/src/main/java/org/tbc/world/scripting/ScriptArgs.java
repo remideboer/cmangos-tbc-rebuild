@@ -2,6 +2,7 @@ package org.tbc.world.scripting;
 
 import org.tbc.world.entity.Unit;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -10,6 +11,10 @@ import java.util.Set;
 record ScriptArgs(String method, List<Object> values) {
     /** The client cuts a longer line. */
     private static final int MAX_TEXT = 255;
+    /** What fits well in the window of a conversation. */
+    static final int MAX_PAGE = 2_000;
+    /** GOSSIP_MAX_MENU_ITEMS. */
+    private static final int MAX_OPTIONS = 32;
 
     Object at(int i) {
         return i < values.size() ? values.get(i) : null;
@@ -35,10 +40,14 @@ record ScriptArgs(String method, List<Object> values) {
     }
 
     String text(int i) {
-        if (at(i) instanceof String s && !s.isEmpty() && s.length() <= MAX_TEXT) {
+        return text(i, MAX_TEXT);
+    }
+
+    String text(int i, int max) {
+        if (at(i) instanceof String s && !s.isEmpty() && s.length() <= max) {
             return s;
         }
-        throw wrong(i, "a text of 1 to " + MAX_TEXT + " characters");
+        throw wrong(i, "a text of 1 to " + max + " characters");
     }
 
     int whole(int i, int min, int max) {
@@ -63,12 +72,34 @@ record ScriptArgs(String method, List<Object> values) {
     }
 
     Object function(int i) {
-        Object v = at(i);
-        if (v == null || v instanceof String || v instanceof Number || v instanceof Boolean || v instanceof Map
-                || v instanceof UnitRef || v instanceof ScriptedNpc) {
+        if (!isFunction(at(i))) {
             throw wrong(i, "a function");
         }
-        return v;
+        return at(i);
+    }
+
+    /** What is left once every other kind of value is ruled out belongs to the engine. */
+    private static boolean isFunction(Object v) {
+        return !(v == null || v instanceof String || v instanceof Number || v instanceof Boolean || v instanceof Map
+                || v instanceof UnitRef || v instanceof ScriptedNpc);
+    }
+
+    /** A list such as {{"Goodbye.", function() end}}; nothing means a page without options. */
+    List<ScriptTalk.Option> talkOptions(int i) {
+        if (at(i) == null) {
+            return List.of();
+        }
+        List<ScriptTalk.Option> out = new ArrayList<>();
+        if (at(i) instanceof Map<?, ?> list && list.size() <= MAX_OPTIONS) {
+            for (long n = 1; list.get(n) instanceof Map<?, ?> pair && pair.get(1L) instanceof String text
+                    && !text.isEmpty() && text.length() <= MAX_TEXT && isFunction(pair.get(2L)); n++) {
+                out.add(new ScriptTalk.Option(text, pair.get(2L)));
+            }
+            if (out.size() == list.size()) {
+                return out;
+            }
+        }
+        throw wrong(i, "a list of at most " + MAX_OPTIONS + " options such as {\"Goodbye.\", function() end}");
     }
 
     /** @return null for nil, and for a unit that left the map */

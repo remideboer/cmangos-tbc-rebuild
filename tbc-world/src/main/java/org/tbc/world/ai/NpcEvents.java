@@ -147,6 +147,16 @@ public final class NpcEvents {
         }
     }
 
+    /** @return whether its script leads the conversation, so that the standard menu stays away */
+    public static boolean gossip(Creature c, Player p) {
+        return script(c) != null && c.alive() && !c.inCombat && script(c).gossip(p);
+    }
+
+    /** @return false for a page that no script made */
+    public static boolean gossipSelect(Creature c, Player p, int menu, int option) {
+        return script(c) != null && script(c).gossipSelect(p, menu, option);
+    }
+
     public static boolean busy(Creature c) {
         return script(c) != null && script(c).busy();
     }

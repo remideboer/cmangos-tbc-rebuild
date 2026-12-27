@@ -2781,3 +2781,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan meldt world.log dat het script het standaardgedrag van boss_arugal vervangt
       En roept hij "You, too, shall serve!" met zijn stem en blijft hij op afstand
       En werpt hij elke 3 tot 5 seconden Void Bolt en verspringt hij na ongeveer 25 seconden
+
+    @TC-6.464 @handmatig
+    Scenario: Een gesprek met Shav Cutiss uit een script
+      Gegeven de worldserver draait met Scripts.Enable = 1
+      En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
+      Als ik hem met rechts aanklik
+      Dan opent een venster met "Welcome, Haircut! My knife is sharp and my hand is steady. Mostly." en drie keuzes
+      Als ik "What would suit me?" kies
+      Dan begint de volgende tekst in hetzelfde venster met "You are young, Haircut."
+      Als ik "About something else..." kies en daarna "A trim, please."
+      Dan sluit het venster, buigt Shav Cutiss en zegt hij "There. You look splendid, Haircut."
+      Als ik in content/scripts/shav_cutiss.lua de welkomsttekst wijzig, .reload scripts typ en hem weer aanklik
+      Dan toont het venster de nieuwe tekst

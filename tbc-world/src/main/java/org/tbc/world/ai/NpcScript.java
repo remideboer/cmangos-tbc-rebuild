@@ -30,6 +30,12 @@ public interface NpcScript {
     /** @param from who sends it; null for the script of the dungeon */
     void signal(String name, Unit from);
 
+    /** The player starts to talk to it. @return false when the standard menu has to open */
+    boolean gossip(Player p);
+
+    /** @return false when {@code menu} is not a page of a script */
+    boolean gossipSelect(Player p, int menu, int option);
+
     /** It has something to do that cannot wait for the slow steps of an NPC outside a fight. */
     boolean busy();
 

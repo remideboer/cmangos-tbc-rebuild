@@ -10,3 +10,11 @@ characters:
     near: {npc: 13157, distance: 12}                      # Makasgar, on an islet off the coast of Durotar
     zone: 14
     bar: [6603]                                           # Attack
+  # Shav Cutiss of content/world/npcs.sql, the barber in Orgrimmar.
+  - name: Haircut
+    tests: "6.464"
+    race: orc
+    class: warrior
+    level: 12
+    at: {map: 1, x: 1711.7, y: -4209.2, z: 51.7, o: 0.83} # 3 yards in front of him
+    zone: 1637

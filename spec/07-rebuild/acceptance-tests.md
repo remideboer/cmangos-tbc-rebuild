@@ -2305,6 +2305,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1010` — A kill counts for the quests of everyone near.
 - [x] `TP-SL34-1011` — Custom: companions leave alone what a group shares.
 - [x] `TP-SL34-1012` — Who skins an animal takes the hide, whoever killed it.
+- [x] `TP-SL34-1046` — Custom: a script leads a conversation: text, options, a next page in the same window, and the window closes after the last pick. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1047` — Custom: a pick on an older page, of an option that is not there, from too far away or for the second time does nothing. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1048` — Custom: when the script opens no page, or makes a mistake, the standard menu opens. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1049` — Custom: a changed text gets another number, so the client does not show the old one from its cache. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1050` — Custom: Shav Cutiss talks by `content/scripts/shav_cutiss.lua`: advice by level, back to the first page, a trim. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
 
 ## Slice 35
 
