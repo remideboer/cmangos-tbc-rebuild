@@ -2174,6 +2174,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-957` — Logging out during the loading screen saves the companions at the inn. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 - [x] `TP-SL34-958` — The own beast comes along next to the companions and keeps the bar. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 - [x] `TP-SL34-959` — Out of a dungeon copy, in which no body stays behind. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
+- [x] `TP-SL34-960` — Custom, `Scripts.Enable = 1`: an NPC with a Lua script answers a wave with its gesture and a line that names the player, yells at the pull and casts on its own timer. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-961` — Custom: with the setting off the same file does nothing, and `.reload scripts` says so. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-962` — Custom: a script adds to the EventAI rows; with `replaces = true` the rows are off, and after a reload without the script they are back. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-963` — Custom: after `.reload scripts` in a fight the old timers are gone and the new `on_aggro` runs. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-964` — Custom: with a mistake in a file the old scripts stay and the chat names file and line, also for an endless loop. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-965` — Custom: an endless loop in a fight stops each time; after the third the NPC has its EventAI rows back. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-966` — Custom: timers stop at an evade and at death. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-967` — Custom: a player whom a scripted spell kills is reported to the script once, after the call that cast it. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-968` — Custom: `.reload scripts` is refused for an ordinary player. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
 
 ## Slice 35
 

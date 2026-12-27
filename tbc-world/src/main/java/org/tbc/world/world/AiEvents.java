@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -30,8 +31,6 @@ public final class AiEvents {
 
     /** UnitAI::ReceiveAIEvent. */
     public static void deliver(World world, GameMap map, Creature to, int type, Unit sender, Unit invoker) {
-        if (to.eventAi != null) {
-            to.eventAi.onAiEvent(to, type, sender, invoker, new CreatureCasts(world, map));
-        }
+        NpcEvents.aiEvent(to, type, sender, invoker, new CreatureCasts(world, map));
     }
 }

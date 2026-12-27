@@ -2,6 +2,7 @@ package org.tbc.world.entity;
 
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.ai.NpcScript;
 import org.tbc.world.ai.UnitAI;
 import org.tbc.world.combat.ThreatManager;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -48,6 +49,8 @@ public final class Creature extends Unit {
     public String aiName = "";
     public UnitAI ai;
     public EventAi eventAi;
+    /** From {@code content/scripts}; null for nearly every creature. */
+    public NpcScript npcScript;
     public BossScript script;
     public boolean pet;
     public boolean playerControlledPet;

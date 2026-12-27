@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi.CastResult;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -83,9 +84,7 @@ final class NpcCastBar {
         failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_FAILURE, failure.array());
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
-        if (c.eventAi != null) {
-            c.eventAi.onCastInterrupted(c, world.unitByGuid(m, c.victim), cast.spell(), new CreatureCasts(world, m));
-        }
+        NpcEvents.castInterrupted(c, world.unitByGuid(m, c.victim), cast.spell(), new CreatureCasts(world, m));
     }
 
     private static boolean able(World world, Creature c, int spell) {

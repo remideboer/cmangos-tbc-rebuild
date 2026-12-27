@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.dbscript.EventAiCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -39,8 +40,8 @@ public final class TextEmotes {
                 Broadcaster.toPlayer(other, Opcodes.SMSG_TEXT_EMOTE, line);
             }
         }
-        if (target instanceof Creature c && c.eventAi != null && c.alive()) {
-            c.eventAi.onEmote(c, world.unitByGuid(map, c.victim), p, textEmote, new CreatureCasts(world, map));
+        if (target instanceof Creature c && c.alive()) {
+            NpcEvents.emote(c, world.unitByGuid(map, c.victim), p, textEmote, new CreatureCasts(world, map));
         }
         return true;
     }

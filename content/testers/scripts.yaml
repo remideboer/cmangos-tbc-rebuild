@@ -1,0 +1,12 @@
+# NPC scripts in Lua. See docs/features/lua-scripts.md and docs/test-account.md. The world needs Scripts.Enable = 1.
+account: tester26
+characters:
+  # Makasgar (level 12) attacks a level 22 only within 8 yards.
+  - name: Scripted
+    tests: "6.440, 6.441, 6.442, 6.443"
+    race: orc
+    class: warrior
+    level: 22
+    near: {npc: 13157, distance: 12}                      # Makasgar, on an islet off the coast of Durotar
+    zone: 14
+    bar: [6603]                                           # Attack

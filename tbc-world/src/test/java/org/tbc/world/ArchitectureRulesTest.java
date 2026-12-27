@@ -68,6 +68,23 @@ class ArchitectureRulesTest {
         assertEquals(List.of(), hits, "io.netty is transport-only (net/ and WorldMain)");
     }
 
+    /** docs/features/lua-scripts.md: another script language must be able to take its place. */
+    @Test
+    void scriptEngineShouldBeKnownInOnePackageOnly() {
+        List<String> hits = linesMatching(MAIN, l -> l.contains("org.luava.")).stream()
+                .filter(h -> !h.contains("/scripting/lua/"))
+                .toList();
+        assertEquals(List.of(), hits);
+    }
+
+    /** Whoever tells EventAI directly forgets the scripts. */
+    @Test
+    void npcEventsShouldGoThroughNpcEvents() {
+        List<String> hits = linesMatching(MAIN, l -> l.matches(".*eventAi\\.on(Aggro|Kill|Death|Evade|Emote|SpellHit)\\(.*"))
+                .stream().filter(h -> !h.contains("/ai/")).toList();
+        assertEquals(List.of(), hits);
+    }
+
     @Test
     void domainWhenDependingOnSessionShouldNotGrow() {
         int count = 0;

@@ -61,6 +61,7 @@ public final class GmCommands {
         add("habitat reset", SEC_PLAYER, false);
         // The service itself limits this to the test account and administrators.
         add("tester refresh", SEC_PLAYER, false);
+        add("reload scripts", SEC_PLAYER, false);
     }
 
     private void add(String name, int sec, boolean console) {
@@ -166,6 +167,7 @@ public final class GmCommands {
                 yield "Item added.";
             }
             case "tester refresh" -> world.testers.handleCommand(world, p);
+            case "reload scripts" -> world.scripts.host.handleCommand(world, p);
             case "guardpost" -> world.guardPosts.handleCommand(world, p, false);
             case "guardpost relieve" -> world.guardPosts.handleCommand(world, p, true);
             case "habitat" -> world.habitats.handleCommand(world, p, null);

@@ -139,28 +139,7 @@ final class CreatureSpawner {
             org.tbc.world.combat.FactionTemplate ft = fac.template(c);
             c.neutralToAll = ft != null && ft.isNeutralToAll();
         }
-        org.tbc.world.ai.FactorySelector.selectAI(c, scripts);
-        List<EventAi.Script> rows = eventAiStore.scriptsFor(entry, c.spawnId);
-        if (!rows.isEmpty()) {
-            if (c.eventAi == null) {
-                c.eventAi = new EventAi();
-            }
-            c.eventAi.load(rows);
-        } else if (entry == 103) {
-            if (c.eventAi == null) {
-                c.eventAi = new EventAi();
-            }
-            c.eventAi.load(List.of(EventAi.Script.aggroCast(7164)));
-        } else if (entry == 17849) {
-            // ACID Slain Outrunner — Permanent Feign Death on spawn (in-memory / missing SQL row).
-            if (c.eventAi == null) {
-                c.eventAi = new EventAi();
-            }
-            c.eventAi.load(List.of(EventAi.Script.spawnedCast(
-                    SpellEngine.PERMANENT_FEIGN_DEATH,
-                    EventAi.CAST_FORCE_TARGET_SELF
-                            | EventAi.CAST_AURA_NOT_PRESENT)));
-        }
+        CreatureBrains.assign(c, eventAiStore, scripts);
     }
 
     /**

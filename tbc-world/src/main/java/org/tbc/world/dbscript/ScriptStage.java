@@ -1,6 +1,7 @@
 package org.tbc.world.dbscript;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.map.GameMap;
@@ -118,9 +119,8 @@ public final class ScriptStage {
         s.announced = true;
         s.mourned = died;
         CreatureCasts casts = new CreatureCasts(world, map);
-        if (casts.related(s.creature, null, EventAi.TARGET_SPAWNER) instanceof Creature by && by.alive()
-                && by.eventAi != null) {
-            by.eventAi.onSummon(died, by, world.unitByGuid(map, by.victim), s.creature, casts);
+        if (casts.related(s.creature, null, EventAi.TARGET_SPAWNER) instanceof Creature by && by.alive()) {
+            NpcEvents.summoned(died, by, world.unitByGuid(map, by.victim), s.creature, casts);
         }
     }
 

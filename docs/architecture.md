@@ -45,6 +45,7 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | `instance` | `Instances` (binds, reset, entrances), `InstanceScript` + one class per dungeon, boss AIs with phases | a dungeon script reaches the client through `CreatureCasts` and `Doors`; rules in `spec/05-domain/scripts/` |
 | `routine` | WorldSim routines of humanoid NPCs: a guard post where two guards relieve each other | data in `content/worldsim/posts`; asks `MotionMaster` for ordinary walks; off by default |
 | `ecology` | WorldSim habitats: shared recovery instead of a respawn timer per creature | rules in `HabitatPopulation` (no world), data in `content/worldsim`, SQL in `persist/HabitatPersist`; off by default |
+| `scripting` | NPC scripts from `content/scripts`: `ScriptHost` (load, reload, faults), `NpcApi` (all that a script can do), `ScriptTimers`; `scripting/lua` holds the engine | off by default; only `scripting/lua` imports `org.luava`; events come from `ai/NpcEvents` |
 | `pvp`, `loot`, `ai`, `companion`, `classless`, `profession`, `gm`, `script`, `events` | feature domains | reached from handlers via `World` |
 
 ## Rules that tests enforce
@@ -67,6 +68,8 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver`, `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
 | a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterStore.save`/`load`; H2 round-trip test |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |
+| something that happens to an NPC | a method on `ai/NpcEvents`, called from the world | never call `c.eventAi.on...` from outside `ai` |
+| a function for NPC scripts | `scripting/NpcApi` | `docs/features/lua-scripts.md`; `NpcLuaScriptTest` |
 | a tick step | `WorldTicker` | `WorldTickerTest` pins the order |
 | config | `WorldConfig` record (`fromConf`, `inMemory`) | |
 

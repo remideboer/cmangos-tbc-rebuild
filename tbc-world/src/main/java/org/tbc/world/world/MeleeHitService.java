@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeTable;
@@ -269,8 +270,8 @@ public final class MeleeHitService {
     /** Whoever hated the dead player turns to the next one or goes home; {@code c}, the killer, first. */
     static void haterLoses(World world, GameMap hitMap, Creature c, Player p) {
         EventAi.SpellCast sink = new CreatureCasts(world, hitMap);
-        if (c != null && c.ai != null) {
-            c.ai.killed(c, p, sink);
+        if (c != null) {
+            NpcEvents.playerKilled(c, p, sink);
         }
         world.retargetOrEvadeAfterLostUnit(hitMap, c, p, sink);
         for (Creature other : hitMap.creatures.values()) {

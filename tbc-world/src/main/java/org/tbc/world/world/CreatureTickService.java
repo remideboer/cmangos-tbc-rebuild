@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.ai.ScriptedCreatureAI;
 import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.entity.Creature;
@@ -69,7 +70,7 @@ public final class CreatureTickService {
         }
         int aiDiff = diff + c.skippedMs;
         c.skippedMs = 0;
-        if (!c.inCombat && !c.evading && c.script == null && c.eventAi == null
+        if (!c.inCombat && !c.evading && c.script == null && !NpcEvents.heard(c)
                 && !roaming && c.motion.type() != MotionMaster.HOME
                 && (c.ai == null || !c.ai.aggroOnSight())) {
             return;
@@ -123,6 +124,9 @@ public final class CreatureTickService {
             Unit killedBy = victimUnit;
             c.eventAi.whenKilled(dead -> SpellHits.diedByScript(world, m, dead, killedBy));
             c.eventAi.update(c, victimUnit, aiDiff, sink, () -> world.enterEvadeMode(m, c, sink));
+        }
+        if (!fleeing && !helpless) {
+            NpcEvents.update(c, aiDiff, sink);
         }
         if (c.script != null && c.inCombat && !helpless && !(c.ai instanceof ScriptedCreatureAI)) {
             Unit scriptVictim = m.players.values().stream().findFirst().orElse(null);

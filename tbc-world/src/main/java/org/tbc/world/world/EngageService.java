@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
@@ -72,9 +73,7 @@ public final class EngageService {
         if (!fresh) {
             return;
         }
-        if (c.eventAi != null) {
-            c.eventAi.onAggro(c, p, new CreatureCasts(world, m));
-        }
+        NpcEvents.aggro(c, p, new CreatureCasts(world, m));
         if (c.script != null) {
             c.script.aggro();
         }
@@ -122,9 +121,7 @@ public final class EngageService {
         if (!fresh) {
             return;
         }
-        if (attacker.eventAi != null) {
-            attacker.eventAi.onAggro(attacker, victim, new CreatureCasts(world, m));
-        }
+        NpcEvents.aggro(attacker, victim, new CreatureCasts(world, m));
         byte[] atk = world.combat.encodeAttackStart(attacker.guid, victim.guid);
         byte[] def = world.combat.encodeAttackStart(victim.guid, attacker.guid);
         var visAtk = UpdateBuilder.maybeCompress(UpdateBuilder.values(attacker,

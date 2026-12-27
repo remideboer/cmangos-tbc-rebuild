@@ -28,6 +28,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
     <netty.version>4.1.118.Final</netty.version>
+    <luava.version>0.3.0</luava.version>
     <hikari.version>6.2.1</hikari.version>
     <mysql.version>9.2.0</mysql.version>
     <slf4j.version>2.0.16</slf4j.version>
@@ -62,6 +63,11 @@
         <groupId>io.netty</groupId>
         <artifactId>netty-all</artifactId>
         <version>${netty.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.kienpc1234</groupId>
+        <artifactId>luava</artifactId>
+        <version>${luava.version}</version>
       </dependency>
       <dependency>
         <groupId>com.zaxxer</groupId>

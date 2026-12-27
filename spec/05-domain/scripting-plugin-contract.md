@@ -6,6 +6,8 @@ Run data-driven creature AI and delayed command lists without putting raid-boss 
 
 v1 does **not** port ScriptDevAI C++ bosses. It specifies **hooks** so EventAI, dbscripts, and later compiled bosses can register. Eluna is **not** in this CMaNGOS tree.
 
+Own addition, off by default: Lua scripts from files next to EventAI, see `docs/features/lua-scripts.md`.
+
 Actors: A-SYSTEM (map tick); creatures/GOs as script sources.
 
 ## Invariants

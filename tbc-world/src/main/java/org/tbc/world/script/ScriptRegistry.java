@@ -2,6 +2,7 @@ package org.tbc.world.script;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.scripting.ScriptHost;
 
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +13,8 @@ import java.util.TreeSet;
 /** Slice 30: ScriptName registry filled from spec/05-domain/scripts. Missing names log and fall back. */
 public final class ScriptRegistry {
     private static final Logger log = LoggerFactory.getLogger(ScriptRegistry.class);
+    /** Scripts from {@code content/scripts}; does nothing while they are off. */
+    public final ScriptHost host = new ScriptHost();
     private final Map<String, BossScript> factories = new HashMap<>();
     private final Set<String> known = new TreeSet<>();
     private final Set<String> missing = new TreeSet<>();

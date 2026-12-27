@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -55,26 +56,26 @@ public final class SpellHits {
         if (target instanceof Creature npc && npc.alive()) {
             Escorts.hit(map, npc, spellId);
         }
-        if (!(target instanceof Creature c) || c.eventAi == null || !c.alive()) {
+        if (!(target instanceof Creature c) || !c.alive() || !NpcEvents.heard(c)) {
             return;
         }
         SpellEngine.SpellInfo sp = world.spells.info(spellId);
         if (world.spells.rules.immunity.always(world.spells, caster, target, sp)) {
             return;
         }
-        c.eventAi.whenKilled(dead -> diedByScript(world, map, dead, null));
-        c.eventAi.onSpellHit(c, caster, spellId, sp == null ? 0 : sp.school(), new CreatureCasts(world, map));
+        NpcEvents.spellHit(c, caster, spellId, sp == null ? 0 : sp.school(), new CreatureCasts(world, map),
+                dead -> diedByScript(world, map, dead, null));
     }
 
     /** UnitAI::OnSpellCast and SpellHitTarget: what the caster's own script does with its spell. */
     static void sent(World world, GameMap map, Unit caster, Unit target, int spellId) {
-        if (caster instanceof Creature c && c.eventAi != null && c.alive()) {
+        if (caster instanceof Creature c && c.alive() && NpcEvents.heard(c)) {
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
             CreatureCasts sink = new CreatureCasts(world, map);
-            c.eventAi.onSpellCast(c, target, spellId, sink);
+            NpcEvents.spellCast(c, target, spellId, sink);
             if (!world.spells.rules.immunity.always(world.spells, caster, target, sp)
                     && !world.spells.rules.resists.refused(target, spellId)) {
-                c.eventAi.onSpellHitTarget(c, target, spellId, sp == null ? 0 : sp.school(), sink);
+                NpcEvents.spellHitTarget(c, target, spellId, sp == null ? 0 : sp.school(), sink);
             }
         }
     }

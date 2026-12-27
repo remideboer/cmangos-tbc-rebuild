@@ -2449,3 +2449,39 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven "Bailer" op tester25 staat in Theramore en "Porter" vecht daar met een Theramore Combat Dummy
       Als ik de Hearthstone gebruik zonder zelf te vechten
       Dan staat "Porter" bij mij in Northshire Abbey en vecht hij niet meer
+
+  Regel: NPC's luisteren naar Lua-scripts, zonder build
+
+    @TC-6.440 @auto
+    Scenario: Makasgar groet terug
+      Gegeven de worldserver draait met Scripts.Enable = 1
+      En "Scripted" op tester26 staat op 12 yards van Makasgar
+      Als ik Makasgar selecteer en /wave gebruik
+      Dan zwaait Makasgar terug
+      En zegt hij "Makasgar see you, Scripted. Come closer, mon."
+
+    @TC-6.441 @auto
+    Scenario: Makasgar vecht volgens zijn script
+      Gegeven "Scripted" op tester26 staat bij Makasgar en Scripts.Enable = 1
+      Als ik hem aanval zonder hem meteen te doden
+      Dan roept hij "You be sorry you came to my island!"
+      En toont hij binnen 7 seconden een balk voor Lightning Bolt die mij raakt
+      En roept hij onder 40 procent health eenmaal "Makasgar not done with you yet!"
+      En zegt hij bij zijn dood "The spirits... they laughing..."
+
+    @TC-6.442 @handmatig
+    Scenario: Een script wijzigen terwijl de server draait
+      Gegeven "Scripted" op tester26 staat bij Makasgar en Scripts.Enable = 1
+      Als ik in content/scripts/makasgar.lua de groet wijzig en in de chat .reload scripts typ
+      Dan meldt de chat hoeveel scripts zijn geladen
+      En geeft Makasgar op /wave de nieuwe groet
+      Als ik in het bestand een haakje weghaal en weer .reload scripts typ
+      Dan noemt de chat het bestand en de regel van de fout
+      En geeft Makasgar nog steeds de laatste goede groet
+
+    @TC-6.443 @handmatig
+    Scenario: Met scripts uit verandert er niets
+      Gegeven de worldserver draait zonder Scripts.Enable
+      Als "Scripted" op tester26 naar Makasgar zwaait en hem aanvalt
+      Dan zegt en roept hij niets en gebruikt hij geen Lightning Bolt
+      En meldt .reload scripts dat scripts uit staan

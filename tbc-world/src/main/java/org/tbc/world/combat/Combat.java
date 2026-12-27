@@ -2,6 +2,7 @@ package org.tbc.world.combat;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
@@ -549,10 +550,7 @@ public final class Combat {
             clearCombatVisual(k);
             k.motion.moveIdle();
         }
-        if (c.eventAi != null) {
-            EventAi.SpellCast cast = deathCast != null ? deathCast : EventAi.NOOP;
-            c.eventAi.onDeath(c, killer, cast);
-        }
+        NpcEvents.death(c, killer, deathCast);
         // Unit::Kill ends with CombatStop: a creature that comes back hates nobody, or it would hold its killers in combat.
         c.threatManager.reset();
         c.threat = 0;
@@ -621,9 +619,7 @@ public final class Combat {
             attacker.victim = 0;
             clearCombatVisual(attacker);
             stopAttack(victim);
-            if (attacker.eventAi != null) {
-                attacker.eventAi.onKill(attacker, victim, killCast == null ? EventAi.NOOP : killCast);
-            }
+            NpcEvents.blowKilled(attacker, victim, killCast);
         }
         return r;
     }
@@ -653,11 +649,8 @@ public final class Combat {
             refreshCombatTimer(victim, nowMs);
         }
         if (!victim.alive()) {
-            EventAi.SpellCast cast = deathCast != null ? deathCast : EventAi.NOOP;
-            creatureDied(victim, attacker, nowMs, cast);
-            if (attacker.eventAi != null) {
-                attacker.eventAi.onKill(attacker, victim, cast);
-            }
+            creatureDied(victim, attacker, nowMs, deathCast);
+            NpcEvents.blowKilled(attacker, victim, deathCast);
         }
         return r;
     }
@@ -823,9 +816,7 @@ public final class Combat {
         }
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_EVADING_HOME);
         c.motion.moveHome();
-        if (c.eventAi != null) {
-            c.eventAi.onEvade(c, cast == null ? EventAi.NOOP : cast);
-        }
+        NpcEvents.evade(c, cast);
     }
 
     public void finishEvade(Creature c, EventAi.SpellCast cast) {
@@ -838,13 +829,10 @@ public final class Combat {
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_EVADING_HOME);
         c.evading = false;
         c.evadeTimerMs = 0;
-        if (c.eventAi != null) {
-            EventAi.SpellCast sink = cast == null ? EventAi.NOOP : cast;
-            if (fireEvadeEvent) {
-                c.eventAi.onEvade(c, sink);
-            }
-            c.eventAi.onReachedHome(c, sink);
+        if (fireEvadeEvent) {
+            NpcEvents.evade(c, cast);
         }
+        NpcEvents.reachedHome(c, cast);
     }
 
     public void respawn(Creature c) {

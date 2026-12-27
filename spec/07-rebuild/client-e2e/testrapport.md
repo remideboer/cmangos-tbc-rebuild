@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 316 | 198 | 1 | 0 | 2 | 115 |
-| **Totaal** | 497 | 304 | 1 | 0 | 4 | 188 |
+| Overig werk zonder eigen testpersonage | 320 | 198 | 1 | 0 | 2 | 119 |
+| **Totaal** | 501 | 304 | 1 | 0 | 4 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1139,6 +1139,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.433 | Hearthstone op hetzelfde continent | automatisch | ✅ pass | 98cf7b6 | Porter en Pathmate staan na de Hearthstone binnen tien yard; Porter blijft staan en Pathmate volgt |  |
 | TC-6.434 | Hearthstone naar een ander continent | automatisch | ✅ pass | 98cf7b6 | Ook vanaf een ander continent reizen beiden mee; Porter blijft staan en Pathmate volgt |  |
 | TC-6.435 | Hearthstone terwijl een companion vecht | automatisch | ✅ pass | 9a4c04b | Uit een gevecht reizen beiden mee en vechten thuis niet verder; Porter blijft staan waar het moet, 17 yard verder is Pathmate er wel |  |
+
+**NPC's luisteren naar Lua-scripts, zonder build**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.440 | Makasgar groet terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.441 | Makasgar vecht volgens zijn script | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.442 | Een script wijzigen terwijl de server draait | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.443 | Met scripts uit verandert er niets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 
