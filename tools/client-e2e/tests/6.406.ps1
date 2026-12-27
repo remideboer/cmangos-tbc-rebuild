@@ -6,11 +6,13 @@ $enemy = 'Starving Mountain Lion'
     Patience = 30
     Helpers = @{ F9 = "/target $enemy"; F6 = '/startattack' }
     Watch = @{ auras = $true; debuffs = $true; combat = $true; cast = $true; log = $true; deaths = $true; enemy = $enemy; plates = $true }
-    Steps = @(@{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }) +
-        @(
-        @{ Keys = @('F9', 'A:150'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = "no $enemy" } }
-        # Towards it until it strikes. One step more on the donkey is past it, and then every blow is one in the back (run 20261227-185548).
-        @{ Keys = @('A:70', 'A:70', 'W:300'); Every = 800; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 60; setup = 'the lion did not attack' } }
+    Steps = @(
+        @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }
+        # The lion is straight ahead at 18 yards.
+        @{ Keys = @('F9'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = "no $enemy" } }
+        # A short step, and time for the lion to come by itself. Riding on until it strikes ends past it, and then every blow is one in the back (run 20261227-185548).
+        @{ Keys = @('W:300'); Every = 2500; Observe = @{ name = 'near'; cond = 'near'; seconds = 40; setup = 'the lion did not come' } }
+        @{ Keys = @(); Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 15; setup = 'the lion did not attack' } }
         @{ Keys = @('A:70'); Every = 700; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = 25; setup = 'could not turn to the lion' } }
         # Face to face: no blow dazes.
         @{ Keys = @('F6'); Every = 3000; Observe = @{ name = 'front'; cond = 'wait'; wait = 6; seconds = 8 } }

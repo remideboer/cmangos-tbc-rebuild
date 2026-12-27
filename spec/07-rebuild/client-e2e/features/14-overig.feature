@@ -970,12 +970,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.223 @auto
     Scenario: Vuurtotems doen schade
-      Gegeven "Emberhorn" vecht met een Young Stranglethorn Tiger
+      Gegeven "Emberhorn" vecht met een Hulking Mountain Lion
       Als ik Searing Totem neerzet
-      Dan schiet de totem om de paar seconden op de tijger en zie ik de schade
+      Dan schiet de totem om de paar seconden op de leeuw en zie ik de schade
       Als ik Magma Totem neerzet
       Dan krijgt elke vijand vlak bij de totem om de twee seconden schade
-      En krijg ik de ervaring als de tijger door een totem sterft
+      En krijg ik de ervaring als de leeuw door een totem sterft
 
     @TC-6.224 @auto
     Scenario: Wind en vuur op het wapen
@@ -1170,9 +1170,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.249 @auto
     Scenario: Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana
-      Gegeven "Demonist" op tester15 vecht zonder demon met een tijger die bijna dood is
-      Als ik Drain Soul gebruik en de tijger sterft tijdens het kanaliseren
-      Dan krijg ik XP en is de tijger te plunderen
+      Gegeven "Drainer" op tester24 vecht zonder demon met een Hulking Mountain Lion die bijna dood is
+      Als ik Drain Soul gebruik en de leeuw sterft tijdens het kanaliseren
+      Dan krijg ik XP en is de leeuw te plunderen
       En komt er een Soul Shard in de rugzak
       En krijg ik 15 procent van mijn maximale mana
 
@@ -2219,7 +2219,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.423 @auto
     Scenario: Een demon oproepen midden in een gevecht
-      Gegeven "Demonist" vecht met "Outfitter" erbij en heeft geen demon
+      Gegeven "Midcaller" op tester24 slaat op een Hulking Mountain Lion met "Onlooker" als companion erbij en heeft geen demon
       Als ik tijdens het gevecht de imp oproep
       Dan vecht de imp mee
       En staat de petbalk er uiterlijk zodra het gevecht voorbij is, zonder melding over een geblokkeerde add-on
@@ -2302,16 +2302,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een companion heeft wat aan zijn gear
 
-    @TC-6.407 @handmatig
+    @TC-6.407 @auto
     Scenario: Een companion met veel crit rating slaat vaak kritiek
       Gegeven "Duellist" op tester24 staat in Theramore naast een Theramore Combat Dummy en roept "Sharpeye" op als companion
-      Als ik de pop aanval en Sharpeye minstens twintig keer laat slaan
-      Dan is in het gevechtslogboek ongeveer een derde of meer van de klappen van Sharpeye kritiek
+      Als ik de pop aanval en Sharpeye minstens veertig keer laat slaan
+      Dan is in het gevechtslogboek vrijwel elke klap van Sharpeye kritiek
       En mist Sharpeye zelden
+      En zijn mijn eigen klappen, zonder crit rating, minder vaak kritiek: de pop is level 1, dus ongeveer drie van de vier
 
   Regel: Talenten en zegeningen tellen mee voor een companion
 
-    @TC-6.408 @handmatig
+    @TC-6.408 @auto
     Scenario: Een companion heeft de health van zijn talenten en van Blessing of Kings
       Gegeven ik heb ingelogd met "Sturdy" op tester24 en zijn maximale health genoteerd
       Als ik inlog met "Kingmaker" en "Sturdy" oproep als companion
@@ -2342,7 +2343,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.409 @auto
     Scenario: Uitgezette tutorialtips blijven uit
-      Gegeven ik ben ingelogd met een personage
+      Gegeven ik heb als "Firstbow" op tester8 "/run ResetTutorials()" getypt en opnieuw ingelogd, en er kwam een tutorialtip
       Als ik "/run ClearTutorials()" typ, uitlog, de client sluit en opnieuw inlog
       Dan verschijnt er geen tutorialtip
       En staat er in world.log geen regel met "saveTutorials"

@@ -21,6 +21,7 @@ characters:
     level: 29
     at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
     zone: 267
+    items: [285, 286, 287, 718, 1852, 1853]               # Scalemail, to live through a minute with the lion
     bar: [60002, 6603]                                    # Travel Donkey, Attack
 
   # Summons Sharpeye as companion, 10 yards from a dummy.
@@ -61,4 +62,35 @@ characters:
     level: 70
     near: {npc: 4952, distance: 12}                       # Theramore Combat Dummy
     spells: [29146]                                       # The talent Vitality: 5% stamina, 10% strength
+    bar: [6603]                                           # Attack
+
+  # Alterac Mountains, each 24 yards from a Hulking Mountain Lion of level 33 of its own (spawns 17554 and 16739) that stands
+  # still, alone and straight ahead: Shadow Bolt reaches it without a step, so no script has to look for a tiger.
+  - name: Drainer
+    tests: "6.249"
+    race: human
+    class: warlock
+    level: 40
+    at: {map: 0, x: -0.5, y: -417.0, z: 116.8, o: 4.45}
+    zone: 36
+    spells: [18372]                                       # The talent Improved Drain Soul
+    bar: [686, 6217, 8288]                                # Shadow Bolt, Curse of Agony, Drain Soul
+
+  - name: Midcaller
+    tests: "6.423"
+    race: human
+    class: warlock
+    level: 50
+    at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
+    zone: 36
+    bar: [688, 686]                                       # Summon Imp, Shadow Bolt
+
+  # Low and unarmed, so that the fight lasts until the imp is there.
+  - name: Onlooker
+    tests: "companion of 6.423"
+    race: human
+    class: warrior
+    level: 30
+    at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
+    zone: 36
     bar: [6603]                                           # Attack

@@ -125,6 +125,8 @@ $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: '
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
 if ($low.Count) { throw "Wrong start place: $($low[-1].Line)" }
 function BrokenTicks { TickErrors @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'World - tick' | ForEach-Object Line) }
+# How many lines of world.log have the text that the test names in WorldLog.
+function Told { @(Select-String -LiteralPath (Above 'logs\world.log') -SimpleMatch -Pattern $definition.WorldLog).Count }
 function Saves { SaveFaults @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'slow tick', 'save of characters' | ForEach-Object Line) }
 $navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
 if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
@@ -213,6 +215,7 @@ function OneRun([string] $id, [string] $dir) {
     $script:rows = @(); $script:blows = @(); $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
     $began = Get-Date; $ticks = BrokenTicks
     $saves = if ($definition.Saves) { Saves }
+    $told = if ($definition.WorldLog) { Told }
     $before = [E2E.Win]::GetForegroundWindow()
     $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
     $savedConfig = [IO.File]::ReadAllBytes($config)
@@ -274,6 +277,10 @@ function OneRun([string] $id, [string] $dir) {
         Start-Sleep -Seconds 3 # the character is saved after the logout
         $now = Saves
         $script:packets += "`nserver saves slow=$($now.Slow - $saves.Slow) lost=$($now.Lost - $saves.Lost) measured=$($now.Measured)"
+    }
+    if ($definition.WorldLog) {
+        Start-Sleep -Seconds 3 # written after the logout
+        $script:packets += "`nserver log new=$((Told) - $told)"
     }
     if ($definition.Blows) { $script:packets += "`nserver blows=$($script:blows.Count) lengths=$(@($script:blows | Group-Object | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ',') $(@($script:aim | Select-Object -Unique) -join ', ')" }
     [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $script:packets)

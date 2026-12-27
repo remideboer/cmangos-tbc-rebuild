@@ -49,6 +49,8 @@ Functionaliteit: De Deadmines als eigen dungeon
 
     @TC-3.8 @auto
     Scenario: De fasen van Mr. Smite
+      # Zijn twee Defias Blackguards vechten altijd mee: de server koppelt ze aan hem (creature_linking).
+      Gegeven ik vecht met Mr. Smite en zijn twee Defias Blackguards
       Als ik Mr. Smite onder 66% en later onder 33% health breng
       Dan ben ik beide keren gestund en loopt hij naar zijn kist, waar hij knielt
       En deel ik geen klappen uit zolang ik gestund ben

@@ -670,10 +670,21 @@ end
 run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { sheet = true, tips = { 1 }, bag = { 7005, 4632 }, money = true, powerType = true }))
 sheet.strength, frames.tip = 288, { "Gladiator's Plate Helm", 'Socket "Bonus"' }; tick(8)
 assert(has("sheet|armor=0;health=100;strength=288;stamina=82;attack=100;low=332;high=477;speed=250;crit=404;dodge=504;parry=740;block=1830;defense=410;expertise=8;rating=12;fire=1033;firecrit=810;ranged=290"))
+assert(ClientE2EResult.health == 100)
 assert(has("tip1|text=Gladiator's Plate Helm/Socket Bonus") and has("bag|i7005=0;i4632=0") and has("money|copper=250") and has("powertype|kind=0"))
 items[4632], sheet.kind = 1, 3; tick(8); assert(has("bag|i7005=0;i4632=1") and has("powertype|kind=3"))
 
 run(plan({ { name = "cat", cond = "power", kind = 3, seconds = 9 } })); tick(3); assert(not has("met|cat")); sheet.kind = 3; tick(2); assert(has("met|cat"))
+
+-- The tips for new players, and what a second login knows of the first.
+local tips = 1
+function TutorialsEnabled() return tips end
+run(plan({ { name = "tip", cond = "tutorial", seconds = 9 } }, { tutorials = true })); tick(2)
+assert(has("tutorials|count=0;on=1") and not has("met|tip"))
+onEvent(nil, "TUTORIAL_TRIGGER", 5); tips = nil; tick(2)
+assert(has("tutorial|id=5") and has("tutorials|count=1;on=0") and has("met|tip") and ClientE2EResult.tutorials == 1)
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 3 } }, { previous = true }), { character = "Sturdy", health = 5664, tutorials = 2 })
+assert(has("health=5664;tutorials=2"))
 
 -- Talents, spells in the book, and both again after a new login.
 run(plan({ { name = "learned", cond = "known", spell = "Mangle (Bear)", seconds = 9 } }, { talents = true, known = { "Mangle (Bear)", "Mangle (Cat)" } }))

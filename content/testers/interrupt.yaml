@@ -6,8 +6,9 @@ characters:
     tests: "2.11"
     race: human
     class: paladin
-    level: 14                                             # two bandits at once; a level 6 died in 12 seconds
-    near: {npc: 116, distance: 12}                        # Defias Bandit, Snap Kick stuns for 2 seconds
+    level: 14
+    # 12 yards from a Defias Bandit that stands alone (spawn 81062): bandits help each other. Snap Kick stuns for 2 seconds.
+    at: {map: 0, x: -9338.9, y: -383.0, z: 66.6, o: 0}
     zone: 12
     items: [2392, 2394, 2395, 2397]                       # Light Mail Armor, Leggings, Boots and Gloves
     bar: [635, 6603]                                      # Holy Light, Attack

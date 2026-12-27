@@ -2754,16 +2754,16 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace 'spell=Drain Soul', 'spell=Shadow
 
 # --- 6.223 the totems of fire
 $test = '6.223'
-function Burn([double] $at, [string] $by, [int] $amount) { ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SPELL_DAMAGE;spell=Attack;by=$by;to=Young Stranglethorn Tiger;amount=$amount;crit=0" }
-$frame = @('0.00|ready|Emberhorn', '0.10|xp|now=100;max=50000;level=36') + (Met 'select' 0.1 14) + (Met 'searing' 30 33) + (Met 'shoots' 33.1 45.1) + (Met 'magma' 45.2 48) + (Met 'die' 48.1 80) + '80.00|death|Young Stranglethorn Tiger' + '80.10|xp|now=350;max=50000;level=36' + (Met 'end' 80.1 82.1) + '82.20|done|hits=0'
+function Burn([double] $at, [string] $by, [int] $amount) { ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SPELL_DAMAGE;spell=Attack;by=$by;to=Hulking Mountain Lion;amount=$amount;crit=0" }
+$frame = @('0.00|ready|Emberhorn', '0.10|xp|now=100;max=50000;level=36') + (Met 'select' 0.1 14) + (Met 'searing' 30 33) + (Met 'shoots' 33.1 45.1) + (Met 'magma' 45.2 48) + (Met 'die' 48.1 80) + '80.00|death|Hulking Mountain Lion' + '80.10|xp|now=350;max=50000;level=36' + (Met 'end' 80.1 82.1) + '82.20|done|hits=0'
 $sear = @(0..5 | ForEach-Object { Burn (33 + 2.1 * $_) 'Searing Totem III' 22 }); $heat = @(0..8 | ForEach-Object { Burn (48 + 1.9 * $_) 'Magma Totem II' 37 }) + @(0..6 | ForEach-Object { Burn (68.5 + 1.9 * $_) 'Magma Totem II' 37 })
 $good = $frame + $sear + $heat
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'every few seconds' (Verdict ($frame + $sear[0] + $heat)) 'one shot'
 ExpectFail 'every two seconds' (Verdict ($frame + $sear + @(0..4 | ForEach-Object { Burn (48 + 4 * $_) 'Magma Totem II' 37 }) + (Burn 79.9 'Magma Totem II' 37))) 'too slow'
 ExpectFail 'experience' (Verdict (Without $good '80.10|xp*')) 'no experience'
-Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') -replace 'level=36', 'level=45')) 'the tiger is gray: nobody gets experience for it'
-Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') + '79.90|log|SWING_DAMAGE;spell=Attack;by=Emberhorn;to=Young Stranglethorn Tiger;amount=50;crit=0')) 'the shaman struck too'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') -replace 'level=36', 'level=45')) 'the lion is gray: nobody gets experience for it'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') + '79.90|log|SWING_DAMAGE;spell=Attack;by=Emberhorn;to=Hulking Mountain Lion;amount=50;crit=0')) 'the shaman struck too'
 Expect 'INCONCLUSIVE' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Young Panther;to=Emberhorn;amount=50;crit=0')) 'another animal'
 
 # --- 6.342 Eye of Gruul
@@ -3172,7 +3172,7 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace 'petmana\|now=500', 'petmana|now=
 
 # --- 6.249 Drain Soul
 $test = '6.249'
-$good = @('0.00|ready|Demonist', '0.10|xp|now=500;max=30000;level=36', '0.10|bag|i6265=5', '0.10|rage|now=700') + (Met 'select' 0.1 13) + (Met 'curse' 13.1 16) + '40.00|bars|spell=Drain Soul;channel=1;ends=5500' + "50.00|death|$tiger" + (Met 'die' 16.1 50) +
+$good = @('0.00|ready|Drainer', '0.10|xp|now=500;max=30000;level=36', '0.10|bag|i6265=5', '0.10|rage|now=700') + (Met 'select' 0.1 13) + (Met 'curse' 13.1 16) + '40.00|bars|spell=Drain Soul;channel=1;ends=5500' + "50.00|death|Hulking Mountain Lion" + (Met 'die' 16.1 50) +
     '50.10|bars|spell=none' + '50.10|xp|now=700;max=30000;level=36' + '50.10|rage|now=950' + '50.20|bag|i6265=6' + (Met 'end' 50.1 52.1) + '52.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'experience' (Verdict (Without $good '50.10|xp*')) 'no experience'
@@ -3654,10 +3654,59 @@ ExpectFail 'No swing' (Verdict ($good + '35.00|log|SWING_DAMAGE;spell=Attack;by=
 $late = $start + (Late 'back' 42.2 112.2) + (Met 'end' 112.3 114.3) + '114.40|done|hits=0'
 ExpectFail 'in the back dazes' (Verdict ($late + @(0..27 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }))) 'never dazed in 28 blows'
 Expect 'INCONCLUSIVE' (Verdict ($late + @(0..9 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }))) 'too few blows'
+ExpectSetup 'dazed before' (Verdict ($good + '31.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter')) 'a blow in the back before it stood face to face'
+
+$test = '6.407'
+$sharp = { param($count, $crits) @(0..($count - 1) | ForEach-Object { ('{0:0.00}' -f (21 + 1.4 * $_)).Replace(',', '.') + "|ally|SWING_DAMAGE;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;amount=300;crit=$([int] ($_ -lt $crits))" }) }
+$own = { param($count, $crits) @(0..($count - 1) | ForEach-Object { ('{0:0.00}' -f (21 + 3 * $_)).Replace(',', '.') + "|log|SWING_DAMAGE;spell=Attack;by=Duellist;to=Theramore Combat Dummy;amount=60;crit=$([int] ($_ -lt $crits))" }) }
+$frame = @('0.00|ready|Duellist') + (Met 'summon' 0.1 14) + (Met 'own' 14.1 17) + (Met 'fight' 17.1 20) + (Met 'blows' 20.1 110.1) + '110.20|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (& $sharp 60 60) + (& $own 30 23))) 'good record'
+Expect 'PASS' (Verdict ($frame + (& $sharp 60 58) + (& $own 30 23) + '50.00|ally|SWING_MISSED;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;how=MISS')) 'one miss and two ordinary blows'
+ExpectFail 'Nearly every' (Verdict ($frame + (& $sharp 60 45) + (& $own 30 23))) 'as often as without rating: what every companion had before'
+ExpectFail 'seldom misses' (Verdict ($frame + (& $sharp 60 60) + (& $own 30 23) + @(30..39 | ForEach-Object { "$_.00|ally|SWING_MISSED;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;how=MISS" }))) 'one of seven misses'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (& $sharp 30 30) + (& $own 30 23))) 'too few blows'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (& $sharp 60 60) + (& $own 30 30))) 'everybody strikes critically here'
+ExpectSetup 'not summoned' (Verdict (@('0.00|ready|Duellist') + (Late 'summon' 0.1 30.1) + '30.10|setup|companion was not summoned' + '30.20|done|hits=0')) 'no companion'
+
+$test = '6.408-self'
+$good = @('0.00|ready|Sturdy', '1.00|sheet|armor=100;health=5664;strength=150') + (Met 'look' 0.1 16.1) + '16.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'health=5664', 'health=1')) 'the window is still empty'
+
+$test = '6.408'
+$good = @('0.00|previous|character=Sturdy;health=5664;tutorials=nil', '0.00|ready|Kingmaker', '0.10|pet|name=none;health=0;max=0') + (Met 'summon' 0.1 14) + '14.10|pet|name=Sturdy;health=100;max=5664' + (Met 'look' 14.1 20.1) + (Met 'select' 20.2 21) +
+    '23.00|pet|name=Sturdy;health=98;max=5804' + (Met 'kings' 21.1 23) + '27.00|pet|name=Sturdy;health=100;max=5804' + (Met 'fill' 23.1 53.1) + '53.20|done|hits=0' + '55.00|pet|name=none;health=0;max=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'same health' (Verdict ($good -replace 'max=5664', 'max=4902')) 'without his talents'
+ExpectFail 'gives him more' (Verdict ($good -replace 'max=5804', 'max=5664')) 'the blessing does nothing'
+ExpectFail 'fills up' (Verdict (Without $good '27.00|pet*')) 'it stays at the old maximum'
+ExpectSetup 'run 6.408-self' (Verdict ($good -replace 'character=Sturdy;health=5664', 'character=Duellist;health=nil')) 'another character'
+ExpectSetup 'no Blessing' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 21.05 }) + (Late 'kings' 21.1 41.1) + '41.10|setup|no Blessing of Kings on Sturdy' + '41.20|done|hits=0')) 'no blessing'
+
+$quiet = "{}`nserver log new=0"
+$test = '6.409-on'
+$good = @('0.00|ready|Firstbow', '0.10|tutorials|count=0;on=0') + (Met 'load' 0.1 14.1) + (Met 'reset' 14.2 17.2) + '17.30|done|hits=0'
+Expect 'PASS' (Verdict $good 20 $quiet) 'good record'
+ExpectFail 'without an error' (Verdict $good 20 ($quiet -replace 'new=0', 'new=1')) 'the server could not save'
+Expect 'INCONCLUSIVE' (Verdict $good 20 '{}') 'nobody read world.log'
+
+$test = '6.409-off'
+$good = @('0.00|ready|Firstbow', '0.10|tutorials|count=1;on=1', '0.10|tutorial|id=1') + (Met 'load' 0.1 14.1) + (Met 'tip' 14.2 14.3) + (Met 'off' 14.4 17.4) + '17.50|done|hits=0'
+Expect 'PASS' (Verdict $good 20 $quiet) 'good record'
+ExpectFail 'without an error' (Verdict $good 20 ($quiet -replace 'new=0', 'new=1')) 'the server could not save (D-67)'
+ExpectSetup 'no tip' (Verdict (@('0.00|ready|Firstbow') + (Met 'load' 0.1 14.1) + (Late 'tip' 14.2 45.2) + '45.20|setup|no tip came: run 6.409-on first' + '45.30|done|hits=0') 20 $quiet) 'no tip at all'
+
+$test = '6.409'
+$good = @('0.00|previous|character=Firstbow;health=nil;tutorials=1', '0.00|ready|Firstbow', '0.10|tutorials|count=0;on=0') + (Met 'load' 0.1 14.1) + (Met 'look' 14.2 45.2) + '45.30|done|hits=0'
+Expect 'PASS' (Verdict $good 20 $quiet) 'good record'
+ExpectFail 'No tip' (Verdict ($good + '3.00|tutorials|count=1;on=1') 20 $quiet) 'a tip comes back (D-67)'
+ExpectFail 'without an error' (Verdict $good 20 ($quiet -replace 'new=0', 'new=2')) 'the server could not save (D-67)'
+Expect 'INCONCLUSIVE' (Verdict @($good | Where-Object { [double] $_.Split('|')[0] -lt 20 -and $_ -notlike '*look*' }) 20 $quiet) 'the record breaks off'
+ExpectSetup 'run 6.409-off' (Verdict ($good -replace 'tutorials=1$', 'tutorials=0') 20 $quiet) 'no tip in the login before'
 
 $test = '6.423'
-$start = @('0.00|ready|Demonist', '0.10|combat|on=0', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'pull' 30 32) + '32.10|combat|on=1'
-$good = $start + (Met 'imp' 32.2 44) + '46.00|cast|start;spell=Firebolt;by=Pizrik' + '44.10|petbar|level=36;names=PET_ACTION_ATTACK/Firebolt' + (Met 'along' 44.1 54.1) + (Met 'over' 54.2 60) + '60.00|combat|on=0' + '60.20|portrait|shown=1;name=Pizrik;drawn=1;bar=1' + (Met 'end' 60.1 63.1) + '63.20|done|hits=0'
+$start = @('0.00|ready|Midcaller', '0.10|combat|on=0', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'pull' 30 32) + '32.10|combat|on=1'
+$good = $start + (Met 'imp' 32.2 44) + '46.00|cast|start;spell=Firebolt;by=Pizrik' + '44.10|petbar|level=50;names=PET_ACTION_ATTACK/Firebolt' + (Met 'along' 44.1 54.1) + (Met 'over' 54.2 60) + '60.00|combat|on=0' + '60.20|portrait|shown=1;name=Pizrik;drawn=1;bar=1' + (Met 'end' 60.1 63.1) + '63.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'fights along' (Verdict (Without $good '*spell=Firebolt*')) 'it looks on'
 ExpectFail 'bar and window' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'no bar after the fight'

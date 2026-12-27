@@ -21,6 +21,8 @@ local prey, calm
 local bar, delays = {}, 0
 local tip, looked
 
+local tutorials = 0
+
 local function note(kind, text)
     -- A quote or backslash in a game text would make the record harder to read back.
     table.insert(lines, string.format("%.2f|%s|%s", GetTime() - (started or GetTime()), kind,
@@ -425,6 +427,7 @@ local conditions = {
     petspell = function(s) return string.find("/" .. petBar() .. "/", "/" .. s.spell .. "/", 1, true) ~= nil end,
     petauto = function(s) return string.find(petAuto(), s.spell, 1, true) == 1 end, -- the first spell
     petrank = function(s) return petRank(s.spell) == s.rank end,
+    tutorial = function() return tutorials > 0 end,
     pet = function(s) return (UnitExists("pet") ~= nil and UnitExists("pet") ~= false) == s.on end,
     -- The client calls a companion the pet when there is no own one.
     petother = function(s) return UnitExists("pet") and UnitName("pet") ~= s.unit end,
@@ -619,7 +622,8 @@ local function sample(now)
     -- Half a second apart: these read much.
     if now - (looked or 0) >= 0.5 then
         looked = now
-        if watch.sheet then fact("sheet", characterWindow()) end
+        -- The health is for a second test that starts with a new login.
+        if watch.sheet then fact("sheet", characterWindow()); ClientE2EResult.health = UnitHealthMax("player") end
         for _, slot in ipairs(watch.tips or {}) do
             local text = table.concat(tooltip(slot), "/")
             fact("tip" .. slot, "text=" .. text)
@@ -718,6 +722,11 @@ local function sample(now)
         -- Until the server has told the name, and while the player leaves, the client says "Unknown".
         if UnitExists("pet") and UnitName("pet") ~= UNKNOWNOBJECT then ClientE2EResult.pet = UnitName("pet") end
         fact("pet", string.format("name=%s;health=%d;max=%d", UnitName("pet") or "none", percent("pet"), UnitExists("pet") and UnitHealthMax("pet") or 0))
+    end
+    -- The tips for new players: how many the client wanted to show since the login, and what it says of the setting.
+    if watch.tutorials then
+        ClientE2EResult.tutorials = tutorials
+        fact("tutorials", string.format("count=%d;on=%d", tutorials, flag(TutorialsEnabled())))
     end
     if watch.petMana then fact("petmana", "now=" .. (UnitExists("pet") and UnitMana("pet") or 0)) end
     if watch.totems then fact("totems", "names=" .. table.concat((totems()), "/")) end
@@ -972,6 +981,7 @@ events:RegisterEvent("SYSMSG")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
 events:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
 events:RegisterEvent("ADDON_ACTION_BLOCKED")
+events:RegisterEvent("TUTORIAL_TRIGGER")
 events:RegisterEvent("BIND_ENCHANT")
 events:RegisterEvent("REPLACE_ENCHANT")
 events:RegisterEvent("LOOT_OPENED")
@@ -985,6 +995,8 @@ events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
 for name in pairs(CASTS) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...)
+    -- Also before the character is in the world.
+    if name == "TUTORIAL_TRIGGER" then tutorials = tutorials + 1 end
     if name == "PLAYER_ENTERING_WORLD" then
         if started or UnitName("player") ~= plan.character then return end
         -- Not earlier: the client loads the previous record after this file has run.
@@ -992,9 +1004,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s", tostring(previous.character), tostring(previous.stance),
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s", tostring(previous.character), tostring(previous.stance),
                 tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
-                tostring(previous.factions), tostring(previous.kept)))
+                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
@@ -1006,6 +1018,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         event("error", tostring((...)))
     elseif name == "ADDON_ACTION_BLOCKED" then
         event("blocked", string.format("by=%s;call=%s", tostring((...)), tostring(select(2, ...))))
+    elseif name == "TUTORIAL_TRIGGER" then
+        event("tutorial", "id=" .. tostring((...)))
     elseif name == "BIND_ENCHANT" or name == "REPLACE_ENCHANT" then
         event("asked", name)
     elseif name == "LOOT_OPENED" then

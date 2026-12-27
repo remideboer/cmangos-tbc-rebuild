@@ -62,7 +62,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.22` | Hammer of Justice shows "Immune" on a golem, which strikes on | 110 | after the respawn of the golem |
 | `6.25` | Cast bar of the wizard, Kick, 5 seconds without Frostbolt | 130 | after the respawn of the wizard |
 | `6.26` | Pummel stops Fireball, fire waits 5 seconds, Frostbolt works | 130 | no, if the character died |
-| `6.27` | A Winterfall Runner attacks only after it is struck | 35 | no, the character can die |
+| `6.27` | A Winterfall Runner attacks only after it is struck | 60 | no, the character dies |
 | `6.28` | Frostbolt is a debuff, halves the speed, full speed afterwards | 150 | after the respawn of the wizard |
 | `6.29` | Sunder Armor is a debuff, takes 90 armor each time, up to five times, with Seal of Righteousness on, and the old armor comes back | 240 | after the respawn of the enemy |
 | `6.30` | Bloodrage puts 10 rage on the bar; Battle Shout twice counts once, and the attack power is the old one afterwards | 155 | yes |
@@ -317,7 +317,8 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round twenty-one: the numbers in `scenarios.csv`, on a world that has just started, are the ones that round twenty left open: `6.306` and `6.249`.
+Round twenty-three: the numbers in `scenarios.csv`, on a world that has just started. `6.408-self` comes right before `6.408`, and `6.409-on`,
+`6.409-off` and `6.409` follow each other: the second login reads what the first one left.
 `6.377` needs `-Runs 5`; the runner counts in `world.log` what the saves did.
 In `6.341`, `6.255` and `6.254` the player has to die. `Watch.life` makes the observer go on after that: it records alive, dead or ghost,
 health and mana, whether the player falls, and the two buttons of the window (`popup`). The conditions are `dead`, `ghost` and `alive`.
@@ -343,6 +344,23 @@ The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the 
 clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
 does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
 
+### New in round twenty-three
+
+| Test | What | Seconds | Again without a restart |
+|---|---|---|---|
+| `6.407` | The critical strike rating on the gear of a companion counts: nearly every blow of Sharpeye is critical on a dummy of level 1, of the warrior beside it three of four | 200 | yes |
+| `6.408-self`, `6.408` | A companion has the health of its talents, and that of Blessing of Kings | 40, 200 | yes, both |
+| `6.409-on`, `6.409-off`, `6.409` | The tips for new players stay off after a new login. The first two show that a tip does come when they are on | 50, 90, 90 | yes, all three |
+
+A definition with `WorldLog` counts the new lines of `world.log` with that text, and the judge finds `server log new=` in the packets.
+
+`6.410` (the reputation on the experience bar after a restart of the server) stays manual. For a script the add-on would write down
+`GetWatchedFactionInfo()` in one login and compare it in the next, with a restart of the world in between; the characters of the lab accounts are
+made anew at that restart, so it also asks for a character of one's own. `6.411` (Heroic after a restart) has the same two obstacles.
+
+`6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
+straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
 ### New in round twenty-two
 
 | Test | What | Seconds | Again without a restart |
@@ -351,15 +369,16 @@ does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone
 | `6.394`, `6.395` | `.holiday` in the client: Greatfather Winter and the Darkmoon Faire come and go. `6.394` also judges the list of `6.396` | 130, 90 | yes |
 | `6.403` | A pull of one troll brings the other four of its patrol | 180 | no, the patrol passes once per start of the world |
 | `6.406` | A fight does not end a ride; Dazed by a blow in the back does | 240 | yes |
-| `6.423` | An imp called in the middle of a fight beside a companion | 230 | no, not in one round with `6.249` |
+| `6.423` | An imp called in the middle of a fight beside a companion | 230 | yes, an hour later |
 | `6.425`, `6.426` | Dismiss Pet and Call Pet beside a companion; Call Pet and Revive Pet without a beast | 140, 70 | `6.426` before `6.420`, `6.425` after it |
 | `6.433` to `6.435` | Two companions travel along with the Hearthstone: same continent, another one, and out of a fight | 210 to 230 | no, the stone waits an hour |
 
 ### Enemies that help each other
 
 Since 4bbb6856 an enemy brings those of its group and its friends within five yards. The check before a round (`PullHelpers`) reads them from the
-data, also for a script that begins the fight with a spell, and refuses a row that does not name them. `2.11`, `3.8`, `6.26` and `6.27` passed
-before that and are refused now: they need another enemy or character. A creature more than 90 yards from every player stands still, so a patrol
+data, also for a script that begins the fight with a spell, and refuses a row that does not name them. `2.11` and
+`6.26` now stand beside an enemy that is alone. In `3.8` the two Blackguards of Mr. Smite always fight along, and in `6.27` the other Runners do, after
+the blow that the test is about. A creature more than 90 yards from every player stands still, so a patrol
 does not finish its round without somebody near.
 
 ### After round twenty-two, 27 December on 9a4c04b7

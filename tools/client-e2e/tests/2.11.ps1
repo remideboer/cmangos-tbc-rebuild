@@ -2,12 +2,12 @@
 @{
     Account = 'tester2'; Character = 'Knocked'; NeedsCommit = '3e931184'
     Seconds = 220
-    Loading = 1 # two bandits attack at once; the first heal must not wait
+    Loading = 1 # the bandit attacks at once; the first heal must not wait
     Patience = 3 # the enemy goes on fighting: no logout, the client is closed
     Helpers = @{}
     Watch = @{ bar = $true; log = $true; cast = $true; own = $true; kick = 'Snap Kick' }
     Steps = @(
-        # The bandits at 12 yards attack by themselves.
+        # The bandit at 12 yards attacks by itself. It is the only one there.
         @{ Keys = @('F1'); Every = 1000; Observe = @{ name = 'myself'; cond = 'unit'; who = 'target'; unit = 'Knocked'; seconds = 25; setup = 'F1 did not select the paladin' } }
         # Slower than the cast of 2.5 seconds with the delay of the blows: a second press during a cast can put "Failed" on the bar (CastingBarFrame.lua).
         @{ Keys = @('1'); Every = 5000; Observe = @{ name = 'heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'Holy Light'; by = 'by=Knocked'; seconds = 40; setup = 'no heal landed at all' } }

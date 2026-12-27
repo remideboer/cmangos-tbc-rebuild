@@ -1,14 +1,17 @@
 # 6.423 A warlock calls the imp in the middle of a fight, with a companion there. The imp fights along and gets its bar.
-$enemy = 'Young Stranglethorn Tiger'
+# The enemy stands still, 24 yards straight ahead of the warlock, and nothing else is near.
+$enemy = 'Hulking Mountain Lion'
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '3cd9f971'
+    Account = 'tester24'; Character = 'Midcaller'; NeedsCommit = '3cd9f971'
     Seconds = 230
     Patience = 30
-    Helpers = @{ F2 = '/say .companion summon Outfitter'; F9 = "/target $enemy"; F7 = '/cast Shadow Bolt' }
-    Watch = @{ chat = $true; cast = $true; own = $true; log = $true; combat = $true; deaths = $true; pet = $true; petbar = $true; portrait = $true; ally = @('Outfitter'); enemy = $enemy; plates = $true }
-    Steps = @(@{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }) +
-        @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
-        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'damaged'; seconds = 30; setup = 'the tiger was not hit' } }
+    Helpers = @{ F2 = '/say .companion summon Onlooker'; F9 = "/target $enemy"; F6 = '/startattack'; F7 = '/cast Shadow Bolt' }
+    Watch = @{ chat = $true; cast = $true; own = $true; log = $true; combat = $true; deaths = $true; pet = $true; petbar = $true; portrait = $true; ally = @('Onlooker'); enemy = $enemy; plates = $true }
+    Steps = @(
+        @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 40; clear = 'F9'; setup = "no $enemy" } }
+        # The first rank of Shadow Bolt, so that the fight lasts. A pet helps against the enemy that its master attacks; a spell alone is no attack.
+        @{ Keys = @('2', 'F6'); Every = 1000; Observe = @{ name = 'pull'; cond = 'damaged'; seconds = 30; setup = 'the lion was not hit' } }
         # A cast of ten seconds, which blows make longer.
         @{ Keys = @('1'); Every = 1500; Observe = @{ name = 'imp'; cond = 'cast'; spell = 'Summon Imp'; seconds = 50; setup = 'the cast did not end' } }
         @{ Keys = @(); Observe = @{ name = 'along'; cond = 'wait'; wait = 10; seconds = 12 } }

@@ -105,7 +105,8 @@ characters:
     tests: "6.26"
     race: human
     class: mage
-    level: 30
-    near: {npc: 449, distance: 12}                        # Defias Knuckleduster, Westfall: Pummel every 7 to 13 seconds
+    level: 36
+    # 18 yards from a Defias Knuckleduster that walks alone (spawn 45556), Westfall: Pummel every 7 to 15 seconds.
+    at: {map: 0, x: -11098.1, y: 1652.6, z: 47.6, o: 2.62}
     zone: 40
     bar: [133, 116, 6603]                                 # Fireball and Frostbolt, both rank 1, Attack

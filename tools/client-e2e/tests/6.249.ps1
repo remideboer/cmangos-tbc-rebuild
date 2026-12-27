@@ -1,21 +1,21 @@
-# 6.249 A tiger that dies of Drain Soul gives experience, a Soul Shard and, with the talent, 15 percent of the mana.
-$enemy = 'Young Stranglethorn Tiger'
+# 6.249 A lion that dies of Drain Soul gives experience, a Soul Shard and, with the talent, 15 percent of the mana.
+# It stands still, 24 yards straight ahead of the warlock, and nothing else is near.
+$enemy = 'Hulking Mountain Lion'
 @{
-    Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '6f19d4cb'
+    Account = 'tester24'; Character = 'Drainer'; NeedsCommit = '6f19d4cb'
     Seconds = 270
     Patience = 30
-    Helpers = @{ F5 = '/equip First Mate Hat'; F9 = "/target $enemy"; F7 = '/cast Shadow Bolt'; F6 = '/cast [nochanneling] Drain Soul' }
+    Helpers = @{ F9 = "/target $enemy"; F7 = '/cast Shadow Bolt'; F6 = "/stopcasting [nochanneling]`n/cast [nochanneling] Drain Soul" }
     Watch = @{ log = $true; cast = $true; own = $true; rage = $true; bars = $true; xp = $true; deaths = $true; bag = @(6265); room = $true; enemy = $enemy; plates = $true }
-    # The bags of this warlock are full. On the head the hat leaves a place for the shard.
-    Steps = @(@{ Keys = @('F5'); Every = 2000; Observe = @{ name = 'room'; cond = 'wait'; wait = 17; seconds = 19 } }) +
-        @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
-        # A bolt while it stands far away: on 27 December the warlock died with the tiger at one percent.
-        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'low'; at = 85; seconds = 30; setup = 'the tiger kept its health' } }
-        @{ Keys = @('5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
-        # The curse and the drain alone take longer than this warlock lives. One Drain Soul takes 28 percent with the curse (run 20261227-191521).
-        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'weaken'; cond = 'low'; at = 27; seconds = 60; setup = 'the tiger kept its health' } }
-        # A second press during the channel breaks it off before it does damage.
-        @{ Keys = @('F6'); Every = 1000; Observe = @{ name = 'die'; cond = 'death'; unit = $enemy; seconds = 100; setup = 'the tiger did not die' } }
+    Steps = @(
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 40; clear = 'F9'; setup = "no $enemy" } }
+        # A bolt while it stands far away: on 27 December the warlock died with the enemy at one percent.
+        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'low'; at = 85; seconds = 30; setup = 'the lion kept its health' } }
+        @{ Keys = @('2'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
+        # The curse and the drain alone take longer than this warlock lives. A Shadow Bolt takes less than 21 percent, so it cannot kill here.
+        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'weaken'; cond = 'low'; at = 21; seconds = 60; setup = 'the lion kept its health' } }
+        # A second press during the channel breaks it off before it does damage. A bolt that is already on its way could kill the lion: it is stopped.
+        @{ Keys = @('F6'); Every = 1000; Observe = @{ name = 'die'; cond = 'death'; unit = $enemy; seconds = 100; setup = 'the lion did not die' } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
     )
     NotProven = 'That the body can be looted'

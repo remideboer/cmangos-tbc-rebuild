@@ -2,7 +2,7 @@
 account: tester15
 characters:
   - name: Demonist
-    tests: "6.204, 6.205, 6.208, 6.217 to 6.219, 6.238, 6.245, 6.246, 6.249, 6.250, 6.312, 6.422, 6.423"
+    tests: "6.204, 6.205, 6.208, 6.217 to 6.219, 6.238, 6.245, 6.246, 6.250, 6.312, 6.422"
     race: human
     class: warlock
     level: 36
@@ -34,7 +34,7 @@ characters:
     bar: [1515, 883, 982, 2641, 3662, 19574, 19577, 1499, 13809, 14303, 13813]
 
   - name: Outfitter
-    tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279, 6.420 to 6.425"
+    tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279, 6.420 to 6.422, 6.424, 6.425"
     race: human
     class: warrior
     level: 39                                             # too low for plate; outlives a minute with a tiger of level 30

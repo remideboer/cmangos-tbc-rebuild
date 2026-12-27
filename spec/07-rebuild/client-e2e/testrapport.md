@@ -1082,13 +1082,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.407 | Een companion met veel crit rating slaat vaak kritiek | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.407 | Een companion met veel crit rating slaat vaak kritiek | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Talenten en zegeningen tellen mee voor een companion**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
