@@ -5,12 +5,15 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
+import java.util.Set;
 
 /** Puts the modifiers of one aura effect on a unit, once per application and never twice for a recast. */
 final class AuraModifiers {
     /** Of the ranks of Stealth, where the points per level are not loaded. */
     private static final int STEALTH_PER_LEVEL = 5;
     private static final int EFFECTS = 3;
+    private static final Set<Integer> SHARES = Set.of(AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT,
+            AuraEngine.SPELL_AURA_SPLIT_DAMAGE_FLAT);
 
     private AuraModifiers() {
     }
@@ -120,6 +123,10 @@ final class AuraModifiers {
         }
         boolean fighting = target instanceof Player p && p.inCombat;
         engine.auras().apply(caster, target, sp);
+        if (SHARES.contains(sp.aura())) {
+            target.sharing = (bearer, spell, damage, school) ->
+                    engine.rules.scripts.shared(target, bearer, spell, damage, school);
+        }
         engine.rules.drains.shield(engine, target, sp);
         engine.rules.endings.changed(engine, target, sp);
         if (sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {

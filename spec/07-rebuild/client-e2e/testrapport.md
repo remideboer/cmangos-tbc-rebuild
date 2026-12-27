@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 340 | 210 | 2 | 0 | 6 | 122 |
+| Overig werk zonder eigen testpersonage | 341 | 210 | 2 | 0 | 6 | 123 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 536 | 317 | 3 | 0 | 8 | 208 |
+| **Totaal** | 537 | 317 | 3 | 0 | 8 | 209 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1124,6 +1124,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.436 | Loten om een groen voorwerp | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.437 | Om de beurt plunderen en geld delen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.438 | Een companion blijft staan voor Cannibalize | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.439 | Blessing of Sacrifice doet pijn bij de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

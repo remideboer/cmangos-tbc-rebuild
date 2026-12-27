@@ -566,7 +566,7 @@ public final class WeaponEnchants {
             amount = e.rules.traits.damage(e, attacker, victim, sp, amount);
             boolean crit = e.rules.traits.takeCrit();
             e.rules.traits.keepCrit(outer);
-            int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(victim, sp.school(), amount,
+            int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(attacker, victim, sp.school(), amount,
                     e.rules.resists.part(e, attacker, victim, sp, false), a -> absorbed[0] = a));
             toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                     SpellCastPackets.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorbed[0],

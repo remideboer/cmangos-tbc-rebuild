@@ -345,6 +345,19 @@ public class Unit extends Entity {
     public record ProcTriggerDamage(int spellId, int amount, int schoolMask) {
     }
 
+    /** What happens to the part of the damage that another unit takes. */
+    @FunctionalInterface
+    public interface Sharing {
+        /** False when {@code bearer} is not there to take it. */
+        boolean takes(Unit bearer, int spellId, int damage, int schoolMask);
+    }
+
+    /** Set along with the aura; without a world only the health of the bearer goes down. */
+    public Sharing sharing = (bearer, spellId, damage, schoolMask) -> {
+        bearer.setHealth(bearer.health() - damage);
+        return true;
+    };
+
     /** One SPLIT_DAMAGE_PCT aura (pct of remaining → alive caster). */
     public record SplitDamagePct(int spellId, int pct, int schoolMask, Unit caster) {
     }
@@ -2799,7 +2812,7 @@ public class Unit extends Entity {
             return damage;
         }
         int remaining = damage;
-        for (SplitDamageFlat s : splitDamageFlats) {
+        for (SplitDamageFlat s : splitDamageFlats()) {
             if (remaining <= 0) {
                 break;
             }
@@ -2811,8 +2824,7 @@ public class Unit extends Entity {
                 continue;
             }
             int splitted = Math.min(remaining, s.amount());
-            remaining -= splitted;
-            caster.setHealth(caster.health() - splitted);
+            remaining -= sharing.takes(caster, s.spellId(), splitted, schoolMask) ? splitted : 0;
         }
         return remaining;
     }
@@ -2826,7 +2838,7 @@ public class Unit extends Entity {
             return damage;
         }
         int remaining = damage;
-        for (SplitDamagePct s : splitDamagePcts) {
+        for (SplitDamagePct s : splitDamagePcts()) {
             if (remaining <= 0) {
                 break;
             }
@@ -2838,8 +2850,7 @@ public class Unit extends Entity {
                 continue;
             }
             int splitted = remaining * s.pct() / 100;
-            remaining -= splitted;
-            caster.setHealth(caster.health() - splitted);
+            remaining -= sharing.takes(caster, s.spellId(), splitted, schoolMask) ? splitted : 0;
         }
         return remaining;
     }

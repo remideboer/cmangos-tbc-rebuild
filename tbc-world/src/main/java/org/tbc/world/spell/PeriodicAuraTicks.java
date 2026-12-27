@@ -141,7 +141,7 @@ final class PeriodicAuraTicks {
                 ScriptedAmounts.mangled(eng, target, sp, FreeEquipment.spell(caster, sp, dmg))) * WeaponEnchants.stacks(target, sp.id()));
         int[] absorbed = new int[1];
         int before = target.health();
-        DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), dmg, eng.rules.resists.part(eng, caster, target, sp, true),
+        DamageRage.taken(caster, target, SchoolAbsorbs.deal(caster, target, sp.school(), dmg, eng.rules.resists.part(eng, caster, target, sp, true),
                 a -> absorbed[0] = a));
         int dealt = before - target.health();
         send.accept(Opcodes.SMSG_PERIODICAURALOG, encodePeriodicDamageLog(target.guid, caster.guid, sp, dealt,
@@ -223,7 +223,7 @@ final class PeriodicAuraTicks {
         }
         int beforeVictim = target.health();
         int[] absorbed = new int[1];
-        DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), CritRules.tick(target, amount),
+        DamageRage.taken(caster, target, SchoolAbsorbs.deal(caster, target, sp.school(), CritRules.tick(target, amount),
                 eng.rules.resists.part(eng, caster, target, sp, true), a -> absorbed[0] = a));
         int dealt = beforeVictim - target.health();
         if (dealt <= 0) {

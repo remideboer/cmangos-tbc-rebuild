@@ -667,7 +667,7 @@ public final class Combat {
         }
         int[] taken = {0, 0};
         int school = MeleeTable.school(attacker);
-        int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(victim, school, r.damage(),
+        int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(attacker, victim, school, r.damage(),
                 d -> taken[1] = table.resisted(attacker, victim, d), a -> taken[0] = a));
         return r.after(dealt, taken[0], taken[1], school);
     }

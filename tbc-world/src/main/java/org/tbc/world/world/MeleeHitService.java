@@ -41,7 +41,9 @@ public final class MeleeHitService {
         int max = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
         MeleeTable.Result r = MeleeTable.roll(p, victim, min, max);
         int absorbed = SchoolAbsorbs.consume(victim, SchoolAbsorbs.schoolMaskOrNormal(0), r.damage());
-        r = r.after(r.damage() - absorbed, absorbed);
+        int left = SchoolAbsorbs.afterShares(p, victim, SchoolAbsorbs.schoolMaskOrNormal(0), r.damage() - absorbed);
+        absorbed = r.damage() - left;
+        r = r.after(left, absorbed);
         int before = victim.health();
         int dealt = r.damage();
         boolean duelEnded = false;

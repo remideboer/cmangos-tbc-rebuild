@@ -151,6 +151,14 @@ public final class Channels {
         }
     }
 
+    /** Damage that was meant for somebody else shortens no channel, but some end by it. */
+    public void shared(SpellEngine e, Player caster) {
+        Running channel = running.get(caster);
+        if (channel != null && (interrupts.getOrDefault(channel.spell.id(), 0) & BY_DAMAGE) != 0) {
+            interrupt(e, caster);
+        }
+    }
+
     /** A companion loses only the channels that end at the first blow. */
     void struck(Creature companion) {
         if ((interrupts.getOrDefault(companion.castingSpell(), 0) & (BY_DAMAGE | SHORTENED_BY_DAMAGE)) == BY_DAMAGE

@@ -16,6 +16,7 @@ import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.PetCombat;
 import org.tbc.world.world.CompanionBlows;
+import org.tbc.world.world.SharedDamage;
 import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
@@ -59,6 +60,11 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         } else if (caster instanceof Creature body) {
             CompanionBlows.alsoStruck(world, body, target, before);
         }
+    }
+
+    @Override
+    public boolean shared(Unit victim, Unit bearer, int spellId, int damage, int schoolMask) {
+        return SharedDamage.land(world, mapOf(victim), victim, bearer, spellId, damage, schoolMask);
     }
 
     @Override

@@ -182,6 +182,15 @@ public final class SpellRules {
         /** An area spell of {@code caster} landed on {@code target}, which had {@code before} health. */
         default void struck(Unit caster, Creature target, int before, int spellId) {
         }
+
+        /**
+         * Soul Link, Blessing of Sacrifice: {@code bearer} takes {@code damage} that was meant for {@code victim}. False
+         * when it is not there to take it.
+         */
+        default boolean shared(Unit victim, Unit bearer, int spellId, int damage, int schoolMask) {
+            bearer.setHealth(bearer.health() - damage);
+            return true;
+        }
     }
 
     public ScriptStart scripts = new ScriptStart() {

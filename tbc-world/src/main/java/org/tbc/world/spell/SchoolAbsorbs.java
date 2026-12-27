@@ -44,6 +44,11 @@ public final class SchoolAbsorbs {
 
     /** {@code resisted} says what the victim resists of the damage, before its shields see it. */
     public static int deal(Unit victim, int school, int damage, IntUnaryOperator resisted, IntConsumer absorbed) {
+        return deal(null, victim, school, damage, resisted, absorbed);
+    }
+
+    /** What another unit takes of the damage counts as absorbed. */
+    public static int deal(Unit attacker, Unit victim, int school, int damage, IntUnaryOperator resisted, IntConsumer absorbed) {
         if (victim == null) {
             if (absorbed != null) {
                 absorbed.accept(0);
@@ -53,14 +58,17 @@ public final class SchoolAbsorbs {
         int mask = schoolMaskOrNormal(school);
         int scaled = Math.max(0, Math.round(damage * victim.damageTakenPctMultiplier(mask) * TalentAuras.cheating(victim)));
         scaled -= resisted.applyAsInt(scaled);
-        int absorb = consume(victim, mask, scaled);
+        int dealt = afterShares(attacker, victim, mask, Math.max(0, scaled - consume(victim, mask, scaled)));
         if (absorbed != null) {
-            absorbed.accept(absorb);
+            absorbed.accept(scaled - dealt);
         }
-        int afterAbsorb = Math.max(0, scaled - absorb);
-        int afterFlat = victim.applySplitDamageFlat(mask, afterAbsorb);
-        int dealt = victim.applySplitDamagePct(mask, afterFlat);
         victim.setHealth(victim.health() - dealt);
         return dealt;
+    }
+
+    /** What is left of {@code damage} for {@code victim} itself. Nobody takes a part of what it does to itself. */
+    public static int afterShares(Unit attacker, Unit victim, int schoolMask, int damage) {
+        return attacker == victim ? damage
+                : victim.applySplitDamagePct(schoolMask, victim.applySplitDamageFlat(schoolMask, damage));
     }
 }

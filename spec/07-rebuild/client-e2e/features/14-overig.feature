@@ -2458,6 +2458,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft de companion tien seconden bij het lijk staan en komt er elke 2 seconden health bij
       En loopt hij daarna weer mee
 
+    @TC-6.439 @handmatig
+    Scenario: Blessing of Sacrifice doet pijn bij de paladin
+      Gegeven een paladin van level 46 of hoger met Blessing of Sacrifice en een companion
+      Als ik Blessing of Sacrifice op de companion zet en een vijand de companion slaat
+      Dan daalt mijn health bij elke klap en staat de schade in mijn gevechtslog
+      Als ik daarna Divine Shield gebruik
+      Dan daalt mijn health niet meer
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
