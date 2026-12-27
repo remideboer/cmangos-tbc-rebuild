@@ -113,6 +113,20 @@ class TotemTest extends NpcScriptFixture {
                 new float[] {10f, 0f, 0f}, new int[3], new float[] {1f, 1f, 1f}, 0, false, false));
     }
 
+    private SpellGo aim(int spell) {
+        return SpellGo.all(client).stream().filter(go -> go.spell() == spell).findFirst().orElseThrow();
+    }
+
+    /** TP-SL34-796: a spell around the totem names a target too, or nobody sees it fly. */
+    @Test
+    void theFireOfMagmaTotemHasATarget() {
+        npc(MONSTER, 8);
+        Creature totem = drop(MAGMA);
+        run(3_000);
+        assertEquals(totem.guid, aim(MAGMA_BLAST).aimedAt());
+        assertFalse(aim(MAGMA_BLAST).hits().isEmpty());
+    }
+
     private Creature drop(int spell) {
         client.castSpell(world, spell, 1, p.guid);
         return map.creatures.values().stream().filter(c -> c.getInt(UpdateFields.UNIT_CREATED_BY_SPELL) == spell)
@@ -256,6 +270,7 @@ class TotemTest extends NpcScriptFixture {
         run(5_000);
         assertTrue(casts(totem, BOLT_OF_FIRE) >= 1);
         assertTrue(near.health() < HEALTH);
+        assertEquals(near.guid, aim(BOLT_OF_FIRE).aimedAt(), "TP-SL34-796: where the missile flies");
         assertEquals(HEALTH, far.health());
         assertTrue(near.threatManager.contains(totem.guid));
     }
@@ -266,7 +281,9 @@ class TotemTest extends NpcScriptFixture {
         Creature totem = drop(GROUNDING);
         run(500);
         int health = p.health();
+        client.clear();
         world.sendEventAiCast(map, mage, p, BOLT_OF_FIRE);
+        assertEquals(totem.guid, aim(BOLT_OF_FIRE).aimedAt());
         assertEquals(health, p.health());
         run(500);
         assertFalse(map.creatures.containsKey(totem.guid));

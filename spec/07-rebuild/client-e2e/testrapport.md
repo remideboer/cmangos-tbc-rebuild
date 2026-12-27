@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 260 | 146 | 1 | 0 | 12 | 101 |
-| **Totaal** | 433 | 245 | 2 | 0 | 14 | 172 |
+| Overig werk zonder eigen testpersonage | 261 | 146 | 1 | 0 | 12 | 102 |
+| **Totaal** | 434 | 245 | 2 | 0 | 14 | 173 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1002,6 +1002,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.364 | Vechten op een helling | automatisch | ✅ pass | 39c59e2 | Bij 18 keer Sunder Armor op de helling nooit "Out of range" | D-53 is weg |
 | TC-6.365 | Gevechtslog bij een kampvuur | automatisch | ✅ pass | 39c59e2 | Vier keer precies 10 | D-56 is weg |
 | TC-6.366 | De Hallowed Wand verkleedt een groepslid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.367 | Projectielen van vijanden en totems | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

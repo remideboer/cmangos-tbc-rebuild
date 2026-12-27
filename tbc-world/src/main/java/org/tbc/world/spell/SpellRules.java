@@ -226,7 +226,7 @@ public final class SpellRules {
     public void castOnSelf(SpellEngine engine, Player user, GameMap map, int spell, long nowMs) {
         SpellEngine.SpellInfo sp = engine.info(spell);
         if (sp != null) {
-            SpellCastFinish.triggered(engine, user, map, user, sp, new SpellCastTargets(), nowMs);
+            SpellCastFinish.triggered(engine, user, map, user, sp, SpellCastTargets.unit(user.guid), nowMs);
         }
     }
 

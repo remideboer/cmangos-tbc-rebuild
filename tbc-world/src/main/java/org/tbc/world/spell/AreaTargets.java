@@ -230,7 +230,7 @@ public final class AreaTargets {
     }
 
     /** The target block of SMSG_SPELL_GO: the spot that the server filled in. */
-    SpellCastTargets shown(int spell, Unit caster, Unit chosen, SpellCastTargets at) {
+    public SpellCastTargets shown(int spell, Unit caster, Unit chosen, SpellCastTargets at) {
         Row row = rows.get(spell);
         SpellCastTargets out = at.copy();
         if (row.a[0] == CASTER_SRC) {

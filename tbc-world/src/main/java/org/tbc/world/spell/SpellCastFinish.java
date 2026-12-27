@@ -176,7 +176,7 @@ final class SpellCastFinish {
         boolean immune = stopped == MeleeAbility.Hit.IMMUNE;
         SpellInfo debuff = immune ? null : engine.info(engine.rules.exhaustion.broughtBy(sp.id()));
         if (debuff != null) {
-            triggered(engine, caster, map, target, debuff, new SpellCastTargets(), nowMs);
+            triggered(engine, caster, map, target, debuff, SpellCastTargets.unit(target.guid), nowMs);
         }
         engine.lastAbsorb = 0;
         engine.rules.resists.last(0);
@@ -202,7 +202,8 @@ final class SpellCastFinish {
             int partly = engine.rules.resists.last();
             boolean crit = engine.rules.traits.takeCrit();
             if (from instanceof Player forced && from != caster) {
-                triggered(engine, forced, map, who, spell, new SpellCastTargets(), nowMs);
+                triggered(engine, forced, map, who, spell, engine.rules.area.covers(spell.id())
+                        ? new SpellCastTargets() : SpellCastTargets.unit(who.guid), nowMs);
             } else if (from != caster) {
                 TriggeredSpells.land(engine, from, who, spell, nowMs);
             } else {

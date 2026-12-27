@@ -1957,6 +1957,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verandert het groepslid in een piraat
       En weigert de client de toverstaf op mijzelf
 
+    @TC-6.367 @handmatig
+    Scenario: Projectielen van vijanden en totems
+      Gegeven "Keepaway" op tester4 vecht met een Defias Rogue Wizard
+      Als de wizard Frostbolt gebruikt
+      Dan zie ik de Frostbolt van de wizard naar mij toe vliegen
+      En staat een geresiste Frostbolt met de naam van de wizard in het gevechtslog
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

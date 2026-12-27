@@ -279,6 +279,7 @@ class WorldTrapTest extends NpcScriptFixture {
         walk(trap.x - p.x);
         run(200);
         assertTrue(p.hasAura(CAUGHT));
+        assertEquals(p.guid, SpellGo.all(client).getLast().aimedAt(), "TP-SL34-796");
         assertFalse(map.gameObjects.containsKey(trap.guid), "it works once");
     }
 

@@ -3,6 +3,7 @@ package org.tbc;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.tbc.common.Conf;
+import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.SpellEngine;
@@ -44,10 +45,25 @@ class NpcSpellMissTest extends NpcScriptFixture {
             assertEquals(hurt ? 1 : 0, packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size());
             assertEquals(hurt ? 0 : 1, SpellGo.missed(client, BOLT, p.guid) == SpellEngine.SPELL_MISS_RESIST ? 1 : 0);
             assertTrue(packets(Opcodes.SMSG_SPELLLOGMISS).isEmpty(), "the client takes that for a damage shield");
+            // TP-SL34-796 (D-57): without a target the client launches no missile, and then it logs no miss either.
+            assertEquals(p.guid, SpellGo.all(client).getFirst().aimedAt());
+            assertEquals(p.guid, startsAt());
             if (!hurt) {
                 missed++;
             }
         }
         assertTrue(missed > 0 && missed < 100, "about 4 in 100");
+    }
+
+    /** The unit in the target block of SMSG_SPELL_START, or 0. */
+    private long startsAt() {
+        WowBuffer b = new WowBuffer(client.payload(Opcodes.SMSG_SPELL_START));
+        b.getPackedGuid();
+        b.getPackedGuid();
+        b.getU32();
+        b.getU8();
+        b.getU16();
+        b.getU32();
+        return (b.getU32() & 0x2) != 0 ? b.getPackedGuid() : 0;
     }
 }

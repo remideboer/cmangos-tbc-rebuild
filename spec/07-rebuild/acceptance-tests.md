@@ -2035,6 +2035,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-793` — D-54: a missed or resisted spell is only on the miss list of `SMSG_SPELL_GO`, also for an extra target and a scripted hit; `SMSG_SPELLLOGMISS` is left to damage shields. (**p0_junit** `NpcSpellMissTest`, `MeleeAbilityTest`, `SpellEngineTest`, `CompanionAreaTest`)
 - [x] `TP-SL34-794` — D-55: a new totem takes the button of the client (`SMSG_TOTEM_CREATED`) before the old one of that element goes (`SMSG_DESTROY_OBJECT`), so the client does not clear the button with `CMSG_TOTEM_DESTROYED`. (**p0_junit** `TotemTest`)
 - [x] `TP-SL34-795` — D-56: a campfire takes the least of its damage, never a critical hit, and tells the client with `SMSG_ENVIRONMENTALDAMAGELOG` type 5 besides the spell log; it hurts players only. (**p0_junit** `WorldTrapTest`)
+- [x] `TP-SL34-796` — D-57: every spell of a creature, totem or trap names its target in `SMSG_SPELL_GO`, on a hit and on a miss, and the Grounding Totem when that takes it; without it the client launches no missile and logs no miss. (**p0_junit** `NpcSpellMissTest`, `TotemTest`, `WorldTrapTest`)
 
 ## Slice 35
 

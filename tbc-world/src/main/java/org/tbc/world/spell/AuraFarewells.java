@@ -61,7 +61,7 @@ public final class AuraFarewells {
         SpellInfo strike = TriggeredSpells.exactly(blow,
                 TriggeredSpells.worth(e.info(aura.spellId())) * BACKLASH_TICKS);
         if (dispeller instanceof Player p && map != null) {
-            SpellCastFinish.triggered(e, p, map, p, strike, new SpellCastTargets(), nowMs);
+            SpellCastFinish.triggered(e, p, map, p, strike, SpellCastTargets.unit(p.guid), nowMs);
         } else {
             TriggeredSpells.land(e, dispeller, dispeller, strike, nowMs);
         }

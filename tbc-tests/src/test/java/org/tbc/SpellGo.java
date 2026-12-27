@@ -10,8 +10,9 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 /** SMSG_SPELL_GO as the client reads it. Its miss list is where an ordinary miss gets into the combat log. */
-record SpellGo(long caster, int spell, List<Long> hits, Map<Long, Integer> misses) {
+record SpellGo(long caster, int spell, List<Long> hits, Map<Long, Integer> misses, int mask, long aimedAt) {
     private static final int REFLECT = 11;
+    private static final int UNIT = 0x2;
 
     static SpellGo read(byte[] packet) {
         WowBuffer b = new WowBuffer(packet);
@@ -31,7 +32,8 @@ record SpellGo(long caster, int spell, List<Long> hits, Map<Long, Integer> misse
                 b.getU8();
             }
         }
-        return new SpellGo(caster, spell, hits, misses);
+        int mask = b.getU32();
+        return new SpellGo(caster, spell, hits, misses, mask, (mask & UNIT) != 0 ? b.getPackedGuid() : 0);
     }
 
     static List<SpellGo> all(WowClientDouble client) {

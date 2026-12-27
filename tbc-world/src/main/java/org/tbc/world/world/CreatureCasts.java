@@ -374,8 +374,11 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 target == cr && foe != null && spells.rules.auraTargets.harmful(spell) ? foe : target, info, at);
         Unit hit = !area ? spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe)
                 : hits.stream().filter(h -> !h.silent()).map(AreaTargets.Hit::unit).findFirst().orElse(cr);
+        // SpellCastTargets::setUnitTarget. The client launches a missile only at what the target block names.
+        SpellCastTargets aim = at.mask != 0 ? at : SpellCastTargets.unit(!area && hit != cr ? hit.guid : target.guid);
+        SpellCastTargets shown = area ? spells.rules.area.shown(spell, cr, target, aim) : aim;
         List<TriggeredSpells.Later> more = spells.rules.triggered.collect(
-                () -> land(world, m, cr, hit, foe, spell, info, showStart, hits, at));
+                () -> land(world, m, cr, hit, foe, spell, info, showStart, hits, shown));
         if (target != meant) {
             Totems.spent(target);
         }

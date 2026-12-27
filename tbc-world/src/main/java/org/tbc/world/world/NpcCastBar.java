@@ -24,7 +24,7 @@ final class NpcCastBar {
     static void start(World world, GameMap m, Creature c, Unit target, int spell, int castMs) {
         c.casting = new Creature.Casting(spell, target == null ? 0L : target.guid, world.nowMs() + castMs);
         c.castInterrupted = false;
-        SpellCastTargets shown = target == null || target == c ? new SpellCastTargets() : SpellCastTargets.unit(target.guid);
+        SpellCastTargets shown = target == null ? new SpellCastTargets() : SpellCastTargets.unit(target.guid);
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_START,
                 world.spells.encodeStart(c.guid, spell, 0, castMs, shown));
         if (rooted(world, c)) {

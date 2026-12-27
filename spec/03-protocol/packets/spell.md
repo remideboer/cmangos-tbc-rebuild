@@ -20,6 +20,8 @@ Passive spells and unknown ids: ignore (CMaNGOS logs and consumes remainder). Pl
 
 `uint32 m_targetMask` then optional fields. Object GUIDs in this block are **packed**. Mask `0` (`TARGET_FLAG_SELF`) means no further fields on **read**.
 
+`Unit::CastSpell` with a victim always writes `UNIT`, for creatures, totems and traps too, and also when the victim is the caster. The 2.4.3 client launches a missile only at a unit, a game object or a location in this block of `SMSG_SPELL_GO` (`client-re/notes/p5-combat-log.md`); without one a miss with a missile speed never reaches the combat log (D-57).
+
 ### Flags (`SpellCastTargetFlags`)
 
 | Value | Name | Wire extra (CMSG read) |
