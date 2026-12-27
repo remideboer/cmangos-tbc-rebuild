@@ -443,6 +443,7 @@ public final class SocialHandler {
             from.group = new Group();
             from.group.leaderGuid = from.guid;
             from.group.leaderLastOnlineMs = world.nowMs();
+            from.group.difficulty = from.difficulty;
             from.group.members.add(from);
         }
         if (from.group.members.size() >= Group.MAX_PARTY) {
@@ -451,6 +452,7 @@ public final class SocialHandler {
         }
         from.group.members.add(p);
         p.group = from.group;
+        InstanceHandler.takeGroupDifficulty(p);
         sendGroupList(from.group);
     }
 

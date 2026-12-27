@@ -35,6 +35,8 @@ final class CharacterRowMapper {
         p.money = col(rs, "money", 0);
         p.xp = col(rs, "xp", 0);
         p.watchedFaction = (int) col(rs, "watchedFaction", 0L); // unsigned: none is 4294967295
+        // Player::LoadFromDB: an unknown difficulty is normal. Custom: heroic asks for no level (FR-INS-003).
+        p.difficulty = col(rs, "dungeon_difficulty", 0) == 1 ? 1 : 0;
         p.resting = col(rs, "is_logout_resting", 0) != 0;
         p.restBonus = col(rs, "rest_bonus", 0f);
         p.logoutTimeSec = col(rs, "logout_time", 0L);

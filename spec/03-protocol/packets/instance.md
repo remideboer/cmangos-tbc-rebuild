@@ -178,6 +178,8 @@ Login S2C (12 bytes, `unk = 1`, `inGroup = 0`): [login-burst.md](login-burst.md)
 
 Same mode: ignore. Invalid mode: ignore. Currently on a dungeon map: ignore. Heroic (`mode > 0`) requires level `LEVELREQUIREMENT_HEROIC = 70` in CMaNGOS, no level in the rebuild (FR-INS-003). Group: **leader** only; `ResetInstances(INSTANCE_RESET_CHANGE_DIFFICULTY)` then `Group::SetDifficulty`. Solo: reset then `Player::SetDifficulty`.
 
+At load, `characters.dungeon_difficulty` is the choice of the player; a value of 2 or more is normal. CMaNGOS also makes it normal below level 70 (`Player::LoadFromDB`), the rebuild does not (FR-INS-003). `Group::Create` takes the difficulty of the leader; `Group::AddMember` gives it to who joins, with this packet and `inGroup = 1` when it differs.
+
 S2C of this opcode after a change: `Player::SendDungeonDifficulty(IsInGroup)` — same 12-byte layout as login (`unk` still `1`).
 
 ## Catalog (not slice 10 milestone)

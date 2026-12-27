@@ -33,7 +33,7 @@ If the guid is already loading, CMaNGOS sends `CHAR_LOGIN_DUPLICATE_CHARACTER` a
 
 | Field | Type | Value |
 |-------|------|--------|
-| difficulty | uint32 | 0 normal, 1 heroic (`characters.difficulty` / `GetDifficulty()`) |
+| difficulty | uint32 | 0 normal, 1 heroic (`characters.dungeon_difficulty` / `GetDifficulty()`) |
 | unk | uint32 | `1` |
 | inGroup | uint32 | `0` at this call (`false`) |
 

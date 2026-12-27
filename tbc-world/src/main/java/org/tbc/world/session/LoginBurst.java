@@ -111,7 +111,7 @@ public final class LoginBurst {
         }
         s.send(Opcodes.SMSG_TUTORIAL_FLAGS, tut.array());
         sent.add(Opcodes.SMSG_TUTORIAL_FLAGS);
-        s.send(Opcodes.SMSG_INSTANCE_DIFFICULTY, u32(p.difficulty, 0));
+        s.send(Opcodes.SMSG_INSTANCE_DIFFICULTY, u32(world.map(p.mapId, p.instanceId).difficulty, 0));
         sent.add(Opcodes.SMSG_INSTANCE_DIFFICULTY);
         p.applyCreateFields();
         TalentReset.restore(world, p);

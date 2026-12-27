@@ -70,6 +70,15 @@ public final class InstanceHandler {
         s.send(Opcodes.MSG_SET_DUNGEON_DIFFICULTY, difficultyPacket(mode, false));
     }
 
+    /** Group::AddMember: who joins gets the difficulty of the group. Custom: at every level (FR-INS-003). */
+    static void takeGroupDifficulty(Player p) {
+        if (p.difficulty == p.group.difficulty) {
+            return;
+        }
+        p.difficulty = p.group.difficulty;
+        p.session.send(Opcodes.MSG_SET_DUNGEON_DIFFICULTY, difficultyPacket(p.difficulty, true));
+    }
+
     private static byte[] difficultyPacket(int mode, boolean inGroup) {
         WowBuffer b = new WowBuffer(12);
         b.putU32(mode);

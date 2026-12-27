@@ -86,6 +86,36 @@ class DungeonAccessTest {
         assertFalse(has(HEROIC_ONLY));
     }
 
+    /** TP-SL34-915: the portrait menu reads the first number of MSG_SET_DUNGEON_DIFFICULTY. */
+    @Test
+    void loginWhenHeroicWasChosenShouldShowHeroicOutsideAnyDungeon() {
+        client.setDungeonDifficulty(world, 1);
+        world.characters.save(p);
+        client.clear();
+        client.login(world, p.guid);
+        assertEquals(1, WowClientDouble.u32le(client.payload(Opcodes.MSG_SET_DUNGEON_DIFFICULTY), 0));
+        assertEquals(0, WowClientDouble.u32le(client.payload(Opcodes.SMSG_INSTANCE_DIFFICULTY), 0));
+    }
+
+    /** TP-SL34-916: a companion that joins later does not turn heroic off. */
+    @Test
+    void joinWhenTheLeaderChoseHeroicShouldGiveTheGroupTheHeroicDungeon() {
+        spawns(RAMPARTS);
+        client.setDungeonDifficulty(world, 1);
+        WowClientDouble other = new WowClientDouble();
+        other.connect(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        login(other, "Follower");
+        other.clear();
+        client.groupInvite(world, "Follower");
+        other.groupAccept(world);
+        assertEquals(1, WowClientDouble.u32le(other.payload(Opcodes.MSG_SET_DUNGEON_DIFFICULTY), 0));
+        byte[] list = client.payload(Opcodes.SMSG_GROUP_LIST);
+        assertEquals(1, list[list.length - 1]);
+        enter(RAMPARTS);
+        assertTrue(has(HEROIC_ONLY));
+        assertFalse(has(NORMAL_ONLY));
+    }
+
     private Player login(WowClientDouble as, String name) {
         int account = as.session().account().id();
         Player created = world.characters.create(account, name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

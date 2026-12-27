@@ -2353,6 +2353,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog, de worldserver herstart en weer inlog
       Dan staat dezelfde reputatie op de balk
 
+    @TC-6.411 @handmatig
+    Scenario: Heroic blijft gekozen na een herstart
+      Gegeven ik heb met een eigen personage buiten een dungeon via een rechtsklik op mijn portret Heroic gekozen
+      Als ik uitlog, de worldserver herstart en weer inlog
+      Dan staat in het menu van mijn portret nog steeds Heroic aangevinkt
+      En kom ik in Hellfire Ramparts in de heroic versie
+
   Regel: Een crash kost hooguit anderhalve minuut
 
     @TC-6.400 @handmatig
