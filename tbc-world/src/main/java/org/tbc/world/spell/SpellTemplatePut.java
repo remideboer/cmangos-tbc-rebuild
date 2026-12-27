@@ -118,6 +118,9 @@ final class SpellTemplatePut {
                 amp = prev.amplitudeMs();
             }
         }
+        if (effect == SpellEngine.EFFECT_SEND_TAXI) {
+            engine.rules.taxiPaths.add(misc);
+        }
         spells.put(id, new SpellInfo(id, effect, aura, school, mana, amountMin, amountMax, range, misc, itemClass)
                 .withCastTime(castMs).withGcd(gcdMs).withRecovery(recoveryMs).withDuration(dur)
                 .withAmplitude(amp).withPowerType(engine.powerTypeForTemplate(id, powerType))
@@ -134,6 +137,8 @@ final class SpellTemplatePut {
                     .withAmplitude(amp3)
                     .withBonusScaling(coefficient3, apCoefficient3, maxLevel, spellLevel));
         }
+        extra.stream().filter(e -> e.effect() == SpellEngine.EFFECT_SEND_TAXI)
+                .forEach(e -> engine.rules.taxiPaths.add(e.misc()));
         if (extra.isEmpty()) {
             extraEffects.remove(id);
         } else {

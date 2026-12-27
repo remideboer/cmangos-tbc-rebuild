@@ -1,6 +1,7 @@
 package org.tbc.world.content;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.Deviation;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.classless.HeroTrainerXp;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -892,6 +894,7 @@ class ContentTest {
     void gossipSelectTaxiOpensFlightMap() {
         p.team = 469;
         Creature master = spawn(Content.NPC_DUNGAR_LONGDRINK, 0, 0);
+        mgr.taxiNodes.put(Content.TAXI_STORMWIND, new TaxiNode(Content.TAXI_STORMWIND, 0, 5, 0, 0, true, false));
         content.gossipHello(p, map, u64(master.guid), this::capture);
         ops.clear();
         content.gossipSelect(p, map, select(master.guid, 0, 0), this::capture);
@@ -900,6 +903,44 @@ class ContentTest {
         assertEquals(1, b.getU32());
         assertEquals(master.guid, b.getU64());
         assertEquals(Content.TAXI_STORMWIND, b.getU32());
+    }
+
+    /** TP-SL34-1025: a flight master with a menu teaches its node first; only a quest still needs the menu then. */
+    @Test
+    void gossipHelloWhenTheFlightMasterIsNewShouldTeachItsNode() {
+        p.team = 469;
+        Creature master = spawn(Content.NPC_DUNGAR_LONGDRINK, 0, 0);
+        Deviation.ALL_FLIGHT_PATHS.set(false);
+        try {
+            hello(master);
+            assertEquals(List.of(Opcodes.SMSG_GOSSIP_MESSAGE), ops, "its node is somewhere else");
+            mgr.taxiNodes.put(Content.TAXI_STORMWIND, new TaxiNode(Content.TAXI_STORMWIND, 0, 5, 0, 0, true, false));
+            hello(master);
+            assertEquals(List.of(Opcodes.SMSG_NEW_TAXI_PATH, Opcodes.SMSG_TAXINODE_STATUS), ops);
+            hello(master);
+            assertEquals(List.of(Opcodes.SMSG_GOSSIP_MESSAGE), ops);
+
+            Arrays.fill(p.taxiMask, 0);
+            mgr.quests.put(99, new QuestTemplate(99, "A letter", 1, 0));
+            mgr.questGivers.put(master.entry, new ArrayList<>(List.of(99)));
+            hello(master);
+            assertEquals(List.of(Opcodes.SMSG_NEW_TAXI_PATH, Opcodes.SMSG_TAXINODE_STATUS, Opcodes.SMSG_GOSSIP_MESSAGE),
+                    ops);
+
+            Arrays.fill(p.taxiMask, 0);
+            mgr.gossipOptions.put(0, List.of(new GossipMenuItem(0, 0, 0, "Who are you?", 1,
+                    Content.UNIT_NPC_FLAG_GOSSIP, 0, 0, "", 0)));
+            master.npcFlags |= Content.UNIT_NPC_FLAG_GOSSIP;
+            hello(master);
+            assertEquals(List.of(Opcodes.SMSG_GOSSIP_MESSAGE), ops, "its menu has no flights");
+        } finally {
+            Deviation.reset();
+        }
+    }
+
+    private void hello(Creature c) {
+        ops.clear();
+        content.gossipHello(p, map, u64(c.guid), this::capture);
     }
 
     @Test

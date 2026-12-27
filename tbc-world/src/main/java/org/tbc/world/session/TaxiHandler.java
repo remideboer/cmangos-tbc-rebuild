@@ -1,11 +1,15 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
+import org.tbc.world.Deviation;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.FlightPaths;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.TaxiHop;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.world.TaxiFlight;
@@ -24,7 +28,7 @@ public final class TaxiHandler {
     public static final int MONSTER_MOVE_FACING_ANGLE = 4;
     public static final int SPLINE_FLAG_RUNMODE = 0x00000100;
     /** taxi.md TaxiMaskSize. */
-    public static final int TAXI_MASK_SIZE = 16;
+    public static final int TAXI_MASK_SIZE = FlightPaths.WORDS;
 
     private TaxiHandler() {}
 
@@ -46,13 +50,13 @@ public final class TaxiHandler {
         if (npc == null) {
             return;
         }
-        int curloc = world.objectMgr.nearestTaxiNode(npc.x, npc.y, npc.z, npc.mapId, p.team);
+        int curloc = FlightPaths.stop(world.objectMgr, npc, p.team);
         if (curloc == 0) {
             return;
         }
         WowBuffer out = new WowBuffer(9);
         out.putU64(guid);
-        out.putU8(p.taxiKnown(curloc) ? 1 : 0);
+        out.putU8(FlightPaths.known(world.objectMgr, p, curloc) ? 1 : 0);
         s.send(Opcodes.SMSG_TAXINODE_STATUS, out.array());
     }
 
@@ -68,34 +72,52 @@ public final class TaxiHandler {
                 || (npc.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0) {
             return;
         }
-        if (learnNewNode(s, world, npc)) {
+        if (discover(p, npc, world.objectMgr, s::send)) {
             return;
         }
         sendMenu(p, npc, world.objectMgr, s::send);
     }
 
-    /** CMaNGOS SendLearnNewTaxiNode. True skips the menu (no node, or just learned). */
-    static boolean learnNewNode(WorldSession s, World world, Creature npc) {
-        Player p = s.player();
-        int curloc = world.objectMgr.nearestTaxiNode(npc.x, npc.y, npc.z, npc.mapId, p.team);
+    /**
+     * CMaNGOS SendLearnNewTaxiNode. True skips the map: this flight master is no use, or its node is new. When the animals
+     * know every way, the map comes at once and the visit is only remembered, for when that setting goes off.
+     */
+    public static boolean discover(Player p, Creature npc, ObjectMgr mgr, BiConsumer<Integer, byte[]> send) {
+        int curloc = FlightPaths.stop(mgr, npc, p.team);
         if (curloc == 0) {
+            refuse(p, npc, mgr, send);
             return true;
         }
         if (p.taxiKnown(curloc)) {
             return false;
         }
         p.learnTaxi(curloc);
-        s.send(Opcodes.SMSG_NEW_TAXI_PATH, new byte[0]);
+        if (Deviation.ALL_FLIGHT_PATHS.on()) {
+            return false;
+        }
+        send.accept(Opcodes.SMSG_NEW_TAXI_PATH, new byte[0]);
         WowBuffer update = new WowBuffer(9);
         update.putU64(npc.guid);
         update.putU8(1);
-        s.send(Opcodes.SMSG_TAXINODE_STATUS, update.array());
+        send.accept(Opcodes.SMSG_TAXINODE_STATUS, update.array());
         return true;
+    }
+
+    /** Custom: with neutral factions a player can talk to the flight masters of the other side, but has no routes there. */
+    private static void refuse(Player p, Creature npc, ObjectMgr mgr, BiConsumer<Integer, byte[]> send) {
+        boolean alliance = p.team == ReputationMgr.TEAM_ALLIANCE;
+        int other = alliance ? ReputationMgr.TEAM_HORDE : ReputationMgr.TEAM_ALLIANCE;
+        if (CrossFaction.enabled() && FlightPaths.stop(mgr, npc, other) != 0) {
+            send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0,
+                    npc.name + " only flies for the " + (alliance ? "Horde." : "Alliance."), 0));
+        }
     }
 
     public static void sendMenu(Player p, Creature c, ObjectMgr mgr, BiConsumer<Integer, byte[]> send) {
         byte[] payload = encodeMenu(p, c, mgr);
-        if (payload != null) {
+        if (payload == null) {
+            refuse(p, c, mgr, send);
+        } else {
             send.accept(Opcodes.SMSG_SHOWTAXINODES, payload);
         }
     }
@@ -104,16 +126,17 @@ public final class TaxiHandler {
         if ((c.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0) {
             return null;
         }
-        int curloc = mgr.nearestTaxiNode(c.x, c.y, c.z, c.mapId, p.team);
+        int curloc = FlightPaths.stop(mgr, c, p.team);
         if (curloc == 0) {
             return null;
         }
+        int[] mask = FlightPaths.mask(mgr, p);
         WowBuffer b = new WowBuffer(16 + TAXI_MASK_SIZE * 4);
         b.putU32(1);
         b.putU64(c.guid);
         b.putU32(curloc);
         for (int i = 0; i < TAXI_MASK_SIZE; i++) {
-            b.putU32(p.taxiMask[i]);
+            b.putU32(mask[i]);
         }
         return b.array();
     }
@@ -131,7 +154,7 @@ public final class TaxiHandler {
                 || (npc.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0) {
             return;
         }
-        if (!p.taxiKnown(from) || !p.taxiKnown(to)) {
+        if (!FlightPaths.known(world.objectMgr, p, from) || !FlightPaths.known(world.objectMgr, p, to)) {
             WowBuffer reply = new WowBuffer(4);
             reply.putU32(Content.ERR_TAXINOTVISITED);
             s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, reply.array());
@@ -168,7 +191,7 @@ public final class TaxiHandler {
         for (int i = 0; i < count; i++) {
             nodes.add(in.getU32());
         }
-        if (!nodes.stream().allMatch(p::taxiKnown)) {
+        if (!nodes.stream().allMatch(node -> FlightPaths.known(world.objectMgr, p, node))) {
             WowBuffer reply = new WowBuffer(4);
             reply.putU32(Content.ERR_TAXINOTVISITED);
             s.send(Opcodes.SMSG_ACTIVATETAXIREPLY, reply.array());

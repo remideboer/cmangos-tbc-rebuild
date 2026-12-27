@@ -78,6 +78,7 @@ public final class PlayerPersist {
         d.honorPoints = src.honorPoints;
         System.arraycopy(src.actionButtons, 0, d.actionButtons, 0, 132);
         System.arraycopy(src.tut, 0, d.tut, 0, 8);
+        System.arraycopy(src.taxiMask, 0, d.taxiMask, 0, src.taxiMask.length);
         d.copyCreateStatsFrom(src);
         d.spells.addAll(src.spells);
         d.cooldowns.copyFrom(src.cooldowns);

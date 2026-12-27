@@ -72,6 +72,7 @@ final class CharacterWritePersist {
         TalentResetPersist.write(c, p);
         HonorPersist.write(c, p);
         ExploredPersist.write(c, p);
+        TaxiPersist.write(c, p);
     }
 
     static void writeOnline(Connection c, int guidLow, boolean online) throws Exception {

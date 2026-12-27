@@ -22,7 +22,9 @@ public enum Deviation {
     /** A new character knows Cooking, First Aid, Fishing and Riding, and a hunter Skinning. */
     STARTING_PROFESSIONS("StartingProfessions.Enable"),
     /** A smith turns ore into money at a forge. */
-    COIN_FROM_ORE("CoinFromOre.Enable");
+    COIN_FROM_ORE("CoinFromOre.Enable"),
+    /** The flying animals know the way: every flight master of the own side or a neutral one flies everywhere. */
+    ALL_FLIGHT_PATHS("AllFlightPaths.Enable");
 
     private static final Logger log = LoggerFactory.getLogger(Deviation.class);
 

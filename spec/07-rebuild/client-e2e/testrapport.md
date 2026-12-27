@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 352 | 210 | 0 | 2 | 6 | 134 |
+| Overig werk zonder eigen testpersonage | 356 | 210 | 0 | 2 | 6 | 138 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 548 | 317 | 0 | 3 | 8 | 220 |
+| **Totaal** | 552 | 317 | 0 | 3 | 8 | 224 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1183,6 +1183,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.448 | Met de limiet op beroepen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.449 | Een zegel dat na Judgement verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.450 | Quests met een minimumlevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.456 | Alle flight paths meteen bekend | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: open |
+| TC-6.458 | Een flight master van de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: open |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 
@@ -1321,6 +1325,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-69 | TC-6.446 | Bij de armorsmith- en weaponsmithtrainers blijft Train grijs voor Apprentice Blacksmith (2020). De lijst rekent er een beroepsplaats voor, en de server vulde PLAYER_CHARACTER_POINTS2 nooit. Gelezen in de trainer-UI van de client, niet in het spel gezien | 22698450 |  | open |
 | D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 | bffaec17 | hersteld, nog niet bevestigd |
 | D-71 | TC-6.451 | De rit op de Travel Donkey (60002) eindigt na 30 seconden vanzelf: de spell staat niet in spell_template, dus de server kende er geen duur voor en gebruikte de terugval van 30 seconden | bf2d676 | 95622bc9 | hersteld, nog niet bevestigd |
+| D-72 | TC-6.457 | Ontdekte flight paths worden niet bewaard: na uitloggen zijn ze weg. Ook de startpaden per ras ontbreken, en een flight master met een gespreksmenu leert je zijn punt nooit. Gelezen in de code, niet in het spel gezien | 22698450 |  | open |
+| D-73 | TC-6.459 | In Area 52 kiest de server voor de Horde het beginpunt van een questvlucht in plaats van het echte punt, waardoor opstijgen daar niet kan. Gevonden door alle flight masters naast TaxiNodes.dbc te leggen, niet in het spel gezien | 22698450 |  | open |
 | D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 | 5f831a71 | hersteld, nog niet bevestigd |
 | D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 | d83862f7 | hersteld, nog niet bevestigd |
 

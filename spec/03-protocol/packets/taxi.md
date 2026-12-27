@@ -27,7 +27,9 @@ All integers little-endian.
 |-------|------|
 | guid | uint64 | **raw** | `UNIT_NPC_FLAG_FLIGHTMASTER` |
 
-Unknown nearest node: learn it (`SMSG_NEW_TAXI_PATH` `0x1AF` empty) instead of the menu.
+Unknown nearest node: learn it (`SMSG_NEW_TAXI_PATH` `0x1AF` empty) instead of the menu; a flight master with a gossip menu does this at `CMSG_GOSSIP_HELLO`. Nodes from which only spells fly do not count as nearest (`sTaxiNodesMask`).
+
+Custom: with `AllFlightPaths.Enable` (default on) every node with a flight master of the own side or a neutral one is known, and the map comes at once ([feature](../../../docs/features/all-flight-paths.md)). A node more than 31 yards from the flight master is not its node.
 
 ### `SMSG_SHOWTAXINODES` (`0x1A9`)
 
@@ -36,7 +38,7 @@ Unknown nearest node: learn it (`SMSG_NEW_TAXI_PATH` `0x1AF` empty) instead of t
 | unk | uint32 | **1** |
 | guid | uint64 | **raw** |
 | curloc | uint32 | nearest taxi node id |
-| taximask | 16 × uint32 | known nodes (or all if taxi cheater) |
+| taximask | 16 × uint32 | known nodes (or all if taxi cheater); kept in `characters.taximask` |
 
 ## Activate
 

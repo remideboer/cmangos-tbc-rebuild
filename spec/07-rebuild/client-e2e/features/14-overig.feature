@@ -2626,8 +2626,8 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.447 @handmatig
     Scenario: De vinkjes staan aan
       Als ik in de launcher het tabblad Settings open
-      Dan staan onder "Different from 2.4.3" negen vinkjes, elk leesbaar
-      En staan de eerste zeven aan zonder dat ik iets heb ingesteld
+      Dan staan onder "Different from 2.4.3" tien vinkjes, elk leesbaar
+      En staan de eerste acht aan zonder dat ik iets heb ingesteld
       Als ik er een uitzet en de launcher opnieuw open
       Dan staat dat vinkje nog uit
 
@@ -2654,6 +2654,35 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan heeft hij een grijs uitroepteken en biedt hij geen quest aan
       Als ik het vinkje weer aanzet en de worldserver opnieuw start
       Dan heeft hij een geel uitroepteken en kan ik The Fargodeep Mine aannemen
+
+    @TC-6.456 @handmatig
+    Scenario: Alle flight paths meteen bekend
+      Gegeven "Fledgling" op tester31, level 1, staat bij Dungar Longdrink in Stormwind
+      Als ik hem voor het eerst aanspreek en de kaart met flight paths open
+      Dan toont de kaart alle flight paths van de Alliance op de Eastern Kingdoms, ook Booty Bay en Light's Hope Chapel
+      En staat er geen punt van de Horde of zonder naam tussen
+      Als ik naar Light's Hope Chapel vlieg
+      Dan kom ik daar aan en betaal ik de prijs die de kaart toonde
+
+    @TC-6.457 @handmatig
+    Scenario: Zelf ontdekte flight paths, ook na opnieuw inloggen
+      Gegeven het vinkje "All flight paths known" staat uit en de worldserver is opnieuw gestart
+      Als "Wayfinder" op tester31 Thor op Sentinel Hill voor het eerst aanspreekt
+      Dan meldt de client een nieuw flight path en komt er geen kaart
+      Als ik uitlog, weer inlog en Thor aanspreek
+      Dan toont de kaart alleen Sentinel Hill en Stormwind
+
+    @TC-6.458 @handmatig
+    Scenario: Een flight master van de andere factie
+      Gegeven "Defector" op tester31, een human, staat bij Doras in Orgrimmar en de facties zijn neutraal
+      Als ik zijn kaart met flight paths wil openen
+      Dan staat in de chat "Doras only flies for the Horde." en komt er geen kaart
+
+    @TC-6.459 @handmatig
+    Scenario: Opstijgen in Area 52 als Horde
+      Gegeven "Goblinfare" op tester31, een orc, staat bij Krexcil in Area 52
+      Als ik zijn kaart met flight paths open
+      Dan sta ik op de kaart bij Area 52 en kan ik naar Shattrath vliegen
 
   Regel: Companions reizen mee met de Hearthstone van hun baas
 

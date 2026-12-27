@@ -150,6 +150,11 @@ final class CharacterLoadSession {
             log.warn("load explored areas {}", e.getMessage());
         }
         try {
+            TaxiPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load flight paths {}", e.getMessage());
+        }
+        try {
             DailyQuestPersist.load(c, p);
         } catch (Exception e) {
             log.warn("load daily quests {}", e.getMessage());

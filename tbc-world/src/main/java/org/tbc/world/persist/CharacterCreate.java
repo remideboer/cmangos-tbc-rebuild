@@ -37,6 +37,7 @@ final class CharacterCreate {
         p.cinematic = 0;
         CharacterStore.fillRace(p);
         p.reputations.seedCreateDefaults(p.team);
+        org.tbc.world.content.FlightPaths.giveStartingNodes(p);
         if (org.tbc.world.CrossFaction.enabled()) {
             p.reputations.applyCrossFactionNeutral(p.team);
         }

@@ -31,6 +31,8 @@ public final class TaxiRoutes {
     private final Map<Long, Route> byEnds = new HashMap<>();
     private final Map<Integer, List<Point>> points = new HashMap<>();
     private final Map<Integer, int[]> mounts = new HashMap<>();
+    /** By team, the nodes with a flight master; {@link FlightPaths} fills it at the first question. */
+    final Map<Integer, int[]> served = new HashMap<>();
 
     public void put(Route route, List<Point> line) {
         routes.put(route.id(), route);
@@ -49,6 +51,11 @@ public final class TaxiRoutes {
 
     public Route between(int from, int to) {
         return byEnds.get(ObjectMgr.taxiKey(from, to));
+    }
+
+    /** The rows of TaxiPath.dbc that start at {@code node}. */
+    List<Integer> pathsFrom(int node) {
+        return routes.values().stream().filter(r -> r.from() == node).map(Route::id).toList();
     }
 
     public List<Point> line(int routeId) {

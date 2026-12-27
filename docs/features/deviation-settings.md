@@ -4,7 +4,7 @@
 from the standard under a checkbox on the Settings tab of the launcher, on by default; every weapon master teaches all weapons;
 no limit on primary professions.
 **Code:** `Deviation` (the settings), `training/PrimaryProfessions`, `training/FreeEquipment.offers`, `WorldSwitch.DEVIATIONS`
-in the launcher. **Tests:** `TP-SL34-1013` to `1021`, client 6.445 to 6.450, account `tester31`.
+in the launcher. **Tests:** `TP-SL34-1013` to `1027`, client 6.445 to 6.450 and 6.456 to 6.459, account `tester31`.
 
 Choices marked (C) are Claude's, because the wish left them open.
 
@@ -22,6 +22,7 @@ All are read when the world starts. A key that is not in the file is on, so noth
 | `QuestsWithoutLevel.Enable` | no quest asks for a level | `MinLevel` counts; up to seven levels ahead the giver has a grey mark |
 | `LastingSeals.Enable` | a seal stays after Judgement | Judgement takes it, also from a companion |
 | `CompanionLoot.Enable` | with a companion out, corpses within 15 yards are looted without a click | the player loots by hand |
+| `AllFlightPaths.Enable` | every flight master of the own side or a neutral one flies everywhere ([feature](all-flight-paths.md)) | only paths that the character has found |
 
 The launcher also has boxes for two older settings that stay off by default: `Hero.TrainerXp.Enable` and `WorldSim.Enable`.
 `CrossFactionNeutral`, `HunterBeastControlSpells`, `FreeEquipment.Enable`, `TravelDonkey.Enable` and `Holidays.Enable` already

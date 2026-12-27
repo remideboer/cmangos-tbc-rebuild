@@ -4492,7 +4492,8 @@ class Slice14P0Test {
         Creature master = find(world, Content.NPC_DUNGAR_LONGDRINK);
         assertNotNull(master);
         p.relocate(master.x, master.y, master.z, master.o);
-        assertFalse(p.taxiKnown(Content.TAXI_STORMWIND));
+        org.tbc.world.Deviation.ALL_FLIGHT_PATHS.set(false);
+        java.util.Arrays.fill(p.taxiMask, 0);
         client.clear();
         WowBuffer q = new WowBuffer(8);
         q.putU64(master.guid);
@@ -4504,6 +4505,7 @@ class Slice14P0Test {
         assertEquals(1, status.getU8());
         assertFalse(client.saw(Opcodes.SMSG_SHOWTAXINODES));
         assertTrue(p.taxiKnown(Content.TAXI_STORMWIND));
+        org.tbc.world.Deviation.reset();
     }
 
     /** TP-SL14-014 — GetNPCIfCanInteractWith miss is silent (TaxiHandler.cpp). */

@@ -41,6 +41,13 @@ final class Gossip {
         if (p.ghost && (c.npcFlags & (UNIT_NPC_FLAG_SPIRITHEALER | UNIT_NPC_FLAG_SPIRITGUIDE)) == 0) {
             return;
         }
+        // Player::PrepareGossipMenu: a flight master first teaches its own node, and then only quests need a menu.
+        if ((c.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) != 0 && FlightPaths.stop(mgr, c, p.team) != 0
+                && mgr.gossipOptionsFor(p, c, c.gossipMenu(mgr.gossipMenuId(c.entry))).stream()
+                        .anyMatch(it -> it.optionId() == GOSSIP_OPTION_TAXIVENDOR)
+                && TaxiHandler.discover(p, c, mgr, send) && gossipQuests(p, c).isEmpty()) {
+            return;
+        }
         send.accept(Opcodes.SMSG_GOSSIP_MESSAGE, encodeGossip(p, c));
     }
 

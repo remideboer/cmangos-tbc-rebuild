@@ -76,6 +76,7 @@ public final class WorldBootstrap {
         }
         objectMgr.load(worldDb, scripts, dataDir);
         SpellTemplateLoader.load(worldDb, dataDir, spells);
+        org.tbc.world.content.FlightPaths.leaveOutSpellFlights(objectMgr, spells.rules.taxiPaths);
         spells.rules.enchants.load(dataDir);
         spells.rules.gems.load(dataDir);
         spells.rules.locks.load(dataDir);

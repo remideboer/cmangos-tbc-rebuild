@@ -40,3 +40,41 @@ characters:
     level: 1
     near: {npc: 240, distance: 4}                         # Marshal Dughan
     zone: 12
+
+  # All flight paths known. Fledgling meets Dungar Longdrink for the first time.
+  - name: Fledgling
+    tests: "6.456"
+    race: human
+    class: mage
+    level: 1
+    near: {npc: 352, distance: 3}                         # Dungar Longdrink
+    zone: 1519
+    money: 100000                                         # Ten gold
+
+  - name: Wayfinder
+    tests: "6.457"
+    race: human
+    class: rogue
+    level: 12
+    near: {npc: 523, distance: 3}                         # Thor
+    zone: 40
+    money: 10000
+
+  - name: Defector
+    tests: "6.458"
+    race: human
+    class: priest
+    level: 20
+    near: {npc: 3310, distance: 3}                        # Doras
+    zone: 1637
+    money: 10000
+
+  # Area 52: the Horde took off from the start of a quest flight here (D-73).
+  - name: Goblinfare
+    tests: "6.459"
+    race: orc
+    class: warrior
+    level: 67
+    near: {npc: 18938, distance: 3}                       # Krexcil
+    zone: 3523
+    money: 100000

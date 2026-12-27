@@ -30,6 +30,7 @@ record WorldSwitch(String key, boolean byDefault) {
         all.put("Quests without a minimum level", new WorldSwitch("QuestsWithoutLevel.Enable", true));
         all.put("A seal stays after Judgement", new WorldSwitch("LastingSeals.Enable", true));
         all.put("Automatic looting with a companion", new WorldSwitch("CompanionLoot.Enable", true));
+        all.put("All flight paths known", new WorldSwitch("AllFlightPaths.Enable", true));
         all.put("A Hero pays trainers with XP", new WorldSwitch("Hero.TrainerXp.Enable", false));
         all.put("WorldSim: habitats and guard posts", new WorldSwitch("WorldSim.Enable", false));
         return Collections.unmodifiableMap(all);

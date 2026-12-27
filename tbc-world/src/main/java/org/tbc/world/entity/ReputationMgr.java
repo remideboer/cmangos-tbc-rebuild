@@ -77,7 +77,7 @@ public final class ReputationMgr {
     public static final int OPPOSING_NEUTRAL_STANDING = 42_000;
     /** ChrStatic.team Alliance / Faction.dbc Stormwind parent. */
     public static final int TEAM_ALLIANCE = 469;
-    private static final int TEAM_HORDE = 67;
+    public static final int TEAM_HORDE = 67;
     private static final int[][] CITIES = {
             {FACTION_STORMWIND, LIST_STORMWIND, TEAM_ALLIANCE},
             {FACTION_IRONFORGE, LIST_IRONFORGE, TEAM_ALLIANCE},

@@ -117,6 +117,8 @@ public final class SpellRules {
     public final PetCare petCare = new PetCare();
     public final TalentAuras talentAuras = new TalentAuras();
     public final SpellAreas areas = new SpellAreas();
+    /** TaxiPath.dbc rows that a spell flies (SPELL_EFFECT_SEND_TAXI). */
+    public final java.util.Set<Integer> taxiPaths = new java.util.HashSet<>();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
