@@ -52,6 +52,8 @@ Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse
 | Feed Pet (6991) | the food must be in the diet of the family (`CreatureFamily.dbc`) and at most 14 levels below the pet |
 | Loyalty | six levels; points every 12 s by mood and from kills; an unloved pet at the lowest level leaves (`SMSG_PET_BROKEN`) |
 | Training points | level x (loyalty - 1), minus what its lessons cost (`SkillLineAbility.dbc`); shown negated in `UNIT_TRAINING_POINTS` |
+| Call Pet | without a beast `NO_PET`, a dead one `PETTAME_DEAD`, one that is out `ALREADY_HAVE_SUMMON` |
+| Revive Pet | without a beast `NO_PET`, a living one that is away `PETTAME_NOTDEAD`, one that is out `ALREADY_HAVE_SUMMON` |
 | Unlearn | gossip option 17: 10 silver, 50 silver, 1 gold, then 1 gold more each time up to 10 gold; 10 silver again after a day |
 | Companion out | the own pet stays, with the pet bar; see "Own pet and companions" |
 
@@ -62,7 +64,12 @@ Own feature, see `docs/features/own-pet-with-companion.md`. The client knows one
 | Out | `Player.pet`, `UNIT_FIELD_SUMMON` and bar | `Player.waitingPet` |
 |-----|------|------|
 | Own pet, with or without companions | own pet | none |
-| Companions only | the first companion | the own pet when it was dismissed or is still to come back |
+| Companions only | the first companion; for a hunter with a beast that is away the field is 0 | the own pet when it was dismissed or is still to come back |
+
+`PLAYER_FIELD_BYTE_CONTROLLING_PET` is on for an own pet only. Client 8606 refuses some casts itself, without a word to the
+server: Tame Beast while that bit is on, and effect 55 or 56 or an aura of charm or possession while `UNIT_FIELD_CHARM` or
+`UNIT_FIELD_SUMMON` is filled, unless the spell dismisses the pet first (AttributesEx 1: the demons, Enslave Demon, Mind
+Control; not Call Pet).
 
 `CompanionService.settle` looks at this after each step. While a companion acts, `CompanionService.acting` puts it in
 `Player.pet` and the own pet in `waitingPet`, so rules about the own pet ask `Player.ownPet()`, or `controlledPet()` when an

@@ -2232,6 +2232,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Outfitter oproep en weer wegstuur
       Dan blijven de tijger en zijn petbalk staan
 
+    @TC-6.425 @handmatig
+    Scenario: Een weggestuurd dier terugroepen met een companion erbij
+      Gegeven "Tamer" heeft zijn tijger en "Outfitter" bij zich
+      Als ik de tijger met Dismiss Pet wegstuur en daarna Call Pet gebruik
+      Dan staat de tijger weer naast mij, met de petbalk en het petvenster
+      En is Outfitter er nog
+
+    @TC-6.426 @handmatig
+    Scenario: Call Pet en Revive Pet zonder dier
+      Gegeven "Tamer" heeft geen dier en geen companion bij zich
+      Als ik Call Pet en daarna Revive Pet gebruik
+      Dan meldt de client beide keren meteen dat ik geen pet heb
+      En begint er geen cast en kost het geen mana
+
   Regel: In de neutrale modus praten en groeperen beide facties met elkaar
 
     @TC-6.397 @auto

@@ -17,7 +17,7 @@ characters:
     bar: [688, 697, 5784, 19028, 6217, 3700, 8288, 11687] # Imp, Voidwalker, Felsteed, Soul Link, Curse of Agony, Health Funnel, Drain Soul, Life Tap
 
   - name: Tamer
-    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269, 6.420, 6.421, 6.424"
+    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269, 6.420, 6.421, 6.424, 6.425, 6.426"
     race: nightelf
     class: hunter
     level: 36
@@ -34,7 +34,7 @@ characters:
     bar: [1515, 883, 982, 2641, 3662, 19574, 19577, 1499, 13809, 14303, 13813]
 
   - name: Outfitter
-    tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279, 6.420 to 6.424"
+    tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279, 6.420 to 6.425"
     race: human
     class: warrior
     level: 39                                             # too low for plate; outlives a minute with a tiger of level 30

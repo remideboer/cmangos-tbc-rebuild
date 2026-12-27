@@ -283,7 +283,7 @@ class CompanionServiceTest {
         assertEquals(CompanionAppearance.UNIT_FLAG2_CLONED,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS_2) & CompanionAppearance.UNIT_FLAG2_CLONED);
         assertEquals(1542, body.getInt(UpdateFields.UNIT_VIRTUAL_ITEM_SLOT_DISPLAY));
-        assertTrue(owner.isControllingPet());
+        assertFalse(owner.isControllingPet(), "with it the client refuses Tame Beast itself (D-64)");
 
         sink.last.clear();
         WowBuffer req = new WowBuffer(8);

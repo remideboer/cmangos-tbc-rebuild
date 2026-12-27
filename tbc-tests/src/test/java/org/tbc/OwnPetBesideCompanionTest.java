@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-920 to 932: the own beast or demon is out next to a companion, and the pet bar is for the own one. */
+/** TP-SL34-920 to 932 and 934 to 936: the own beast or demon is out next to a companion, and the pet bar is for the own one. */
 class OwnPetBesideCompanionTest extends NpcScriptFixture {
     private static final int LEVEL = 20;
     private static final int BOAR = 113;
@@ -43,7 +43,12 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
     private static final int TORMENT = 3_716;
     private static final int CALL_PET = 883;
     private static final int DISMISS_PET = 2_641;
+    private static final int REVIVE_PET = 982;
     private static final int TAME = 13_481;
+    private static final int ALREADY_HAVE_SUMMON = 0x06;
+    private static final int DONT_REPORT = 0x19;
+    private static final int NO_PET = 0x4F;
+    private static final int PET_IS_NOT_DEAD = 11;
 
     @BeforeEach
     void setUp() {
@@ -171,7 +176,8 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
         client.castSpell(world, DISMISS_PET, 1, p.guid);
         run(200);
         assertFalse(map.creatures.containsKey(boar.guid));
-        assertHasTheBar(helper.pet().guid);
+        assertEquals(helper.pet().guid, bar());
+        assertEquals(helper.pet().guid, p.pet.guid);
         assertEquals("Truffle", p.ownPet().name, "Call Pet finds it again");
 
         boar = call(CALL_PET);
@@ -365,6 +371,74 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
         assertEquals(0, p.victim, "and not with the player");
         assertEquals(foe.guid, helper.worldBody().victim);
         assertTrue(foe.threatManager.threatOf(helper.pet().guid) > 0, "it helps");
+    }
+
+    /** TP-SL34-934: client 8606 refuses Tame Beast itself while the bit is on, and Call Pet while there is a summon (D-64). */
+    @Test
+    void theClientLetsAHunterTameAndCallWithACompanionAlong() {
+        p.clazz = Player.CLASS_HUNTER;
+        companion("Helper");
+        run(200);
+        assertFalse(clientSeesPetControl(), "Tame Beast is free");
+
+        beast();
+        run(200);
+        assertTrue(clientSeesPetControl(), "the own beast is a pet");
+
+        client.castSpell(world, DISMISS_PET, 1, p.guid);
+        run(200);
+        assertFalse(clientSeesPetControl());
+        assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_SUMMON), "Call Pet is free");
+        assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_SUMMON + 1), "both halves (D-46)");
+
+        companion("Second");
+        run(200);
+        assertEquals(0, linked(), "nor does the next companion take the place");
+        assertHasTheBar(call(CALL_PET).guid);
+        assertTrue(clientSeesPetControl());
+    }
+
+    /** TP-SL34-935 (D-65) */
+    @Test
+    void withoutABeastThereIsNothingToCallOrRevive() {
+        revivable();
+        p.clazz = Player.CLASS_HUNTER;
+        companion("Helper");
+        assertEquals(NO_PET, refusal(CALL_PET));
+        assertEquals(NO_PET, refusal(REVIVE_PET));
+        assertFalse(client.saw(Opcodes.SMSG_PET_TAME_FAILURE));
+    }
+
+    /** TP-SL34-936 */
+    @Test
+    void aBeastThatLivesIsNotCalledTwiceNorRevived() {
+        revivable();
+        beast();
+        assertEquals(ALREADY_HAVE_SUMMON, refusal(CALL_PET));
+        assertEquals(ALREADY_HAVE_SUMMON, refusal(REVIVE_PET));
+
+        client.castSpell(world, DISMISS_PET, 1, p.guid);
+        assertEquals(DONT_REPORT, refusal(REVIVE_PET));
+        assertEquals(PET_IS_NOT_DEAD, client.payload(Opcodes.SMSG_PET_TAME_FAILURE)[0]);
+    }
+
+    private void revivable() {
+        world.spells.putTemplate(REVIVE_PET, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 1, 0, 15, 15, 0f, 0, 10_000, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        p.spells.add(REVIVE_PET);
+    }
+
+    /** What the client is told when the cast does not even begin. */
+    private int refusal(int spell) {
+        client.clear();
+        client.castSpell(world, spell, 1, p.guid);
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_START));
+        assertFalse(client.saw(Opcodes.SMSG_SPELL_GO));
+        return client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF;
+    }
+
+    private boolean clientSeesPetControl() {
+        return (client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_BYTES) & Player.PLAYER_FIELD_BYTE_CONTROLLING_PET) != 0;
     }
 
     private void addon(String body) {

@@ -31,6 +31,8 @@ final class HunterTame {
     static final int TYPE_FLAG_TAMEABLE = 0x00000001;
     static final int SPELL_FAILED_HIGHLEVEL = 0x22;
     static final int SPELL_FAILED_DONT_REPORT = 0x19;
+    private static final int SPELL_FAILED_ALREADY_HAVE_SUMMON = 0x06;
+    private static final int SPELL_FAILED_NO_PET = 0x4F;
     static final int PETTAME_INVALIDCREATURE = 1;
     static final int PETTAME_CREATUREALREADYOWNED = 3;
     static final int PETTAME_NOTTAMEABLE = 4;
@@ -38,6 +40,7 @@ final class HunterTame {
     static final int PETTAME_UNITSCANTTAME = 6;
     static final int PETTAME_TOOHIGHLEVEL = 9;
     static final int PETTAME_DEAD = 10;
+    private static final int PETTAME_NOTDEAD = 11;
     /** CMaNGOS Pet::CreateBaseAtCreature starting happiness. */
     static final int PET_HAPPINESS = 166500;
     /** SharedDefines.h POWER_FOCUS / POWER_HAPPINESS; Unit.h create defaults. */
@@ -73,7 +76,7 @@ final class HunterTame {
     }
 
     /**
-     * 1515 CheckCast: HIGHLEVEL, TargetCreatureType beast, SPELL_ATTR_EX2_NO_ACTIVE_PETS.
+     * Call Pet and Revive Pet, and 1515 CheckCast: HIGHLEVEL, TargetCreatureType beast, SPELL_ATTR_EX2_NO_ACTIVE_PETS.
      * @return true when the cast was refused
      */
     static boolean refuseCast(SpellEngine engine, Player caster, Unit target, SpellEngine.SpellInfo sp,
@@ -81,10 +84,9 @@ final class HunterTame {
         if (engine == null || caster == null || sp == null) {
             return false;
         }
-        if (sp.id() == org.tbc.world.HunterBeastControl.CALL_PET && caster.ownPet() != null && !caster.ownPet().alive) {
-            fail(caster, send, PETTAME_DEAD);
-            engine.sendFail(send, sp.id(), SPELL_FAILED_DONT_REPORT, castCount);
-            return true;
+        if (sp.effect() == SpellEngine.EFFECT_SUMMON_DEAD_PET
+                || sp.effect() == SpellEngine.EFFECT_SUMMON_PET && caster.clazz == Player.CLASS_HUNTER) {
+            return refuseCall(engine, caster, sp, castCount, send);
         }
         if (sp.id() != TAME_BEAST) {
             return false;
@@ -103,6 +105,26 @@ final class HunterTame {
             return true;
         }
         return false;
+    }
+
+    /** Call Pet wants a living beast that is away, Revive Pet a dead one. CheckCast of effects 56 and 109. */
+    private static boolean refuseCall(SpellEngine engine, Player caster, SpellEngine.SpellInfo sp, int castCount,
+                                      BiConsumer<Integer, byte[]> send) {
+        Pet pet = caster.ownPet();
+        boolean revive = sp.effect() == SpellEngine.EFFECT_SUMMON_DEAD_PET;
+        if (pet != null && pet.alive != revive && !(pet.alive && pet.summoned)) {
+            return false;
+        }
+        int error = SPELL_FAILED_DONT_REPORT;
+        if (pet == null) {
+            error = SPELL_FAILED_NO_PET;
+        } else if (pet.alive && pet.summoned) {
+            error = SPELL_FAILED_ALREADY_HAVE_SUMMON;
+        } else {
+            fail(caster, send, revive ? PETTAME_NOTDEAD : PETTAME_DEAD);
+        }
+        engine.sendFail(send, sp.id(), error, castCount);
+        return true;
     }
 
     /** Extra effects 2/3 of 1515 are TARGET_UNIT_CASTER. */

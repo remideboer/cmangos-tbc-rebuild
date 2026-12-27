@@ -698,7 +698,8 @@ public final class CompanionService {
 
     /**
      * Bind {@code owner.pet} / UNIT_FIELD_SUMMON to the own pet while it is out, else to slot 0 if filled, else to the
-     * first occupied slot.
+     * first occupied slot. A companion never counts as a pet under control, and it leaves UNIT_FIELD_SUMMON empty when a
+     * dismissed beast has to be able to come.
      */
     public static void relinkStockPet(Player owner) {
         if (owner == null) {
@@ -743,8 +744,11 @@ public final class CompanionService {
         }
         owner.waitingPet = own;
         owner.pet = link.pet();
-        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, link.pet().guid);
-        owner.setControllingPet(true);
+        // Client 8606 itself refuses Call Pet as long as there is any summon, so it stays empty for a beast that waits.
+        boolean beastWaits = own != null && owner.clazz == Player.CLASS_HUNTER;
+        owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, beastWaits ? 0 : link.pet().guid);
+        // The client itself refuses Tame Beast while this is on: it is for an own pet only.
+        owner.setControllingPet(false);
         sendSummonLink(owner);
         sendBar(owner);
         CompanionPartyAddon.pushState(owner.session);

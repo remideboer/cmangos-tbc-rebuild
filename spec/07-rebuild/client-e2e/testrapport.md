@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 305 | 179 | 2 | 0 | 5 | 119 |
-| **Totaal** | 486 | 285 | 2 | 0 | 7 | 192 |
+| Overig werk zonder eigen testpersonage | 307 | 179 | 2 | 0 | 5 | 121 |
+| **Totaal** | 488 | 285 | 2 | 0 | 7 | 194 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1058,6 +1058,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ❔ onbeslist | d4e508f | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 |
 | TC-6.423 | Een demon oproepen midden in een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ❔ onbeslist | d4e508f | Er was geen tijger om te tonen | Komt na 6.420, en dat lukt niet door D-64 |
+| TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.426 | Call Pet en Revive Pet zonder dier | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
