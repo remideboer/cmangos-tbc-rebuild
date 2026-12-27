@@ -3,6 +3,7 @@ package org.tbc.world.tester;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.EquipRules;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ProfessionSpells;
@@ -12,15 +13,15 @@ import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.TrainerSpell;
-import org.tbc.world.content.EquipRules;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.persist.ReputationPersist;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.StartHeight;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.persist.ReputationPersist;
 import org.tbc.world.session.TrainerHandler;
 import org.tbc.world.session.TrainerService;
+import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.world.World;
 
 import java.util.Arrays;
@@ -64,8 +65,10 @@ final class TestCharacterBuilder {
         p.cinematic = 1;
         stats();
         learnSpells();
-        world.spells.rules.proficiencies.weapons(p, mgr.skillLineAbilities)
-                .forEach(spell -> world.spells.learnSpell(p, spell));
+        if (!spec.untrained()) {
+            world.spells.rules.proficiencies.weapons(p, mgr.skillLineAbilities)
+                    .forEach(spell -> world.spells.learnSpell(p, spell));
+        }
         world.spells.rules.proficiencies.login(p);
         maximizeSkills();
         items();
@@ -100,7 +103,8 @@ final class TestCharacterBuilder {
             }
         }
         for (int spell : spec.spells()) {
-            if (world.spells.info(spell) == null) {
+            // War Caster is only a name: the server has no data of it.
+            if (world.spells.info(spell) == null && spell != FreeEquipment.WAR_CASTER) {
                 problem("unknown spell " + spell);
             } else {
                 world.spells.learnSpell(p, spell);

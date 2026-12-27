@@ -3163,5 +3163,90 @@ ExpectFail 'lets it go' (Verdict ((Before $good 21.05) + (Late 'use' 21.1 33.1) 
 ExpectFail '100 for each' (Verdict ($good -replace 'amount=400', 'amount=100')) 'only one of them'
 ExpectFail '100 for each' (Verdict (Without $good '*SPELL_HEAL*')) 'no heal'
 
+# --- 6.358 to 6.363 and 6.368: everyone wears everything
+$test = '6.358'
+$good = @('0.00|ready|Novice', '0.50|hand|item=none', '0.50|off|item=none', '0.50|bag|i2024=1;i2131=1;i2362=1', '1.00|red2024|text=Requires Level 16', '1.00|red2131|text=', '1.00|red2362|text=') + (Met 'before' 0.1 14) +
+    '14.50|hand|item=2024' + '14.60|skill2|name=Two-Handed Swords;rank=1;bonus=0;max=5' + (Met 'two hands' 14.1 17) + '17.50|hand|item=2131' + '17.60|skill1|name=Swords;rank=1;bonus=0;max=5' + (Met 'sword' 17.1 20) + '20.50|off|item=2362' + (Met 'shield' 20.1 23) + '23.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Espadon is worn' (Verdict ((Without $good '14.*') + '14.50|error|You must reach level 16 to use that item.' + '14.10|step|two hands')) 'the level is asked for'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '14.50*') '14.60*')) 'nothing worn and nothing said'
+ExpectFail 'kind of the Shortsword' (Verdict ($good -replace 'red2131\|text=', 'red2131|text=Sword')) 'the kind is red'
+ExpectFail 'kind of the Worn Wooden Shield' (Verdict ($good -replace 'red2362\|text=', 'red2362|text=Shield')) 'the shield is red'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*|red2131|*')) 'the tooltip was not read'
+ExpectFail '1 of 5: Shortsword' (Verdict (Without $good '*|skill1|*')) 'no skill in the window'
+ExpectFail '1 of 5: Espadon' (Verdict ($good -replace 'Two-Handed Swords;rank=1;bonus=0;max=5', 'Two-Handed Swords;rank=5;bonus=0;max=5')) 'the skill begins full'
+ExpectFail '1 of 5: Shortsword' (Verdict ($good -replace '\|name=Swords;rank=1;bonus=0;max=5', '|name=Swords;rank=1;bonus=0;max=300')) 'the maximum of a trained weapon'
+ExpectFail 'stays in the hand' (Verdict ($good + '20.60|hand|item=none')) 'the shield takes the sword away'
+ExpectSetup 'hands are not empty' (Verdict ($good -replace '0.50\|hand\|item=none', '0.50|hand|item=2131')) 'after an earlier run'
+
+$test = '6.360'
+$swing = 'by=Dabbler;to=Theramore Combat Dummy'
+function Swings([double] $from, [int] $count) { 0..($count - 1) | ForEach-Object { ('{0:0.00}' -f ($from + 2.6 * $_)).Replace(',', '.') + $(if ($_ % 5 -eq 4) { "|log|SWING_MISSED;spell=Attack;$swing;how=MISS" } else { "|log|SWING_DAMAGE;spell=Attack;$swing;amount=9;crit=0" }) } }
+$good = @('0.00|ready|Dabbler', '0.50|hand|item=none', '0.50|sheet|crit=410', '0.50|known|names=Shoot') + (Met 'bare' 0.1 14) + '14.50|hand|item=2131' + '14.60|sheet|crit=0' + '14.60|skill|name=Swords;rank=1;bonus=0;max=5' + (Met 'sword' 14.1 17) + (Met 'fight' 17.1 20) + (Swings 20 24) +
+    '30.00|skill|name=Swords;rank=2;bonus=0;max=5' + '45.00|skill|name=Swords;rank=3;bonus=0;max=5' + '60.00|skill|name=Swords;rank=4;bonus=0;max=5' + '80.00|skill|name=Swords;rank=5;bonus=0;max=5' + (Met 'five' 20.1 80.1) + (Swings 82.4 21) + (Met 'more' 80.2 135.2) + '136.00|known|names=Shoot/Shoot' + (Met 'bow' 135.3 139.3) + '139.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'stays at 5 of 5' (Verdict ($good + '100.00|skill|name=Swords;rank=6;bonus=0;max=5')) 'it goes on'
+ExpectFail 'stays at 5 of 5' (Verdict ($good -replace 'max=5', 'max=300')) 'the maximum of a trained weapon'
+ExpectFail 'chance on a critical blow' (Verdict ($good -replace 'sheet\|crit=0', 'sheet|crit=410')) 'the window keeps its chance'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'sheet\|crit=410', 'sheet|crit=0')) 'no chance without the sword either'
+ExpectFail 'No blow is critical' (Verdict ($good + "90.00|log|SWING_DAMAGE;spell=Attack;$swing;amount=18;crit=1")) 'a critical blow'
+ExpectFail 'one more Shoot' (Verdict (Without $good '136.00*')) 'no Shoot with the bow'
+$never = (Before $good 20.05) + (Swings 20 80) + (Late 'five' 20.1 240.1) + '240.20|done|hits=0'
+ExpectFail 'grows to 5' (Verdict $never) 'eighty blows and nothing learned'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 20.05) + (Swings 20 30) + (Late 'five' 20.1 240.1) + '240.20|done|hits=0')) 'too few blows'
+ExpectSetup 'worn already' (Verdict ($good -replace '0.50\|hand\|item=none', '0.50|hand|item=2131')) 'after an earlier run'
+ExpectSetup 'not worn' (Verdict (Without $good '14.50*')) 'the sword stays in the bag'
+
+$test = '6.361'
+$words = 'error|You cannot cast with a shield before you learn War Caster.'
+$good = @('0.00|ready|Shieldmage', '0.50|off|item=none', '0.50|known|names=') + (Met 'bare' 0.1 16) + '16.50|off|item=2362' + (Met 'shield' 16.1 19) + "19.50|$words" + '19.55|error|Must have the proper item equipped' + "22.00|$words" + (Met 'refused' 19.1 25) +
+    '25.50|off|item=none' + (Met 'off' 25.1 28) + '29.00|cast|succeeded;spell=Frost Armor' + (Met 'cast' 28.1 29) + '29.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'fails with the shield' (Verdict ((Without (Without $good '19.5*') '22.00*') + '20.00|cast|succeeded;spell=Frost Armor')) 'the shield does not matter'
+ExpectFail 'says why' (Verdict (Without $good '*War Caster.')) 'other words'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '19.5*') '22.00*')) 'the key did not arrive'
+ExpectSetup 'without the shield either' (Verdict ((Before $good 28.05) + (Late 'cast' 28.1 40.1) + "30.00|$words" + '40.20|done|hits=0')) 'never cast'
+ExpectSetup 'not worn' (Verdict (Without $good '16.50*')) 'no shield'
+ExpectSetup 'did not come off' (Verdict (Without $good '25.50*')) 'the shield stays on'
+ExpectSetup 'knows War Caster already' (Verdict ($good -replace 'known\|names=', 'known|names=War Caster')) 'the feat was learned'
+
+$test = '6.368'
+$good = @('0.00|ready|Warcaster', '0.50|off|item=none', '0.50|known|names=War Caster', '12.50|off|item=2362') + (Met 'shield' 0.1 16) + '17.00|cast|succeeded;spell=Frost Armor' + (Met 'cast' 16.1 17) + (Met 'end' 17.1 18.1) + '18.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'in the book' (Verdict ($good -replace 'names=War Caster', 'names=')) 'no name: the client patch is not there'
+$refused = (Before $good 16.05) + (Late 'cast' 16.1 28.1) + '28.20|done|hits=0'
+ExpectFail 'works with the shield' (Verdict ($refused + "17.00|$words")) 'refused all the same'
+Expect 'INCONCLUSIVE' (Verdict $refused) 'the key did not arrive'
+ExpectSetup 'not worn' (Verdict (Without $good '12.50*')) 'no shield'
+
+$test = '6.362'
+function Burns([double] $from, [int[]] $amounts) { $i = 0; foreach ($amount in $amounts) { $i++; ('{0:0.00}' -f ($from + 1.7 * $i)).Replace(',', '.') + "|log|SPELL_DAMAGE;spell=Scorch;by=Ironmage;to=Theramore Combat Dummy;amount=$amount;crit=0;school=4" } }
+$frame = @('0.00|ready|Ironmage', '0.50|bag|i12422=1', '0.50|sheet|armor=80;firecrit=500') + (Met 'bare' 0.1 16) + (Met 'rest' 16.1 16.2) + (Met 'select' 16.3 18) + (Met 'light' 18.1 54.1) + (Met 'calm' 54.2 68) + '68.50|bag|i12422=0' + '68.50|sheet|armor=650;firecrit=100' + (Met 'dress' 68.1 71) +
+    (Met 'again' 71.1 73) + (Met 'heavy' 73.1 119.1) + (Met 'end' 119.2 121.2) + '121.30|done|hits=0'
+$light = 62, 68, 71, 65, 59, 70, 66, 63, 68, 61
+$plate = 47, 51, 53, 49, 44, 52, 50, 47, 51, 46
+$good = $frame + (Burns 18 $light) + (Burns 73 $plate)
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'three quarters' (Verdict ($frame + (Burns 18 $light) + (Burns 73 $light))) 'plate costs no damage'
+ExpectFail 'three quarters' (Verdict ($frame + (Burns 18 $light) + (Burns 73 ($plate | ForEach-Object { [int] ($_ * 0.8) })))) 'plate costs too much'
+ExpectFail 'A fifth' (Verdict ($good -replace 'firecrit=100', 'firecrit=500')) 'the critical chance stays'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (Burns 18 $light) + (Burns 73 $plate[0..4]))) 'too few'
+Expect 'PASS' (Verdict (($good -replace 'amount=71;crit=0', 'amount=106;crit=1') -replace 'amount=44;crit=0', 'amount=30;crit=0;resisted=14')) 'a critical one, and one partly resisted'
+ExpectSetup 'not in the bag' (Verdict ($good -replace 'i12422=1', 'i12422=0')) 'the plate did not come off'
+ExpectSetup 'not worn' (Verdict (Without $good '68.50*')) 'the plate stays in the bag'
+ExpectSetup 'fight does not end' (Verdict ((Before $good 54.15) + (Late 'calm' 54.2 94.2) + '94.20|setup|the fight does not end' + '94.30|done|hits=0')) 'a guard keeps the dummy in the fight'
+
+$test = '6.363'
+function Casts([string] $mage, [string] $spell, [double] $from, [int[]] $amounts) { $i = 0; foreach ($amount in $amounts) { $i++; ('{0:0.00}' -f ($from + 4 * $i)).Replace(',', '.') + "|ally|SPELL_DAMAGE;spell=$spell;by=$mage;to=Theramore Combat Dummy;amount=$amount;crit=0" } }
+$frame = @('0.00|ready|Ironhelper') + (Met 'plate' 0.1 13) + (Met 'cloth' 13.1 16) + (Met 'fight' 16.1 19) + (Met 'burn' 19.1 129.1) + '129.20|done|hits=0'
+$cloth = (Casts 'Clothmage' 'Frostbolt' 19 460, 475, 450, 470) + (Casts 'Clothmage' 'Fire Blast' 20 500, 520, 510)
+$good = $frame + $cloth + (Casts 'Platemage' 'Frostbolt' 21 340, 352, 345) + (Casts 'Platemage' 'Fire Blast' 22 380, 385, 390)
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'three quarters' (Verdict ($frame + $cloth + ($cloth -replace 'Clothmage', 'Platemage'))) 'plate costs nothing'
+Expect 'INCONCLUSIVE' (Verdict ($frame + $cloth + (Casts 'Platemage' 'Frostbolt' 21 340, 352, 345))) 'too few'
+Expect 'INCONCLUSIVE' (Verdict ($frame + $cloth + (Casts 'Platemage' 'Scorch' 21 340, 352, 345, 350, 360))) 'other spells'
+Expect 'PASS' (Verdict ($good + '50.00|ally|SPELL_DAMAGE;spell=Frostbolt;by=Platemage;to=Theramore Combat Dummy;amount=700;crit=1')) 'a critical one'
+ExpectSetup 'Platemage cast nothing' (Verdict ($frame + $cloth)) 'one stands idle'
+
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

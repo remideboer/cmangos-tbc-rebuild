@@ -2044,6 +2044,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-794` — D-55: a new totem takes the button of the client (`SMSG_TOTEM_CREATED`) before the old one of that element goes (`SMSG_DESTROY_OBJECT`), so the client does not clear the button with `CMSG_TOTEM_DESTROYED`. (**p0_junit** `TotemTest`)
 - [x] `TP-SL34-795` — D-56: a campfire takes the least of its damage, never a critical hit, and tells the client with `SMSG_ENVIRONMENTALDAMAGELOG` type 5 besides the spell log; it hurts players only. (**p0_junit** `WorldTrapTest`)
 - [x] `TP-SL34-796` — D-57: every spell of a creature, totem or trap names its target in `SMSG_SPELL_GO`, on a hit and on a miss, and the Grounding Totem when that takes it; without it the client launches no missile and logs no miss. (**p0_junit** `NpcSpellMissTest`, `TotemTest`, `WorldTrapTest`)
+- [x] `TP-SL34-797` — A test character with `untrained: true` knows only the weapons of its creation, and War Caster can be listed although the server has no data of it. Custom, test accounts only. (**p0_junit** `TestAccountTest`)
 
 ## Slice 35
 

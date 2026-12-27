@@ -227,3 +227,9 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.222;;Totemic;;;;;none;1;130;8155*1;;;;yes;Before 6.226
 6.224;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;190;25587*1;;;;;
 6.320;;Igniter;;Theramore Combat Dummy;20;12;none;60;230;8446*6;;;;;
+6.358;;Novice;;;;;none;1;60;;2024*1/2131*1/2362*1;;;;Only after a new start of the world
+6.360;;Dabbler;;Theramore Combat Dummy;8;12;none;60;380;;2131*1/2504*1;;;;Only after a new start of the world
+6.361;;Shieldmage;;;;;none;1;80;168*2;2362*1;;;;
+6.362;;Ironmage;;Theramore Combat Dummy;20;12;none;60;330;2948*26;12422*1;;;;
+6.363;;Ironhelper;;Theramore Combat Dummy;8;12;none;60;240;;;;;;With Platemage and Clothmage as companions
+6.368;;Warcaster;;;;;none;1;60;168*1;2362*1;;;;

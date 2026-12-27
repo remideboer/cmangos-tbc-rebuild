@@ -143,7 +143,8 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
                 ints(m.get("spells")), ints(m.get("bar")), List.copyOf(items),
                 number(m.get("ammo"), 0).intValue(), number(m.get("money"), 0).intValue(),
                 number(m.get("xp"), 0).intValue(),
-                ints(m.get("questsActive")), ints(m.get("questsComplete")), ints(m.get("questsRewarded")), skills(m.get("skills")));
+                ints(m.get("questsActive")), ints(m.get("questsComplete")), ints(m.get("questsRewarded")), skills(m.get("skills")),
+                Boolean.TRUE.equals(m.get("untrained")));
     }
 
     /** Letters only and no letter three times in a row: other names cannot be typed in the client. */

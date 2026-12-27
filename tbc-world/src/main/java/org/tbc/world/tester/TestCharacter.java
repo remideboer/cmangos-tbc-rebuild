@@ -12,13 +12,14 @@ import java.util.Map;
  * @param xp    XP already earned in the level
  * @param skills value per profession or other skill that no level sets
  * @param bar   spell ids for the main action bar, left to right
+ * @param untrained knows only the weapons of its creation, not those of a weapon master
  */
 public record TestCharacter(String login, String name, String tests, int race, int clazz, int gender, int level,
                             int npc, float distance, Place place, int zone,
                             List<Integer> spells, List<Integer> bar,
                             List<Stack> items, int ammo, int money, int xp,
                             List<Integer> questsActive, List<Integer> questsComplete,
-                            List<Integer> questsRewarded, Map<Integer, Integer> skills) {
+                            List<Integer> questsRewarded, Map<Integer, Integer> skills, boolean untrained) {
 
     public record Place(int map, float x, float y, float z, float o) {}
 

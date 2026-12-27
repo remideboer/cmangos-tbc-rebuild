@@ -139,6 +139,21 @@ class TestAccountTest {
         assertTrue(client.saw(Opcodes.SMSG_SET_PROFICIENCY));
     }
 
+    /** TP-SL34-797 */
+    @Test
+    void anUntrainedCharacterKnowsNoWeaponOfTheMaster() throws Exception {
+        int maces = 198;
+        world = world(true, ROSTER.replace("bar: [78],", "bar: [78], untrained: true,").replace("spells: [78]", "spells: [78, 60001]"));
+        world.spells.rules.proficiencies.put(maces, new Proficiencies.Taught(2, 1 << 4, false));
+        world.objectMgr.skillLineAbilities.put(maces, 54, 0, 0, 1115, 0);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Execute"));
+        Player p = client.session().player();
+        assertFalse(p.spells.contains(maces));
+        assertTrue(p.spells.contains(60001), "War Caster has no data on the server");
+    }
+
     @Test
     void turnInWhenQuestIsPreparedShouldCompleteAtTheNpcInFront() {
         world.testers.refreshAtStart(world);

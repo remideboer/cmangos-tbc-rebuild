@@ -244,6 +244,12 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.297` | The client draws the portrait of a companion again and again, and stays (D-46) | 110 | yes |
 | `6.300` | Half an hour of fighting beside a companion: the client stays (D-47) and the combat log goes on (row O.5) | 1930 | yes |
 | `6.303-preparation`, `6.303` | A companion takes over the changed action bar, and a spell that stays keeps its autocast. Right after `O.7` | 100 | in this order |
+| `6.358` | A mage of level 1 wears a sword for two hands, and a sword and a shield; the skills begin at 1 of 5 | 60 | after a new start of the world |
+| `6.360` | A weapon that nobody taught stops at 5 and never crits; a bow brings its Shoot | 380 | after a new start of the world |
+| `6.361` | A mage with a shield cannot cast and hears why; without it Frost Armor works | 80 | yes |
+| `6.362` | In plate Scorch does three quarters of its damage and a fifth of the critical chance is left | 330 | yes |
+| `6.363` | Of two equal mages as companions the one in plate does three quarters of the damage | 240 | yes |
+| `6.368` | A mage that knows War Caster casts with a shield | 60 | yes |
 
 Times are estimates. In a client these passed: `2.1`, `2.4`, `2.6-alone`, `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness`, `6.3`,
 `6.15`, `6.16`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`, `6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.41`, `6.44`,
@@ -549,6 +555,10 @@ between two names when the world chooses one of them at its start.
 In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
 bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the
 place where he already stands.
+
+`6.358`, `6.360` to `6.363` and `6.368` need `FreeEquipment.Enable = 1` before the start of the world and the client patch with War
+Caster. The runner reads the setting in `world.log` and refuses the test when it is not on. With it on `6.212` fails rightly: nothing
+is refused any more. `6.358` comes before a manual `6.359`, in which the same mage learns to use swords.
 
 `-PlaceOnScreen` gives the place on the character screen when it differs from the order in `content/testers`.
 

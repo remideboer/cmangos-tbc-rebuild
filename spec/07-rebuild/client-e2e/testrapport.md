@@ -18,10 +18,10 @@ Laatste resultaat: 2026-12-27.
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
-| XP-progressie en de Hero-trainer | 14 | 3 | 0 | 0 | 0 | 11 |
+| XP-progressie en de Hero-trainer | 16 | 3 | 0 | 0 | 0 | 13 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
 | Overig werk zonder eigen testpersonage | 261 | 157 | 0 | 0 | 7 | 97 |
-| **Totaal** | 440 | 257 | 0 | 0 | 9 | 174 |
+| **Totaal** | 442 | 257 | 0 | 0 | 9 | 176 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -554,12 +554,14 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.359 | De weapon master leert elke klasse alles vanaf level 1 | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.361 | Een mage met een schild cast pas na War Caster | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.362 | Plate kost een mage hit, crit en schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.363 | Een companion volgt dezelfde regels | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.361 | Een mage met een schild kan niet casten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.369 | De class trainer leert War Caster vanaf level 40 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.362 | Plate kost een mage hit, crit en schade | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.363 | Een companion volgt dezelfde regels | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### WorldSim, een levend wolvengebied en een wachtwissel
 

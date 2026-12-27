@@ -60,7 +60,7 @@ Functionaliteit: XP-progressie en de Hero-trainer
 
   Regel: Met vrij dragen draagt iedereen alles, en training maakt het bruikbaar
 
-    @TC-6.358 @handmatig
+    @TC-6.358 @auto
     Scenario: Een mage van level 1 draagt een zwaard en een schild
       Gegeven "Everyone wears everything, with proficiency" staat aan en de wereld is daarna gestart
       En "Novice" op tester17 is level 1
@@ -75,29 +75,43 @@ Functionaliteit: XP-progressie en de Hero-trainer
       Dan staan er zwaarden, polearms, Shield en Wands in de lijst, hoewel ik een mage ben
       En kan ik One-Handed Swords en Shield elk voor 10 silver leren, en staan ze daarna in mijn spreukenboek
 
-    @TC-6.360 @handmatig
+    @TC-6.360 @auto
     Scenario: Een ongetraind wapen blijft op 5 en geeft geen crits
-      Gegeven "Dabbler" op tester17 is level 6 en draagt Shortsword
-      Als ik kobolds sla tot Swords op 5 staat, en daarna nog twintig klappen
+      Gegeven "Dabbler" op tester17 staat bij een oefenpop en leerde nooit een zwaard gebruiken
+      Als ik Shortsword aantrek, op de pop sla tot Swords op 5 staat, en daarna nog twintig klappen
       Dan blijft Swords op 5/5 en is geen klap een crit
-      En staat Shoot in het spreukenboek zodra ik Worn Shortbow aantrek
+      En toont het personagevenster 0 procent kans op een crit zolang ik het zwaard draag
+      En komt er een Shoot bij in het spreukenboek zodra ik Worn Shortbow aantrek
 
-    @TC-6.361 @handmatig
-    Scenario: Een mage met een schild cast pas na War Caster
+    @TC-6.361 @auto
+    Scenario: Een mage met een schild kan niet casten
       Gegeven "Shieldmage" op tester17 is level 40 en draagt Worn Wooden Shield
       Als ik Frost Armor gebruik
       Dan mislukt dat met "You cannot cast with a shield before you learn War Caster."
-      En lukt het nadat ik War Caster voor 1 gold bij Jennea Cannon leer
+      En lukt het nadat ik het schild heb uitgetrokken
 
-    @TC-6.362 @handmatig
+    @TC-6.368 @auto
+    Scenario: Met War Caster cast een mage met een schild
+      Gegeven "Warcaster" op tester17 is level 40, kent War Caster en draagt Worn Wooden Shield
+      Als ik Frost Armor gebruik
+      Dan lukt dat
+      En staat War Caster in het spreukenboek
+
+    @TC-6.369 @handmatig
+    Scenario: De class trainer leert War Caster vanaf level 40
+      Gegeven "Shieldmage" op tester17 staat bij Jennea Cannon en heeft 5 gold
+      Als ik War Caster voor 1 gold leer en Worn Wooden Shield aantrek
+      Dan lukt Frost Armor met het schild
+
+    @TC-6.362 @auto
     Scenario: Plate kost een mage hit, crit en schade
       Gegeven "Ironmage" op tester17 staat bij de oefenpop
       Als ik Scorch twintig keer gebruik zonder en twintig keer met Imperial Plate Chest
       Dan doet Scorch met plate ongeveer driekwart van de schade
       En toont het personagevenster nog een vijfde van de crit
 
-    @TC-6.363 @handmatig @companion
+    @TC-6.363 @auto @companion
     Scenario: Een companion volgt dezelfde regels
-      Gegeven "Ironmage" draagt Imperial Plate Chest, en "Ironhelper" op tester17 roept Ironmage op als companion
-      Als de companion de oefenpop aanvalt
-      Dan doen zijn spells ongeveer driekwart van de schade die ze zonder plate doen
+      Gegeven "Ironhelper" op tester17 roept de gelijke mages "Platemage", die Imperial Plate Chest draagt, en "Clothmage" op
+      Als zij samen met mij de oefenpop aanvallen
+      Dan doen de spells van Platemage ongeveer driekwart van de schade die dezelfde spells van Clothmage doen

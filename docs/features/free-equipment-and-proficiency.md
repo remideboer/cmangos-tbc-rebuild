@@ -2,7 +2,8 @@
 
 **Status:** built on 2026-12-26 on the branch `feat/free-equipment`, green in `mvn test`, not yet tested in the client.
 Wish of Rémi, who approved the proposals, marked (P), the same day. Rules in short: `spec/05-domain/combat-and-threat.md`.
-**Code:** `training/FreeEquipment` holds the rules and numbers. **Tests:** `TP-SL34-783` to `790`, client 6.358 to 6.363, account `tester17`.
+**Code:** `training/FreeEquipment` holds the rules and numbers. **Tests:** `TP-SL34-783` to `790`, client 6.358 to 6.363,
+6.368 and 6.369, account `tester17`; the scripts are in `tools/client-e2e`.
 
 ## Setting
 
