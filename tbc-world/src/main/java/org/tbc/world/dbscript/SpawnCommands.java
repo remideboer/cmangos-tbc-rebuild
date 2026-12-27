@@ -115,6 +115,23 @@ public final class SpawnCommands {
         return c;
     }
 
+    /** A creature of the world itself appears, without a word about how long. */
+    public static void place(World world, GameMap map, Creature c) {
+        map.add(c);
+        ScriptSpace.reveal(map, c, world.nowMs());
+    }
+
+    /** Gone for good, for every client too. */
+    public static void takeAway(GameMap map, Creature c) {
+        ScriptSpace.destroy(map, c);
+        map.remove(c);
+    }
+
+    public static void takeAway(GameMap map, GameObject go) {
+        ScriptSpace.destroy(map, go);
+        map.remove(go);
+    }
+
     private static void appear(World world, GameMap map, Creature c, int lifeMs) {
         map.add(c);
         map.scriptStage.summoned(c, lifeMs);

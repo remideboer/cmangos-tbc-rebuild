@@ -168,10 +168,15 @@ final class CreatureSpawner {
      * A missing item id leaves the slot empty. The hero-trainer override still runs after this.
      */
     void applyEquipment(Creature c, int entry) {
-        Integer set = equipmentByEntry.get(entry);
-        if (set == null || set <= 0) {
-            return;
-        }
+        wear(c, equipmentByEntry.getOrDefault(entry, 0));
+    }
+
+    /** The items of a creature_equip_template row in its hands; with 0 those of its own template. */
+    void equip(Creature c, int set) {
+        wear(c, set > 0 ? set : equipmentByEntry.getOrDefault(c.entry, 0));
+    }
+
+    private void wear(Creature c, int set) {
         int[] slots = equipmentItems.get(set);
         if (slots == null) {
             return;

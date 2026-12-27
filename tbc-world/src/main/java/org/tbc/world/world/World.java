@@ -201,7 +201,7 @@ public final class World implements Runnable {
             return;
         }
         dest.spawnsPlaced = true;
-        MapSpawns.place(objectMgr, scripts, dest, mapId);
+        MapSpawns.place(this, dest, mapId);
     }
 
     public GameMap map(int mapId, int instanceId) {

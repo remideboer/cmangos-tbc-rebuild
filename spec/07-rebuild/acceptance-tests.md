@@ -2087,6 +2087,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-829` — The giver goes on with the next quest of the chain. (**p0_junit** `QuestDeskTest`)
 - [x] `TP-SL34-830` — The quest log gets every reward and the text of each objective. (**p0_junit** `QuestDeskTest`)
 - [x] `TP-SL34-831` — Of the random daily quests (fishing, cooking, dungeon, heroic, battleground) one runs each day, also after a restart. (**p0_junit** `GameEventMgrTest`)
+- [x] `TP-SL34-832` — Every holiday starts on its own date, also after 2025; the Darkmoon Faire comes in the first whole week of the month, Noblegarden at Easter, the Lunar Festival at the Chinese new year. (**p0_junit** `EventCalendarTest`)
+- [x] `TP-SL34-833` — A holiday brings its creatures and objects, takes away those that are off, and puts everything back; what is linked to it runs along. (**p0_junit** `WorldEventTest`)
+- [x] `TP-SL34-834` — Creatures that are there anyway wear a hat, look different or are somebody else for as long as the holiday lasts. (**p0_junit** `WorldEventTest`)
+- [x] `TP-SL34-835` — `.holiday list`, `.holiday start id` and `.holiday stop id` for administrators and test accounts, until the server starts again. (**p0_junit** `WorldEventTest`)
 
 ## Slice 35
 

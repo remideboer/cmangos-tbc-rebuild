@@ -4670,6 +4670,7 @@ class Slice14P0Test {
     void tpSl14GameEventStartsOnTick() {
         World world = World.inMemory();
         world.events.schedule(Content.GAME_EVENT_MIDSUMMER, 0, Long.MAX_VALUE);
+        world.ensureMapSpawns(547, 0);
         assertNull(find(world, 547, Content.NPC_LUMA_SKYMOTHER));
         world.tick(60_000);
         assertNotNull(find(world, 547, Content.NPC_LUMA_SKYMOTHER));

@@ -2155,6 +2155,29 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog
       Dan biedt Old Man Barlo vandaag geen dagelijkse quest meer aan
 
+    @TC-6.394 @handmatig
+    Scenario: Winter Veil in Ironforge
+      Gegeven "Feastgoer" op tester20 staat in The Commons in Ironforge
+      Als ik ".holiday start 2" typ
+      Dan verschijnen Greatfather Winter, zijn helpers en de versiering
+      En heeft een wachter of bezoeker met een kerstmuts die muts op
+      Als ik ".holiday stop 2" typ
+      Dan zijn Greatfather Winter en de versiering weg
+
+    @TC-6.395 @handmatig
+    Scenario: De Darkmoon Faire bij Goldshire
+      Gegeven "Fairgoer" op tester20 staat op het veld naast Goldshire
+      Als ik ".holiday start 84" typ
+      Dan staan de tenten en de medewerkers van de kermis er
+      Als ik bij Gelvas Grimegate 5 Tickets - Darkmoon Flower inlever
+      Dan zijn vijf Darkmoon Faire Prize Tickets weg en heb ik een Darkmoon Flower
+
+    @TC-6.396 @handmatig
+    Scenario: De lijst van lopende feesten
+      Gegeven "Feastgoer" op tester20 is ingelogd
+      Als ik ".holiday list" typ
+      Dan zie ik de nummers en namen van wat vandaag loopt, waaronder het bier van de maand
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

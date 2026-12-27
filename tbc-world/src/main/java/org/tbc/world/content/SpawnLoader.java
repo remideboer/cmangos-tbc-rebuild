@@ -2,12 +2,13 @@ package org.tbc.world.content;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tbc.world.content.Spawn;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * SQL load of creature / gameobject spawns (event rows excluded via the join) and the per-event spawn lists.
@@ -277,37 +278,60 @@ final class SpawnLoader {
         }
     }
 
+    /** Rows of an event, and with a negative event those that are away as long as it runs. */
     private void loadEventCreatures(Connection c) throws Exception {
-        String sql = "SELECT gec.`event`, c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, c.orientation "
-                + "FROM game_event_creature gec INNER JOIN creature c ON c.guid = gec.guid";
-        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                int eventId = rs.getInt(1);
-                if (eventId <= 0) {
-                    continue;
-                }
-                m.eventCreatures.computeIfAbsent(eventId, k -> new ArrayList<>()).add(
-                        new Spawn(rs.getInt(2), rs.getInt(3), rs.getInt(4),
-                                rs.getFloat(5), rs.getFloat(6), rs.getFloat(7), rs.getFloat(8)));
+        String from = " FROM game_event_creature gec INNER JOIN creature c ON c.guid = gec.guid";
+        String cols = "c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, c.orientation";
+        firstThatWorks(c, List.of("SELECT " + cols + ", gec.`event`, c.spawndist, c.MovementType, c.spawntimesecsmin, "
+                + "c.spawntimesecsmax, c.spawnMask" + from, "SELECT " + cols + ", gec.`event`" + from), rs -> {
+            Spawn s = spawn(rs);
+            if (rs.getMetaData().getColumnCount() > 8) {
+                s = new Spawn(s.guid(), s.entry(), s.map(), s.x(), s.y(), s.z(), s.o(), rs.getFloat(9), rs.getInt(10),
+                        rs.getInt(11), rs.getInt(12)).withMask(rs.getInt(13));
             }
-            log.info("loaded game_event_creature for {} events", m.eventCreatures.size());
-        }
+            m.eventCreatures.computeIfAbsent(rs.getInt(8), k -> new ArrayList<>()).add(s);
+        });
+        log.info("loaded game_event_creature for {} events", m.eventCreatures.size());
     }
 
     private void loadEventGameObjects(Connection c) throws Exception {
-        String sql = "SELECT geg.`event`, g.guid, g.id, g.map, g.position_x, g.position_y, g.position_z, g.orientation "
-                + "FROM game_event_gameobject geg INNER JOIN gameobject g ON g.guid = geg.guid";
-        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                int eventId = rs.getInt(1);
-                if (eventId <= 0) {
-                    continue;
-                }
-                m.eventGameObjects.computeIfAbsent(eventId, k -> new ArrayList<>()).add(
-                        new Spawn(rs.getInt(2), rs.getInt(3), rs.getInt(4),
-                                rs.getFloat(5), rs.getFloat(6), rs.getFloat(7), rs.getFloat(8)));
+        String from = " FROM game_event_gameobject geg INNER JOIN gameobject g ON g.guid = geg.guid";
+        String cols = "g.guid, g.id, g.map, g.position_x, g.position_y, g.position_z, g.orientation";
+        firstThatWorks(c, List.of("SELECT " + cols + ", geg.`event`, g.rotation0, g.rotation1, g.rotation2, g.rotation3, "
+                + "g.spawnMask" + from, "SELECT " + cols + ", geg.`event`" + from), rs -> {
+            Spawn s = spawn(rs);
+            if (rs.getMetaData().getColumnCount() > 8) {
+                s = new Spawn(s.guid(), s.entry(), s.map(), s.x(), s.y(), s.z(), s.o(), rs.getFloat(9), rs.getFloat(10),
+                        rs.getFloat(11), rs.getFloat(12)).withMask(rs.getInt(13));
             }
-            log.info("loaded game_event_gameobject for {} events", m.eventGameObjects.size());
+            m.eventGameObjects.computeIfAbsent(rs.getInt(8), k -> new ArrayList<>()).add(s);
+        });
+        log.info("loaded game_event_gameobject for {} events", m.eventGameObjects.size());
+    }
+
+    private static Spawn spawn(ResultSet rs) throws SQLException {
+        return new Spawn(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getFloat(4), rs.getFloat(5), rs.getFloat(6),
+                rs.getFloat(7));
+    }
+
+    @FunctionalInterface
+    private interface RowReader {
+        void row(ResultSet rs) throws SQLException;
+    }
+
+    /** The first query that the tables allow. */
+    private static void firstThatWorks(Connection c, List<String> queries, RowReader reader) throws SQLException {
+        SQLException last = null;
+        for (String sql : queries) {
+            try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    reader.row(rs);
+                }
+                return;
+            } catch (SQLException e) {
+                last = e;
+            }
         }
+        throw last;
     }
 }

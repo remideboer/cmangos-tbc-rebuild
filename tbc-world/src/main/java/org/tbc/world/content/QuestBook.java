@@ -21,8 +21,6 @@ public final class QuestBook {
     private final Map<Integer, List<Integer>> openers = new HashMap<>();
     private final Map<Integer, List<Integer>> chain = new HashMap<>();
     private final Map<Integer, List<Integer>> leads = new HashMap<>();
-    /** Groups of game events of which one runs each day. */
-    public final List<List<Integer>> dailyEvents = new java.util.ArrayList<>();
     public Judge conditions = (p, condition) -> true;
     public IntPredicate activeEvent = event -> true;
 

@@ -27,10 +27,7 @@ final class QuestPageLoader {
     }
 
     static void load(ObjectMgr m, Connection c) {
-        Map<Integer, List<Integer>> events = pairs(c, "SELECT quest, event FROM game_event_quest WHERE event <> 0");
-        m.questBook.dailyEvents.clear();
-        m.questBook.dailyEvents.addAll(pairs(c,
-                "SELECT EventGroup, entry FROM game_event WHERE EventGroup <> 0 AND length = 1440").values());
+        Map<Integer, List<Integer>> events = events(c);
         try (PreparedStatement ps = c.prepareStatement("SELECT * FROM quest_template"); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 QuestPageLoader quest = new QuestPageLoader(rs);
@@ -42,15 +39,15 @@ final class QuestPageLoader {
         }
     }
 
-    private static Map<Integer, List<Integer>> pairs(Connection c, String sql) {
+    private static Map<Integer, List<Integer>> events(Connection c) {
         Map<Integer, List<Integer>> out = new HashMap<>();
-        try (PreparedStatement ps = c.prepareStatement(sql);
+        try (PreparedStatement ps = c.prepareStatement("SELECT quest, event FROM game_event_quest WHERE event <> 0");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 out.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>()).add(rs.getInt(2));
             }
         } catch (SQLException e) {
-            log.warn("game events of quests not loaded: {}", e.getMessage());
+            log.warn("game_event_quest not loaded: {}", e.getMessage());
         }
         return out;
     }

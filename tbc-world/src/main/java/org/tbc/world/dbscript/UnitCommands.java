@@ -234,7 +234,7 @@ public final class UnitCommands {
             for (int slot = 0; slot < 3; slot++) {
                 c.clearVirtualItem(slot);
             }
-            world.objectMgr.applyEquipment(c);
+            world.objectMgr.equip(c, 0);
         } else {
             int[] items = {step.dataint(), step.dataint2(), step.dataint3()};
             for (int slot = 0; slot < items.length; slot++) {

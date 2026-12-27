@@ -20,7 +20,7 @@ Actors: A-SYSTEM, sessions.
 | Auctions | 1 min | AH expire; mail return (sub-counter daily) |
 | Uptime | config minutes | `uptime` SQL |
 | Corpses | 20 min | expire bones |
-| Events | next event | `GameEventMgr::Update`: start/stop `game_event` rows (spawns, not holiday script bodies) |
+| Events | 1 min, and at the first tick | start/stop `game_event` rows, see World events (spawns, dress and quests, not holiday script bodies) |
 | Weather | config interval | per-zone `Weather`; [weather.md](../03-protocol/packets/weather.md) |
 | Delete chars | 1 day | purge soft-deleted |
 | Groups | 1 s | offline leader |
@@ -34,6 +34,16 @@ Quest resets use `m_gameTime` vs `m_Next*QuestReset`, not `m_timers`.
 See [threads-and-lifecycle.md](../01-architecture/threads-and-lifecycle.md) for the exact `World::Update` order. Rebuilds must keep: **sessions before maps** is acceptable; **maps before delayed-delete** is required; **CLI last** is required so commands see consistent state.
 
 Sleep: if tick duration &lt; 50 ms, sleep the remainder (`WORLD_SLEEP_CONST`).
+
+## World events
+
+- `events/EventCalendar` decides when a row runs; `events/GameEventMgr` starts and stops it on every placed map, and on a dungeon copy when it is made.
+- Different from CMaNGOS on purpose: a row of once a year starts on its date every year (365 days would drift), and an end date more than a year after the start does not count. TBC-DB ends most rows on 2025-12-31, after which almost no holiday would run.
+- Darkmoon Faire: from the first Monday of the month for six days, Terokkar, Mulgore and Elwynn in turn; built on the Saturday and Sunday before. Noblegarden: a week from Easter Sunday. Lunar Festival: from the second new moon after the winter solstice, day of China.
+- `game_event_creature` and `game_event_gameobject`: a positive event brings the row, a negative one takes it away for as long as the event runs. `game_event_creature_data`: another entry, model, weapons, or an aura.
+- A row with `linkedTo` runs only with that event. Of a group (`EventGroup`) one runs each day (`events/DailyEvents`).
+- `.holiday list | start id | stop id`: by hand, until the server starts again. Administrators and test accounts.
+- Not built: event mail, vendor lists of an event, the spell at the end, arena seasons, scripts of holidays, the phases of Quel'Danas after the first.
 
 ## Persistence
 

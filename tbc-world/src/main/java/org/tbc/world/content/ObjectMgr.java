@@ -439,7 +439,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     public void changeEntry(Creature c, int entry, ScriptRegistry s) { creatureSpawner.changeEntry(c, entry, s); }
-    public void applyEquipment(Creature c) { creatureSpawner.applyEquipment(c, c.entry); }
+    public void equip(Creature c, int set) { creatureSpawner.equip(c, set); }
 
     public Creature spawnCreature(Spawn s, ScriptRegistry scripts) {
         return creatureSpawner.spawn(s, scripts, waypoints);

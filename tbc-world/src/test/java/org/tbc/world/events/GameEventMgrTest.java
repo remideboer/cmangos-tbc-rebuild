@@ -241,6 +241,7 @@ class GameEventMgrTest {
     }
 
     private static Creature find(World world, int map, int entry) {
+        world.ensureMapSpawns(map, 0);
         for (Creature c : world.map(map, 0).creatures.values()) {
             if (c.entry == entry) {
                 return c;
@@ -254,6 +255,7 @@ class GameEventMgrTest {
     }
 
     private static GameObject findGo(World world, int map, int entry) {
+        world.ensureMapSpawns(map, 0);
         for (GameObject go : world.map(map, 0).gameObjects.values()) {
             if (go.entry == entry) {
                 return go;
@@ -266,7 +268,7 @@ class GameEventMgrTest {
     @Test
     void ofAGroupOneEventRunsEachDay() {
         World world = World.inMemory();
-        world.objectMgr.questBook.dailyEvents.add(java.util.List.of(1131, 1132, Content.GAME_EVENT_MIDSUMMER));
+        world.events.daily(1, java.util.List.of(1131, 1132, Content.GAME_EVENT_MIDSUMMER));
         long day = 86_400_000L;
         long noon = 1_700_000_000_000L;
         java.util.Set<Integer> seen = new java.util.HashSet<>();
@@ -283,7 +285,7 @@ class GameEventMgrTest {
         }
         assertEquals(3, seen.size());
         World again = World.inMemory();
-        again.objectMgr.questBook.dailyEvents.addAll(world.objectMgr.questBook.dailyEvents);
+        again.events.daily(1, java.util.List.of(1131, 1132, Content.GAME_EVENT_MIDSUMMER));
         again.events.update(again, noon + 39 * day);
         assertEquals(world.events.isActive(1131), again.events.isActive(1131), "a restart keeps the event of the day");
         assertEquals(world.events.isActive(1132), again.events.isActive(1132));
@@ -293,7 +295,7 @@ class GameEventMgrTest {
     @Test
     void theEventsOfTodayRunFromTheFirstStep() {
         World world = World.inMemory();
-        world.objectMgr.questBook.dailyEvents.add(java.util.List.of(1131));
+        world.events.daily(1, java.util.List.of(1131));
         world.tick(50);
         assertTrue(world.events.isActive(1131));
     }

@@ -1,0 +1,21 @@
+# Holidays. Start and stop them with .holiday, so that the date does not matter. Login tester20, same password as tester.
+account: tester20
+characters:
+  # Ironforge, the Commons, where Greatfather Winter sits during the Feast of Winter Veil.
+  - name: Feastgoer
+    tests: "6.394, 6.396"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -4911.0, y: -970.0, z: 501.5, o: 4.2}
+    zone: 1537
+
+  # Elwynn Forest, the field of the Darkmoon Faire next to Goldshire.
+  - name: Fairgoer
+    tests: "6.395"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -9551.0, y: 84.0, z: 59.1, o: 2.6}
+    zone: 12
+    items: [{id: 19182, count: 5}]                        # Darkmoon Faire Prize Ticket

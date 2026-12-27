@@ -41,7 +41,7 @@ Accept → status incomplete. Kill/cast/item/explore/timed. Complete → reward.
 - A day starts at 06:00. Dailies of the day are in `character_daily_quest (guid, quest, quest_day)`, which the server creates itself; honor is in `characters.totalHonorPoints`.
 - Of the `game_event` rows of a group with a length of a day, one runs each day (`events/DailyEvents`): the random daily of fishing, cooking, dungeon, heroic and battleground. The day decides which, so a restart keeps it.
 - Reward: items, one choice, money, XP, reputation, honor (kills), spell cast by the giver or taught, mail after a delay.
-- Not built: titles, one timed quest at a time, conditions of an instance script (11 quests stay hidden), the phases of Quel'Danas after the first, a calendar of holidays (their quests stay hidden).
+- Not built: titles, one timed quest at a time, conditions of an instance script (11 quests stay hidden), the phases of Quel'Danas after the first.
 
 Area triggers: `areatrigger_involvedrelation` / exploration.
 
