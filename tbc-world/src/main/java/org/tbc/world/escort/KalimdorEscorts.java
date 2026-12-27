@@ -21,7 +21,7 @@ final class KalimdorEscorts {
         return List.of(shredder(), gilthares(), therylune(), volcorByForce(), volcorByStealth(), volcorByForceOld(),
                 volcorByStealthOld(), remtravel(), remtravelOld(), kaya(), feero(), ruul(), torek(), muglash(),
                 dalinda(), melizza(), stinky(1222), stinky(1270), ogron(), morokk(), oox17(), oox22(), ame(), arei(),
-                arkonarin(), lakota(), paoka(), magwin(), legoso());
+                arkonarin(), ranshalla(), lakota(), paoka(), magwin(), legoso());
     }
 
     // The Barrens
@@ -806,5 +806,151 @@ final class KalimdorEscorts {
         e.after(1_000, x -> x.say(-1001201));
         e.after(2_000, x -> x.say(-1001202));
         e.after(3_000, x -> x.say(-1001203));
+    }
+
+    // Winterspring: Guardians of the Altar
+
+    private static final int FIRE_OF_ELUNE = 177417;
+    private static final int ALTAR_OF_ELUNE = 177404;
+    private static final int PRIESTESS_OF_ELUNE = 12116;
+    private static final int RANSHALLA_WAITING = 18953;
+    private static final int PLAY_MS = 600_000;
+
+    private static EscortPlan ranshalla() {
+        EscortPlan plan = escort(4901).faction(EscortFactions.ALLIANCE_NEUTRAL_PASSIVE, 0)
+                .start(e -> e.say(-1000739))
+                .at(3, e -> e.tell(-1000707))
+                .at(39, e -> {
+                    e.pause();
+                    e.tell(-1000713);
+                    e.after(2_000, x -> x.say(-1000714));
+                    e.after(5_000, x -> channel(x, ALTAR_OF_ELUNE));
+                })
+                .at(41, e -> {
+                    e.appear(177415, 20, 115);
+                    e.faceObject(ALTAR_OF_ELUNE, 20);
+                })
+                .at(42, e -> {
+                    e.pause();
+                    e.say(-1000716);
+                    priestessesOfElune(e);
+                })
+                .at(44, e -> {
+                    e.pause();
+                    e.faceObject(ALTAR_OF_ELUNE, 20);
+                })
+                .used(FIRE_OF_ELUNE, e -> lit(e, FIRE_OF_ELUNE))
+                .used(ALTAR_OF_ELUNE, e -> lit(e, ALTAR_OF_ELUNE));
+        for (int cavern : new int[] {10, 15, 20, 25, 36}) {
+            plan.at(cavern, e -> channel(e, FIRE_OF_ELUNE));
+        }
+        return plan;
+    }
+
+    /** She waits until somebody uses the object. */
+    private static void channel(Escort e, int object) {
+        e.pause();
+        e.count = object;
+        e.unlock(object, 10, true);
+        e.faceObject(object, 10);
+        e.sayOneOf(3, -1000708, -1000709, -1000710);
+        e.say(-1000738);
+        e.cast(e.npc, RANSHALLA_WAITING);
+    }
+
+    private static void lit(Escort e, int object) {
+        if (e.count != object) {
+            return;
+        }
+        e.count = 0;
+        e.unlock(object, 10, false);
+        if (object == ALTAR_OF_ELUNE) {
+            e.say(-1000715);
+        } else {
+            e.sayOneOf(2, -1000711, -1000712);
+        }
+        e.after(2_000, x -> {
+            x.stopCasting();
+            x.dropAura(RANSHALLA_WAITING);
+            x.goOn();
+        });
+    }
+
+    private static void priestessesOfElune(Escort e) {
+        Creature first = e.summon(PRIESTESS_OF_ELUNE, 5515.98f, -4903.43f, 846.30f, 4.58f, PLAY_MS);
+        Creature second = e.summon(PRIESTESS_OF_ELUNE, 5501.94f, -4920.20f, 848.69f, 6.15f, PLAY_MS);
+        if (first == null || second == null) {
+            return;
+        }
+        e.walk(first, 5518.38f, -4913.47f, 845.57f);
+        e.walk(second, 5510.36f, -4921.17f, 846.33f);
+        // The second one needs four seconds to get there.
+        e.after(4_000, x -> x.speak(second, null, -1000717));
+        e.after(5_000, x -> x.speak(first, null, -1000718));
+        e.after(9_000, x -> x.say(-1000719));
+        e.after(13_000, x -> {
+            x.say(-1000720);
+            x.goOn();
+        });
+        e.after(17_000, x -> x.speak(second, null, -1000721));
+        e.after(21_000, x -> {
+            x.speak(second, null, -1000722);
+            x.appear(177414, 15, 90);
+            x.appear(177416, 15, 90);
+        });
+        e.after(31_000, x -> {
+            x.speak(first, null, -1000723);
+            x.walk(first, 5518.51f, -4917.56f, 845.23f);
+        });
+        e.after(38_000, x -> x.speak(first, null, -1000724));
+        e.after(43_000, x -> x.speak(first, null, -1000725));
+        e.after(47_000, x -> x.speak(first, null, -1000726));
+        e.after(52_000, x -> {
+            x.speak(first, null, -1000727);
+            wildkinOfElune(x, first, second);
+        });
+    }
+
+    private static void wildkinOfElune(Escort e, Creature first, Creature second) {
+        int guardianOfElune = 12140;
+        int voiceOfElune = 12152;
+        int bindWildkin = 18994;
+        Creature guardian = e.summon(guardianOfElune, 5497.35f, -4906.49f, 850.83f, 2.76f, PLAY_MS);
+        if (guardian != null) {
+            e.walk(guardian, 5511.31f, -4913.82f, 847.17f);
+        }
+        Creature voice = e.summon(voiceOfElune, 5514.4f, -4918f, 845.5f, 0, 30_000);
+        e.after(20_000, x -> {
+            x.speak(voice, null, -1000729);
+            x.speak(second, null, -1000728);
+            x.walk(second, 5514.40f, -4921.16f, 845.49f);
+            x.castBy(guardian, guardian, bindWildkin);
+        });
+        e.after(28_000, x -> x.speak(second, null, -1000730));
+        e.after(32_000, x -> x.speak(second, null, -1000731));
+        e.after(38_000, x -> x.speak(first, null, -1000732));
+        e.after(43_000, x -> {
+            x.speak(first, null, -1000733);
+            x.goAway(guardian, 5497.35f, -4906.49f, 850.83f);
+        });
+        e.after(48_000, x -> {
+            x.speak(first, null, -1000734);
+            x.goAway(first, 5515.98f, -4903.43f, 846.30f);
+        });
+        e.after(52_000, x -> {
+            x.speak(second, null, -1000735);
+            x.goAway(second, 5501.94f, -4920.20f, 848.69f);
+        });
+        e.after(68_000, x -> {
+            x.facePlayer();
+            x.tell(-1000736);
+        });
+        e.after(70_000, x -> {
+            x.say(-1000737);
+            x.faceObject(ALTAR_OF_ELUNE, 20);
+            x.stand(Unit.UNIT_STAND_STATE_KNEEL);
+            x.complete();
+            x.despawn(60_000);
+        });
     }
 }

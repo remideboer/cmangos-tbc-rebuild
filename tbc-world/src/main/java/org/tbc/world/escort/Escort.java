@@ -376,12 +376,7 @@ public final class Escort {
     Creature ambushPlayer(int entry, float x, float y, float z, float o) {
         Creature c = summon(entry, x, y, z, o, AMBUSH_LIFE_MS);
         if (c != null) {
-            ambushers.add(c);
-            if (player() == null) {
-                world.engage(c, npc);
-            } else {
-                world.engage(c, player());
-            }
+            atPlayer(c);
         }
         return c;
     }
@@ -452,6 +447,29 @@ public final class Escort {
             ambushers.add(c);
             world.engage(c, npc);
         }
+    }
+
+    /** Everyone of this kind that was summoned before now goes for the player. */
+    void loose(int entry) {
+        for (Creature c : map.nearbyCreatures(npc, GROUP_CREDIT_RANGE)) {
+            if (c.entry == entry && c.alive() && c.temporarySummon) {
+                atPlayer(c);
+            }
+        }
+    }
+
+    private void atPlayer(Creature c) {
+        ambushers.add(c);
+        if (player() == null) {
+            world.engage(c, npc);
+        } else {
+            world.engage(c, player());
+        }
+    }
+
+    /** Its spell goes on until it stops by itself. */
+    void stopCasting() {
+        acts().stopCasting(npc);
     }
 
     void attackPlayer() {
@@ -563,6 +581,14 @@ public final class Escort {
         npc.nextUpdateMs = 0;
     }
 
+    /** Somebody who came for the talk walks off and is gone after four seconds. */
+    void goAway(Creature c, float x, float y, float z) {
+        if (c != null) {
+            walk(c, x, y, z);
+            SpawnCommands.forcedDespawn(world, map, c, 4_000);
+        }
+    }
+
     void whenBeside(double range, EscortPlan.Step then) {
         after(CHECK_MS, e -> {
             if (player() != null && npc.distance2d(player()) <= range) {
@@ -622,6 +648,12 @@ public final class Escort {
         show(UpdateFields.UNIT_FIELD_BYTES_1);
     }
 
+    void emoteBy(Creature who, int emote) {
+        if (who != null) {
+            acts().emote(who, emote);
+        }
+    }
+
     void emote(int emote) {
         acts().emote(npc, emote);
     }
@@ -661,6 +693,13 @@ public final class Escort {
         if (go != null) {
             ObjectActions.flag(map, go, GameObjectUse.GO_FLAG_NO_INTERACT, !usable);
         }
+    }
+
+    /** Objects that only a script brings appear for a while. */
+    void appear(int entry, double range, int seconds) {
+        List.copyOf(map.gameObjects.values()).stream()
+                .filter(o -> o.entry == entry && !o.spawned && npc.distance2d(o) <= range)
+                .forEach(o -> SpawnCommands.respawn(world, map, o, seconds));
     }
 
     void faceObject(int entry, double range) {

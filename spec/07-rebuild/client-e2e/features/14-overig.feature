@@ -2009,6 +2009,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En staat Ringo weer op als ik naast hem Spraggle's Canteen gebruik
       En is de quest voltooid bij Spraggle Frock in Marshal's Refuge
 
+    @TC-6.375 @handmatig
+    Scenario: Ranshalla wacht bij elk vuur op mij
+      Gegeven "Altarguard" op tester18 staat bij Ranshalla in Winterspring
+      Als ik Guardians of the Altar aanneem en met Ranshalla meeloop
+      Dan blijft Ranshalla bij het eerste vuur staan en begint te zingen
+      En kan ik het vuur aanklikken, waarna Ranshalla verder loopt
+      En verschijnen bij het altaar twee priesteressen, licht en een edelsteen
+      En is de quest voltooid als Ranshalla knielt
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

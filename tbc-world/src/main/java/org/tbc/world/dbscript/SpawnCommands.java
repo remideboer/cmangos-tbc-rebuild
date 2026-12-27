@@ -177,7 +177,8 @@ public final class SpawnCommands {
         return source instanceof GameObject go ? go : null;
     }
 
-    private static void respawn(World world, GameMap map, GameObject go, int staySecs) {
+    /** An object that is not there appears, for so long when only scripts bring it. */
+    public static void respawn(World world, GameMap map, GameObject go, int staySecs) {
         if (go == null || go.spawned || go.type == GameObjectUse.TYPE_DOOR || go.type == GAMEOBJECT_TYPE_FISHINGNODE) {
             return;
         }

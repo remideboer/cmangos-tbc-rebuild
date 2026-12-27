@@ -2053,6 +2053,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-803` — an NPC that follows (Mist, Kerlonian, Tooga, Ringo, Shay, Kernobee) keeps up with the player, completes the quest at the one it looks for and leaves; after a fight it follows again and does not go home. (**p0_junit** `FollowerQuestTest`)
 - [x] `TP-SL34-804` — a follower's quest fails when it dies or when nobody of the group is within 100 yards; when the player dies it follows somebody of the group. (**p0_junit** `FollowerQuestTest`)
 - [x] `TP-SL34-805` — Ringo lies on the ground until his quest is taken, faints on the way and goes on when the canteen is used; Shay wanders off and comes back for her bell. (**p0_junit** `FollowerQuestTest`)
+- [x] `TP-SL34-806` — Ranshalla waits at each fire and at the altar until the player lights it, and finishes the quest after the vision of the priestesses. (**p0_junit** `EscortQuestTest`)
+- [x] `TP-SL34-807` — Grark Lorkrub's friends attack the player in three waves; he walks on after each and is judged at the end. (**p0_junit** `EscortQuestTest`)
 
 ## Slice 35
 

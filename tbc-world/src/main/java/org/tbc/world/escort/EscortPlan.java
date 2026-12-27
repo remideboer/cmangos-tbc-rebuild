@@ -49,8 +49,7 @@ public final class EscortPlan {
     Step calm = NOTHING;
     Step last = NOTHING;
     boolean nearStart;
-    int usedObject;
-    Step used = NOTHING;
+    private final Map<Integer, Step> used = new HashMap<>();
     int hitBySpell;
     Step hit = NOTHING;
     final List<Spell> spells = new ArrayList<>();
@@ -165,8 +164,7 @@ public final class EscortPlan {
 
     /** A player uses an object of this kind near the NPC. */
     EscortPlan used(int object, Step step) {
-        usedObject = object;
-        used = step;
+        used.put(object, step);
         return this;
     }
 
@@ -205,6 +203,10 @@ public final class EscortPlan {
 
     Step reached(int point) {
         return reached.getOrDefault(point, NOTHING);
+    }
+
+    Step used(int object) {
+        return used.getOrDefault(object, NOTHING);
     }
 
     Step leaving(int point) {

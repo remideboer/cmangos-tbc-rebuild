@@ -46,3 +46,15 @@ characters:
     questsRewarded: [4492]                                # Lost!
     items: [28767]
     bar: [6603]
+
+  # Near Owl Wing Thicket in Winterspring.
+  - name: Altarguard
+    tests: "6.375"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 10300, distance: 3}                       # Ranshalla
+    zone: 618
+    questsRewarded: [979]                                 # Find Ranshalla
+    items: [28767]
+    bar: [6603]

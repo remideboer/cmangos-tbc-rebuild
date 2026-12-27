@@ -13,6 +13,7 @@ import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
@@ -169,16 +170,7 @@ class EscortQuestTest extends NpcScriptFixture {
             template(entry, MONSTER);
         }
         Creature npc = escort(muglash, quest, 30);
-        GameObject go = new GameObject();
-        go.entry = brazier;
-        go.guid = 0xF110_0000_0000_0077L;
-        go.type = GameObjectUse.TYPE_GOOBER;
-        go.flags = GameObjectUse.GO_FLAG_NO_INTERACT;
-        go.relocate(npc.x + 25 * STEP, npc.y + 3, npc.z, 0);
-        go.spawned = true;
-        world.objectMgr.gameObjects.put(brazier, new GameObjectTemplate(brazier, GameObjectUse.TYPE_GOOBER, 0, "Brazier",
-                "", "", "", new int[24], 1f));
-        map.add(go);
+        GameObject go = locked(brazier, npc, 25);
         client.acceptQuest(world, npc.guid, quest);
         use(go);
         assertEquals(0, npc.motion.lastReachedWaypoint(), "too early for that");
@@ -202,6 +194,78 @@ class EscortQuestTest extends NpcScriptFixture {
         travel(npc, 20_000);
         assertEquals(COMPLETE, state(quest));
         assertTrue(npc.x > there + STEP || !npc.alive(), "and it goes its own way");
+    }
+
+    @Test
+    void ranshallaWhenAFireIsLitShouldGoOnToTheAltarAndTheVision() {
+        int ranshalla = 10300;
+        int quest = 4901;
+        int fire = 177417;
+        int altar = 177404;
+        template(12116, FRIENDLY);
+        text(-1000713, "we must activate the altar");
+        text(-1000735, "Farewell");
+        Creature npc = escort(ranshalla, quest, 44);
+        List<GameObject> lights = new ArrayList<>();
+        for (int cavern : new int[] {10, 15, 20, 25, 36}) {
+            lights.add(locked(fire, npc, cavern));
+        }
+        lights.add(locked(altar, npc, 39));
+        client.acceptQuest(world, npc.guid, quest);
+        for (GameObject light : lights) {
+            travel(npc, 30_000);
+            float there = npc.x;
+            assertEquals(light.x, there, 0.5, "she waits beside it");
+            assertEquals(0, light.flags & GameObjectUse.GO_FLAG_NO_INTERACT, "and now it can be lit");
+            use(light);
+            assertTrue((light.flags & GameObjectUse.GO_FLAG_NO_INTERACT) != 0);
+            travel(npc, 4_000);
+            assertTrue(npc.x > there + 1, "on her way again");
+        }
+        assertTrue(heard("we must activate the altar"));
+        travel(npc, 100_000);
+        assertEquals(0, state(quest), "the priestesses still talk");
+        travel(npc, 45_000);
+        assertEquals(COMPLETE, state(quest));
+        assertEquals(Unit.UNIT_STAND_STATE_KNEEL, npc.standState());
+    }
+
+    @Test
+    void grarkWhenHisFriendsAttackThePlayerShouldWaitForTheEndOfTheFight() {
+        int grark = 9520;
+        int quest = 4121;
+        for (int entry : new int[] {9522, 9605, 7042, 7046}) {
+            template(entry, MONSTER);
+        }
+        text(-1000884, "found guilty of treason");
+        client.heartbeat(world, -7850, -1577, 138, 0);
+        Creature npc = escort(grark, quest, 45);
+        // Past the places where they wait for him.
+        List<WaypointNode> way = new ArrayList<>();
+        for (int i = 1; i <= 45; i++) {
+            way.add(i <= 12 ? new WaypointNode(-7850, -1577 + 5 * i, 138, Float.NaN, 0, 0)
+                    : new WaypointNode(-7850 - 2.5f * (i - 12), -1517 + 21 * (i - 12), 138, Float.NaN, 0, 0));
+        }
+        world.objectMgr.waypoints.putEscortPath(grark, way);
+        client.acceptQuest(world, npc.guid, quest);
+        for (int wave : new int[] {4, 4, 3}) {
+            List<Creature> foes = List.of();
+            for (int s = 0; s < 150 && foes.stream().noneMatch(c -> c.victim == p.guid); s++) {
+                travel(npc, 1_000);
+                foes = map.creatures.values().stream().filter(c -> c != npc && c.alive()).toList();
+            }
+            assertEquals(wave, foes.size());
+            assertTrue(foes.stream().anyMatch(c -> c.victim == p.guid), "they want to free him");
+            float there = npc.y;
+            travel(npc, 2_000);
+            assertEquals(there, npc.y, 0.5);
+            killAll(npc);
+            travel(npc, 4_000);
+            assertTrue(npc.y > there + 1);
+        }
+        assertEquals(0, state(quest));
+        travel(npc, 200_000);
+        assertEquals(COMPLETE, state(quest), "the Horde has judged him");
     }
 
     @Test
@@ -270,6 +334,21 @@ class EscortQuestTest extends NpcScriptFixture {
         c.respawnDelayMs = 60_000;
         world.objectMgr.waypoints.putEscortPath(entry, line(c.x, c.y, points));
         return c;
+    }
+
+    /** An object beside a point of the way that nobody can use yet. */
+    private GameObject locked(int entry, Creature npc, int point) {
+        GameObject go = new GameObject();
+        go.entry = entry;
+        go.guid = 0xF110_0000_0000_0077L + point;
+        go.type = GameObjectUse.TYPE_GOOBER;
+        go.flags = GameObjectUse.GO_FLAG_NO_INTERACT;
+        go.relocate(npc.x + point * STEP, npc.y + 3, npc.z, 0);
+        go.spawned = true;
+        world.objectMgr.gameObjects.put(entry, new GameObjectTemplate(entry, GameObjectUse.TYPE_GOOBER, 0, "Light",
+                "", "", "", new int[24], 1f));
+        map.add(go);
+        return go;
     }
 
     private List<WaypointNode> line(float x, float y, int points) {

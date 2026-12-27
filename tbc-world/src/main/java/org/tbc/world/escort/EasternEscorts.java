@@ -15,7 +15,7 @@ final class EasternEscorts {
 
     static List<EscortPlan> all() {
         return List.of(erland(), traitor(), keeshan(), miran(), lilatha(), kinelory(), phizzlethorpe(), galen(), oox09(),
-                rinji(), dorius(), truuen(), daphne(), willix());
+                rinji(), dorius(), truuen(), daphne(), willix(), grark());
     }
 
     // Silverpine Forest, Westfall, Redridge, Loch Modan, Ghostlands
@@ -394,5 +394,82 @@ final class EasternEscorts {
                     e.end();
                 })
                 .aggro(e -> e.sayOneOf(7, -1047009, -1047010, -1047011, -1047012));
+    }
+
+    // Burning Steppes: Precarious Predicament
+
+    private static EscortPlan grark() {
+        int ambusher = 9522;
+        int raider = 9605;
+        int dragonspawn = 7042;
+        int drake = 7046;
+        return escort(4121)
+                .at(1, e -> e.say(-1000873))
+                .at(7, e -> e.say(-1000874))
+                .at(12, e -> {
+                    e.pause();
+                    e.say(-1000875);
+                    e.ambushPlayer(ambusher, -7844.3f, -1521.6f, 139.2f, 0);
+                    e.ambushPlayer(ambusher, -7860.4f, -1507.8f, 141.0f, 6.0f);
+                    e.ambushPlayer(raider, -7845.6f, -1508.1f, 138.8f, 6.1f);
+                    e.ambushPlayer(raider, -7859.8f, -1521.8f, 139.2f, 6.2f);
+                    goOnAfterwards(e, -1000876);
+                })
+                .at(24, e -> {
+                    e.pause();
+                    e.say(-1000877);
+                    e.ambushPlayer(ambusher, -8035.3f, -1222.2f, 135.5f, 5.1f);
+                    e.ambushPlayer(dragonspawn, -8037.5f, -1216.9f, 135.8f, 5.1f);
+                    e.ambushPlayer(ambusher, -8009.5f, -1222.1f, 139.2f, 3.9f);
+                    e.ambushPlayer(dragonspawn, -8007.1f, -1219.4f, 140.1f, 3.9f);
+                    goOnAfterwards(e, -1000878);
+                })
+                .at(28, e -> {
+                    e.summon(drake, -7897.8f, -1123.1f, 233.4f, 3.0f, 120_000);
+                    e.summon(drake, -7898.8f, -1125.1f, 193.9f, 3.0f, 120_000);
+                    e.summon(drake, -7895.6f, -1119.5f, 194.5f, 3.1f, 120_000);
+                })
+                .at(30, e -> {
+                    e.pause();
+                    e.say(-1000879);
+                    e.loose(drake);
+                    goOnAfterwards(e, -1000880);
+                })
+                .at(36, e -> e.say(-1000881))
+                .at(45, EasternEscorts::endOfGrark);
+    }
+
+    private static void goOnAfterwards(Escort e, int text) {
+        e.whenAmbushOver(x -> {
+            x.tell(text);
+            x.goOn();
+        });
+    }
+
+    private static void endOfGrark(Escort e) {
+        int nuzrak = 9538;
+        int lexlort = 9539;
+        int swingAxe = 38;
+        e.pause();
+        e.say(-1000882);
+        Creature executioner = e.summon(nuzrak, -7532.3f, -1029.4f, 258.0f, 2.7f, 40_000);
+        Creature judge = e.summon(lexlort, -7532.8f, -1032.9f, 258.2f, 2.5f, 40_000);
+        e.after(5_000, x -> {
+            x.speak(judge, null, -1000883);
+            x.stand(Unit.UNIT_STAND_STATE_KNEEL);
+        });
+        e.after(8_000, x -> x.speak(judge, null, -1000884));
+        e.after(13_000, x -> x.speak(executioner, null, -1000885));
+        e.after(17_000, x -> x.speak(judge, null, -1000886));
+        e.after(20_000, x -> {
+            x.speak(judge, null, -1000887);
+            x.emoteBy(executioner, swingAxe);
+        });
+        e.after(23_000, x -> x.stand(Unit.UNIT_STAND_STATE_DEAD));
+        e.after(28_000, x -> {
+            x.speak(judge, x.player(), -1000888);
+            x.complete();
+            x.despawn(30_000);
+        });
     }
 }

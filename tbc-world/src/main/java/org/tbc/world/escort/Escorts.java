@@ -56,8 +56,8 @@ public final class Escorts {
     /** A player used an object: the one an escort waits for? */
     public static void used(GameMap map, GameObject go) {
         for (Escort e : List.copyOf(map.escorts.running.values())) {
-            if (e.plan.usedObject == go.entry && e.npc.distance2d(go) <= OBJECT_RANGE) {
-                e.plan.used.run(e);
+            if (e.npc.distance2d(go) <= OBJECT_RANGE) {
+                e.plan.used(go.entry).run(e);
             }
         }
     }

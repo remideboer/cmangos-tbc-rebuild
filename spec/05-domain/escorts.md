@@ -27,13 +27,13 @@ An NPC walks with the player who took its quest, talks, meets ambushes, and deci
 
 ## Code
 
-`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts` and `Followers`; 62 quests.
+`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts` and `Followers`; 64 quests.
 
 ## Left out
 
-- Not built: Ranshalla (4901), Taelan Fordring (5944), Marshal Windsor (4322, 6403), Grark Lorkrub (4121), and the corrupted kitten that follows the player from the moonwell (4506).
-- Simplified: Daphne Stilwell does not take a rifle in her hands; the enemies of Drijya come from the nearest trigger.
+- Not built: Taelan Fordring (5944) and Marshal Windsor (4322, 6403), who need scripts of other NPCs first, and the corrupted kitten that follows the player from the moonwell (4506).
+- Simplified: Grark Lorkrub talks to everyone he is friendly to, as in the database; the shackles (4122) do not subdue him. Daphne Stilwell does not take a rifle in her hands; the enemies of Drijya come from the nearest trigger.
 
 ## Acceptance
 
-`TP-SL34-798` to `805`, client 6.370 to 6.374.
+`TP-SL34-798` to `807`, client 6.370 to 6.375.
