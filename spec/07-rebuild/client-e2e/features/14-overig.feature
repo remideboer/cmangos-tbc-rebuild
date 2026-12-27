@@ -952,7 +952,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verdwijnt het icoon van Frostbolt en loop ik weer op volle snelheid
       En staat Blessing of Might nog bij mijn buffs
 
-    @TC-6.221 @handmatig
+    @TC-6.221 @auto
     Scenario: Vier totems, een per element
       Gegeven "Totemic" op tester15 staat bij de tijger in Stranglethorn Vale
       Als ik Stoneskin Totem, Searing Totem, Healing Stream Totem en Windfury Totem neerzet
@@ -985,7 +985,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Flametongue Totem neerzet en Windfury Totem wegklik
       Dan doet na tien seconden elke klap ook vuurschade
 
-    @TC-6.226 @handmatig
+    @TC-6.226 @auto
     Scenario: De shaman betovert zijn hamer
       Gegeven "Totemic" op tester15 vecht met een tijger
       Als ik Windfury Weapon op mijn hamer gebruik en een minuut doorsla
@@ -1038,7 +1038,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En loopt Holy Vengeance op de pop op tot vijf
       En doet Judgement dan veel meer schade dan bij een stapel van een
 
-    @TC-6.232 @handmatig
+    @TC-6.232 @auto
     Scenario: Seed of Corruption ontploft tussen een groep vijanden
       Gegeven "Seeder" op tester15 staat bij vijf Scarlet Paladins in Hearthglen
       Als ik Seed of Corruption op de middelste paladin gebruik en daarna Shadow Bolt op dezelfde
@@ -1068,7 +1068,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat Hunter's Mark bij de debuffs van de pop en blijft het staan
       En ligt de gemiddelde schade van een schot hoger dan zonder Hunter's Mark
 
-    @TC-6.236 @handmatig
+    @TC-6.236 @auto
     Scenario: Reflective Shield geeft schade terug
       Gegeven "Embracer" op tester15 heeft Power Word: Shield op zichzelf en een tijger valt aan
       Als de tijger op het schild slaat
@@ -1146,7 +1146,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan zijn er twaalf tikken schade
       En doen de eerste vier ongeveer de helft en de laatste vier anderhalf keer zoveel als de middelste vier
 
-    @TC-6.246 @handmatig
+    @TC-6.246 @auto
     Scenario: Health Funnel kost elke seconde health
       Gegeven "Demonist" op tester15 heeft een voidwalker die gewond is
       Als ik Health Funnel gebruik
@@ -1168,7 +1168,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan komen er water en eten in de rugzak
       En meldt de chat welke voorwerpen ik heb gemaakt
 
-    @TC-6.249 @handmatig
+    @TC-6.249 @auto
     Scenario: Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana
       Gegeven "Demonist" op tester15 vecht zonder demon met een tijger die bijna dood is
       Als ik Drain Soul gebruik en de tijger sterft tijdens het kanaliseren
@@ -1176,7 +1176,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En komt er een Soul Shard in de rugzak
       En krijg ik 15 procent van mijn maximale mana
 
-    @TC-6.250 @handmatig
+    @TC-6.250 @auto
     Scenario: Mana Feed geeft de demon mana
       Gegeven "Demonist" op tester15 heeft een voidwalker die mana mist
       Als ik Life Tap gebruik
@@ -1197,7 +1197,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als Windfury Totem een extra klap geeft
       Dan toont het karaktervenster kort 158 attack power meer in plaats van 122
 
-    @TC-6.253 @handmatig
+    @TC-6.253 @auto
     Scenario: Rampage groeit met kritieke klappen
       Gegeven "Outfitter" op tester15 heeft net een kritieke klap gegeven
       Als ik Rampage gebruik en doorvecht
@@ -1241,7 +1241,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En schiet hij Waterbolts op de pop
       En is hij na 45 seconden weg
 
-    @TC-6.259 @handmatig
+    @TC-6.259 @auto
     Scenario: Fire en Earth Elemental Totem
       Gegeven "Chainbolt" op tester7 staat bij de oefenpop en vecht ermee
       Als ik Fire Elemental Totem en Earth Elemental Totem neerzet
@@ -1275,14 +1275,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik 10 seconden wacht
       Dan krijgen de hunter en de pet allebei 2 procent health erbij
 
-    @TC-6.264 @handmatig
+    @TC-6.264 @auto
     Scenario: Aspect of the Viper en Snake Trap
       Gegeven "Longshot" op tester9 heeft met Arcane Shot mana verbruikt
       Als ik Aspect of the Viper aanzet
       Dan komt er elke 5 seconden mana bij, meer naarmate ik minder heb
       En kruipen er slangen uit een Snake Trap zodra een vijand erop stapt
 
-    @TC-6.265 @handmatig
+    @TC-6.265 @auto
     Scenario: Touch of Weakness en Shadowguard
       Gegeven "Embracer" op tester15 heeft Touch of Weakness en Shadowguard op zichzelf
       Als een tijger mij slaat
@@ -1290,7 +1290,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En is de buff Touch of Weakness daarna weg
       En telt Shadowguard af van 3 ladingen, hoogstens een per 3 seconden
 
-    @TC-6.266 @handmatig
+    @TC-6.266 @auto
     Scenario: Een kampvuur brandt
       Gegeven "Wardbreaker" op tester15 staat 10 yards van een kampvuur
       Als ik in het vuur ga staan
@@ -1433,14 +1433,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijg ik twee seconden later schade als ik ben blijven staan
       En krijg ik geen schade van de Whirlwind als ik ben weggelopen
 
-    @TC-6.287 @handmatig
+    @TC-6.287 @auto
     Scenario: Een talbuk slaat de speler weg en onderbreekt een spell
       Gegeven "Thornguard" op tester12 staat in Nagrand bij een Talbuk Thorngrazer
       Als ik de talbuk aanval en telkens Holy Light gebruik tot de talbuk Talbuk Strike gebruikt
       Dan vliegt mijn personage een stuk achteruit
       En stopt de castbalk van Holy Light als die liep
 
-    @TC-6.288 @handmatig
+    @TC-6.288 @auto
     Scenario: Holy Shield doet schade bij een blok
       Gegeven "Thornguard" op tester12 vecht in Nagrand met een Talbuk Thorngrazer
       Als ik Holy Shield gebruik en de talbuk mij laat slaan
@@ -1777,7 +1777,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Basic Campfire cast en de cast uitkomt
       Dan brandt er een kampvuur voor mij en komt er geen melding over een ontbrekend reagens
 
-    @TC-6.337 @handmatig
+    @TC-6.337 @auto
     Scenario: Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets
       Gegeven "Tinkerer" op tester16 heeft Noggenfogger Elixir, Savory Deviate Delight en de Hallowed Wand - Pirate in de tas
       Als ik enkele keren van de Noggenfogger Elixir drink
@@ -1786,14 +1786,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verander ik in een piraat of een ninja
       En maakt de Hallowed Wand een piraat van mij
 
-    @TC-6.338 @handmatig
+    @TC-6.338 @auto
     Scenario: De Shrink Ray krimpt meestal het doelwit
       Gegeven "Tinkerer" op tester16 draagt de Gnomish Shrink Ray en staat bij een tijger
       Als ik de tijger selecteer en de Shrink Ray gebruik
       Dan wordt de tijger kleiner en krijgt hij de debuff Shrink Ray
       En krimp of groei ik in ongeveer een op de vijf keren zelf
 
-    @TC-6.339 @handmatig
+    @TC-6.339 @auto
     Scenario: Schade van een voorwerp begint het gevecht
       Gegeven "Tinkerer" op tester16 draagt The Decapitator en staat op afstand van een tijger
       Als ik de tijger selecteer en de bijl in het karaktervenster gebruik
@@ -1851,7 +1851,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan wordt het beeld steeds waziger en slingert mijn personage
       En wordt het beeld daarna in de loop van enkele minuten weer scherp
 
-    @TC-6.347 @handmatig
+    @TC-6.347 @auto
     Scenario: Vial of the Sunwell geeft zijn opgespaarde heals af
       Gegeven "Trancer" op tester16 draagt Vial of the Sunwell en is gewond
       Als ik vijf keer Renew of Flash Heal op mezelf gebruik

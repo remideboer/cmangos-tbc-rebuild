@@ -65,7 +65,8 @@ function UnitArmor() return 60, worn.armor, worn.armor, 0, 0 end
 function UnitBuff(u, i) if worn.buff[u] and worn.buff[u][i] then return worn.buff[u][i], "", "", worn.count end end
 function IsUsableAction() return usable[1], usable[2] end
 function IsUsableSpell(name) assert(name == "Swiftmend"); return usable[1], usable[2] end
-local towns = {}
+local towns, standing = {}, {}
+function GetTotemInfo(slot) return standing[slot] ~= nil, standing[slot] or "", now, 60 end
 function GetNumFactions() return #towns end
 function GetFactionInfo(i) return towns[i][1], "", 4, 0, 3000, towns[i][2] end
 function CheckInteractDistance(_, kind) assert(kind == 3); return close end
@@ -682,6 +683,22 @@ unit.player.power = 2800; tick(8); assert(has("met|back"))
 run(plan({ { name = "look", cond = "wait", wait = 1, seconds = 2 } }, { previous = true }), ClientE2EResult)
 assert(has("factions=Booty Bay:505/Ratchet:502"))
 towns = {}
+
+-- 6.221, 6.246 and 6.259: totems, a wounded demon and what the elementals do; 6.236: how much a miss would have done.
+run(plan({ { name = "one", cond = "totems", count = 2, seconds = 60 }, { name = "earth", cond = "totem", slot = 2, starts = "Earthbind", seconds = 60 },
+    { name = "wounded", cond = "petlow", at = 75, seconds = 60 } }, { totems = true, petMana = true, log = true, helpers = { "Greater Fire" }, enemy = "Boar" }))
+standing = { [2] = "Stoneskin Totem IV" }; tick(8)
+assert(has("totems|names=none/Stoneskin Totem IV/none/none") and has("petmana|now=0") and not has("met|one"))
+standing[1] = "Searing Totem IV"; tick(8); assert(has("met|one") and not has("met|earth"))
+standing[2] = "Earthbind Totem"; tick(20); assert(has("met|earth") and has("names=Searing Totem IV/Earthbind Totem/none/none"))
+unit.pet = blank(); unit.pet.name, unit.pet.power, unit.pet.health = "Grim", 300, 80; tick(8); assert(has("petmana|now=300") and not has("met|wounded"))
+unit.pet.health = 74; tick(20); assert(has("met|wounded"))
+log("SPELL_DAMAGE", "Greater Fire Elemental", "Boar", 1, "Fire Nova", 4, 70, 4, 0, 0, 0, nil)
+log("SWING_DAMAGE", "Fire Elemental", "Boar", 12, 1, 0, 0, 0, nil)
+assert(has("helper|SPELL_DAMAGE;spell=Fire Nova;by=Greater Fire Elemental;to=Boar;amount=70") and not has("by=Fire Elemental"))
+log("SWING_MISSED", "Boar", unit.player.name, "ABSORB", 40); assert(has("how=ABSORB;missed=40"))
+log("SWING_MISSED", "Boar", unit.player.name, "DODGE"); assert(has("how=DODGE") and not has("how=DODGE;"))
+standing = {}
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

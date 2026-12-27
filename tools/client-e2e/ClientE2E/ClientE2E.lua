@@ -142,6 +142,18 @@ local function bearing()
     end
 end
 
+-- The names of the totems that stand now, in the order fire, earth, water, air; "none" for an element without one.
+local function totems()
+    local names, count = {}, 0
+    for slot = 1, 4 do
+        local have, name = GetTotemInfo(slot)
+        local stands = have and name and name ~= ""
+        names[slot] = stands and name or "none"
+        count = count + (stands and 1 or 0)
+    end
+    return names, count
+end
+
 -- What the target casts and the seconds until it is done.
 local function enemyCast()
     local spell, _, _, _, _, ends = UnitCastingInfo("target")
@@ -400,6 +412,10 @@ local conditions = {
     end,
     -- So many blows have moved the end of the running cast.
     delayed = function(s) return delays >= s.count end,
+    totems = function(s) return select(2, totems()) >= s.count end,
+    -- The totem of this element has a name that begins so.
+    totem = function(s) return string.sub((totems())[s.slot], 1, string.len(s.starts)) == s.starts end,
+    petlow = function(s) return percent("pet") > 0 and percent("pet") <= s.at end,
     channeling = function() return select(2, ownCast()) == 1 end,
     still = function() return not ownCast() end,
     casting = function(s, now)
@@ -611,6 +627,8 @@ local function sample(now)
         if UnitExists("pet") and UnitName("pet") ~= UNKNOWNOBJECT then ClientE2EResult.pet = UnitName("pet") end
         fact("pet", string.format("name=%s;health=%d;max=%d", UnitName("pet") or "none", percent("pet"), UnitExists("pet") and UnitHealthMax("pet") or 0))
     end
+    if watch.petMana then fact("petmana", "now=" .. (UnitExists("pet") and UnitMana("pet") or 0)) end
+    if watch.totems then fact("totems", "names=" .. table.concat((totems()), "/")) end
     if watch.petAuto then fact("petauto", "names=" .. petAuto()) end
     if watch.petRank then fact("petrank", string.format("spell=%s;rank=%s", watch.petRank, petRank(watch.petRank) or "none")) end
     if watch.portrait then
@@ -792,6 +810,13 @@ local function combat(kind, source, sourceName, target, targetName, ...)
     if kind == "SPELL_HEAL" and sourceName and plan.watch.healer == sourceName then
         event("heal", string.format("spell=%s;to=%s;amount=%d", tostring(spell), tostring(targetName), select(from, ...)))
     end
+    -- Helpers of the player whose names only begin so: totems and elementals.
+    for _, start in ipairs(plan.watch.helpers or {}) do
+        if CRITICAL[kind] and sourceName and source ~= me and string.sub(sourceName, 1, string.len(start)) == start then
+            event("helper", string.format("%s;spell=%s;by=%s;to=%s;amount=%s", kind, tostring(spell), sourceName, tostring(targetName),
+                tostring((select(from, ...)))))
+        end
+    end
     -- The blows of a companion and on it; the player is no party to them.
     -- "pet": the name of the own pet is only known in the game.
     local ally = plan.watch.ally == "pet" and (UnitName("pet") or "") or plan.watch.ally
@@ -819,9 +844,10 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         event("log", string.format("%s;spell=%s;by=%s;to=%s;amount=%d", kind, tostring(spell), tostring(sourceName), tostring(targetName), (select(from, ...))))
     elseif kind == "SWING_MISSED" or kind == "SPELL_MISSED" or kind == "RANGE_MISSED" or kind == "SPELL_AURA_APPLIED" then
         local how = kind ~= "SPELL_AURA_APPLIED" and select(from, ...)
+        local missed = how and tonumber((select(from + 1, ...)))
         avoided = avoided or target == me and swing and (how == "DODGE" or how == "PARRY" or how == "BLOCK")
         event("log", string.format("%s;spell=%s;by=%s;to=%s%s%s", kind, tostring(spell), tostring(sourceName),
-            tostring(targetName), how and ";how=" .. tostring(how) or "", where))
+            tostring(targetName), (how and ";how=" .. tostring(how) or "") .. (missed and ";missed=" .. missed or ""), where))
     end
     if kind == (plan.watch.kickBy or "SPELL_AURA_APPLIED") and spell == plan.watch.kick and target == me then
         -- The client may already have ended the cast bar, in the same moment.

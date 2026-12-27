@@ -99,7 +99,8 @@ characters:
     at: {map: 530, x: -1463.5, y: 7547.0, z: -0.6, o: 3.14}
     zone: 3518
     spells: [20925, 20911]                                # Holy Shield, Blessing of Sanctuary
-    items: [28771, 28825]                                 # Light's Justice, Aldori Legacy Defender
+    # Light's Justice, Aldori Legacy Defender; the armor of Defender: without it a talbuk nearly wins in a minute.
+    items: [28771, 28825, 28621, 28518, 28597, 28566, 30031]
     bar: [6603, 27179, 27168, 27136]                      # Attack, Holy Shield 4, Blessing of Sanctuary 5, Holy Light 11
 
   # In front of Quartermaster Endarin in Shattrath; the Aldor do not know a human yet.
