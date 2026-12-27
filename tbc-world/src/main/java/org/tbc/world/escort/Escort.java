@@ -36,6 +36,12 @@ public final class Escort {
     static final double MAX_PLAYER_DISTANCE = 66;
     /** MAX_PLAYER_DISTANCE of a follower. */
     static final double MAX_LEADER_DISTANCE = 100;
+    static final int GENERIC_FRIENDLY = 35;
+    private static final int LONG_STAY_MS = 600_000;
+    private static final int VISIT_MS = 180_000;
+    private static final int TELEPORT_VISUAL = 12_980;
+    /** UNIT_FLAG_SPAWNING: nobody can attack it. */
+    private static final int UNIT_FLAG_SPAWNING = 0x2;
     static final int START_DELAY_MS = 2_500;
     private static final double FOLLOW_YARDS = 4;
     private static final int CHECK_MS = 1_000;
@@ -78,6 +84,10 @@ public final class Escort {
     private boolean leaving;
     private boolean over;
     private boolean hurt;
+    private boolean beaten;
+    private final int unitFlags;
+    /** Those of the world that fight on its side for now. */
+    private final List<Creature> allies = new ArrayList<>();
     private final int[] spellMs;
     /** For the steps of a plan that count something. */
     int count;
@@ -90,6 +100,8 @@ public final class Escort {
         this.leader = leader.guid;
         this.way = way;
         spellMs = new int[plan.spells.size()];
+        unitFlags = npc.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        npc.unkillable |= plan.yields;
         trail = plan.goal == null ? null : new Trail(this);
     }
 
@@ -108,6 +120,9 @@ public final class Escort {
             return;
         }
         plan.start.run(this);
+        if (plan.stays) {
+            return;
+        }
         after(START_DELAY_MS, e -> {
             npc.applyStandState(Unit.UNIT_STAND_STATE_STAND);
             show(UpdateFields.UNIT_FIELD_BYTES_1);
@@ -123,6 +138,7 @@ public final class Escort {
         if (!npc.alive() || !map.creatures.containsKey(npc.guid)) {
             if (!leaving) {
                 fail();
+                partWithAllies();
             }
             return false;
         }
@@ -133,6 +149,10 @@ public final class Escort {
             }
         }
         if (fighting && !npc.inCombat) {
+            if (plan.yields && !beaten) {
+                giveUp();
+                return !over;
+            }
             plan.calm.run(this);
         }
         fighting = npc.inCombat;
@@ -144,16 +164,15 @@ public final class Escort {
         if (!fighting && !leaving) {
             if (trail != null) {
                 trail.tick(diff);
-            } else {
+            } else if (!plan.stays) {
                 follow();
             }
         }
         checkMs -= diff;
         if (checkMs <= 0 && !over && !leaving) {
             checkMs = CHECK_MS;
-            if (!fighting && !paused && !accompanied()) {
-                fail();
-                despawn(0);
+            if (!fighting && !paused && !accompanied() || plan.ordeal && !playerLives()) {
+                giveUp();
             } else {
                 assist();
             }
@@ -230,6 +249,10 @@ public final class Escort {
         despawn(0);
     }
 
+    private boolean playerLives() {
+        return player() != null && player().alive();
+    }
+
     private boolean accompanied() {
         return (trail == null || guide() != null)
                 && group().stream().anyMatch(p -> npc.distance2d(p) <= plan.leash());
@@ -285,6 +308,7 @@ public final class Escort {
 
     /** The quest is done for the player and for the group nearby. */
     void complete() {
+        ended();
         for (Player p : group()) {
             if (p.guid == leader || npc.distance2d(p) <= GROUP_CREDIT_RANGE) {
                 world.content.questEvent(p, map, plan.quest, true, Broadcaster.sink(p));
@@ -300,6 +324,101 @@ public final class Escort {
                 }
             }
         }
+    }
+
+    /** The player lost, or left. */
+    private void giveUp() {
+        fail();
+        if (plan.stays) {
+            settle();
+        } else {
+            partWithAllies();
+            despawn(0);
+        }
+    }
+
+    /** It can die again, and leave. */
+    void ended() {
+        npc.unkillable &= !plan.yields;
+    }
+
+    /** It is over, and the NPC is again as it was before the quest. */
+    void settle() {
+        if (npc.inCombat) {
+            stopFighting();
+        }
+        partWithAllies();
+        restoreFaction(npc);
+        npc.setInt(UpdateFields.UNIT_FIELD_FLAGS, unitFlags);
+        show(UpdateFields.UNIT_FIELD_FLAGS);
+        offerQuests();
+        over = true;
+    }
+
+    /** Whoever it called for this leaves; who was there already goes back to its post. */
+    private void partWithAllies() {
+        if (plan.yields || plan.ordeal) {
+            company().forEach(c -> SpawnCommands.forcedDespawn(world, map, c, 0));
+        }
+        for (Creature c : allies) {
+            if (c.alive()) {
+                if (c.inCombat) {
+                    world.enterEvadeMode(map, c, acts());
+                }
+                restoreFaction(c);
+            }
+        }
+        allies.clear();
+    }
+
+    private void restoreFaction(Creature c) {
+        c.scriptedFaction = false;
+        c.restoreOriginalFaction();
+        acts().show(c, UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+    }
+
+    /** Everyone alive that the NPC called. */
+    List<Creature> company() {
+        return map.scriptStage.summonsOf(npc).stream().filter(Creature::alive).toList();
+    }
+
+    /** It stops fighting where it stands, as badly hurt as it is, and is nobody's enemy any more. */
+    void surrender() {
+        beaten = true;
+        faction(GENERIC_FRIENDLY);
+        int left = npc.health();
+        stopFighting();
+        npc.setHealth(left);
+        show(UpdateFields.UNIT_FIELD_HEALTH);
+        for (Creature c : company()) {
+            c.setFaction(GENERIC_FRIENDLY);
+            acts().show(c, UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+            world.enterEvadeMode(map, c, acts());
+        }
+    }
+
+    /** Everyone of this kind around it turns on the player too. */
+    void rally(int entry, double range, int faction) {
+        for (Creature c : map.nearbyCreatures(npc, range)) {
+            if (c.entry == entry && c.alive() && player() != null) {
+                c.setFaction(faction);
+                c.scriptedFaction = true;
+                acts().show(c, UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+                allies.add(c);
+                world.engage(c, player());
+            }
+        }
+    }
+
+    /** Those who rallied run there and are gone; they come back after their respawn time. */
+    void scatter(float x, float y, float z) {
+        for (Creature c : allies) {
+            if (c.alive()) {
+                world.enterEvadeMode(map, c, acts());
+                goAway(c, x, y, z);
+            }
+        }
+        allies.clear();
     }
 
     /** A line to everyone; below zero is script_texts, above it broadcast_text. */
@@ -458,6 +577,46 @@ public final class Escort {
         }
     }
 
+    /** Somebody who can only watch until {@link #challenge}. */
+    void wait(int entry, float x, float y, float z, float o) {
+        Creature c = summon(entry, x, y, z, o, LONG_STAY_MS);
+        if (c != null) {
+            c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | UNIT_FLAG_SPAWNING);
+            acts().show(c, UpdateFields.UNIT_FIELD_FLAGS);
+        }
+    }
+
+    /** It is the turn of this one. */
+    void challenge(int entry) {
+        for (Creature c : company()) {
+            if (c.entry == entry) {
+                c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~UNIT_FLAG_SPAWNING);
+                acts().show(c, UpdateFields.UNIT_FIELD_FLAGS);
+                atPlayer(c);
+            }
+        }
+    }
+
+    /** Somebody teleports in and walks up. */
+    Creature arrive(int entry, float x, float y, float z, float toX, float toY, float toZ) {
+        Creature c = summon(entry, x, y, z, (float) Math.atan2(toY - y, toX - x), VISIT_MS);
+        if (c != null) {
+            acts().tryCast(c, c, TELEPORT_VISUAL);
+            walk(c, toX, toY, toZ);
+        }
+        return c;
+    }
+
+    /** It goes the way that the world database has for its kind, with the scripts at its points. */
+    void ownWay(Creature c) {
+        List<WaypointNode> own = c == null ? List.of() : world.objectMgr.waypoints.pathFor(0, c.entry);
+        if (!own.isEmpty()) {
+            c.scriptedMotion(MotionMaster.WAYPOINT, 0, own);
+            c.startOocMotion();
+            c.nextUpdateMs = 0;
+        }
+    }
+
     private void atPlayer(Creature c) {
         ambushers.add(c);
         if (player() == null) {
@@ -496,6 +655,9 @@ public final class Escort {
     }
 
     void walk(Creature c, float x, float y, float z) {
+        if (c == null) {
+            return;
+        }
         c.motion.movePoint(x, y, z, Float.NaN, npc.motion.scriptSpeed());
         c.nextUpdateMs = 0;
     }
@@ -720,6 +882,7 @@ public final class Escort {
         followers.forEach(c -> SpawnCommands.forcedDespawn(world, map, c, ms));
         followers.clear();
         leaving = true;
+        ended();
         npc.post = null;
         SpawnCommands.forcedDespawn(world, map, npc, ms);
         if (plan.backAtOnce && ms == 0) {

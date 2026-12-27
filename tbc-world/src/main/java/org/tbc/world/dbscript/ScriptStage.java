@@ -63,7 +63,7 @@ public final class ScriptStage {
         summons.put(c.guid, new Summon(c, lifeMs));
     }
 
-    List<Creature> summonsOf(Creature summoner) {
+    public List<Creature> summonsOf(Creature summoner) {
         return summons.values().stream().map(s -> s.creature)
                 .filter(c -> c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY) == summoner.guid).toList();
     }

@@ -58,3 +58,62 @@ characters:
     questsRewarded: [979]                                 # Find Ranshalla
     items: [28767]
     bar: [6603]
+
+  # Quests that are a fight with the NPC. Tirisfal Glades, by the farm west of Brill.
+  - name: Dealbreaker
+    tests: "6.379"
+    race: orc
+    class: warrior
+    level: 70
+    near: {npc: 6784, distance: 3}                        # Calvin Montague
+    zone: 85
+    questsRewarded: [8]                                   # A Rogue's Deal, the part before
+    items: [28767]
+    bar: [6603]
+
+  # The inn of Menethil Harbor in the Wetlands.
+  - name: Slimchaser
+    tests: "6.380"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4963, distance: 3}                        # Mikhail
+    zone: 11
+    questsRewarded: [1248]                                # The Missing Diplomat, the part before
+    items: [28767]
+    bar: [6603]
+
+  # The edge of Pyrewood Village in Silverpine Forest.
+  - name: Ambusher
+    tests: "6.381"
+    race: orc
+    class: warrior
+    level: 70
+    near: {npc: 2058, distance: 3}                        # Deathstalker Faerleia
+    zone: 130
+    items: [28767]
+    bar: [6603]
+
+  # Beside the Harbinger in Silvermoon's harbor.
+  - name: Trialist
+    tests: "6.382"
+    race: bloodelf
+    class: paladin
+    level: 70
+    near: {npc: 17807, distance: 3}                       # Master Kelerun Bloodmourn
+    zone: 3430
+    questsRewarded: [9678, 9690]                          # The First Trial, The Second Trial
+    items: [28767]
+    bar: [6603]
+
+  # The road below Theramore in Dustwallow Marsh.
+  - name: Deserthunter
+    tests: "6.383"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4966, distance: 3}                        # Private Hendel
+    zone: 15
+    questsRewarded: [1266]                                # The Missing Diplomat, the part before
+    items: [28767]
+    bar: [6603]

@@ -485,14 +485,13 @@ final class KalimdorEscorts {
     private static final int HALLAN = 5045;
     private static final int SKIRMISHER = 5044;
     private static final int THERAMORE_HOSTILE = 151;
-    private static final int GENERIC_FRIENDLY = 35;
 
     private static void guests(Escort e) {
         int[] who = {CALDWELL, HALLAN, SKIRMISHER, SKIRMISHER};
         for (int i = 0; i < who.length; i++) {
             Creature c = e.summon(who[i], -3383.50f, -3203.38f, 36.15f, 0, 300_000);
             if (c != null) {
-                c.setFaction(GENERIC_FRIENDLY);
+                c.setFaction(Escort.GENERIC_FRIENDLY);
                 e.walk(c, -3371.41f - 2 * i, -3212.18f + 2 * i, 34.21f);
             }
         }
@@ -509,20 +508,11 @@ final class KalimdorEscorts {
                     e.faction(hostile);
                     e.attackPlayer();
                 })
-                .hurt(30, e -> {
-                    e.count = 1;
+                .yields(30, e -> {
                     e.complete();
-                    e.faction(GENERIC_FRIENDLY);
-                    e.stopFighting();
                     e.flag(Unit.UNIT_FLAG_IMMUNE_TO_PLAYER, true);
                     e.say(-1000500);
                     e.goOn();
-                })
-                .calm(e -> {
-                    if (e.count == 0) {
-                        e.fail();
-                        e.despawn(0);
-                    }
                 });
     }
 

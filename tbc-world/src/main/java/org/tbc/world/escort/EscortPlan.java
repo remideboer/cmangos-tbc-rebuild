@@ -34,6 +34,16 @@ public final class EscortPlan {
     private int sharedPath;
     /** What a follower is brought to; null for an NPC that leads the way itself. */
     Goal goal;
+    /** It stays where it is: somebody to fight, or to defend. */
+    boolean stays;
+    /** Who the quest is about, when that is not the one who gives it; 0 = the giver. */
+    int performer;
+    /** At {@code hurtPct} it gives up; until then nothing kills it, and a fight that ends otherwise is lost. */
+    boolean yields;
+    /** Over as soon as the player dies. */
+    boolean ordeal;
+    /** How near the NPC an object has to be used. */
+    double objectRange = 10;
     boolean runs;
     boolean backAtOnce;
     int faction;
@@ -77,6 +87,39 @@ public final class EscortPlan {
         EscortPlan plan = new EscortPlan(quest).last(there);
         plan.goal = goal;
         return plan;
+    }
+
+    /** The NPC waits, fights and talks at its own place. */
+    static EscortPlan stand(int quest) {
+        EscortPlan plan = new EscortPlan(quest);
+        plan.stays = true;
+        return plan;
+    }
+
+    /** Somebody near the quest giver plays the part. */
+    EscortPlan performedBy(int entry) {
+        performer = entry;
+        return this;
+    }
+
+    /** The first time a fight brings it to this share of its health it surrenders. */
+    EscortPlan yields(int pct, Step step) {
+        return yields(pct, NOTHING, step);
+    }
+
+    /** {@code before}: while those on its side are still there. */
+    EscortPlan yields(int pct, Step before, Step step) {
+        yields = true;
+        return hurt(pct, e -> {
+            before.run(e);
+            e.surrender();
+            step.run(e);
+        });
+    }
+
+    EscortPlan ordeal() {
+        ordeal = true;
+        return this;
     }
 
     /** waypoint_path id; without it the way is that of the NPC in script_waypoint. */
@@ -168,7 +211,13 @@ public final class EscortPlan {
         return this;
     }
 
-    /** A player casts this spell at the NPC. */
+    /** The same for an object that stands farther off. */
+    EscortPlan used(int object, double range, Step step) {
+        objectRange = range;
+        return used(object, step);
+    }
+
+    /** Somebody casts this spell at the NPC. */
     EscortPlan hitBy(int spell, Step step) {
         hitBySpell = spell;
         hit = step;
@@ -197,6 +246,9 @@ public final class EscortPlan {
     }
 
     List<WaypointNode> way(WaypointStore store, int entry) {
+        if (stays) {
+            return List.of();
+        }
         List<WaypointNode> way = sharedPath == 0 ? store.escortPath(entry) : store.sharedPath(sharedPath);
         return way.size() < firstPoint ? List.of() : way.subList(firstPoint - 1, Math.min(lastPoint, way.size()));
     }

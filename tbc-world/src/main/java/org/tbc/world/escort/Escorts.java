@@ -8,27 +8,31 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.world.World;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /** The NPCs of one map that are on their way with a player. */
 public final class Escorts {
-    /** Twice INTERACTION_DISTANCE. */
-    private static final double OBJECT_RANGE = 10;
-
     private static final double START_RANGE = 20;
+    /** How far the one a quest is about can be from the one who gives it. */
+    private static final double PERFORMER_RANGE = 25;
 
     private final Map<Long, Escort> running = new HashMap<>();
 
     /** A quest was accepted from this NPC. In the middle of a fight it sets off once that is over. */
-    public static void accepted(World world, GameMap map, Creature npc, Player p, int quest) {
-        if (npc == null || !npc.alive() || map.escorts.running.containsKey(npc.guid)) {
+    public static void accepted(World world, GameMap map, Creature giver, Player p, int quest) {
+        if (giver == null) {
             return;
         }
         for (EscortPlan plan : EscortBook.of(quest)) {
+            Creature npc = plan.performer == 0 ? giver : performer(map, giver, plan.performer);
+            if (npc == null || !npc.alive() || map.escorts.running.containsKey(npc.guid)) {
+                return;
+            }
             List<WaypointNode> way = plan.way(world.objectMgr.waypoints, npc.entry);
-            if (plan.goal != null || !way.isEmpty() && (!plan.nearStart || starts(npc, way.get(0)))) {
+            if (plan.goal != null || plan.stays || !way.isEmpty() && (!plan.nearStart || starts(npc, way.get(0)))) {
                 Escort e = new Escort(world, map, npc, p, plan, way);
                 map.escorts.running.put(npc.guid, e);
                 e.begin();
@@ -49,6 +53,11 @@ public final class Escorts {
         }
     }
 
+    private static Creature performer(GameMap map, Creature giver, int entry) {
+        return map.nearbyCreatures(giver, PERFORMER_RANGE).stream().filter(c -> c.entry == entry && c.alive())
+                .min(Comparator.comparingDouble(giver::distance2d)).orElse(null);
+    }
+
     private static boolean starts(Creature npc, WaypointNode first) {
         return Math.hypot(npc.x - first.x(), npc.y - first.y()) <= START_RANGE;
     }
@@ -56,13 +65,13 @@ public final class Escorts {
     /** A player used an object: the one an escort waits for? */
     public static void used(GameMap map, GameObject go) {
         for (Escort e : List.copyOf(map.escorts.running.values())) {
-            if (e.npc.distance2d(go) <= OBJECT_RANGE) {
+            if (e.npc.distance2d(go) <= e.plan.objectRange) {
                 e.plan.used(go.entry).run(e);
             }
         }
     }
 
-    /** A spell of a player reached this NPC: the one that wakes it? */
+    /** A spell reached this NPC: the one it waits for? */
     public static void hit(GameMap map, Creature npc, int spell) {
         Escort e = map.escorts.running.get(npc.guid);
         if (e != null && e.plan.hitBySpell == spell) {
@@ -78,6 +87,7 @@ public final class Escorts {
         for (Escort e : List.copyOf(running.values())) {
             if (!e.tick(diff)) {
                 running.remove(e.npc.guid);
+                e.ended();
             }
         }
     }

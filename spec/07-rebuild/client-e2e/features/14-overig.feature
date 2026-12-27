@@ -2018,6 +2018,59 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En verschijnen bij het altaar twee priesteressen, licht en een edelsteen
       En is de quest voltooid als Ranshalla knielt
 
+    @TC-6.378 @handmatig
+    Scenario: Dood kan ik geen spells of voorwerpen gebruiken
+      Gegeven "Seeder" op tester15 heeft een Soulstone op zichzelf en is gedood
+      Als ik Fel Armor of een voorwerp uit mijn rugzak probeer te gebruiken
+      Dan gebeurt er niets, behalve een melding dat ik dood ben
+      En blijft mijn mana gelijk
+      En werkt de knop voor de Soulstone nog wel
+      En kan ik na het opstaan Fel Armor weer gebruiken
+
+    @TC-6.379 @handmatig
+    Scenario: Calvin Montague geeft zich over
+      Gegeven "Dealbreaker" op tester18 staat bij Calvin Montague in Tirisfal Glades
+      Als ik A Rogue's Deal aanneem
+      Dan valt Calvin mij aan
+      En geeft Calvin zich over in plaats van te sterven, ook na een enkele zware klap
+      En kan ik Calvin daarna niet meer aanvallen
+      En is de quest na een kwart minuut voltooid en bij Calvin in te leveren
+
+    @TC-6.380 @handmatig
+    Scenario: Slim Jahn probeert te ontsnappen
+      Gegeven "Slimchaser" op tester18 staat bij Mikhail in de herberg van Menethil
+      Als ik The Missing Diplomat aanneem
+      Dan sluipt Slim naar de deur en wordt daar zichtbaar
+      En roept Slim een vriend zodra het gevecht begint
+      En verdwijnt de vriend als Slim verslagen is
+      En is de quest voltooid nadat Slim heeft gepraat
+      Als ik de quest opnieuw doe en Slim laat gaan
+      Dan mislukt de quest
+
+    @TC-6.381 @handmatig
+    Scenario: Hinderlaag in Pyrewood Village
+      Gegeven "Ambusher" op tester18 staat bij Deathstalker Faerleia in Silverpine Forest
+      Als ik Pyrewood Ambush aanneem
+      Dan komen er vier groepen raadsleden, van een, twee, drie en drie
+      En is de quest voltooid als de laatste groep dood is
+
+    @TC-6.382 @handmatig
+    Scenario: Vier kampioenen na elkaar
+      Gegeven "Trialist" op tester18 staat bij Master Kelerun Bloodmourn
+      Als ik The Second Trial aanneem en de Harbinger of the Second Trial aanklik
+      Dan verschijnen vier kampioenen die ik nog niet kan aanvallen
+      En vallen ze mij een voor een aan, telkens een kwart minuut na de vorige
+      En is de quest voltooid als de vierde dood is
+
+    @TC-6.383 @handmatig
+    Scenario: Private Hendel wordt weggehaald
+      Gegeven "Deserthunter" op tester18 staat bij Private Hendel in Dustwallow Marsh
+      Als ik The Missing Diplomat aanneem
+      Dan vallen Hendel en de wachters bij hem mij aan
+      En geeft Hendel zich over en rennen de wachters weg
+      En lopen Jaina, Tervosh en Pained naar Hendel toe
+      En is de quest voltooid als Tervosh hem wegstuurt
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
@@ -2034,14 +2087,6 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik vijf keer uitlog en weer inlog
       Dan kloppen plek, geld en voorwerpen steeds
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
-    @TC-6.378 @handmatig
-    Scenario: Dood kan ik geen spells of voorwerpen gebruiken
-      Gegeven "Seeder" op tester15 heeft een Soulstone op zichzelf en is gedood
-      Als ik Fel Armor of een voorwerp uit mijn rugzak probeer te gebruiken
-      Dan gebeurt er niets, behalve een melding dat ik dood ben
-      En blijft mijn mana gelijk
-      En werkt de knop voor de Soulstone nog wel
-      En kan ik na het opstaan Fel Armor weer gebruiken
 
   Regel: Een andere speler verstoort de wereld niet
 

@@ -25,9 +25,18 @@ An NPC walks with the player who took its quest, talks, meets ambushes, and deci
 - Kerlonian falls asleep after 10 to 45 seconds, and again 25 to 90 seconds after the Horn of Awakening. Ringo faints after 30 to 60 seconds, and again 60 to 120 seconds after Spraggle's Canteen. Shay wanders off after 30 seconds, and again 60 seconds after her bell brought her back. Horn and canteen reach 5 yards.
 - Ringo lies on the ground while he waits; no table says so.
 
+## Quests that are a fight
+
+- The NPC stays where it is. Calvin Montague (590), Dashel Stonefist (1447), Tapoke "Slim" Jahn (1249, taken from Mikhail), Private Hendel (1324) and Overlord Mok'Morokk (1173) fight the player and give up at 15 to 30 percent of their health. No blow kills them before that, however strong the player is, and nobody can attack them afterwards.
+- When the player dies or leaves, the quest fails at once and the NPC is ready for the next try. CMaNGOS does that for Dashel, Slim and Mok'Morokk only; with the others the quest stays in the log without a way to finish it.
+- Deathstalker Faerleia (452) and the player meet four groups of the Pyrewood Council, 8 to 10 seconds after the last of the group before. The quest fails when she dies.
+- The Second Trial (9686) begins when the player uses the Harbinger. Each champion comes 15 seconds after the one before fell. It fails when the player dies.
+- Tervosh's part with Hendel is `creature_movement_template` 4967 with its scripts; the quest is done when his teleport reaches Hendel.
+- Simplified: Slim's friend appears without the spell Call Friends; the council goes for Faerleia at once instead of walking up first.
+
 ## Code
 
-`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts` and `Followers`; 64 quests.
+`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts`, `Followers` and `Rivals`; 70 quests.
 
 ## Left out
 
@@ -36,4 +45,4 @@ An NPC walks with the player who took its quest, talks, meets ambushes, and deci
 
 ## Acceptance
 
-`TP-SL34-798` to `807`, client 6.370 to 6.375.
+`TP-SL34-798` to `807` and `809` to `811`, client 6.370 to 6.375 and 6.379 to 6.383.

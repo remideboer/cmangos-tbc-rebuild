@@ -2064,6 +2064,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-906` — an item put up for auction is with the auction house and not with the seller, also when the server is killed right after it. (**p0_junit** `SavedTogetherTest`; not client-tested)
 - [x] `TP-SL34-907` — a trade between two players is saved with both sides at once. (**p0_junit** `SavedTogetherTest`; not client-tested)
 - [x] `TP-SL34-808` — A dead player, released or not, is refused every spell and item and keeps the mana, except for spells marked castable while dead (Use Soulstone, Reincarnation); a waiting Heroic Strike ends at death. (**p0_junit** `DeadCasterTest`)
+- [x] `TP-SL34-809` — Calvin Montague and Dashel Stonefist fight the player and give up instead of dying, even from one blow; the quest is done after their last words, and fails when the player dies. (**p0_junit** `RivalQuestTest`)
+- [x] `TP-SL34-810` — Tapoke Slim Jahn sneaks to the door and talks when he is beaten, or gets away and fails the quest; Private Hendel gives up and is teleported off by Tervosh. (**p0_junit** `RivalQuestTest`)
+- [x] `TP-SL34-811` — Faerleia and the player meet four groups of the council; the champions of the Second Trial come one by one after the Harbinger is used, and leave when the player dies. (**p0_junit** `RivalQuestTest`)
 
 ## Slice 35
 
