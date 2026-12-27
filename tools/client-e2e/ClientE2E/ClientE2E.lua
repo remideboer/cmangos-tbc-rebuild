@@ -216,12 +216,12 @@ local function event(kind, text)
     table.insert(seen, { kind = kind, text = text, at = GetTime() })
 end
 
--- The lines that the player reads when the mouse is over a worn item.
-local function tooltip(slot)
+-- The lines that the player reads when the mouse is over a worn item, or over an item in the bags.
+local function tooltip(slot, bag)
     tip = tip or CreateFrame("GameTooltip", "ClientE2ETip", nil, "GameTooltipTemplate")
     tip:SetOwner(WorldFrame, "ANCHOR_NONE")
     tip:ClearLines()
-    tip:SetInventoryItem("player", slot)
+    if bag then tip:SetBagItem(bag, slot) else tip:SetInventoryItem("player", slot) end
     local texts = {}
     for i = 1, tip:NumLines() do texts[i] = getglobal("ClientE2ETipTextLeft" .. i):GetText() or "" end
     return texts
@@ -300,6 +300,32 @@ local function aim()
     end
 end
 
+-- What the player reads in red over an item in the bags: what it asks for and the character does not have.
+-- Nothing when it is not in the bags, or when the client does not know the item yet.
+local function red(item)
+    local bag, slot = string.match(place(item), "^(%d+) (%d+)$")
+    if not bag or #tooltip(tonumber(slot), tonumber(bag)) < 2 then return end
+    local texts = {}
+    for i = 1, tip:NumLines() do
+        for _, side in ipairs({ "Left", "Right" }) do
+            local line = getglobal("ClientE2ETipText" .. side .. i)
+            if line and line:IsShown() and line:GetText() then
+                local r, g, b = line:GetTextColor()
+                if r > 0.9 and g < 0.3 and b < 0.3 then texts[#texts + 1] = line:GetText() end
+            end
+        end
+    end
+    return table.concat(texts, "/")
+end
+
+-- Rank, bonus and maximum of a skill, or nothing when the skill window does not have it.
+local function skill(wanted)
+    for i = 1, GetNumSkillLines() do
+        local name, _, _, rank, extra, bonus, most = GetSkillLineInfo(i)
+        if name == wanted then return rank, extra + bonus, most or 0 end
+    end
+end
+
 -- For a helper key: the first of these gems in the bags that is not on its way already, into a socket of the open window.
 function ClientE2E_Gem(item, socket)
     for bag = 0, 4 do
@@ -348,6 +374,7 @@ local conditions = {
     -- 0 mana, 1 rage, 3 energy.
     power = function(s) return (UnitPowerType("player")) == s.kind end,
     known = function(s) return #known({ s.spell }) > 0 end,
+    skill = function(s) return (skill(s.skill) or 0) >= s.rank end,
     target = function(s)
         if named(UnitName("target"), s.unit, s.starts) and percent("target") > 0 and percent("target") >= s.full
             and (not s.range or IsActionInRange(s.range) == 1) then
@@ -576,6 +603,10 @@ local function sample(now)
             fact("factions", "names=" .. list)
             ClientE2EResult.factions = list
         end
+        for _, item in ipairs(watch.red or {}) do
+            local text = red(item)
+            if text then fact("red" .. item, "text=" .. text) end
+        end
         if watch.known then fact("known", "names=" .. table.concat(known(watch.known), "/")) end
     end
     if watch.bag then
@@ -583,11 +614,11 @@ local function sample(now)
         for i, item in ipairs(watch.bag) do counts[i] = string.format("i%d=%d", item, GetItemCount(item)) end
         fact("bag", table.concat(counts, ";"))
     end
-    if watch.skill then
-        for i = 1, GetNumSkillLines() do
-            local name, _, _, rank, extra, bonus = GetSkillLineInfo(i)
-            if name == watch.skill then fact("skill", string.format("name=%s;rank=%d;bonus=%d", name, rank, extra + bonus)) end
-        end
+    -- One skill, or a list: then skill1, skill2 and so on.
+    local many = type(watch.skill) == "table"
+    for i, name in ipairs(many and watch.skill or { watch.skill }) do
+        local rank, bonus, most = skill(name)
+        if rank then fact(many and "skill" .. i or "skill", string.format("name=%s;rank=%d;bonus=%d;max=%d", name, rank, bonus, most)) end
     end
     if watch.control then fact("control", "on=" .. flag(HasFullControl())) end
     if watch.timers then
@@ -818,12 +849,19 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         end
     end
     -- The blows of a companion and on it; the player is no party to them.
-    -- "pet": the name of the own pet is only known in the game.
-    local ally = plan.watch.ally == "pet" and (UnitName("pet") or "") or plan.watch.ally
-    if ally and (sourceName == ally or targetName == ally)
-        and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
-        event("ally", string.format("%s;spell=%s;by=%s;to=%s%s", kind, tostring(spell), tostring(sourceName), tostring(targetName),
-            CRITICAL[kind] and ";amount=" .. tostring((select(from, ...))) or ""))
+    -- "pet": the name of the own pet is only known in the game. A list: more than one companion.
+    local allies = plan.watch.ally == "pet" and (UnitName("pet") or "") or plan.watch.ally
+    for _, ally in ipairs(type(allies) == "table" and allies or { allies }) do
+        if (sourceName == ally or targetName == ally) and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
+            local numbers = ""
+            if CRITICAL[kind] then
+                local resisted = kind ~= "SPELL_HEAL" and select(from + 2, ...) or 0
+                numbers = string.format(";amount=%d;crit=%d%s", select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...))),
+                    resisted > 0 and ";resisted=" .. resisted or "")
+            end
+            event("ally", string.format("%s;spell=%s;by=%s;to=%s%s", kind, tostring(spell), tostring(sourceName), tostring(targetName), numbers))
+            break
+        end
     end
     -- A spell that the player sends back: the client writes it as a blow of the enemy on itself.
     local back = kind == "SPELL_DAMAGE" and source == target and sourceName and sourceName == plan.watch.enemy
@@ -865,6 +903,8 @@ local elapsed = 0
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 events:RegisterEvent("UI_ERROR_MESSAGE")
+-- What the server says in the middle of the screen (SMSG_NOTIFICATION).
+events:RegisterEvent("SYSMSG")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
 events:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
 events:RegisterEvent("ADDON_ACTION_BLOCKED")
@@ -894,7 +934,7 @@ events:SetScript("OnEvent", function(_, name, ...)
         begin(started)
     elseif not started then
         return
-    elseif name == "UI_ERROR_MESSAGE" then
+    elseif name == "UI_ERROR_MESSAGE" or name == "SYSMSG" then
         event("error", tostring((...)))
     elseif name == "ADDON_ACTION_BLOCKED" then
         event("blocked", string.format("by=%s;call=%s", tostring((...)), tostring(select(2, ...))))

@@ -118,7 +118,7 @@ function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
 function IsAutoRepeatAction() return sheet.repeats end
 function CreateFrame(kind, name)
     if kind == "GameTooltip" then
-        return { SetOwner = function() end, ClearLines = function() end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18 or slot == 7)) end,
+        return { SetOwner = function() end, ClearLines = function() end, SetBagItem = function(_, bag, slot) frames.tip = bags[bag * 10 + slot].tip end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18 or slot == 7)) end,
             NumLines = function() return #frames.tip end }
     end
     return { RegisterEvent = function() end,
@@ -579,7 +579,7 @@ assert(has("met|imp") and has("petbar|level=4;names=PET_ACTION_ATTACK/Firebolt")
 close = nil; items.off, worn.buff.player, worn.count = "2129", { "Lightning Shield" }, 3; tick(12); assert(has("met|away") and has("petnear|ten=0") and has("off|item=2129") and has("charges1|now=3"))
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "X", "Zam", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(2); assert(not has("met|bolt"), "the imp of somebody else")
 onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_DAMAGE", "Z", "Zim", 0, "E", "Bear", 0, 9, "Firebolt", 4, 50, 4, 0, 0, 0, nil); tick(12)
-assert(has("met|bolt") and has("ally|SPELL_DAMAGE;spell=Firebolt;by=Zim;to=Bear;amount=50") and not has("met|gone")); unit.pet = nil; tick(2); assert(has("met|gone"))
+assert(has("met|bolt") and has("ally|SPELL_DAMAGE;spell=Firebolt;by=Zim;to=Bear;amount=50;crit=0") and not has("met|gone")); unit.pet = nil; tick(2); assert(has("met|gone"))
 
 -- 6.303 and 6.218: autocast and rank of the spells of a pet. 6.217 its health, 6.244 heals over time, 6.1b glancing blows.
 do
@@ -643,16 +643,16 @@ end
 
 -- The world itself: a fall, breath, fear, the skills, and what of a spell was resisted.
 do
-    local skills, bar, control = { { "Class Skills", 1 }, { "Fishing", nil, 1, 100, 0, 45 } }, nil, true
+    local skills, bar, control = { { "Class Skills", 1 }, { "Fishing", nil, 1, 100, 0, 45, 150 } }, nil, true
     GetNumSkillLines = function() return #skills end
-    GetSkillLineInfo = function(i) return unpack(skills[i], 1, 6) end
+    GetSkillLineInfo = function(i) return unpack(skills[i], 1, 7) end
     HasFullControl = function() return control end
     GetMirrorTimerInfo = function(i) if i == 1 and bar then return bar[1], bar[2], 60000, -1, 0, "Breath" end return "UNKNOWN", 0, 0, 0, 0, "" end
     GetMirrorTimerProgress = function(name) assert(name == bar[1]); return bar[2] end
     run(plan({ { name = "dive", cond = "timer", timer = "BREATH", on = true, seconds = 9 }, { name = "hurt", cond = "env", type = "DROWNING", count = 2, seconds = 9 },
         { name = "up", cond = "timer", timer = "BREATH", on = false, seconds = 9 }, { name = "afraid", cond = "control", on = false, seconds = 9 },
         { name = "free", cond = "control", on = true, seconds = 9 } }, { skill = "Fishing", control = true, timers = true, log = true }))
-    tick(3); assert(has("skill|name=Fishing;rank=100;bonus=45") and has("control|on=1") and has("timers|names=") and not has("met|dive"))
+    tick(3); assert(has("skill|name=Fishing;rank=100;bonus=45;max=150") and has("control|on=1") and has("timers|names=") and not has("met|dive"))
     bar = { "BREATH", 59400 }; tick(3); assert(has("met|dive") and has("timers|names=BREATH;seconds=59"))
     onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "ENVIRONMENTAL_DAMAGE", nil, nil, 0, "P", unit.player.name, 0, "DROWNING", 900, 1, 0, 0, 0)
     tick(2); assert(has("env|type=DROWNING;amount=900") and not has("met|hurt"))
@@ -699,6 +699,32 @@ assert(has("helper|SPELL_DAMAGE;spell=Fire Nova;by=Greater Fire Elemental;to=Boa
 log("SWING_MISSED", "Boar", unit.player.name, "ABSORB", 40); assert(has("how=ABSORB;missed=40"))
 log("SWING_MISSED", "Boar", unit.player.name, "DODGE"); assert(has("how=DODGE") and not has("how=DODGE;"))
 standing = {}
+
+-- 6.358 to 6.363: skills that begin, red lines of an item in the bags, words of the server, two companions.
+do
+    local skills = {}
+    GetNumSkillLines = function() return #skills end
+    GetSkillLineInfo = function(i) return unpack(skills[i], 1, 7) end
+    run(plan({ { name = "sword", cond = "skill", skill = "Swords", rank = 5, seconds = 60 }, { name = "said", cond = "error", text = "War Caster", seconds = 60 } },
+        { skill = { "Swords", "Two-Handed Swords" }, red = { 2131, 2362 }, ally = { "Plate", "Cloth" } }))
+    local function line(text, r, g, b, hidden)
+        return { GetText = function() return text end, GetTextColor = function() return r, g, b end, IsShown = function() return not hidden end }
+    end
+    -- An item that the client does not know yet has one line.
+    bags = { [2] = { 2131, 0, tip = { "Retrieving item information" } } }; frames.ClientE2ETipTextLeft1 = line("Retrieving item information", 1, 0.12, 0.12); tick(8)
+    assert(not has("red2131") and not has("skill1|") and not has("met|sword"))
+    bags[2].tip = { "Shortsword", "Main Hand", "Requires Level 16" }
+    frames.ClientE2ETipTextLeft1, frames.ClientE2ETipTextLeft2, frames.ClientE2ETipTextLeft3 = line("Shortsword", 1, 1, 1), line("Main Hand", 1, 1, 1), line("Requires Level 16", 1, 0.12, 0.12)
+    frames.ClientE2ETipTextRight1, frames.ClientE2ETipTextRight2, frames.ClientE2ETipTextRight3 = line(nil, 1, 1, 1), line("Sword", 1, 0.12, 0.12), line("Old", 1, 0.12, 0.12, true)
+    tick(8); assert(has("red2131|text=Sword/Requires Level 16") and not has("red2362"))
+    skills = { { "Weapon Skills", 1 }, { "Two-Handed Swords", nil, nil, 1, 0, 0, 5 }, { "Swords", nil, nil, 4, 0, 0, 5 } }; tick(2)
+    assert(has("skill1|name=Swords;rank=4;bonus=0;max=5") and has("skill2|name=Two-Handed Swords;rank=1;bonus=0;max=5") and not has("met|sword"))
+    skills[3][4] = 5; tick(2); assert(has("met|sword"))
+    onEvent(nil, "SYSMSG", "You cannot cast with a shield before you learn War Caster.", 1, 0, 0); tick(2)
+    assert(has("error|You cannot cast with a shield") and has("met|said"))
+    log("SPELL_DAMAGE", "Plate", "Dummy", 9, "Fireball", 4, 75, 4, 20, 0, 0, 1); log("SWING_MISSED", "Cloth", "Dummy", "MISS"); log("SWING_DAMAGE", "Other", "Dummy", 9, 1, 0, 0, 0, nil)
+    assert(has("ally|SPELL_DAMAGE;spell=Fireball;by=Plate;to=Dummy;amount=75;crit=1;resisted=20") and has("ally|SWING_MISSED;spell=Attack;by=Cloth") and not has("by=Other"))
+end
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0

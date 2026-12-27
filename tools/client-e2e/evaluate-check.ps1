@@ -1517,6 +1517,15 @@ foreach ($case in @($log, 'loaded', 'loaded'), @($log[0..1], 'missing', 'not loa
     if ($got -ne $case[1]) { throw "navigation $($case[2]) : expected $($case[1]), got $got" }
 }
 
+# --- The line of the world about a setting that a test needs.
+. (Join-Path $PSScriptRoot 'setting.ps1')
+$log = '10:00 Build: b028676b (main)', '10:01 Setting: FreeEquipment.Enable is off', '11:00 Build: f31204e3 (main)', '11:01 Setting: FreeEquipment.Enable is on'
+foreach ($case in @($log, 'on', 'on'), @($log[0..1], 'off', 'off'), @(($log + '12:00 Build: b028676b (main)'), 'unknown', 'the line belongs to an earlier start'), @(@($log[2], '11:01 Setting: Other.Enable is on'), 'unknown', 'another setting')) {
+    $cases++
+    $got = SettingState $case[0] 'FreeEquipment.Enable'
+    if ($got -ne $case[1]) { throw "setting $($case[2]) : expected $($case[1]), got $got" }
+}
+
 # A login that failed says nothing about the ability.
 $test = '6.4'
 [IO.File]::WriteAllText($file, "ClientE2EResult = {`r`n`t[`"run`"] = `"r0`",`r`n}")

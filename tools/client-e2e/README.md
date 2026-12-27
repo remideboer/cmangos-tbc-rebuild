@@ -26,6 +26,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
 | `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
+| `setting.ps1` | Reads the `Setting:` line of the last start; a test with `Setting` refuses to run when that is not on |
 | `blows.ps1` | Which packets are new since the last look, for a test that compares the combat log with the server |
 | `tick-errors.ps1` | Counts the ticks that the world broke off during a run. A test then gives no verdict; one with `Ticks` fails |
 | `check.lua`, `evaluate-check.ps1` | Test the observer and every evaluation without a game |

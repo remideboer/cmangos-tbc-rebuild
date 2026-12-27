@@ -20,6 +20,7 @@ import org.tbc.world.mmap.MMapManager;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellTemplateLoader;
+import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.vmap.VMapManager;
 
 import java.nio.file.Files;
@@ -107,7 +108,9 @@ public final class WorldBootstrap {
             org.tbc.world.companion.CompanionCalloutConfig.set(
                     org.tbc.world.companion.CompanionCalloutConfig.fromConf(conf));
             org.tbc.world.classless.HeroTrainerXp.configure(conf);
-            org.tbc.world.training.FreeEquipment.configure(conf);
+            FreeEquipment.configure(conf);
+            // The client tests read this line: their expectation depends on it.
+            log.info("Setting: {} is {}", FreeEquipment.ENABLE, conf.getBool(FreeEquipment.ENABLE, false) ? "on" : "off");
         }
         if (dataDir != null) {
             org.tbc.world.session.CombatPacketAudit.loadSpellDbc(dataDir.resolve("dbc").resolve("Spell.dbc"));

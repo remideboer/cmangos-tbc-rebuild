@@ -124,6 +124,11 @@ if ($low.Count) { throw "Wrong start place: $($low[-1].Line)" }
 function BrokenTicks { TickErrors @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'World - tick' | ForEach-Object Line) }
 $navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
 if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
+if ($definition.Setting) {
+    . (Join-Path $PSScriptRoot 'setting.ps1')
+    $state = SettingState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Setting: ' | ForEach-Object Line) $definition.Setting
+    if ($state -ne 'on') { throw "$Test needs $($definition.Setting) = 1 at the start of the world; world.log says: $state." }
+}
 $world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
 if (!$world -or !((Get-Process -Id $world.OwningProcess).Modules | Where-Object ModuleName -eq 'tbcnav.dll')) { throw 'The running world has no tbcnav.dll, so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running. Close it first; this script never touches it.' }
