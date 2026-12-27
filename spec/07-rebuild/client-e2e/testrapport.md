@@ -14,14 +14,14 @@ Laatste resultaat: 2026-12-27.
 | Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 0 | 1 | 6 |
 | Casts onderbreken, buffs en debuffs | 10 | 8 | 0 | 0 | 0 | 2 |
 | Dreiging (threat) | 8 | 6 | 0 | 0 | 0 | 2 |
-| Gedrag van vijanden en NPC's | 24 | 11 | 1 | 0 | 1 | 11 |
+| Gedrag van vijanden en NPC's | 24 | 11 | 0 | 1 | 1 | 11 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
 | Overig werk zonder eigen testpersonage | 261 | 146 | 1 | 0 | 12 | 102 |
-| **Totaal** | 434 | 245 | 2 | 0 | 14 | 173 |
+| **Totaal** | 434 | 245 | 1 | 1 | 14 | 173 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -368,7 +368,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.15 | Een caster houdt afstand | automatisch | ❌ fail | 39c59e2 | Geen Frostbolt in het gevechtslog, terwijl de mana van de wizard van 100 naar 8% ging. De speler verloor geen health: elke bolt is geweerd, zonder een woord | D-57. D-54: hersteld in `a01e5d4`. D-57: open |
+| TC-6.15 | Een caster houdt afstand | automatisch | 🔁 fail, hersteld, hertest nodig | 39c59e2 | Geen Frostbolt in het gevechtslog, terwijl de mana van de wizard van 100 naar 8% ging. De speler verloor geen health: elke bolt is geweerd, zonder een woord | D-57. D-54: hersteld in `a01e5d4`. D-57: hersteld in `d2a5244` |
 | TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ✅ pass | e64441f | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  |
 | TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
 | TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ✅ pass | 024838b | Shield Bash alleen tijdens Fireball, die meteen stopt |  |
@@ -1077,7 +1077,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 | a01e5d4 | hersteld, nog niet bevestigd |
 | D-55 | TC-6.221 | Een nieuwe totem van hetzelfde element verdwijnt meteen weer. Totems.vanish (Totems.java:243) stuurt SMSG_DESTROY_OBJECT van de oude totem voor SMSG_TOTEM_CREATED van de nieuwe. De client antwoordt met CMSG_TOTEM_DESTROYED voor dat vak, en PetHandler.destroyTotem (PetHandler.java:437) ruimt dan de nieuwe op. CMaNGOS haalt de oude pas aan het eind van de tick weg (Totem::UnSummon, AddObjectToRemoveList) | 926e1d1 | f71f4b2 | bevestigd in de client |
 | D-56 | TC-6.266 | Een kampvuur doet schade, maar de client toont die niet. WorldTraps.cast (WorldTraps.java:206) maakt er gewone spellschade van, die ook kritiek kan zijn. CMaNGOS stuurt daarnaast SMSG_ENVIRONMENTALDAMAGELOG met type vuur en kent hier geen kritieke schade (Spell::EffectEnvironmentalDMG, SpellEffects.cpp:253) | 926e1d1 | f71f4b2 | bevestigd in de client |
-| D-57 | TC-6.15 | Een spell van een vijand gaat zonder doelwit naar de client: CreatureCasts.send (CreatureCasts.java:354) geeft een leeg SpellCastTargets mee aan SMSG_SPELL_START en SMSG_SPELL_GO. De client maakt alleen een projectiel als het masker een unit, een object of een plek noemt, en meldt een misser pas als dat projectiel aankomt. Een gemiste Frostbolt geeft dus geen projectiel, geen tekst en geen regel in het gevechtslog. CMaNGOS stuurt m_targets met de unit mee (Spell::SendSpellGo) | 39c59e2 |  | open |
+| D-57 | TC-6.15 | Een spell van een vijand gaat zonder doelwit naar de client: CreatureCasts.send (CreatureCasts.java:354) geeft een leeg SpellCastTargets mee aan SMSG_SPELL_START en SMSG_SPELL_GO. De client maakt alleen een projectiel als het masker een unit, een object of een plek noemt, en meldt een misser pas als dat projectiel aankomt. Een gemiste Frostbolt geeft dus geen projectiel, geen tekst en geen regel in het gevechtslog. CMaNGOS stuurt m_targets met de unit mee (Spell::SendSpellGo) | 39c59e2 | d2a5244 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
