@@ -6,7 +6,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Patience = 5 # the tiger can still live: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy"; F8 = '/startattack' }
     Watch = @{ log = $true; cast = $true; own = $true; rage = $true; button = 3; charges = @('Rampage'); enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
         @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Outfitter'; seconds = 40; setup = 'no blow on the tiger' } }
         @{ Keys = @('3', 'F8', '3'); Every = 700; Observe = @{ name = 'rampage'; cond = 'buff'; who = 'player'; spell = 'Rampage'; seconds = 70; setup = 'no critical blow with enough rage in this fight' } }
         @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'grow'; cond = 'stacks'; spell = 'Rampage'; count = 2; seconds = 28; setup = 'no second critical blow while Rampage lasted' } }

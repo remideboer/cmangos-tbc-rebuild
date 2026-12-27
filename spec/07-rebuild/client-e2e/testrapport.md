@@ -992,15 +992,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
-| TC-6.351 | Een demon van de vijand gehoorzaamt na Enslave Demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.352 | Een weggestuurde demon keert zich tegen de warlock | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.351 | Een demon van de vijand gehoorzaamt na Enslave Demon | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.352 | Een weggestuurde demon keert zich tegen de warlock | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.353 | Het weer verandert met een beheerderscommando | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.354 | Het weer verandert vanzelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.355 | Als priest een vijand besturen met Mind Control | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.355 | Als priest een vijand besturen met Mind Control | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.356 | Als hunter door de ogen van het eigen beest lopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.357 | Meekijken met Mind Vision | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.364 | Vechten op een helling | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.365 | Gevechtslog bij een kampvuur | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.364 | Vechten op een helling | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.365 | Gevechtslog bij een kampvuur | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

@@ -1,4 +1,4 @@
-# 6.266 A campfire burns who stands in it, every 3 seconds, and stops when he leaves.
+# 6.266 A campfire burns who stands in it, every 3 seconds, and stops when he leaves. Row 6.365: always as much, never critical.
 @{
     Account = 'tester15'; Character = 'Wardbreaker'; NeedsCommit = '6f19d4cb'
     Seconds = 90
@@ -22,6 +22,7 @@
         $gaps = @(for ($i = 1; $i -lt $in.Count; $i++) { [math]::Round($in[$i].At - $in[$i - 1].At, 1) })
         Check 'It burns again and again' ($in.Count -ge 3) "$($in.Count) times: $(($in | ForEach-Object { $_.F.amount }) -join ', ')"
         if ($gaps.Count) { Check 'every 3 seconds' (!@($gaps | Where-Object { $_ -lt 2.6 -or $_ -gt 3.6 }).Count) "$($gaps -join ', ') s apart" }
+        if ($in.Count -ge 2) { Check '6.365 Every time the same amount' (@($in | ForEach-Object { $_.F.amount } | Select-Object -Unique).Count -eq 1) "$(($in | ForEach-Object { $_.F.amount }) -join ', ')" }
         if ($cool) { $late = @($burns | Where-Object At -gt $cool.From).Count; Check 'Outside the fire it stops' (!$late) "$late times" }
     }
 }

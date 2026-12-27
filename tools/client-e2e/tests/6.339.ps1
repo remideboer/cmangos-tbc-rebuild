@@ -7,7 +7,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Casts = $false
     Helpers = @{ F9 = "/target $enemy"; F5 = '/use The Decapitator'; F6 = '/use Gnomish Shrink Ray' }
     Watch = @{ log = $true; cast = $true; own = $true; auras = $true; marks = $true; combat = $true; enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
         @{ Keys = @('W:200', 'F5'); Every = 900; Observe = @{ name = 'axe'; cond = 'log'; kind = 'SPELL_DAMAGE'; by = 'by=Tinkerer'; seconds = 25 } }
         @{ Keys = @(); Observe = @{ name = 'answer'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 15 } }
         @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'ray'; cond = 'cast'; spell = 'Gnomish Shrink Ray'; seconds = 12; setup = 'the ray did not go off' } }

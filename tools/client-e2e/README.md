@@ -169,7 +169,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.212` | Level and class are looked at; a sword for two hands sends the shield to the bag; two swords fit | 60 | after a new start of the world |
 | `6.213` | In a fight the trousers stay on, but the weapon can be changed | 90 | no, it leaves another sword in the hand |
 | `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
-| `6.306` | Sunder Armor can miss or be dodged: no stack, and most of the rage back | 230 | yes |
+| `6.306` | Sunder Armor can miss or be dodged: no stack, and most of the rage back. 6.364: never out of range on the slope | 230 | yes |
 | `6.309` | Gas in Naxxramas hurts who only stands there, without a fight | 70 | no, the character dies |
 | `6.315` | Rupture lasts 8 seconds with one combo point and 16 with five; Envenom lights up with Deadly Poison and uses it up | 220 | yes, with poison left |
 | `6.316` | Conflagrate is dark without Immolate and takes it away | 85 | yes |
@@ -201,12 +201,14 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.259-earth` | The same for Earth Elemental Totem | 120 | once in 20 minutes, and 2 minutes after `6.259` |
 | `6.264` | Aspect of the Viper gives mana every 5 seconds, and more the less there is. Without the Snake Trap: a dummy does not walk | 200 | yes |
 | `6.265` | Touch of Weakness answers one blow and is gone; Shadowguard answers three, at most one in 3 seconds | 230 | yes |
-| `6.266` | A campfire burns who stands in it, every 3 seconds, and stops when he leaves | 90 | yes |
+| `6.266` | A campfire burns who stands in it, every 3 seconds, and stops when he leaves. 6.365: always the same amount | 90 | yes |
 | `6.287` | Talbuk Strike throws the paladin back and ends the cast of Holy Light | 300 | yes |
 | `6.288` | Holy Shield hurts the enemy with every block, and never with an own blow | 250 | yes |
 | `6.337` | Noggenfogger, Savory Deviate Delight and the pirate wand each change the player | 100 | yes |
 | `6.339` | The axe that is thrown hurts and starts the fight. Row 6.338: the Shrink Ray makes the tiger small, or now and then something else | 190 | yes |
 | `6.347` | Vial of the Sunwell saves up a little of every heal, and its use lets all of it go | 100 | yes |
+| `6.351` | Enslave Demon: a Lesser Felguard walks along with its spells on the bar. 6.352: sent away, it attacks the warlock | 180 | yes |
+| `6.355` | Mind Control: the keys move the wizard and not the priest; the client names the wizard as its mover | 230 | yes |
 | `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
 | `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
 | `6.216` | A second Polymorph sets the first sheep free, which comes for the mage | 150 | after the respawn of the bear |
@@ -292,9 +294,15 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round seventeen: the numbers in `scenarios.csv`, on a world that has just started. Again, after a repair of the script: `6.236`, `6.246`,
-`6.249`, `6.253`, `6.226`, `6.259`, `6.265`, `6.287`, `6.288`, `6.323` with `6.324` right after it, `6.337` and `6.339`. New is
-`6.259-earth`. `6.221` waits for D-55, `6.266` for D-56, `6.306` for D-53 and `6.15` for D-54, or they fail once more.
+Round seventeen: the numbers in `scenarios.csv`, on a world that has just started. First the repairs of the server: `6.221` (D-55), `6.306`
+(D-53), `6.15` (D-54) and `6.266` (D-56). New are `6.351` and `6.355`. Again, with a better script: `6.236`, `6.246`, `6.249`, `6.226`, `6.259`,
+`6.265`, `6.287`, `6.288`, `6.323` with `6.324` right after it, `6.337` and `6.339`; `6.259-earth` comes last.
+
+`walk-up.ps1 -Ahead` is for an animal that walks about 20 to 35 yards ahead. Played against the server without a client it finds the
+tiger 59 of 60 times; turning on the spot found it 4 of 24 times.
+
+`6.253` waits: two critical blows with enough rage before the tiger dies are luck. `6.356` first asks for a tamed animal, `6.357` can only
+be seen, `6.353` asks for an administrator and `6.354` for an hour.
 
 `6.341` (a ghost that falls) has no script: it asks for a character of its own, and the two free places on tester16 are for the enslaved
 demon and Mind Control. A place for it: graveyard 1287 in Searing Gorge at -6867.3, -1539.8, 241.8. The ghost arrives there with
@@ -545,15 +553,16 @@ does not spoil the test.
 
 ## The cases that never ran
 
-167 of the 423 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+176 of the 432 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
+| Script ready, waits for its round | 5 | `6.351`, `6.352`, `6.355`, `6.364`, `6.365` |
 | New, no script yet | 59 | `6.222-225`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.320`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
-| Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
+| Possible, no script yet | 24 | `6.356`, `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
-| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 23 | `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
-| By hand: a restart, another setting, or a wait or a road too long for a round | 15 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
+| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `6.357`, `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
+| By hand: a restart, another setting, or a wait or a road too long for a round | 17 | `6.353`, `6.354`, `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |
 
 The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags

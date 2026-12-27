@@ -6,7 +6,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Patience = 5 # the tiger stays in the fight: no logout, the client is closed
     Helpers = @{ F6 = '/cast Power Word: Shield(Rank 1)'; F9 = "/target $enemy" }
     Watch = @{ log = $true; cast = $true; own = $true; auras = $true; enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
         @{ Keys = @('F6'); Every = 1700; Observe = @{ name = 'shield'; cond = 'buff'; who = 'player'; spell = 'Power Word: Shield'; seconds = 15; setup = 'no shield' } }
         # Shadow Word: Pain brings the tiger.
         @{ Keys = @('W:400', '4'); Every = 900; Observe = @{ name = 'pull'; cond = 'debuff'; who = 'target'; spell = 'Shadow Word: Pain'; seconds = 30; setup = 'the tiger was not cursed' } }

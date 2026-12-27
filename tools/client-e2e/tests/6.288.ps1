@@ -6,9 +6,10 @@ $enemy = 'Talbuk Thorngrazer'
     Patience = 5 # the talbuk stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy"; F8 = '/startattack' }
     Watch = @{ log = $true; cast = $true; own = $true; enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
         @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Thornguard'; seconds = 40; setup = 'no blow on the talbuk' } }
-        @{ Keys = @('2', 'W:200', 'F8'); Every = 900; Observe = @{ name = 'blocks'; cond = 'wait'; wait = 45; seconds = 47 } }
+        # No steps: the talbuk comes along by itself, and a paladin who walks past it blocks nothing.
+        @{ Keys = @('2', 'F8'); Every = 900; Observe = @{ name = 'blocks'; cond = 'wait'; wait = 45; seconds = 47 } }
     )
     NotProven = 'The shield of light'
     Problem = { OtherAttacker $definition.Watch.enemy }

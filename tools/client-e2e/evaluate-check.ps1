@@ -2631,6 +2631,7 @@ $sunder = 'cast|succeeded;spell=Sunder Armor'; $missed = 'log|SPELL_MISSED;spell
 $good = @('0.00|ready|Sunderer', '0.10|markstacks|now=0', '0.10|rage|now=0') + (Met 'select' 0.1 13) + '16.00|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0' + '16.00|rage|now=40' + (Met 'blow' 13.1 16) +
     "18.00|$sunder" + '18.10|markstacks|now=1' + '18.10|rage|now=25' + "20.00|$sunder" + "20.00|$missed" + '20.10|rage|now=22' + (Met 'avoided' 16.1 20) + (Met 'end' 20.1 21.6) + '21.70|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'out of range on' (Verdict ($good + '19.00|error|Out of range.')) 'too far up the slope'
 ExpectFail 'No stack' (Verdict ($good + '20.20|markstacks|now=2')) 'a stack all the same'
 ExpectFail 'rage comes back' (Verdict ($good -replace 'rage\|now=22', 'rage|now=10')) 'the rage is gone'
 ExpectFail 'now and then' (Verdict ((Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'it always lands'
@@ -2893,14 +2894,14 @@ $test = '6.226'
 $blow = "log|SWING_DAMAGE;spell=Attack;by=Totemic;to=$tiger;amount=90;crit=0"
 $extra = "log|SPELL_DAMAGE;spell=Windfury Attack;by=Totemic;to=$tiger;amount=120;crit=0"
 $heat = "log|SPELL_DAMAGE;spell=Flametongue Attack;by=Totemic;to=$tiger;amount=20;crit=0;school=4"
-$good = @('0.00|ready|Totemic', '0.10|power|attack=200') + (Met 'wind' 0.1 13) + (Met 'select' 13.1 14) + "18.00|$blow" + (Met 'fight' 14.1 18) + "26.00|$blow" + "26.05|$extra" + "26.05|$extra" + (Met 'twice' 18.1 26.1) +
-    (Met 'fire' 26.2 28) + "30.00|$blow" + "30.05|$heat" + (Met 'burn' 28.1 30.1) + (Met 'rock' 30.2 32) + '32.20|power|attack=290' + (Met 'end' 32.1 34.1) + '34.20|done|hits=0'
+$good = @('0.00|ready|Totemic', '0.10|power|attack=200') + (Met 'fire' 0.1 13) + (Met 'select' 13.1 14) + "18.00|$blow" + (Met 'fight' 14.1 18) + "18.05|$heat" + (Met 'burn' 18.1 18.2) + (Met 'wind' 18.3 20) + "26.00|$blow" + "26.05|$extra" + "26.05|$extra" + (Met 'twice' 20.1 26.1) +
+    (Met 'rock' 30.2 32) + '32.20|power|attack=290' + (Met 'end' 32.1 34.1) + '34.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'twice more' (Verdict (@($good | Where-Object { $_ -ne "26.05|$extra" }) + "26.05|$extra")) 'only one extra blow'
 Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { $_ -ne "26.05|$extra" }) + "26.05|$extra" + "26.06|death|$tiger")) 'the tiger died of the first'
-ExpectFail 'burns too' (Verdict ((Before $good 28.05) + "30.00|$blow" + "33.00|$blow" + (Late 'burn' 28.1 48.1) + '48.20|done|hits=0')) 'no fire'
+ExpectFail 'burns too' (Verdict ((Before (Without $good "18.05|$heat") 18.08) + "21.00|$blow" + "24.00|$blow" + (Late 'burn' 18.1 38.1) + '38.20|done|hits=0')) 'no fire'
 ExpectFail 'attack power' (Verdict (Without $good '*attack=290')) 'Rockbiter does nothing'
-ExpectSetup 'no Windfury Attack' (Verdict ((Before $good 18.05) + (Late 'twice' 18.1 78.1) + '78.10|setup|no Windfury Attack in this fight' + '78.20|done|hits=0')) 'no luck'
+ExpectSetup 'no Windfury Attack' (Verdict ((Before $good 20.05) + (Late 'twice' 20.1 80.1) + '80.10|setup|no Windfury Attack in this fight' + '80.20|done|hits=0')) 'no luck'
 
 # --- 6.232 Seed of Corruption
 $test = '6.232'
@@ -3005,6 +3006,7 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'again and again' (Verdict (Without $good '2[369].00|env*')) 'only once'
 ExpectFail 'every 3 seconds' (Verdict ($good -replace '^23.00\|env', '21.00|env')) 'too soon'
 ExpectFail 'it stops' (Verdict ($good + '38.00|env|type=FIRE;amount=14')) 'it goes on outside'
+ExpectFail 'same amount' (Verdict ($good -replace '^26.00\|env\|type=FIRE;amount=14', '26.00|env|type=FIRE;amount=21')) 'a critical one'
 ExpectSetup 'not reached' (Verdict ((Before $good 14.15) + (Late 'burnt' 14.2 49.2) + '49.20|setup|the fire was not reached' + '49.30|done|hits=0')) 'walked past'
 
 # --- 6.287 Talbuk Strike, and 6.288 Holy Shield
@@ -3024,6 +3026,36 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'A block hurts' (Verdict (Without $good '*spell=Holy Shield*')) 'nothing happens'
 ExpectFail 'only a block' (Verdict ($good + "45.00|$holy")) 'with an own blow'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '*spell=Holy Shield*') '3?.00|*')) 'too few blocks'
+
+# --- 6.351 Enslave Demon, and 6.355 Mind Control
+$test = '6.351'
+$guard = 'log|SWING_DAMAGE;spell=Attack;by=Lesser Felguard;to=Enslaver;amount=30;crit=0'
+$good = @('0.00|ready|Enslaver', '0.10|petbar|level=0;names=', '0.10|petnear|ten=none', '0.10|position|x=500000;y=500000') + (Met 'select' 0.1 13) + '17.00|cast|succeeded;spell=Enslave Demon' + '17.10|petbar|level=23;names=PET_ACTION_ATTACK/Fire Shield/Knockdown' + '17.10|petnear|ten=1' + (Met 'enslave' 13.1 17.2) + (Met 'around' 17.3 19.3) +
+    '22.00|position|x=503500;y=500000' + (Met 'walk' 19.4 28.4) + '29.00|petbar|level=0;names=' + (Met 'dismiss' 28.5 29) + "31.00|$guard" + (Met 'revenge' 29.1 31) + (Met 'end' 31.1 32.1) + '32.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'obeys' (Verdict ((Before (Without $good '17.10*') 17.05) + (Late 'enslave' 13.1 53.1) + '53.20|done|hits=0')) 'an empty bar'
+Expect 'INCONCLUSIVE' (Verdict ((Before (Without $good '17.10*') 17.05) + '17.00|log|SPELL_MISSED;spell=Enslave Demon;by=Enslaver;to=Lesser Felguard;how=RESIST' + (Late 'enslave' 13.1 53.1) + '53.20|done|hits=0')) 'resisted every time'
+ExpectSetup 'never went off' (Verdict ((Before $good 13.05) + (Late 'enslave' 13.1 53.1) + '53.20|done|hits=0')) 'no cast'
+ExpectFail 'Fire Shield and' (Verdict ($good -replace 'Fire Shield/', '')) 'half a bar'
+ExpectFail 'walks along' (Verdict ($good + '27.00|petnear|ten=0')) 'it stays behind'
+ExpectFail 'does not strike' (Verdict ($good + "24.00|$guard")) 'it goes on fighting'
+ExpectFail 'leaves the bar' (Verdict ((Before (Without $good '29.00|petbar*') 28.45) + (Late 'dismiss' 28.5 43.5) + '43.60|done|hits=0')) 'it cannot be sent away'
+ExpectFail 'turns on' (Verdict ((Before $good 29.05) + (Late 'revenge' 29.1 49.1) + '49.20|done|hits=0')) 'it forgives'
+$test = '6.355'
+$cold = 'log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Mindbender;amount=20;crit=0;school=16'
+$wire = 'CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD CMSG_CAST_SPELL SMSG_CLIENT_CONTROL_UPDATE CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD'
+$good = @('0.00|ready|Mindbender', '0.10|petbar|level=0;names=', '0.10|position|x=500000;y=500000') + (Met 'select' 0.1 13) + '17.00|cast|succeeded;spell=Mind Control' + '17.10|petbar|level=9;names=PET_ACTION_ATTACK/Frostbolt' + (Met 'control' 13.1 17.2) + (Met 'rest' 17.3 19.3) + (Met 'lead' 19.4 24.4) +
+    '25.00|petbar|level=0;names=' + (Met 'stop' 24.5 25) + "28.00|$cold" + (Met 'revenge' 25.1 28) + '29.00|position|x=501200;y=500000' + (Met 'own' 28.1 31.1) + '31.20|done|hits=0'
+Expect 'PASS' (Verdict $good -packets $wire) 'good record'
+ExpectFail 'obeys' (Verdict ((Before (Without $good '17.10*') 17.05) + (Late 'control' 13.1 53.1) + '53.20|done|hits=0') -packets $wire) 'nothing happens'
+ExpectSetup 'never went off' (Verdict ((Before $good 13.05) + (Late 'control' 13.1 53.1) + '53.20|done|hits=0') -packets $wire) 'no cast'
+ExpectFail 'Frostbolt on the bar' (Verdict ($good -replace 'PET_ACTION_ATTACK/', '') -packets $wire) 'no attack'
+ExpectFail 'do not move the priest' (Verdict ($good + '21.00|position|x=501000;y=500000') -packets $wire) 'the priest walks'
+ExpectFail 'takes over' (Verdict $good -packets 'CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD CMSG_CAST_SPELL SMSG_CLIENT_CONTROL_UPDATE') 'the client keeps the priest'
+ExpectFail 'walks with it' (Verdict $good -packets 'CMSG_CAST_SPELL SMSG_CLIENT_CONTROL_UPDATE CMSG_SET_ACTIVE_MOVER') 'the wizard stands'
+ExpectFail 'control stops' (Verdict ((Before (Without $good '25.00|petbar*') 24.45) + (Late 'stop' 24.5 94.5) + '94.60|done|hits=0') -packets $wire) 'forever'
+ExpectFail 'attacks the priest' (Verdict ((Before $good 25.05) + (Late 'revenge' 25.1 45.1) + '45.20|done|hits=0') -packets $wire) 'it forgives'
+ExpectFail 'priest again' (Verdict (Without $good '29.00|position*') -packets $wire) 'the priest is stuck'
 
 # --- 6.337, 6.339 and 6.347 toys and trinkets
 $test = '6.337'

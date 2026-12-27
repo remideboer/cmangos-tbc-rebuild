@@ -1,4 +1,5 @@
 # 6.306 Sunder Armor can miss or be dodged or parried: no stack then, and most of the rage comes back.
+# Row 6.364: on this slope the ravager comes so close that Sunder Armor is never out of range.
 # Not on a dummy: those are of level 1, and nobody of a high level misses them.
 $enemy = 'Quillfang Ravager'
 @{
@@ -20,6 +21,10 @@ $enemy = 'Quillfang Ravager'
         $casts = @(Lines 'cast' 'succeeded;spell=Sunder Armor').Count
         # One in ten is avoided: 30 without one happen in 4 of a hundred tests.
         Check 'Sunder Armor is avoided now and then' $(if ($miss) { $true } elseif ($try -and !$try.Met -and $casts -ge 30) { $false }) $(if ($miss) { "$($miss.F.how) after $casts casts" } else { "never in $casts casts" })
+        if ($try) {
+            $far = @(Lines 'error' 'Out of range' | Where-Object { $_.At -gt $try.From + 1 -and $_.At -le $try.To }).Count
+            Check '6.364 It is never out of range on the slope' $(if ($far) { $false } elseif ($casts) { $true }) "$far times, $casts casts"
+        }
         if ($miss) {
             $before = Held 'markstacks' ($miss.At - 0.4); $after = Held 'markstacks' ($miss.At + 0.6)
             # The ravager cannot have more than five anyway.

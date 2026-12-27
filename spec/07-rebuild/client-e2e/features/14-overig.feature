@@ -1878,7 +1878,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik achter elkaar Seal of Command, Vengeance en Blood gebruik, met na elk zegel een slag en Judgement
       Dan noemt het gevechtslog Judgement of Command, Judgement of Vengeance en Judgement of Blood
 
-    @TC-6.351 @handmatig
+    @TC-6.351 @auto
     Scenario: Een demon van de vijand gehoorzaamt na Enslave Demon
       Gegeven "Enslaver" op tester16 staat bij een Lesser Felguard in Ashenvale
       Als ik Enslave Demon op die demon gebruik en wegloop
@@ -1887,7 +1887,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik hem op een andere Lesser Felguard afstuur
       Dan vecht hij daarmee
 
-    @TC-6.352 @handmatig
+    @TC-6.352 @auto
     Scenario: Een weggestuurde demon keert zich tegen de warlock
       Gegeven "Enslaver" op tester16 heeft een Lesser Felguard met Enslave Demon
       Als ik hem via de balk wegstuur
@@ -1908,7 +1908,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daar een uur speel
       Dan begint of stopt het in die tijd vanzelf met sneeuwen
 
-    @TC-6.355 @handmatig
+    @TC-6.355 @auto
     Scenario: Als priest een vijand besturen met Mind Control
       Gegeven "Mindbender" op tester16 staat bij de Defias in Elwynn Forest
       Als ik Mind Control op een Defias Rogue Wizard gebruik
@@ -1936,7 +1936,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als het kanaal stopt
       Dan zie ik weer vanuit mijn priest
 
-    @TC-6.364 @handmatig
+    @TC-6.364 @auto
     Scenario: Vechten op een helling
       Gegeven "Sunderer" op tester16 staat op een helling en een Quillfang Ravager valt aan
       Als ik auto attack aanzet en Sunder Armor gebruik
@@ -1944,9 +1944,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En raakt Sunder Armor zonder de melding Out of range
       En blijft de vijand staan zolang ik niet echt wegloop
 
-    @TC-6.365 @handmatig
+    @TC-6.365 @auto
     Scenario: Gevechtslog bij een kampvuur
-      Gegeven "Sunderer" op tester16 staat midden in een brandend kampvuur
+      Gegeven "Wardbreaker" op tester15 staat midden in een brandend kampvuur
       Als ik daar tien seconden blijf staan
       Dan toont de client elke drie seconden schade door vuur
       En is die schade steeds even groot en nooit kritiek

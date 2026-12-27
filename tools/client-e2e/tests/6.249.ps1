@@ -6,7 +6,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Patience = 30
     Helpers = @{ F9 = "/target $enemy" }
     Watch = @{ log = $true; cast = $true; own = $true; rage = $true; bars = $true; xp = $true; deaths = $true; bag = @(6265); enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
         @{ Keys = @('W:300', '5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
         @{ Keys = @('7'); Every = 3000; Observe = @{ name = 'die'; cond = 'death'; unit = $enemy; seconds = 100; setup = 'the tiger did not die' } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }

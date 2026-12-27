@@ -9,7 +9,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Steps = @(
         @{ Keys = @('9'); Every = 1700; Observe = @{ name = 'touch'; cond = 'buff'; who = 'player'; spell = 'Touch of Weakness'; seconds = 30; setup = 'no Touch of Weakness' } }
         @{ Keys = @('0'); Every = 1700; Observe = @{ name = 'guard'; cond = 'buff'; who = 'player'; spell = 'Shadowguard'; seconds = 12; setup = 'no Shadowguard' } }
-    ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
+    ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
         # Mind Blast brings the tiger.
         @{ Keys = @('W:300', '7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'started'; spell = 'Mind Blast'; seconds = 30; setup = 'no Mind Blast' } }
         @{ Keys = @(); Observe = @{ name = 'struck'; cond = 'log'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; seconds = 25; setup = 'the tiger did not strike' } }
