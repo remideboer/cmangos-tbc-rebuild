@@ -17,7 +17,8 @@ public final class CharacterDb {
                     + "logout_time BIGINT, is_logout_resting INT, rest_bonus FLOAT, zone INT, at_login INT, "
                     + "health INT, power1 INT, power2 INT, power3 INT, power4 INT, power5 INT, "
                     + "watchedFaction BIGINT, ammoId INT, actionBars INT, deleteDate BIGINT, "
-                    + "resettalents_cost INT DEFAULT 0, resettalents_time BIGINT DEFAULT 0, stable_slots INT DEFAULT 0, totalHonorPoints INT DEFAULT 0)",
+                    + "resettalents_cost INT DEFAULT 0, resettalents_time BIGINT DEFAULT 0, stable_slots INT DEFAULT 0, totalHonorPoints INT DEFAULT 0, "
+                    + "exploredZones TEXT)",
             "CREATE TABLE item_instance (guid INT PRIMARY KEY, owner_guid INT, itemEntry INT, creatorGuid INT, "
                     + "giftCreatorGuid INT, count INT, duration INT, charges TEXT, flags INT, enchantments TEXT, "
                     + "randomPropertyId INT, durability INT, itemTextId INT)",

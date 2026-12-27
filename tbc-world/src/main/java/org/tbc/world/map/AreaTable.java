@@ -45,11 +45,15 @@ public final class AreaTable {
     /** AreaTable.dbc / playercreateinfo Mulgore. */
     public static final int MULGORE = 215;
 
-    public record Entry(int id, int parentZone, int exploreFlag) {
+    /** {@code level} is that of its enemies, 0 = a place that the client does not name when it is discovered. */
+    public record Entry(int id, int parentZone, int exploreFlag, int level) {
         int zoneOrSelf() {
             return parentZone != 0 ? parentZone : id;
         }
     }
+
+    /** Column of AreaTable.dbc with the level of the area. */
+    private static final int LEVEL = 10;
 
     private final Map<Integer, Entry> byId = new HashMap<>();
     private final Map<Integer, Entry> byFlag = new HashMap<>();
@@ -76,7 +80,11 @@ public final class AreaTable {
     }
 
     public void add(int id, int parentZone, int exploreFlag) {
-        Entry e = new Entry(id, parentZone, exploreFlag);
+        add(id, parentZone, exploreFlag, 0);
+    }
+
+    public void add(int id, int parentZone, int exploreFlag, int level) {
+        Entry e = new Entry(id, parentZone, exploreFlag, level);
         byId.put(id, e);
         if (exploreFlag != 0) {
             byFlag.put(exploreFlag, e);
@@ -95,6 +103,11 @@ public final class AreaTable {
         }
         Entry e = byId.get(areaId);
         return e == null ? 0 : e.exploreFlag;
+    }
+
+    public int level(int areaId) {
+        Entry e = byId.get(areaId);
+        return e == null ? 0 : e.level;
     }
 
     public int zoneId(int flagOrId) {
@@ -117,7 +130,7 @@ public final class AreaTable {
                 if (row.length < 4 || row[0] == 0) {
                     continue;
                 }
-                add(row[0], row[2], row[3]);
+                add(row[0], row[2], row[3], row.length > LEVEL ? row[LEVEL] : 0);
                 n++;
             }
             log.info("AreaTable {} rows from {}", n, file);

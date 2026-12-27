@@ -2268,6 +2268,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de Witherbark Shadowcaster aan de ronde begint
       Dan lopen de andere vier mee en houden ze hun plaats naast de leider
 
+    @TC-6.405 @handmatig
+    Scenario: Verkende gebieden blijven op de kaart staan
+      Gegeven ik speel een eigen personage (testpersonages beginnen bij elke start van de server opnieuw)
+      Als ik naar een plek loop die op de wereldkaart nog leeg is
+      Dan meldt de client dat ik die plek heb ontdekt en verschijnt zij op de kaart
+      En als de server opnieuw is gestart, staat zij er nog
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

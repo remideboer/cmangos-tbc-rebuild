@@ -145,6 +145,11 @@ final class CharacterLoadSession {
             log.warn("load honor {}", e.getMessage());
         }
         try {
+            ExploredPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load explored areas {}", e.getMessage());
+        }
+        try {
             DailyQuestPersist.load(c, p);
         } catch (Exception e) {
             log.warn("load daily quests {}", e.getMessage());

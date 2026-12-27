@@ -440,26 +440,8 @@ public final class WorldSession {
         world.instances.arrived(p);
     }
 
-    /**
-     * CMaNGOS CheckAreaExploreAndOutdoor — uncover map fog via PLAYER_EXPLORED_ZONES VALUES.
-     * Prefer Terrain grid area flag; fall back to AreaTable.exploreFlag for CMSG_ZONEUPDATE area id.
-     */
     void maybeExplore(World world) {
-        if (player == null || !player.alive() || player.ghost) {
-            return;
-        }
-        int flag = world.terrain.area(player.mapId, player.x, player.y);
-        if (flag == 0) {
-            flag = world.areas.exploreFlag(player.zoneClient);
-        }
-        if (flag == 0) {
-            flag = world.areas.exploreFlag(player.areaId);
-        }
-        int field = player.exploreAreaFlag(flag);
-        if (field < 0) {
-            return;
-        }
-        Broadcaster.ownValues(player, field);
+        Discovery.check(world, player);
     }
 
     void handleWorldportAck(World world) {

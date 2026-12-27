@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 304 | 179 | 2 | 0 | 5 | 118 |
-| **Totaal** | 485 | 285 | 2 | 0 | 7 | 191 |
+| Overig werk zonder eigen testpersonage | 305 | 179 | 2 | 0 | 5 | 119 |
+| **Totaal** | 486 | 285 | 2 | 0 | 7 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1068,6 +1068,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ✅ pass | d4e508f | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  |
 | TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.404 | Een patrouille loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.405 | Verkende gebieden blijven op de kaart staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

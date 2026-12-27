@@ -98,6 +98,8 @@ If `IsBeingTeleportedFar()`, `SaveToDB` returns without writing and sets `DELAYE
 
 Not in this list: hearth (`character_homebind`, written when bind changes or on first load fallback); account-data blobs ([session-misc.md](../03-protocol/packets/session-misc.md)).
 
+`exploredZones` (`persist/ExploredPersist`): the 128 `PLAYER_EXPLORED_ZONES` fields as unsigned numbers with a space after each; left out while nothing is discovered. A new area with a level sends `SMSG_EXPLORATION_EXPERIENCE` (area id, XP). The rebuild sends 0 XP and gives none, because a level takes 1000 XP here; CMaNGOS gives `exploration_basexp` by level.
+
 Child write styles:
 
 | Style | Tables |
