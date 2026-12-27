@@ -25,6 +25,8 @@ class PaladinBlessingsDurationYamlTest {
             19977, 19978, 19979, 27144,
             // Blessing of Kings
             20217,
+            // Blessing of Salvation
+            1038,
             // Blessing of Sanctuary
             20911, 20912, 20913, 20914, 27168);
 

@@ -31,5 +31,10 @@ class ServerSqlTest {
         assertTrue(sql.contains("UPDATE `spell_template` SET `DurationIndex`=30 WHERE `Id`=19740;"), "a blessing");
         assertFalse(sql.contains("templateId"), "a class delta has no column in spell_template");
         assertTrue(sql.contains("UPDATE `player_xp_for_level` SET `xp_for_next_level` = 1000;"), "1000 XP per level");
+        for (String npc : new String[] {"Grandmaster''s Training Dummy", "Advanced Training Dummy", "Beginner Training Dummy",
+                "Dual Specialization Crystal", "Magister Stellaria", "Highlord Boosterian", "Shav Cutiss"}) {
+            assertTrue(sql.contains("'" + npc + "'"), npc);
+        }
+        assertTrue(sql.contains("(300000, 2, 132,") && sql.contains("(713, 300000)"), "the quest and who gives it");
     }
 }

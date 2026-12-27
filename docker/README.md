@@ -56,7 +56,7 @@ The containers do not start by themselves with Docker or Windows.
 Every start applies them to `tbcmangos` before auth and world start, so an existing volume gets a new one too:
 
 - `content/spells/*.yaml`, the `server:` part: seals and blessings of a paladin last 30 minutes.
-- `content/world/*.sql`: every level takes 1000 XP.
+- `content/world/*.sql`: every level takes 1000 XP, the own NPCs and their places, and the quest "A Continued Threat".
 
 Write a statement in `content/world` so that it can run on every start. Removing it does not bring the old value back.
 A change made in the running database by hand or with `tbc-editor` stays, unless one of these files sets the same value.

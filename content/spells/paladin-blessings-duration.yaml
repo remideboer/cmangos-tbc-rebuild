@@ -201,3 +201,11 @@ client:
     DurationIndex: 30
 server:
   DurationIndex: 30
+---
+kind: spell
+id: 1038
+client:
+  Spell:
+    DurationIndex: 30
+server:
+  DurationIndex: 30

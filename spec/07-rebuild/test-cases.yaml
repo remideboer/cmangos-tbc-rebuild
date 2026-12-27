@@ -13059,4 +13059,6 @@ cases:
     expect:
       - "The seal and the blessing last 30 minutes"
       - "The XP bar holds 1000 XP at every level"
+      - "Balir Frosthammer offers A Continued Threat again after each turn-in, once A New Threat is done"
+      - "Three training dummies stand at each capital city"
     automation: "ServerSqlTest for the statements; the database in the container by hand"
