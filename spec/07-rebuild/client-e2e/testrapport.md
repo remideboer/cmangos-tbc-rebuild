@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 337 | 210 | 2 | 0 | 6 | 119 |
+| Overig werk zonder eigen testpersonage | 339 | 210 | 2 | 0 | 6 | 121 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 533 | 317 | 3 | 0 | 8 | 205 |
+| **Totaal** | 535 | 317 | 3 | 0 | 8 | 207 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1116,6 +1116,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.417 | Een bewaarde raid komt terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.418 | Een raid met een tweede speler | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.419 | Wie een raid verlaat, vertrekt alleen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een groep deelt de buit**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.436 | Loten om een groen voorwerp | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.437 | Om de beurt plunderen en geld delen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

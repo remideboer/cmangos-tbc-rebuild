@@ -8,7 +8,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.session.AuctionHandler;
-import org.tbc.world.loot.GroupLoot;
+import org.tbc.world.loot.SharedLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class Slice15P0Test {
             new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
-    void tpSl15LootNeedVsGreed() {
+    void tpSl15LeaderSetsTheLootMethod() {
         World world = World.inMemory();
         WowClientDouble a = new WowClientDouble();
         WowClientDouble b = new WowClientDouble();
@@ -47,39 +47,13 @@ class Slice15P0Test {
         a.clear();
         b.clear();
         WowBuffer method = new WowBuffer(16);
-        method.putU32(GroupLoot.METHOD_NEED_BEFORE_GREED);
+        method.putU32(SharedLoot.NEED_BEFORE_GREED);
         method.putU64(pa.guid);
         method.putU32(2);
         a.handle(world, Opcodes.CMSG_LOOT_METHOD, method.array());
         byte[] list = lastPayload(a, Opcodes.SMSG_GROUP_LIST);
         assertEquals(0, list[0] & 0xFF, "party (not raid) type");
-        assertEquals(GroupLoot.METHOD_NEED_BEFORE_GREED, lootMethodFromList(list));
-
-        a.clear();
-        b.clear();
-        a.loot(world, corpse.guid);
-
-        byte[] startA = lastPayload(a, Opcodes.SMSG_LOOT_START_ROLL);
-        byte[] startB = lastPayload(b, Opcodes.SMSG_LOOT_START_ROLL);
-        assertStartRoll(startA, corpse.guid);
-        assertStartRoll(startB, corpse.guid);
-
-        WowBuffer need = roll(corpse.guid, 0, GroupLoot.ROLL_NEED);
-        WowBuffer greed = roll(corpse.guid, 0, GroupLoot.ROLL_GREED);
-        a.handle(world, Opcodes.CMSG_LOOT_ROLL, need.array());
-        b.handle(world, Opcodes.CMSG_LOOT_ROLL, greed.array());
-
-        byte[] won = lastPayload(a, Opcodes.SMSG_LOOT_ROLL_WON);
-        WowBuffer w = new WowBuffer(won);
-        assertEquals(corpse.guid, w.getU64());
-        assertEquals(0, w.getU32());
-        assertEquals(Content.ITEM_WORN_SHORTSWORD, w.getU32());
-        w.getU32();
-        w.getU32();
-        assertEquals(pa.guid, w.getU64());
-        w.getU8();
-        assertEquals(GroupLoot.ROLL_NEED, w.getU8());
-        assertTrue(b.saw(Opcodes.SMSG_LOOT_ROLL_WON));
+        assertEquals(SharedLoot.NEED_BEFORE_GREED, lootMethodFromList(list));
     }
 
     @Test
@@ -504,25 +478,6 @@ class Slice15P0Test {
         a.groupInvite(world, bName);
         b.groupAccept(world);
         return new Pair(world, a, b);
-    }
-
-    private static void assertStartRoll(byte[] payload, long lootGuid) {
-        WowBuffer s = new WowBuffer(payload);
-        assertEquals(lootGuid, s.getU64());
-        assertEquals(0, s.getU32());
-        assertEquals(Content.ITEM_WORN_SHORTSWORD, s.getU32());
-        s.getU32();
-        s.getU32();
-        assertEquals(GroupLoot.TIMEOUT_MS, s.getU32());
-        assertEquals(GroupLoot.VOTE_MASK, s.getU8());
-    }
-
-    private static WowBuffer roll(long lootGuid, int slot, int type) {
-        WowBuffer b = new WowBuffer(13);
-        b.putU64(lootGuid);
-        b.putU32(slot);
-        b.putU8(type);
-        return b;
     }
 
     /** SMSG_GROUP_LIST loot method byte after leader guid when there is at least one other member. */

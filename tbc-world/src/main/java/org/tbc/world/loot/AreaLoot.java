@@ -13,7 +13,6 @@ import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
@@ -25,7 +24,7 @@ import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /**
- * While a companion is out, take tagged corpse loot within a short walk of the player.
+ * While a companion is out, take tagged corpse loot within a short walk of the player. What a group shares is left alone.
  * Bags fill the player, then each companion in slot order. Higher rarity wins a slot;
  * inside a rarity the fitting stack worth the most copper wins.
  */
@@ -44,10 +43,6 @@ public final class AreaLoot {
             return;
         }
         if (!companionsOut(owner) || !owner.alive()) {
-            return;
-        }
-        Group group = owner.group;
-        if (group != null && GroupLoot.rolling(group.lootMethod)) {
             return;
         }
         int waited = WAIT.getOrDefault(owner.guid, 0) + diff;
@@ -156,7 +151,8 @@ public final class AreaLoot {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         List<Creature> corpses = new ArrayList<>();
         for (Creature c : map.creaturesNear(owner, RANGE)) {
-            if (c == null || !c.lootable || c.alive() || c.taggedBy != owner.guid || c.guid == owner.lootGuid) {
+            if (c == null || !c.lootable || c.alive() || c.taggedBy != owner.guid || c.shared != null
+                    || c.guid == owner.lootGuid) {
                 continue;
             }
             if (dist(owner, c) > RANGE) {

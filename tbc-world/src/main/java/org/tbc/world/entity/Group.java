@@ -1,6 +1,7 @@
 package org.tbc.world.entity;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.loot.SharedLoot;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,18 +25,18 @@ public final class Group {
     public long leaderGuid;
     public long leaderLastOnlineMs;
     public boolean raid;
-    public int lootMethod;
+    /** Group::Create: need or greed for what is green or better. */
+    public int lootMethod = SharedLoot.GROUP_LOOT;
     public int lootThreshold = 2;
+    /** The master looter. */
     public long looterGuid;
+    /** Whose turn it is to take what nobody rolls for. */
+    public long turnGuid;
     public int difficulty;
     public final List<Player> members = new ArrayList<>();
     public final long[] icons = new long[8];
     public int instanceId;
     public int bindMap;
-    public long rollLootGuid;
-    public int rollSlot;
-    public int rollItemId;
-    public final Map<Long, Integer> rollVotes = new HashMap<>();
     public final Map<Long, Integer> subgroups = new HashMap<>();
     public final Map<Long, Integer> flags = new HashMap<>();
 
@@ -88,6 +89,7 @@ public final class Group {
         if (from.guid != to.guid) {
             leaderGuid = leads(from) ? to.guid : leaderGuid;
             looterGuid = looterGuid == from.guid ? to.guid : looterGuid;
+            turnGuid = turnGuid == from.guid ? to.guid : turnGuid;
             subgroups.remove(from.guid);
             flags.remove(from.guid);
         }

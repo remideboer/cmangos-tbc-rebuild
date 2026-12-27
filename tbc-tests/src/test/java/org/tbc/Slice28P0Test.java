@@ -35,27 +35,6 @@ class Slice28P0Test {
     }
 
     @Test
-    void tpSl28MasterLootGive() {
-        World world = World.inMemory();
-        WowClientDouble a = login(world, ACC_A, "Leader");
-        WowClientDouble b = login(world, ACC_B, "Share");
-        a.groupInvite(world, "Share");
-        b.groupAccept(world);
-        Player mate = b.session().player();
-        int before = mate.items.size();
-        b.clear();
-        WowBuffer give = new WowBuffer(17);
-        give.putU64(1);
-        give.putU8(0);
-        give.putU64(mate.guid);
-        a.handle(world, Opcodes.CMSG_LOOT_MASTER_GIVE, give.array());
-        assertTrue(mate.items.size() > before);
-        byte[] push = lastPayload(b, Opcodes.SMSG_ITEM_PUSH_RESULT);
-        assertEquals(mate.guid, WowClientDouble.u64le(push, 0));
-        assertEquals(25, WowClientDouble.u32le(push, 8 + 4 + 4 + 4 + 1 + 4));
-    }
-
-    @Test
     void tpSl28GmTicketHasText() {
         World world = World.inMemory();
         WowClientDouble a = login(world, ACC_A, "Leader");

@@ -36,7 +36,13 @@ public final class CreatureLifecycle {
             return false;
         }
         Fleeing.dead(m, c);
+        if (c.shared != null) {
+            c.shared.finishRolls(nowMs);
+        }
         if (!c.corpseRemoved && c.corpseExpireAtMs > 0 && nowMs >= c.corpseExpireAtMs) {
+            if (c.shared != null) {
+                c.shared.gone();
+            }
             combat.removeCorpse(c);
             destroyObject.accept(m, c);
         }

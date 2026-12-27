@@ -353,13 +353,6 @@ class LaterP0Test {
         c.a.handle(c.world, Opcodes.CMSG_PUSHQUESTTOPARTY, push.array());
         assertTrue(c.a.saw(Opcodes.MSG_QUEST_PUSH_RESULT));
         assertTrue(c.b.saw(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS));
-        WowBuffer give = new WowBuffer(17);
-        give.putU64(1);
-        give.putU8(0);
-        give.putU64(c.b.session().player().guid);
-        int before = c.b.session().player().items.size();
-        c.a.handle(c.world, Opcodes.CMSG_LOOT_MASTER_GIVE, give.array());
-        assertTrue(c.b.session().player().items.size() > before);
         c.a.clear();
         WowBuffer ticket = new WowBuffer(16);
         ticket.putCString("stuck");

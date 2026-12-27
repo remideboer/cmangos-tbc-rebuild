@@ -3,7 +3,7 @@ account: tester30
 characters:
   # Theramore, next to a dummy that does not strike back. Devotion Aura shows who is in the party.
   - name: Raidlead
-    tests: "6.415 to 6.419"
+    tests: "6.415 to 6.419, 6.436, 6.437"
     race: human
     class: paladin
     level: 70

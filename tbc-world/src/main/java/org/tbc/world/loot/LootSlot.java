@@ -15,12 +15,17 @@ public record LootSlot(int slot, int itemId, int count, int displayId, int prope
     }
 
     public void write(WowBuffer b) {
+        write(b, OWNER);
+    }
+
+    /** {@code type}: LootSlotType, what this player may do with it. */
+    void write(WowBuffer b, int type) {
         b.putU8(slot);
         b.putU32(itemId);
         b.putU32(count);
         b.putU32(displayId);
         b.putU32(seed);
         b.putU32(property);
-        b.putU8(OWNER);
+        b.putU8(type);
     }
 }

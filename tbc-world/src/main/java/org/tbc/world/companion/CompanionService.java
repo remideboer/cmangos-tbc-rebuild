@@ -815,7 +815,7 @@ public final class CompanionService {
             onWorldBodyDied(world, c);
             return;
         }
-        world.objectMgr.fillCorpseLoot(c, tapper);
+        org.tbc.world.loot.SharedLoot.fill(world, c, tapper);
         CorpseSkin.markIfNothingToLoot(c, world.objectMgr);
         leaveCompanionCombatIfFighting(world, tapper, c.guid);
     }

@@ -448,6 +448,8 @@ public final class SocialHandler {
         if (from.group == null) {
             Group made = new Group();
             made.leaderGuid = from.guid;
+            made.looterGuid = from.guid;
+            made.turnGuid = from.guid;
             made.leaderLastOnlineMs = world.nowMs();
             made.difficulty = from.difficulty;
             made.add(from);

@@ -581,8 +581,7 @@ public final class Combat {
         c.corpseExpireAtMs = 0;
         c.corpseRemoved = true;
         c.lootable = false;
-        c.lootGold = 0;
-        c.lootItems.clear();
+        c.clearLoot();
         c.taggedBy = 0;
         c.relocate(c.spawnX, c.spawnY, c.spawnZ, c.spawnO);
         c.motion.moveIdle();
@@ -804,8 +803,7 @@ public final class Combat {
         c.threatManager.reset();
         c.taggedBy = 0;
         c.lootable = false;
-        c.lootGold = 0;
-        c.lootItems.clear();
+        c.clearLoot();
         c.combatStartMs = 0;
         c.evadeTimerMs = 0;
         c.setHealth(c.maxHealth());
@@ -842,8 +840,7 @@ public final class Combat {
         c.setHealth(c.maxHealth());
         c.setPower(c.maxPower());
         c.lootable = false;
-        c.lootGold = 0;
-        c.lootItems.clear();
+        c.clearLoot();
         c.taggedBy = 0;
         c.respawnAtMs = 0;
         c.corpseExpireAtMs = 0;
@@ -957,7 +954,7 @@ public final class Combat {
         if (!c.lootable && !(c.skinned && !c.lootItems.isEmpty())) {
             return false;
         }
-        return c.taggedBy == 0 || c.taggedBy == p.guid;
+        return c.shared != null ? c.shared.canLoot(p) : c.taggedBy == 0 || c.taggedBy == p.guid;
     }
 
     /** UNIT_DYNFLAG_LOOTABLE (UnitDynFlags). */

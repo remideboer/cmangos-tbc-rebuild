@@ -2433,6 +2433,24 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de raid verlaat
       Dan blijven de andere twee bij elkaar en leidt een van hen de raid
 
+  Regel: Een groep deelt de buit
+
+    @TC-6.436 @handmatig
+    Scenario: Loten om een groen voorwerp
+      Gegeven "Raidlead" op tester30 zit in een groep met een tweede speler
+      Als een van beiden een vijand opent die een groen voorwerp heeft
+      Dan vraagt het spel beide spelers om need, greed of pass
+      Als de een need kiest en de ander greed
+      Dan staat in de chat wie wint met welk getal
+      En heeft de winnaar het voorwerp in de tas
+
+    @TC-6.437 @handmatig
+    Scenario: Om de beurt plunderen en geld delen
+      Gegeven "Raidlead" op tester30 zit in een groep met een tweede speler
+      Als wij samen enkele vijanden verslaan
+      Dan glinstert elke volgende vijand voor de andere speler
+      En krijgen beide spelers de helft van het geld
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

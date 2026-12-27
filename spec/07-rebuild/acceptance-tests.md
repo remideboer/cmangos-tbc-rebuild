@@ -2253,6 +2253,19 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-997` — Custom: one player leads a raid of ten with nine companions; ending it, or another player who joins, leaves four.
 - [x] `TP-SL34-998` — Custom: a raid with companions is two parties, and an aura reaches one of them.
 - [x] `TP-SL34-999` — Custom: a saved raid comes back, and goes along with Play.
+- [x] `TP-SL34-1000` — In a group every corpse is the turn of the next player near. (**p0_junit** `GroupLootTest`, as all to 1012; not client-tested)
+- [x] `TP-SL34-1001` — What the turn leaves in the corpse is for everyone, and the group reads who got it.
+- [x] `TP-SL34-1002` — The highest need wins a green item and gets it; need goes before greed.
+- [x] `TP-SL34-1003` — A roll ends after a minute, and nobody waits for who is offline.
+- [x] `TP-SL34-1004` — What everyone passes on is for who comes first, and leaves the open windows of the others.
+- [x] `TP-SL34-1005` — Need before greed offers need only to who can use the item.
+- [x] `TP-SL34-1006` — The master looter hands out good items and hears why it fails.
+- [x] `TP-SL34-1007` — Money is shared by who was near; with free for all it is not.
+- [x] `TP-SL34-1008` — Quest items show only to who needs them; one for each when the item says so.
+- [x] `TP-SL34-1009` — A winner with full bags keeps the right to the item.
+- [x] `TP-SL34-1010` — A kill counts for the quests of everyone near.
+- [x] `TP-SL34-1011` — Custom: companions leave alone what a group shares.
+- [x] `TP-SL34-1012` — Who skins an animal takes the hide, whoever killed it.
 
 ## Slice 35
 

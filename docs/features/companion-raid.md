@@ -40,4 +40,4 @@ Outside a raid nothing changes for companions, except that they also learn from 
 ## Code
 
 `entity/Group`, `session/GroupHandler`, `session/GroupPresence`, `companion/CompanionService.setRaid`, `spell/PartyMembers`,
-`content/addons/CompanionPartyBar`. Tests: `RaidTest`, `TP-SL34-878` and `990` to `999`; client tests 6.415 to 6.419.
+`content/addons/CompanionPartyBar`. Tests: `RaidTest`, `TP-SL34-878` and `990` to `999`; client tests 6.415 to 6.419. Loot: `group-loot.md`.

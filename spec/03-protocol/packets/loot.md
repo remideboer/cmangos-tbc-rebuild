@@ -145,6 +145,16 @@ Same item header as start-roll, then winner **raw** guid, uint8 rollNumber, uint
 
 Item header only (lootGuid, slot, itemId, suffix, property).
 
+### Values while votes come in
+
+`SMSG_LOOT_ROLL` carries number and type together: pass `128, 128`; need `0, 0`; greed `128, 2`. When the roll ends, the numbers
+follow for everyone who chose the kind that won, `128, 128` for who said nothing, and then `SMSG_LOOT_ROLL_WON`.
+
+### `SMSG_LOOT_LIST` (`0x3F8`)
+
+To everyone who was near when a corpse becomes loot (not for free for all): lootGuid uint64 **raw**, master looter packed (`0` when the
+method is not master loot), whose turn it is packed.
+
 ## Source
 
 - `mangos-tbc/src/game/Loot/LootHandler.cpp`

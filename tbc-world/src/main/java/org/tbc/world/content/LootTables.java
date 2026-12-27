@@ -4,12 +4,15 @@ import org.tbc.world.dbscript.Conditions;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.loot.LootSlot;
+import org.tbc.world.loot.SharedLoot;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntPredicate;
@@ -41,11 +44,14 @@ public final class LootTables {
     }
 
     void fillCorpse(Creature c, Player owner) {
-        if (c == null) {
-            return;
+        if (c != null) {
+            fillCorpse(c, owner == null ? List.of() : List.of(owner), new HashMap<>());
         }
-        c.lootGold = 0;
-        c.lootItems.clear();
+    }
+
+    /** {@code rights} gets who of {@code owners} may have the item in each slot. */
+    public void fillCorpse(Creature c, List<Player> owners, Map<Integer, SharedLoot.Right> rights) {
+        c.clearLoot();
         CreatureTemplate t = mgr.creature(c.entry);
         int lootId = c.entry;
         if (t != null) {
@@ -53,63 +59,89 @@ public final class LootTables {
             int max = Math.max(t.minLootGold(), t.maxLootGold());
             c.lootGold = max > 0 ? between(t.minLootGold(), max) : 0;
         }
-        roll(mgr.creatureLoot.get(lootId), owner, c.lootItems);
+        new Draw(owners, c.lootItems, rights).table(mgr.creatureLoot.get(lootId));
     }
 
-    /** Rolls a whole table: every loose row by itself, then one row of every group. */
+    /** Rolls a whole table for one player, or for nobody in particular. */
     public void roll(List<LootRow> rows, Player owner, List<LootSlot> into) {
-        if (rows == null) {
-            return;
-        }
-        Map<Integer, List<LootRow>> groups = new TreeMap<>();
-        for (LootRow row : rows) {
-            if (row.group() > 0) {
-                groups.computeIfAbsent(row.group(), k -> new ArrayList<>()).add(row);
-            } else if (allowed(row, owner) && percent() < row.chance()) {
-                drop(row, owner, into);
-            }
-        }
-        for (List<LootRow> group : groups.values()) {
-            LootRow picked = pick(group, owner, into);
-            if (picked != null) {
-                drop(picked, owner, into);
-            }
-        }
+        new Draw(owner == null ? List.of() : List.of(owner), into, new HashMap<>()).table(rows);
     }
 
-    /** LootGroup::Roll: the rows with a chance share one roll; what that leaves goes to the rows without one. */
-    private LootRow pick(List<LootRow> group, Player owner, List<LootSlot> have) {
-        List<LootRow> shuffled = new ArrayList<>(group);
-        Collections.shuffle(shuffled, ThreadLocalRandom.current());
-        float left = percent();
-        for (LootRow row : shuffled) {
-            if (row.chance() > 0f && allowed(row, owner)) {
-                left -= row.chance();
-                if (left < 0f) {
-                    return row;
+    /** One corpse, chest or bag being filled. An item drops when one of {@code owners} may have it. */
+    private final class Draw {
+        private final List<Player> owners;
+        private final List<LootSlot> into;
+        private final Map<Integer, SharedLoot.Right> rights;
+
+        private Draw(List<Player> owners, List<LootSlot> into, Map<Integer, SharedLoot.Right> rights) {
+            this.owners = owners;
+            this.into = into;
+            this.rights = rights;
+        }
+
+        /** Every loose row by itself, then one row of every group. */
+        private void table(List<LootRow> rows) {
+            if (rows == null) {
+                return;
+            }
+            Map<Integer, List<LootRow>> groups = new TreeMap<>();
+            for (LootRow row : rows) {
+                if (row.group() > 0) {
+                    groups.computeIfAbsent(row.group(), k -> new ArrayList<>()).add(row);
+                } else if (possible(row) && percent() < row.chance()) {
+                    drop(row);
+                }
+            }
+            for (List<LootRow> group : groups.values()) {
+                LootRow picked = pick(group);
+                if (picked != null) {
+                    drop(picked);
                 }
             }
         }
-        for (LootRow row : shuffled) {
-            boolean twice = have.stream().anyMatch(it -> it.itemId() == row.item());
-            if (row.chance() == 0f && allowed(row, owner)
-                    && !(twice && ThreadLocalRandom.current().nextBoolean())) {
-                return row;
-            }
-        }
-        return null;
-    }
 
-    private void drop(LootRow row, Player owner, List<LootSlot> into) {
-        if (row.reference() != 0) {
-            for (int i = 0; i < row.maxCount(); i++) {
-                roll(references.get(row.reference()), owner, into);
-            }
-            return;
+        private boolean possible(LootRow row) {
+            return owners.isEmpty() || owners.stream().anyMatch(p -> allowed(row, p));
         }
-        if (into.size() < MAX_ITEMS && wanted(row, owner)) {
+
+        /** LootGroup::Roll: the rows with a chance share one roll; what that leaves goes to the rows without one. */
+        private LootRow pick(List<LootRow> group) {
+            List<LootRow> shuffled = new ArrayList<>(group);
+            Collections.shuffle(shuffled, ThreadLocalRandom.current());
+            float left = percent();
+            for (LootRow row : shuffled) {
+                if (row.chance() > 0f && possible(row)) {
+                    left -= row.chance();
+                    if (left < 0f) {
+                        return row;
+                    }
+                }
+            }
+            for (LootRow row : shuffled) {
+                boolean twice = into.stream().anyMatch(it -> it.itemId() == row.item());
+                if (row.chance() == 0f && possible(row)
+                        && !(twice && ThreadLocalRandom.current().nextBoolean())) {
+                    return row;
+                }
+            }
+            return null;
+        }
+
+        private void drop(LootRow row) {
+            if (row.reference() != 0) {
+                for (int i = 0; i < row.maxCount(); i++) {
+                    table(references.get(row.reference()));
+                }
+                return;
+            }
+            Set<Long> who = new HashSet<>();
+            owners.stream().filter(p -> allowed(row, p) && wanted(row, p)).forEach(p -> who.add(p.guid));
+            if (into.size() >= MAX_ITEMS || (owners.isEmpty() ? !wanted(row, null) : who.isEmpty())) {
+                return;
+            }
             ItemTemplate it = mgr.item(row.item());
             int property = RandomProperties.roll(it);
+            rights.put(into.size(), new SharedLoot.Right(who, row.needsQuest(), row.condition() != 0));
             into.add(new LootSlot(into.size(), row.item(), Math.max(1, between(row.minCount(), row.maxCount())),
                     it == null ? 0 : it.displayId, property, property < 0 ? RandomProperties.seed(it) : 0));
         }

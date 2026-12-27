@@ -7,7 +7,6 @@ import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -34,7 +33,11 @@ public final class KillRewardService {
         if (org.tbc.world.combat.XpFormulas.worth(p.level, c.level)) {
             world.spells.rules.procs.fire(world.spells, m, org.tbc.world.spell.Procs.kill(p, c), world.nowMs());
         }
-        world.content.killedMonsterCredit(tapper, m, c, Broadcaster.sink(tapper));
+        java.util.Set<Player> credits = sharers(tapper, c);
+        credits.add(tapper);
+        for (Player credited : credits) {
+            world.content.killedMonsterCredit(credited, m, c, Broadcaster.sink(credited));
+        }
         world.companions.afterCreatureKilled(world, c, tapper);
         org.tbc.world.session.LivingPresence.struck(world, tapper);
         world.spells.grantChannelDeathItems(c);
@@ -170,7 +173,7 @@ public final class KillRewardService {
             tapper = killer;
         }
         if (tapper.group != null) {
-            rewardGroupAtKill(world, tapper.group, victim, tapper);
+            rewardGroupAtKill(world, victim, tapper);
             return;
         }
         if (org.tbc.world.companion.CompanionService.companionCount(tapper) > 0) {
@@ -202,9 +205,14 @@ public final class KillRewardService {
         }
     }
 
-    private static void rewardGroupAtKill(World world, Group group, Creature victim, Player tapper) {
+    /** Group::RewardGroupAtKill: who lives and is near. */
+    private static java.util.Set<Player> sharers(Player tapper, Creature victim) {
         java.util.LinkedHashSet<Player> near = new java.util.LinkedHashSet<>();
-        for (Player m : group.members) {
+        if (tapper.group == null) {
+            near.add(tapper);
+            return near;
+        }
+        for (Player m : tapper.group.members) {
             if (m != null && m.alive() && m.isAtGroupRewardDistance(victim)) {
                 near.add(m);
             }
@@ -212,6 +220,11 @@ public final class KillRewardService {
         if (tapper.alive() && tapper.isAtGroupRewardDistance(victim)) {
             near.add(tapper);
         }
+        return near;
+    }
+
+    private static void rewardGroupAtKill(World world, Creature victim, Player tapper) {
+        java.util.Set<Player> near = sharers(tapper, victim);
         for (Player m : near) {
             giveXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
             applyReputation(m, victim, tapper.instanceId != 0 ? 1 : 1f / near.size());

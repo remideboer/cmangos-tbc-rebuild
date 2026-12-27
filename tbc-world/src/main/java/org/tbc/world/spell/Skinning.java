@@ -73,7 +73,8 @@ final class Skinning {
         if (rows == null) {
             return;
         }
-        c.lootItems.clear();
+        c.clearLoot();
+        c.taggedBy = p.guid;
         objects.loot.roll(rows, p, c.lootItems);
     }
 

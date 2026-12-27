@@ -110,6 +110,14 @@ public final class Creature extends Unit {
     public boolean skinned;
     public int lootGold;
     public final java.util.List<org.tbc.world.loot.LootSlot> lootItems = new java.util.ArrayList<>();
+    /** Set when a group killed it. */
+    public org.tbc.world.loot.SharedLoot shared;
+
+    public void clearLoot() {
+        lootGold = 0;
+        lootItems.clear();
+        shared = null;
+    }
     public long combatStartMs;
     public long lastHitMs;
     public int meleeCooldownMs;
