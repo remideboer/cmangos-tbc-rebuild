@@ -5,7 +5,8 @@ characters:
     tests: "6.28, 6.225"
     race: human
     class: paladin
-    level: 32                                             # a level 20 died after 45 seconds of Frostbolts
+    # A level 20 died after 45 seconds of Frostbolts; a level 32 resists each one of a wizard of level 9 or 10.
+    level: 16
     # 24 yards in front of Defias Rogue Wizard 81161, which no other test needs: Frostbolt hurts and slows.
     at: {map: 0, x: -9026.8, y: -1072.4, z: 70.4, o: 1.57}
     zone: 12

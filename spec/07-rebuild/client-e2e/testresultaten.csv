@@ -482,3 +482,32 @@ TC-6.288;2026-12-27;39c59e2;automatisch;1;pass;"15 keer geblokt en 13 keer 161 s
 TC-6.337;2026-12-27;39c59e2;automatisch;1;pass;Vier flessen Noggenfogger geven elk een effect en Savory Deviate Delight geeft Yaaarrrr;Dezelfde opname opnieuw beoordeeld: de toverstaf werkt volgens Spell.dbc alleen op een groepslid en staat nu in TC-6.366;20261227-041543-6.337-1
 TC-6.337;2026-12-27;39c59e2;automatisch;1;pass;"Net zo; op de schermafdrukken een klein skelet en een piraat";Dezelfde opname opnieuw beoordeeld: de toverstaf werkt volgens Spell.dbc alleen op een groepslid en staat nu in TC-6.366;20261227-044832-6.337-1
 TC-6.287;2026-12-27;39c59e2;automatisch;1;inconclusive;De talbuk was een minuut lang nooit binnen 20 yard;TC-6.288 had de dichtstbijzijnde net gedood. In de volgende ronde als eerste;20261227-045029-6.287-1
+TC-6.287;2026-12-27;4914923;automatisch;1;inconclusive;De talbuk viel aan, maar de paladin liep hem voorbij en raakte hem niet;De eerste klap van de talbuk is nu genoeg;20261227-054247-6.287-1
+TC-6.287;2026-12-27;4914923;automatisch;1;inconclusive;Talbuk Strike miste, dus er was niets te beoordelen;"Het script zei ""geslaagd"" zonder iets te meten. Hersteld voor alle tests: zonder oordeel over de spell zelf is een test nooit geslaagd";20261227-062818-6.287-1
+TC-6.287;2026-12-27;4914923;automatisch;1;inconclusive;Talbuk Strike gooit de paladin 5,0 yard terug. Er liep geen Holy Light;De mana was op na drie tests achter elkaar. Het script gebruikt nu rang 1;20261227-063741-6.287-1
+TC-6.287;2026-12-27;4914923;automatisch;1;inconclusive;De paladin ging dood voor Talbuk Strike kwam;"Hij had zijn health van de vorige tests nog niet terug. Vraagt een verse start van de wereld; volgende ronde";20261227-064249-6.287-1
+TC-6.306;2026-12-27;4914923;automatisch;1;inconclusive;"Sunder Armor werd gepareerd en gaf geen stapel; de rage ging van 92 naar 90, maar er viel tegelijk een eigen klap";Een eigen klap geeft ook rage. Het script wacht nu op een tweede ontweken Sunder Armor;20261227-054527-6.306-1
+TC-6.364;2026-12-27;4914923;automatisch;1;pass;"Geen ""Out of range"" op de helling, bij een Sunder Armor";;20261227-054527-6.306-1
+TC-6.306;2026-12-27;4914923;automatisch;1;inconclusive;De ravager stond al bij de krijger, die hem voorbij liep;Slaat nu eerst;20261227-063054-6.306-1
+TC-6.306;2026-12-27;4914923;automatisch;1;inconclusive;De krijger stond niet meer op zijn beginplek en vond de ravager niet;"Vraagt een verse start van de wereld; volgende ronde";20261227-064012-6.306-1
+TC-6.15;2026-12-27;4914923;automatisch;1;inconclusive;Inloggen lukte twee keer niet;"De client was traag; daarna ging het goed";20261227-054739-6.15-1
+TC-6.15;2026-12-27;4914923;automatisch;1;pass;"Zeven Frostbolts; de tovenaar houdt afstand tot zijn mana op 8% staat en komt dan slaan";D-57 is weg;20261227-062238-6.15-1
+TC-6.367;2026-12-27;4914923;automatisch;1;pass;Zes geweerde Frostbolts staan als Resist in het gevechtslog;D-54 en D-57 zijn weg;20261227-062238-6.15-1
+TC-6.242;2026-12-27;4914923;automatisch;1;inconclusive;Een Frostbolt van 23;"Binnen het bereik van 17 tot 26, maar drie zijn nodig. De priest van level 20 weert er te veel en is nu level 16; volgende ronde";20261227-062238-6.15-1
+TC-6.225;2026-12-27;4914923;automatisch;1;inconclusive;Alle Frostbolts werden geweerd;"Terecht: een paladin van level 32 weert bijna alles van een tovenaar van level 9 of 10. Hij is nu level 16; volgende ronde";20261227-055030-6.225-1
+TC-6.351;2026-12-27;4914923;automatisch;1;pass;De Lesser Felguard gehoorzaamt, heeft Fire Shield II en Knockdown op de balk en loopt 21 yard mee;;20261227-055332-6.351-1
+TC-6.352;2026-12-27;4914923;automatisch;1;pass;Weggestuurd is de balk na 0,4 s leeg en 2,0 s later valt hij de warlock aan;;20261227-055332-6.351-1
+TC-6.355;2026-12-27;4914923;automatisch;1;fail;CMSG_SET_ACTIVE_MOVER ontbreekt in de lijst van pakketten;Geen fout van de server: ook SMSG_SPELL_GO van dezelfde spell ontbreekt, dus er zijn pakketten gemist. Het script vraagt nu vaker en meldt een gat;20261227-055607-6.355-1
+TC-6.355;2026-12-27;4914923;automatisch;1;pass;De client neemt de wizard over en loopt ermee, de priest staat stil, en na de controle valt de wizard aan;D-57 is weg;20261227-062459-6.355-1
+TC-6.265;2026-12-27;4914923;automatisch;1;pass;"Touch of Weakness doet 48 en geeft de vloek; Shadowguard antwoordt drie keer, steeds 5,3 s na elkaar";;20261227-055922-6.265-1
+TC-6.250;2026-12-27;4914923;automatisch;1;pass;Life Tap geeft de warlock en de imp allebei 231 mana;;20261227-060149-6.250-1
+TC-6.249;2026-12-27;4914923;automatisch;1;inconclusive;De tijger kwam niet in beeld;"TC-6.265 en TC-6.250 vochten met dezelfde tijger; een gedode tijger komt na een uur terug";20261227-060433-6.249-1
+TC-6.222;2026-12-27;4914923;automatisch;1;fail;De buff bleef;"Geen fout van de server: de sjamaan heeft niet gelopen. De tweede toets van een stap kwam nooit; de controle weigert zulke stappen nu";20261227-060812-6.222-1
+TC-6.222;2026-12-27;4914923;automatisch;1;pass;Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij;;20261227-063323-6.222-1
+TC-6.226;2026-12-27;4914923;automatisch;1;inconclusive;De tijger kwam niet in beeld;"TC-6.222 had de sjamaan net weggedraaid. Vraagt een verse start van de wereld; volgende ronde";20261227-061049-6.226-1
+TC-6.224;2026-12-27;4914923;automatisch;1;pass;"Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap";;20261227-061401-6.224-1
+TC-6.320;2026-12-27;4914923;automatisch;1;pass;De charm geeft 12 ladingen, elke Scorch kost er een, en Six Demon Bag gooit een Frostbolt van 53;;20261227-061736-6.320-1
+TC-6.339;2026-12-27;4914923;automatisch;1;inconclusive;De bijl deed 481 en de tijger viel aan. De ray ging af;"De client noemt de spell ""Shrink Ray"", en het script zocht een andere naam";20261227-062021-6.339-1
+TC-6.339;2026-12-27;4914923;automatisch;1;pass;De bijl doet 472 en de tijger valt 1,3 s later aan;;20261227-063530-6.339-1
+TC-6.338;2026-12-27;4914923;automatisch;1;pass;De ray sloeg terug: de gnoom zelf kreeg Shrink Ray;In de vorige poging kreeg de tijger hem;20261227-063530-6.339-1
+TC-6.249;2026-12-27;4914923;automatisch;1;inconclusive;De warlock was dood bij het inloggen;"Na de eerste poging vocht een gorilla nog met hem. Vraagt een verse start van de wereld; volgende ronde";20261227-070301-6.249-1

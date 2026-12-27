@@ -37,8 +37,9 @@ $enemy = 'Defias Rogue Wizard'
             $was = Held 'position' $lead.From; $is = Held 'position' $lead.To
             Check 'The keys do not move the priest' ($was.Text -eq $is.Text) "$($was.Text) to $($is.Text)"
             $taken = $Packets -match '(?s)CMSG_CAST_SPELL.*CMSG_SET_ACTIVE_MOVER'
-            Check 'The client takes over the wizard' $taken 'CMSG_SET_ACTIVE_MOVER after the cast'
-            if ($taken) { Check 'and walks with it' ($Packets -match $definition.PacketsUntil) 'MSG_MOVE_START_FORWARD after that' }
+            $lost = $Packets -match '\(gap\)'
+            Check 'The client takes over the wizard' $(if ($taken) { $true } elseif (!$lost) { $false }) 'CMSG_SET_ACTIVE_MOVER after the cast'
+            if ($taken) { Check 'and walks with it' $(if ($Packets -match $definition.PacketsUntil) { $true } elseif (!$lost) { $false }) 'MSG_MOVE_START_FORWARD after that' }
         }
         if ($stop) { Check 'The control stops' ($stop.Met -and !"$((Held 'petbar' ($stop.To + 0.3)).F.names)") $(if ($stop.Met) { '{0:0.0} s' -f ($stop.To - $stop.From) } else { 'it stays' }) }
         if ($stop -and $stop.Met -and $revenge) { Check 'and the wizard attacks the priest' $revenge.Met $(if ($revenge.Met) { '{0:0.0} s later' -f ($revenge.To - $stop.To) } else { 'never' }) }

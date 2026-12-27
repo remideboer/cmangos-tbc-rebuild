@@ -4,12 +4,14 @@ $enemy = 'Talbuk Thorngrazer'
     Account = 'tester12'; Character = 'Thornguard'; NeedsCommit = '6f19d4cb'
     Seconds = 300
     Patience = 5 # the talbuk stays in the fight: no logout, the client is closed
-    Helpers = @{ F9 = "/target $enemy"; F5 = '/cast Seal of Righteousness'; F6 = '/cast Judgement'; F8 = '/startattack'; F7 = '/stopattack' }
+    Helpers = @{ F9 = "/target $enemy"; F5 = '/cast Seal of Righteousness'; F6 = '/cast Judgement'; F8 = '/startattack'; F7 = '/stopattack'; F4 = '/cast Holy Light(Rank 1)' }
     Watch = @{ log = $true; cast = $true; own = $true; position = $true; bars = $true; enemy = $enemy; plates = $true }
     Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
         # The talbuk walks on while the paladin comes nearer; Judgement brings it from 10 yards.
-        @{ Keys = @('F5', 'F6', 'F6', 'F8', 'W:150'); Every = 1600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Thornguard'; seconds = 40; setup = 'no blow on the talbuk' } }
-        @{ Keys = @('F7', '4'); Every = 500; Observe = @{ name = 'thrown'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Talbuk Strike'; by = "by=$enemy"; seconds = 100; setup = 'no Talbuk Strike in this fight' } }
+        # Its first blow is enough: with an own blow the paladin walks past it and stands with his back to it.
+        @{ Keys = @('F5', 'F6', 'F6', 'F8', 'W:150'); Every = 1600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 40; setup = 'the talbuk did not attack' } }
+        # The first rank: a cast every three seconds until the strike comes takes all mana of the last one.
+        @{ Keys = @('F7', 'F4'); Every = 500; Observe = @{ name = 'thrown'; cond = 'log'; kind = 'SPELL_DAMAGE'; spell = 'spell=Talbuk Strike'; by = "by=$enemy"; seconds = 100; setup = 'no Talbuk Strike in this fight' } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
     )
     NotProven = 'The arc of the flight'

@@ -1,7 +1,7 @@
 # 6.22 A Harvest Golem is immune to stuns: Hammer of Justice shows "Immune" and the golem strikes on.
 @{
     Account = 'tester4'; Character = 'Golemite'; NeedsCommit = 'f9c317ed'
-    Place = @{ map = 0; x = -10464.7; y = 1807.9; radius = 6; fix = 'The start place in content/testers must be the one 10 yards from golem 89900.' }
+    Place = @{ map = 0; x = -10206.3; y = 1255.6; radius = 6; fix = 'The start place in content/testers must be the one 14 yards from golem 90155.' }
     Loading = 6 # the golem comes by itself
     Seconds = 160
     Patience = 30

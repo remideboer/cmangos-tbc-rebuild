@@ -167,10 +167,10 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
             }
         }
         # A fight fills the list of the server within seconds. PacketsKeep joins the looks, so that a long order of packets can be seen.
-        if ($definition.PacketsKeep -and ((Get-Date) - $asked).TotalSeconds -ge 1.5) {
+        if ($definition.PacketsKeep -and ((Get-Date) - $asked).TotalSeconds -ge 0.5) {
             $asked = Get-Date
             $rows = @((Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":64}" | ConvertFrom-Json).packets | ForEach-Object { "$($_.dir) $($_.name) $($_.len)" })
-            $script:packets += (@(NewPackets $script:rows $rows) -join "`n") + "`n"; $script:rows = $rows
+            $script:packets += (@(JoinPackets $script:rows $rows) -join "`n") + "`n"; $script:rows = $rows
         }
         # Only the last 200 packets are kept by the server, so look now and then.
         $until = if ($definition.PacketsUntil) { $definition.PacketsUntil } else { 'CMSG_CAST_SPELL' }

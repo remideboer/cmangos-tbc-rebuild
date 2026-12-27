@@ -172,6 +172,8 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     # A test with Ticks is about that itself.
     if (!$Setup -and $TickErrors -and !$definition.Ticks) { $Setup = "the server broke off $TickErrors ticks" }
     . $definition.Judge
+    # Run 20261227-062818 of 6.287: the strike missed, nothing was judged, and only the packet of the cast was left to pass.
+    if (!$checks.Count) { Check 'Something was judged' $null 'what the test is about did not happen' }
     if ($definition.Ticks) { Check 'The server breaks off no tick' ($TickErrors -eq 0) "$TickErrors in world.log" }
     # A test about the spell of an enemy casts nothing itself.
     if ($Packets -and $definition.Casts -ne $false) { Check 'Server received the cast' ($Packets -match 'CMSG_CAST_SPELL') 'recent_packets' }

@@ -10,7 +10,7 @@ $enemy = 'Theramore Combat Dummy'
     Watch = @{ log = $true; periodic = $true; cast = $true; combo = $true; marks = $true; markStacks = 'Deadly Poison VII'; button = 10; enemy = $enemy }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 18 } }
-        @{ Keys = @('F6', 'F5', 'F8', 'F8'); Every = 4000; Observe = @{ name = 'poison'; cond = 'wait'; wait = 9; seconds = 12 } }
+        @{ Keys = @('F6', 'F5', 'F8'); Every = 4000; Observe = @{ name = 'poison'; cond = 'wait'; wait = 9; seconds = 12 } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 3; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
         @{ Keys = @('3'); Every = 1300; Observe = @{ name = 'one'; cond = 'combo'; count = 1; seconds = 15; setup = 'no combo point' } }
         @{ Keys = @('9'); Every = 1300; Observe = @{ name = 'short'; cond = 'debuff'; who = 'target'; spell = 'Rupture'; seconds = 12 } }

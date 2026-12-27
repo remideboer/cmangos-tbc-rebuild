@@ -9,3 +9,9 @@ function NewPackets([string[]] $old, [string[]] $now) {
     }
     if ($same -lt $now.Count) { $now[$same..($now.Count - 1)] }
 }
+# The same, but it says so when the looks share nothing: then packets in between were lost, and none can be called absent.
+function JoinPackets([string[]] $old, [string[]] $now) {
+    $new = @(NewPackets $old $now)
+    if ($old.Count -and $new.Count -eq $now.Count -and $now.Count) { '(gap)' }
+    $new
+}

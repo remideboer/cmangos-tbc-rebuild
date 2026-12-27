@@ -2073,6 +2073,8 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     if ($definition.Steps[0].Keys.Count -and $first.cond -eq 'wait' -and $first.wait -lt $loading + 4) { throw "$test : the first step ends during the loading screen, before its keys" }
     foreach ($step in $definition.Steps) {
         if ($observer -notmatch "(?m)^    $($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
+        # Run 20261227-060812 of 6.222: after the turn the walk had to wait for a minute, and the shaman stood still.
+        if ($step.Every * ($step.Keys.Count - 1) -ge 1000 * $step.Observe.seconds) { throw "$test : step $($step.Observe.name) is over before its last key" }
         foreach ($key in $step.Keys) {
             if ($key -notmatch '^(\d|F\d+|([WASDQEX]|SPACE):\d+)$') { throw "$test : unknown key $key" }
             if ($key -match '^F([2-9]|\d\d)$' -and !$definition.Helpers.ContainsKey($key)) { throw "$test : no helper on $key" }
@@ -2335,6 +2337,12 @@ foreach ($case in @('a b c', 'b c d', 'd'), @('a b c', 'a b c', ''), @('a b', 'c
     $was, $is, $want = $case | ForEach-Object { , @($_ -split ' ' | Where-Object { $_ }) }
     $got = @(NewPackets $was $is) -join ' '
     if ($got -ne ($want -join ' ')) { throw "new packets of '$is' after '$was': $got" }
+    $cases++
+}
+foreach ($case in @('a b c', 'b c d', 'd'), @('a b', 'c d', '(gap) c d'), @('', 'a b', 'a b'), @('a b', 'a b', '')) {
+    $was, $is, $want = $case | ForEach-Object { , @($_ -split ' ' | Where-Object { $_ }) }
+    $got = @(JoinPackets $was $is) -join ' '
+    if ($got -ne ($want -join ' ')) { throw "joined packets of '$is' after '$was': $got" }
     $cases++
 }
 
@@ -2639,6 +2647,9 @@ ExpectFail 'rage comes back' (Verdict ($good -replace 'rage\|now=22', 'rage|now=
 ExpectFail 'now and then' (Verdict ((Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'it always lands'
 Expect 'INCONCLUSIVE' (Verdict ((Before $good 16.05) + (18..24 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'too few casts'
 Expect 'INCONCLUSIVE' (Verdict ($good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0')) 'a blow at the same time'
+$twice = $good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0' + "25.00|$missed" + '25.10|rage|now=19'
+Expect 'PASS' (Verdict $twice) 'the second time without a blow'
+ExpectFail 'rage comes back' (Verdict ($twice -replace '25.10\|rage\|now=19', '25.10|rage|now=7')) 'the second time the rage is gone'
 
 # --- 6.309 gas in Naxxramas
 $test = '6.309'
@@ -3025,6 +3036,7 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'thrown back' (Verdict (Without $good '32.00|position*')) 'he stands like a rock'
 ExpectFail 'Holy Light ends' (Verdict ((Without $good '*interrupted*') + '32.50|cast|succeeded;spell=Holy Light')) 'the cast goes on'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '30.00|bars*')) 'no cast at that moment'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'SPELL_DAMAGE;spell=Talbuk Strike(.*);amount.*', 'SPELL_MISSED;spell=Talbuk Strike$1;how=MISS')) 'it misses: nothing is judged'
 $test = '6.288'
 $holy = "log|SPELL_DAMAGE;spell=Holy Shield;by=Thornguard;to=$talbuk;amount=155;crit=0;school=2"
 $block = "log|SWING_DAMAGE;spell=Attack;by=$talbuk;to=Thornguard;amount=100;crit=0;blocked=120"
@@ -3036,14 +3048,16 @@ Expect 'PASS' (Verdict ($good + "45.00|$holy" + '45.00|log|SPELL_MISSED;spell=Ta
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '*spell=Holy Shield*') '3?.00|*')) 'too few blocks'
 
 $test = '6.222'
-$good = @('0.00|ready|Totemic', '0.05|buffs|names=', '0.05|totems|count=0;names=none/none/none/none') + '14.00|totems|count=1;names=none/Stoneskin Totem II/none/none' + (Met 'load' 0.1 14) + '15.00|buffs|names=Stoneskin' + (Met 'near' 14.1 15) +
-    '19.00|buffs|names=' + (Met 'away' 15.1 19) + '29.00|buffs|names=Stoneskin' + (Met 'back' 19.1 29) + '31.00|totems|count=0;names=none/none/none/none' + '32.00|buffs|names=' + (Met 'click' 29.1 31) + (Met 'end' 31.1 34.1) + '34.20|done|hits=0'
+$good = @('0.00|ready|Totemic', '0.05|buffs|names=', '0.05|totems|count=0;names=none/none/none/none') + '14.00|totems|count=1;names=none/Stoneskin Totem II/none/none' + (Met 'load' 0.1 14) + '15.00|buffs|names=Stoneskin' + (Met 'near' 14.1 15) + '15.05|position|x=359308;y=157975' +
+    (Met 'turn' 15.02 15.06) + '18.90|position|x=365500;y=157975' + '19.00|buffs|names=' + (Met 'away' 15.1 19) + '29.00|buffs|names=Stoneskin' + (Met 'back' 19.1 29) + '31.00|totems|count=0;names=none/none/none/none' + '32.00|buffs|names=' + (Met 'click' 29.1 31) + (Met 'end' 31.1 34.1) + '34.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'Forty yards away' (Verdict ((Before $good 15.05) + (Late 'away' 15.1 30.1) + '30.20|done|hits=0')) 'the buff stays everywhere'
+ExpectFail 'Far away' (Verdict ((Before $good 18.95) + (Late 'away' 15.1 30.1) + '30.20|done|hits=0')) 'the buff stays everywhere'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 15.08) + (Late 'away' 15.1 30.1) + '30.20|done|hits=0')) 'the shaman did not walk'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 15.08) + '18.90|position|x=362000;y=157975' + (Late 'away' 15.1 30.1) + '30.20|done|hits=0')) 'something stood in the way'
 ExpectFail 'comes back' (Verdict ((Before $good 19.05) + (Late 'back' 19.1 39.1) + '39.20|done|hits=0')) 'the buff stays away'
 ExpectFail 'The totem goes' (Verdict ((Before $good 29.05) + (Late 'click' 29.1 39.1) + '39.20|done|hits=0')) 'the totem stays'
 ExpectFail 'and the buff' (Verdict (Without $good '32.00|*')) 'the buff outlives the totem'
-Expect 'INCONCLUSIVE' (Verdict ((Before $good 15.05) + '18.50|totems|count=0;names=none/none/none/none' + '19.00|buffs|names=' + (Met 'away' 15.1 19) + '40.00|done|hits=0')) 'somebody broke the totem'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 18.95) + '18.50|totems|count=0;names=none/none/none/none' + '19.00|buffs|names=' + (Met 'away' 15.1 19) + '40.00|done|hits=0')) 'somebody broke the totem'
 
 $test = '6.224'
 $blow = 'log|SWING_DAMAGE;spell=Attack;by=Chainbolt;to=Theramore Combat Dummy;amount=300;crit=0'
@@ -3106,6 +3120,9 @@ ExpectFail 'Frostbolt on the bar' (Verdict ($good -replace 'PET_ACTION_ATTACK/',
 ExpectFail 'do not move the priest' (Verdict ($good + '21.00|position|x=501000;y=500000') -packets $wire) 'the priest walks'
 ExpectFail 'takes over' (Verdict $good -packets 'CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD CMSG_CAST_SPELL SMSG_CLIENT_CONTROL_UPDATE') 'the client keeps the priest'
 ExpectFail 'walks with it' (Verdict $good -packets 'CMSG_CAST_SPELL SMSG_CLIENT_CONTROL_UPDATE CMSG_SET_ACTIVE_MOVER') 'the wizard stands'
+Expect 'INCONCLUSIVE' (Verdict $good -packets 'CMSG_CAST_SPELL (gap) SMSG_PET_SPELLS MSG_MOVE_START_FORWARD') 'packets were lost between two looks'
+Expect 'INCONCLUSIVE' (Verdict $good -packets 'CMSG_CAST_SPELL CMSG_SET_ACTIVE_MOVER (gap) SMSG_PET_SPELLS') 'the steps were lost between two looks'
+Expect 'PASS' (Verdict $good -packets "(gap) $wire") 'packets were lost, but not these'
 ExpectFail 'control stops' (Verdict ((Before (Without $good '25.00|petbar*') 24.45) + (Late 'stop' 24.5 94.5) + '94.60|done|hits=0') -packets $wire) 'forever'
 ExpectFail 'attacks the priest' (Verdict ((Before $good 25.05) + (Late 'revenge' 25.1 45.1) + '45.20|done|hits=0') -packets $wire) 'it forgives'
 ExpectFail 'priest again' (Verdict (Without $good '29.00|position*') -packets $wire) 'the priest is stuck'
@@ -3120,7 +3137,7 @@ ExpectFail 'Deviate Delight' (Verdict ($good -replace '/Flip Out', '')) 'only a 
 $test = '6.339'
 $axe = "16.00|log|SPELL_DAMAGE;spell=The Decapitator;by=Tinkerer;to=$tiger;amount=530;crit=0"
 $good = @('0.00|ready|Tinkerer', '0.10|marks|names=', '0.10|buffs|names=', '0.10|debuffs|names=') + (Met 'select' 0.1 13) + $axe + (Met 'axe' 13.1 16) + "19.00|log|SWING_MISSED;spell=Attack;by=$tiger;to=Tinkerer;how=DODGE" + (Met 'answer' 16.1 19) +
-    '21.00|cast|succeeded;spell=Gnomish Shrink Ray' + '21.10|marks|names=Shrink Ray' + (Met 'ray' 19.1 21) + (Met 'end' 21.1 23.1) + '23.20|done|hits=0'
+    '21.00|cast|succeeded;spell=Shrink Ray' + '21.10|marks|names=Shrink Ray' + (Met 'ray' 19.1 21) + (Met 'end' 21.1 23.1) + '23.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good -replace '21.10\|marks', '21.10|debuffs')) 'the gnome shrinks'
 ExpectFail 'The axe costs' (Verdict ($good -replace 'amount=530', 'amount=5')) 'a scratch'

@@ -169,7 +169,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.212` | Level and class are looked at; a sword for two hands sends the shield to the bag; two swords fit | 60 | after a new start of the world |
 | `6.213` | In a fight the trousers stay on, but the weapon can be changed | 90 | no, it leaves another sword in the hand |
 | `6.214` | Rows 6.214 and 6.215: the icon of Lightning Shield counts 3, 2, 1; Earth Shield heals at most once in 3 seconds and counts from 6 | 140 | after the respawn |
-| `6.306` | Sunder Armor can miss or be dodged: no stack, and most of the rage back. 6.364: never out of range on the slope | 230 | yes |
+| `6.306` | Sunder Armor can miss or be dodged: no stack, and most of the rage back. 6.364: never out of range on the slope | 290 | yes |
 | `6.309` | Gas in Naxxramas hurts who only stands there, without a fight | 70 | no, the character dies |
 | `6.315` | Rupture lasts 8 seconds with one combo point and 16 with five; Envenom lights up with Deadly Poison and uses it up | 220 | yes, with poison left |
 | `6.316` | Conflagrate is dark without Immolate and takes it away | 85 | yes |
@@ -299,8 +299,10 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round eighteen: the numbers in `scenarios.csv`, on a world that has just started. `6.15`, with `6.242` and `6.367`, and `6.355` show the repair of D-57.
-New are `6.222`, `6.224`, `6.225` and `6.320`; the others are repeats of round seventeen, each with an enemy of its own.
+Round nineteen: the numbers in `scenarios.csv`, on a world that has just started. All are repeats of round eighteen, and `6.15` is there for `6.242` only.
+
+A character keeps the place and the view where it stopped, until the world starts again. A repeat in the same round begins there, with the health and
+the mana that were left. That works for who stands still, and seldom for who walks up to an animal.
 
 An animal that was killed comes back after an hour (a Young Stranglethorn Tiger, a Quillfang Ravager, a Lesser Felguard, a talbuk), so in one
 round it is there once. Around the old place live three tigers, for the Demonist and the Embracer; the Totemic and the Tinkerer now stand 24 yards
@@ -316,6 +318,25 @@ be seen, `6.353` asks for an administrator and `6.354` for an hour.
 `6.341` (a ghost that falls) has no script: it asks for a character of its own, and the two free places on tester16 are for the enslaved
 demon and Mind Control. A place for it: graveyard 1287 in Searing Gorge at -6867.3, -1539.8, 241.8. The ghost arrives there with
 orientation 6.11 and stands 34 yards from an edge of 40 yards high, straight ahead; Magma Elementals of level 46 walk 60 yards away.
+
+### After round eighteen, 27 December on 49149231
+
+Passed: `6.15` with row 6.367, `6.222`, `6.224`, `6.250`, `6.265`, `6.320`, `6.339` with row 6.338, `6.351` with row 6.352, `6.355`, and row 6.364 of `6.306`.
+Seen in the client: D-54 and D-57 are gone. No new server fault.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.287` | The paladin walked past the talbuk; then the strike missed, and the test passed on the packet of the cast alone; then he had no mana, and the last time he died. Seen: he is thrown back 5 yards | The first blow of the talbuk starts it, rank 1 of Holy Light, and only a strike that hits. In every test: when nothing about the ability was judged, the verdict is inconclusive |
+| `6.306` | An own blow came with the parried Sunder Armor and hid the rage. The two repeats began beside and far from the ravager | Goes on for a minute, and judges the first one without an own blow |
+| `6.15` | The client did not log in, twice. The repeat passed, but one Frostbolt that hit is too few for `6.242` | The priest is of level 16 |
+| `6.225` | A paladin of level 32 resists every Frostbolt of a wizard of level 9 or 10, and rightly so | Level 16 |
+| `6.355` | Packets were lost between two looks, and the check called one of them absent | Looks every half second and marks a gap; with a gap nothing is called absent |
+| `6.222` | The second key of a step came after a minute, so the shaman never walked, and the check failed | A step for each key. The check refuses a step that ends before its last key, and asks for the distance |
+| `6.226` | `6.222` had turned the shaman away from the tiger | `6.222` turns back at its end |
+| `6.339` | The client calls the spell "Shrink Ray" | That name |
+| `6.249` | `6.265` and `6.250` had fought with the same tiger; an hour later the warlock was dead, by a gorilla that joined the first time | In a round without those two |
+
+`6.22` moved to golem 90155: at the old place a Dust Devil that wanders 45 yards joined the fight in one of three rehearsals.
 
 ### After round seventeen, 27 December on 39c59e2c
 
@@ -580,11 +601,10 @@ does not spoil the test.
 
 ## The cases that never ran
 
-179 of the 440 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+174 of the 440 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 5 | `6.222`, `6.224`, `6.225`, `6.320`, `6.367` |
 | New, no script yet | 61 | `6.358-363`, `6.223`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
 | Possible, no script yet | 24 | `6.356`, `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 47 | `6.366`, `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |

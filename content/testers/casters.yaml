@@ -6,7 +6,7 @@ characters:
     tests: "6.15, 6.242, 6.291"
     race: human
     class: priest                                         # begins the fight from a distance and stands still
-    level: 20
+    level: 16
     at: {map: 0, x: -8986.3, y: -992.9, z: 66.2, o: 2.79}  # 28 yards in front of Defias Rogue Wizard 81159, Elwynn Forest
     zone: 12
     bar: [585, 6603]                                      # Smite, Attack
@@ -82,9 +82,9 @@ characters:
     race: human
     class: paladin
     level: 18                                             # a level 14 can lose this fight
-    # 10 yards in front of a Harvest Golem (spawn 89900), Westfall: immune to stuns, by its template. Only other golems
-    # are near, 30 yards or more; at golem 90153 a Defias Pillager joined.
-    at: {map: 0, x: -10464.7, y: 1807.9, z: 37.1, o: 2.88}
+    # 14 yards in front of a Harvest Golem (spawn 90155), Westfall: immune to stuns, by its template. Only other golems
+    # are near, 40 yards or more; at golem 90153 a Defias Pillager joined, and at golem 89900 a wandering Dust Devil.
+    at: {map: 0, x: -10206.3, y: 1255.6, z: 37.6, o: 0.0}
     zone: 40
     items: [2361]                                         # Battleworn Hammer
     spells: [199]                                         # Two-Handed Maces
