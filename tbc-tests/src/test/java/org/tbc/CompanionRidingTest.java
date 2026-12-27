@@ -11,6 +11,10 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.training.TravelDonkey;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -112,5 +116,36 @@ class CompanionRidingTest extends NpcScriptFixture {
         helper.snapshot().setShapeshiftForm(FORM_BEAR);
         run(200);
         assertFalse(body.isMounted());
+    }
+
+    /** TP-SL34-946 and 948 for the most companions one player can bring: a raid of ten. */
+    @Test
+    void nineRideAndFightLikeOne() {
+        world.companions.setRaid(world, p, true);
+        for (String name : List.of("Altone", "Alttwo", "Altthree", "Altfour", "Altfive", "Altsix", "Altseven", "Alteight")) {
+            world.characters.save(world.characters.create(client.session().account().id(), name, 1, 1, 0, 1, 1, 1, 1, 0,
+                    world.objectMgr));
+            assertEquals("Companion summoned.", world.companions.summon(world, p, name));
+        }
+        List<Creature> bodies = Arrays.stream(p.companions).filter(Objects::nonNull).map(Companion::worldBody).toList();
+        assertEquals(9, bodies.size());
+        mount();
+        bodies.forEach(b -> assertEquals(TravelDonkey.MODEL, b.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID)));
+        for (int i = 0; i < 100; i++) {
+            p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
+            client.heartbeat(world, p.x + p.runSpeed() / 10, p.y, p.z, 0);
+            run(100);
+        }
+        bodies.forEach(b -> assertTrue(b.distance2d(p) <= 2 * BESIDE, b.distance2d(p) + " yards behind"));
+
+        Creature foe = npc(MONSTER, 3);
+        world.engage(foe, bodies.getLast());
+        run(300);
+        bodies.forEach(b -> assertFalse(b.isMounted(), "all nine fight on foot"));
+        world.map(p.mapId, p.instanceId).remove(foe);
+        run(8_000);
+        bodies.forEach(b -> assertTrue(b.isMounted()));
+        dismount();
+        bodies.forEach(b -> assertFalse(b.isMounted()));
     }
 }
