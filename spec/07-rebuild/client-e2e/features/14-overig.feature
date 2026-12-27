@@ -968,7 +968,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik terugloop en de totem met rechts wegklik bij mijn portret
       Dan verdwijnen de totem en het icoon
 
-    @TC-6.223 @handmatig
+    @TC-6.223 @auto
     Scenario: Vuurtotems doen schade
       Gegeven "Totemic" vecht met een Young Stranglethorn Tiger
       Als ik Searing Totem neerzet
@@ -1813,7 +1813,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verschijnt er geen valschade
       En houdt de geest 1 health en kan ik gewoon verder lopen
 
-    @TC-6.342 @handmatig
+    @TC-6.342 @auto
     Scenario: Eye of Gruul maakt de volgende heal goedkoper
       Gegeven "Trancer" op tester16 draagt de Eye of Gruul
       Als ik Renew op mijzelf blijf gebruiken tot de buff Healing Trance verschijnt, gemiddeld een op de vijftig keer
@@ -2187,13 +2187,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het vinkje aanzet en de server tussen 15 december en 2 januari opnieuw start
       Dan is Greatfather Winter er weer
 
-    @TC-6.402 @handmatig
+    @TC-6.402 @auto
     Scenario: Volle tassen geven een melding
       Gegeven "Fullbagger" op tester20 heeft een rugzak vol Soul Shards
       Als ik een tijger met Drain Soul dood
       Dan meldt de client dat mijn tassen vol zijn en krijg ik geen Soul Shard
 
-    @TC-6.420 @handmatig
+    @TC-6.420 @auto
     Scenario: Een dier temmen en voeren met een companion erbij
       Gegeven "Tamer" op tester15 heeft geen pet en heeft "Outfitter" als companion opgeroepen
       Als ik de Young Stranglethorn Tiger tem
@@ -2209,7 +2209,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de tijger met de petbalk terugroep en Outfitter via zijn portret laat aanvallen
       Dan valt alleen Outfitter aan en blijft de petbalk van de tijger
 
-    @TC-6.422 @handmatig
+    @TC-6.422 @auto
     Scenario: Van demon wisselen met een companion erbij
       Gegeven "Demonist" op tester15 heeft "Outfitter" als companion opgeroepen
       Als ik eerst de imp en daarna de voidwalker oproep
@@ -2224,7 +2224,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan vecht de imp mee
       En staat de petbalk er uiterlijk zodra het gevecht voorbij is, zonder melding over een geblokkeerde add-on
 
-    @TC-6.424 @handmatig
+    @TC-6.424 @auto
     Scenario: Uitloggen met pet en companion
       Gegeven "Tamer" heeft zijn tijger en "Outfitter" bij zich
       Als ik uitlog en weer inlog
@@ -2234,21 +2234,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: In de neutrale modus praten en groeperen beide facties met elkaar
 
-    @TC-6.397 @handmatig
+    @TC-6.397 @auto
     Scenario: Praten en roepen met de andere factie
       Gegeven "Commoner" op tester21 en "Orcspeaker" op tester22 zijn in twee clients ingelogd en staan naast elkaar in Goldshire
       Als "Commoner" met /say en daarna met /yell een zin stuurt
       Dan leest "Orcspeaker" beide zinnen letterlijk, in de chat en in de tekstballon
       En andersom ook
 
-    @TC-6.398 @handmatig
+    @TC-6.398 @auto
     Scenario: Een groep met de andere factie
       Gegeven "Commoner" en "Orcspeaker" staan naast elkaar in Goldshire
       Als "Commoner" "/invite Orcspeaker" typt en "Orcspeaker" de uitnodiging aanneemt
       Dan staan zij in elkaars groepsvenster
       En lezen zij elkaars berichten in /party
 
-    @TC-6.399 @handmatig
+    @TC-6.399 @auto
     Scenario: Een groepslid van de andere factie genezen
       Gegeven "Commoner" en "Orcspeaker" zitten in één groep
       En "Orcspeaker" doet drie keer Life Tap en mist daardoor ongeveer 420 health

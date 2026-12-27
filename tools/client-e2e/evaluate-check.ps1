@@ -2681,6 +2681,115 @@ if ((StepsBack 0 @('S2C SMSG_MONSTER_MOVE 40')) -ne 0 -or (StepsBack 0 @($bad)) 
 if (!(MayTurn @{} @{ Keys = @('F6', 'S:300', 'F9') }) -or (MayTurn @{} @{ Keys = @('A:150', 'F9') }) -or (MayTurn @{ Facing = $false } @{ Keys = @('F6') }) -or (MayTurn @{} $null)) { throw 'may turn' }
 $cases += 3
 
+# --- 6.397 to 6.399: two clients, each with a record of its own
+$test = '6.397-a'
+$said = '96.00|talk|kind=say;from=Orcspeaker;language=Orcish;text=Lok tar. The road was long.'; $cried = '99.00|talk|kind=yell;from=Orcspeaker;language=Orcish;text=I hear you well enough!'
+$start = @('0.00|ready|Commoner') + (Met 'say' 0.1 85) + (Met 'yell' 85.1 92)
+$good = $start + $said + $cried + (Met 'say heard' 92.1 96) + (Met 'yell heard' 96.1 99) + (Met 'end' 99.1 105.1) + '105.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'word for word' (Verdict ($good -replace 'text=Lok tar. The road', 'text=Kek bur. Mak gosh')) 'the words of a language that is not known'
+ExpectFail 'yells' (Verdict ($start + $said + (Met 'say heard' 92.1 96) + (Late 'yell heard' 96.1 126) + '126.10|done|hits=0')) 'no yell'
+ExpectSetup 'own words' (Verdict (@('0.00|ready|Commoner') + (Late 'say' 0.1 200) + '200.00|setup|the own words did not come' + '200.10|done|hits=0')) 'the own words'
+
+$test = '6.397-b'
+$good = @('0.00|ready|Orcspeaker') + (Met 'ready' 0.1 17.1) + '20.00|talk|kind=say;from=Commoner;language=Common;text=Well met. The ale here is good.' + '27.00|talk|kind=yell;from=Commoner;language=Common;text=Can you hear me from over there?' +
+    (Met 'say heard' 17.2 20) + (Met 'yell heard' 20.1 27) + (Met 'say' 27.1 29) + (Met 'yell' 29.1 31) + (Met 'end' 31.1 37.1) + '37.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'word for word' (Verdict ($good -replace 'The ale here', 'Ver ash hir')) 'other words'
+ExpectFail 'yells' (Verdict ($good -replace 'over there', 'ver ther')) 'another yell'
+
+$test = '6.398-a'
+$good = @('0.00|ready|Commoner', '0.10|member|name=none;health=0;max=0') + (Met 'group' 0.1 90) + '90.00|member|name=Orcspeaker;health=619;max=619' + (Met 'talk' 90.1 93) + '97.00|talk|kind=party;from=Orcspeaker;language=;text=Blood and thunder, friend.' +
+    (Met 'heard' 93.1 97) + (Met 'stay' 97.1 103.1) + (Met 'end' 103.2 106.2) + '106.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'group window' (Verdict (@('0.00|ready|Commoner', '0.10|member|name=none;health=0;max=0') + (Late 'group' 0.1 230) + '230.10|done|hits=0')) 'no group'
+ExpectFail 'in the group$' (Verdict ($good -replace 'Blood and thunder', 'Zug zug aka magosh')) 'other words'
+
+$test = '6.398-b'
+$good = @('0.00|ready|Orcspeaker', '0.10|member|name=none;health=0;max=0') + (Met 'ready' 0.1 17.1) + '19.00|talk|kind=invite;from=Commoner' + (Met 'asked' 17.2 19) + (Met 'group' 19.1 21) + '21.00|member|name=Commoner;health=347;max=347' +
+    '25.00|talk|kind=party;from=Commoner;language=;text=Glad to have you with us.' + (Met 'heard' 21.1 25) + (Met 'talk' 25.1 27) + (Met 'end' 27.1 30.1) + '30.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'invitation' (Verdict (@('0.00|ready|Orcspeaker') + (Met 'ready' 0.1 17.1) + (Late 'asked' 17.2 57.2) + '57.30|done|hits=0')) 'no invitation'
+ExpectFail 'group window' (Verdict (@('0.00|ready|Orcspeaker') + (Met 'ready' 0.1 17.1) + '19.00|talk|kind=invite;from=Commoner' + (Met 'asked' 17.2 19) + (Late 'group' 19.1 39.1) + '39.20|done|hits=0')) 'the group does not come'
+
+$test = '6.399-a'
+$good = @('0.00|ready|Commoner', '0.10|member|name=none;health=0;max=0') + (Met 'group' 0.1 90) + '90.00|member|name=Orcspeaker;health=619;max=619' + '100.00|member|name=Orcspeaker;health=241;max=619' + (Met 'select' 90.1 101) +
+    '103.50|log|SPELL_HEAL;spell=Flash Heal;by=Commoner;to=Orcspeaker;amount=205;crit=0' + '103.60|member|name=Orcspeaker;health=446;max=619' + (Met 'heal' 101.1 103.5) + (Met 'stay' 103.6 108.6) + (Met 'end' 108.7 111.7) + '111.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'health=446', 'health=458')) 'with a bit that comes by itself'
+ExpectFail 'works on' (Verdict (Without ($good -replace '103.60\|member.*', '103.60|error|Invalid target') '*SPELL_HEAL*')) 'refused'
+ExpectFail 'by that amount' (Verdict (Without $good '103.60|member*')) 'the bar stays'
+ExpectFail 'by that amount' (Verdict ($good -replace 'health=446', 'health=619')) 'another amount'
+ExpectSetup 'no group' (Verdict (@('0.00|ready|Commoner') + (Late 'group' 0.1 230) + '230.00|setup|no group, see 6.398' + '230.10|done|hits=0')) 'no group'
+
+$test = '6.399-b'
+$good = @('0.00|ready|Orcspeaker', '0.10|own|health=619') + (Met 'ready' 0.1 17.1) + '19.00|talk|kind=invite;from=Commoner' + (Met 'asked' 17.2 19) + (Met 'group' 19.1 21) + '21.50|own|health=485' + '23.80|own|health=363' + '26.10|own|health=241' +
+    (Met 'tapped' 21.1 27.6) + '32.00|log|SPELL_HEAL;spell=Flash Heal;by=Commoner;to=Orcspeaker;amount=205;crit=0' + '32.10|own|health=446' + (Met 'healed' 27.7 32) + (Met 'end' 32.1 35.1) + '35.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'arrives' (Verdict (@($good | Where-Object { [double]::Parse($_.Split('|')[0], [cultureinfo]::InvariantCulture) -lt 27.65 }) + (Late 'healed' 27.7 72.7) + '72.80|done|hits=0')) 'no heal'
+ExpectFail 'by that amount' (Verdict (Without $good '32.10|own*')) 'the health stays'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'own\|health=(485|363|241)', 'own|health=600')) 'no Life Tap'
+
+# --- 6.402 full bags
+$test = '6.402'
+$good = @('0.00|ready|Fullbagger', '0.10|room|free=0', '0.10|bag|i6265=16', '0.10|xp|now=100;max=50000;level=36') + (Met 'select' 0.1 14) + (Met 'pull' 20 24) + (Met 'curse' 24.1 25) + (Met 'weaken' 25.1 40) + '40.50|bars|spell=Drain Soul;channel=1;ends=1500' +
+    (Met 'die' 40.1 48) + '48.00|death|Young Stranglethorn Tiger' + '48.05|error|Inventory is full.' + '48.10|xp|now=350;max=50000;level=36' + '48.10|bars|spell=none' + (Met 'end' 48.1 50.1) + '50.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'bags are full' (Verdict (Without $good '*error*')) 'no message (D-62)'
+ExpectFail 'No Soul Shard' (Verdict ($good + '48.20|bag|i6265=17')) 'a shard all the same'
+ExpectFail 'experience' (Verdict (Without $good '48.10|xp*')) 'no experience'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'free=0', 'free=1')) 'a free place'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'spell=Drain Soul', 'spell=Shadow Bolt')) 'another death'
+
+# --- 6.223 the totems of fire
+$test = '6.223'
+function Burn([double] $at, [string] $by, [int] $amount) { ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SPELL_DAMAGE;spell=Attack;by=$by;to=Young Stranglethorn Tiger;amount=$amount;crit=0" }
+$frame = @('0.00|ready|Totemic', '0.10|xp|now=100;max=50000;level=45') + (Met 'select' 0.1 14) + (Met 'searing' 30 33) + (Met 'shoots' 33.1 45.1) + (Met 'magma' 45.2 48) + (Met 'die' 48.1 80) + '80.00|death|Young Stranglethorn Tiger' + '80.10|xp|now=350;max=50000;level=45' + (Met 'end' 80.1 82.1) + '82.20|done|hits=0'
+$sear = @(0..5 | ForEach-Object { Burn (33 + 2.1 * $_) 'Searing Totem III' 22 }); $heat = @(0..8 | ForEach-Object { Burn (48 + 1.9 * $_) 'Magma Totem II' 37 }) + @(0..6 | ForEach-Object { Burn (68.5 + 1.9 * $_) 'Magma Totem II' 37 })
+$good = $frame + $sear + $heat
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'every few seconds' (Verdict ($frame + $sear[0] + $heat)) 'one shot'
+ExpectFail 'every two seconds' (Verdict ($frame + $sear + @(0..4 | ForEach-Object { Burn (48 + 4 * $_) 'Magma Totem II' 37 }) + (Burn 79.9 'Magma Totem II' 37))) 'too slow'
+ExpectFail 'experience' (Verdict (Without $good '80.10|xp*')) 'no experience'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') + '79.90|log|SWING_DAMAGE;spell=Attack;by=Totemic;to=Young Stranglethorn Tiger;amount=50;crit=0')) 'the shaman struck too'
+Expect 'INCONCLUSIVE' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Young Panther;to=Totemic;amount=50;crit=0')) 'another animal'
+
+# --- 6.342 Eye of Gruul
+$test = '6.342'
+$good = @('0.00|ready|Trancer', '0.10|buffs|names=', '0.10|rage|now=4515') + (Met 'luck' 0.1 95) + '94.90|buffs|names=Renew/Healing Trance' + '95.00|rage|now=2900' + '97.50|cast|Flash Heal' + '97.55|rage|now=2880' + '97.50|buffs|names=Renew' + (Met 'spend' 95.1 97.5) + (Met 'end' 97.6 99.6) + '99.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '450 mana less' (Verdict ($good -replace 'now=2880', 'now=2430')) 'the whole price'
+ExpectFail 'takes it away' (Verdict (@('0.00|ready|Trancer', '0.10|rage|now=4515') + (Met 'luck' 0.1 95) + '94.90|buffs|names=Healing Trance' + '97.50|cast|Flash Heal' + (Late 'spend' 95.1 109.1) + '109.20|done|hits=0')) 'the buff stays'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'cast\|Flash Heal', 'cast|Renew')) 'spent by Renew'
+ExpectSetup 'luck' (Verdict (@('0.00|ready|Trancer') + (Late 'luck' 0.1 270) + '270.00|setup|Healing Trance did not come; it is a matter of luck' + '270.10|done|hits=0')) 'no luck'
+
+# --- 6.420, 6.422 and 6.424: an own pet beside a companion
+$test = '6.420'
+$start = @('0.00|ready|Tamer', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'calm' 14.1 16.6) + (Met 'select' 16.7 18)
+$good = $start + (Met 'tame' 18.1 40) + '40.00|pet|name=Cat;health=100;max=1100' + '40.10|petbar|level=30;names=Attack/Follow/Stay' + '40.20|portrait|shown=1;name=Cat;drawn=1;bar=1' + (Met 'beside' 40.1 44.1) + (Met 'other' 44.2 45) + (Met 'end' 45.1 47.1) + '47.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'becomes the pet' (Verdict ($start + (Late 'tame' 18.1 88.1) + '88.20|done|hits=0')) 'not tamed'
+ExpectFail 'pet window' (Verdict ($good -replace 'shown=1;name=Cat', 'shown=0;name=Cat')) 'the window stays away'
+ExpectFail 'pet bar' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'the bar stays away'
+ExpectFail 'Outfitter is still' (Verdict ((@($good | Where-Object { $_ -notmatch 'other|end$|done' })) + (Late 'other' 44.2 54.2) + '54.30|done|hits=0')) 'the companion is gone'
+Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'tame' 18.1 88.1) + '25.00|ally|SWING_DAMAGE;spell=Attack;by=Outfitter;to=Young Stranglethorn Tiger;amount=300;crit=0' + '88.20|done|hits=0')) 'Outfitter fought'
+
+$test = '6.422'
+$good = @('0.00|ready|Demonist', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'imp' 14.1 26) + '26.00|petbar|level=36;names=Attack/Firebolt/Passive' + '26.10|portrait|shown=1;name=Piprai;drawn=1;bar=1' + (Met 'first' 26.1 29.1) +
+    (Met 'voidwalker' 29.2 41) + '41.00|petbar|level=36;names=Attack/Torment/Passive' + '41.10|portrait|shown=1;name=Zangthok;drawn=1;bar=1' + (Met 'second' 41.1 44.1) + '45.00|portrait|shown=0;name=Outfitter;drawn=1;bar=0' + (Met 'dismiss' 44.2 50.2) + (Met 'other' 50.3 51) + (Met 'end' 51.1 56.1) + '56.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'imp' (Verdict (@('0.00|ready|Demonist') + (Met 'summon' 0.1 14) + (Late 'imp' 14.1 59.1) + '59.20|done|hits=0')) 'no imp'
+ExpectFail 'still there$' (Verdict ($good -replace 'name=Zangthok;drawn=1;bar=1', 'name=Zangthok;drawn=1;bar=0')) 'no bar for the second demon'
+ExpectFail 'Without a demon' (Verdict (Without $good '45.00|portrait*')) 'the window stays'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '45.00|portrait*') + '44.40|blocked|by=ClientE2E;call=PetDismiss()')) 'the macro may not'
+
+$test = '6.424'
+$good = @('0.00|ready|Tamer', '0.10|pet|name=Cat;health=100;max=1100', '0.10|petbar|level=30;names=Attack/Follow', '0.10|portrait|shown=1;name=Cat;drawn=0;bar=1') + (Met 'there' 0.1 17.1) + (Met 'summon' 17.2 20) + (Met 'both' 20.1 24.1) + (Met 'alone' 24.2 29.2) + '29.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'beside Outfitter' (Verdict ($good + '21.00|portrait|shown=0;name=Cat;drawn=0;bar=0' + '25.00|portrait|shown=1;name=Cat;drawn=0;bar=1')) 'the companion takes the bar'
+ExpectFail 'Outfitter is gone' (Verdict ($good + '26.00|portrait|shown=0;name=none;drawn=0;bar=0')) 'the pet goes too'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'name=Cat', 'name=none')) 'no pet'
+
 # --- two clients: the second folder and the meeting
 . (Join-Path $PSScriptRoot 'two-clients.ps1')
 $yard = Join-Path ([IO.Path]::GetTempPath()) "client-e2e-$PID"; $one = "$yard\client"; $two = "$yard\client-2"; $meet = "$yard\meet"

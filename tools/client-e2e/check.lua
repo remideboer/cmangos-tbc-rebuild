@@ -39,6 +39,7 @@ function SetMapToCurrentZone() end
 local swords
 PlayerAttackIcon = { IsVisible = function() return swords end }
 PetFrame = PlayerAttackIcon
+PetActionBarFrame = PlayerAttackIcon
 local dungeon, clock
 function IsInInstance() if dungeon then return 1, "party" end end
 function GetRealZoneText() return dungeon or "Silverpine Forest" end
@@ -231,6 +232,15 @@ do
     fire("CHAT_MSG_SAY", hello.text, "Orcspeaker", "Orcish"); tick(1)
     assert(has("met|hello") and has("talk|kind=say;from=Orcspeaker;language=Orcish;text=Well met. How are you?"))
     fire("PARTY_INVITE_REQUEST", "Commoner"); assert(has("talk|kind=invite;from=Commoner"))
+end
+
+-- A pet of the own, and not the companion that the client calls the pet.
+do
+    local kept = unit.pet
+    run(plan({ { name = "tame", cond = "petother", unit = "Outfitter", seconds = 9 } }, { portrait = true })); unit.pet = nil; tick(1); assert(not has("met|tame"))
+    unit.pet = blank(); unit.pet.name = "Outfitter"; tick(1); assert(not has("met|tame"))
+    unit.pet.name = "Cat"; tick(2); assert(has("met|tame") and has("name=Cat;drawn=0;bar="))
+    unit.pet = kept
 end
 
 -- The empty places in the bags.

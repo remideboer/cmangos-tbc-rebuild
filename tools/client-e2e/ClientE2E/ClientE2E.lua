@@ -424,6 +424,8 @@ local conditions = {
     petauto = function(s) return string.find(petAuto(), s.spell, 1, true) == 1 end, -- the first spell
     petrank = function(s) return petRank(s.spell) == s.rank end,
     pet = function(s) return (UnitExists("pet") ~= nil and UnitExists("pet") ~= false) == s.on end,
+    -- The client calls a companion the pet when there is no own one.
+    petother = function(s) return UnitExists("pet") and UnitName("pet") ~= s.unit end,
     petnear = function(s) return UnitExists("pet") and (CheckInteractDistance("pet", 3) ~= nil) == s.on end,
     -- The start of a test that uses up items.
     bags = function(s) return (not s.none or GetItemCount(s.none) == 0) and GetItemCount(s.item) >= s.atLeast end,
@@ -720,7 +722,8 @@ local function sample(now)
     if watch.petAuto then fact("petauto", "names=" .. petAuto()) end
     if watch.petRank then fact("petrank", string.format("spell=%s;rank=%s", watch.petRank, petRank(watch.petRank) or "none")) end
     if watch.portrait then
-        fact("portrait", string.format("shown=%d;name=%s;drawn=%d", flag(PetFrame:IsVisible()), UnitName("pet") or "none", ClientE2EDrawn or 0))
+        fact("portrait", string.format("shown=%d;name=%s;drawn=%d;bar=%d", flag(PetFrame:IsVisible()), UnitName("pet") or "none", ClientE2EDrawn or 0,
+            flag(PetActionBarFrame:IsVisible())))
     end
     -- What decides how often the own blows miss.
     if watch.aim then

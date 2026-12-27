@@ -21,8 +21,8 @@ characters:
     race: nightelf
     class: hunter
     level: 36
-    # The same place: the tiger ahead is the one to tame, the next ones are 40 yards on.
-    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    # A tiger of its own ahead, so that the warlock and the hunter do not take it from each other.
+    at: {map: 0, x: -11718.9, y: -99.0, z: 10.9, o: 1.57}
     zone: 33
     items: [{id: 3770, count: 10}]                        # Mutton Chop
     # Tame Beast, Call Pet, Dismiss Pet; the talents Bestial Wrath, The Beast Within, Intimidation;

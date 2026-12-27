@@ -880,7 +880,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ✅ pass | c0c1821 | Cleanse haalt Frostbolt binnen 0,2 s weg en Blessing of Might blijft staan | FreeEquipment aan. |
 | TC-6.221 | Vier totems, een per element | automatisch | ✅ pass | 39c59e2 | Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook | D-55 is weg |
 | TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ✅ pass | 4914923 | Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij |  |
-| TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.223 | Vuurtotems doen schade | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.224 | Wind en vuur op het wapen | automatisch | ✅ pass | 4914923 | Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap |  |
 | TC-6.226 | De shaman betovert zijn hamer | automatisch | ✅ pass | 1de728d | Windfury geeft 2 extra klappen, Flametongue brandt voor 41 en Rockbiter brengt de schade op het karaktervenster van 102 naar 169 | FreeEquipment aan. |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
@@ -996,7 +996,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.339 | Schade van een voorwerp begint het gevecht | automatisch | ✅ pass | 4914923 | De bijl doet 472 en de tijger valt 1,3 s later aan |  |
 | TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ✅ pass | c9e0407 | De shaman krijgt Sapta Sight |  |
 | TC-6.341 | Een geest krijgt geen valschade | automatisch | ✅ pass | 1de728d | De geest viel 2,2 s, hield 1 health en liep verder | FreeEquipment aan. Bevestigt D-51 |
-| TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | automatisch | ✅ pass | c9e0407 | De paladin draagt Dragonmaw Illusion en niemand valt aan |  |
 | TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ✅ pass | c9e0407 | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  |
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1052,20 +1052,20 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.395 | De Darkmoon Faire bij Goldshire | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.396 | De lijst van lopende feesten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.402 | Volle tassen geven een melding | handmatig | ⬜ niet uitgevoerd |  |  | D-62: hersteld in `4f9cc9e` |
-| TC-6.420 | Een dier temmen en voeren met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.402 | Volle tassen geven een melding | automatisch | ⬜ niet uitgevoerd |  |  | D-62: hersteld in `4f9cc9e` |
+| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.422 | Van demon wisselen met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.423 | Een demon oproepen midden in een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.424 | Uitloggen met pet en companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.424 | Uitloggen met pet en companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.397 | Praten en roepen met de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.398 | Een groep met de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.399 | Een groepslid van de andere factie genezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.397 | Praten en roepen met de andere factie | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.398 | Een groep met de andere factie | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
