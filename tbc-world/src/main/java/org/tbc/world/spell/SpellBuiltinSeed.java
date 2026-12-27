@@ -4,6 +4,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ClassScripts;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.training.TravelDonkey;
 
 import java.util.List;
 import java.util.Map;
@@ -284,6 +285,11 @@ final class SpellBuiltinSeed {
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(120_000));
         spells.put(28880, new SpellInfo(28880, EFFECT_HEAL, 0, 2, 0, 50, 50, 40f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(180_000));
+        // Custom, so spell_template does not have it. Without a creature the amount of the mount is the model.
+        spells.put(TravelDonkey.SPELL, new SpellInfo(TravelDonkey.SPELL, EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED,
+                1, 0, TravelDonkey.MODEL, TravelDonkey.MODEL, 0f).withCastTime(TravelDonkey.CAST_MS));
+        extraEffects.put(TravelDonkey.SPELL, List.of(new SpellInfo(TravelDonkey.SPELL, EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 1, 0, TravelDonkey.SPEED, TravelDonkey.SPEED, 0f)));
         SpellProfessionSeed.catalog(spells, requiresSpellFocus, reagents);
         combo.seed(extraEffects);
     }

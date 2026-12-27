@@ -62,6 +62,10 @@ MaxHonorPoints = 75000
 #   (docs/features/holidays-setting.md). Read at world start; the launcher has a checkbox.
 #   The Darkmoon Faire, day and night, and the daily quests go on without them.
 # Holidays.Enable = 1
+# Every character rides a travel donkey (30% faster than running) from level 1, without training
+#   (docs/features/travel-donkey.md). Read at world start; the launcher has a checkbox. 0 takes the spell away again.
+#   The client shows it only with the client patch that has spell 60002.
+# TravelDonkey.Enable = 1
 # Everyone can wear everything, and training makes it work (docs/features/free-equipment-and-proficiency.md).
 #   Read at world start. The launcher has a checkbox for Enable. A Hero keeps rules of its own.
 #   UntrainedSkill: maximum skill of an untrained weapon; MaxSkillShortfall: points it can be short in the hit tables.

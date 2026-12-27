@@ -1,6 +1,7 @@
 package org.tbc.world.content;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.training.TravelDonkey;
 
 /**
  * Create-time Cooking / First Aid / Fishing / Riding skills and apprentice spellbook entries.
@@ -55,6 +56,7 @@ public final class CreateSecondaries {
         spell(p, SPELL_ROASTED_BOAR_MEAT);
         spell(p, SPELL_HERB_BAKED_EGG);
         spell(p, SPELL_LINEN_BANDAGE);
+        TravelDonkey.grant(p);
     }
 
     private static void skill(Player p, int id, int value, int max) {
@@ -84,6 +86,7 @@ public final class CreateSecondaries {
                 || spellId == SPELL_CHARRED_WOLF_MEAT
                 || spellId == SPELL_ROASTED_BOAR_MEAT
                 || spellId == SPELL_HERB_BAKED_EGG
-                || spellId == SPELL_LINEN_BANDAGE;
+                || spellId == SPELL_LINEN_BANDAGE
+                || spellId == TravelDonkey.SPELL;
     }
 }

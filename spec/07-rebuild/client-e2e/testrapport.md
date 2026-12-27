@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 299 | 172 | 1 | 0 | 2 | 124 |
-| **Totaal** | 480 | 278 | 1 | 0 | 4 | 197 |
+| Overig werk zonder eigen testpersonage | 302 | 172 | 1 | 0 | 2 | 127 |
+| **Totaal** | 483 | 278 | 1 | 0 | 4 | 200 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1092,6 +1092,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-8.1 | Alleen en op level 8 een raid in | automatisch | ✅ pass | dfefc3c | Heroic is gekozen en Ruins of Ahn'Qiraj opent zonder melding over level of raidgroep |  |
 | TC-8.2 | Heroic kiezen onder level 70 | automatisch | ✅ pass | dfefc3c | De chat meldt "Dungeon Difficulty set to Heroic" |  |
+
+**Iedereen rijdt vanaf level 1 op een ezel, zonder training**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.430 | Op level 1 op een ezel rijden | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.431 | Een gewoon paard blijft sneller | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

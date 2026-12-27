@@ -7,6 +7,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.training.TravelDonkey;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -29,7 +30,8 @@ public final class SpellInterrupts {
     public record Row(int flags, int prevention, boolean cooldownOnEvent) {
     }
 
-    private final Map<Integer, Row> rows = new HashMap<>();
+    /** As for every mount: a step or a blow stops the cast, silence does not. */
+    private final Map<Integer, Row> rows = new HashMap<>(Map.of(TravelDonkey.SPELL, new Row(0x1F, 0, false)));
 
     public void put(int spell, Row row) {
         rows.put(spell, row);

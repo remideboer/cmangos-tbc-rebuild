@@ -54,6 +54,7 @@ public final class LauncherFrame extends JFrame {
     private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
     private final JCheckBox hunterBeastControl = new JCheckBox("Hunter beast-control spells");
     private final JCheckBox holidays = new JCheckBox("Holidays such as Winter Veil and Hallow's End (next world start)");
+    private final JCheckBox travelDonkey = new JCheckBox("Everyone rides a travel donkey from level 1 (next world start)");
     private final JCheckBox freeEquipment = new JCheckBox("Everyone wears everything, with proficiency (next world start)");
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
     private final RealmlistPanel realmlist;
@@ -140,6 +141,8 @@ public final class LauncherFrame extends JFrame {
         hunterBeastControl.addActionListener(e -> saveHunterBeastControl());
         freeEquipment.setSelected(WorldSwitch.FREE_EQUIPMENT.read(service.home()));
         freeEquipment.addActionListener(e -> save(WorldSwitch.FREE_EQUIPMENT, freeEquipment, "equipment"));
+        travelDonkey.setSelected(WorldSwitch.TRAVEL_DONKEY.read(service.home()));
+        travelDonkey.addActionListener(e -> save(WorldSwitch.TRAVEL_DONKEY, travelDonkey, "travel donkey"));
         holidays.setSelected(WorldSwitch.HOLIDAYS.read(service.home()));
         holidays.addActionListener(e -> save(WorldSwitch.HOLIDAYS, holidays, "holiday"));
         debugMcp.setSelected(DebugMcpConf.read(service.home()));
@@ -148,6 +151,7 @@ public final class LauncherFrame extends JFrame {
         settings.add(hunterBeastControl);
         settings.add(freeEquipment);
         settings.add(holidays);
+        settings.add(travelDonkey);
         settings.add(debugMcp);
         JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
         mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
@@ -247,6 +251,10 @@ public final class LauncherFrame extends JFrame {
 
     JCheckBox hunterBeastControlBox() {
         return hunterBeastControl;
+    }
+
+    JCheckBox travelDonkeyBox() {
+        return travelDonkey;
     }
 
     JCheckBox holidaysBox() {

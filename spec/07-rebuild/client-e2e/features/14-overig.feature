@@ -2307,3 +2307,30 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven ik sta met "Daredevil" buiten een dungeon
       Als ik "/script SetDungeonDifficulty(2)" typ
       Dan meldt de chat dat de moeilijkheid Heroic is
+
+  Regel: Iedereen rijdt vanaf level 1 op een ezel, zonder training
+
+    @TC-6.430 @handmatig
+    Scenario: Op level 1 op een ezel rijden
+      Gegeven "Donkeyrider" op tester23 is level 1 en staat buiten in Goldshire
+      Als ik op Travel Donkey op de actiebalk klik en 3 seconden stilsta
+      Dan zit ik op een grijze ezel
+      En loop ik 30 procent sneller dan te voet
+      En staat Travel Donkey in het spreukenboek en als buff, beide met naam
+      Als ik "/dismount" typ
+      Dan sta ik weer op de grond en loop ik zo snel als eerst
+
+    @TC-6.431 @handmatig
+    Scenario: Een gewoon paard blijft sneller
+      Gegeven "Horserider" op tester23 is level 30 en heeft een Brown Horse Bridle in de tas
+      Als ik eerst op de ezel rijd en daarna op het paard
+      Dan is de ezel 30 procent en het paard 60 procent sneller dan te voet
+
+    @TC-6.432 @handmatig
+    Scenario: De ezel uitzetten
+      Gegeven het vinkje voor de travel donkey op het tabblad Settings van de launcher staat uit
+      En de worldserver is opnieuw gestart
+      Als ik inlog met "Donkeyrider"
+      Dan staat Travel Donkey niet meer in het spreukenboek en niet op de actiebalk
+      Als ik het vinkje weer aanzet en de worldserver opnieuw start
+      Dan staat Travel Donkey weer in het spreukenboek

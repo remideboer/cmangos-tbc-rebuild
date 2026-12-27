@@ -11,6 +11,7 @@ import java.util.List;
 /** A setting of the world that is on or off, in the world conf the launcher already prefers. Read at world start. */
 record WorldSwitch(String key, boolean byDefault) {
     static final WorldSwitch FREE_EQUIPMENT = new WorldSwitch("FreeEquipment.Enable", false);
+    static final WorldSwitch TRAVEL_DONKEY = new WorldSwitch("TravelDonkey.Enable", true);
     static final WorldSwitch HOLIDAYS = new WorldSwitch("Holidays.Enable", true);
 
     private static Path file(Path home) {

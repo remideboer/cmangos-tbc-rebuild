@@ -2117,6 +2117,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-931` — A companion goes on when the one in the first place leaves.
 - [x] `TP-SL34-932` — A companion defends the own pet.
 - [x] `TP-SL34-933` — A Water Elemental has the bar with a companion along. (**p0_junit** `PlayerGuardianTest`)
+- [x] `TP-SL34-940` — Custom: a character of level 1 without the riding skill has Travel Donkey **60002** in `SMSG_INITIAL_SPELLS`; after 3 seconds it sits on display 14551 and `SMSG_FORCE_RUN_SPEED_CHANGE` says 9.1; `CMSG_CANCEL_MOUNT_AURA` ends all of it. (**p0_junit** `TravelDonkeyTest`; not client-tested)
+- [x] `TP-SL34-941` — Brown Horse **458** still gives 11.2. (**p0_junit** `TravelDonkeyTest`; not client-tested)
+- [x] `TP-SL34-942` — The donkey is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelDonkeyTest`; not client-tested)
+- [x] `TP-SL34-943` — With `TravelDonkey.Enable = 0` spell, button and ride are gone after the next login and a cast does nothing; with 1 the spell is back once. (**p0_junit** `TravelDonkeyTest`; not client-tested)
+- [x] `TP-SL34-944` — Who logs out on the donkey rides on after the login. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 
 ## Slice 35
 
