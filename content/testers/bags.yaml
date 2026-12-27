@@ -7,7 +7,7 @@ characters:
     race: human
     class: warlock
     level: 36
-    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    at: {map: 0, x: -11778.4, y: -181.8, z: 8.5, o: 1.57}
     zone: 33
     items: [{id: 6265, count: 20}]                        # Soul Shard
     bar: [688, 6217, 8288, 5699]                          # Imp, Curse of Agony, Drain Soul, Create Healthstone
