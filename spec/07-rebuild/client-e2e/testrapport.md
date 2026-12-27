@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 310 | 179 | 1 | 1 | 5 | 124 |
-| **Totaal** | 491 | 285 | 1 | 1 | 7 | 197 |
+| Overig werk zonder eigen testpersonage | 311 | 179 | 1 | 1 | 5 | 125 |
+| **Totaal** | 492 | 285 | 1 | 1 | 7 | 198 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1071,6 +1071,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.404 | Een patrouille loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.405 | Verkende gebieden blijven op de kaart staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een klap in de rug kan versuffen**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

@@ -107,6 +107,8 @@ Base victim avoid (creatures): dodge/parry/block each start at **5%** (`GetDodge
 
 **Crush** (NPC vs player/pet): if `weaponSkill − min(defense, victimSkillCap) ≥ 15`: chance `(2 × deficit) − 15`. Damage **150%**.
 
+**Daze** (NPC that no player controls vs player or companion): a white swing in the back that does damage may cast Dazed (1604): half speed for 4 s, and effect 108 takes the mount away. Chance `20` from victim level 30, else `0.65 × level + 0.5`, plus `(weaponSkill − defense) × 0.16`, between 0 and 40. In the back: the attacker is outside the front half circle of the victim and has the victim in its own (`Unit::CalculateEffectiveDazeChance`, `WorldObject::IsFacingTargetsBack`). CMaNGOS dazes only players; our companions count as players.
+
 Auras/ratings (hit taken, expertise, resilience) stack on top; do not invent extra terms.
 
 ## Threat

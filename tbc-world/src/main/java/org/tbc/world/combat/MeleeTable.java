@@ -384,6 +384,17 @@ public final class MeleeTable {
         return (2.0 * deficit - 15) / 100.0;
     }
 
+    boolean dazes(Creature attacker, Unit victim) {
+        return unitRoll.getAsDouble() < dazeChance(attacker, victim);
+    }
+
+    /** Unit::CalculateEffectiveDazeChance: 20% from level 30, less below it, 0.16% for each point of skill, at most 40%. */
+    static double dazeChance(Creature attacker, Unit victim) {
+        double pct = victim.level < 30 ? 0.65 * victim.level + 0.5 : 20.0;
+        pct += (weaponSkill(attacker, victim, false) - defenseSkill(victim, attacker)) * 0.16;
+        return Math.clamp(pct, 0.0, 40.0) / 100.0;
+    }
+
     /**
      * CMaNGOS GetWeaponSkillValue — players use skillValue (PvP: max(skill, skillMax));
      * creatures use level×5. Unlearned player skill falls back to level×5 (create default).

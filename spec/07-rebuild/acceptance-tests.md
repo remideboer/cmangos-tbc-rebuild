@@ -2117,6 +2117,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-855` — The 25 XP of a discovery can complete a level; at level 70 it gives none. (**p0_junit** `ExploredAreasTest`)
 - [x] `TP-SL34-856` — A totem is always hit: no miss, dodge, parry or block, whatever its level (D-63). (**p0_junit** `MeleeTableTest`)
 - [x] `TP-SL34-857` — A pet or companion of a higher level than its attacker gains 0.04% per point of defense to avoid a blow, not the bonus of an enemy. (**p0_junit** `MeleeTableTest`)
+- [x] `TP-SL34-858` — A blow in the back by an enemy may daze the player: the client shows the debuff and runs at half speed for 4 seconds (D-66). (**p0_junit** `DazeTest`; not client-tested)
+- [x] `TP-SL34-859` — Whoever faces the enemy is not dazed, and a creature that a player controls dazes nobody. (**p0_junit** `DazeTest`; not client-tested)
+- [x] `TP-SL34-860` — Blows alone do not end a ride; a daze throws the rider off the mount, also off the travel donkey. (**p0_junit** `DazeTest`; not client-tested)
+- [x] `TP-SL34-861` — A companion is dazed like a player; other creatures are not. (**p0_junit** `DazeTest`; not client-tested)
+- [x] `TP-SL34-862` — The chance is 20% from level 30, less below it, 0.16% more or less for each point of skill, at most 40%. (**p0_junit** `MeleeTableTest`)
 - [x] `TP-SL34-920` — The own beast stays and keeps the pet bar and `UNIT_FIELD_SUMMON` when a companion comes and goes. (**p0_junit** `OwnPetBesideCompanionTest`, as all to 932)
 - [x] `TP-SL34-921` — Without an own pet the first companion has the bar; Call Pet and Dismiss Pet hand it over and back.
 - [x] `TP-SL34-922` — A hunter tames a beast with a companion along.

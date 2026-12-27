@@ -233,6 +233,7 @@ public final class MeleeHitService {
             }
         }
         sendDirtySkillValues(p);
+        Dazing.struck(world, hitMap, c, p, r);
         if (p.alive() && p.session != null && c.alive()) {
             bySpell(world, hitMap, p, c, () -> answers(world, hitMap, Procs.swing(c, p, r, false, null)));
             if (!c.alive()) {
@@ -302,6 +303,7 @@ public final class MeleeHitService {
         if (wasAlive && !foe.alive()) {
             world.onCreatureKilledByNpc(c, foe, hitMap);
         } else if (wasAlive) {
+            Dazing.struck(world, hitMap, c, foe, r);
             CompanionBlows.defended(world, hitMap, c, foe, r);
         }
     }

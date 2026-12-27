@@ -279,6 +279,29 @@ class MeleeTableTest {
         assertTrue(enemyMisses > 0.29 && enemyParries > 0.34, enemyMisses + " " + enemyParries);
     }
 
+    /** TP-SL34-862: 20% from level 30, less below it, more from a higher enemy, at most 40%. */
+    @Test
+    void theChanceToBeDazedGrowsWithTheLevel() {
+        assertEquals(0.20, dazeChance(30, 30), 0.0001);
+        assertEquals(0.20, dazeChance(70, 70), 0.0001);
+        assertEquals(0.07, dazeChance(10, 10), 0.0001);
+        assertEquals(0.224, dazeChance(33, 30), 0.0001);
+        assertEquals(0.40, dazeChance(70, 30), 0.0001);
+        assertEquals(0, dazeChance(1, 40), 0.0001);
+        assertTrue(table(0.19).dazes(leveled(30), leveled(30)));
+        assertFalse(table(0.21).dazes(leveled(30), leveled(30)));
+    }
+
+    private static double dazeChance(int attacker, int victim) {
+        return MeleeTable.dazeChance(leveled(attacker), leveled(victim));
+    }
+
+    private static Creature leveled(int level) {
+        Creature c = new Creature();
+        c.level = level;
+        return c;
+    }
+
     /** creature_template.ExtraFlags 0x4 and 0x10. */
     @Test
     void aCreatureThatCannotParryOrBlockDoesNot() {

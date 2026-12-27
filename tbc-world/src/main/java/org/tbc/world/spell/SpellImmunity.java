@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.training.TravelDonkey;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -24,6 +25,7 @@ import java.util.stream.Stream;
 public final class SpellImmunity {
     private static final Logger log = LoggerFactory.getLogger(SpellImmunity.class);
     public static final int MECHANIC_SILENCE = 9;
+    public static final int MECHANIC_MOUNT = 21;
     /** SPELL_ATTR_NO_IMMUNITIES. */
     private static final int ATTR_NO_IMMUNITIES = 0x20000000;
     private static final Template NOTHING = new Template(0, 0);
@@ -40,7 +42,8 @@ public final class SpellImmunity {
     }
 
     private final Map<Integer, Template> creatures = new HashMap<>();
-    private final Map<Integer, Row> spells = new HashMap<>();
+    /** The travel donkey is custom, so spell_template does not say that it is a mount. */
+    private final Map<Integer, Row> spells = new HashMap<>(Map.of(TravelDonkey.SPELL, new Row(false, MECHANIC_MOUNT, List.of())));
     final ImmunityPurge purge = new ImmunityPurge();
     final AuraImmunity auras = new AuraImmunity(this);
 

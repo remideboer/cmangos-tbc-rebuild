@@ -2289,6 +2289,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan meldt de client dat ik die plek heb ontdekt en 25 XP krijg, en verschijnt zij op de kaart
       En als de server opnieuw is gestart, staat zij er nog
 
+  Regel: Een klap in de rug kan versuffen
+
+    @TC-6.406 @handmatig
+    Scenario: Een vijand slaat een ruiter van de ezel
+      Gegeven "Bolter" op tester24 staat in Hillsbrad Foothills op 18 meter van een eenzame Starving Mountain Lion en is op Travel Donkey geklommen
+      Als ik naar de leeuw rijd, mij omdraai en met mijn rug naar hem toe blijf staan
+      Dan val ik binnen ongeveer een halve minuut van de ezel, met het debuff-icoon Dazed
+      En loop ik 4 seconden half zo snel
+      Als ik daarna met mijn gezicht naar de leeuw sta
+      Dan krijg ik Dazed niet meer
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

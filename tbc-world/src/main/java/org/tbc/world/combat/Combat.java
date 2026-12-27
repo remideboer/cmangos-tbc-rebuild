@@ -662,6 +662,11 @@ public final class Combat {
         return r;
     }
 
+    /** Whether a blow in the back dazes {@code victim}. */
+    public boolean dazes(Creature attacker, Unit victim) {
+        return table.dazes(attacker, victim);
+    }
+
     /** Unit::CalculateAbsorbAndResist and DealDamage for a white swing: shields first, then health. */
     private MeleeTable.Result land(Unit attacker, Unit victim, MeleeTable.Result r) {
         DamageRage.taken(attacker, victim, r.blocked());

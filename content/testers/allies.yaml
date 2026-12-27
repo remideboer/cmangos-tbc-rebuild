@@ -10,3 +10,14 @@ characters:
     at: {map: 0, x: -1292.0, y: -3530.5, z: 54.1, o: 0.0}
     zone: 45
     bar: [6603, 100, 7384, 2458, 355]                     # Attack, Charge, Overpower, Berserker Stance, Taunt
+
+  # 18 yards from a Starving Mountain Lion of level 23 that stands alone, Hillsbrad Foothills. It lets someone of this level be at
+  # that distance, so there is time to mount.
+  - name: Bolter
+    tests: "6.406"
+    race: human
+    class: warrior
+    level: 29
+    at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
+    zone: 267
+    bar: [60002, 6603]                                    # Travel Donkey, Attack
