@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.PlayerNames;
@@ -278,7 +279,7 @@ public final class ChannelHandler {
             s.send(Opcodes.SMSG_CHANNEL_NOTIFY, n.array());
             return;
         }
-        if (target.team != p.team) {
+        if (CrossFaction.keepsApart(p, target)) {
             notify(s, INVITE_WRONG_FACTION, channel);
             return;
         }

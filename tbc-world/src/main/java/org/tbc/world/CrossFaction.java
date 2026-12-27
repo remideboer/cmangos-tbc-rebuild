@@ -40,6 +40,11 @@ public final class CrossFaction {
         enabled = on;
     }
 
+    /** Whether two players may not share a group or a chat channel because of their teams. */
+    public static boolean keepsApart(Player one, Player other) {
+        return !enabled && one.team != other.team;
+    }
+
     public static void sendForcedReactions(WorldSession session, Player player) {
         if (!enabled || session == null || player == null) {
             return;

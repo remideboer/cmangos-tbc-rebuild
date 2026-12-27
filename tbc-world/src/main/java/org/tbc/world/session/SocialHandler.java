@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.companion.CompanionService;
@@ -421,7 +422,7 @@ public final class SocialHandler {
             partyResult(s, PARTY_OP_INVITE, name, ERR_GROUP_FULL);
             return;
         }
-        if (p.team != t.team) {
+        if (CrossFaction.keepsApart(p, t)) {
             partyResult(s, PARTY_OP_INVITE, name, ERR_WRONG_FACTION);
             return;
         }

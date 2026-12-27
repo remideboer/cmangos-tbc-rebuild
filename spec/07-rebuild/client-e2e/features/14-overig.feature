@@ -2193,6 +2193,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een tijger met Drain Soul dood
       Dan meldt de client dat mijn tassen vol zijn en krijg ik geen Soul Shard
 
+  Regel: In de neutrale modus praten en groeperen beide facties met elkaar
+
+    @TC-6.397 @handmatig
+    Scenario: Praten en roepen met de andere factie
+      Gegeven "Commoner" op tester21 en "Orcspeaker" op tester22 zijn in twee clients ingelogd en staan naast elkaar in Goldshire
+      Als "Commoner" met /say en daarna met /yell een zin stuurt
+      Dan leest "Orcspeaker" beide zinnen letterlijk, in de chat en in de tekstballon
+      En andersom ook
+
+    @TC-6.398 @handmatig
+    Scenario: Een groep met de andere factie
+      Gegeven "Commoner" en "Orcspeaker" staan naast elkaar in Goldshire
+      Als "Commoner" "/invite Orcspeaker" typt en "Orcspeaker" de uitnodiging aanneemt
+      Dan staan zij in elkaars groepsvenster
+      En lezen zij elkaars berichten in /party
+
+    @TC-6.399 @handmatig
+    Scenario: Een groepslid van de andere factie genezen
+      Gegeven "Commoner" en "Orcspeaker" zitten in één groep en "Orcspeaker" mist health
+      Als "Commoner" Flash Heal op "Orcspeaker" doet
+      Dan stijgt de health van "Orcspeaker"
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

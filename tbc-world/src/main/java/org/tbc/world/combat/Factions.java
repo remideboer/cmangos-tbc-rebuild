@@ -63,7 +63,7 @@ public final class Factions {
             return raw;
         }
         if (opposingTeamOnly(a, b, fa, fb)) {
-            return FactionTemplate.REP_NEUTRAL;
+            return grouped(a, b) ? FactionTemplate.REP_FRIENDLY : FactionTemplate.REP_NEUTRAL;
         }
         return raw;
     }
@@ -95,6 +95,13 @@ public final class Factions {
         FactionTemplate own = template(npc);
         FactionTemplate its = template(other);
         return own != null && its != null && standing(npc, other, own, its) >= 0;
+    }
+
+    /** CMaNGOS Unit::GetReactionTo, as in the client: members of one group are friends, with their pets and companions. */
+    private boolean grouped(Unit a, Unit b) {
+        Player mine = playerBehind(a);
+        Player theirs = playerBehind(b);
+        return mine != null && theirs != null && mine.group != null && mine.group == theirs.group;
     }
 
     /** Unit::GetControllingPlayer: the player itself, or the owner of a pet, a totem or a companion. */

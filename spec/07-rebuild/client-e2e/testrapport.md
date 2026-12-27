@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 290 | 172 | 1 | 0 | 2 | 115 |
-| **Totaal** | 471 | 278 | 1 | 0 | 4 | 188 |
+| Overig werk zonder eigen testpersonage | 293 | 172 | 1 | 0 | 2 | 118 |
+| **Totaal** | 474 | 278 | 1 | 0 | 4 | 191 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1053,6 +1053,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.396 | De lijst van lopende feesten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.402 | Volle tassen geven een melding | handmatig | ⬜ niet uitgevoerd |  |  | D-62: hersteld in `4f9cc9e` |
+
+**In de neutrale modus praten en groeperen beide facties met elkaar**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.397 | Praten en roepen met de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.398 | Een groep met de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.399 | Een groepslid van de andere factie genezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

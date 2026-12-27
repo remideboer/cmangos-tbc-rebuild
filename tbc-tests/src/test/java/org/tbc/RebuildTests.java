@@ -6,6 +6,7 @@ import org.tbc.common.Sha1;
 import org.tbc.common.Srp6;
 import org.tbc.common.WorldHeader;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.ChrStatic;
 import org.tbc.world.content.Content;
@@ -374,7 +375,12 @@ class SliceTests {
         chat.putU32(1);
         chat.putU32(7);
         chat.putCString("hello");
-        s.handle(w, Opcodes.CMSG_MESSAGECHAT, chat.array());
+        CrossFaction.setEnabled(false);
+        try {
+            s.handle(w, Opcodes.CMSG_MESSAGECHAT, chat.array());
+        } finally {
+            CrossFaction.setEnabled(true);
+        }
         assertTrue(sink.opcodes.contains(Opcodes.SMSG_MESSAGECHAT));
         byte[] chatPayload = payloadOf(sink, Opcodes.SMSG_MESSAGECHAT);
         WowBuffer decoded = new WowBuffer(chatPayload);

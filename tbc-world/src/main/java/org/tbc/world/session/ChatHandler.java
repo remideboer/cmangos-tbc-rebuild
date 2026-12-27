@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.PlayerNames;
 import org.tbc.world.entity.Unit;
@@ -14,6 +15,9 @@ import org.tbc.world.world.World;
  * Say/yell/whisper/party chat, emote, and name query (CMaNGOS ChatHandler / QueryHandler name).
  */
 public final class ChatHandler {
+    private static final int LANG_UNIVERSAL = 0;
+    private static final int LANG_ADDON = 0xFFFFFFFF;
+
     private ChatHandler() {}
 
     public static void register(OpcodeTable t) {
@@ -47,8 +51,9 @@ public final class ChatHandler {
             }
             return;
         }
-        if (type == 0x07 && lang != 0xFFFFFFFF) {
-            lang = 0;
+        if (lang != LANG_ADDON && (type == 0x07 || CrossFaction.enabled())) {
+            // AllowTwoSide.Interaction.Chat: the client garbles every language but this one for the other team.
+            lang = LANG_UNIVERSAL;
         }
         // CMaNGOS HandleMessagechatOpcode: SPELL_AURA_MOD_LANGUAGE overwrites lang.
         if (player.hasModLanguage()) {

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.CrossFaction;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -82,6 +83,26 @@ class CrossFactionReactionTest {
         companion.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 1);
         companion.representedCharacter = alliance();
         assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(horde(), companion));
+    }
+
+    /** TP-SL34-838 */
+    @Test
+    void reactionWhenOpposingPlayersShareAGroupShouldBeFriendly() {
+        Player human = alliance();
+        Player orc = horde();
+        human.guid = 1;
+        orc.guid = 2;
+        Creature companion = hordeCompanion();
+        companion.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, orc.guid);
+        Factions factions = Factions.seeded();
+        factions.knowing(guid -> guid == 1 ? human : guid == 2 ? orc : null);
+        human.group = new Group();
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(human, orc));
+        orc.group = human.group;
+        assertEquals(FactionTemplate.REP_FRIENDLY, factions.reaction(human, orc));
+        assertEquals(FactionTemplate.REP_FRIENDLY, factions.reaction(human, companion));
+        orc.group = new Group();
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(human, orc));
     }
 
     private static Player alliance() {

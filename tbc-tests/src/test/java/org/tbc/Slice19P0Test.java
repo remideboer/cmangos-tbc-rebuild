@@ -2,6 +2,7 @@ package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.CrossFaction;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.ChannelHandler;
@@ -445,7 +446,12 @@ class Slice19P0Test {
         WowClientDouble horde = login(world, new World.Account(4, "HORDE", new byte[40], 3, 1, "Win", "x86"), "Grunt", 2);
         a.clear();
         horde.clear();
-        a.handle(world, Opcodes.CMSG_CHANNEL_INVITE, namePayload("MyChan", "Grunt"));
+        CrossFaction.setEnabled(false);
+        try {
+            a.handle(world, Opcodes.CMSG_CHANNEL_INVITE, namePayload("MyChan", "Grunt"));
+        } finally {
+            CrossFaction.setEnabled(true);
+        }
         WowBuffer faction = new WowBuffer(lastPayload(a, Opcodes.SMSG_CHANNEL_NOTIFY));
         assertEquals(ChannelHandler.INVITE_WRONG_FACTION, faction.getU8());
         assertEquals("MyChan", faction.getCString());
