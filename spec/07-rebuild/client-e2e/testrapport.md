@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 307 | 179 | 2 | 0 | 5 | 121 |
-| **Totaal** | 488 | 285 | 2 | 0 | 7 | 194 |
+| Overig werk zonder eigen testpersonage | 307 | 179 | 1 | 1 | 5 | 121 |
+| **Totaal** | 488 | 285 | 1 | 1 | 7 | 194 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1053,7 +1053,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.396 | De lijst van lopende feesten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.402 | Volle tassen geven een melding | automatisch | ❔ onbeslist | d4e508f | Fullbagger viel door de wereld en stierf | Fout in de testdata: hij stond 8,5 yard onder de grond. Hersteld. D-62: hersteld in `4f9cc9e` |
-| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ❌ fail | d4e508f | "You have too many pets already": met Outfitter erbij kan de jager de tijger niet temmen | D-64. De tweede keer riep het script eerst een oud dier; dat was er niet (D-65). D-64: open. D-65: open |
+| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | 🔁 fail, hersteld, hertest nodig | d4e508f | "You have too many pets already": met Outfitter erbij kan de jager de tijger niet temmen | D-64. De tweede keer riep het script eerst een oud dier; dat was er niet (D-65). D-64: hersteld in `ce638bc1`. D-65: hersteld in `ce638bc1` |
 | TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ❔ onbeslist | d4e508f | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 |
 | TC-6.423 | Een demon oproepen midden in een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1173,8 +1173,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |
 | D-62 | TC-6.402 | Zijn de tassen vol, dan komt er geen Soul Shard en ook geen melding: SpellCreateItem.create (SpellCreateItem.java) geeft zonder bericht op. CMaNGOS stuurt dan SMSG_INVENTORY_CHANGE_FAILURE met de reden (Aura::HandleChannelDeathItem, SpellAuras.cpp:3593). Gezien in de client: geen foutregel bij de dood van de tijger | 1de728d | 4f9cc9e | hersteld, nog niet bevestigd |
 | D-63 | TC-6.223 | Een totem ontwijkt, pareert en blokt, en telt bij missen als gewoon wezen (MeleeTable.missChance en skillAvoid). Een tijger van level 30 raakt een totem van level 45 daardoor nooit: 42 keer niets in de client. CMaNGOS zet ontwijken, pareren en blokken voor totems uit (Totem.cpp:64) en geeft de extra kansen niet aan wat een speler bestuurt (Unit.cpp:3431 en 3463). Dat laatste geldt ook voor huisdieren van spelers | d4e508f | 20efa07b | hersteld, nog niet bevestigd |
-| D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f |  | open |
-| D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f |  | open |
+| D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f | ce638bc1 | hersteld, nog niet bevestigd |
+| D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
