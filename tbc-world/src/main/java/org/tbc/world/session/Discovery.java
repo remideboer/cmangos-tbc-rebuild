@@ -4,10 +4,14 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.KillRewardService;
 import org.tbc.world.world.World;
 
 /** Player::CheckAreaExploreAndOutdoor: a new area appears on the world map and the client names it. */
 final class Discovery {
+    /** Custom: the same for every area and level, because every level takes 1000 XP here. */
+    static final int XP = 25;
+
     private Discovery() {
     }
 
@@ -30,10 +34,11 @@ final class Discovery {
         Broadcaster.ownValues(p, field);
         int area = world.areas.areaId(flag);
         if (world.areas.level(area) > 0) {
-            // Rebuild: no experience for a discovery, because every level takes 1000 XP here.
+            int xp = p.level < Player.MAX_LEVEL ? XP : 0;
+            KillRewardService.giveXp(p, xp, null, 1f);
             WowBuffer b = new WowBuffer(8);
             b.putU32(area);
-            b.putU32(0);
+            b.putU32(xp);
             Broadcaster.toPlayer(p, Opcodes.SMSG_EXPLORATION_EXPERIENCE, b.array());
         }
     }

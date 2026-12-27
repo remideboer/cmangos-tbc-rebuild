@@ -177,13 +177,13 @@ public final class KillRewardService {
             rewardCompanionPair(world, tapper, victim);
             return;
         }
-        applyKillXp(tapper, XpFormulas.gain(tapper, victim), victim, 1.0f);
+        giveXp(tapper, XpFormulas.gain(tapper, victim), victim, 1.0f);
         applyReputation(tapper, victim, 1);
         PetExperience.kill(world, tapper, victim);
     }
 
     private static void rewardCompanionPair(World world, Player owner, Creature victim) {
-        applyKillXp(owner, XpFormulas.gain(owner, victim), victim, 1.0f);
+        giveXp(owner, XpFormulas.gain(owner, victim), victim, 1.0f);
         applyReputation(owner, victim, 1);
         for (var c : owner.companions) {
             if (c == null || c.snapshot() == null) {
@@ -208,7 +208,7 @@ public final class KillRewardService {
             near.add(tapper);
         }
         for (Player m : near) {
-            applyKillXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
+            giveXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
             applyReputation(m, victim, tapper.instanceId != 0 ? 1 : 1f / near.size());
             PetExperience.kill(world, m, victim);
         }
@@ -219,7 +219,8 @@ public final class KillRewardService {
         ReputationGains.kill(p, victim.entry, victim.level, share, Broadcaster.sink(p));
     }
 
-    private static void applyKillXp(Player p, int amount, Creature victim, float groupRate) {
+    /** Player::GiveXP with what the client has to see of it; {@code victim} is null when it was not a kill. */
+    public static void giveXp(Player p, int amount, Creature victim, float groupRate) {
         int[] changed = p.giveXp(amount, victim, groupRate);
         if (changed.length > 0 && p.session != null) {
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, changed));

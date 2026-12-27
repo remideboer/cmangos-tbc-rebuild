@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
@@ -16,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-853 and 854: what a character discovers is named at once and stays on its world map. */
+/** TP-SL34-853 to 855: what a character discovers is named at once and stays on its world map. */
 class ExploredAreasTest {
     private static final int WESTBROOK = 120;
     /** Bit 31 of its number: the database keeps it without a sign. */
@@ -66,7 +67,7 @@ class ExploredAreasTest {
         c.handle(world, Opcodes.CMSG_ZONEUPDATE, b.array());
     }
 
-    /** TP-SL34-853: the client says "Discovered: Westbrook Garrison" once, without experience. */
+    /** TP-SL34-853: the client says "Discovered: Westbrook Garrison" once, and the character gains 25 XP. */
     @Test
     void aNewAreaIsNamedOnce() {
         WowClientDouble c = enter();
@@ -74,12 +75,30 @@ class ExploredAreasTest {
         walkInto(c, WESTBROOK);
         byte[] said = c.payload(Opcodes.SMSG_EXPLORATION_EXPERIENCE);
         assertEquals(WESTBROOK, WowClientDouble.u32le(said, 0));
-        assertEquals(0, WowClientDouble.u32le(said, 4));
-        assertEquals(xp, c.session().player().xp);
+        assertEquals(25, WowClientDouble.u32le(said, 4));
+        assertEquals(xp + 25, c.valuesField(guid, UpdateFields.PLAYER_XP), "the experience bar moves");
         walkInto(c, WESTBROOK);
         assertFalse(c.opcodes.contains(Opcodes.SMSG_EXPLORATION_EXPERIENCE));
         walkInto(c, NAMELESS);
         assertFalse(c.opcodes.contains(Opcodes.SMSG_EXPLORATION_EXPERIENCE), "a place without a level has no message");
+    }
+
+    /** TP-SL34-855: the 25 XP can complete a level; at level 70 the area is named without experience. */
+    @Test
+    void aDiscoveryCanCompleteALevelButGivesNothingAtTheTop() {
+        WowClientDouble c = enter();
+        Player p = c.session().player();
+        p.xp = p.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP) - 10;
+        walkInto(c, WESTBROOK);
+        assertEquals(2, p.level);
+        assertEquals(15, p.xp);
+        assertTrue(c.opcodes.contains(Opcodes.SMSG_LEVELUP_INFO));
+
+        world.areas.add(NAMELESS, 12, NAMELESS_FLAG, 7);
+        p.level = Player.MAX_LEVEL;
+        walkInto(c, NAMELESS);
+        assertEquals(0, WowClientDouble.u32le(c.payload(Opcodes.SMSG_EXPLORATION_EXPERIENCE), 4));
+        assertEquals(15, p.xp);
     }
 
     /** TP-SL34-854: after a restart of the server the map still shows it, and it is not discovered again. */
