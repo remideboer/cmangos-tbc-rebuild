@@ -3966,9 +3966,9 @@ ExpectFail 'is on the enemy' (Verdict (@('0.00|ready|Captain') + (Late 'pain' 18
 
 $test = '6.294'
 $totem = { param($at, $name) "$at|caster|success;spell=$name;id=1" }
-$bolts = @(0..5 | ForEach-Object { "$(30 + 3 * $_).00|helper|SPELL_DAMAGE;spell=Attack;by=Searing Totem IV;to=Theramore Combat Dummy;amount=30" })
-$frame = @('0.00|ready|Captain', '0.10|buffs|names=Battle Shout', '24.50|buffs|names=Battle Shout/Stoneskin') + (Met 'skin' 18 24.5) + (Met 'stand' 24.6 59.6) + '59.70|done|hits=0'
-$frame += '25.00|ally|SWING_DAMAGE;spell=Attack;by=Theramore Combat Dummy;to=Rager;amount=30;crit=0'
+$bolts = @(0..5 | ForEach-Object { "$(30 + 3 * $_).00|helper|SPELL_DAMAGE;spell=Attack;by=Searing Totem IV;to=Hulking Mountain Lion;amount=30" })
+$frame = @('0.00|ready|Redeemer', '0.10|buffs|names=Battle Shout', '24.50|buffs|names=Battle Shout/Stoneskin') + (Met 'skin' 18 24.5) + (Met 'stand' 24.6 59.6) + '59.70|done|hits=0'
+$frame += '25.00|ally|SWING_DAMAGE;spell=Attack;by=Hulking Mountain Lion;to=Rager;amount=30;crit=0'
 $good = $frame + $bolts + (& $totem '24.00' 'Stoneskin Totem') + (& $totem '26.00' 'Searing Totem') + (& $totem '28.00' 'Healing Stream Totem') + (& $totem '30.00' 'Windfury Totem')
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'each element' (Verdict (Without $good '*Windfury*')) 'no totem of the air'
@@ -3976,7 +3976,7 @@ ExpectFail 'no new ones' (Verdict ($good + (& $totem '40.00' 'Searing Totem'))) 
 Expect 'PASS' (Verdict ($good + '40.00|caster|success;spell=Windfury Totem;id=8516')) 'the extra blow of Windfury has the name of the totem'
 ExpectFail 'shoots' (Verdict (Without $good '*helper*')) 'a totem that does nothing'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '*helper*') '*|ally|*')) 'a totem leaves a neutral creature alone that fights nobody'
-ExpectFail 'I get Stoneskin' (Verdict (@('0.00|ready|Captain', '0.10|buffs|names=Battle Shout') + (Late 'skin' 18 63) + '63.10|done|hits=0')) 'no buff'
+ExpectFail 'I get Stoneskin' (Verdict (@('0.00|ready|Redeemer', '0.10|buffs|names=Battle Shout') + (Late 'skin' 18 63) + '63.10|done|hits=0')) 'no buff'
 
 $test = '6.301'
 $good = @('0.00|ready|Bleeder', '0.10|own|health=4000', '0.10|combat|on=0') + (Met 'tap' 18 30) + '30.00|own|health=1100' + '33.00|combat|on=1' + (Met 'fight' 30.1 33) + (Met 'role' 33.1 34) + '36.00|log|SPELL_HEAL;spell=Holy Shock;by=Medic;to=Bleeder;amount=950;crit=0' + '36.10|own|health=2050' + (Met 'healed' 34.1 36) + (Met 'end' 36.1 38.1) + '38.20|done|hits=0'
@@ -4051,8 +4051,16 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace 'Elwynn Forest', 'Dustwallow Mars
 ExpectFail 'stays there' (Verdict ($good + '58.00|inside|on=0;zone=Elwynn Forest')) 'back again'
 # --- end of round 24
 
+# The same distance at another pace.
+. (Join-Path $PSScriptRoot 'pace.ps1')
+foreach ($row in @('W:1400', 7, 1400), @('W:1400', $null, 1400), @('W:1400', 9.1, 1400), @('W:1900', 4.75, 2800), @('E:950', 4.75, 1400), @('W:950', 2.4, 1400), @('S:950', 4.75, 950), @('A:250', 4.75, 250), @('SPACE:500', 4.75, 500)) {
+    $held = HoldFor $row[0] ([int] ($row[0] -split ':')[1]) $row[1]
+    if ($held -ne $row[2]) { throw "$($row[0]) at $($row[1]) yards a second is held for $held ms, not $($row[2])" }
+    $cases++
+}
+
 # The runner loads these into one scope: of two functions with one name the last one wins (6.409, 27 December).
-$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1'
+$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1'
 $twice = @($loaded | ForEach-Object { Select-String -LiteralPath (Join-Path $PSScriptRoot $_) -Pattern '^function ([\w-]+)' } | ForEach-Object { $_.Matches[0].Groups[1].Value } | Group-Object | Where-Object Count -gt 1)
 if ($twice.Count) { throw "two functions of the runner have one name: $($twice.Name -join ', ')" }
 

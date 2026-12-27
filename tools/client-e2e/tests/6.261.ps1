@@ -4,11 +4,12 @@
     Seconds = 100
     Patience = 30
     Casts = $false # an item: CMSG_USE_ITEM
-    Helpers = @{ F5 = '/use item:8485'; F9 = "/target Bombay" }
+    Helpers = @{ F5 = '/use item:8485'; F6 = '/click StaticPopup1Button1'; F9 = "/target Bombay" }
     Watch = @{ bag = @(8485); cast = $true; who = $true; near = $true; position = $true }
     Steps = @(
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'load'; cond = 'wait'; wait = 17; seconds = 21 } }
-        @{ Keys = @('F5'); Every = 6000; Observe = @{ name = 'call'; cond = 'cast'; spell = 'Summon Bombay'; seconds = 15; setup = 'the carrier did not work' } }
+        # It binds when used: the client asks first, and only then tells the server.
+        @{ Keys = @('F5', 'F6'); Every = 2000; Observe = @{ name = 'call'; cond = 'cast'; spell = 'Summon Bombay'; seconds = 15; setup = 'the carrier did not work' } }
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'cat'; cond = 'unit'; who = 'target'; unit = 'Bombay'; seconds = 10 } }
         # 21 yards, twice as far as the client calls near.
         @{ Keys = @('W:3000'); Every = 600000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 6; seconds = 8 } }

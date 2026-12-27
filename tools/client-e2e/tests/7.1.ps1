@@ -11,7 +11,7 @@
         # The portal is 3 yards ahead.
         @{ Keys = @('W:600'); Every = 1200; Observe = @{ name = 'enter'; cond = 'inside'; seconds = 40; setup = 'the portal did not work' } }
         # Speech is heard within 25 yards, and he stands 43 yards from the entrance: one walk of 23 yards, straight on.
-        @{ Keys = @('W:3300'); Every = 60000; Observe = @{ name = 'closer'; cond = 'wait'; wait = 5; seconds = 8 } }
+        @{ Keys = @('W:3300'); Every = 60000; Observe = @{ name = 'closer'; cond = 'wait'; wait = 6.5; seconds = 9 } }
         @{ Keys = @('F9'); Every = 600; Observe = @{ name = 'vincent'; cond = 'target'; unit = 'Deathstalker Vincent'; full = 0; seconds = 15; clear = 'F9'; setup = 'not close enough to the scene' } }
         @{ Keys = @('F8'); Every = 500; Observe = @{ name = 'appears'; cond = 'unit'; who = 'target'; unit = 'Arugal'; seconds = 30 } }
         @{ Keys = @(); Observe = @{ name = 'speech'; cond = 'said'; text = 'Your moldering remains'; seconds = 40 } }

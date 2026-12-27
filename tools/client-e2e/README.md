@@ -24,6 +24,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `evaluate.ps1` | Compares the record with the test: `PASS`, `FAIL` or `INCONCLUSIVE` |
 | `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
+| `pace.ps1` | How long the runner holds `W`, `Q` and `E`: `W:1400` is the distance of 1.4 seconds at 7 yards a second, whatever `runSpeed` of `inspect_player` is |
 | `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
 | `setting.ps1` | Reads the `Setting:` line of the last start; a test with `Setting` refuses to run when that is not on |
@@ -381,11 +382,11 @@ Failed on the server: `2.9` (D-74), `6.238` (D-75) and `6.348` (D-70).
 | Test | What went wrong | Now |
 |---|---|---|
 | `6.412`, `6.413` | The judge counted an error that the client shows at every login | Only errors during the ritual count; the same records pass |
-| `6.294` | The extra blow of Windfury has the name of the totem, and a Searing Totem leaves a neutral dummy alone | Spell 8516 does not count; the shot stays open until the enemy fights back |
+| `6.294` | The extra blow of Windfury has the name of the totem, and a Searing Totem leaves a neutral dummy alone | Spell 8516 does not count; since round 25 the enemy is a lion that fights back |
 | `6.251` | The client refuses Flash Heal on a spirit, which nobody can select | Prayer of Healing on key 2 |
 | `6.348` | The step waited for hits of a watched spell, not for white blows | It waits for a white blow; done again |
 | `6.261` | The client did not use the carrier, neither by name nor by its place in the bag | The record says whether it is in the bag; the cause is not known |
-| `6.187` | Lookout slid down a slope and never came near the Lurker | Needs another place to start |
+| `6.187` | Lookout slid down a slope and never came near the Lurker | Starts since round 25 on even ground, 34 yards from another Lurker |
 | `6.406` | Travel Donkey ends after 30 seconds (D-71) | Again when that is repaired |
 
 `6.251` and `6.406` need a new start of the world.

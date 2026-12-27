@@ -1511,9 +1511,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.294 @auto @companion
     Scenario: Een shaman als companion zet totems neer
-      Gegeven "Captain" op tester28 heeft "Rager" als companion bij zich
+      Gegeven "Redeemer" op tester28 heeft "Rager" als companion bij zich
       En vier totems, een van elk element, staan op de balk van Rager
-      Als wij een oefenpop aanvallen
+      Als een Hulking Mountain Lion ons aanvalt
       Dan zet Rager van elk element een totem neer
       En krijg ik de buff Stoneskin
       En komen er geen nieuwe totems bij zolang deze er staan

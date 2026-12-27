@@ -82,6 +82,7 @@ public final class DebugInspect {
                 + ",\"x\":" + p.x
                 + ",\"y\":" + p.y
                 + ",\"z\":" + p.z
+                + ",\"runSpeed\":" + p.runSpeed()
                 + ",\"skillBeastMastery\":" + p.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)
                 + ",\"hitBonus\":" + p.weaponHitChance(Unit.BASE_ATTACK)
                 + ",\"missOnVictim\":" + missOnVictim(world, p)

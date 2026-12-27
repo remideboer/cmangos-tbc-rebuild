@@ -1,17 +1,19 @@
 # 6.294 A shaman as companion sets one totem of each element in the fight, and leaves them standing.
-$enemy = 'Theramore Combat Dummy'
+# A dummy is neutral and strikes nobody: a Searing Totem leaves it alone. The lion fights back.
+$enemy = 'Hulking Mountain Lion'
 @{
-    Account = 'tester28'; Character = 'Captain'; NeedsCommit = '3cd9f971'
+    Account = 'tester28'; Character = 'Redeemer'; NeedsCommit = '3cd9f971'
     Seconds = 180
-    Patience = 5 # the dummy stays in the fight: no logout, the client is closed
+    Patience = 5 # somebody can still be in the fight: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F2 = '/say .companion summon Rager'; F8 = '/petattack'; F9 = '/targetenemy' }
+    Helpers = @{ F2 = '/say .companion summon Rager'; F8 = '/petattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; chat = $true; auras = $true; caster = 'Rager'; ally = 'Rager'; helpers = @('Searing Totem'); enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no dummy in range' } }
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no lion' } }
+        @{ Keys = @('W:500'); Every = 1300; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 40; setup = 'the lion did not attack' } }
         @{ Keys = @('F8'); Every = 4000; Observe = @{ name = 'skin'; cond = 'buff'; who = 'player'; spell = 'Stoneskin'; seconds = 45 } }
-        @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 30; seconds = 33 } }
+        @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 18; seconds = 21 } }
     )
     NotProven = 'The bar of the companion with autocast on: that is how it starts', 'New totems after the old ones have gone'
     Judge = {

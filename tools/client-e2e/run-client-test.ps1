@@ -37,7 +37,7 @@ function Slot([string] $account, [string] $character) {
     if ($slot -lt 0) { throw "$character is not a character of login $account." }
     $slot
 }
-# '4' and 'F9' are keys; 'W:400' holds W for 400 ms; A and D turn, Q and E step aside; SPACE jumps and swims up, X swims down.
+# '4' and 'F9' are keys; 'W:400' goes as far as 400 ms of running at 7 yards a second (pace.ps1); A and D turn, Q and E step aside; SPACE jumps and swims up, X swims down.
 function KeyCode([string] $key) {
     switch -Regex ($key) {
         '^\d$' { return 0x30 + [int] $key }
@@ -120,6 +120,7 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 . (Join-Path $PSScriptRoot 'tick-errors.ps1')
 . (Join-Path $PSScriptRoot 'blows.ps1')
 . (Join-Path $PSScriptRoot 'facing.ps1')
+. (Join-Path $PSScriptRoot 'pace.ps1')
 # The refresh at the start of the world says so; such a character can fall out of the world.
 $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
@@ -175,7 +176,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $keys = @(if ($turn -eq 'go' -and $current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
         if ($keys.Count -and $now -ge $due) {
             $key = $keys[$next % $keys.Count]; $next++
-            if ($key -match ':(\d+)$') { Key $window (KeyCode $key) ([int] $Matches[1]) } else { Key $window (KeyCode $key) }
+            if ($key -match ':(\d+)$') { $held = [int] $Matches[1]; Key $window (KeyCode $key) (HoldFor $key $held $(if ($key -match '^[WQE]') { (Place).runSpeed })) } else { Key $window (KeyCode $key) }
             $due = (Get-Date).AddMilliseconds($Steps[$current].Every)
         }
         # Turn towards the enemy again when the server says that the player faces the wrong way.

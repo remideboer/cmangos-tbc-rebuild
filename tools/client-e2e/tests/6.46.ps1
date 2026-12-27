@@ -14,7 +14,7 @@ $enemy = 'Defias Dockmaster'; $worker = 'Defias Dockworker'
         # Bodyguards of an earlier fight stay for two minutes. The runner presses its first key 12 seconds after the login.
         @{ Keys = @('F8'); Every = 700; Observe = @{ name = 'alone'; cond = 'wait'; wait = 18; seconds = 22 } }
         # 17 yards straight on: beside the route of the three Dockworkers, who pass in front at least once a minute.
-        @{ Keys = @('W:2450'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 4; seconds = 6 } }
+        @{ Keys = @('W:2450'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 5.5; seconds = 7.5 } }
         @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'workers'; cond = 'death'; unit = $worker; count = 3; seconds = 140; setup = 'the three Dockworkers did not come or did not die' } }
         @{ Keys = @(); Observe = @{ name = 'rest'; cond = 'healthy'; who = 'player'; full = 85; seconds = 90 } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; clear = 'F9'; setup = 'no Dockmaster' } }

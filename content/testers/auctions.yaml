@@ -28,7 +28,8 @@ characters:
     race: human
     class: warrior
     level: 30
-    near: {npc: 3821, distance: 35}                       # Wildthorn Lurker (28), Ashenvale: it hides until about 10 yards
+    # Ashenvale, 34 yards over even ground from a Wildthorn Lurker (34914, level 28), which hides until about 10 yards.
+    at: {map: 1, x: 2845.3, y: -3493.5, z: 108.4, o: 4.71}
     zone: 331
     items: [15225]                                        # Sequoia Hammer
     bar: [6603]                                           # Attack

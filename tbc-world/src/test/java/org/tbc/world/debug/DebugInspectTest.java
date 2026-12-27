@@ -32,6 +32,7 @@ class DebugInspectTest {
         String json = DebugInspect.inspectPlayer(world, "Hunt");
         assertTrue(json.contains("\"name\":\"Hunt\""), json);
         assertTrue(hunter.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY) >= 1);
+        assertTrue(json.contains("\"runSpeed\":7.0,"), json);
         assertTrue(json.contains("\"skillBeastMastery\":"
                 + hunter.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)), json);
         assertTrue(json.contains(String.valueOf(HunterBeastControl.CALL_PET)), json);

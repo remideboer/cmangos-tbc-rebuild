@@ -3,7 +3,7 @@ account: tester28
 characters:
   # Theramore: the dummies strike nobody and nobody else joins.
   - name: Captain
-    tests: "6.275, 6.277, 6.278, 6.294, companion of 6.233 and 6.348"
+    tests: "6.275, 6.277, 6.278, companion of 6.233 and 6.348"
     race: human
     class: warrior
     level: 70
@@ -91,7 +91,7 @@ characters:
 
   # 31 yards from another lone Hulking Mountain Lion (17377), which kills the priest within a minute.
   - name: Redeemer
-    tests: "6.251"
+    tests: "6.251, 6.294"
     race: human
     class: priest
     level: 30
