@@ -51,16 +51,20 @@ final class AuctionSales {
     static void expire(World world) {
         AuctionRegistry auctions = world.objectMgr.auctions;
         for (Auction a : List.copyOf(auctions.stream().filter(a -> a.expiresMs() <= world.nowMs()).toList())) {
-            if (a.currentBid() != 0) {
-                won(world, a);
-                continue;
-            }
-            if (a.item() != null) {
-                notifyOwner(world, a, false);
-                mail(world, a, a.owner(), Mail.AUCTION_EXPIRED, "", 0, a.item(), 0);
-            }
-            auctions.remove(a);
+            world.characters.together(() -> expire(world, a));
         }
+    }
+
+    private static void expire(World world, Auction a) {
+        if (a.currentBid() != 0) {
+            won(world, a);
+            return;
+        }
+        if (a.item() != null) {
+            notifyOwner(world, a, false);
+            mail(world, a, a.owner(), Mail.AUCTION_EXPIRED, "", 0, a.item(), 0);
+        }
+        world.objectMgr.auctions.remove(a);
     }
 
     /** The item is on its way to the bidder at once, the money to the seller an hour later. */

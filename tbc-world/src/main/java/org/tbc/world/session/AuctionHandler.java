@@ -45,11 +45,11 @@ public final class AuctionHandler {
 
     public static void register(OpcodeTable t) {
         t.register(Opcodes.CMSG_AUCTION_LIST_ITEMS, AuctionHandler::listItems)
-                .register(Opcodes.CMSG_AUCTION_SELL_ITEM, AuctionHandler::sellItem)
-                .register(Opcodes.CMSG_AUCTION_PLACE_BID, AuctionHandler::placeBid)
+                .register(Opcodes.CMSG_AUCTION_SELL_ITEM, PacketOperation.together(AuctionHandler::sellItem))
+                .register(Opcodes.CMSG_AUCTION_PLACE_BID, PacketOperation.together(AuctionHandler::placeBid))
                 .register(Opcodes.CMSG_AUCTION_LIST_OWNER_ITEMS, AuctionHandler::listOwnerItems)
                 .register(Opcodes.CMSG_AUCTION_LIST_BIDDER_ITEMS, AuctionHandler::listBidderItems)
-                .register(Opcodes.CMSG_AUCTION_REMOVE_ITEM, AuctionHandler::removeItem)
+                .register(Opcodes.CMSG_AUCTION_REMOVE_ITEM, PacketOperation.together(AuctionHandler::removeItem))
                 .register(Opcodes.MSG_AUCTION_HELLO, AuctionHandler::hello);
     }
 

@@ -9,6 +9,8 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -102,6 +104,33 @@ class CharacterSaveWriterTest {
             assertEquals(4242, listed.stream().filter(x -> x.guid == p.guid).findFirst().orElseThrow().money);
             assertTrue(listed.stream().anyMatch(x -> x.guid == fresh.guid), "created, maybe not written yet");
             store.flushSaves();
+
+            // a newer save replaces the one that waits, but does not overtake what was handed over in between
+            CharacterSaveWriter writer = CharacterSaveWriter.forPool(chars);
+            CountDownLatch busy = new CountDownLatch(1);
+            int guid = org.tbc.world.entity.Guid.low(p.guid);
+            writer.submit(c -> busy.await(), 0);
+            p.money = 5001;
+            store.save(p);
+            AtomicInteger seen = new AtomicInteger();
+            writer.submit(c -> seen.set(money(c, guid)), 0);
+            p.money = 5002;
+            store.save(p);
+            assertTrue(writer.backlog() <= 3, "one save of this character waits, not two");
+            busy.countDown();
+            store.flushSaves();
+            assertEquals(4242, seen.get(), "written before the newest save");
+            try (Connection c = chars.get()) {
+                assertEquals(5002, money(c, guid));
+            }
+        }
+    }
+
+    private static int money(Connection c, int guid) throws Exception {
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT money FROM characters WHERE guid = " + guid)) {
+            assertTrue(rs.next());
+            return rs.getInt(1);
         }
     }
 }

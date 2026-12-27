@@ -15,6 +15,8 @@ Actors: A-SYSTEM (world tick, session, Master startup). The 8606 client never se
 - Equipped or bagged items: exactly one `character_inventory` row and one `item_instance`. Mail/AH/guild-bank items are not in inventory.
 - Buyback is **not** persisted.
 - Full graph save is transactional per character (CMaNGOS `CharacterDatabase.BeginTransaction` / `CommitTransaction`). Inventory-queue errors abort **inventory writes only**; the rest of the transaction still commits.
+- What changes hands (trade, mail, auction) is one transaction with both sides, as in `HandleAcceptTradeOpcode` and `MailDraft::SendMailTo`: a crash leaves it with one owner, never with none or two.
+- The world tick does not wait for these writes. They run on one writer thread, in the order in which they were handed over (`CharacterSaveWriter`; CMaNGOS: async transactions on the delay thread).
 - Periodic save is silent. Logout handshake is [logout.md](../03-protocol/packets/logout.md).
 
 ## Domain types and state

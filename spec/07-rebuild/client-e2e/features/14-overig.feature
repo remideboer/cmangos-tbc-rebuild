@@ -2018,6 +2018,23 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En verschijnen bij het altaar twee priesteressen, licht en een edelsteen
       En is de quest voltooid als Ranshalla knielt
 
+  Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
+
+    @TC-6.376 @handmatig
+    Scenario: Een ruil met een companion overleeft een herstart
+      Gegeven twee eigen personages van hetzelfde account, want de testaccounts worden bij een herstart ververst
+      En het ene personage heeft het andere als companion opgeroepen en een voorwerp en 1 silver aan hem gegeven
+      Als ik uitlog, de worldserver herstart en met beide personages inlog
+      Dan hebben het voorwerp en de silver de companion als eigenaar
+      En heeft het eerste personage ze niet meer
+
+    @TC-6.377 @handmatig
+    Scenario: Uitloggen houdt de wereld niet op
+      Gegeven TickMetrics = 1 en ik ben ingelogd met een personage met veel spells en voorwerpen
+      Als ik vijf keer uitlog en weer inlog
+      Dan kloppen plek, geld en voorwerpen steeds
+      En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

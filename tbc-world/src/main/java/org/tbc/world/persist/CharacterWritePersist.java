@@ -67,6 +67,14 @@ final class CharacterWritePersist {
         TalentResetPersist.write(c, p);
     }
 
+    static void writeOnline(Connection c, int guidLow, boolean online) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET online = ? WHERE guid = ?")) {
+            ps.setInt(1, online ? 1 : 0);
+            ps.setInt(2, guidLow);
+            ps.executeUpdate();
+        }
+    }
+
     static void writeActions(Connection c, Player p) throws Exception {
         PreparedStatement del = c.prepareStatement("DELETE FROM character_action WHERE guid = ?");
         del.setInt(1, Guid.low(p.guid));

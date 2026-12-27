@@ -116,12 +116,12 @@ public final class SocialHandler {
                 .register(Opcodes.CMSG_ADD_IGNORE, SocialHandler::addIgnore)
                 .register(Opcodes.CMSG_DEL_IGNORE, SocialHandler::delIgnore)
                 .register(Opcodes.CMSG_DEL_FRIEND, SocialHandler::delFriend)
-                .register(Opcodes.CMSG_SEND_MAIL, SocialHandler::sendMail)
+                .register(Opcodes.CMSG_SEND_MAIL, PacketOperation.together(SocialHandler::sendMail))
                 .register(Opcodes.CMSG_GET_MAIL_LIST, SocialHandler::getMailList)
-                .register(Opcodes.CMSG_MAIL_TAKE_ITEM, SocialHandler::takeMailItem)
-                .register(Opcodes.CMSG_MAIL_TAKE_MONEY, SocialHandler::takeMailMoney)
+                .register(Opcodes.CMSG_MAIL_TAKE_ITEM, PacketOperation.together(SocialHandler::takeMailItem))
+                .register(Opcodes.CMSG_MAIL_TAKE_MONEY, PacketOperation.together(SocialHandler::takeMailMoney))
                 .register(Opcodes.CMSG_MAIL_MARK_AS_READ, SocialHandler::markMailRead)
-                .register(Opcodes.CMSG_MAIL_RETURN_TO_SENDER, SocialHandler::returnMailToSender)
+                .register(Opcodes.CMSG_MAIL_RETURN_TO_SENDER, PacketOperation.together(SocialHandler::returnMailToSender))
                 .register(Opcodes.CMSG_MAIL_CREATE_TEXT_ITEM, SocialHandler::createMailTextItem)
                 .register(Opcodes.MSG_QUERY_NEXT_MAIL_TIME, SocialHandler::queryNextMailTime)
                 .register(Opcodes.CMSG_MAIL_DELETE, SocialHandler::deleteMail);
@@ -983,9 +983,7 @@ public final class SocialHandler {
             java.util.ArrayList<Integer> leftSlots = new java.util.ArrayList<>();
             java.util.ArrayList<Item> gainedOwner = new java.util.ArrayList<>();
             swapTradedCompanion(p, o, leftOwner, leftSlots, gainedOwner);
-            if (world != null && world.characters != null) {
-                world.characters.save(o);
-            }
+            saveTraders(world, p, o);
             syncOwnerAfterCompanionTrade(s, p, leftOwner, leftSlots, gainedOwner);
             CompanionPartyAddon.pushTradeDone(s, true);
             clearTrade(p);
@@ -995,10 +993,22 @@ public final class SocialHandler {
         if (!swapTraded(p, o)) {
             return;
         }
+        saveTraders(world, p, o);
         tradeStatus(s, TRADE_COMPLETE, 0, 0);
         tradeStatus(o.session, TRADE_COMPLETE, 0, 0);
         clearTrade(p);
         clearTrade(o);
+    }
+
+    /** TradeHandler.cpp HandleAcceptTradeOpcode: both sides in one transaction. */
+    private static void saveTraders(World world, Player a, Player b) {
+        if (world == null || world.characters == null) {
+            return;
+        }
+        world.characters.together(() -> {
+            world.characters.save(a);
+            world.characters.save(b);
+        });
     }
 
     public static void cancelTrade(WorldSession s) {

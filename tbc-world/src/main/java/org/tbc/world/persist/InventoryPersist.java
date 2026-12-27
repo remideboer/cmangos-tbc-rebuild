@@ -3,6 +3,7 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 import org.tbc.world.entity.Guid;
@@ -125,6 +126,7 @@ final class InventoryPersist {
         PreparedStatement delInst = c.prepareStatement("DELETE FROM item_instance WHERE owner_guid = ?");
         delInst.setInt(1, Guid.low(p.guid));
         delInst.executeUpdate();
+        takeOver(c, p);
         for (Item it : p.items.values()) {
             if (!writeItemInstance(c, Guid.low(p.guid), it)) {
                 continue;
@@ -137,6 +139,22 @@ final class InventoryPersist {
             inv.setInt(4, Guid.low(it.guid));
             inv.setInt(5, it.entry);
             inv.executeUpdate();
+        }
+    }
+
+    /**
+     * An item that came from someone else may still have a row with that owner. Whoever is saved last with the item
+     * has it; without this the insert would fail on the key of that row, and the item would be gone.
+     */
+    private static void takeOver(Connection c, Player p) throws Exception {
+        if (p.items.isEmpty()) {
+            return;
+        }
+        String guids = p.items.values().stream().map(it -> String.valueOf(Guid.low(it.guid)))
+                .collect(Collectors.joining(","));
+        try (Statement st = c.createStatement()) {
+            st.executeUpdate("DELETE FROM character_inventory WHERE item IN (" + guids + ")");
+            st.executeUpdate("DELETE FROM item_instance WHERE guid IN (" + guids + ")");
         }
     }
 

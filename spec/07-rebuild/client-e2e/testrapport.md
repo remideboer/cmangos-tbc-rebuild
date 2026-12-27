@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 267 | 160 | 1 | 0 | 3 | 103 |
-| **Totaal** | 448 | 266 | 1 | 0 | 5 | 176 |
+| Overig werk zonder eigen testpersonage | 269 | 160 | 1 | 0 | 3 | 105 |
+| **Totaal** | 450 | 266 | 1 | 0 | 5 | 178 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1032,6 +1032,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.373 | Mist volgt mij naar Arynia | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.374 | Ringo valt flauw en staat op door de veldfles | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.375 | Ranshalla wacht bij elk vuur op mij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.377 | Uitloggen houdt de wereld niet op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

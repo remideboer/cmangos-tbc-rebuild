@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import java.sql.Connection;
 import java.sql.Savepoint;
 
-/** Transactional SQL writes for {@link CharacterStore#save}. */
+/** SQL writes for {@link CharacterStore#save}, within the transaction of {@link CharacterSaveWriter}. */
 final class CharacterSavePersist {
     private static final Logger log = LoggerFactory.getLogger(CharacterSavePersist.class);
 
@@ -90,6 +90,5 @@ final class CharacterSavePersist {
         } catch (Exception e) {
             log.warn("save pet {}", e.getMessage());
         }
-        c.commit();
     }
 }

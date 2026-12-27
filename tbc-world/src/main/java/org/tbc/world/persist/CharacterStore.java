@@ -467,7 +467,15 @@ public final class CharacterStore {
         save(p);
     }
 
-    /** Blocks until every queued character save is written (shutdown, tests). */
+    /**
+     * What {@code work} saves (characters, mail, auctions) reaches the database in one transaction. For everything
+     * that changes hands: a crash in between must not lose it, nor leave it with both.
+     */
+    public void together(Runnable work) {
+        saveWriter.together(work);
+    }
+
+    /** Blocks until every queued write is done (shutdown, tests). */
     public void flushSaves() {
         saveWriter.flush();
     }
@@ -484,18 +492,7 @@ public final class CharacterStore {
         } else {
             inWorld.remove(g);
         }
-        if (chars == null) {
-            return;
-        }
-        saveWriter.flush(g);
-        try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement("UPDATE characters SET online = ? WHERE guid = ?");
-            ps.setInt(1, on ? 1 : 0);
-            ps.setInt(2, g);
-            ps.executeUpdate();
-        } catch (Exception e) {
-            log.warn("online {}", e.getMessage());
-        }
+        saveWriter.submit(c -> CharacterWritePersist.writeOnline(c, g, on), g);
     }
 
     public long nextItemGuid() {

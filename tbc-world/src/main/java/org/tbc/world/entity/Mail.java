@@ -2,6 +2,7 @@ package org.tbc.world.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 public final class Mail {
     public int id;
@@ -22,6 +23,28 @@ public final class Mail {
     public long deliverTime;
     public long expireTime;
     public final List<Item> items = new ArrayList<>();
+
+    /** The same mail, with its own copy of every item. */
+    public Mail copy(UnaryOperator<Item> copyItem) {
+        Mail d = new Mail();
+        d.id = id;
+        d.sender = sender;
+        d.receiver = receiver;
+        d.subject = subject;
+        d.body = body;
+        d.textId = textId;
+        d.money = money;
+        d.cod = cod;
+        d.checked = checked;
+        d.stationery = stationery;
+        d.state = state;
+        d.messageType = messageType;
+        d.templateId = templateId;
+        d.deliverTime = deliverTime;
+        d.expireTime = expireTime;
+        items.forEach(it -> d.items.add(copyItem.apply(it)));
+        return d;
+    }
 
     public static final int MAIL_NORMAL = 0;
     public static final int MAIL_AUCTION = 2;

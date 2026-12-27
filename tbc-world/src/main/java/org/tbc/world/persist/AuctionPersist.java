@@ -27,10 +27,10 @@ public final class AuctionPersist implements AuctionRegistry.Store {
     private static final int FOR_SALE = 0;
     private static final long SECOND_MS = 1000;
 
-    private final DbPool chars;
+    private final CharacterSaveWriter writer;
 
     private AuctionPersist(DbPool chars) {
-        this.chars = chars;
+        this.writer = CharacterSaveWriter.forPool(chars);
     }
 
     /** AuctionHouseMgr::LoadAuctions at startup; from then on the registry writes through. */
@@ -40,6 +40,7 @@ public final class AuctionPersist implements AuctionRegistry.Store {
         }
         AuctionPersist store = new AuctionPersist(chars);
         List<Auction> kept = new ArrayList<>();
+        store.writer.flush();
         try (Connection c = chars.get()) {
             kept = store.load(c, mgr);
         } catch (Exception e) {
@@ -93,42 +94,39 @@ public final class AuctionPersist implements AuctionRegistry.Store {
         if (a.item() == null) {
             return;
         }
+        Item copy = PlayerPersist.copyItem(a.item());
+        writer.submit(c -> write(c, a, copy), Guid.low(a.owner()));
+    }
+
+    private static void write(Connection c, Auction a, Item copy) throws Exception {
         int item = Guid.low(a.itemGuid());
-        try (Connection c = chars.get()) {
-            update(c, "DELETE FROM auction WHERE id = ?", a.id());
-            update(c, "DELETE FROM item_instance WHERE guid = ?", item);
-            InventoryPersist.writeItemInstance(c, FOR_SALE, a.item());
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO auction (id, houseid, itemguid, item_template, "
-                    + "item_count, item_randompropertyid, itemowner, buyoutprice, time, buyguid, lastbid, startbid, "
-                    + "deposit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
-                ps.setInt(1, a.id());
-                ps.setInt(2, a.house());
-                ps.setInt(3, item);
-                ps.setInt(4, a.itemEntry());
-                ps.setInt(5, a.item().count);
-                ps.setInt(6, a.randomProperty());
-                ps.setInt(7, Guid.low(a.owner()));
-                ps.setInt(8, a.buyout());
-                ps.setLong(9, a.expiresMs() / SECOND_MS);
-                ps.setInt(10, Guid.low(a.bidder()));
-                ps.setInt(11, a.currentBid());
-                ps.setInt(12, a.startBid());
-                ps.setInt(13, a.deposit());
-                ps.executeUpdate();
-            }
-        } catch (Exception e) {
-            log.warn("auction {} not saved: {}", a.id(), e.getMessage());
+        update(c, "DELETE FROM auction WHERE id = ?", a.id());
+        update(c, "DELETE FROM item_instance WHERE guid = ?", item);
+        InventoryPersist.writeItemInstance(c, FOR_SALE, copy);
+        try (PreparedStatement ps = c.prepareStatement("INSERT INTO auction (id, houseid, itemguid, item_template, "
+                + "item_count, item_randompropertyid, itemowner, buyoutprice, time, buyguid, lastbid, startbid, "
+                + "deposit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setInt(1, a.id());
+            ps.setInt(2, a.house());
+            ps.setInt(3, item);
+            ps.setInt(4, a.itemEntry());
+            ps.setInt(5, copy.count);
+            ps.setInt(6, copy.randomProperty);
+            ps.setInt(7, Guid.low(a.owner()));
+            ps.setInt(8, a.buyout());
+            ps.setLong(9, a.expiresMs() / SECOND_MS);
+            ps.setInt(10, Guid.low(a.bidder()));
+            ps.setInt(11, a.currentBid());
+            ps.setInt(12, a.startBid());
+            ps.setInt(13, a.deposit());
+            ps.executeUpdate();
         }
     }
 
     /** Only the listing: its item is in the post by now. */
     @Override
     public void delete(int id) {
-        try (Connection c = chars.get()) {
-            update(c, "DELETE FROM auction WHERE id = ?", id);
-        } catch (Exception e) {
-            log.warn("auction {} not deleted: {}", id, e.getMessage());
-        }
+        writer.submit(c -> update(c, "DELETE FROM auction WHERE id = ?", id), 0);
     }
 
     private static void update(Connection c, String sql, int id) throws Exception {

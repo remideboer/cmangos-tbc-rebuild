@@ -53,7 +53,7 @@ class AuctionHouseTest {
         Client(int account, String name) {
             wire.connect(new World.Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
             Player made = world.characters.create(account, name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
-            wire.login(world, made.guid);
+            wire.login(world, made != null ? made.guid : world.characters.storedByName(name).guid);
             p = wire.session().player();
             p.relocate(chilton.x, chilton.y, chilton.z, chilton.o);
             p.setMoney(PURSE);
@@ -365,7 +365,7 @@ class AuctionHouseTest {
     void listingShouldSurviveARestart() throws Exception {
         try (DbPool chars = new DbPool("jdbc:h2:mem:auction_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "auction-test")) {
-            tables(chars);
+            CharacterDb.create(chars);
             open(new World(null, null, null, chars));
             world.objectMgr.auctions.remove(world.objectMgr.auctions.iterator().next());
             Item stack = seller.give(SWORD, 3);
@@ -374,9 +374,7 @@ class AuctionHouseTest {
             int id = seller.sell(stack, 1000, 5000);
             buyer.bid(id, 1500);
             long oldSeller = seller.p.guid;
-            try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("INSERT INTO characters VALUES (" + Guid.low(oldSeller) + ", 1, 'Seller'), (90, 9, 'Last')");
-            }
+            world.characters.flushSaves();
 
             open(new World(null, null, null, chars));
             Row row = buyer.search(named("worn")).rows.stream().filter(r -> r.id == id).findFirst().orElseThrow();
@@ -393,6 +391,7 @@ class AuctionHouseTest {
             Item won = world.characters.mail(prize.id).items.get(0);
             assertEquals(stack.guid, won.guid);
             assertEquals(241, won.enchant);
+            world.characters.flushSaves();
             assertEquals(1, count(chars, "auction"), "only the listing of the rival");
             assertEquals(List.of(1500, 0, 5000 + 3 - 250, 0), money(chars), "outbid, pending, paid and won");
             assertEquals(3, count(chars, "item_text"), "the invoices");
@@ -481,23 +480,6 @@ class AuctionHouseTest {
             out.add(new Letter(id, sender, text, money, subject, items));
         }
         return out;
-    }
-
-    private static void tables(DbPool chars) throws Exception {
-        try (Connection c = chars.get(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, account INT, name VARCHAR(12))");
-            st.execute("CREATE TABLE auction (id INT PRIMARY KEY, houseid INT, itemguid INT, item_template INT, "
-                    + "item_count INT, item_randompropertyid INT, itemowner INT, buyoutprice INT, time BIGINT, "
-                    + "buyguid INT, lastbid INT, startbid INT, deposit INT)");
-            st.execute("CREATE TABLE mail (id INT PRIMARY KEY, messageType INT, stationery INT, mailTemplateId INT, "
-                    + "sender INT, receiver INT, subject TEXT, itemTextId INT, has_items INT, expire_time BIGINT, "
-                    + "deliver_time BIGINT, money INT, cod INT, checked INT)");
-            st.execute("CREATE TABLE mail_items (mail_id INT, item_guid INT, item_template INT, receiver INT)");
-            st.execute("CREATE TABLE item_text (id INT PRIMARY KEY, text TEXT)");
-            st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY, owner_guid INT, itemEntry INT, "
-                    + "creatorGuid INT, giftCreatorGuid INT, count INT, duration INT, charges TEXT, flags INT, "
-                    + "enchantments TEXT, randomPropertyId INT, durability INT, itemTextId INT)");
-        }
     }
 
     private static int count(DbPool chars, String table) throws Exception {

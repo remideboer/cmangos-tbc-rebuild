@@ -21,6 +21,7 @@ final class CharacterSocialMail {
     private static final Logger log = LoggerFactory.getLogger(CharacterSocialMail.class);
 
     private final DbPool chars;
+    private final CharacterSaveWriter writer;
     private final Map<Integer, List<Player.Friend>> social = new ConcurrentHashMap<>();
     private final Map<Integer, Mail> mails = new ConcurrentHashMap<>();
     private final Map<Integer, List<Integer>> inbox = new ConcurrentHashMap<>();
@@ -30,9 +31,11 @@ final class CharacterSocialMail {
 
     CharacterSocialMail(DbPool chars) {
         this.chars = chars;
+        this.writer = CharacterSaveWriter.forPool(chars);
         if (chars == null) {
             return;
         }
+        writer.flush();
         try (Connection c = chars.get()) {
             nextMail.set(MailPersist.nextId(c, "mail"));
             nextText.set(MailPersist.nextId(c, "item_text"));
@@ -159,14 +162,8 @@ final class CharacterSocialMail {
         if (!ids.contains(m.id)) {
             ids.add(m.id);
         }
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            MailPersist.write(c, m);
-        } catch (Exception e) {
-            log.warn("storeMail {}", e.getMessage());
-        }
+        Mail copy = m.copy(PlayerPersist::copyItem);
+        writer.submit(c -> MailPersist.write(c, copy), m.receiver);
     }
 
     Mail mail(int id) {

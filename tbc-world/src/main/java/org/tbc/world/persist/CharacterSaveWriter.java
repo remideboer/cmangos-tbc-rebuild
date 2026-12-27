@@ -6,27 +6,58 @@ import org.tbc.common.DbPool;
 import org.tbc.world.entity.Player;
 
 import java.sql.Connection;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Character saves off the world thread. The world thread hands over a detached copy (PlayerPersist.copy) of the
- * character; one writer thread runs CharacterSavePersist.writeAll on it in a transaction. Saves of the same
- * character are coalesced (the newest copy wins) and written in order. {@link #flush} blocks until everything
- * handed over so far is on disk; CharacterStore calls it before any other direct character-table access.
+ * Writes to the character database off the world thread, as the async transactions of CMaNGOS. One writer thread
+ * does the jobs in the order in which they were handed over, each in its own transaction. A job holds everything
+ * that belongs together (see {@link #together}): all of it reaches the disk, or nothing. Whoever hands over a job
+ * passes copies; nobody may touch them afterwards.
+ *
+ * <p>A character that is saved again before its turn is written once: the older save is dropped and the newer one
+ * joins the end of the queue, so that it never overtakes a mail or an auction that was handed over earlier.
  */
 final class CharacterSaveWriter {
     private static final Logger log = LoggerFactory.getLogger(CharacterSaveWriter.class);
+    private static final int ATTEMPTS = 2;
+
+    /** One or more statements on the connection of the transaction. */
+    interface Write {
+        void run(Connection c) throws Exception;
+    }
+
+    /** What one transaction writes. */
+    private static final class Job {
+        /** In the order of handing over; a save sits under the number of its character, the rest under a new object. */
+        final Map<Object, Write> writes = new LinkedHashMap<>();
+        /** Characters whose rows or mail this job changes. */
+        final List<Integer> touches = new ArrayList<>();
+        long number;
+
+        /** Only a save of one character: a newer save makes it superfluous. */
+        boolean onlySaves(int guidLow) {
+            return writes.size() == 1 && writes.containsKey(guidLow);
+        }
+    }
 
     private final DbPool chars;
-    private final Map<Integer, Player> pending = new ConcurrentHashMap<>();
-    private final LinkedBlockingQueue<Integer> queue = new LinkedBlockingQueue<>();
-    private final Object idle = new Object();
-    private int inFlight;
-    /** Character the writer thread is writing now, 0 = none. Guarded by {@link #idle}. */
-    private int writing;
-    private volatile Thread thread;
+    /** Guards {@link #queue}, {@link #saves}, {@link #handedOver}, {@link #written} and {@link #running}. */
+    private final Object lock = new Object();
+    private final Deque<Job> queue = new ArrayDeque<>();
+    /** Queued jobs that only save this character. */
+    private final Map<Integer, Job> saves = new HashMap<>();
+    private Job running;
+    private long handedOver;
+    private long written;
+    private Thread thread;
+    /** The job that {@link #together} is filling on this thread. */
+    private final ThreadLocal<Job> open = new ThreadLocal<>();
 
     private static final Map<DbPool, CharacterSaveWriter> BY_POOL =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -43,157 +74,176 @@ final class CharacterSaveWriter {
         return BY_POOL.computeIfAbsent(chars, CharacterSaveWriter::new);
     }
 
-    /** Queue {@code copy} (must not be touched by anyone else afterwards) for character {@code guidLow}. */
+    /** Queue a save of character {@code guidLow}. */
     void submit(int guidLow, Player copy) {
-        if (chars == null) {
+        add(guidLow, c -> CharacterSavePersist.writeAll(c, copy), guidLow);
+    }
+
+    /** Queue another write that changes rows or mail of character {@code guidLow} (0 = of nobody in particular). */
+    void submit(Write write, int guidLow) {
+        add(new Object(), write, guidLow);
+    }
+
+    /** Everything that {@code work} hands over on this thread goes into one transaction. */
+    void together(Runnable work) {
+        if (chars == null || open.get() != null) {
+            work.run();
             return;
         }
-        start();
-        synchronized (idle) {
-            if (pending.put(guidLow, copy) == null) {
-                inFlight++;
-                queue.add(guidLow);
+        Job job = new Job();
+        open.set(job);
+        try {
+            work.run();
+        } finally {
+            open.remove();
+            if (!job.writes.isEmpty()) {
+                enqueue(job);
             }
         }
     }
 
-    /** Wait until every save submitted so far is written (or failed). */
+    private void add(Object key, Write write, int guidLow) {
+        if (chars == null) {
+            return;
+        }
+        Job job = open.get();
+        boolean alone = job == null;
+        if (alone) {
+            job = new Job();
+        }
+        job.writes.remove(key); // the newest copy, in the newest place
+        job.writes.put(key, write);
+        job.touches.add(guidLow);
+        if (alone) {
+            enqueue(job);
+        }
+    }
+
+    private void enqueue(Job job) {
+        synchronized (lock) {
+            job.number = ++handedOver;
+            queue.add(job);
+            int only = job.touches.get(0);
+            if (job.onlySaves(only)) {
+                Job older = saves.put(only, job);
+                if (older != null) {
+                    queue.remove(older);
+                }
+            }
+            if (thread == null) {
+                thread = new Thread(this::run, "CharacterSaveWriter");
+                thread.setDaemon(true);
+                thread.start();
+            }
+            lock.notifyAll();
+        }
+    }
+
+    /** Wait until everything handed over so far is written (or failed). */
     void flush() {
         long metric = org.tbc.world.world.TickMetrics.begin();
         try {
-            flushAll();
+            synchronized (lock) {
+                await(handedOver);
+            }
         } finally {
             org.tbc.world.world.TickMetrics.end("save.flush.all", metric);
         }
     }
 
-    private void flushAll() {
-        synchronized (idle) {
-            while (inFlight > 0) {
-                try {
-                    idle.wait(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
-        }
-    }
-
-    /**
-     * Only character {@code guidLow} on disk, without waiting for the rest of the queue: a queued copy is written
-     * on the calling thread now; a copy the writer is busy with is waited for.
-     */
+    /** Wait until everything handed over so far about character {@code guidLow} is written (or failed). */
     void flush(int guidLow) {
         long metric = org.tbc.world.world.TickMetrics.begin();
         try {
-            flushOne(guidLow);
+            synchronized (lock) {
+                long last = running != null && running.touches.contains(guidLow) ? running.number : 0;
+                for (Job job : queue) {
+                    if (job.touches.contains(guidLow)) {
+                        last = job.number;
+                    }
+                }
+                await(last);
+            }
         } finally {
             org.tbc.world.world.TickMetrics.end("save.flush.one", metric);
         }
     }
 
-    private void flushOne(int guidLow) {
-        Player stolen;
-        synchronized (idle) {
-            while (writing == guidLow) {
-                try {
-                    idle.wait(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
-            stolen = pending.remove(guidLow);
-            if (stolen != null) {
-                writing = guidLow; // the writer skips the stale queue entry; others wait for this write
-            }
-        }
-        if (stolen == null) {
-            return;
-        }
-        try {
-            write(stolen);
-        } finally {
-            synchronized (idle) {
-                writing = 0;
-                inFlight--;
-                idle.notifyAll();
+    /** Until job {@code number} and all before it are done. Call with {@link #lock} held. */
+    private void await(long number) {
+        while (written < number) {
+            try {
+                lock.wait();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
             }
         }
     }
 
+    /** Jobs that are not written yet. */
     int backlog() {
-        synchronized (idle) {
-            return inFlight;
+        synchronized (lock) {
+            return queue.size() + (running == null ? 0 : 1);
         }
-    }
-
-    private synchronized void start() {
-        if (thread != null) {
-            return;
-        }
-        Thread t = new Thread(this::run, "CharacterSaveWriter");
-        t.setDaemon(true);
-        thread = t;
-        t.start();
     }
 
     private void run() {
         while (true) {
-            int guid;
-            try {
-                guid = queue.take();
-            } catch (InterruptedException e) {
-                return;
-            }
-            Player copy;
-            synchronized (idle) {
-                while (writing == guid) { // flush(guid) is writing it on another thread
+            Job job;
+            synchronized (lock) {
+                while (queue.isEmpty()) {
                     try {
-                        idle.wait(100);
+                        lock.wait();
                     } catch (InterruptedException e) {
                         return;
                     }
                 }
-                copy = pending.remove(guid);
-                if (copy == null) {
-                    continue; // taken by flush(guid), which also counted it down
-                }
-                writing = guid;
+                job = queue.remove();
+                saves.values().remove(job);
+                running = job;
             }
             try {
-                write(copy);
+                write(job);
             } finally {
-                synchronized (idle) {
-                    writing = 0;
-                    inFlight--;
-                    idle.notifyAll();
+                synchronized (lock) {
+                    running = null;
+                    written = job.number;
+                    lock.notifyAll();
                 }
             }
         }
     }
 
-    private void write(Player p) {
+    /** A second attempt helps against a deadlock or a dropped connection. */
+    private void write(Job job) {
+        for (int attempt = 1; attempt <= ATTEMPTS; attempt++) {
+            try {
+                transaction(job);
+                return;
+            } catch (Exception e) {
+                if (attempt == ATTEMPTS) {
+                    log.warn("save of characters {} lost: {}", job.touches, e.getMessage());
+                }
+            }
+        }
+    }
+
+    private void transaction(Job job) throws Exception {
         try (Connection c = chars.get()) {
             boolean auto = c.getAutoCommit();
             c.setAutoCommit(false);
             try {
-                CharacterSavePersist.writeAll(c, p);
+                for (Write write : job.writes.values()) {
+                    write.run(c);
+                }
+                c.commit();
             } catch (Exception e) {
-                try {
-                    c.rollback();
-                } catch (Exception ignored) {
-                }
-                log.warn("save {}", e.getMessage());
+                c.rollback();
+                throw e;
             } finally {
-                try {
-                    c.setAutoCommit(auto);
-                } catch (Exception ignored) {
-                }
+                c.setAutoCommit(auto);
             }
-        } catch (Exception e) {
-            log.warn("save {}", e.getMessage());
         }
     }
 }

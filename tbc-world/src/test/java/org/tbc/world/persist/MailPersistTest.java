@@ -77,6 +77,7 @@ class MailPersistTest {
 
             back.items.clear();
             restarted.storeMail(back);
+            CharacterSaveWriter.forPool(pool).flush();
             try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM item_instance")) {
                 rs.next();
                 assertEquals(0, rs.getInt(1), "the taken item is saved with its owner, not twice");

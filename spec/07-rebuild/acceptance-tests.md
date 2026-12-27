@@ -2055,6 +2055,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-805` — Ringo lies on the ground until his quest is taken, faints on the way and goes on when the canteen is used; Shay wanders off and comes back for her bell. (**p0_junit** `FollowerQuestTest`)
 - [x] `TP-SL34-806` — Ranshalla waits at each fire and at the altar until the player lights it, and finishes the quest after the vision of the priestesses. (**p0_junit** `EscortQuestTest`)
 - [x] `TP-SL34-807` — Grark Lorkrub's friends attack the player in three waves; he walks on after each and is judged at the end. (**p0_junit** `EscortQuestTest`)
+- [x] `TP-SL34-900` — after a trade with a companion the item and the money are with the companion, and only there, also when the server is killed right after it. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-901` — the same when the owner logs out normally and the server restarts. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-902` — logging out does not wait for a busy database; the save lands, and `online = 0` after it. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-903` — posting a parcel does not wait for a busy database; the parcel is there after a restart. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-904` — a parcel that cannot be written leaves the item and the postage with the sender in the database. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-905` — an item that was posted, taken out and saved with its new owner is in one place after a restart. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-906` — an item put up for auction is with the auction house and not with the seller, also when the server is killed right after it. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-907` — a trade between two players is saved with both sides at once. (**p0_junit** `SavedTogetherTest`; not client-tested)
 
 ## Slice 35
 
