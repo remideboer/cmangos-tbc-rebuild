@@ -2050,6 +2050,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-800` — an escort quest fails when the NPC dies or when nobody of the group is within 66 yards; somebody of the group who stays keeps it going and gets the credit. (**p0_junit** `EscortQuestTest`)
 - [x] `TP-SL34-801` — an escort of the other team does not attack the player it walks with (`CrossFactionNeutral`). (**p0_junit** `EscortQuestTest`, `CrossFactionReactionTest`)
 - [x] `TP-SL34-802` — a quest with an escort waits for its NPC, also when `SpecialFlags` does not say so; a prisoner takes the way of its own cage; Mok'Morokk gives up at 30 percent. (**p0_junit** `QuestLoaderTest`, `EscortQuestTest`)
+- [x] `TP-SL34-803` — an NPC that follows (Mist, Kerlonian, Tooga, Ringo, Shay, Kernobee) keeps up with the player, completes the quest at the one it looks for and leaves; after a fight it follows again and does not go home. (**p0_junit** `FollowerQuestTest`)
+- [x] `TP-SL34-804` — a follower's quest fails when it dies or when nobody of the group is within 100 yards; when the player dies it follows somebody of the group. (**p0_junit** `FollowerQuestTest`)
+- [x] `TP-SL34-805` — Ringo lies on the ground until his quest is taken, faints on the way and goes on when the canteen is used; Shay wanders off and comes back for her bell. (**p0_junit** `FollowerQuestTest`)
 
 ## Slice 35
 

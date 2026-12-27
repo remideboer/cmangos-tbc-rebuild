@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.escort.Escorts;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
@@ -51,6 +52,9 @@ public final class SpellHits {
     public static void landed(World world, GameMap map, Unit caster, Unit target, int spellId) {
         world.spells.rules.endings.hitBy(world.spells, target, spellId,
                 Broadcaster.nearbyAndSelfSink(map, target, GameMap.VISIBILITY));
+        if (caster instanceof Player && target instanceof Creature npc && npc.alive()) {
+            Escorts.hit(map, npc, spellId);
+        }
         if (!(target instanceof Creature c) || c.eventAi == null || !c.alive()) {
             return;
         }

@@ -3,6 +3,7 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.escort.Escorts;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -31,6 +32,7 @@ public final class CreatureAddons {
         if (c.addon != null) {
             c.addon.pose(c);
         }
+        Escorts.pose(c);
     }
 
     void load(Connection c) {

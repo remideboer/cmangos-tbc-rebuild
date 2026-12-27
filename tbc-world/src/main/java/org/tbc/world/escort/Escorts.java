@@ -4,6 +4,7 @@ import org.tbc.world.ai.WaypointNode;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.world.World;
 
@@ -27,7 +28,7 @@ public final class Escorts {
         }
         for (EscortPlan plan : EscortBook.of(quest)) {
             List<WaypointNode> way = plan.way(world.objectMgr.waypoints, npc.entry);
-            if (!way.isEmpty() && (!plan.nearStart || starts(npc, way.get(0)))) {
+            if (plan.goal != null || !way.isEmpty() && (!plan.nearStart || starts(npc, way.get(0)))) {
                 Escort e = new Escort(world, map, npc, p, plan, way);
                 map.escorts.running.put(npc.guid, e);
                 e.begin();
@@ -41,6 +42,13 @@ public final class Escorts {
         return !EscortBook.of(quest).isEmpty();
     }
 
+    /** How an NPC waits for somebody to take its quest, where the database does not say so. */
+    public static void pose(Creature npc) {
+        if (npc.entry == Followers.RINGO) {
+            npc.applyStandState(Unit.UNIT_STAND_STATE_DEAD);
+        }
+    }
+
     private static boolean starts(Creature npc, WaypointNode first) {
         return Math.hypot(npc.x - first.x(), npc.y - first.y()) <= START_RANGE;
     }
@@ -51,6 +59,14 @@ public final class Escorts {
             if (e.plan.usedObject == go.entry && e.npc.distance2d(go) <= OBJECT_RANGE) {
                 e.plan.used.run(e);
             }
+        }
+    }
+
+    /** A spell of a player reached this NPC: the one that wakes it? */
+    public static void hit(GameMap map, Creature npc, int spell) {
+        Escort e = map.escorts.running.get(npc.guid);
+        if (e != null && e.plan.hitBySpell == spell) {
+            e.plan.hit.run(e);
         }
     }
 

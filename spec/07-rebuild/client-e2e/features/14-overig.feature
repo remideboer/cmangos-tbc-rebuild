@@ -1990,6 +1990,25 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En loopt Kaya verder als zij dood zijn
       En is de quest voltooid bij Camp Aparaje
 
+  Regel: Bij sommige quests loopt de NPC achter mij aan
+
+    @TC-6.373 @handmatig
+    Scenario: Mist volgt mij naar Arynia
+      Gegeven "Mistwalker" op tester18 staat bij Mist in Teldrassil
+      Als ik de quest Mist aanneem en naar Sentinel Arynia Cloudsbreak bij de Oracle Glade ren
+      Dan rent Mist vloeiend met mij mee en blijft Mist naast mij staan als ik stilsta
+      En is de quest voltooid zodra Mist bij Arynia is, en verdwijnt Mist
+
+    @TC-6.374 @handmatig
+    Scenario: Ringo valt flauw en staat op door de veldfles
+      Gegeven "Ringoguide" op tester18 staat bij Ringo in Fire Plume Ridge
+      En Ringo ligt op de grond
+      Als ik A Little Help From My Friends aanneem en wegloop
+      Dan staat Ringo op en volgt Ringo mij
+      En valt Ringo binnen een minuut flauw
+      En staat Ringo weer op als ik naast hem Spraggle's Canteen gebruik
+      En is de quest voltooid bij Spraggle Frock in Marshal's Refuge
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

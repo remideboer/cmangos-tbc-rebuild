@@ -243,6 +243,11 @@ public final class MoveCommands {
         sendMove(map, c, c.motion.pauseWaypoints(c, pause));
     }
 
+    /** It stands still where it is now. */
+    public static void halt(World world, GameMap map, Creature c) {
+        sendMove(map, c, c.motion.stop(c, world.surfaces()));
+    }
+
     private static void sendMove(GameMap map, Creature c, byte[] packet) {
         if (packet != null) {
             ScriptSpace.send(map, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, packet);

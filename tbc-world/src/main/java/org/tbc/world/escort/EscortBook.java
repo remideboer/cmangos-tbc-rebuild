@@ -12,6 +12,7 @@ final class EscortBook {
     static {
         KalimdorEscorts.all().forEach(EscortBook::add);
         EasternEscorts.all().forEach(EscortBook::add);
+        Followers.all().forEach(EscortBook::add);
         OutlandEscorts.all().forEach(EscortBook::add);
     }
 

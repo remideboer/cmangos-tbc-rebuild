@@ -20,12 +20,20 @@ public final class EscortPlan {
         void run(Escort e);
     }
 
+    /** Is it where it wanted to go? */
+    @FunctionalInterface
+    interface Goal {
+        boolean reached(Escort e);
+    }
+
     static final Step NOTHING = e -> { };
     static final int IMMUNE_TO_NPC = Unit.UNIT_FLAG_IMMUNE_TO_NPC;
     static final int IMMUNE_TO_ALL = Unit.UNIT_FLAG_IMMUNE_TO_NPC | Unit.UNIT_FLAG_IMMUNE_TO_PLAYER;
 
     final int quest;
     private int sharedPath;
+    /** What a follower is brought to; null for an NPC that leads the way itself. */
+    Goal goal;
     boolean runs;
     boolean backAtOnce;
     int faction;
@@ -43,6 +51,8 @@ public final class EscortPlan {
     boolean nearStart;
     int usedObject;
     Step used = NOTHING;
+    int hitBySpell;
+    Step hit = NOTHING;
     final List<Spell> spells = new ArrayList<>();
     private int firstPoint = 1;
     private int lastPoint = Integer.MAX_VALUE;
@@ -57,6 +67,17 @@ public final class EscortPlan {
 
     static EscortPlan escort(int quest) {
         return new EscortPlan(quest);
+    }
+
+    /** The NPC follows the player; {@code there} once it is within {@code range} of somebody of this kind. */
+    static EscortPlan follow(int quest, int entry, double range, Step there) {
+        return follow(quest, e -> e.nearest(entry, range) != null, there);
+    }
+
+    static EscortPlan follow(int quest, Goal goal, Step there) {
+        EscortPlan plan = new EscortPlan(quest).last(there);
+        plan.goal = goal;
+        return plan;
     }
 
     /** waypoint_path id; without it the way is that of the NPC in script_waypoint. */
@@ -149,6 +170,13 @@ public final class EscortPlan {
         return this;
     }
 
+    /** A player casts this spell at the NPC. */
+    EscortPlan hitBy(int spell, Step step) {
+        hitBySpell = spell;
+        hit = step;
+        return this;
+    }
+
     /** At what it fights, first after {@code firstMs} and then every {@code againMs}. */
     EscortPlan casts(int spell, int firstMs, int againMs) {
         spells.add(new Spell(spell, firstMs, againMs, false, 100));
@@ -163,6 +191,11 @@ public final class EscortPlan {
     EscortPlan healsSelf(int spell, int belowPct, int againMs) {
         spells.add(new Spell(spell, 0, againMs, true, belowPct));
         return this;
+    }
+
+    /** How far the group may be away. */
+    double leash() {
+        return goal == null ? Escort.MAX_PLAYER_DISTANCE : Escort.MAX_LEADER_DISTANCE;
     }
 
     List<WaypointNode> way(WaypointStore store, int entry) {

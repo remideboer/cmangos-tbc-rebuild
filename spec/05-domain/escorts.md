@@ -16,15 +16,24 @@ An NPC walks with the player who took its quest, talks, meets ambushes, and deci
 - Every quest with a plan waits for its NPC, also where `quest_template.SpecialFlags` does not say so (1144, 4770).
 - With `CrossFactionNeutral` an NPC of the other team does not turn on the player it walks with.
 
+## NPCs that follow (CMaNGOS `FollowerAI`)
+
+- Mist (938), Kerlonian (5321), Tooga (1560), Ringo (4491), Wandering Shay (2845) and Kernobee (2904) follow the player from the moment the quest is accepted, two yards beside them, at 8 yards a second, or walking when the player walks. A mounted player outruns them.
+- Credit comes when the one they look for is within the range of the script; Kernobee has to reach the way out of Gnomeregan. After its last lines the NPC leaves.
+- The group may be 100 yards away. When the player dies, the NPC follows a living member of the group within that range. Without one it leaves, and the quest fails; CMaNGOS lets the NPC leave without telling the player that the quest cannot be done any more.
+- After a fight the NPC goes back to where that began and follows again.
+- Kerlonian falls asleep after 10 to 45 seconds, and again 25 to 90 seconds after the Horn of Awakening. Ringo faints after 30 to 60 seconds, and again 60 to 120 seconds after Spraggle's Canteen. Shay wanders off after 30 seconds, and again 60 seconds after her bell brought her back. Horn and canteen reach 5 yards.
+- Ringo lies on the ground while he waits; no table says so.
+
 ## Code
 
-`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts` and `OutlandEscorts`; 56 quests.
+`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts` and `Followers`; 62 quests.
 
 ## Left out
 
-- Not built: Ranshalla (4901), Taelan Fordring (5944), Marshal Windsor (4322, 6403), Grark Lorkrub (4121), and NPCs that follow the player instead of leading: Kerlonian (5321), Tooga (1560), Ringo (4491), Mist (938), Wandering Shay (2845), Kernobee (2904).
+- Not built: Ranshalla (4901), Taelan Fordring (5944), Marshal Windsor (4322, 6403), Grark Lorkrub (4121), and the corrupted kitten that follows the player from the moonwell (4506).
 - Simplified: Daphne Stilwell does not take a rifle in her hands; the enemies of Drijya come from the nearest trigger.
 
 ## Acceptance
 
-`TP-SL34-798` to `802`, client 6.370 to 6.372.
+`TP-SL34-798` to `805`, client 6.370 to 6.374.

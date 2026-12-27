@@ -23,3 +23,26 @@ characters:
     zone: 406
     items: [28767]
     bar: [6603]
+
+  # The Mist in Teldrassil: an NPC that follows the player.
+  - name: Mistwalker
+    tests: "6.373"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 3568, distance: 3}                        # Mist
+    zone: 141
+    items: [28767]
+    bar: [6603]
+
+  # In the cave of Fire Plume Ridge in Un'Goro. The quest gives Spraggle's Canteen.
+  - name: Ringoguide
+    tests: "6.374"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 9999, distance: 3}                        # Ringo
+    zone: 490
+    questsRewarded: [4492]                                # Lost!
+    items: [28767]
+    bar: [6603]

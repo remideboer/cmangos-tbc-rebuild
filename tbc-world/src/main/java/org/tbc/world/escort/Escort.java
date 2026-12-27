@@ -1,5 +1,6 @@
 package org.tbc.world.escort;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.WaypointNode;
 import org.tbc.world.combat.Relations;
@@ -15,6 +16,7 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.SurfaceQuery;
+import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.Broadcaster;
@@ -32,6 +34,8 @@ import java.util.List;
 public final class Escort {
     /** MAX_PLAYER_DISTANCE. */
     static final double MAX_PLAYER_DISTANCE = 66;
+    /** MAX_PLAYER_DISTANCE of a follower. */
+    static final double MAX_LEADER_DISTANCE = 100;
     static final int START_DELAY_MS = 2_500;
     private static final double FOLLOW_YARDS = 4;
     private static final int CHECK_MS = 1_000;
@@ -58,8 +62,10 @@ public final class Escort {
     final GameMap map;
     public final Creature npc;
     final EscortPlan plan;
-    private final long leader;
+    private long leader;
     private final List<WaypointNode> way;
+    /** Of an NPC that follows; null when it leads. */
+    private final Trail trail;
     private final List<Later> laters = new ArrayList<>();
     private final List<Creature> ambushers = new ArrayList<>();
     private final List<Creature> followers = new ArrayList<>();
@@ -84,6 +90,7 @@ public final class Escort {
         this.leader = leader.guid;
         this.way = way;
         spellMs = new int[plan.spells.size()];
+        trail = plan.goal == null ? null : new Trail(this);
     }
 
     void begin() {
@@ -94,6 +101,12 @@ public final class Escort {
         }
         npc.setInt(UpdateFields.UNIT_FIELD_FLAGS, npc.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~plan.exposed);
         show(UpdateFields.UNIT_NPC_FLAGS, UpdateFields.UNIT_FIELD_FLAGS);
+        if (trail != null) {
+            stand(Unit.UNIT_STAND_STATE_STAND);
+            npc.scriptedMotion(MotionMaster.IDLE, 0, List.of());
+            plan.start.run(this);
+            return;
+        }
         plan.start.run(this);
         after(START_DELAY_MS, e -> {
             npc.applyStandState(Unit.UNIT_STAND_STATE_STAND);
@@ -128,8 +141,12 @@ public final class Escort {
         }
         ambushEnds();
         timers(diff);
-        if (!fighting) {
-            follow();
+        if (!fighting && !leaving) {
+            if (trail != null) {
+                trail.tick(diff);
+            } else {
+                follow();
+            }
         }
         checkMs -= diff;
         if (checkMs <= 0 && !over && !leaving) {
@@ -214,7 +231,8 @@ public final class Escort {
     }
 
     private boolean accompanied() {
-        return group().stream().anyMatch(p -> npc.distance2d(p) <= MAX_PLAYER_DISTANCE);
+        return (trail == null || guide() != null)
+                && group().stream().anyMatch(p -> npc.distance2d(p) <= plan.leash());
     }
 
     /** AssistPlayerInCombat. */
@@ -223,7 +241,7 @@ public final class Escort {
         if (fighting || t == null || (t.typeFlags() & TYPE_FLAG_CAN_ASSIST) == 0) {
             return;
         }
-        map.nearbyCreatures(npc, MAX_PLAYER_DISTANCE).stream()
+        map.nearbyCreatures(npc, plan.leash()).stream()
                 .filter(c -> c != npc && c.inCombat && troublesPlayers(c) && Relations.canAttackNow(npc, c, world.factions))
                 .filter(c -> world.surfaces().lineOfSight().canEngage(npc, c))
                 .min(Comparator.comparingDouble(npc::distance2d)).ifPresent(c -> world.engage(npc, c));
@@ -247,6 +265,20 @@ public final class Escort {
     /** GetPlayerForEscort; null when the player is gone from the map. */
     public Player player() {
         return map.players.get(leader);
+    }
+
+    /** GetLeaderForFollower: when the player dies, somebody of the group near the NPC takes over. */
+    Player guide() {
+        Player p = player();
+        if (p == null || p.alive()) {
+            return p;
+        }
+        Player next = group().stream().filter(m -> m.alive() && npc.distance2d(m) <= MAX_LEADER_DISTANCE)
+                .findFirst().orElse(null);
+        if (next != null) {
+            leader = next.guid;
+        }
+        return next;
     }
 
     // What a step can do
@@ -490,14 +522,79 @@ public final class Escort {
 
     /** SetEscortPaused. */
     void pause() {
+        if (trail != null) {
+            trail.stop();
+            return;
+        }
         paused = true;
         MoveCommands.pause(map, npc, true);
     }
 
     void goOn() {
+        if (trail != null) {
+            trail.goOn();
+            return;
+        }
         paused = false;
         MoveCommands.pause(map, npc, false);
         npc.nextUpdateMs = 0;
+    }
+
+    void halt() {
+        MoveCommands.halt(world, map, npc);
+    }
+
+    /** A follower that waits for something, or is where it wanted to go. */
+    boolean waits() {
+        return trail.stopped();
+    }
+
+    boolean arrived() {
+        return trail.arrived();
+    }
+
+    /** It strolls around a place some yards from here. */
+    void stray(int from, int to, float radius) {
+        double angle = random(6284) / 1000.0;
+        double away = from + random(to - from + 1);
+        float x = (float) (npc.x + away * Math.cos(angle));
+        float y = (float) (npc.y + away * Math.sin(angle));
+        npc.motion.moveRandom(radius, x, y, ground(x, y, npc.z));
+        npc.nextUpdateMs = 0;
+    }
+
+    void whenBeside(double range, EscortPlan.Step then) {
+        after(CHECK_MS, e -> {
+            if (player() != null && npc.distance2d(player()) <= range) {
+                then.run(e);
+            } else {
+                whenBeside(range, then);
+            }
+        });
+    }
+
+    /** It goes there and disappears. */
+    void leaveBy(float x, float y, float z) {
+        walk(npc, x, y, z);
+        whenAt(x, y);
+    }
+
+    private void whenAt(float x, float y) {
+        after(CHECK_MS, e -> {
+            if (Math.hypot(npc.x - x, npc.y - y) <= 1) {
+                despawn(0);
+            } else {
+                whenAt(x, y);
+            }
+        });
+    }
+
+    /** Heard around the NPC. */
+    void sound(int sound) {
+        WowBuffer b = new WowBuffer(12);
+        b.putU32(sound);
+        b.putU64(npc.guid);
+        Broadcaster.nearby(map, npc, GameMap.VISIBILITY, Opcodes.SMSG_PLAY_OBJECT_SOUND, b.array());
     }
 
     void run(boolean run) {
@@ -584,6 +681,7 @@ public final class Escort {
         followers.forEach(c -> SpawnCommands.forcedDespawn(world, map, c, ms));
         followers.clear();
         leaving = true;
+        npc.post = null;
         SpawnCommands.forcedDespawn(world, map, npc, ms);
         if (plan.backAtOnce && ms == 0) {
             npc.respawnAtMs = world.nowMs();
