@@ -11,25 +11,29 @@ final class QuestOverlayApplier {
     private final Map<Integer, Integer> questRewSpell;
     private final Map<Integer, CreatureTemplate> creatures;
     private final List<Spawn> spawns;
+    private final QuestBook book;
 
     QuestOverlayApplier(Map<Integer, QuestTemplate> quests,
                         Map<Integer, List<Integer>> questGivers,
                         Map<Integer, List<Integer>> questInvolved,
                         Map<Integer, Integer> questRewSpell,
                         Map<Integer, CreatureTemplate> creatures,
-                        List<Spawn> spawns) {
+                        List<Spawn> spawns,
+                        QuestBook book) {
         this.quests = quests;
         this.questGivers = questGivers;
         this.questInvolved = questInvolved;
         this.questRewSpell = questRewSpell;
         this.creatures = creatures;
         this.spawns = spawns;
+        this.book = book;
     }
 
     void apply(QuestOverlayYaml.Overlay o) {
         if (o == null || o.id <= 0) {
             return;
         }
+        book.remove(o.id);
         quests.put(o.id, new QuestTemplate(
                 o.id, o.title, o.minLevel, o.type, o.rewMoney, o.details, o.objectives,
                 o.reqCreatureId[0], o.reqCreatureCount[0], o.reqItemId[0], o.reqItemCount[0],

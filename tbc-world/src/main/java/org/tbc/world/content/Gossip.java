@@ -216,12 +216,6 @@ final class Gossip {
             return DIALOG_STATUS_NONE;
         }
         int slot = slotOf(p, questId);
-        if (slot < 0) {
-            return DIALOG_STATUS_AVAILABLE;
-        }
-        if (quests.readyToTurnIn(p, slot, q)) {
-            return DIALOG_STATUS_REWARD_REP;
-        }
-        return DIALOG_STATUS_INCOMPLETE;
+        return quests.terms.row(p, q, slot >= 0 && quests.readyToTurnIn(p, slot, q));
     }
 }

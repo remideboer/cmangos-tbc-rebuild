@@ -508,6 +508,10 @@ class Slice08P0Test {
         accept.putU32(Content.QUEST_BROTHERHOOD_OF_THIEVES);
         client.handle(world, Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, accept.array());
         p.questLogItemCount[0][0] = 12;
+        Item bandanas = new Item(5900, Content.ITEM_RED_BURLAP_BANDANA);
+        bandanas.slot = Content.BACKPACK_START + 9;
+        bandanas.count = 12;
+        p.items.put(5900, bandanas);
         client.clear();
         WowBuffer choose = new WowBuffer(16);
         choose.putU64(willem.guid);

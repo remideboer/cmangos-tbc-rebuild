@@ -3,6 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestQuery;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.content.QuestXp;
 import org.tbc.world.content.CreatureTemplate;
@@ -158,72 +159,8 @@ public final class QueryHandler {
     public static void quest(WorldSession session, World world, WowBuffer in) {
         int id = readU32(in);
         QuestTemplate t = world.objectMgr.quest(id);
-        if (t == null) {
-            session.send(Opcodes.SMSG_QUEST_QUERY_RESPONSE, fail(id));
-            return;
-        }
-        WowBuffer out = new WowBuffer(256);
-        out.putU32(id);
-        out.putU32(2);
-        out.putU32(t.questLevel() != 0 ? t.questLevel() : t.minLevel());
-        out.putU32(t.zoneOrSort());
-        out.putU32(t.type());
-        out.putU32(0);
-        var demand = world.objectMgr.factions.reputations.demandOf(id);
-        out.putU32(demand.goal());
-        out.putU32(demand.goalValue());
-        out.putU32(0);
-        out.putU32(0);
-        out.putU32(0);
-        out.putU32(t.rewMoney());
-        Player querier = session.player();
-        int shown = t.questLevel() != 0 ? t.questLevel() : t.minLevel();
-        int rewMax = querier == null
-                ? t.rewMoneyMaxLevel()
-                : QuestXp.queryRewMoneyMaxLevel(querier.level, shown, t.rewMoneyMaxLevel());
-        out.putU32(rewMax);
-        out.putU32(0);
-        out.putU32(0);
-        out.putU32(0);
-        out.putU32(t.srcItemId());
-        out.putU32(0);
-        out.putU32(0);
-        out.putU32(t.rewItemId1());
-        out.putU32(t.rewItemCount1());
-        for (int i = 0; i < 3; i++) {
-            out.putU32(0);
-            out.putU32(0);
-        }
-        out.putU32(t.rewChoiceItemId1());
-        out.putU32(t.rewChoiceItemCount1());
-        out.putU32(t.rewChoiceItemId2());
-        out.putU32(t.rewChoiceItemCount2());
-        for (int i = 0; i < 4; i++) {
-            out.putU32(0);
-            out.putU32(0);
-        }
-        out.putU32(0);
-        out.putFloat(0);
-        out.putFloat(0);
-        out.putU32(0);
-        out.putCString(nz(t.displayTitle()));
-        out.putCString(nz(t.objectives()));
-        out.putCString(nz(t.details()));
-        out.putCString("");
-        for (int i = 0; i < 4; i++) {
-            int creature = t.reqCreatureOrGOId(i);
-            if (creature < 0) {
-                creature = (-creature) | 0x80000000;
-            }
-            out.putU32(creature);
-            out.putU32(t.reqCreatureOrGOCount(i));
-            out.putU32(t.reqItemId(i));
-            out.putU32(t.reqItemCount(i));
-        }
-        for (int i = 0; i < 4; i++) {
-            out.putCString("");
-        }
-        session.send(Opcodes.SMSG_QUEST_QUERY_RESPONSE, out.array());
+        session.send(Opcodes.SMSG_QUEST_QUERY_RESPONSE,
+                t == null ? fail(id) : QuestQuery.encode(world.objectMgr, t, session.player()));
     }
 
     public static void pageText(WorldSession session, World world, WowBuffer in) {

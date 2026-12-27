@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.dbscript.QuestGifts;
 import org.tbc.world.content.ChrStatic;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.SpellBook;
@@ -114,6 +115,7 @@ public final class LoginBurst {
         sent.add(Opcodes.SMSG_INSTANCE_DIFFICULTY);
         p.applyCreateFields();
         TalentReset.restore(world, p);
+        QuestGifts.missed(world, p);
         var remaining = p.cooldowns.remainingSpells(world.nowMs());
         var book = SpellBook.active(p, world.objectMgr.skillLineAbilities);
         SpellBook.upgradeButtons(p, world.objectMgr.skillLineAbilities);

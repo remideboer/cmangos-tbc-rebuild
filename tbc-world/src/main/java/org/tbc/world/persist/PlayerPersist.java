@@ -74,6 +74,8 @@ public final class PlayerPersist {
             System.arraycopy(src.questLogItemCount[i], 0, d.questLogItemCount[i], 0, src.questLogItemCount[i].length);
         }
         d.rewardedQuests.addAll(src.rewardedQuests);
+        d.dailyQuestDone.addAll(src.dailyQuestDone);
+        d.honorPoints = src.honorPoints;
         System.arraycopy(src.actionButtons, 0, d.actionButtons, 0, 132);
         System.arraycopy(src.tut, 0, d.tut, 0, 8);
         d.copyCreateStatsFrom(src);

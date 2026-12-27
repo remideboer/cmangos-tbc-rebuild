@@ -26,6 +26,7 @@ final class QuestLoader {
         l.loadQuests(c);
         l.loadQuestRelations(c);
         l.loadQuestExtras(c);
+        QuestPageLoader.load(m, c);
     }
     /** quest_template SELECTs, richest first. No row cap. */
     static java.util.List<String> questTemplateQueries() {

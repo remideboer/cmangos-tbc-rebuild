@@ -34,6 +34,15 @@ Swap/split/destroy/bank/vendor buy/sell/repair/sockets: [inventory.md](../03-pro
 
 Accept → status incomplete. Kill/cast/item/explore/timed. Complete → reward. Repeatable/dailies reset. ExclusiveGroup: only one of a set.
 
+- `content/QuestTerms` decides alone whether a quest may be taken: race, class (a Hero has none), skill, `RequiredCondition`, game event, exclusive group, the quests before, reputation, 25 dailies. Mark, menu and click all ask it. Levels never refuse (deliberate).
+- A companion that does the quest with its owner only needs the quest before, the reputation and a day without this daily.
+- `Method` 0: handed in at once, never in the log. Asked items must be carried (backpack and bags, not the bank); asked money must be there. A reward that cannot be stored refuses the quest.
+- Objects and items give and end quests as creatures do. The start item goes, unless the quest asks for it.
+- A day starts at 06:00. Dailies of the day are in `character_daily_quest (guid, quest, quest_day)`, which the server creates itself; honor is in `characters.totalHonorPoints`.
+- Of the `game_event` rows of a group with a length of a day, one runs each day (`events/DailyEvents`): the random daily of fishing, cooking, dungeon, heroic and battleground. The day decides which, so a restart keeps it.
+- Reward: items, one choice, money, XP, reputation, honor (kills), spell cast by the giver or taught, mail after a delay.
+- Not built: titles, one timed quest at a time, conditions of an instance script (11 quests stay hidden), the phases of Quel'Danas after the first, a calendar of holidays (their quests stay hidden).
+
 Area triggers: `areatrigger_involvedrelation` / exploration.
 
 ## Persistence

@@ -140,6 +140,16 @@ final class CharacterLoadSession {
             log.warn("load hero trainer tiers {}", e.getMessage());
         }
         try {
+            HonorPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load honor {}", e.getMessage());
+        }
+        try {
+            DailyQuestPersist.load(c, p);
+        } catch (Exception e) {
+            log.warn("load daily quests {}", e.getMessage());
+        }
+        try {
             TalentResetPersist.load(c, p);
         } catch (Exception e) {
             log.warn("load talent reset {}", e.getMessage());

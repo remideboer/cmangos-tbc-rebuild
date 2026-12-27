@@ -1,9 +1,11 @@
 package org.tbc.world.world;
 
 import org.tbc.world.content.Content;
+import org.tbc.world.content.QuestDay;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 
+import java.time.ZoneId;
 import java.util.Collection;
 
 /**
@@ -14,9 +16,9 @@ public final class QuestTickService {
 
     public void tick(long nowMs, Collection<GameMap> maps, Content content) {
         if (nextDailyResetMs == 0) {
-            nextDailyResetMs = nowMs + 86_400_000L;
+            nextDailyResetMs = QuestDay.nextReset(nowMs, ZoneId.systemDefault());
         } else if (nowMs >= nextDailyResetMs) {
-            nextDailyResetMs = nowMs + 86_400_000L;
+            nextDailyResetMs = QuestDay.nextReset(nowMs, ZoneId.systemDefault());
             for (GameMap m : maps) {
                 for (Player p : m.players()) {
                     content.resetDailies(p);

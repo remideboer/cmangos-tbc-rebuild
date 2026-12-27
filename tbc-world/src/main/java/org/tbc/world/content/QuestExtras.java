@@ -14,6 +14,9 @@ public record QuestExtras(int reqSpell1, int specialFlags, int questFlags, int l
     /** QuestDef.h QUEST_FLAGS_SHARABLE — Player::CanShareQuest. */
     public static final int SHARABLE = 0x00000008;
     public static final int DAILY = 0x1000;
+    /** QUEST_FLAGS_HIDDEN_REWARDS: the reward shows only at the end. */
+    private static final int HIDDEN_REWARDS = 0x200;
+    private static final int REPEATABLE = 0x001;
 
     public QuestExtras(int reqSpell1, int specialFlags, int questFlags, int limitSeconds,
                        int pointMapId, float pointX, float pointY,
@@ -53,6 +56,14 @@ public record QuestExtras(int reqSpell1, int specialFlags, int questFlags, int l
 
     public boolean exploreOrEvent() {
         return (specialFlags & EXPLORE) != 0;
+    }
+
+    public boolean repeatable() {
+        return (specialFlags & REPEATABLE) != 0;
+    }
+
+    public boolean hidesRewards() {
+        return (questFlags & HIDDEN_REWARDS) != 0;
     }
 
     public boolean isDaily() {

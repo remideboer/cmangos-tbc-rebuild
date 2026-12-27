@@ -22,7 +22,7 @@ public final class QuestHandler {
                 .register(Opcodes.CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY, QuestHandler::questGiverStatusMultiple)
                 .register(Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST, QuestHandler::questAccept)
                 .register(Opcodes.CMSG_QUESTGIVER_REQUEST_REWARD, QuestHandler::questRequestReward)
-                .register(Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST, QuestHandler::questRequestReward)
+                .register(Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST, QuestHandler::questAskItems)
                 .register(Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD, QuestHandler::questComplete)
                 .register(Opcodes.CMSG_QUESTLOG_REMOVE_QUEST, QuestHandler::questLogRemove);
     }
@@ -55,7 +55,7 @@ public final class QuestHandler {
 
     public static void questAccept(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        TalkScripts.quest(world, p, in, true, () -> world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in,
+        TalkScripts.accepted(world, p, in, () -> world.content.acceptQuest(p, world.map(p.mapId, p.instanceId), in,
                 world::nextItemGuid, s::send, world.characters::save));
     }
 
@@ -64,13 +64,18 @@ public final class QuestHandler {
         world.content.requestReward(p, world.map(p.mapId, p.instanceId), in, s::send);
     }
 
+    public static void questAskItems(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        world.content.askItems(p, world.map(p.mapId, p.instanceId), in, s::send);
+    }
+
     public static void questLogRemove(WorldSession s, World world, WowBuffer in) {
         world.content.removeQuest(s.player(), in, s::send, world.characters::save);
     }
 
     public static void questComplete(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        TalkScripts.quest(world, p, in, false, () -> world.content.completeQuest(p, world.map(p.mapId, p.instanceId),
+        TalkScripts.rewarded(world, p, in, () -> world.content.completeQuest(p, world.map(p.mapId, p.instanceId),
                 in, world::nextItemGuid, s::send, world.characters::save));
         // Hero 90001 teaches Battle Stance into the spellbook; apply the form same-session.
         world.spells.applyDefaultWarriorStance(p);

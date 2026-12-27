@@ -140,7 +140,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     public final Map<Integer, QuestExtras> questExtras = new HashMap<>();
     public final Map<Integer, CreatureHitObjective> questCreatureHits = new HashMap<>();
     public final Map<Integer, EmoteNearNpcObjective> questEmoteNearNpc = new HashMap<>();
-    /** quest_template.RewSpell / RewSpellCast. */
+    public final QuestBook questBook = new QuestBook();
     public final Map<Integer, Integer> questRewSpell = new HashMap<>();
     public final Map<Integer, Integer> areaTriggerQuests = new HashMap<>();
 
@@ -192,7 +192,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     private final QuestOverlayApplier questOverlays = new QuestOverlayApplier(
-            quests, questGivers, questInvolved, questRewSpell, creatures, spawns);
+            quests, questGivers, questInvolved, questRewSpell, creatures, spawns, questBook);
 
     void applyQuestOverlay(QuestOverlayYaml.Overlay o) {
         questOverlays.apply(o);

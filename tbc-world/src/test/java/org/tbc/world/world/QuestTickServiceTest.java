@@ -3,7 +3,9 @@ package org.tbc.world.world;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestDay;
 
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,9 +18,9 @@ class QuestTickServiceTest {
         q.setNextDailyResetMs(100);
         Content content = new Content(new ObjectMgr());
         q.tick(100, List.of(), content);
-        assertEquals(100 + 86_400_000L, q.nextDailyResetMs());
+        assertEquals(QuestDay.nextReset(100, ZoneId.systemDefault()), q.nextDailyResetMs());
         q.tick(101, List.of(), content);
-        assertEquals(100 + 86_400_000L, q.nextDailyResetMs());
+        assertEquals(QuestDay.nextReset(100, ZoneId.systemDefault()), q.nextDailyResetMs());
     }
 
     @Test
@@ -26,6 +28,6 @@ class QuestTickServiceTest {
         QuestTickService q = new QuestTickService();
         Content content = new Content(new ObjectMgr());
         q.tick(50, List.of(), content);
-        assertEquals(50 + 86_400_000L, q.nextDailyResetMs());
+        assertEquals(QuestDay.nextReset(50, ZoneId.systemDefault()), q.nextDailyResetMs());
     }
 }

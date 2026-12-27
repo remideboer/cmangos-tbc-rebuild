@@ -152,7 +152,7 @@ public final class SpellReagents {
     }
 
     /** One of this very stack, whatever other stacks there are. */
-    static void takeOne(Player p, Item it, BiConsumer<Integer, byte[]> send) {
+    public static void takeOne(Player p, Item it, BiConsumer<Integer, byte[]> send) {
         p.dirty = true;
         it.count--;
         if (it.count <= 0) {

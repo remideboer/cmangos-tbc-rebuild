@@ -21,6 +21,8 @@ public final class AuraTargets {
     private static final int TARGET_UNIT_ENEMY = 6;
     /** TARGET_UNIT: a friend or an enemy, as with Holy Shock. */
     private static final int TARGET_UNIT = 25;
+    /** TARGET_UNIT_FRIEND. */
+    private static final int TARGET_FRIEND = 21;
     /** TARGET_ENUM_UNITS_SCRIPT_AOE_AT_SRC_LOC. */
     private static final int TARGET_SCRIPT_AROUND_SOURCE = 7;
     /** SpellTargetDefines.h entries that SpellTargets.cpp marks TARGET_HARMFUL. */
@@ -111,6 +113,12 @@ public final class AuraTargets {
     boolean needsEnemy(int spell) {
         Row row = rows.get(spell);
         return row != null && row.a[0] == TARGET_UNIT_ENEMY;
+    }
+
+    /** One of its effects is for a unit that somebody else chooses. */
+    public boolean forOneUnit(int spell) {
+        Row row = rows.get(spell);
+        return row != null && java.util.stream.IntStream.of(row.a).anyMatch(a -> a == TARGET_UNIT || a == TARGET_FRIEND);
     }
 
     /** Its first effect is for the caster alone. */

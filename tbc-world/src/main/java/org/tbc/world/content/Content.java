@@ -86,6 +86,8 @@ public final class Content {
     public static final int DIALOG_STATUS_NONE = 0;
     public static final int DIALOG_STATUS_INCOMPLETE = 3;
     public static final int DIALOG_STATUS_REWARD_REP = 4;
+    /** The blue mark of a daily quest. */
+    public static final int DIALOG_STATUS_AVAILABLE_REP = 5;
     public static final int DIALOG_STATUS_AVAILABLE = 6;
     public static final int DIALOG_STATUS_REWARD = 8;
     public static final int QUEST_A_THREAT_WITHIN = 783;
@@ -285,6 +287,9 @@ public final class Content {
     public void requestReward(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.requestReward(p, map, in, send);
     }
+    public void askItems(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
+        quests.askItems(p, map, in, send);
+    }
     public void questGiverStatusQuery(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.questGiverStatusQuery(p, map, in, send);
     }
@@ -323,14 +328,14 @@ public final class Content {
         quests.removeQuest(p, in, send, persist);
     }
 
-    public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
-                              BiConsumer<Integer, byte[]> send) {
-        quests.completeQuest(p, map, in, nextItemGuid, send);
+    public boolean completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                                 BiConsumer<Integer, byte[]> send) {
+        return quests.completeQuest(p, map, in, nextItemGuid, send);
     }
 
-    public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
-                              BiConsumer<Integer, byte[]> send, java.util.function.Consumer<Player> persist) {
-        quests.completeQuest(p, map, in, nextItemGuid, send, persist);
+    public boolean completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                                 BiConsumer<Integer, byte[]> send, java.util.function.Consumer<Player> persist) {
+        return quests.completeQuest(p, map, in, nextItemGuid, send, persist);
     }
 
     public void destroyItemCount(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {

@@ -86,6 +86,11 @@ final class CharacterSavePersist {
             log.warn("save hero trainer tiers {}", e.getMessage());
         }
         try {
+            DailyQuestPersist.write(c, p);
+        } catch (Exception e) {
+            log.warn("save daily quests {}", e.getMessage());
+        }
+        try {
             PetPersist.write(c, p);
         } catch (Exception e) {
             log.warn("save pet {}", e.getMessage());

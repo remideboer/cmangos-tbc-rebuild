@@ -1,11 +1,13 @@
 package org.tbc.world.events;
 
-import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestDay;
+import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.world.World;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,7 +17,13 @@ import java.util.Set;
 
 /** Start/stop `game_event` spawns. Spec: spec/05-domain/world-loop.md */
 public final class GameEventMgr {
+    /** The staging area on Quel'Danas: the only phase of the island that the server knows. */
+    private static final int QUEL_DANAS_PHASE_1 = 301;
+
     private final Set<Integer> active = new HashSet<>();
+    /** One event of each group, for this day. */
+    private List<Integer> today = List.of();
+    private long day = Long.MIN_VALUE;
     private final Map<Integer, List<Creature>> spawned = new HashMap<>();
     private final Map<Integer, List<GameObject>> spawnedGos = new HashMap<>();
     private final Map<Integer, long[]> window = new HashMap<>();
@@ -69,7 +77,7 @@ public final class GameEventMgr {
     }
 
     public boolean isActive(int eventId) {
-        return active.contains(eventId);
+        return active.contains(eventId) || today.contains(eventId) || eventId == QUEL_DANAS_PHASE_1;
     }
 
     /** Remember start/end so {@link #update} can start/stop on the events timer. */
@@ -94,6 +102,17 @@ public final class GameEventMgr {
                 stop(world, e.getKey());
             }
         }
+        turnDay(world, QuestDay.of(nowMs, ZoneId.systemDefault()));
         return 60_000;
+    }
+
+    private void turnDay(World world, long now) {
+        if (now == day) {
+            return;
+        }
+        day = now;
+        today.forEach(event -> stop(world, event));
+        today = DailyEvents.of(world.objectMgr.questBook.dailyEvents, now);
+        today.forEach(event -> start(world, event));
     }
 }

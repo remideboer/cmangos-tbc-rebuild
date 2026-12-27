@@ -2076,6 +2076,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-818` — A recipe teaches its spell and is used up; one that is already known stays in the bag. (**p0_junit** `LearningTest`)
 - [x] `TP-SL34-819` — A spell that teaches (Artisan First Aid, Bear Form) puts what it teaches in the book, tells the client and raises the cap of the profession. (**p0_junit** `LearningTest`)
 - [x] `TP-SL34-820` — A profession that is unlearned takes its spells along; ranks that were paid for earlier count at the next login; Riding from step 300 in the create table is 75. (**p0_junit** `LearningTest`)
+- [x] `TP-SL34-821` — The giver first shows what is still missing, then the thanks with every reward and all choices. (**p0_junit** `QuestDeskTest`)
+- [x] `TP-SL34-822` — Full bags, or a reward of which there may be only one, keep the quest and its items instead of losing the reward. (**p0_junit** `QuestDeskTest`, `QuestTermsTest`)
+- [x] `TP-SL34-823` — A reward can be a spell, honor and a letter; a character that missed the spell learns it at the next login. (**p0_junit** `QuestDeskTest`)
+- [x] `TP-SL34-824` — A quest ends at an object: using it opens the quest, or a list when there are more. (**p0_junit** `QuestDeskTest`)
+- [x] `TP-SL34-825` — An item starts a quest and is gone afterwards, unless the quest asks for it. (**p0_junit** `QuestDeskTest`)
+- [x] `TP-SL34-826` — A repeatable quest comes back at once, a daily one the next day at 06:00, also after a relog; items in extra bags count, items in the bank do not. (**p0_junit** `QuestDeskTest`, `QuestTermsTest`, `DailyQuestPersistTest`)
+- [x] `TP-SL34-827` — Some quests are handed in without being in the log; a quest that costs money waits until the money is there. (**p0_junit** `QuestDeskTest`, `QuestTermsTest`)
+- [x] `TP-SL34-828` — Class, skill, condition, event, group and the quests before decide alike over the mark, the menu and the answer to a click. (**p0_junit** `QuestTermsTest`)
+- [x] `TP-SL34-829` — The giver goes on with the next quest of the chain. (**p0_junit** `QuestDeskTest`)
+- [x] `TP-SL34-830` — The quest log gets every reward and the text of each objective. (**p0_junit** `QuestDeskTest`)
+- [x] `TP-SL34-831` — Of the random daily quests (fishing, cooking, dungeon, heroic, battleground) one runs each day, also after a restart. (**p0_junit** `GameEventMgrTest`)
 
 ## Slice 35
 

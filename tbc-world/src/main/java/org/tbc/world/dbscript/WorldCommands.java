@@ -2,18 +2,12 @@ package org.tbc.world.dbscript;
 
 import org.tbc.world.ai.DbScriptStore.Step;
 import org.tbc.world.content.CreatureTemplate;
-import org.tbc.world.content.ItemTemplate;
-import org.tbc.world.content.LootRow;
 import org.tbc.world.content.SpawnGroups;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
-import org.tbc.world.entity.Guid;
-import org.tbc.world.entity.Item;
-import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.CastInterrupt;
 import org.tbc.world.world.AiEvents;
@@ -28,7 +22,6 @@ final class WorldCommands {
     private static final int CURRENT_CHANNELED_SPELL = 3;
     private static final int CREATE_FORMATION = 150;
     private static final int REMOVE_FORMATION = 151;
-    private static final long MAIL_KEPT_SECS = 30L * 24 * 3600;
 
     private WorldCommands() {}
 
@@ -43,7 +36,8 @@ final class WorldCommands {
             case ScriptCommand.SEND_AI_EVENT -> aiEvent(world, map, step, source, target);
             case ScriptCommand.SEND_MAIL -> {
                 if (target instanceof Player p) {
-                    mail(world, step, source, p);
+                    int sender = step.datalong2() != 0 ? step.datalong2() : source instanceof Creature c ? c.entry : 0;
+                    TemplateMail.send(world, step.datalong(), sender, step.datalong3(), step.dataint(), p);
                 }
             }
             case ScriptCommand.UPDATE_TEMPLATE -> {
@@ -95,38 +89,6 @@ final class WorldCommands {
             AiEvents.deliver(world, map, from, type, p, p);
         } else if (source instanceof Player p && target instanceof Creature to) {
             AiEvents.deliver(world, map, to, type, p, p);
-        }
-    }
-
-    /** MailDraft(mailTemplateId).SendMailTo: text from the client, items from mail_loot_template. */
-    private static void mail(World world, Step step, Entity source, Player p) {
-        int sender = step.datalong2() != 0 ? step.datalong2() : source instanceof Creature c ? c.entry : 0;
-        if (sender == 0) {
-            return;
-        }
-        Mail m = new Mail();
-        m.id = world.characters.nextMailId();
-        m.messageType = Mail.MAIL_CREATURE;
-        m.sender = sender;
-        m.receiver = Guid.low(p.guid);
-        m.templateId = step.datalong();
-        m.money = step.datalong3();
-        m.checked = Mail.MAIL_CHECK_MASK_HAS_BODY;
-        long now = world.nowMs() / 1000;
-        m.deliverTime = now + Math.max(0, step.dataint());
-        m.expireTime = m.deliverTime + MAIL_KEPT_SECS;
-        for (LootRow row : world.objectMgr.dbScriptData.mailLoot(m.templateId)) {
-            ItemTemplate t = world.objectMgr.item(row.item());
-            if (t != null && world.objectMgr.dbScriptData.random.applyAsInt(100) < Math.abs(row.chance())) {
-                Item it = new Item(world.nextItemGuid(), row.item());
-                org.tbc.world.content.ItemStore.fill(it, t);
-                it.count = Math.max(1, row.minCount());
-                m.items.add(it);
-            }
-        }
-        world.characters.storeMail(m);
-        if (m.deliverTime <= now && p.session != null) {
-            p.session.send(Opcodes.SMSG_RECEIVED_MAIL, NpcChat.u32(0));
         }
     }
 

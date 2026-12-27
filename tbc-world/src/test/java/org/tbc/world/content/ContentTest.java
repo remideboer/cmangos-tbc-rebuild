@@ -448,6 +448,7 @@ class ContentTest {
         assertEquals(0, done.getU32());
         assertEquals(0, done.getU32());
 
+        p.rewardedQuests.clear();
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
         p.level = Player.MAX_LEVEL;
         int moneyBefore = p.money;
@@ -477,6 +478,7 @@ class ContentTest {
         last.clear();
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> nextItem++, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
+        p.rewardedQuests.clear();
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         last.clear();
@@ -484,6 +486,7 @@ class ContentTest {
         assertFalse(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
         ops.clear();
         last.clear();
+        p.rewardedQuests.clear();
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ItemTemplate water = new ItemTemplate();
         water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
@@ -501,6 +504,7 @@ class ContentTest {
         assertEquals(Content.ITEM_REFRESHING_SPRING_WATER, done.getU32());
         assertEquals(5, done.getU32());
         fillBackpack();
+        p.rewardedQuests.clear();
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         content.completeQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> nextItem++, this::capture);
@@ -542,6 +546,7 @@ class ContentTest {
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
+        carryBandanas();
         ops.clear();
         last.clear();
         content.completeQuest(p, map, chooseReward(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES, 1),
@@ -551,8 +556,10 @@ class ContentTest {
         assertFalse(p.items.values().stream().anyMatch(it -> it.entry == Content.ITEM_MILITIA_DAGGER));
         ops.clear();
         last.clear();
+        p.rewardedQuests.clear();
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
+        carryBandanas();
         content.completeQuest(p, map, chooseReward(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES, 6),
                 () -> nextItem++, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE));
@@ -563,6 +570,13 @@ class ContentTest {
         assertFalse(p.items.values().stream().anyMatch(it -> it.entry == Content.ITEM_MILITIA_DAGGER));
     }
 
+    private void carryBandanas() {
+        Item bandanas = new Item(5900, Content.ITEM_RED_BURLAP_BANDANA);
+        bandanas.slot = Content.BACKPACK_START + 9;
+        bandanas.count = 12;
+        p.items.put(5900, bandanas);
+    }
+
     /** Choice reward toast alone is not enough — client needs CREATE + INV_SLOT VALUES (vendor buy path). */
     @Test
     void completeQuestWhenChoiceRewardShouldCreateItemAndBindInventorySlot() {
@@ -570,6 +584,7 @@ class ContentTest {
         mgr.questInvolved.put(Content.NPC_DEPUTY_WILLEM, new ArrayList<>(List.of(Content.QUEST_BROTHERHOOD_OF_THIEVES)));
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES), () -> 0L, this::capture);
         p.questLogItemCount[0][0] = 12;
+        carryBandanas();
         ops.clear();
         last.clear();
         content.completeQuest(p, map, chooseReward(willem.guid, Content.QUEST_BROTHERHOOD_OF_THIEVES, 1),

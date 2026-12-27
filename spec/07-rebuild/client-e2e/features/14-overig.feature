@@ -2131,6 +2131,30 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Recipe: Elixir of Minor Agility gebruik
       Dan ken ik Elixir of Minor Agility en is het recept weg
 
+    @TC-6.391 @handmatig
+    Scenario: Een quest uit een voorwerp, die bij een kist eindigt
+      Gegeven "Mapfinder" op tester19 staat bij de Captain's Footlocker aan de kust van Westfall
+      Als ik Captain Sander's Treasure Map in mijn tas aanklik en de quest aanneem
+      Dan staat Captain Sander's Hidden Treasure in mijn questlog en is de kaart weg
+      Als ik de Captain's Footlocker aanklik en de quest inlever
+      Dan biedt de kist het volgende deel van de quest aan
+
+    @TC-6.392 @handmatig
+    Scenario: Stof inleveren, één keer en steeds opnieuw
+      Gegeven "Clothgiver" op tester19 staat bij Clavicus Knavingham in Stormwind
+      Als ik A Donation of Wool inlever
+      Dan zijn 60 Wool Cloth weg en staat de quest niet meer in de lijst
+      Als ik Additional Runecloth twee keer inlever
+      Dan zijn 40 Runecloth weg en staat de quest nog in de lijst
+
+    @TC-6.393 @handmatig
+    Scenario: Een dagelijkse quest
+      Gegeven "Dailyfisher" op tester19 staat bij Old Man Barlo ten noorden van Shattrath
+      Als ik de ene dagelijkse quest die Old Man Barlo vandaag heeft aanneem en meteen inlever
+      Dan krijg ik de beloning en verdwijnt het uitroepteken
+      Als ik uitlog en weer inlog
+      Dan biedt Old Man Barlo vandaag geen dagelijkse quest meer aan
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

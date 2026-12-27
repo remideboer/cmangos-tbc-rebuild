@@ -27,6 +27,8 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         this.world = world;
         world.spells.rules.area.sight = (x, y, z, unit) ->
                 world.surfaces().lineOfSight().clear(unit.mapId, x, y, z, unit.x, unit.y, unit.z);
+        world.objectMgr.questBook.conditions = (p, id) -> DbScripts.met(world, world.map(p.mapId, p.instanceId), id, p, p);
+        world.objectMgr.questBook.activeEvent = world.events::isActive;
         world.spells.rules.fishing.waters = new FishingWaters(world);
     }
 

@@ -10,6 +10,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
@@ -22,6 +23,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.spell.SpellReagents;
 
 /**
  * Quest giver: CMSG_QUESTGIVER_* dialog, quest log slots, objective credit and rewards
@@ -31,10 +33,18 @@ final class QuestGiver {
 
     private final ObjectMgr mgr;
     private final QuestCredits credits;
+    final QuestTerms terms;
+    private final QuestWindows windows;
+    private final QuestRewards rewards;
+    private final QuestDesk desk;
 
     QuestGiver(ObjectMgr mgr) {
         this.mgr = mgr;
         this.credits = new QuestCredits(mgr, this);
+        this.terms = new QuestTerms(mgr);
+        this.windows = new QuestWindows(mgr);
+        this.rewards = new QuestRewards(mgr);
+        this.desk = new QuestDesk(mgr, this, terms, windows, rewards);
     }
 
     public void queryQuest(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
@@ -51,29 +61,30 @@ final class QuestGiver {
         if (q == null) {
             return;
         }
-        send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS, encodeDetails(giverGuid, q));
+        send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS, windows.details(giverGuid, p, q));
     }
 
-    /** HandleQuestgiverRequestRewardOpcode → PlayerMenu::SendQuestGiverOfferReward. */
+    /** HandleQuestgiverRequestRewardOpcode: on from what the giver asked to the reward. */
     public void requestReward(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
+        atTheEnd(p, map, in, (guid, q) -> desk.offer(p, guid, q, send));
+    }
+
+    /** HandleQuestgiverCompleteQuest: a click on a quest that is in the log. */
+    public void askItems(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
+        atTheEnd(p, map, in, (guid, q) -> desk.ask(p, guid, q, send));
+    }
+
+    private void atTheEnd(Player p, GameMap map, WowBuffer in, BiConsumer<Long, QuestTemplate> then) {
         if (in.remaining() < 12) {
             return;
         }
         long guid = in.getU64();
         int questId = in.getU32();
         long giverGuid = resolveQuestGiverGuid(p, map, guid, questId, false);
-        if (giverGuid == 0) {
-            return;
+        QuestTemplate q = giverGuid == 0 ? null : mgr.quest(questId);
+        if (q != null) {
+            then.accept(giverGuid, q);
         }
-        int slot = slotOf(p, questId);
-        if (slot < 0) {
-            return;
-        }
-        QuestTemplate q = mgr.quest(questId);
-        if (q == null || !readyToTurnIn(p, slot, q)) {
-            return;
-        }
-        send.accept(Opcodes.SMSG_QUESTGIVER_OFFER_REWARD, encodeOfferReward(giverGuid, q));
     }
 
     /**
@@ -105,7 +116,7 @@ final class QuestGiver {
         send.accept(Opcodes.SMSG_QUESTGIVER_STATUS, out.array());
     }
 
-    private void sendQuestGiverStatus(Player p, long guid, int status, BiConsumer<Integer, byte[]> send) {
+    void sendQuestGiverStatus(Player p, long guid, int status, BiConsumer<Integer, byte[]> send) {
         WowBuffer out = new WowBuffer(9);
         out.putU64(guid);
         out.putU8(status);
@@ -167,7 +178,7 @@ final class QuestGiver {
         return best;
     }
 
-    private int goDialogStatus(Player p, int entry) {
+    int goDialogStatus(Player p, int entry) {
         int best = DIALOG_STATUS_NONE;
         best = raiseStatus(p, entry, mgr.goQuestInvolved.get(entry), true, best);
         best = raiseStatus(p, entry, mgr.goQuestGivers.get(entry), false, best);
@@ -195,70 +206,15 @@ final class QuestGiver {
         int slot = slotOf(p, questId);
         if (slot >= 0) {
             if (readyToTurnIn(p, slot, q)) {
-                return involved ? DIALOG_STATUS_REWARD : DIALOG_STATUS_NONE;
+                return involved ? terms.ready(q) : DIALOG_STATUS_NONE;
             }
             return DIALOG_STATUS_INCOMPLETE;
         }
-        if (!involved && canTake(p, q)) {
-            return DIALOG_STATUS_AVAILABLE;
-        }
-        return DIALOG_STATUS_NONE;
+        return terms.open(p, q, involved);
     }
 
-    /** Player::CanTakeQuest for race, previous quest, and already rewarded. Level does not gate. */
     boolean canTake(Player p, QuestTemplate q) {
-        return canTake(p, q, true);
-    }
-
-    /**
-     * Companion copy and share skip the race mask. The owner already qualified, and the
-     * companion is doing that quest with them.
-     */
-    private boolean canTake(Player p, QuestTemplate q, boolean enforceRace) {
-        if (p.rewardedQuests.contains(q.id())) {
-            return false;
-        }
-        if (enforceRace && !raceMatches(p, q.requiredRaces())
-                && !org.tbc.world.CrossFaction.allowsOtherTeamQuest(p, q.requiredRaces())) {
-            return false;
-        }
-        if (!repAndDailyAllow(p, q)) {
-            return false;
-        }
-        if (org.tbc.world.classless.HeroClassUnlock.isHeroOnly(q.id())
-                && !org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
-            return false;
-        }
-        return prevSatisfied(p, q.prevQuestId());
-    }
-
-    private boolean repAndDailyAllow(Player p, QuestTemplate q) {
-        QuestExtras extra = mgr.questExtras.get(q.id());
-        if (extra != null && extra.isDaily() && p.dailyQuestDone.contains(q.id())) {
-            return false;
-        }
-        if (extra != null && extra.reqRepFaction() > 0 && p.reputationStanding(extra.reqRepFaction()) < extra.reqRepValue()) {
-            return false;
-        }
-        return ReputationGains.mayTake(p, q.id());
-    }
-
-    static boolean raceMatches(Player p, int requiredRaces) {
-        if (requiredRaces == 0) {
-            return true;
-        }
-        int bit = p.race <= 0 ? 0 : 1 << (p.race - 1);
-        return (requiredRaces & bit) != 0;
-    }
-
-    static boolean prevSatisfied(Player p, int prevQuestId) {
-        if (prevQuestId == 0) {
-            return true;
-        }
-        if (prevQuestId > 0) {
-            return p.rewardedQuests.contains(prevQuestId);
-        }
-        return slotOf(p, -prevQuestId) >= 0;
+        return terms.mayTake(p, q, true);
     }
 
     /**
@@ -304,7 +260,7 @@ final class QuestGiver {
             return false;
         }
         EmoteNearNpcObjective emote = mgr.questEmoteNearNpc.get(q.id());
-        if (emote != null && p.questLogCounts[slot][org.tbc.world.classless.HeroClassUnlock.RALLY_ROAR_COUNT_SLOT] < 1) {
+        if (emote != null && p.questLogCounts[slot][HeroClassUnlock.RALLY_ROAR_COUNT_SLOT] < 1) {
             return false;
         }
         if (!ReputationGains.reached(p, q.id())) {
@@ -339,30 +295,9 @@ final class QuestGiver {
         }
         long guid = in.getU64();
         int questId = in.getU32();
-        Creature c = creature(map, guid);
-        GameObject go = null;
-        int giverEntry;
-        if (c != null) {
-            if (outOfRange(p, c) || !gives(c.entry, questId)) {
-                return;
-            }
-            giverEntry = c.entry;
-        } else {
-            go = map.gameObjects.get(guid);
-            if (go == null || p.distance2d(go) > INTERACT_RANGE || !goGives(go.entry, questId)) {
-                return;
-            }
-            giverEntry = go.entry;
-        }
-        QuestTemplate taken = mgr.quest(questId);
-        if (taken == null || !repAndDailyAllow(p, taken)) {
-            return;
-        }
-        if (org.tbc.world.classless.HeroClassUnlock.isHeroOnly(questId)
-                && !org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
-            return;
-        }
-        if (!prevSatisfied(p, taken.prevQuestId())) {
+        long giver = giverOf(p, map, guid, questId);
+        QuestTemplate taken = giver == 0 ? null : mgr.quest(questId);
+        if (taken == null || !canTake(p, taken)) {
             return;
         }
         if (slotOf(p, questId) >= 0) {
@@ -378,16 +313,28 @@ final class QuestGiver {
             send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(50));
             return;
         }
+        desk.spend(p, map, giver, taken, send);
         addAcceptedQuest(p, taken, nextItemGuid, send);
         send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
         if (objectivesMet(p, slot, taken)) {
             markQuestObjectivesComplete(p, map, slot, questId, send);
-        } else if (c != null) {
-            sendQuestGiverStatus(p, c, send);
         } else {
-            sendQuestGiverStatus(p, go.guid, goDialogStatus(p, giverEntry), send);
+            desk.mark(p, map, giver, send);
         }
         copyOwnerQuests(p, nextItemGuid, send, persist);
+    }
+
+    /** The creature, object or item that starts this quest, 0 when it does not. */
+    private long giverOf(Player p, GameMap map, long guid, int questId) {
+        Creature c = creature(map, guid);
+        if (c != null) {
+            return !outOfRange(p, c) && gives(c.entry, questId) ? c.guid : 0;
+        }
+        GameObject go = map.gameObjects.get(guid);
+        if (go != null) {
+            return p.distance2d(go) <= INTERACT_RANGE && goGives(go.entry, questId) ? go.guid : 0;
+        }
+        return itemQuestGiver(p, guid, questId, true);
     }
 
     /** QuestDef.h QUEST_PARTY_MSG_ACCEPT. Owner cannot share: {@link #SHARE_SKIP}. */
@@ -421,7 +368,7 @@ final class QuestGiver {
             return PARTY_MSG_HAVE_QUEST;
         }
         QuestTemplate taken = mgr.quest(questId);
-        if (taken == null || !canTake(dest, taken, false)) {
+        if (taken == null || !terms.mayTake(dest, taken, false)) {
             return PARTY_MSG_CANT_TAKE;
         }
         if (freeSlot(dest) < 0) {
@@ -488,7 +435,7 @@ final class QuestGiver {
                 }
                 continue;
             }
-            if (!canTake(snap, taken, false) || freeSlot(snap) < 0) {
+            if (!terms.mayTake(snap, taken, false) || freeSlot(snap) < 0) {
                 continue;
             }
             int give = sourceItemsToGive(snap, taken);
@@ -534,54 +481,6 @@ final class QuestGiver {
             }
             persist.accept(snap);
         }
-    }
-
-    /**
-     * Choice reward the companion can use. Highest item level, then quality, then sell price.
-     * {@code -1} means none fit, so the quest money is the reward.
-     */
-    private int rewardChoice(Player p, QuestTemplate q) {
-        int best = -1;
-        long bestScore = Long.MIN_VALUE;
-        for (int i = 0; i < 2; i++) {
-            int itemId = q.rewChoiceItemId(i);
-            if (itemId <= 0) {
-                continue;
-            }
-            ItemTemplate t = mgr.item(itemId);
-            if (!rewardFits(p, t)) {
-                continue;
-            }
-            long score = rewardScore(t);
-            if (score > bestScore) {
-                bestScore = score;
-                best = i;
-            }
-        }
-        return best;
-    }
-
-    private static boolean rewardFits(Player p, ItemTemplate t) {
-        if (t == null || !maskAllows(t.allowableClass, p.clazz) || !maskAllows(t.allowableRace, p.race)) {
-            return false;
-        }
-        if (t.itemClass == Player.ITEM_CLASS_WEAPON && p.weaponProficiency() != 0
-                && (p.weaponProficiency() & (1 << t.subClass)) == 0) {
-            return false;
-        }
-        if (t.itemClass == Player.ITEM_CLASS_ARMOR && t.subClass != 0 && p.armorProficiency() != 0
-                && (p.armorProficiency() & (1 << t.subClass)) == 0) {
-            return false;
-        }
-        return true;
-    }
-
-    private static boolean maskAllows(int mask, int index) {
-        return mask == -1 || (mask & (1 << (index - 1))) != 0;
-    }
-
-    private static long rewardScore(ItemTemplate t) {
-        return t.itemLevel * 1_000_000L + t.quality * 10_000L + t.sellPrice;
     }
 
     /** Player::AddQuest log write plus source items. Caller already checked the slot and bags. */
@@ -797,15 +696,16 @@ final class QuestGiver {
         }
     }
 
-    public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
-                              BiConsumer<Integer, byte[]> send) {
-        completeQuest(p, map, in, nextItemGuid, send, player -> { });
+    public boolean completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                                 BiConsumer<Integer, byte[]> send) {
+        return completeQuest(p, map, in, nextItemGuid, send, player -> { });
     }
 
-    public void completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
-                              BiConsumer<Integer, byte[]> send, Consumer<Player> persist) {
+    /** HandleQuestgiverChooseRewardOpcode. True when the player got the reward. */
+    public boolean completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
+                                 BiConsumer<Integer, byte[]> send, Consumer<Player> persist) {
         if (in.remaining() < 12) {
-            return;
+            return false;
         }
         long guid = in.getU64();
         int questId = in.getU32();
@@ -813,37 +713,33 @@ final class QuestGiver {
         if (in.remaining() >= 4) {
             reward = in.getU32();
         }
-        if (reward >= QUEST_REWARD_CHOICES_COUNT) {
-            return;
+        if (Integer.compareUnsigned(reward, QUEST_REWARD_CHOICES_COUNT) >= 0) {
+            return false;
         }
-        if (resolveQuestGiverGuid(p, map, guid, questId, false) == 0) {
-            return;
+        long giver = resolveQuestGiverGuid(p, map, guid, questId, false);
+        QuestTemplate q = giver == 0 ? null : mgr.quest(questId);
+        if (q == null || HeroClassUnlock.isHeroOnly(questId) && !p.alive()) {
+            return false;
         }
         int slot = slotOf(p, questId);
-        if (slot < 0) {
-            return;
-        }
-        QuestTemplate q = mgr.quest(questId);
-        if (q == null || p.questLogState[slot] == QUEST_STATE_FAIL) {
-            return;
-        }
-        if (hasCompanion(p)) {
+        if (slot >= 0 && hasCompanion(p)) {
             adjustQuestReqItemCount(p, slot, q);
-            if (objectivesMet(p, slot, q)) {
-                p.questLogState[slot] = QUEST_STATE_COMPLETE;
-            }
         }
-        if (!readyToTurnIn(p, slot, q)) {
-            return;
-        }
-        if (org.tbc.world.classless.HeroClassUnlock.isHeroOnly(questId) && !p.alive()) {
-            return;
+        if (!desk.done(p, q) || !desk.settles(p, giver, q, reward, send)) {
+            return false;
         }
         int[] granted = rewardTurnIn(p, slot, q, reward, nextItemGuid, send, true);
-        send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE, encodeQuestComplete(q, granted[0], granted[1], 0));
+        send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_COMPLETE, windows.complete(p, q, granted[0], granted[1]));
         questGiverStatusMultiple(p, map, send);
         copyAcceptedQuest(p, q, nextItemGuid, send, persist, false);
         rewardSharedCompanions(p, q, nextItemGuid, send, persist);
+        desk.next(p, giver, q, offeredBy(map, giver), send);
+        return true;
+    }
+
+    private List<Integer> offeredBy(GameMap map, long giver) {
+        Creature c = creature(map, giver);
+        return c != null ? mgr.questGivers.get(c.entry) : mgr.goQuestGivers.get(map.gameObjects.get(giver).entry);
     }
 
     /**
@@ -862,7 +758,7 @@ final class QuestGiver {
             if (slot < 0) {
                 continue;
             }
-            rewardTurnIn(snap, slot, q, rewardChoice(snap, q), nextItemGuid, quiet, false);
+            rewardTurnIn(snap, slot, q, rewards.bestChoice(snap, q), nextItemGuid, quiet, false);
             ownerSend.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
                     0, 0, 0, 0, snap.name + " completes " + q.title() + ".", 0));
             persist.accept(snap);
@@ -885,7 +781,7 @@ final class QuestGiver {
                 }
             }
         }
-        p.questLogState[slot] = QUEST_STATE_COMPLETE;
+        rewards.leftovers(q).forEach(s -> destroyItemCount(p, s.item(), s.count(), send));
         send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
         int xp;
         int money = q.rewMoney();
@@ -904,12 +800,13 @@ final class QuestGiver {
         p.setMoney(p.money + money);
         var purse = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_FIELD_COINAGE));
         send.accept(purse.opcode(), purse.payload());
-        storeRewardItem(p, q.rewItemId1(), q.rewItemCount1(), nextItemGuid, send);
-        storeRewardItem(p, q.rewChoiceItemId(reward), q.rewChoiceItemCount(reward), nextItemGuid, send);
+        for (QuestPage.Stack s : rewards.given(q, reward)) {
+            storeRewardItem(p, s.item(), s.count(), nextItemGuid, send);
+        }
         p.rewardedQuests.add(questId);
         int rewSpell = mgr.questRewSpell.getOrDefault(questId, 0);
         learnQuestRewardSpell(p, rewSpell, send);
-        if (questId == org.tbc.world.classless.HeroClassUnlock.QUEST_HEROS_FIRST_LESSON) {
+        if (questId == HeroClassUnlock.QUEST_HEROS_FIRST_LESSON) {
             learnQuestRewardSpell(p, org.tbc.world.spell.SpellEngine.SPELL_BATTLE_STANCE, send);
         }
         QuestExtras extra = mgr.questExtras.get(questId);
@@ -918,9 +815,10 @@ final class QuestGiver {
         if (extra != null && extra.isDaily()) {
             p.dailyQuestDone.add(questId);
         }
-        clearQuestSlot(p, slot);
-        writeLogField(p, slot);
-        sendLogUpdate(p, slot, send);
+        if (slot >= 0) {
+            clearQuestSlot(p, slot);
+            sendLogSlot(p, slot, send);
+        }
         reputationCheck(p, send);
         return new int[] { xp, money };
     }
@@ -937,7 +835,7 @@ final class QuestGiver {
 
     private void storeRewardItem(Player p, int itemId, int count, LongSupplier nextItemGuid,
                                  BiConsumer<Integer, byte[]> send) {
-        if (itemId <= 0 || count <= 0) {
+        if (count <= 0) {
             return;
         }
         long firstGuid = nextItemGuid.getAsLong();
@@ -956,9 +854,6 @@ final class QuestGiver {
                 return nextItemGuid.getAsLong();
             }
         });
-        if (stored.isEmpty()) {
-            return;
-        }
         p.dirty = true;
         for (StoredItem s : stored) {
             if (s.created()) {
@@ -969,11 +864,12 @@ final class QuestGiver {
                 send.accept(stack.opcode(), stack.payload());
             }
         }
-        send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodePush(p, stored.get(0).item(), count));
+        stored.stream().findFirst()
+                .ifPresent(s -> send.accept(Opcodes.SMSG_ITEM_PUSH_RESULT, encodePush(p, s.item(), count)));
     }
 
     /**
-     * Player::DestroyItemCount(entry, count, update=true). Walks backpack stacks matching
+     * Player::DestroyItemCount(entry, count, update=true). Walks the carried stacks matching
      * {@code itemId}, reducing or removing until {@code count} is consumed.
      */
     public void destroyItemCount(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {
@@ -983,7 +879,7 @@ final class QuestGiver {
         int left = count;
         List<Item> stacks = new ArrayList<>();
         for (Item it : p.items.values()) {
-            if (it.entry == itemId && it.bag == 0) {
+            if (ItemStore.carried(it, itemId)) {
                 stacks.add(it);
             }
         }
@@ -994,14 +890,8 @@ final class QuestGiver {
             if (it.count <= left) {
                 left -= it.count;
                 p.items.remove(Guid.low(it.guid));
-                int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + it.slot * 2;
-                p.setGuid(field, 0);
                 p.dirty = true;
-                var inv = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
-                send.accept(inv.opcode(), inv.payload());
-                WowBuffer destroy = new WowBuffer(8);
-                destroy.putU64(UpdateBuilder.itemGuid(it));
-                send.accept(Opcodes.SMSG_DESTROY_OBJECT, destroy.array());
+                SpellReagents.clearSlot(p, it, send);
             } else {
                 it.count -= left;
                 left = 0;
@@ -1084,18 +974,7 @@ final class QuestGiver {
             return false;
         }
         boolean credited = credits.count(p, map, -go.entry, go.guid, 0, true, send);
-        List<Integer> offered = mgr.goQuestGivers.get(go.entry);
-        if (offered == null) {
-            return credited;
-        }
-        for (int questId : offered) {
-            QuestTemplate q = mgr.quest(questId);
-            if (q != null && canTake(p, q)) {
-                send.accept(Opcodes.SMSG_QUESTGIVER_QUEST_DETAILS, encodeDetails(go.guid, q));
-                return true;
-            }
-        }
-        return credited;
+        return desk.open(p, go.guid, mgr.goQuestInvolved.get(go.entry), mgr.goQuestGivers.get(go.entry), send) || credited;
     }
 
     public void exploreAreaTrigger(Player p, GameMap map, int triggerId, BiConsumer<Integer, byte[]> send) {
@@ -1158,9 +1037,7 @@ final class QuestGiver {
     }
 
     public void resetDailies(Player p) {
-        for (int questId : p.dailyQuestDone) {
-            p.rewardedQuests.remove(questId);
-        }
+        p.rewardedQuests.removeIf(quest -> terms.onceADay(p, quest));
         p.dailyQuestDone.clear();
     }
 
@@ -1281,7 +1158,7 @@ final class QuestGiver {
             if (obj == null || obj.textEmote() != textEmote) {
                 continue;
             }
-            int roarSlot = org.tbc.world.classless.HeroClassUnlock.RALLY_ROAR_COUNT_SLOT;
+            int roarSlot = HeroClassUnlock.RALLY_ROAR_COUNT_SLOT;
             if (p.questLogCounts[slot][roarSlot] >= 1) {
                 continue;
             }
@@ -1484,96 +1361,8 @@ final class QuestGiver {
         writeQuestLogFields(to, toSlot);
     }
 
-    byte[] encodeOfferReward(long guid, QuestTemplate q) {
-        int choices = q.rewChoiceItemsCount();
-        int items = q.rewItemsCount();
-        WowBuffer b = new WowBuffer(64 + q.title().length() + choices * 12 + items * 12);
-        b.putU64(guid);
-        b.putU32(q.id());
-        b.putCString(q.displayTitle());
-        b.putCString("");
-        b.putU32(1);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(choices);
-        for (int i = 0; i < choices; i++) {
-            int id = q.rewChoiceItemId(i);
-            b.putU32(id);
-            b.putU32(q.rewChoiceItemCount(i));
-            b.putU32(displayId(id));
-        }
-        b.putU32(items);
-        if (items > 0) {
-            b.putU32(q.rewItemId1());
-            b.putU32(q.rewItemCount1());
-            b.putU32(displayId(q.rewItemId1()));
-        }
-        b.putU32(q.rewMoney());
-        b.putU32(0);
-        b.putU32(0x08);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(0);
-        return b.array();
-    }
-
-    private int displayId(int itemId) {
-        ItemTemplate t = mgr.item(itemId);
-        return t == null ? 0 : t.displayId;
-    }
-
     /** GossipDef.cpp writes GetQuestLevel. A stored 0 falls back to MinLevel. */
     static int shownQuestLevel(QuestTemplate q) {
         return q.questLevel() != 0 ? q.questLevel() : q.minLevel();
-    }
-
-    byte[] encodeDetails(long guid, QuestTemplate q) {
-        int choices = q.rewChoiceItemsCount();
-        int items = q.rewItemsCount();
-        WowBuffer b = new WowBuffer(96 + choices * 12 + items * 12
-                + q.title().length() + q.details().length() + q.objectives().length());
-        b.putU64(guid);
-        b.putU32(q.id());
-        b.putCString(q.displayTitle());
-        b.putCString(q.details());
-        b.putCString(q.objectives());
-        b.putU32(1);
-        b.putU32(0);
-        b.putU32(choices);
-        for (int i = 0; i < choices; i++) {
-            int id = q.rewChoiceItemId(i);
-            b.putU32(id);
-            b.putU32(q.rewChoiceItemCount(i));
-            b.putU32(displayId(id));
-        }
-        b.putU32(items);
-        for (int i = 0; i < items; i++) {
-            b.putU32(q.rewItemId1());
-            b.putU32(q.rewItemCount1());
-            b.putU32(displayId(q.rewItemId1()));
-        }
-        b.putU32(q.rewMoney());
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(0);
-        return b.array();
-    }
-
-    static byte[] encodeQuestComplete(QuestTemplate q, int xp, int money, int honor) {
-        int items = q.rewItemId1() > 0 ? 1 : 0;
-        WowBuffer b = new WowBuffer(24 + items * 8);
-        b.putU32(q.id());
-        b.putU32(0x03);
-        b.putU32(xp);
-        b.putU32(money);
-        b.putU32(honor);
-        b.putU32(items);
-        if (items > 0) {
-            b.putU32(q.rewItemId1());
-            b.putU32(q.rewItemCount1());
-        }
-        return b.array();
     }
 }

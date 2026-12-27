@@ -33,7 +33,7 @@ public final class WorldTimers {
         }
         timers[AUCTIONS].setInterval(AUCTIONS_MS);
         timers[CORPSES].setInterval(CORPSES_MS);
-        timers[EVENTS].setInterval(AUCTIONS_MS);
+        timers[EVENTS].setInterval(1); // the first step already, so that a player who logs in finds the events of today
         timers[DELETECHARS].setInterval(DELETECHARS_MS);
         timers[GROUPS].setInterval(GROUPS_MS);
         weather.setInterval(CHANGE_WEATHER_MS);

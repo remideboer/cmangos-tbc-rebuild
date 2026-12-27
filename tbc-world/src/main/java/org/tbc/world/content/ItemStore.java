@@ -127,6 +127,39 @@ public final class ItemStore {
         return left;
     }
 
+    /** Player::GetItemCount without the bank. */
+    static int inBags(Player p, int itemId) {
+        int n = 0;
+        for (Item it : p.items.values()) {
+            if (carried(it, itemId)) {
+                n += it.count;
+            }
+        }
+        return n;
+    }
+
+    /** One of these, worn, in the backpack or in one of the four carried bags. */
+    static boolean carried(Item it, int itemId) {
+        return it != null && it.entry == itemId && inReach(it);
+    }
+
+    private static boolean inReach(Item it) {
+        return it.bag == 0 ? it.slot < Player.BANK_SLOT_ITEM_START
+                : it.bag >= Player.INVENTORY_SLOT_BAG_START && it.bag < Player.INVENTORY_SLOT_BAG_END;
+    }
+
+    /** All of these at once, each in the room that the others leave. */
+    static boolean hasRoomForAll(Player p, Map<Integer, ItemTemplate> templates, List<QuestPage.Stack> items) {
+        int slots = 0;
+        for (QuestPage.Stack s : items) {
+            ItemTemplate t = templates.get(s.item());
+            int maxStack = t == null ? 1 : Math.max(1, t.stackable);
+            int left = s.count() - (maxStack > 1 ? stackRoom(p, s.item(), maxStack) : 0);
+            slots += left <= 0 ? 0 : (left + maxStack - 1) / maxStack;
+        }
+        return slots <= freeSlots(p);
+    }
+
     /**
      * Unused stack space for {@code itemId} in the backpack and equipped bags, then free slots
      * for whatever is still left. A missing template is non-stackable, same as {@link #storeNewItem}.

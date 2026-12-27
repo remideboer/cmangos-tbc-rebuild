@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 282 | 172 | 1 | 0 | 2 | 107 |
-| **Totaal** | 463 | 278 | 1 | 0 | 4 | 180 |
+| Overig werk zonder eigen testpersonage | 285 | 172 | 1 | 0 | 2 | 110 |
+| **Totaal** | 466 | 278 | 1 | 0 | 4 | 183 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1045,6 +1045,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.388 | Boeren op de vlucht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.389 | Een beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.390 | Een hogere rang en een recept | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.391 | Een quest uit een voorwerp, die bij een kist eindigt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.392 | Stof inleveren, één keer en steeds opnieuw | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.393 | Een dagelijkse quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

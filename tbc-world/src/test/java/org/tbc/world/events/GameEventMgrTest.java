@@ -14,6 +14,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameEventMgrTest {
     @Test
@@ -259,5 +260,41 @@ class GameEventMgrTest {
             }
         }
         return null;
+    }
+
+    /** TP-SL34-831: of a group of daily events one runs, the same all day and another on other days. */
+    @Test
+    void ofAGroupOneEventRunsEachDay() {
+        World world = World.inMemory();
+        world.objectMgr.questBook.dailyEvents.add(java.util.List.of(1131, 1132, Content.GAME_EVENT_MIDSUMMER));
+        long day = 86_400_000L;
+        long noon = 1_700_000_000_000L;
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 40; i++) {
+            world.events.update(world, noon + i * day);
+            java.util.List<Integer> running = java.util.stream.Stream.of(1131, 1132, Content.GAME_EVENT_MIDSUMMER)
+                    .filter(world.events::isActive).toList();
+            assertEquals(1, running.size());
+            assertEquals(running.get(0) == Content.GAME_EVENT_MIDSUMMER, find(world, Content.NPC_LUMA_SKYMOTHER) != null,
+                    "its creatures are there on its own day only");
+            world.events.update(world, noon + i * day + 60_000);
+            assertTrue(world.events.isActive(running.get(0)));
+            seen.add(running.get(0));
+        }
+        assertEquals(3, seen.size());
+        World again = World.inMemory();
+        again.objectMgr.questBook.dailyEvents.addAll(world.objectMgr.questBook.dailyEvents);
+        again.events.update(again, noon + 39 * day);
+        assertEquals(world.events.isActive(1131), again.events.isActive(1131), "a restart keeps the event of the day");
+        assertEquals(world.events.isActive(1132), again.events.isActive(1132));
+    }
+
+    /** TP-SL34-831: the first step of the world already starts them. */
+    @Test
+    void theEventsOfTodayRunFromTheFirstStep() {
+        World world = World.inMemory();
+        world.objectMgr.questBook.dailyEvents.add(java.util.List.of(1131));
+        world.tick(50);
+        assertTrue(world.events.isActive(1131));
     }
 }

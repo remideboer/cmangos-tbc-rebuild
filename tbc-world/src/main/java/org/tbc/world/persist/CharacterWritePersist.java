@@ -65,6 +65,7 @@ final class CharacterWritePersist {
         ins.setInt(i++, (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_BYTES) >>> 16) & 0xFF);
         ins.executeUpdate();
         TalentResetPersist.write(c, p);
+        HonorPersist.write(c, p);
     }
 
     static void writeOnline(Connection c, int guidLow, boolean online) throws Exception {
