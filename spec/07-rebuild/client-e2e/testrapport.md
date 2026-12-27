@@ -1178,15 +1178,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.445 | Een derde beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.446 | Blacksmithing leren bij een armorsmithtrainer | handmatig | ⬜ niet uitgevoerd |  |  | D-69: open |
+| TC-6.446 | Blacksmithing leren bij een armorsmithtrainer | handmatig | ⬜ niet uitgevoerd |  |  | D-69: hersteld in `f94631fc` |
 | TC-6.447 | De vinkjes staan aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.448 | Met de limiet op beroepen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.449 | Een zegel dat na Judgement verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.450 | Quests met een minimumlevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.456 | Alle flight paths meteen bekend | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: open |
+| TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: hersteld in `ddf368d7` |
 | TC-6.458 | Een flight master van de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: open |
+| TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: hersteld in `ddf368d7` |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 
@@ -1322,11 +1322,11 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
 | D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | bevestigd in de client |
 | D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 | 0bc46bfa | hersteld, nog niet bevestigd |
-| D-69 | TC-6.446 | Bij de armorsmith- en weaponsmithtrainers blijft Train grijs voor Apprentice Blacksmith (2020). De lijst rekent er een beroepsplaats voor, en de server vulde PLAYER_CHARACTER_POINTS2 nooit. Gelezen in de trainer-UI van de client, niet in het spel gezien | 22698450 |  | open |
+| D-69 | TC-6.446 | Bij de armorsmith- en weaponsmithtrainers blijft Train grijs voor Apprentice Blacksmith (2020). De lijst rekent er een beroepsplaats voor, en de server vulde PLAYER_CHARACTER_POINTS2 nooit. Gelezen in de trainer-UI van de client, niet in het spel gezien | 22698450 | f94631fc | hersteld, nog niet bevestigd |
 | D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 | bffaec17 | hersteld, nog niet bevestigd |
 | D-71 | TC-6.451 | De rit op de Travel Donkey (60002) eindigt na 30 seconden vanzelf: de spell staat niet in spell_template, dus de server kende er geen duur voor en gebruikte de terugval van 30 seconden | bf2d676 | 95622bc9 | hersteld, nog niet bevestigd |
-| D-72 | TC-6.457 | Ontdekte flight paths worden niet bewaard: na uitloggen zijn ze weg. Ook de startpaden per ras ontbreken, en een flight master met een gespreksmenu leert je zijn punt nooit. Gelezen in de code, niet in het spel gezien | 22698450 |  | open |
-| D-73 | TC-6.459 | In Area 52 kiest de server voor de Horde het beginpunt van een questvlucht in plaats van het echte punt, waardoor opstijgen daar niet kan. Gevonden door alle flight masters naast TaxiNodes.dbc te leggen, niet in het spel gezien | 22698450 |  | open |
+| D-72 | TC-6.457 | Ontdekte flight paths worden niet bewaard: na uitloggen zijn ze weg. Ook de startpaden per ras ontbreken, en een flight master met een gespreksmenu leert je zijn punt nooit. Gelezen in de code, niet in het spel gezien | 22698450 | ddf368d7 | hersteld, nog niet bevestigd |
+| D-73 | TC-6.459 | In Area 52 kiest de server voor de Horde het beginpunt van een questvlucht in plaats van het echte punt, waardoor opstijgen daar niet kan. Gevonden door alle flight masters naast TaxiNodes.dbc te leggen, niet in het spel gezien | 22698450 | ddf368d7 | hersteld, nog niet bevestigd |
 | D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 | 5f831a71 | hersteld, nog niet bevestigd |
 | D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 | d83862f7 | hersteld, nog niet bevestigd |
 
