@@ -108,6 +108,11 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `3.8` | Rows 3.8 and 3.9: Mr. Smite stuns everybody below 66% and 33% and walks to his chest; a companion goes on afterwards | 165 | no |
 | `3.10` | VanCleef calls two Blackguards below half his health | 130 | no |
 | `7.11` | Rows 7.11 and 7.12: Thundershock for 5 seconds, once in 30; Arugal's Curse for 10 seconds. Some runs also show row 6.199: he fights on from afar | 160 | no |
+| `9.3` | Rows 9.3 and 9.4: Herod with Cleave, Whirlwind and his rage below 30%; twenty trainees avenge him | 330 | no |
+| `9.5` | Rows 9.5 and 9.6: Doan with Silence, Polymorph on who is not his target, and once Detonation below 50% | 340 | no |
+| `9.7` | Rows 9.7, 9.8, 9.9 and 9.11: Mograine calls the chapel, falls, and Whitemane brings him back; Dominate Mind | 390 | no |
+| `9.10` | Mograine and Whitemane die for good | 330 | no |
+| `9.13` | Rows 9.13 and 9.14: the chapel kneels for the Corrupted Ashbringer, and the Highlord speaks with his son | 460 | no |
 | `5.1` | `.habitat` says 25 of 25 wolves, and one less after a kill | 90 | after 10 minutes, when the wolf is back |
 | `6.125` | Rows 6.125, 6.126 and 6.128: gems, the bonus of the sockets, a meta gem, the tooltip of a set | 110 | no, the gems are set |
 | `6.135` | Pick Lock on a box in the bags, and a box that is too hard | 95 | no, the box is gone |
@@ -343,6 +348,11 @@ be seen, `6.353` asks for an administrator and `6.354` for an hour.
 The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the player takes the quest, for that the NPC has to be
 clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
 does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
+
+The Scarlet Monastery (step 9): `9.1` (a portal to another wing), `9.2` (a walk through the graveyard), `9.12` (to die and come back)
+and `9.15` (a click on a door) stay manual, and of the scripts everything in `NotProven`. `Heretic` and `Bookworm` have level 42 and 40:
+every level beyond the second above the boss makes seven percent more of its spells miss, so a level 70 never sees Silence, Polymorph or Dominate Mind. In `9.7` the
+character does not win; the more than forty Scarlets of the chapel kill it after about two minutes with both leaders. `Avenger` does.
 
 ### New in round twenty-three
 

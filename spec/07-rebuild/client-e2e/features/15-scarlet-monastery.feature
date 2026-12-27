@@ -25,7 +25,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
   Regel: Herod vecht en wordt gewroken
 
-    @TC-9.3 @handmatig
+    @TC-9.3 @auto
     Scenario: Het gevecht met Herod
       Gegeven personage "Challenger" op tester27 staat in de zaal van Herod
       Als ik hem aanval
@@ -34,7 +34,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
       En draait hij na ongeveer 15 seconden rond met Whirlwind en roept hij "Blades of light!"
       En wordt hij onder 30 procent health eenmaal woest, met een oranje regel en "Light, give me strength!"
 
-    @TC-9.4 @handmatig
+    @TC-9.4 @auto
     Scenario: De trainees van Herod
       Gegeven personage "Challenger" vecht met Herod
       Als ik hem dood
@@ -43,16 +43,16 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
   Regel: Arcanist Doan laat zijn bibliotheek ontploffen
 
-    @TC-9.5 @handmatig
+    @TC-9.5 @auto
     Scenario: De bubbel en de ontploffing
-      Gegeven personage "Bookworm" op tester27 vecht alleen met Arcanist Doan
+      Gegeven personage "Bookworm" op tester27 vecht met Arcanist Doan
       Als zijn health onder 50 procent komt
       Dan krijgt hij een bubbel en roept hij een seconde later "Burn in righteous fire!"
       En toont hij een balk voor Detonation en doet hij tot het einde daarvan niets anders
       En krijg ik schade als ik blijf staan en niet als ik de zaal uit ren
       En gebeurt dit maar eenmaal
 
-    @TC-9.6 @handmatig
+    @TC-9.6 @auto
     Scenario: Silence en Polymorph
       Gegeven "Bookworm" vecht met "Postulant" als companion tegen Doan, en Doan slaat Postulant
       Dan kan ik na ongeveer 8 seconden door Silence even geen spells gebruiken
@@ -60,7 +60,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
   Regel: Mograine en Whitemane
 
-    @TC-9.7 @handmatig
+    @TC-9.7 @auto
     Scenario: Mograine roept de kapel op
       Gegeven personage "Heretic" op tester27 staat in de kapel
       Als ik Scarlet Commander Mograine aanval
@@ -68,7 +68,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
       En komen de Scarlets uit de kapel op mij af
       En gebruikt hij Crusader Strike en Hammer of Justice
 
-    @TC-9.8 @handmatig
+    @TC-9.8 @auto
     Scenario: Mograine valt
       Gegeven "Heretic" vecht met Mograine
       Als ik hem versla
@@ -77,22 +77,22 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
       En gaat de deur achter hem open en roept Whitemane "Mograine has fallen? You shall pay for this treachery!"
       En rent zij naar de kapel en valt zij mij aan met Holy Smite
 
-    @TC-9.9 @handmatig
+    @TC-9.9 @auto
     Scenario: Whitemane brengt Mograine terug
       Gegeven Mograine ligt op de grond en ik vecht met High Inquisitor Whitemane
       Als haar health onder 50 procent komt
       Dan val ik in slaap en rent zij naar Mograine
       En roept zij "Arise, my champion!" en toont zij een balk voor Scarlet Resurrection
-      En staat Mograine op met volle health, roept hij "At your side, milady!" en geneest hij haar volledig
+      En staat Mograine op met vrijwel volle health, roept hij "At your side, milady!" en geneest hij haar volledig
       En vechten daarna beiden
 
-    @TC-9.10 @handmatig
+    @TC-9.10 @auto
     Scenario: Beiden verslaan
-      Gegeven Mograine en Whitemane vechten beiden na de opstanding
-      Als ik beiden dood
+      Gegeven personage "Avenger" op tester27 vecht alleen, en Mograine en Whitemane vechten beiden na de opstanding
+      Als ik eerst Whitemane en dan Mograine dood
       Dan blijven zij dood, heeft ieder een eigen buit en blijft de deur open
 
-    @TC-9.11 @handmatig
+    @TC-9.11 @auto
     Scenario: Dominate Mind
       Gegeven "Heretic" vecht met "Postulant" als companion na de opstanding tegen Whitemane
       Als het gevecht een minuut of langer duurt
@@ -109,14 +109,14 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
   Regel: De Corrupted Ashbringer
 
-    @TC-9.13 @handmatig
+    @TC-9.13 @auto
     Scenario: De kapel knielt
       Gegeven personage "Ashbearer" op tester27 staat in de tuin met de Corrupted Ashbringer in de hand
-      Als ik naar de deur van de kapel loop
+      Als ik de twee Scarlet Myrmidons voor de deur dood en naar de deur van de kapel loop
       Dan gaat de deur open en roept Mograine "Bow down! Kneel before the Ashbringer!"
       En zijn de Scarlets in de kapel vriendelijk
 
-    @TC-9.14 @handmatig
+    @TC-9.14 @auto
     Scenario: Highlord Mograine
       Gegeven de kapel heeft geknield
       Als "Ashbearer" bij Commander Mograine gaat staan

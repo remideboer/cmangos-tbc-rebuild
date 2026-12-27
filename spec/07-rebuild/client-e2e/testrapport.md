@@ -1183,33 +1183,33 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.3 | Het gevecht met Herod | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.4 | De trainees van Herod | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.3 | Het gevecht met Herod | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.4 | De trainees van Herod | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Arcanist Doan laat zijn bibliotheek ontploffen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.5 | De bubbel en de ontploffing | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.6 | Silence en Polymorph | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.5 | De bubbel en de ontploffing | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.6 | Silence en Polymorph | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Mograine en Whitemane**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.7 | Mograine roept de kapel op | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.8 | Mograine valt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.9 | Whitemane brengt Mograine terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.10 | Beiden verslaan | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.11 | Dominate Mind | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.7 | Mograine roept de kapel op | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.8 | Mograine valt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.9 | Whitemane brengt Mograine terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.10 | Beiden verslaan | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.11 | Dominate Mind | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-9.12 | Een verloren gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **De Corrupted Ashbringer**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.13 | De kapel knielt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.14 | Highlord Mograine | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.13 | De kapel knielt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.14 | Highlord Mograine | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

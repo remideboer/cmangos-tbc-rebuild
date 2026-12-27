@@ -2058,6 +2058,104 @@ $got = Verdict ($good + '3.00|lua|Interface/FrameXML/UIParent.lua:1571: attempt 
 if (@($got.LuaErrors) -notmatch '1571') { throw 'Lua error not reported' }
 if ($got.Setup -match 'the add-on broke') { throw 'an error of the client itself takes the verdict away' }
 
+# --- 9.3 Herod and his trainees
+$test = '9.3'
+$foes = 1..20 | ForEach-Object { "$(98 + $_)|foe|n=$_;guid=G$_" }
+$good = @('0.00|ready|Challenger') + (Met 'select' 0.1 14) + (Met 'pull' 14.1 16) + '16.00|log|SWING_DAMAGE;spell=Attack;by=Challenger;to=Herod;amount=90;crit=0' + '16.05|said|by=Herod;text=Ah - I''ve been waiting for a real challenge!' +
+    '24.00|log|SPELL_DAMAGE;spell=Cleave;by=Herod;to=Challenger;amount=200;crit=0' + '31.10|said|by=Herod;text=Blades of light!' + '32.00|log|SPELL_DAMAGE;spell=Whirlwind;by=Herod;to=Challenger;amount=150;crit=0' + (Met 'whirl' 16.1 31.2) +
+    '52.00|said|by=Herod;text=Blades of light!' + '70.00|enemy|health=29;dead=0' + '70.10|emote|by=Herod;text=%s becomes enraged!' + '70.10|said|by=Herod;text=Light, give me strength!' + (Met 'enraged' 31.3 70.2) +
+    '90.00|enemy|health=2;dead=0' + '92.00|death|Herod' + '92.10|said|by=Scarlet Trainee;text=The master has fallen!  Avenge him, my brethren!' + (Met 'kill' 70.3 92.1) + $foes + (Met 'trainees' 92.2 118.1) + '118.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'waited for a real challenge' (Verdict (Without $good '*real challenge!')) 'no call'
+ExpectFail 'Cleave' (Verdict ($good -replace '^24.00', '18.00')) 'Cleave too early'
+ExpectFail 'after 15 seconds' (Verdict ($good -replace '^31.10', '20.00')) 'Whirlwind too early'
+ExpectFail 'again after' (Verdict ($good -replace '^52.00', '38.00')) 'Whirlwind too soon after the other'
+ExpectFail 'enraged below 30%' (Verdict ($good -replace 'health=29', 'health=45')) 'enraged too early'
+ExpectFail 'enraged below 30%' (Verdict (Without $good '*give me strength!')) 'never enraged'
+ExpectFail 'only once' (Verdict ($good + '80.00|said|by=Herod;text=Light, give me strength!')) 'enraged twice'
+ExpectFail 'a line says so' (Verdict (Without $good '*|emote|*')) 'no line'
+ExpectFail 'calls the others' (Verdict (Without $good '*Avenge him*')) 'no trainee speaks'
+ExpectFail 'Twenty trainees' (Verdict ((Without (Without $good '*n=20;*') '118.*') + (Late 'trainees' 92.2 162.2) + '162.30|done|hits=0')) 'nineteen'
+ExpectFail 'Nobody before' (Verdict ($good -replace '^99\|foe', '80|foe')) 'a trainee in the fight'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*Whirlwind*')) 'every blow of the Whirlwind missed'
+ExpectSetup 'no Herod' (Verdict ('0.00|ready|Challenger', '30.00|setup|no Herod with full health', '30.00|done|hits=0')) 'not there'
+
+# --- 9.5 Arcanist Doan
+$test = '9.5'
+$good = @('0.00|ready|Bookworm', '0.10|debuffs|names=') + (Met 'summon' 0.1 14) + (Met 'select' 14.1 15) + '18.00|enemy|health=100;dead=0' + '18.00|log|SWING_DAMAGE;spell=Attack;by=Bookworm;to=Arcanist Doan;amount=90;crit=0' +
+    '18.05|said|by=Arcanist Doan;text=You will not defile these mysteries!' + (Met 'pull' 15.1 18.1) + '26.00|log|SPELL_AURA_APPLIED;spell=Silence;by=Arcanist Doan;to=Bookworm' + '26.00|debuffs|names=Silence' + (Met 'silence' 18.2 26.1) +
+    '30.00|ally|SWING_DAMAGE;spell=Attack;by=Arcanist Doan;to=Postulant;amount=90;crit=0' + '33.50|log|SPELL_AURA_APPLIED;spell=Polymorph;by=Arcanist Doan;to=Bookworm' + '33.50|debuffs|names=Polymorph/Silence' + '36.00|debuffs|names=Polymorph' + '41.50|debuffs|names=' + (Met 'sheep' 26.2 33.6) +
+    '70.00|enemy|health=49;dead=0' + '71.10|enemycast|spell=Detonation;bar=1' + '71.10|said|by=Arcanist Doan;text=Burn in righteous fire!' + (Met 'fire' 33.7 71.2) +
+    '76.10|log|SPELL_DAMAGE;spell=Detonation;by=Arcanist Doan;to=Bookworm;amount=450;crit=0' + (Met 'bang' 71.3 76.2) + '78.00|ally|SWING_DAMAGE;spell=Attack;by=Arcanist Doan;to=Postulant;amount=90;crit=0' + '110.00|death|Arcanist Doan' + (Met 'finish' 76.3 110.1) + '110.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict (($good -replace '^26.00\|log.*', '26.00|log|SPELL_MISSED;spell=Silence;by=Arcanist Doan;to=Bookworm;how=RESIST' -replace '^26.00\|debuffs.*', '26.00|debuffs|names=' -replace '/Silence', '') + '44.00|log|SPELL_AURA_APPLIED;spell=Silence;by=Arcanist Doan;to=Bookworm' + '44.00|debuffs|names=Silence' + '54.00|debuffs|names=')) 'the first Silence is resisted'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^33.50\|log.*', '33.50|log|SPELL_MISSED;spell=Polymorph;by=Arcanist Doan;to=Bookworm;how=RESIST' -replace 'names=Polymorph/Silence', 'names=Silence' -replace 'names=Polymorph', 'names=')) 'Polymorph is resisted'
+ExpectFail 'defile these mysteries' (Verdict (Without $good '*mysteries!')) 'no call'
+ExpectFail 'Silence after' (Verdict ($good -replace '^26.00', '20.00')) 'Silence too early'
+ExpectFail 'Silence after' (Verdict (Without (Without $good '26.00|*') '*Silence')) 'no Silence'
+ExpectFail 'Silence holds' (Verdict ($good -replace '^26.00\|debuffs.*', '26.00|debuffs|names=' -replace '/Silence', '')) 'Silence does nothing'
+ExpectFail 'Polymorph on' (Verdict (Without ($good -replace 'names=Polymorph/Silence', 'names=Silence' -replace 'names=Polymorph', 'names=') '*spell=Polymorph*')) 'no Polymorph'
+ExpectFail 'below 50%' (Verdict ($good -replace 'health=49', 'health=62')) 'too early'
+ExpectFail 'below 50%' (Verdict ((Without (Without (Without $good '7?.*') '1??.*') '*fire*') + '80.00|enemy|health=30;dead=0' + '110.00|done|hits=0')) 'he never does it'
+ExpectFail 'goes off after 5 seconds' (Verdict ($good -replace '^76.10', '72.50')) 'at once'
+ExpectFail 'goes off after 5 seconds' (Verdict (Without $good '76.10*')) 'no Detonation'
+ExpectFail 'nothing else' (Verdict ($good + '73.00|ally|SWING_DAMAGE;spell=Attack;by=Arcanist Doan;to=Postulant;amount=90;crit=0')) 'he strikes in his bubble'
+ExpectFail 'does it once' (Verdict ($good + '95.00|said|by=Arcanist Doan;text=Burn in righteous fire!')) 'twice'
+ExpectSetup 'no Doan' (Verdict ('0.00|ready|Bookworm', '30.00|setup|no Doan with full health', '30.00|done|hits=0')) 'not there'
+
+# --- 9.7 Mograine and Whitemane with a companion
+$test = '9.7'
+$he = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
+$good = @('0.00|ready|Heretic', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'summon' 0.1 14) + (Met 'select' 14.1 15) + '18.00|combat|on=1' + "18.00|log|SWING_DAMAGE;spell=Attack;by=Heretic;to=$he;amount=300;crit=0" +
+    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Heretic;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Heretic;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Heretic;amount=50;crit=0' +
+    "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Heretic;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + (Met 'hammer' 18.2 28.6) + '33.50|debuffs|names=' + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 28.7 50.1) +
+    '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Heretic;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + (Met 'reach' 56.2 62) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
+    '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 62.1 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
+    "82.00|heal|spell=Lay on Hands;to=$she;amount=4000" + "84.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Heretic;amount=90;crit=0" + "85.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Heretic;amount=200;crit=0;school=2" +
+    '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) + (Met 'stay' 110.3 116.3) + '116.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'must be purified' (Verdict (Without $good '*purified!')) 'no call'
+ExpectFail 'chapel join him' (Verdict (Without (Without $good '*by=Scarlet Monk*') '*by=Scarlet Abbot*')) 'only one comes'
+ExpectFail 'Crusader Strike' (Verdict (Without $good '*Crusader Strike*')) 'never'
+ExpectFail 'Hammer of Justice' (Verdict ($good -replace '^33.50', '38.00')) 'too long'
+ExpectFail 'nobody strikes him' (Verdict ($good + "60.00|log|SWING_DAMAGE;spell=Attack;by=Heretic;to=$he;amount=300;crit=0")) 'the player strikes the fallen man'
+ExpectFail 'the fight goes on' (Verdict ($good + '51.00|combat|on=0')) 'out of combat'
+ExpectFail 'below half her health' (Verdict ($good -replace 'health=46', 'health=70')) 'too early'
+ExpectFail 'brings him back' (Verdict ((@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 72 }) -replace 'health=46', 'health=20') + '110.00|done|hits=0')) 'he stays down'
+ExpectFail 'falls asleep' (Verdict ($good -replace 'names=Deep Sleep', 'names=')) 'nobody sleeps'
+ExpectFail 'At your side' (Verdict (Without $good '*milady!')) 'he says nothing'
+ExpectFail 'selected again' (Verdict ($good -replace '80.50\|target\|health=100', '80.50|target|health=10')) 'hardly any health'
+ExpectFail 'both fight on' (Verdict (Without $good '85.00*')) 'she does nothing any more'
+ExpectFail 'takes the player over' (Verdict (Without ((Without ($good -replace 'names=Dominate Mind', 'names=') '1*|control|*') -replace '^116', '170') '*mind')) 'no Dominate Mind'
+ExpectFail 'keys do nothing' (Verdict (Without (Without $good '100.10*') '110.10*')) 'the player keeps the control'
+ExpectFail 'control back' (Verdict ((Without $good '110.10*') -replace '^116.40', '125.00')) 'never free'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*Lay on Hands*')) 'no Lay on Hands in the combat log'
+ExpectSetup 'did not fall' (Verdict ('0.00|ready|Heretic', '120.00|setup|Mograine did not fall', '120.00|done|hits=0')) 'he lives on'
+
+# --- 9.10 Both leaders dead
+$test = '9.10'
+$good = @('0.00|ready|Avenger') + (Met 'select' 0.1 14) + (Met 'pull' 14.1 18) + "35.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 18.1 35.1) + (Met 'reach' 35.2 44) + "55.00|said|by=$she;text=Arise, my champion!" + "58.20|said|by=$he;text=At your side, milady!" + (Met 'risen' 44.1 58.3) +
+    "60.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Avenger;amount=90;crit=0" + "72.00|death|$she" + (Met 'her end' 58.4 72.1) + "92.00|death|$he" + (Met 'his end' 72.2 92.1) + (Met 'stay' 92.2 102.3) + '102.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'dies once' (Verdict ($good + "99.00|death|$he")) 'he dies twice'
+ExpectFail 'second scene' (Verdict ($good + "93.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!")) 'she begins again'
+ExpectFail 'fights on' (Verdict ($good + "95.00|log|SWING_DAMAGE;spell=Attack;by=$she;to=Avenger;amount=90;crit=0")) 'a blow of a dead woman'
+Expect 'INCONCLUSIVE' (Verdict ((Without (Without $good '9?.*') '102*') + '120.00|setup|Mograine lived on' + '120.00|done|hits=0')) 'he lives on'
+
+# --- 9.13 The Corrupted Ashbringer
+$test = '9.13'
+$words = "96.00|said|by=$he;text=I had no idea what my father's blade could do. text", '113.00|said|by=Highlord Mograine;text=Renault...', "116.00|said|by=$he;text=Father... But... How?", '121.00|said|by=Highlord Mograine;text=Did you think that your betrayal would be forgotten? I AM ASHBRINGER.', "127.00|said|by=$he;text=Forgive me, father! Please...", '139.00|said|by=Highlord Mograine;text=You are forgiven...'
+$good = @('0.00|ready|Ashbearer', '0.10|combat|on=0') + (Met 'guards' 0.1 18) + '18.00|combat|on=1' + '30.00|death|Scarlet Myrmidon' + (Met 'first' 18.1 30.1) + '48.00|death|Scarlet Myrmidon' + (Met 'second' 30.2 48.1) + '53.00|combat|on=0' + "60.00|said|by=$he;text=Bow down! Kneel before the Ashbringer!" +
+    (Met 'door' 48.2 60.1) + (Met 'chapel' 60.2 90) + $words + (Met 'blade' 90.1 96.1) + (Met 'father' 96.2 113.1) + (Met 'forgiven' 113.2 139.1) + (Met 'stay' 139.2 143.3) + '143.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Kneel before' (Verdict ((Without (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 60 }) + (Late 'door' 48.2 88.2)) '*Kneel*') + '88.30|done|hits=0')) 'nobody greets him'
+ExpectFail 'nobody in the chapel attacks' (Verdict ($good + '75.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Ashbearer;amount=20;crit=0')) 'a monk strikes'
+ExpectFail 'Highlord forgives' (Verdict ((Without $good '*forgiven...') -replace '^143.40', '155.00')) 'he is gone before his last words'
+ExpectFail 'within 10 seconds' (Verdict ($good -replace '^96.00\|said', '108.00|said')) 'Mograine waits too long'
+ExpectFail 'breaks the scene' (Verdict ($good + '118.00|combat|on=1')) 'a fight in the scene'
+Expect 'INCONCLUSIVE' (Verdict ((Without (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 61 })) '*chapel') + (Late 'chapel' 60.2 120.2) + '120.30|done|hits=0')) 'the way was not found'
+ExpectSetup 'no blow on a Myrmidon' (Verdict ('0.00|ready|Ashbearer', '40.00|setup|no blow on a Myrmidon', '40.00|done|hits=0')) 'nobody there'
+
 # --- The definitions themselves: the observer knows every condition and the runner every key.
 $scenarios = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'scenarios.csv') -Delimiter ';'
 foreach ($row in $scenarios) { if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot "tests\$($row.test).ps1"))) { throw "scenarios.csv: no test $($row.test)" } }

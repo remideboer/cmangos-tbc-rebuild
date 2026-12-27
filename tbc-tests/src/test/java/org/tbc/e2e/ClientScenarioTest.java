@@ -83,6 +83,7 @@ class ClientScenarioTest {
         db = DumpDatabase.open(dumps);
         Path conf = dir.resolve("world.conf");
         Files.writeString(conf, "TestAccount.Enable = 1\nTestAccount.RosterDir = " + testers + "\nDataDir = " + data
+                + "\nScripts.BossDir = " + above("content/bosses")
                 + "\nmmap.enabled = 0\n");
         world = new World(Conf.load(conf, null), null, db, null);
         helpers = new PullHelpers(world, db);
