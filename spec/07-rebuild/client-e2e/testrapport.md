@@ -1076,7 +1076,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | handmatig | ⬜ niet uitgevoerd |  |  | D-66: hersteld in `868bfe70` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1189,6 +1189,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-63 | TC-6.223 | Een totem ontwijkt, pareert en blokt, en telt bij missen als gewoon wezen (MeleeTable.missChance en skillAvoid). Een tijger van level 30 raakt een totem van level 45 daardoor nooit: 42 keer niets in de client. CMaNGOS zet ontwijken, pareren en blokken voor totems uit (Totem.cpp:64) en geeft de extra kansen niet aan wat een speler bestuurt (Unit.cpp:3431 en 3463). Dat laatste geldt ook voor huisdieren van spelers | d4e508f | 20efa07b | hersteld, nog niet bevestigd |
 | D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f | ce638bc1 | hersteld, nog niet bevestigd |
 | D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | hersteld, nog niet bevestigd |
+| D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
