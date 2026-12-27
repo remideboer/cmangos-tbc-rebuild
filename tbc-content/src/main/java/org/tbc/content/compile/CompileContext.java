@@ -2,7 +2,9 @@ package org.tbc.content.compile;
 
 import org.tbc.content.dbc.DbcBinding;
 import org.tbc.content.dbc.WdbcFile;
+import org.tbc.content.mpq.ClientMpq;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,15 +14,22 @@ import java.util.Map;
 
 /** Mutable compile state: loaded DBCs, SQL statements, paths. */
 public final class CompileContext {
+    /** Archives of the client, the one that wins first. */
+    private static final List<String> CLIENT_ARCHIVES = List.of("patch-2.MPQ", "patch.MPQ", "expansion.MPQ", "common.MPQ");
+
     private final Path baseDbcDir;
+    private final Path clientData;
     private final Path outDir;
     private final Map<String, DbcBinding> bindings;
     private final Map<String, WdbcFile> dbcs = new LinkedHashMap<>();
     private final List<String> sqlStatements = new ArrayList<>();
     private final List<String> touchedDbcs = new ArrayList<>();
+    private final Map<String, byte[]> clientFiles = new LinkedHashMap<>();
 
-    public CompileContext(Path baseDbcDir, Path outDir, Map<String, DbcBinding> bindings) {
+    /** {@code clientData} is the Data folder of the client, or null when there is none. */
+    public CompileContext(Path baseDbcDir, Path clientData, Path outDir, Map<String, DbcBinding> bindings) {
         this.baseDbcDir = baseDbcDir;
+        this.clientData = clientData;
         this.outDir = outDir;
         this.bindings = bindings;
     }
@@ -84,6 +93,30 @@ public final class CompileContext {
 
     public List<String> touchedDbcs() {
         return List.copyOf(touchedDbcs);
+    }
+
+    public boolean hasClientData() {
+        return clientData != null;
+    }
+
+    /** A file as the stock client sees it, out of its archives. */
+    public byte[] readClientFile(String name) throws IOException {
+        for (String archive : CLIENT_ARCHIVES) {
+            Path path = clientData.resolve(archive);
+            if (path.toFile().isFile() && ClientMpq.contains(path, name)) {
+                return ClientMpq.read(path, name);
+            }
+        }
+        throw new IOException("not in the archives under " + clientData);
+    }
+
+    /** A file for the patch that is not a DBC. */
+    public void addClientFile(String name, byte[] bytes) {
+        clientFiles.put(name, bytes);
+    }
+
+    public Map<String, byte[]> clientFiles() {
+        return clientFiles;
     }
 
     public Map<String, WdbcFile> dbcs() {

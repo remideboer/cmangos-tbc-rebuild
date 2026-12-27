@@ -2359,7 +2359,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: Op level 1 op een ezel rijden
       Gegeven "Donkeyrider" op tester23 is level 1 en staat buiten in Goldshire
       Als ik op Travel Donkey op de actiebalk klik en 3 seconden stilsta
-      Dan zit ik op een grijze ezel
+      Dan zit ik op een grijze ezel zonder lading en ben ik van top tot teen te zien
       En loop ik 30 procent sneller dan te voet
       En staat Travel Donkey in het spreukenboek en als buff, beide met naam
       Als ik "/dismount" typ

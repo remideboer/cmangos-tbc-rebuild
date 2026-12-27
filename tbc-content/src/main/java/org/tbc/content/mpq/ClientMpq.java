@@ -26,6 +26,11 @@ public final class ClientMpq {
 
     private ClientMpq() {}
 
+    public static boolean contains(Path archive, String name) throws IOException {
+        ArchiveIndex index = index(archive);
+        return findBlock(index.hashBytes, index.hashSize, name) >= 0;
+    }
+
     public static byte[] read(Path archive, String name) throws IOException {
         ArchiveIndex index = index(archive);
         int blockIndex = findBlock(index.hashBytes, index.hashSize, name);

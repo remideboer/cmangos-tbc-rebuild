@@ -32,6 +32,7 @@ Commit **YAML + tests** only (`content/out/` and client MPQs are gitignored / no
 | Path | Role |
 |------|------|
 | `spells/*.yaml` | Spell deltas (`kind: spell`) |
+| `models/*.yaml` | A creature model of the client without its load, under a display id of its own (`kind: creaturemodel`); skipped when there is no client |
 | `classes/*.yaml` | ChrClasses / CharBaseInfo deltas (`kind: chrclasses`, `kind: charbaseinfo`) — e.g. Hero (classless) id 6 |
 | `world/*.sql` | Changes to other tables of the world database; must be safe to run again |
 | `items/`, `quests/`, `talents/` | Reserved for later domains (empty for now) |

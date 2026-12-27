@@ -1,0 +1,14 @@
+uint ID
+uint ModelID
+uint SoundID
+uint ExtendedDisplayInfoID
+float CreatureModelScale
+uint CreatureModelAlpha
+uint TextureVariation0 string
+uint TextureVariation1 string
+uint TextureVariation2 string
+uint PortraitTextureName string
+int SizeClass
+uint BloodID
+uint NPCSoundID
+uint ParticleColorID

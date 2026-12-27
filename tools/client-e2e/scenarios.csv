@@ -256,5 +256,5 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.420;8;Tamer;;Young Stranglethorn Tiger;34;12;none;60;210;;;;;yes;With Outfitter as companion
 6.422;5;Demonist;any;;;;none;1;200;;6265*2;;;;With Outfitter as companion
 6.424;9;Tamer;any;;;;none;1;130;;;;;;After 6.420
-6.430;12;Donkeyrider;;;;;none;1;100;;;;;yes;Needs the client patch with spell 60002
-6.431;13;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell 60002
+6.430;12;Donkeyrider;;;;;none;1;100;;;;;yes;Needs the client patch with spell and display 60002
+6.431;13;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002

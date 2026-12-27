@@ -1,0 +1,24 @@
+uint ID
+uint Flags
+uint ModelName string
+uint SizeClass
+float ModelScale
+uint BloodID
+uint FootprintTextureID
+float FootprintTextureLength
+float FootprintTextureWidth
+float FootprintParticleScale
+uint FoleyMaterialID
+uint FootstepShakeSize
+uint DeathThudShakeSize
+uint SoundID
+float CollisionWidth
+float CollisionHeight
+float MountHeight
+float GeoBoxMinX
+float GeoBoxMinY
+float GeoBoxMinZ
+float GeoBoxMaxX
+float GeoBoxMaxY
+float GeoBoxMaxZ
+float WorldEffectScale

@@ -6,6 +6,7 @@ import org.tbc.content.domain.CharBaseInfoDomain;
 import org.tbc.content.domain.ChrClassesDomain;
 import org.tbc.content.domain.ClasslessSkillMaskDomain;
 import org.tbc.content.domain.ContentDomain;
+import org.tbc.content.domain.CreatureModelDomain;
 import org.tbc.content.domain.SpellDomain;
 import org.tbc.content.mpq.MpqWriter;
 import org.tbc.content.util.Backup;
@@ -30,6 +31,7 @@ public final class ContentCompiler {
         register(new ChrClassesDomain());
         register(new CharBaseInfoDomain());
         register(new ClasslessSkillMaskDomain());
+        register(new CreatureModelDomain());
     }
 
     public void register(ContentDomain domain) {
@@ -38,13 +40,19 @@ public final class ContentCompiler {
 
     public CompileResult compile(Path contentRoot, Path baseDbcDir, Path outDir, String mpqName)
             throws IOException {
+        return compile(contentRoot, baseDbcDir, null, outDir, mpqName);
+    }
+
+    /** {@code clientData} is the Data folder of the client, for content made from its models, or null. */
+    public CompileResult compile(Path contentRoot, Path baseDbcDir, Path clientData, Path outDir, String mpqName)
+            throws IOException {
         Path bindingsDir = contentRoot.resolve("bindings").resolve("tbc243");
         Map<String, DbcBinding> bindings = DbcBinding.loadDirectory(bindingsDir);
         if (bindings.isEmpty()) {
             throw new IOException("no bindings in " + bindingsDir);
         }
         Files.createDirectories(outDir);
-        CompileContext ctx = new CompileContext(baseDbcDir, outDir, bindings);
+        CompileContext ctx = new CompileContext(baseDbcDir, clientData, outDir, bindings);
         List<ContentDelta> deltas = YamlDeltaLoader.loadTree(contentRoot);
         if (deltas.isEmpty()) {
             throw new IOException("no YAML deltas under " + contentRoot);
@@ -85,6 +93,12 @@ public final class ContentCompiler {
         Map<String, Path> mpqEntries = new LinkedHashMap<>();
         for (Path dbcFile : dbcFiles) {
             mpqEntries.put("DBFilesClient\\" + dbcFile.getFileName(), dbcFile);
+        }
+        for (Map.Entry<String, byte[]> file : ctx.clientFiles().entrySet()) {
+            Path target = outDir.resolve("files").resolve(file.getKey().replace('\\', '/'));
+            Files.createDirectories(target.getParent());
+            Files.write(target, file.getValue());
+            mpqEntries.put(file.getKey(), target);
         }
         MpqWriter.create(mpqPath, mpqEntries);
 

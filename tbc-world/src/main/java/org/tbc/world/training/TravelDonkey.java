@@ -14,8 +14,8 @@ public final class TravelDonkey {
     /** Percent on top of running; the first horse gives 60. */
     public static final int SPEED = 30;
     public static final int CAST_MS = 3_000;
-    /** CreatureDisplayInfo.dbc: the gray Creature\RidingHorse\PackMule, which has the seat of the riding horse. */
-    public static final int MODEL = 14_551;
+    /** The gray pack mule without its load, which would hide the rider. Only the client patch knows it: content/models/travel-donkey.yaml. */
+    public static final int MODEL = 60_002;
     /** Spell.dbc Attributes of Brown Horse (458): not in combat, not in a form, not indoors. */
     public static final int ATTRIBUTES = 0x1011_8110;
 

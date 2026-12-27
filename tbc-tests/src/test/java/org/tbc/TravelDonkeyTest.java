@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** docs/features/travel-donkey.md: a mount for everyone from level 1, as the player sees it. */
 class TravelDonkeyTest extends NpcScriptFixture {
     private static final int DONKEY = 60_002;
-    private static final int GRAY_MULE = 14_551;
+    private static final int MULE_WITHOUT_LOAD = 60_002;
     private static final int HORSE = 458;
     private static final int RIDING = 762;
     private static final int BAR_SLOT = 7;
@@ -48,7 +48,7 @@ class TravelDonkeyTest extends NpcScriptFixture {
         run(2_800);
         assertFalse(p.mounted, "the cast bar is not full");
         run(400);
-        assertEquals(GRAY_MULE, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
+        assertEquals(MULE_WITHOUT_LOAD, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
         assertEquals(9.1f, lastFloat(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE), 0.01f);
         assertTrue(p.hasAura(DONKEY), "an icon to click away");
 
@@ -129,7 +129,7 @@ class TravelDonkeyTest extends NpcScriptFixture {
         relog();
         assertTrue(p.hasAura(DONKEY));
         assertTrue(p.mounted);
-        assertEquals(GRAY_MULE, p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
+        assertEquals(MULE_WITHOUT_LOAD, p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
         assertEquals(9.1f, p.runSpeed(), 0.01f);
     }
 
