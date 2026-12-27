@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 320 | 198 | 1 | 0 | 2 | 119 |
-| **Totaal** | 501 | 304 | 1 | 0 | 4 | 192 |
+| Overig werk zonder eigen testpersonage | 321 | 198 | 1 | 0 | 2 | 120 |
+| **Totaal** | 502 | 304 | 1 | 0 | 4 | 193 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1148,6 +1148,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.441 | Makasgar vecht volgens zijn script | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.442 | Een script wijzigen terwijl de server draait | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.443 | Met scripts uit verandert er niets | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.444 | Arugal in Lua vecht als de Arugal van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

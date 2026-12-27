@@ -7,7 +7,10 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.SpellEngine;
 
 import java.nio.charset.StandardCharsets;
@@ -350,6 +353,35 @@ class NpcLuaScriptTest extends NpcScriptFixture {
         return lines.list.stream().filter(e -> e.getLevel() == ch.qos.logback.classic.Level.ERROR)
                 .map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
                 .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
+    /** TP-SL34-970 */
+    @Test
+    void casterShouldKeepItsDistanceWhileItsSpellWorksAndTheScriptIsThere() {
+        String caster = """
+                creature(60050, { on_aggro = function(self)
+                  self:fight_from(40, {99101})
+                  self:every(1000, 1000, function() return self:cast(self:victim(), 99101) end)
+                end })""";
+        script(caster);
+        Creature c = scripted(20);
+        world.engage(c, p);
+        run(5_000);
+        assertTrue(casts(c, BOLT) >= 3);
+        assertTrue(c.distance2d(p) > 18, "it stays: " + c.distance2d(p));
+        reload("");
+        run(10_000);
+        assertTrue(c.distance2d(p) < 6, "an ordinary NPC again: " + c.distance2d(p));
+
+        reload(caster);
+        world.combat.evade(c, null);
+        run(20_000);
+        world.spells.rules.npc.put(BOLT,
+                new NpcSpellRules.Row(0f, 0, NpcSpellRules.PREVENTED_BY_SILENCE, 0, false, 0, false));
+        c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_SILENCED);
+        world.engage(c, p);
+        run(11_500);
+        assertTrue(c.distance2d(p) < 6, "silenced it comes over: " + c.distance2d(p));
     }
 
     /** The shipped test NPC, exactly as it is in the repository. */

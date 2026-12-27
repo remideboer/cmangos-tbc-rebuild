@@ -13,7 +13,7 @@ import java.util.Set;
  */
 public final class RangedMode {
     /** RangeModeType. */
-    static final int NONE = 0;
+    public static final int NONE = 0;
     public static final int FULL_CASTER = 1;
     static final int PROXIMITY = 2;
     static final int NO_MELEE = 3;

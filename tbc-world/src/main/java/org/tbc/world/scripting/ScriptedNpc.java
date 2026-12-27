@@ -2,10 +2,13 @@ package org.tbc.world.scripting;
 
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.NpcScript;
+import org.tbc.world.ai.RangedMode;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.world.CreatureCasts;
+
+import java.util.List;
 
 /** One creature and the script that listens to it. */
 public final class ScriptedNpc implements NpcScript {
@@ -15,6 +18,8 @@ public final class ScriptedNpc implements NpcScript {
     private final ScriptHost host;
     private final ScriptProgram program;
     private CreatureCasts casts;
+    /** Null when it walks up to its victim like any other NPC. */
+    private RangedMode ranged;
     private Life life = new Life();
     /** The script was loaded in the middle of the fight. */
     private boolean joinsFight;
@@ -45,14 +50,14 @@ public final class ScriptedNpc implements NpcScript {
 
     @Override
     public void death(Unit killer, EventAi.SpellCast cast) {
-        timers.clear();
+        stop(null);
         fire(ScriptEvents.DEATH, cast, ref(killer));
         life = new Life();
     }
 
     @Override
     public void evade(EventAi.SpellCast cast) {
-        timers.clear();
+        stop(null);
         fire(ScriptEvents.EVADE, cast);
     }
 
@@ -77,6 +82,35 @@ public final class ScriptedNpc implements NpcScript {
             aggro(host.unit(casts.map(), c.victim), cast);
         }
         timers.advance(diffMs, function -> host.call(this, () -> program.run(function)));
+    }
+
+    /**
+     * What the script started in this fight ends.
+     *
+     * @param victim whom it goes on fighting without this script, or null
+     */
+    void stop(Unit victim) {
+        timers.clear();
+        if (ranged != null) {
+            ranged.set(creature, victim, RangedMode.NONE, 0);
+            ranged = null;
+        }
+    }
+
+    /** From {@code yards} at most as long as {@code spells} work; without mana or silenced it walks up to its victim. */
+    void fightFrom(Unit victim, int yards, List<Integer> spells) {
+        ranged = new RangedMode();
+        spells.forEach(ranged::addMainSpell);
+        ranged.set(creature, victim, RangedMode.FULL_CASTER, yards);
+    }
+
+    /** @return whether it began to cast */
+    boolean cast(Unit victim, Unit target, int spell) {
+        EventAi.CastResult result = casts.tryCast(creature, target, spell);
+        if (ranged != null) {
+            ranged.casted(creature, victim, spell, result);
+        }
+        return result == EventAi.CastResult.OK;
     }
 
     private void fire(String event, EventAi.SpellCast cast, Object... args) {

@@ -2183,6 +2183,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-966` — Custom: timers stop at an evade and at death. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-967` — Custom: a player whom a scripted spell kills is reported to the script once, after the call that cast it. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-968` — Custom: `.reload scripts` is refused for an ordinary player. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-969` — Custom trial: with `content/script-trials/arugal.lua` every test of Shadowfang Keep passes as with `ArugalAI`. (**p0_junit** `ArugalLuaTest`; not client-tested)
+- [x] `TP-SL34-970` — Custom: `fight_from` keeps a scripted caster at its distance; silenced, or after a reload without the script, it walks up to its victim. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
 
 ## Slice 35
 

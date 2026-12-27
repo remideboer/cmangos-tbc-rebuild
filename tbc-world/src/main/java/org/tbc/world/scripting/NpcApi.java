@@ -1,6 +1,7 @@
 package org.tbc.world.scripting;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.combat.Combat;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -15,7 +16,7 @@ import java.util.Set;
 public final class NpcApi {
     /** What only the NPC of the script itself has. */
     public static final List<String> NPC_METHODS = List.of("say", "yell", "emote", "cast", "stop_casting", "victim",
-            "random_enemy", "after", "every", "in_combat", "distance");
+            "random_enemy", "after", "every", "in_combat", "distance", "in_melee", "cast_around", "fight_from");
     /** What the NPC has like every other unit. */
     public static final List<String> UNIT_METHODS = List.of("name", "level", "health_pct", "alive", "is_player");
 
@@ -27,6 +28,8 @@ public final class NpcApi {
     private static final int CHAT_YELL = 1;
     /** The client cuts a longer line. */
     private static final int MAX_TEXT = 255;
+    /** Farther than any spell reaches. */
+    private static final int MAX_YARDS = 100;
     private static final Set<String> ENEMY_OPTIONS = Set.of("except_top", "players");
 
     private final World world;
@@ -76,6 +79,21 @@ public final class NpcApi {
                 Unit other = given.unit(npc, 0);
                 yield other == null ? null : (double) c.distance2d(other);
             }
+            case "in_melee" -> {
+                Unit other = given.unit(npc, 0);
+                yield other != null && Combat.canReachWithMeleeAttack(c, other);
+            }
+            case "cast_around" -> {
+                int spell = spell(method, given.whole(0, 1, Integer.MAX_VALUE));
+                yield npc.casts().tryCastAround(c, given.whole(1, 1, MAX_YARDS), spell);
+            }
+            case "fight_from" -> {
+                int yards = given.whole(0, 1, MAX_YARDS);
+                List<Integer> spells = given.wholes(1);
+                spells.forEach(spell -> spell(method, spell));
+                npc.fightFrom(world.unitByGuid(npc.casts().map(), c.victim), yards, spells);
+                yield null;
+            }
             default -> ofUnit(c, method);
         };
     }
@@ -107,12 +125,16 @@ public final class NpcApi {
 
     private Object cast(ScriptedNpc npc, Args given) {
         Unit target = given.unit(npc, 0);
-        int spell = given.whole(1, 1, Integer.MAX_VALUE);
-        if (world.spells.info(spell) == null) {
-            throw new ScriptFault("cast: there is no spell " + spell);
-        }
+        int spell = spell("cast", given.whole(1, 1, Integer.MAX_VALUE));
         return target != null && npc.creature.alive() && target.alive()
-                && npc.casts().tryCast(npc.creature, target, spell) == EventAi.CastResult.OK;
+                && npc.cast(world.unitByGuid(npc.casts().map(), npc.creature.victim), target, spell);
+    }
+
+    private int spell(String method, int id) {
+        if (world.spells.info(id) == null) {
+            throw new ScriptFault(method + ": there is no spell " + id);
+        }
+        return id;
     }
 
     private Unit enemy(ScriptedNpc npc, Args given) {
@@ -159,6 +181,15 @@ public final class NpcApi {
             }
             throw wrong(i, max == Integer.MAX_VALUE ? "a whole number from " + min
                     : "a whole number from " + min + " to " + max);
+        }
+
+        /** A list such as {7588, 7803}, in any order. */
+        List<Integer> wholes(int i) {
+            if (at(i) instanceof Map<?, ?> list && !list.isEmpty() && list.values().stream()
+                    .allMatch(v -> v instanceof Long n && n > 0 && n <= Integer.MAX_VALUE)) {
+                return list.values().stream().map(v -> ((Long) v).intValue()).toList();
+            }
+            throw wrong(i, "a list of spells in braces");
         }
 
         Object function(int i) {

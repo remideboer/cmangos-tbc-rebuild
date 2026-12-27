@@ -2485,3 +2485,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als "Scripted" op tester26 naar Makasgar zwaait en hem aanvalt
       Dan zegt en roept hij niets en gebruikt hij geen Lightning Bolt
       En meldt .reload scripts dat scripts uit staan
+
+    @TC-6.444 @handmatig
+    Scenario: Arugal in Lua vecht als de Arugal van de server
+      Gegeven de worldserver draait met Scripts.Enable = 1
+      En content/script-trials/arugal.lua is gekopieerd naar content/scripts
+      En "Shadowport" op tester5 staat in de kamer van Arugal
+      Als ik .reload scripts typ en hem op ongeveer 20 yards aanval
+      Dan meldt world.log dat het script het standaardgedrag van boss_arugal vervangt
+      En roept hij "You, too, shall serve!" met zijn stem en blijft hij op afstand
+      En werpt hij elke 3 tot 5 seconden Void Bolt en verspringt hij na ongeveer 25 seconden

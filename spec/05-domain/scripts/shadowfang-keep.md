@@ -63,4 +63,4 @@ The curse (auras 6 and 56) gives its target Arugal's faction and the model of a 
 
 ## Tests
 
-`ShadowfangKeepInstanceTest` (`TP-SL10-029`–`042`).
+`ShadowfangKeepInstanceTest` (`TP-SL10-029`–`042`). `ArugalLuaTest` runs them again with the trial in Lua, `content/script-trials/arugal.lua` ([lua-scripts.md](../../../docs/features/lua-scripts.md)).

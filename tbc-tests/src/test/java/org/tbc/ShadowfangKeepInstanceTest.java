@@ -56,7 +56,7 @@ class ShadowfangKeepInstanceTest {
     private Player p;
 
     @BeforeEach
-    void login() {
+    void login() throws Exception {
         world = World.inMemory();
         var mgr = world.objectMgr;
         world.factions.add(new FactionTemplate(new FactionTemplate.Identity(WORGEN, WORGEN, 0),
@@ -90,6 +90,11 @@ class ShadowfangKeepInstanceTest {
         p = client.session().player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100_000);
         p.setHealth(100_000);
+        prepare(world);
+    }
+
+    /** For the same dungeon with another Arugal. */
+    void prepare(World world) throws Exception {
     }
 
     /** TP-SL10-029 */

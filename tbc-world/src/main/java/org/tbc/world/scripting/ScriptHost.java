@@ -100,7 +100,7 @@ public final class ScriptHost {
 
     private boolean known(Object key) {
         return key instanceof Long entry ? world.objectMgr.creature(entry.intValue()) != null
-                : world.scripts.knows((String) key);
+                : world.objectMgr.creatures.values().stream().anyMatch(t -> key.equals(t.scriptName()));
     }
 
     private List<ScriptFile> read() throws IOException {
@@ -135,9 +135,9 @@ public final class ScriptHost {
 
     /** For every creature that comes into the world or becomes another one, after it got its standard AI. */
     public void bind(Creature c) {
+        unbind(c);
         ScriptSpec spec = specs.isEmpty() ? null : match(c);
         if (spec == null || spec.off()) {
-            c.npcScript = null;
             return;
         }
         c.npcScript = new ScriptedNpc(this, program, spec, c);
@@ -153,9 +153,16 @@ public final class ScriptHost {
         return byEntry != null || c.scriptName == null ? byEntry : specs.get(c.scriptName);
     }
 
+    private void unbind(Creature c) {
+        if (c.npcScript instanceof ScriptedNpc old) {
+            old.stop(c.inCombat ? unit(world.mapOf(c), c.victim) : null);
+        }
+        c.npcScript = null;
+    }
+
     /** The standard AI again, and then the script that now belongs to the creature, if any. */
     private void restore(Creature c) {
-        c.npcScript = null;
+        unbind(c);
         c.script = null;
         c.eventAi = null;
         CreatureBrains.assign(c, world.objectMgr.eventAiStore, world.scripts);
@@ -164,7 +171,7 @@ public final class ScriptHost {
     /** The script of {@code c} made too many mistakes. */
     void release(Creature c, EventAi.SpellCast cast) {
         boolean replaced = c.npcScript instanceof ScriptedNpc npc && npc.spec.replaces;
-        c.npcScript = null;
+        unbind(c);
         if (!replaced) {
             return;
         }
