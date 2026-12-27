@@ -87,6 +87,7 @@ public final class SpawnCommands {
         if (step.dataint3() != 0) {
             c.setInt(UpdateFields.UNIT_FIELD_DISPLAYID, step.dataint3());
         }
+        c.active = ScriptTargets.has(step, ScriptTargets.COMMAND_ADDITIONAL);
         c.motion.running(step.dataint() == 1);
         c.waypointPath = step.datalong3() == 0 ? world.objectMgr.waypoints.pathFor(0, c.entry)
                 : world.objectMgr.waypoints.scriptedPath(c.entry, step.datalong3());

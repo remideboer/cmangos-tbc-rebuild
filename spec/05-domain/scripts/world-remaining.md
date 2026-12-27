@@ -11,7 +11,6 @@ Zone helpers, world bosses, and dungeons not covered by the raid/5-man instance 
 | `at_brewfest_quest_barking` | `world/brewfest.cpp` |
 | `at_brewfest_receive_keg` | `world/brewfest.cpp` |
 | `at_brewfest_send_keg` | `world/brewfest.cpp` |
-| `at_cathedral_entrance` | `eastern_kingdoms/scarlet_monastery/instance_scarlet_monastery.cpp` |
 | `at_childrens_week_spot` | `world/areatrigger_scripts.cpp` |
 | `at_coilfang_waterfall` | `world/areatrigger_scripts.cpp` |
 | `at_commander_dawnforge` | `outland/netherstorm.cpp` |
@@ -36,7 +35,6 @@ Zone helpers, world bosses, and dungeons not covered by the raid/5-man instance 
 | `at_wondervolt` | `world/areatrigger_scripts.cpp` |
 | `at_zulfarrak` | `kalimdor/zulfarrak/zulfarrak.cpp` |
 | `boss_ambassador_flamelash` | `eastern_kingdoms/blackrock_depths/boss_ambassador_flamelash.cpp` |
-| `boss_arcanist_doan` | `eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp` |
 | `boss_archaedas` | `eastern_kingdoms/uldaman/boss_archaedas.cpp` |
 | `boss_azuregos` | `kalimdor/boss_azuregos.cpp` |
 | `boss_baroness_anastari` | `eastern_kingdoms/stratholme/boss_baroness_anastari.cpp` |
@@ -54,8 +52,6 @@ Zone helpers, world bosses, and dungeons not covered by the raid/5-man instance 
 | `boss_gyth` | `eastern_kingdoms/blackrock_spire/boss_gyth.cpp` |
 | `boss_head_of_horseman` | `eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp` |
 | `boss_headless_horseman` | `eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp` |
-| `boss_herod` | `eastern_kingdoms/scarlet_monastery/boss_herod.cpp` |
-| `boss_high_inquisitor_whitemane` | `eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp` |
 | `boss_high_interrogator_gerstahn` | `eastern_kingdoms/blackrock_depths/boss_high_interrogator_gerstahn.cpp` |
 | `boss_highlord_kruul` | `world/boss_highlord_kruul.cpp` |
 | `boss_jandice_barov` | `eastern_kingdoms/scholomance/boss_jandice_barov.cpp` |
@@ -69,7 +65,6 @@ Zone helpers, world bosses, and dungeons not covered by the raid/5-man instance 
 | `boss_overlord_wyrmthalak` | `eastern_kingdoms/blackrock_spire/boss_overlord_wyrmthalak.cpp` |
 | `boss_plugger_spazzring` | `eastern_kingdoms/blackrock_depths/blackrock_depths.cpp` |
 | `boss_pyroguard_emberseer` | `eastern_kingdoms/blackrock_spire/boss_pyroguard_emberseer.cpp` |
-| `boss_scarlet_commander_mograine` | `eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp` |
 | `boss_silver_hand_bosses` | `eastern_kingdoms/stratholme/boss_order_of_silver_hand.cpp` |
 | `boss_taerar` | `world/bosses_emerald_dragons.cpp` |
 | `boss_terokk` | `outland/boss_terokk.cpp` |
@@ -197,7 +192,6 @@ Zone helpers, world bosses, and dungeons not covered by the raid/5-man instance 
 | `instance_maraudon` | `kalimdor/maraudon/instance_maraudon.cpp` |
 | `instance_razorfen_downs` | `kalimdor/razorfen_downs/instance_razorfen_downs.cpp` |
 | `instance_razorfen_kraul` | `kalimdor/razorfen_kraul/instance_razorfen_kraul.cpp` |
-| `instance_scarlet_monastery` | `eastern_kingdoms/scarlet_monastery/instance_scarlet_monastery.cpp` |
 | `instance_scholomance` | `eastern_kingdoms/scholomance/instance_scholomance.cpp` |
 | `instance_sunken_temple` | `eastern_kingdoms/sunken_temple/sunken_temple.cpp` |
 | `instance_uldaman` | `eastern_kingdoms/uldaman/instance_uldaman.cpp` |
@@ -217,7 +211,6 @@ Zone helpers, world bosses, and dungeons not covered by the raid/5-man instance 
 | `mob_netherweb_victim` | `outland/terokkar_forest.cpp` |
 | `mob_phoenix` | `world/npcs_special.cpp` |
 | `mob_restless_soul` | `eastern_kingdoms/stratholme/stratholmeScripts.cpp` |
-| `mob_scarlet_trainee` | `eastern_kingdoms/scarlet_monastery/boss_herod.cpp` |
 | `mob_shadowmoon_soulstealer` | `outland/shadowmoon_valley.cpp` |
 | `mob_torloth` | `outland/shadowmoon_valley.cpp` |
 | `mob_unkor_the_ruthless` | `outland/terokkar_forest.cpp` |

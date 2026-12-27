@@ -34,7 +34,8 @@ public final class Instances {
             565, 568, 580);
     private static final Map<Integer, BiFunction<World, GameMap, InstanceScript>> SCRIPTS =
             Map.of(DeadminesInstance.MAP, DeadminesInstance::new,
-                    ShadowfangKeepInstance.MAP, ShadowfangKeepInstance::new);
+                    ShadowfangKeepInstance.MAP, ShadowfangKeepInstance::new,
+                    ScarletMonasteryInstance.MAP, ScarletMonasteryInstance::new);
     private static final int BLACK_MORASS = 269;
     private static final int FIRST_OUTLAND_DUNGEON = 540;
     /** NORMAL_INSTANCE_RESET_TIME. */

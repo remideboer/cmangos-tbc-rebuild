@@ -97,7 +97,7 @@ C++ enum `ScriptCommand`. **39:** txt name `SET_FLY` = C++ `SET_HOVER`. Gap **56
 | `0x001` | BUDDY_AS_TARGET |
 | `0x002` | REVERSE_DIRECTION |
 | `0x004` | SOURCE_TARGETS_SELF |
-| `0x008` | COMMAND_ADDITIONAL |
+| `0x008` | COMMAND_ADDITIONAL; for 10 TEMP_SPAWN_CREATURE: an active object, which also moves with no player near |
 | `0x010` | BUDDY_BY_GUID |
 | `0x020` | BUDDY_IS_PET |
 | `0x040` | BUDDY_IS_DESPAWNED |

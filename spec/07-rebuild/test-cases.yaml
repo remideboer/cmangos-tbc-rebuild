@@ -3087,6 +3087,253 @@ cases:
       - "the normal dungeon with its normal spawns"
     automation: "DungeonAccessTest.enterWhenHeroicButTheDungeonHasNoneShouldGiveTheNormalDungeon"
 
+  - id: TP-SL10-047
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player outside the monastery"]
+    steps: ["Take the four portals one after another"]
+    expect:
+      - "every wing is part of the same copy of map 189, at the arrival point of that portal"
+    automation: "ScarletMonasteryInstanceTest.portalsWhenTakenShouldLeadToFourWingsOfOneCopy"
+
+  - id: TP-SL10-048
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["A new dungeon"]
+    steps: ["Look at the rares and chests"]
+    expect:
+      - "one of three rares; 1 chest in the graveyard, 1 in the library, 2 in the armory"
+    automation: "ScarletMonasteryInstanceTest.newDungeonShouldHoldOneRareAndTheChestsOfItsPools"
+
+  - id: TP-SL10-049
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player in the graveyard"]
+    steps: ["Kill Interrogator Vishas"]
+    expect:
+      - "Vorrel says his line"
+    automation: "ScarletMonasteryInstanceTest.vorrelWhenVishasDiesShouldBeGlad"
+
+  - id: TP-SL10-050
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player in the armory"]
+    steps: ["Kill Herod"]
+    expect:
+      - "twenty trainees appear, one speaks, all run in once and leave 300 s after they arrived"
+    automation: "ScarletMonasteryInstanceTest.herodWhenKilledShouldBeAvengedByTwentyTrainees"
+
+  - id: TP-SL10-051
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player fights Herod"]
+    steps: ["Wait"]
+    expect:
+      - "Rushing Charge, Cleave after 7.5 s, Whirlwind with its line after 14.5 s, and both again"
+    automation: "ScarletMonasteryInstanceTest.herodWhenFightingShouldCleaveAndWhirl"
+
+  - id: TP-SL10-052
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player fights Herod"]
+    steps: ["Bring him to 30% health"]
+    expect:
+      - "one Enrage with its emote and line"
+    automation: "ScarletMonasteryInstanceTest.herodWhenBelowThirtyPercentShouldEnrageOnce"
+
+  - id: TP-SL10-053
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player fights Doan"]
+    steps: ["Bring him to 50% health"]
+    expect:
+      - "Arcane Bubble, a second later Detonation, nothing else during the cast; once per fight"
+    automation: "ScarletMonasteryInstanceTest.doanWhenAtHalfHealthShouldDetonateFromHisBubbleOnce"
+
+  - id: TP-SL10-054
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player and companion fight Doan, who hits the companion"]
+    steps: ["Wait"]
+    expect:
+      - "Arcane Explosion, Silence, and Polymorph on the player"
+    automation: "ScarletMonasteryInstanceTest.doanWhenFightingTwoShouldSilenceExplodeAndPolymorphTheOther"
+
+  - id: TP-SL10-055
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player in the cathedral"]
+    steps: ["Attack Mograine"]
+    expect:
+      - "his line and aura; Scarlets within 80 yards join, Whitemane does not; Crusader Strike, Hammer of Justice, Divine Shield below half health after 40 s"
+    automation: "ScarletMonasteryInstanceTest.mograineWhenAttackedShouldCallTheChapelToArms"
+
+  - id: TP-SL10-056
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player and companion fight Mograine"]
+    steps: ["Strike him down"]
+    expect:
+      - "he lies dead with 1 health and cannot be reached, both let go of him, the door opens, Whitemane yells; the fight goes on"
+    automation: "ScarletMonasteryInstanceTest.mograineWhenStruckDownShouldPlayDeadAndLetWhitemaneOut"
+
+  - id: TP-SL10-057
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Mograine has fallen"]
+    steps: ["Wait"]
+    expect:
+      - "Whitemane runs in, attacks, smites, heals and shields; she cannot die yet"
+    automation: "ScarletMonasteryInstanceTest.whitemaneWhenMograineHasFallenShouldRunInAndSmite"
+
+  - id: TP-SL10-058
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player fights Whitemane"]
+    steps: ["Bring her to 50% health"]
+    expect:
+      - "everyone sleeps, she runs to Mograine and resurrects him; he stands up with full health, speaks, heals her; both fight on"
+    automation: "ScarletMonasteryInstanceTest.whitemaneWhenAtHalfHealthShouldBringMograineBack"
+
+  - id: TP-SL10-059
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["The scene is over"]
+    steps: ["Kill both"]
+    expect:
+      - "both stay dead and the door stays open"
+    automation: "ScarletMonasteryInstanceTest.pairWhenTheSceneIsOverShouldDieForGood"
+
+  - id: TP-SL10-060
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Mograine has fallen"]
+    steps: ["Let the only player die"]
+    expect:
+      - "both leave, the door shuts, both are back after 30 s and the scene can be played again"
+    automation: "ScarletMonasteryInstanceTest.pairWhenEveryoneIsDeadShouldBeBackBehindAShutDoorAfterHalfAMinute"
+
+  - id: TP-SL10-061
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["The scene is over and Mograine is dead"]
+    steps: ["Let the only player die and attack Whitemane again"]
+    expect:
+      - "she comes back alone, the door stays open, she plays no scene and can be killed"
+    automation: "ScarletMonasteryInstanceTest.survivorWhenEveryoneIsDeadShouldComeBackAloneAndStayBeatable"
+
+  - id: TP-SL10-062
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player at the chapel, first without and then with item 22691"]
+    steps: ["Walk through trigger 4089"]
+    expect:
+      - "only with the sword: the door opens, Mograine yells, the Scarlets turn friendly, Whitemane is gone; once"
+    automation: "ScarletMonasteryInstanceTest.chapelWhenTheAshbringerEntersShouldKneelInsteadOfFight"
+
+  - id: TP-SL10-063
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["The Scarlets are friendly"]
+    steps: ["Stand near Mograine with the sword in the bag, then in hand"]
+    expect:
+      - "relay 9001 runs once, only for the drawn sword and within 15 yards"
+    automation: "ScarletMonasteryInstanceTest.mograineWhenHeSeesTheAshbringerDrawnShouldPlayHisSceneOnce"
+
+  - id: TP-SL10-064
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Player fights both after the scene, first alone and then with a companion"]
+    steps: ["Wait"]
+    expect:
+      - "Dominate Mind on the player only when Whitemane has another enemy"
+    automation: "ScarletMonasteryInstanceTest.whitemaneShouldDominateAMindOnlyWhenSheHasAnotherEnemy"
+
+  - id: TP-SL10-065
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Relay 9001 has summoned the Highlord 100 yards away"]
+    steps: ["Stand still at Mograine"]
+    expect:
+      - "the client gets the Highlord as he comes within 90 yards, and he walks up to Mograine"
+    automation: "ScarletMonasteryInstanceTest.highlordWhenCalledShouldWalkAllTheWayIntoTheChapel"
+
   - id: TP-SL11-001
     slice: 11
     severity: P0

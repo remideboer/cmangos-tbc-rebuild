@@ -144,6 +144,10 @@ public final class CreatureTickService {
             c.motion.bindNavigation(world.pathFinder(), los);
             byte[] spline = c.motion.update(c, diff, world.surfaces());
             m.reindex(c, ox, oy);
+            if (c.active) {
+                // It walks into the sight of players who stand still.
+                world.updateObjectVisibility(c);
+            }
             if (spline != null) {
                 Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, spline);
             }

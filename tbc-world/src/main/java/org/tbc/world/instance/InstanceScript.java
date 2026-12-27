@@ -8,9 +8,12 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -29,6 +32,14 @@ public abstract class InstanceScript {
 
     /** Creature::SetDeathState, whoever or whatever killed it. */
     protected void onCreatureDeath(Creature c) {
+    }
+
+    /** OnCreatureRespawn: it is back in the world, also the first time when it was kept away. */
+    protected void onCreatureRespawn(Creature c) {
+    }
+
+    /** CMSG_AREATRIGGER inside the dungeon. */
+    public void onAreaTrigger(Player p, int trigger) {
     }
 
     /** The player is on the map and the client has loaded it. */
@@ -78,8 +89,10 @@ public abstract class InstanceScript {
     public final void tick(int diffMs) {
         for (Creature c : List.copyOf(map.creatures.values())) {
             if (c.alive()) {
-                dead.remove(c.guid);
-            } else if (!c.corpseRemoved && dead.add(c.guid)) {
+                if (dead.remove(c.guid)) {
+                    onCreatureRespawn(c);
+                }
+            } else if (dead.add(c.guid) && !c.corpseRemoved) {
                 onCreatureDeath(c);
             }
         }
@@ -115,6 +128,40 @@ public abstract class InstanceScript {
         if (go != null) {
             Doors.use(world, map, go, alternative);
         }
+    }
+
+    protected final void closeDoor(int entry) {
+        GameObject go = object(entry);
+        if (go != null && go.state != GameObjectUse.STATE_READY) {
+            Doors.set(map, go, GameObjectUse.STATE_READY);
+        }
+    }
+
+    /** pool_creature with a max_limit: the others of these spawns are not in this copy. */
+    protected final void keepCreatures(int limit, int... dbGuids) {
+        for (int dbGuid : beyond(limit, dbGuids)) {
+            Creature c = spawned(dbGuid);
+            if (c != null) {
+                map.remove(c);
+            }
+        }
+    }
+
+    /** pool_gameobject with a max_limit. */
+    protected final void keepObjects(int limit, int... dbGuids) {
+        for (int dbGuid : beyond(limit, dbGuids)) {
+            GameObject go = map.gameObjects.get(Guid.HIGH_GAMEOBJECT | dbGuid);
+            if (go != null) {
+                go.spawned = false;
+                go.respawnAtMs = 0;
+            }
+        }
+    }
+
+    private static List<Integer> beyond(int limit, int... dbGuids) {
+        List<Integer> all = new ArrayList<>(Arrays.stream(dbGuids).boxed().toList());
+        Collections.shuffle(all);
+        return all.subList(Math.min(limit, all.size()), all.size());
     }
 
     /** WorldObject::SpawnCreature by guid: rows that the spawn mask keeps away until a script asks for them. */

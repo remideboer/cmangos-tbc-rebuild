@@ -500,6 +500,44 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL10-046` — Walk into the Deadmines: the normal dungeon with its normal spawns. (**p0_junit** `DungeonAccessTest`; not client-tested)
 
+- [x] `TP-SL10-047` — Player outside the monastery. Take the four portals one after another: every wing is part of the same copy of map 189, at the arrival point of that portal. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-048` — A new dungeon. Look at the rares and chests: one of three rares; 1 chest in the graveyard, 1 in the library, 2 in the armory. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-049` — Player in the graveyard. Kill Interrogator Vishas: Vorrel says his line. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-050` — Player in the armory. Kill Herod: twenty trainees appear, one speaks, all run in once and leave 300 s after they arrived. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-051` — Player fights Herod. Wait: Rushing Charge, Cleave after 7.5 s, Whirlwind with its line after 14.5 s, and both again. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-052` — Player fights Herod. Bring him to 30% health: one Enrage with its emote and line. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-053` — Player fights Doan. Bring him to 50% health: Arcane Bubble, a second later Detonation, nothing else during the cast; once per fight. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-054` — Player and companion fight Doan, who hits the companion. Wait: Arcane Explosion, Silence, and Polymorph on the player. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-055` — Player in the cathedral. Attack Mograine: his line and aura; Scarlets within 80 yards join, Whitemane does not; Crusader Strike, Hammer of Justice, Divine Shield below half health after 40 s. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-056` — Player and companion fight Mograine. Strike him down: he lies dead with 1 health and cannot be reached, both let go of him, the door opens, Whitemane yells; the fight goes on. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-057` — Mograine has fallen. Wait: Whitemane runs in, attacks, smites, heals and shields; she cannot die yet. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-058` — Player fights Whitemane. Bring her to 50% health: everyone sleeps, she runs to Mograine and resurrects him; he stands up with full health, speaks, heals her; both fight on. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-059` — The scene is over. Kill both: both stay dead and the door stays open. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-060` — Mograine has fallen. Let the only player die: both leave, the door shuts, both are back after 30 s and the scene can be played again. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-061` — The scene is over and Mograine is dead. Let the only player die and attack Whitemane again: she comes back alone, the door stays open, she plays no scene and can be killed. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-062` — Player at the chapel, first without and then with item 22691. Walk through trigger 4089: only with the sword: the door opens, Mograine yells, the Scarlets turn friendly, Whitemane is gone; once. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-063` — The Scarlets are friendly. Stand near Mograine with the sword in the bag, then in hand: relay 9001 runs once, only for the drawn sword and within 15 yards. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-064` — Player fights both after the scene, first alone and then with a companion. Wait: Dominate Mind on the player only when Whitemane has another enemy. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
+- [x] `TP-SL10-065` — Relay 9001 has summoned the Highlord 100 yards away. Stand still at Mograine: the client gets the Highlord as he comes within 90 yards, and he walks up to Mograine. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
+
 
 
 ## Slice 11

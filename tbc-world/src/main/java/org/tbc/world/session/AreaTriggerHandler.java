@@ -25,6 +25,10 @@ final class AreaTriggerHandler {
         if (tryWsgFlagCapture(s, world, trigger)) {
             return;
         }
+        var map = world.map(player.mapId, player.instanceId);
+        if (map.instance != null) {
+            map.instance.onAreaTrigger(player, trigger);
+        }
         // MiscHandler: tavern → SetRestType(IN_TAVERN); do not overwrite city rest.
         if (world.objectMgr.isTavernAreaTrigger(trigger)) {
             if (player.restType != Player.REST_TYPE_IN_CITY) {

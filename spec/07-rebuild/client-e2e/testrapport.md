@@ -21,7 +21,8 @@ Laatste resultaat: 2026-12-27.
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
 | Overig werk zonder eigen testpersonage | 332 | 210 | 2 | 0 | 6 | 114 |
-| **Totaal** | 513 | 317 | 3 | 0 | 8 | 185 |
+| Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
+| **Totaal** | 528 | 317 | 3 | 0 | 8 | 200 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1165,6 +1166,50 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.442 | Een script wijzigen terwijl de server draait | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.443 | Met scripts uit verandert er niets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.444 | Arugal in Lua vecht als de Arugal van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+### Scarlet Monastery als eigen dungeon
+
+Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.feature)
+
+**Vier vleugels vormen één dungeon**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-9.1 | De vier portalen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.2 | De dood van Interrogator Vishas | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.15 | De gesloten deuren van Armory en Cathedral | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Herod vecht en wordt gewroken**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-9.3 | Het gevecht met Herod | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.4 | De trainees van Herod | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Arcanist Doan laat zijn bibliotheek ontploffen**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-9.5 | De bubbel en de ontploffing | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.6 | Silence en Polymorph | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Mograine en Whitemane**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-9.7 | Mograine roept de kapel op | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.8 | Mograine valt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.9 | Whitemane brengt Mograine terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.10 | Beiden verslaan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.11 | Dominate Mind | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.12 | Een verloren gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**De Corrupted Ashbringer**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-9.13 | De kapel knielt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.14 | Highlord Mograine | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
 

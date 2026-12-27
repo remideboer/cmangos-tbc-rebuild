@@ -32,6 +32,7 @@ public final class GameMap {
     public final List<ArmedTrap> traps = new ArrayList<>();
     /** Creatures that were pets / player-controlled when added (PartyAreaAuraService, not a full scan). */
     private final Map<Long, Creature> controlledPets = new ConcurrentHashMap<>();
+    private final Map<Long, Creature> activeCreatures = new ConcurrentHashMap<>();
 
     /** Pet / player-controlled creatures on this map (a live view; check the flags when iterating). */
     public java.util.Collection<Creature> controlledPets() {
@@ -79,6 +80,9 @@ public final class GameMap {
             controlledPets.put(c.guid, c);
         }
         creatureCells.put(c);
+        if (c.active) {
+            activeCreatures.put(c.guid, c);
+        }
         // Unit::SendMessageToSet for spline root/unroot when not player-controlled.
         c.messageToSet = (opcode, payload) -> {
             for (Player pl : nearbyPlayers(c, VISIBILITY)) {
@@ -132,6 +136,7 @@ public final class GameMap {
         creatures.remove(c.guid);
         controlledPets.remove(c.guid);
         creatureCells.remove(c.guid);
+        activeCreatures.remove(c.guid);
     }
 
     public List<Player> nearbyPlayers(Unit u, double range) {
@@ -146,10 +151,11 @@ public final class GameMap {
 
     /**
      * CMaNGOS Map::VisitNearbyCellsOf: creatures in cells around online players.
-     * Includes corpses so a due respawn runs when a player is in range.
+     * Includes corpses so a due respawn runs when a player is in range,
+     * and on a map with players the active creatures at any distance.
      */
     public List<Creature> creaturesNearPlayers(double range) {
-        Map<Long, Creature> out = new HashMap<>();
+        Map<Long, Creature> out = players.isEmpty() ? new HashMap<>() : new HashMap<>(activeCreatures);
         for (Player p : players.values()) {
             creatureCells.around(p.x, p.y, range, c -> {
                 if (p.inSamePhase(c) && p.distance2d(c) <= range) {

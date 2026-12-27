@@ -58,6 +58,8 @@ public final class Creature extends Unit {
     public Player representedCharacter;
     public boolean charmer;
     public boolean temporarySummon;
+    /** WorldObject::SetActiveObjectState: it goes on when no player is near. Set it before it enters the map. */
+    public boolean active;
     /** Speed of the owner it runs after; 0 = it runs at its own. */
     public float keepsUpWith;
     /** An NPC summoned it to fight beside it. */

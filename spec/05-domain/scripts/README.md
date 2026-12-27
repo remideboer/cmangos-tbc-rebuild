@@ -37,6 +37,7 @@ flowchart TB
 |------|----:|----------|
 | [deadmines.md](deadmines.md) | 36 | The Deadmines |
 | [shadowfang-keep.md](shadowfang-keep.md) | 33 | Shadowfang Keep |
+| [scarlet-monastery.md](scarlet-monastery.md) | 189 | Scarlet Monastery |
 
 ## Instance files (TBC raids — slice 31)
 
