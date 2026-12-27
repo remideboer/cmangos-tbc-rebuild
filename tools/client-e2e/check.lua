@@ -221,6 +221,18 @@ start(); selected(); unit.target.health = 60; tick(5); unit.target.health = 100;
 ends("dummy back at full health during the fight", 2)
 start(); unit.player.dead = true; tick(2); ends("the character died", 0)
 
+-- What players say: word for word, from the right one, in the right way.
+do
+    local function fire(...) onEvent(nil, ...) end
+    local hello = { name = "hello", cond = "talk", say = "say", from = "Orcspeaker", text = "Well met. How are you?", seconds = 9 }
+    run(plan({ hello, { name = "group", cond = "member", unit = "Orcspeaker", seconds = 9 } }, { talk = true, member = true })); tick(1)
+    fire("CHAT_MSG_SAY", "Well met. How are", "Orcspeaker", "Orcish"); fire("CHAT_MSG_YELL", hello.text, "Orcspeaker", "Orcish")
+    fire("CHAT_MSG_SAY", hello.text, "Commoner", "Common"); tick(1); assert(not has("met|hello"))
+    fire("CHAT_MSG_SAY", hello.text, "Orcspeaker", "Orcish"); tick(1)
+    assert(has("met|hello") and has("talk|kind=say;from=Orcspeaker;language=Orcish;text=Well met. How are you?"))
+    fire("PARTY_INVITE_REQUEST", "Commoner"); assert(has("talk|kind=invite;from=Commoner"))
+end
+
 -- The empty places in the bags.
 run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { room = true })); bags = {}; tick(1)
 do

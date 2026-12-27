@@ -618,6 +618,25 @@ is refused any more. `6.358` comes before a manual `6.359`, in which the same ma
 The scenarios, every result and the defects are in [spec/07-rebuild/client-e2e](../../spec/07-rebuild/client-e2e/README.md); add a
 line there after a run.
 
+## Two clients
+
+`run-two-clients.ps1 -Test 6.397` runs `tests\6.397-a.ps1` and `tests\6.397-b.ps1` at the same time. Each part is an ordinary test with a login, a
+character, steps and a judgement of its own, and each has its own row in `scenarios.csv`. No test uses it yet, and it never ran with real clients.
+
+- The second client has a folder of its own beside the first, with `-2` behind the name. It is made at the first run: own programs, `WTF`, `Interface`,
+  `Screenshots`, `Errors`, `Logs` and `Cache`, and a link to `Data`, so a client patch counts for both. Settings and add-ons are copied anew each time.
+  `run-two-clients.ps1 -Test x -RemoveSecond` takes the folder away: first the link itself, then the rest. A folder that the script did not make is refused.
+- The first one logs in; the second one starts when the first is in the world. The meeting folder `<batch>-<test>-meeting` in `logs\client-e2e` tells the two
+  runners how far the other is: `a.world`, `b.hello`, `a.end`.
+- A step with `WaitFor = 'hello'` presses no key before the other one met its step `hello`; `WaitFor = 'world'` waits for the login.
+  The seconds of a step count the waiting too: give the first step of `a` at least 120. When the other one stopped, the run ends with that reason.
+- End `a` with a step that waits long enough: the group and the words of the other one are gone when a client closes.
+- `Watch.talk` records say, yell, party and an invitation with the sender, the language and the exact text. The condition is
+  `@{ cond = 'talk'; say = 'say'; from = 'Orcspeaker'; text = 'Well met.' }`; `say` is say, yell, party or invite. `Watch.member` records the name and
+  health of party1, and the condition `member` waits for a name there. No `"` in a text.
+- Each runner only accepts the client and the character of the other one beside its own, and closes only its own client.
+- One verdict for both: FAIL only when neither had a setup problem.
+
 ## How a test goes
 
 - The observer takes a picture (jpg) when it sees the condition of a step; that tells the runner to go on with the keys

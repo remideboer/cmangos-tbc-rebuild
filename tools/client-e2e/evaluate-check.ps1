@@ -2681,6 +2681,38 @@ if ((StepsBack 0 @('S2C SMSG_MONSTER_MOVE 40')) -ne 0 -or (StepsBack 0 @($bad)) 
 if (!(MayTurn @{} @{ Keys = @('F6', 'S:300', 'F9') }) -or (MayTurn @{} @{ Keys = @('A:150', 'F9') }) -or (MayTurn @{ Facing = $false } @{ Keys = @('F6') }) -or (MayTurn @{} $null)) { throw 'may turn' }
 $cases += 3
 
+# --- two clients: the second folder and the meeting
+. (Join-Path $PSScriptRoot 'two-clients.ps1')
+$yard = Join-Path ([IO.Path]::GetTempPath()) "client-e2e-$PID"; $one = "$yard\client"; $two = "$yard\client-2"; $meet = "$yard\meet"
+[void] (New-Item -ItemType Directory -Force -Path "$one\Data\enUS", "$one\WTF", "$one\Interface\AddOns\Own", "$one\maps", $meet)
+'mpq' | Set-Content "$one\Data\enUS\patch.MPQ"; 'one' | Set-Content "$one\WTF\Config.wtf"; 'exe' | Set-Content "$one\wowme.exe"
+function Refused([scriptblock] $what) { try { & $what; $false } catch { $true } }
+try {
+    SecondClient $one $two
+    if (!(IsLink "$two\Data") -or !(Test-Path "$two\Data\enUS\patch.MPQ") -or !(Test-Path "$two\wowme.exe") -or (Test-Path "$two\maps")) { throw 'the second folder is not whole' }
+    'two' | Set-Content "$two\WTF\Config.wtf"; [void] (New-Item -ItemType Directory "$two\Interface\AddOns\ClientE2E")
+    if ((Get-Content "$one\WTF\Config.wtf") -ne 'one') { throw 'the settings are shared' }
+    SecondClient $one $two
+    if ((Get-Content "$two\WTF\Config.wtf") -ne 'one' -or (Test-Path "$two\Interface\AddOns\ClientE2E")) { throw 'something of the last time stayed' }
+    if (!(Refused { SecondClient $two $one }) -or !(Refused { RemoveSecondClient $one })) { throw 'a folder of somebody else' }
+    RemoveSecondClient $two
+    if ((Test-Path $two) -or !(Test-Path "$one\Data\enUS\patch.MPQ")) { throw 'removing went through the link' }
+    $wait = @{ WaitFor = 'say' }
+    if ((Turn '' '' $wait) -ne 'go' -or (Turn $meet 'a' @{}) -ne 'go' -or (Turn $meet 'a' $wait) -ne 'wait') { throw 'whose turn it is' }
+    Tell $meet 'a' 'say'; if ((Turn $meet 'a' $wait) -ne 'wait' -or (Turn $meet 'b' $wait) -ne 'go') { throw 'the own word counts' }
+    Tell $meet 'b' 'end'; if ((Turn $meet 'a' $wait) -ne 'gone') { throw 'waits for somebody who left' }
+    Tell $meet 'b' 'say'; if ((Turn $meet 'a' $wait) -ne 'go') { throw 'it was said before the end' }
+    Tell $meet 'b' 'client' 4711
+    if (@(Strangers @(4711) $meet 'a' 'client').Count -or @(Strangers @(4711, 12) $meet 'a' 'client') -ne '12' -or @(Strangers @(4711) $meet 'b' 'client').Count -ne 1 -or @(Strangers @(4711) '' '' 'client').Count -ne 1 -or @(Strangers @() '' '' 'client').Count) { throw 'strangers' }
+} finally {
+    if (IsLink "$two\Data") { [IO.Directory]::Delete("$two\Data", $false) }
+    Remove-Item -LiteralPath $yard -Recurse -Force
+}
+$ok = [pscustomobject]@{ Verdict = 'PASS'; Setup = ''; Problem = '' }; $bad = [pscustomobject]@{ Verdict = 'FAIL'; Setup = ''; Problem = '' }; $open = [pscustomobject]@{ Verdict = 'INCONCLUSIVE'; Setup = 'no dummy'; Problem = '' }
+$pairs = (PairVerdict $ok $ok), (PairVerdict $ok $bad), (PairVerdict $bad $open), (PairVerdict $ok $null), (PairVerdict $open $ok)
+if (($pairs -join ' ') -ne 'PASS FAIL INCONCLUSIVE NO RECORD INCONCLUSIVE') { throw "pairs: $pairs" }
+$cases += 6
+
 # --- 6.309 gas in Naxxramas
 $test = '6.309'
 $good = @('0.00|ready|Gassed', '0.10|own|health=8000', '0.10|combat|on=0') + @(3, 6, 9, 12 | ForEach-Object { "$_.00|log|SPELL_DAMAGE;spell=Poison;by=Toxic Tunnel;to=Gassed;amount=250;crit=0;school=8" }) + (Met 'stand' 0.1 20.1) + '20.20|done|hits=0'

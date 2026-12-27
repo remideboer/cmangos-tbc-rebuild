@@ -10,7 +10,9 @@ param(
     [string] $Secret = '1234', # local test accounts, see docs/test-account.md
     [int] $LoginScreenSeconds = 20,
     [string] $NeedsCommit = '', # default: the commit in the test definition
-    [string] $Mcp = 'http://127.0.0.1:18765/mcp'
+    [string] $Mcp = 'http://127.0.0.1:18765/mcp',
+    [string] $Meet = '', # only from run-two-clients.ps1: the folder in which two runners meet
+    [string] $Role = '' # and which of the two this is: a or b
 )
 $ErrorActionPreference = 'Stop'
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
@@ -133,9 +135,16 @@ if ($definition.Setting) {
 }
 $world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
 if (!$world -or !((Get-Process -Id $world.OwningProcess).Modules | Where-Object ModuleName -eq 'tbcnav.dll')) { throw 'The running world has no tbcnav.dll, so enemies do not walk around obstacles. Start it with start-world.ps1.' }
-if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running. Close it first; this script never touches it.' }
+. (Join-Path $PSScriptRoot 'two-clients.ps1')
+if ($Meet -and $Runs -ne 1) { throw 'Two clients do one run at a time.' }
+if (@(Strangers @(Get-Process wowme, Wow -ErrorAction SilentlyContinue | ForEach-Object Id) $Meet $Role 'client').Count) { throw 'A client is already running. Close it first; this script never touches it.' }
 # A character stays for a minute after its client was closed in a fight.
-if (!(WaitUntil 90 { (Tool 'world_status') -match '"online":0\b' })) { throw 'Somebody is online. Try again when the world is empty.' }
+# Of two clients the other one may be there.
+function WorldEmpty {
+    if (!$Meet) { return (Tool 'world_status') -match '"online":0\b' }
+    @(Strangers @([regex]::Matches((Tool 'list_online'), '"name":"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) $Meet $Role 'who').Count -eq 0
+}
+if (!(WaitUntil 90 { WorldEmpty })) { throw 'Somebody is online. Try again when the world is empty.' }
 if (Test-Path -LiteralPath $addon) { throw "$addon already exists. Remove it first." }
 
 # Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
@@ -150,6 +159,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $reached = @($files | Where-Object Extension -eq '.jpg').Count
         $now = Get-Date
         if ($reached -ne $current) {
+            for ($i = [math]::Max(0, $current); $i -lt $reached -and $i -lt $Steps.Count; $i++) { Tell $Meet $Role $Steps[$i].Observe.name }
             $current = $reached; $next = 0; $due = $now
             # Steering waits for a picture that is already on its way: one tap too many turns away again.
             if ($current -lt $Steps.Count -and $Steps[$current].After) { $due = $now.AddMilliseconds($Steps[$current].After) }
@@ -158,7 +168,9 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         }
         # Normally the observer is first, with a reason in the record.
         if ($now -gt $deadline) { return "no sign of the observer after step $current" }
-        $keys = @(if ($current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
+        $turn = Turn $Meet $Role $(if ($current -lt $Steps.Count) { $Steps[$current] })
+        if ($turn -eq 'gone') { return "the other client stopped before '$($Steps[$current].WaitFor)'" }
+        $keys = @(if ($turn -eq 'go' -and $current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
         if ($keys.Count -and $now -ge $due) {
             $key = $keys[$next % $keys.Count]; $next++
             if ($key -match ':(\d+)$') { Key $window (KeyCode $key) ([int] $Matches[1]) } else { Key $window (KeyCode $key) }
@@ -213,6 +225,7 @@ function OneRun([string] $id, [string] $dir) {
         [IO.File]::WriteAllText($config, $text)
 
         $process = Start-Process -FilePath $exe -WorkingDirectory $Client -PassThru
+        Tell $Meet $Role 'who' $CHARACTER; Tell $Meet $Role 'client' $process.Id
         if (!(WaitUntil 60 { $process.Refresh(); $process.MainWindowHandle -ne [IntPtr]::Zero })) { throw 'No client window.' }
         Start-Sleep -Seconds 2
         [void] [E2E.Win]::SetForegroundWindow($before)
@@ -224,6 +237,7 @@ function OneRun([string] $id, [string] $dir) {
         # Another character in the world means a wrong place on the selection screen; then this fails too.
         if (!(WaitUntil 40 { Online })) { throw "Login or character selection did not bring $CHARACTER into the world." }
         Start-Sleep -Seconds $(if ($definition.Loading) { $definition.Loading } else { 12 }) # loading screen
+        Tell $Meet $Role 'world'
         $at = Place; $want = $definition.Place
         if ($want -and ($at.map -ne $want.map -or [math]::Abs($at.x - $want.x) -gt $want.radius -or [math]::Abs($at.y - $want.y) -gt $want.radius)) {
             $setup = "wrong place: map $($at.map), $($at.x), $($at.y). $($want.fix)"
@@ -251,6 +265,7 @@ function OneRun([string] $id, [string] $dir) {
             [void] $process.CloseMainWindow()
             if (!$process.WaitForExit(30000)) { $process.Kill(); [void] $process.WaitForExit(5000); $problem = "$problem Client had to be killed.".Trim() }
         }
+        Tell $Meet $Role 'end' $problem
         [IO.File]::WriteAllBytes($config, $savedConfig)
         if (Test-Path -LiteralPath $addon) { Remove-Item -LiteralPath $addon -Recurse -Force }
     }
@@ -282,7 +297,7 @@ function OneRun([string] $id, [string] $dir) {
 $batch = Get-Date -Format 'yyyyMMdd-HHmmss'
 $again = '' # a login that failed says nothing about the test (6.42, 24 December), so the client starts once more
 for ($i = 1; $i -le $Runs; $i++) {
-    if (!(WaitUntil 90 { (Tool 'world_status') -match '"online":0\b' })) { throw 'The world is not empty between runs.' }
+    if (!(WaitUntil 90 { WorldEmpty })) { throw 'The world is not empty between runs.' }
     $id = "$batch-$Test-$i$again"
     $dir = Join-Path $Out $id
     $r = OneRun $id $dir

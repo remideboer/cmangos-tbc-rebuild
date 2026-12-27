@@ -407,6 +407,15 @@ local conditions = {
     log = function(s) return happened("log", s.kind, s.spell, s.by, s.to, s.how) end,
     cast = function(s) return happened("cast", "succeeded;spell=" .. s.spell) end,
     chat = function(s) return happened("chat", s.text) end,
+    -- Words of a player; the text has to be exactly this.
+    talk = function(s)
+        for _, entry in ipairs(seen) do
+            if entry.kind == "talk" and (string.match(entry.text, ";from=([^;]*)")) == s.from and (string.match(entry.text, "^kind=(%a+)")) == s.say
+                and (not s.text or string.match(entry.text, ";text=(.*)$") == s.text) then return true end
+        end
+        return false
+    end,
+    member = function(s) return UnitName("party1") == s.unit end,
     -- The client writes some refusals in the chat window.
     error = function(s) return happened("error", s.text) or happened("chat", s.text) end,
     unit = function(s) return UnitName(s.who) == s.unit end,
@@ -632,6 +641,9 @@ local function sample(now)
         local counts = {}
         for i, item in ipairs(watch.bag) do counts[i] = string.format("i%d=%d", item, GetItemCount(item)) end
         fact("bag", table.concat(counts, ";"))
+    end
+    if watch.member then
+        fact("member", string.format("name=%s;health=%d;max=%d", UnitName("party1") or "none", UnitHealth("party1") or 0, UnitHealthMax("party1") or 0))
     end
     if watch.room then
         local free = 0
@@ -957,6 +969,10 @@ events:RegisterEvent("BIND_ENCHANT")
 events:RegisterEvent("REPLACE_ENCHANT")
 events:RegisterEvent("LOOT_OPENED")
 events:RegisterEvent("LOOT_CLOSED")
+events:RegisterEvent("CHAT_MSG_SAY")
+events:RegisterEvent("CHAT_MSG_YELL")
+events:RegisterEvent("CHAT_MSG_PARTY")
+events:RegisterEvent("PARTY_INVITE_REQUEST")
 events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
@@ -999,6 +1015,14 @@ events:SetScript("OnEvent", function(_, name, ...)
         if plan.watch.factions then event("reputation", tostring((...))) end
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
+    elseif name == "CHAT_MSG_SAY" or name == "CHAT_MSG_YELL" or name == "CHAT_MSG_PARTY" then
+        -- What players say, word for word, also the own words.
+        if plan.watch.talk then
+            local text, from, language = ...
+            event("talk", string.format("kind=%s;from=%s;language=%s;text=%s", string.lower(string.sub(name, 10)), tostring(from), tostring(language), tostring(text)))
+        end
+    elseif name == "PARTY_INVITE_REQUEST" then
+        if plan.watch.talk then event("talk", "kind=invite;from=" .. tostring((...))) end
     elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then
         local text, by = ...
         if plan.watch.said then
