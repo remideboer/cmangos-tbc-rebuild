@@ -233,3 +233,14 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.362;;Ironmage;;Theramore Combat Dummy;20;12;none;60;330;2948*26;12422*1;;;;
 6.363;;Ironhelper;;Theramore Combat Dummy;8;12;none;60;240;;;;;;With Platemage and Clothmage as companions
 6.368;;Warcaster;;;;;none;1;60;168*1;2362*1;;;;
+6.291;4;Keepaway;any;Defias Rogue Wizard;30;12;none;60;150;;;;yes;yes;With Kicker as companion
+6.281;5;Lifetap;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Shiv as companion
+6.280;6;Spellhaste;;Theramore Combat Dummy;20;12;none;60;150;;;;;;With Longshot as companion
+6.341;7;Faller;;Magma Elemental;30;0;leave;1;160;;;;;yes;Dies at once. Only after a new start of the world
+6.290;8;Shiv;;Theramore Combat Dummy;8;12;none;60;220;;;;;;With Execute as companion
+6.285;9;Longshot;;Theramore Combat Dummy;20;12;none;60;150;;;;;;With Spellhaste as companion
+6.255;10;Ankhbearer;;Magma Elemental;30;0;leave;1;140;;17030*1;;;;Dies at once. Only after a new start of the world
+6.292;11;Execute;;Theramore Combat Dummy;8;12;none;60;160;;;;;;With Lifetap as companion
+6.254;12;Stonekeeper;;Magma Elemental;75;0;none;60;260;693*1;6265*1;;;yes;Walks up to its death. Only after a new start of the world
+6.328;13;Shredder;;Theramore Combat Dummy;8;12;none;60;200;768*1;;;;;
+6.377;14;Defender;;;;;none;1;375;;;;;;Five runs: -Runs 5

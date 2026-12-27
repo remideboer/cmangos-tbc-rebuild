@@ -250,6 +250,17 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.362` | In plate Scorch does three quarters of its damage and a fifth of the critical chance is left | 330 | yes |
 | `6.363` | Of two equal mages as companions the one in plate does three quarters of the damage | 240 | yes |
 | `6.368` | A mage that knows War Caster casts with a shield | 60 | yes |
+| `6.254` | A Soulstone in the window after a death: up on the same place, with 400 health and 700 mana | 260 | after a new start of the world |
+| `6.255` | Reincarnation: up with a fifth of the health, and the Ankh is gone | 140 | after a new start of the world |
+| `6.280` | A hunter as companion shoots Arcane Shot every time that it is ready | 150 | yes |
+| `6.281` | A rogue as companion saves five combo points for Eviscerate | 180 | yes |
+| `6.285` | A mage as companion: five Arcane Missiles, and nothing else in between | 150 | yes |
+| `6.290` | A warrior as companion: Execute below 20 percent, for all its rage | 220 | yes |
+| `6.291` | A rogue as companion interrupts a wizard with Kick, and only then | 150 | after the respawn of the wizard |
+| `6.292` | Life Tap from the bar of a companion, and never by itself | 160 | yes |
+| `6.328` | Mangle gives a combo point, and Shred on it does 30% more | 200 | yes |
+| `6.341` | A ghost falls 40 yards and keeps its 1 health (D-51) | 160 | after a new start of the world |
+| `6.377` | Five logouts: no slow tick for the save, no lost save, and the same place, money and items after each login | 75 a run | yes, with `-Runs 5` |
 
 Times are estimates. In a client these passed: `2.1`, `2.4`, `2.6-alone`, `2.7-preparation`, `2.8-coldsnap`, `2.8-readiness`, `6.3`,
 `6.15`, `6.16`, `6.18`, `6.19`, `6.20`, `6.22`, `6.25`, `6.26`, `6.28`, `6.29`, `6.33`, `6.36`, `6.37`, `6.39`, `6.39-relog`, `6.41`, `6.44`,
@@ -306,7 +317,12 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round twenty: the numbers in `scenarios.csv`, on a world that has just started, are the three that round nineteen left open: `6.306`, `6.226` and `6.249`.
+Round twenty: the numbers in `scenarios.csv`, on a world that has just started. First the three that round nineteen left open (`6.306`,
+`6.226` and `6.249`), then eleven that never ran: `6.291`, `6.281`, `6.280`, `6.341`, `6.290`, `6.285`, `6.255`, `6.292`, `6.254`, `6.328` and
+`6.377` (five runs; the runner counts in `world.log` what the saves did).
+In `6.341`, `6.255` and `6.254` the player has to die. `Watch.life` makes the observer go on after that: it records alive, dead or ghost,
+health and mana, whether the player falls, and the two buttons of the window (`popup`). The conditions are `dead`, `ghost` and `alive`.
+The three stand near a Magma Elemental in Searing Gorge; the first two are dead within ten seconds after the login.
 The world has `FreeEquipment.Enable = 1` and the client the patch with War Caster; write that with each result.
 `6.212` stays out: with the setting on it fails rightly.
 
@@ -324,9 +340,9 @@ tiger 59 of 60 times; turning on the spot found it 4 of 24 times.
 `6.253` waits: two critical blows with enough rage before the tiger dies are luck. `6.356` first asks for a tamed animal, `6.357` can only
 be seen, `6.353` asks for an administrator and `6.354` for an hour.
 
-`6.341` (a ghost that falls) has no script: it asks for a character of its own, and the two free places on tester16 are for the enslaved
-demon and Mind Control. A place for it: graveyard 1287 in Searing Gorge at -6867.3, -1539.8, 241.8. The ghost arrives there with
-orientation 6.11 and stands 34 yards from an edge of 40 yards high, straight ahead; Magma Elementals of level 46 walk 60 yards away.
+The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the player takes the quest, for that the NPC has to be
+clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
+does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
 
 ### After round nineteen, 27 December on c0c18212, with free equipment on
 
@@ -631,15 +647,15 @@ does not spoil the test.
 
 ## The cases that never ran
 
-174 of the 440 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+178 of the 450 cases have no result yet; 11 of these have a script and wait for round twenty. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| New, no script yet | 61 | `6.358-363`, `6.223`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
-| Possible, no script yet | 24 | `6.356`, `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
-| By hand: a mouse click on somebody, an object, a corpse or the ground | 47 | `6.366`, `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
-| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `6.357`, `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
-| By hand: a restart, another setting, or a wait or a road too long for a round | 17 | `6.353`, `6.354`, `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
+| New, no script yet | 46 | `6.223`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.257`, `6.260-263`, `6.267-279`, `6.286`, `6.289`, `6.293-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.342`, `6.345`, `6.348`, `6.349`, `6.359` |
+| Possible, no script yet | 24 | `2.9`, `3.3`, `5.2`, `5.5`, `5.7`, `6.6`, `6.31`, `6.34`, `6.38`, `6.54`, `6.175`, `6.176`, `6.199`, `6.356`, `7.5`, `7.7-9`, `6.1a`, `6.1c`, `2.6d`, `O.8`, `O.6`, `O.9` |
+| By hand: a mouse click on somebody, an object, a corpse or the ground | 53 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `6.308`, `6.325`, `6.326`, `6.366`, `6.370-375`, `7.2-4`, `6.13b` |
+| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `6.357`, `7.6`, `7.15`, `2.11b`, `A.1`, `A.2`, `O.1`, `O.2`, `O.3`, `O.4`, `O.10` |
+| By hand: a restart, another setting, or a wait or a road too long for a round | 19 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.109`, `6.194`, `6.207`, `6.210`, `6.353`, `6.354`, `6.359`, `6.376`, `7.13`, `7.14`, `6.46b`, `6.55b` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |
 
 The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags

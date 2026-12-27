@@ -21,7 +21,11 @@ function UnitHealth(u) return unit[u] and unit[u].health or 0 end
 function UnitHealthMax(u) return unit[u] and unit[u].max or 0 end
 function UnitExists(u) return unit[u] ~= nil end
 function UnitIsDead(u) return unit[u] and unit[u].dead end
-function UnitIsDeadOrGhost(u) return unit[u].dead end
+function UnitIsDeadOrGhost(u) return unit[u].dead or unit[u].ghost end
+function UnitIsGhost(u) return unit[u].ghost end
+local airborne
+function IsFalling() return airborne end
+StaticPopup1 = { IsVisible = function() return unit.player.dead end }
 function UnitAffectingCombat() return combat end
 function InCombatLockdown() return combat end
 function IsActionInRange(slot) return range[slot] end
@@ -74,7 +78,8 @@ function GetShapeshiftForm() return form.number end
 local mine
 function UnitChannelInfo(u) if u == "player" and mine and mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end end
 function GetItemCooldown(id) return items["wait" .. id] and now or 0, items["wait" .. id] or 0, 1 end
-function GetInventoryItemLink(u, slot) assert(u == "player" and (slot == 0 or slot == 16 or slot == 17)); if slot == 17 then return items.off and "|Hitem:" .. items.off .. ":0:0|h[It]|h" end if slot == 16 then return items.hand and "|Hitem:" .. items.hand .. ":0:0|h[It]|h" end return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
+local dressed
+function GetInventoryItemLink(u, slot) if dressed then return slot == 5 and "|Hitem:" .. dressed .. ":0:0|h[It]|h" or nil end assert(u == "player" and (slot == 0 or slot == 16 or slot == 17)); if slot == 17 then return items.off and "|Hitem:" .. items.off .. ":0:0|h[It]|h" end if slot == 16 then return items.hand and "|Hitem:" .. items.hand .. ":0:0|h[It]|h" end return items.ammo and "|Hitem:" .. items.ammo .. ":0:0|h[It]|h" end
 function GetInventoryItemCount(u, slot) assert(u == "player" and slot == 0); return items.ammo and items[items.ammo] or 1 end
 function UnitCastingInfo(u) if u == "player" and mine and not mine[3] then return mine[1], "", "", "", 0, mine[2] * 1000 end if u == "target" and enemycast then return enemycast[1], "", "", "", 0, enemycast[2] * 1000 end end
 function GetSpellName(i) return book[i] and book[i][1] end
@@ -148,7 +153,8 @@ local function run(plan, previous)
     talents, loot, gems = { free = 61, 0, 0 }, {}, {}
     dungeon, clock = nil, 7200
     local window = { bar = 0 }
-    frames = { window = window, tip = {}, ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end },
+    local button = { IsVisible = function() end }
+    frames = { window = window, tip = {}, StaticPopup1Button1 = button, StaticPopup1Button2 = button, ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end },
         ClientE2ETipTextLeft2 = { GetText = function() return frames.tip[2] end }, TargetFrame = { IsVisible = function() return window.shown end }, TargetName = { GetText = function() return window.name end },
         TargetFrameHealthBar = { GetValue = function() return window.bar end, GetMinMaxValues = function() return 0, 200 end },
         TargetDeadText = { IsVisible = function() return window.dead end } }
@@ -214,6 +220,33 @@ start(); selected(); tick(160); ends("no swing landed", 1)
 start(); selected(); unit.target.health = 60; tick(5); unit.target.health = 100; tick(2)
 ends("dummy back at full health during the fight", 2)
 start(); unit.player.dead = true; tick(2); ends("the character died", 0)
+
+-- What a character has goes along to the next run; the order in the bags does not matter.
+dressed = 12
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { kept = true }))
+position, bags, items[7], items[30] = { 0.5, 0.25 }, { [1] = { 30, 0 }, [12] = { 7, 0 } }, 2, 1; tick(3)
+assert(has("kept|all=50000/25000/250/12,30x1,7x2"))
+do
+    local before = ClientE2EResult
+    run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { kept = true, previous = true }), before); tick(2)
+    assert(has("kept=50000/25000/250/12,30x1,7x2"))
+end
+-- Everything below asks for three places only.
+dressed = nil
+
+-- A test about a death goes on after it, tells what the window offers, and follows the ghost.
+do
+    local shown = { "Release Spirit", "Use Soulstone" }
+    run(plan({ { name = "dies", cond = "dead", seconds = 9 }, { name = "ghost", cond = "ghost", seconds = 9 }, { name = "up", cond = "alive", seconds = 9 } }, { life = true }))
+    for i = 1, 2 do frames["StaticPopup1Button" .. i] = { IsVisible = function() return shown[i] end, GetText = function() return shown[i] end } end
+    unit.player.health = 50; tick(2); assert(has("life|state=alive;health=50;mana=60") and has("popup|one=none;two=none") and has("falling|on=0"))
+    unit.player.health, unit.player.dead = 0, true; tick(2)
+    assert(has("met|dies") and has("life|state=dead;health=0") and has("popup|one=Release Spirit;two=Use Soulstone") and not has("setup|"))
+    shown[2] = nil; tick(2); assert(has("popup|one=Release Spirit;two=none"))
+    unit.player.dead, unit.player.ghost, unit.player.health, airborne = false, true, 1, 1; tick(2)
+    assert(has("met|ghost") and has("life|state=ghost;health=1") and has("falling|on=1"))
+    unit.player.ghost, airborne = false, nil; tick(2); assert(has("met|up") and has("done|"))
+end
 
 -- A step of the test itself that never comes is no setup problem: the evaluation judges the record.
 run(plan({ { name = "charge", cond = "cast", spell = "Charge", seconds = 5 } }, { cast = true })); tick(60)
@@ -731,6 +764,7 @@ local plans = 0
 for _, file in ipairs(arg or {}) do
     dofile(file)
     local p = ClientE2EPlan
+    dressed = p.watch.kept and 12 or nil
     run(p)
     for key in pairs(p.helpers) do
         assert(bound[key] == "ClientE2E" .. key and macros["ClientE2E" .. key] ~= "", file)

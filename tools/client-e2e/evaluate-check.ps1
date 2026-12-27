@@ -3253,5 +3253,157 @@ Expect 'INCONCLUSIVE' (Verdict ($frame + $cloth + (Casts 'Platemage' 'Scorch' 21
 Expect 'PASS' (Verdict ($good + '50.00|ally|SPELL_DAMAGE;spell=Frostbolt;by=Platemage;to=Theramore Combat Dummy;amount=700;crit=1')) 'a critical one'
 ExpectSetup 'Platemage cast nothing' (Verdict ($frame + $cloth)) 'one stands idle'
 
+# --- 6.328 Mangle and Shred
+$test = '6.328'
+$frame = @('0.00|ready|Shredder', '0.50|combo|count=0', '0.50|marks|names=') + (Met 'cat' 0.1 2) + (Met 'select' 2.1 3) + (Met 'plain' 3.1 53.1) + (Met 'mangle' 53.2 55) + (Met 'stronger' 55.1 130.1) + (Met 'end' 130.2 131.2) + '131.30|done|hits=0'
+function Shreds([double] $from, [int[]] $amounts) { $i = 0; foreach ($amount in $amounts) { $i++; ('{0:0.00}' -f ($from + 6 * $i)).Replace(',', '.') + "|log|SPELL_DAMAGE;spell=Shred;by=Shredder;to=Theramore Combat Dummy;amount=$amount;crit=0" } }
+$mangled = '54.90|log|SPELL_DAMAGE;spell=Mangle (Cat);by=Shredder;to=Theramore Combat Dummy;amount=420;crit=0', '54.95|marks|names=Mangle (Cat)', '55.00|combo|count=1'
+$weak = 600, 640, 580, 620, 610
+$good = $frame + $mangled + (Shreds 4 $weak) + (Shreds 57 ($weak | ForEach-Object { [int] ($_ * 1.3) }))
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'combo point' (Verdict ($good -replace 'combo\|count=1', 'combo|count=0')) 'no combo point'
+ExpectFail '30 percent' (Verdict ($frame + $mangled + (Shreds 4 $weak) + (Shreds 57 $weak))) 'Shred stays the same'
+ExpectFail '30 percent' (Verdict ($frame + $mangled + (Shreds 4 $weak) + (Shreds 57 ($weak | ForEach-Object { [int] ($_ * 1.7) })))) 'far too strong'
+Expect 'INCONCLUSIVE' (Verdict ($frame + $mangled + (Shreds 4 $weak[0..1]) + (Shreds 57 $weak))) 'too few'
+Expect 'PASS' (Verdict ($good + '80.50|log|SPELL_DAMAGE;spell=Shred;by=Shredder;to=Theramore Combat Dummy;amount=1700;crit=1')) 'a critical one'
+Expect 'PASS' (Verdict ($good + '94.00|marks|names=' + '94.10|log|SPELL_DAMAGE;spell=Shred;by=Shredder;to=Theramore Combat Dummy;amount=790;crit=0' + '95.00|marks|names=Mangle (Cat)')) 'the mark ends in the same moment'
+Expect 'INCONCLUSIVE' (Verdict ($frame + ($mangled -replace 'count=1', 'count=5') + '53.00|combo|count=5' + (Shreds 4 $weak[0..1]))) 'already five points'
+ExpectSetup 'behind the dummy' (Verdict ($frame + '10.00|error|You must be behind your target.')) 'not behind it'
+
+# --- 6.280 to 6.292: what a companion does by itself. One record of a helper: summon, select, fight.
+function Company([string] $owner) { @("0.00|ready|$owner") + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + (Met 'fight' 4.1 6) }
+function Ally([double] $at, [string] $by, [string] $spell, [int] $amount = 300, [string] $kind = 'SPELL_DAMAGE') { ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|$kind;spell=$spell;by=$by;to=Theramore Combat Dummy;amount=$amount;crit=0" }
+function Missed([double] $at, [string] $by, [string] $spell) { ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SPELL_MISSED;spell=$spell;by=$by;to=Theramore Combat Dummy" }
+
+$test = '6.281'
+$frame = (Company 'Lifetap') + (Met 'burn' 6.1 86.1) + '86.20|done|hits=0'
+$strikes = @(1..5 | ForEach-Object { Ally (5 + 4 * $_) 'Shiv' 'Sinister Strike' })
+$good = $frame + $strikes + (Ally 27 'Shiv' 'Eviscerate' 2100) + @(1..5 | ForEach-Object { Ally (28 + 5 * $_) 'Shiv' 'Sinister Strike' }) + (Ally 55 'Shiv' 'Eviscerate' 2200)
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'five points' (Verdict ($frame + $strikes[0..2] + (Ally 27 'Shiv' 'Eviscerate' 900))) 'after three'
+ExpectFail 'five points' (Verdict ($frame + $strikes[0..3] + (Missed 25 'Shiv' 'Sinister Strike') + (Ally 27 'Shiv' 'Eviscerate' 900))) 'a missed Sinister Strike gives no point'
+Expect 'PASS' (Verdict ($good + (Missed 26 'Shiv' 'Eviscerate'))) 'an Eviscerate that misses keeps the points'
+ExpectFail 'uses Eviscerate' (Verdict ($frame + $strikes + ($strikes -replace '\.00\|', '.50|'))) 'ten Sinister Strikes and no Eviscerate'
+Expect 'INCONCLUSIVE' (Verdict ($frame + $strikes)) 'too short'
+ExpectSetup 'not summoned' (Verdict ('0.00|ready|Lifetap', '0.10|step|summon', '30.20|timeout|summon', '30.20|setup|companion was not summoned', '30.30|done|hits=0')) 'no companion'
+
+$test = '6.290'
+$frame = (Company 'Shiv') + '6.00|enemy|health=95;dead=0' + '40.00|enemy|health=30;dead=0' + '50.00|enemy|health=18;dead=0' + '6.00|petmana|now=20' + '50.00|petmana|now=45'
+$good = $frame + (Met 'execute' 6.1 52) + (Ally 51.9 'Execute' 'Execute' 1200) + '51.95|petmana|now=0' + '53.50|petmana|now=12' + (Met 'end' 52.1 54.1) + '54.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Not before 20' (Verdict ($good -replace 'health=18', 'health=27')) 'too early'
+ExpectFail 'rage is gone' (Verdict (Without $good '51.95*')) 'the rage stays'
+Expect 'PASS' (Verdict ((Without $good '51.95*') + '51.70|petmana|now=0')) 'the rage goes a moment earlier'
+ExpectFail 'uses Execute' (Verdict ($frame + (Late 'execute' 6.1 126.1) + '126.20|done|hits=0')) 'never, though the enemy is weak'
+Expect 'INCONCLUSIVE' (Verdict ((Without $frame '50.00|enemy*') + (Late 'execute' 6.1 126.1) + '126.20|done|hits=0')) 'the enemy never got weak'
+
+$test = '6.292'
+$frame = (Company 'Execute') + '3.00|petbar|level=70;names=Life Tap/Soulshatter/Shadow Bolt' + '3.00|pet|name=Lifetap;health=100;max=4070' + '3.00|petmana|now=4400' + '10.00|petmana|now=3980' + '15.00|petmana|now=3560' + '20.00|petmana|now=3140' +
+    (Met 'drain' 6.1 31.1) + (Met 'tap' 31.2 38.2) + (Met 'after' 38.3 53.3) + '53.40|done|hits=0'
+$good = $frame + '33.00|petmana|now=3722' + '33.00|pet|name=Lifetap;health=86;max=4070' + '37.00|petmana|now=3302' + '45.00|petmana|now=3380'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gives it mana' (Verdict $frame) 'the click does nothing'
+ExpectFail 'takes health' (Verdict ($good -replace 'health=86', 'health=100')) 'it costs nothing'
+ExpectFail 'by itself' (Verdict ($good + '48.00|petmana|now=3900')) 'again without a click'
+ExpectFail 'by itself' (Verdict ($good + '22.00|petmana|now=3722' + '26.00|petmana|now=3140')) 'before the click'
+ExpectSetup 'not on the bar' (Verdict ($good -replace 'Life Tap/', '')) 'another bar'
+ExpectSetup 'used no mana' (Verdict (Without (Without (Without $good '10.00*') '15.00*') '20.00*')) 'nothing to gain'
+
+$test = '6.280'
+$frame = (Company 'Spellhaste') + (Met 'burn' 6.1 56.1) + '56.20|done|hits=0'
+$auto = @(0..15 | ForEach-Object { Ally (6 + 2.9 * $_) 'Longshot' 'Auto Shot' 700 'RANGE_DAMAGE' })
+$good = $frame + $auto + @(0..7 | ForEach-Object { Ally (7 + 6.1 * $_) 'Longshot' 'Arcane Shot' 650 })
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'and Arcane Shot' (Verdict ($frame + $auto)) 'only Auto Shot'
+ExpectFail 'ready again' (Verdict ($frame + $auto + @(0..15 | ForEach-Object { Ally (7 + 3 * $_) 'Longshot' 'Arcane Shot' 650 }))) 'no cooldown'
+ExpectFail 'ready again' (Verdict ($frame + $auto + @(0..3 | ForEach-Object { Ally (7 + 14 * $_) 'Longshot' 'Arcane Shot' 650 }))) 'waits far too long'
+ExpectFail 'shoots Auto Shot' (Verdict (Without $good '*Auto Shot*')) 'no Auto Shot'
+Expect 'PASS' (Verdict ((Without $good '25.30*') + (Missed 25.3 'Longshot' 'Arcane Shot'))) 'a shot that misses is a shot too'
+
+$test = '6.285'
+$frame = (Company 'Longshot') + '3.00|petbar|level=70;names=Fireball/Fire Blast/Arcane Missiles' + (Met 'missiles' 6.1 11) + (Met 'all' 11.1 23.1) + '23.20|done|hits=0' + (Ally 5.9 'Spellhaste' 'Fireball' 700)
+$five = @(0..4 | ForEach-Object { Ally (10.9 + $_) 'Spellhaste' 'Arcane Missiles' 264 })
+$good = $frame + $five + (Ally 19 'Spellhaste' 'Fireball' 760)
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Five missiles' (Verdict (Without $good '14.90*')) 'four'
+ExpectFail 'Five missiles' (Verdict ($good + (Ally 15.9 'Spellhaste' 'Arcane Missiles' 264))) 'six'
+ExpectFail 'nothing else' (Verdict ($good + (Ally 12.5 'Spellhaste' 'Fire Blast' 700))) 'another spell in between'
+Expect 'PASS' (Verdict ($good + (Ally 11.3 'Spellhaste' 'Fireball' 700))) 'a Fireball that was in the air'
+ExpectFail 'with damage' (Verdict ($good -replace 'amount=264', 'amount=0')) 'no damage'
+Expect 'PASS' (Verdict ((Without $good '12.90*') + (Missed 12.9 'Spellhaste' 'Arcane Missiles'))) 'one resisted'
+Expect 'INCONCLUSIVE' (Verdict ((Company 'Longshot') + '3.00|petbar|level=70;names=Fireball/Fire Blast/Arcane Missiles' + (Late 'missiles' 6.1 21.1) + '21.20|done|hits=0')) 'the click did not arrive'
+ExpectSetup 'not on the bar' (Verdict ($good -replace '/Arcane Missiles\b', '')) 'another bar'
+
+$test = '6.291'
+$frame = @('0.00|ready|Keepaway') + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + '1.00|enemycast|spell=none;bar=0'
+$good = $frame + (Met 'kick' 4.1 9.6) + '9.10|enemycast|spell=Frostbolt;bar=1' + ((Ally 9.55 'Kicker' 'Kick' 13) -replace 'Theramore Combat Dummy', 'Defias Rogue Wizard') + '9.60|enemycast|spell=none;bar=0' + (Met 'rest' 9.7 14) + '14.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ((Without $good '9.60|enemycast*') + '9.50|enemycast|spell=none;bar=0')) 'the bar goes a moment before the line'
+ExpectFail 'Only while' (Verdict ((Without $good '9.10*') + '4.50|enemycast|spell=Frostbolt;bar=1' + '7.00|enemycast|spell=none;bar=0')) 'without a cast'
+ExpectFail 'cast bar' (Verdict (Without $good '9.60|enemycast*')) 'the cast goes on'
+$never = $frame + (Late 'kick' 4.1 44.1) + '44.20|done|hits=0' + '9.10|enemycast|spell=Frostbolt;bar=1' + '12.10|enemycast|spell=none;bar=0' + '13.00|enemycast|spell=Frostbolt;bar=1'
+ExpectFail 'uses Kick' (Verdict $never) 'never'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (Late 'kick' 4.1 44.1) + '44.20|done|hits=0')) 'the wizard cast nothing'
+
+# --- 6.254, 6.255 and 6.341: after a death
+$test = '6.254'
+$frame = @('0.00|ready|Stonekeeper', '0.50|life|state=alive;health=934;mana=1798', '0.50|popup|one=none;two=none') + (Met 'stone' 0.1 4) + (Met 'stored' 4.1 8) + (Met 'fight' 8.1 14) + (Met 'dead' 14.1 32) + (Met 'window' 32.1 35.1) +
+    '31.90|position|x=500000;y=400000' + '32.00|life|state=dead;health=0;mana=1300' + '32.10|popup|one=Release Spirit;two=Use Soulstone'
+$good = $frame + (Met 'up' 35.2 36) + '35.95|life|state=alive;health=400;mana=700' + (Met 'end' 36.1 37.1) + '37.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'offers the Soulstone' (Verdict ($good -replace 'two=Use Soulstone', 'two=none')) 'no second button'
+ExpectFail 'gets up' (Verdict ($frame + (Late 'up' 35.2 50.2) + '50.30|done|hits=0')) 'the button does nothing'
+ExpectFail '400 health' (Verdict ($good -replace 'health=400;mana=700', 'health=934;mana=1798')) 'with everything'
+Expect 'PASS' (Verdict ($good -replace 'health=400', 'health=130')) 'the elemental has already struck'
+ExpectFail 'same place' (Verdict ($good + '35.96|position|x=540000;y=430000')) 'at the graveyard'
+ExpectSetup 'did not die' (Verdict ((Before $good 14.05) + (Late 'dead' 14.1 104.1) + '104.10|setup|the warlock did not die' + '104.20|done|hits=0')) 'alive all the time'
+
+$test = '6.255'
+$frame = @('0.00|ready|Ankhbearer', '0.50|life|state=alive;health=315;mana=1090', '0.50|popup|one=none;two=none', '0.50|bag|i17030=1', '0.50|sheet|armor=80;health=740') + (Met 'dead' 0.1 8) + (Met 'window' 8.1 11.1) +
+    '0.50|position|x=500000;y=400000' + '8.00|life|state=dead;health=0;mana=1090' + '8.10|popup|one=Release Spirit;two=Reincarnation'
+$good = $frame + (Met 'up' 11.2 12) + '11.95|life|state=alive;health=148;mana=218' + '12.10|bag|i17030=0' + (Met 'end' 12.1 13.1) + '13.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'offers Reincarnation' (Verdict ($good -replace 'two=Reincarnation', 'two=none')) 'no second button'
+ExpectFail 'gets up' (Verdict ($frame + (Late 'up' 11.2 26.2) + '26.30|done|hits=0')) 'the button does nothing'
+ExpectFail 'fifth' (Verdict ($good -replace 'health=148', 'health=740')) 'with all its health'
+ExpectFail 'Ankh is gone' (Verdict (Without $good '12.10|bag*')) 'the Ankh stays'
+ExpectFail 'same place' (Verdict ($good + '11.96|position|x=540000;y=430000')) 'at the graveyard'
+ExpectSetup 'earlier run' (Verdict ($good -replace 'i17030=1', 'i17030=0')) 'no Ankh to begin with'
+
+$test = '6.341'
+$frame = @('0.00|ready|Faller', '0.50|life|state=dead;health=0;mana=0', '0.50|falling|on=0') + (Met 'dead' 0.1 2) + (Met 'ghost' 2.1 4) + '3.95|life|state=ghost;health=1;mana=0' + (Met 'graveyard' 4.1 10.1) + (Met 'jump' 10.2 22.2) + (Met 'walk' 22.3 25.3) + '25.40|done|hits=0' +
+    '4.00|position|x=500000;y=400000' + '15.00|position|x=516000;y=399000' + '24.00|position|x=519000;y=399000'
+$good = $frame + '14.00|falling|on=1' + '16.60|falling|on=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'No damage' (Verdict ($good + '16.60|env|type=FALLING;amount=1')) 'the fall hurts'
+ExpectFail 'keeps 1 health' (Verdict ($good + '16.60|life|state=ghost;health=0;mana=0')) 'the ghost has no health left'
+ExpectFail 'walk on' (Verdict (Without $good '24.00*')) 'it stands still for ever'
+Expect 'INCONCLUSIVE' (Verdict $frame) 'it did not fall'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '16\.60\|falling', '14.50|falling')) 'a small step'
+ExpectSetup 'not released' (Verdict ((Before $good 2.05) + (Late 'ghost' 2.1 32.1) + '32.10|setup|the spirit was not released' + '32.20|done|hits=0')) 'the window does not answer'
+
+# --- 6.377 the logout
+$log = '11:22:19.748 WARN  o.t.w.w.TickMetrics - slow tick 176.1 ms: auctions 0.0, save.flush.one 2.0, creatures 143.8',
+    '11:22:20.748 WARN  o.t.w.w.TickMetrics - slow tick 101.0 ms: auctions 0.0, save.flush.one 96.5, creatures 3.0',
+    '11:22:21.000 WARN  o.t.w.p.CharacterSaveWriter - save of characters [12] lost: Deadlock found', '11:22:22.000 INFO  o.t.w.w.World - tick'
+$faults = SaveFaults $log
+if ($faults.Slow -ne 1 -or $faults.Lost -ne 1 -or $faults.Measured -ne 2) { throw "save faults: $faults" }
+if ((SaveFaults @()).Measured -ne 0) { throw 'save faults in an empty log' }
+$cases += 2
+$test = '6.377'
+$all = '50000/25000/1000000/12584,28053x800'
+$first = @('0.00|ready|Defender', "3.00|kept|all=$all") + (Met 'look' 0.1 8.1) + '8.20|done|hits=0'
+$good = $first + "0.00|previous|character=Defender;active=nil;kept=$all"
+$server = "{}`nserver saves slow=0 lost=0 measured=12"
+Expect 'PASS' (Verdict $good 20 $server) 'good record'
+Expect 'PASS' (Verdict $first 20 $server) 'the first run'
+Expect 'PASS' (Verdict ($good -replace 'kept=.*', 'kept=1/2/3/4' -replace 'character=Defender', 'character=Shiv') 20 $server) 'the run before was of another character'
+ExpectFail 'slow tick' (Verdict $good 20 ($server -replace 'slow=0', 'slow=1')) 'the save holds up the world'
+ExpectFail 'is lost' (Verdict $good 20 ($server -replace 'lost=0', 'lost=1')) 'a lost save'
+ExpectFail 'the same' (Verdict ($good -replace 'all=50000', 'all=52000') 20 $server) 'another place'
+ExpectFail 'the same' (Verdict ($good -replace 'all=(.*)x800', 'all=$1x799') 20 $server) 'an item less'
+Expect 'INCONCLUSIVE' (Verdict $good 20 '{}') 'the log was not read'
+ExpectSetup 'does not measure' (Verdict $good 20 ($server -replace 'measured=12', 'measured=0')) 'TickMetrics is off'
+
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

@@ -1,0 +1,44 @@
+# One character for one test. docs/test-account.md
+account: tester19
+characters:
+  # Behind a Theramore Combat Dummy, which stands still: Shred asks for the back.
+  - name: Shredder
+    tests: "6.328"
+    race: tauren
+    class: druid
+    level: 70
+    at: {map: 1, x: -3682.6, y: -4506.1, z: 11.8, o: 3.14}
+    zone: 15
+    spells: [33983]                                       # Mangle (Cat)
+    bar: [768, 27002, 33983]                              # Cat Form, Shred, Mangle
+
+  # Three that die: a Magma Elemental of level 46 stands 8 yards away. The ghosts of Searing Gorge arrive 34 yards from an edge
+  # of 40 yards high.
+  - name: Faller
+    tests: "6.341"
+    race: orc
+    class: warrior
+    level: 1
+    at: {map: 0, x: -6904.0, y: -1577.0, z: 244.0, o: 3.7}
+    zone: 51
+    bar: [6603]                                           # Attack
+
+  - name: Ankhbearer
+    tests: "6.255"
+    race: tauren
+    class: shaman
+    level: 30
+    at: {map: 0, x: -6904.0, y: -1577.0, z: 244.0, o: 3.7}
+    zone: 51
+    items: [17030]                                        # Ankh
+    bar: [6603]
+
+  - name: Stonekeeper
+    tests: "6.254"
+    race: human
+    class: warlock
+    level: 40
+    at: {map: 0, x: -6867.3, y: -1539.8, z: 241.8, o: 3.906}   # walks up to it, 60 yards
+    zone: 51
+    items: [{id: 6265, count: 2}]                         # Soul Shard
+    bar: [693]                                            # Create Soulstone (Minor)

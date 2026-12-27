@@ -318,6 +318,22 @@ local function red(item)
     return table.concat(texts, "/")
 end
 
+-- Every worn item, and every item in the bags with its number, in one line that does not depend on the bag it is in.
+local function belongings()
+    local list = {}
+    for slot = 0, 19 do list[#list + 1] = string.match(GetInventoryItemLink("player", slot) or "", "item:(%d+)") end
+    local counts = {}
+    for bag = 0, 4 do
+        for slot = 1, GetContainerNumSlots(bag) do
+            local item = string.match(GetContainerItemLink(bag, slot) or "", "item:(%d+)")
+            if item then counts[item] = GetItemCount(tonumber(item)) end
+        end
+    end
+    for item, count in pairs(counts) do list[#list + 1] = item .. "x" .. count end
+    table.sort(list)
+    return table.concat(list, ",")
+end
+
 -- Rank, bonus and maximum of a skill, or nothing when the skill window does not have it.
 local function skill(wanted)
     for i = 1, GetNumSkillLines() do
@@ -494,6 +510,9 @@ local conditions = {
         calm = not UnitAffectingCombat("player") and (calm or now) or nil
         return calm ~= nil and now - calm >= 1.5
     end,
+    dead = function() return UnitIsDead("player") and not UnitIsGhost("player") end,
+    ghost = function() return UnitIsGhost("player") end,
+    alive = function() return not UnitIsDeadOrGhost("player") end,
     ally = function(s) return happened("ally", s.kind, s.by, s.to) end,
     combo = function(s) return GetComboPoints() >= s.count end,
     wait = function(s, now) return now - since >= s.wait end,
@@ -625,8 +644,27 @@ local function sample(now)
         local names, seconds = timers()
         fact("timers", string.format("names=%s;seconds=%.0f", table.concat(names, "/"), seconds))
     end
+    -- What has to be the same after a new login.
+    if watch.kept then
+        local x, y = GetPlayerMapPosition("player")
+        ClientE2EResult.kept = string.format("%.0f/%.0f/%d/%s", x * 100000, y * 100000, GetMoney(), belongings())
+        fact("kept", "all=" .. ClientE2EResult.kept)
+    end
     if watch.money then fact("money", "copper=" .. GetMoney()) end
     -- 0 mana, 1 rage, 3 energy.
+    -- A test in which the player dies: that is no setup problem then.
+    if watch.life then
+        fact("life", string.format("state=%s;health=%d;mana=%d", UnitIsGhost("player") and "ghost" or UnitIsDead("player") and "dead" or "alive",
+            UnitHealth("player"), UnitMana("player")))
+        fact("falling", "on=" .. flag(IsFalling()))
+        -- The two buttons of the window that asks what to do.
+        local texts = {}
+        for i = 1, 2 do
+            local button = getglobal("StaticPopup1Button" .. i)
+            texts[i] = StaticPopup1:IsVisible() and button:IsVisible() and button:GetText() or "none"
+        end
+        fact("popup", string.format("one=%s;two=%s", texts[1], texts[2]))
+    end
     if watch.powerType then fact("powertype", "kind=" .. (UnitPowerType("player"))) end
     if watch.difficulty then fact("difficulty", "mode=" .. GetCurrentDungeonDifficulty()) end
     if watch.dodge then fact("dodge", string.format("tenths=%.0f", GetDodgeChance() * 10)) end
@@ -781,7 +819,7 @@ local function sample(now)
     if watch.bar then
         fact("bar", CastingBarFrame:IsVisible() and tostring(getglobal("CastingBarFrameText"):GetText()) or "hidden")
     end
-    if UnitIsDeadOrGhost("player") and not ending then
+    if UnitIsDeadOrGhost("player") and not ending and not watch.life then
         -- A spare step only serves to end the fight; what the test is about is already in the record.
         if step and step.spare then finish(now) else setupProblem(now, "the character died") end
     end
@@ -924,9 +962,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s", tostring(previous.character), tostring(previous.stance),
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s", tostring(previous.character), tostring(previous.stance),
                 tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
-                tostring(previous.factions)))
+                tostring(previous.factions), tostring(previous.kept)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end

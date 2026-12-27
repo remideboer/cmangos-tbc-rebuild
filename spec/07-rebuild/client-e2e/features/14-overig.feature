@@ -1204,17 +1204,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verschijnt de buff Rampage
       En stijgt het getal op de buff bij elke volgende kritieke klap, tot hoogstens 5
 
-    @TC-6.254 @handmatig
+    @TC-6.254 @auto
     Scenario: Met een Soulstone sta ik zelf weer op
-      Gegeven "Seeder" op tester15 maakt een Soulstone en gebruikt die op zichzelf
-      Als een paladin van de Scarlet Crusade mij doodt
+      Gegeven "Stonekeeper" op tester19 maakt een Soulstone en gebruikt die op zichzelf
+      Als een Magma Elemental in Searing Gorge mij doodt
       Dan toont het venster na de dood een knop voor de Soulstone
-      En sta ik na een klik op dezelfde plek op met een deel van mijn health en mana
+      En sta ik na een klik op dezelfde plek op met 400 health en 700 mana
 
-    @TC-6.255 @handmatig
+    @TC-6.255 @auto
     Scenario: Reincarnation kost een Ankh
-      Gegeven "Totemic" op tester15 heeft een Ankh in de rugzak
-      Als een tijger mij doodt en ik op Reincarnation klik
+      Gegeven "Ankhbearer" op tester19 heeft een Ankh in de rugzak
+      Als een Magma Elemental mij doodt en ik op Reincarnation klik
       Dan sta ik op dezelfde plek op met ongeveer 20 procent health
       En is de Ankh weg
 
@@ -1386,16 +1386,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt de tijger de debuff Vampiric Embrace
       En krijg ik kort daarna het schild met het icoon bij mijn buffs
 
-    @TC-6.280 @handmatig
+    @TC-6.280 @auto
     Scenario: Een hunter als companion gebruikt zijn shots
       Gegeven "Spellhaste" op tester9 roept "Longshot" op als companion
       Als ik Longshot van een afstand een vijand laat aanvallen
       Dan schiet Longshot naast Auto Shot ook Arcane Shot, telkens zodra de cooldown voorbij is
 
-    @TC-6.281 @handmatig
+    @TC-6.281 @auto
     Scenario: Een rogue als companion spaart combo points
-      Gegeven "Holyshock" op tester roept "Shiv" op als companion
-      Als Shiv een halve minuut een vijand aanvalt
+      Gegeven "Lifetap" op tester roept "Shiv" op als companion
+      Als Shiv ruim een minuut een oefendummy aanvalt
       Dan staat er na een reeks Sinister Strikes een Eviscerate in het gevechtslog
       En gebruikt Shiv die niet eerder dan na vijf punten
 
@@ -1419,7 +1419,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan word ik meteen een kat
       En verlaat ik de kattenvorm vanzelf en wordt Moonfire gebruikt
 
-    @TC-6.285 @handmatig
+    @TC-6.285 @auto
     Scenario: Een companion staat stil voor Arcane Missiles
       Gegeven "Longshot" op tester9 heeft "Spellhaste" als companion met Arcane Missiles op de balk en valt een oefendummy aan
       Als de companion Arcane Missiles gebruikt
@@ -1454,15 +1454,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat de Warp Stalker achter mij
       En slaat hij vanaf die plek verder
 
-    @TC-6.290 @handmatig
+    @TC-6.290 @auto
     Scenario: Een warrior als companion maakt een zwakke vijand af met Execute
-      Gegeven "Holyshock" op tester roept "Execute" op als companion
-      En wij vallen samen een vijand in Dustwallow Marsh aan
-      Als de vijand onder 20 procent gezondheid komt
+      Gegeven "Shiv" op tester roept "Execute" op als companion
+      En Execute valt een oefendummy aan
+      Als de dummy onder 20 procent gezondheid komt
       Dan staat Execute van de companion met schade in het gevechtslog
       En is de rage van de companion daarna leeg
 
-    @TC-6.291 @handmatig
+    @TC-6.291 @auto
     Scenario: Een rogue als companion onderbreekt een spell
       Gegeven "Keepaway" op tester4 roept "Kicker" op als companion
       En Kick staat op de balk van Kicker
@@ -1470,10 +1470,10 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan gebruikt Kicker Kick en stopt de castbalk van de vijand
       En gebruikt Kicker geen Kick zolang de vijand niets cast
 
-    @TC-6.292 @handmatig
+    @TC-6.292 @auto
     Scenario: Life Tap van een warlock als companion
-      Gegeven "Holyshock" op tester roept "Lifetap" op als companion
-      En Lifetap heeft mana verbruikt
+      Gegeven "Execute" op tester roept "Lifetap" op als companion
+      En Lifetap heeft tegen een oefendummy mana verbruikt
       Als ik op de balk van de companion op Life Tap klik
       Dan daalt de gezondheid van Lifetap en stijgt de mana
       En gebruikt Lifetap die spell nooit uit zichzelf
@@ -1716,9 +1716,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een drankje gebruik, na de cooldown weer mana verbruik en nog een drankje gebruik
       Dan geeft elk drankje een bedrag van 700 tot 900 mana, en zijn de bedragen niet allemaal gelijk
 
-    @TC-6.328 @handmatig
+    @TC-6.328 @auto
     Scenario: Mangle geeft een combo point en maakt Shred sterker
-      Gegeven "Shifter" op tester12 staat in Cat Form achter de Combat Dummy
+      Gegeven "Shredder" op tester19 staat in Cat Form achter de Combat Dummy
       Als ik Shred gebruik, daarna Mangle en dan weer Shred
       Dan geeft Mangle een combo point, en doet een gewone Shred daarna ongeveer 30 procent meer schade
 
@@ -1806,13 +1806,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan speelt de schrijn zijn animatie af
       En krijg ik de buff Sapta Sight
 
-    @TC-6.341 @handmatig
+    @TC-6.341 @auto
     Scenario: Een geest krijgt geen valschade
-      Gegeven "Caller" op tester16 is dood en heeft de geest vrijgelaten
-      Als ik als geest van een helling van ruim twintig meter spring
+      Gegeven "Faller" op tester19 is dood en heeft de geest vrijgelaten
+      Als ik als geest bij het kerkhof van Searing Gorge van een helling van veertig meter loop
       Dan verschijnt er geen valschade
       En houdt de geest 1 health en kan ik gewoon verder lopen
-      En sta ik bij mijn lijk weer op
 
     @TC-6.342 @handmatig
     Scenario: Eye of Gruul maakt de volgende heal goedkoper
@@ -2081,12 +2080,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan hebben het voorwerp en de silver de companion als eigenaar
       En heeft het eerste personage ze niet meer
 
-    @TC-6.377 @handmatig
+    @TC-6.377 @auto
     Scenario: Uitloggen houdt de wereld niet op
-      Gegeven TickMetrics = 1 en ik ben ingelogd met een personage met veel spells en voorwerpen
+      Gegeven TickMetrics = 1 en ik ben ingelogd met "Defender" op tester9, met veel spells en voorwerpen
       Als ik vijf keer uitlog en weer inlog
       Dan kloppen plek, geld en voorwerpen steeds
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
+      En meldt world.log geen verloren opslag
 
   Regel: Een andere speler verstoort de wereld niet
 

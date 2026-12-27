@@ -15,7 +15,7 @@ classSpells:
 
 characters:
   - name: Execute
-    tests: "2.1, 2.4, 6.282, 6.290, 6.306, 6.308"
+    tests: "2.1, 2.4, 6.282, 6.290, 6.306, 6.308, 6.292"
     race: human
     class: warrior
     level: 70
@@ -46,7 +46,7 @@ characters:
     questsComplete: [166]                                 # The Defias Brotherhood, last part
 
   - name: Lifetap
-    tests: "2.5, 6.292, 6.316"
+    tests: "2.5, 6.292, 6.316, 6.281"
     race: human
     class: warlock
     level: 70
@@ -71,7 +71,7 @@ characters:
     bar: [6603, 33072, 31789]                             # Attack, Holy Shock 5, Righteous Defense
 
   - name: Shiv
-    tests: "2.7, 6.281, 6.293, 6.307, 6.315, 6.331"
+    tests: "2.7, 6.281, 6.293, 6.307, 6.315, 6.331, 6.290"
     race: human
     class: rogue
     level: 70
