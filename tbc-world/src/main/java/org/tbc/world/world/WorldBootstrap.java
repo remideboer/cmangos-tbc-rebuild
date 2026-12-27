@@ -111,6 +111,7 @@ public final class WorldBootstrap {
                     org.tbc.world.companion.CompanionCalloutConfig.fromConf(conf));
             org.tbc.world.classless.HeroTrainerXp.configure(conf);
             org.tbc.world.Deviation.configure(conf);
+            CalmPace.configure(conf);
             FreeEquipment.configure(conf);
             // The client tests read this line: their expectation depends on it.
             log.info("Setting: {} is {}", FreeEquipment.ENABLE, conf.getBool(FreeEquipment.ENABLE, false) ? "on" : "off");

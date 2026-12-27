@@ -84,7 +84,15 @@ public final class MovementHandler {
         try {
             move(s, world, opcode, in, true);
             if (in.remaining() >= 4) {
-                s.player().lastAckSpeed = in.getFloat();
+                Player p = s.player();
+                p.lastAckSpeed = in.getFloat();
+                if (opcode == Opcodes.CMSG_FORCE_RUN_SPEED_CHANGE_ACK) {
+                    // The others move this player along between two packets, so they need its speed too.
+                    WowBuffer seen = new WowBuffer(13);
+                    seen.putPackedGuid(p.guid);
+                    seen.putFloat(p.runSpeed());
+                    broadcastToOthers(world, p, Opcodes.SMSG_SPLINE_SET_RUN_SPEED, seen.array());
+                }
             }
         } catch (RuntimeException ignored) {
         }

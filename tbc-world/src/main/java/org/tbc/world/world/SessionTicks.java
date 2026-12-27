@@ -31,6 +31,7 @@ final class SessionTicks {
     private static void talents(World world, Player p) {
         if (p != null && !p.teleportPending) {
             SpiritOfRedemption.step(world, p);
+            CalmPace.step(world.map(p.mapId, p.instanceId), p);
             PlayerCamera.attend(world, p);
             MeleeHitService.notice(world, world.map(p.mapId, p.instanceId), p);
             Drink.soberUp(world.map(p.mapId, p.instanceId), p, world.nowMs());

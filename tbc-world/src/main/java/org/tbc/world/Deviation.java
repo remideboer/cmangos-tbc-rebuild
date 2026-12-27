@@ -24,7 +24,9 @@ public enum Deviation {
     /** A smith turns ore into money at a forge. */
     COIN_FROM_ORE("CoinFromOre.Enable"),
     /** The flying animals know the way: every flight master of the own side or a neutral one flies everywhere. */
-    ALL_FLIGHT_PATHS("AllFlightPaths.Enable");
+    ALL_FLIGHT_PATHS("AllFlightPaths.Enable"),
+    /** On foot and out of combat a character runs slower. */
+    CALM_PACE("CalmPace.Enable");
 
     private static final Logger log = LoggerFactory.getLogger(Deviation.class);
 

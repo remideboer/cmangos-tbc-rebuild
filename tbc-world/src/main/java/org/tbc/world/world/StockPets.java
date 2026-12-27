@@ -33,6 +33,8 @@ import java.util.Set;
  */
 public final class StockPets {
     private static final float FOLLOW_DISTANCE = 1.5f;
+    /** Closer than this it does not need to run faster than its owner. */
+    private static final float CATCHES_UP_FROM = 8f;
     /** A pet that was called back fights again once it is this near. PET_FOLLOW_DIST * 2. */
     private static final float BACK = 2f;
     private static final float HELP_RANGE = 50f;
@@ -167,6 +169,8 @@ public final class StockPets {
             motion.moveChase(to, to == owner ? FOLLOW_DISTANCE : CASTERS.contains(body.entry) ? CASTER_DISTANCE : -1f);
         }
         body.keepsUpWith = to == owner ? owner.runSpeed() : 0f;
+        motion.chaseSpeed(to == owner && owner.takesItEasy() && body.distance2d(owner) < CATCHES_UP_FROM
+                ? Math.min(Unit.BASE_RUN_SPEED, owner.runSpeed()) : Unit.BASE_RUN_SPEED);
         float x = body.x;
         float y = body.y;
         motion.bindNavigation(world.pathFinder(), world.surfaces().lineOfSight());

@@ -104,6 +104,7 @@ public final class MotionMaster {
     /** The client saw this chase running before the current update. */
     private boolean ranBefore;
     private float runSpeed = UpdateBuilder.RUN;
+    private float chaseSpeed = UpdateBuilder.RUN;
     private int nextSplineId = 1;
     private float lastFaceO;
     private DoubleSupplier rng = ThreadLocalRandom.current()::nextDouble;
@@ -283,6 +284,11 @@ public final class MotionMaster {
         type = CONFUSED;
         fleeWaitMs = 0;
         c.chaseUnreachable = false;
+    }
+
+    /** How fast it runs after its target from the next path on. */
+    public void chaseSpeed(float yardsPerSecond) {
+        chaseSpeed = yardsPerSecond;
     }
 
     /** How fast this one runs in fear at full health. */
@@ -680,11 +686,11 @@ public final class MotionMaster {
         byte[] spline = null;
         if (!splineSent && readyToSend()) {
             List<Waypoint> points = launchedPoints();
-            beginRoute(c, points, UpdateBuilder.RUN);
+            beginRoute(c, points, chaseSpeed);
             // NORMAL run (not FACING_TARGET): 8606 FACING_TARGET tracks the guid until
             // MonsterMoveStop; a missed death-stop left corpses spinning toward the looter.
             // Path already aims at the melee point; in-melee uses MonsterMoveFacingAngle.
-            spline = emitPoints(c, points, UpdateBuilder.RUN, 0);
+            spline = emitPoints(c, points, chaseSpeed, 0);
             splineSent = true;
             faceSent = true;
             facingTargetBound = false;
@@ -694,7 +700,7 @@ public final class MotionMaster {
         if (splineActive) {
             splineElapsedMs += diffMs;
         }
-        byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, target);
+        byte[] blocked = advance(c, destX, destY, destZ, chaseSpeed, diffMs, sq, target);
         return blocked != null || recheckMs > 0 ? blocked : spline;
     }
 

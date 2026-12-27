@@ -69,6 +69,21 @@ class EscortQuestTest extends NpcScriptFixture {
         assertEquals(QUEST_GIVER, npc.getInt(UpdateFields.UNIT_NPC_FLAGS), "ready for the next player");
     }
 
+    /** TP-SL34-1036: docs/features/calm-pace.md; nobody stays behind an NPC that runs. */
+    @Test
+    void walkWhenTheNpcRunsShouldLetThePlayerRunToo() {
+        int daphne = 6182;
+        int quest = 1651;
+        Creature npc = escort(daphne, quest, 20);
+        world.addSession(client.session());
+        run(100);
+        assertEquals(4.75f, p.runSpeed(), 0.001f);
+        client.acceptQuest(world, npc.guid, quest);
+        run(4_000);
+        assertFalse(packets(Opcodes.SMSG_MONSTER_MOVE).isEmpty(), "it is on its way");
+        assertEquals(7f, p.runSpeed(), 0.001f);
+    }
+
     @Test
     void ambushWhenThePlayerKillsItShouldLetTheNpcWalkOn() {
         int kaya = 11856;

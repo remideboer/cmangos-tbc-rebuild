@@ -2626,8 +2626,8 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.447 @handmatig
     Scenario: De vinkjes staan aan
       Als ik in de launcher het tabblad Settings open
-      Dan staan onder "Different from 2.4.3" tien vinkjes, elk leesbaar
-      En staan de eerste acht aan zonder dat ik iets heb ingesteld
+      Dan staan onder "Different from 2.4.3" elf vinkjes, elk leesbaar
+      En staan de eerste negen aan zonder dat ik iets heb ingesteld
       Als ik er een uitzet en de launcher opnieuw open
       Dan staat dat vinkje nog uit
 
@@ -2683,6 +2683,34 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven "Goblinfare" op tester31, een orc, staat bij Krexcil in Area 52
       Als ik zijn kaart met flight paths open
       Dan sta ik op de kaart bij Area 52 en kan ik naar Shattrath vliegen
+
+    @TC-6.460 @handmatig
+    Scenario: Rustiger rennen buiten gevecht
+      Gegeven "Stroller" op tester31 staat op de weg bij Goldshire
+      Als ik een halve minuut rechtdoor ren
+      Dan gaat dat duidelijk sneller dan lopen en langzamer dan voorheen, en springt mijn personage nooit terug
+      Als ik een vijand aanval
+      Dan ren ik meteen op volle snelheid, en na het gevecht weer rustiger
+
+    @TC-6.461 @handmatig
+    Scenario: Wat voor reizen bedoeld is, houdt zijn snelheid
+      Gegeven "Strider" op tester31, een hunter, staat op de weg bij Goldshire
+      Als ik Aspect of the Cheetah aanzet
+      Dan ren ik sneller dan een personage zonder deze instelling
+      Als ik de ezel oproep
+      Dan rijd ik op dezelfde snelheid als voorheen
+
+    @TC-6.462 @handmatig
+    Scenario: Companions en de eigen pet houden de pas erin
+      Gegeven "Strider" op tester31 heeft de eigen pet en een companion bij zich
+      Als ik een halve minuut over de weg ren
+      Dan blijven beide naast of vlak achter mij, zonder telkens vooruit te schieten en te wachten
+
+    @TC-6.463 @handmatig
+    Scenario: Het vinkje voor rustiger rennen uit
+      Gegeven het vinkje "Calm running speed out of combat" staat uit en de worldserver is opnieuw gestart
+      Als ik met "Stroller" op tester31 over de weg bij Goldshire ren
+      Dan ren ik op de volle snelheid van 2.4.3
 
   Regel: Companions reizen mee met de Hearthstone van hun baas
 

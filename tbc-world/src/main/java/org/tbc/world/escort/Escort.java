@@ -17,6 +17,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.Broadcaster;
@@ -280,6 +281,10 @@ public final class Escort {
     private boolean troublesPlayers(Creature foe) {
         Unit prey = world.unitByGuid(map, foe.victim);
         return prey != null && prey.holder() != null;
+    }
+
+    boolean hurries(Player p) {
+        return npc.motion.scriptSpeed() > UpdateBuilder.WALK && group().contains(p);
     }
 
     private List<Player> group() {

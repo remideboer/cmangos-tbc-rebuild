@@ -21,6 +21,11 @@ public final class Escorts {
 
     private final Map<Long, Escort> running = new HashMap<>();
 
+    /** Someone whom this player escorts is running. */
+    public boolean hurry(Player p) {
+        return !running.isEmpty() && running.values().stream().anyMatch(e -> e.hurries(p));
+    }
+
     /** A quest was accepted from this NPC. In the middle of a fight it sets off once that is over. */
     public static void accepted(World world, GameMap map, Creature giver, Player p, int quest) {
         if (giver == null) {

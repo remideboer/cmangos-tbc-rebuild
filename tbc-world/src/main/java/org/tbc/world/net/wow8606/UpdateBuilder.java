@@ -65,11 +65,11 @@ public final class UpdateBuilder {
         if ((flags & Unit.UPDATEFLAG_LIVING) != 0) {
             u.movement.write(block, false, u.guid, serverTime);
             block.putFloat(WALK);
-            block.putFloat(RUN);
+            block.putFloat(u.runSpeed());
             block.putFloat(RUN_BACK);
-            block.putFloat(SWIM);
+            block.putFloat(u.swimSpeed());
             block.putFloat(SWIM_BACK);
-            block.putFloat(FLIGHT);
+            block.putFloat(u.flightSpeed());
             block.putFloat(FLIGHT_BACK);
             block.putFloat(TURN);
         }

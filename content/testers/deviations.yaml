@@ -78,3 +78,20 @@ characters:
     near: {npc: 18938, distance: 3}                       # Krexcil
     zone: 3523
     money: 100000
+
+  # A calm pace on foot, on the road at Goldshire.
+  - name: Stroller
+    tests: "6.460 6.463"
+    race: human
+    class: warrior
+    level: 10
+    near: {npc: 240, distance: 4}                         # Marshal Dughan
+    zone: 12
+
+  - name: Strider
+    tests: "6.461 6.462"
+    race: dwarf
+    class: hunter
+    level: 20
+    near: {npc: 240, distance: 6}                         # Marshal Dughan
+    zone: 12

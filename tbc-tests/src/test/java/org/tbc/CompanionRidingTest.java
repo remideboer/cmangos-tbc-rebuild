@@ -9,6 +9,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.PetHandler;
 import org.tbc.world.training.TravelDonkey;
 
 import java.util.Arrays;
@@ -101,6 +102,46 @@ class CompanionRidingTest extends NpcScriptFixture {
         run(8_000);
         assertFalse(body.inCombat);
         assertTrue(body.isMounted());
+    }
+
+    /** TP-SL34-1041: off the animal it keeps the calm pace of its owner, and in a fight both run at full speed. */
+    @Test
+    void afterTheRideTheyKeepTheCalmPace() {
+        mount();
+        assertTrue(p.runSpeed() > Unit.BASE_RUN_SPEED);
+        dismount();
+        assertEquals(4.75f, p.runSpeed(), 0.001f);
+        walk(50);
+        float from = body.x;
+        walk(100);
+        assertTrue(body.distance2d(p) <= BESIDE, body.distance2d(p) + " yards away");
+        assertEquals(47.5f, body.x - from, 3f, "ten seconds at the pace of its owner");
+
+        mount();
+        Creature foe = npc(MONSTER, 25);
+        world.engage(foe, p);
+        dismount();
+        assertTrue(p.inCombat);
+        assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
+        foe.relocate(p.x + 40, p.y, p.z, 0);
+        WowBuffer attack = new WowBuffer(20);
+        attack.putU64(body.guid);
+        attack.putU32((PetHandler.ACT_COMMAND << 24) | PetHandler.COMMAND_ATTACK);
+        attack.putU64(foe.guid);
+        client.handle(world, Opcodes.CMSG_PET_ACTION, attack.array());
+        run(300);
+        from = body.x;
+        run(1_000);
+        assertFalse(body.isMounted());
+        assertEquals(Unit.BASE_RUN_SPEED, body.x - from, 0.8f, "one second at full speed");
+    }
+
+    private void walk(int steps) {
+        for (int i = 0; i < steps; i++) {
+            p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
+            client.heartbeat(world, p.x + p.runSpeed() / 10, p.y, p.z, 0);
+            run(100);
+        }
     }
 
     /** TP-SL34-949: on Stay it waits on foot, and a bear carries itself. */

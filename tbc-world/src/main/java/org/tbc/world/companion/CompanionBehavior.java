@@ -1760,6 +1760,9 @@ public final class CompanionBehavior {
         if (distanceToGoal > FOLLOW_REPATH_RANGE) {
             return run;
         }
+        if (owner.takesItEasy()) {
+            run = Math.min(run, owner.runSpeed());
+        }
         boolean moving = (flags & (MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_BACKWARD
                 | MovementInfo.MOVEFLAG_STRAFE_LEFT | MovementInfo.MOVEFLAG_STRAFE_RIGHT)) != 0;
         return moving ? run : UpdateBuilder.WALK;

@@ -471,6 +471,10 @@ public class Unit extends Entity {
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
     private float runSpeedRate = 1.0f;
+    /** Custom: the part of the running speed that is left on foot at peace; 1 = all of it. */
+    private float footPace = 1.0f;
+    /** Percent from which something is meant to get along faster: Aspect of the Cheetah, Ghost Wolf, Travel Form, Sprint. */
+    private static final int TRAVELS_FASTER = 30;
     /** CMaNGOS m_speed_rate[MOVE_SWIM]; default 1.0. */
     private float swimSpeedRate = 1.0f;
     private float flightSpeedRate = 1.0f;
@@ -3406,6 +3410,19 @@ public class Unit extends Entity {
         return equipmentSpeedPenaltyPct;
     }
 
+    /** Custom: docs/features/calm-pace.md. */
+    public void footPace(float part) {
+        if (part != footPace) {
+            footPace = part;
+            updateRunSpeed();
+        }
+    }
+
+    /** It runs slower than it could, because nothing asks for hurry. */
+    public boolean takesItEasy() {
+        return footPace < 1f && !isMounted() && increaseSpeedPct < TRAVELS_FASTER;
+    }
+
     private void updateRunSpeed() {
         // Unit::UpdateSpeed MOVE_RUN: mounted uses main MOUNTED_SPEED + max(ALWAYS, NOT_STACK);
         // else INCREASE_SPEED; then slow; USE_NORMAL_MOVEMENT_SPEED clamps rate.
@@ -3420,6 +3437,9 @@ public class Unit extends Entity {
         } else {
             int mainPct = increaseSpeedPct;
             rate = mainPct != 0 ? (100.0f + mainPct) / 100.0f : 1.0f;
+            if (takesItEasy()) {
+                rate *= footPace;
+            }
         }
         if (decreaseSpeedPct != 0) {
             rate *= (100.0f + decreaseSpeedPct) / 100.0f;
