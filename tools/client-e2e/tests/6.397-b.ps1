@@ -3,6 +3,7 @@
     Account = 'tester22'; Character = 'Orcspeaker'; NeedsCommit = '6bcc5c70'
     Seconds = 200
     Patience = 30
+    Casts = $false # nobody casts a spell
     Helpers = @{ F2 = '/say Lok tar. The road was long.'; F3 = '/yell I hear you well enough!' }
     Watch = @{ talk = $true }
     Steps = @(

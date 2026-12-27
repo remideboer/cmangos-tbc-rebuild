@@ -343,6 +343,23 @@ The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the 
 clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
 does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
 
+### After round twenty-one, 27 December on d4e508f3, the first one with two clients
+
+Passed: `6.430`, `6.431`, `6.398`, `6.342`, after a repair of the script `6.397` and `6.399`, and after a repair of the check and a second look at the
+same record `6.306`. Failed: `6.420` (D-64). Open: `6.249`, `6.422`, `6.402`, `6.223` and `6.424`. New server faults: D-63, D-64 and D-65.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.397` | The check asked for a cast, and nobody casts here | `Casts = $false`, also in `6.398` |
+| `6.399` | The third Life Tap came just after the step, so 244 health was gone and the script asked for 250 | The step lasts 8 seconds; passed in the repeat |
+| `6.306` | Sunder Armor starts an own blow each time, and its rage hides what comes back | Compares with the Sunder Armors that land with such a blow |
+| `6.249` | The warlock died with the tiger at one percent, and stays dead until a new start of the world | A Shadow Bolt from far away first; comes after `6.422` |
+| `6.402` | The place of Fullbagger was 8.5 yards under the ground: he fell out of the world. A rehearsal without a client does not fall | On the ground. A place with a height of its own has to be compared with the height of the terrain |
+| `6.223` | A tiger of level 30 is gray for a shaman of level 45 | Emberhorn is of level 37. There a totem dies of one bite, so the fight can last longer |
+| `6.424` | Without the tiger of `6.420` there is nothing to see | After D-64 |
+
+A message of the client without a packet is a refusal by the client itself. A rehearsal does not see that: there the server took the Tame Beast of `6.420`.
+
 ### After round twenty, 27 December on 1de728d0, with free equipment on
 
 Passed: `6.226`, `6.291`, `6.281`, `6.280`, `6.341`, `6.285`, `6.255`, `6.292`, `6.377` (five runs), and after a repair of the script `6.290`, `6.328` and
@@ -684,11 +701,11 @@ does not spoil the test.
 
 ## The cases that never ran
 
-173 of the 456 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+189 of the 483 cases have no result yet. The table is of 456 cases and does not have the later ones. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| New, no script yet | 46 | `6.223`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.257`, `6.260-263`, `6.267-279`, `6.286`, `6.289`, `6.293-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.342`, `6.345`, `6.348`, `6.349`, `6.359` |
+| New, no script yet | 44 | `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.257`, `6.260-263`, `6.267-279`, `6.286`, `6.289`, `6.293-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.345`, `6.348`, `6.349`, `6.359` |
 | Possible, no script yet | 24 | `2.9`, `3.3`, `5.2`, `5.5`, `5.7`, `6.6`, `6.31`, `6.34`, `6.38`, `6.54`, `6.175`, `6.176`, `6.199`, `6.356`, `7.5`, `7.7-9`, `6.1a`, `6.1c`, `2.6d`, `O.8`, `O.6`, `O.9` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 53 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `6.308`, `6.325`, `6.326`, `6.366`, `6.370-375`, `7.2-4`, `6.13b` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `6.357`, `7.6`, `7.15`, `2.11b`, `A.1`, `A.2`, `O.1`, `O.2`, `O.3`, `O.4`, `O.10` |

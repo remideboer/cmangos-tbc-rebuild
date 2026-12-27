@@ -3,6 +3,7 @@
     Account = 'tester22'; Character = 'Orcspeaker'; NeedsCommit = '6bcc5c70'
     Seconds = 200
     Patience = 30
+    Casts = $false # nobody casts a spell
     Helpers = @{ F2 = "/run AcceptGroup() StaticPopup_Hide('PARTY_INVITE')"; F3 = '/p Blood and thunder, friend.' }
     Watch = @{ talk = $true; member = $true; chat = $true }
     Steps = @(

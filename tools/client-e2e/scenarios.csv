@@ -210,7 +210,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.236;;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;17*1/10893*1;;;;yes;
 6.246;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;220;697*1/3700*1;6265*1;;;;The voidwalker fights
 6.250;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;130;688*1;;;;;The imp shoots at the tiger
-6.249;5;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;290;6217*1/7641*4/8288*2;;;yes;yes;
+6.249;10;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;290;6217*1/7641*4/8288*2;;;yes;yes;
 6.253;;Outfitter;any;Young Stranglethorn Tiger;45;12;meet;60;250;;;;;yes;
 6.259;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2894*1;;;;;Once in 20 minutes
 6.259-earth;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2062*1;;;;;Two minutes or more after 6.259, once in 20 minutes
@@ -251,10 +251,10 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.399-a;3;Commoner;;;;;none;1;330;2061*1;;;;;Two clients
 6.399-b;;Orcspeaker;;;;;none;1;200;1456*3;;;;;Two clients
 6.402;6;Fullbagger;;Young Stranglethorn Tiger;30;12;none;45;270;7641*4;6265*13;;yes;yes;Only after a new start of the world
-6.223;7;Totemic;;Young Stranglethorn Tiger;34;12;none;60;330;6364*1;5176*1;;yes;yes;Only after a new start of the world
+6.223;7;Emberhorn;;Young Stranglethorn Tiger;34;12;none;60;330;6364*1;5176*1;;yes;yes;Only after a new start of the world
 6.342;11;Trancer;;Defias Bandit;10;12;none;60;330;;28823*1;;;;The buff is a matter of luck
-6.420;8;Tamer;;Young Stranglethorn Tiger;34;12;none;60;210;;;;;yes;With Outfitter as companion. Only after a new start of the world
-6.422;10;Demonist;any;;;;none;1;200;;6265*2;;;;With Outfitter as companion
+6.420;8;Tamer;;Young Stranglethorn Tiger;34;12;none;60;210;;;;;yes;With Outfitter as companion
+6.422;5;Demonist;any;;;;none;1;200;;6265*2;;;;With Outfitter as companion
 6.424;9;Tamer;any;;;;none;1;130;;;;;;After 6.420
 6.430;12;Donkeyrider;;;;;none;1;100;;;;;yes;Needs the client patch with spell 60002
 6.431;13;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell 60002

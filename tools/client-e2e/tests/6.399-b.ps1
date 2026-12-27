@@ -10,7 +10,7 @@
         @{ Keys = @(); Observe = @{ name = 'asked'; cond = 'talk'; say = 'invite'; from = 'Commoner'; seconds = 40; setup = 'no invitation, see 6.398' } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'group'; cond = 'member'; unit = 'Commoner'; seconds = 20; setup = 'no group, see 6.398' } }
         # Life Tap, three times.
-        @{ Keys = @('1'); Every = 2300; Observe = @{ name = 'tapped'; cond = 'wait'; wait = 6.5; seconds = 9 } }
+        @{ Keys = @('1'); Every = 2300; Observe = @{ name = 'tapped'; cond = 'wait'; wait = 8; seconds = 10.5 } }
         @{ Keys = @(); Observe = @{ name = 'healed'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'spell=Flash Heal'; by = 'by=Commoner'; seconds = 45 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 3; seconds = 5 } }
     )

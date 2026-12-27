@@ -1,7 +1,7 @@
 # 6.223 Searing Totem shoots at the enemy, Magma Totem burns what stands near it, and a kill of the totem counts for the shaman.
 $enemy = 'Young Stranglethorn Tiger'
 @{
-    Account = 'tester15'; Character = 'Totemic'; NeedsCommit = '6f19d4cb'
+    Account = 'tester20'; Character = 'Emberhorn'; NeedsCommit = '6f19d4cb'
     Seconds = 330
     Patience = 30
     Helpers = @{ F9 = "/target $enemy" }
@@ -35,8 +35,10 @@ $enemy = 'Young Stranglethorn Tiger'
         $death = First (Lines 'death' $definition.Watch.enemy)
         if (!$death -or !$end) { return }
         $last = Last @(Lines 'ally' '_DAMAGE' | Where-Object { $_.F.to -eq $definition.Watch.enemy -and $_.At -le $death.At + 0.2 })
-        $own = @(Lines 'log' 'by=Totemic', '_DAMAGE' | Where-Object { $_.At -gt $death.At - 1.5 }).Count
+        $own = @(Lines 'log' 'by=Emberhorn', '_DAMAGE' | Where-Object { $_.At -gt $death.At - 1.5 }).Count
         $had = (Held 'xp' ($death.At - 0.5)).F.now; $has = (Held 'xp' $end.To).F.now
-        Check 'The kill of a totem gives experience' $(if ($last -and $last.At -gt $death.At - 1 -and !$own) { [int] $has -ne [int] $had }) "$had to $has, last hit: $($last.Text)"
+        # From level 40 to 59 an enemy is gray at a fifth and one level below the character. This tiger is at most level 31.
+        $level = [int] (Held 'xp' $end.To).F.level; $gray = 31 -le $level - [math]::Floor($level / 5) - 1
+        Check 'The kill of a totem gives experience' $(if ($gray) { $null } elseif ($last -and $last.At -gt $death.At - 1 -and !$own) { [int] $has -ne [int] $had }) $(if ($gray) { "the tiger is gray for level $level" } else { "$had to $has, last hit: $($last.Text)" })
     }
 }

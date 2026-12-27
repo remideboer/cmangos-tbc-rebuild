@@ -3,6 +3,7 @@
     Account = 'tester21'; Character = 'Commoner'; NeedsCommit = '6bcc5c70'
     Seconds = 330
     Patience = 30
+    Casts = $false # nobody casts a spell
     Helpers = @{ F2 = '/invite Orcspeaker'; F3 = '/p Glad to have you with us.'; F9 = '/run LeaveParty()' }
     Watch = @{ talk = $true; member = $true; chat = $true }
     Steps = @(

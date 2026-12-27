@@ -9,7 +9,9 @@ $enemy = 'Young Stranglethorn Tiger'
     # The bags of this warlock are full. On the head the hat leaves a place for the shard.
     Steps = @(@{ Keys = @('F5'); Every = 2000; Observe = @{ name = 'room'; cond = 'wait'; wait = 17; seconds = 19 } }) +
         @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
-        @{ Keys = @('W:300', '5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
+        # A bolt while it stands far away: on 27 December the warlock died with the tiger at one percent.
+        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'low'; at = 85; seconds = 30; setup = 'the tiger kept its health' } }
+        @{ Keys = @('5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
         # The curse and the drain alone take longer than this warlock lives.
         @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'weaken'; cond = 'low'; at = 35; seconds = 60; setup = 'the tiger kept its health' } }
         # A second press during the channel breaks it off before it does damage.

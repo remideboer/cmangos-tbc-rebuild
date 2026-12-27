@@ -40,7 +40,14 @@ $enemy = 'Quillfang Ravager'
             if ($calm) { $miss = $calm }
             $had = Held 'rage' ($miss.At - 0.5); $left = Held 'rage' ($miss.At + 0.6)
             $swing = @(Lines 'log' 'SWING_', 'by=Sunderer' | Where-Object { [math]::Abs($_.At - $miss.At) -le 0.8 }).Count
-            Check 'Most of the rage comes back' $(if ($had -and $left) { if ($had.F.now - $left.F.now -gt 5) { $false } elseif (!$swing) { $true } }) "$($had.F.now) to $($left.F.now)$(if ($swing) { ', and a blow came between' })"
+            # Mostly an own blow falls together with it. A Sunder Armor that lands, with such a blow, shows what that is worth.
+            $near = { param($lines, $at) @($lines | Where-Object { [math]::Abs($_.At - $at) -le 0.2 }).Count }
+            $blows = @(Lines 'log' 'SWING_DAMAGE', 'by=Sunderer', 'crit=0'); $misses = @(Lines 'log' 'SPELL_MISSED;spell=Sunder Armor', 'by=Sunderer')
+            $change = { param($at) $from = Held 'rage' ($at - 0.5); $to = Held 'rage' ($at + 0.6); if ($from -and $to) { $to.F.now - $from.F.now } }
+            $landed = @(Lines 'cast' 'succeeded;spell=Sunder Armor' | Where-Object { (& $near $blows $_.At) -and !(& $near $misses $_.At) } | ForEach-Object { & $change $_.At } | Sort-Object)
+            $back = if ($swing -and $landed.Count -ge 3 -and (& $near $blows $miss.At)) { (& $change $miss.At) - $landed[[int][math]::Floor($landed.Count / 2)] }
+            $told = "$($had.F.now) to $($left.F.now)$(if ($null -ne $back) { ", and a blow came between: $back more than when it lands" } elseif ($swing) { ', and a blow came between' })"
+            Check 'Most of the rage comes back' $(if ($had -and $left) { if ($had.F.now - $left.F.now -gt 5) { $false } elseif (!$swing) { $true } elseif ($null -ne $back) { if ($back -ge 9) { $true } elseif ($back -le 5) { $false } } }) $told
         }
     }
 }

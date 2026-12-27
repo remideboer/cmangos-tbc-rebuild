@@ -1,4 +1,4 @@
-# Full bags. Login tester20, same password as tester.
+# Full bags, and what no longer fits in tester15. Login tester20, same password as tester.
 account: tester20
 characters:
   # Stranglethorn Vale, 26 yards from a Young Stranglethorn Tiger (level 30 to 31). Every place in the backpack is a shard.
@@ -7,7 +7,18 @@ characters:
     race: human
     class: warlock
     level: 36
-    at: {map: 0, x: -11778.4, y: -181.8, z: 8.5, o: 1.57}
+    at: {map: 0, x: -11778.4, y: -181.8, z: 17.0, o: 1.57}
     zone: 33
     items: [{id: 6265, count: 20}]                        # Soul Shard
     bar: [688, 6217, 8288, 5699]                          # Imp, Curse of Agony, Drain Soul, Create Healthstone
+
+  # The same tiger as Totemic of tester15, but for this one it is not gray: only then a kill gives experience.
+  - name: Emberhorn
+    tests: "6.223"
+    race: tauren
+    class: shaman
+    level: 37
+    at: {map: 0, x: -11840.8, y: -72.0, z: 40.1, o: 5.76}
+    zone: 33
+    items: [1721, 5175, 5176, 5177, 5178]
+    bar: [6603, 8155, 6364, 6375, 8512, 10585]           # Attack; Stoneskin, Searing, Healing Stream, Windfury, Magma Totem

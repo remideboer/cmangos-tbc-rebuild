@@ -2,13 +2,16 @@
 # Each part is an ordinary run of run-client-test.ps1 with a client folder of its own. See README.md, "Two clients".
 param(
     [Parameter(Mandatory)] [string] $Test,
-    [string] $Client = (Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client'),
+    [string] $Client = '', # default: the lab client beside tbc-server
     [string] $Second = '', # default: beside the first one, with -2 behind the name
-    [string] $Out = (Join-Path $PSScriptRoot '..\..\logs\client-e2e'),
+    [string] $Out = '', # default: logs\client-e2e
     [switch] $RemoveSecond # only removes the second client folder
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'two-clients.ps1')
+# Windows PowerShell does not know $PSScriptRoot yet in the defaults of a script with a mandatory parameter.
+if (!$Client) { $Client = Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client' }
+if (!$Out) { $Out = Join-Path $PSScriptRoot '..\..\logs\client-e2e' }
 $Client = (Resolve-Path -LiteralPath $Client).Path.TrimEnd('\')
 if (!$Second) { $Second = "$Client-2" }
 if (Get-Process wowme, Wow -ErrorAction SilentlyContinue) { throw 'A client is already running. Close it first; this script never touches it.' }

@@ -3,6 +3,7 @@
     Account = 'tester21'; Character = 'Commoner'; NeedsCommit = '6bcc5c70'
     Seconds = 330
     Patience = 30
+    Casts = $false # nobody casts a spell
     Helpers = @{ F2 = '/say Well met. The ale here is good.'; F3 = '/yell Can you hear me from over there?' }
     Watch = @{ talk = $true }
     Steps = @(

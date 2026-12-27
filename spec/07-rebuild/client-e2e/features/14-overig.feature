@@ -970,7 +970,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.223 @auto
     Scenario: Vuurtotems doen schade
-      Gegeven "Totemic" vecht met een Young Stranglethorn Tiger
+      Gegeven "Emberhorn" vecht met een Young Stranglethorn Tiger
       Als ik Searing Totem neerzet
       Dan schiet de totem om de paar seconden op de tijger en zie ik de schade
       Als ik Magma Totem neerzet

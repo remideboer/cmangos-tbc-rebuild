@@ -3,13 +3,18 @@
     Account = 'tester23'; Character = 'Horserider'; NeedsCommit = 'fb9d4d9b'
     Seconds = 120
     Patience = 30
-    Helpers = @{ F5 = '/dismount'; F2 = '/use Brown Horse Bridle' }
+    Helpers = @{ F5 = '/dismount'; F2 = '/use Brown Horse Bridle'; F6 = '/run MoveViewRightStart(1)'; F7 = '/run MoveViewRightStop()' }
     Watch = @{ auras = $true; position = $true; cast = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 16; seconds = 19 } }
         @{ Keys = @('Q:1200'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 2.5; seconds = 5 } }
         @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 20; setup = 'no donkey, see 6.430' } }
         @{ Keys = @('E:1100'); Every = 60000; Observe = @{ name = 'donkey'; cond = 'wait'; wait = 2.5; seconds = 5 } }
+        # The camera goes round, so that the pictures show the rider from the side and from the front.
+        @{ Keys = @('F6'); Every = 60000; Observe = @{ name = 'round 1'; cond = 'wait'; wait = 0.9; seconds = 3 } }
+        @{ Keys = @(); Observe = @{ name = 'round 2'; cond = 'wait'; wait = 0.5; seconds = 3 } }
+        @{ Keys = @(); Observe = @{ name = 'round 3'; cond = 'wait'; wait = 0.5; seconds = 3 } }
+        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'round 4'; cond = 'wait'; wait = 1.2; seconds = 3 } }
         @{ Keys = @('F5'); Every = 2500; Observe = @{ name = 'down'; cond = 'faded'; who = 'player'; spell = 'Travel Donkey'; seconds = 10; setup = 'the donkey did not go' } }
         @{ Keys = @('F2'); Every = 8000; Observe = @{ name = 'saddle'; cond = 'buff'; who = 'player'; spell = 'Brown Horse'; seconds = 20 } }
         @{ Keys = @('Q:900'); Every = 60000; Observe = @{ name = 'horse'; cond = 'wait'; wait = 2.5; seconds = 5 } }

@@ -2665,6 +2665,17 @@ $twice = $good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang R
 Expect 'PASS' (Verdict $twice) 'the second time without a blow'
 ExpectFail 'rage comes back' (Verdict ($twice -replace '25.10\|rage\|now=19', '25.10|rage|now=7')) 'the second time the rage is gone'
 
+# A blow each time: the Sunder Armors that land show what the blow gives. 7 less when it lands, 12 come back.
+function Blows([int] $after) {
+    $blow = 'log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=250;crit=0'
+    (Before $good 16.05) + "18.00|$sunder" + "18.00|$blow" + '18.05|rage|now=33' + "20.00|$sunder" + "20.00|$blow" + '20.05|rage|now=26' + "22.00|$sunder" + "22.00|$blow" + '22.05|rage|now=20' +
+        "24.00|$sunder" + "24.00|$missed" + "24.00|$blow" + "24.05|rage|now=$after" + (Met 'avoided' 16.1 24) + (Met 'end' 24.1 25.6) + '25.70|done|hits=0'
+}
+Expect 'PASS' (Verdict (Blows 25)) 'most comes back, with a blow'
+ExpectFail 'rage comes back' (Verdict (Blows 13)) 'nothing comes back, with a blow'
+ExpectFail 'rage comes back' (Verdict (Blows 17)) 'a little comes back, with a blow'
+Expect 'INCONCLUSIVE' (Verdict (Blows 20)) 'half of it: no answer'
+
 # --- the wrong way: 6.306 of 27 December walked past its enemy
 $away = @(150, 152, 154 | ForEach-Object { "$_.00|error|You are facing the wrong way!" })
 $fails = (Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '156.20|done|hits=0'
@@ -2744,15 +2755,16 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace 'spell=Drain Soul', 'spell=Shadow
 # --- 6.223 the totems of fire
 $test = '6.223'
 function Burn([double] $at, [string] $by, [int] $amount) { ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SPELL_DAMAGE;spell=Attack;by=$by;to=Young Stranglethorn Tiger;amount=$amount;crit=0" }
-$frame = @('0.00|ready|Totemic', '0.10|xp|now=100;max=50000;level=45') + (Met 'select' 0.1 14) + (Met 'searing' 30 33) + (Met 'shoots' 33.1 45.1) + (Met 'magma' 45.2 48) + (Met 'die' 48.1 80) + '80.00|death|Young Stranglethorn Tiger' + '80.10|xp|now=350;max=50000;level=45' + (Met 'end' 80.1 82.1) + '82.20|done|hits=0'
+$frame = @('0.00|ready|Emberhorn', '0.10|xp|now=100;max=50000;level=36') + (Met 'select' 0.1 14) + (Met 'searing' 30 33) + (Met 'shoots' 33.1 45.1) + (Met 'magma' 45.2 48) + (Met 'die' 48.1 80) + '80.00|death|Young Stranglethorn Tiger' + '80.10|xp|now=350;max=50000;level=36' + (Met 'end' 80.1 82.1) + '82.20|done|hits=0'
 $sear = @(0..5 | ForEach-Object { Burn (33 + 2.1 * $_) 'Searing Totem III' 22 }); $heat = @(0..8 | ForEach-Object { Burn (48 + 1.9 * $_) 'Magma Totem II' 37 }) + @(0..6 | ForEach-Object { Burn (68.5 + 1.9 * $_) 'Magma Totem II' 37 })
 $good = $frame + $sear + $heat
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'every few seconds' (Verdict ($frame + $sear[0] + $heat)) 'one shot'
 ExpectFail 'every two seconds' (Verdict ($frame + $sear + @(0..4 | ForEach-Object { Burn (48 + 4 * $_) 'Magma Totem II' 37 }) + (Burn 79.9 'Magma Totem II' 37))) 'too slow'
 ExpectFail 'experience' (Verdict (Without $good '80.10|xp*')) 'no experience'
-Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') + '79.90|log|SWING_DAMAGE;spell=Attack;by=Totemic;to=Young Stranglethorn Tiger;amount=50;crit=0')) 'the shaman struck too'
-Expect 'INCONCLUSIVE' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Young Panther;to=Totemic;amount=50;crit=0')) 'another animal'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') -replace 'level=36', 'level=45')) 'the tiger is gray: nobody gets experience for it'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '80.10|xp*') + '79.90|log|SWING_DAMAGE;spell=Attack;by=Emberhorn;to=Young Stranglethorn Tiger;amount=50;crit=0')) 'the shaman struck too'
+Expect 'INCONCLUSIVE' (Verdict ($good + '50.00|log|SWING_DAMAGE;spell=Attack;by=Young Panther;to=Emberhorn;amount=50;crit=0')) 'another animal'
 
 # --- 6.342 Eye of Gruul
 $test = '6.342'
@@ -2769,6 +2781,7 @@ $start = @('0.00|ready|Tamer', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') 
 $good = $start + (Met 'tame' 18.1 40) + '40.00|pet|name=Cat;health=100;max=1100' + '40.10|petbar|level=30;names=Attack/Follow/Stay' + '40.20|portrait|shown=1;name=Cat;drawn=1;bar=1' + (Met 'beside' 40.1 44.1) + (Met 'other' 44.2 45) + (Met 'end' 45.1 47.1) + '47.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'becomes the pet' (Verdict ($start + (Late 'tame' 18.1 88.1) + '88.20|done|hits=0')) 'not tamed'
+ExpectFail 'becomes the pet' (Verdict ($start + (Late 'tame' 18.1 88.1) + '20.00|error|You have too many pets already.' + '88.20|done|hits=0')) 'the client refuses because of the companion (D-64)'
 ExpectFail 'pet window' (Verdict ($good -replace 'shown=1;name=Cat', 'shown=0;name=Cat')) 'the window stays away'
 ExpectFail 'pet bar' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'the bar stays away'
 ExpectFail 'Outfitter is still' (Verdict ((@($good | Where-Object { $_ -notmatch 'other|end$|done' })) + (Late 'other' 44.2 54.2) + '54.30|done|hits=0')) 'the companion is gone'

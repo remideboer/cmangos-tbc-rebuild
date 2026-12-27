@@ -49,7 +49,7 @@ characters:
 
   # Totems with an enemy near: buffs, healing, fire and the wind on the weapon.
   - name: Totemic
-    tests: "6.221 to 6.224, 6.226, 6.233, 6.252, 6.255, 6.294, 6.296"
+    tests: "6.221, 6.222, 6.224, 6.226, 6.233, 6.252, 6.255, 6.294, 6.296"
     race: tauren
     class: shaman
     level: 45                                             # outlives a minute with a tiger of level 30

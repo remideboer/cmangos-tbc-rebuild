@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 302 | 172 | 1 | 0 | 2 | 127 |
-| **Totaal** | 483 | 278 | 1 | 0 | 4 | 200 |
+| Overig werk zonder eigen testpersonage | 302 | 179 | 2 | 0 | 5 | 116 |
+| **Totaal** | 483 | 285 | 2 | 0 | 7 | 189 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -880,7 +880,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ✅ pass | c0c1821 | Cleanse haalt Frostbolt binnen 0,2 s weg en Blessing of Might blijft staan | FreeEquipment aan. |
 | TC-6.221 | Vier totems, een per element | automatisch | ✅ pass | 39c59e2 | Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook | D-55 is weg |
 | TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ✅ pass | 4914923 | Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij |  |
-| TC-6.223 | Vuurtotems doen schade | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.223 | Vuurtotems doen schade | automatisch | ❔ onbeslist | d4e508f | Searing Totem schiet elke 2,2 s en Magma Totem brandt elke 2 s; de tijger sterft eraan, maar geeft geen ervaring | Een tijger van 30 is grijs voor een sjamaan van 45, dus dat klopt. De test gebruikt nu Emberhorn van level 37. De tijger raakte de totems 42 keer niet (D-63). D-63: open |
 | TC-6.224 | Wind en vuur op het wapen | automatisch | ✅ pass | 4914923 | Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap |  |
 | TC-6.226 | De shaman betovert zijn hamer | automatisch | ✅ pass | 1de728d | Windfury geeft 2 extra klappen, Flametongue brandt voor 41 en Rockbiter brengt de schade op het karaktervenster van 102 naar 169 | FreeEquipment aan. |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
@@ -961,7 +961,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
-| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | 1de728d | De warrior was dood bij het inloggen | FreeEquipment aan. Na de vorige poging vocht de ravager door. Vraagt een verse start van de wereld; volgende ronde. D-53: hersteld in `a01e5d4` |
+| TC-6.306 | Sunder Armor kan missen | automatisch | ✅ pass | d4e508f | Een Sunder Armor na 20 keer gepareerd: geen stapel, en 12 rage meer over dan bij een die raak is | Elke keer viel er een eigen klap tegelijk. De controle vergelijkt nu met een Sunder Armor die raak is; dit is dezelfde opname |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ✅ pass | c9e0407 | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  |
@@ -996,7 +996,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.339 | Schade van een voorwerp begint het gevecht | automatisch | ✅ pass | 4914923 | De bijl doet 472 en de tijger valt 1,3 s later aan |  |
 | TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ✅ pass | c9e0407 | De shaman krijgt Sapta Sight |  |
 | TC-6.341 | Een geest krijgt geen valschade | automatisch | ✅ pass | 1de728d | De geest viel 2,2 s, hield 1 health en liep verder | FreeEquipment aan. Bevestigt D-51 |
-| TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | automatisch | ✅ pass | d4e508f | Healing Trance kwam 14 s na de eerste Renew; Flash Heal kostte daarna 20 mana, 450 minder |  |
 | TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | automatisch | ✅ pass | c9e0407 | De paladin draagt Dragonmaw Illusion en niemand valt aan |  |
 | TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ✅ pass | c9e0407 | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  |
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1052,20 +1052,20 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.395 | De Darkmoon Faire bij Goldshire | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.396 | De lijst van lopende feesten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.402 | Volle tassen geven een melding | automatisch | ⬜ niet uitgevoerd |  |  | D-62: hersteld in `4f9cc9e` |
-| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.402 | Volle tassen geven een melding | automatisch | ❔ onbeslist | d4e508f | Fullbagger viel door de wereld en stierf | Fout in de testdata: hij stond 8,5 yard onder de grond. Hersteld. D-62: hersteld in `4f9cc9e` |
+| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ❌ fail | d4e508f | "You have too many pets already": met Outfitter erbij kan de jager de tijger niet temmen | D-64. De tweede keer riep het script eerst een oud dier; dat was er niet (D-65). D-64: open. D-65: open |
 | TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ❔ onbeslist | d4e508f | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 |
 | TC-6.423 | Een demon oproepen midden in een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.424 | Uitloggen met pet en companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.424 | Uitloggen met pet en companion | automatisch | ❔ onbeslist | d4e508f | Er was geen tijger om te tonen | Komt na 6.420, en dat lukt niet door D-64 |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.397 | Praten en roepen met de andere factie | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.398 | Een groep met de andere factie | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.397 | Praten en roepen met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: zeggen en roepen komen aan beide kanten woord voor woord aan, ook in de tekstballon | De eerste keer meldde de controle een gemiste cast, terwijl hier niemand een spell doet |
+| TC-6.398 | Een groep met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: de uitnodiging komt aan, beide staan in elkaars groepsvenster en lezen elkaars groepsberichten |  |
+| TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ✅ pass | d4e508f | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1097,8 +1097,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.430 | Op level 1 op een ezel rijden | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.431 | Een gewoon paard blijft sneller | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,3 en daarna weer 7,1 yard per seconde; de buff heet Travel Donkey en de spell staat in het spreukenboek | De ezel is grijs, maar zijn lading bedekt de ruiter bijna helemaal: alleen de laarzen zijn te zien (foto's van 6.431) |
+| TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
@@ -1157,7 +1157,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | bevestigd in de client |
 | D-51 | TC-6.341 | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 | ce9399c | bevestigd in de client |
 | D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | bevestigd in de client |
-| D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 | a01e5d4 | hersteld, nog niet bevestigd |
+| D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 | a01e5d4 | bevestigd in de client |
 | D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 | a01e5d4 | bevestigd in de client |
 | D-55 | TC-6.221 | Een nieuwe totem van hetzelfde element verdwijnt meteen weer. Totems.vanish (Totems.java:243) stuurt SMSG_DESTROY_OBJECT van de oude totem voor SMSG_TOTEM_CREATED van de nieuwe. De client antwoordt met CMSG_TOTEM_DESTROYED voor dat vak, en PetHandler.destroyTotem (PetHandler.java:437) ruimt dan de nieuwe op. CMaNGOS haalt de oude pas aan het eind van de tick weg (Totem::UnSummon, AddObjectToRemoveList) | 926e1d1 | f71f4b2 | bevestigd in de client |
 | D-56 | TC-6.266 | Een kampvuur doet schade, maar de client toont die niet. WorldTraps.cast (WorldTraps.java:206) maakt er gewone spellschade van, die ook kritiek kan zijn. CMaNGOS stuurt daarnaast SMSG_ENVIRONMENTALDAMAGELOG met type vuur en kent hier geen kritieke schade (Spell::EffectEnvironmentalDMG, SpellEffects.cpp:253) | 926e1d1 | f71f4b2 | bevestigd in de client |
@@ -1167,6 +1167,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-60 | nog geen | Prioriteit minor: targeten en line of sight werken soms door muren heen, vooral in grotten. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |
 | D-62 | TC-6.402 | Zijn de tassen vol, dan komt er geen Soul Shard en ook geen melding: SpellCreateItem.create (SpellCreateItem.java) geeft zonder bericht op. CMaNGOS stuurt dan SMSG_INVENTORY_CHANGE_FAILURE met de reden (Aura::HandleChannelDeathItem, SpellAuras.cpp:3593). Gezien in de client: geen foutregel bij de dood van de tijger | 1de728d | 4f9cc9e | hersteld, nog niet bevestigd |
+| D-63 | TC-6.223 | Een totem ontwijkt, pareert en blokt, en telt bij missen als gewoon wezen (MeleeTable.missChance en skillAvoid). Een tijger van level 30 raakt een totem van level 45 daardoor nooit: 42 keer niets in de client. CMaNGOS zet ontwijken, pareren en blokken voor totems uit (Totem.cpp:64) en geeft de extra kansen niet aan wat een speler bestuurt (Unit.cpp:3431 en 3463). Dat laatste geldt ook voor huisdieren van spelers | d4e508f |  | open |
+| D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f |  | open |
+| D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f |  | open |
 
 ## Uitvoeringen
 
@@ -1722,3 +1725,19 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.328 | 2026-12-27 | 1de728d | automatisch | 1 | ❔ onbeslist | Bij de eerste Mangle stonden er al vijf combo points, en bijna elke Shred was kritiek | FreeEquipment aan. Het script begint nu met Mangle en vergelijkt kritieke klappen met kritieke | 20261227-142933-6.328-1 |
 | TC-6.328 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Mangle geeft een combo point (0 naar 1); een Shred erna doet gemiddeld 28 procent meer schade | FreeEquipment aan. | 20261227-145215-6.328-1 |
 | TC-6.377 | 2026-12-27 | 1de728d | automatisch | 5 | ✅ pass | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets | 20261227-143343-6.377-1 t/m -5 |
+| TC-6.430 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Te voet 7,2, op de ezel 9,3 en daarna weer 7,1 yard per seconde; de buff heet Travel Donkey en de spell staat in het spreukenboek | De ezel is grijs, maar zijn lading bedekt de ruiter bijna helemaal: alleen de laarzen zijn te zien (foto's van 6.431) | 20261227-163618-6.430-1 |
+| TC-6.431 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  | 20261227-170659-6.431-1 |
+| TC-6.397 | 2026-12-27 | d4e508f | automatisch | 2 | ✅ pass | Twee clients: zeggen en roepen komen aan beide kanten woord voor woord aan, ook in de tekstballon | De eerste keer meldde de controle een gemiste cast, terwijl hier niemand een spell doet | 20261227-163804-6.397-a-1, 20261227-163857-6.397-b-1, 20261227-171750-6.397-a-1 en 20261227-171843-6.397-b-1 |
+| TC-6.398 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Twee clients: de uitnodiging komt aan, beide staan in elkaars groepsvenster en lezen elkaars groepsberichten |  | 20261227-164110-6.398-a-1 en 20261227-164204-6.398-b-1 |
+| TC-6.399 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | De Flash Heal van 235 kwam aan | Life Tap kostte 244 health en het script vroeg 250: de derde kwam net te laat. De stap duurt nu langer | 20261227-164357-6.399-a-1 en 20261227-164451-6.399-b-1 |
+| TC-6.399 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  | 20261227-171457-6.399-a-1 en 20261227-171549-6.399-b-1 |
+| TC-6.306 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Een Sunder Armor na 20 keer gepareerd: geen stapel, en 12 rage meer over dan bij een die raak is | Elke keer viel er een eigen klap tegelijk. De controle vergelijkt nu met een Sunder Armor die raak is; dit is dezelfde opname | 20261227-164644-6.306-1 |
+| TC-6.306 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | Er was geen ravager | Die was in de vorige keer gedood | 20261227-172028-6.306-1 |
+| TC-6.249 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | De warlock stierf toen de tijger nog 1 procent health had | Het script begint nu met een Shadow Bolt van ver | 20261227-165039-6.249-1 |
+| TC-6.249 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | De warlock was nog dood | Pas na een nieuwe start van de server | 20261227-171334-6.249-1 |
+| TC-6.402 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | Fullbagger viel door de wereld en stierf | Fout in de testdata: hij stond 8,5 yard onder de grond. Hersteld | 20261227-165355-6.402-1 |
+| TC-6.223 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | Searing Totem schiet elke 2,2 s en Magma Totem brandt elke 2 s; de tijger sterft eraan, maar geeft geen ervaring | Een tijger van 30 is grijs voor een sjamaan van 45, dus dat klopt. De test gebruikt nu Emberhorn van level 37. De tijger raakte de totems 42 keer niet (D-63) | 20261227-165518-6.223-1 |
+| TC-6.420 | 2026-12-27 | d4e508f | automatisch | 2 | ❌ fail | "You have too many pets already": met Outfitter erbij kan de jager de tijger niet temmen | D-64. De tweede keer riep het script eerst een oud dier; dat was er niet (D-65) | 20261227-165811-6.420-1 en 20261227-170853-6.420-1 |
+| TC-6.424 | 2026-12-27 | d4e508f | automatisch | 2 | ❔ onbeslist | Er was geen tijger om te tonen | Komt na 6.420, en dat lukt niet door D-64 | 20261227-170146-6.424-1 en 20261227-171154-6.424-1 |
+| TC-6.422 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 | 20261227-170327-6.422-1 |
+| TC-6.342 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Healing Trance kwam 14 s na de eerste Renew; Flash Heal kostte daarna 20 mana, 450 minder |  | 20261227-170441-6.342-1 |
