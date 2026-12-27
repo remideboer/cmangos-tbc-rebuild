@@ -60,7 +60,8 @@ public final class SpellRules {
     private final Map<Integer, Ability> abilities = new HashMap<>();
     /** SpellDuration.dbc row with duration -1. */
     private static final int UNTIL_CANCELLED = 21;
-    private final java.util.Set<Integer> lasting = new java.util.HashSet<>();
+    /** Travel Donkey is not in spell_template, which fills the rest. */
+    private final java.util.Set<Integer> lasting = new java.util.HashSet<>(java.util.Set.of(org.tbc.world.training.TravelDonkey.SPELL));
     private final java.util.Set<Integer> channeled = new java.util.HashSet<>();
     public final SpellScriptTargets scriptTargets = new SpellScriptTargets();
     public final SpellDestinations destinations = new SpellDestinations();

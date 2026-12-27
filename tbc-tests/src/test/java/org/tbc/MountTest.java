@@ -30,6 +30,7 @@ class MountTest extends NpcScriptFixture {
     private static final int HORSE_MODEL = 14_582;
     private static final int NOT_IN_COMBAT = 0x10000000;
     private static final int RIDING = 762;
+    private static final int UNTIL_CANCELLED = 21;
     private static final int OUTLAND = 530;
     private static final int DUNGEON = 36;
     private static final int IN_COMBAT = 0x00;
@@ -52,6 +53,15 @@ class MountTest extends NpcScriptFixture {
         world.spells.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 1, 1, 0f, 0,
                 0, 0, 0, SpellEngine.EFFECT_APPLY_AURA, speed, percent, percent, 0, 0, 0, 0, 0, 0, HORSE_ENTRY, 0, 0);
         world.spells.rules.traits.put(spell, new SpellTraits.Trait(0, NOT_IN_COMBAT, 0, 0));
+    }
+
+    /** TP-SL34-945: DurationIndex 21, as nearly every mount of Spell.dbc has: no clock ends the ride. */
+    @Test
+    void timeAloneDoesNotEndTheRide() {
+        world.spells.rules.noteDuration(PALOMINO, UNTIL_CANCELLED);
+        ride(PALOMINO);
+        run(600_000);
+        assertTrue(p.mounted);
     }
 
     /** TP-SL34-287: the client shows the model of the mount and rides at its speed. */

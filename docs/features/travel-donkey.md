@@ -2,7 +2,7 @@
 
 **Status:** built on 2026-12-27, green in `mvn test`, not yet tested in the client. Wish of Rémi of the same day: riding at
 level 1, untrained, only 30% faster, on a travel donkey, with a setting that is on by default.
-**Code:** `training/TravelDonkey`. **Tests:** `TP-SL34-940` to `944`, client 6.430 to 6.432, account `tester23`.
+**Code:** `training/TravelDonkey`. **Tests:** `TP-SL34-940` to `945`, client 6.430 to 6.432 and 6.451, account `tester23`.
 
 Choices marked (C) are Claude's, because the wish left them open.
 
@@ -15,6 +15,8 @@ Choices marked (C) are Claude's, because the wish left them open.
   or in a dungeon. `/dismount` or a click on the icon ends the ride.
 - The animal is the gray pack mule of the client without its load. The load hid the rider almost completely in the client
   test of 2026-12-27. It has the seat and gaits of the riding horse, and nearly its shape: the client has no other donkey.
+- The ride has no end of its own: only an action or an event that ends every mount does. Until 2026-12-27 it ended after 30 seconds,
+  the fallback for a spell without a known duration.
 - Items that make a rider faster count as on any mount (C).
 
 ## Setting

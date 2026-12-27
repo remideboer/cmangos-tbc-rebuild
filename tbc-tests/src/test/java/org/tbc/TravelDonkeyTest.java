@@ -26,6 +26,7 @@ class TravelDonkeyTest extends NpcScriptFixture {
     private static final int HORSE = 458;
     private static final int RIDING = 762;
     private static final int BAR_SLOT = 7;
+    private static final int TEN_MINUTES = 600_000;
     private static final int IN_COMBAT = 0x00;
     private static final int NO_MOUNTS_ALLOWED = 0x4E;
     private static final int ONLY_ABOVE_WATER = 0x53;
@@ -130,6 +131,22 @@ class TravelDonkeyTest extends NpcScriptFixture {
         assertTrue(p.hasAura(DONKEY));
         assertTrue(p.mounted);
         assertEquals(MULE_WITHOUT_LOAD, p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
+        assertEquals(9.1f, p.runSpeed(), 0.01f);
+    }
+
+    /** TP-SL34-945: standing or riding, no clock ends the ride, also not after a login. */
+    @Test
+    void timeAloneDoesNotEndTheRide() {
+        client.castSpell(world, DONKEY, 1, 0);
+        run(3_200);
+        client.clear();
+        run(TEN_MINUTES);
+        assertTrue(p.mounted);
+        assertTrue(p.hasAura(DONKEY));
+        assertEquals(0, packets(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE).size(), "at the same speed");
+        relog();
+        run(TEN_MINUTES);
+        assertTrue(p.mounted);
         assertEquals(9.1f, p.runSpeed(), 0.01f);
     }
 
